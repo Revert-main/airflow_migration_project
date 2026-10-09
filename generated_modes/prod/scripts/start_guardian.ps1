@@ -1,0 +1,5 @@
+$ErrorActionPreference = 'Stop'
+$env:SARA_MODE = 'prod'
+$env:SARA_LOG_LEVEL = 'WARNING'
+Write-Host 'Starting system=guardian mode=prod'
+& "C:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" "C:\Users\User\airflow_migration_project\infinity_core/infinity_guardian.py"

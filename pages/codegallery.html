@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Gallery — WhoisThis</title>
+<style>
+:root{
+  --bg:#0b0b10;--panel:#14141c;--side:#0e0e14;--pink:#ff2d95;--cyan:#00f0ff;
+  --text:#ececf2;--dim:#8b8b9a;--border:#2a2a36;--deep:#07070b;
+  --mint:#7dffb2;--lav:#c4a7ff;--peach:#ffb37d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 12% 0%,rgba(255,45,149,.14),transparent 48%),
+  radial-gradient(ellipse at 88% 100%,rgba(0,240,255,.1),transparent 48%),
+  radial-gradient(ellipse at 50% 40%,rgba(196,167,255,.05),transparent 60%)}
+#toolbar{position:relative;z-index:2;background:rgba(11,11,16,.92);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#toolbar .title{font-weight:700;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--dim)}
+#toolbar .title span{color:var(--cyan);text-shadow:0 0 12px rgba(0,240,255,.75)}
+#status{margin-left:auto;font-size:11px;color:var(--pink);text-shadow:0 0 8px rgba(255,45,149,.5);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.pink:hover{color:var(--pink);border-color:var(--pink);box-shadow:0 0 10px rgba(255,45,149,.3)}
+.btn.cy:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 10px rgba(0,240,255,.3)}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:18px 16px 48px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.chip{font-size:11px;background:transparent;border:1px solid var(--border);color:var(--dim);padding:5px 11px;border-radius:12px;cursor:pointer;font-family:inherit;transition:all .15s}
+.chip:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 8px rgba(255,45,149,.3)}
+.chip.on{background:rgba(255,45,149,.15);border-color:var(--pink);color:var(--pink);box-shadow:0 0 12px rgba(255,45,149,.35)}
+.chip.on.cy{background:rgba(0,240,255,.12);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(0,240,255,.3)}
+#stats{font-size:11px;color:var(--dim);margin-left:auto;letter-spacing:.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;position:relative;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;animation:cardIn .35s ease both}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,45,149,.06),transparent 40%,rgba(0,240,255,.06));pointer-events:none}
+.card:hover{transform:translateY(-4px);border-color:rgba(255,45,149,.55);box-shadow:0 12px 32px rgba(0,0,0,.5),0 0 24px rgba(255,45,149,.18)}
+.card.flash{animation:cardFlash .7s ease}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cardFlash{0%{filter:brightness(1);box-shadow:0 0 0 rgba(255,45,149,0)}30%{filter:brightness(1.7) saturate(1.5);box-shadow:0 0 36px rgba(255,45,149,.65),0 0 20px rgba(0,240,255,.4)}100%{filter:brightness(1);box-shadow:0 0 0 rgba(255,45,149,0)}}
+.card .head{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;position:relative;z-index:1}
+.badge{font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:8px;border:1px solid}
+.badge.web{color:var(--cyan);border-color:rgba(0,240,255,.5);background:rgba(0,240,255,.08)}
+.badge.script{color:var(--mint);border-color:rgba(125,255,178,.45);background:rgba(125,255,178,.08)}
+.badge.systems{color:var(--peach);border-color:rgba(255,179,125,.45);background:rgba(255,179,125,.08)}
+.badge.data{color:var(--lav);border-color:rgba(196,167,255,.45);background:rgba(196,167,255,.08)}
+.badge.other{color:var(--dim);border-color:var(--border)}
+.badge.type{margin-left:auto;color:var(--pink);border-color:rgba(255,45,149,.4);background:rgba(255,45,149,.08)}
+.card .fname{padding:0 12px;font-size:13px;font-weight:600;word-break:break-all}
+.card .meta{padding:4px 12px 6px;font-size:10px;color:var(--dim);letter-spacing:.4px}
+.card pre{margin:6px 10px 10px;padding:10px;background:var(--deep);border:1px solid rgba(42,42,54,.9);border-radius:6px;font-size:11px;line-height:1.45;color:#c8e6ff;max-height:140px;overflow:hidden;white-space:pre-wrap;word-break:break-word;position:relative;z-index:1;
+  mask-image:linear-gradient(#000 70%,transparent);-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.card .actions{display:flex;gap:6px;padding:0 10px 10px;position:relative;z-index:1}
+.card .actions button{flex:1;font-size:10px;padding:5px 6px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--dim);cursor:pointer;font-family:inherit;transition:all .12s}
+.card .actions button:hover{color:var(--cyan);border-color:var(--cyan)}
+.card .actions button.del:hover{color:#f48771;border-color:#f48771}
+.card .actions button.toai{color:var(--pink);border-color:rgba(255,45,149,.4)}
+.card .actions button.toai:hover{background:rgba(255,45,149,.12);box-shadow:0 0 10px rgba(255,45,149,.35)}
+.empty{text-align:center;padding:60px 20px;color:var(--dim);font-size:14px}
+.empty b{color:var(--pink);text-shadow:0 0 10px rgba(255,45,149,.5)}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:99;background:var(--pink);box-shadow:0 0 8px var(--pink),0 0 16px var(--cyan);animation:sparkFly .7s ease-out forwards}
+@keyframes sparkFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
+footer{position:fixed;bottom:0;left:0;right:0;z-index:5;background:rgba(11,11,16,.94);border-top:1px solid var(--border);padding:8px 14px;font-size:11px;color:var(--dim);display:flex;gap:14px;align-items:center}
+footer b{color:var(--cyan);font-weight:500}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">CODE <span>GALLERY</span> · whoisthis</div>
+  <button class="btn" onclick="location.href='/hub'">← hub</button>
+  <button class="btn" onclick="location.href='/whoisthis'">chat</button>
+  <button class="btn pink" onclick="load()">↻ refresh</button>
+  <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+<div class="wrap">
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">ยังไม่มีโค้ดในแกลเลอรี<br><b>เปิด /whoisthis → ปุ่ม code→AI แล้วส่งโค้ดได้เลย ✨</b></div>
+</div>
+<footer>
+  session <b id="sess">—</b>
+  · snippets <b id="cnt">0</b>
+  · free AI · no billing
+  <span style="margin-left:auto" id="times"></span>
+</footer>
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) localStorage.setItem('whoToken', q);
+})();
+const TOKEN = localStorage.getItem('whoToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('botChatToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){
+  if (!TOKEN) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+}
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+let items = [];
+let filterGroup = 'all';
+let filterType = 'all';
+
+function sparkAt(x, y){
+  for (let i = 0; i < 8; i++){
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.style.left = x + 'px';
+    s.style.top = y + 'px';
+    const a = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
+    const d = 40 + Math.random() * 50;
+    s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+    s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    s.style.background = i % 2 ? 'var(--cyan)' : 'var(--pink)';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 750);
+  }
+}
+function flashCard(el, ev){
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+  if (ev) sparkAt(ev.clientX, ev.clientY);
+}
+
+function renderFilters(){
+  const groups = { all: items.length };
+  const types = { all: items.length };
+  items.forEach(r => {
+    const g = r.group || 'other';
+    const t = r.type || 'text';
+    groups[g] = (groups[g] || 0) + 1;
+    types[t] = (types[t] || 0) + 1;
+  });
+  const gOrder = ['all','web','script','systems','data','other'];
+  let html = gOrder.filter(g => groups[g]).map(g =>
+    '<button class="chip' + (filterGroup === g ? ' on' : '') + (g === 'all' ? ' cy' : '') + '" data-g="' + g + '">' + g + ' (' + groups[g] + ')</button>'
+  ).join('');
+  const tKeys = Object.keys(types).filter(t => t !== 'all').sort();
+  html += '<span style="color:var(--dim);font-size:11px;margin-left:8px">type:</span>';
+  html += ['all'].concat(tKeys).map(t =>
+    '<button class="chip' + (filterType === t ? ' on cy' : '') + '" data-t="' + t + '">' + t + '</button>'
+  ).join('');
+  $('filters').innerHTML = html;
+  $('filters').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { filterGroup = b.dataset.g; render(); });
+  $('filters').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { filterType = b.dataset.t; render(); });
+}
+
+function render(){
+  renderFilters();
+  const rows = items.filter(r =>
+    (filterGroup === 'all' || (r.group || 'other') === filterGroup) &&
+    (filterType === 'all' || (r.type || 'text') === filterType)
+  );
+  $('cnt').textContent = items.length;
+  $('empty').style.display = items.length ? 'none' : 'block';
+  $('grid').innerHTML = rows.map((r, i) => {
+    const code = String(r.code || '');
+    const preview = code.length > 420 ? code.slice(0, 420) + '\n…' : code;
+    const reply = String(r.ai_reply || r.note || '');
+    return '<div class="card" data-id="' + esc(r.id) + '" style="animation-delay:' + Math.min(i * 0.04, 0.4) + 's">' +
+      '<div class="head">' +
+        '<span class="badge ' + esc(r.group || 'other') + '">' + esc(r.group || 'other') + '</span>' +
+        '<span class="badge type">' + esc(r.type || 'text') + '</span>' +
+      '</div>' +
+      '<div class="fname">' + esc(r.filename || 'snippet') + '</div>' +
+      '<div class="meta">' + esc(r.created || '') + ' · ' + code.split('\n').length + ' lines · src ' + esc(r.source || '-') +
+        (reply ? ' · 🤖 ai' : '') + '</div>' +
+      '<pre>' + esc(preview) + '</pre>' +
+      (reply ? '<pre style="color:#ffd6ea;mask-image:none;-webkit-mask-image:none;max-height:80px">' + esc(reply.slice(0, 300)) + '</pre>' : '') +
+      '<div class="actions">' +
+        '<button data-act="view">view</button>' +
+        '<button class="toai" data-act="toai">⚡ to AI</button>' +
+        '<button data-act="copy">copy</button>' +
+        '<button class="del" data-act="del">del</button>' +
+      '</div></div>';
+  }).join('');
+  $('grid').querySelectorAll('.card').forEach(card => {
+    const id = card.dataset.id;
+    const row = items.find(x => x.id === id);
+    card.addEventListener('click', ev => flashCard(card, ev));
+    card.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', async ev => {
+        ev.stopPropagation();
+        const act = btn.dataset.act;
+        flashCard(card, ev);
+        if (act === 'view'){
+          const w = window.open('', '_blank');
+          if (w){
+            w.document.write('<pre style="padding:20px;background:#0b0b10;color:#c8e6ff;font:13px \'JetBrains Mono\', Consolas,\'Kanit\';white-space:pre-wrap">' +
+              esc(row.filename) + '\n\n' + esc(row.code) +
+              (row.ai_reply ? '\n\n--- AI ---\n' + esc(row.ai_reply) : '') + '</pre>');
+          }
+        } else if (act === 'copy'){
+          try{ await navigator.clipboard.writeText(row.code); btn.textContent = '✓'; setTimeout(() => btn.textContent = 'copy', 900); }catch(e){}
+        } else if (act === 'toai'){
+          const payload = { code: row.code, filename: row.filename || 'snippet.txt', session: $('sess').textContent || 'ses_ue10a0fomhd' };
+          btn.textContent = '…';
+          try{
+            const r = await fetch(apiUrl('/api/code/toai'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...(TOKEN ? { 'x-web-token': TOKEN } : {}) },
+              body: JSON.stringify(payload)
+            });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok){
+              btn.textContent = '✓ ' + (d.source || 'ok');
+              if (d.response){
+                row.ai_reply = d.response;
+                setTimeout(() => render(), 400);
+              }
+            } else btn.textContent = 'err';
+            setTimeout(() => btn.textContent = '⚡ to AI', 1500);
+          }catch(e){ btn.textContent = 'err'; setTimeout(() => btn.textContent = '⚡ to AI', 1500); }
+        } else if (act === 'del'){
+          if (!confirm('delete ' + (row.filename || row.id) + '?')) return;
+          try{
+            await fetch(apiUrl('/api/code/delete'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...(TOKEN ? { 'x-web-token': TOKEN } : {}) },
+              body: JSON.stringify({ id })
+            });
+            items = items.filter(x => x.id !== id);
+            render();
+          }catch(e){}
+        }
+      });
+    });
+  });
+}
+
+async function load(){
+  $('status').textContent = '● loading…';
+  try{
+    const r = await fetch(apiUrl('/api/code/list'));
+    const d = await r.json();
+    items = d.items || [];
+    $('sess').textContent = d.session || 'ses_ue10a0fomhd';
+    $('status').textContent = '● ' + items.length + ' snippets' + (d.ok ? ' · free' : '');
+    $('times').textContent = new Date().toLocaleString();
+    render();
+  }catch(e){
+    $('status').textContent = '● error: ' + e.message;
+  }
+}
+load();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.710Z  |  warped 2026-10-05T15:03:22.066Z (+00:00:00.356)  |  5.0x  |  saved 0.356s  |  real 00:00:00.089  |  modelled 00:00:00.445  |  timesession: saved by the session that wrote it -->

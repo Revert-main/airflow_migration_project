@@ -1,0 +1,11 @@
+Hello Copilot! I need you to reload the context of the "Airflow Migration Project" and continue the work immediately.
+
+Please do the following:
+1. Read 'C:\Users\User\airflow_migration_project\AI_SESSION_STATE.json' to restore the technical state and server ports.
+2. Read 'C:\Users\User\airflow_migration_project\AI_PROJECT_MEMORY.md' to restore decision context and conversation history.
+3. Read 'C:\Users\User\airflow_migration_project\AGENT_KNOWLEDGE_BASE.md' to enable Expert-level knowledge (GCP/Airflow 3.x).
+4. Check 'C:\Users\User\airflow_migration_project\MIGRATION_PLAN.md' and summarize which Step we are currently on and what to do next.
+
+When the data has loaded, reply "System is ready to continue [project name]" and offer the next steps right away!
+
+-- Created / Updated: 2026-09-22 02:05 UTC+7 | 2026-09-21 14:05 UTC-5

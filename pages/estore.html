@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E: STORAGE — local drive update</title>
+<style>
+:root{--bg:#121214;--panel:#1a1a1e;--side:#0d0d10;--accent:#ff2d95;--accent2:#00f0ff;--text:#e8e8ec;--dim:#8a8a96;--green:#3ddc97;--red:#f48771;--yellow:#dcdcaa;--border:#2e2e36;--cyan:#00f0ff;--pink:#ff2d95}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--accent2);text-shadow:0 0 8px rgba(0,240,255,.5)}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:.12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green)}
+.btn.pink:hover{color:var(--pink);border-color:var(--pink)}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow)}
+#status{margin-left:auto;font-size:11px;color:var(--cyan);opacity:.9}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wrap .full{grid-column:1/-1}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--pink);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side)}
+.card .body{padding:14px}
+.statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:10px 12px}
+.stat .n{font-size:18px;font-weight:600;color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.stat .l{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-top:3px}
+.meta{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--dim)}.cy{color:var(--cyan)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+input[type=text],textarea{background:var(--side);color:var(--text);border:1px solid var(--border);padding:7px 10px;font-size:13px;border-radius:4px;font-family:inherit;outline:none}
+input[type=text]:focus,textarea:focus{border-color:var(--cyan)}
+#pathIn{flex:1;min-width:160px}
+#editor{width:100%;min-height:220px;resize:vertical;line-height:1.45;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:13px}
+#list{max-height:280px;overflow:auto;background:var(--side);border:1px solid var(--border);border-radius:4px;font-size:12px}
+.ent{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid rgba(60,60,60,.5);cursor:pointer}
+.ent:hover{background:rgba(255,255,255,.05)}
+.ent .n{flex:1;word-break:break-all}
+.ent .s{color:var(--dim);font-size:10px;white-space:nowrap}
+.ent.dir .n{color:var(--cyan)}
+.ent.file .n{color:var(--text)}
+#records{max-height:220px;overflow:auto;background:var(--side);border:1px solid var(--border);border-radius:4px;font-size:12px;padding:6px 0}
+.rec{padding:6px 10px;border-bottom:1px dashed rgba(60,60,60,.55);display:flex;gap:8px;align-items:flex-start}
+.rec .body{flex:1;word-break:break-word}
+.rec .id{color:var(--yellow);font-size:10px}
+.hint{font-size:11px;color:var(--dim);margin-top:6px}
+#msg{font-size:12px;margin-top:8px;min-height:18px}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SARA <span>e-storage</span></div>
+  <button class="btn" onclick="location.href='/hub'">← hub</button>
+  <button class="btn green" onclick="loadOverview()">refresh</button>
+  <button class="btn pink" onclick="newFile()">+ file</button>
+  <button class="btn" onclick="newFolder()">+ folder</button>
+  <button class="btn warn" onclick="loadRecords()">JSON data</button>
+  <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+<div class="wrap">
+  <section class="card full">
+    <h2>E:\whoisthis_db\storage · drive E:</h2>
+    <div class="body">
+      <div class="statrow" id="stats"></div>
+      <div class="meta" id="driveMeta" style="margin-top:12px"></div>
+      <div class="hint">อัพเดชผ่าน local server · ไฟล์อยู่บนไดร์ E: · max 2MB/ไฟล์ · path sandbox = storage/</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Browse · list</h2>
+    <div class="body">
+      <div class="row">
+        <input id="pathIn" type="text" placeholder="path (เช่น docs หรือ ว่าง = root)" value="">
+        <button class="btn green" onclick="listPath()">list</button>
+        <button class="btn" onclick="goUp()">up</button>
+      </div>
+      <div id="list">…</div>
+      <div class="hint">คลิกโฟลเดอร์เข้า · คลิกไฟล์เปิดใน editor</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Editor · update file</h2>
+    <div class="body">
+      <div class="row">
+        <input id="filePath" type="text" placeholder="file path เช่น notes.txt หรือ docs/todo.md">
+        <button class="btn green" onclick="loadFile()">open</button>
+        <button class="btn pink" onclick="saveFile(false)">save</button>
+        <button class="btn" onclick="saveFile(true)">append</button>
+        <button class="btn warn" onclick="delFile()">delete</button>
+      </div>
+      <textarea id="editor" placeholder="พิมพ์เนื้อหาแล้วกด save → เขียนลง E:\whoisthis_db\storage\..."></textarea>
+      <div id="msg"></div>
+    </div>
+  </section>
+
+  <section class="card full">
+    <h2>JSON records · data.json (upsert/push)</h2>
+    <div class="body">
+      <div class="row">
+        <input id="recKey" type="text" placeholder="id (ว่าง = insertใหม่)" style="width:140px">
+        <input id="recVal" type="text" placeholder='{"title":"...","note":"..."} หรือ ข้อความ plain' style="flex:1;min-width:200px">
+        <button class="btn green" onclick="recUpsert()">upsert</button>
+        <button class="btn pink" onclick="recPush()">push</button>
+        <button class="btn" onclick="loadRecords()">reload</button>
+        <button class="btn warn" onclick="recClear()">clear</button>
+      </div>
+      <div id="records">…</div>
+      <div class="hint">เก็บที่ storage/data.json + mirror E:\whoisthis_db\data.json</div>
+    </div>
+  </section>
+
+  <section class="card full">
+    <h2>E:\whoisthis_db (top-level · read-only)</h2>
+    <div class="body"><div id="dbTop" class="hint">…</div></div>
+  </section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) localStorage.setItem('hubToken', q);
+})();
+const TOKEN = localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('toolsToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){ return p + (TOKEN ? (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN) : ''); }
+function esc(s){ return String(s==null?'':s).replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
+function fmtSize(n){
+  if (n == null) return '-';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n/1024).toFixed(1) + ' KB';
+  return (n/1048576).toFixed(2) + ' MB';
+}
+function msg(t, cls){ $('msg').textContent = t || ''; $('msg').className = cls || ''; }
+
+async function api(method, path, body){
+  const opt = { method, headers:{ 'Content-Type':'application/json' } };
+  if (body != null) opt.body = JSON.stringify(body);
+  const r = await fetch(apiUrl(path), opt);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+  return d;
+}
+
+async function loadOverview(){
+  $('status').textContent = '● loading…';
+  try{
+    const d = await api('GET', '/api/estore');
+    $('stats').innerHTML = [
+      [d.counts.files, 'files'],
+      [d.counts.dirs, 'dirs'],
+      [d.total_kb + ' KB', 'total size'],
+      [d.drive.free_gb != null ? d.drive.free_gb + ' GB' : '-', 'E: free'],
+      [d.drive.free_pct != null ? d.drive.free_pct + '%' : '-', 'free %']
+    ].map(x => '<div class="stat"><div class="n">' + esc(x[0]) + '</div><div class="l">' + esc(x[1]) + '</div></div>').join('');
+    $('driveMeta').innerHTML = [
+      ['root', d.root],
+      ['db_root', d.db_root],
+      ['drive', (d.drive.drive || 'E:') + ' · size ' + (d.drive.size_gb != null ? d.drive.size_gb + ' GB' : '-') + ' · used ' + (d.drive.used_gb != null ? d.drive.used_gb + ' GB' : '-')],
+      ['updated', (d.dual_time && d.dual_time.utc_plus_7) || '-']
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="cy">' + esc(r[1]) + '</span>').join('');
+    $('dbTop').innerHTML = (d.db_top || []).map(x =>
+      '<div class="ent ' + (x.type==='dir'?'dir':'file') + '"><span class="n">' + esc(x.name) + '</span><span class="s">' + esc(x.type) + ' · ' + fmtSize(x.size) + '</span></div>'
+    ).join('') || '(empty)';
+    await listPath($('pathIn').value.trim());
+    $('status').textContent = '● ok · ' + d.counts.files + ' files';
+  }catch(e){
+    $('status').textContent = '● ' + e.message;
+    msg(e.message, 'bad');
+  }
+}
+
+async function listPath(rel){
+  try{
+    const d = await api('GET', '/api/estore/list?path=' + encodeURIComponent(rel || ''));
+    $('pathIn').value = d.path || '';
+    $('list').innerHTML = (d.entries || []).map(e =>
+      '<div class="ent ' + e.type + '" onclick="onEntry(\'' + esc(e.path).replace(/'/g,'\\\'') + '\',\'' + e.type + '\')">' +
+        '<span class="n">' + (e.type==='dir' ? '📁 ' : '📄 ') + esc(e.name) + '</span>' +
+        '<span class="s">' + (e.type==='dir' ? 'dir' : fmtSize(e.size)) + '</span>' +
+      '</div>'
+    ).join('') || '<div class="ent"><span class="n dim">(ว่าง)</span></div>';
+    msg('list ' + (d.path || 'root') + ' · ' + ((d.entries||[]).length) + ' items', 'ok');
+  }catch(e){ msg(e.message, 'bad'); }
+}
+
+function onEntry(p, type){
+  if (type === 'dir'){ $('pathIn').value = p; listPath(p); return; }
+  $('filePath').value = p;
+  loadFile();
+}
+
+function goUp(){
+  const p = ($('pathIn').value || '').replace(/\\/g,'/').replace(/\/+$/,'');
+  if (!p) return;
+  const i = p.lastIndexOf('/');
+  $('pathIn').value = i >= 0 ? p.slice(0, i) : '';
+  listPath($('pathIn').value);
+}
+
+async function loadFile(){
+  const p = $('filePath').value.trim();
+  if (!p){ msg('ใส่ path ก่อน', 'warn'); return; }
+  try{
+    const d = await api('GET', '/api/estore/read?path=' + encodeURIComponent(p));
+    $('editor').value = d.content;
+    msg('opened ' + d.path + ' · ' + fmtSize(d.size), 'ok');
+    const dir = d.path.includes('/') ? d.path.slice(0, d.path.lastIndexOf('/')) : '';
+    $('pathIn').value = dir;
+    listPath(dir);
+  }catch(e){ msg(e.message, 'bad'); }
+}
+
+async function saveFile(append){
+  const p = $('filePath').value.trim();
+  if (!p){ msg('ใส่ path ก่อน', 'warn'); return; }
+  try{
+    const d = await api('POST', '/api/estore/write', { path: p, content: $('editor').value, append: !!append });
+    msg((append ? 'appended ' : 'saved ') + d.path + ' · ' + fmtSize(d.size), 'ok');
+    $('status').textContent = '● wrote ' + d.path;
+    loadOverview();
+  }catch(e){ msg(e.message, 'bad'); }
+}
+
+async function delFile(){
+  const p = $('filePath').value.trim();
+  if (!p) return;
+  if (!confirm('ลบ ' + p + ' ?')) return;
+  try{
+    await api('DELETE', '/api/estore?path=' + encodeURIComponent(p));
+    msg('deleted ' + p, 'ok');
+    $('editor').value = '';
+    loadOverview();
+  }catch(e){ msg(e.message, 'bad'); }
+}
+
+async function newFile(){
+  const p = prompt('path ไฟล์ใหม่ (เช่น notes.txt หรือ docs/a.md):', 'notes.txt');
+  if (!p) return;
+  try{
+    await api('POST', '/api/estore/write', { path: p, content: '' });
+    $('filePath').value = p;
+    $('editor').value = '';
+    msg('created ' + p, 'ok');
+    loadOverview();
+  }catch(e){ msg(e.message, 'bad'); }
+}
+
+async function newFolder(){
+  const p = prompt('path โฟลเดอร์ใหม่ (เช่น docs/new):', 'docs/new');
+  if (!p) return;
+  try{
+    await api('POST', '/api/estore/mkdir', { path: p });
+    msg('mkdir ' + p, 'ok');
+    loadOverview();
+  }catch(e){ msg(e.message, 'bad'); }
+}
+
+async function loadRecords(){
+  try{
+    const d = await api('GET', '/api/estore/data');
+    $('records').innerHTML = (d.records || []).map(r => {
+      let body = '';
+      try { body = typeof r === 'object' ? JSON.stringify(r) : String(r); }
+      catch(e){ body = String(r); }
+      return '<div class="rec"><div class="body"><div class="id">' + esc(r.id || '?') + '</div>' + esc(body.slice(0, 400)) + '</div>' +
+        '<button class="btn warn" onclick="recDelete(\'' + esc(r.id||'').replace(/'/g,'') + '\')">x</button></div>';
+    }).join('') || '<div class="rec"><div class="body dim">(no records)</div></div>';
+    msg('records=' + d.count, 'ok');
+  }catch(e){ msg(e.message, 'bad'); }
+}
+
+function parseRecVal(){
+  const raw = $('recVal').value.trim();
+  if (!raw) throw new Error('value ว่าง');
+  try { return JSON.parse(raw); } catch(e) { return { text: raw }; }
+}
+
+async function recUpsert(){
+  try{
+    const rec = parseRecVal();
+    const id = $('recKey').value.trim();
+    await api('POST', '/api/estore/data', { op: 'upsert', id: id || undefined, record: rec });
+    $('recVal').value = '';
+    loadRecords();
+  }catch(e){ msg(e.message, 'bad'); }
+}
+async function recPush(){
+  try{
+    const rec = parseRecVal();
+    await api('POST', '/api/estore/data', { op: 'push', record: rec });
+    $('recVal').value = '';
+    loadRecords();
+  }catch(e){ msg(e.message, 'bad'); }
+}
+async function recDelete(id){
+  try{
+    await api('POST', '/api/estore/data', { op: 'delete', id });
+    loadRecords();
+  }catch(e){ msg(e.message, 'bad'); }
+}
+async function recClear(){
+  if (!confirm('clear all records?')) return;
+  try{
+    await api('POST', '/api/estore/data', { op: 'clear' });
+    loadRecords();
+  }catch(e){ msg(e.message, 'bad'); }
+}
+
+loadOverview();
+loadRecords();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.722Z  |  warped 2026-10-05T15:03:22.126Z (+00:00:00.404)  |  5.0x  |  saved 0.404s  |  real 00:00:00.101  |  modelled 00:00:00.505  |  timesession: saved by the session that wrote it -->

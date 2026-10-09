@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local · เครื่องและเฟรมแวร์</title>
+<style>
+:root{
+  --bg:#0b0d12; --panel:#12151c; --panel-2:#171b24; --line:#242a36; --line-hot:#2e3644;
+  --ink:#e6e9f0; --faint:#8b93a5; --dim:#c2c8d4;
+  --accent:#7aa2ff; --accent-2:#ffb454; --good:#5fd98a; --hot:#ff7a9c; --warm:#ffc46b;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.6 "Chakra Petch","Leelawadee UI","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 22px 70px}
+h1{font-size:23px;margin:0 0 4px;letter-spacing:.2px}
+h2{font-size:15.5px;margin:0 0 10px;letter-spacing:.2px}
+nav{margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--faint)}
+nav a{margin-left:16px;font-size:13.5px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.sub{color:var(--faint);margin:0 0 20px;font-size:13.5px}
+.zone{margin:0 0 22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.note{margin:0 0 9px;color:var(--faint);font-size:12.5px}
+.spacer{flex:1}
+.st{font:600 11.5px/1 var(--mono);padding:4px 8px;border-radius:6px;background:var(--panel-2);
+  border:1px solid var(--line-hot);color:var(--dim);white-space:nowrap}
+.st.ok{color:var(--good);border-color:rgba(95,217,138,.35)}
+.st.warn{color:var(--warm);border-color:rgba(255,196,107,.4)}
+.st.bad{color:var(--hot);border-color:rgba(255,122,156,.4)}
+.st.info{color:var(--accent-2);border-color:rgba(255,180,84,.35)}
+/* The raw block is the point of the page, so it is monospace, pre-wrapped and never
+   reflowed: a value that has been re-flowed by the browser is a value you cannot grep. */
+.raw{font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;
+  padding:16px;max-height:520px;overflow:auto;color:var(--dim);background:#0d1016;margin:0}
+pre.out{font:12.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-word;color:var(--dim);
+  margin:0;padding:14px 16px;max-height:340px;overflow:auto;background:#0d1016}
+pre.out.err{color:var(--hot)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--faint);font-weight:600;font-size:12.5px}
+tr:last-child td{border-bottom:0}
+td.mono{font-family:var(--mono);font-size:12.5px}
+.bar{height:4px;border-radius:3px;background:var(--panel-2);overflow:hidden;margin-top:5px;min-width:70px}
+.bar i{display:block;height:100%;background:var(--accent)}
+button{background:var(--panel-2);color:var(--ink);border:1px solid var(--line-hot);
+  border-radius:8px;padding:7px 13px;font:inherit;font-size:13px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button.go{border-color:rgba(255,196,107,.45);color:var(--warm)}
+input{background:var(--panel-2);color:var(--ink);border:1px solid var(--line-hot);
+  border-radius:8px;padding:7px 11px;font:inherit;font-size:13px}
+input:focus{outline:none;border-color:var(--accent)}
+.banner{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 22px;background:var(--panel)}
+.banner.ok{border-color:rgba(95,217,138,.4)}
+.banner.warn{border-color:rgba(255,196,107,.45)}
+.banner h2{margin:0 0 4px}
+.banner p{margin:0;color:var(--faint);font-size:13.5px}
+.kv{display:grid;grid-template-columns:minmax(180px,230px) 1fr;gap:6px 18px;font-size:13.5px;padding:14px 16px}
+.kv b{font-weight:600}
+.kv code{font:12.5px/1.5 var(--mono);color:var(--dim);word-break:break-all}
+@media (max-width:640px){
+  .kv{grid-template-columns:1fr}
+  th,td{padding:9px 11px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Local · เครื่องและเฟรมแวร์</h1>
+<p class="sub">ค่าดิบทั้งหมดของเครื่องนี้ และส่วนที่อัปเดตได้ — ไม่มีตัวเลขไหนถูกเลือกมาแสดง เพราะถ้าไม่เลือกก็เท่ากับไม่มี</p>
+
+<nav>
+  <a href="/ops">Ops</a><a href="/airflow-board">Airflow Board</a><a href="/control">Airflow Control</a>
+  <a href="/local">Local</a><a href="/api-docs">API</a><a href="/">หน้าแรก</a>
+</nav>
+
+<div id="banner" class="banner"><h2 id="banner-title">กำลังตรวจ…</h2><p id="banner-text"></p></div>
+
+<section class="zone">
+  <h2>ค่าดิบ — <a href="/api/local/raw" target="_blank" rel="noopener">/api/local/raw</a></h2>
+  <p class="note">text/plain ทั้งก้อน คัดลอกไปใช้ต่อได้ทันที ไม่มี JSON มาห่อ</p>
+  <div class="card">
+    <pre class="raw" id="raw">กำลังโหลด…</pre>
+  </div>
+  <div class="row">
+    <button id="btn-raw">ดึงค่าดิบใหม่</button>
+    <button id="btn-copy">คัดลอกทั้งหมด</button>
+    <span class="spacer"></span>
+    <span class="note" id="raw-meta"></span>
+  </div>
+</section>
+
+<section class="zone">
+  <h2>เฟรมแวร์ — อัปเดตอะไรได้</h2>
+  <p class="note" id="fw-meta">กำลังถาม winget…</p>
+  <div class="card">
+    <table>
+      <thead><tr><th>ส่วน</th><th>ตอนนี้</th><th>จะเป็น</th><th>สถานะ</th><th></th></tr></thead>
+      <tbody id="fw"></tbody>
+    </table>
+  </div>
+  <div class="row">
+    <button id="btn-check">เช็คอัปเดตใหม่</button>
+    <span class="spacer"></span>
+    <span class="note">อัปเดตอัตโนมัติเฉพาะรายการที่ติดตั้งเองได้ ส่วนที่ต้องใช้สิทธิ์ผู้ดูแลจะขึ้นว่า “ทำเอง”</span>
+  </div>
+  <div id="fw-out" class="card" style="margin-top:10px;display:none"><pre class="out" id="fw-out-text"></pre></div>
+</section>
+
+<section class="zone">
+  <h2>รายการที่รออยู่นอกสแต็กนี้</h2>
+  <p class="note">ของที่ติดตั้งไว้ในเครื่องแต่ไม่ใช่ของ local stack — แสดงไว้เพื่อไม่ให้หายไปจากสายตา</p>
+  <div class="card">
+    <table>
+      <thead><tr><th>ชื่อ</th><th>id</th><th>ตอนนี้</th><th>จะเป็น</th></tr></thead>
+      <tbody id="other"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="zone">
+  <h2>PowerShell ที่ติดตั้ง</h2>
+  <p class="note">เครื่องนี้มีสามตัว ตัวที่ใช้จริงคือ MSI — ตัว Store ยังอยู่แต่ไม่ถูกเรียก เพราะตัวมันแขวงและถูกระบบปิดได้ ซึ่งเป็นที่มาของ session ที่ค้าง</p>
+  <div class="card"><div class="kv" id="pwsh"></div></div>
+</section>
+
+</div>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+function rawText() { return $('raw').textContent; }
+
+function showOut(text, isErr) {
+    var box = $('fw-out'), pre = $('fw-out-text');
+    box.style.display = 'block';
+    pre.className = 'out' + (isErr ? ' err' : '');
+    pre.textContent = text;
+}
+
+/* ---- raw values ---- */
+
+function loadRaw() {
+    $('raw').textContent = 'กำลังโหลด…';
+    return fetch('/api/local/raw', { credentials: 'same-origin' })
+        .then(function (r) { return r.text(); })
+        .then(function (t) {
+            $('raw').textContent = t;
+            var lines = t.split('\n').filter(function (l) { return l.indexOf(' = ') !== -1; });
+            var bad = lines.filter(function (l) { return l.indexOf('unreadable') !== -1; });
+            $('raw-meta').textContent = lines.length + ' ค่า · อ่านไม่ได้ ' + bad.length + ' ค่า';
+            $('banner').className = 'banner ' + (bad.length ? 'warn' : 'ok');
+            $('banner-title').textContent = bad.length
+                ? 'อ่านได้ ' + (lines.length - bad.length) + ' จาก ' + lines.length + ' ค่า'
+                : 'อ่านได้ครบทั้ง ' + lines.length + ' ค่า';
+            $('banner-text').textContent = bad.length
+                ? 'ค่าที่อ่านไม่ได้: ' + bad.map(function (l) { return l.split(' = ')[0]; }).join(', ')
+                : 'ทุกค่ามาจากคำสั่งจริง ถ้าค่าไหนผิดปกติจะเห็นตรงนั้นเลย';
+            paintPwsh(t);
+        })
+        .catch(function (e) { $('raw').textContent = 'โหลดไม่สำเร็จ: ' + e.message; });
+}
+
+function paintPwsh(text) {
+    var want = ['pwsh.active', 'pwsh.msi.version', 'pwsh.store.version', 'pwsh.legacy.version', 'pwsh.tasks', 'pwsh.hung'];
+    var found = {};
+    String(text).split('\n').forEach(function (l) {
+        var i = l.indexOf(' = ');
+        if (i === -1) return;
+        var k = l.slice(0, i).trim();
+        if (want.indexOf(k) !== -1) found[k] = l.slice(i + 3);
+    });
+    var host = $('pwsh');
+    host.textContent = '';
+    var label = {
+        'pwsh.active': 'PATH ชี้ไปที่', 'pwsh.msi.version': 'MSI (ตัวที่ใช้)',
+        'pwsh.store.version': 'Store (ไม่ได้ใช้)', 'pwsh.legacy.version': 'Windows 5.1',
+        'pwsh.tasks': 'task ใช้', 'pwsh.hung': 'session ที่ค้าง'
+    };
+    want.forEach(function (k) {
+        var row = document.createElement('b');
+        row.textContent = label[k];
+        var val = document.createElement('code');
+        var v = found[k] || 'ไม่พบค่า';
+        val.textContent = v;
+        if (k === 'pwsh.active' && v.indexOf('Program Files') === -1 && v !== 'ไม่พบค่า') {
+            val.style.color = 'var(--hot)';
+        }
+        host.appendChild(row);
+        host.appendChild(val);
+    });
+}
+
+/* ---- firmware ---- */
+
+var FW_STATE = { ready: ['พร้อมอัปเดต', 'ok'], manual: ['ต้องทำเอง', 'warn'], current: ['เป็นเวอร์ชันล่าสุด', 'info'] };
+
+function renderFirmware(d) {
+    $('fw-meta').textContent = d.pendingCount
+        ? 'winget เจอ ' + d.pendingCount + ' รายการที่รออัปเดต ในสแต็กนี้ ' +
+          d.components.filter(function (c) { return c.state !== 'current'; }).length + ' รายการ'
+        : 'winget ไม่พบรายการที่รออัปเดต';
+    var tb = $('fw');
+    tb.textContent = '';
+    d.components.forEach(function (c) {
+        var s = FW_STATE[c.state] || FW_STATE.current;
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td><b>' + esc(c.label) + '</b><div class="note" style="margin:3px 0 0">' + esc(c.note) + '</div></td>' +
+            '<td class="mono">' + esc(c.current) + '</td>' +
+            '<td class="mono">' + (c.available ? esc(c.from) + ' → ' + esc(c.available) : '—') + '</td>' +
+            '<td><span class="st ' + s[1] + '">' + s[0] + '</span></td>' +
+            '<td style="text-align:right"></td>';
+        var td = tr.lastChild;
+        if (c.applies) {
+            var b = document.createElement('button');
+            b.className = c.state === 'ready' ? 'go' : '';
+            b.textContent = c.state === 'ready' ? 'อัปเดต' : 'ตรวจอีกครั้ง';
+            b.disabled = c.state !== 'ready';
+            b.addEventListener('click', function () { apply(c, b); });
+            td.appendChild(b);
+        } else {
+            var n = document.createElement('span');
+            n.className = 'note';
+            n.textContent = 'รายงานอย่างเดียว';
+            td.appendChild(n);
+        }
+        tb.appendChild(tr);
+    });
+
+    var ob = $('other');
+    ob.textContent = '';
+    if (!d.other.length) {
+        ob.innerHTML = '<tr><td colspan="4" class="note" style="padding:12px 16px">ไม่มีรายการอื่นที่รออัปเดต</td></tr>';
+    }
+    d.other.forEach(function (r) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + esc(r.name) + '</td><td class="mono">' + esc(r.id) + '</td>' +
+            '<td class="mono">' + esc(r.version) + '</td><td class="mono">' + esc(r.available) + '</td>';
+        ob.appendChild(tr);
+    });
+}
+
+function loadFirmware() {
+    $('fw-meta').textContent = 'กำลังถาม winget… อาจใช้เวลาสักครู่';
+    return fetch('/api/local/firmware', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d.ok) renderFirmware(d); else { $('fw-meta').textContent = 'ถามไม่สำเร็จ: ' + (d.error || ''); } })
+        .catch(function (e) { $('fw-meta').textContent = 'ถามไม่สำเร็จ: ' + e.message; });
+}
+
+function apply(c, btn) {
+    btn.disabled = true;
+    btn.textContent = 'กำลังอัปเดต…';
+    showOut('กำลังอัปเดต ' + c.label + ' ผ่าน winget… อาจใช้เวลาหลายนาที และอาจขึ้นขอสิทธิ์ผู้ดูแลระบบ', false);
+    fetch('/api/local/firmware/apply', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: c.id })
+    }).then(function (res) { return res.json().then(function (j) { return { status: res.status, j: j }; }); })
+        .then(function (x) {
+            var j = x.j || {};
+            showOut(
+                (j.ok ? 'อัปเดต ' + j.label + ' สำเร็จ' : 'อัปเดต ' + (j.label || c.label) + ' ไม่สำเร็จ (exit ' + (j.exitCode || x.status) + ')') +
+                '\nใช้เวลา ' + Math.round((j.ms || 0) / 1000) + ' วินาที' +
+                (j.output ? '\n\n' + j.output : '') + (j.note ? '\n\n' + j.note : '') +
+                (j.error ? '\n\n' + j.error : ''),
+                !j.ok
+            );
+            btn.textContent = 'ตรวจอีกครั้ง';
+            btn.className = '';
+            return loadFirmware();
+        })
+        .catch(function (e) {
+            showOut('เรียกไม่สำเร็จ: ' + e.message, true);
+            btn.disabled = false;
+            btn.textContent = 'ลองอีกครั้ง';
+        });
+}
+
+$('btn-raw').addEventListener('click', loadRaw);
+$('btn-check').addEventListener('click', loadFirmware);
+$('btn-copy').addEventListener('click', function () {
+    var t = rawText();
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(t).then(function () {
+            this.textContent = 'คัดลอกแล้ว';
+            var b = this; setTimeout(function () { b.textContent = 'คัดลอกทั้งหมด'; }, 1500);
+        }.bind(this), function () { this.textContent = 'คัดลอกไม่ได้'; }.bind(this));
+    } else {
+        this.textContent = 'ใช้ Ctrl+A / Ctrl+C เอง';
+    }
+});
+
+loadRaw();
+loadFirmware();
+</script>
+</body>
+</html>

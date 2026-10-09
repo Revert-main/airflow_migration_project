@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAIL — Sara Local</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--user:#264f78}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim);letter-spacing:.3px}
+#toolbar .title span{color:var(--green);font-weight:400}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.7}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green)}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow)}
+.btn.danger:hover{color:var(--red);border-color:var(--red)}
+.hidden{display:none!important}
+.center{min-height:calc(100vh - 42px);display:flex;align-items:center;justify-content:center;padding:24px}
+.auth{width:min(420px,100%);background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:22px}
+.auth h1{font-size:16px;color:var(--green);font-weight:600;margin-bottom:4px}
+.auth .sub{font-size:12px;color:var(--dim);margin-bottom:16px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;background:transparent;border:1px solid var(--border);color:var(--dim);padding:7px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit}
+.tabs button.on{color:var(--green);border-color:var(--green)}
+label{display:block;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;margin:10px 0 4px}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:4px;font-size:13px;font-family:inherit;outline:none}
+input:focus,textarea:focus{border-color:#007acc}
+textarea{min-height:100px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:14px}
+.row .btn{flex:1;padding:9px;font-size:13px}
+.msg{margin-top:10px;font-size:12px;min-height:1.2em}
+.msg.ok{color:var(--green)}.msg.err{color:var(--red)}
+.app{display:none;grid-template-columns:200px 280px 1fr;gap:0;min-height:calc(100vh - 42px)}
+.app.on{display:grid}
+nav{background:var(--side);border-right:1px solid var(--border);padding:12px 10px}
+nav .who{font-size:12px;color:var(--green);word-break:break-all;margin-bottom:12px;padding:8px;background:var(--panel);border:1px solid var(--border);border-radius:4px}
+nav button{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:var(--dim);padding:8px 10px;font-size:13px;cursor:pointer;border-radius:4px;font-family:inherit;margin-bottom:4px}
+nav button:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+nav button.on{color:var(--green);border-color:var(--green)}
+nav .badge{float:right;background:var(--side);border:1px solid var(--border);border-radius:8px;padding:0 6px;font-size:10px;color:var(--yellow)}
+.list{border-right:1px solid var(--border);overflow-y:auto;max-height:calc(100vh - 42px);background:var(--panel)}
+.list .head{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);padding:10px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+.item{padding:10px 12px;border-bottom:1px dashed var(--border);cursor:pointer}
+.item:hover{background:#2a2d2e}
+.item.on{background:#264f78}
+.item .peer{font-size:12px;color:var(--text);font-weight:600}
+.item.unread .peer{color:var(--green)}
+.item .sub{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .t{font-size:10px;color:var(--dim);opacity:.75;margin-top:2px}
+.read{overflow-y:auto;padding:18px;max-height:calc(100vh - 42px)}
+.read .meta{font-size:12px;color:var(--dim);border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;line-height:1.6}
+.read .meta b{color:var(--green);font-weight:500}
+.read h2{font-size:16px;margin-bottom:12px;font-weight:600}
+.read .body{font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.empty{padding:28px;color:var(--dim);font-size:13px;text-align:center}
+.composer{padding:16px;overflow-y:auto;max-height:calc(100vh - 42px)}
+.composer h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:8px}
+#fileInput{display:none}
+.attBar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:0}
+.attBar:empty{display:none}
+.pchip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:4px 8px;font-size:11px;max-width:240px;color:var(--text)}
+.pchip img{width:28px;height:28px;object-fit:cover;border-radius:4px;flex:0 0 auto}
+.pchip .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchip button{border:none;background:transparent;color:var(--red);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+.pchip button:hover{color:var(--red)}
+.attRow{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap}
+.attRow .hint{font-size:11px;color:var(--dim)}
+.readAtt{margin-top:14px;display:none;flex-direction:column;gap:8px}
+.readAtt.on{display:flex}
+.readAtt img{max-width:100%;max-height:280px;object-fit:contain;border-radius:6px;border:1px solid var(--border);background:var(--side)}
+.readAtt video{max-width:100%;max-height:320px;border-radius:6px;background:#000;border:1px solid var(--border)}
+.attLink{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--text);text-decoration:none}
+.attLink:hover{border-color:var(--green);color:var(--green)}
+.attLink .sz{opacity:.6;font-size:11px;margin-left:auto}
+@media(max-width:900px){.app.on{grid-template-columns:1fr}nav{display:flex;gap:6px;flex-wrap:wrap}.list{max-height:240px;border-right:0;border-bottom:1px solid var(--border)}}
+/* public mail gateway status strip */
+#gwBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:7px 12px;background:#151a22;border-bottom:1px solid var(--border);font-size:11px;color:var(--dim)}
+#gwBar .lbl{font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--text)}
+#gwBar .g{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#gwBar .g.ok{color:var(--green)}
+#gwBar .g.warn{color:var(--yellow)}
+#gwBar .g.bad{color:var(--red)}
+#gwBar .btn{font-size:10px;padding:3px 8px}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SARA <span>mail</span></div>
+  <button class="btn" data-i="home" onclick="location.href='/hub'">← hub</button>
+  <button class="btn" data-i="msg" onclick="showCompose()">compose</button>
+  <button class="btn hidden" id="btnCompose" onclick="showCompose()">compose</button>
+  <button class="btn" data-i="unlock" onclick="logout()">logout</button>
+  <button class="btn hidden" id="btnLogout" onclick="logout()">logout</button>
+  <button class="btn" data-i="book" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+
+<div id="gwBar">
+  <span class="lbl">mail gateway</span>
+  <span class="g" id="gwOut">outbound …</span>
+  <span class="g" id="gwIn">inbound …</span>
+  <span class="g" id="gwIp">public ip …</span>
+  <span class="g warn" id="gwNote">inbound reachable only inside LAN — no DNS for portal.sara.com / mail.sara.com yet, ISP blocks TCP 25</span>
+  <button class="btn" onclick="loadGw(true)">refresh</button>
+</div>
+
+<div class="center" id="gate">
+  <div class="auth">
+    <h1>sign in</h1>
+    <div class="sub" id="loginSub">email + password · สร้างบัญชี @sara.com · no phone verification</div>
+    <div class="tabs">
+      <button id="tabLogin" class="on" onclick="setTab('login')">sign in</button>
+      <button id="tabCreate" onclick="setTab('create')">create @sara.com</button>
+    </div>
+    <div id="formLogin">
+      <label>email</label>
+      <input id="liEmail" placeholder="you@sara.com or you" autocomplete="username">
+      <label>password</label>
+      <input id="liPass" type="password" placeholder="••••••••" autocomplete="current-password">
+      <div class="row"><button class="btn green" onclick="doLogin()">sign in</button></div>
+      <div class="sub" style="margin-top:10px;font-size:11px;color:var(--dim)">
+        ยังไม่มีบัญชี? → <a href="#" id="createLink" onclick="setTab('create');return false" style="color:var(--green)">create @sara.com</a>
+        · free · entire system free
+      </div>
+    </div>
+    <div id="formCreate" class="hidden">
+      <div class="sub" id="createSub" style="margin-bottom:8px;color:var(--green);font-size:13px">สร้าง email @sara.com + ID Chat</div>
+      <label>local name <span id="crDomain" style="color:var(--dim);text-transform:none">@sara.com</span></label>
+      <input id="crLocal" placeholder="sobek" autocomplete="username" spellcheck="false">
+      <div class="sub" id="crPreview" style="margin:4px 0 0;font-size:12px;color:var(--cyan)">name@sara.com</div>
+      <label>password</label>
+      <input id="crPass" type="password" placeholder="min 4 chars" autocomplete="new-password">
+      <label>display name</label>
+      <input id="crDisplay" placeholder="Sobek S." autocomplete="nickname">
+      <label>full name (ชื่อ-สกุล)</label>
+      <input id="crFull" placeholder="สมชาย ใจดี" autocomplete="name">
+      <label>ID chat @handle</label>
+      <input id="crHandle" placeholder="sobek (ว่าง = ใช้ local name)" spellcheck="false">
+      <label>phone (optional)</label>
+      <input id="crPhone" placeholder="08x-xxx-xxxx" autocomplete="tel">
+      <label>bio (optional)</label>
+      <input id="crBio" placeholder="ชอบเรียนวิทย์ / อยู่ ม.4">
+      <label>age (optional)</label>
+      <input id="crAge" placeholder="14" inputmode="numeric">
+      <label>school (optional)</label>
+      <input id="crSchool" placeholder="โรงเรียน…" autocomplete="organization">
+      <div class="row" style="margin-top:14px;gap:8px;flex-wrap:wrap">
+        <button class="btn green" id="btnDoCreate" onclick="doCreateAccount()" style="flex:1;min-width:140px;padding:11px">Create account</button>
+        <button class="btn" onclick="setTab('login')">← sign in</button>
+      </div>
+      <div class="msg" id="authMsgCreate"></div>
+      <div class="sub" style="margin-top:8px;font-size:11px;color:var(--dim);line-height:1.45">
+        ได้ทั้ง <b style="color:var(--green)">id + email</b> + ID Chat handle · ประวัติเก็บที่
+        <code style="color:var(--cyan)">E:\whoisthis_db\portal\</code>
+      </div>
+      <div id="createHistBox" style="margin-top:10px;font-size:11px;color:var(--dim);max-height:120px;overflow:auto;border-top:1px dashed var(--border);padding-top:8px">ประวัติสมัคร: …</div>
+      <div class="row" id="afterCreateRow" style="display:none;margin-top:10px">
+        <a class="btn green" id="afterIdchat" href="/idchat" style="text-align:center;text-decoration:none">open ID Chat →</a>
+        <a class="btn" id="afterMail" href="#" style="text-align:center;text-decoration:none">go to inbox</a>
+      </div>
+    </div>
+    <div class="msg" id="authMsg"></div>
+    <div style="margin-top:14px;font-size:11px;color:var(--dim);line-height:1.5" id="acctInfo">…</div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <nav>
+    <div class="who" id="who">—</div>
+    <button id="navInbox" class="on" onclick="loadBox('inbox')">inbox <span class="badge" id="cInbox">0</span></button>
+    <button id="navOutbox" onclick="loadBox('outbox')">outbox <span class="badge" id="cOut">0</span></button>
+    <button id="navDrafts" onclick="loadBox('drafts')">drafts <span class="badge" id="cDraft">0</span></button>
+    <button id="navTrash" onclick="loadBox('trash')">trash <span class="badge" id="cTrash">0</span></button>
+    <button id="navCompose" onclick="showCompose()">compose</button>
+    <button onclick="refreshAll()">refresh</button>
+    <button onclick="logout()">logout</button>
+    <div style="margin-top:10px;font-size:10px;color:var(--dim);word-break:break-all;padding:6px;border-top:1px dashed var(--border)" id="mailStore">E:\\…\\mail.db</div>
+  </nav>
+  <div class="list">
+    <div class="head"><span id="listTitle">inbox</span><span id="listMeta"></span></div>
+    <div id="items"><div class="empty">…</div></div>
+  </div>
+  <div>
+      <div class="read hidden" id="reader">
+      <div class="meta" id="rMeta"></div>
+      <h2 id="rSubj"></h2>
+      <div class="body" id="rBody"></div>
+      <div class="readAtt" id="rAtt"></div>
+      <div class="row" style="max-width:480px;flex-wrap:wrap">
+        <button class="btn" onclick="replyCurrent()">reply</button>
+        <button class="btn danger" id="btnTrashAct" onclick="deleteCurrent()">move to trash</button>
+        <button class="btn warn hidden" id="btnRestore" onclick="restoreCurrent()">restore</button>
+        <button class="btn danger hidden" id="btnPurge" onclick="purgeCurrent()">delete forever</button>
+      </div>
+    </div>
+    <div class="composer hidden" id="composer">
+      <h2>new message</h2>
+      <label>to</label>
+      <input id="cTo" placeholder="friend@sara.com or anyone@gmail.com (public)" autocomplete="off">
+      <div id="toHint" style="font-size:11px;color:var(--dim);margin:-2px 0 8px;line-height:1.5">@sara.com = delivered inside this server · any other address = sent out through the public relay shown in the mail gateway bar</div>
+      <label>subject</label>
+      <input id="cSubj" placeholder="subject" autocomplete="off">
+      <label>body</label>
+      <textarea id="cBody" placeholder="write a message…"></textarea>
+      <div class="attRow">
+        <button class="btn" type="button" onclick="document.getElementById('fileInput').click()">📎 attach file</button>
+        <span class="hint">งาน/เอกสาร · รูป · วิดีโอ (15/80/30MB)</span>
+      </div>
+      <div class="attBar" id="attPending"></div>
+      <input type="file" id="fileInput" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md,.csv,.json,.zip,.rar,.7z">
+      <div class="row" style="max-width:420px">
+        <button class="btn green" onclick="doSend()">send</button>
+        <button class="btn" onclick="doSaveDraft()">save draft</button>
+        <button class="btn" onclick="hideCompose()">cancel</button>
+      </div>
+      <div class="msg" id="sendMsg"></div>
+      <div style="margin-top:16px;font-size:11px;color:var(--dim)" id="dirBox">local accounts: …</div>
+      <div style="margin-top:6px;font-size:11px;color:var(--dim)" id="storeBox">storage: E:\\whoisthis_db\\portal\\mail.db</div>
+    </div>
+    <div class="empty" id="pickHint">select a message or compose</div>
+  </div>
+</div>
+
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let DOMAIN = 'sara.com';
+function applyDomainLabels(){
+  ['loginSub','tabCreate','liEmail','createLink','createSub','crDomain','cTo','toHint'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+      const v = el.getAttribute('placeholder') || '';
+      if (v.includes('@sara.com')) el.setAttribute('placeholder', v.replace(/@sara\.com/g, '@' + DOMAIN));
+    } else {
+      const h = el.innerHTML;
+      if (h.includes('@sara.com')) el.innerHTML = h.replace(/@sara\.com/g, '@' + DOMAIN);
+    }
+  });
+  previewEmail();
+}
+const STORAGE_NOTE = 'E:\\whoisthis_db\\portal\\mail.db';
+(function fillIcons(){
+  document.querySelectorAll('[data-i]').forEach(el => {
+    const k = el.getAttribute('data-i');
+    if (window.ICO && ICO[k]) {
+      const keep = el.innerHTML;
+      el.innerHTML = ICO[k] + keep;
+    }
+  });
+})();
+let session = localStorage.getItem('mailSession') || '';
+let box = 'inbox';
+let cache = { inbox: [], outbox: [], drafts: [], trash: [] };
+let current = null;
+let editingDraftId = 0;
+let tab = 'login';
+let pendingAtt = [];
+
+(function initToken(){
+  const qs = new URLSearchParams(location.search).get('session');
+  if (qs) { session = qs; localStorage.setItem('mailSession', qs); }
+  const qt = new URLSearchParams(location.search).get('token');
+  if (qt) { localStorage.setItem('saraWebToken', qt); localStorage.setItem('hubToken', qt); }
+})();
+
+const WEB_TOKEN = '';
+function apiUrl(p){
+  return p;
+}
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function normEmail(v){
+  let e = String(v||'').trim().toLowerCase();
+  if (e && !e.includes('@')) e = e + '@' + DOMAIN;
+  return e;
+}
+function setStatus(t){ $('status').textContent = t; }
+function fmtBytes(n){ n = Number(n)||0; if (n < 1024) return n + ' B'; if (n < 1048576) return (n/1024).toFixed(1) + ' KB'; return (n/1048576).toFixed(1) + ' MB'; }
+function b64FromFile(file){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+function attKind(f){
+  if (f.type && f.type.startsWith('image/')) return 'image';
+  if (f.type && f.type.startsWith('video/')) return 'video';
+  return 'file';
+}
+function renderPendingAtt(){
+  const box = $('attPending');
+  if (!box) return;
+  if (!pendingAtt.length){ box.innerHTML = ''; return; }
+  box.innerHTML = pendingAtt.map((p, i) => {
+    const thumb = p.kind === 'image' && p.data
+      ? '<img src="' + esc(p.data) + '" alt="">'
+      : '<span style="font-size:16px">' + (p.kind === 'video' ? '📼' : '📄') + '</span>';
+    return '<span class="pchip">' + thumb + '<span class="fname">' + esc(p.name) + '</span><button type="button" onclick="dropPendingAtt(' + i + ')" title="remove">×</button></span>';
+  }).join('');
+}
+function dropPendingAtt(i){ pendingAtt.splice(i, 1); renderPendingAtt(); }
+function attUrl(a){
+  if (!a) return '';
+  const u = a.url || ('/mail/api/att/' + encodeURIComponent(a.stored || a.path || a.name || ''));
+  return u + (u.includes('?') ? '&' : '?') + 'session=' + encodeURIComponent(session);
+}
+function renderAtts(list, hostId){
+  const host = $(hostId);
+  if (!host) return;
+  const atts = Array.isArray(list) ? list : [];
+  if (!atts.length){ host.innerHTML = ''; host.classList.remove('on'); return; }
+  host.classList.add('on');
+  host.innerHTML = atts.map(a => {
+    const url = attUrl(a);
+    const kind = a.kind || 'file';
+    if (kind === 'image') return '<img src="' + esc(url) + '" alt="' + esc(a.name || '') + '">';
+    if (kind === 'video') return '<video controls preload="metadata" src="' + esc(url) + '"></video>';
+    return '<a class="attLink" href="' + esc(url) + '" download="' + esc(a.name || 'file') + '">📄 ' + esc(a.name || 'file') + '<span class="sz">' + fmtBytes(a.bytes) + '</span></a>';
+  }).join('');
+}
+async function uploadPendingAtt(){
+  const out = [];
+  for (const p of pendingAtt){
+    if (p.uploaded || p.stored){
+      out.push({ name: p.name, stored: p.stored, kind: p.kind, mime: p.mime, bytes: p.bytes, url: p.url });
+      continue;
+    }
+    const d = await api('/mail/api/upload', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: p.name, data: p.data, mime: p.mime, kind: p.kind })
+    });
+    if (!d.ok || !d.file) throw new Error(d.error || 'upload fail');
+    out.push(d.file);
+  }
+  pendingAtt = [];
+  renderPendingAtt();
+  return out;
+}
+$('fileInput').addEventListener('change', async (e) => {
+  const files = [...(e.target.files || [])];
+  e.target.value = '';
+  for (const f of files){
+    const kind = attKind(f);
+    const maxMb = kind === 'video' ? 80 : kind === 'image' ? 15 : 30;
+    if (f.size > maxMb * 1024 * 1024){ setStatus('● ' + f.name + ' too large (max ' + maxMb + 'MB)'); continue; }
+    try{
+      const data = await b64FromFile(f);
+      pendingAtt.push({ name: f.name, mime: f.type, data, kind });
+    }catch(err){ setStatus('● read file fail'); }
+  }
+  renderPendingAtt();
+});
+
+async function api(path, opts){
+  opts = opts || {};
+  const headers = Object.assign({}, opts.headers || {});
+  if (session) headers['x-mail-session'] = session;
+  const r = await fetch(apiUrl(path), Object.assign({}, opts, { headers }));
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== '/mail/api/login' && path !== '/mail/api/register'){
+    session = '';
+    localStorage.removeItem('mailSession');
+    showGate();
+    throw new Error(d.error || 'login required');
+  }
+  if (!r.ok) throw new Error(d.error || ('HTTP '+r.status));
+  return d;
+}
+
+function setTab(t){
+  tab = t;
+  $('tabLogin').classList.toggle('on', t==='login');
+  $('tabCreate').classList.toggle('on', t==='create');
+  $('formLogin').classList.toggle('hidden', t!=='login');
+  $('formCreate').classList.toggle('hidden', t!=='create');
+  $('authMsg').textContent = '';
+  $('authMsg').className = 'msg';
+  if ($('authMsgCreate')){ $('authMsgCreate').textContent = ''; $('authMsgCreate').className = 'msg'; }
+  if (t === 'create'){
+    loadCreateHistory();
+    $('crLocal') && $('crLocal').focus();
+  }
+}
+function previewEmail(){
+  const raw = ($('crLocal') && $('crLocal').value || '').trim().toLowerCase().replace(/[^a-z0-9._+-]/g, '');
+  const local = raw || 'name';
+  if ($('crPreview')) $('crPreview').textContent = local + '@' + DOMAIN;
+  if ($('crHandle') && !$('crHandle').dataset.touched){
+    $('crHandle').placeholder = local;
+  }
+}
+$('crLocal') && $('crLocal').addEventListener('input', previewEmail);
+$('crHandle') && $('crHandle').addEventListener('input', function(){ this.dataset.touched = '1'; });
+async function loadCreateHistory(){
+  try{
+    const d = await api('/mail/api/create-history?limit=8');
+    const box = $('createHistBox');
+    if (!box) return;
+    if (!d.items || !d.items.length){ box.textContent = 'ยังไม่มีประวัติสมัคร'; return; }
+    box.innerHTML = '<b style="color:var(--green)">ประวัติสมัครล่าสุด</b><br>' + d.items.map(it =>
+      esc((it.id||'?') + ' · ' + (it.email||'') + (it.handle ? ' · @'+it.handle : '') + ' · ' + (it.status||'') )
+    ).join('<br>');
+  }catch(e){
+    const box = $('createHistBox');
+    if (box) box.textContent = 'ประวัติ: ' + e.message;
+  }
+}
+async function finishLogin(d){
+  session = d.session;
+  localStorage.setItem('mailSession', d.session);
+  $('authMsg').className = 'msg ok';
+  $('authMsg').textContent = 'signed in as ' + d.email;
+  if (d.handle) localStorage.setItem('idchatHandle', d.handle);
+  if (d.id) localStorage.setItem('mailAccountId', String(d.id));
+  showApp(d.email, d.display_name);
+  await refreshAll();
+  await loadDir();
+}
+async function doCreateAccount(){
+  const local = ($('crLocal').value || '').trim().toLowerCase().replace(/[^a-z0-9._+-]/g, '');
+  const email = local ? (local + '@' + DOMAIN) : '';
+  const password = $('crPass').value || '';
+  const display_name = ($('crDisplay').value || '').trim() || local;
+  const full_name = ($('crFull').value || '').trim();
+  const handle = ($('crHandle').value || '').trim() || local;
+  const phone = ($('crPhone').value || '').trim();
+  const bio = ($('crBio').value || '').trim();
+  const age = ($('crAge').value || '').trim();
+  const school = ($('crSchool').value || '').trim();
+  const msg = $('authMsgCreate');
+  if (!local || local.length < 2){ msg.className='msg err'; msg.textContent='local name อย่างน้อย 2 ตัว (a-z 0-9 . _ + -)'; return; }
+  if (password.length < 4){ msg.className='msg err'; msg.textContent='password อย่างน้อย 4 ตัว'; return; }
+  const btn = $('btnDoCreate');
+  btn.disabled = true;
+  msg.className = 'msg';
+  msg.textContent = 'creating ' + email + '…';
+  try{
+    const d = await api('/mail/api/register', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password, display_name, full_name, handle, phone, bio, age, school })
+    });
+    if (d.ok){
+      session = d.session;
+      localStorage.setItem('mailSession', d.session);
+      if (d.handle) localStorage.setItem('idchatHandle', d.handle);
+      if (d.id) localStorage.setItem('mailAccountId', String(d.id));
+      localStorage.setItem('idchatName', display_name);
+      msg.className = 'msg ok';
+      msg.textContent = 'created id=' + d.id + ' · ' + d.email + ' · @' + (d.handle||handle);
+      $('afterCreateRow').style.display = 'flex';
+      if ($('afterIdchat')) $('afterIdchat').href = '/idchat?peer=' + encodeURIComponent(d.handle || handle);
+      if ($('afterMail')) $('afterMail').href = '#inbox';
+      await loadCreateHistory();
+      await finishLogin(d);
+    }
+  }catch(e){
+    msg.className='msg err';
+    msg.textContent=e.message;
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+function showGate(){
+  $('gate').classList.remove('hidden');
+  $('app').classList.remove('on');
+  $('btnCompose').classList.add('hidden');
+  $('btnLogout').classList.add('hidden');
+}
+function showApp(email, name){
+  $('gate').classList.add('hidden');
+  $('app').classList.add('on');
+  $('btnCompose').classList.remove('hidden');
+  $('btnLogout').classList.remove('hidden');
+  $('who').textContent = (name || email) + '\n' + email;
+  $('who').style.whiteSpace = 'pre-line';
+  setStatus('● ' + email);
+}
+
+async function loadGw(force){
+  const out = $('gwOut'), inn = $('gwIn'), ip = $('gwIp');
+  if (!out) return;
+  try{
+    const d = await api('/mail/api/gw/status');
+    const o = d.outbound || {}, i = d.inbound || {};
+    const mode = o.mode || 'auto';
+    const relayTxt = 'relay ' + o.host + ':' + o.port + (o.secure ? ' (SMTPS)' : '');
+    if (mode === 'relay' && !o.ready) {
+      out.className = 'g warn';
+      out.textContent = 'outbound not configured · fill ' + (d.config_path || 'mail_gateway.json');
+    } else if (o.ready && mode === 'auto') {
+      out.className = 'g ok';
+      out.textContent = 'outbound: ' + relayTxt + ' primary · direct port25 fallback · ' + (o.user || '');
+    } else if (o.ready) {
+      out.className = 'g ok';
+      out.textContent = 'outbound: ' + relayTxt + ' · ' + (o.user || '');
+    } else {
+      out.className = 'g ok';
+      out.textContent = 'outbound: direct delivery over port 25, IPv4 first (relay password not set)';
+    }
+    if (i.listening){
+      inn.className = 'g ok';
+      inn.textContent = 'inbound listening :' + i.port + ' · received ' + i.received + ' · relay denied ' + i.rejected;
+    } else {
+      inn.className = 'g bad';
+      inn.textContent = 'inbound offline · ' + (i.error || 'disabled') + (i.enabled ? ' (port ' + i.port + ')' : '');
+    }
+    ip.className = 'g';
+    ip.textContent = 'public ip ' + (d.public_ip || '?') + ' (MX target: ' + (d.local_domains || []).join('/') + ')';
+  }catch(e){
+    out.className = 'g bad';
+    out.textContent = 'gateway status error: ' + e.message;
+  }
+}
+
+async function bootstrap(){
+  try{
+    loadGw();
+    const d = await api('/mail/api/bootstrap');
+    if (d.domain){ DOMAIN = String(d.domain).toLowerCase(); applyDomainLabels(); }
+    $('acctInfo').textContent = d.accounts + ' local account(s) on @' + d.domain + ' · dual-TZ server';
+    if (d.logged_in && session){
+      showApp(d.email, null);
+      await refreshAll();
+      await loadDir();
+    } else if (session){
+      session = '';
+      localStorage.removeItem('mailSession');
+      showGate();
+    } else {
+      showGate();
+    }
+  }catch(e){
+    $('acctInfo').textContent = e.message;
+    showGate();
+    setStatus('● offline');
+  }
+}
+
+async function doLogin(){
+  const email = normEmail($('liEmail').value);
+  const pw = $('liPass').value;
+  const msg = $('authMsg');
+  if (!email || !pw){ msg.className='msg err'; msg.textContent='email + password required'; return; }
+  try{
+    const d = await api('/mail/api/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password: pw })
+    });
+    await finishLogin(d);
+  }catch(e){
+    msg.className='msg err';
+    msg.textContent=e.message;
+  }
+}
+
+async function logout(){
+  try{ await api('/mail/api/logout', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' }); }catch(e){}
+  session = '';
+  localStorage.removeItem('mailSession');
+  $('liPass').value = '';
+  showGate();
+  setStatus('● signed out');
+}
+
+async function loadDir(){
+  try{
+    const d = await api('/mail/api/accounts');
+    $('dirBox').textContent = 'accounts: ' + (d.accounts.map(a => a.email).join(', ') || '(none)');
+    if (d.db && $('storeBox')) $('storeBox').textContent = 'storage: ' + d.db;
+    if (d.db && $('mailStore')) $('mailStore').textContent = d.db;
+  }catch(e){
+    $('dirBox').textContent = 'accounts: ' + e.message;
+    if ($('storeBox')) $('storeBox').textContent = 'storage: ' + STORAGE_NOTE;
+  }
+}
+
+function applyCounts(counts){
+  if (!counts) return;
+  if ($('cInbox')) $('cInbox').textContent = counts.unread ? (counts.unread + '/' + counts.inbox) : String(counts.inbox || 0);
+  if ($('cOut')) $('cOut').textContent = String(counts.outbox || 0);
+  if ($('cDraft')) $('cDraft').textContent = String(counts.drafts || 0);
+  if ($('cTrash')) $('cTrash').textContent = String(counts.trash || 0);
+}
+
+async function loadBox(b){
+  box = b;
+  ['inbox','outbox','drafts','trash'].forEach(k => {
+    const el = $('nav' + k.charAt(0).toUpperCase() + k.slice(1));
+    if (el) el.classList.toggle('on', b === k);
+  });
+  $('listTitle').textContent = b;
+  hideCompose();
+  $('reader').classList.add('hidden');
+  $('pickHint').classList.remove('hidden');
+  try{
+    const d = await api('/mail/api/messages?box=' + b);
+    cache[b] = d.items || [];
+    applyCounts(d.counts);
+    $('listMeta').textContent = cache[b].length + ' msgs';
+    renderList();
+    setStatus('● ' + (d.email||'') + ' · ' + b);
+  }catch(e){
+    $('items').innerHTML = '<div class="empty">'+esc(e.message)+'</div>';
+  }
+}
+
+function renderList(){
+  const rows = cache[box] || [];
+  if (!rows.length){
+    $('items').innerHTML = '<div class="empty">no messages in '+esc(box)+'</div>';
+    return;
+  }
+  $('items').innerHTML = rows.map((m,i) => {
+    let peer = box === 'inbox' ? m.from : m.to;
+    if (box === 'drafts') peer = '→ ' + (m.to || '(no to)');
+    if (box === 'trash') peer = (m.side === 'to' ? 'from ' + m.from : 'to ' + m.to);
+    return '<div class="item'+(box==='inbox' && !m.read ? ' unread':'')+(current && current.id===m.id?' on':'')+'" data-i="'+i+'">'+
+      '<div class="peer">'+esc(peer)+'</div>'+
+      '<div class="sub">'+((m.attachments&&m.attachments.length)?'📎 ':'')+esc(m.subject || (box==='drafts' ? '(draft)' : ''))+'</div>'+
+      '<div class="t">'+esc(m.created_at||'')+'</div>'+
+    '</div>';
+  }).join('');
+  $('items').querySelectorAll('[data-i]').forEach(el => {
+    el.onclick = () => openMsg(rows[+el.dataset.i]);
+  });
+}
+
+function setReaderActions(){
+  const isTrash = box === 'trash';
+  const isDraft = box === 'drafts';
+  if ($('btnTrashAct')) $('btnTrashAct').classList.toggle('hidden', isTrash || isDraft);
+  if ($('btnRestore')) $('btnRestore').classList.toggle('hidden', !isTrash);
+  if ($('btnPurge')) $('btnPurge').classList.toggle('hidden', !isTrash);
+}
+
+async function openMsg(m){
+  if (!m) return;
+  try{
+    if (box === 'drafts'){
+      current = m;
+      editingDraftId = m.id;
+      showCompose(true);
+      $('cTo').value = m.to || '';
+      $('cSubj').value = m.subject || '';
+      $('cBody').value = m.body || '';
+      pendingAtt = (m.attachments || []).map(a => ({
+        name: a.name, kind: a.kind, mime: a.mime, bytes: a.bytes,
+        stored: a.stored, url: a.url, uploaded: true
+      }));
+      renderPendingAtt();
+      $('sendMsg').className = 'msg';
+      $('sendMsg').textContent = 'editing draft #' + m.id;
+      return;
+    }
+    if (m.box === 'inbox' || box === 'inbox'){
+      const d = await api('/mail/api/read', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ id: m.id })
+      });
+      current = d.message;
+      applyCounts(d.counts);
+      const idx = cache.inbox.findIndex(x => x.id === m.id);
+      if (idx >= 0){ cache.inbox[idx].read = true; cache.inbox[idx] = Object.assign(cache.inbox[idx], current); }
+      renderList();
+    } else {
+      current = m;
+    }
+    $('pickHint').classList.add('hidden');
+    $('composer').classList.add('hidden');
+    $('reader').classList.remove('hidden');
+    setReaderActions();
+    $('rMeta').innerHTML = '<b>from</b> '+esc(current.from)+'<br><b>to</b> '+esc(current.to)+'<br><b>date</b> '+esc(current.created_at||'')+
+      (box==='trash' ? '<br><b>trash</b> side='+esc(current.side||'?') : '');
+    $('rSubj').textContent = current.subject || '(no subject)';
+    $('rBody').textContent = current.body || '';
+    renderAtts(current.attachments, 'rAtt');
+  }catch(e){
+    setStatus('● ' + e.message);
+  }
+}
+
+function showCompose(keepAtt){
+  $('reader').classList.add('hidden');
+  $('pickHint').classList.add('hidden');
+  $('composer').classList.remove('hidden');
+  $('sendMsg').textContent = '';
+  if (box !== 'compose') editingDraftId = 0;
+  if (!keepAtt){ pendingAtt = []; renderPendingAtt(); }
+  if ($('storeBox')) $('storeBox').textContent = 'storage: ' + STORAGE_NOTE;
+  $('cTo').focus();
+}
+function hideCompose(){ $('composer').classList.add('hidden'); }
+
+function replyCurrent(){
+  showCompose(true);
+  editingDraftId = 0;
+  if (current){
+    $('cTo').value = current.from;
+    $('cSubj').value = (current.subject||'').startsWith('Re:') ? current.subject : ('Re: ' + (current.subject||''));
+    $('cBody').value = '\n\n---\nOn ' + (current.created_at||'') + ', ' + current.from + ' wrote:\n' + (current.body||'').slice(0,800);
+  }
+}
+
+async function deleteCurrent(){
+  if (!current) return;
+  if (box === 'trash') return;
+  if (box === 'drafts'){
+    if (!confirm('delete draft?')) return;
+    try{
+      await api('/mail/api/drafts/' + current.id, { method:'DELETE' });
+      current = null;
+      $('reader').classList.add('hidden');
+      $('pickHint').classList.remove('hidden');
+      await loadBox('drafts');
+    }catch(e){ setStatus('● ' + e.message); }
+    return;
+  }
+  if (!confirm('move to trash?')) return;
+  try{
+    const d = await api('/mail/api/delete', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ id: current.id, box })
+    });
+    applyCounts(d.counts);
+    current = null;
+    $('reader').classList.add('hidden');
+    $('pickHint').classList.remove('hidden');
+    await loadBox(box);
+    setStatus('● moved to trash');
+  }catch(e){ setStatus('● ' + e.message); }
+}
+
+async function restoreCurrent(){
+  if (!current) return;
+  try{
+    const d = await api('/mail/api/restore', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ id: current.id })
+    });
+    applyCounts(d.counts);
+    current = null;
+    $('reader').classList.add('hidden');
+    $('pickHint').classList.remove('hidden');
+    await loadBox('trash');
+    setStatus('● restored');
+  }catch(e){ setStatus('● ' + e.message); }
+}
+
+async function purgeCurrent(){
+  if (!current) return;
+  if (!confirm('delete forever? cannot undo')) return;
+  try{
+    const d = await api('/mail/api/purge', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ id: current.id })
+    });
+    applyCounts(d.counts);
+    current = null;
+    $('reader').classList.add('hidden');
+    $('pickHint').classList.remove('hidden');
+    await loadBox('trash');
+    setStatus('● purged');
+  }catch(e){ setStatus('● ' + e.message); }
+}
+
+async function doSaveDraft(){
+  const to = normEmail($('cTo').value);
+  const subj = $('cSubj').value;
+  const body = $('cBody').value;
+  const msg = $('sendMsg');
+  if (!to && !subj && !body && !pendingAtt.length){ msg.className='msg err'; msg.textContent='draft empty'; return; }
+  try{
+    const attachments = await uploadPendingAtt();
+    const d = await api('/mail/api/drafts', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ id: editingDraftId || 0, to, subject: subj, body, attachments })
+    });
+    editingDraftId = d.id;
+    applyCounts(d.counts);
+    msg.className='msg ok';
+    msg.textContent='draft saved #' + d.id + ' @ ' + STORAGE_NOTE + (attachments.length ? ' · ' + attachments.length + ' att' : '');
+    await loadDir();
+    await loadBox('drafts');
+  }catch(e){
+    msg.className='msg err';
+    msg.textContent=e.message;
+  }
+}
+
+async function doSend(){
+  const to = normEmail($('cTo').value);
+  const subj = $('cSubj').value;
+  const body = $('cBody').value;
+  const msg = $('sendMsg');
+  if (!to){ msg.className='msg err'; msg.textContent='to required'; return; }
+  try{
+    msg.className='msg';
+    msg.textContent='uploading attachments…';
+    const attachments = await uploadPendingAtt();
+    const d = await api('/mail/api/send', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ to, subject: subj, body, draft_id: editingDraftId || 0, attachments })
+    });
+    msg.className='msg ok';
+    msg.textContent='sent #' + d.id + ' → ' + d.to + (d.external && d.relay ? (' via ' + d.relay.host + ':' + d.relay.port + ' · ' + d.relay.ms + 'ms') : ' · local delivery') + (attachments.length ? ' · ' + attachments.length + ' att' : '');
+    $('cTo').value=''; $('cSubj').value=''; $('cBody').value='';
+    editingDraftId = 0;
+    applyCounts(d.counts);
+    await loadDir();
+    await loadBox('outbox');
+  }catch(e){
+    msg.className='msg err';
+    msg.textContent=e.message;
+  }
+}
+
+async function refreshAll(){
+  await loadBox(box);
+  await loadDir();
+}
+
+$('liEmail') && $('liEmail').addEventListener('keydown', e => { if (e.key==='Enter') doLogin(); });
+$('liPass') && $('liPass').addEventListener('keydown', e => { if (e.key==='Enter') doLogin(); });
+if (location.hash === '#create') setTab('create');
+previewEmail();
+bootstrap();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.763Z  |  warped 2026-10-05T15:03:22.331Z (+00:00:00.568)  |  5.0x  |  saved 0.568s  |  real 00:00:00.142  |  modelled 00:00:00.710  |  timesession: saved by the session that wrote it -->

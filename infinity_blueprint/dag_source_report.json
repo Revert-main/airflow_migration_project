@@ -1,0 +1,571 @@
+{
+  "basis": "static source only",
+  "dags": [
+    {
+      "dag_id": "celery_smoke_test",
+      "filename": "celery_smoke_test.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\celery_smoke_test.py",
+      "tasks": [],
+      "edges": []
+    },
+    {
+      "dag_id": "example_migration_dag",
+      "filename": "example_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\example_dag.py",
+      "tasks": [
+        "print_message",
+        "sample_task"
+      ],
+      "edges": [
+        [
+          "print_message",
+          "sample_task"
+        ]
+      ]
+    },
+    {
+      "dag_id": "health_check",
+      "filename": "health_check_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\health_check_dag.py",
+      "tasks": [
+        "capture_airflow",
+        "capture_ubuntu",
+        "capture_windows_gate",
+        "summarise_snapshot"
+      ],
+      "edges": [
+        [
+          "capture_airflow",
+          "summarise_snapshot"
+        ],
+        [
+          "capture_ubuntu",
+          "summarise_snapshot"
+        ],
+        [
+          "capture_windows_gate",
+          "summarise_snapshot"
+        ]
+      ]
+    },
+    {
+      "dag_id": "infinity_botjoy_knowledge",
+      "filename": "infinity_botjoy_knowledge_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_botjoy_knowledge_dag.py",
+      "tasks": [
+        "check_memory",
+        "check_portal",
+        "find_missing_sources",
+        "reindex"
+      ],
+      "edges": [
+        [
+          "find_missing_sources",
+          "check_memory"
+        ],
+        [
+          "reindex",
+          "check_memory"
+        ]
+      ]
+    },
+    {
+      "dag_id": "infinity_botjoy_studio",
+      "filename": "infinity_botjoy_studio_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_botjoy_studio_dag.py",
+      "tasks": [
+        "do_brief",
+        "do_code",
+        "do_graph",
+        "do_plan",
+        "do_storyboard",
+        "prepare",
+        "summarise"
+      ],
+      "edges": [
+        [
+          "do_brief",
+          "do_graph"
+        ],
+        [
+          "do_brief",
+          "do_plan"
+        ],
+        [
+          "do_brief",
+          "do_storyboard"
+        ],
+        [
+          "do_brief",
+          "summarise"
+        ],
+        [
+          "do_code",
+          "summarise"
+        ],
+        [
+          "do_graph",
+          "summarise"
+        ],
+        [
+          "do_plan",
+          "do_code"
+        ],
+        [
+          "do_plan",
+          "summarise"
+        ],
+        [
+          "do_storyboard",
+          "summarise"
+        ],
+        [
+          "prepare",
+          "do_brief"
+        ],
+        [
+          "prepare",
+          "do_code"
+        ],
+        [
+          "prepare",
+          "do_graph"
+        ],
+        [
+          "prepare",
+          "do_plan"
+        ],
+        [
+          "prepare",
+          "do_storyboard"
+        ],
+        [
+          "prepare",
+          "summarise"
+        ]
+      ]
+    },
+    {
+      "dag_id": "infinity_chat_bridge",
+      "filename": "infinity_chat_bridge_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_chat_bridge_dag.py",
+      "tasks": [
+        "drain_queue"
+      ],
+      "edges": []
+    },
+    {
+      "dag_id": "infinity_code_quality_gate",
+      "filename": "infinity_code_quality_gate_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_code_quality_gate_dag.py",
+      "tasks": [
+        "dag_compatibility_scan",
+        "dag_syntax_gate",
+        "security_audit"
+      ],
+      "edges": []
+    },
+    {
+      "dag_id": "infinity_dagbag_live",
+      "filename": "infinity_dagbag_live_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_dagbag_live_dag.py",
+      "tasks": [
+        "build_dagbag",
+        "check_health_dag_parsed",
+        "check_inventory_dag_parsed",
+        "check_quality_dag_parsed",
+        "report"
+      ],
+      "edges": [
+        [
+          "build_dagbag",
+          "report"
+        ]
+      ]
+    },
+    {
+      "dag_id": "infinity_file_inventory",
+      "filename": "infinity_file_inventory_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_file_inventory_dag.py",
+      "tasks": [
+        "build_python_inventory",
+        "verify_inventory_output"
+      ],
+      "edges": [
+        [
+          "build_python_inventory",
+          "verify_inventory_output"
+        ]
+      ]
+    },
+    {
+      "dag_id": "infinity_gcs_deploy",
+      "filename": "infinity_gcs_deploy_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_gcs_deploy_dag.py",
+      "tasks": [
+        "preflight",
+        "run_deploy"
+      ],
+      "edges": [
+        [
+          "preflight",
+          "run_deploy"
+        ]
+      ]
+    },
+    {
+      "dag_id": "infinity_pg_backup",
+      "filename": "infinity_pg_backup_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_pg_backup_dag.py",
+      "tasks": [
+        "preflight",
+        "prune_old",
+        "report",
+        "take_backup",
+        "verify_dump"
+      ],
+      "edges": [
+        [
+          "preflight",
+          "report"
+        ],
+        [
+          "preflight",
+          "take_backup"
+        ],
+        [
+          "prune_old",
+          "report"
+        ],
+        [
+          "take_backup",
+          "report"
+        ],
+        [
+          "take_backup",
+          "verify_dump"
+        ],
+        [
+          "verify_dump",
+          "prune_old"
+        ],
+        [
+          "verify_dump",
+          "report"
+        ]
+      ]
+    },
+    {
+      "dag_id": "infinity_ps_opencode_schedule",
+      "filename": "infinity_ps_opencode_schedule_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_ps_opencode_schedule_dag.py",
+      "tasks": [
+        "ask_opencode",
+        "capture_visual",
+        "load_plan",
+        "probe_after",
+        "probe_before",
+        "run_powershell"
+      ],
+      "edges": [
+        [
+          "ask_opencode",
+          "capture_visual"
+        ],
+        [
+          "ask_opencode",
+          "probe_after"
+        ],
+        [
+          "load_plan",
+          "ask_opencode"
+        ],
+        [
+          "load_plan",
+          "capture_visual"
+        ],
+        [
+          "load_plan",
+          "probe_after"
+        ],
+        [
+          "load_plan",
+          "probe_before"
+        ],
+        [
+          "load_plan",
+          "run_powershell"
+        ],
+        [
+          "probe_after",
+          "capture_visual"
+        ],
+        [
+          "probe_before",
+          "capture_visual"
+        ],
+        [
+          "probe_before",
+          "run_powershell"
+        ],
+        [
+          "run_powershell",
+          "ask_opencode"
+        ],
+        [
+          "run_powershell",
+          "capture_visual"
+        ],
+        [
+          "run_powershell",
+          "probe_after"
+        ]
+      ]
+    },
+    {
+      "dag_id": "infinity_sync",
+      "filename": "infinity_sync_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_sync_dag.py",
+      "tasks": [
+        "post_restart_sync",
+        "reconcile_root_map"
+      ],
+      "edges": [
+        [
+          "reconcile_root_map",
+          "post_restart_sync"
+        ]
+      ]
+    },
+    {
+      "dag_id": "infinity_system_health",
+      "filename": "infinity_system_health_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_system_health_dag.py",
+      "tasks": [
+        "mep_component_audit",
+        "nexus_pulse_check",
+        "sentry_scan"
+      ],
+      "edges": []
+    },
+    {
+      "dag_id": "infinity_terminal_ui",
+      "filename": "infinity_terminal_ui_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_terminal_ui_dag.py",
+      "tasks": [
+        "collect",
+        "execute"
+      ],
+      "edges": [
+        [
+          "collect",
+          "execute"
+        ]
+      ]
+    },
+    {
+      "dag_id": "infinity_wsl_health",
+      "filename": "infinity_wsl_health_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\infinity_wsl_health_dag.py",
+      "tasks": [
+        "capacity_and_assets",
+        "dag_table_state",
+        "import_error_scan",
+        "reach_api_server",
+        "report"
+      ],
+      "edges": [
+        [
+          "capacity_and_assets",
+          "report"
+        ],
+        [
+          "dag_table_state",
+          "report"
+        ],
+        [
+          "import_error_scan",
+          "report"
+        ],
+        [
+          "reach_api_server",
+          "report"
+        ]
+      ]
+    },
+    {
+      "dag_id": "local_change_watch",
+      "filename": "local_change_watch_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\local_change_watch_dag.py",
+      "tasks": [
+        "apply",
+        "poll",
+        "report"
+      ],
+      "edges": [
+        [
+          "apply",
+          "report"
+        ],
+        [
+          "poll",
+          "apply"
+        ],
+        [
+          "poll",
+          "report"
+        ]
+      ]
+    },
+    {
+      "dag_id": "local_sync_all",
+      "filename": "local_sync_all_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\local_sync_all_dag.py",
+      "tasks": [
+        "read_status",
+        "repair_if_needed",
+        "report",
+        "verify"
+      ],
+      "edges": [
+        [
+          "read_status",
+          "repair_if_needed"
+        ],
+        [
+          "read_status",
+          "report"
+        ],
+        [
+          "read_status",
+          "verify"
+        ],
+        [
+          "repair_if_needed",
+          "report"
+        ],
+        [
+          "repair_if_needed",
+          "verify"
+        ],
+        [
+          "verify",
+          "report"
+        ]
+      ]
+    },
+    {
+      "dag_id": "mep_prototype_maintenance_v1",
+      "filename": "mep_maintenance_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\mep_maintenance_dag.py",
+      "tasks": [
+        "check_mep_health",
+        "execute_maintenance"
+      ],
+      "edges": [
+        [
+          "check_mep_health",
+          "execute_maintenance"
+        ]
+      ]
+    },
+    {
+      "dag_id": "airflow_migration_automation",
+      "filename": "migration_automation_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\migration_automation_dag.py",
+      "tasks": [
+        "execute_scanner",
+        "report"
+      ],
+      "edges": [
+        [
+          "execute_scanner",
+          "report"
+        ]
+      ]
+    },
+    {
+      "dag_id": "expert_random_pipeline_v3",
+      "filename": "random_expert_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\random_expert_dag.py",
+      "tasks": [
+        "extract_data",
+        "fetch_source_configs",
+        "load_to_warehouse",
+        "transform_data"
+      ],
+      "edges": []
+    },
+    {
+      "dag_id": "ubuntu_ps_schedule",
+      "filename": "ubuntu_ps_schedule_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\ubuntu_ps_schedule_dag.py",
+      "tasks": [
+        "ask_opencode",
+        "load_plan",
+        "record",
+        "run_powershell"
+      ],
+      "edges": [
+        [
+          "ask_opencode",
+          "record"
+        ],
+        [
+          "load_plan",
+          "ask_opencode"
+        ],
+        [
+          "load_plan",
+          "record"
+        ],
+        [
+          "load_plan",
+          "run_powershell"
+        ],
+        [
+          "run_powershell",
+          "ask_opencode"
+        ],
+        [
+          "run_powershell",
+          "record"
+        ]
+      ]
+    },
+    {
+      "dag_id": "windows_ubuntu_bridge",
+      "filename": "windows_ubuntu_bridge_dag.py",
+      "source": "C:\\Users\\User\\airflow_migration_project\\dags\\windows_ubuntu_bridge_dag.py",
+      "tasks": [
+        "dag_diff",
+        "deploy",
+        "import_errors",
+        "report"
+      ],
+      "edges": [
+        [
+          "dag_diff",
+          "deploy"
+        ],
+        [
+          "dag_diff",
+          "report"
+        ],
+        [
+          "deploy",
+          "import_errors"
+        ],
+        [
+          "deploy",
+          "report"
+        ],
+        [
+          "import_errors",
+          "report"
+        ]
+      ]
+    }
+  ],
+  "errors": []
+}

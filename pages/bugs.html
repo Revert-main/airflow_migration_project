@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bugs — Sara Local</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim);letter-spacing:.3px}
+#toolbar .title span{color:var(--green);font-weight:400}
+#toolbar .spacer{flex:1}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:all .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.primary{color:var(--green);border-color:var(--green)}
+.btn.primary:hover{background:rgba(78,201,176,.1)}
+.muted{font-size:11px;color:var(--dim);opacity:.7}
+.wrap{max-width:900px;margin:0 auto;padding:20px}
+h2{font-size:15px;font-weight:600;color:var(--green);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+h2 .badge{font-size:11px;color:var(--yellow);background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:8px}
+.toolbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;padding:8px 10px;font-size:12px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;font-family:inherit;outline:none}
+.search:focus{border-color:var(--accent)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:var(--side);color:var(--dim);font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:.5px}
+tr:hover{background:var(--panel)}
+td.id{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--yellow);max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.title{color:var(--text);max-width:400px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.severity{text-transform:capitalize}
+.severity-critical{color:var(--red)}
+.severity-high{color:var(--red)}
+.severity-medium{color:var(--yellow)}
+.severity-low{color:var(--green)}
+td.status{text-transform:capitalize}
+.status-open{color:var(--red)}
+.status-fixed{color:var(--green)}
+.status-wontfix{color:var(--dim)}
+td.created{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:11px;color:var(--dim)}
+.btn.icon{background:transparent;border:1px solid var(--border);color:var(--dim);padding:4px 8px;border-radius:3px;font-size:11px;cursor:pointer}
+.btn.icon:hover{color:var(--text);border-color:var(--accent)}
+.empty{padding:40px;text-align:center;color:var(--dim)}
+@media(max-width:700px){.toolbar{flex-direction:column}.search{width:100%}table{font-size:11px}th,td{padding:6px 8px}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">Bugs <span>Tracker</span></div>
+  <a class="btn" href="/hub">hub</a>
+  <a class="btn" href="/guide">guide</a>
+  <div class="spacer"></div>
+  <span class="muted" id="stats"></span>
+  <button class="btn primary" id="refreshBtn">Refresh</button>
+</div>
+
+<div class="wrap">
+  <div class="toolbar">
+    <input type="search" class="search" id="search" placeholder="Filter bugs (title, severity, status...)" aria-label="Filter bugs">
+    <select id="severityFilter" class="btn">
+      <option value="">All Severities</option>
+      <option value="critical">Critical</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+    </select>
+    <select id="statusFilter" class="btn">
+      <option value="">All Statuses</option>
+      <option value="open">Open</option>
+      <option value="fixed">Fixed</option>
+      <option value="wontfix">Won't Fix</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table id="bugsTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Severity</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="empty hidden" id="emptyState">No bugs found</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let allBugs = [];
+
+async function load() {
+  try {
+    const res = await fetch('/api/bugs');
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    allBugs = data.bugs || [];
+    render();
+  } catch (e) {
+    $('bugsTable').querySelector('tbody').innerHTML = '<tr><td colspan="6" class="empty">Failed to load: ' + e.message + '</td></tr>';
+  }
+}
+
+function render() {
+  const search = $('search').value.toLowerCase();
+  const sev = $('severityFilter').value;
+  const st = $('statusFilter').value;
+
+  const filtered = allBugs.filter(b => {
+    if (search && !b.title.toLowerCase().includes(search) && !b.id.toLowerCase().includes(search)) return false;
+    if (sev && b.severity !== sev) return false;
+    if (st && b.status !== st) return false;
+    return true;
+  });
+
+  const tbody = $('bugsTable').querySelector('tbody');
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    $('emptyState').classList.remove('hidden');
+  } else {
+    $('emptyState').classList.add('hidden');
+    tbody.innerHTML = filtered.map(b => `
+      <tr>
+        <td class="id">${escapeHtml(b.id)}</td>
+        <td class="title" title="${escapeHtml(b.title)}">${escapeHtml(b.title)}</td>
+        <td class="severity ${b.severity}">${escapeHtml(b.severity)}</td>
+        <td class="status ${b.status}">${escapeHtml(b.status)}</td>
+        <td class="created">${formatDate(b.created_at)}</td>
+        <td>
+          <button class="btn icon" onclick="viewBug('${escapeJs(b.id)}')" title="View">View</button>
+          <button class="btn icon" onclick="editBug('${escapeJs(b.id)}')" title="Edit">Edit</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+  $('stats').textContent = `${filtered.length} / ${allBugs.length} bugs`;
+}
+
+function formatDate(iso) {
+  if (!iso) return '-';
+  try { return new Date(iso).toLocaleString(); } catch { return iso; }
+}
+
+function escapeHtml(s) { return String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>'); }
+function escapeJs(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,'\\n'); }
+
+function viewBug(id) { alert('View: ' + id); }
+function editBug(id) { alert('Edit: ' + id); }
+
+$('search').addEventListener('input', render);
+$('severityFilter').addEventListener('change', render);
+$('statusFilter').addEventListener('change', render);
+$('refreshBtn').addEventListener('click', load);
+
+load();
+</script>
+<script src="sara-side.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.707Z  |  warped 2026-10-05T15:03:22.056Z (+00:00:00.348)  |  5.0x  |  saved 0.348s  |  real 00:00:00.087  |  modelled 00:00:00.435  |  timesession: saved by the session that wrote it -->

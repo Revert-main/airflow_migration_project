@@ -1,0 +1,14 @@
+{
+  "name": "sara-chocolate-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SARA Chocolate Server (Express, port 80) - BOT-VSCODE hub",
+  "main": "server.cjs",
+  "scripts": {
+    "start": "node server.cjs"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.2.1"
+  }
+}

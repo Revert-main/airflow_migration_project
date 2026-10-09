@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GUIDE — วิธีใช้งาน / How to use</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body data-lang="both">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">EN·TH</button>
+  <div id="status">● <span id="langLabel">English · ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="card"><h2><span class="lang inl th">คู่มือการใช้งาน portal</span><span class="lang inl en">Portal usage guide</span><a class="anchor" href="#top" id="top">top ↑</a></h2>
+    <div class="body">
+      <div class="lang th"><div class="lead">คู่มือแบ่งเป็น <b>16 บท</b> — หน้าละบท อ่านง่ายกว่ายิ่งขุด · ถ้ายังไม่รู้จะใช้อะไร เริ่มที่ <a href="/guide/choose">บทที่ 1 · เลือกเครื่องมือให้ตรงงาน</a></div><p>สลับภาษาด้วยปุ่ม <b>ไทย / EN / TH+EN</b> (ลัดคีย์ <code>Alt+T</code> · <code>Alt+E</code> · <code>Alt+B</code>) · ในหน้าบทกด <code>[</code> / <code>]</code> เพื่อไปบทก่อนหน้า/ถัดไป · เปิดด้วย <code>?token=…</code> แล้วระบบจำ token ให้ทุกบท</p></div><div class="lang en"><div class="lead">The guide is split into <b>16 chapters</b> — one topic per page. Not sure what to open? Start with <a href="/guide/choose">chapter 1 · pick the right tool</a>.</div><p>Switch language with the <b>ไทย / EN / TH+EN</b> buttons (<code>Alt+T</code> · <code>Alt+E</code> · <code>Alt+B</code>) · inside a chapter press <code>[</code> / <code>]</code> for previous/next · open with <code>?token=…</code> and the token is stored for every chapter.</p></div>
+      <div class="stats">
+        <div class="stat"><div class="k">chapters</div><div class="v">16</div></div>
+        <div class="stat"><div class="k">languages</div><div class="v">TH + EN</div></div>
+        <div class="stat"><div class="k">updated</div><div class="v">2026-09-26</div></div>
+        <div class="stat"><div class="k">server</div><div class="v">:80</div></div>
+      </div>
+      <div class="lang th"><h3>สารบัญ</h3></div>
+      <div class="lang en"><h3>Table of contents</h3></div>
+      <div id="tocFind"><input id="tocSearch" type="text" placeholder="ค้นหาบท / filter — เช่น mail, token, dag, เมล" autocomplete="off"><span id="tocCount"></span></div>
+      <div class="toc"><a href="/guide/choose" data-hay="งาน → เครื่องมือ → คู่มือที่ต้องอ่าน เลือกเครื่องมือให้ตรงงาน pick the right tool choose"><span class="n">01</span><span class="lang inl th">เลือกเครื่องมือให้ตรงงาน</span><span class="lang inl en">Pick the right tool</span><span class="sub">งาน → เครื่องมือ → คู่มือที่ต้องอ่าน</span></a><a href="/guide/hub" data-hay="7 groups · filter · slideshow · token bar วิธีใช้หน้า hub using the hub hub"><span class="n">02</span><span class="lang inl th">วิธีใช้หน้า hub</span><span class="lang inl en">Using the hub</span><span class="sub">7 groups · filter · slideshow · token bar</span></a><a href="/guide/access" data-hay="lan · internet · token เข้าใช้ portal access the portal access"><span class="n">03</span><span class="lang inl th">เข้าใช้ portal</span><span class="lang inl en">Access the portal</span><span class="sub">LAN · Internet · token</span></a><a href="/guide/dashboards" data-hay="/ops · /console · /system · /tools ops dashboards ops dashboards dashboards"><span class="n">04</span><span class="lang inl th">Ops dashboards</span><span class="lang inl en">Ops dashboards</span><span class="sub">/ops · /console · /system · /tools</span></a><a href="/guide/airflow" data-hay="version · scan · dagbag airflow toolkit airflow toolkit airflow"><span class="n">05</span><span class="lang inl th">Airflow Toolkit</span><span class="lang inl en">Airflow Toolkit</span><span class="sub">version · scan · DagBag</span></a><a href="/guide/runjs" data-hay="run node · 5s timeout js runner js runner runjs"><span class="n">06</span><span class="lang inl th">JS Runner</span><span class="lang inl en">JS Runner</span><span class="sub">run node · 5s timeout</span></a><a href="/guide/csv" data-hay="usa_names.csv · group · chart csv demo ที่ /apidb csv demo in /apidb csv"><span class="n">07</span><span class="lang inl th">CSV demo ที่ /apidb</span><span class="lang inl en">CSV demo in /apidb</span><span class="sub">usa_names.csv · group · chart</span></a><a href="/guide/ai" data-hay="opencode · bot · chat · gallery ai และแชต ai and chat ai"><span class="n">08</span><span class="lang inl th">AI และแชต</span><span class="lang inl en">AI and chat</span><span class="sub">opencode · bot · chat · gallery</span></a><a href="/guide/gateway" data-hay="/opencode · /opencode/chat · /stack opencode gateway + stack opencode gateway + stack gateway"><span class="n">09</span><span class="lang inl th">opencode gateway + stack</span><span class="lang inl en">opencode gateway + stack</span><span class="sub">/opencode · /opencode/chat · /stack</span></a><a href="/guide/files" data-hay="files · ftp · ide · estore · apidb ไฟล์และโค้ด files and code files"><span class="n">10</span><span class="lang inl th">ไฟล์และโค้ด</span><span class="lang inl en">Files and code</span><span class="sub">files · ftp · ide · estore · apidb</span></a><a href="/guide/deploy" data-hay="gs · ps1 · ms · airflow · memory deploy และข้อมูล deploy and data deploy"><span class="n">11</span><span class="lang inl th">Deploy และข้อมูล</span><span class="lang inl en">Deploy and data</span><span class="sub">gs · ps1 · ms · airflow · memory</span></a><a href="/guide/mail" data-hay="inbox · outbox · gateway · isp ระบบเมล mail system mail"><span class="n">12</span><span class="lang inl th">ระบบเมล</span><span class="lang inl en">Mail system</span><span class="sub">inbox · outbox · gateway · ISP</span></a><a href="/guide/maintainer" data-hay="check · restart · verify สำหรับผู้ดูแล for maintainers maintainer"><span class="n">13</span><span class="lang inl th">สำหรับผู้ดูแล</span><span class="lang inl en">For maintainers</span><span class="sub">check · restart · verify</span></a><a href="/guide/security" data-hay="auth · scan · html check ความปลอดภัยและ token security and tokens security"><span class="n">14</span><span class="lang inl th">ความปลอดภัยและ token</span><span class="lang inl en">Security and tokens</span><span class="sub">auth · scan · html check</span></a><a href="/guide/endpoints" data-hay="get/post · auth · purpose ตาราง endpoint endpoint summary endpoints"><span class="n">15</span><span class="lang inl th">ตาราง endpoint</span><span class="lang inl en">Endpoint summary</span><span class="sub">GET/POST · auth · purpose</span></a><a href="/guide/faq" data-hay="status · 401 · token · tips ถาม-ตอบ / แก้ปัญหา faq / troubleshooting faq"><span class="n">16</span><span class="lang inl th">ถาม-ตอบ / แก้ปัญหา</span><span class="lang inl en">FAQ / troubleshooting</span><span class="sub">status · 401 · token · tips</span></a></div>
+      <div class="lang th"><div class="note">ℹ️ ทุกบทใช้ระบบ token เดียวกับ portal — LAN ฟรี · จากอินเทอร์เน็ตต้องมี token (ดู <a href="/guide/access">บทที่ 3</a>) · ความปลอดภัยที่ <a href="/guide/security">บทที่ 14</a></div></div>
+      <div class="lang en"><div class="note">ℹ️ Every chapter uses the portal token system — free on LAN, token required from the Internet (see <a href="/guide/access">chapter 3</a>) · security in <a href="/guide/security">chapter 14</a></div></div>
+      <div class="quickRow"><a href="/guide/choose">เลือกเครื่องมือ</a><a href="/hub">/hub</a><a href="/ops">/ops</a><a href="/docs-manual">/docs-manual</a><a href="/#account" data-sara-account="1">/#account</a></div>
+    </div>
+  </div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · portal SARA · ดูหน้าทั้งหมดที่ <a href="/hub">/hub</a></span><span class="lang en">Guide 2026-09-26 · SARA portal · every page at <a href="/hub">/hub</a></span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.750Z  |  warped 2026-10-05T15:03:22.266Z (+00:00:00.516)  |  5.0x  |  saved 0.516s  |  real 00:00:00.129  |  modelled 00:00:00.645  |  timesession: saved by the session that wrote it -->

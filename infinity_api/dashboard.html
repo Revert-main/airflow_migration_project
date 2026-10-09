@@ -1,0 +1,377 @@
+﻿<!DOCTYPE html>
+<!-- -------------------------------------------------------------------
+     File        : infinity_api/dashboard.html
+     Description : WhoisThis dashboard — SQL + token-free AI (MiMo free, no billing)
+                  CLI: /sql/exec (local free, public requires sara- web token)
+     ------------------------------------------------------------------- -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhoisThis — SQL + AI</title>
+<style>
+:root{
+  --bg:#1e1e1e; --panel:#252526; --side:#181818; --accent:#0e639c; --accent2:#1177bb;
+  --text:#cccccc; --dim:#858585; --green:#89d185; --red:#f48771; --yellow:#dcdcaa;
+  --border:#3c3c3c; --term:#1a1a1a;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{background:var(--bg); color:var(--text); font-family:'Segoe UI',Consolas,monospace; height:100vh; display:flex; flex-direction:column}
+#toolbar{background:var(--panel); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px; padding:8px 12px; flex-wrap:wrap}
+#toolbar .title{font-weight:700; letter-spacing:1px; margin-right:auto}
+#toolbar .title span{color:var(--accent2)}
+#toolbar .title small{color:var(--dim); font-weight:400; letter-spacing:0}
+.btn{background:var(--accent); color:#fff; border:none; padding:6px 12px; font-size:13px; cursor:pointer; border-radius:3px; font-family:inherit}
+.btn:hover{background:var(--accent2)}
+.btn.green{background:#388a34} .btn.green:hover{background:#4aa145}
+.btn.purple{background:#6c3fa0} .btn.purple:hover{background:#8553c4}
+#status{margin-left:auto; font-size:12px; color:var(--dim)}
+#frame{flex:1; display:flex; min-height:0}
+#side{width:240px; background:var(--side); border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:auto}
+#side h3{font-size:11px; text-transform:uppercase; color:var(--dim); padding:10px 12px 4px; letter-spacing:1px}
+.mode-btn{display:block; width:100%; text-align:left; background:none; border:none; color:var(--text); padding:5px 12px; font-size:13px; cursor:pointer; font-family:inherit}
+.mode-btn:hover{background:rgba(255,255,255,.06)}
+.mode-btn.active{background:var(--accent); color:#fff}
+#tables{flex:1; overflow:auto; padding:2px 0}
+.fitem{display:flex; gap:6px; padding:3px 12px; cursor:pointer; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; align-items:center}
+.fitem:hover{background:rgba(255,255,255,.06)}
+#alpha{background:var(--panel); border-top:1px solid var(--border); font-size:11px; padding:6px 12px; color:var(--dim)}
+#main{flex:1; display:flex; flex-direction:column; min-width:0}
+#tabbar{background:var(--panel); border-bottom:1px solid var(--border); padding:4px 8px; font-size:12px; color:var(--dim); display:flex; gap:16px; align-items:center}
+#tabbar b{color:var(--yellow)}
+#editorWrap{flex:1; display:flex; position:relative}
+#codeLineno{width:46px; background:#1a1a1a; color:var(--dim); font-size:13px; line-height:20px; text-align:right; padding:8px 8px 8px 0; overflow:hidden; user-select:none; border-right:1px solid var(--border)}
+#codeEditor{flex:1; background:var(--bg); color:var(--text); border:none; outline:none; resize:none; padding:8px 12px; font-size:13px; line-height:20px; font-family:Consolas,monospace; white-space:pre; overflow:auto}
+#term{height:44%; min-height:150px; background:var(--term); border-top:1px solid var(--border); display:flex; flex-direction:column}
+#term h4{font-size:11px; color:var(--dim); text-transform:uppercase; padding:5px 10px; letter-spacing:1px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px}
+#term h4 .run2{margin-left:auto}
+#chatRow{display:flex; gap:8px; padding:8px 10px; border-top:1px solid var(--border); background:var(--panel)}
+#chatRow input{flex:1; background:var(--bg); border:1px solid var(--border); padding:8px 10px; color:var(--text); border-radius:3px; outline:none; font-family:inherit}
+#termOut{flex:1; overflow:auto; padding:8px 10px; font-size:12px; line-height:18px; white-space:pre-wrap}
+#termOut .log{color:var(--dim)} #termOut .ok{color:var(--green)} #termOut .err{color:var(--red)} #termOut .info{color:var(--yellow)}
+#termOut .head{color:var(--accent2)}
+::selection{background:var(--accent)}
+/* SARA-BOT SIDEKICK */
+#botpanel{position:fixed; right:0; top:0; bottom:0; width:340px; background:var(--side); border-left:1px solid var(--border); transform:translateX(100%); transition:transform .2s; display:flex; flex-direction:column; z-index:50}
+#botpanel.open{transform:translateX(0)}
+.bot-head{font-size:12px; font-weight:700; padding:10px 12px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:6px}
+.bot-head small{color:var(--dim); font-weight:400}
+.bot-head .dot{width:8px; height:8px; background:var(--green); border-radius:50%}
+.bot-feed{flex:1; overflow:auto; padding:10px}
+.bf-msg{padding:8px 10px; margin-bottom:8px; border-radius:4px; font-size:12px; background:var(--panel); border-top:1px solid var(--border)}
+.bf-you{border-left:3px solid var(--accent2)}
+.bf-sara{border-left:3px solid var(--green)}
+.bf-ts{font-size:10px; color:var(--dim); margin-top:3px}
+.bot-input-row{display:flex; gap:8px; padding:10px; border-top:1px solid var(--border); background:var(--panel)}
+.bot-input-row input{flex:1; background:var(--bg); border:1px solid var(--border); padding:10px; color:var(--text); border-radius:3px; outline:none; font-family:inherit}
+.bot-stats{padding:6px 12px; background:#0d0d0d; color:#888; font-size:11px; border-top:1px solid var(--border)}
+.bot-toggle{position:fixed; right:16px; bottom:16px; z-index:60; background:linear-gradient(135deg,#ff2d95,#ff6b35); color:#fff; border:none; width:46px; height:46px; border-radius:50%; font-size:20px; cursor:pointer; box-shadow:0 4px 18px rgba(255,45,149,.45); animation:botGlow 1.6s infinite}
+.bot-toggle:hover{filter:brightness(1.1)}
+@keyframes botGlow{0%,100%{box-shadow:0 4px 18px rgba(255,45,149,.35)}50%{box-shadow:0 4px 30px rgba(0,240,255,.5)}}
+.bot-head .dot{background:var(--pink,#00f0ff); box-shadow:0 0 8px #00f0ff; animation:botPulse 1.2s infinite}
+@keyframes botPulse{0%,100%{opacity:1}50%{opacity:.45}}
+.bf-sara{border-left:3px solid var(--pink,#00f0ff)}
+.bf-you{border-left:3px solid #00f0ff}
+.who-stage{position:relative;padding:12px 10px 8px;background:linear-gradient(160deg,#120a16,#0a1016);border-bottom:1px solid var(--border);text-align:center}
+.who-stage::before{content:'';position:absolute;inset:6px;border:1px solid rgba(255,45,149,.2);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));pointer-events:none}
+.who-av{width:96px;height:96px;margin:0 auto;position:relative;cursor:pointer}
+.who-av .ring{position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,#ff2d95,#00f0ff,#ff2d95);-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.who-av .cut{position:absolute;inset:0;background:linear-gradient(145deg,#1c1024,#0a1218);clip-path:polygon(18% 0,82% 0,100% 18%,100% 82%,82% 100%,18% 100%,0 82%,0 18%);box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.who-av .core{position:absolute;inset:18%;display:flex;align-items:center;justify-content:center}
+.who-face{width:48px;height:36px;position:relative}
+.who-face .eye{position:absolute;top:8px;width:9px;height:11px;background:#00f0ff;border-radius:40%;box-shadow:0 0 8px #00f0ff;transition:all .15s}
+.who-face .eye.l{left:6px}.who-face .eye.r{right:6px}
+.who-face .mouth{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:16px;height:5px;border-bottom:2px solid #ff2d95;border-radius:0 0 8px 8px;transition:all .15s}
+.who-av.pose-type .eye{height:6px;top:12px}
+.who-av.pose-type .mouth{width:10px;height:8px;border-radius:50%;background:rgba(255,45,149,.4);border:2px solid #ff2d95}
+.who-av.pose-talk .mouth{animation:talkm .25s infinite alternate;height:10px;width:18px}
+.who-av.pose-think .eye.r{height:5px;top:14px}
+.who-av.pose-happy .eye{height:6px;top:14px;border-radius:0 0 12px 12px}
+@keyframes talkm{from{height:4px;width:12px}to{height:12px;width:18px}}
+.who-pose{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#888;margin-top:6px}
+.who-pose b{color:#ff2d95}
+#whoViz{width:100%;height:36px;margin-top:6px;display:block}
+.who-hint{font-size:10px;color:#666;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">WHOIS<span>THIS</span> <small>— SQL + token-free AI (no billing)</small></div>
+  <button class="btn green" data-i="ai" onclick="runCode()">EXECUTE_SQL</button>
+  <button class="btn" data-i="save" onclick="saveCode()">SAVE_QUERY</button>
+  <div id="status">● Ready</div>
+</div>
+<div id="frame">
+  <div id="side">
+    <h3>Database Modes</h3>
+    <button class="mode-btn" onclick="setMode(this,'DevOps.sql')">DevOps.sql</button>
+    <button class="mode-btn" onclick="setMode(this,'Blueprint.sql')">Blueprint.sql</button>
+    <button class="mode-btn active" onclick="setMode(this,'Unlimited.sql')">Unlimited.sql</button>
+    <button class="mode-btn" onclick="setMode(this,'PxLed.sql')">PxLed.sql</button>
+    <button class="mode-btn" onclick="setMode(this,'Lex.sql')">Lex.sql</button>
+    <h3>Tables</h3>
+    <div id="tables"><div class="fitem" style="color:var(--dim)">— loading… —</div></div>
+    <div id="alpha">sara_sql.db · SQLite · /sql/exec</div>
+  </div>
+  <div id="main">
+    <div id="tabbar"><b id="curFile">unlimited.sql</b><span id="curMode">mode: UNLIMITED</span></div>
+    <div id="editorWrap">
+      <div id="codeLineno"></div>
+      <textarea id="codeEditor" spellcheck="false">SELECT * FROM bots WHERE power = 'unlimited';</textarea>
+    </div>
+    <div id="term">
+      <h4>Terminal — SYSTEM_LOGS <span class="run2"><button class="btn green" style="padding:2px 8px;font-size:11px" onclick="runCode()">▶ RUN SQL</button></span></h4>
+      <div id="termOut"><span class="log">[DB_CONNECTED] Ready for queries… type SQL in the editor and press EXECUTE_SQL</span></div>
+      <div id="chatRow">
+        <input type="text" id="user-input" placeholder="Ask WhoisThis a command…" spellcheck="false">
+        <button class="btn" onclick="sendMessage()">SEND</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="bot-toggle" onclick="toggleBot()" title="WhoisThis sidekick">AI</button>
+<div id="botpanel">
+  <div class="bot-head"><span class="dot"></span> WHOISTHIS <small>token-free · no billing</small></div>
+  <div class="who-stage">
+    <div class="who-av pose-idle" id="whoAv" title="tap = wave">
+      <div class="ring"></div>
+      <div class="cut"></div>
+      <div class="core">
+        <div class="who-face">
+          <div class="eye l"></div><div class="eye r"></div>
+          <div class="mouth"></div>
+        </div>
+      </div>
+    </div>
+    <div class="who-pose">pose · <b id="whoPose">idle</b></div>
+    <canvas id="whoViz" width="300" height="36"></canvas>
+    <div class="who-hint" id="whoHint">ready · free AI</div>
+  </div>
+  <div class="bot-feed" id="botfeed"></div>
+  <div class="bot-input-row">
+    <input type="text" id="botinput" placeholder="Ask WhoisThis…" spellcheck="false">
+    <button class="btn btn-run" onclick="sendBot()">SEND</button>
+  </div>
+  <div class="bot-stats" id="botstats">WhoisThis · skills memory · MiMo free · local fallback</div>
+</div>
+
+<script src="/sara-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const out = $('termOut'), status = $('status'), editor = $('codeEditor');
+(function(){document.querySelectorAll('[data-i]').forEach(b=>{const k=b.getAttribute('data-i');if(SI[k])b.innerHTML=SI[k]+' '+b.textContent.trim();});})();
+let currentMode = 'UNLIMITED';
+
+const MODE_SQL = {
+  'DevOps.sql': "SELECT name, port, status, substr(checked_at,12,8) AS at_time FROM devops_services ORDER BY port;",
+  'Blueprint.sql': "SELECT mode, COUNT(*) AS bot_count, MAX(power) AS top_power FROM bots GROUP BY mode ORDER BY bot_count DESC;",
+  'Unlimited.sql': "SELECT * FROM bots WHERE power = 'unlimited';",
+  'PxLed.sql': "SELECT name, pattern, speed, color FROM pxled_waves ORDER BY speed ASC;",
+  'Lex.sql': "SELECT host, COUNT(*) AS n FROM bin_links GROUP BY host ORDER BY n DESC;",
+};
+
+function log(msg, cls='log'){
+  const d = document.createElement('div');
+  d.className = cls;
+  d.textContent = msg;
+  out.appendChild(d);
+  out.scrollTop = out.scrollHeight;
+}
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function setMode(btn, file){
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentMode = file.replace('.sql','').toUpperCase();
+  $('curFile').textContent = file;
+  $('curMode').textContent = 'mode: ' + currentMode;
+  if(MODE_SQL[file]){
+    editor.value = MODE_SQL[file];
+    renderLineno();
+    log('switched to mode: ' + file + ' — SQL code loaded, press EXECUTE_SQL', 'info');
+  } else {
+    log('switched to mode: ' + file, 'info');
+  }
+}
+
+function renderLineno(){
+  const n = editor.value.split('\n').length;
+  let t = '';
+  for(let i=1;i<=n;i++) t += i + '\n';
+  $('codeLineno').textContent = t;
+}
+editor.addEventListener('input', renderLineno);
+renderLineno();
+
+function saveCode(){
+  const sql = editor.value.trim();
+  if(!sql) return log('ERROR: No query detected!', 'err');
+  log('COMMIT SUCCESS: Query kept in editor (run it to execute).', 'ok');
+}
+
+async function runCode(){
+  const sql = editor.value.trim();
+  if(!sql) return log('ERROR: No query detected!', 'err');
+  status.textContent = '● Executing…';
+  log('▶ EXEC (' + currentMode + '): ' + sql, 'info');
+  try{
+    const res = await fetch('/sql/exec', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ sql: sql, mode: currentMode })
+    });
+    const data = await res.json();
+    if(!res.ok){
+      log('SQL ERROR: ' + (data.error || res.status), 'err');
+      if(res.status===401) log('public access requires x-web-token header', 'err');
+      return;
+    }
+    log('✓ QUERY OK — ' + data.ms + 'ms · ' + data.rowCount + ' row(s) · mode ' + data.mode, 'ok');
+    if(data.columns){
+      log('┌ ' + data.columns.join(' │ '), 'head');
+      data.rows.forEach(r => log('│ ' + r.join(' │ ')));
+      if(data.rowCount > data.rows.length) log('└ … ' + (data.rowCount - data.rows.length) + ' more row(s) hidden', 'info');
+    } else {
+      log('→ statement executed ✓ (' + data.rowCount + ' row(s))', 'ok');
+    }
+  }catch(e){ log('ERROR: ' + e.message, 'err'); }
+  status.textContent = '● Ready';
+}
+
+async function loadTables(){
+  try{
+    const res = await fetch('/sql/exec', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ sql: "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;", mode: 'UNLIMITED' }) });
+    const data = await res.json();
+    const box = $('tables');
+    box.innerHTML = '';
+    if(!data.rows || !data.rows.length){ box.innerHTML = '<div class="fitem" style="color:var(--dim)">— no tables —</div>'; return; }
+    data.rows.forEach(r => {
+      const name = r[0];
+      const div = document.createElement('div');
+      div.className = 'fitem';
+      div.innerHTML = escapeHtml(name);
+      div.onclick = () => { editor.value = 'SELECT * FROM ' + name + ';'; renderLineno(); log('table ' + name + ' loaded into editor', 'info'); };
+      box.appendChild(div);
+    });
+  }catch(e){ $('tables').innerHTML = '<div class="fitem" style="color:var(--dim)">tables offline: ' + escapeHtml(e.message) + '</div>'; }
+}
+
+/* WhoisThis sidekick — die-cut avatar + deep viz */
+function setWhoPose(p){
+  const av = $('whoAv');
+  if (!av) return;
+  av.className = 'who-av pose-' + p;
+  const pn = $('whoPose');
+  if (pn) pn.textContent = p;
+}
+(function whoViz(){
+  const c = $('whoViz');
+  if (!c) return;
+  const x = c.getContext('2d');
+  let energy = 0.2, t = 0;
+  window.__whoEnergy = v => { energy = v; };
+  (function frame(){
+    const w = c.width, h = c.height;
+    x.clearRect(0, 0, w, h);
+    t += 0.05 + energy * 0.1;
+    const bars = 36, bw = w / bars;
+    for (let i = 0; i < bars; i++){
+      const n = Math.sin(t + i * 0.5) * 0.5 + 0.5;
+      const bh = Math.max(2, (0.2 + n * 0.8) * energy * h);
+      const g = x.createLinearGradient(0, (h - bh) / 2, 0, (h + bh) / 2);
+      g.addColorStop(0, 'rgba(0,240,255,.9)');
+      g.addColorStop(1, 'rgba(255,45,149,.8)');
+      x.fillStyle = g;
+      x.fillRect(i * bw + 1, (h - bh) / 2, bw - 2, bh);
+    }
+    energy += (0.2 - energy) * 0.03;
+    requestAnimationFrame(frame);
+  })();
+})();
+if ($('whoAv')) $('whoAv').onclick = () => { setWhoPose('wave'); setTimeout(() => setWhoPose('idle'), 1200); };
+
+/* SARA COMMAND CENTER (/chat) */
+async function sendMessage(){
+  const input = $('user-input');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  log('YOU: ' + msg, 'info');
+  try{
+    const res = await fetch('/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ message: msg }) });
+    const data = await res.json();
+    log('WHOISTHIS: ' + (data.response || JSON.stringify(data)) + (data.source ? '  [' + data.source + ']' : ''), 'ok');
+  }catch(e){ log('ERROR: Could not connect to WhoisThis: ' + e.message, 'err'); }
+}
+$('user-input').addEventListener('keypress', e => { if(e.key === 'Enter') sendMessage(); });
+
+/* WhoisThis sidekick chat */
+function toggleBot(){
+  $('botpanel').classList.toggle('open');
+  if($('botpanel').classList.contains('open')) loadFlow();
+}
+function botFeedLine(cls, text, ts){
+  const feed = $('botfeed');
+  const div = document.createElement('div');
+  div.className = 'bf-msg ' + cls;
+  div.innerHTML = escapeHtml(text);
+  if(ts){
+    const t = document.createElement('div');
+    t.className = 'bf-ts';
+    t.textContent = '⏱ ' + ts;
+    div.appendChild(t);
+  }
+  feed.appendChild(div);
+  feed.scrollTop = feed.scrollHeight;
+  return div;
+}
+async function sendBot(){
+  const inp = $('botinput');
+  const msg = inp.value.trim();
+  if(!msg) return;
+  inp.value = '';
+  botFeedLine('bf-you', '👤 you: ' + msg);
+  setWhoPose('type');
+  if (window.__whoEnergy) window.__whoEnergy(0.7);
+  if ($('whoHint')) $('whoHint').textContent = 'thinking…';
+  try{
+    const res = await fetch('/botsend', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ message: msg, user: 'sidekick' }) });
+    const data = await res.json();
+    if(!res.ok || data.error){ botFeedLine('bf-sara', '🤖 who: [error] ' + (data.error || res.status)); setWhoPose('idle'); return; }
+    const reply = data.response || data.reply || '(empty)';
+    const src = data.source || 'local';
+    const ts = data.ts || {};
+    const stamp = (ts.utc_plus7 || ts.utc_plus_7) ? ((ts.utc_plus7 || ts.utc_plus_7) + ' UTC+7 · ' + src + ' · free') : src;
+    botFeedLine('bf-sara', '🤖 whoisthis: ' + reply, stamp);
+    const live = (src === 'mimo-free' || src === 'pollinations-free');
+    setWhoPose(live ? 'talk' : 'happy');
+    if (window.__whoEnergy) window.__whoEnergy(1);
+    if ($('whoHint')) $('whoHint').textContent = live ? ('live · ' + (src === 'pollinations-free' ? 'free AI' : 'MiMo free')) : 'local · fallback';
+    const base = 'collected: ' + (data.total != null ? data.total : '?') + ' msgs · WhoisThis ✓ free · no billing';
+    $('botstats').textContent = (data.cmd ? 'cmd=' + data.cmd + ' · src=' + src + ' · ' : '') + base;
+    setTimeout(() => { if (!document.querySelector('#botinput:focus')) setWhoPose('idle'); }, 1600);
+  }catch(e){ botFeedLine('bf-sara', '🤖 who: [error] ' + e.message); setWhoPose('idle'); }
+}
+async function loadFlow(){
+  try{
+    const res = await fetch('/botflow?limit=20');
+    const data = await res.json();
+    const feed = $('botfeed');
+    feed.innerHTML = '';
+    (data.history || []).forEach(h => {
+      const who = h.direction === 'user' ? '👤 you' : (h.direction === 'sara' ? '🤖 who' : '⚙ system');
+      botFeedLine(h.direction === 'user' ? 'bf-you' : 'bf-sara', who + ': ' + h.text, h.ts.utc_plus7 + ' UTC+7 | ' + h.ts.utc_minus5 + ' UTC-5');
+    });
+    const st = data.stats || {};
+    $('botstats').textContent = 'collected: ' + (st.total || 0) + ' msgs · WhoisThis token-free ✓';
+  }catch(e){ $('botstats').textContent = 'dataflow offline: ' + e.message; }
+}
+$('botinput').addEventListener('keypress', e => { if(e.key === 'Enter') sendBot(); });
+
+loadTables();
+setInterval(async () => { try{ const r = await fetch('/sql/exec', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sql:'SELECT 1;', mode: currentMode }) }); if(r.ok) status.textContent = '● Connected'; }catch(e){} }, 15000);
+</script>
+</body>
+</html>

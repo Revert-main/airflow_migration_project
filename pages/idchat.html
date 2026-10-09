@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ID Chat — search · talk · attach</title>
+<style>
+:root{
+  --bg:#0b0e14;--panel:#121722;--side:#0e131c;--line:#1e2636;
+  --text:#d6deeb;--dim:#7a8499;--accent:#6c9eff;--accent2:#a78bfa;
+  --green:#3ddc97;--red:#ff6b7a;--yellow:#ffd166;--cyan:#5eead4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI','Kanit',system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#toolbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#121722,#0e131c);flex-shrink:0;flex-wrap:wrap}
+#toolbar .title{font-weight:700;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--cyan);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:6px;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{color:var(--text);border-color:var(--line);background:var(--panel)}
+.btn.on{color:var(--yellow);border-color:var(--yellow);background:rgba(255,209,102,.08)}
+.btn.live{color:var(--green);border-color:rgba(61,220,151,.5)}
+.btn.liveLocalOn{color:var(--cyan);border-color:var(--cyan);background:rgba(94,234,212,.12)}
+#meId{margin-left:auto;font:11px 'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--cyan);max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status{font-size:11px;color:var(--dim);opacity:.8}
+#main{flex:1;display:flex;min-height:0}
+#side{width:min(300px,88vw);border-right:1px solid var(--line);background:var(--side);display:flex;flex-direction:column;min-height:0;flex-shrink:0}
+#sideHead{padding:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+#idSearch{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;font-family:inherit;width:100%}
+#idSearch:focus{outline:none;border-color:var(--accent)}
+#regRow{display:flex;gap:6px}
+#regHandle{flex:1;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;font-family:inherit;min-width:0}
+#regName{flex:1;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;font-family:inherit;min-width:0}
+#regBtn{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+#regBtn:hover{background:var(--accent2)}
+#userList,#threadList{flex:1;overflow:auto;padding:6px}
+#userList h4,#threadList h4{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);padding:8px 6px 4px}
+.uItem,.tItem{display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;background:transparent;color:var(--text);font-family:inherit;margin-bottom:4px}
+.uItem:hover,.tItem:hover{background:rgba(108,158,255,.08);border-color:var(--line)}
+.uItem.on,.tItem.on{background:rgba(108,158,255,.14);border-color:var(--accent)}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#0b0e14;flex-shrink:0}
+.uMeta,.tMeta{min-width:0;flex:1}
+.uMeta .n,.tMeta .n{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uMeta .d,.tMeta .d{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:9px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--dim);flex-shrink:0}
+.tag.bot{color:var(--accent2);border-color:rgba(167,139,250,.4)}
+.tag.mail{color:var(--cyan);border-color:rgba(94,234,212,.4)}
+.tag.token{color:var(--yellow);border-color:rgba(255,209,102,.4)}
+#chatPane{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#peerBar{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--panel);flex-shrink:0}
+#peerBar .pn{font-weight:700;font-size:14px}
+#peerBar .ph{font:11px 'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--dim)}
+#msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+#empty{margin:auto;text-align:center;color:var(--dim);font-size:13px;max-width:360px;line-height:1.6}
+.msg{max-width:min(72%,560px);padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.5;word-break:break-word;animation:in .18s ease both;position:relative}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,#2a4a8a,#3d5ab8);color:#fff;border-bottom-right-radius:3px}
+.msg.them{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:3px}
+.msg .who{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.8px;opacity:.7;margin-bottom:4px}
+.msg .ts{display:block;font-size:10px;opacity:.5;margin-top:6px}
+.msg img.attach{max-width:100%;max-height:220px;border-radius:8px;display:block;margin-top:6px;cursor:zoom-in;border:1px solid rgba(255,255,255,.1)}
+.msg audio{max-width:100%;margin-top:6px}
+.msg .filea{display:inline-flex;gap:6px;align-items:center;margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);color:inherit;text-decoration:none;font-size:12px}
+.msg .filea:hover{border-color:var(--accent)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#pending{display:none;gap:8px;flex-wrap:wrap;padding:0 14px 6px}
+#pending.on{display:flex}
+.pchip{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:11px;max-width:220px}
+.pchip img{width:36px;height:36px;object-fit:cover;border-radius:4px}
+.pchip button{background:transparent;border:none;color:var(--red);cursor:pointer;font-size:14px}
+#composer{flex-shrink:0;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:flex-end;background:var(--side)}
+#input{flex:1;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;font-family:inherit;resize:none;min-height:42px;max-height:140px;line-height:1.4}
+#input:focus{outline:none;border-color:var(--accent)}
+#send{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:0 16px;height:42px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600}
+#send:hover{background:var(--accent2)}
+#send:disabled{opacity:.45;cursor:default}
+#toolsRow{display:flex;gap:4px;flex-wrap:wrap;padding:0 12px 8px;background:var(--side);flex-shrink:0;align-items:center}
+.tbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--dim);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.tbtn:hover{color:var(--cyan);border-color:var(--cyan)}
+.tbtn.rec{color:var(--red);border-color:var(--red);animation:pulseRec 1s infinite}
+@keyframes pulseRec{0%,100%{box-shadow:0 0 0 rgba(255,107,122,0)}50%{box-shadow:0 0 12px rgba(255,107,122,.7)}}
+#camBox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9990;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px}
+#camBox.on{display:flex}
+#camVideo{max-width:min(90vw,720px);max-height:70vh;border-radius:12px;border:1px solid var(--line);background:#000}
+#camBox .row{display:flex;gap:10px}
+#lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9991;align-items:center;justify-content:center;cursor:zoom-out}
+#lightbox.on{display:flex}
+#lightbox img{max-width:94vw;max-height:94vh;border-radius:8px}
+#fileInput,#audioFile{display:none}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#121722;border:1px solid var(--line);color:var(--text);padding:8px 16px;border-radius:999px;font-size:12px;z-index:9995;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1}
+#sideToggle{display:none}
+#emojiPop{display:none;position:absolute;bottom:110px;right:14px;width:min(320px,92vw);max-height:280px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);z-index:9994;overflow:hidden;flex-direction:column}
+#emojiPop.on{display:flex}
+#emojiPop header{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
+#emojiPop header button{background:transparent;border:1px solid transparent;color:var(--dim);font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer;font-family:inherit}
+#emojiPop header button.on,#emojiPop header button:hover{color:var(--cyan);border-color:var(--cyan);background:rgba(94,234,212,.08)}
+#emojiPop .grid{display:flex;flex-wrap:wrap;gap:2px;padding:8px;overflow:auto;align-content:flex-start}
+#emojiPop .grid button{width:34px;height:34px;border:none;background:transparent;font-size:20px;cursor:pointer;border-radius:6px;line-height:1}
+#emojiPop .grid button:hover{background:rgba(108,158,255,.15);transform:scale(1.15)}
+#emojiPop footer{padding:6px 8px;border-top:1px solid var(--line);font-size:10px;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+#emojiPop footer button{background:transparent;border:1px solid var(--line);color:var(--dim);font-size:11px;padding:3px 8px;border-radius:6px;cursor:pointer}
+#emojiPop footer button:hover{color:var(--text);border-color:var(--accent)}
+.btn.notifOn{color:var(--green);border-color:rgba(61,220,151,.55);background:rgba(61,220,151,.1)}
+.btn.notifOff{color:var(--dim);opacity:.75}
+#liveVideoBar{display:none;flex-direction:column;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#101820,#0e131c);flex-shrink:0}
+#liveVideoBar.on{display:flex}
+#liveVidRow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+#livePreview,#liveWatch{width:min(280px,46vw);max-height:180px;background:#000;border:1px solid var(--line);border-radius:10px;object-fit:cover;display:none}
+#livePreview.on,#liveWatch.on{display:block}
+#liveVidMeta{font-size:11px;color:var(--dim);line-height:1.5;flex:1;min-width:140px}
+#liveVidMeta b{color:var(--cyan)}
+#liveVidBtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#liveVidBtns .btn.live{color:#fff;background:rgba(255,60,80,.2);border-color:rgba(255,80,100,.7)}
+#liveFileBtn{font-size:11px}
+.msg video.attach{max-width:100%;max-height:260px;border-radius:8px;display:block;margin-top:6px;background:#000;border:1px solid rgba(255,255,255,.12);cursor:pointer}
+@media(max-width:800px){
+  #side{position:fixed;left:0;top:41px;bottom:0;z-index:20;transform:translateX(-105%);transition:transform .22s}
+  #side.open{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.5)}
+  #sideToggle{display:inline-flex}
+  .msg{max-width:88%}
+}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SARA <span>ID Chat</span></div>
+  <button class="btn" id="sideToggle" onclick="toggleSide()">☰ ids</button>
+  <button class="btn" onclick="location.href='/hub'">← hub</button>
+  <button class="btn" onclick="reloadAll()">↻ reload</button>
+  <button class="btn" id="pollBtn" onclick="togglePoll()">● live poll</button>
+  <button class="btn" id="liveLocalBtn" onclick="toggleLiveLocal()" title="ช่อง Live Local — เห็นเฉพาะ LAN/local เท่านั้น" style="display:none">📺 live local</button>
+  <button class="btn notifOn" id="notifBtn" onclick="toggleNotif()" title="เปิด/ปิด แจ้งเตือนข้อความใหม่">🔔 notif</button>
+  <span id="meId">me: …</span>
+  <button class="tbtn" data-i="book" title="guide / how to use" onclick="location.href='/guide'"><span class="lbl">วิธีใช้งาน</span></button>
+  <span id="status">● …</span>
+</div>
+
+<div id="main">
+  <aside id="side">
+    <div id="sideHead">
+      <input id="idSearch" placeholder="🔎 ค้นหา ID / name / mail / bot…" spellcheck="false" autocomplete="off">
+      <div id="regRow">
+        <input id="regHandle" placeholder="my @handle" spellcheck="false">
+        <input id="regName" placeholder="display name" spellcheck="false">
+        <button id="regBtn" onclick="registerMe()">สมัคร ID</button>
+      </div>
+    </div>
+    <div id="userList"><h4>ค้นพบ ID</h4><div id="usersBox"><div class="uItem" style="cursor:default;color:var(--dim)">พิมพ์เพื่อค้นหา…</div></div></div>
+    <div id="threadList" style="display:none"><h4>Threads</h4><div id="threadsBox"></div></div>
+  </aside>
+
+  <section id="chatPane">
+    <div id="peerBar">
+      <div class="avatar" id="peerAv">?</div>
+      <div>
+        <div class="pn" id="peerName">เลือก ID เพื่อเริ่มคุย</div>
+        <div class="ph" id="peerHandle">search left →</div>
+      </div>
+      <span class="tag" id="peerKind"></span>
+    </div>
+    <div id="msgs"><div id="empty">ค้นหา ID ทางซ้าย → เลือก → พูดคุย แนบรูป/กล้อง/ไมค์ ได้เลย</div></div>
+    <div id="liveVideoBar">
+      <div id="liveVidRow">
+        <video id="livePreview" autoplay muted playsinline></video>
+        <video id="liveWatch" autoplay playsinline controls></video>
+        <div id="liveVidMeta">Live Local video — เปิดกล้องเพื่อออกอากาศ หรือแนบไฟล์วิดีโอให้ทุกคนใน LAN เปิดดู</div>
+      </div>
+      <div id="liveVidBtns">
+        <button class="btn live" id="goLiveBtn" onclick="startLiveCam()">🔴 Go Live (กล้อง)</button>
+        <button class="btn" id="stopLiveBtn" onclick="stopLiveCam()" style="display:none">⏹ หยุด live</button>
+        <button class="btn" id="liveFileBtn" onclick="document.getElementById('fileInput').click()">📼 เปิด/แนบวิดีโอไฟล์</button>
+        <span id="liveVidStat" style="font-size:11px;color:var(--dim)">off</span>
+      </div>
+    </div>
+    <div id="pending"></div>
+    <div id="toolsRow">
+      <button class="tbtn" title="แนบไฟล์/รูป" onclick="document.getElementById('fileInput').click()">📎</button>
+      <button class="tbtn" title="เปิดกล้อง" onclick="openCam()">📷</button>
+      <button class="tbtn" id="micBtn" title="อัดเสียง" onclick="toggleMic()">🎤</button>
+      <button class="tbtn" title="Emoji" id="emojiBtn" onclick="toggleEmojiPop(event)">😊</button>
+      <span style="font-size:11px;color:var(--dim);margin-left:6px" id="recLabel"></span>
+    </div>
+    <div id="emojiPop">
+      <header id="emojiCats">
+  </header>
+      <div class="grid" id="emojiGrid"></div>
+      <footer>
+        <span>คลิกใส่ข้อความ · ปิดด้วย Esc</span>
+        <button onclick="closeEmojiPop()">ปิด</button>
+      </footer>
+    </div>
+    <div id="composer">
+      <textarea id="input" rows="1" placeholder="พิมพ์ข้อความ… Enter ส่ง · Shift+Enter ขึ้นบรรทัด"></textarea>
+      <button id="send" onclick="sendMsg()">Send</button>
+    </div>
+  </section>
+</div>
+
+<div id="camBox">
+  <video id="camVideo" autoplay playsinline muted></video>
+  <div class="row">
+    <button class="btn live" onclick="snapCam()">✅ ถ่าย &amp; แนบ</button>
+    <button class="btn" onclick="closeCam()">ปิดกล้อง</button>
+  </div>
+</div>
+<div id="lightbox" onclick="this.classList.remove('on')"><img id="lightImg" alt=""></div>
+<input type="file" id="fileInput" accept="image/*,video/*,application/pdf,.txt,.json,.md,.zip,.mp3,.webm,.ogg,.mp4,.webm,.mov,.mkv" multiple>
+<input type="file" id="audioFile" accept="audio/*">
+<div id="toast"></div>
+<canvas id="snapCanvas" style="display:none"></canvas>
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q){ localStorage.setItem('idChatToken', q); localStorage.setItem('saraWebToken', q); }
+})();
+const TOKEN = localStorage.getItem('idChatToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('chatToken') || localStorage.getItem('hubToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){
+  if (!TOKEN) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+}
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200);
+}
+function fmtTs(t){
+  try{ const d = new Date(t); return d.toLocaleString(); }catch(e){ return String(t||'').slice(0,19); }
+}
+async function api(url, opts){
+  const r = await fetch(apiUrl(url), opts);
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 403) {
+    const msg = d.error || '';
+    if (/local|LAN|network|inside/i.test(msg)) throw new Error(msg);
+    throw new Error('token required — open as /idchat?token=YOUR_TOKEN');
+  }
+  if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+  return d;
+}
+
+/* ---- me + register ---- */
+let ME = { handle: localStorage.getItem('idchatHandle') || '', name: localStorage.getItem('idchatName') || '', kind: 'you' };
+let ME_LOCAL = false;
+let liveMode = false;
+let liveLastId = 0;
+function paintMe(){
+  $('meId').textContent = 'me: ' + (ME.handle || 'guest') + (ME.name ? ' · ' + ME.name : '') + (ME_LOCAL ? ' · LAN' : '');
+  $('regHandle').value = ME.handle || '';
+  $('regName').value = ME.name || '';
+  const lb = $('liveLocalBtn');
+  if (lb) lb.style.display = ME_LOCAL || liveMode ? '' : 'none';
+}
+async function loadMe(){
+  try{
+    const d = await api('/idchat/api/me');
+    if (d.ok && d.me){
+      ME = Object.assign(ME, d.me);
+      localStorage.setItem('idchatHandle', ME.handle || '');
+      localStorage.setItem('idchatName', ME.name || '');
+    }
+    ME_LOCAL = !!(d && d.local);
+  }catch(e){ /* keep local */ }
+  paintMe();
+}
+async function registerMe(){
+  const handle = ($('regHandle').value || '').trim().replace(/^@/, '');
+  const name = ($('regName').value || '').trim();
+  if (!handle){ toast('ใส่ @handle ก่อน'); return; }
+  try{
+    const d = await api('/idchat/api/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ handle, name: name || handle })
+    });
+    if (d.ok){
+      ME = Object.assign(ME, d.me || { handle, name });
+      localStorage.setItem('idchatHandle', ME.handle);
+      localStorage.setItem('idchatName', ME.name);
+      paintMe(); toast('สมัคร ID แล้ว · @' + ME.handle); searchUsers($('idSearch').value);
+    }
+  }catch(e){ toast(e.message); }
+}
+
+/* ---- search IDs ---- */
+let searchTimer = null;
+async function searchUsers(q){
+  try{
+    const d = await api('/idchat/api/users?q=' + encodeURIComponent(q || ''));
+    const list = d.users || [];
+    const box = $('usersBox');
+    if (!list.length){
+      box.innerHTML = '<div class="uItem" style="cursor:default;color:var(--dim)">ไม่พบ ID — ลองค้นชื่อ / mail / bot หรือสมัคร ID ใหม่</div>';
+      return;
+    }
+    box.innerHTML = list.map(u => {
+      const initial = (u.name || u.handle || u.id || '?').charAt(0).toUpperCase();
+      const kind = u.kind || 'id';
+      return '<button class="uItem' + (peer && String(peer.id || peer.handle) === String(u.id || u.handle) ? ' on' : '') + '" onclick=\'' +
+        'pickPeer(' + JSON.stringify(JSON.stringify(u)).replace(/'/g, '&#39;') + ')\'>' +
+        '<span class="avatar">' + esc(initial) + '</span>' +
+        '<span class="uMeta"><span class="n">' + esc(u.name || u.handle || u.id) + '</span>' +
+        '<span class="d">@' + esc(u.handle || u.id) + (u.detail ? ' · ' + esc(u.detail) : '') + '</span></span>' +
+        '<span class="tag ' + esc(kind) + '">' + esc(kind) + '</span></button>';
+    }).join('');
+  }catch(e){
+    $('usersBox').innerHTML = '<div class="uItem" style="cursor:default;color:var(--red)">' + esc(e.message) + '</div>';
+  }
+}
+$('idSearch').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => searchUsers($('idSearch').value), 220);
+});
+
+/* ---- peer / room ---- */
+let peer = null;
+function roomKey(a, b){
+  return 'dm:' + [String(a), String(b)].map(s => String(s).toLowerCase()).sort().join(':');
+}
+function parsePeer(u){
+  if (typeof u === 'string'){
+    try{ u = JSON.parse(u); }catch(e){ return null; }
+  }
+  if (!u || typeof u !== 'object') return null;
+  if (!u.handle && u.id) u.handle = u.id;
+  if (!u.id && u.handle) u.id = u.handle;
+  if (!u.handle && !u.id) return null;
+  return u;
+}
+function pickPeer(u){
+  const p = parsePeer(u);
+  if (!p){ toast('เปิด peer ไม่ได้ — เลือก ID ใหม่'); return; }
+  if (liveMode) exitLiveLocal(true);
+  peer = p;
+  $('peerName').textContent = p.name || p.handle || p.id;
+  $('peerHandle').textContent = '@' + (p.handle || p.id);
+  $('peerKind').textContent = p.kind || 'id';
+  $('peerAv').textContent = (p.name || p.handle || p.id || '?').charAt(0).toUpperCase();
+  $('empty') && ($('empty').style.display = 'none');
+  searchUsers($('idSearch').value);
+  toggleSide(false);
+  lastId = 0;
+  seen = new Set();
+  $('msgs').innerHTML = '<div id="empty">โหลดประวัติ…</div>';
+  loadHistory(true);
+  startPoll();
+  $('input').focus();
+}
+function toggleSide(force){
+  const s = $('side');
+  const open = force != null ? force : !s.classList.contains('open');
+  s.classList.toggle('open', open);
+  if (window.innerWidth > 800) s.style.display = open ? 'flex' : (window.innerWidth > 800 ? 'flex' : 'none');
+}
+if (window.innerWidth > 800) $('side').classList.add('open');
+
+/* ---- history ---- */
+let lastId = 0;
+let seen = new Set();
+function attachHtml(m){
+  const meta = m.metaObj || {};
+  const atts = meta.attachments || m.attachments || [];
+  if (!Array.isArray(atts) || !atts.length) return '';
+  return atts.map(a => {
+    const url = a.url || a.path || '';
+    const mime = a.mime || '';
+    const kind = a.kind || (mime.startsWith('image/') ? 'image' : mime.startsWith('video/') ? 'video' : mime.startsWith('audio/') ? 'voice' : 'file');
+    const full = url.startsWith('/') ? apiUrl(url) : apiUrl('/' + String(url).replace(/^\//, ''));
+    if (kind === 'image')
+      return '<img class="attach" src="' + esc(full) + '" alt="img" onclick="zoomImg(this.src)">';
+    if (kind === 'video' || mime.startsWith('video/') || /\.(mp4|webm|mov|mkv|ogg)$/i.test(a.name || url))
+      return '<video class="attach" controls playsinline preload="metadata" src="' + esc(full) + '"></video>' +
+        '<a class="filea" href="' + esc(full) + '" target="_blank" rel="noopener">▶ เปิดวิดีโอ ' + esc(a.name || 'video') + '</a>';
+    if (kind === 'voice' || kind === 'audio' || mime.startsWith('audio/'))
+      return '<audio controls preload="metadata" src="' + esc(full) + '"></audio>';
+    return '<a class="filea" href="' + esc(full) + '" target="_blank" rel="noopener">📄 ' + esc(a.name || 'file') + '</a>';
+  }).join('');
+}
+function paintMsg(m, mine){
+  const meta = typeof m.meta === 'string' ? (() => { try { return JSON.parse(m.meta); } catch(e){ return {}; } })() : (m.meta || {});
+  m.metaObj = meta;
+  const from = m.from || meta.from || (mine ? (ME.handle||'me') : 'them');
+  const who = mine ? 'me · ' + (ME.handle || 'you') : from;
+  const text = m.text || m.content || '';
+  const body = esc(text).replace(/\n/g, '<br>');
+  return '<div class="msg ' + (mine ? 'me' : 'them') + '" data-id="' + esc(m.id) + '">' +
+    '<span class="who">' + esc(who) + '</span>' +
+    body + attachHtml(m) +
+    '<span class="ts">' + esc(fmtTs(m.created_iso || m.ts || m.created_at)) + '</span></div>';
+}
+function isMine(m){
+  const meta = typeof m.meta === 'string' ? (() => { try { return JSON.parse(m.meta); } catch(e){ return {}; } })() : (m.meta || {});
+  const from = (m.from || meta.from || '').toLowerCase();
+  const my = (ME.handle || '').toLowerCase();
+  return !!(my && from && from === my);
+}
+async function loadHistory(replace){
+  if (!peer) return;
+  try{
+    const d = await api('/idchat/api/history?peer=' + encodeURIComponent(peer.handle || peer.id) + '&limit=200&since=' + lastId);
+    const list = d.messages || [];
+    if (!list.length){
+      if (replace && !$('msgs').querySelector('.msg')) {
+        $('msgs').innerHTML = '<div id="empty">ยังไม่มีข้อความกับ @' + esc(peer.handle || peer.id) + ' — พูดคุยได้เลย</div>';
+      }
+      return;
+    }
+    if (replace) { $('msgs').innerHTML = ''; seen = new Set(); lastId = 0; }
+    let added = 0;
+    let notifFrom = '';
+    for (const m of list){
+      if (seen.has(m.id)) continue;
+      const isNew = seen.size > 0 && !isMine(m);
+      if (isNew && !notifFrom) notifFrom = m.from || (m.metaObj && m.metaObj.from) || 'them';
+      seen.add(m.id);
+      if (m.id > lastId) lastId = m.id;
+      const box = $('msgs');
+      const empty = box.querySelector('#empty');
+      if (empty) empty.remove();
+      box.insertAdjacentHTML('beforeend', paintMsg(m, isMine(m)));
+      added++;
+    }
+    if (added) {
+      $('msgs').scrollTop = $('msgs').scrollHeight;
+      if (notifFrom) notifyNew(notifFrom);
+    }
+  }catch(e){ setStatus(e.message, true); }
+}
+function setStatus(s, bad){
+  $('status').textContent = (bad ? '○ ' : '● ') + s;
+  $('status').style.color = bad ? 'var(--red)' : 'var(--dim)';
+}
+
+/* ---- pending attachments ---- */
+let pending = [];
+function renderPending(){
+  const box = $('pending');
+  if (!pending.length){ box.classList.remove('on'); box.innerHTML = ''; return; }
+  box.classList.add('on');
+  box.innerHTML = pending.map((p, i) => {
+    const thumb = p.kind === 'image' ? '<img src="' + esc(p.data) + '" alt="">' : '<span style="font-size:18px">' + (p.kind === 'voice' ? '🎤' : p.kind === 'video' ? '📼' : '📄') + '</span>';
+    return '<span class="pchip">' + thumb + '<span>' + esc(p.name || p.kind) + '</span><button onclick="dropPending(' + i + ')" title="remove">×</button></span>';
+  }).join('');
+}
+function dropPending(i){ pending.splice(i, 1); renderPending(); }
+function b64FromFile(file){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+async function uploadOne(p){
+  const d = await api('/idchat/api/upload', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: p.name || ('file-' + Date.now()), data: p.data, mime: p.mime || '', kind: p.kind || 'file' })
+  });
+  if (!d.ok || !d.file) throw new Error(d.error || 'upload fail');
+  return d.file;
+}
+$('fileInput').addEventListener('change', async (e) => {
+  const files = [...(e.target.files || [])];
+  e.target.value = '';
+  const maxMb = liveMode ? 80 : 12;
+  for (const f of files){
+    if (f.size > maxMb * 1024 * 1024){ toast(f.name + ' ใหญ่เกิน ' + maxMb + 'MB'); continue; }
+    try{
+      const data = await b64FromFile(f);
+      const kind = f.type.startsWith('image/') ? 'image' : f.type.startsWith('video/') ? 'video' : f.type.startsWith('audio/') ? 'voice' : 'file';
+      pending.push({ name: f.name, mime: f.type, data, kind });
+    }catch(err){ toast('อ่านไฟล์ fail'); }
+  }
+  renderPending();
+});
+
+/* ---- Live Local: WebRTC camera stream + video files ---- */
+let livePollTimer = null;
+let liveSigSince = 0;
+let liveStream = null;
+let livePcMap = new Map();
+let liveWatchPc = null;
+let liveAsHost = false;
+const RTC_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+function liveEl(id){ return document.getElementById(id); }
+function setLiveStat(t, color){
+  const el = liveEl('liveVidStat');
+  if (el){ el.textContent = t; if (color) el.style.color = color; }
+}
+function toggleLiveBar(on){
+  const bar = liveEl('liveVideoBar');
+  if (bar) bar.classList.toggle('on', !!on);
+}
+async function startLiveCam(){
+  try{
+    liveStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: true
+    });
+    const pv = liveEl('livePreview');
+    pv.srcObject = liveStream;
+    pv.classList.add('on');
+    liveAsHost = true;
+    liveEl('goLiveBtn').style.display = 'none';
+    liveEl('stopLiveBtn').style.display = '';
+    await api('/idchat/api/live/local/stream', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ on: true })
+    });
+    setLiveStat('live • hosting', 'var(--red)');
+    liveEl('liveVidMeta').innerHTML = '<b>กำลังออกอากาศสด</b> — คนอื่นใน LAN กด Live Local จะเห็นวิดีโออัตโนมัติ';
+    toast('Go Live แล้ว — คนอื่นเข้ามาดูได้');
+    startLivePoll();
+  }catch(e){
+    toast('เปิดกล้องไม่ได้: ' + e.message);
+    setLiveStat('error', 'var(--red)');
+  }
+}
+async function stopLiveCam(){
+  if (liveStream){ liveStream.getTracks().forEach(t => t.stop()); liveStream = null; }
+  const pv = liveEl('livePreview');
+  pv.srcObject = null;
+  pv.classList.remove('on');
+  for (const [, pc] of livePcMap){ try{ pc.close(); }catch(e){} }
+  livePcMap.clear();
+  liveAsHost = false;
+  try{
+    await api('/idchat/api/live/local/stream', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ on: false })
+    });
+  }catch(e){}
+  liveEl('goLiveBtn').style.display = '';
+  liveEl('stopLiveBtn').style.display = 'none';
+  setLiveStat('off', 'var(--dim)');
+  liveEl('liveVidMeta').textContent = 'Live Local video — เปิดกล้องเพื่อออกอากาศ หรือแนบไฟล์วิดีโอให้ทุกคนใน LAN เปิดดู';
+  stopWatchLive();
+}
+function stopWatchLive(){
+  if (liveWatchPc){ try{ liveWatchPc.close(); }catch(e){} liveWatchPc = null; }
+  const w = liveEl('liveWatch');
+  w.srcObject = null;
+  w.classList.remove('on');
+}
+async function sendLiveSignal(payload){
+  try{
+    const d = await api('/idchat/api/live/local/signal', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (d.signal) liveSigSince = Math.max(liveSigSince, Number(d.signal.id) || 0);
+    return d;
+  }catch(e){ return { ok: false, error: String(e && e.message || e) }; }
+}
+function pcAdd(pc, peerHandle){
+  pc.onicecandidate = (ev) => {
+    if (ev.candidate) sendLiveSignal({
+      type: 'ice', to: peerHandle, peer: ME.handle,
+      candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex }
+    });
+  };
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'failed' || pc.connectionState === 'closed'){
+      if (livePcMap.get(peerHandle) === pc) livePcMap.delete(peerHandle);
+    }
+  };
+}
+async function hostOfferTo(viewerHandle){
+  if (!liveStream || livePcMap.has(viewerHandle)) return;
+  const pc = new RTCPeerConnection(RTC_CFG);
+  livePcMap.set(viewerHandle, pc);
+  pcAdd(pc, viewerHandle);
+  liveStream.getTracks().forEach(tr => pc.addTrack(tr, liveStream));
+  pc.ontrack = () => {};
+  try{
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await sendLiveSignal({ type: 'offer', to: viewerHandle, peer: ME.handle, sdp: pc.localDescription.sdp });
+  }catch(e){ console.error('host offer fail', e); }
+}
+async function handleLiveOffer(sig){
+  if (liveAsHost) return;
+  stopWatchLive();
+  const pc = new RTCPeerConnection(RTC_CFG);
+  liveWatchPc = pc;
+  pcAdd(pc, sig.from || sig.peer || 'host');
+  pc.ontrack = (ev) => {
+    const w = liveEl('liveWatch');
+    w.srcObject = ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]);
+    w.classList.add('on');
+    setLiveStat('watching live', 'var(--cyan)');
+  };
+  try{
+    await pc.setRemoteDescription({ type: 'offer', sdp: sig.sdp });
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    await sendLiveSignal({ type: 'answer', to: sig.from || sig.peer || '', peer: ME.handle, sdp: pc.localDescription.sdp });
+    liveEl('liveVidMeta').innerHTML = '<b>กำลังดูสด</b> จาก ' + esc(sig.from || 'host');
+  }catch(e){ console.error('viewer answer fail', e); }
+}
+async function handleLiveAnswer(sig){
+  const pc = livePcMap.get(sig.from || sig.peer || '');
+  if (!pc) return;
+  try{ await pc.setRemoteDescription({ type: 'answer', sdp: sig.sdp }); }catch(e){ console.error(e); }
+}
+async function handleLiveIce(sig){
+  const target = liveAsHost
+    ? livePcMap.get(sig.from || sig.peer || '')
+    : liveWatchPc;
+  if (!target || !sig.candidate) return;
+  try{
+    const c = typeof sig.candidate === 'string' ? JSON.parse(sig.candidate) : sig.candidate;
+    await target.addIceCandidate(c);
+  }catch(e){ console.error('ice fail', e); }
+}
+async function handleLiveSignal(sig){
+  if (!sig || !sig.type) return;
+  if (sig.type === 'stream-on'){
+    if (liveEl('liveVidMeta')) liveEl('liveVidMeta').innerHTML = '<b>มีคนเปิด live</b> — กำลังเชื่อมต่อ…';
+    setLiveStat('live detected', 'var(--red)');
+    if (!liveAsHost) await sendLiveSignal({ type: 'join', to: sig.host || sig.from, peer: ME.handle });
+    return;
+  }
+  if (sig.type === 'stream-off'){
+    stopWatchLive();
+    setLiveStat('host stopped', 'var(--dim)');
+    return;
+  }
+  if (sig.to && sig.to !== ME.handle) return;
+  if (sig.type === 'join' && liveAsHost){ await hostOfferTo(sig.from || sig.peer); return; }
+  if (sig.type === 'offer'){ await handleLiveOffer(sig); return; }
+  if (sig.type === 'answer'){ await handleLiveAnswer(sig); return; }
+  if (sig.type === 'ice'){ await handleLiveIce(sig); return; }
+  if (sig.type === 'leave'){ if (livePcMap.has(sig.from)){ try{ livePcMap.get(sig.from).close(); }catch(e){} livePcMap.delete(sig.from); } return; }
+}
+async function pollLiveSignals(){
+  try{
+    const d = await api('/idchat/api/live/local/signal?since=' + liveSigSince);
+    if (typeof d.since === 'number') liveSigSince = Math.max(liveSigSince, Number(d.since) || 0);
+    if (Array.isArray(d.signals)){
+      for (const s of d.signals){
+        liveSigSince = Math.max(liveSigSince, Number(s.id) || 0);
+        if (s.type === 'stream-on' && d.streaming !== undefined){
+          if (!liveAsHost && d.host && d.host !== ME.handle){
+            /* host alive; join handled in handleLiveSignal */
+          }
+        }
+        await handleLiveSignal(s);
+      }
+    }
+    if (d.streaming === false && liveWatchPc){ stopWatchLive(); setLiveStat('off', 'var(--dim)'); }
+    if (d.streaming === true && !liveAsHost && !liveWatchPc){
+      await sendLiveSignal({ type: 'join', to: d.host, peer: ME.handle });
+    }
+    if (d.viewerCount !== undefined){
+      const n = d.viewerCount;
+      if (liveAsHost) setLiveStat('live • ' + n + ' viewer' + (n === 1 ? '' : 's'), 'var(--red)');
+    }
+  }catch(e){}
+}
+function startLivePoll(){
+  stopLivePoll();
+  livePollTimer = setInterval(pollLiveSignals, 400);
+  pollLiveSignals();
+}
+function stopLivePoll(){
+  if (livePollTimer){ clearInterval(livePollTimer); livePollTimer = null; }
+}
+
+/* ---- camera ---- */
+let camStream = null;
+async function openCam(){
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false
+    });
+    $('camVideo').srcObject = camStream;
+    $('camBox').classList.add('on');
+  }catch(e){ toast('เปิดกล้องไม่ได้: ' + e.message); }
+}
+function closeCam(){
+  $('camBox').classList.remove('on');
+  if (camStream){ camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  $('camVideo').srcObject = null;
+}
+function snapCam(){
+  const v = $('camVideo');
+  const c = $('snapCanvas');
+  c.width = v.videoWidth || 640;
+  c.height = v.videoHeight || 480;
+  c.getContext('2d').drawImage(v, 0, 0);
+  const data = c.toDataURL('image/jpeg', 0.92);
+  pending.push({ name: 'cam-' + Date.now() + '.jpg', mime: 'image/jpeg', data, kind: 'image' });
+  renderPending();
+  closeCam();
+  toast('แนบรูปจากกล้องแล้ว');
+}
+function zoomImg(src){ $('lightImg').src = src; $('lightbox').classList.add('on'); }
+
+/* ---- mic / voice ---- */
+let rec = null, recChunks = [];
+async function toggleMic(){
+  if (rec && rec.state === 'recording'){ rec.stop(); return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = [];
+    const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+    rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      $('micBtn').classList.remove('rec');
+      $('recLabel').textContent = '';
+      const blob = new Blob(recChunks, { type: 'audio/webm' });
+      if (blob.size < 200){ toast('เสียงสั้นเกินไป'); return; }
+      const data = await b64FromFile(blob);
+      pending.push({ name: 'voice-' + Date.now() + '.webm', mime: 'audio/webm', data, kind: 'voice' });
+      renderPending();
+      toast('แนบเสียงแล้ว');
+      rec = null;
+    };
+    rec.start();
+    $('micBtn').classList.add('rec');
+    let sec = 0;
+    $('recLabel').textContent = 'REC 0s · กดอีกครั้งเพื่อหยุด';
+    rec._iv = setInterval(() => {
+      sec++;
+      $('recLabel').textContent = 'REC ' + sec + 's · กดอีกครั้งเพื่อหยุด';
+      if (sec >= 60 && rec && rec.state === 'recording') rec.stop();
+    }, 1000);
+    const oldStop = rec.onstop;
+    rec.onstop = async function(){ clearInterval(rec._iv); return oldStop.call(this); };
+  }catch(e){ toast('ไมค์ไม่ได้: ' + e.message); }
+}
+
+/* ---- emoji popup ---- */
+const EMO_CATS = {
+  people: { label: '😀', list: ['😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😶','😐','😑','😬','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👿','👹','👺','🤡','💩','👻','💀','☠️','👽','👾','🤖'] },
+  nature: { label: '🐶', list: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐽','🐸','🐵','🙈','🙉','🙊','🐒','🐔','🐧','🐦','🐤','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🐛','🦋','🐌','🐚','🐞','🐜','🦂','🐢','🐍','🦎','🐙','🦑','🦐','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐆','🐅','🦓','🦍','🦧','🐘','🦛','🦏','🐪','🐫','🦒','🦘','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🦮','🐈','🐓','🦃','🦚','🦜','🦢','🦩','🕊️','🐇','🦝','🦨','🐁','🐀','🐿️','🦔'] },
+  food: { label: '🍔', list: ['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🌶️','🫑','🌽','🥕','🫒','🧄','🥔','🍠','🥐','🥖','🍞','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🍔','🍟','🍕','🌭','🥪','🌮','🌯','🫔','🥙','🧆','🥚','🍳','🥘','🍲','🫕','🥣','🥗','🍿','🧂','🥫','🍝','🍜','🍲','🍛','🍣','🍱','🥟','🦪','🍤','🍚','🍘','🍥','🥠','🥮','🍢','🍡','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍿','🍩','🍪','🌰','🥜','🍯'] },
+  objects: { label: '💡', list: ['⌚','📱','💻','⌨️','🖥️','🖨️','🖱️','🖲️','🕹️','🗜️','💽','💾','💿','📀','📼','📷','📸','📹','🎥','📽️','🎞️','📞','☎️','📟','📠','📺','📻','🎙️','⏰','⌚','⌛','⏳','📡','🔋','🔌','💡','🔦','🕯️','🛢️','💸','💵','💴','🇪🇺','💷','💰','💳','🪙','⚖️','🦯','🧹','🪠','🚽','🚿','🛁','🪤','🪒','🧴','🧷','🧵','🧶','🪡','👓','🕶️','🥽','🥼','🦺','👔','👕','👖','🧣','🧤','🧱','🧲','🔩','⚙️','🧰','🪛','🔧','🔨','⚒️','🛠️','⛏️','🪚','🪓','🪣','🧤','🧯','🛢️','🛑','🚦','🚧'] },
+  symbols: { label: '❤️', list: ['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝','💟','☮️','✝️','☪️','🕉️','☸️','✡️','🔯','🕎','☯️','☦️','🛐','⛎','♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓','🆔','⚛️','🉑','☢️','☣️','📴','📳','🈶','🈚','🈸','🈺','🈷️','✴️','🆚','💮','🉐','㊙️','㊗️','🈴','🈵','🈹','🈲','🅰️','🅱️','🆎','🆑','🅾️','🆘','❌','⭕','🛑','⛔','📛','🚫','💯','💢','♨️','🚷','🚯','🚳','🚱','🔞','📵','🚭','❗','❓','⚠️','🚸','⚜️','🔰','♻️','✅','🈯','💹','❇️','✳️','❎','🌐','💠','Ⓜ️','🌀','💤','🏧','🚾','♿','🅿️','🈳','🈂️','🛂','🛃','🛄','🛅'] },
+  flags: { label: '🇹🇭', list: ['🇹🇭','🇬🇧','🇺🇸','🇯🇵','🇰🇷','🇨🇳','🇫🇷','🇩🇪','🇮🇹','🇪🇸','🇷🇺','🇧🇷','🇮🇳','🇦🇺','🇨🇦','🇲🇽','🇸🇬','🇲🇾','🇮🇩','🇻🇳','🇵🇭','🇰🇭','🇱🇦','🇲🇲','🇧🇩','🇵🇰','🇮🇷','🇮🇶','🇸🇦','🇦🇪','🇮🇱','🇹🇷','🇿🇦','🇪🇬','🇳🇬','🇰🇪','🇪🇹','🇦🇷','🇨🇱','🇨🇴','🇵🇪','🇻🇪','🇺🇾','🇵🇱','🇳🇱','🇧🇪','🇨🇭','🇸🇪','🇳🇴','🇩🇰','🇫🇮','🇮🇪','🇵🇹','🇬🇷','🇨🇿','🇦🇹','🇭🇺','🇷🇴','🇧🇬','🇺🇦','🇪🇪','🇱🇻','🇱🇹','🇸🇰','🇸🇮','🇭🇷','🇷🇸','🇧🇦','🇲🇪','🇲🇰','🇦🇱','🇲🇩','🇧🇾','🇬🇪','🇦🇲','🇦🇿','🇰🇿','🇺🇿','🇹🇲','🇰🇬','🇹🇯'] }
+};
+let emoCat = 'people';
+function toggleEmojiPop(ev){
+  if (ev) ev.stopPropagation();
+  const pop = $('emojiPop');
+  if (pop.classList.contains('on')) { closeEmojiPop(); return; }
+  renderEmojiCats();
+  renderEmojiGrid();
+  pop.classList.add('on');
+}
+function closeEmojiPop(){ $('emojiPop').classList.remove('on'); }
+function renderEmojiCats(){
+  const h = $('emojiCats');
+  h.innerHTML = Object.keys(EMO_CATS).map(k =>
+    '<button class="' + (k === emoCat ? 'on' : '') + '" onclick="setEmoCat(\'' + k + '\')">' + EMO_CATS[k].label + '</button>'
+  ).join('');
+}
+function setEmoCat(k){ emoCat = k; renderEmojiCats(); renderEmojiGrid(); }
+function renderEmojiGrid(){
+  const list = (EMO_CATS[emoCat] || EMO_CATS.people).list;
+  $('emojiGrid').innerHTML = list.map(e =>
+    '<button type="button" title="' + e + '" onclick="pickEmoji(this.dataset.e)" data-e="' + e + '">' + e + '</button>'
+  ).join('');
+}
+function pickEmoji(e){
+  const inp = $('input');
+  const s = inp.selectionStart, t = inp.selectionEnd;
+  inp.value = inp.value.slice(0, s) + e + inp.value.slice(t);
+  inp.focus();
+  inp.selectionStart = inp.selectionEnd = s + e.length;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEmojiPop(); });
+document.addEventListener('click', e => {
+  const pop = $('emojiPop');
+  if (pop && pop.classList.contains('on') && !pop.contains(e.target) && e.target.id !== 'emojiBtn') closeEmojiPop();
+});
+
+/* ---- notification toggle ---- */
+let notifOn = localStorage.getItem('idchatNotif') !== '0';
+function paintNotif(){
+  const b = $('notifBtn');
+  if (!b) return;
+  b.classList.toggle('notifOn', notifOn);
+  b.classList.toggle('notifOff', !notifOn);
+  b.title = notifOn ? 'ปิดแจ้งเตือนข้อความใหม่' : 'เปิดแจ้งเตือนข้อความใหม่';
+  b.textContent = notifOn ? '🔔 notif' : '🔕 notif';
+}
+function toggleNotif(){
+  notifOn = !notifOn;
+  localStorage.setItem('idchatNotif', notifOn ? '1' : '0');
+  paintNotif();
+  toast(notifOn ? 'notif: เปิด 🔔' : 'notif: ปิด 🔕');
+  if (notifOn) beep();
+}
+function beep(){
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!beep._ctx) beep._ctx = new Ctx();
+    const ctx = beep._ctx;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.12, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + 0.18);
+  }catch(e){ /* soft */ }
+}
+function notifyNew(fromName){
+  if (!notifOn) return;
+  if (document.visibilityState === 'visible' && peer) { beep(); return; }
+  beep();
+  toast('ข้อความใหม่จาก ' + (fromName || 'ID'));
+  try{
+    if (Notification.permission === 'granted')
+      new Notification('ID Chat — ' + (fromName || 'new'), { body: 'มีข้อความใหม่', icon: '/favicon.ico' });
+  }catch(e){ /* soft */ }
+}
+if (notifOn && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+  try { Notification.requestPermission(); } catch(e){}
+}
+
+/* ---- send ---- */
+function resolvePeerHandle(){
+  if (typeof peer === 'string') peer = parsePeer(peer);
+  if (!peer) return '';
+  return String(peer.handle || peer.id || '').trim();
+}
+async function sendMsg(){
+  if (liveMode){ await sendLiveLocal(); return; }
+  const to = resolvePeerHandle();
+  if (!to){ toast('เลือก ID จากค้นพบทางซ้ายก่อน'); return; }
+  const text = ($('input').value || '').trim();
+  if (!text && !pending.length) return;
+  const btn = $('send'); btn.disabled = true;
+  try{
+    const attachments = [];
+    for (const p of pending){
+      attachments.push(await uploadOne(p));
+    }
+    pending = []; renderPending();
+    const d = await api('/idchat/api/send', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ to, text, attachments, me: ME.handle || undefined })
+    });
+    if (!d.ok) throw new Error('send failed');
+    $('input').value = '';
+    $('input').style.height = 'auto';
+    if (d.message){
+      const box = $('msgs');
+      const empty = box.querySelector('#empty');
+      if (empty) empty.remove();
+      if (!seen.has(d.message.id)){
+        seen.add(d.message.id);
+        if (d.message.id > lastId) lastId = d.message.id;
+        box.insertAdjacentHTML('beforeend', paintMsg(d.message, true));
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+    setStatus('sent → @' + to);
+    loadThreads();
+  }catch(e){ toast(e.message); setStatus(e.message, true); }
+  finally { btn.disabled = false; }
+}
+/* ---- live local (LAN only) ---- */
+function paintLiveHeader(){
+  $('peerName').textContent = 'Live Local — LAN only';
+  $('peerHandle').textContent = 'สด · เห็นเฉพาะ network ของเรา';
+  $('peerKind').textContent = 'live local';
+  $('peerAv').textContent = 'L';
+}
+function toggleLiveLocal(){ liveMode ? exitLiveLocal() : enterLiveLocal(); }
+function enterLiveLocal(){
+  liveMode = true;
+  peer = null;
+  liveLastId = 0;
+  seen = new Set();
+  lastId = 0;
+  $('liveLocalBtn').classList.toggle('liveLocalOn', liveMode);
+  paintLiveHeader();
+  $('msgs').innerHTML = '<div id="empty">กำลังเชื่อม Live Local…</div>';
+  searchUsers($('idSearch').value);
+  toggleLiveBar(true);
+  startLivePoll();
+  startPoll();
+  loadLiveLocal(true);
+  pollLiveSignals();
+  $('input').placeholder = 'Live Local — Enter ส่งเข้าช่อง LAN…';
+  $('input').focus();
+  setStatus('live local · LAN only');
+}
+function exitLiveLocal(skipPaint){
+  liveMode = false;
+  $('liveLocalBtn').classList.remove('liveLocalOn');
+  liveLastId = 0;
+  $('input').placeholder = 'พิมพ์ข้อความ… Enter ส่ง · Shift+Enter ขึ้นบรรทัด';
+  toggleLiveBar(!!liveAsHost);
+  if (!liveAsHost){
+    sendLiveSignal({ type: 'leave', peer: ME.handle });
+    stopWatchLive();
+    stopLivePoll();
+  }
+  if (skipPaint) return;
+  $('peerName').textContent = 'เลือก ID เพื่อเริ่มคุย';
+  $('peerHandle').textContent = 'search left →';
+  $('peerKind').textContent = '';
+  $('peerAv').textContent = '?';
+  $('msgs').innerHTML = '<div id="empty">ค้นหา ID ทางซ้าย → เลือก → พูดคุย แนบรูป/กล้อง/ไมค์ ได้เลย</div>';
+  startPoll();
+  loadThreads();
+  setStatus('ready · poll 2.5s');
+}
+async function loadLiveLocal(replace){
+  if (!liveMode) return;
+  try{
+    const d = await api('/idchat/api/live/local?limit=200&since=' + liveLastId);
+    const list = d.messages || [];
+    if (!list.length){
+      if (replace && !$('msgs').querySelector('.msg')){
+        $('msgs').innerHTML = '<div id="empty">Live Local ยังว่าง — พิมพ์ด้านล่างเพื่อเปิดช่อง LAN แบบ live</div>';
+      }
+      return;
+    }
+    if (replace){ $('msgs').innerHTML = ''; seen = new Set(); liveLastId = 0; }
+    let added = 0;
+    let notifFrom = '';
+    for (const m of list){
+      if (seen.has(m.id)) continue;
+      const isNew = seen.size > 0 && !isMine(m);
+      if (isNew && !notifFrom) notifFrom = m.from || 'local';
+      seen.add(m.id);
+      if (m.id > liveLastId) liveLastId = m.id;
+      if (m.id > lastId) lastId = m.id;
+      const box = $('msgs');
+      const empty = box.querySelector('#empty');
+      if (empty) empty.remove();
+      box.insertAdjacentHTML('beforeend', paintMsg(m, isMine(m)));
+      added++;
+    }
+    if (added){
+      $('msgs').scrollTop = $('msgs').scrollHeight;
+      if (notifFrom) notifyNew(notifFrom);
+    }
+  }catch(e){ setStatus(e.message, true); toast(e.message); }
+}
+async function sendLiveLocal(){
+  const text = ($('input').value || '').trim();
+  if (!text && !pending.length) return;
+  const btn = $('send'); btn.disabled = true;
+  try{
+    const attachments = [];
+    for (const p of pending){ attachments.push(await uploadOne(p)); }
+    pending = []; renderPending();
+    const d = await api('/idchat/api/live/local', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, attachments, me: ME.handle || undefined })
+    });
+    if (!d.ok) throw new Error('live local send failed');
+    $('input').value = '';
+    $('input').style.height = 'auto';
+    if (d.message){
+      const box = $('msgs');
+      const empty = box.querySelector('#empty');
+      if (empty) empty.remove();
+      if (!seen.has(d.message.id)){
+        seen.add(d.message.id);
+        if (d.message.id > liveLastId) liveLastId = d.message.id;
+        box.insertAdjacentHTML('beforeend', paintMsg(d.message, true));
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+    setStatus('live local · sent');
+  }catch(e){ toast(e.message); setStatus(e.message, true); }
+  finally { btn.disabled = false; }
+}
+$('input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }
+});
+$('input').addEventListener('input', () => {
+  const el = $('input'); el.style.height = 'auto'; el.style.height = Math.min(140, el.scrollHeight) + 'px';
+});
+
+/* ---- threads ---- */
+async function loadThreads(){
+  try{
+    const d = await api('/idchat/api/threads');
+    const list = d.threads || [];
+    $('threadsBox').innerHTML = list.length ? list.map(t => {
+      const initial = (t.name || t.handle || '?').charAt(0).toUpperCase();
+      return '<button class="tItem" onclick=\'pickPeer(' + JSON.stringify(JSON.stringify({ id: t.handle, handle: t.handle, name: t.name, kind: t.kind || 'id' })).replace(/'/g, '&#39;') + ')\'>' +
+        '<span class="avatar">' + esc(initial) + '</span>' +
+        '<span class="tMeta"><span class="n">' + esc(t.name || t.handle) + '</span>' +
+        '<span class="d">' + esc(t.preview || '') + '</span></span></button>';
+    }).join('') : '<div class="uItem" style="cursor:default;color:var(--dim)">ยังไม่มี thread</div>';
+  }catch(e){ /* soft */ }
+}
+
+/* ---- poll ---- */
+let pollIv = null;
+function startPoll(){
+  stopPoll();
+  const ms = liveMode ? 1000 : 2500;
+  pollIv = setInterval(() => {
+    if (liveMode) loadLiveLocal(false);
+    else {
+      if (peer) loadHistory(false);
+      loadThreads();
+    }
+  }, ms);
+  $('pollBtn').classList.add('live');
+}
+function stopPoll(){
+  if (pollIv) clearInterval(pollIv);
+  pollIv = null;
+  $('pollBtn').classList.remove('live');
+}
+function togglePoll(){ pollIv ? stopPoll() : startPoll(); }
+function reloadAll(){
+  loadMe(); searchUsers($('idSearch').value); loadThreads();
+  if (liveMode) loadLiveLocal(true);
+  else if (peer) loadHistory(true);
+}
+
+/* ---- boot ---- */
+(async function boot(){
+  paintMe();
+  paintNotif();
+  await loadMe();
+  await searchUsers('');
+  await loadThreads();
+  setStatus('ready · poll 2.5s');
+  startPoll();
+  const q = new URLSearchParams(location.search).get('peer');
+  if (q){
+    try{
+      const d = await api('/idchat/api/users?q=' + encodeURIComponent(q));
+      const hit = (d.users || []).find(u => (u.handle || u.id) === q) || (d.users || [])[0];
+      if (hit) pickPeer(hit);
+    }catch(e){ /* soft */ }
+  }
+  if (ME_LOCAL && new URLSearchParams(location.search).get('live') === '1') enterLiveLocal();
+})();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.756Z  |  warped 2026-10-05T15:03:22.296Z (+00:00:00.540)  |  5.0x  |  saved 0.540s  |  real 00:00:00.135  |  modelled 00:00:00.675  |  timesession: saved by the session that wrote it -->

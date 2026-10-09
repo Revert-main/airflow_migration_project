@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. Deploy และข้อมูล — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body data-lang="both">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">EN·TH</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">English · ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="deploy" data-chapter="deploy"><h2><span class="num">11</span><span class="lang inl th">Deploy และข้อมูล</span><span class="lang inl en">Deploy and data</span><a class="anchor" href="#top" id="top">top ↑</a></h2><div class="body"><div class="lead">หน้าฝั่งสั่งงานเซิร์ฟเวอร์ เดPLOY และเก็บข้อมูล — เปิดจากกลุ่ม <b>Deploy & data</b> ใน hub</div><table><thead><tr><th>หน้า</th><th>หน้าที่ / Purpose</th></tr></thead><tbody><tr><td class="f">/gs</td><td><span class="lang th"><b>GS Pipeline</b> — deploy · check · status ของ Google Storage pipeline</span><span class="lang en"><b>GS Pipeline</b> — deploy · check · status</span></td></tr><tr><td class="f">/gs-server</td><td><span class="lang th"><b>GS Server</b> — สาย deploy GCS เต็มรูปแบบ</span><span class="lang en"><b>GS Server</b> — full GCS deploy pipeline</span></td></tr><tr><td class="f">/ps1</td><td><span class="lang th"><b>PS1 Server</b> — รันงาน PowerShell อัตโนมัติ</span><span class="lang en"><b>PS1 Server</b> — PowerShell automation</span></td></tr><tr><td class="f">/ms</td><td><span class="lang th"><b>MS Server</b> — Mode Chat บนพอร์ต 8022</span><span class="lang en"><b>MS Server</b> — Mode Chat on port 8022</span></td></tr><tr><td class="f">/dev</td><td><span class="lang th"><b>Dev Console</b> — scan · certify · multi-dim · rebuild GS+PS1</span><span class="lang en"><b>Dev Console</b> — scan · certify · multi-dim · GS+PS1 rebuild</span></td></tr><tr><td class="f">/stack</td><td><span class="lang th"><b>Stack</b> — ดู GS + MS + PS1 รวมกัน · ค้นหา · เครือข่าย · ลิงก์</span><span class="lang en"><b>Stack</b> — GS + MS + PS1 in one view · search · network · links</span></td></tr><tr><td class="f">/memory</td><td><span class="lang th"><b>Bot Memory</b> — คลัง key-value ของ bot</span><span class="lang en"><b>Bot Memory</b> — bot key-value store</span></td></tr><tr><td class="f">/tododata</td><td><span class="lang th"><b>TodoData</b> — ความคืบหน้า +1%/วัน · ประมาณ 2 เดือน · เช็ค PC</span><span class="lang en"><b>TodoData</b> — +1%/day progress · ~2 months · PC check</span></td></tr><tr><td class="f">/airflow</td><td><span class="lang th"><b>Airflow UI</b> — embedded api-server ที่ <code>127.0.0.1:8091</code></span><span class="lang en"><b>Airflow UI</b> — embedded api-server at <code>127.0.0.1:8091</code></span></td></tr><tr><td class="f">/airflow-board</td><td><span class="lang th"><b>Airflow Board</b> — status · DAGs · pools · import errors</span><span class="lang en"><b>Airflow Board</b> — status · DAGs · pools · import errors</span></td></tr><tr><td class="f">/airflow-toolkit</td><td><span class="lang th"><b>Airflow Toolkit</b> — version · migration scan · DagBag load (รายละเอียดใน <a href="/guide/airflow">บทที่ 4</a>)</span><span class="lang en"><b>Airflow Toolkit</b> — version · migration scan · DagBag load (see <a href="/guide/airflow">chapter 4</a>)</span></td></tr></tbody></table><div class="lang th"><h3>ก่อน-หลัง deploy</h3></div><div class="lang en"><h3>Before and after a deploy</h3></div><ol><li>ดูสถานะปัจจุบันที่ <code>/stack</code> หรือ <code>/ops</code></li><li>สั่งงานจากหน้านั้น แล้วรอผลเป็น JSON/ตาราง</li><li>ถ้าแก้ <code>server.cjs</code> ต้อง restart แล้วรอ <code>PID=… count=1 status=200</code> (ดู <a href="/guide/maintainer">บทที่ 12</a>)</li><li>ตรวจสุขภาพซ้ำที่ <code>/tools</code> หรือ <code>/system</code></li></ol><div class="quickRow"><a href="/stack">stack</a><a href="/ops">ops</a><a href="/airflow-toolkit">airflow toolkit</a><a href="/gs">gs</a></div></div></div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · บทที่ 11 จาก 16 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-09-26 · chapter 11 of 16 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.736Z  |  warped 2026-10-05T15:03:22.196Z (+00:00:00.460)  |  5.0x  |  saved 0.460s  |  real 00:00:00.115  |  modelled 00:00:00.575  |  timesession: saved by the session that wrote it -->

@@ -1,0 +1,33 @@
+# Mode: prod
+
+Production mode with public tunnel
+
+| Setting | Value |
+| --- | --- |
+| debug | False |
+| log_level | WARNING |
+| restart | always |
+| tunnel | True |
+| health_interval_sec | 60 |
+
+## Systems
+
+| System | Entry | Port | Config | Start Script |
+| --- | --- | --- | --- | --- |
+| absolute_core | infinity_core/absolute_core.py | - | generated_modes/prod/configs/absolute_core.json | generated_modes/prod/scripts/start_absolute_core.ps1 |
+| guardian | infinity_core/infinity_guardian.py | - | generated_modes/prod/configs/guardian.json | generated_modes/prod/scripts/start_guardian.ps1 |
+| api | infinity_api/api_server.py | 5000 | generated_modes/prod/configs/api.json | generated_modes/prod/scripts/start_api.ps1 |
+| learner | sara_learner.py | - | generated_modes/prod/configs/learner.json | generated_modes/prod/scripts/start_learner.ps1 |
+| chocolate | chocolate_server/server.cjs | 80 | generated_modes/prod/configs/chocolate.json | generated_modes/prod/scripts/start_chocolate.ps1 |
+| ftp | chocolate_server/ftp_server.cjs | 2121 | generated_modes/prod/configs/ftp.json | generated_modes/prod/scripts/start_ftp.ps1 |
+| ngrok | ngrok_tunnel.py | - | generated_modes/prod/configs/ngrok.json | generated_modes/prod/scripts/start_ngrok.ps1 |
+
+## Start
+
+From Mode Code Chat: `start all prod`
+
+```powershell
+powershell -File "generated_modes/prod/start_all.ps1"
+```
+
+Generated: 2026-09-22 23:13:58 UTC-5 / 2026-09-23 00:13:58 UTC-4 / 2026-09-23 11:13:58 UTC+7

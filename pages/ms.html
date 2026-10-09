@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MS SERVER — Mode Chat :8022</title>
+<style>
+:root{
+  --bg:#0b0e14;--panel:#121722;--side:#0e131c;--line:#1e2636;
+  --text:#d6deeb;--dim:#7a8499;--accent:#a78bfa;--accent2:#7c5cbf;
+  --green:#3ddc97;--red:#ff6b7a;--yellow:#ffd166;--cyan:#5eead4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI','Kanit',system-ui,sans-serif;min-height:100vh}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 50% 35% at 18% 0%,rgba(167,139,250,.14),transparent 60%),
+    radial-gradient(ellipse 40% 30% at 88% 100%,rgba(124,92,191,.12),transparent 55%);
+}
+#bar{
+  position:relative;z-index:1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:10px 16px;border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,#121722,#0e131c);
+}
+#bar .brand{font-weight:700;font-size:14px;color:var(--dim)}
+#bar .brand span{color:var(--accent);font-weight:400}
+#bar nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+#bar a{
+  font-size:12px;color:var(--dim);text-decoration:none;border:1px solid var(--line);
+  padding:5px 10px;border-radius:8px;transition:.15s;
+}
+#bar a:hover{color:var(--accent);border-color:rgba(167,139,250,.5)}
+#bar a.on{color:#fff;border-color:var(--accent);background:rgba(167,139,250,.18);font-weight:700}
+.wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:28px 16px 48px}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--accent);border:1px solid rgba(167,139,250,.35);
+  padding:5px 12px;border-radius:999px;background:rgba(167,139,250,.07);margin-bottom:14px;
+}
+.kicker i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+h1{
+  font-size:clamp(19px,3.4vw,28px);font-weight:700;letter-spacing:1.2px;line-height:1.15;
+  background-image:linear-gradient(180deg,#ffffff 0%,#efe4ff 28%,#a78bfa 54%,#ffffff 70%,#8b5cf6 100%);
+  background-size:200% 100%;
+  -webkit-text-fill-color:currentColor;
+  animation:shine 4s ease-in-out infinite;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(167,139,250,.45));
+  margin-bottom:8px;
+}
+@keyframes shine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.sub{color:var(--dim);font-size:14px;line-height:1.6;max-width:640px;margin-bottom:22px}
+.sub b{color:var(--text)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.tag{
+  font:11px 'JetBrains Mono', Consolas,'Kanit',monospace;letter-spacing:.6px;padding:5px 10px;border-radius:8px;
+  border:1px solid rgba(167,139,250,.4);color:var(--accent);background:rgba(167,139,250,.08);
+  
+}
+h2{
+  font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);
+  margin:28px 0 12px;display:flex;align-items:center;gap:10px;
+}
+h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(167,139,250,.45),transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px}
+.card{
+  background:linear-gradient(160deg,#121722,#0e131c);border:1px solid var(--line);
+  border-radius:12px;padding:14px;transition:.15s;position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:-70%;width:45%;height:100%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.08),transparent);
+  transform:skewX(-20deg);animation:sweep 4.5s ease-in-out infinite;pointer-events:none;
+}
+.card:hover{transform:translateY(-3px);border-color:rgba(167,139,250,.5);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+@keyframes sweep{0%,55%{left:-70%}100%{left:130%}}
+.card .ico{
+  width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,rgba(167,139,250,.25),rgba(124,92,191,.12));
+  border:1px solid rgba(167,139,250,.4);color:var(--accent);font-size:16px;margin-bottom:10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+}
+.card h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;letter-spacing:.3px}
+.card p{font-size:12px;line-height:1.55;color:var(--dim)}
+.card p b{color:#c4b5fd;font-weight:600}
+.chiprow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{
+  font:10px 'JetBrains Mono', Consolas,'Kanit',monospace;padding:4px 8px;border-radius:999px;
+  border:1px solid rgba(167,139,250,.35);color:#c4b5fd;background:rgba(167,139,250,.08);
+}
+.benefits{display:grid;gap:10px}
+.benefit{
+  display:flex;gap:12px;align-items:flex-start;background:rgba(167,139,250,.05);
+  border:1px solid rgba(167,139,250,.22);border-radius:10px;padding:12px 14px;
+}
+.benefit .n{
+  flex-shrink:0;width:26px;height:26px;border-radius:8px;background:rgba(167,139,250,.15);
+  border:1px solid rgba(167,139,250,.4);color:var(--accent);font:700 12px 'JetBrains Mono', Consolas,'Kanit',monospace;
+  display:flex;align-items:center;justify-content:center;
+}
+.benefit div{font-size:13px;line-height:1.5;color:var(--dim)}
+.benefit b{color:var(--text);font-weight:600}
+.cmds{display:flex;flex-direction:column;gap:8px}
+.cmd{
+  display:flex;align-items:center;gap:10px;background:#0a0d13;border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;cursor:pointer;transition:.15s;overflow:hidden;
+}
+.cmd:hover{border-color:rgba(167,139,250,.5);box-shadow:0 0 14px rgba(167,139,250,.12)}
+.cmd code{
+  flex:1;font:12px/1.5 'JetBrains Mono', Consolas,'Kanit',monospace;color:#c4b5fd;white-space:pre-wrap;word-break:break-all;
+}
+.cmd .copy{
+  flex-shrink:0;font-size:11px;color:var(--dim);border:1px solid var(--line);
+  padding:4px 8px;border-radius:6px;background:transparent;cursor:pointer;font-family:inherit;
+}
+.cmd:hover .copy{color:var(--accent);border-color:rgba(167,139,250,.45)}
+.cmd .where{
+  flex-shrink:0;font:10px 'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--yellow);letter-spacing:.5px;
+  border:1px solid rgba(255,209,102,.35);padding:3px 7px;border-radius:6px;background:rgba(255,209,102,.06);
+}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-size:13px;font-weight:600;
+  padding:11px 18px;border-radius:10px;transition:.15s;border:1px solid transparent;
+}
+.btn.primary{
+  color:#0b0e14;background:linear-gradient(180deg,#e9dfff,#a78bfa 50%,#8b5cf6);
+  box-shadow:0 6px 18px rgba(167,139,250,.35),inset 0 1px 0 rgba(255,255,255,.5);
+}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(167,139,250,.45)}
+.btn.ghost{color:var(--dim);border-color:var(--line);background:rgba(255,255,255,.02)}
+.btn.ghost:hover{color:var(--text);border-color:rgba(167,139,250,.45)}
+.siblings{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;padding-top:18px;border-top:1px dashed var(--line)}
+.siblings a{
+  flex:1;min-width:160px;text-decoration:none;border-radius:12px;padding:14px;
+  border:1px solid var(--line);background:linear-gradient(160deg,#121722,#0e131c);transition:.15s;
+}
+.siblings a:hover{transform:translateY(-2px)}
+.siblings .t{font-size:12px;font-weight:700;letter-spacing:1px;margin-bottom:4px}
+.siblings .d{font-size:11px;color:var(--dim)}
+.siblings a.ps1 .t{color:#6c9eff}
+.siblings a.ps1:hover{border-color:rgba(108,158,255,.5)}
+.siblings a.gs .t{color:var(--cyan)}
+.siblings a.gs:hover{border-color:rgba(94,234,212,.5)}
+footer{
+  position:relative;z-index:1;border-top:1px solid var(--line);padding:16px;
+  text-align:center;font-size:11px;color:var(--dim);line-height:1.6;
+}
+footer b{color:var(--accent);font-weight:600}
+#toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#121722;border:1px solid rgba(167,139,250,.5);color:var(--accent);
+  padding:8px 16px;border-radius:999px;font-size:12px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:560px){#bar nav{margin-left:0;width:100%}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="bar">
+  <div class="brand">MS <span>· server</span></div>
+  <nav>
+    <a href="/">home</a>
+    <a href="/hub">hub</a>
+    <a href="/guide">guide</a>
+    <a href="/ps1">ps1</a>
+    <a href="/gs-server">gs</a>
+    <a class="on" href="/ms">ms</a>
+  </nav>
+</div>
+<div class="wrap">
+  <div class="kicker"><i></i> server · mode chat :8022</div>
+  <h1>MS SERVER</h1>
+  <p class="sub">
+    <b>ไทย</b> — <b>Mode Chat Server</b> บนพอร์ต <b>:8022</b> · Flask แยก process ·
+    auto-revive ทุก 60 วิ · สั่ง generate / build / start / stop / logs ผ่านแชตได้เลย
+    <br><b>EN</b> — Ops command chat backend on <b>:8022</b>. Separate Flask process
+    that auto-revives; drive modes &amp; systems from natural command chips.
+  </p>
+  <div class="tags">
+    <span class="tag">Flask :8022</span>
+    <span class="tag">auto-revive 60s</span>
+    <span class="tag">dev · test · prod · build</span>
+    <span class="tag">/mode-chat-api proxy</span>
+    <span class="tag">zip bundle</span>
+  </div>
+
+
+  <h2>จุดเด่น · highlights</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="ico">⚡</div>
+      <h3>Process แยก + self-heal</h3>
+      <p> Flask <b>:8022</b> ไม่ชน Node · Node เฝ้าดูและ <b>revive ทุก 60s</b> ถ้าตาย</p>
+    </div>
+    <div class="card">
+      <div class="ico">Modes</div>
+      <h3>4 modes สำเร็จรูป</h3>
+      <p><b>dev</b> · <b>test</b> · <b>prod</b> (tunnel) · <b>build</b> — ตั้ง debug, log_level, restart policy ต่อ mode</p>
+      <div class="chiprow"><span class="chip">create mode</span><span class="chip">set mode</span><span class="chip">delete</span></div>
+    </div>
+    <div class="card">
+      <div class="ico">Systems</div>
+      <h3>ระบบเดียวสั่งได้</h3>
+      <p>start/stop · status · logs — chocolate · ftp · api · learner · guardian · ngrok</p>
+      <div class="chiprow"><span class="chip">chocolate:80</span><span class="chip">ftp:2121</span><span class="chip">api:5000</span></div>
+    </div>
+    <div class="card">
+      <div class="ico">▣</div>
+      <h3>generate + zip</h3>
+      <p>สร้างไฟล์ mode ลง <b>generated_modes/</b> · <b>zip</b> เป็น bundle พร้อม deploy</p>
+    </div>
+    <div class="card">
+      <div class="ico">☰</div>
+      <h3>history + logs</h3>
+      <p>เก็บประวัติคำสั่ง · <b>logs &lt;system&gt; [n]</b> · view path ตรงจาก drawer ฝั่งขวา</p>
+    </div>
+    <div class="card">
+      <div class="ico">🔗</div>
+      <h3>Proxy มี token</h3>
+      <p>เว็บเรียกผ่าน <b>/mode-chat-api</b> + fileAuth · LAN ฟรี · internet ใช้ token</p>
+    </div>
+  </div>
+
+  <h2>ประโยชน์การใช้งาน · benefits</h2>
+  <div class="benefits">
+    <div class="benefit"><span class="n">1</span><div><b>ops โดยไม่เปิด terminal</b> — พิมพ์คำสั่งสั้น ๆ บนเว็บ ได้ผลเท่ากับรัน script เอง</div></div>
+    <div class="benefit"><span class="n">2</span><div><b>mode เป็น config</b> — dev/test/prod/build สร้าง/แก้/ลบ ได้จากแชต ไม่แกะไฟล์มือ</div></div>
+    <div class="benefit"><span class="n">3</span><div><b>start/stop ระบบรวมศูนย์</b> — chocolate, ftp, api, ngrok สั่งจากที่เดียว</div></div>
+    <div class="benefit"><span class="n">4</span><div><b>server ไม่ตายง่าย</b> — process แยก + auto-revive 60s กระทบหน้าเว็บน้อย</div></div>
+    <div class="benefit"><span class="n">5</span><div><b>audit ย้อนหลัง</b> — history + logs drawer ดูว่าสั่งอะไรไปเมื่อไหร่</div></div>
+  </div>
+
+  <h2>ข้อความแนะนำที่ใช้งานได้จริง · try these</h2>
+  <div class="cmds">
+    <div class="cmd" data-copy="help">
+      <span class="where">/mode-chat</span>
+      <code>help</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+    <div class="cmd" data-copy="modes">
+      <span class="where">/mode-chat</span>
+      <code>modes</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+    <div class="cmd" data-copy="systems">
+      <span class="where">/mode-chat</span>
+      <code>systems</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+    <div class="cmd" data-copy="generate build">
+      <span class="where">/mode-chat</span>
+      <code>generate build</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+    <div class="cmd" data-copy="generate all">
+      <span class="where">/mode-chat</span>
+      <code>generate all</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+    <div class="cmd" data-copy="status">
+      <span class="where">/mode-chat</span>
+      <code>status</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+    <div class="cmd" data-copy="start chocolate">
+      <span class="where">/mode-chat</span>
+      <code>start chocolate</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+    <div class="cmd" data-copy="stop all">
+      <span class="where">/mode-chat</span>
+      <code>stop all</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+    <div class="cmd" data-copy="logs chocolate 50">
+      <span class="where">/mode-chat</span>
+      <code>logs chocolate 50</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+    <div class="cmd" data-copy="zip">
+      <span class="where">/mode-chat</span>
+      <code>zip</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+    <div class="cmd" data-copy="history">
+      <span class="where">/mode-chat</span>
+      <code>history</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+    <div class="cmd" data-copy="create mode staging debug=true log_level=INFO tunnel=false">
+      <span class="where">/mode-chat</span>
+      <code>create mode staging debug=true log_level=INFO tunnel=false</code>
+      <button type="button" class="copy">copy</button>
+    </div>
+  </div>
+
+  <div class="cta">
+    <a class="btn primary" href="/mode-chat">เปิด Mode Chat console →</a>
+    <a class="btn ghost" href="/tools">Tools · health · ports</a>
+    <a class="btn ghost" href="/system">System dashboard</a>
+  </div>
+
+  <div class="siblings">
+    <a class="ps1" href="/ps1"><div class="t">→ PS1 SERVER</div><div class="d">PowerShell engine · inventory · F9</div></a>
+    <a class="gs" href="/gs-server"><div class="t">→ GS SERVER</div><div class="d">GCS deploy pipeline · check · status</div></a>
+  </div>
+</div>
+<footer>
+  MS server (Mode Chat :8022) · part of <b>server PS1 and GS and MS</b> · triple TZ locked<br>
+  <b>ไทย</b> — หน้า介绍 จุดเด่น/ประโยชน์/คำสั่งจริง ของ Mode Chat Server
+</footer>
+<div id="toast">copied</div>
+<script>
+(function(){
+  var toast = document.getElementById('toast');
+  var t;
+  function show(msg){
+    toast.textContent = msg;
+    toast.classList.add('on');
+    clearTimeout(t);
+    t = setTimeout(function(){ toast.classList.remove('on'); }, 1600);
+  }
+  document.querySelectorAll('.cmd').forEach(function(row){
+    row.addEventListener('click', function(){
+      var text = row.getAttribute('data-copy') || '';
+      function done(){ show('copied · ' + text.slice(0, 42)); }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(text, done); });
+      } else fallback(text, done);
+    });
+  });
+  function fallback(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) { show('copy failed'); }
+    document.body.removeChild(ta);
+  }
+  (function initToken(){
+    var q = new URLSearchParams(location.search).get('token');
+    if (q) { try { localStorage.setItem('saraWebToken', q); } catch(e){} }
+  })();
+})();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.767Z  |  warped 2026-10-05T15:03:22.351Z (+00:00:00.584)  |  5.0x  |  saved 0.584s  |  real 00:00:00.146  |  modelled 00:00:00.730  |  timesession: saved by the session that wrote it -->

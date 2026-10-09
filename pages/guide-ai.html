@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. AI และแชต — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body data-lang="both">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">EN·TH</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">English · ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="ai" data-chapter="ai"><h2><span class="num">8</span><span class="lang inl th">AI และแชต</span><span class="lang inl en">AI and chat</span><a class="anchor" href="#top" id="top">top ↑</a></h2><div class="body"><div class="lead">portal มีหน้า AI/แชต 10 หน้า — เลือกให้ตรงกับงานจะได้ไม่ต้องเสียเวลาสลับไปมา</div><table><thead><tr><th>หน้า</th><th>เหมาะกับงานอะไร / What it is for</th></tr></thead><tbody><tr><td class="f">/whoisthis</td><td><span class="lang th"><b>WhoisThis AI</b> — แชตทั่วไปไม่ต้องใช้ token มี avatar และความจำจาก skill เริ่มไวตรงนี้ถ้ายังไม่รู้จะใช้ตัวไหน</span><span class="lang en"><b>WhoisThis AI</b> — general chat, token-free, avatar + skill memory. Start here if unsure</span></td></tr><tr><td class="f">/opencode</td><td><span class="lang th"><b>opencode gateway</b> — แดชบอร์ดจัดการ session ปักหมุด · ดู todo/transcript · rename · abort · การ์ด Tools 12 ช่อง</span><span class="lang en"><b>opencode gateway</b> — manage the pinned session: todo/transcript/rename/abort · 12-slot Tools card</span></td></tr><tr><td class="f">/opencode/chat</td><td><span class="lang th">หน้าแชทต่อ session เดียว (เปิดมาเลือก session ปักหมุดให้แล้ว)</span><span class="lang en">chat bound to one session (pinned session pre-selected)</span></td></tr><tr><td class="f">/opencode/bot</td><td><span class="lang th"><b>Agent bot</b> — 3 แผง (สนทนา · เครื่องมือ · ไฟล์) ครบที่สุด ใช้โมเดล space bunny ฟรีไม่จำกัด</span><span class="lang en"><b>Agent bot</b> — 3 panes (chat · tools · files), the fullest UI, free unlimited space bunny model</span></td></tr><tr><td class="f">/bot</td><td><span class="lang th">Full Bot Chat — แชต + เครื่องมือ + ความจำ + ประวัติ</span><span class="lang en">Full Bot Chat — chat + tools + memory + history</span></td></tr><tr><td class="f">/chat</td><td><span class="lang th">Our Chat — บันทึกสนทนา user ↔ sara แบบถาวร</span><span class="lang en">Our Chat — persistent user ↔ sara log</span></td></tr><tr><td class="f">/idchat</td><td><span class="lang th">ID Chat — ค้น ID · DM · ส่งรูป · กล้อง · เสียง</span><span class="lang en">ID Chat — search ID · DM · image · camera · voice</span></td></tr><tr><td class="f">/mode-chat</td><td><span class="lang th">Mode Code Chat — สั่ง generate / start / stop สคริปต์ระบบ</span><span class="lang en">Mode Code Chat — generate / start / stop system scripts</span></td></tr><tr><td class="f">/resume-chat</td><td><span class="lang th">resume — เปิดแชตเดิมต่อจาก opencode · whoisthis · bot · idchat</span><span class="lang en">resume — reopen the last session of opencode · whoisthis · bot · idchat</span></td></tr><tr><td class="f">/codegallery</td><td><span class="lang th">Code Gallery — เก็บ snippet · จัดหมวด · flash · ส่งเข้า AI</span><span class="lang en">Code Gallery — store snippets · classify · flash · send to AI</span></td></tr></tbody></table><div class="lang th"><h3>เลือกตามงาน</h3></div><div class="lang en"><h3>Pick by task</h3></div><ul><li><b>ถามสั้น ๆ / ทั่วไป</b> → <code>/whoisthis</code> (ไม่ต้องใช้ token)</li><li><b>อยากให้ AI ทำงานบนเครื่อง</b> (อ่านไฟล์ · รันคำสั่ง) → <code>/opencode/bot</code> หรือ <code>/opencode</code></li><li><b>ดู/จัดการ session เดิม</b> · เปลี่ยนชื่อ · ยกเลิกเทิร์น → <code>/opencode</code></li><li><b>คุยยาวต่อเนื่อง มีรูป/เสียง</b> → <code>/idchat</code> · <b>แชตบันทึกถาวร</b> → <code>/chat</code></li><li><b>เก็บ/ใช้โค้ดซ้ำ</b> → <code>/codegallery</code></li></ul><div class="note">ℹ️ โมเดลที่ใช้ถูกบังคับเป็น <code>opencode/space-bunny-free</code> และทุกคำสั่งแนบโฟลเดอร์โปรเจกต์ไปด้วยเสมอ</div><div class="quickRow"><a href="/opencode">opencode</a><a href="/opencode/bot">bot</a><a href="/whoisthis">whoisthis</a><a href="/codegallery">gallery</a></div></div></div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · บทที่ 8 จาก 16 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-09-26 · chapter 8 of 16 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.730Z  |  warped 2026-10-05T15:03:22.166Z (+00:00:00.436)  |  5.0x  |  saved 0.436s  |  real 00:00:00.109  |  modelled 00:00:00.545  |  timesession: saved by the session that wrote it -->

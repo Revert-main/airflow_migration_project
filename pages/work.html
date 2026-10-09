@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>work</title>
+<style>
+  :root { --bg:#0b0d10; --fg:#dfe4ea; --dim:#8b949e; --line:#21262d;
+          --bad:#f85149; --warn:#d29922; --ok:#3fb950; --acc:#58a6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px 18px 60px; background:var(--bg); color:var(--fg);
+         font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .wrap { max-width:1120px; margin:0 auto; }
+  h1 { font-size:17px; margin:0 0 3px; }
+  .sub { color:var(--dim); font-size:12.5px; margin:0 0 18px; }
+  h2 { font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:1px;
+       margin:24px 0 9px; font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:8px; }
+  .m { border:1px solid var(--line); border-radius:7px; padding:9px 11px; }
+  .m .k { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.7px; }
+  .m .v { font-size:17px; margin-top:2px; }
+  .m .n { color:var(--dim); font-size:11.5px; }
+  .bad { color:var(--bad); } .warn { color:var(--warn); } .ok { color:var(--ok); }
+  table { width:100%; border-collapse:collapse; }
+  td, th { border-bottom:1px solid var(--line); padding:5px 9px; text-align:left; vertical-align:top; }
+  th { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.7px; }
+  td.n { text-align:right; white-space:nowrap; color:var(--dim); width:74px; }
+  .bar { height:5px; background:var(--acc); border-radius:3px; display:inline-block; vertical-align:middle; }
+  .q { border-left:2px solid var(--warn); padding:2px 0 2px 9px; margin:0 0 6px; }
+  .q .a { color:var(--dim); font-size:11.5px; }
+  .stale { border:1px solid var(--warn); border-radius:6px; padding:8px 12px; margin-bottom:14px;
+           color:var(--warn); font-size:12.5px; }
+  .note { color:var(--dim); font-size:12px; margin-top:8px; }
+</style>
+</head>
+<body data-no-i18n="1">
+<div class="wrap">
+  <h1>work</h1>
+  <p class="sub">What this machine actually did, taken from the bridge ledger: every action
+     it was asked to take, since 2026-09-21. Parsed once by <code>data/analyse_work.js</code>;
+     this page only reads the summary, and shows when it was built so a stale reading is
+     visible.</p>
+
+  <div id="stale"></div>
+  <div class="grid" id="top"></div>
+
+  <h2>the machine tried these and failed</h2>
+  <table><tbody id="fails"></tbody></table>
+
+  <h2>what it actually did</h2>
+  <table><tbody id="acts"></tbody></table>
+
+  <h2>by shift (UTC+7, same four as /shifts)</h2>
+  <table><tbody id="shift"></tbody></table>
+
+  <h2>busiest days</h2>
+  <table><tbody id="days"></tbody></table>
+
+  <h2>sql</h2>
+  <table><tbody id="sql"></tbody></table>
+  <div class="note" id="sqlnote"></div>
+
+  <h2>requests that were never answered</h2>
+  <div id="unans"></div>
+</div>
+<script>
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function tile(k, v, n, cls) {
+    return '<div class="m"><div class="k">' + esc(k) + '</div><div class="v ' + (cls || '') + '">' +
+        esc(v) + '</div>' + (n ? '<div class="n">' + esc(n) + '</div>' : '') + '</div>';
+}
+function bars(rows, id) {
+    if (!rows.length) { $(id).innerHTML = '<tr><td class="n">-</td><td>nothing recorded</td></tr>'; return; }
+    var max = rows[0].n || 1;
+    $(id).innerHTML = rows.map(function (r) {
+        var w = Math.max(1, Math.round(r.n / max * 74));
+        return '<tr><td class="n">' + r.n + '</td><td><span class="bar" style="width:' + w + 'px"></span> ' + esc(r.k) + '</td></tr>';
+    }).join('');
+}
+function render(d) {
+    if (!d.ok) { $('stale').innerHTML = '<div class="stale">cannot read the summary: ' + esc(d.error) + '</div>'; return; }
+    var dr = d.drift || {};
+    if (d.stale) {
+        $('stale').innerHTML = '<div class="stale">the ledger has grown ' + esc(dr.pct_grown || 0) + '% (' +
+            (dr.bytes_grown || 0) + ' bytes) since this summary was built (' +
+            esc(String(d.generated).replace('T', ' ').slice(0, 19)) +
+            '). Re-run <code>node data/analyse_work.js</code>.</div>';
+    } else if (dr.bytes_now) {
+        $('stale').innerHTML = '<div class="stale" style="border-color:#1c3a24;color:#3fb950">' +
+            'current. summary built ' + esc(String(d.generated).replace('T', ' ').slice(0, 19)) +
+            ', ledger has grown ' + (dr.pct_grown || 0) + '% since.</div>';
+    }
+    var L = d.ledger || {}, C = d.chat || {}, S = L.sql || {};
+    $('top').innerHTML = [
+        tile('records', L.lines || 0, 'in the ledger'),
+        tile('noise', (L.noise_share_pct || 0) + '%', (L.noise_records || 0) + ' HELPBOT/MUSIC_STATE writes', 'warn'),
+        tile('real actions', L.real_records || 0, 'the rest'),
+        tile('span', String(L.first_event || '').slice(0, 10) + ' ..', String(L.last_event || '').slice(0, 10)),
+        tile('requests', C.user_turns || 0, 'asked over chat'),
+        tile('never answered', (C.unanswered || 0) + ' / ' + (C.user_turns || 0), (C.unanswered_pct || 0) + '% of them', 'bad'),
+        tile('token auth', (L.token_auth && L.token_auth.total) || 0, 'attempts, none succeeded', 'bad')
+    ].join('');
+
+    bars((L.failures || []).slice(0, 12), 'fails');
+    bars((L.by_action || []).slice(0, 14), 'acts');
+    /* The shift rows carry `shift`, not `k`. Passed through as-is they rendered as a
+       bare number with no label at all, which is how a 6,445 count ends up next to a
+       heading that says "by shift" and names no shift. */
+    bars((L.by_shift_utc7 || []).map(function (s2) { return { k: 'shift ' + s2.shift, n: s2.n }; }), 'shift');
+    bars((L.by_day || []).slice().reverse().slice(0, 10), 'days');
+
+    $('sql').innerHTML = [
+        ['queries', S.total], ['tables touched', S.tables_touched],
+        ['rows returned', S.rows_returned], ['queries returning one row', (S.single_row_queries || 0) + ' (' + (S.single_row_pct || 0) + '%)'],
+        ['total time', (S.total_ms || 0) + ' ms']
+    ].map(function (p) { return '<tr><td class="n">' + esc(p[1]) + '</td><td>' + esc(p[0]) + '</td></tr>'; }).join('');
+    $('sqlnote').textContent = S.note || '';
+    var pt = (S.per_table || []).slice(0, 10);
+    if (pt.length) {
+        $('sql').innerHTML += pt.map(function (r) {
+            return '<tr><td class="n">' + r.n + '</td><td>table ' + esc(r.k) + '</td></tr>';
+        }).join('');
+    }
+
+    var u = C.unanswered_samples || [];
+    $('unans').innerHTML = u.length
+        ? u.map(function (x) {
+              return '<div class="q"><div>' + esc(x.text) + '</div><div class="a">' + esc(String(x.at || '')) + ' · no assistant reply followed</div></div>';
+          }).join('')
+        : '<div class="note">none</div>';
+}
+fetch('/api/work', { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(render)
+    .catch(function (e) { $('stale').innerHTML = '<div class="stale">cannot reach /api/work: ' + esc(e.message) + '</div>'; });
+</script>
+</body>
+</html>

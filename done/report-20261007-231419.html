@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เธ�เธทเธ�เธ�เธฑเน�เธ� Ubuntu เน€เธชเธฃเน�เธ�</title>
+<style>
+ :root{--bg:#0b0b12;--panel:#14141f;--fg:#e8e8f0;--dim:#9a9ab0;--acc:#c792ea;--ok:#39f0c8;--warn:#ffcb6b}
+ @media (prefers-color-scheme:light){:root{--bg:#fafaff;--panel:#fff;--fg:#181826;--dim:#5a5a70;--acc:#7c3aed}}
+ *{box-sizing:border-box}
+ body{margin:0;padding:2rem 1.25rem;background:var(--bg);color:var(--fg);
+      font:16px/1.65 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif}
+ main{max-width:60rem;margin:0 auto;background:var(--panel);border:1px solid #2a2a3a;
+      border-radius:14px;padding:1.75rem 2rem}
+ h1{font-size:1.6rem;margin:0 0 .25rem}
+ h2{font-size:1.2rem;margin:1.6rem 0 .5rem;color:var(--acc)}
+ h3{font-size:1.02rem;margin:1.2rem 0 .4rem}
+ .stamp{color:var(--dim);font-size:.82rem;margin:0 0 1.4rem}
+ code{background:#00000033;padding:.12em .38em;border-radius:5px;font-size:.88em;
+      font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
+ pre{background:#00000044;border:1px solid #2a2a3a;border-radius:10px;padding:1rem;overflow:auto}
+ pre code{background:none;padding:0}
+ table{border-collapse:collapse;width:100%;margin:.8rem 0}
+ th,td{border:1px solid #2a2a3a;padding:.45rem .7rem;text-align:left;font-size:.93rem}
+ th{color:var(--acc);font-weight:600}
+ ul{padding-left:1.3rem} li{margin:.28rem 0}
+ hr{border:0;border-top:1px solid #2a2a3a;margin:1.6rem 0}
+</style></head><body><main>
+<div class="stamp">2026-10-07 23:14:19 &middot; notify.ps1</div>
+<meta charset="utf-8">
+<h1>เสร็จแล้ว — คืนฝั่ง Ubuntu กลับมาใช้งานได้</h1>
+
+<p><strong>2026-10-07 &#183; ทั้งหมดวัดด้วยการรันจริง ไม่ใช่การอ่านโค้ด</strong></p>
+
+<hr>
+
+<h2>สาเหตุที่พัง</h2>
+
+<p>Airflow DAG 3 ตัว fail ทุกรอบ ด้วย error เดียวกัน:</p>
+
+<pre>
+localsync is not answering on any of: http://192.168.108.128:8092
+</pre>
+
+<p><code>localsync.py</code> / <code>portal_proxy.py</code> / <code>dagcmd.py</code> เคยอยู่ใน <code>/home/ubuntu</code> ของ VM ที่ถูก<strong>ลงใหม่</strong> และไม่มีสำเนาไหนเก็บไว้เลย</p>
+
+<h2>กู้จากไหน — ไม่ใช่จากที่คิดไว้</h2>
+
+<table>
+<tr><th>ที่คิดไว้</th><th>ของจริง</th></tr>
+<tr><td>`D:\opencode-whatisthis\01-runtime.tar.gz`</td><td>**ไม่มีอยู่จริง** โฟลเดอร์ไม่มีแม้แต่ตัว</td></tr>
+<tr><td>`D:\VM-Backup\disk.vmdk`</td><td>มี แต่ไม่ต้องใช้</td></tr>
+<tr><td>—</td><td>**`nvme0n1p2` ใน VMware VM** ตัวเก่า UUID `0aef0218-…` home 16 GB ครบทุกไฟล์</td></tr>
+</table>
+
+<p>เข้าไปได้ด้วย <code>vmrun</code> (ไม่ต้องใช้ ssh) — ต้องเขียนผลลงไฟล์แล้วดึงกลับ เพราะ <code>runProgramInGuest</code> ไม่ stream stdout</p>
+
+<h2>บั๊กจริง 4 ข้อที่เจอตอนรัน</h2>
+
+<table>
+<tr><th></th><th>อาการ</th><th>สาเหตุ</th></tr>
+<tr><td>`localsync.py:597`</td><td>watcher error ทุกรอบ ทำงานไม่ได้เลย</td><td>`pass` แต่บรรทัดถัดไปอ่าน `action` → `UnboundLocalError`</td></tr>
+<tr><td>portal ตอบ **308** เมื่อ Host เป็น loopback IP</td><td>proxy หยุด inject fix &#183; DAG deploy ไม่เขียนไฟล์</td><td>ต้องใช้ `http://localhost` ไม่ใช่ `127.0.0.1`</td></tr>
+<tr><td>`portal_proxy.py`</td><td>ฝัง IP ตายในโค้ด</td><td>→ env var</td></tr>
+<tr><td>`_airflow()` ใน DAG</td><td>ตายด้วย `ConnectionResetError` เปล่าๆ</td><td>วัดได้ **2/20 socket โดน reset** แต่ไม่ retry</td></tr>
+</table>
+
+<h2>ผลลัพธ์</h2>
+
+<table>
+<tr><th></th><th></th></tr>
+<tr><td>`local_sync_all`</td><td>**88 / 88** success</td></tr>
+<tr><td>`local_change_watch`</td><td>**372 / 372** success</td></tr>
+<tr><td>`windows_ubuntu_bridge`</td><td>**88 / 88** success</td></tr>
+<tr><td>failed วันนี้</td><td>**0** ทั้งสามตัว</td></tr>
+<tr><td>หน้าเว็บที่มี fix</td><td>`localhost:80` และ LAN ที่ `:8088` → 200 ครบ 5/5 marker</td></tr>
+</table>
+
+<h2>หน้าเว็บบน port 80</h2>
+
+<p>portal มี hook อยู่แล้ว (<code>server.cjs:483</code>) เลย inject fix ผ่าน <code>pages/quality-kit.js</code> <strong>ไม่ต้องแก้ <code>server.cjs</code> ไม่ต้อง restart</strong></p>
+
+<ul>
+<li><code>pages/pagefix-*.css|js</code> 8 ไฟล์ — วัดแล้ว block เหมือนกันทุกหน้าจริง</li>
+<li>loader ผ่าน <strong>16/16</strong> เทสต์</li>
+</ul>
+
+<p><strong>ยังไม่ครบ:</strong> ytfix แทรก <code>-nocookie</code> 9 ไบต์ลง *inline script ของหน้า* ซึ่งเบราว์เซอร์แก้ย้อนหลังไม่ได้ → ต้องใช้ proxy ที่ <code>:8088</code> และ <strong>ยังไม่เคยเปิดในเบราว์เซอร์จริง</strong></p>
+
+<h2>opencode ใน VMware VM</h2>
+
+<table>
+<tr><th></th><th></th></tr>
+<tr><td>version</td><td>**1.18.35** (ตรงล่าสุด)</td></tr>
+<tr><td>agents</td><td>`joy` &#183; `whatisthis`</td></tr>
+<tr><td>MCP</td><td>9 ตัว &#183; **8 connected**</td></tr>
+<tr><td>ทดสอบจริง</td><td>สั่งงานแล้วรัน `hostname` ได้ `ubuntu-VMware20-1`</td></tr>
+</table>
+
+<p>config พังตอนแรกเพราะ <code>WT_MEMORY</code> / <code>WT_MCP_MEMORY</code> ไม่ถูก set → <code>&quot;enabled&quot;: ,</code> → JSON ไม่ถูกต้อง เติมแล้ว parse ผ่าน</p>
+
+<hr>
+
+<h2>ที่ยังค้าง</h2>
+
+<ul>
+<li><code>192.168.1.23</code> เป็น <strong>DHCP</strong> — URL ฝั่ง LAN จะย้ายถ้า router เปลี่ยน IP</li>
+<li>ยังไม่ตั้ง <code>LOCALSYNC_TOKEN</code> — ปลอดภัยเพราะ 8092 ไม่ถูกเปิดให้ LAN แต่ถ้าเปิดเมื่อไหร่ POST จะเขียนได้โดยไม่ต้องยืนยัน</li>
+<li><code>vm-*</code> MCP tools ยังตาย (ชี้ VM ที่ลบแล้ว)</li>
+<li>พอร์ต 80 ย้ายไป proxy ไม่ได้ — เป็นของ portal และย้ายแล้ว product จะหลุดพอร์ตตัวเอง</li>
+</ul>
+
+</main></body></html>

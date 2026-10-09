@@ -1,0 +1,23 @@
+[Unit]
+Description=Apache Airflow 3.3.1 dag-processor
+After=network.target redis-server.service
+Wants=redis-server.service
+
+[Service]
+Type=simple
+User=this-project
+Group=this-project
+WorkingDirectory=/home/this-project
+Environment=HOME=/home/this-project
+Environment=AIRFLOW_HOME=/home/this-project/airflow
+Environment=PATH=/home/this-project/.venvs/airflow-migration-331/bin:/usr/local/bin:/usr/bin:/bin
+Environment=AIRFLOW__CORE__PLUGINS_FOLDER=/mnt/c/Users/User/airflow_migration_project/plugins
+Environment=AIRFLOW__CORE__DAGS_FOLDER=/mnt/c/Users/User/airflow_migration_project/dags
+ExecStart=/home/this-project/.venvs/airflow-migration-331/bin/airflow dag-processor
+Restart=always
+RestartSec=10
+TimeoutStopSec=45
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target

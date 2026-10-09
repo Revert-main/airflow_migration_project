@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI HTML CHECK — local portal</title>
+<style>
+:root{
+  --bg:#1e1e1e;--panel:#252526;--side:#181818;--term:#1a1a1a;
+  --accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;
+  --green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;
+  --cyan:#29b8db;--blue:#569cd6;--purple:#c586c0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{
+  background:var(--bg);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap;
+}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim);letter-spacing:.3px}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{
+  background:transparent;color:var(--dim);border:1px solid transparent;
+  padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;
+  font-family:inherit;transition:color .12s,border-color .12s,background .12s;
+}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green)}
+.btn.danger:hover{color:var(--red);border-color:var(--red)}
+.btn.cyan:hover{color:var(--cyan);border-color:var(--cyan)}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+.wrap{
+  max-width:1180px;width:100%;margin:0 auto;padding:16px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;flex:1;align-content:start;
+}
+.wrap .full{grid-column:1/-1}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card h2{
+  font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;
+  padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.card h2 .n{margin-left:auto;color:var(--yellow);font-weight:400;letter-spacing:0;font-size:11px}
+.card .body{padding:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.stat{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:10px;text-align:center}
+.stat .n{font-size:20px;font-weight:600;color:var(--green);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;line-height:1.2}
+.stat .n.bad{color:var(--red)}
+.stat .n.warn{color:var(--yellow)}
+.stat .n.cyan{color:var(--cyan)}
+.stat .l{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin-top:3px}
+.pill{
+  display:inline-block;font-size:10px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--border);color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;
+}
+.pill.pass{color:var(--green);border-color:rgba(78,201,176,.45);background:rgba(78,201,176,.08)}
+.pill.warn{color:var(--yellow);border-color:rgba(220,220,170,.4);background:rgba(220,220,170,.06)}
+.pill.fail{color:var(--red);border-color:rgba(244,135,113,.45);background:rgba(244,135,113,.07)}
+.pill.run{color:var(--cyan);border-color:rgba(41,184,219,.4);animation:pulse 1.2s ease infinite}
+.meta{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:12px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.meta b{color:var(--dim);font-weight:400}
+.meta .ok{color:var(--green)}.meta .bad{color:var(--red)}.meta .warn{color:var(--yellow)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top;word-break:break-word}
+th{color:var(--dim);font-weight:400;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+tr.ok td{color:var(--green)}
+tr.bad td{color:var(--red)}
+tr.warn td{color:var(--yellow)}
+.f{color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.m{color:var(--text)}
+.t{display:block;color:var(--dim);font-size:10px;margin-top:2px;opacity:.9}
+.tag{
+  display:inline-block;font-size:9px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--green);border:1px solid rgba(78,201,176,.45);border-radius:4px;
+  padding:0 4px;margin-right:6px;vertical-align:1px;
+}
+.tag.open{color:var(--red);border-color:rgba(244,135,113,.45)}
+.fixItem,.issueItem{
+  font-size:12px;line-height:1.45;padding:8px 10px;border-radius:6px;
+  border:1px solid var(--border);background:rgba(255,255,255,.02);
+  font-family:'JetBrains Mono', Consolas,'Kanit',monospace;overflow-wrap:anywhere;
+}
+.fixItem{border-color:rgba(78,201,176,.3);background:rgba(78,201,176,.05);margin-bottom:6px}
+.issueItem{margin-bottom:6px}
+.issueItem.error{border-color:rgba(244,135,113,.35);background:rgba(244,135,113,.05)}
+.issueItem.warn{border-color:rgba(220,220,170,.3);background:rgba(220,220,170,.04)}
+.empty{padding:22px 12px;text-align:center;color:var(--dim);font-size:13px;line-height:1.55}
+.empty b{color:var(--green)}
+.dbPath{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--cyan);font-size:11px;word-break:break-all}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:min(360px,90vw)}
+.toast{
+  background:var(--panel);border:1px solid var(--border);color:var(--text);
+  padding:10px 14px;border-radius:8px;font-size:12px;min-width:180px;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);animation:toastIn .22s ease;overflow-wrap:anywhere;
+}
+.toast.ok{border-color:rgba(78,201,176,.45)}
+.toast.err{border-color:rgba(244,135,113,.45)}
+.toast.warn{border-color:rgba(220,220,170,.45)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes toastIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:700px){.meta{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">AI <span>html check</span></div>
+  <button class="btn" onclick="location.href='/'">← home</button>
+  <button class="btn green" id="btnReload" onclick="loadAll()">refresh</button>
+  <button class="btn cyan" id="btnRun" onclick="runScan()">re-scan pages/*.html</button>
+  <button class="btn" onclick="loadHistory()">history</button>
+  <button class="btn cyan" onclick="location.href='/htmlcheck/history'">history page</button>
+  <button class="btn" onclick="checkDb()">db check</button>
+  <button class="btn" onclick="exportReport()">export json</button>
+  <button class="btn" onclick="copyReport()">copy</button>
+  <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+
+<div class="wrap">
+  <div class="card full">
+    <h2>tools · เครื่องมือจำเป็น <span class="n" id="toolHint">local</span></h2>
+    <div class="body">
+      <div class="row" style="margin-bottom:0">
+        <a class="btn green" href="/" onclick="return true">home</a>
+        <a class="btn" href="/hub">hub</a>
+        <a class="btn" href="/files">files index</a>
+        <a class="btn" href="/tools">ops tools</a>
+        <a class="btn" href="/system">system</a>
+        <a class="btn" href="/ide">ide</a>
+        <a class="btn" href="/codex">codex</a>
+        <a class="btn" href="/memory">memory</a>
+        <a class="btn" href="/visit">visit page</a>
+        <a class="btn" href="/api/html-check?history=50" target="_blank" rel="noopener">raw report</a>
+        <a class="btn" href="/api/html-check/history?limit=50" target="_blank" rel="noopener">raw history</a>
+        <span class="pill" id="dbPill">db …</span>
+        <span class="pill" id="scanPill">scan …</span>
+      </div>
+      <div class="meta" style="margin-top:10px">
+        <b>db status</b><span id="mDbStatus">—</span>
+        <b>db size</b><span id="mDbSize">—</span>
+        <b>open / fixed</b><span id="mDbCounts">—</span>
+        <b>engine</b><span id="mEngine">bot_vscode_sim/ai_process.py</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>latest report <span class="pill" id="repStatus">…</span><span class="n" id="repWhen">—</span></h2>
+    <div class="body">
+      <div class="stats" id="stats">
+        <div class="stat"><div class="n" id="stFiles">…</div><div class="l">files</div></div>
+        <div class="stat"><div class="n" id="stErr">…</div><div class="l">errors</div></div>
+        <div class="stat"><div class="n" id="stWarn">…</div><div class="l">warnings</div></div>
+        <div class="stat"><div class="n cyan" id="stOpen">…</div><div class="l">open in db</div></div>
+        <div class="stat"><div class="n" id="stFixed">…</div><div class="l">fixed total</div></div>
+        <div class="stat"><div class="n" id="stMs">…</div><div class="l">duration ms</div></div>
+      </div>
+      <div class="meta" style="margin-top:12px" id="repMeta">
+        <b>summary</b><span id="mSum">…</span>
+        <b>engine</b><span id="mEng">bot_vscode_sim/ai_process.py</span>
+        <b>db</b><span class="dbPath" id="mDb">E:\whoisthis_db\ai_html_check.db</span>
+        <b>trigger</b><span id="mTrig">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>current issues <span class="n" id="issueCount">0</span></h2>
+    <div class="body" id="issueList"><div class="empty">loading…</div></div>
+  </div>
+
+  <div class="card full">
+    <h2>fix history · ประวัติแก้ไข <span class="n" id="fixCount">0</span></h2>
+    <div class="body">
+      <div class="row">
+        <span class="pill" id="pillOpen">open …</span>
+        <span class="pill pass" id="pillFixed">fixed total …</span>
+        <span class="pill" id="pillDb">E: db</span>
+        <a class="btn cyan" href="/htmlcheck/history">open history page →</a>
+        <a class="btn" href="/api/html-check/history?limit=50" target="_blank" rel="noopener">raw json →</a>
+      </div>
+      <div id="fixList"><div class="empty">no fixes recorded yet · DB tracks open → fixed</div></div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>files scanned <span class="n" id="fileCount">0</span></h2>
+    <div class="body" style="padding:0;overflow:auto;max-height:360px">
+      <table id="fileTbl">
+        <thead><tr><th>file</th><th>status</th><th>err</th><th>warn</th><th>lines</th><th>todos</th></tr></thead>
+        <tbody><tr><td colspan="6" style="color:var(--dim)">…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>scan runs · ประวัติสแกน <span class="n" id="runCount">0</span></h2>
+    <div class="body" style="padding:0;overflow:auto;max-height:260px">
+      <table id="runTbl">
+        <thead><tr><th>at</th><th>status</th><th>err</th><th>warn</th><th>files</th><th>fixed</th><th>open</th><th>trigger</th></tr></thead>
+        <tbody><tr><td colspan="8" style="color:var(--dim)">…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>last engine log</h2>
+    <div class="body">
+      <pre id="engineLog" style="background:var(--term);border:1px solid var(--border);border-radius:4px;overflow:auto;max-height:220px;padding:10px 12px;font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:var(--dim)">—</pre>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q){
+    localStorage.setItem('saraWebToken', q);
+    localStorage.setItem('htmlCheckToken', q);
+    localStorage.setItem('hubToken', q);
+  }
+})();
+const TOKEN = localStorage.getItem('htmlCheckToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || window.__SARA_TOKEN__ || '';
+
+function apiUrl(p){
+  if (!TOKEN) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+}
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function toast(msg, kind){
+  const d = document.createElement('div');
+  d.className = 'toast ' + (kind || '');
+  d.textContent = msg;
+  $('toasts').appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; setTimeout(() => d.remove(), 320); }, 3200);
+}
+function fmtTime(iso){
+  if (!iso) return '—';
+  try {
+    const d = new Date(iso);
+    if (!Number.isFinite(d.getTime())) return String(iso).slice(0, 19).replace('T', ' ');
+    return d.toLocaleString();
+  } catch(e){ return String(iso).slice(0, 19).replace('T', ' '); }
+}
+function setStat(id, val, cls){
+  const el = $(id);
+  if (!el) return;
+  el.textContent = val;
+  el.className = 'n' + (cls ? ' ' + cls : '');
+}
+async function getJson(url, opts){
+  const r = await fetch(apiUrl(url), Object.assign({ cache: 'no-store' }, opts || {}));
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 403) throw new Error(d.error || ('token / auth — open as /htmlcheck?token=YOUR_TOKEN'));
+  if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+  return d;
+}
+
+function paintReport(rep, history, lastLog){
+  const st = $('repStatus');
+  const status = String((rep && rep.status) || (history && history.exists ? '—' : 'NO REPORT')).toUpperCase();
+  st.textContent = status + ((history && history.running) || (lastLog && lastLog.running) ? ' · scan…' : '');
+  st.className = 'pill ' + (status === 'PASS' ? 'pass' : status === 'WARN' ? 'warn' : status === 'FAIL' ? 'fail' : '');
+  $('repWhen').textContent = rep && rep.scanned_at ? fmtTime(rep.scanned_at) : '—';
+
+  setStat('stFiles', rep ? String(rep.scanned || 0) : '0');
+  setStat('stErr', rep ? String(rep.errors || 0) : '0', rep && rep.errors ? 'bad' : '');
+  setStat('stWarn', rep ? String(rep.warnings || 0) : '0', rep && rep.warnings ? 'warn' : '');
+  const open = history && history.open != null ? history.open : (rep && rep.history ? rep.history.open : 0);
+  const totalFixed = history && history.total_fixed != null ? history.total_fixed : (rep && rep.history ? rep.history.total_fixed : 0);
+  setStat('stOpen', String(open != null ? open : 0), open ? 'bad' : '');
+  setStat('stFixed', String(totalFixed != null ? totalFixed : 0), totalFixed ? '' : '');
+  setStat('stMs', rep && rep.duration_ms != null ? String(rep.duration_ms) : '—');
+
+  $('mSum').textContent = rep ? (rep.summary || (rep.scanned + ' files · ' + rep.errors + ' err · ' + rep.warnings + ' warn')) : 'no report yet';
+  $('mEng').textContent = (rep && rep.engine) || 'bot_vscode_sim/ai_process.py';
+  $('mDb').textContent = (history && history.db) || (rep && rep.history && rep.history.db) || 'E:\\whoisthis_db\\ai_html_check.db';
+  const runs = (history && history.runs) || (rep && rep.history && rep.history.last_runs) || [];
+  $('mTrig').textContent = runs[0] && runs[0].trigger ? (runs[0].trigger + ' · ' + fmtTime(runs[0].scanned_at)) : '—';
+
+  // issues
+  const issues = (rep && rep.issues) || [];
+  $('issueCount').textContent = String(issues.length);
+  if (!issues.length){
+    $('issueList').innerHTML = '<div class="empty"><b>✓ no local HTML errors</b><br>' +
+      (rep ? rep.scanned + ' pages clean' : 'run a scan to begin') + '</div>';
+  } else {
+    $('issueList').innerHTML = issues.map(is =>
+      '<div class="issueItem ' + (is.sev === 'error' ? 'error' : 'warn') + '">' +
+        '<span class="tag' + (is.sev === 'error' ? ' open' : '') + '">' + esc(is.sev) + '</span>' +
+        '<span class="f">' + esc(is.file) + ':' + esc(is.line) + '</span> ' +
+        '<span class="m">' + esc(is.msg) + '</span>' +
+      '</div>'
+    ).join('');
+  }
+
+  // fix history
+  let fixes = (history && history.fixes && history.fixes.length) ? history.fixes
+    : (rep && rep.history && rep.history.fixed && rep.history.fixed.length) ? rep.history.fixed
+    : (rep && rep.history && rep.history.recent_fixes) || [];
+  $('fixCount').textContent = String(fixes.length);
+  $('pillOpen').textContent = 'open ' + (open != null ? open : 0);
+  $('pillFixed').textContent = 'fixed total ' + (totalFixed != null ? totalFixed : 0);
+  $('pillDb').textContent = 'E:\\whoisthis_db';
+  if (!fixes.length){
+    $('fixList').innerHTML = '<div class="empty">no fixes recorded yet · DB tracks open → fixed</div>';
+  } else {
+    $('fixList').innerHTML = fixes.slice(0, 50).map(fx =>
+      '<div class="fixItem">' +
+        '<span class="tag">fixed</span>' +
+        '<span class="f">' + esc(fx.file) + ':' + esc(fx.line) + '</span> ' +
+        '<span class="m">' + esc(fx.msg) + '</span>' +
+        '<span class="t">' + esc(fx.sev || '') +
+          ' · first ' + esc(fmtTime(fx.first_seen)) +
+          ' → fixed ' + esc(fmtTime(fx.fixed_at)) +
+          (fx.duration_ms != null ? ' · ' + Math.round(fx.duration_ms / 1000) + 's open' : '') +
+          (fx.trigger ? ' · ' + esc(fx.trigger) : '') +
+        '</span>' +
+      '</div>'
+    ).join('');
+  }
+
+  // files table
+  const files = (rep && rep.files) || [];
+  $('fileCount').textContent = String(files.length);
+  if (!files.length){
+    $('fileTbl').querySelector('tbody').innerHTML = '<tr><td colspan="6" style="color:var(--dim)">no report</td></tr>';
+  } else {
+    $('fileTbl').querySelector('tbody').innerHTML = files.map(f =>
+      '<tr class="' + (f.status === 'PASS' ? 'ok' : f.status === 'WARN' ? 'warn' : 'bad') + '">' +
+        '<td class="f">' + esc(f.file) + '</td>' +
+        '<td>' + esc(f.status) + '</td>' +
+        '<td>' + esc(f.errors) + '</td>' +
+        '<td>' + esc(f.warnings) + '</td>' +
+        '<td>' + esc(f.lines) + '</td>' +
+        '<td>' + esc(f.todos) + '</td>' +
+      '</tr>'
+    ).join('');
+  }
+
+  // runs
+  const runRows = runs;
+  $('runCount').textContent = String(runRows.length);
+  if (!runRows.length){
+    $('runTbl').querySelector('tbody').innerHTML = '<tr><td colspan="8" style="color:var(--dim)">no runs</td></tr>';
+  } else {
+    $('runTbl').querySelector('tbody').innerHTML = runRows.map(r =>
+      '<tr class="' + (r.status === 'PASS' ? 'ok' : r.status === 'WARN' ? 'warn' : r.errors ? 'bad' : '') + '">' +
+        '<td>' + esc(fmtTime(r.scanned_at)) + '</td>' +
+        '<td>' + esc(r.status) + '</td>' +
+        '<td>' + esc(r.errors) + '</td>' +
+        '<td>' + esc(r.warnings) + '</td>' +
+        '<td>' + esc(r.scanned) + '</td>' +
+        '<td>' + esc(r.fixed_count) + '</td>' +
+        '<td>' + esc(r.open_count) + '</td>' +
+        '<td>' + esc(r.trigger || '') + '</td>' +
+      '</tr>'
+    ).join('');
+  }
+
+  // engine log
+  const logLines = (lastLog && lastLog.log) || [];
+  $('engineLog').textContent = logLines.length
+    ? (lastLog.ok === false ? 'ERROR: ' + (lastLog.error || lastLog.status || '') + '\n' : '') +
+      logLines.join('\n')
+    : '—';
+}
+
+async function loadAll(){
+  const btn = $('btnReload');
+  if (btn) btn.disabled = true;
+  $('status').textContent = '● loading…';
+  try{
+    const d = await getJson('/api/html-check?history=50');
+    paintReport(d.report, d.history, d.last_log);
+    $('status').textContent = d.running ? '● scanning…' : ('● connected · ' + (d.dual_time && d.dual_time.utc_plus_7 ? d.dual_time.utc_plus_7 + ' UTC+7' : ''));
+    if (d.running && $('btnRun')) $('btnRun').disabled = true;
+    else if ($('btnRun')) $('btnRun').disabled = false;
+    const hist = d.history;
+    if (hist && hist.fixes && hist.fixes.length && hist.total_fixed){
+      // subtle toast only when new fixes appear after a run
+    }
+  }catch(e){
+    $('status').textContent = '● error';
+    toast(e.message || 'load failed', 'err');
+    $('issueList').innerHTML = '<div class="empty"><b>error</b><br>' + esc(e.message) + '</div>';
+  }finally{
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function loadHistory(){
+  try{
+    const h = await getJson('/api/html-check/history?limit=50');
+    const rep = await getJson('/api/html-check?history=50').then(d => d).catch(() => ({}));
+    paintReport(rep.report || null, h, rep.last_log || null);
+    $('status').textContent = '● history loaded · ' + (h.total_fixed || 0) + ' fixed';
+    toast('history: ' + (h.fixes || []).length + ' fixes · open ' + (h.open || 0), 'ok');
+  }catch(e){
+    toast(e.message || 'history failed', 'err');
+  }
+}
+
+async function runScan(){
+  const btn = $('btnRun');
+  if (btn) btn.disabled = true;
+  $('repStatus').textContent = 'SCANNING…';
+  $('repStatus').className = 'pill run';
+  $('status').textContent = '● re-scan started…';
+  try{
+    await getJson('/api/html-check/run', { method: 'POST' });
+    toast('AI HTML re-scan started…', 'ok');
+  }catch(e){
+    toast('scan failed: ' + (e.message || 'error'), 'err');
+    if (btn) btn.disabled = false;
+    $('repStatus').textContent = 'ERROR';
+    $('repStatus').className = 'pill fail';
+    return;
+  }
+  setTimeout(loadAll, 1500);
+  setTimeout(loadAll, 5500);
+  setTimeout(loadAll, 9500);
+}
+
+let lastReportPayload = null;
+async function checkDb(){
+  try{
+    const h = await getJson('/api/html-check/history?limit=5');
+    const pill = $('dbPill');
+    if (h.ok && h.exists !== false){
+      if (pill){ pill.textContent = 'db OK · open ' + (h.open||0) + ' · fixed ' + (h.total_fixed||0); pill.className = 'pill pass'; }
+      if ($('mDbStatus')) $('mDbStatus').textContent = 'OK · ' + (h.db || '');
+      if ($('mDbCounts')) $('mDbCounts').textContent = (h.open||0) + ' open · ' + (h.total_fixed||0) + ' fixed · ' + (h.tracked||0) + ' tracked';
+      if ($('mDbSize')) $('mDbSize').textContent = 'E:\\whoisthis_db\\ai_html_check.db';
+      toast('DB OK · open ' + (h.open||0) + ' · fixed ' + (h.total_fixed||0), 'ok');
+    } else if (h.ok && h.exists === false){
+      if (pill){ pill.textContent = 'db empty (will create on scan)'; pill.className = 'pill warn'; }
+      if ($('mDbStatus')) $('mDbStatus').textContent = 'not created yet — run re-scan';
+      toast('DB not created yet — run re-scan', 'warn');
+    } else {
+      if (pill){ pill.textContent = 'db ERR'; pill.className = 'pill fail'; }
+      if ($('mDbStatus')) $('mDbStatus').textContent = h.error || 'error';
+      toast('DB error: ' + (h.error || 'unknown'), 'err');
+    }
+  }catch(e){
+    const pill = $('dbPill');
+    if (pill){ pill.textContent = 'db FAIL'; pill.className = 'pill fail'; }
+    if ($('mDbStatus')) $('mDbStatus').textContent = e.message;
+    toast('db check failed: ' + e.message, 'err');
+  }
+}
+async function exportReport(){
+  try{
+    const d = await getJson('/api/html-check?history=50');
+    const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'html_check_report_' + new Date().toISOString().slice(0,19).replace(/[:T]/g,'') + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('exported report JSON', 'ok');
+  }catch(e){ toast('export failed: ' + e.message, 'err'); }
+}
+async function copyReport(){
+  try{
+    const d = await getJson('/api/html-check?history=20');
+    const r = d.report || {};
+    const h = d.history || {};
+    const lines = [
+      'AI HTML CHECK',
+      'status=' + r.status + ' files=' + r.scanned + ' err=' + r.errors + ' warn=' + r.warnings,
+      'open=' + h.open + ' fixed_total=' + h.total_fixed,
+      'db=' + (h.db || ''),
+      'summary=' + (r.summary || '')
+    ];
+    (r.issues || []).slice(0, 20).forEach(is => lines.push(is.sev + ' ' + is.file + ':' + is.line + ' ' + is.msg));
+    const text = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+    else {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    toast('report copied to clipboard', 'ok');
+  }catch(e){ toast('copy failed: ' + e.message, 'err'); }
+}
+
+loadAll();
+checkDb();
+setInterval(loadAll, 25000);
+window.__htmlCheckPage = { loadAll, runScan, loadHistory, checkDb, exportReport, copyReport };
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.753Z  |  warped 2026-10-05T15:03:22.281Z (+00:00:00.528)  |  5.0x  |  saved 0.528s  |  real 00:00:00.132  |  modelled 00:00:00.660  |  timesession: saved by the session that wrote it -->

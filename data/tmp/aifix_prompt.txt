@@ -1,0 +1,14 @@
+Auto-fix task — local web portal HTML checker found issues in pages/*.html.
+
+Project root: C:\Users\User\airflow_migration_project
+Rules:
+1. Edit ONLY the files listed below (all under pages\).
+2. Make minimal, surgical edits to resolve each issue. Read the file first — line numbers may be off by a few.
+3. Keep existing code style. Do not reformat unrelated code, do not add dependencies, do not run shell commands, do not touch other files.
+4. If an issue is a false positive or risky to change, skip it.
+5. Finish with one line per issue: FIXED <file>:<line>   or   SKIP <file>:<line> (short reason).
+
+Issues to fix (3):
+1. pages/airflow_toolkit.html:574 [error] inline script #1 syntax: Node.js v24.21.0
+2. pages/photobooth.html:419 [error] inline script #1 syntax: Node.js v24.21.0
+3. pages/whoisthis.html:3106 [error] inline script #1 syntax: Node.js v24.21.0

@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- an empty data: icon stops the browser asking for /favicon.ico, which the
+     standalone service has no reason to serve and which showed up as a console 404 -->
+<link rel="icon" href="data:,">
+<title>Bot-Joy — เริ่มต้นใช้งาน</title>
+<style>
+/* The first screen someone sees, so it has to work before anything is installed: no
+   stylesheet, no script, no image, nothing fetched. It is one file with the text in it.
+   If this page needs a network round trip to render, it cannot be the page that explains
+   a program which has not been set up yet. */
+:root{
+  --ink:#e8eef7;
+  --ink-dim:#9fb0c8;
+  --ink-faint:#66788f;
+  --bg:#0b0f16;
+  --panel:#131b29;
+  --panel-2:#182233;
+  --line:#253149;
+  --line-hot:#33465f;
+  --accent:#4fd6c8;
+  --accent-2:#7aa2ff;
+  --warm:#ffc46b;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,sans-serif;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(1100px 620px at 10% -10%, #16283a 0%, transparent 62%),
+    radial-gradient(900px 520px at 100% 0%, #1a1630 0%, transparent 58%),
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+/* The body scrolls. A welcome page that locks scrolling hides its own content on a
+   short window, and this one is mostly text. */
+main{
+  max-width:940px;
+  margin:0 auto;
+  padding:56px 26px 96px;
+}
+
+/* ---------------- the mark ---------------- */
+#head{display:flex;align-items:center;gap:13px;margin-bottom:8px}
+#dot{
+  width:12px;height:12px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 5px rgba(79,214,200,.13);
+}
+#name{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:13px}
+#name small{
+  color:var(--ink-faint);font-weight:500;
+  letter-spacing:.02em;text-transform:none;font-size:12px;margin-left:8px;
+}
+
+h1{
+  font-size:34px;line-height:1.25;margin:26px 0 10px;
+  letter-spacing:-.015em;font-weight:650;
+}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{color:var(--ink-dim);font-size:17px;max-width:62ch;margin:0 0 34px}
+
+/* ---------------- what it does ---------------- */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));margin:26px 0 34px}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:18px 19px 17px;
+}
+.card h3{
+  margin:0 0 8px;font-size:14px;font-weight:650;letter-spacing:.01em;
+  display:flex;align-items:center;gap:8px;
+}
+.card h3 b{
+  font:600 11px/1 var(--mono);
+  color:var(--accent);
+  background:rgba(79,214,200,.10);
+  border:1px solid rgba(79,214,200,.28);
+  border-radius:5px;padding:4px 6px;
+}
+.card p{margin:0;color:var(--ink-dim);font-size:14.5px}
+
+/* ---------------- the promises ---------------- */
+section{margin:38px 0 0}
+h2{
+  font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-faint);margin:0 0 14px;
+}
+ul.claims{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+ul.claims li{
+  display:flex;gap:11px;align-items:flex-start;
+  background:var(--panel-2);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:11px 14px;
+  font-size:14.5px;
+  color:var(--ink-dim);
+}
+ul.claims li::before{
+  content:"✓";
+  color:var(--accent);
+  font-weight:700;
+  flex:0 0 auto;
+  line-height:1.55;
+}
+ul.claims b{color:var(--ink);font-weight:600}
+
+/* The caveat that sits under the claims. Quieter than the claims on purpose: it is the
+   part that limits them, not a seventh thing the program does, and a dashed border reads
+   as a footnote where a solid one would read as another feature. */
+p.note{
+  margin:13px 0 0;padding:11px 14px;max-width:74ch;
+  border:1px dashed var(--line);border-radius:9px;
+  background:rgba(255,255,255,.02);
+  font-size:13.5px;line-height:1.65;color:var(--ink-faint);
+}
+p.note b{color:var(--ink-dim);font-weight:600}
+
+/* ---------------- the honest part ---------------- */
+#limits{
+  border:1px solid rgba(255,196,107,.30);
+  background:rgba(255,196,107,.055);
+  border-radius:var(--r);
+  padding:17px 19px;
+}
+#limits h2{color:var(--warm);margin-bottom:11px}
+#limits ul{margin:0;padding-left:19px;color:var(--ink-dim);font-size:14.5px}
+#limits li{margin:5px 0}
+#limits code{
+  font:500 13px/1 var(--mono);
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:5px;padding:2px 5px;color:var(--ink);
+}
+
+/* ---------------- where things are ---------------- */
+table{
+  width:100%;border-collapse:collapse;margin:6px 0 0;font-size:14px;
+}
+th,td{
+  text-align:left;padding:9px 12px;
+  border-bottom:1px solid var(--line);
+  vertical-align:top;
+}
+th{
+  color:var(--ink-faint);font-size:11px;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;
+}
+td:first-child{color:var(--ink);white-space:nowrap}
+td code{font:500 13px/1.4 var(--mono);color:var(--ink-dim)}
+
+/* ---------------- the way on ---------------- */
+#next{
+  margin-top:42px;padding-top:26px;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+}
+a.go{
+  display:inline-flex;align-items:center;gap:9px;
+  font:600 14px/1 var(--sans);
+  padding:12px 19px;border-radius:9px;
+  background:var(--accent);color:#06231f;text-decoration:none;
+  border:1px solid var(--accent);
+}
+a.go::after{content:"→";font-size:15px}
+a.go:hover{background:#63e3d6}
+a.go:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+#next p{margin:0;color:var(--ink-faint);font-size:13.5px}
+
+footer{
+  margin-top:52px;padding-top:20px;border-top:1px solid var(--line);
+  color:var(--ink-faint);font-size:12.5px;
+  font-family:var(--mono);
+}
+
+@media (max-width:560px){
+  main{padding:34px 18px 64px}
+  h1{font-size:26px}
+  .lede{font-size:15.5px}
+  td:first-child{white-space:normal}
+}
+@media (prefers-reduced-motion:no-preference){
+  #dot{animation:beat 2.8s ease-in-out infinite}
+  @keyframes beat{0%,100%{opacity:1}50%{opacity:.4}}
+}
+ </style>
+</head>
+<body>
+<main>
+
+  <div id="head">
+    <span id="dot"></span>
+    <span id="name">Bot-Joy<small>ผู้ช่วยสาวประจำเครื่องนี้</small></span>
+  </div>
+
+  <h1>อ่านไฟล์ในเครื่องนี้จริง <em>แล้วตอบจากของจริง</em></h1>
+
+  <p class="lede">
+    Bot-Joy ผู้ช่วยสาวประจำเครื่องนี้ค่ะ คุ้ยไฟล์ทั้งเครื่องมาเก็บเป็นดัชนี
+    แล้วตอบคำถามโดยยกข้อความจริง พร้อมชี้ชื่อไฟล์และบรรทัดที่มา ไม่ได้เดา
+    ทุกคำถามยังถูกค้นบนเว็บพร้อมกันด้วย เพื่อเติมความรู้ทั่วไปที่ไม่มีอยู่ในเครื่องนี้
+    ถ้าไม่มีโมเดล AI เปิดอยู่ ระบบก็ยังตอบได้ด้วยการยกข้อความตรง ๆ มาให้ดู
+  </p>
+
+  <div class="grid">
+    <div class="card">
+      <h3><b>อ่าน</b> ค้นจากไฟล์จริง</h3>
+      <p>
+        ไล่ดูไดเรกทอรีของทุกโปรเจกต์ในเครื่อง สร้างดัชนีครั้งเดียว
+        แล้วค้นในเวลาไม่กี่มิลลิวินาที มีบรรทัดอ้างอิงให้กดเปิดไฟล์ต้นทาง
+      </p>
+    </div>
+    <div class="card">
+      <h3><b>จำ</b> คุยต่อได้</h3>
+      <p>
+        เก็บบทสนทนาเป็นไฟล์รายวัน ไม่หายเมื่อปิดโปรแกรม
+        และเลือกจำเฉพาะวันที่ต้องการลบได้
+      </p>
+    </div>
+    <div class="card">
+      <h3><b>ทำ</b> studio</h3>
+      <p>
+        ไอเดียไปจนถึง storyboard, แผนงาน, กราฟ และโค้ดจริง
+        เขียนเป็นขั้น ๆ แต่ละขั้นต้องมีของขั้นก่อนหน้าครบก่อน
+      </p>
+    </div>
+    <div class="card">
+      <h3><b>เร็ว</b> เร่งเวลาได้</h3>
+      <p>
+        นาฬิกาเร่งได้สูงสุด 5x สำหรับเครื่องมือที่รันคำสั่ง
+        แล้วซิงก์กลับเวลาจริงเสมอ ไม่มีอะไรเพี้ยน
+        ค่าเริ่มต้นคือ 5x แก้ได้ในหน้าตั้งค่า
+      </p>
+    </div>
+  </div>
+
+  <section>
+    <h2>สิ่งที่มันทำ</h2>
+    <ul class="claims">
+      <li><b>ถามอะไรก็ได้ ยกเว้นเรื่องของตัวเอง</b> เพราะรู้ทุกเรื่อง ยกเว้นเรื่องตัวเอง</li>
+      <li><b>ตอบจากไฟล์ในเครื่องนี้</b> พร้อมชื่อไฟล์และเลขบรรทัด กดแล้วเปิดไฟล์ต้นทางได้เลย</li>
+      <li><b>ค้นทั้งในเครื่องและบนเว็บพร้อมกัน</b> ทุกคำถามถูกค้นออนไลน์ด้วยเสมอ แล้วรวมกับไฟล์ในเครื่อง ไฟล์ในเครื่องมาก่อนเสมอ</li>
+      <li><b>ไฟล์ ดัชนี ความจำ และโมเดล อยู่ในเครื่องนี้ทั้งหมด</b> LM Studio หรือ Ollama รันในเครื่อง ไม่มีการส่งไฟล์ ดัชนี หรือความจำออกไปไหน</li>
+      <li><b>เปิดฟังได้ที่ 127.0.0.1 พอร์ต 8788</b> เข้าถึงจากเครือข่ายภายนอกไม่ได้</li>
+      <li><b>ไม่มีโมเดลก็ยังตอบได้</b> โดยยกข้อความตรง ๆ จากดัชนี พร้อมบอกว่ามาจากไฟล์ ไม่ได้มาจากโมเดล</li>
+    </ul>
+    <p class="note">
+      สิ่งที่ออกไปจากเครื่องมีอย่างเดียว คือ<b>ข้อความคำถาม</b>ที่ส่งไปค้นหาบนอินเทอร์เน็ต
+      (DuckDuckGo และวิกิพีเดีย ไม่ต้องใช้บัญชีหรือคีย์) ปิดได้ทั้งหมดในหน้าตั้งค่า
+      ถ้าปิดหรือไม่มีอินเทอร์เน็ต ระบบจะตอบจากไฟล์ในเครื่องตามเดิม
+    </p>
+  </section>
+
+  <section id="limits">
+    <h2>ที่มันยังทำไม่ได้</h2>
+    <ul>
+      <li>ไม่ได้ติดตั้ง Windows ให้ และไม่ได้กู้ระบบที่เสีย เพราะไฟล์ในแผ่นที่บูตได้มีแต่ตัวเรียกตัวติดตั้ง ไม่มีระบบปฏิบัติการข้างใน</li>
+      <li>การค้นเว็บต้องมีอินเทอร์เน็ต ถ้าเครื่องออฟไลน์ ระบบจะหยุดค้นแล้วตอบจากไฟล์ในเครื่องตามเดิม และปิดได้ทั้งหมดในหน้าตั้งค่า</li>
+      <li>โค้ดที่ studio เขียนออกมาเป็นข้อเสนอ ต้องคัดลอกไปบันทึกเอง ไม่มีการเขียนทับไฟล์ในเครื่องโดยอัตโนมัติ</li>
+      <li>คำตอบยาว ๆ ใช้เวลารอนานถ้าโมเดลยังไม่ได้ย้ายไปใช้การ์ด ถ้าเร็วไม่พอ ให้ลดความยาวคำตอบในหน้าตั้งค่า</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>ของอยู่ตรงไหน</h2>
+    <table>
+      <tr><th>อะไร</th><th>ที่ไหน</th></tr>
+      <tr>
+        <td>ตัวโปรแกรม</td>
+        <td><code>C:\Program Files\whatisthis</code></td>
+      </tr>
+      <tr>
+        <td>ดัชนีและความจำ</td>
+        <td><code>C:\ProgramData\whatisthis</code></td>
+      </tr>
+      <tr>
+        <td>log ของ service</td>
+        <td><code>C:\ProgramData\whatisthis\logs\service.log</code></td>
+      </tr>
+      <tr>
+        <td>ไฟล์ตั้งค่า</td>
+        <td><code>whatisthis.config.json</code> และ <code>whatisthis.settings.json</code></td>
+      </tr>
+    </table>
+  </section>
+
+  <div id="next">
+    <a class="go" href="/setup">ไปหน้าตั้งค่า</a>
+    <p>หน้าตั้งค่าเขียนไฟล์จริง ทุกค่าบอกไว้ว่ามีผลเมื่อไร ถ้ายังไม่พร้อมก็ปิดหน้านี้ไปก่อนได้</p>
+  </div>
+
+  <footer>
+    Bot-Joy · โมเดล ไฟล์ และความจำ อยู่ในเครื่องนี้เท่านั้น
+  </footer>
+
+</main>
+</body>
+</html>
+<!-- time: real 2026-09-28T20:38:44.010Z  |  warped 2026-09-28T20:38:44.310Z (+00:00:00.300)  |  5.0x  |  saved 0.300s  |  real 00:00:00.060  |  modelled 00:00:00.300  |  Bot-Joy: bootable ISO, autorun, studio tab, payload, setup wizard -->
+
+<!-- time: real 2026-09-28T21:00:44.094Z  |  warped 2026-09-28T21:00:44.450Z (+00:00:00.228)  |  5.0x  |  saved 0.228s  |  real 00:00:00.057  |  modelled 00:00:00.285  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:24:11.917Z  |  warped 2026-09-28T21:24:12.289Z (+00:00:00.264)  |  5.0x  |  saved 0.264s  |  real 00:00:00.066  |  modelled 00:00:00.330  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:24:49.934Z  |  warped 2026-09-28T21:24:50.278Z (+00:00:00.232)  |  5.0x  |  saved 0.232s  |  real 00:00:00.058  |  modelled 00:00:00.290  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:35:59.734Z  |  warped 2026-09-28T21:36:00.066Z (+00:00:00.200)  |  5.0x  |  saved 0.200s  |  real 00:00:00.050  |  modelled 00:00:00.250  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:45:38.254Z  |  warped 2026-09-28T21:45:38.642Z (+00:00:00.240)  |  5.0x  |  saved 0.240s  |  real 00:00:00.060  |  modelled 00:00:00.300  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:46:23.879Z  |  warped 2026-09-28T21:46:24.199Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.053  |  modelled 00:00:00.265  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:46:33.387Z  |  warped 2026-09-28T21:46:33.730Z (+00:00:00.240)  |  5.0x  |  saved 0.240s  |  real 00:00:00.060  |  modelled 00:00:00.300  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:48:28.738Z  |  warped 2026-09-28T21:48:29.062Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.054  |  modelled 00:00:00.270  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T22:29:55.167Z  |  warped 2026-09-28T22:29:55.399Z (+00:00:00.232)  |  5.0x  |  saved 0.232s  |  real 00:00:00.058  |  modelled 00:00:00.290  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T06:07:49.721Z  |  warped 2026-09-29T06:07:49.993Z (+00:00:00.272)  |  5.0x  |  saved 0.272s  |  real 00:00:00.068  |  modelled 00:00:00.340  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T06:11:50.764Z  |  warped 2026-09-29T06:11:50.988Z (+00:00:00.224)  |  5.0x  |  saved 0.224s  |  real 00:00:00.056  |  modelled 00:00:00.280  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T11:28:26.840Z  |  warped 2026-09-29T11:28:27.260Z (+00:00:00.280)  |  5.0x  |  saved 0.280s  |  real 00:00:00.070  |  modelled 00:00:00.350  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T11:41:24.740Z  |  warped 2026-09-29T11:41:25.052Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.051  |  modelled 00:00:00.255  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T12:47:21.450Z  |  warped 2026-09-29T12:47:21.766Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.053  |  modelled 00:00:00.265  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T12:50:48.264Z  |  warped 2026-09-29T12:50:48.588Z (+00:00:00.220)  |  5.0x  |  saved 0.220s  |  real 00:00:00.055  |  modelled 00:00:00.275  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T12:52:45.398Z  |  warped 2026-09-29T12:52:45.706Z (+00:00:00.196)  |  5.0x  |  saved 0.196s  |  real 00:00:00.049  |  modelled 00:00:00.245  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:33:18.223Z  |  warped 2026-09-30T08:33:18.555Z (+00:00:00.220)  |  5.0x  |  saved 0.220s  |  real 00:00:00.055  |  modelled 00:00:00.275  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:34:07.745Z  |  warped 2026-09-30T08:34:08.061Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.051  |  modelled 00:00:00.255  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:34:16.989Z  |  warped 2026-09-30T08:34:17.365Z (+00:00:00.260)  |  5.0x  |  saved 0.260s  |  real 00:00:00.065  |  modelled 00:00:00.325  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:35:07.210Z  |  warped 2026-09-30T08:35:07.566Z (+00:00:00.244)  |  5.0x  |  saved 0.244s  |  real 00:00:00.061  |  modelled 00:00:00.305  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:37:43.251Z  |  warped 2026-09-30T08:37:43.651Z (+00:00:00.268)  |  5.0x  |  saved 0.268s  |  real 00:00:00.067  |  modelled 00:00:00.335  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:23:04.100Z  |  warped 2026-09-30T17:23:04.560Z (+00:00:00.252)  |  5.0x  |  saved 0.252s  |  real 00:00:00.063  |  modelled 00:00:00.315  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:24:57.009Z  |  warped 2026-09-30T17:24:57.373Z (+00:00:00.196)  |  5.0x  |  saved 0.196s  |  real 00:00:00.049  |  modelled 00:00:00.245  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:25:11.145Z  |  warped 2026-09-30T17:25:11.549Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.053  |  modelled 00:00:00.265  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:26:57.736Z  |  warped 2026-09-30T17:26:58.072Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.052  |  modelled 00:00:00.260  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:31:47.494Z  |  warped 2026-09-30T17:31:47.946Z (+00:00:00.280)  |  5.0x  |  saved 0.280s  |  real 00:00:00.070  |  modelled 00:00:00.350  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T15:43:43.216Z  |  warped 2026-10-05T15:43:43.716Z (+00:00:00.316)  |  5.0x  |  saved 0.316s  |  real 00:00:00.079  |  modelled 00:00:00.395  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T15:44:35.172Z  |  warped 2026-10-05T15:44:35.572Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.051  |  modelled 00:00:00.255  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T16:08:00.102Z  |  warped 2026-10-05T16:08:00.738Z (+00:00:00.264)  |  5.0x  |  saved 0.264s  |  real 00:00:00.066  |  modelled 00:00:00.330  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T17:55:25.388Z  |  warped 2026-10-05T17:55:25.796Z (+00:00:00.264)  |  5.0x  |  saved 0.264s  |  real 00:00:00.066  |  modelled 00:00:00.330  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:02:53.743Z  |  warped 2026-10-07T09:02:54.004Z (+00:00:00.180)  |  5.0x  |  saved 0.180s  |  real 00:00:00.091  |  modelled 00:00:00.271  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:03:29.312Z  |  warped 2026-10-07T09:03:29.554Z (+00:00:00.169)  |  5.0x  |  saved 0.169s  |  real 00:00:00.084  |  modelled 00:00:00.253  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:22:24.648Z  |  warped 2026-10-07T09:22:24.895Z (+00:00:00.175)  |  5.0x  |  saved 0.175s  |  real 00:00:00.087  |  modelled 00:00:00.262  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:23:03.570Z  |  warped 2026-10-07T09:23:03.836Z (+00:00:00.172)  |  5.0x  |  saved 0.172s  |  real 00:00:00.086  |  modelled 00:00:00.258  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:43:49.597Z  |  warped 2026-10-07T09:43:49.858Z (+00:00:00.178)  |  5.0x  |  saved 0.178s  |  real 00:00:00.089  |  modelled 00:00:00.267  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:49:16.212Z  |  warped 2026-10-07T09:49:16.459Z (+00:00:00.172)  |  5.0x  |  saved 0.172s  |  real 00:00:00.086  |  modelled 00:00:00.258  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T10:36:26.051Z  |  warped 2026-10-07T10:36:26.310Z (+00:00:00.171)  |  5.0x  |  saved 0.171s  |  real 00:00:00.086  |  modelled 00:00:00.257  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

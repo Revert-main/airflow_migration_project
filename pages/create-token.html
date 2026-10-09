@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🌀 CREATE WEB TOKEN · SARA-INFINITY</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0b0e14; color:#e6edf3; font-family:'JetBrains Mono', 'Segoe UI','Kanit',Tahoma,sans-serif; min-height:100vh; padding:24px; }
+  .wrap { max-width:760px; margin:0 auto; }
+  h1 { font-size:22px; margin-bottom:4px; letter-spacing:1px; }
+  .sub { color:#8b949e; font-size:12px; margin-bottom:20px; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; }
+  .card { background:#11161f; border:1px solid #1f2630; border-radius:10px; padding:18px; margin-bottom:16px; }
+  .card h2 { font-size:14px; margin-bottom:12px; color:#58a6ff; }
+  input { background:#0b0e14; color:#e6edf3; border:1px solid #2c3442; border-radius:6px; padding:9px 11px; font-size:13px; width:100%; }
+  input:focus { outline:none; border-color:#58a6ff; }
+  button { background:#238636; color:#fff; border:0; border-radius:6px; padding:9px 14px; font-size:13px; cursor:pointer; font-weight:600; }
+  button:hover { filter:brightness(1.15); }
+  button.gray { background:#30363d; }
+  button.red { background:#b62324; }
+  .row { display:flex; gap:8px; }
+  .row input { flex:1; }
+  .token-box { background:#0b0e14; border:1px dashed #238636; color:#3fb950; border-radius:8px; padding:12px; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; font-size:12px; word-break:break-all; margin-top:12px; display:none; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th,td { text-align:left; padding:8px; border-bottom:1px solid #1f2630; }
+  th { color:#8b949e; font-weight:600; }
+  td.tok { font-family:'JetBrains Mono', Consolas,'Kanit',monospace; color:#3fb950; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; }
+  .on { background:#1f3d26; color:#3fb950; }
+  .off { background:#3d1f1f; color:#f85149; }
+  .msg { margin-top:10px; font-size:12px; }
+  .ok { color:#3fb950; } .err { color:#f85149; }
+  .copy { cursor:pointer; color:#58a6ff; margin-left:8px; font-size:11px; }
+  .mini { display:flex; gap:10px; font-size:12px; color:#8b949e; }
+  td .mini button { padding:4px 8px; font-size:11px; }
+  .hidden { display:none; }
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>SARA-INFINITY · CREATE WEB TOKEN</h1>
+  <div class="sub">free access tokens for this web · unlimited · LAN free · internet needs token · real learning mode (not test) · Chocolate Server :80</div>
+<p style="margin-top:14px;font-size:13px"><a href="/hub">← hub</a> · <a href="/guide" style="color:#29b8db">วิธีใช้งาน / guide</a></p>
+
+  <div class="card">
+    <h2>HOW IT WORKS</h2>
+    <div style="font-size:12px;color:#8b949e;line-height:1.6;font-family:'JetBrains Mono', Consolas,'Kanit',monospace">
+      LAN / local IP → free (no token needed) · original free purpose<br>
+      Internet / ngrok → open any page as <b style="color:#3fb950">/page?token=YOUR_TOKEN</b><br>
+      Create token only from your own network · unlimited · free · not a test account
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>GENERATE NEW TOKEN</h2>
+    <div class="row">
+      <input id="name" placeholder="token name (e.g. my-app, dashboard, worker)" maxlength="40">
+      <button onclick="genToken()">CREATE</button>
+    </div>
+    <div class="token-box" id="tokenBox">
+      <b>new token (copy now - shown once):</b> <span id="newToken"></span>
+      <button class="gray copy" onclick="copyToken()">copy</button>
+    </div>
+    <div class="msg" id="genMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>CHECK / REVOKE</h2>
+    <div class="row">
+      <input id="checkTok" placeholder="paste a token to check validity">
+      <button class="gray" onclick="checkToken()">CHECK</button>
+      <button class="red" onclick="revokeToken()">REVOKE</button>
+    </div>
+    <div class="msg" id="checkMsg"></div>
+    <div style="margin-top:10px">
+      <button class="red" onclick="resetTokens()">RESET ALL</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>ACTIVE TOKENS (<span id="cnt">0</span>)</h2>
+    <table id="tbl">
+      <thead><tr><th>TOKEN</th><th>NAME</th><th>CREATED (UTC)</th><th>STATUS</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function api(path, opts) {
+  return fetch(path, opts).then(r => {
+    if (!r.ok) return r.json().then(j => Promise.reject(j)).catch(() => Promise.reject({ error: r.status }));
+    return r.json();
+  });
+}
+function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+function show(id, cls, text) { const el = document.getElementById(id); el.className = 'msg ' + cls; el.textContent = text; }
+
+function genToken() {
+  const name = document.getElementById('name').value.trim();
+  if (!name) return show('genMsg', 'err', 'please enter a token name');
+  api('/token/new', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) })
+    .then(j => {
+      document.getElementById('tokenBox').style.display = 'block';
+      document.getElementById('newToken').textContent = j.token;
+      show('genMsg', 'ok', 'token created for "' + j.name + '" at ' + j.created);
+      loadList();
+    })
+    .catch(e => show('genMsg', 'err', 'ERROR: ' + (e.error || JSON.stringify(e))));
+}
+function copyToken() {
+  const t = document.getElementById('newToken').textContent;
+  navigator.clipboard && navigator.clipboard.writeText(t);
+  show('genMsg', 'ok', 'copied');
+}
+function checkToken() {
+  const t = document.getElementById('checkTok').value.trim();
+  if (!t) return show('checkMsg', 'err', 'paste a token first');
+  api('/token/check?t=' + encodeURIComponent(t))
+    .then(j => show('checkMsg', j.valid ? 'ok' : 'err', j.valid ? 'VALID -> "' + j.name + '" created ' + j.created : 'INVALID -> ' + (j.reason || '')))
+    .catch(e => show('checkMsg', 'err', 'ERROR: ' + (e.error || JSON.stringify(e))));
+}
+function revokeToken() {
+  const t = document.getElementById('checkTok').value.trim();
+  if (!t) return show('checkMsg', 'err', 'paste a token first');
+  if (!confirm('Revoke this token?')) return;
+  api('/token/revoke', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) })
+    .then(j => { show('checkMsg', 'ok', 'revoked'); loadList(); })
+    .catch(e => show('checkMsg', 'err', 'ERROR: ' + (e.error || JSON.stringify(e))));
+}
+function resetTokens() {
+  if (!confirm('Clear ALL web tokens?')) return;
+  api('/token/reset', { method: 'POST' })
+    .then(j => { show('checkMsg', 'ok', 'all tokens cleared'); loadList(); })
+    .catch(e => show('checkMsg', 'err', 'ERROR: ' + (e.error || JSON.stringify(e))));
+}
+function loadList() {
+  api('/token/list')
+    .then(j => {
+      const tb = document.getElementById('tbody');
+      tb.innerHTML = '';
+      document.getElementById('cnt').textContent = j.count;
+      (j.tokens || []).forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td class="tok">' + esc(r.token) + '</td>' +
+          '<td>' + esc(r.name) + '</td>' +
+          '<td>' + esc(String(r.created).replace('T',' ').slice(0,19)) + '</td>' +
+          '<td><span class="badge ' + (r.active ? 'on' : 'off') + '">' + (r.active ? 'ACTIVE' : 'REVOKED') + '</span></td>' +
+          '<td>' + (r.active ? '<button class="red" onclick="revRow(this)">X</button>' : '') + '</td>';
+        if (r.active) tr.querySelector('button').dataset.token = r.token;
+        tb.appendChild(tr);
+      });
+    })
+    .catch(() => {});
+}
+function revRow(btn) {
+  const t = btn.dataset.token;
+  if (!t || !confirm('Revoke ' + t.slice(0,12) + '...?')) return;
+  api('/token/revoke', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) })
+    .then(() => loadList());
+}
+loadList();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.718Z  |  warped 2026-10-05T15:03:22.106Z (+00:00:00.388)  |  5.0x  |  saved 0.388s  |  real 00:00:00.097  |  modelled 00:00:00.485  |  timesession: saved by the session that wrote it -->

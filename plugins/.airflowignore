@@ -1,0 +1,18 @@
+# Nothing here is ignored any more, and that is deliberate.
+
+# This file existed for one package. infinity_actions/ was a plain Python
+# library parked in plugins/, and Airflow scans plugins/ trying to
+# SourceFileLoader every .py it finds. A package in that folder gets executed as
+# module "__init__" with no parent package, its relative import dies with
+# "attempted relative import with no known parent package", and every task log
+# in the installation carries the error. So the package was ignored here.
+#
+# It is gone. The five steps it held now live in dags/infinity_helpers.py, which
+# Airflow imports as a sibling of the DAGs that use it and which declares no DAG
+# of its own. The 2026-10-08 move kept the docstring warnings about the user bus
+# and the PowerShell PATH verbatim, because those were the expensive findings.
+#
+# The three files that remain here, sara_hello_plugin.py, sara_url_demo.py and
+# whatisthis_plugin.py, are real Airflow plugins and must keep being scanned. If
+# you add a plain library here rather than in dags/, ignore it here too, and say
+# in one line why.

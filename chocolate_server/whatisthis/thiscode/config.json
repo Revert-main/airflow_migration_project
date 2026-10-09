@@ -1,0 +1,56 @@
+{
+  "name": "thiscode",
+  "version": "1.0.0",
+  "note": "Data, not code. Every other module in this project has its settings inline in a .cjs file, which means changing a port means editing and re-testing source. thiscode keeps its configuration here so it can be changed without touching a line of code, and so the file itself documents what this thing believes to be true.",
+  "listen": {
+    "host": "127.0.0.1",
+    "port": 4099
+  },
+  "sources": [
+    {
+      "id": "opencode",
+      "kind": "gateway",
+      "host": "127.0.0.1",
+      "port": 4096,
+      "modelsPath": "/config/providers",
+      "note": "The ONLY endpoint here that answers with JSON. /v1/models, /v1/chat/completions and /health all return the web UI's HTML with status 200 — measured 2026-10-05 — so an OpenAI-compatible client pointed at this port gets a 200 and a web page. Discovery uses modelsPath, not the /v1 path the name suggests."
+    }
+  ],
+  "time": {
+    "note": "Every timestamp thiscode prints, in the zones the project already uses. Fixed offsets, not IANA zone names: Get-DualTimestamp in gs_pipeline.ps1 writes UTC-5 / UTC-4 / UTC+7, and a zone that follows daylight saving would disagree with those lines for half the year — UTC-4 is EDT in July and AST in January. Add a zone here, or edit the list, and no code changes. A zone that cannot be read is reported and skipped rather than dropped silently.",
+    "zones": ["UTC-5", "UTC-4", "UTC+7"],
+    "primary": "UTC+7"
+  },
+  "binary": {
+    "note": "Defaults for the reader for 1 and 0. width is bits per byte: 8 for ASCII/UTF-8, 16 for UTF-16 text, 1 when the stream really is single bits rather than text. encoding is how the resulting bytes are read; 'none' gives decimal and hex and no text, which is what a raw dump usually wants.",
+    "width": 8,
+    "encoding": "utf8",
+    "maxBytes": 1048576
+  },
+  "projectDocs": "${WT_PROJECT_DOCS:-.}",
+  "defaults": {
+    "model": "opencode/space-bunny-free",
+    "timeoutMs": 240000,
+    "maxOutputBytes": 2000000,
+    "workdir": "${WT_WORKDIR:-.}"
+  },
+  "servability": {
+    "note": "A listed model is not a working model. The gateway lists 67 across three providers; 57 of them are anthropic or google models that need an API key this machine does not have, and each fails in about 3.5s. So discovery keeps three tiers apart and never adds them together. Credentials are checked by presence only — a key must never travel through a log line or a response to prove it is set. 'free' is read from the gateway's own cost record, not from whether the name ends in -free: opencode/big-pickle costs nothing and is not named 'free', and a name that ends in it is not a price."
+  },
+  "discovery": {
+    "cacheMs": 60000,
+    "note": "How long a fetched catalogue may be reused. Measured 2026-10-05: /config/providers is 57KB and answers in 875ms cold, then 95ms warm, so re-fetching it per call made every model question pay for a round trip it did not need. The age is reported with the result and `fresh` bypasses the cache, so this shortens the wait without making a stale count look measured. 0 disables reuse."
+  },
+  "latency": {
+    "note": "Measured probe results live in ONE place, because they are facts about a machine rather than about an install. They used to be written beside whichever copy of thiscode happened to be running, which made two truths: the installed service held 21 real probe turns for three models and the project's copy found no file at all and reported `proven 0`. The write location now follows the platform: %LOCALAPPDATA%\\whatisthis\\thiscode on Windows, $XDG_DATA_HOME/whatisthis/thiscode on Linux, or WT_THISCODE_LATENCY_DIR to name one directory that both machines share. readAlso lists older locations to READ — those entries are never written to, and their samples are merged rather than one winning over the other, so nothing measured in one tree is lost when it is read from another.",
+    "readAlso": [
+      "${WT_LATENCY_READALSO:-}"
+    ]
+  },
+  "probe": {
+    "note": "The only honest answer to 'can this model actually answer' is to ask it. Probing runs a real turn with a trivial prompt, so it costs time and tokens; it is explicit, never automatic, and the result is cached with a timestamp.",
+    "prompt": "Reply with exactly: OK",
+    "timeoutMs": 120000,
+    "cacheMs": 900000
+  }
+}

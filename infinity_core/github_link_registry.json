@@ -1,0 +1,155 @@
+{
+    ".github": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\.github",
+        "category": "workspace",
+        "remote_url": "https://github.com/T-R0052/.github.git",
+        "branch": "main",
+        "commit_count": 53,
+        "language_top": "markdown",
+        "linked_at": "2026-09-22T22:15:15.034836+00:00"
+    },
+    "75ad53ed722c6a768898af76995fdc2d82d6f66b": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\75ad53ed722c6a768898af76995fdc2d82d6f66b",
+        "category": "general",
+        "remote_url": "https://github.com/T-R0052/75ad53ed722c6a768898af76995fdc2d82d6f66b.git",
+        "branch": "main",
+        "commit_count": 1,
+        "language_top": "unknown",
+        "linked_at": "2026-09-22T22:15:15.034842+00:00"
+    },
+    "aws-toolkit-vscode": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\aws-toolkit-vscode",
+        "category": "frontend",
+        "remote_url": "https://github.com/T-R0052/aws-toolkit-vscode.git",
+        "branch": "master",
+        "commit_count": 13124,
+        "language_top": "typescript",
+        "linked_at": "2026-09-22T22:15:15.034845+00:00"
+    },
+    "cli": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\cli",
+        "category": "tooling",
+        "remote_url": "https://github.com/T-R0052/cli.git",
+        "branch": "trunk",
+        "commit_count": 11797,
+        "language_top": "go",
+        "linked_at": "2026-09-22T22:15:15.034846+00:00"
+    },
+    "Hubhub": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\Hubhub",
+        "category": "workspace",
+        "remote_url": "https://github.com/T-R0052/Hubhub.git",
+        "branch": "I3lacksugra",
+        "commit_count": 24,
+        "language_top": null,
+        "linked_at": "2026-09-22T22:15:15.034848+00:00"
+    },
+    "hubhuboneday": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\hubhuboneday",
+        "category": "workspace",
+        "remote_url": "https://github.com/T-R0052/hubhuboneday.git",
+        "branch": null,
+        "commit_count": 0,
+        "language_top": null,
+        "linked_at": "2026-09-22T22:15:15.034849+00:00"
+    },
+    "introduction-to-github": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\introduction-to-github",
+        "category": "workspace",
+        "remote_url": "https://github.com/T-R0052/introduction-to-github.git",
+        "branch": "main",
+        "commit_count": 89,
+        "language_top": "image",
+        "linked_at": "2026-09-22T22:15:15.034850+00:00"
+    },
+    "javascript": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\javascript",
+        "category": "frontend",
+        "remote_url": "https://github.com/T-R0052/javascript.git",
+        "branch": "main",
+        "commit_count": 9721,
+        "language_top": "typescript",
+        "linked_at": "2026-09-22T22:15:15.034851+00:00"
+    },
+    "master": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\master",
+        "category": "workspace",
+        "remote_url": "https://github.com/T-R0052/master.git",
+        "branch": "T-R0052-patch-1",
+        "commit_count": 121,
+        "language_top": "yaml",
+        "linked_at": "2026-09-22T22:15:15.034853+00:00"
+    },
+    "pc": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\pc",
+        "category": "general",
+        "remote_url": null,
+        "branch": null,
+        "commit_count": 0,
+        "language_top": "typescript",
+        "linked_at": "2026-09-22T22:15:15.034854+00:00"
+    },
+    "skills-introducti": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\skills-introducti",
+        "category": "general",
+        "remote_url": "https://github.com/T-R0052/skills-introducti.git",
+        "branch": "main",
+        "commit_count": 5,
+        "language_top": null,
+        "linked_at": "2026-09-22T22:15:15.034855+00:00"
+    },
+    "T-R0052": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\T-R0052",
+        "category": "general",
+        "remote_url": "https://github.com/T-R0052/T-R0052.git",
+        "branch": "main",
+        "commit_count": 56,
+        "language_top": "typescript",
+        "linked_at": "2026-09-22T22:15:15.034857+00:00"
+    },
+    "this-project": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\this-project",
+        "category": "workspace",
+        "remote_url": "https://github.com/T-R0052/this-project.git",
+        "branch": "_main_",
+        "commit_count": 1,
+        "language_top": "json",
+        "linked_at": "2026-09-22T22:15:15.034858+00:00"
+    },
+    "tr4200812-gmail.com": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\tr4200812-gmail.com",
+        "category": "general",
+        "remote_url": "https://github.com/T-R0052/tr4200812-gmail.com.git",
+        "branch": "CLI-TR",
+        "commit_count": 13,
+        "language_top": "typescript",
+        "linked_at": "2026-09-22T22:15:15.034859+00:00"
+    },
+    "vscode": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\vscode",
+        "category": "frontend",
+        "remote_url": "https://github.com/T-R0052/vscode.git",
+        "branch": "T-R0052-patch-1",
+        "commit_count": 101725,
+        "language_top": "typescript",
+        "linked_at": "2026-09-22T22:15:15.034860+00:00"
+    },
+    "whatisthis": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\whatisthis",
+        "category": "general",
+        "remote_url": "https://github.com/T-R0052/whatisthis.git",
+        "branch": "main",
+        "commit_count": 17,
+        "language_top": "yaml",
+        "linked_at": "2026-09-22T22:15:15.034861+00:00"
+    },
+    "Whatisthis-dot": {
+        "path": "C:\\Users\\User\\OneDrive\\เอกสาร(1)\\GitHub\\Whatisthis-dot",
+        "category": "general",
+        "remote_url": "https://github.com/T-R0052/Whatisthis-dot.git",
+        "branch": null,
+        "commit_count": 0,
+        "language_top": null,
+        "linked_at": "2026-09-22T22:15:15.034862+00:00"
+    }
+}

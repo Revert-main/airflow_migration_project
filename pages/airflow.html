@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airflow (local :8091) — SARA Portal</title>
+<style>
+:root{
+  --bg:#0f1218;--panel:#171b24;--side:#12151c;--line:#28303d;--text:#d6dae2;--dim:#828a99;
+  --cyan:#3ec9e2;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--accent:#0e639c
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(900px 480px at 12% -6%,rgba(62,201,226,.10),transparent 62%),
+             radial-gradient(760px 420px at 92% 2%,rgba(78,201,176,.08),transparent 60%),
+             var(--bg);
+  color:var(--text);font-family:'JetBrains Mono', 'Segoe UI','Kanit','Leelawadee UI',Tahoma,Consolas,monospace;
+  display:flex;flex-direction:column;overflow:hidden
+}
+
+/* ---- brand ---- */
+#bar{
+  display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap;
+  background:rgba(18,21,28,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);box-shadow:0 6px 22px rgba(0,0,0,.35);z-index:5
+}
+#logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit}
+#logo img{width:26px;height:26px;display:block;flex:none}
+#logo .wm{color:var(--cyan);font-size:10px;letter-spacing:2.2px;text-transform:uppercase;display:block;line-height:1.1}
+#logo .nm{font-size:14px;font-weight:700;letter-spacing:.4px;display:block;line-height:1.2}
+#logo .nm em{font-style:normal;color:var(--green)}
+#bar .sp{flex:1}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{
+  font-size:11.5px;color:var(--dim);text-decoration:none;border:1px solid transparent;
+  border-radius:6px;padding:5px 9px;transition:.14s
+}
+.nav a:hover{color:var(--text);border-color:var(--line);background:var(--panel)}
+.nav a.on{color:var(--cyan);border-color:rgba(62,201,226,.4);background:rgba(62,201,226,.08)}
+
+/* ---- status ---- */
+#status{display:flex;align-items:center;gap:8px}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:10.5px;padding:4px 10px;
+  border-radius:999px;border:1px solid var(--line);color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace
+}
+.pill .d{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.pill.ok{color:var(--green);border-color:rgba(78,201,176,.42);background:rgba(78,201,176,.08)}
+.pill.ok .d{background:var(--green);box-shadow:0 0 8px var(--green)}
+.pill.bad{color:var(--red);border-color:rgba(244,135,113,.42);background:rgba(244,135,113,.07)}
+.pill.bad .d{background:var(--red);box-shadow:0 0 8px var(--red)}
+.pill.wait{color:var(--yellow);border-color:rgba(220,220,170,.4)}
+.pill.wait .d{background:var(--yellow);animation:bl 1s ease-in-out infinite}
+@keyframes bl{50%{opacity:.25}}
+#addr{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+
+/* ---- body ---- */
+#stage{flex:1;position:relative;min-height:0}
+#whoBar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:7px 14px;border-bottom:1px solid var(--line);background:rgba(23,27,36,.7);font-size:11.5px
+}
+#whoBar .sp{flex:1}
+#whoBar .hint{color:var(--dim)}
+#whoBar h1{font-size:14px;font-weight:600;color:var(--text);letter-spacing:.2px;margin:0;white-space:nowrap}
+#whoBar h1 span{color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-weight:600}
+#whoBar .stat{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--cyan);font-size:11px}
+.pane{position:absolute;inset:35px 0 0 0;width:100%;height:100%;border:0;background:#fff;display:none}
+.pane.on{display:block}
+#ui{background:#fff}
+#tabs{
+  position:absolute;left:0;right:0;top:0;z-index:5;display:flex;gap:4px;
+  padding:6px 8px;background:rgba(7,10,16,.9);border-bottom:1px solid var(--line);
+  backdrop-filter:blur(10px)
+}
+#tabs button{
+  font:inherit;font-size:11.5px;color:var(--dim);background:transparent;cursor:pointer;
+  border:1px solid transparent;border-radius:6px;padding:5px 11px;transition:.14s
+}
+#tabs button:hover{color:var(--text);border-color:var(--line);background:var(--panel)}
+#tabs button.on{color:var(--cyan);border-color:rgba(62,201,226,.45);background:rgba(62,201,226,.12)}
+#tabs .sp{flex:1}
+#tabs .hint{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;align-self:center}
+#off{
+  position:absolute;inset:35px 0 0 0;display:flex;align-items:center;justify-content:center;
+  padding:24px;z-index:2
+}
+#off .box{
+  max-width:560px;width:100%;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:22px 22px 20px;box-shadow:0 18px 46px rgba(0,0,0,.45)
+}
+#off h1{font-size:16px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+#off h1 .d{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);flex:none}
+#off p{font-size:12.5px;line-height:1.75;color:var(--dim);margin-bottom:10px}
+#off ol{margin:0 0 12px 18px;font-size:12.5px;line-height:1.85;color:var(--dim)}
+#off ol li b{color:var(--yellow);font-weight:600}
+pre.cmd{
+  background:#0b0e14;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:11.5px;line-height:1.7;color:var(--green);
+  overflow:auto;margin:0 0 12px;white-space:pre-wrap;word-break:break-word
+}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{
+  font-size:12px;padding:7px 13px;border-radius:7px;cursor:pointer;font-family:inherit;
+  border:1px solid var(--line);background:var(--side);color:var(--text);transition:.14s
+}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.pri{background:var(--accent);border-color:transparent;color:#fff}
+.btn.pri:hover{filter:brightness(1.16);color:#fff}
+.note{font-size:11.5px;color:var(--dim);line-height:1.7;border-left:3px solid var(--cyan);
+  background:rgba(62,201,226,.06);padding:8px 12px;border-radius:0 6px 6px 0;margin-top:12px}
+.note code{color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:11px}
+#foot{
+  padding:7px 14px;border-top:1px solid var(--line);background:var(--side);
+  font-size:10.5px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap;align-items:center
+}
+#foot a{color:var(--dim);text-decoration:none}
+#foot a:hover{color:var(--cyan)}
+@media(max-width:640px){
+  #logo .wm{display:none}
+  #addr{display:none}
+}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+
+<div id="bar">
+  <a id="logo" href="/" title="SARA home">
+    <img src="sara-logo.svg" alt="" width="26" height="26">
+    <span>
+      <span class="wm">SARA</span>
+      <span class="nm">Air<em>flow</em></span>
+    </span>
+  </a>
+  <nav class="nav">
+    <a href="/" >home</a>
+    <a href="/hub">hub</a>
+    <a href="/airflow-board">board</a>
+    <a href="/airflow-toolkit">toolkit</a>
+    <a href="/mixed">mixed</a>
+    <a href="/guide/airflow">วิธีใช้</a>
+    <button id="sbToggle" type="button" title="เครื่องมือ Airflow (Alt+B)">tools</button>
+  </nav>
+  <div class="sp"></div>
+  <div id="status">
+    <span class="pill" id="pill"><span class="d"></span><span id="pillTxt">checking</span></span>
+    <span id="addr">portal<span data-host></span> → 127.0.0.1:8091</span>
+  </div>
+</div>
+
+<div id="whoBar">
+  <h1>Airflow <span>:8091</span></h1>
+  <span class="hint">portal<span data-host></span> · embedded through the portal proxy</span>
+  <span class="sp"></span>
+  <span class="hint stat" id="afStat">assets · dags · pools</span>
+</div>
+
+<div id="stage">
+<div id="tabs">
+    <button data-pane="ui" class="on">Airflow UI</button>
+    <button data-pane="board">Board</button>
+    <button data-pane="toolkit">Toolkit</button>
+    <span class="sp"></span>
+    <span class="hint" id="tabHint">127.0.0.1:8091 via portal proxy</span>
+  </div>
+  <iframe id="ui" class="pane on" src="/airflow-ui/" title="Airflow UI" allow="clipboard-write"></iframe>
+  <iframe id="paneBoard" class="pane" src="/airflow-board" title="Airflow Board"></iframe>
+  <iframe id="paneToolkit" class="pane" src="/airflow-toolkit" title="Airflow Toolkit"></iframe>
+  <div id="off">
+    <div class="box">
+      <h1><span class="d"></span>Airflow api-server is not responding</h1>
+      <p>หน้านี้ฝัง Airflow UI จริงไว้ที่ <code>127.0.0.1:8091</code> ผ่านเซิร์ฟเวอร์ port 80 — เปิดจาก <code><span data-portal></span>/airflow</code> ได้ทุกเครื่องในวงเดียวกัน ต่อเมื่อ Airflow ทำงานอยู่ใน WSL</p>
+      <ol>
+        <li>เปิด WSL แล้วรันคำสั่งด้านล่าง</li>
+        <li>รอสัก 10–20 วินาทีให้ scheduler เริ่ม</li>
+        <li>กด <b>ลองอีกครั้ง</b></li>
+      </ol>
+      <pre class="cmd">wsl -d Ubuntu-26.04 -u root -- systemctl start airflow-api-server airflow-scheduler</pre>
+      <div class="acts">
+        <button class="btn pri" id="reload">ลองอีกครั้ง</button>
+        <a class="btn" href="/airflow-board">ดู board แทน</a>
+        <a class="btn" href="/airflow-toolkit">เปิด toolkit</a>
+      </div>
+      <div class="note">
+        ถ้าเคยรันแบบ service อยู่แล้ว: <code>wsl -d Ubuntu-26.04 -u root -- systemctl start airflow-api-server airflow-scheduler airflow-triggerer airflow-celery-worker</code><br>
+        ดูสถานะ: <code>wsl -d Ubuntu-26.04 -u root -- systemctl is-active airflow-api-server</code> (หน่วย <code>airflow-standalone</code> เลิกใช้แล้ว)
+        ดูสถานะ DAG แบบไม่ต้องเปิด UI ได้ที่ <a href="/airflow-board" style="color:var(--cyan)">/airflow-board</a> · คู่มืออยู่ที่ <a href="/guide/airflow" style="color:var(--cyan)">/guide/airflow</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="foot">
+  <span>Airflow :8091 · proxied by <code>/airflow-api/*</code> and <code>/airflow-ui/*</code></span>
+  <a href="/hub">/hub</a>
+  <a href="/guide">คู่มือ</a>
+  <span id="footState">—</span>
+</div>
+
+<script src="/airflow-client.js"></script>
+<script>
+(function () {
+  var pill = document.getElementById('pill');
+  var pillTxt = document.getElementById('pillTxt');
+  var ui = document.getElementById('ui');
+  var off = document.getElementById('off');
+  var footState = document.getElementById('footState');
+var PANES = { ui: 'ui', board: 'paneBoard', toolkit: 'paneToolkit' };
+  var tabHint = document.getElementById('tabHint');
+  var current = 'ui';
+  var airState = 'wait';
+
+  function showPane(key) {
+    current = PANES[key] ? key : 'ui';
+    Object.keys(PANES).forEach(function (k) {
+      var node = document.getElementById(PANES[k]);
+      if (node) node.classList.toggle('on', k === current);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-pane') === current);
+    });
+    if (tabHint) tabHint.textContent = current === 'ui' ? '127.0.0.1:8091 via portal proxy' : '/' + current;
+    off.style.display = (airState === 'ok') ? 'none' : 'flex';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
+    b.addEventListener('click', function () { showPane(b.getAttribute('data-pane')); });
+  });
+
+  function set(state, label) {
+    airState = state;
+    pill.className = 'pill ' + (state === 'ok' ? 'ok' : state === 'bad' ? 'bad' : 'wait');
+    pillTxt.textContent = label;
+    ui.classList.toggle('on', state === 'ok' && current === 'ui');
+    off.style.display = (state === 'ok') ? 'none' : 'flex';
+    if (footState) footState.textContent = label;
+  }
+
+  function ok() { set('ok', 'online'); }
+  function down() { set('bad', 'offline'); }
+  function wait() { set('wait', 'checking'); }
+
+  function check() {
+    if (!window.AIRFLOW) { ok(); return; }
+    AIRFLOW.status().then(function (s) { s && s.online ? ok() : down(); }, down);
+  }
+
+  ui.addEventListener('load', check);
+  document.getElementById('reload').addEventListener('click', function () {
+    wait();
+    ui.src = ui.src;
+    setTimeout(check, 900);
+  });
+
+
+  wait();
+  check();
+  setInterval(check, 30000);
+})();
+  document.getElementById('sbToggle').addEventListener('click', function () {
+    var tab = document.querySelector('#saraRail .tab');
+    if (tab) tab.click();
+  });
+</script>
+<script src="sara-side.js"></script>
+<script src="airflow-nav.js"></script>
+<script>
+/* Fill the portal's own address into any [data-portal] / [data-host] the page carries,
+   from the address the browser actually reached. Never a hardcoded address.
+
+   Observed rather than run once: several of these spans are injected later by the
+   card builders, so a single pass at DOMContentLoaded left them blank — the text
+   silently disappeared instead of showing the old address, which is a worse bug than
+   the one being fixed. */
+(function () {
+  var queued = false;
+  function apply() {
+    var host = location.hostname || 'localhost';
+    var base = location.origin || ('http://' + host);
+    document.querySelectorAll('[data-portal]').forEach(function (el) {
+      if (el.textContent !== base) el.textContent = base;
+    });
+    document.querySelectorAll('[data-host]').forEach(function (el) {
+      if (el.textContent !== host) el.textContent = host;
+    });
+  }
+  function fill() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; apply(); });
+  }
+  fill();
+  document.addEventListener('DOMContentLoaded', fill);
+  window.addEventListener('load', fill);
+  try {
+    /* only write when the text actually differs, otherwise assigning textContent
+       queues another record and this observer re-triggers itself forever */
+    new MutationObserver(fill).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  } catch (e) { /* very old browser: the load handler above still covers it */ }
+})();
+</script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.696Z  |  warped 2026-10-05T15:03:21.996Z (+00:00:00.300)  |  5.0x  |  saved 0.300s  |  real 00:00:00.075  |  modelled 00:00:00.375  |  timesession: saved by the session that wrote it -->

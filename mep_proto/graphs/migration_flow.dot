@@ -1,0 +1,30 @@
+# MEP Proto Graph v1.0
+# Created: 2026-09-21 21:45:00 (UTC+7)
+# Purpose: Initial Prototype Graph for Migration Flow Mapping
+
+graph TD
+    subgraph Phase_1_Analysis
+        A[Source DAGs] --> B[Migration Scanner]
+        B --> C{Issues Found?}
+    end
+
+    subgraph Phase_2_Refactor
+        C -- Yes --> D[Expert Refactor Tool]
+        C -- No --> E[Validation Phase]
+        D --> F[Updated DAGs]
+        F --> E
+    end
+
+    subgraph Phase_3_Validation
+        E --> G[Dry-Run Testing]
+        G --> H{Runtime OK?}
+        H -- No --> D
+        H -- Yes --> I[Final Sign-off]
+    end
+
+    subgraph Phase_4_Deployment
+        I --> J[Cloud Composer 3]
+        J --> K[Production Live]
+    end
+
+    style K fill:#f9f,stroke:#333,stroke-width:4px

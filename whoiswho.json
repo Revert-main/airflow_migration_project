@@ -1,0 +1,66 @@
+{
+    "_meta": {
+        "created": "2026-09-22 13:00:00 (UTC+7)",
+        "purpose": "WhoIsWho - Project Identity & Resource Mapping Matrix",
+        "updated": "sync with new auto-IP servers (server.py / server.go / server.cjs)",
+        "note": "Values may carry a trailing ' (description)' - strip it before treating as a path"
+    },
+    "project_identity": {
+        "name": "Airflow Migration Project",
+        "version": "3.0-HOT",
+        "lead_ai": "Sarah-Omni-Sync / Sara-Infinity",
+        "status": "Optimized"
+    },
+    "who_is_who": {
+        "infrastructure": {
+            "db_index": "migration_state.db (SQLite)",
+            "detail_store": "migration_logs/*.json",
+            "orchestrator": "Apache Airflow 3.x",
+            "prototype_area": "mep_proto/",
+            "python_env": ".venv/",
+            "memory_store": "infinity_memory/",
+            "vscode_sim": "bot_vscode_sim/ (VS Code Simulator + ai_process.py)",
+            "security_guard": "file_guard.py (dual-TZ watchdog UTC-5/UTC+7, IP/server/root audit)",
+            "message_dataflow": "message_flow.py (Sara sidekick collector -> infinity_memory/message_flow.jsonl)",
+            "learning_agent": "sara_learner.py (background learn + auto-heal, boot via sara_autoboot.bat)"
+        },
+        "orchestration": {
+            "brain": "sara_infinity.py",
+            "cycle_trigger": "infinity_orchestrator.py",
+            "runner": "system_runner.py",
+            "monitor": "sentry_monitor.py",
+            "watcher": "infinity_watcher.ps1",
+            "guardian": "infinity_core/infinity_guardian.py"
+        },
+        "servers": {
+            "api_5000": "infinity_api/api_server.py (Flask, host 0.0.0.0)",
+            "flask_80": "infinity_api/server.py (Flask, auto-IP detect)",
+            "go_80": "infinity_api/server.go (Go, auto-IP detect)",
+            "node_80": "chocolate_server/server.cjs (Node, auto-IP detect)",
+            "control_panel_8000": "auto_runner_server.py (FastAPI/uvicorn 127.0.0.1)"
+        },
+        "logic_layers": {
+            "scanner": "airflow_migration_scanner.py",
+            "refactor_tool": "expert_refactor_tool.py",
+            "mep_engine": "mep_logic_engine.py",
+            "state_manager": "db_manager.py",
+            "dag_manager": "dag_manager.py",
+            "log_manager": "log_manager.py",
+            "gcp_root": "gcp_root_all.py"
+        },
+        "memory_core": {
+            "project_memory": "AI_PROJECT_MEMORY.md",
+            "roadmap": "MIGRATION_PLAN.md",
+            "knowledge_base": "AGENTS.md",
+            "root_map": "ROOT_MAP.md",
+            "session_state": "AI_SESSION_STATE.json"
+        }
+    },
+    "access_matrix": {
+        "read": "All system files",
+        "write": "Authorized AI Execution Layer",
+        "execution": "Local Python 3.x / PowerShell",
+        "deploy": "deploy_to_gs.ps1 (GCS) / gcloud ADC",
+        "audit": "file: infinity_memory/file_guard_ledger.jsonl | dual-tz UTC-5/UTC+7"
+    }
+}

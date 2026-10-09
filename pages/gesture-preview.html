@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot-Joy arm gestures - preview</title>
+<!--
+  A preview of the arm gestures, on one small page.
+
+  Written 2026-10-07 so the gestures can be seen before they are trusted on all
+  77 portal pages. It links /responsive.css directly instead of relying on the
+  portal injector, because the injector is not reaching most pages yet
+  (server.cjs:217 static mount runs before the injector at 315).
+
+  What is real here and what is a mock:
+    REAL  - the gesture CSS and its keyframes, unchanged. Same file the portal
+            loads, so if a gesture looks wrong here it looks wrong there.
+    REAL  - the state switch. The five cards are driven by the same class names
+            arms() writes in botjoy.js: mx-greet, mx-point, mx-cheer, mx-think,
+            mx-shrug.
+    MOCK  - the badge and the face are plain divs sized to look like the tab.
+            The tab itself is text plus a dot; there is no face to animate.
+  -->
+<link rel="stylesheet" href="/responsive.css">
+<style>
+  html,body{margin:0;height:100%}
+  body{
+    background:#07090f;color:#e6ecf7;
+    font:13px/1.5 "Segoe UI",system-ui,sans-serif;
+    padding:14px 16px;overflow:auto;
+  }
+  h1{font:700 12px/1 "Segoe UI",sans-serif;letter-spacing:.16em;
+     text-transform:uppercase;color:#93a1b8;margin:0 0 4px}
+  p.lead{margin:0 0 16px;color:#7c8cff;font-size:11.5px}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .card{
+    background:rgba(17,24,38,.82);border:1px solid #1d2738;border-radius:12px;
+    padding:12px 10px 10px;text-align:center;
+  }
+  .stage{
+    /* Fixed stage so every gesture is judged at the same scale. Without it a
+       gesture that hangs lower would look bigger than one that does not. */
+    height:120px;display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:visible;
+  }
+  .bot{
+    width:66px;height:48px;border-radius:12px;
+    background:linear-gradient(135deg,#0d2b33,#16183a 55%,#1d1430);
+    border:1px solid rgba(127,227,214,.45);
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    color:#bdfaf2;font:700 10px/1 "Segoe UI",sans-serif;
+    letter-spacing:.12em;text-transform:uppercase;
+    position:relative;
+  }
+  .bot .dot{width:8px;height:8px;border-radius:50%;background:#4fd6c8;flex:none}
+  .bot .dot.busy{background:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.2),0 0 12px rgba(251,191,36,.95)}
+  .cap{margin-top:10px;font:600 10px/1.3 "Segoe UI",sans-serif;
+       letter-spacing:.1em;text-transform:uppercase;color:#e6ecf7}
+  .when{margin-top:4px;font:500 10px/1.4 "Segoe UI",sans-serif;color:#7c8cff}
+  .foot{margin-top:16px;padding-top:12px;border-top:1px solid #1d2738;
+        font:500 10.5px/1.6 ui-monospace,Consolas,monospace;color:#5c6a78}
+  .foot b{color:#93a1b8;font-weight:600}
+  kbd{background:#111826;border:1px solid #1d2738;border-radius:4px;
+      padding:1px 5px;color:#e6ecf7;font:inherit}
+  /* State readout: proves the class actually changed, rather than trusting the
+     picture. */
+  #state{margin-top:10px;padding:8px 10px;border-radius:8px;
+         background:rgba(62,201,226,.07);border:1px solid rgba(62,201,226,.25);
+         font:500 11px/1.5 ui-monospace,Consolas,monospace;color:#3ec9e2;
+         min-height:34px}
+</style>
+</head>
+<body>
+
+<h1>Bot-Joy &mdash; arm gestures</h1>
+<p class="lead">Live CSS from <code>/responsive.css</code>. Every pose is the real
+keyframe set, not a picture of it.</p>
+
+<div class="grid" id="grid"></div>
+
+<div id="state">hover a card to read its class</div>
+
+<div class="foot">
+  <b>Motion budget</b> &mdash; every animation is inside
+  <code>@media (prefers-reduced-motion:no-preference)</code>.<br>
+  Turn reduced motion on in Windows (Settings &rarr; Accessibility &rarr; Visual
+  effects) and this page keeps its layout but stops moving &mdash; that is the
+  intended behaviour, not a failure.<br>
+  <b>Keyframes</b> &mdash; <kbd>mx-wave-up</kbd> <kbd>mx-wave-fore</kbd>
+  <kbd>mx-point-jab</kbd> <kbd>mx-point-fore</kbd> <kbd>mx-cheer-r</kbd>
+  <kbd>mx-cheer-l</kbd> <kbd>mx-cheer-fore</kbd> <kbd>mx-hop</kbd>
+  <kbd>mx-think-up</kbd> <kbd>mx-think-fore</kbd> <kbd>mx-shrug-a</kbd>
+  <kbd>mx-shrug-b</kbd> <kbd>mx-nod-a</kbd> <kbd>mx-nod-b</kbd>
+</div>
+
+<script>
+(function () {
+  var POSES = [
+    { cls: 'mx-greet', label: 'greet',  when: 'idle',              busy: false },
+    { cls: 'mx-point', label: 'point',  when: 'working',          busy: true  },
+    { cls: 'mx-cheer', label: 'cheer',  when: 'answer landed',    busy: false },
+    { cls: 'mx-think', label: 'think',  when: 'thinking',         busy: true  },
+    { cls: 'mx-shrug', label: 'shrug',  when: 'no idea',          busy: false }
+  ];
+
+  var grid = document.getElementById('grid');
+  var state = document.getElementById('state');
+
+  function pose(p) {
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      '<div class="stage">' +
+        '<div class="mx-bot mx-head ' + p.cls + '">' +
+          '<span class="mx-arm l"><span class="mx-forearm"></span></span>' +
+          '<span class="mx-arm r"><span class="mx-forearm"></span></span>' +
+          '<div class="bot"><span class="dot' + (p.busy ? ' busy' : '') + '"></span>Joy</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cap">' + p.label + '</div>' +
+      '<div class="when">' + p.when + '</div>';
+    card.addEventListener('mouseenter', function () {
+      var b = card.querySelector('.mx-bot');
+      var running = [];
+      var all = [b].concat(
+        Array.prototype.slice.call(b.querySelectorAll('.mx-arm, .mx-forearm')));
+      for (var i = 0; i < all.length; i++) {
+        if (!all[i].getAnimations) continue;
+        for (var j = 0; j < all[i].getAnimations().length; j++) {
+          var a = all[i].getAnimations()[j];
+          if (a.animationName && running.indexOf(a.animationName) === -1) {
+            running.push(a.animationName);
+          }
+        }
+      }
+      state.innerHTML = 'class="' + b.className + '"<br>' +
+        (running.length
+          ? 'running: ' + running.join(', ')
+          : 'no animation running &mdash; reduced motion is probably on');
+    });
+    return card;
+  }
+
+  for (var i = 0; i < POSES.length; i++) grid.appendChild(pose(POSES[i]));
+})();
+</script>
+</body>
+</html>

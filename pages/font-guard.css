@@ -1,0 +1,34 @@
+/* ---- SARA font guard · readable TH/EN fallback (2026-09-26) ---- */
+/* ---- Kanit (embedded, Thai) ---- */
+@font-face{
+  font-family:'Kanit';font-style:normal;font-weight:400;font-display:swap;
+  src:url('/pages/fonts/Kanit-Regular.ttf') format('truetype');
+  unicode-range:U+0E00-0E7F,U+200C-200D;
+}
+@font-face{
+  font-family:'Kanit';font-style:normal;font-weight:500;font-display:swap;
+  src:url('/pages/fonts/Kanit-Medium.ttf') format('truetype');
+  unicode-range:U+0E00-0E7F,U+200C-200D;
+}
+@font-face{
+  font-family:'Kanit';font-style:normal;font-weight:600;font-display:swap;
+  src:url('/pages/fonts/Kanit-SemiBold.ttf') format('truetype');
+  unicode-range:U+0E00-0E7F,U+200C-200D;
+}
+@font-face{
+  font-family:'Kanit';font-style:normal;font-weight:700;font-display:swap;
+  src:url('/pages/fonts/Kanit-Bold.ttf') format('truetype');
+  unicode-range:U+0E00-0E7F,U+200C-200D;
+}
+html,body{
+  font-family:'JetBrains Mono', 'Segoe UI','Kanit','Leelawadee UI','Noto Sans Thai',Tahoma,sans-serif !important;
+}
+body :is(h1,h2,h3,h4,h5,h6,p,li,td,th,label,summary,caption,dt,dd,span,div,section,article,header,footer,main,nav,button,input,select,textarea,option,legend,strong,b,em,i,a,small,code,kbd,samp,blockquote,figure,figcaption){
+  font-family:inherit;
+}
+code,kbd,samp,pre,.mono,tt{
+  font-family:'JetBrains Mono', Consolas,'Cascadia Mono','Kanit','Leelawadee UI',monospace !important;
+}
+input,textarea,select,button{
+  font-family:'JetBrains Mono', 'Segoe UI','Kanit','Leelawadee UI',Tahoma,sans-serif !important;
+}

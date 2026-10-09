@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Airflow Board (:8091) — SARA Portal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1e1e1e;color:#d4d4d4;font:14px/1.5 'JetBrains Mono', "Segoe UI",'Kanit',Tahoma,sans-serif}
+a{color:#4ec9b0;text-decoration:none}
+a:hover{text-decoration:underline}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;background:#181818;border-bottom:1px solid #3c3c3c}
+.brand{font-weight:700;letter-spacing:.5px;font-size:inherit;margin:0;line-height:1.2;display:flex;align-items:center;gap:8px}
+.brand img{display:block;flex:none}
+.brand span{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-weight:600;font-size:11px;color:#6fbf73;letter-spacing:.4px}
+h2 .sub{display:block;width:100%;margin-top:5px;font-size:11px;font-weight:400;letter-spacing:.2px;text-transform:none;color:#8f8f8f}
+.brand b{color:#4ec9b0}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.nav a{padding:6px 11px;border:1px solid #3c3c3c;border-radius:5px;background:#252526;color:#ccc;font-size:12px}
+.nav a:hover{background:#2d2d30;text-decoration:none;border-color:#4ec9b0}
+.wrap{padding:18px 44px 18px 18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:#252526;border:1px solid #3c3c3c;border-radius:7px;padding:13px 15px}
+.stat .k{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#858585}
+.stat .v{font-size:20px;font-weight:700;margin-top:5px}
+.stat .v.ok{color:#4ec9b0}.stat .v.bad{color:#f48771}.stat .v.warn{color:#dcdcaa}
+h2{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#858585;margin:26px 0 10px;border-bottom:1px solid #2d2d30;padding-bottom:7px}
+table{width:100%;border-collapse:collapse;background:#252526;border:1px solid #3c3c3c;border-radius:7px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #2d2d30;font-size:13px}
+th{background:#181818;color:#858585;font-size:11px;letter-spacing:.8px;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:#2a2d2e}
+.empty{padding:22px;text-align:center;color:#858585;background:#252526;border:1px dashed #3c3c3c;border-radius:7px}
+.empty code{background:#181818;padding:2px 6px;border-radius:4px;color:#dcdcaa}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+button{background:#0e639c;color:#fff;border:0;border-radius:5px;padding:7px 14px;font:600 12px 'JetBrains Mono', "Segoe UI",sans-serif;cursor:pointer}
+button:hover{background:#1177bb}
+.hint{font-size:12px;color:#858585}
+#updated{font-size:12px;color:#858585;margin-left:auto}
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;background:#3c3c3c;font-size:11px;color:#ccc}
+button.mini{background:#0e639c;color:#fff;border:0;border-radius:4px;padding:3px 10px;font:600 11px 'JetBrains Mono', Consolas,'Kanit',monospace;cursor:pointer}
+button.mini:disabled{background:#3c3c3c;color:#858585;cursor:default}
+.trace{margin:0;white-space:pre-wrap;word-break:break-word;font:11px/1.45 'JetBrains Mono', Consolas,'Kanit',monospace;background:#181818;border:1px solid #3c3c3c;border-radius:4px;padding:6px 8px;max-height:150px;overflow:auto;color:#f48771}
+#treeDag{background:#252526;color:#d4d4d4;border:1px solid #3c3c3c;border-radius:5px;padding:7px 10px;font:600 12px 'JetBrains Mono', Consolas,'Kanit',monospace;max-width:420px}
+.twrap{background:#252526;border:1px solid #3c3c3c;border-radius:7px;padding:12px 14px}
+.tbranch{list-style:none;margin:0;padding:0 0 0 15px;border-left:1px dashed #3c3c3c}
+.tbranch>li{margin:5px 0 0 0}
+.trow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#1b1b1b;border:1px solid #333;border-radius:6px;padding:5px 8px}
+.trow.group{background:#202526;border-color:#2f4f52}
+.trow .tw{width:15px;height:15px;flex:none;background:#0e639c;color:#fff;border:0;border-radius:3px;font:700 11px/15px 'JetBrains Mono', Consolas,'Kanit',monospace;cursor:pointer;padding:0}
+.trow .tw:disabled{background:#3c3c3c;color:#6d7686;cursor:default}
+.trow .tid{font:12px 'JetBrains Mono', Consolas,'Kanit',monospace;color:#dcdcaa;word-break:break-all}
+.trow.group .tid{color:#4ec9b0}
+.trow .tmeta{font-size:11px;color:#858585;margin-left:auto}
+.trow .tst{font:600 10px 'JetBrains Mono', Consolas,'Kanit',monospace;padding:2px 7px;border-radius:4px;background:#3c3c3c;color:#ccc;text-transform:uppercase;letter-spacing:.5px}
+.tst.success{background:#1e3a2a;color:#4ec9b0}.tst.failed{background:#3a1e1e;color:#f48771}
+.tst.running{background:#3a3320;color:#dcdcaa}.tst.skipped{background:#2a2a3a;color:#9d9dc4}
+.tst.none{background:#252526;color:#858585}
+.trow .tlvl{font:10px 'JetBrains Mono', Consolas,'Kanit',monospace;color:#5f6672}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div class="top">
+  <h1 class="brand"><img src="sara-logo.svg" alt="" width="22" height="22"> SARA <b>airflow board</b> <span>:8091</span></h1>
+  <div class="nav">
+    <a href="/mixed">mixed</a>
+    <a href="/hub">hub</a>
+    <a href="/guide">guide</a>
+    <a href="/airflow">live ui</a>
+    <a href="/airflow-toolkit">toolkit</a>
+    <a href="/airflow-ui/" target="_blank" rel="noopener">open :8091</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="bar">
+    <button id="refresh">refresh</button>
+    <span class="hint">auto-refresh 30s · served through the same-origin proxy <code>/airflow-api/*</code></span>
+    <span id="updated">—</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">API Server</div><div class="v" id="s-api">…</div></div>
+    <div class="stat"><div class="k">DAGs</div><div class="v" id="s-dags">…</div></div>
+    <div class="stat"><div class="k">Pools</div><div class="v" id="s-pools">…</div></div>
+    <div class="stat"><div class="k">Assets</div><div class="v" id="s-assets">…</div></div>
+    <div class="stat"><div class="k">Import Errors</div><div class="v" id="s-err">…</div></div>
+  </div>
+
+  <h2>DAGs <span class="sub">all DAGs reported by the API server · refresh every 30s</span></h2>
+  <div id="dags">loading…</div>
+
+  <h2>DAG tree <span class="sub">task groups nested up to 20 levels deep, with the state of the latest run</span></h2>
+  <div class="bar">
+    <select id="treeDag"><option>loading…</option></select>
+    <button id="treeGo">open tree</button>
+    <button id="treeExpand">expand all</button>
+    <button id="treeCollapse">collapse all</button>
+    <span class="hint" id="treeMeta">—</span>
+  </div>
+  <div id="tree"><div class="empty">pick a DAG to unfold its task tree</div></div>
+
+  <h2>Assets <span class="sub">data assets, their producers, consumers and scheduled DAGs</span></h2>
+  <div id="assets">loading…</div>
+
+  <h2>Pools <span class="sub">worker pools and their free slots</span></h2>
+  <div id="pools">loading…</div>
+
+  <h2>Import Errors <span class="sub">DAG files the parser could not load</span></h2>
+  <div id="errors">loading…</div>
+</div>
+
+<script src="/quality-kit.js" defer></script>
+<script src="/airflow-client.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+
+  function paintDags(j) {
+    var rows = j.dags || [];
+    $('s-dags').textContent = j.total_entries != null ? j.total_entries : rows.length;
+    $('s-dags').className = 'v ' + (rows.length ? 'ok' : 'warn');
+    if (!rows.length) {
+      $('dags').innerHTML = '<div class="empty">no DAG returned - check that the scheduler is running<br>' +
+        'and that <code>dags_folder</code> matches the folder Airflow reads</div>';
+      return;
+    }
+    var html = '<table><thead><tr><th>DAG ID</th><th>Schedule</th><th>Owner</th><th>Tags</th><th>State</th><th>Last run</th><th></th></tr></thead><tbody>';
+    rows.forEach(function (d) {
+      var id = esc(d.dag_id);
+      html += '<tr><td>' + id + '</td><td>' + esc(d.schedule_interval && (d.schedule_interval.value || d.schedule_interval)) +
+        '</td><td>' + esc(d.owners && d.owners.join(', ')) + '</td><td>' +
+        ((d.tags || []).map(function (t) { return '<span class="tag">' + esc(t.name || t) + '</span>'; }).join(' ') || '—') +
+        '</td><td>' + (d.is_paused ? '<span class="tag">paused</span>' : '<span class="tag">active</span>') +
+        '</td><td class="lastrun" data-dag="' + id + '">—</td>' +
+        '<td><button class="mini" data-run="' + id + '">run</button></td></tr>';
+    });
+    $('dags').innerHTML = html + '</tbody></table>';
+    var btns = $('dags').querySelectorAll('button[data-run]');
+    for (var b = 0; b < btns.length; b++) btns[b].onclick = function () { trigger(this.getAttribute('data-run'), this); };
+    queueLastRuns($('dags').querySelectorAll('td.lastrun'));
+  }
+
+  /* load the last run of every visible row, a few requests at a time */
+  var runQueue = [], runBusy = 0;
+  function queueLastRuns(cells) {
+    Array.prototype.forEach.call(cells, function (c) { runQueue.push(c); });
+    pumpRuns();
+  }
+  function pumpRuns() {
+    while (runBusy < 6 && runQueue.length) {
+      var cell = runQueue.shift();
+      if (!cell || !cell.isConnected) continue;
+      runBusy++;
+      lastRun(cell).then(function () { runBusy--; pumpRuns(); }, function () { runBusy--; pumpRuns(); });
+    }
+  }
+
+  function lastRun(cell) {
+    var dagId = cell.getAttribute('data-dag');
+    return AIRFLOW.get('dags/' + encodeURIComponent(dagId) + '/dagRuns?limit=1&order_by=-logical_date').then(function (j) {
+      if (!cell.isConnected) return;
+      var r = (j.dag_runs || [])[0];
+      cell.textContent = r ? (r.state + ' · ' + new Date(r.start_date).toLocaleString()) : 'never';
+      cell.style.color = r && r.state === 'success' ? '#4ec9b0' : (r && r.state === 'failed' ? '#f48771' : '#858585');
+    }).catch(function () { if (cell.isConnected) cell.textContent = '—'; });
+  }
+
+  function trigger(dagId, btn) {
+    btn.disabled = true;
+    var old = btn.textContent;
+    btn.textContent = '...';
+    AIRFLOW.post('dags/' + encodeURIComponent(dagId) + '/dagRuns', {
+      logical_date: new Date().toISOString(),
+      conf: {},
+      note: 'triggered from board'
+    }).then(function () {
+      btn.textContent = 'queued';
+      setTimeout(function () { load(); }, 4000);
+    }).catch(function (e) {
+      btn.textContent = 'err';
+      btn.title = e.message;
+    }).then(function () {
+      setTimeout(function () { btn.disabled = false; btn.textContent = old; }, 2500);
+    });
+  }
+
+
+  function paintPools(j) {
+    var rows = j.pools || [];
+    $('s-pools').textContent = j.total_entries != null ? j.total_entries : rows.length;
+    $('s-pools').className = 'v ' + (rows.length ? 'ok' : 'warn');
+    if (!rows.length) { $('pools').innerHTML = '<div class="empty">no custom pool - the default pool is in use</div>'; return; }
+    var html = '<table><thead><tr><th>Pool</th><th>Slots</th><th>Used</th><th>Free</th></tr></thead><tbody>';
+    rows.forEach(function (p) {
+      html += '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.slots) + '</td><td>' + esc(p.used_slots) + '</td><td>' + esc(p.free_slots) + '</td></tr>';
+    });
+    $('pools').innerHTML = html + '</tbody></table>';
+  }
+
+  function paintErrors(j) {
+    var rows = j.import_errors || [];
+    $('s-err').textContent = rows.length;
+    $('s-err').className = 'v ' + (rows.length ? 'bad' : 'ok');
+    if (!rows.length) { $('errors').innerHTML = '<div class="empty">no import errors - every DAG file parses</div>'; return; }
+    var html = '<table><thead><tr><th>DAG ID</th><th>File</th><th>Stacktrace</th></tr></thead><tbody>';
+    rows.forEach(function (e) {
+      html += '<tr><td>' + esc(e.dag_id || '—') + '</td><td>' + esc(e.filename || '—') + '</td>' +
+        '<td><pre class="trace">' + esc(e.stacktrace || e.message || '') + '</pre></td></tr>';
+    });
+    $('errors').innerHTML = html + '</tbody></table>';
+  }
+
+  function paintAssets(j) {
+    var rows = j.assets || [];
+    var total = j.total_entries != null ? j.total_entries : rows.length;
+    $('s-assets').textContent = total;
+    $('s-assets').className = 'v ' + (rows.length ? 'ok' : 'warn');
+    if (!rows.length) {
+      $('assets').innerHTML = '<div class="empty">no data assets registered yet</div>';
+      return;
+    }
+    var html = '<table><thead><tr><th>Asset</th><th>Group</th><th>Producing tasks</th><th>Consuming tasks</th><th>Scheduled DAGs</th><th>Last event</th></tr></thead><tbody>';
+    rows.forEach(function (a) {
+      var join = function (arr) {
+        if (!arr || !arr.length) return '—';
+        return arr.map(function (x) {
+          return x.dag_id ? (x.dag_id + (x.task_id ? '.' + x.task_id : '')) : esc(x);
+        }).join('<br>');
+      };
+      html += '<tr><td>' + esc(a.name || a.uri || ('#' + a.id)) + '</td>' +
+        '<td>' + esc(a.group || 'asset') + '</td>' +
+        '<td>' + join(a.producing_tasks) + '</td>' +
+        '<td>' + join(a.consuming_tasks) + '</td>' +
+        '<td>' + join(a.scheduled_dags) + '</td>' +
+        '<td class="lastrun">' + esc((a.last_asset_event && a.last_asset_event.timestamp) || 'never') + '</td></tr>';
+    });
+    $('assets').innerHTML = html + '</tbody></table>';
+  }
+
+  var TREE_MAX = 20;
+  var treeStates = {}, treeRunId = '', treeLoaded = false;
+
+  function buildTree(tasks) {
+    var root = { name: '', path: '', task: null, kids: [], kidMap: {} };
+    tasks.forEach(function (t) {
+      var parts = String(t.task_id).split('.');
+      var cur = root;
+      parts.forEach(function (p, i) {
+        var last = i === parts.length - 1;
+        var node = cur.kidMap[p];
+        if (!node) {
+          node = { name: p, path: parts.slice(0, i + 1).join('.'), task: null, kids: [], kidMap: {} };
+          cur.kidMap[p] = node;
+          cur.kids.push(node);
+        }
+        if (last) node.task = t;
+        cur = node;
+      });
+    });
+
+    var topFlat = {}, incoming = {}, visited = {}, nested = {}, leaves = [];
+    root.kids.forEach(function (n) {
+      if (n.task && String(n.task.task_id).indexOf('.') === -1) topFlat[n.task.task_id] = n;
+    });
+    tasks.forEach(function (t) {
+      (t.downstream_task_ids || []).forEach(function (d) { incoming[d] = 1; });
+    });
+    (function collect(list) {
+      list.forEach(function (n) { if (n.task) leaves.push(n); collect(n.kids); });
+    })(root.kids);
+
+    function chain(node) {
+      var t = node.task;
+      if (!t || visited[node.path]) return;
+      visited[node.path] = 1;
+      (t.downstream_task_ids || []).forEach(function (d) {
+        var child = topFlat[d];
+        if (!child || visited[child.path]) return;
+        if (node.kids.indexOf(child) !== -1) return;
+        nested[child.path] = 1;
+        node.kids.push(child);
+        chain(child);
+      });
+    }
+    leaves.forEach(function (n) { if (!incoming[n.task.task_id]) chain(n); });
+    leaves.forEach(function (n) { chain(n); });
+    root.kids = root.kids.filter(function (n) { return !nested[n.path]; });
+
+    var out = { depth: 0, nodes: 0 };
+    (function walk(list, d) {
+      if (d > out.depth) out.depth = d;
+      list.forEach(function (n) { out.nodes++; walk(n.kids, d + 1); });
+    })(root.kids, 0);
+    return { root: root, depth: out.depth, nodes: out.nodes };
+  }
+
+  function renderBranch(nodes, depth, open) {
+    if (depth >= TREE_MAX) return '';
+    var html = '<ul class="tbranch">';
+    nodes.forEach(function (n) {
+      var st = n.task ? (treeStates[n.task.task_id] || 'none') : 'group';
+      var kids = n.kids;
+      html += '<li><div class="trow' + (kids.length ? ' group' : '') + '">' +
+        '<button class="tw" data-path="' + esc(n.path) + '"' + (kids.length ? '' : ' disabled') + '>' + (open ? '-' : '+') + '</button>' +
+        '<span class="tid">' + esc(n.name) + '</span>' +
+        '<span class="tst ' + esc(st) + '">' + esc(st) + '</span>' +
+        '<span class="tlvl">L' + (depth + 1) + '</span>' +
+        (n.task && n.task.downstream_task_ids && n.task.downstream_task_ids.length
+          ? '<span class="tlvl">→ ' + esc(n.task.downstream_task_ids.join(', ')) + '</span>' : '') +
+        (n.task && n.task.operator_name ? '<span class="tmeta">' + esc(n.task.operator_name) + '</span>' : '') +
+        '</div>';
+      if (kids.length) {
+        if (depth + 1 >= TREE_MAX) {
+          html += '<div class="trow"><span class="tlvl">stopped at level ' + TREE_MAX + '</span></div>';
+        } else {
+          html += renderBranch(kids, depth + 1, open);
+        }
+      }
+      html += '</li>';
+    });
+    return html + '</ul>';
+  }
+
+  function paintTree(info, dagId) {
+    var wrap = document.createElement('div');
+    wrap.className = 'twrap';
+    wrap.innerHTML = renderBranch(info.root.kids, 0, true);
+    var t = $('tree');
+    t.innerHTML = '';
+    t.appendChild(wrap);
+    t.onclick = function (e) {
+      var b = e.target.closest ? e.target.closest('button.tw') : null;
+      if (!b || b.disabled) return;
+      var kids = b.parentNode.nextElementSibling;
+      var open = b.textContent === '-';
+      b.textContent = open ? '+' : '-';
+      if (kids && kids.classList && kids.classList.contains('tbranch')) kids.style.display = open ? 'none' : '';
+    };
+    $('treeMeta').textContent = dagId + ' · ' + info.nodes + ' nodes · depth ' + info.depth +
+      ' of ' + TREE_MAX + (treeRunId ? ' · run ' + treeRunId : ' · no run yet');
+  }
+
+  function loadTree(dagId) {
+    if (!dagId) return;
+    treeStates = {}; treeRunId = '';
+    $('tree').innerHTML = '<div class="empty">loading…</div>';
+    Promise.all([
+      AIRFLOW.get('dags/' + encodeURIComponent(dagId) + '/tasks?limit=100'),
+      AIRFLOW.get('dags/' + encodeURIComponent(dagId) + '/dagRuns?limit=1&order_by=-logical_date')
+    ]).then(function (r) {
+      var tasks = (r[0] && r[0].tasks) || [];
+      var run = ((r[1] && r[1].dag_runs) || [])[0];
+      if (!run) return { tasks: tasks, states: {}, run: '' };
+      treeRunId = run.dag_run_id;
+      return AIRFLOW.get('dags/' + encodeURIComponent(dagId) + '/dagRuns/' +
+        encodeURIComponent(run.dag_run_id) + '/taskInstances?limit=100').then(function (j) {
+          var st = {};
+          ((j && j.task_instances) || []).forEach(function (ti) {
+            if (st[ti.task_id] === 'success' || st[ti.task_id] === 'running') return;
+            st[ti.task_id] = ti.state;
+          });
+          return { tasks: tasks, states: st, run: run.dag_run_id };
+        }, function () { return { tasks: tasks, states: {}, run: run.dag_run_id }; });
+    }).then(function (data) {
+      if (!data || !data.tasks.length) {
+        $('tree').innerHTML = '<div class="empty">this DAG publishes no tasks</div>';
+        $('treeMeta').textContent = dagId + ' · 0 nodes';
+        return;
+      }
+      treeStates = data.states;
+      treeRunId = data.run;
+      paintTree(buildTree(data.tasks), dagId);
+    }).catch(function (e) {
+      $('tree').innerHTML = '<div class="empty">cannot load the tree: ' + esc(e.message) + '</div>';
+      $('treeMeta').textContent = 'error';
+    });
+  }
+
+  function fillTreeSelect(rows) {
+    var sel = $('treeDag');
+    if (!rows.length) { sel.innerHTML = '<option value="">no DAG</option>'; return; }
+    var cur = sel.value;
+    sel.innerHTML = rows.map(function (d) {
+      return '<option value="' + esc(d.dag_id) + '">' + esc(d.dag_id) + '</option>';
+    }).join('');
+    if (cur) sel.value = cur;
+    if (!sel.value) sel.value = rows[0].dag_id;
+  }
+
+  function setTreeOpen(open) {
+    var bs = document.querySelectorAll('#tree button.tw');
+    for (var i = 0; i < bs.length; i++) {
+      if (bs[i].disabled) continue;
+      bs[i].textContent = open ? '-' : '+';
+      var s = bs[i].parentNode.nextElementSibling;
+      if (s && s.classList && s.classList.contains('tbranch')) s.style.display = open ? '' : 'none';
+    }
+  }
+
+  window.__boardTree = { build: buildTree, render: function (t) { return renderBranch(t.root.kids, 0, true); }, max: TREE_MAX };
+
+  function load() {
+    $('s-api').textContent = '…';
+    return Promise.all([
+      AIRFLOW.dags(100),
+      AIRFLOW.pools(),
+      AIRFLOW.importErrors(),
+      AIRFLOW.assets(100)
+    ]).then(function (r) {
+      $('s-api').textContent = 'online';
+      $('s-api').className = 'v ok';
+      fillTreeSelect(r[0].dags || []);
+      paintDags(r[0]); paintPools(r[1]); paintErrors(r[2]); paintAssets(r[3]);
+      if (!treeLoaded && r[0].dags && r[0].dags.length) { treeLoaded = true; loadTree($('treeDag').value); }
+      $('updated').textContent = 'updated ' + new Date().toLocaleTimeString();
+    }).catch(function (e) {
+      $('s-api').textContent = 'offline';
+      $('s-api').className = 'v bad';
+      $('dags').innerHTML = '<div class="empty">cannot reach Airflow: ' + esc(e.message) +
+        '<br><code>systemctl --user start airflow-api-server</code></div>';
+      $('pools').innerHTML = '';
+      $('assets').innerHTML = '';
+      $('errors').innerHTML = '';
+      $('updated').textContent = 'error ' + new Date().toLocaleTimeString();
+    });
+  }
+
+  $('refresh').onclick = load;
+  $('treeGo').onclick = function () { loadTree($('treeDag').value); };
+  $('treeDag').onchange = function () { loadTree($('treeDag').value); };
+  $('treeExpand').onclick = function () { setTreeOpen(true); };
+  $('treeCollapse').onclick = function () { setTreeOpen(false); };
+  load();
+  setInterval(load, 30000);
+})();
+</script>
+<script src="sara-side.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.697Z  |  warped 2026-10-05T15:03:22.001Z (+00:00:00.304)  |  5.0x  |  saved 0.304s  |  real 00:00:00.076  |  modelled 00:00:00.380  |  timesession: saved by the session that wrote it -->

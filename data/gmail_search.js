@@ -1,0 +1,93 @@
+const tls = require('tls');
+
+const USER = process.env.GM_USER || 'tr4200812@gmail.com';
+const PASS = process.env.GM_PASS || 'tsbbdwodykjoohzt';
+const NEEDLE = process.argv[2] || 'SARA portal outbound test';
+
+function client(opts) {
+    return new Promise((resolve, reject) => {
+        const sock = tls.connect({ host: opts.host, port: opts.port, servername: opts.host }, () => { });
+        let buf = Buffer.alloc(0);
+        let litRemain = 0;
+        let pending = null;
+        let dead = false;
+        const tm = setTimeout(() => { if (!dead) { dead = true; try { sock.destroy(); } catch (e) { } reject(new Error('imap timeout')); } }, opts.timeout || 60000);
+        const finishTag = (line) => {
+            if (!pending) return;
+            const p = pending; pending = null;
+            p.resolve({ ok: /^a\d+ OK/i.test(line), line: line, untagged: p.acc.slice() });
+        };
+        sock.on('data', (chunk) => {
+            buf = Buffer.concat([buf, chunk]);
+            for (; ;) {
+                if (litRemain > 0) {
+                    if (buf.length < litRemain) return;
+                    const lit = buf.slice(0, litRemain);
+                    buf = buf.slice(litRemain);
+                    litRemain = 0;
+                    if (pending) pending.acc.push(lit.toString('utf8'));
+                    continue;
+                }
+                const idx = buf.indexOf('\r\n');
+                if (idx < 0) return;
+                const line = buf.slice(0, idx).toString('utf8');
+                buf = buf.slice(idx + 2);
+                const litM = line.match(/\{(\d+)\}$/);
+                if (litM) { litRemain = Number(litM[1]); if (pending) pending.acc.push(line + '\r\n'); continue; }
+                if (line === '') continue;
+                if (line.startsWith('* ')) { if (pending) pending.acc.push(line); continue; }
+                if (line.startsWith('+ ')) continue;
+                if (/^a\d+ /i.test(line)) { finishTag(line); continue; }
+            }
+        });
+        sock.on('error', (e) => { if (!dead) { dead = true; clearTimeout(tm); reject(e); } });
+        sock.on('close', () => { if (!dead) { dead = true; clearTimeout(tm); reject(new Error('imap closed')); } });
+        const run = (cmd) => new Promise((res, rej) => {
+            if (dead) return rej(new Error('dead'));
+            const id = 'a' + Math.floor(Math.random() * 9000 + 1000);
+            const t = setTimeout(() => {
+                if (pending && pending.cmd === id + ' ' + cmd) { pending = null; rej(new Error('command timeout: ' + cmd)); }
+            }, opts.timeout || 60000);
+            pending = { resolve: (r) => { clearTimeout(t); res(r); }, acc: [], cmd: id + ' ' + cmd };
+            try { sock.write(id + ' ' + cmd + '\r\n'); } catch (e) { clearTimeout(t); pending = null; rej(e); }
+        });
+        let greetBuf = '';
+        sock.on('data', function first(chunk) {
+            greetBuf += chunk.toString('utf8');
+            if (greetBuf.indexOf('\r\n') >= 0) {
+                sock.removeListener('data', first);
+                resolve({ run: run });
+            }
+        });
+    });
+}
+
+(async () => {
+    const c = await client({ host: 'imap.gmail.com', port: 993 });
+    const lr = await c.run('LOGIN "' + USER + '" "' + PASS + '"');
+    if (!lr.ok) { console.log('LOGIN_FAILED ' + lr.line); process.exit(1); }
+
+    const folders = ['INBOX', '[Gmail]/All Mail', '[Gmail]/Spam', 'Spambox', '[Gmail]/Sent Mail'];
+    for (const f of folders) {
+        const sel = await c.run('SELECT "' + f + '"');
+        if (!sel.ok) { console.log(f + ' SELECT_FAIL'); continue; }
+        const sr = await c.run('UID SEARCH SUBJECT "' + NEEDLE.replace(/"/g, '') + '"');
+        const idsLine = sr.untagged.filter(l => /^\* SEARCH/.test(l)).map(l => l.replace(/^\* SEARCH ?/, '')).join(' ').trim();
+        const ids = idsLine ? idsLine.split(/\s+/).filter(Boolean) : [];
+        console.log('--- ' + f + ' hits=' + ids.length);
+        for (const id of ids.slice(-25).reverse()) {
+            const fr = await c.run('UID FETCH ' + id + ' (UID X-GM-LABELS BODY.PEEK[HEADER.FIELDS (FROM TO SUBJECT DATE)])');
+            const acc = fr.untagged.join('\n');
+            const subj = (acc.match(/^Subject: (.*)$/mi) || [, ''])[1].trim();
+            const from = (acc.match(/^From: (.*)$/mi) || [, ''])[1].trim();
+            const to = (acc.match(/^To: (.*)$/mi) || [, ''])[1].trim();
+            const date = (acc.match(/^Date: (.*)$/mi) || [, ''])[1].trim();
+            const lm = acc.match(/X-GM-LABELS (\([^)]*\)|"[^"]*"|\S+)/i);
+            console.log('  uid=' + id + ' labels=' + (lm ? lm[1] : '') + ' from=' + from + ' -> ' + to + ' | subj=' + subj + ' | ' + date);
+        }
+    }
+    try { c.run('LOGOUT'); } catch (e) { }
+    process.exit(0);
+})().catch((e) => { console.log('ERR ' + (e.stack || e.message)); process.exit(1); });
+
+// time: real 2026-10-07T10:36:26.105Z  |  warped 2026-10-07T10:36:26.471Z (+00:00:00.278)  |  5.0x  |  saved 0.278s  |  real 00:00:00.140  |  modelled 00:00:00.418  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

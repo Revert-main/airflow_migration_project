@@ -1,0 +1,168 @@
+{ "_timesession": "real 2026-10-07T21:09:37.731Z  |  warped 2026-10-07T21:09:52.833Z (+00:00:15.104)  |  5.0x  |  saved 15.104s  |  real 00:00:07.551  |  modelled 00:00:22.655  |  timesession: saved by the session that wrote it",
+ "generated": "2026-10-07T21:09:52.820Z",
+ "servers": [
+  {
+   "name": "kb",
+   "script": "C:/Users/User/kb_mcp.py",
+   "script_exists": true,
+   "ok": true,
+   "tools": [
+    "kb_status",
+    "kb_list",
+    "kb_sections",
+    "kb_search",
+    "kb_read",
+    "kb_append",
+    "kb_note"
+   ],
+   "error": null
+  },
+  {
+   "name": "thiscode",
+   "script": "C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs",
+   "script_exists": true,
+   "ok": true,
+   "tools": [
+    "knowledge_search",
+    "reference_resolve",
+    "reference_list",
+    "session_history",
+    "model_discover",
+    "time_now",
+    "binary_read"
+   ],
+   "error": null
+  },
+  {
+   "name": "vm-files",
+   "script": "C:/Users/User/vm_mcp.py",
+   "script_exists": true,
+   "ok": true,
+   "tools": [
+    "vm_status",
+    "vm_list",
+    "vm_tree",
+    "vm_read",
+    "vm_info",
+    "vm_find",
+    "vm_grep",
+    "vm_dry_run",
+    "vm_run"
+   ],
+   "error": null
+  },
+  {
+   "name": "box-state",
+   "script": "C:/Users/User/ops_mcp.py",
+   "script_exists": true,
+   "ok": true,
+   "tools": [
+    "box_ops",
+    "box_engine",
+    "box_ubuntu",
+    "box_airflow",
+    "box_winfiles",
+    "box_sara",
+    "box_joy",
+    "box_all",
+    "box_new_page"
+   ],
+   "error": null
+  },
+  {
+   "name": "airflow",
+   "script": "C:/Users/User/airflow_mcp.py",
+   "script_exists": true,
+   "ok": true,
+   "tools": [
+    "airflow_health",
+    "airflow_version",
+    "airflow_dags",
+    "airflow_dag",
+    "airflow_runs",
+    "airflow_run",
+    "airflow_tasks",
+    "airflow_import_errors",
+    "airflow_config"
+   ],
+   "error": null
+  },
+  {
+   "name": "dot-files",
+   "script": "C:/Users/User/whatisthis/dot_mcp.py",
+   "script_exists": true,
+   "ok": true,
+   "tools": [
+    "dot_list",
+    "dot_files",
+    "dot_dirs",
+    "dot_find"
+   ],
+   "error": null
+  },
+  {
+   "name": "win-code",
+   "script": "C:/Users/User/win_code_mcp.py",
+   "script_exists": true,
+   "ok": true,
+   "tools": [
+    "ps1_write",
+    "ps1_run",
+    "ps1_run_file",
+    "gs_run",
+    "gs_activate",
+    "ms_cmd",
+    "ms_status",
+    "ms_help",
+    "ssh_status"
+   ],
+   "error": null
+  },
+  {
+   "name": "win-exec",
+   "script": "C:/Users/User/win_exec_mcp.py",
+   "script_exists": true,
+   "ok": true,
+   "tools": [
+    "win_pwsh",
+    "win_wsl",
+    "win_dry_run",
+    "win_get",
+    "win_status"
+   ],
+   "error": null
+  },
+  {
+   "name": "win-files",
+   "script": "C:/Users/User/win_mcp.py",
+   "script_exists": true,
+   "ok": true,
+   "tools": [
+    "win_list",
+    "win_tree",
+    "win_read",
+    "win_info",
+    "win_find",
+    "win_dots",
+    "win_grep"
+   ],
+   "error": null
+  },
+  {
+   "name": "work-find",
+   "script": "C:/Users/User/workfind_mcp.py",
+   "script_exists": true,
+   "ok": true,
+   "tools": [
+    "work_find",
+    "work_grep",
+    "work_original",
+    "work_inventory",
+    "work_prior_art"
+   ],
+   "error": null
+  }
+ ],
+ "ok_count": 10,
+ "broken": []
+}

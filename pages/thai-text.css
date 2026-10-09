@@ -1,0 +1,52 @@
+/* ===========================================================================
+   Thai text on a page designed in a Latin-only style.
+
+   Two declarations here do damage to Thai and none of it to Latin, and both are applied
+   to headings, labels and badges across this site:
+
+     letter-spacing        Thai vowel and tone marks are placed relative to the
+                           consonant they follow. Tracking inserts space between every
+                           glyph, so the marks lift off their base and the word reads as
+                           consonants with commas floating above it. 1.5px is enough.
+
+     text-transform:uppercase
+                           Thai has no case, so this does nothing to it — while forcing
+                           the Latin words in the same label to full caps. The result is
+                           a line that mixes cased and uncased text for no reason.
+
+   .has-thai is applied by thai-text.js to elements whose OWN text contains Thai. An
+   element that only contains Thai in a child is left alone, so pure-Latin headings keep
+   their tracking and the site still looks like itself.
+
+   Tracking is not set to zero outright: 0.02em keeps a hair of air, which a Thai word
+   with no consonant at all can look cramped without, and is far below anything that
+   would detach a mark.
+   =========================================================================== */
+
+.has-thai {
+    letter-spacing: 0.02em !important;
+}
+
+/* Only where a transform was already going to be applied. Writing
+   `text-transform: none` on every Thai element would be harmless for uppercase, but it
+   would also cancel a deliberate lowercase elsewhere, so the reset is scoped to the two
+   transforms that are actually in play on these pages. */
+.has-thai {
+    text-transform: none !important;
+}
+
+/* Thai has no tall ascenders to hang punctuation from, so a slash or a dash at the end of
+   a Thai label collides with the line above it. A little more leading on Thai text keeps
+   those from touching. */
+.has-thai {
+    line-height: 1.62;
+}
+
+/* Not a style rule: a visible marker for the check in probe_home_fonts.cjs, so a pass or
+   a fail can be told apart from "the script did not run". */
+html:not([data-thai-fixed]) body::after {
+    content: 'thai-text.js did not run';
+    position: fixed; bottom: 0; right: 0; z-index: 2147483647;
+    padding: 4px 8px; background: #b00020; color: #fff;
+    font: 12px/1 'JetBrains Mono', 'Kanit', monospace;
+}

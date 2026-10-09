@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API DB — local portal</title>
+<style>
+:root{
+  --bg:#1e1e1e;--panel:#252526;--side:#181818;--term:#1a1a1a;
+  --accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;
+  --green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;
+  --cyan:#29b8db;--blue:#569cd6;--purple:#c586c0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{
+  background:var(--bg);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap;
+}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim);letter-spacing:.3px}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{
+  background:transparent;color:var(--dim);border:1px solid transparent;
+  padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;
+  font-family:inherit;transition:color .12s,border-color .12s,background .12s;
+}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green)}
+.btn.danger:hover{color:var(--red);border-color:var(--red)}
+.btn.cyan:hover{color:var(--cyan);border-color:var(--cyan)}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+.wrap{
+  max-width:1180px;width:100%;margin:0 auto;padding:16px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;flex:1;align-content:start;
+}
+.wrap .full{grid-column:1/-1}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card h2{
+  font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;
+  padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.card h2 .n{margin-left:auto;color:var(--yellow);font-weight:400;letter-spacing:0;font-size:11px}
+.card .body{padding:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.stat{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:10px;text-align:center}
+.stat .n{font-size:20px;font-weight:600;color:var(--green);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;line-height:1.2}
+.stat .n.bad{color:var(--red)}
+.stat .n.warn{color:var(--yellow)}
+.stat .n.cyan{color:var(--cyan)}
+.stat .l{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin-top:3px}
+.pill{
+  display:inline-block;font-size:10px;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--border);color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;
+}
+.pill.pass{color:var(--green);border-color:rgba(78,201,176,.45);background:rgba(78,201,176,.08)}
+.pill.warn{color:var(--yellow);border-color:rgba(220,220,170,.4);background:rgba(220,220,170,.06)}
+.pill.fail{color:var(--red);border-color:rgba(244,135,113,.45);background:rgba(244,135,113,.07)}
+.pill.run{color:var(--cyan);border-color:rgba(41,184,219,.4);animation:pulse 1.2s ease infinite}
+.meta{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:12px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.meta b{color:var(--dim);font-weight:400}
+.meta .ok{color:var(--green)}.meta .bad{color:var(--red)}.meta .warn{color:var(--yellow)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top;word-break:break-word}
+th{color:var(--dim);font-weight:400;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+tr.ok td{color:var(--green)}
+tr.bad td{color:var(--red)}
+tr.warn td{color:var(--yellow)}
+tr.clickable{cursor:pointer}
+tr.clickable:hover{background:rgba(255,255,255,.04)}
+.f{color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.m{color:var(--text)}
+.t{display:block;color:var(--dim);font-size:10px;margin-top:2px;opacity:.9}
+.tag{
+  display:inline-block;font-size:9px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--green);border:1px solid rgba(78,201,176,.45);border-radius:4px;
+  padding:0 4px;margin-right:6px;vertical-align:1px;
+}
+.tag.view{color:var(--purple);border-color:rgba(197,134,192,.45)}
+.empty{padding:22px 12px;text-align:center;color:var(--dim);font-size:13px;line-height:1.55}
+.empty b{color:var(--green)}
+.dbPath{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--cyan);font-size:11px;word-break:break-all}
+pre.code{
+  background:var(--term);border:1px solid var(--border);border-radius:4px;
+  overflow:auto;max-height:180px;padding:10px 12px;font-size:11px;line-height:1.5;
+  white-space:pre-wrap;word-break:break-word;color:var(--dim);
+}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:min(360px,90vw)}
+.toast{
+  background:var(--panel);border:1px solid var(--border);color:var(--text);
+  padding:10px 14px;border-radius:8px;font-size:12px;min-width:180px;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);animation:toastIn .22s ease;overflow-wrap:anywhere;
+}
+.toast.ok{border-color:rgba(78,201,176,.45)}
+.toast.err{border-color:rgba(244,135,113,.45)}
+.toast.warn{border-color:rgba(220,220,170,.45)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes toastIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:700px){.meta{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">API <span>db browser</span></div>
+  <button class="btn" onclick="location.href='/'">← home</button>
+  <button class="btn green" id="btnReload" onclick="loadAll()">refresh</button>
+  <button class="btn cyan" id="btnScan" onclick="rescan()">re-scan dbs</button>
+  <button class="btn" onclick="loadTables()">tables</button>
+  <button class="btn" onclick="openSql()">open SQL</button>
+  <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+
+<div class="wrap">
+  <div class="card full">
+    <h2>tools · เครื่องมือ <span class="n" id="toolHint">api db</span></h2>
+    <div class="body">
+      <div class="row" style="margin-bottom:0">
+        <a class="btn green" href="/">home</a>
+        <a class="btn" href="/dashboard">SQL dashboard</a>
+        <a class="btn" href="/hub">hub</a>
+        <a class="btn" href="/files">files index</a>
+        <a class="btn" href="/htmlcheck">html check</a>
+        <a class="btn" href="/tools">ops tools</a>
+        <a class="btn" href="/system">system</a>
+        <a class="btn" href="/api/db" target="_blank" rel="noopener">raw /api/db</a>
+        <span class="pill" id="dbPill">db …</span>
+      </div>
+      <div class="meta" style="margin-top:10px">
+        <b>active sql db</b><span class="dbPath" id="mSqlDb">—</span>
+        <b>scan roots</b><span id="mRoots">—</span>
+        <b>endpoint</b><span>GET /api/db · /api/db/tables · /api/db/table · POST /sql/exec</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>database files <span class="pill" id="repStatus">…</span><span class="n" id="fileCount">0</span></h2>
+    <div class="body">
+      <div class="stats" id="stats">
+        <div class="stat"><div class="n" id="stFiles">…</div><div class="l">db files</div></div>
+        <div class="stat"><div class="n cyan" id="stTables">…</div><div class="l">total tables</div></div>
+        <div class="stat"><div class="n" id="stOk">…</div><div class="l">readable</div></div>
+        <div class="stat"><div class="n bad" id="stErr">…</div><div class="l">errors</div></div>
+        <div class="stat"><div class="n warn" id="stSize">…</div><div class="l">total size</div></div>
+      </div>
+      <div class="row" style="margin-top:12px;margin-bottom:0">
+        <label style="font-size:11px;color:var(--dim)">select db →</label>
+        <select id="dbSelect" class="btn" style="min-width:280px" onchange="onDbChange()"></select>
+        <span class="dbPath" id="selPath">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>tables <span class="n" id="tblCount">0</span></h2>
+    <div class="body" style="padding:0;overflow:auto;max-height:360px">
+      <table id="tblTbl">
+        <thead><tr><th>name</th><th>type</th><th>rows</th><th>sql</th></tr></thead>
+        <tbody><tr><td colspan="4" style="color:var(--dim)">select a database first</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>table detail <span class="n" id="detName">—</span></h2>
+    <div class="body">
+      <div class="row">
+        <span class="pill" id="detType">—</span>
+        <span class="pill" id="detRows">—</span>
+        <span class="pill" id="detCols">—</span>
+        <button class="btn cyan" onclick="previewTable()" id="btnPreview" disabled>preview rows</button>
+        <a class="btn" id="rawTableLink" href="#" target="_blank" rel="noopener">raw json →</a>
+      </div>
+      <div class="meta" id="detMeta" style="margin-bottom:10px;display:none">
+        <b>path</b><span class="dbPath" id="detPath">—</span>
+        <b>ddl</b><span></span>
+      </div>
+      <pre class="code" id="detSql" style="display:none"></pre>
+      <div id="colList" style="margin-bottom:10px"></div>
+      <div id="previewBox"><div class="empty">click a table row · then preview rows</div></div>
+    </div>
+  </div>
+
+</div>
+<div id="toasts"></div>
+
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q){
+    localStorage.setItem('saraWebToken', q);
+    localStorage.setItem('htmlCheckToken', q);
+    localStorage.setItem('hubToken', q);
+  }
+})();
+const TOKEN = localStorage.getItem('htmlCheckToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || window.__SARA_TOKEN__ || '';
+
+function apiUrl(p){
+  if (!TOKEN) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+}
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function toast(msg, kind){
+  const d = document.createElement('div');
+  d.className = 'toast ' + (kind || '');
+  d.textContent = msg;
+  $('toasts').appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; setTimeout(() => d.remove(), 320); }, 3200);
+}
+async function getJson(url, opts){
+  const r = await fetch(apiUrl(url), opts);
+  const t = await r.text();
+  let j = null;
+  try { j = JSON.parse(t); } catch(e) { throw new Error('bad json ' + r.status + ' ' + t.slice(0,120)); }
+  if (!r.ok) throw new Error(j.error || j.message || ('HTTP ' + r.status));
+  return j;
+}
+function fmtSize(n){
+  if (n == null) return '—';
+  if (n < 1024) return n + ' B';
+  if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+  return (n/1024/1024).toFixed(2) + ' MB';
+}
+function toastSafe(msg, kind){ toast(msg, kind); }
+
+let dbsCache = [];
+let tablesCache = [];
+let curPath = '';
+let curTable = '';
+
+async function loadAll(){
+  const btn = $('btnReload');
+  if (btn) btn.disabled = true;
+  $('status').textContent = '● loading…';
+  try{
+    const d = await getJson('/api/db');
+    dbsCache = d.dbs || [];
+    paintOverview(d);
+    fillSelect(dbsCache);
+    const pill = $('dbPill');
+    if (pill){
+      if (d.count && d.ok_count === d.count){ pill.textContent = 'db OK · ' + d.count + ' files'; pill.className = 'pill pass'; }
+      else if (d.count){ pill.textContent = d.ok_count + '/' + d.count + ' readable'; pill.className = 'pill warn'; }
+      else { pill.textContent = 'no db'; pill.className = 'pill fail'; }
+    }
+    $('status').textContent = '● connected' + (d.dual_time && d.dual_time.utc_plus_7 ? ' · ' + d.dual_time.utc_plus_7 : '');
+    // auto-load main sql db if present
+    const main = dbsCache.find(x => x.path === d.sql_db) || dbsCache[0];
+    if (main){
+      const sel = $('dbSelect');
+      if (sel) sel.value = main.path;
+      await loadTables();
+    }
+  }catch(e){
+    $('status').textContent = '● error';
+    toast(e.message || 'load failed', 'err');
+    $('repStatus').textContent = 'ERROR';
+    $('repStatus').className = 'pill fail';
+  }finally{
+    if (btn) btn.disabled = false;
+  }
+}
+
+function paintOverview(d){
+  const dbs = d.dbs || [];
+  $('stFiles').textContent = dbs.length;
+  $('stTables').textContent = d.total_tables;
+  $('stOk').textContent = d.ok_count;
+  $('stErr').textContent = dbs.filter(x => x.error).length;
+  const total = dbs.reduce((s,x) => s + (x.size||0), 0);
+  $('stSize').textContent = fmtSize(total);
+  $('fileCount').textContent = dbs.length;
+  $('mSqlDb').textContent = d.sql_db || '—';
+  $('mRoots').textContent = (d.roots || []).join(' · ');
+  const rs = $('repStatus');
+  if (d.count && d.ok_count === d.count){ rs.textContent = 'OK'; rs.className = 'pill pass'; }
+  else if (d.count){ rs.textContent = 'WARN'; rs.className = 'pill warn'; }
+  else { rs.textContent = 'EMPTY'; rs.className = 'pill fail'; }
+}
+
+function fillSelect(list){
+  const sel = $('dbSelect');
+  if (!sel) return;
+  sel.innerHTML = '';
+  for (const d of list){
+    const o = document.createElement('option');
+    o.value = d.path;
+    o.textContent = d.name + ' · ' + fmtSize(d.size) + (d.error ? ' · ERR' : '') + '  (' + d.tables + ' tbl)';
+    sel.appendChild(o);
+  }
+  if (list.length){
+    curPath = list[0].path;
+    $('selPath').textContent = curPath;
+  }
+}
+
+async function onDbChange(){
+  curPath = $('dbSelect').value;
+  $('selPath').textContent = curPath;
+  await loadTables();
+}
+
+async function loadTables(){
+  if (!curPath) curPath = ($('dbSelect') && $('dbSelect').value) || '';
+  if (!curPath){ toast('select a database first', 'warn'); return; }
+  $('status').textContent = '● loading tables…';
+  try{
+    const d = await getJson('/api/db/tables?path=' + encodeURIComponent(curPath));
+    tablesCache = d.tables || [];
+    paintTables(tablesCache);
+    $('tblCount').textContent = tablesCache.length;
+    $('status').textContent = '● ' + tablesCache.length + ' tables · ' + (curPath.split(/[\\/]/).pop() || '');
+    toast('tables: ' + tablesCache.length, 'ok');
+  }catch(e){
+    toast(e.message || 'tables failed', 'err');
+    $('tblTbl').querySelector('tbody').innerHTML =
+      '<tr><td colspan="4" style="color:var(--red)">' + esc(e.message) + '</td></tr>';
+  }
+}
+
+function paintTables(rows){
+  const tb = $('tblTbl').querySelector('tbody');
+  if (!rows.length){
+    tb.innerHTML = '<tr><td colspan="4" style="color:var(--dim)">no tables</td></tr>';
+    return;
+  }
+  tb.innerHTML = rows.map(r =>
+    '<tr class="clickable" data-name="' + esc(r.name) + '" onclick="selectTable(this)">' +
+      '<td class="f">' + esc(r.name) + '</td>' +
+      '<td><span class="tag' + (r.type === 'view' ? ' view' : '') + '">' + esc(r.type) + '</span></td>' +
+      '<td>' + (r.count == null ? '—' : r.count) + '</td>' +
+      '<td class="m t" style="max-width:420px">' + esc((r.sql || '').slice(0, 160)) + '</td>' +
+    '</tr>'
+  ).join('');
+}
+
+function selectTable(tr){
+  curTable = tr.getAttribute('data-name') || '';
+  showTableDetail(curTable);
+  // highlight
+  for (const t of $('tblTbl').querySelectorAll('tbody tr')) t.style.background = '';
+  tr.style.background = 'rgba(41,184,219,.12)';
+}
+
+async function showTableDetail(name){
+  if (!name || !curPath) return;
+  $('detName').textContent = name;
+  $('detType').textContent = '…';
+  $('detRows').textContent = '…';
+  $('detCols').textContent = '…';
+  $('btnPreview').disabled = true;
+  try{
+    const d = await getJson('/api/db/table?path=' + encodeURIComponent(curPath) + '&name=' + encodeURIComponent(name) + '&limit=50');
+    $('detType').textContent = (d.table && d.table.type) || 'table';
+    $('detRows').textContent = d.rowCount == null ? '—' : (d.rowCount + ' rows');
+    $('detCols').textContent = (d.columns || []).length + ' cols';
+    $('detMeta').style.display = '';
+    $('detPath').textContent = d.path;
+    $('detSql').style.display = '';
+    $('detSql').textContent = (d.table && d.table.sql) || '—';
+    $('rawTableLink').href = apiUrl('/api/db/table?path=' + encodeURIComponent(curPath) + '&name=' + encodeURIComponent(name) + '&limit=50');
+    const cols = d.columns || [];
+    $('colList').innerHTML = cols.length
+      ? '<div class="row" style="margin-bottom:0">' + cols.map(c =>
+          '<span class="pill' + (c.pk ? ' pass' : '') + '" title="' + esc(c.type) + '">' +
+          esc(c.name) + (c.pk ? ' ·pk' : '') + '</span>'
+        ).join('') + '</div>'
+      : '<div class="empty" style="padding:8px">no column info</div>';
+    paintPreview(d.rows || [], cols.map(c => c.name));
+    $('btnPreview').disabled = false;
+  }catch(e){
+    toast(e.message || 'table detail failed', 'err');
+    $('detType').textContent = 'ERR';
+  }
+}
+
+async function previewTable(){
+  if (!curTable) { toast('select a table first', 'warn'); return; }
+  await showTableDetail(curTable);
+}
+
+function paintPreview(rows, cols){
+  const box = $('previewBox');
+  if (!cols || !cols.length){
+    if (!rows.length){ box.innerHTML = '<div class="empty">no rows / no columns</div>'; return; }
+    cols = Object.keys(rows[0]);
+  }
+  if (!rows.length){ box.innerHTML = '<div class="empty">0 rows</div>'; return; }
+  box.innerHTML =
+    '<div style="overflow:auto;max-height:280px"><table><thead><tr>' +
+    cols.map(c => '<th>' + esc(c) + '</th>').join('') +
+    '</tr></thead><tbody>' +
+    rows.map(r =>
+      '<tr>' + cols.map(c => {
+        const v = r[c];
+        if (v == null) return '<td style="color:var(--dim)">NULL</td>';
+        const s = String(v);
+        const cell = s.length > 80 ? s.slice(0, 80) + '…' : s;
+        return '<td class="m" title="' + esc(s) + '">' + esc(cell) + '</td>';
+      }).join('') + '</tr>'
+    ).join('') +
+    '</tbody></table></div>' +
+    '<div class="t" style="margin-top:6px">showing ' + rows.length + ' rows · full via /api/db/table</div>';
+}
+
+async function rescan(){
+  toast('re-scan…', 'ok');
+  await loadAll();
+}
+
+function openSql(){
+  location.href = '/dashboard';
+}
+
+loadAll();
+setInterval(loadAll, 45000);
+
+window.__apiDbPage = { loadAll, loadTables, showTableDetail, previewTable, rescan };
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.702Z  |  warped 2026-10-05T15:03:22.026Z (+00:00:00.324)  |  5.0x  |  saved 0.324s  |  real 00:00:00.081  |  modelled 00:00:00.405  |  timesession: saved by the session that wrote it -->

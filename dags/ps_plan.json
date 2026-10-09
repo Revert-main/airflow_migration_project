@@ -1,0 +1,26 @@
+{
+  "_comment": "What this project is aiming at. These are declarations, not measurements: ps_visual.cjs draws them as the 'after' side of every before/after row, and anything in targets that has no matching row in its SPEC is reported on the page instead of being dropped silently. All times UTC+7.",
+  "_measured_by": "ps_probe.ps1",
+  "dag": {
+    "dag_id": "infinity_ps_opencode_schedule",
+    "runs_at": ["06:15", "09:30", "12:00", "18:30", "22:45"],
+    "time_zone": "UTC+7",
+    "stages": ["load_plan", "probe_before", "run_powershell", "ask_opencode", "probe_after", "capture_visual"]
+  },
+  "targets": {
+    "free_ram_gb": 1.5,
+    "dag_files": 50,
+    "schedule_rows": 6,
+    "ps_runs_per_day": 8,
+    "opencode_agents": 4,
+    "visuals": 9
+  },
+  "provenance": {
+    "free_ram_gb": "1.5 GB free is the floor below which the celery worker starts losing tasks; 0.93 GB measured today",
+    "dag_files": "the dags folder holds 48; 50 is the next planned addition, not a capability limit",
+    "schedule_rows": "ps_schedule.json declares 6 rows, 5 enabled",
+    "ps_runs_per_day": "8 = 5 enabled rows plus 3 retries across the day",
+    "opencode_agents": "4 distinct agents wired: build, explore, plan, summary -- all present in /agent",
+    "visuals": "9 artifacts per run: plan.png, before_after.png, 6 frames, timeline.gif"
+  }
+}

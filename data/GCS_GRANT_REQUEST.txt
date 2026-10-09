@@ -1,0 +1,24 @@
+# GCS Permission Grant Request — airflow-dags-bucket
+# ส่งข้อความนี้ให้ "เจ้าของ bucket" รันฝั่งเขา (ต้องเป็น owner/editor ของ bucket)
+
+## คำสั่งให้รัน (ฝั่ง bucket owner)
+
+gsutil iam ch serviceAccount:tr4200812@gen-lang-client-0774241769.iam.gserviceaccount.com:objectAdmin gs://airflow-dags-bucket
+
+## ทางเลือก (สิทธิ์ละเอียดกว่า ถ้าไม่อยากให้ objectAdmin ทั้งหมด)
+
+gsutil iam ch serviceAccount:tr4200812@gen-lang-client-0774241769.iam.gserviceaccount.com:objectCreator,objectViewer,legacyBucketWriter gs://airflow-dags-bucket
+
+## ตรวจสอบผล (รันได้จากเครื่องนี้ หลัง grant ~1 นาที)
+
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\User\airflow_migration_project\gs_warning_check.ps1
+# หรือ
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\User\airflow_migration_project\gs_pipeline.ps1 -Mode deploy
+
+## ข้อมูลอ้างอิง
+- Bucket: gs://airflow-dags-bucket
+- Target path: gs://airflow-dags-bucket/dags
+- Service account: tr4200812@gen-lang-client-0774241769.iam.gserviceaccount.com
+- Local source: C:\Users\User\airflow_migration_project\dags (7 DAG files)
+- SA key (ฝั่งเครื่อง deploy): infinity_memory/gcs/tr4200812-sa.json
+- บัญชี user ที่ deploy ไม่มีสิทธิ์ bucket นี้ (403) — ต้องใช้ SA หลัง grant

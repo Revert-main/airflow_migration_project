@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PYTHON &amp; TOOL CONSOLE - SARA-INFINITY</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0b0e14; color:#e6edf3; font-family:'JetBrains Mono','Segoe UI',Consolas,monospace; min-height:100vh; padding:20px; }
+  .wrap { max-width:1280px; margin:0 auto; }
+  h1 { font-size:20px; letter-spacing:1px; }
+  .sub { color:#8b949e; font-size:11px; margin-bottom:14px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+  .pill { padding:4px 10px; border-radius:10px; font-size:11px; border:1px solid #1f2630; background:#11161f; }
+  .pill b { color:#58a6ff; font-weight:600; }
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:980px){ .grid { grid-template-columns:minmax(0,1fr); } }
+  .card { background:#11161f; border:1px solid #1f2630; border-radius:10px; padding:14px; }
+  .card h2 { font-size:12px; color:#58a6ff; margin-bottom:10px; letter-spacing:1px; }
+  select,textarea,input { background:#0b0e14; color:#e6edf3; border:1px solid #2c3442; border-radius:6px; padding:8px 10px; font-size:12px; font-family:inherit; width:100%; }
+  textarea { resize:vertical; min-height:70px; }
+  select:focus,textarea:focus,input:focus { outline:none; border-color:#58a6ff; }
+  button { background:#238636; color:#fff; border:0; border-radius:6px; padding:8px 13px; font-size:12px; cursor:pointer; font-weight:600; font-family:inherit; }
+  button:hover { filter:brightness(1.15); }
+  button.gray { background:#30363d; } button.blue { background:#1f6feb; }
+  button:disabled { opacity:.45; cursor:not-allowed; filter:none; }
+  .row { display:flex; gap:8px; margin-top:8px; }
+  .row > * { flex:1; }
+  .grp { border:1px solid #1f2630; border-radius:8px; margin-bottom:8px; overflow:hidden; }
+  .grp > summary { cursor:pointer; padding:7px 10px; font-size:11px; color:#e6edf3; background:#0b0e14; list-style:none; }
+  .grp > summary::before { content:'+ '; color:#8b949e; }
+  .grp[open] > summary::before { content:'- '; color:#58a6ff; }
+  .route { display:flex; gap:8px; align-items:center; padding:5px 10px 5px 22px; font-size:11px; border-top:1px solid #161b22; }
+  .m { font-weight:700; width:38px; flex:none; }
+  .m.get { color:#3fb950; } .m.post { color:#d29922; }
+  .m.patch,.m.delete { color:#f85149; }
+  .rpath { flex:1; word-break:break-all; color:#c9d1d9; }
+  .go { padding:3px 8px; font-size:10px; }
+  .rw { color:#484f58; font-size:10px; padding:3px 6px; }
+  pre.out { background:#0b0e14; border:1px solid #1f2630; border-radius:8px; padding:10px; font-size:11px;
+            max-height:330px; overflow:auto; white-space:pre-wrap; word-break:break-word; margin:0; }
+  .chat { max-height:430px; overflow:auto; margin-bottom:8px; }
+  .msg { border:1px solid #1f2630; border-radius:8px; padding:9px 11px; margin-bottom:8px; font-size:12px; white-space:pre-wrap; word-break:break-word; }
+  .msg.u { border-color:#1f6feb; background:#0d1626; }
+  .msg.a { border-color:#1f6feb44; background:#11161f; }
+  .msg .who { font-size:10px; color:#8b949e; display:block; margin-bottom:4px; letter-spacing:1px; }
+  .msg.a .who { color:#58a6ff; }
+  .msg .meta { font-size:10px; color:#8b949e; margin-top:6px; }
+  .hint { font-size:10px; color:#6e7681; margin-top:8px; line-height:1.6; }
+  .ok { color:#3fb950; } .err { color:#f85149; } .warn { color:#d29922; }
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>PYTHON &amp; TOOL CONSOLE</h1>
+  <div class="sub">portal APIs + opencode gateway &middot; same-origin, no key needed &middot; Chocolate Server :80</div>
+
+  <div class="bar">
+    <span class="pill">python <b>C:\Python314</b> <span class="ok">3.14.7</span></span>
+    <span class="pill">pip <b>26.2.1</b> &middot; 24 packages</span>
+    <span class="pill" id="pGateway">gateway <b>checking</b>&hellip;</span>
+    <span class="pill" id="pApi">api <b>checking</b>&hellip;</span>
+    <span class="pill" id="pTools">tools <b>0</b></span>
+    <button class="gray" id="btnReload">reload catalogue</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>TOOL CATALOGUE</h2>
+      <div id="tools" style="max-height:520px;overflow:auto"><div class="hint">loading&hellip;</div></div>
+      <div class="row"><button class="gray" id="btnClearOut">clear output</button></div>
+      <pre class="out" id="out" style="margin-top:8px">Ready. Click any GET route to run it.</pre>
+      <div class="hint">
+        GET routes run on click. Write routes (POST / PATCH / DELETE) are listed but
+        locked &mdash; they change the box and this page is reachable from the LAN.
+        Unlock them only after adding a token check on the server side.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>ASK THE ASSISTANT</h2>
+      <div class="row" style="margin:0 0 8px">
+        <select id="selAgent"></select>
+        <button class="gray" id="btnSession" style="flex:none">new session</button>
+      </div>
+      <div class="chat" id="chat"></div>
+      <textarea id="inp" placeholder="ask something &mdash; Enter to send, Shift+Enter for a newline"></textarea>
+      <div class="row">
+        <button class="blue" id="btnSend">send</button>
+        <button class="gray" id="btnStop">abort</button>
+      </div>
+      <div class="hint" id="chatHint">
+        goes through <b>/opencode-api/*</b>, the portal's own proxy to the gateway.
+        No LAN key required, and no direct 4096/4097 call from the browser.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = function (id) { return document.getElementById(id); };
+  const esc = function (s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  };
+  const dump = function (v) {
+    try { return JSON.stringify(v, null, 2); }
+    catch (e) { return String(v); }
+  };
+
+  /* ---------- portal API catalogue ---------- */
+  let TOOLS = [];
+  async function loadTools() {
+    $('tools').innerHTML = '<div class="hint">loading&hellip;</div>';
+    let j;
+    try {
+      const r = await fetch('/api', { credentials: 'same-origin' });
+      j = await r.json();
+    } catch (e) {
+      $('tools').innerHTML = '<div class="hint err">cannot reach /api: ' + esc(e.message) + '</div>';
+      return;
+    }
+    TOOLS = (j.apis || []).slice();
+    let n = 0;
+    $('tools').innerHTML = TOOLS.map(function (g) {
+      const rows = (g.routes || []).map(function (line) {
+        const sp = line.indexOf(' ');
+        const method = (sp < 0 ? 'GET' : line.slice(0, sp)).toUpperCase();
+        const path = sp < 0 ? line : line.slice(sp + 1);
+        const p = path.indexOf('/{');
+        const route = p < 0 ? path : path.slice(0, p);
+        const arg = p < 0 ? '' : path.slice(p + 1).replace(/[{}]/g, '');
+        n++;
+        if (method === 'GET') {
+          return '<div class="route"><span class="m get">GET</span>' +
+            '<span class="rpath">' + esc(route) + (arg ? ' <span class="rw">{id}</span>' : '') + '</span>' +
+            '<button class="gray go" data-m="GET" data-p="' + esc(route) + '" data-a="' + esc(arg) + '">run</button></div>';
+        }
+        return '<div class="route"><span class="m ' + method.toLowerCase() + '">' + method + '</span>' +
+          '<span class="rpath">' + esc(route) + (arg ? ' <span class="rw">{id}</span>' : '') + '</span>' +
+          '<span class="rw">locked</span></div>';
+      }).join('');
+      return '<details class="grp"' + (g.group === 'opencode' ? ' open' : '') + '>' +
+        '<summary>' + esc(g.group) + ' &middot; ' + (g.routes || []).length + '</summary>' + rows + '</details>';
+    }).join('');
+    $('pTools').innerHTML = 'tools <b>' + n + '</b>';
+  }
+
+  async function runRoute(method, path, arg) {
+    if (arg) {
+      const v = window.prompt('value for ' + arg + ' ?');
+      if (!v) return;
+      path = path + '/' + encodeURIComponent(v);
+    }
+    $('out').textContent = method + ' ' + path + ' ...';
+    const t0 = performance.now();
+    try {
+      const r = await fetch(path, { credentials: 'same-origin', headers: { accept: 'application/json' } });
+      const ct = r.headers.get('content-type') || '';
+      const body = ct.indexOf('json') >= 0 ? await r.json() : await r.text();
+      const ms = Math.round(performance.now() - t0);
+      $('out').textContent = method + ' ' + path + '\nHTTP ' + r.status + '  ' + ms + 'ms  ' +
+        (r.headers.get('content-type') || '') + '\n\n' +
+        (typeof body === 'string' ? body : dump(body));
+    } catch (e) {
+      $('out').textContent = method + ' ' + path + '\n\nFAILED: ' + e.message;
+    }
+  }
+
+  $('tools').addEventListener('click', function (ev) {
+    const b = ev.target.closest('button.go');
+    if (b) runRoute(b.dataset.m, b.dataset.p, b.dataset.a);
+  });
+  $('btnReload').addEventListener('click', loadTools);
+  $('btnClearOut').addEventListener('click', function () { $('out').textContent = 'cleared.'; });
+
+  /* ---------- health ---------- */
+  async function health() {
+    try {
+      const r = await fetch('/opencode-api/global/health', { credentials: 'same-origin' });
+      const j = await r.json();
+      $('pGateway').innerHTML = 'gateway <b class="ok">' + esc(j.version || 'ok') + '</b>';
+    } catch (e) {
+      $('pGateway').innerHTML = 'gateway <b class="err">down</b>';
+    }
+    try {
+      const r = await fetch('/api', { credentials: 'same-origin' });
+      const j = await r.json();
+      $('pApi').innerHTML = 'api <b class="ok">' + j.total_endpoints + ' routes</b>';
+    } catch (e) {
+      $('pApi').innerHTML = 'api <b class="err">down</b>';
+    }
+  }
+
+  /* ---------- chat ---------- */
+  let SID = null, busy = false, lastSeen = -1;
+
+  async function loadAgents() {
+    try {
+      const r = await fetch('/opencode-api/agent', { credentials: 'same-origin' });
+      const j = await r.json();
+      const pick = ['whatisthis', 'joy', 'general', 'explore', 'build'].filter(function (n) {
+        return j.some(function (a) { return a.name === n; });
+      });
+      const names = pick.length ? pick : j.map(function (a) { return a.name; });
+      $('selAgent').innerHTML = names.map(function (n) {
+        return '<option' + (n === 'whatisthis' ? ' selected' : '') + '>' + esc(n) + '</option>';
+      }).join('');
+      if (pick.length) {
+        $('chatHint').innerHTML = 'agents on this gateway: <b>' + esc(names.join(', ')) + '</b><br>' +
+          'note: <b>joy</b> only appears here if opencode exposes it; if it is missing from the list, ' +
+          'the agent definition in opencode.json is not being loaded by the serving instance.';
+      }
+    } catch (e) {
+      $('selAgent').innerHTML = '<option>could not list agents</option>';
+    }
+  }
+
+  function bubble(role, text, meta) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + role;
+    d.innerHTML = '<span class="who">' + (role === 'u' ? 'YOU' : 'ASSISTANT') + '</span>' + esc(text) +
+      (meta ? '<span class="meta">' + esc(meta) + '</span>' : '');
+    $('chat').appendChild(d);
+    $('chat').scrollTop = $('chat').scrollHeight;
+    return d;
+  }
+
+  async function newSession(silent) {
+    try {
+      const r = await fetch('/opencode-api/session', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' }, body: '{}'
+      });
+      const j = await r.json();
+      SID = j.id;
+      lastSeen = -1;
+      $('chat').innerHTML = '';
+      if (!silent) bubble('a', 'session ' + j.id + ' ready (' + j.directory + ')');
+      return true;
+    } catch (e) {
+      if (!silent) bubble('a', 'cannot create session: ' + e.message, 'error');
+      return false;
+    }
+  }
+
+  function lastAssistantText(msgs) {
+    let found = null, idx = -1;
+    for (let i = 0; i < msgs.length; i++) {
+      const m = msgs[i];
+      if (!m || !m.info || m.info.role !== 'assistant') continue;
+      const txt = (m.parts || []).filter(function (p) { return p.type === 'text' && p.text; })
+        .map(function (p) { return p.text; }).join('');
+      if (txt) { found = txt; idx = i; }
+    }
+    return { text: found, idx: idx };
+  }
+
+  async function send() {
+    const text = $('inp').value.trim();
+    if (!text || busy) return;
+    if (!SID) { if (!(await newSession(true))) return; }
+    bubble('u', text);
+    $('inp').value = '';
+    busy = true;
+    $('btnSend').disabled = true;
+    $('btnStop').disabled = false;
+    const out = bubble('a', 'thinking ...');
+    const t0 = performance.now();
+
+    try {
+      await fetch('/opencode-api/session/' + SID + '/prompt_async', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ parts: [{ type: 'text', text: text }] })
+      });
+      let quiet = 0, shown = '';
+      while (quiet < 4) {
+        await new Promise(function (r) { setTimeout(r, 1400); });
+        const r = await fetch('/opencode-api/session/' + SID + '/message', { credentials: 'same-origin' });
+        const msgs = await r.json();
+        const cur = lastAssistantText(msgs);
+        if (cur.text) {
+          out.querySelector('.who').nextSibling.textContent = cur.text;
+          if (cur.text === shown) quiet++; else { quiet = 0; shown = cur.text; }
+        }
+      }
+      const secs = ((performance.now() - t0) / 1000).toFixed(1);
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = 'done in ' + secs + 's';
+      if (shown) out.appendChild(meta);
+    } catch (e) {
+      out.textContent = 'FAILED: ' + e.message;
+    } finally {
+      busy = false;
+      $('btnSend').disabled = false;
+      $('btnStop').disabled = true;
+      $('chat').scrollTop = $('chat').scrollHeight;
+    }
+  }
+
+  async function abort() {
+    if (!SID) return;
+    try {
+      await fetch('/opencode-api/session/' + SID + '/abort', {
+        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}'
+      });
+      bubble('a', 'aborted.');
+    } catch (e) { bubble('a', 'abort failed: ' + e.message); }
+  }
+
+  $('btnSend').addEventListener('click', send);
+  $('btnStop').addEventListener('click', abort);
+  $('btnSession').addEventListener('click', function () { newSession(false); });
+  $('inp').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  });
+
+  loadTools();
+  health();
+  loadAgents();
+  newSession(true);
+})();
+</script>
+</body>
+</html>

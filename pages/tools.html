@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPS TOOLBOX</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400}
+#toolbar small{display:none}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green,.btn.warn{background:transparent;border-color:transparent}
+.btn.green:hover{color:var(--green);border-color:var(--green);background:transparent}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow);background:transparent}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.7}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:18px 16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wrap .full{grid-column:1/-1}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side)}
+.card .body{padding:14px}
+.meta{display:grid;grid-template-columns:140px 1fr;gap:8px 12px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.meta .ok{color:var(--green)}.meta .bad{color:var(--red)}.meta .warn{color:var(--yellow)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input[type=number]{background:var(--side);color:var(--text);border:1px solid var(--border);padding:6px 8px;font-size:13px;border-radius:3px;font-family:inherit}
+#term,#scanout,#procs{height:200px;background:var(--term);border:1px solid var(--border);border-radius:4px;overflow:auto;padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+#procs{height:160px}
+#term .ERROR,#scanout .ERROR{color:var(--red)}
+#term .WARN,#scanout .WARN{color:var(--yellow)}
+#term .OK,#scanout .OK{color:var(--green)}
+#term .INFO,#scanout .INFO{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
+th{color:var(--dim);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">OPS <span>toolbox</span></div>
+  <button class="btn" data-i="home" onclick="location.href='/hub'">← hub</button>
+  <button class="btn" data-i="cpu" onclick="loadHealth()">health</button>
+  <button class="btn" data-i="grid" onclick="loadProcs()">procs</button>
+  <button class="btn warn" data-i="filter" onclick="scan()">scan</button>
+  <button class="btn green" data-i="terminal" onclick="loadLog()">log</button>
+  <button class="btn" data-i="book" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+<div class="wrap">
+  <div class="card">
+    <h2>System health</h2>
+    <div class="body"><div id="health" class="meta">…</div></div>
+  </div>
+  <div class="card">
+    <h2>Ports</h2>
+    <div class="body" style="padding:0"><table id="porttbl"><thead><tr><th>Port</th><th>Service</th><th>State</th></tr></thead><tbody><tr><td colspan="3" style="color:var(--dim)">…</td></tr></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>Process list</h2>
+    <div class="body" style="padding:0"><div id="procs">…</div></div>
+  </div>
+  <div class="card">
+    <h2>DAG scanner</h2>
+    <div class="body">
+      <div class="row"><button class="btn warn" onclick="scan()">run scan</button></div>
+      <div id="scanout" style="margin-top:10px">no scan yet</div>
+    </div>
+  </div>
+  <div class="card full">
+    <h2>Log tail</h2>
+    <div class="body">
+      <div class="row">
+        <select id="logsrc">
+          <option value="gs">data/gs_pipeline.log</option>
+          <option value="watch">data/gcs_watch.log</option>
+          <option value="activation">data/gcs_activation.log</option>
+        </select>
+        <input type="number" id="loglines" value="60" min="10" max="400" style="width:80px">
+        <button class="btn green" onclick="loadLog()">load</button>
+        <span style="font-size:11px;color:var(--dim);opacity:.7">small logs only · svc_*.err excluded</span>
+      </div>
+      <div id="term" style="margin-top:10px">…</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Quick actions</h2>
+    <div class="body">
+      <div class="row">
+        <button class="btn" onclick="pingAll()">ping ports</button>
+<button class="btn" onclick="openModeChat()">mode chat</button>
+<button class="btn" onclick="openOpencode()">opencode</button>
+<button class="btn" onclick="openHub()">hub</button>
+        <button class="btn warn" onclick="burstFx()">flash FX</button>
+        <button class="btn green" onclick="copyReport()">copy report</button>
+      </div>
+      <div id="quickout" style="margin-top:10px;font-size:12px;color:var(--dim)">ready</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Live clocks · triple TZ</h2>
+    <div class="body">
+      <div id="tzbox" class="meta" style="grid-template-columns:90px 1fr">…</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" onclick="refreshTz()">refresh</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+(function fillIcons(){
+  document.querySelectorAll('[data-i]').forEach(el => {
+    const k = el.getAttribute('data-i');
+    if (window.ICO && ICO[k]) el.innerHTML = ICO[k] + el.innerHTML;
+  });
+})();
+let busy = false;
+
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) localStorage.setItem('toolsToken', q);
+})();
+const TOKEN = localStorage.getItem('toolsToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('gsToken') || localStorage.getItem('modeChatToken') || localStorage.getItem('dataSearchToken') || window.__SARA_TOKEN__ || '';
+
+function apiUrl(p){
+  if (!TOKEN) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+}
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function cls(v){
+  if (v === true || v === 'true' || v === 'OK' || v === 'UP' || v === 'LISTENING') return 'ok';
+  if (v === false || v === 'false' || v === 'ERROR' || v === 'DOWN') return 'bad';
+  return 'warn';
+}
+function termLine(el, level, msg){
+  const d = document.createElement('div');
+  d.className = level;
+  d.textContent = msg;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+async function getJson(url, opts){
+  const r = await fetch(apiUrl(url), opts);
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 403) throw new Error('token required — open as /tools?token=YOUR_TOKEN');
+  if (!r.ok) throw new Error(d.error || ('HTTP '+r.status));
+  return d;
+}
+
+async function loadHealth(){
+  if (busy) return; busy = true;
+  $('status').textContent = '● health…';
+  try{
+    const d = await getJson('/tools/health');
+    const h = d.health || {};
+    const rows = [
+      ['hostname', true, h.hostname || '-'],
+      ['cpu', true, (h.cpus||0) + ' × ' + (h.cpu_model || '')],
+      ['ram', (h.mem_free_pct != null && h.mem_free_pct > 10), ((h.mem_used_gb||0).toFixed(1)+' / '+(h.mem_total_gb||0).toFixed(1)+' GB free '+(h.mem_free_pct||0)+'%')],
+      ['uptime', true, h.uptime_h + ' h'],
+      ['local IP', true, h.local_ip || '-'],
+      ['ngrok', !!h.ngrok_url, h.ngrok_url || 'not found'],
+      ['deployed .py', (h.deployed_py||0) > 0, String(h.deployed_py||0)],
+      ['time UTC+7', true, (d.dual_time && d.dual_time.utc_plus_7) || '-'],
+      ['time UTC-5', true, (d.dual_time && d.dual_time.utc_minus_5) || '-'],
+      ['time UTC-4', true, (d.dual_time && d.dual_time.utc_minus_4) || '-'],
+    ];
+    $('health').innerHTML = rows.map(r => '<b>'+esc(r[0])+'</b><span class="'+cls(r[1])+'">'+esc(r[2])+'</span>').join('');
+    const tb = $('porttbl').querySelector('tbody');
+    tb.innerHTML = (d.ports || []).map(p =>
+      '<tr><td>'+esc(p.port)+'</td><td>'+esc(p.service)+'</td><td class="'+cls(p.listening?'LISTENING':'DOWN')+'">'+(p.listening?'LISTENING':'down')+'</td></tr>'
+    ).join('') || '<tr><td colspan="3" style="color:var(--dim)">none</td></tr>';
+    $('status').textContent = '● connected';
+  }catch(e){
+    $('health').innerHTML = '<b>error</b><span class="bad">'+esc(e.message)+'</span>';
+    $('status').textContent = '● offline';
+  }finally{ busy = false; }
+}
+
+async function loadProcs(){
+  if (busy) return; busy = true;
+  $('status').textContent = '● procs…';
+  try{
+    const d = await getJson('/tools/procs');
+    $('procs').textContent = (d.lines || []).join('\n') || '(no matching processes)';
+    $('status').textContent = '● connected';
+  }catch(e){
+    $('procs').textContent = 'error: '+e.message;
+    $('status').textContent = '● error';
+  }finally{ busy = false; }
+}
+
+async function scan(){
+  if (busy) return; busy = true;
+  $('status').textContent = '● scan…';
+      $('scanout').textContent = 'running scanner…';
+  try{
+    const d = await getJson('/tools/scan', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    $('scanout').textContent = '';
+    (d.log || []).forEach(line => {
+      const m = String(line).match(/\[(ERROR|WARN|OK|INFO)\]|ERROR|WARN/i);
+      termLine($('scanout'), m ? (String(m[0]).toUpperCase().indexOf('ERROR')>=0?'ERROR':String(m[0]).toUpperCase().indexOf('WARN')>=0?'WARN':'OK') : 'INFO', line);
+    });
+    if (!d.log || !d.log.length) $('scanout').textContent = '(empty output)';
+    $('status').textContent = '● scan exit='+d.exit_code;
+  }catch(e){
+    $('scanout').textContent = 'error: '+e.message;
+    $('status').textContent = '● error';
+  }finally{ busy = false; }
+}
+
+async function loadLog(){
+  if (busy) return; busy = true;
+  const src = $('logsrc').value;
+  const lines = parseInt($('loglines').value, 10) || 60;
+  $('status').textContent = '● log…';
+  try{
+    const d = await getJson('/tools/logs?src='+encodeURIComponent(src)+'&lines='+lines);
+    $('term').innerHTML = '';
+    (d.lines || []).forEach(line => {
+      const s = String(line);
+      let level = 'INFO';
+      if (/\[ERROR\]|\bERROR\b/i.test(s)) level = 'ERROR';
+      else if (/\[WARN\]|\bWARN/i.test(s)) level = 'WARN';
+      else if (/\[OK\]|\bOK\b/.test(s)) level = 'OK';
+      termLine($('term'), level, s);
+    });
+    if (!d.lines || !d.lines.length) termLine($('term'), 'INFO', '(log empty)');
+    $('status').textContent = '● connected';
+  }catch(e){
+    $('term').textContent = 'error: '+e.message;
+    $('status').textContent = '● error';
+  }finally{ busy = false; }
+}
+loadHealth();
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function isoOff(h){
+  const d = new Date(Date.now() + h*3600000);
+  return d.toISOString().slice(0,19).replace('T',' ');
+}
+function refreshTz(){
+  $('tzbox').innerHTML =
+    '<b>UTC-5</b><span class="ok">'+isoOff(-5)+' UTC-5</span>'+
+    '<b>UTC-4</b><span class="ok">'+isoOff(-4)+' UTC-4</span>'+
+    '<b>UTC+7</b><span class="ok">'+isoOff(7)+' UTC+7</span>';
+}
+refreshTz();
+setInterval(refreshTz, 1000);
+
+async function pingAll(){
+  $('quickout').textContent = 'pinging…';
+  const ports = [80, 2121, 8022, 5000, 8080];
+  const out = [];
+  for (const p of ports){
+    try{
+      const ctrl = new AbortController();
+      const t = setTimeout(()=>ctrl.abort(), 1200);
+      const r = await fetch('http://' + location.hostname + ':' + p + '/', { signal: ctrl.signal, mode: 'no-cors' });
+      clearTimeout(t);
+      out.push(p+': up');
+    }catch(e){
+      out.push(p+': '+(e.name==='AbortError'?'timeout':'down'));
+    }
+  }
+  $('quickout').textContent = out.join(' · ');
+}
+function openModeChat(){ location.href = '/mode-chat'; }
+function openOpencode(){ location.href = '/opencode'; }
+function openHub(){ location.href = '/hub'; }
+function burstFx(){
+  if (window.SARA_KIT) SARA_KIT.burst();
+  else if (window.__saraKit) { /* kit loaded */ }
+  $('quickout').textContent = 'flash FX fired @ ' + isoOff(7) + ' UTC+7';
+}
+async function copyReport(){
+  const text = 'OPS report · ' + isoOff(-5)+' UTC-5 | '+isoOff(-4)+' UTC-4 | '+isoOff(7)+' UTC+7';
+  try{ await navigator.clipboard.writeText(text); $('quickout').textContent = 'copied: '+text; }
+  catch(e){ $('quickout').textContent = text; }
+}
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.787Z  |  warped 2026-10-05T15:03:22.451Z (+00:00:00.664)  |  5.0x  |  saved 0.664s  |  real 00:00:00.166  |  modelled 00:00:00.830  |  timesession: saved by the session that wrote it -->

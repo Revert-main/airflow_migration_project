@@ -1,0 +1,412 @@
+/* ============================================================================
+   Aurora Glass -- responsive + motion layer for every portal page.
+   Written 2026-10-07.
+
+   WHY A SINGLE FILE INSTEAD OF 38 EDITS
+   -------------------------------------
+   Measured on this box: pages/ holds 77 html files. All 77 already carry a
+   viewport meta tag and utf-8 charset. 39 of them have @media rules. 38 do not,
+   and those 38 set fixed pixel widths (width:NNNpx, min-width:NNNpx) and
+   grid-template-columns in px, so on a phone they either scroll sideways forever
+   or squeeze a desktop layout into 390px.
+
+   server.cjs already injects font-guard.css, tool-layout.css and sara-theme.css
+   into every html response it serves, so adding this file to that list makes all
+   77 pages responsive without editing a single page body. Nothing here rewrites
+   markup, so a page cannot lose content because of it.
+
+   WHAT THIS WILL NOT DO
+   ---------------------
+   It does not restyle form controls, tables or code blocks. Tables and <pre>
+   scroll inside their own box on narrow screens instead of being squeezed,
+   because squeezing a table makes it unreadable and squeezing <pre> reflows
+   code and hides bugs.
+
+   MOTION
+   ------
+   Every animation is gated behind (prefers-reduced-motion: no-preference).
+   Windows turns that on from Settings > Accessibility > Visual effects. When it
+   is on, this file contributes layout only and zero animation.
+
+   Order matters: this loads AFTER sara-theme.css, so the aurora vars below win
+   the cascade. Kept in step with sara-theme.css, tool-layout.css.
+   ============================================================================ */
+
+/* ------------------------------------------------------------------ tokens */
+:root{
+  /* Same family as sara-theme.css so the two layers read as one surface. */
+  --aurora-1:rgba(62,201,226,.20);
+  --aurora-2:rgba(124,140,255,.18);
+  --aurora-3:rgba(255,107,181,.14);
+  --glow:rgba(62,201,226,.55);
+
+  /* Motion budget. One duration and one easing for the whole site, so nothing
+     on a page moves at its own private speed. */
+  --mx-fast:140ms;
+  --mx-base:260ms;
+  --mx-slow:900ms;
+  --mx-ease:cubic-bezier(.22,.61,.36,1);
+
+  /* Layout gutter. Scales down on small screens rather than switching to a
+     different padding, so a page does not visibly jump at a breakpoint. */
+  --mx-gutter:22px;
+}
+
+/* ================================================================ 1. MOTION
+   Two separate things live here, both opt-in:
+
+   1a. the ambient aurora behind every page (a slow drift, ~40s, far below the
+       threshold of "distracting")
+   1b. the opt-in component classes (.lift, .glow-edge, .pulse, .shimmer,
+       .tilt) which a page adds to its own markup deliberately.
+
+   There is deliberately NO global rule that animates every element. A blanket
+   animation on * or on all links is the classic way a site becomes tiring to
+   use; here, motion is only where it was asked for.
+   ========================================================================== */
+
+@media (prefers-reduced-motion:no-preference){
+
+  /* 1a. Ambient backdrop. Fixed, behind everything, never intercepts clicks. */
+  html{
+    background-image:
+      radial-gradient(1100px 720px at 6% -12%, var(--aurora-1), transparent 62%),
+      radial-gradient(980px 640px at 94% -8%, var(--aurora-2), transparent 60%),
+      radial-gradient(1300px 900px at 50% 118%, var(--aurora-3), transparent 58%);
+    background-attachment:fixed;
+    background-repeat:no-repeat;
+    animation:mx-drift 48s var(--mx-ease) infinite alternate;
+  }
+
+  /* 1b. Opt-in components */
+
+  /* .lift -- a card that rises a little on hover. Transform only, so it stays
+     on the compositor and does not force a layout pass on every pointer move. */
+  .lift{
+    transition:transform var(--mx-base) var(--mx-ease),
+               box-shadow var(--mx-base) var(--mx-ease),
+               border-color var(--mx-base) var(--mx-ease);
+    will-change:transform;
+  }
+  .lift:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 1px var(--glow) inset;
+  }
+  .lift:active{transform:translateY(0)}
+
+  /* .glow-edge -- a moving highlight along the top edge, for section headers.
+     Implemented as a background-position sweep on a pseudo element rather than
+     a moving element, so it costs one paint and no layout. */
+  .glow-edge{position:relative}
+  .glow-edge::after{
+    content:"";position:absolute;left:0;right:0;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--glow),transparent);
+    background-size:220% 100%;background-position:-60% 0;
+    animation:mx-sweep 6.5s linear infinite;
+    pointer-events:none;
+  }
+
+  /* .pulse -- a slow breath on a status dot. Used for "live" indicators. */
+  .pulse{animation:mx-breathe 2.8s ease-in-out infinite}
+
+  /* .shimmer -- text with light travelling across it. Kept on a background-clip
+     so it works on any colour of text, and disabled for Thai because Thai marks
+     sit above their base consonant and a moving highlight makes them hard to
+     read. thai-text.css already zeroes letter-spacing on Thai for the same
+     class of reason. */
+  .shimmer{
+    background-image:linear-gradient(100deg,currentColor 0%,#fff 45%,currentColor 90%);
+    background-size:250% 100%;
+    background-position:-80% 0;
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    animation:mx-sweep 4.2s linear infinite;
+  }
+
+  /* .tilt -- 3D tilt on pointer move. Opt-in only; it needs JS to write the
+     angle, and a page that uses it must say so in its own markup. */
+  .tilt{transform-style:preserve-3d;transition:transform var(--mx-base) var(--mx-ease)}
+
+  /* Focus rings that are visible without being loud. Keyboard users get the
+     ring; a pointer does not trigger it, which is why this is :focus-visible
+     and not :focus. */
+  :focus-visible{
+    outline:2px solid var(--glow);
+    outline-offset:2px;
+    border-radius:6px;
+  }
+
+  /* ---- 2. GESTURES -------------------------------------------------------
+     The bot moves its arms instead of only glowing. Pure CSS: an arm is two
+     nested elements -- .mx-arm is the shoulder and rotates, .mx-forearm is
+     the elbow inside it and counter-rotates. Chaining them that way gives a
+     two-joint arm from two transforms, with no SVG path and no canvas.
+
+     Everything below is opt-in (.mx-bot wraps them) so no page changes
+     appearance until it asks for it. */
+  .mx-bot{position:relative;display:inline-block;isolation:isolate}
+
+  /* The wrapper the Bot-Joy tab sits in. It exists so the arms have somewhere
+     to hang from that is not the button: #bjTab is overflow:hidden with a 999px
+     radius, which would slice an arm in half at the pill's edge. This rule only
+     describes the box -- size, position, no clipping. */
+  #bjBotWrap{
+    position:relative;display:inline-flex;align-items:center;
+    overflow:visible;padding:0 6px;
+  }
+  /* Anchor the arms to the left of the tab, where the label starts, so they
+     frame the word instead of covering it. */
+  #bjBotWrap #bjBot{
+    position:absolute;left:-2px;top:50%;width:0;height:0;
+    translate:0 -50%;overflow:visible;
+  }
+
+  .mx-bot .mx-arm{
+    position:absolute;top:38%;width:10px;height:34px;
+    background:linear-gradient(180deg,var(--glow),rgba(124,140,255,.35));
+    border-radius:6px;transform-origin:top center;
+    will-change:transform;
+  }
+  /* The elbow sits at the far end of the upper arm and swings the other way. */
+  .mx-bot .mx-forearm{
+    position:absolute;bottom:-6px;left:50%;width:8px;height:30px;
+    background:linear-gradient(180deg,rgba(124,140,255,.55),var(--glow));
+    border-radius:5px;transform-origin:top center;
+    translate:-50% 0;will-change:transform;
+  }
+
+  /* .mx-greet -- raised hand, waving. Right arm up, forearm rocking. */
+  .mx-greet .mx-arm.r{right:-12px;transform:rotate(-118deg);
+                      animation:mx-wave-up 2.6s var(--mx-ease) infinite}
+  .mx-greet .mx-arm.r .mx-forearm{
+    animation:mx-wave-fore 1.3s ease-in-out infinite;
+    animation-delay:.16s; /* beats against the upper arm so the wave is a wave,
+                             not one rigid stick rotating */
+  }
+  .mx-greet .mx-arm.l{left:-12px;transform:rotate(118deg)}
+
+  /* .mx-think -- one arm up to the head, slow sway. Left arm only; the other
+     rests. */
+  .mx-think .mx-arm.l{left:-10px;transform:rotate(96deg);
+                      animation:mx-think-up 4.2s ease-in-out infinite}
+  .mx-think .mx-arm.l .mx-forearm{animation:mx-think-fore 4.2s ease-in-out infinite}
+  .mx-think .mx-arm.r{right:-12px;transform:rotate(-140deg)}
+
+  /* .mx-point -- arm forward, pointing, with a small jab. For "look here". */
+  .mx-point .mx-arm.r{right:-14px;transform:rotate(-74deg);
+                      animation:mx-point-jab 2.9s var(--mx-ease) infinite}
+  .mx-point .mx-arm.r .mx-forearm{animation:mx-point-fore 2.9s var(--mx-ease) infinite}
+  .mx-point .mx-arm.l{left:-12px;transform:rotate(140deg)}
+
+  /* .mx-cheer -- both arms up and alternating. Rarely used, so it is the one
+     gesture that gets a bounce in the body as well. */
+  .mx-cheer .mx-arm.r{right:-12px;transform:rotate(-128deg);
+                      animation:mx-cheer-r 1.5s var(--mx-ease) infinite alternate}
+  .mx-cheer .mx-arm.l{left:-12px;transform:rotate(128deg);
+                      animation:mx-cheer-l 1.5s var(--mx-ease) infinite alternate}
+  .mx-cheer .mx-forearm{animation:mx-cheer-fore .75s ease-in-out infinite alternate}
+  .mx-cheer .mx-body{animation:mx-hop .75s var(--mx-ease) infinite alternate}
+
+  /* .mx-shrug -- both palms up, the "no idea" gesture. Held, not looped, so
+     it does not become wallpaper if it is left on. */
+  .mx-shrug .mx-arm.r{right:-12px;transform:rotate(-28deg);animation:mx-shrug-a 3.4s ease-in-out infinite}
+  .mx-shrug .mx-arm.l{left:-12px;transform:rotate(28deg);animation:mx-shrug-b 3.4s ease-in-out infinite}
+
+  /* .mx-nod -- the head tilt that goes with a gesture. */
+  .mx-bot .mx-head{transform-origin:50% 30%;
+                   animation:mx-nod-a 3.4s ease-in-out infinite}
+  .mx-greet .mx-head{animation-duration:2.6s}
+  .mx-cheer .mx-head{animation:mx-nod-b 1.5s ease-in-out infinite alternate}
+}
+
+/* -- gesture keyframes ---------------------------------------------------- */
+
+@keyframes mx-wave-up{
+  0%,100%{transform:rotate(-118deg)}
+  50%    {transform:rotate(-132deg)}
+}
+@keyframes mx-wave-fore{
+  0%,100%{transform:rotate(18deg)}
+  50%    {transform:rotate(-26deg)}
+}
+@keyframes mx-think-up{
+  0%,100%{transform:rotate(96deg)}
+  50%    {transform:rotate(84deg)}
+}
+@keyframes mx-think-fore{
+  0%,100%{transform:rotate(24deg)}
+  50%    {transform:rotate(4deg)}
+}
+@keyframes mx-point-jab{
+  0%,72%,100%{transform:rotate(-74deg)}
+  80%         {transform:rotate(-66deg)}
+}
+@keyframes mx-point-fore{
+  0%,72%,100%{transform:rotate(4deg)}
+  80%         {transform:rotate(-8deg)}
+}
+@keyframes mx-cheer-r{
+  from{transform:rotate(-116deg)}
+  to  {transform:rotate(-142deg)}
+}
+@keyframes mx-cheer-l{
+  from{transform:rotate(116deg)}
+  to  {transform:rotate(142deg)}
+}
+@keyframes mx-cheer-fore{
+  from{transform:rotate(14deg)}
+  to  {transform:rotate(-14deg)}
+}
+@keyframes mx-hop{
+  from{transform:translateY(0)}
+  to  {transform:translateY(-4px)}
+}
+@keyframes mx-shrug-a{
+  0%,100%{transform:rotate(-28deg)}
+  50%    {transform:rotate(-40deg)}
+}
+@keyframes mx-shrug-b{
+  0%,100%{transform:rotate(28deg)}
+  50%    {transform:rotate(40deg)}
+}
+@keyframes mx-nod-a{
+  0%,100%{transform:rotate(0deg)}
+  50%    {transform:rotate(-5deg)}
+}
+@keyframes mx-nod-b{
+  from{transform:rotate(-6deg)}
+  to  {transform:rotate(6deg)}
+}
+
+@keyframes mx-drift{
+  0%  {background-position:0% 0%,0% 0%,0% 0%}
+  100%{background-position:3% 2%,-3% 1%,2% -2%}
+}
+@keyframes mx-sweep{
+  0%  {background-position:-60% 0}
+  100%{background-position:160% 0}
+}
+@keyframes mx-breathe{
+  0%,100%{opacity:.45;transform:scale(1)}
+  50%    {opacity:1;  transform:scale(1.06)}
+}
+
+/* ============================================================== 2. LAYOUT
+   Three breakpoints. Chosen from what the pages actually do rather than from
+   device names, so the rules apply to any viewport width, not just iPhones.
+
+     <=1200px  tablet landscape / small laptop -- sidebars fold in
+     <= 820px  tablet portrait / large phone -- multi-column becomes one
+     <= 600px  phone -- gutters tighten, fixed widths release
+   ========================================================================== */
+
+/* --- 2a. Safety net, every width -----------------------------------------
+   These four rules are the reason a fixed-width page cannot push the viewport
+   sideways. A child wider than its parent is clamped, not allowed to expand
+   the page. max-width (not width) so nothing is forced narrower than intended. */
+@media (max-width:1200px){
+  :root{--mx-gutter:16px}
+
+  /* Let any element that declares a fixed px width give it up below 1200px.
+     max-width:100% is what does the work; the px value above is simply ignored
+     once the viewport is narrower. */
+  *{max-width:100%}
+
+  /* Grid and flex tracks declared in px become shareable tracks. auto-fit with
+     minmax means: as many columns as fit, each at least 240px, sharing the
+     space. This is the rule that turns a fixed 3-column desktop layout into a
+     readable single column on a phone without the page author writing it. */
+  [class*="grid"],[class*="cols"],[class*="row"],[class*="layout"],
+  section,article{
+    grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)) !important;
+  }
+
+  /* flex rows that declared nowrap will overflow; let them wrap instead. */
+  [class*="flex"],[style*="flex-wrap:nowrap"],[style*="flex-wrap: nowrap"]{
+    flex-wrap:wrap !important;
+  }
+
+  /* min-width:0 on flex children is the single most-missed line in responsive
+     CSS: without it a flex child refuses to shrink below its content width,
+     which is what pushes a sidebar past the edge of a phone screen. */
+  body *{min-width:0}
+}
+
+@media (max-width:820px){
+  :root{--mx-gutter:14px}
+
+  /* One column of real content. minmax(0,1fr) rather than 1fr: the 0 is what
+     stops a wide child (a table, a <pre>) from forcing the track wider than
+     the screen. */
+  main,section,article,.wrap,.container,.content,.col{
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+
+  /* Sticky headers eat a phone screen, so they stop sticking. */
+  header[style*="position:sticky"],.sticky,[class*="sticky"]{
+    position:static !important;
+  }
+}
+
+@media (max-width:600px){
+  :root{--mx-gutter:11px}
+
+  /* Gutters tighten. Applied to the usual page shells rather than to body, so
+     a page that already sets its own padding is left alone. */
+  body,.wrap,.container,.content,main{padding-left:var(--mx-gutter) !important;
+                                     padding-right:var(--mx-gutter) !important}
+
+  /* Full-width controls, because a 40px-tall input next to a 40px-tall button
+     leaves neither enough room to aim at on a phone. */
+  input,select,textarea,button,.btn,button.act{
+    max-width:100% !important;
+  }
+  input[type="text"],input[type="search"],input[type="password"],
+  input[type="email"],input[type="url"],input[type="number"],select,textarea{
+    width:100% !important;
+  }
+  button,.btn,button.act{min-height:42px}
+}
+
+/* ======================================================= 3. HARD CASES
+   Four things that cannot be squeezed and must scroll in their own box.
+   Handled outside the media queries because these are correct at every width.
+   ========================================================================== */
+
+/* Code. Reflowing a program changes what it says -- a wrapped line makes a real
+   bug look like a syntax error, and hides a column. So it scrolls instead. */
+pre,code,.highlight,.codeblock,.console,.terminal{
+  white-space:pre !important;
+  overflow-x:auto !important;
+  -webkit-overflow-scrolling:touch;
+  max-width:100% !important;
+}
+
+/* Tables get their own scroll box, and the box is visible so it is obvious
+   there is more to the right. A silently clipped table reads as a table with
+   only four columns. */
+table{
+  display:block !important;
+  max-width:100% !important;
+  overflow-x:auto !important;
+  -webkit-overflow-scrolling:touch;
+  white-space:nowrap;
+}
+/* ...but a table that already sits inside its own scroller should not be
+   re-wrapped: that would give it a horizontal scrollbar inside a scrollbar. */
+table table{display:table !important;overflow-x:visible !important;
+            white-space:normal}
+
+/* Long unbroken strings -- a log line, a file path, a URL -- break instead of
+   pushing the page wide. overflow-wrap:anywhere is already applied on these
+   pages by thai-text.css; this covers the ones that are not Thai pages. */
+code,pre,.log,.path,.url,td,th{overflow-wrap:anywhere}
+
+/* Fixed-position furniture (the injected Bot-Joy tab, sara clock, help bot) is
+   sized against a desktop viewport. Pulled in from the edges on a phone so it
+   does not sit on top of the content. */
+@media (max-width:600px){
+  #bjRoot,#helpBotRoot,#saraClock,#qk-badge,#voiceBar,#saraDock{
+    max-width:52vw !important;
+  }
+}

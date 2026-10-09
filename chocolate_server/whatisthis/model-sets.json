@@ -1,0 +1,57 @@
+{
+  "sets": {
+    "ThisCode": {
+      "label": "ThisCode",
+      "project": "ThisAirflow",
+      "note": "Every model this machine can actually answer with, in the order measured here. 67 are listed by the gateway, 10 can be answered, 57 are blocked on API keys this box does not have. Ordering is measured latency from real turns, so /api/page/thiscode/latency is the evidence and re-probing is what keeps the list honest.",
+      "default": "opencode/space-bunny-free",
+      "models": [
+        "opencode/space-bunny-free",
+        "opencode/nemotron-3-ultra-free",
+        "opencode/big-pickle",
+        "opencode/muse-spark-1.3-contributor-free",
+        "opencode/nemotron-3.5-lightning-free",
+        "opencode/fledge-alpha-free",
+        "opencode/longcat-2.5-preview-free",
+        "opencode/mimo-v2.6-flash-free",
+        "opencode/ling-3.1-flash-free",
+        "opencode/ling-3.0-flash-fin-free"
+      ],
+      "aliases": {
+        "ThisAirflow/space-bunny-free": "opencode/space-bunny-free",
+        "ThisAirflow/nemotron-3-ultra-free": "opencode/nemotron-3-ultra-free",
+        "ThisAirflow/big-pickle": "opencode/big-pickle",
+        "ThisAirflow/muse-spark-1.3-contributor-free": "opencode/muse-spark-1.3-contributor-free",
+        "ThisAirflow/nemotron-3.5-lightning-free": "opencode/nemotron-3.5-lightning-free",
+        "ThisAirflow/fledge-alpha-free": "opencode/fledge-alpha-free",
+        "ThisAirflow/longcat-2.5-preview-free": "opencode/longcat-2.5-preview-free",
+        "ThisAirflow/mimo-v2.6-flash-free": "opencode/mimo-v2.6-flash-free",
+        "ThisAirflow/ling-3.1-flash-free": "opencode/ling-3.1-flash-free",
+        "ThisAirflow/ling-3.0-flash-fin-free": "opencode/ling-3.0-flash-fin-free"
+      },
+      "measured": {
+        "note": "Milliseconds for one real turn on this machine, 2026-10-05, via thiscode. Kept beside the list it orders so the order can be checked instead of taken on trust. Re-probe and both of these are stale.",
+        "space-bunny-free": 6196,
+        "nemotron-3-ultra-free": 6717,
+        "big-pickle": 7031,
+        "muse-spark-1.3-contributor-free": 7035,
+        "nemotron-3.5-lightning-free": 7335,
+        "fledge-alpha-free": 8092,
+        "longcat-2.5-preview-free": 8670,
+        "mimo-v2.6-flash-free": 18315,
+        "ling-3.1-flash-free": 43507,
+        "ling-3.0-flash-fin-free": 80005
+      },
+      "wants": {
+        "note": "What these members are chosen for, taken from the gateway's own capability flags rather than remembered.",
+        "reasoning": true,
+        "toolcall": true,
+        "attachment": true,
+        "minimumContext": 262144,
+        "whyMinimumContext": "The floor among these ten. ThisAirflow reads whole files — server.cjs alone runs past 14000 lines — so a 200000-context model is not a slower model, it is a model handed a truncated file that will reason confidently about the wrong thing.",
+        "whyToolcall": "Without toolcall a model cannot read a file at all, whatever its latency says.",
+        "caveat": "ling-3.0-flash-fin-free did not answer inside a 200s probe. It is listed last for completeness, not because it is a working choice; re-probe before selecting it."
+      }
+    }
+  }
+}

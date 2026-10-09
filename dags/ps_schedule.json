@@ -1,0 +1,83 @@
+{
+  "_comment": "PowerShell auto-run schedule for the infinity_ps_opencode_schedule DAG. Read at run time, so editing this file changes what runs without editing Python and without restarting the scheduler. All times are UTC+7.",
+  "_schema": {
+    "time_format": "HH:MM in UTC+7",
+    "agent_field": "which opencode agent handles the prompt",
+    "model_field": "provider/model; must be one that answers, verified not assumed",
+    "enabled_field": "false skips the row but keeps it in the table"
+  },
+  "defaults": {
+    "agent": "build",
+    "model": "opencode/space-bunny-free",
+    "provider": "opencode"
+  },
+  "jobs": [
+    {
+      "id": "probe_am",
+      "at": "06:15",
+      "script": "ps_probe.ps1",
+      "label": "morning host probe",
+      "enabled": true,
+      "agent": "build",
+      "model": "opencode/space-bunny-free",
+      "provider": "opencode"
+    },
+    {
+      "id": "health_check",
+      "at": "09:30",
+      "script": "nexus_core.py",
+      "label": "system health pulse (nexus_core.py)",
+      "enabled": true,
+      "agent": "build",
+      "model": "opencode/space-bunny-free",
+      "provider": "opencode",
+      "note": "was infinity_system_health_dag.py, a DAG file, which no runner can execute: exit 127"
+    },
+    {
+      "id": "deploy_check",
+      "at": "12:00",
+      "script": "gs_pipeline.ps1",
+      "args": [
+        "-Mode",
+        "check",
+        "-Target",
+        "local"
+      ],
+      "label": "gs deploy preflight (read-only mode)",
+      "enabled": true,
+      "agent": "plan",
+      "model": "opencode/space-bunny-free",
+      "provider": "opencode"
+    },
+    {
+      "id": "inventory",
+      "at": "15:45",
+      "script": "file_inventory_checker.py",
+      "label": "project file inventory",
+      "enabled": false,
+      "agent": "explore",
+      "model": "opencode/space-bunny-free",
+      "provider": "opencode"
+    },
+    {
+      "id": "probe_pm",
+      "at": "18:30",
+      "script": "ps_probe.ps1",
+      "label": "evening host probe",
+      "enabled": true,
+      "agent": "build",
+      "model": "opencode/space-bunny-free",
+      "provider": "opencode"
+    },
+    {
+      "id": "nightly_summary",
+      "at": "22:45",
+      "script": "ps_probe.ps1",
+      "label": "nightly summary probe",
+      "enabled": true,
+      "agent": "summary",
+      "model": "opencode/space-bunny-free",
+      "provider": "opencode"
+    }
+  ]
+}

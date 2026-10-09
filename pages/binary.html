@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BINARY VIEWER — EUR-Lex Snapshot</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#89d185;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+#toolbar{background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+#toolbar .title{font-weight:700;letter-spacing:1px}
+#toolbar .title span{color:var(--accent2)}
+#toolbar .run{margin-left:auto}
+.btn{background:var(--accent);color:#fff;border:none;padding:6px 12px;font-size:13px;cursor:pointer;border-radius:3px;font-family:inherit;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--accent2)}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--dim)}
+.btn.ghost:hover{color:var(--text);border-color:var(--accent2)}
+.wrap{max-width:1000px;margin:18px auto;padding:0 16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px}
+.meta{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.meta .subj{color:var(--yellow);font-size:15px}
+.meta a{color:var(--accent2)}
+.stat{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.stat div{background:var(--side);border:1px solid var(--border);padding:8px 14px;border-radius:4px;font-size:12px}
+.stat b{color:var(--green);font-size:18px;display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.h{font-size:13px;padding:6px 0;border-bottom:1px dashed var(--border)}
+.h b{color:var(--accent2);margin-right:8px}
+.l{font-size:12px;padding:5px 0;border-bottom:1px dashed var(--border);display:flex;gap:8px;align-items:center;word-break:break-all}
+.l .host{background:var(--accent);color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.l a{color:var(--accent2);text-decoration:none}
+.l a:hover{text-decoration:underline}
+.l .t{color:var(--dim);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+.img{display:inline-block;background:var(--side);border:1px solid var(--border);border-radius:4px;padding:6px 10px;font-size:11px;margin:4px 4px 0 0;color:var(--dim)}
+#msg{display:none;padding:14px;text-align:center;color:var(--red);white-space:pre-wrap}
+#status{font-size:11px;color:var(--dim);margin-left:8px}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">BINARY <span>VIEWER</span> — uploaded snapshot</div>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn" data-i="book" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <span id="status">● …</span>
+  <div class="run" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn ghost" onclick="extractMeta()">Extract meta</button>
+    <button class="btn ghost" onclick="extractCode()">Extract code</button>
+    <a class="btn ghost" href="/eurlex/index.html" target="_blank" rel="noopener">Open snapshot</a>
+    <button class="btn" data-i="tree" onclick="load()">REFRESH</button>
+  </div>
+</div>
+<div id="msg" class="card"></div>
+<div class="wrap" id="wrap"></div>
+<script src="/sara-icons.js"></script>
+<script>
+(function(){try{document.querySelectorAll('[data-i]').forEach(b=>{const k=b.getAttribute('data-i');if(window.SI&&SI[k])b.innerHTML=SI[k]+' '+b.textContent.trim();});}catch(e){}})();
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q){ localStorage.setItem('binToken', q); localStorage.setItem('saraWebToken', q); }
+})();
+const TOKEN = localStorage.getItem('binToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){
+  if (!TOKEN) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+}
+async function get(url){
+  const r = await fetch(apiUrl(url), { headers: TOKEN ? { 'x-web-token': TOKEN } : {} });
+  const text = await r.text();
+  if(!r.ok){
+    let msg = r.status + ' ' + text.slice(0,160);
+    try{ const j = JSON.parse(text); if (j.error) msg = r.status + ' ' + j.error; }catch(e){}
+    throw new Error(msg);
+  }
+  try{ return JSON.parse(text); }catch(e){ throw new Error('bad JSON from ' + url); }
+}
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function setStatus(s, bad){
+  const el = document.getElementById('status');
+  el.textContent = (bad ? '○ ' : '● ') + s;
+  el.style.color = bad ? 'var(--red)' : 'var(--dim)';
+}
+function showError(err){
+  const msg = document.getElementById('msg');
+  msg.style.display = 'block';
+  msg.textContent = 'ERROR: ' + err;
+  document.getElementById('wrap').innerHTML = '';
+  setStatus(String(err).slice(0, 80), true);
+}
+async function load(){
+  const wrap = document.getElementById('wrap');
+  const msg = document.getElementById('msg');
+  wrap.innerHTML = '<div class="card">loading…</div>';
+  msg.style.display = 'none';
+  setStatus('loading /bin/data…');
+  try{
+    const d = await get('/bin/data');
+    if (!d || !d.ok) throw new Error((d && d.error) || 'bad response');
+    const p = d.page || null;
+    const headings = Array.isArray(d.headings) ? d.headings : [];
+    const links = Array.isArray(d.links) ? d.links : [];
+    const images = Array.isArray(d.images) ? d.images : [];
+    if (!p){
+      wrap.innerHTML = `
+        <div class="card">
+          <h2>No snapshot</h2>
+          <p style="color:var(--dim);font-size:13px;line-height:1.6">
+            ${esc(d.hint || 'ยังไม่มีข้อมูล binary.md / bin_* tables')}<br>
+            กด <b>Extract meta</b> เพื่อ parse uploads/binary.md แล้วโหลดใหม่
+          </p>
+        </div>`;
+      setStatus('empty snapshot', false);
+      return;
+    }
+    const hosts = {};
+    links.forEach(l => { const h = (l && l.host) || '(unknown)'; hosts[h] = (hosts[h]||0)+1; });
+    const hostHtml = Object.entries(hosts).slice(0,12).map(([h,n])=>'<span class="img">'+esc(h)+' ×'+n+'</span>').join('');
+    let hHtml = headings.map(h => '<div class="h"><b>H'+esc(h.level)+'</b>'+esc(h.text)+'</div>').join('') || '<div style="color:var(--dim);font-size:12px">none</div>';
+    let lHtml = links.slice(0,120).map(l => {
+      const host = (l && l.host) || '';
+      const url = (l && l.url) || '#';
+      const text = (l && l.text) || '';
+      return '<div class="l"><span class="host">'+esc(host)+'</span><a href="'+esc(url)+'" target="_blank" rel="noreferrer">'+esc(url)+'</a><span class="t">'+esc(text)+'</span></div>';
+    }).join('') || '<div style="color:var(--dim);font-size:12px">none</div>';
+    let iHtml = images.map(i =>'<span class="img">IMG '+esc((i && i.name) || i.id || '?')+'</span>').join('') || '<span class="img">none</span>';
+    wrap.innerHTML = `
+      <div class="tools">
+        <button class="btn ghost" onclick="extractMeta()">Extract meta</button>
+        <button class="btn ghost" onclick="extractCode()">Extract code</button>
+        <a class="btn ghost" href="/eurlex/index.html" target="_blank" rel="noopener">Open snapshot</a>
+        <button class="btn" onclick="load()">Refresh</button>
+      </div>
+      <div class="card">
+        <h2>Page info</h2>
+        <div class="meta">
+          <b>Subject</b><span class="subj">${esc(p.subject||'-')}</span>
+          <b>Source URL</b><span><a href="${esc(p.source_url||'#')}" target="_blank" rel="noreferrer">${esc(p.source_url||'-')}</a></span>
+          <b>Saved date</b><span>${esc(p.saved_date||'-')}</span>
+          <b>HTML size</b><span>${esc(p.html_len||0)} chars</span>
+        </div>
+        <div class="stat">
+          <div><b>${headings.length}</b>headings</div>
+          <div><b>${links.length}</b>links</div>
+          <div><b>${images.length}</b>images</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Headings (structure)</h2>${hHtml}
+      </div>
+      <div class="card">
+        <h2>Links — ${links.length} urls</h2>
+        <div style="margin-bottom:6px">${hostHtml}</div>${lHtml}
+      </div>
+      <div class="card">
+        <h2>Embedded images — ${images.length}</h2>${iHtml}
+      </div>`;
+    setStatus('ok · ' + links.length + ' links · ' + headings.length + ' headings');
+  }catch(e){
+    showError(e.message);
+  }
+}
+async function extractMeta(){
+  setStatus('extracting meta…');
+  try{
+    const d = await get('/bin/extract');
+    setStatus('extracted · ' + (d.links||0) + ' links');
+    await load();
+  }catch(e){ showError('extract: ' + e.message); }
+}
+async function extractCode(){
+  setStatus('extracting code…');
+  try{
+    const d = await get('/bin/extract-code');
+    setStatus('code files: ' + ((d.files||[]).length));
+    alert('Extract code OK\nfiles: ' + (d.files||[]).join(', '));
+  }catch(e){ showError('extract-code: ' + e.message); }
+}
+load();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.704Z  |  warped 2026-10-05T15:03:22.036Z (+00:00:00.332)  |  5.0x  |  saved 0.332s  |  real 00:00:00.083  |  modelled 00:00:00.415  |  timesession: saved by the session that wrote it -->

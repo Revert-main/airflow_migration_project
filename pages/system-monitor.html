@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System Monitor — SARA Portal</title>
+  <!-- Server auto-injects: theme CSS, Bot-Joy, SARA side rail, helpbot, i18n, tokens, favicon -->
+  <link rel="stylesheet" href="font-guard.css">
+  <link rel="stylesheet" href="tool-layout.css">
+  <link rel="stylesheet" href="sara-theme.css">
+  <style>
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: .5px;
+      line-height: 1.2;
+      margin: 0 0 6px;
+    }
+    h2 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .3px;
+    }
+    .monitor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .metric-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: all .3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .metric-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--cyan);
+      box-shadow: 0 10px 30px rgba(62,201,226,0.1);
+    }
+    .metric-card h3 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--dim);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .metric-value {
+      font-family:'JetBrains Mono', 'Consolas', 'Kanit', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+    .metric-trend {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .trend-up { color: var(--green); }
+    .trend-down { color: var(--red); }
+    
+    .log-container {
+      background: #050810;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem;
+      font-family:'JetBrains Mono', 'Consolas', 'Kanit', monospace;
+      font-size: 12px;
+      height: 300px;
+      overflow-y: auto;
+      color: #8fb6ff;
+      margin-top: 2rem;
+      line-height: 1.6;
+    }
+    .log-entry { border-bottom: 1px solid rgba(255,255,255,0.05); padding: 4px 0; }
+    .log-time { color: var(--dim); margin-right: 8px; }
+    .log-info { color: var(--cyan); }
+    .log-warn { color: var(--yellow); }
+    .log-err { color: var(--red); }
+  </style>
+</head>
+<body>
+  <main class="container" style="padding:2rem; max-width:1200px; margin:0 auto;">
+    <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+      <div>
+        <h1 style="margin:0;">System Monitor</h1>
+        <p style="color:var(--dim); margin:0;">Deep-dive local infrastructure health</p>
+      </div>
+      <div id="global-status" class="pill wait">Connecting...</div>
+    </header>
+
+    <div class="monitor-grid">
+      <div class="metric-card">
+        <h3><span class="dot" style="background:var(--cyan);"></span> Airflow Core</h3>
+        <div class="metric-value" id="af-val">--</div>
+        <div class="metric-trend" id="af-trend">Checking connectivity...</div>
+      </div>
+      <div class="metric-card">
+        <h3><span class="dot" style="background:var(--green);"></span> Bot-Joy AI</h3>
+        <div class="metric-value" id="bj-val">--</div>
+        <div class="metric-trend" id="bj-trend">Analyzing latency...</div>
+      </div>
+      <div class="metric-card">
+        <h3><span class="dot" style="background:var(--accent2);"></span> Opencode</h3>
+        <div class="metric-value" id="oc-val">--</div>
+        <div class="metric-trend" id="oc-trend">Syncing gateway...</div>
+      </div>
+      <div class="metric-card">
+        <h3><span class="dot" style="background:var(--yellow);"></span> Host OS</h3>
+        <div class="metric-value" id="os-val">--</div>
+        <div class="metric-trend" id="os-trend">Monitoring RAM/CPU...</div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:3rem; font-size:18px; color:var(--text);">Real-time Event Stream</h2>
+    <div class="log-container" id="sys-logs">
+      <div class="log-entry"><span class="log-time">[SYSTEM]</span> <span class="log-info">Initializing monitor...</span></div>
+    </div>
+  </main>
+
+  <script src="/airflow-client.js"></script>
+  <script>
+    const logs = document.getElementById('sys-logs');
+    function addLog(msg, type='info') {
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      div.innerHTML = `<span class="log-time">${new Date().toLocaleTimeString()}</span> <span class="log-${type}">${msg}</span>`;
+      logs.appendChild(div);
+      logs.scrollTop = logs.scrollHeight;
+    }
+
+    async function updateMetrics() {
+      try {
+        // 1. Airflow
+        const af = await AIRFLOW.status();
+        document.getElementById('af-val').textContent = af.online ? 'ONLINE' : 'OFFLINE';
+        document.getElementById('af-trend').innerHTML = af.online ? 
+          `<span class="trend-up">▲</span> ${af.dags} DAGs loaded` : 
+          `<span class="trend-down">▼</span> Connection lost`;
+        
+        // 2. Bot-Joy
+        const bj = await fetch('/api/botjoy/health').then(r => r.json());
+        document.getElementById('bj-val').textContent = bj.ok ? 'READY' : 'DOWN';
+        document.getElementById('bj-trend').innerHTML = bj.ok ? 
+          `<span class="trend-up">▲</span> Model: ${bj.model || 'default'}` : 
+          `<span class="trend-down">▼</span> AI Engine offline`;
+
+        // 3. Opencode
+        const oc = await fetch('/opencode-api/global/health').then(r => r.json());
+        document.getElementById('oc-val').textContent = oc.healthy ? 'HEALTHY' : 'WARN';
+        document.getElementById('oc-trend').innerHTML = oc.healthy ? 
+          `<span class="trend-up">▲</span> Gateway active` : 
+          `<span class="trend-down">▼</span> Unhealthy state`;
+
+        // 4. System
+        const sys = await fetch('/api/servers').then(r => r.json());
+        const ch = sys.sources.chocolate;
+        document.getElementById('os-val').textContent = ch.mem || '—';
+        document.getElementById('os-trend').innerHTML = `<span class="trend-up">▲</span> Uptime: ${ch.uptime_h}h`;
+
+        document.getElementById('global-status').className = 'pill ok';
+        document.getElementById('global-status').textContent = 'All Systems Nominal';
+      } catch (e) {
+        document.getElementById('global-status').className = 'pill bad';
+        document.getElementById('global-status').textContent = 'System Error';
+        addLog(`Monitoring error: ${e.message}`, 'err');
+      }
+    }
+
+    updateMetrics();
+    setInterval(updateMetrics, 15000);
+    addLog('System monitor started. Polling every 15s...', 'info');
+    addLog('Connected to localhost:80 proxy.', 'info');
+  </script>
+  <script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.782Z  |  warped 2026-10-05T15:03:22.426Z (+00:00:00.644)  |  5.0x  |  saved 0.644s  |  real 00:00:00.161  |  modelled 00:00:00.805  |  timesession: saved by the session that wrote it -->

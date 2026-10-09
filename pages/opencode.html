@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>opencode gateway — :whatisTHis-V.infinity</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green);background:transparent}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow);background:transparent}
+.btn.red:hover{color:var(--red);border-color:var(--red);background:transparent}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+.wrap{max-width:1000px;width:100%;margin:0 auto;padding:18px 16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side)}
+.card .body{padding:14px}
+.meta{display:grid;grid-template-columns:170px 1fr;gap:8px 12px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.sess{border:1px solid var(--border);border-radius:5px;margin-bottom:8px;background:var(--side)}
+.sess .top{display:flex;align-items:center;gap:8px;padding:9px 11px;flex-wrap:wrap}
+.sess .t{font-size:13px;color:var(--text);flex:1;min-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess .sub{font-size:11px;color:var(--dim);padding:0 11px 9px;display:flex;gap:14px;flex-wrap:wrap}
+.pill{font-size:10px;padding:2px 6px;border:1px solid var(--border);border-radius:10px;color:var(--dim)}
+.pill.m{color:var(--green);border-color:#2d4a3f}
+#empty{font-size:13px;color:var(--dim);padding:6px 2px}
+select{background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:3px 6px;font-size:11px;font-family:inherit;max-width:280px}
+select:focus{outline:none;border-color:var(--accent2)}
+#featPrompt{flex:1;min-height:46px;max-height:150px;resize:vertical;background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:12px;font-family:inherit;line-height:1.5}
+#featPrompt:focus{outline:none;border-color:var(--accent2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.tool{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:5px;padding:8px 10px;background:var(--side);font-size:12px}
+.tool b{color:var(--text);font-weight:600;font-size:12px}
+.tool em{color:var(--dim);font-style:normal;font-size:10px}
+.pin{color:var(--green);font-size:10px;border:1px solid #2d4a3f;border-radius:10px;padding:1px 6px}
+code{font-size:11px;color:var(--green)}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">opencode <span>:whatisTHis-V.infinity</span></div>
+  <button class="btn" onclick="location.href='/hub'">← hub</button>
+  <button class="btn" onclick="location.href='/opencode/chat'">chat</button>
+  <button class="btn green" onclick="newSession()">new session</button>
+  <button class="btn" onclick="refresh()">refresh</button>
+  <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+<div class="wrap">
+  <div class="card" id="featCard">
+    <h2>Pinned session <span class="pin">featured</span> <span class="dim" id="featSub" style="float:right;letter-spacing:0">…</span></h2>
+    <div class="body">
+      <div id="featMeta" class="meta">…</div>
+      <div class="row">
+        <button class="btn green" onclick="openFeatured()">open chat</button>
+        <button class="btn" onclick="loadFeat()">reload</button>
+        <button class="btn" onclick="loadFeatTodos()">todos</button>
+        <button class="btn" onclick="countMessages()">transcript</button>
+        <button class="btn warn" onclick="abortFeatured()">abort run</button>
+        <button class="btn" onclick="renameFeatured()">rename</button>
+        <button class="btn" onclick="copyFeatured()">copy id</button>
+        <button class="btn red" onclick="deleteFeatured()">delete</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <textarea id="featPrompt" placeholder="quick prompt → pinned session (Ctrl+Enter to send)" rows="2"></textarea>
+        <button class="btn green" onclick="sendPrompt()">send</button>
+      </div>
+      <div id="featMsgs" class="dim" style="font-size:12px;margin-top:10px">transcript — hit “transcript” to count</div>
+      <div id="featTodos" class="meta" style="margin-top:10px"><b>todos</b><span class="dim">—</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Gateway</h2>
+    <div class="body"><div id="health" class="meta">…</div></div>
+  </div>
+  <div class="card">
+    <h2>Sessions <span class="dim" id="count" style="float:right;letter-spacing:0">…</span></h2>
+    <div class="body">
+      <div id="list"><div id="empty">loading…</div></div>
+      <div class="row">
+        <button class="btn green" onclick="newSession()">+ new session</button>
+        <button class="btn" onclick="refresh()">reload</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Todos <span class="right"><select id="todoPick" onchange="loadTodos()"></select></span></h2>
+    <div class="body"><div id="todoList" class="meta">…</div></div>
+  </div>
+  <div class="card">
+    <h2>Tools <span class="dim" id="toolHint" style="float:right;letter-spacing:0">gateway allowlist</span></h2>
+    <div class="body">
+      <div class="grid" id="toolGrid">
+        <div class="tool"><b>health</b><em>GET /global/health</em></div>
+        <div class="tool"><b>auto-restart</b><em>probe every 60s</em></div>
+        <div class="tool"><b>new session</b><em>POST /session</em></div>
+        <div class="tool"><b>rename</b><em>PATCH /session/:id</em></div>
+        <div class="tool"><b>delete</b><em>DELETE /session/:id</em></div>
+        <div class="tool"><b>open chat</b><em>GET /session/:id/message</em></div>
+        <div class="tool"><b>prompt</b><em>POST /session/:id/prompt_async</em></div>
+        <div class="tool"><b>abort</b><em>POST /session/:id/abort</em></div>
+        <div class="tool"><b>todos (read)</b><em>GET /session/:id/todo</em></div>
+        <div class="tool"><b>forced model</b><em>opencode/space-bunny-free</em></div>
+        <div class="tool"><b>directory scope</b><em id="toolDir">C:/Users/User/airflow_migration_project</em></div>
+        <div class="tool"><b>blocked</b><em>/global/config · /file · dispose · todo write</em></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn green" onclick="checkHealth()">run health check</button>
+        <button class="btn" onclick="newSession()">+ new session</button>
+        <button class="btn" onclick="refresh()">reload sessions</button>
+        <button class="btn" onclick="location.href='/stack'">/stack</button>
+        <button class="btn" onclick="location.href='/tools'">/tools</button>
+        <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+      </div>
+      <div id="toolOut" class="dim" style="font-size:12px;margin-top:10px">idle</div>
+    </div>
+  </div>
+</div>
+<script src="/ide-icons.js"></script>
+<script>
+(function fillIcons(){ document.querySelectorAll('[data-i]').forEach(el => { const k = el.getAttribute('data-i'); if (window.ICO && ICO[k]) el.innerHTML = ICO[k] + el.innerHTML; }); })();
+const $ = id => document.getElementById(id);
+(function initToken(){ const q = new URLSearchParams(location.search).get('token'); if (q) localStorage.setItem('opencodeToken', q); })();
+const TOKEN = localStorage.getItem('opencodeToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('gsToken') || localStorage.getItem('modeChatToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){ if (!TOKEN) return p; return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN); }
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function when(ms){ try { const d = new Date(ms); return d.toLocaleString(); } catch(e){ return '-'; } }
+
+async function call(method, path, body){
+  const opt = { method, headers: {} };
+  if (body !== undefined){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  const r = await fetch(apiUrl(path), opt);
+  let data = null;
+  try { data = await r.json(); } catch(e) {}
+  if (r.status === 401) throw new Error('token required — open as /opencode?token=YOUR_TOKEN');
+  if (r.status === 403) throw new Error('proxy blocked: ' + ((data && data.path) || ''));
+  if (r.status === 502) throw new Error('opencode backend offline (auto-starting…)');
+  if (!r.ok) throw new Error((data && (data.error || data.message)) || ('HTTP ' + r.status));
+  return data;
+}
+
+/* ---- pinned session : :whatisTHis-V.infinity ---- */
+const FEATURED = { id: 'ses_f3797a6e8ffeaQVuAY7H470iI1', title: ':whatisTHis-V.infinity' };
+let featInfo = null;
+
+function toolOut(t, bad){ const el = $('toolOut'); if (!el) return; el.textContent = t; el.className = bad ? 'bad' : 'dim'; }
+
+async function loadFeat(){
+  try {
+    const info = await call('GET', '/opencode-api/session/' + FEATURED.id);
+    featInfo = info;
+    const t = info.tokens || {};
+    $('featSub').textContent = (info.slug ? info.slug + ' · ' : '') + 'updated ' + when(info.time && info.time.updated);
+    $('featSub').dataset.base = $('featSub').textContent;
+    $('featMeta').innerHTML = [
+      ['title', true, info.title || FEATURED.title],
+      ['session id', true, info.id],
+      ['directory', true, info.directory || '-'],
+      ['model', true, info.model ? (info.model.providerID + '/' + info.model.id) : '-'],
+      ['agent', true, info.agent || '-'],
+      ['version', true, info.version || '-'],
+      ['tokens', true, (t.input || 0) + ' in / ' + (t.output || 0) + ' out / cache ' + ((t.cache && t.cache.read) || 0)],
+      ['created', true, when(info.time && info.time.created)]
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + (r[1] ? 'ok' : 'bad') + '">' + esc(r[2]) + '</span>').join('');
+    return info;
+  } catch(e){
+    $('featMeta').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>';
+    return null;
+  }
+}
+
+async function loadFeatTodos(){
+  try {
+    const t = await call('GET', '/opencode-api/session/' + FEATURED.id + '/todo');
+    const arr = Array.isArray(t) ? t : ((t && t.todos) || []);
+    if (!arr.length){ $('featTodos').innerHTML = '<b>todos</b><span class="dim">none</span>'; return arr; }
+    const done = arr.filter(x => x.status === 'completed').length;
+    const rank = { completed: 'ok', in_progress: 'warn' };
+    $('featTodos').innerHTML = arr.map((x, i) =>
+      '<b>' + (i + 1) + '. ' + esc(x.priority || '') + '</b>' +
+      '<span class="' + (rank[x.status] || 'dim') + '">[' + esc(x.status) + '] ' + esc(x.content) + '</span>'
+    ).join('') +
+    '<b>progress</b><span class="' + (done === arr.length ? 'ok' : 'warn') + '">' + done + '/' + arr.length + ' completed</span>';
+    $('featSub').textContent = (done === arr.length ? 'todos ' + done + '/' + arr.length + ' done · ' : 'todos ' + done + '/' + arr.length + ' · ') + ($('featSub').dataset.base || '');
+    return arr;
+  } catch(e){
+    $('featTodos').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>';
+    return [];
+  }
+}
+
+async function countMessages(){
+  try {
+    toolOut('counting transcript…');
+    const hist = await call('GET', '/opencode-api/session/' + FEATURED.id + '/message?limit=10000');
+    const arr = Array.isArray(hist) ? hist : [];
+    const asst = arr.filter(m => m.info && m.info.role === 'assistant');
+    const done = asst.filter(m => m.info.time && m.info.time.completed);
+    const last = done[done.length - 1];
+    const txt = last ? (last.parts || []).filter(p => p.type === 'text').map(p => p.text).join(' ') : '';
+    $('featMsgs').innerHTML = '<b class="ok">' + arr.length + ' messages</b> · ' + asst.length + ' assistant · ' +
+      done.length + ' completed' + (asst.length > done.length ? ' · <span class="warn">' + (asst.length - done.length) + ' running</span>' : '') +
+      (txt ? '<br><span class="dim">last reply: ' + esc(txt.replace(/\s+/g, ' ').slice(0, 220)) + '…</span>' : '');
+    toolOut('transcript: ' + arr.length + ' messages');
+  } catch(e){ toolOut('transcript error: ' + e.message, true); }
+}
+
+function openFeatured(){ location.href = '/opencode/chat?ses=' + encodeURIComponent(FEATURED.id); }
+
+async function abortFeatured(){
+  try {
+    await call('POST', '/opencode-api/session/' + FEATURED.id + '/abort');
+    toolOut('abort sent → ' + FEATURED.id);
+    await countMessages();
+  } catch(e){ toolOut('abort failed: ' + e.message, true); }
+}
+
+async function renameFeatured(){
+  const cur = (featInfo && featInfo.title) || FEATURED.title;
+  const next = prompt('Rename pinned session', cur);
+  if (!next || next === cur) return;
+  try {
+    await call('PATCH', '/opencode-api/session/' + FEATURED.id, { title: next });
+    await refresh();
+  } catch(e){ alert(e.message); }
+}
+
+async function deleteFeatured(){
+  if (!confirm('DELETE pinned session ' + FEATURED.id + ' (' + FEATURED.title + ')?\nThis removes its whole transcript.')) return;
+  try {
+    await call('DELETE', '/opencode-api/session/' + FEATURED.id);
+    $('featCard').style.display = 'none';
+    toolOut('pinned session deleted');
+    await refresh();
+  } catch(e){ alert(e.message); }
+}
+
+async function copyFeatured(){
+  try { await navigator.clipboard.writeText(FEATURED.id); toolOut('copied ' + FEATURED.id); }
+  catch(e){ prompt('session id', FEATURED.id); }
+}
+
+async function sendPrompt(){
+  const box = $('featPrompt');
+  const text = (box.value || '').trim();
+  if (!text) return;
+  try {
+    toolOut('sending…');
+    await call('POST', '/opencode-api/session/' + FEATURED.id + '/prompt_async', { parts: [{ type: 'text', text: text }], model: { providerID: 'opencode', modelID: 'space-bunny-free' } });
+    box.value = '';
+    toolOut('prompt queued — open chat to watch it stream');
+    await countMessages();
+  } catch(e){ toolOut('send failed: ' + e.message, true); }
+}
+
+async function checkHealth(){
+  try {
+    toolOut('probing…');
+    const h = await call('GET', '/opencode-api/global/health');
+    renderHealth(h);
+    toolOut('health OK · v' + h.version + ' · upstream 127.0.0.1:4096');
+  } catch(e){ toolOut('health failed: ' + e.message, true); }
+}
+
+function withFeatured(list){
+  if (list.some(s => s.id === FEATURED.id)) return list;
+  const base = featInfo || { id: FEATURED.id, title: FEATURED.title, time: {} };
+  return [Object.assign({ pinned: true }, base, { title: (base && base.title) || FEATURED.title })].concat(list);
+}
+
+function renderHealth(h){
+  $('health').innerHTML = [
+    ['status', h.healthy ? true : false, h.healthy ? 'UP' : 'DOWN'],
+    ['version', true, h.version || '-'],
+    ['upstream', true, '127.0.0.1:4096'],
+    ['model', true, 'opencode/space-bunny-free'],
+    ['workspace', true, 'C:/Users/User/airflow_migration_project'],
+    ['proxy', true, '/opencode-api (allowlisted)']
+  ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + (r[1] ? 'ok' : 'bad') + '">' + esc(r[2]) + '</span>').join('');
+}
+
+function renderSessions(list){
+  list = withFeatured(list || []);
+  $('count').textContent = list.length + ' rows';
+  const pick = $('todoPick');
+  const keep = pick.value;
+  pick.innerHTML = list.map(s => '<option value="' + esc(s.id) + '">' + esc(s.title || s.slug || s.id) + '</option>').join('');
+  if (keep && list.some(s => s.id === keep)) pick.value = keep;
+  if (!list.length){ $('list').innerHTML = '<div id="empty">no sessions in this workspace — hit “new session”</div>'; loadTodos(); return; }
+  $('list').innerHTML = list.map(s => {
+    const tk = (s.tokens && (s.tokens.input || s.tokens.output)) ? ((s.tokens.input + s.tokens.output) + ' tok') : '0 tok';
+    const mdl = s.model && s.model.id ? (s.model.providerID + '/' + s.model.id) : 'default';
+    return '<div class="sess" data-id="' + esc(s.id) + '">' +
+      '<div class="top">' +
+        '<div class="t" title="' + esc(s.id) + '">' + esc(s.title || s.slug || s.id) + '</div>' +
+        (s.id === FEATURED.id ? '<span class="pin">pinned</span>' : '') +
+        '<span class="pill m">' + esc(mdl) + '</span>' +
+        '<button class="btn green" onclick="location.href=\'/opencode/chat?ses=' + encodeURIComponent(s.id) + '\'">open</button>' +
+        '<button class="btn" onclick="renameSession(this)">rename</button>' +
+        '<button class="btn red" onclick="deleteSession(this)">delete</button>' +
+      '</div>' +
+      '<div class="sub">' +
+        '<span>' + esc(s.id) + '</span>' +
+        '<span>updated ' + esc(when(s.time && s.time.updated)) + '</span>' +
+        '<span>' + esc(tk) + '</span>' +
+        '<span>' + esc(s.agent || 'build') + '</span>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+async function loadTodos(){
+  const sid = $('todoPick').value;
+  if (!sid){ $('todoList').innerHTML = '<b>session</b><span class="dim">none selected</span>'; return; }
+  try {
+    const t = await call('GET', '/opencode-api/session/' + sid + '/todo');
+    const arr = Array.isArray(t) ? t : ((t && t.todos) || []);
+    if (!arr.length){ $('todoList').innerHTML = '<b>todos</b><span class="dim">none for this session</span>'; return; }
+    const done = arr.filter(x => x.status === 'completed').length;
+    const rank = { completed: 'ok', in_progress: 'warn' };
+    $('todoList').innerHTML = arr.map((x, i) =>
+      '<b>' + (i + 1) + '. ' + esc(x.priority || '') + '</b>' +
+      '<span class="' + (rank[x.status] || 'dim') + '">[' + esc(x.status) + '] ' + esc(x.content) + '</span>'
+    ).join('') +
+    '<b>progress</b><span class="' + (done === arr.length ? 'ok' : 'warn') + '">' + done + '/' + arr.length + ' completed</span>';
+  } catch(e){
+    $('todoList').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>';
+  }
+}
+
+async function refresh(){
+  $('status').textContent = '● loading…';
+  try {
+    const h = await call('GET', '/opencode-api/global/health');
+    renderHealth(h);
+    await loadFeat();
+    const list = await call('GET', '/opencode-api/session?limit=50');
+    renderSessions(Array.isArray(list) ? list : []);
+    await Promise.all([loadTodos(), loadFeatTodos()]);
+    $('status').textContent = '● connected';
+  } catch(e){
+    $('status').textContent = '● error';
+    $('list').innerHTML = '<div id="empty" class="bad">' + esc(e.message) + '</div>';
+    $('health').innerHTML = '<b>status</b><span class="bad">' + esc(e.message) + '</span>';
+  }
+}
+
+async function newSession(){
+  try {
+    $('status').textContent = '● creating…';
+    const s = await call('POST', '/opencode-api/session', { title: 'chat ' + new Date().toISOString().slice(0,16).replace('T',' '), model: { providerID: 'opencode', modelID: 'space-bunny-free' } });
+    location.href = '/opencode/chat?ses=' + encodeURIComponent(s.id);
+  } catch(e){ alert(e.message); $('status').textContent = '● error'; }
+}
+
+async function renameSession(btn){
+  const box = btn.closest('.sess');
+  const id = box.getAttribute('data-id');
+  const cur = box.querySelector('.t').textContent;
+  const next = prompt('New session title', cur);
+  if (!next || next === cur) return;
+  try {
+    await call('PATCH', '/opencode-api/session/' + id, { title: next });
+    await refresh();
+  } catch(e){ alert(e.message); }
+}
+
+async function deleteSession(btn){
+  const box = btn.closest('.sess');
+  const id = box.getAttribute('data-id');
+  if (!confirm('Delete session ' + id + '?')) return;
+  try {
+    await call('DELETE', '/opencode-api/session/' + id);
+    await refresh();
+  } catch(e){ alert(e.message); }
+}
+
+$('featPrompt').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); sendPrompt(); }
+});
+refresh();
+setInterval(refresh, 45000);
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.768Z  |  warped 2026-10-05T15:03:22.356Z (+00:00:00.588)  |  5.0x  |  saved 0.588s  |  real 00:00:00.147  |  modelled 00:00:00.735  |  timesession: saved by the session that wrote it -->

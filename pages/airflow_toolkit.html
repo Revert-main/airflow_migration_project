@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airflow Toolkit (:8091) — SARA Portal</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--term:#1a1a1a;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--cyan:#29b8db;--purple:#c586c0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim);letter-spacing:.3px}
+#toolbar .mk{display:block;flex:none}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green)}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow)}
+.btn.cyan:hover{color:var(--cyan);border-color:var(--cyan)}
+.btn:disabled{opacity:.45;cursor:default}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;flex:1;align-content:start}
+.wrap .full{grid-column:1/-1}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .n{margin-left:auto;color:var(--yellow);font-weight:400;letter-spacing:0;font-size:11px}
+.card .body{padding:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+input[type=text]{background:var(--side);color:var(--text);border:1px solid var(--border);padding:6px 8px;font-size:12px;border-radius:3px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;flex:1;min-width:220px}
+.pill{display:inline-block;font-size:10px;padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.pill.pass{color:var(--green);border-color:rgba(78,201,176,.45);background:rgba(78,201,176,.08)}
+.pill.warn{color:var(--yellow);border-color:rgba(220,220,170,.4);background:rgba(220,220,170,.06)}
+.pill.fail{color:var(--red);border-color:rgba(244,135,113,.45);background:rgba(244,135,113,.07)}
+.pill.run{color:var(--cyan);border-color:rgba(41,184,219,.4);animation:pulse 1.2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.stat{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:10px;text-align:center}
+.stat .n{font-size:20px;font-weight:600;color:var(--green);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;line-height:1.2}
+.stat .n.bad{color:var(--red)}
+.stat .n.warn{color:var(--yellow)}
+.stat .n.cyan{color:var(--cyan)}
+.stat .l{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin-top:3px}
+pre.out{background:var(--term);border:1px solid var(--border);border-radius:4px;overflow:auto;max-height:320px;padding:10px 12px;font-size:11px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--dim)}
+pre.out .good{color:var(--green)}
+pre.out .bad{color:var(--red)}
+pre.out .warn{color:var(--yellow)}
+pre.out .head{color:var(--cyan)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top;word-break:break-word}
+th{color:var(--dim);font-weight:400;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+td.f{color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+td.bad{color:var(--red)}
+td.good{color:var(--green)}
+.meta{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:12px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.meta b{color:var(--dim);font-weight:400}
+.meta .ok{color:var(--green)}.meta .bad{color:var(--red)}
+.empty{padding:18px 12px;text-align:center;color:var(--dim);font-size:12px;line-height:1.55}
+.empty b{color:var(--green)}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:min(360px,90vw)}
+.toast{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:12px;min-width:180px;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:toastIn .22s ease;overflow-wrap:anywhere}
+.toast.ok{border-color:rgba(78,201,176,.45)}
+.toast.err{border-color:rgba(244,135,113,.45)}
+.toast.warn{border-color:rgba(220,220,170,.45)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:700px){.meta{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <img class="mk" src="sara-logo.svg" alt="" width="18" height="18">
+  <div class="title">SARA <span>airflow toolkit · :8091</span></div>
+  <button class="btn" onclick="location.href='/hub'">hub</button>
+  <button class="btn green" id="btnVer" onclick="runCmd('version')" title="airflow version">server</button>
+  <button class="btn warn" id="btnScan" onclick="runCmd('scan')" title="scan DAG sources for import errors">scan</button>
+  <button class="btn cyan" id="btnBag" onclick="runCmd('dagbag')" title="DagBag load test">dagbag</button>
+  <button class="btn" onclick="location.href='/airflow'" title="live Airflow UI">ui</button>
+  <button class="btn cyan" onclick="location.href='/airflow-board'" title="board">board</button>
+  <button class="btn" onclick="location.href='/guide'">docs</button>
+  <div id="status">● ready</div>
+</div>
+
+<div class="wrap">
+  <div class="card full">
+    <h2>Live status — API server :8091 <span class="n" id="liveWhen">—</span></h2>
+    <div class="body">
+      <div class="row" style="margin-bottom:6px">
+        <button class="btn green" onclick="loadLive()">reload</button>
+        <span class="pill" id="livePill">—</span>
+        <span style="font-size:11px;color:var(--dim);opacity:.75">ทุกค่าด้านล่างมาจาก <code>/airflow-api/*</code> บน port 80 → 127.0.0.1:8091 (WSL Airflow) — ตัวเดียวกับที่ Board/UI ใช้</span>
+      </div>
+      <div class="meta">
+        <b>version</b><span id="mVer">—</span>
+        <b>dags</b><span id="mDags">—</span>
+        <b>import errors</b><span id="mErrs">—</span>
+        <b>pools</b><span id="mPools">—</span>
+        <b>assets</b><span id="mAssets">—</span>
+      </div>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat"><div class="n" id="stLiveDags">—</div><div class="l">dags</div></div>
+        <div class="stat"><div class="n" id="stLiveErrs">—</div><div class="l">import err</div></div>
+        <div class="stat"><div class="n cyan" id="stLivePools">—</div><div class="l">pools</div></div>
+        <div class="stat"><div class="n cyan" id="stLiveAssets">—</div><div class="l">assets</div></div>
+      </div>
+      <div class="empty" style="margin-top:10px;padding:10px 12px;text-align:left;color:var(--yellow)">
+        <b style="color:var(--yellow)">ระวัง — Airflow 3 ตัวในเครื่องนี้ ตัวเลขจะไม่ตรงกัน</b><br>
+        <b style="color:var(--green)">8091</b> = WSL <code>.venvs/airflow-migration-331</code> — <b>ตัวจริง</b> port 80 proxy ชี้ที่นี่ · โหลด DAG จาก <code>/mnt/c/Users/User/airflow_migration_project/dags</code><br>
+        <b>8081</b> = Windows <code>airflow_migration_project\.venv</code> — AIRFLOW_HOME แยก, 0 DAGs, <b>อย่ายิงไปที่นี่</b> · ตัวที่ portal ใช้จริงคือ <b>8091</b> (WSL)<br>
+        <b style="color:var(--yellow)">E:\airflow_venv</b> = Windows-native 3.3.1 — ใช้<b>เฉพาะ</b>การ์ด static checks ด้านล่าง
+      </div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>Static checks — Windows helper <span class="n">E:\airflow_venv</span></h2>
+    <div class="body">
+      <div class="row" style="margin-bottom:6px">
+        <input type="text" id="dagsPath" spellcheck="false" placeholder="C:\...\dags">
+        <button class="btn green" onclick="runCmd('scan')">scan</button>
+        <button class="btn cyan" onclick="runCmd('dagbag')">dagbag</button>
+        <button class="btn" id="btnVer" onclick="runCmd('version')">version</button>
+        <span class="pill" id="verPill" style="display:none"></span>
+        <span class="pill" id="busyPill">idle</span>
+      </div>
+      <div class="meta">
+        <b>interpreter</b><span>E:\airflow_venv\Scripts\python.exe · airflow.exe <span class="bad">(คนละตัวกับ 8091)</span></span>
+        <b>scanner</b><span>E:\github_extract\airflow_migration_project\airflow_migration_scanner.py</span>
+        <b>dagbag</b><span>E:\github_extract\check_dagbag.py</span>
+        <b>endpoint</b><span>POST /api/airflow/run {cmd, path}</span>
+        <b>purpose</b><span>static source scan — ไม่แทนค่า live numbers ด้านบน</span>
+      </div>
+      <pre class="out" id="verOut" style="display:none;margin-top:10px"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Migration scanner — Airflow 2 to 3 <span class="pill" id="scanPill">—</span></h2>
+    <div class="body">
+      <div class="row">
+        <button class="btn warn" onclick="runCmd('scan')">scan</button>
+        <span class="pill" id="scanTime"></span>
+      </div>
+      <div id="scanStats" class="stats" style="margin-bottom:10px">
+        <div class="stat"><div class="n" id="stFiles">—</div><div class="l">files</div></div>
+        <div class="stat"><div class="n warn" id="stIssues">—</div><div class="l">issues</div></div>
+      </div>
+      <div id="scanOut"><div class="empty">not run yet</div></div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>DagBag load test <span class="pill" id="bagPill">—</span><span class="n" id="bagCount">—</span></h2>
+    <div class="body">
+      <div class="row">
+        <button class="btn cyan" onclick="runCmd('dagbag')">load dagbag</button>
+        <span class="pill" id="bagTime"></span>
+        <span style="font-size:11px;color:var(--dim);opacity:.75">import every DAG · 0 import errors = healthy</span>
+      </div>
+      <div id="bagStats" class="stats" style="margin-bottom:10px">
+        <div class="stat"><div class="n cyan" id="stDags">—</div><div class="l">dags</div></div>
+        <div class="stat"><div class="n" id="stErrs">—</div><div class="l">import errors</div></div>
+      </div>
+      <div id="bagTable"><div class="empty">not run yet</div></div>
+      <div id="bagXcheck" class="empty" style="padding:9px 12px;text-align:left">ยังไม่ได้รัน — จะเทียบกับค่า live จาก port 80 ให้อัตโนมัติ</div>
+      <pre class="out" id="bagRaw" style="display:none;margin-top:10px"></pre>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>Asset catalog <span class="pill" id="astPill">—</span><span class="n" id="astCount">—</span></h2>
+    <div class="body">
+      <div class="row">
+        <button class="btn cyan" onclick="loadAssets()">load assets</button>
+        <span class="pill" id="astTime"></span>
+        <span style="font-size:11px;color:var(--dim);opacity:.75">data assets from <code>/airflow-api/assets</code> with producers, consumers and scheduled DAGs</span>
+      </div>
+      <div id="astStats" class="stats" style="margin-bottom:10px">
+        <div class="stat"><div class="n cyan" id="stAssets">—</div><div class="l">assets</div></div>
+        <div class="stat"><div class="n" id="stGroups">—</div><div class="l">groups</div></div>
+        <div class="stat"><div class="n" id="stAstProds">—</div><div class="l">producers</div></div>
+        <div class="stat"><div class="n" id="stAstEvents">—</div><div class="l">asset events</div></div>
+      </div>
+      <div id="astTable"><div class="empty">not loaded yet</div></div>
+      <div id="astEvents" class="empty" style="padding:9px 12px;text-align:left">asset events feed will appear here</div>
+    </div>
+  </div>
+
+  <div class="card full" id="dagfiles">
+    <h2>DAG files <span class="pill" id="dfPill">—</span><span class="n" id="dfCount">—</span></h2>
+    <div class="body">
+      <div class="row">
+        <button class="btn cyan" onclick="dfList($('dfFolder').value)">refresh</button>
+        <button class="btn green" onclick="dfNew()">new file</button>
+        <button class="btn" onclick="dfZip()">export folder as zip</button>
+        <label class="btn" for="dfFile" style="cursor:pointer">upload files…</label>
+        <input type="file" id="dfFile" multiple style="display:none" onchange="dfUpload(this)">
+        <span class="pill" id="dfTime"></span>
+        <span style="font-size:11px;color:var(--dim);opacity:.75">any extension · written straight into <code>dags/</code> and <code>dags_retired/</code> on disk</span>
+      </div>
+      <div class="row">
+        <select id="dfFolder" class="pill" onchange="dfList(this.value)">
+          <option value="dags">dags/ (live)</option>
+          <option value="retired">dags_retired/ (retired)</option>
+          <option value="plugins">plugins/ (Airflow plugins)</option>
+        </select>
+        <span id="dfHint" style="font-size:11px;color:var(--dim)">import moves a file into the live folder so Airflow parses it; export downloads it as-is</span>
+      </div>
+      <div id="dfTable"><div class="empty">not loaded yet</div></div>
+      <div id="dfEdit" style="display:none;margin-top:12px">
+        <div class="row">
+          <b id="dfName" style="font-family:'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--cyan)">—</b>
+          <span class="pill" id="dfSize"></span>
+          <button class="btn green" id="dfSaveBtn" onclick="dfSave()">save</button>
+          <button class="btn" onclick="dfClose()">close</button>
+          <span id="dfNote" style="font-size:11px;color:var(--dim)"></span>
+        </div>
+        <textarea id="dfText" spellcheck="false" style="width:100%;height:340px;box-sizing:border-box;background:#0d1117;color:#d7e3f4;border:1px solid var(--border);border-radius:6px;padding:10px;font:12px/1.5 'JetBrains Mono', Consolas,'Kanit',monospace;resize:vertical"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card full" id="afplugins">
+    <h2>Airflow plugins <span class="pill" id="plPill">—</span><span class="n" id="plCount">—</span></h2>
+    <div class="body">
+      <div class="row">
+        <button class="btn cyan" onclick="plList()">refresh</button>
+        <button class="btn green" onclick="plTemplate()">new from template</button>
+        <label class="btn" for="plFile" style="cursor:pointer">upload from this PC…</label>
+        <input type="file" id="plFile" style="display:none" onchange="plUpload(this)">
+        <span class="pill" id="plTime"></span>
+        <span style="font-size:11px;color:var(--dim);opacity:.75">plugins folder is <code>C:\Users\User\airflow_migration_project\plugins</code> — drop <code>.py</code> in from Explorer and Airflow imports the same file</span>
+      </div>
+      <div class="row">
+        <input id="plUrl" placeholder="https://…/my_plugin.py  or  github.com/…/blob/…/my_plugin.py" style="flex:1;min-width:280px;background:#0d1117;color:#d7e3f4;border:1px solid var(--border);border-radius:6px;padding:6px 9px;font:12px 'JetBrains Mono', Consolas,'Kanit',monospace">
+        <button class="btn" onclick="plInstall()">install from URL</button>
+      </div>
+      <div id="plStatus"></div>
+      <div id="plLoaded" style="margin-top:10px"></div>
+      <div id="plErrors" style="margin-top:10px"></div>
+      <div id="plTable"><div class="empty">not loaded yet</div></div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>Related pages</h2>
+    <div class="body">
+      <div class="row" style="margin-bottom:0">
+        <a class="btn" href="/mixed">mixed all-in-one</a>
+        <a class="btn" href="/airflow">embedded UI</a>
+        <a class="btn" href="/airflow-board">airflow board</a>
+        <a class="btn" href="/airflow-client.js">client helper (js)</a>
+        <a class="btn" href="/guide">วิธีใช้งาน / guide</a>
+        <a class="btn" href="/runjs">JS runner</a>
+        <a class="btn" href="/apidb">api db</a>
+        <a class="btn" href="/tools">ops toolbox</a>
+        <a class="btn" href="/dev">dev console</a>
+        <a class="btn" href="/hub">hub</a>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script src="/ide-icons.js"></script>
+<script src="/airflow-client.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) { localStorage.setItem('saraWebToken', q); localStorage.setItem('hubToken', q); localStorage.setItem('airflowToken', q); }
+})();
+const TOKEN = localStorage.getItem('airflowToken') || localStorage.getItem('hubToken') || localStorage.getItem('saraWebToken') || window.__SARA_TOKEN__ || '';
+
+function apiUrl(p){
+  if (!TOKEN) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+}
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg, kind){
+  const d = document.createElement('div');
+  d.className = 'toast ' + (kind || '');
+  d.textContent = msg;
+  $('toasts').appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; setTimeout(() => d.remove(), 320); }, 3400);
+}
+
+(function initPath(){
+  const saved = localStorage.getItem('airflowDagsPath') || 'C:\\Users\\User\\airflow_migration_project\\dags';
+  $('dagsPath').value = saved;
+  $('dagsPath').addEventListener('change', () => localStorage.setItem('airflowDagsPath', $('dagsPath').value.trim()));
+})();
+
+const PILL = { version: 'verPill', scan: 'scanPill', dagbag: 'bagPill' };
+const BTN = { version: 'btnVer', scan: 'btnScan', dagbag: 'btnBag' };
+let busy = false;
+
+async function runCmd(cmd){
+  if (busy) { toast('busy — one command at a time', 'warn'); return; }
+  busy = true;
+  const pathVal = $('dagsPath').value.trim();
+  localStorage.setItem('airflowDagsPath', pathVal);
+  const pill = $(PILL[cmd]);
+  if (pill) { pill.textContent = 'running…'; pill.className = 'pill run'; }
+  const btn = $(BTN[cmd]); if (btn) btn.disabled = true;
+  $('busyPill').textContent = 'running ' + cmd; $('busyPill').className = 'pill run';
+  $('status').textContent = '● ' + cmd + '…';
+  try{
+    const r = await fetch(apiUrl('/api/airflow/run'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cmd, path: pathVal })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    render(cmd, j);
+    if (pill) {
+      pill.textContent = j.ok ? 'OK' : (j.timed_out ? 'TIMEOUT' : 'EXIT ' + j.exit);
+      pill.className = 'pill ' + (j.ok ? 'pass' : 'warn');
+    }
+    $('status').textContent = '● ' + cmd + ' done · ' + j.ms + 'ms';
+    toast(cmd + ' ' + (j.ok ? 'OK' : 'exit ' + j.exit) + ' · ' + j.ms + 'ms', j.ok ? 'ok' : 'warn');
+  }catch(e){
+    if (pill) { pill.textContent = 'ERROR'; pill.className = 'pill fail'; }
+    $('status').textContent = '● error';
+    toast(e.message, 'err');
+    const box = cmd === 'version' ? null : cmd === 'scan' ? 'scanOut' : 'bagTable';
+    if (box && $(box)) $(box).innerHTML = '<div class="empty" style="color:var(--red)">' + esc(e.message) + '</div>';
+  }finally{
+    busy = false;
+    if (btn) btn.disabled = false;
+    $('busyPill').textContent = 'idle'; $('busyPill').className = 'pill';
+  }
+}
+
+function render(cmd, j){
+  if (cmd === 'version') renderVersion(j);
+  else if (cmd === 'scan') renderScan(j);
+  else renderDagbag(j);
+}
+
+function renderVersion(j){
+  const v = (j.parsed && j.parsed.version) || null;
+  const raw = $('verOut');
+  raw.style.display = 'block';
+  raw.textContent = (v ? 'E:\\airflow_venv airflow ' + v : '') + '\n\n' + (j.out || '(empty)');
+}
+
+function renderScan(j){
+  const p = j.parsed || {};
+  $('scanTime').textContent = j.ms + 'ms';
+  $('stFiles').textContent = p.files != null ? p.files : '—';
+  $('stIssues').textContent = p.issues != null ? p.issues : '—';
+  $('stIssues').className = 'n ' + (p.issues ? 'warn' : '');
+  const findings = p.findings || [];
+  if (!findings.length){
+    $('scanOut').innerHTML = '<div class="empty"><b>clean — 0 issues</b><br>' + esc((j.out || '').split('\n').pop() || '') + '</div>';
+    return;
+  }
+  $('scanOut').innerHTML = '<div style="overflow:auto;max-height:260px"><table><thead><tr><th>finding</th></tr></thead><tbody>' +
+    findings.map(f => '<tr><td class="bad">' + esc(f) + '</td></tr>').join('') +
+    '</tbody></table></div>';
+}
+
+function renderDagbag(j){
+  const p = j.parsed || {};
+  $('bagTime').textContent = j.ms + 'ms';
+  $('bagCount').textContent = p.dag_count != null ? p.dag_count + ' dags' : '—';
+  $('stDags').textContent = p.dag_count != null ? p.dag_count : '—';
+  $('stErrs').textContent = p.import_errors != null ? p.import_errors : '—';
+  $('stErrs').className = 'n ' + (p.import_errors ? 'bad' : '');
+  const dags = p.dags || [];
+  const errs = p.errs || [];
+  let html = '';
+  if (dags.length || errs.length){
+    html += '<div style="overflow:auto;max-height:300px"><table><thead><tr><th>dag / error</th></tr></thead><tbody>' +
+      dags.map(d => '<tr><td class="good">DAG ' + esc(d) + '</td></tr>').join('') +
+      errs.map(e => '<tr><td class="bad">ERR ' + esc(e) + '</td></tr>').join('') +
+      '</tbody></table></div>';
+  } else {
+    html = '<div class="empty">' + (j.ok ? 'loaded' : 'no parseable output') + '</div>';
+  }
+  $('bagTable').innerHTML = html;
+  const raw = $('bagRaw');
+  raw.style.display = 'block';
+  raw.textContent = j.out || '';
+  BAG = p;
+  updateXcheck();
+}
+
+/* ---- live numbers, read from port 80 -> /airflow-api -> 127.0.0.1:8091 ---- */
+let LIVE = null, BAG = null;
+
+function setLive(id, val, cls){
+  const el = $(id); if (!el) return;
+  el.textContent = val;
+  if (cls !== undefined) el.className = 'n ' + cls;
+}
+
+async function loadLive(){
+  const lp = $('livePill');
+  if (!window.AIRFLOW) { lp.textContent = 'client missing'; lp.className = 'pill fail'; return; }
+  lp.textContent = 'loading…'; lp.className = 'pill run';
+  try{
+    const [ver, dags, errs, pools, asts] = await Promise.all([
+      AIRFLOW.get('version').catch(function(){ return null; }),
+      AIRFLOW.get('dags?limit=1'),
+      AIRFLOW.get('importErrors').catch(function(){ return null; }),
+      AIRFLOW.get('pools').catch(function(){ return null; }),
+      AIRFLOW.get('assets?limit=1').catch(function(){ return null; })
+    ]);
+    const nDags  = dags  && dags.total_entries  != null ? dags.total_entries  : 0;
+    const nErrs  = errs  ? (errs.total_entries != null ? errs.total_entries : (errs.import_errors || []).length) : 0;
+    const nPools = pools && pools.total_entries != null ? pools.total_entries : 0;
+    const nAst   = asts  ? (asts.total_entries  != null ? asts.total_entries  : (asts.assets || []).length) : 0;
+    LIVE = { version: (ver && ver.version) || '—', dags: nDags, errors: nErrs, pools: nPools, assets: nAst };
+    $('mVer').innerHTML = '<span class="ok">' + esc(LIVE.version) + '</span>' +
+      (LIVE.version === '3.3.1' ? '' : ' <span class="bad">≠ 3.3.1</span>');
+    $('mDags').textContent = nDags + (nDags > 20 ? '  (bundled examples included - load_examples=True)' : '');
+    $('mErrs').innerHTML = nErrs ? '<span class="bad">' + nErrs + '</span>' : '<span class="ok">0 — healthy</span>';
+    $('mPools').textContent = nPools;
+    $('mAssets').textContent = nAst;
+    setLive('stLiveDags', nDags);
+    setLive('stLiveErrs', nErrs, nErrs ? 'bad' : '');
+    setLive('stLivePools', nPools, 'cyan');
+    setLive('stLiveAssets', nAst, 'cyan');
+    $('liveWhen').textContent = 'updated ' + new Date().toLocaleTimeString();
+    lp.textContent = 'online · :80 → 8091';
+    lp.className = 'pill pass';
+    updateXcheck();
+  }catch(e){
+    lp.textContent = 'offline — ' + e.message;
+    lp.className = 'pill fail';
+  }
+}
+
+function updateXcheck(){
+  const el = $('bagXcheck');
+  if (!el || !LIVE) return;
+  if (!BAG){
+    el.innerHTML = 'live จาก :80 = <b>' + esc(LIVE.version) + '</b> · ' + LIVE.dags +
+      ' dags · ' + LIVE.errors + ' import errors — กด <b>load dagbag</b> เพื่อเทียบ';
+    return;
+  }
+  const ld = BAG.dag_count, le = BAG.import_errors;
+  const cmp = (ld == null || le == null) ? '' :
+    (ld === LIVE.dags && le === LIVE.errors)
+      ? ' — <span class="ok">ตรงกัน</span>'
+      : ' — <span class="bad">ต่างกัน: local นับเฉพาะ DAG ที่ import สำเร็จ ส่วน live นับรวม examples (load_examples=True)</span>';
+  el.innerHTML = 'local (E:\\airflow_venv) <b>' + (ld == null ? '—' : ld) + ' dags / ' + (le == null ? '—' : le) + ' err</b>' +
+    ' · live (:80) <b>' + LIVE.dags + ' dags / ' + LIVE.errors + ' err</b>' + cmp;
+}
+
+/* ---- asset catalog: /airflow-api/assets + /assets/events ---- */
+let ASSETS = null;
+
+function listCell(arr, cls){
+  if (!arr || !arr.length) return '<td class="dim">—</td>';
+  const shown = arr.slice(0, 3).map(v => '<span class="' + (cls || '') + '">' + esc(v) + '</span>').join('<br>');
+  const more = arr.length > 3 ? '<br><span class="dim">+' + (arr.length - 3) + ' more</span>' : '';
+  return '<td>' + shown + more + '</td>';
+}
+
+function renderAssets(list, total, events, evTotal, ms){
+  $('astTime').textContent = Math.round(ms) + 'ms';
+  $('astCount').textContent = total + ' assets';
+  const groups = {};
+  let prods = 0;
+  list.forEach(a => {
+    const g = a.group || 'asset';
+    groups[g] = (groups[g] || 0) + 1;
+    prods += (a.producers || []).length;
+  });
+  $('stAssets').textContent = total;
+  $('stGroups').textContent = Object.keys(groups).length;
+  $('stAstProds').textContent = prods;
+  $('stAstEvents').textContent = evTotal;
+  if (!list.length){
+    $('astTable').innerHTML = '<div class="empty">no assets registered</div>';
+    $('astEvents').textContent = 'no asset events yet';
+    return;
+  }
+  let html = '<div style="overflow:auto;max-height:340px"><table><thead><tr>' +
+    '<th>asset</th><th>group</th><th>producers</th><th>consuming tasks</th><th>scheduled dags</th><th>last event</th>' +
+    '</tr></thead><tbody>';
+  list.forEach(a => {
+    html += '<tr>' +
+      '<td class="good">' + esc(a.name || a.uri || ('#' + a.id)) + '</td>' +
+      '<td>' + esc(a.group || 'asset') + '</td>' +
+      listCell(a.producers, 'good') +
+      listCell(a.consumers, 'warn') +
+      listCell(a.scheduled_dags) +
+      '<td class="dim">' + esc(a.last_event || 'never') + '</td>' +
+      '</tr>';
+  });
+  html += '</tbody></table></div>';
+  $('astTable').innerHTML = html;
+
+  if (!events.length){
+    $('astEvents').textContent = '0 asset events yet — producers have not fired since the last reset';
+    return;
+  }
+  let ev = '<div style="overflow:auto;max-height:180px"><table><thead><tr>' +
+    '<th>when</th><th>asset id</th><th>source</th></tr></thead><tbody>';
+  events.slice(0, 50).forEach(e => {
+    ev += '<tr><td class="dim">' + esc(e.timestamp || '—') + '</td>' +
+      '<td class="good">' + esc(e.asset_id || '—') + '</td>' +
+      '<td>' + esc([e.source_dag_id, e.source_task_id, e.source_run_id].filter(Boolean).join(' / ') || '—') + '</td></tr>';
+  });
+  ev += '</tbody></table></div>';
+  $('astEvents').innerHTML = ev;
+}
+
+async function loadAssets(){
+  const t0 = performance.now();
+  const pill = $('astPill');
+  pill.textContent = 'loading…'; pill.className = 'pill run';
+  try{
+    const [aRes, eRes] = await Promise.all([
+      AIRFLOW.get('assets?limit=100'),
+      AIRFLOW.get('assets/events?limit=100').catch(function(){ return null; })
+    ]);
+    const list = (aRes && aRes.assets) || [];
+    const total = (aRes && aRes.total_entries) != null ? aRes.total_entries : list.length;
+    const events = (eRes && eRes.asset_events) || [];
+    const evTotal = (eRes && eRes.total_entries) != null ? eRes.total_entries : events.length;
+    ASSETS = list;
+    renderAssets(list, total, events, evTotal, performance.now() - t0);
+    pill.textContent = 'OK'; pill.className = 'pill pass';
+  }catch(e){
+    pill.textContent = 'ERROR'; pill.className = 'pill fail';
+    $('astTable').innerHTML = '<div class="empty" style="color:var(--red)">' + esc(e.message) + '</div>';
+  }
+}
+
+let dfFolder = 'dags';
+let dfCurrent = null;
+
+function dfSizeFmt(n) {
+  if (n == null) return '—';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
+}
+
+async function dfList(folder) {
+  dfFolder = folder || 'dags';
+  $('dfFolder').value = dfFolder;
+  const pill = $('dfPill');
+  pill.textContent = 'loading'; pill.className = 'pill run';
+  try {
+    const r = await fetch(apiUrl('/api/dagfiles?folder=' + encodeURIComponent(dfFolder)));
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    dfPaint(j.files || []);
+    pill.textContent = 'OK'; pill.className = 'pill pass';
+    $('dfCount').textContent = (j.total || 0) + ' files';
+    $('dfTime').textContent = new Date().toLocaleTimeString();
+  } catch (e) {
+    pill.textContent = 'ERROR'; pill.className = 'pill fail';
+    $('dfTable').innerHTML = '<div class="empty" style="color:var(--red)">' + esc(e.message) + '</div>';
+  }
+}
+
+function dfPaint(files) {
+  if (!files.length) { $('dfTable').innerHTML = '<div class="empty">this folder is empty</div>'; return; }
+  const other = dfFolder === 'dags' ? 'retired' : 'dags';
+  const verb = dfFolder === 'dags' ? 'retire' : 'import';
+  let h = '<table><thead><tr><th>file</th><th>ext</th><th>size</th><th>modified</th><th></th></tr></thead><tbody>';
+  files.forEach(f => {
+    const n = encodeURIComponent(f.name);
+    const dl = apiUrl('/api/dagfiles/download?folder=' + dfFolder + '&name=' + encodeURIComponent(f.name));
+    h += '<tr><td style="font-family:\'JetBrains Mono\', Consolas,\'Kanit\',monospace">' + esc(f.name) + '</td>' +
+      '<td>' + esc(f.ext || '—') + '</td>' +
+      '<td>' + dfSizeFmt(f.size) + '</td>' +
+      '<td>' + new Date(f.mtime).toLocaleString() + '</td>' +
+      '<td style="white-space:nowrap">' +
+      '<button class="btn cyan" onclick="dfOpen(\'' + n + '\')">open</button> ' +
+      '<a class="btn" href="' + dl + '">download</a> ' +
+      '<button class="btn" onclick="dfMove(\'' + n + '\',\'' + other + '\')">' + verb + '</button> ' +
+      '<button class="btn warn" onclick="dfDel(\'' + n + '\')">delete</button>' +
+      '</td></tr>';
+  });
+  $('dfTable').innerHTML = h + '</tbody></table>';
+}
+
+async function dfOpen(encName) {
+  const name = decodeURIComponent(encName);
+  try {
+    const r = await fetch(apiUrl('/api/dagfiles/read?folder=' + dfFolder + '&name=' + encodeURIComponent(name)));
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    dfCurrent = { folder: dfFolder, name: name };
+    $('dfEdit').style.display = 'block';
+    $('dfName').textContent = dfFolder + '/' + name;
+    $('dfSize').textContent = dfSizeFmt(j.size);
+    $('dfText').value = j.content == null ? '' : j.content;
+    $('dfText').disabled = !j.text;
+    $('dfSaveBtn').disabled = !j.text;
+    $('dfNote').textContent = j.text ? 'text file — edit and save' : 'binary file — download it instead';
+    $('dfText').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (e) { toast(e.message, 'warn'); }
+}
+
+async function dfSave() {
+  if (!dfCurrent) return;
+  try {
+    const r = await fetch(apiUrl('/api/dagfiles/save'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ folder: dfCurrent.folder, name: dfCurrent.name, content: $('dfText').value })
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    $('dfSize').textContent = dfSizeFmt(j.size);
+    toast('saved ' + dfCurrent.name, 'ok');
+    dfList(dfCurrent.folder);
+  } catch (e) { toast(e.message, 'warn'); }
+}
+
+function dfClose() { dfCurrent = null; $('dfEdit').style.display = 'none'; }
+
+async function dfMove(encName, to) {
+  const name = decodeURIComponent(encName);
+  try {
+    const r = await fetch(apiUrl('/api/dagfiles/move'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: dfFolder, to: to, name: name })
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    toast((to === 'dags' ? 'imported ' : 'retired ') + name, 'ok');
+    dfClose();
+    dfList(dfFolder);
+  } catch (e) { toast(e.message, 'warn'); }
+}
+
+async function dfDel(encName) {
+  const name = decodeURIComponent(encName);
+  if (!confirm('delete ' + dfFolder + '/' + name + ' ?')) return;
+  try {
+    const r = await fetch(apiUrl('/api/dagfiles?folder=' + dfFolder + '&name=' + encodeURIComponent(name)), { method: 'DELETE' });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    toast('deleted ' + name, 'ok');
+    dfClose();
+    dfList(dfFolder);
+  } catch (e) { toast(e.message, 'warn'); }
+}
+
+async function dfUpload(input) {
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
+  let done = 0;
+  for (const f of files) {
+    try {
+      const buf = await f.arrayBuffer();
+      const r = await fetch(apiUrl('/api/dagfiles/upload?folder=' + dfFolder + '&name=' + encodeURIComponent(f.name)), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/octet-stream' },
+        body: buf
+      });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+      done++;
+    } catch (e) { toast(f.name + ': ' + e.message, 'warn'); }
+  }
+  input.value = '';
+  if (done) { toast('uploaded ' + done + ' file(s)', 'ok'); dfList(dfFolder); }
+}
+
+function dfNew() {
+  const name = prompt('file name (any extension)', 'new_dag.py');
+  if (!name) return;
+  fetch(apiUrl('/api/dagfiles/save'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ folder: dfFolder, name: name, content: '' })
+  }).then(r => r.json()).then(j => {
+    if (!j.ok) throw new Error(j.error || 'save failed');
+    dfList(dfFolder);
+    dfOpen(encodeURIComponent(name));
+  }).catch(e => toast(e.message, 'warn'));
+}
+
+function dfZip() {
+  location.href = apiUrl('/api/dagfiles/zip?folder=' + dfFolder);
+}
+
+/* ================= AIRFLOW PLUGINS ================= */
+function plNote(msg, kind) {
+  $('plStatus').innerHTML = msg
+    ? '<div style="font-size:11.5px;color:' + (kind === 'bad' ? 'var(--red)' : kind === 'ok' ? 'var(--green)' : 'var(--dim)') + ';white-space:pre-wrap">' + esc(msg) + '</div>'
+    : '';
+}
+
+async function plList() {
+  const pill = $('plPill');
+  pill.textContent = 'loading'; pill.className = 'pill run';
+  try {
+    const r = await fetch(apiUrl('/api/airflow/plugins'));
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+
+    $('plCount').textContent = (j.total || 0) + ' file(s) · ' + (j.loaded_count || 0) + ' loaded · ' + (j.import_error_count || 0) + ' error(s)';
+    $('plTime').textContent = new Date().toLocaleTimeString();
+    if (j.import_error_count) { pill.textContent = 'ERRORS'; pill.className = 'pill fail'; }
+    else if (j.api_reachable) { pill.textContent = 'OK'; pill.className = 'pill pass'; }
+    else { pill.textContent = 'api offline'; pill.className = 'pill fail'; }
+
+    $('plLoaded').innerHTML = (j.loaded && j.loaded.length)
+      ? '<div style="font-size:11px;color:var(--dim);margin-bottom:4px">loaded by Airflow right now:</div>' +
+        '<div class="row" style="gap:6px">' + j.loaded.map(p =>
+          '<span class="pill" style="border-color:var(--green);color:var(--green)">' + esc(p.name) + '</span>').join('') + '</div>'
+      : '<div style="font-size:11px;color:var(--dim)">Airflow has not registered any plugin yet — it picks up the folder on its next parse.</div>';
+
+    $('plErrors').innerHTML = (j.import_errors && j.import_errors.length)
+      ? '<div style="font-size:11px;color:var(--red);margin-bottom:4px">plugin import errors:</div>' +
+        j.import_errors.map(e => '<div style="font-size:11px;color:var(--red);border:1px solid var(--red);border-radius:6px;padding:8px;margin-bottom:6px">' +
+          '<b>' + esc(e.filename) + '</b><pre style="margin:6px 0 0;white-space:pre-wrap;font:11px \'JetBrains Mono\', Consolas,\'Kanit\',monospace;color:#f48771">' + esc(e.stack_trace) + '</pre></div>').join('')
+      : '';
+
+    plPaint(j.files || []);
+  } catch (e) {
+    pill.textContent = 'ERROR'; pill.className = 'pill fail';
+    $('plTable').innerHTML = '<div class="empty" style="color:var(--red)">' + esc(e.message) + '</div>';
+  }
+}
+
+function plPaint(files) {
+  if (!files.length) { $('plTable').innerHTML = '<div class="empty">no plugin files yet — use “new from template” or install from a URL</div>'; return; }
+  $('plTable').innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
+    '<tr style="color:var(--dim);text-align:left;border-bottom:1px solid var(--border)">' +
+    '<th style="padding:6px">file</th><th style="padding:6px">size</th><th style="padding:6px">modified</th><th style="padding:6px">actions</th></tr>' +
+    files.map(f => '<tr style="border-bottom:1px solid rgba(255,255,255,.05)">' +
+      '<td style="padding:6px;font-family:\'JetBrains Mono\', Consolas,\'Kanit\',monospace;color:var(--cyan)">' + esc(f.name) + '</td>' +
+      '<td style="padding:6px;color:var(--dim)">' + (f.size || 0) + 'b</td>' +
+      '<td style="padding:6px;color:var(--dim)">' + new Date(f.mtime).toLocaleString() + '</td>' +
+      '<td style="padding:6px">' +
+        '<button class="btn" onclick="plEdit(\'' + esc(f.name) + '\')">edit</button> ' +
+        '<button class="btn cyan" onclick="plCheck(\'' + esc(f.name) + '\')">check</button> ' +
+        '<a class="btn" href="' + apiUrl('/api/dagfiles/download?folder=plugins&name=' + encodeURIComponent(f.name)) + '">download</a> ' +
+        '<button class="btn" style="color:var(--red)" onclick="plDelete(\'' + esc(f.name) + '\')">delete</button>' +
+      '</td></tr>').join('') + '</table>';
+}
+
+async function plInstall() {
+  const url = ($('plUrl').value || '').trim();
+  if (!url) { plNote('paste a URL first', 'bad'); return; }
+  plNote('fetching ' + url + ' …');
+  try {
+    const r = await fetch(apiUrl('/api/airflow/plugins/install'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: url })
+    });
+    const j = await r.json();
+    if (!j.ok) { plNote('failed: ' + (j.error || ('HTTP ' + r.status)), 'bad'); toast('install failed', 'err'); return; }
+    const c = j.check || {};
+    plNote('installed ' + j.name + ' (' + j.bytes + ' bytes)\nsyntax: ' + (c.ok ? 'OK' : 'ERROR\n' + c.detail), c.ok ? 'ok' : 'bad');
+    $('plUrl').value = '';
+    toast(c.ok ? 'installed ' + j.name : 'installed ' + j.name + ' but syntax error', c.ok ? 'ok' : 'err');
+    plList();
+  } catch (e) { plNote('failed: ' + e.message, 'bad'); }
+}
+
+async function plUpload(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  plNote('uploading ' + f.name + ' …');
+  try {
+    const r = await fetch(apiUrl('/api/airflow/plugins/upload?name=' + encodeURIComponent(f.name)), {
+      method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: f
+    });
+    const j = await r.json();
+    if (!j.ok) { plNote('failed: ' + (j.error || ('HTTP ' + r.status)), 'bad'); return; }
+    const c = j.check || {};
+    plNote('uploaded ' + j.name + ' (' + j.size + ' bytes)\nsyntax: ' + (c.ok ? 'OK' : 'ERROR\n' + c.detail), c.ok ? 'ok' : 'bad');
+    toast('uploaded ' + j.name, 'ok');
+    input.value = '';
+    plList();
+  } catch (e) { plNote('failed: ' + e.message, 'bad'); }
+}
+
+async function plTemplate() {
+  try {
+    const r = await fetch(apiUrl('/api/airflow/plugins/template'));
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    let name = j.name;
+    while (await plExists(name)) name = name.replace(/\.py$/, '') + '_2.py';
+    const sr = await fetch(apiUrl('/api/airflow/plugins/save'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name, content: j.content })
+    });
+    const sj = await sr.json();
+    if (!sj.ok) { plNote('failed: ' + sj.error, 'bad'); return; }
+    toast('created ' + sj.name, 'ok');
+    plList();
+    setTimeout(() => plEdit(sj.name), 400);
+  } catch (e) { plNote('failed: ' + e.message, 'bad'); }
+}
+
+async function plExists(name) {
+  try {
+    const r = await fetch(apiUrl('/api/dagfiles/read?folder=plugins&name=' + encodeURIComponent(name)));
+    return r.ok;
+  } catch (e) { return false; }
+}
+
+/* dfOpen() reads the module-level dfFolder, so point it at plugins/ first and
+   refresh the file table afterwards so the two cards stay in sync. */
+async function plEdit(name) {
+  dfFolder = 'plugins';
+  $('dfFolder').value = 'plugins';
+  await dfOpen(encodeURIComponent(name));
+  dfList('plugins');
+}
+
+async function plCheck(name) {
+  plNote('checking ' + name + ' …');
+  try {
+    const r = await fetch(apiUrl('/api/airflow/plugins/check'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name })
+    });
+    const j = await r.json();
+    if (!j.ok) { plNote('check failed: ' + j.error, 'bad'); return; }
+    plNote(name + ' — ' + (j.detail || (j.ok ? 'OK' : 'ERROR')), j.ok ? 'ok' : 'bad');
+  } catch (e) { plNote('check failed: ' + e.message, 'bad'); }
+}
+
+async function plDelete(name) {
+  if (!confirm('delete plugin ' + name + '?')) return;
+  try {
+    const r = await fetch(apiUrl('/api/dagfiles?folder=plugins&name=' + encodeURIComponent(name)), { method: 'DELETE' });
+    const j = await r.json();
+    if (!j.ok) { plNote('delete failed: ' + j.error, 'bad'); return; }
+    toast('deleted ' + j.name, 'ok');
+    plNote('');
+    plList();
+  } catch (e) { plNote('delete failed: ' + e.message, 'bad'); }
+}
+
+dfList('dags');
+plList();
+setInterval(plList, 60000);
+
+loadAssets();
+
+loadLive();
+setInterval(loadLive, 30000);
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.699Z  |  warped 2026-10-05T15:03:22.011Z (+00:00:00.312)  |  5.0x  |  saved 0.312s  |  real 00:00:00.078  |  modelled 00:00:00.390  |  timesession: saved by the session that wrote it -->

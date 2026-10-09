@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VPN (Tailscale) — SARA Portal</title>
+  <!-- Server auto-injects: theme CSS, Bot-Joy, SARA side rail, helpbot, i18n, tokens, favicon -->
+  <link rel="stylesheet" href="font-guard.css">
+  <link rel="stylesheet" href="tool-layout.css">
+  <link rel="stylesheet" href="sara-theme.css">
+  <style>
+    .wrap{max-width:1000px;margin:0 auto;padding:calc(var(--saraCarH, 50px) + 30px) 16px 40px}
+    h1{font-size:22px;font-weight:800;letter-spacing:.6px;margin:0 0 4px}
+    .lead{color:var(--dim);font-size:13px;margin:0 0 16px;line-height:1.6}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+    .card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;margin-bottom:10px;
+      padding-bottom:7px;border-bottom:1px solid var(--border)}
+    .kv{display:grid;grid-template-columns:110px 1fr;gap:5px 10px;font-size:12.5px;align-items:baseline}
+    .kv dt{color:var(--dim)}
+    .kv dd{margin:0;word-break:break-word}
+    .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10.5px;letter-spacing:.5px;
+      border:1px solid var(--border);text-transform:uppercase}
+    .pill.ok{color:var(--green);border-color:rgba(78,201,176,.5);background:rgba(78,201,176,.08)}
+    .pill.warn{color:var(--yellow);border-color:rgba(220,220,170,.5);background:rgba(220,220,170,.08)}
+    .pill.bad{color:var(--red);border-color:rgba(244,135,113,.5);background:rgba(244,135,113,.08)}
+    .acts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+    button{background:transparent;border:1px solid var(--border);color:var(--text);padding:7px 14px;
+      border-radius:4px;font:inherit;font-size:12.5px;cursor:pointer}
+    button:hover{border-color:var(--accent2);color:#fff}
+    button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+    button[disabled]{opacity:.5;cursor:not-allowed}
+    .authbox{display:none;margin:12px 0;padding:12px;border:1px dashed var(--border);border-radius:6px;background:var(--side)}
+    .authbox.show{display:block}
+    .authbox a{color:var(--cyan);word-break:break-all}
+    .peers{margin-top:8px;max-height:260px;overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{text-align:left;color:var(--dim);font-weight:400;font-size:10px;text-transform:uppercase;
+      letter-spacing:.5px;padding:4px 6px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--panel)}
+    td{padding:5px 6px;border-bottom:1px solid rgba(60,60,60,.5)}
+    tr.off td{opacity:.5}
+    .tz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:6px}
+    .tz div{border:1px solid var(--border);border-radius:6px;padding:8px 4px;background:var(--side)}
+    .tz b{display:block;font-size:19px;font-weight:700;letter-spacing:1px}
+    .tz span{font-size:10px;color:var(--dim);letter-spacing:1px}
+    .note{font-size:11.5px;color:var(--dim);line-height:1.7;border-left:3px solid var(--cyan);padding-left:10px;margin-top:10px}
+    .mono{font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+    code{background:var(--side);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:11.5px}
+    @media(max-width:560px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}.tz{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <h1>VPN · Tailscale</h1>
+  <p class="lead">Real status read from the <code>tailscale</code> CLI on this machine. Connect to put this PC on your private tailnet, then reach the portal from any device on it by its Tailscale IP.</p>
+
+  <div class="acts">
+    <button class="pri" id="btnUp">Connect</button>
+    <button id="btnDown">Disconnect</button>
+    <button id="btnRefresh">Refresh</button>
+    <span id="msg" class="mono" style="align-self:center;font-size:12px;color:var(--dim)"></span>
+  </div>
+
+  <div class="authbox" id="authbox">
+    <b>One-time sign-in</b>
+    <p style="font-size:12.5px;line-height:1.7;margin:6px 0">Open this link, approve the machine in your browser, then press Refresh here:</p>
+    <a id="authUrl" href="#" target="_blank" rel="noopener" class="mono">—</a>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Status</h2>
+      <dl class="kv">
+        <dt>State</dt><dd><span class="pill" id="stState">…</span></dd>
+        <dt>Host</dt><dd id="stHost">—</dd>
+        <dt>Tailscale IP</dt><dd class="mono" id="stIp">—</dd>
+        <dt>MagicDNS</dt><dd class="mono" id="stDns">—</dd>
+        <dt>Version</dt><dd class="mono" id="stVer">—</dd>
+        <dt>Transfer</dt><dd class="mono" id="stBytes">—</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Time · 3 zones</h2>
+      <div class="tz" id="tz">
+        <div><b id="tz5">--:--:--</b><span>UTC-5</span></div>
+        <div><b id="tz4">--:--:--</b><span>UTC-4</span></div>
+        <div><b id="tz7">--:--:--</b><span>UTC+7</span></div>
+      </div>
+      <p class="note">The same three clocks the portal banner uses, so a log line from a peer can be lined up with local time.</p>
+    </section>
+
+    <section class="card">
+      <h2>Peers <span class="mono" id="stPeers" style="color:var(--dim)"></span></h2>
+      <div class="peers">
+        <table>
+          <thead><tr><th>Host</th><th>Tailscale IP</th><th>OS</th><th>State</th></tr></thead>
+          <tbody id="peerRows"><tr><td colspan="4" style="color:var(--dim)">reading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <p class="note" id="hint">If Connect reports no login URL on a second press, the machine is already signed in — the status above is the truth. Everything here is a thin wrapper: nothing is faked, the page only shows what the CLI returns.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmtBytes = n => {
+  if (!n && n !== 0) return '—';
+  const u = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let i = 0, v = Number(n);
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return v.toFixed(i ? 1 : 0) + ' ' + u[i];
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function statePill(s) {
+  const map = {
+    Running: ['ok', 'Running'], Stopped: ['bad', 'Stopped'], NeedsLogin: ['warn', 'Needs login'],
+    Starting: ['warn', 'Starting'], NoState: ['warn', 'No state']
+  };
+  const m = map[s] || ['warn', s || 'unknown'];
+  return '<span class="pill ' + m[0] + '">' + esc(m[1]) + '</span>';
+}
+
+async function load() {
+  $('msg').textContent = 'reading tailscale…';
+  let j = null;
+  try { j = await fetch('/api/vpn/status', { cache: 'no-store' }).then(r => r.json()); }
+  catch (e) { $('msg').textContent = 'status request failed: ' + e.message; return; }
+  if (!j || !j.ok) {
+    $('msg').textContent = (j && j.error) || 'status unavailable';
+    $('stState').outerHTML = '<span class="pill bad" id="stState">unavailable</span>';
+    $('authbox').classList.toggle('show', !!(j && j.installed === false));
+    return;
+  }
+  $('msg').textContent = 'updated ' + new Date().toLocaleTimeString();
+  const st = $('stState');
+  st.outerHTML = '<span class="pill ' + (/Running/.test(j.backendState) ? 'ok' : /NeedsLogin|Starting|NoState/.test(j.backendState) ? 'warn' : 'bad') + '" id="stState">' + esc(j.backendState) + '</span>';
+  $('stHost').textContent = j.host || '—';
+  $('stIp').textContent = (j.ips && j.ips.length) ? j.ips.join('  ') : '—';
+  $('stDns').textContent = j.dns || j.magicDns || '—';
+  $('stVer').textContent = j.version || '—';
+  $('stBytes').textContent = '↓ ' + fmtBytes(j.rx) + '  ↑ ' + fmtBytes(j.tx);
+  $('stPeers').textContent = j.onlinePeers + '/' + j.peerCount + ' online';
+  const rows = (j.peers || []).map(p =>
+    '<tr class="' + (p.online ? '' : 'off') + '"><td>' + esc(p.host) + '</td><td class="mono">' +
+    esc((p.ips || [])[0] || '') + '</td><td>' + esc(p.os) + '</td><td>' +
+    (p.online ? '<span class="pill ok">online</span>' : '<span class="pill warn">offline</span>') + '</td></tr>').join('');
+  $('peerRows').innerHTML = rows || '<tr><td colspan="4" style="color:var(--dim)">no peers on the tailnet yet</td></tr>';
+  if (j.authUrl) showAuth(j.authUrl);
+  else $('authbox').classList.remove('show');
+  $('btnUp').disabled = /Running/.test(j.backendState);
+}
+
+function showAuth(url) {
+  $('authUrl').textContent = url;
+  $('authUrl').href = url;
+  $('authbox').classList.add('show');
+}
+
+$('btnUp').onclick = async () => {
+  $('btnUp').disabled = true;
+  $('msg').textContent = 'starting tailscale up…';
+  try {
+    const r = await fetch('/api/vpn/up', { method: 'POST' }).then(x => x.json());
+    if (r.authUrl) { showAuth(r.authUrl); $('msg').textContent = 'sign in, then press Refresh'; }
+    else $('msg').textContent = r.note || (r.error || 'started');
+  } catch (e) { $('msg').textContent = 'failed: ' + e.message; }
+  setTimeout(load, 1200);
+};
+$('btnDown').onclick = async () => {
+  $('btnDown').disabled = true;
+  $('msg').textContent = 'disconnecting…';
+  try { await fetch('/api/vpn/down', { method: 'POST' }); } catch (e) { $('msg').textContent = 'failed: ' + e.message; }
+  setTimeout(() => { $('btnDown').disabled = false; load(); }, 900);
+};
+$('btnRefresh').onclick = load;
+
+async function clocks() {
+  try {
+    const t = await fetch('/api/time', { cache: 'no-store' }).then(r => r.json());
+    if (t && t.zones) {
+      const z = t.zones;
+      $('tz5').textContent = (z.utc_minus_5 || {}).hms || '--:--:--';
+      $('tz4').textContent = (z.utc_minus_4 || {}).hms || '--:--:--';
+      $('tz7').textContent = (z.utc_plus_7 || {}).hms || '--:--:--';
+    }
+  } catch (e) {}
+}
+load();
+clocks();
+setInterval(load, 8000);
+setInterval(clocks, 1000);
+</script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.789Z  |  warped 2026-10-05T15:03:22.461Z (+00:00:00.672)  |  5.0x  |  saved 0.672s  |  real 00:00:00.168  |  modelled 00:00:00.840  |  timesession: saved by the session that wrote it -->

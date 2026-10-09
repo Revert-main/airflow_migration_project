@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SARAX-FTP — Remote File Control</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#89d185;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+#toolbar .title{font-weight:700;letter-spacing:1px;margin-right:auto}
+#toolbar .title span{color:var(--accent2)}
+#toolbar .title small{color:var(--dim);font-weight:400}
+.btn{background:var(--accent);color:#fff;border:none;padding:6px 12px;font-size:13px;cursor:pointer;border-radius:3px;font-family:inherit;white-space:nowrap}
+.btn:hover{background:var(--accent2)}
+.btn.green{background:#388a34}.btn.green:hover{background:#4aa145}
+.btn.purple{background:#6c3fa0}.btn.purple:hover{background:#8553c4}
+.btn.red{background:#a02e22}.btn.red:hover{background:#c04032}
+#status{margin-left:auto;font-size:12px;color:var(--dim)}
+#frame{flex:1;display:flex;min-height:0}
+#side{width:300px;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:auto}
+#side h3{font-size:11px;text-transform:uppercase;color:var(--dim);padding:10px 12px 4px;letter-spacing:1px}
+#pathbar{background:var(--panel);border-bottom:1px solid var(--border);padding:5px 10px;font-size:12px;color:var(--yellow);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#pathbar input{flex:1;min-width:180px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:3px;outline:none;font-family:inherit;font-size:12px}
+.fitem{display:flex;gap:8px;align-items:center;padding:5px 12px;font-size:12px;cursor:pointer;white-space:nowrap}
+.fitem:hover{background:rgba(255,255,255,.06)}
+.fitem.selected{background:var(--accent);color:#fff}
+.fitem .meta{margin-left:auto;color:var(--dim);font-size:10px;white-space:nowrap}
+.tnode{padding:2px 0;cursor:pointer;white-space:nowrap;font-size:12px}
+.tnode>div:hover{background:rgba(255,255,255,.06)}
+.tnode.selected>div{background:var(--accent);color:#fff}
+.tnode .d{display:flex;gap:6px;align-items:center;padding:3px 6px;color:var(--dim)}
+.tnode .f{display:flex;gap:6px;align-items:center;padding:3px 6px}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#cards{display:flex;gap:10px;padding:10px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:10px 12px;min-width:240px;flex:1}
+.card h4{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;margin-bottom:8px;border-bottom:1px solid var(--border);padding-bottom:5px}
+.kv{font-size:12px;display:flex;gap:10px;padding:3px 0}
+.kv b{color:var(--dim);font-weight:400;width:110px}
+.kv span{color:var(--green);word-break:break-all;user-select:all}
+.kv .hint{color:var(--yellow);font-size:11px}
+#editorWrap{flex:1;display:flex;position:relative;overflow:hidden;border-top:1px solid var(--border)}
+#lineno{width:48px;background:#1a1a1a;color:var(--dim);font-size:13.5px;line-height:21px;text-align:right;padding:8px 8px 8px 0;overflow:hidden;user-select:none;border-right:1px solid var(--border);height:100%}
+#editor{flex:1;background:var(--bg);color:var(--text);border:none;outline:none;resize:none;padding:8px 12px;font-size:13.5px;line-height:21px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;white-space:pre;overflow:auto}
+#drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(14,99,156,.25);border:2px dashed var(--accent2);color:#fff;font-size:16px;z-index:10}
+#drop.on{display:flex}
+#term{height:130px;background:var(--term);border-top:1px solid var(--border);display:flex;flex-direction:column}
+#term h4{font-size:11px;color:var(--dim);text-transform:uppercase;padding:5px 10px;letter-spacing:1px;border-bottom:1px solid var(--border)}
+#termOut{flex:1;overflow:auto;padding:6px 10px;font-size:11px;line-height:16px;white-space:pre-wrap}
+#termOut .log{color:var(--dim)}#termOut .ok{color:var(--green)}#termOut .err{color:var(--red)}#termOut .info{color:var(--yellow)}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SARAX-<span>FTP</span> <small>— remote file control · real FTP + web manager</small></div>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn green" data-i="check" onclick="refreshInfo()">INFO</button>
+  <button class="btn purple" data-i="ai" onclick="saveFile()">SAVE</button>
+  <button class="btn" data-i="tree" onclick="loadTree()">REFRESH TREE</button>
+  <button class="btn" data-i="newf" onclick="newFile()">NEW FILE</button>
+  <button class="btn" data-i="folder" onclick="newDir()">NEW DIR</button>
+  <button class="btn red" data-i="del" onclick="deleteSel()">DELETE</button>
+  <button class="btn" data-i="book" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● -</div>
+</div>
+<div id="frame">
+  <div id="side">
+    <h3>Server Tree — all project files</h3>
+    <div id="tree"></div>
+    <h3 class="drop-zone" id="dropZone" style="text-align:center;padding:10px;border-top:1px solid var(--border);color:var(--dim)">DROP FILES HERE TO UPLOAD</h3>
+    <input type="file" id="fileInput" multiple style="display:none">
+  </div>
+  <div id="main">
+    <div id="pathbar"><span>PATH</span><input id="pathIn" value="/" placeholder="/folder/file" spellcheck="false"><button class="btn" data-i="find" onclick="browseTo()">GO</button></div>
+    <div id="cards"></div>
+    <div id="editorWrap">
+      <div id="lineno"></div>
+      <textarea id="editor" spellcheck="false" placeholder="select a file to load it here — click SAVE to write back"></textarea>
+      <div id="drop">DROP to server → /codex_tree</div>
+    </div>
+    <div id="term">
+      <h4>Terminal — FTP / upload / download log</h4>
+      <div id="termOut"></div>
+    </div>
+  </div>
+</div>
+<script src="/sara-icons.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const treeBox=$('tree'), editor=$('editor'), out=$('termOut'), status=$('status'), cards=$('cards');
+let cwd=['']; let cur=null; let snapshot='';
+let TOK=new URLSearchParams(location.search).get('token') || localStorage.getItem('saraWebToken') || localStorage.getItem('ftpToken') || localStorage.getItem('hubToken') || localStorage.getItem('toolsToken') || window.__SARA_TOKEN__ || '';
+if(new URLSearchParams(location.search).get('token')) localStorage.setItem('ftpToken', new URLSearchParams(location.search).get('token'));
+const openDirs=new Set(['pages','dags','infinity_api','bot_vscode_sim','chocolate_server']);
+const IT={check:'INFO',ai:'SAVE',tree:'REFRESH TREE',newf:'NEW FILE',folder:'NEW DIR',del:'DELETE',find:'GO'};
+(function(){document.querySelectorAll('[data-i]').forEach(b=>{const k=b.getAttribute('data-i');if(SI[k])b.innerHTML=SI[k]+' '+(IT[k]||'');});})();
+
+function log(m,c='log'){const d=document.createElement('div');d.className=c;d.textContent=m;out.appendChild(d);out.scrollTop=out.scrollHeight;}
+function esc(s){return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function join(parts){return '/'+parts.join('/');}
+function el(tag,cls,html){const d=document.createElement(tag);if(cls)d.className=cls;if(html!=null)d.innerHTML=html;return d;}
+
+async function api(path,opts={}){
+  if(!opts.headers)opts.headers={};
+  if(opts.body&&opts.method){if(!opts.headers['Content-Type'])opts.headers['Content-Type']='application/json';}
+  const r=await fetch(path+(TOK?(path.includes('?')?'&':'?')+'token='+encodeURIComponent(TOK):''),opts);
+  if(!r.ok){let m=r.status;try{m=(await r.json()).error||m;}catch(e){}throw new Error(m);}
+  return r.status===204?{}:r.json();
+}
+
+async function refreshInfo(){
+  try{
+    const i=await api('/ftp/info');
+    const copy=(txt)=>{navigator.clipboard&&navigator.clipboard.writeText(txt);};
+    cards.innerHTML='';
+    const ftp=el('div','card');
+    ftp.innerHTML='<h4>FTP + FTPS (this machine / LAN only)</h4>'+
+      '<div class="kv"><b>Host</b><span>'+esc(i.lan.host)+'</span></div>'+
+      '<div class="kv"><b>FTP (plain)</b><span>ftp://'+esc(i.lan.host)+':'+i.lan.plain+'/ &nbsp;(ctrl '+(i.lan.plain)+' / data 2122)</span></div>'+
+      '<div class="kv"><b>FTPS (implicit)</b><span>ftps://'+esc(i.lan.host)+':'+i.lan.ftps+'/ &nbsp;(data 2124)</span></div>'+
+      '<div class="kv"><b>User</b><span>'+esc(i.user)+'</span></div>'+
+      '<div class="kv"><b>Pass</b><span>'+esc(i.pass)+'</span></div>'+
+      '<div class="kv"><b>Root</b><span>'+esc(i.root)+'</span></div>';
+    const web=el('div','card');
+    web.innerHTML='<h4>Web manager (international via ngrok)</h4>'+
+      '<div class="kv"><b>Public https</b><span>'+(i.ngrokWeb?esc(i.ngrokWeb):'offline')+'</span></div>'+
+      '<div class="kv"><b>This page</b><span>'+esc(i.ngrokWeb?i.ngrokWeb+'/ftp':'— tip: this page IS the remote manager')+'</span></div>'+
+      '<div class="kv"><b>TCP endpoint</b><span>'+(i.ngrokTcp?(esc(i.ngrokTcp.host)+':'+i.ngrokTcp.port):'—')+'</span></div>'+
+      '<div class="kv"><b>Note</b><span class="hint">'+esc(i.tcpNote)+'</span></div>';
+    const t=el('div','card');
+    t.innerHTML='<h4>How to connect (FileZilla / WinSCP)</h4>'+
+      '<div class="kv"><b>Host</b><span>'+esc(i.lan.host)+'</span></div>'+
+      '<div class="kv"><b>Port</b><span>2121 (FTP) / 2123 (FTPS)</span></div>'+
+      '<div class="kv"><b>User / Pass</b><span>'+esc(i.user)+' / '+esc(i.pass)+'</span></div>'+
+      '<div class="kv"><b>Passive mode</b><span class="hint">single transfer at a time</span></div>';
+    ftp.querySelector('.kv:nth-child(5) span').style.cursor='pointer';
+    [ftp,web,t].forEach(c=>cards.appendChild(c));
+    log('info loaded — public web: '+(i.ngrokWeb||'offline'),'ok');
+  }catch(e){log('info err: '+e.message,'err');}
+}
+
+/* ---- tree ---- */
+function renderNode(n,pad){
+  if(n.type==='dir'){
+    const open=openDirs.has(n.path);
+    return '<div class="tnode"><div class="d" style="padding-left:'+pad+'px" onclick="toggleDir(\''+n.path+'\')"><span>'+SI.folder+'</span>'+esc(n.name)+'</div>'+
+      (open?n.children.map(c=>renderNode(c,pad+12)).join(''):'')+'</div>';
+  }
+  return '<div class="tnode" data-path="'+esc(n.path)+'"><div class="f" style="padding-left:'+(pad+12)+'px" onclick="loadFile(\''+esc(n.path).replace(/'/g,"\\'")+'\')"><span>'+SI.file+'</span>'+esc(n.name)+'</div></div>';
+}
+async function loadTree(){
+  status.textContent='● loading tree…';
+  try{const d=await api('/ftp/tree');
+    treeBox.innerHTML=d.tree.map(n=>renderNode(n,0)).join('');
+    log('tree loaded ('+d.root+')','ok');
+  }catch(e){treeBox.innerHTML='<div class="tnode"><div class="f" style="color:var(--red)">err '+esc(e.message)+'</div></div>';log('tree err: '+e.message,'err');}
+  status.textContent='● Connected';
+}
+function toggleDir(p){ if(openDirs.has(p))openDirs.delete(p);else openDirs.add(p); loadTree(); }
+
+/* ---- open / save ---- */
+async function loadFile(path,pad){
+  try{
+    const d=await api('/ftp/read?path='+encodeURIComponent(path));
+    cur=path; snapshot=d.content||'';
+    $('pathIn').value='/'+path;
+    editor.value=snapshot; renderLineno();
+    document.querySelectorAll('.tnode.selected').forEach(n=>n.classList.remove('selected'));
+    const node=document.querySelector('.tnode[data-path="'+esc(path)+'"]'); if(node)node.classList.add('selected');
+    editor.readOnly=false;
+    log('opened /'+path+(d.lines?' ('+d.lines+' lines)':'')+(d.truncated?' [truncated]':''),'info');
+  }catch(e){log('open err: '+e.message,'err');}
+}
+async function saveFile(){
+  if(!cur){log('declare a file first (click one in tree)','err');return;}
+  try{
+    const d=await api('/ftp/save',{method:'POST',body:JSON.stringify({path:cur,content:editor.value})});
+    snapshot=editor.value; log('saved /'+d.path+' ('+d.lines+' lines)','ok');
+  }catch(e){log('save err: '+e.message,'err');}
+}
+function renderLineno(){
+  const n=editor.value.split('\n').length;
+  let t='';for(let i=1;i<=n;i++)t+=i+'\n';
+  $('lineno').textContent=t;
+}
+editor.addEventListener('input',()=>{renderLineno();});
+
+/* ---- browse / create / delete ---- */
+function browseTo(){
+  const p=String($('pathIn').value||'/').replace(/^\//,'').replace(/\/$/,'');
+  const name=p.split('/').pop();
+  loadFile((name?p:name)); // path typed is a file by default
+}
+async function newFile(){
+  const name=prompt('New file path (e.g. scripts/hello.py):','hello.py');
+  if(!name)return;
+  const p=name.replace(/^\/+/,'');
+  try{
+    const d=await api('/ftp/new',{method:'POST',body:JSON.stringify({dir:p.split('/').slice(0,-1).join('/'),name:p.split('/').pop()})});
+    openDirs.add(d.path.split('/').slice(0,-1).join('/'));
+    await loadTree(); log('created /'+d.path,'ok');
+  }catch(e){log('new err: '+e.message,'err');}
+}
+async function newDir(){
+  const name=prompt('New folder path (e.g. scripts/data):','data');
+  if(!name)return;
+  try{
+    await api('/ftp/mkdir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir:name.replace(/^\/+/,'')})});
+    await loadTree(); log('created dir /'+name,'ok');
+  }catch(e){log('mkdir err: '+e.message,'err');}
+}
+async function deleteSel(){
+  if(!cur){log('select a file first','err');return;}
+  if(!confirm('Delete /'+cur+'?'))return;
+  try{
+    await api('/ftp/delete',{method:'POST',body:JSON.stringify({path:cur})});
+    cur=null;editor.value='';snapshot='';renderLineno();
+    await loadTree(); log('deleted','ok');
+  }catch(e){log('del err: '+e.message,'err');}
+}
+
+/* ---- upload (drag-drop + picker) ---- */
+function uploadFiles(files,baseDir){
+  let n=files.length,i=0;
+  const next=()=>{
+    if(i>=files.length){log('upload done ('+n+' files)','ok');return;}
+    const f=files[i++];
+    const rel=String((baseDir||'')+'/'+f.webkitRelativePath||f.name).replace(/^\//,'');
+    const fr=new FileReader();
+    fr.onload=async()=>{
+      try{
+        await fetch('/ftp/upload?path='+encodeURIComponent(rel)+(TOK?'&token='+encodeURIComponent(TOK):''),{method:'POST',body:fr.result});
+        log('uploaded /'+rel+' ('+f.size+' B)','ok');
+      }catch(e){log('upload err '+rel+': '+e.message,'err');}
+      next();
+    };
+    fr.readAsArrayBuffer(f);
+  };
+  next();
+}
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('on');}));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('on');}));
+document.addEventListener('drop',e=>{
+  if(e.dataTransfer&&e.dataTransfer.files.length)uploadFiles(e.dataTransfer.files,cur?cur.split('/').slice(0,-1).join('/'):'');
+});
+$('dropZone').addEventListener('click',()=>$('fileInput').click());
+$('fileInput').addEventListener('change',e=>uploadFiles(e.target.files,cur?cur.split('/').slice(0,-1).join('/'):''));
+
+refreshInfo();
+loadTree();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.725Z  |  warped 2026-10-05T15:03:22.141Z (+00:00:00.416)  |  5.0x  |  saved 0.416s  |  real 00:00:00.104  |  modelled 00:00:00.520  |  timesession: saved by the session that wrote it -->

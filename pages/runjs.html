@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JS RUNNER — local portal</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--term:#1a1a1a;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--cyan:#29b8db}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim);letter-spacing:.3px}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green)}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow)}
+.btn.cyan:hover{color:var(--cyan);border-color:var(--cyan)}
+.btn:disabled{opacity:.45;cursor:default}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr;gap:14px;flex:1;align-content:start}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .n{margin-left:auto;color:var(--yellow);font-weight:400;letter-spacing:0;font-size:11px}
+.card .body{padding:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+textarea#code{
+  width:100%;min-height:220px;background:var(--term);color:var(--text);border:1px solid var(--border);
+  border-radius:4px;padding:10px 12px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:12px;line-height:1.55;
+  resize:vertical;tab-size:2;white-space:pre;overflow:auto
+}
+textarea#code:focus{outline:none;border-color:var(--accent2)}
+.pill{display:inline-block;font-size:10px;padding:3px 9px;border-radius:999px;border:1px solid var(--border);color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.pill.pass{color:var(--green);border-color:rgba(78,201,176,.45);background:rgba(78,201,176,.08)}
+.pill.warn{color:var(--yellow);border-color:rgba(220,220,170,.4);background:rgba(220,220,170,.06)}
+.pill.fail{color:var(--red);border-color:rgba(244,135,113,.45);background:rgba(244,135,113,.07)}
+.pill.run{color:var(--cyan);border-color:rgba(41,184,219,.4);animation:pulse 1.2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+pre.out{
+  background:var(--term);border:1px solid var(--border);border-radius:4px;overflow:auto;min-height:120px;max-height:420px;
+  padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--dim)
+}
+pre.out .err{color:var(--red)}
+.meta{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:12px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.meta b{color:var(--dim);font-weight:400}
+select.ex{background:var(--side);color:var(--text);border:1px solid var(--border);padding:6px 8px;font-size:12px;border-radius:3px;font-family:inherit}
+.snips{display:flex;gap:6px;flex-wrap:wrap}
+.snip{font-size:10px;padding:3px 8px;border:1px solid var(--border);border-radius:999px;color:var(--dim);cursor:pointer;background:transparent;font-family:inherit}
+.snip:hover{color:var(--cyan);border-color:var(--cyan)}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:min(360px,90vw)}
+.toast{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:12px;min-width:180px;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:toastIn .22s ease;overflow-wrap:anywhere}
+.toast.ok{border-color:rgba(78,201,176,.45)}
+.toast.err{border-color:rgba(244,135,113,.45)}
+.toast.warn{border-color:rgba(220,220,170,.45)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">JS <span>runner</span></div>
+  <button class="btn" onclick="location.href='/hub'">← hub</button>
+  <button class="btn green" id="btnRun" onclick="runCode()">▶ run</button>
+  <button class="btn" onclick="clearOut()">clear</button>
+  <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <span class="pill" id="runPill">idle</span>
+  <div id="status">● ready</div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <h2>code <span class="n">node · 5s default timeout · output capped</span></h2>
+    <div class="body">
+      <div class="row">
+        <div class="snips">
+          <button class="snip" onclick="loadSnip('hello')">hello</button>
+          <button class="snip" onclick="loadSnip('fs')">fs</button>
+          <button class="snip" onclick="loadSnip('fetch')">fetch</button>
+          <button class="snip" onclick="loadSnip('loop')">loop 5s</button>
+          <button class="snip" onclick="loadSnip('err')">throw</button>
+        </div>
+        <label style="font-size:11px;color:var(--dim);margin-left:auto">timeout
+          <select class="ex" id="timeoutSel">
+            <option value="5000" selected>5s</option>
+            <option value="2000">2s</option>
+            <option value="10000">10s</option>
+            <option value="15000">15s</option>
+          </select>
+        </label>
+        <button class="btn green" id="btnRun2" onclick="runCode()">▶ run</button>
+      </div>
+      <textarea id="code" spellcheck="false">console.log('hello from portal runner');
+console.log('node', process.version, 'cwd', process.cwd());
+console.log('sum', [1,2,3,4].reduce((a,b)=>a+b,0));</textarea>
+      <div class="meta" style="margin-top:10px">
+        <b>endpoint</b><span>POST /api/run-js {code, timeout_ms}</span>
+        <b>rules</b><span>temp file · spawn node · kill after timeout · file removed</span>
+        <b>limit</b><span>200k chars · output capped 400KB · 500ms–15s</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>output <span class="pill" id="outPill">—</span><span class="n" id="outMeta">not run</span></h2>
+    <div class="body">
+      <pre class="out" id="out">no output yet</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>related</h2>
+    <div class="body">
+      <div class="row" style="margin-bottom:0">
+        <a class="btn" href="/guide">วิธีใช้งาน / guide</a>
+        <a class="btn" href="/airflow">airflow toolkit</a>
+        <a class="btn" href="/apidb">api db + csv demo</a>
+        <a class="btn" href="/tools">ops toolbox</a>
+        <a class="btn" href="/hub">hub</a>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) { localStorage.setItem('saraWebToken', q); localStorage.setItem('hubToken', q); localStorage.setItem('runjsToken', q); }
+})();
+const TOKEN = localStorage.getItem('runjsToken') || localStorage.getItem('hubToken') || localStorage.getItem('saraWebToken') || window.__SARA_TOKEN__ || '';
+
+function apiUrl(p){
+  if (!TOKEN) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+}
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg, kind){
+  const d = document.createElement('div');
+  d.className = 'toast ' + (kind || '');
+  d.textContent = msg;
+  $('toasts').appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; setTimeout(() => d.remove(), 320); }, 3400);
+}
+
+const SNIPS = {
+  hello: "console.log('hello from portal runner');\nconsole.log('node', process.version, 'cwd', process.cwd());\nconsole.log('sum', [1,2,3,4].reduce((a,b)=>a+b,0));",
+  fs: "const fs = require('fs');\nconst path = require('path');\nconst dir = path.join(process.cwd(), 'pages');\nconst list = fs.readdirSync(dir).slice(0, 10);\nconsole.log('pages dir entries (first 10):', list.length);\nconsole.log(list.join('\\n'));",
+  fetch: "// node 18+ built-in fetch\nconst r = await fetch('http://localhost/api/whoisthis/status');\nconst j = await r.json();\nconsole.log('status', r.status, JSON.stringify(j).slice(0, 300));",
+  loop: "// will hit the timeout (default 5s) and be killed\nconsole.log('spinning until killed…');\nconst t0 = Date.now();\nwhile (true) {\n  if (Date.now() - t0 > 60000) break;\n}",
+  err: "console.log('before error');\nthrow new Error('demo error from runner');"
+};
+function loadSnip(k){
+  if (SNIPS[k]) $('code').value = SNIPS[k];
+}
+
+function clearOut(){
+  $('out').textContent = 'no output yet';
+  $('outPill').textContent = '—'; $('outPill').className = 'pill';
+  $('outMeta').textContent = 'not run';
+}
+
+let busy = false;
+async function runCode(){
+  if (busy) return;
+  const code = $('code').value;
+  if (!code.trim()) { toast('code is empty', 'warn'); return; }
+  busy = true;
+  $('btnRun').disabled = true; $('btnRun2').disabled = true;
+  $('runPill').textContent = 'running…'; $('runPill').className = 'pill run';
+  $('status').textContent = '● running…';
+  $('out').textContent = '… running';
+  try{
+    const r = await fetch(apiUrl('/api/run-js'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, timeout_ms: Number($('timeoutSel').value) || 5000 })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    $('out').textContent = j.out || '(no output)';
+    $('outPill').textContent = j.timed_out ? 'TIMEOUT' : (j.ok ? 'OK' : 'EXIT ' + j.exit);
+    $('outPill').className = 'pill ' + (j.timed_out ? 'warn' : (j.ok ? 'pass' : 'fail'));
+    $('outMeta').textContent = 'exit=' + j.exit + ' · ' + j.ms + 'ms';
+    $('status').textContent = '● done · ' + j.ms + 'ms';
+    toast((j.timed_out ? 'killed (timeout)' : 'exit ' + j.exit) + ' · ' + j.ms + 'ms', j.ok ? 'ok' : 'warn');
+  }catch(e){
+    $('out').textContent = e.message;
+    $('outPill').textContent = 'ERROR'; $('outPill').className = 'pill fail';
+    $('outMeta').textContent = 'request failed';
+    $('status').textContent = '● error';
+    toast(e.message, 'err');
+  }finally{
+    busy = false;
+    $('btnRun').disabled = false; $('btnRun2').disabled = false;
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCode(); }
+});
+
+(function restore(){
+  const saved = localStorage.getItem('runjsCode');
+  if (saved) $('code').value = saved;
+  $('code').addEventListener('input', () => localStorage.setItem('runjsCode', $('code').value));
+})();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.778Z  |  warped 2026-10-05T15:03:22.406Z (+00:00:00.628)  |  5.0x  |  saved 0.628s  |  real 00:00:00.157  |  modelled 00:00:00.785  |  timesession: saved by the session that wrote it -->

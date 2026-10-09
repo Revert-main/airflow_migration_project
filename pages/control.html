@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIRFLOW CONTROL</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--purple:#c586c0;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green)}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow)}
+.btn.bad:hover{color:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.on{color:var(--green);border-color:var(--green)}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.7}
+#notice{font-size:11px;color:var(--green);opacity:.9;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrap{width:100%;padding:16px;display:flex;flex-direction:column;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:12px 14px}
+.stat .k{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+.stat .v{font-size:20px;font-weight:600;margin-top:4px}
+.stat .s{font-size:11px;color:var(--dim);margin-top:2px}
+.v.ok{color:var(--green)}.v.bad{color:var(--red)}.v.warn{color:var(--yellow)}.v.dim{color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.card .body{padding:14px}
+.card .body.flush{padding:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--border);vertical-align:middle}
+th{color:var(--dim);font-weight:400;font-size:10px;text-transform:uppercase;letter-spacing:.6px;background:var(--side);position:sticky;top:0}
+tbody tr:hover{background:#2a2d2e}
+tbody tr.sel{background:#1e3a4d}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--dim)}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10px;text-transform:uppercase;letter-spacing:.5px;border:1px solid currentColor}
+.pill.success{color:var(--green)}.pill.failed{color:var(--red)}.pill.running{color:var(--yellow)}
+.pill.queued{color:var(--purple)}.pill.upstream_failed{color:var(--red)}.pill.skipped{color:var(--dim)}
+.pill.none{color:var(--dim);border-style:dashed}
+input[type=text],input[type=number],input[type=search],textarea,select{background:var(--side);color:var(--text);border:1px solid var(--border);padding:6px 8px;font-size:13px;border-radius:3px;font-family:inherit}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mono{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:12px}
+.muted{font-size:11px;color:var(--dim)}
+.scroll{max-height:340px;overflow:auto}
+#bulkbar{display:none;gap:8px;align-items:center;padding:8px 12px;background:var(--side);border-bottom:1px solid var(--border);font-size:12px}
+#bulkbar.on{display:flex}
+#detail{display:none}
+#detail.open{display:block}
+#detailbody{padding:0;max-height:52vh;overflow:auto}
+.ri{display:flex;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px;cursor:pointer}
+.ri:hover{background:#2a2d2e}
+.ri .id{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--dim);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#logbox{background:var(--term);border-top:1px solid var(--border);max-height:300px;overflow:auto;padding:10px 12px;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:#b5cea8}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;align-items:center;justify-content:center;padding:24px}
+#modal.on{display:flex}
+#modalcard{background:var(--panel);border:1px solid var(--border);border-radius:6px;width:min(900px,96vw);max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+#modalcard h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;gap:8px;align-items:center}
+#modalcard h2 .r{margin-left:auto;display:flex;gap:6px}
+#modalbody{padding:12px;overflow:auto;font-size:12px}
+#errlist{font-size:12px}
+#errlist .e{border-bottom:1px solid var(--border);padding:7px 0}
+#errlist .e b{color:var(--red);font-weight:400;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+#errlist .e pre{color:var(--dim);white-space:pre-wrap;max-height:90px;overflow:auto;margin-top:4px}
+.chk{width:14px;height:14px;accent-color:var(--accent2);cursor:pointer}
+/* ---- opencode assistant (space bunny free) — sized to ~1/3 of the page ---- */
+#ocCard{height:33vh;min-height:230px;display:flex;flex-direction:column}
+#ocCard .body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#ocMsgs{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:7px;padding:2px}
+.ocMsg{max-width:88%;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--side);font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.ocMsg.user{align-self:flex-end;background:#1e3a4d;border-color:#2a5a7d}
+.ocMsg.ai{border-color:#3c6b4f}
+.ocMsg.err{border-color:var(--red);color:var(--red)}
+.ocMsg.wait{color:var(--dim);font-style:italic}
+#ocRow{display:flex;gap:8px;align-items:flex-end}
+#ocIn{flex:1;min-height:40px;max-height:96px;resize:vertical;line-height:1.45}
+.body.flush .scroll{max-height:22vh;min-height:150px}
+@media(max-width:860px){.hide-sm{display:none}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">AIRFLOW <span>control</span></div>
+  <button class="btn" onclick="location.href='/hub'">hub</button>
+  <button class="btn green" onclick="load()">refresh</button>
+  <button class="btn" id="autobtn" onclick="toggleAuto()">auto: off</button>
+  <button class="btn warn" onclick="loadErrors()">errors</button>
+  <button class="btn" onclick="location.href='/airflow-toolkit'">toolkit</button>
+  <button class="btn" onclick="location.href='/airflow-board'">board</button>
+  <div id="notice"></div>
+  <div id="status">-</div>
+</div>
+
+<div class="wrap">
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <h2>DAG control
+      <div class="r">
+        <input type="search" id="q" placeholder="filter dag id..." style="width:200px" oninput="renderDags()">
+        <button class="btn" onclick="document.getElementById('allsel').click()">select all</button>
+      </div>
+    </h2>
+    <div id="bulkbar">
+      <b id="selcount">0</b> selected
+      <button class="btn green" onclick="bulk('trigger')">trigger</button>
+      <button class="btn warn" onclick="bulk('pause')">pause</button>
+      <button class="btn" onclick="bulk('unpause')">unpause</button>
+      <button class="btn bad" onclick="bulk('clear_failed')">clear failed tasks</button>
+      <button class="btn" onclick="clearSel()">clear selection</button>
+      <span class="muted" id="bulkmsg"></span>
+    </div>
+    <div class="body flush">
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th style="width:26px"><input type="checkbox" class="chk" id="allsel" onchange="toggleAll(this)"></th>
+            <th>dag id</th>
+            <th class="hide-sm">schedule</th>
+            <th>last run</th>
+            <th class="hide-sm">when</th>
+            <th class="hide-sm">live</th>
+            <th style="width:74px">paused</th>
+            <th style="width:170px">actions</th>
+          </tr></thead>
+          <tbody id="dagbody"><tr><td colspan="8" class="dim">loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="detail">
+    <h2><span id="dtitle">dag</span>
+      <div class="r">
+        <button class="btn" onclick="showSource()">view source</button>
+        <button class="btn" onclick="closeDetail()">close</button>
+      </div>
+    </h2>
+    <div id="detailbody"></div>
+  </div>
+
+  <div class="card" id="ocCard">
+    <h2>opencode assistant
+      <div class="r">
+        <span class="pill success">space-bunny-free</span>
+        <span class="muted" id="ocStatus">ready</span>
+        <button class="btn" onclick="ocNew()">new chat</button>
+        <button class="btn warn" onclick="ocAbort()">stop</button>
+        <button class="btn" onclick="location.href='/opencode/chat'">full chat</button>
+      </div>
+    </h2>
+    <div class="body">
+      <div id="ocMsgs"><div class="ocMsg ai">opencode assistant · model space-bunny-free — ถามเรื่อง DAG, source หรือสั่งงานได้เลย</div></div>
+      <div id="ocRow">
+        <textarea id="ocIn" rows="2" placeholder="ถาม opencode... (Enter ส่ง · Shift+Enter ขึ้นบรรทัดใหม่)"></textarea>
+        <button class="btn green" id="ocSend" onclick="ocSend()">send</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">
+    <div class="card">
+      <h2>Pools <div class="r"><span class="muted">slots -1 = unlimited</span></div></h2>
+      <div class="body flush"><table id="pooltbl">
+        <thead><tr><th>pool</th><th style="width:120px">slots</th><th>used</th><th style="width:70px"></th></tr></thead>
+        <tbody><tr><td colspan="4" class="dim">loading...</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>Import errors <div class="r"><button class="btn" onclick="loadErrors()">reload</button></div></h2>
+      <div class="body"><div id="errlist" class="muted">not loaded</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="modal">
+  <div id="modalcard">
+    <h2><span id="mtitle">log</span>
+      <div class="r"><button class="btn" onclick="closeModal()">close</button></div>
+    </h2>
+    <div id="modalbody"><div id="logbox">-</div></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const state = { overview: null, sel: new Set(), auto: null, dag: null, run: null };
+
+function api(p, opts) {
+  const o = Object.assign({ credentials: 'same-origin' }, opts || {});
+  if (o.body && typeof o.body !== 'string') {
+    o.headers = Object.assign({ 'content-type': 'application/json' }, o.headers || {});
+    o.body = JSON.stringify(o.body);
+  }
+  return fetch(p, o).then(r => r.json().then(
+    j => { if (!r.ok) throw apiError(j && j.error ? j.error : (r.status + ' ' + r.statusText), r.status); return j; },
+    () => { if (!r.ok) throw apiError(r.status + ' ' + r.statusText, r.status); return {}; }
+  ));
+}
+/* the status travels with the error so callers can tell "gone" (404) from
+   "refused" — openRun needs that to avoid a red banner when a run was deleted */
+function apiError(msg, status) { return Object.assign(new Error(msg), { status: status }); }
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function when(iso){ if(!iso) return '-'; const d=new Date(iso); if(isNaN(d)) return esc(iso);
+  return d.toLocaleString([], {month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+function dur(a,b){ if(!a) return '-'; const end=b?new Date(b):new Date(); const ms=end-new Date(a);
+  if(isNaN(ms)||ms<0) return '-'; const s=Math.round(ms/1000);
+  if(s<60) return s+'s'; if(s<3600) return Math.floor(s/60)+'m '+(s%60)+'s'; return Math.floor(s/3600)+'h '+Math.floor((s%3600)/60)+'m'; }
+function pill(st){ return '<span class="pill '+(st||'none')+'">'+esc(st||'none')+'</span>'; }
+/* Action feedback gets its own line. It used to share #status with the
+   auto-refresh, which overwrote "triggered X" within five seconds — the user
+   never got to see whether the thing they clicked actually worked. */
+let noticeTimer = null;
+function say(t) {
+  $('notice').textContent = t;
+  if (noticeTimer) clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { $('notice').textContent = ''; noticeTimer = null; }, 20000);
+}
+
+/* ---------- overview ---------- */
+
+function load() {
+  $('status').textContent = 'loading...';
+  return api('/api/control/overview').then(j => {
+    state.overview = j;
+    renderStats(j);
+    renderDags();
+    renderPools(j.pools || []);
+    renderErrors(j.import_errors || []);
+    $('status').textContent = 'updated ' + new Date().toLocaleTimeString();
+  }).catch(e => { $('status').textContent = 'ERROR: ' + e.message; });
+}
+
+function renderStats(j) {
+  const s = j.summary || {};
+  const h = j.health || {};
+  const healthy = ['metadatabase','scheduler','triggerer','dag_processor'].filter(k => h[k] && h[k].status === 'healthy').length;
+  const pool = (j.pools || []).find(p => p.name === 'default_pool') || {};
+  const unlimited = pool.slots === -1;
+  $('stats').innerHTML =
+    stat('DAGs', s.total, 'in dags\\', '') +
+    stat('Active', s.active, s.paused + ' paused', s.paused ? 'warn' : 'ok') +
+    stat('Running runs', s.running_runs, s.running_runs ? 'in flight' : 'idle now', s.running_runs ? 'warn' : 'dim') +
+    stat('Default pool', pool.slots, unlimited ? 'unlimited' : (pool.open_slots + ' free of ' + pool.slots), unlimited ? 'ok' : '') +
+    stat('Import errors', s.import_errors, s.import_errors ? 'action needed' : 'clean', s.import_errors ? 'bad' : 'ok') +
+    stat('Airflow health', healthy + '/4', healthy === 4 ? 'all healthy' : 'degraded', healthy === 4 ? 'ok' : 'bad');
+}
+function stat(k, v, s, cls) {
+  return '<div class="stat"><div class="k">' + k + '</div><div class="v ' + cls + '">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>';
+}
+
+function renderDags() {
+  const j = state.overview;
+  if (!j) return;
+  const q = ($('q').value || '').toLowerCase();
+  const list = (j.dags || []).filter(d => !q || (d.dag_id + ' ' + (d.dag_display_name||'')).toLowerCase().indexOf(q) !== -1);
+  if (!list.length) { $('dagbody').innerHTML = '<tr><td colspan="8" class="dim">no DAG matches</td></tr>'; return; }
+  $('dagbody').innerHTML = list.map(d => {
+    const last = (j.last_run || {})[d.dag_id] || null;
+    const live = (j.running_by_dag || {})[d.dag_id] || 0;
+    const on = state.sel.has(d.dag_id);
+    return '<tr class="' + (on ? 'sel' : '') + '" data-id="' + esc(d.dag_id) + '">' +
+      '<td><input type="checkbox" class="chk rowchk" ' + (on ? 'checked' : '') + ' onchange="selOne(\'' + esc(d.dag_id) + '\',this.checked)"></td>' +
+      '<td><a href="#" style="color:var(--text);text-decoration:none" onclick="openDetail(\'' + esc(d.dag_id) + '\');return false">' +
+        '<b>' + esc(d.dag_display_name || d.dag_id) + '</b></a>' +
+        (d.has_import_errors ? ' <span class="pill failed">import err</span>' : '') +
+        (d.is_stale ? ' <span class="pill queued">stale</span>' : '') +
+        '<div class="muted mono">' + esc(d.relative_fileloc || d.fileloc) + '</div></td>' +
+      '<td class="hide-sm mono muted">' + esc(d.timetable_summary || (d.timetable_periodic ? 'periodic' : 'none')) + '</td>' +
+      '<td>' + (last ? pill(last.state) + ' <span class="muted">' + esc(dur(last.start_date, last.end_date)) + '</span>' : '<span class="pill none">never</span>') + '</td>' +
+      '<td class="hide-sm muted">' + (last ? when(last.start_date) : '-') + '</td>' +
+      '<td class="hide-sm">' + (live ? '<b class="warn">' + live + ' running</b>' : '<span class="dim">-</span>') + '</td>' +
+      '<td><input type="checkbox" class="chk" ' + (d.is_paused ? '' : 'checked') + ' title="active" onchange="pauseOne(\'' + esc(d.dag_id) + '\',this.checked)"></td>' +
+      '<td><div class="row" style="gap:4px">' +
+        '<button class="btn green" onclick="triggerOne(\'' + esc(d.dag_id) + '\')">run</button>' +
+        '<button class="btn" onclick="openDetail(\'' + esc(d.dag_id) + '\')">runs</button>' +
+        '<button class="btn warn" onclick="showSourceFor(\'' + esc(d.dag_id) + '\')">src</button>' +
+      '</div></td></tr>';
+  }).join('');
+}
+
+/* ---------- selection / bulk ---------- */
+
+function selOne(id, on) { on ? state.sel.add(id) : state.sel.delete(id); syncBar(); renderDags(); }
+function toggleAll(cb) { const j = state.overview; if (!j) return;
+  state.sel.clear();
+  if (cb.checked) (j.dags||[]).forEach(d => state.sel.add(d.dag_id));
+  syncBar(); renderDags(); }
+function clearSel() { state.sel.clear(); if ($('allsel')) $('allsel').checked = false; syncBar(); renderDags(); }
+function syncBar() {
+  const n = state.sel.size;
+  $('bulkbar').classList.toggle('on', n > 0);
+  $('selcount').textContent = n;
+}
+
+function bulk(action) {
+  const ids = Array.from(state.sel);
+  if (!ids.length) return;
+  const label = { trigger: 'Trigger', pause: 'Pause', unpause: 'Unpause', clear_failed: 'Clear failed tasks of' }[action];
+  if (!confirm(label + ' ' + ids.length + ' DAG(s)?')) return;
+  $('bulkmsg').textContent = 'working...';
+  api('/api/control/dags/bulk', { method: 'POST', body: { action: action, dag_ids: ids } })
+    .then(j => {
+      $('bulkmsg').textContent = j.succeeded + '/' + j.total + ' ok';
+      say(label + ' ' + j.succeeded + '/' + j.total);
+      clearSel();
+      setTimeout(load, 700);
+    })
+    .catch(e => { $('bulkmsg').textContent = 'ERROR ' + e.message; });
+}
+
+/* ---------- single DAG actions ---------- */
+
+function triggerOne(id) {
+  api('/api/control/dag/' + encodeURIComponent(id) + '/trigger', { method: 'POST', body: { conf: {}, note: 'manual /control' } })
+    .then(() => { say('triggered ' + id); setTimeout(load, 700); if (state.dag === id) openDetail(id); })
+    .catch(e => say('trigger failed: ' + e.message));
+}
+function pauseOne(id, active) {
+  api('/api/control/dag/' + encodeURIComponent(id) + '/pause', { method: 'POST', body: { paused: !active } })
+    .then(() => { say(id + (active ? ' unpaused' : ' paused')); setTimeout(load, 500); })
+    .catch(e => { say('pause failed: ' + e.message); setTimeout(load, 300); });
+}
+
+/* ---------- detail: runs -> task instances ---------- */
+
+function openDetail(id) {
+  state.dag = id;
+  $('detail').classList.add('open');
+  $('dtitle').textContent = id;
+  $('detailbody').innerHTML = '<div class="body dim">loading runs...</div>';
+  api('/api/control/dag/' + encodeURIComponent(id) + '/runs?limit=25').then(j => {
+    const runs = j.dag_runs || [];
+    if (!runs.length) { $('detailbody').innerHTML = '<div class="body dim">no runs yet — press "run" above</div>'; return; }
+    $('detailbody').innerHTML = runs.map(r =>
+      '<div class="ri" onclick="openRun(\'' + esc(r.dag_run_id) + '\')">' +
+      pill(r.state) +
+      '<span class="id">' + esc(r.dag_run_id) + '</span>' +
+      '<span class="muted">' + when(r.start_date) + '</span>' +
+      '<span class="muted">' + dur(r.start_date, r.end_date) + '</span>' +
+      '<button class="btn" onclick="event.stopPropagation();runClear(\'' + esc(r.dag_run_id) + '\')">clear</button>' +
+      '<button class="btn warn" onclick="event.stopPropagation();runState(\'' + esc(r.dag_run_id) + '\',\'failed\')">fail</button>' +
+      '<button class="btn green" onclick="event.stopPropagation();runState(\'' + esc(r.dag_run_id) + '\',\'success\')">pass</button>' +
+      '<button class="btn bad" onclick="event.stopPropagation();runDelete(\'' + esc(r.dag_run_id) + '\')">del</button>' +
+      '</div>').join('');
+    $('detailbody').innerHTML += '<div class="muted" style="padding:8px 10px">click a run to inspect its task instances</div>';
+    state.run = null;
+  }).catch(e => { $('detailbody').innerHTML = '<div class="body bad">ERROR ' + esc(e.message) + '</div>'; });
+  $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeDetail() { $('detail').classList.remove('open'); state.dag = null; }
+
+function openRun(runId) {
+  const id = state.dag;
+  if (!id) return;
+  state.run = runId;
+  api('/api/control/dag/' + encodeURIComponent(id) + '/runs/' + encodeURIComponent(runId) + '/tasks').then(j => {
+    const tis = j.task_instances || [];
+    const head = '<div class="ri" style="cursor:default;background:var(--side)">' +
+      '<b>' + esc(runId) + '</b><span class="muted">task instances: ' + tis.length + '</span>' +
+      '<span style="margin-left:auto"></span>' +
+      '<button class="btn" onclick="openDetail(state.dag)">back to runs</button></div>';
+    const rows = tis.map(t =>
+      /* esc() on the JSON is load-bearing: an unescaped "work" would close the
+         onclick attribute and the whole row's handler becomes a syntax error */
+      '<div class="ri ti" onclick="openLog(' + esc(JSON.stringify(String(t.task_id))) + ',' + parseInt(t.try_number || 1, 10) + ')">' +
+      pill(t.state) +
+      '<span class="id">' + esc(t.task_id) + '</span>' +
+      '<span class="muted">' + esc(t.operator || '') + '</span>' +
+      '<span class="muted">' + dur(t.start_date, t.end_date) + '</span>' +
+      '<span class="muted">try ' + esc(t.try_number || 1) + '</span>' +
+      '<button class="btn green" onclick="event.stopPropagation();tiState(\'' + esc(t.task_id) + '\',\'success\')">pass</button>' +
+      '<button class="btn bad" onclick="event.stopPropagation();tiState(\'' + esc(t.task_id) + '\',\'failed\')">fail</button>' +
+      '</div>').join('');
+    $('detailbody').innerHTML = head + (rows || '<div class="body dim">no task instances</div>') +
+      '<div class="muted" style="padding:8px 10px">click a task to read its log</div>';
+  }).catch(e => {
+    /* a run that no longer exists is a normal outcome here — it was just cleared
+       or deleted, or another panel removed it. Fall back to the run list instead
+       of painting an error the user cannot act on. */
+    if (e.status === 404) { state.run = null; say('that run is gone — showing the run list'); return openDetail(state.dag); }
+    $('detailbody').innerHTML = '<div class="body bad">ERROR ' + esc(e.message) + '</div>';
+  });
+}
+
+function tiState(taskId, st) {
+  api('/api/control/dag/' + encodeURIComponent(state.dag) + '/runs/' + encodeURIComponent(state.run) +
+      '/tasks/' + encodeURIComponent(taskId) + '/state', { method: 'POST', body: { state: st } })
+    .then(() => { say(taskId + ' -> ' + st); openRun(state.run); })
+    .catch(e => say('task state failed: ' + e.message));
+}
+
+function openLog(taskId, tryNo) {
+  $('mtitle').textContent = taskId + ' · try ' + tryNo;
+  $('logbox').textContent = 'loading...';
+  $('modal').classList.add('on');
+  api('/api/control/dag/' + encodeURIComponent(state.dag) + '/runs/' + encodeURIComponent(state.run) +
+      '/tasks/' + encodeURIComponent(taskId) + '/logs/' + tryNo)
+    .then(j => { $('logbox').textContent = j.text || '(empty log)'; })
+    .catch(e => { $('logbox').textContent = 'ERROR ' + e.message; });
+}
+function closeModal() { $('modal').classList.remove('on'); }
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+function runState(runId, st) {
+  api('/api/control/dag/' + encodeURIComponent(state.dag) + '/runs/' + encodeURIComponent(runId) + '/state',
+      { method: 'POST', body: { state: st } })
+    .then(() => { say(runId + ' -> ' + st); openRun(runId); setTimeout(load, 500); })
+    .catch(e => say('run state failed: ' + e.message));
+}
+function runClear(runId) {
+  api('/api/control/dag/' + encodeURIComponent(state.dag) + '/runs/' + encodeURIComponent(runId) + '/clear',
+      { method: 'POST', body: { dry_run: false, only_failed: true } })
+    .then(() => { say('cleared ' + runId); setTimeout(() => openRun(runId), 700); })
+    .catch(e => say('clear failed: ' + e.message));
+}
+function runDelete(runId) {
+  if (!confirm('Delete run ' + runId + '? This cannot be undone.')) return;
+  api('/api/control/dag/' + encodeURIComponent(state.dag) + '/runs/' + encodeURIComponent(runId) + '/delete',
+      { method: 'POST', body: {} })
+    .then(() => { say('deleted ' + runId); openDetail(state.dag); setTimeout(load, 500); })
+    .catch(e => say('delete failed: ' + e.message));
+}
+
+/* ---------- source ---------- */
+
+function showSource() { if (state.dag) showSourceFor(state.dag); }
+function showSourceFor(id) {
+  $('mtitle').textContent = id + ' · source';
+  $('logbox').textContent = 'loading...';
+  $('modal').classList.add('on');
+  api('/api/control/dag/' + encodeURIComponent(id) + '/source')
+    .then(j => { $('logbox').textContent = j.source || '(empty)'; })
+    .catch(e => { $('logbox').textContent = 'ERROR ' + e.message; });
+}
+
+/* ---------- pools ---------- */
+
+function renderPools(pools) {
+  if (!pools.length) { $('pooltbl').querySelector('tbody').innerHTML = '<tr><td colspan="4" class="dim">no pools</td></tr>'; return; }
+  $('pooltbl').querySelector('tbody').innerHTML = pools.map(p => {
+    const unlim = p.slots === -1;
+    return '<tr><td><b>' + esc(p.name) + '</b>' + (unlim ? ' <span class="pill success">unlimited</span>' : '') +
+      (p.description ? '<div class="muted">' + esc(p.description) + '</div>' : '') + '</td>' +
+      '<td><input type="number" id="pool_' + esc(p.name) + '" value="' + esc(p.slots) + '" min="-1" style="width:90px"></td>' +
+      '<td class="' + (p.used_slots ? 'warn' : 'ok') + '">' + esc(p.used_slots) + ' used / ' + esc(p.queued_slots) + ' queued</td>' +
+      '<td><button class="btn green" onclick="savePool(\'' + esc(p.name) + '\')">save</button></td></tr>';
+  }).join('');
+}
+function savePool(name) {
+  const v = parseInt($('pool_' + name).value, 10);
+  if (isNaN(v) || v < -1) return say('slots must be >= -1');
+  api('/api/control/pools/' + encodeURIComponent(name), { method: 'POST', body: { slots: v } })
+    .then(() => { say(name + ' slots=' + v); setTimeout(load, 500); })
+    .catch(e => say('pool save failed: ' + e.message));
+}
+
+/* ---------- import errors ---------- */
+
+function loadErrors() {
+  api('/api/control/errors').then(j => renderErrors(j.import_errors || []))
+    .catch(e => { $('errlist').innerHTML = '<span class="bad">ERROR ' + esc(e.message) + '</span>'; });
+}
+function renderErrors(list) {
+  if (!list.length) { $('errlist').innerHTML = '<span class="ok">none — every DAG file parses</span>'; return; }
+  $('errlist').innerHTML = list.map(e =>
+    '<div class="e"><b>' + esc(e.filename) + '</b><pre>' + esc(e.stacktrace) + '</pre></div>').join('');
+}
+
+/* ---------- auto refresh ---------- */
+
+function toggleAuto() {
+  if (state.auto) { clearInterval(state.auto); state.auto = null; $('autobtn').textContent = 'auto: off'; $('autobtn').classList.remove('on'); }
+  else { state.auto = setInterval(load, 5000); $('autobtn').textContent = 'auto: 5s'; $('autobtn').classList.add('on'); }
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); } });
+load();
+/* on by default: a control panel that shows stale state is worse than useless */
+toggleAuto();
+/* ---------- opencode assistant — space bunny free (the gateway pins the model) ---------- */
+const OC_MODEL = { providerID: 'opencode', modelID: 'space-bunny-free' };
+const oc = { sid: null, busy: false, poll: null, tries: 0 };
+
+function ocSay(role, text) {
+  const d = document.createElement('div');
+  d.className = 'ocMsg ' + role;
+  d.textContent = text;
+  $('ocMsgs').appendChild(d);
+  $('ocMsgs').scrollTop = $('ocMsgs').scrollHeight;
+  return d;
+}
+function ocStatus(t) { $('ocStatus').textContent = t; }
+function ocStopPoll() { if (oc.poll) clearInterval(oc.poll); oc.poll = null; oc.busy = false; $('ocSend').disabled = false; }
+function ocNew() {
+  ocStopPoll(); oc.sid = null;
+  $('ocMsgs').innerHTML = '';
+  ocSay('ai', 'new session · model space-bunny-free — ถามเรื่อง DAG, source หรือสั่งงานได้เลย');
+  ocStatus('ready');
+}
+function ocAbort() {
+  if (oc.sid) fetch('/opencode-api/session/' + oc.sid + '/abort', { method: 'POST' }).catch(() => {});
+  ocStopPoll(); ocStatus('aborted');
+}
+async function ocSend() {
+  const text = $('ocIn').value.trim();
+  if (!text || oc.busy) return;
+  oc.busy = true; $('ocSend').disabled = true;
+  $('ocIn').value = '';
+  ocSay('user', text);
+  const wait = ocSay('wait', 'thinking...');
+  ocStatus('thinking...');
+  try {
+    if (!oc.sid) {
+      const s = await fetch('/opencode-api/session', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ title: 'control . ' + new Date().toISOString().slice(0, 16).replace('T', ' '), model: OC_MODEL })
+      }).then(r => r.json());
+      oc.sid = s.id;
+    }
+    const cur = await fetch('/opencode-api/session/' + oc.sid + '/message?limit=200').then(r => r.json());
+    const before = Array.isArray(cur) ? cur.length : 0;
+    const pr = await fetch('/opencode-api/session/' + oc.sid + '/prompt_async', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ parts: [{ type: 'text', text: text }], model: OC_MODEL })
+    });
+    if (!pr.ok) throw new Error('prompt HTTP ' + pr.status);
+    oc.tries = 0;
+    oc.poll = setInterval(async () => {
+      oc.tries++;
+      if (oc.tries > 180) { wait.remove(); ocSay('err', 'timeout - เปิด full chat แล้วลองใหม่'); ocStopPoll(); ocStatus('timeout'); return; }
+      try {
+        const hist = await fetch('/opencode-api/session/' + oc.sid + '/message?limit=200').then(r => r.json());
+        const arr = Array.isArray(hist) ? hist : [];
+        const last = arr.slice(before).pop();
+        const done = last && last.info && last.info.role === 'assistant' && last.info.time && last.info.time.completed;
+        if (!done) { wait.textContent = 'thinking... ' + oc.tries + 's'; return; }
+        const txt = (last.parts || []).filter(p => p.type === 'text').map(p => p.text).join('\n');
+        wait.remove();
+        ocSay('ai', txt || '(no text)');
+        ocStopPoll(); ocStatus('ready');
+      } catch (e) { /* transient poll error - keep trying */ }
+    }, 1000);
+  } catch (e) {
+    wait.remove(); ocSay('err', 'error: ' + e.message);
+    ocStopPoll(); ocStatus('error');
+  }
+}
+document.getElementById('ocIn').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ocSend(); }
+});
+</script>
+<script src="/ide-icons.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.717Z  |  warped 2026-10-05T15:03:22.101Z (+00:00:00.384)  |  5.0x  |  saved 0.384s  |  real 00:00:00.096  |  modelled 00:00:00.480  |  timesession: saved by the session that wrote it -->

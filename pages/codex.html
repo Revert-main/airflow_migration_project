@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SARAX-CODEX — Multi-Language Editor</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#89d185;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+#toolbar .title{font-weight:700;letter-spacing:1px;margin-right:auto}
+#toolbar .title span{color:var(--accent2)}
+#toolbar .title small{color:var(--dim);font-weight:400;letter-spacing:0}
+.btn{background:var(--accent);color:#fff;border:none;padding:6px 12px;font-size:13px;cursor:pointer;border-radius:3px;font-family:inherit}
+.btn:hover{background:var(--accent2)}
+.btn.green{background:#388a34}.btn.green:hover{background:#4aa145}
+.btn.purple{background:#6c3fa0}.btn.purple:hover{background:#8553c4}
+.btn.red{background:#a02e22}.btn.red:hover{background:#c04032}
+#status{margin-left:auto;font-size:12px;color:var(--dim)}
+#frame{flex:1;display:flex;min-height:0}
+#side{width:260px;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column}
+#side h3{font-size:11px;text-transform:uppercase;color:var(--dim);padding:10px 12px 4px;letter-spacing:1px}
+#tree{flex:1;overflow:auto;padding:2px 0;font-size:12px}
+.tnode{padding:2px 0;cursor:pointer;white-space:nowrap}
+.tnode .sp{color:var(--dim)}
+.tnode>div:hover{background:rgba(255,255,255,.06)}
+.tnode.selected>div{background:var(--accent);color:#fff}
+.f{display:flex;gap:6px;align-items:center;padding:3px 6px 3px 0}
+.d{display:flex;gap:6px;align-items:center;padding:3px 6px 3px 0;color:var(--dim)}
+#alpha{padding:8px 12px;font-size:11px;color:var(--dim);border-top:1px solid var(--border)}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#tabbar{background:var(--panel);border-bottom:1px solid var(--border);padding:4px 8px;font-size:12px;color:var(--dim);display:flex;gap:16px;align-items:center}
+#tabbar b{color:var(--yellow)}
+#editorWrap{flex:1;display:flex;position:relative;overflow:hidden}
+#lineno{width:52px;background:#1a1a1a;color:var(--dim);font-size:13.5px;line-height:21px;text-align:right;padding:8px 8px 8px 0;overflow:hidden;user-select:none;border-right:1px solid var(--border);height:100%;overflow-y:hidden}
+#hl{position:absolute;left:60px;right:0;top:0;bottom:0;background:var(--bg);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:13.5px;line-height:21px;padding:8px 12px;white-space:pre;overflow:auto;pointer-events:none;z-index:0}
+#src{position:absolute;left:60px;right:0;top:0;bottom:0;background:transparent;color:transparent;caret-color:var(--text);border:none;outline:none;resize:none;padding:8px 12px;font-size:13.5px;line-height:21px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;white-space:pre;overflow:auto;z-index:1}
+#hl .k{color:#569cd6}#hl .t{color:#4ec9b0}#hl .s{color:#ce9178}#hl .c{color:#6a9955;font-style:italic}#hl .n{color:#b5cea8}#hl .f{color:#dcdcaa}#hl .a{color:#9cdcfe}#hl .p{color:#c586c0}#hl .ta{color:#569cd6;color:#dcdcaa}#hl .at{color:#9cdcfe}
+::selection{background:rgba(14,99,156,.5)}
+#term{height:170px;background:var(--term);border-top:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+#termTabs{display:flex;gap:0;border-bottom:1px solid var(--border);flex-shrink:0;background:#141414}
+.tTab{background:transparent;border:none;border-right:1px solid var(--border);color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:7px 14px;cursor:pointer;font-family:inherit}
+.tTab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.tTab.on{color:#fff;background:var(--accent)}
+.tTab.on.psTab{background:#0e639c}
+.tTab.on.edTab{background:#388a34}
+#termPanels{flex:1;min-height:0;display:flex;flex-direction:column}
+.tp{display:none;flex:1;min-height:0;flex-direction:column}
+.tp.on{display:flex}
+#termOut{flex:1;overflow:auto;padding:6px 10px;font-size:11px;line-height:16px;white-space:pre-wrap}
+#termOut .log,#psOut .log,#edOut .log{color:var(--dim)}#termOut .ok,#psOut .ok,#edOut .ok{color:var(--green)}#termOut .err,#psOut .err,#edOut .err{color:var(--red)}#termOut .info,#psOut .info,#edOut .info{color:var(--yellow)}
+#psBar{display:flex;gap:6px;padding:6px 8px;border-top:1px solid var(--border);flex-shrink:0;align-items:center}
+#psBar .prompt{color:var(--accent2);font-size:11px;font-weight:700;padding:0 4px}
+#psIn{flex:1;background:#0d0d0d;border:1px solid var(--border);color:var(--text);padding:5px 8px;font-size:12px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;border-radius:3px;outline:none}
+#psIn:focus{border-color:var(--accent2)}
+#psQuick{display:flex;gap:4px;padding:0 8px 6px;flex-wrap:wrap;flex-shrink:0}
+#psQuick button,#edTools button{background:var(--panel);border:1px solid var(--border);color:var(--dim);font-size:10px;padding:3px 8px;cursor:pointer;border-radius:3px;font-family:inherit}
+#psQuick button:hover,#edTools button:hover{background:var(--accent);color:#fff;border-color:var(--accent2)}
+#edTools{display:flex;gap:4px;padding:6px 8px;flex-wrap:wrap;flex-shrink:0;border-bottom:1px solid var(--border)}
+#edTools button.danger:hover{background:#a02e22}
+#edOut{flex:1;overflow:auto;padding:6px 10px;font-size:11px;line-height:16px;white-space:pre-wrap}
+#findbar{display:none;background:var(--side);border-bottom:1px solid var(--border);padding:6px 10px;gap:8px;align-items:center;font-size:12px}
+#findbar input[type=text]{flex:1;background:var(--bg);border:1px solid var(--border);padding:6px 10px;color:var(--text);border-radius:3px;outline:none;font-family:inherit}
+#findbar .lbl{color:var(--dim);text-transform:uppercase;font-size:10px}
+#findbar .chk{display:flex;gap:3px;align-items:center;color:var(--dim);font-size:11px}
+#findbar .chk input{accent-color:var(--accent2)}
+#findCount{color:var(--yellow);min-width:70px}
+.menu{position:relative;display:inline-block}
+.menu .drop{display:none;position:absolute;top:100%;right:0;background:var(--panel);border:1px solid var(--border);border-radius:4px;min-width:210px;z-index:30;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.menu.open .drop{display:block}
+.drop a{display:block;padding:7px 12px;color:var(--text);text-decoration:none;font-size:12px;border-bottom:1px solid var(--border)}
+.drop a:hover{background:var(--accent);color:#fff}
+.badge{background:#6c3fa0;color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;letter-spacing:.5px}
+.badge.ok{background:#388a34}
+#tabbar .badge{cursor:pointer}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SARAX-<span>CODEX</span> <small>— every language · live edit</small></div>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn purple" data-i="debug" onclick="debugRun()"></button>
+  <button class="btn" data-i="undo" onclick="histUndo()"></button>
+  <button class="btn" data-i="redo" onclick="histRedo()"></button>
+  <button class="btn" data-i="find" onclick="openFind()"></button>
+  <button class="btn" data-i="goto" onclick="gotoLine()"></button>
+  <button class="btn" data-i="dag" onclick="dagCheck()"></button>
+  <button class="btn green" data-i="save" onclick="saveFile()"></button>
+  <button class="btn purple" data-i="ai" onclick="aiCheck()"></button>
+  <button class="btn" data-i="newf" onclick="newFile()"></button>
+  <button class="btn red" data-i="del" onclick="deleteFile()"></button>
+  <button class="btn" data-i="tree" onclick="loadTree()"></button>
+  <button class="btn" data-i="term" id="psJump" onclick="switchTerm('ps')" title="PowerShell panel"></button>
+  <button class="btn" data-i="tools" id="edJump" onclick="switchTerm('edit')" title="Edit tools panel"></button>
+  <div class="menu" id="toolsMenu">
+    <button class="btn" data-i="tools" onclick="event.stopPropagation();document.getElementById('toolsMenu').classList.toggle('open')"></button>
+    <div class="drop">
+      <a href="/">SARA-SQL Dashboard</a>
+      <a href="/bot-vscode">VSCODE SIM – Dirsa Scripts</a>
+      <a href="/lex">SARAX-LEX (EU Law)</a>
+      <a href="/binary">BINARY Viewer</a>
+      <a href="/eurlex/">EUR-Lex snapshot</a>
+      <a href="/create-token">Create Web Token</a>
+    </div>
+  </div>
+  <button class="btn" data-i="book" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● -</div>
+</div>
+<div id="findbar">
+  <span class="lbl">Find</span>
+  <input type="text" id="findIn" placeholder="search current file… (regex supported)">
+  <label class="chk"><input type="checkbox" id="findRe"> ReGex</label>
+  <label class="chk"><input type="checkbox" id="findCs"> Aa</label>
+  <button class="btn" style="padding:4px 10px" data-i="undo" onclick="doFind('prev')" title="previous match (Shift+Enter)"></button>
+  <button class="btn" style="padding:4px 10px" data-i="redo" onclick="doFind('next')" title="next match (Enter)"></button>
+  <span id="findCount"></span>
+  <button class="btn" style="padding:4px 8px" data-i="del" onclick="closeFind()" title="close search"></button>
+</div>
+<div id="frame">
+  <div id="side">
+    <h3>Explorer — Project Source</h3>
+    <div id="tree"></div>
+    <div id="alpha">airflow_migration_project - edits write to real files</div>
+  </div>
+  <div id="main">
+    <div id="tabbar"><b id="cur">untitled</b><span id="langLbl">—</span><span class="badge" id="dagChip" style="display:none" onclick="dagCheck()"></span><span id="dirty" style="margin-left:auto"></span></div>
+    <div id="editorWrap">
+      <div id="lineno"></div>
+      <div id="hl"></div>
+      <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    </div>
+    <div id="term">
+      <div id="termTabs">
+        <button type="button" class="tTab on" data-view="term" onclick="switchTerm('term')">Terminal — Actions &amp; AI Report</button>
+        <button type="button" class="tTab psTab" data-view="ps" onclick="switchTerm('ps')">PowerShell</button>
+        <button type="button" class="tTab edTab" data-view="edit" onclick="switchTerm('edit')">Edit Tools</button>
+      </div>
+      <div id="termPanels">
+        <div class="tp on" id="termView">
+          <div id="termOut"><span class="log">SARAX-CODEX ready. Click a file in Explorer to edit.</span></div>
+        </div>
+        <div class="tp" id="psView">
+          <div id="psOut"><span class="log">PowerShell ready. Type a command or use quick buttons.</span></div>
+          <div id="psBar">
+            <span class="prompt">PS&gt;</span>
+            <input type="text" id="psIn" spellcheck="false" placeholder="Get-Date · Get-Location · Get-ChildItem" autocomplete="off">
+            <button class="btn" style="padding:4px 10px;font-size:11px" onclick="runPs()">RUN</button>
+          </div>
+          <div id="psQuick">
+            <button type="button" onclick="runPsQuick('$PSVersionTable')">$PSVersionTable</button>
+            <button type="button" onclick="runPsQuick('Get-Location')">Get-Location</button>
+            <button type="button" onclick="runPsQuick('Get-Date -Format o')">Get-Date</button>
+            <button type="button" onclick="runPsQuick('Get-ChildItem | Select-Object -First 15 Name,Length')">list files</button>
+            <button type="button" onclick="runPsQuick('Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,CPU')">top procs</button>
+            <button type="button" onclick="psInsertSel()">insert selection → PS</button>
+            <button type="button" onclick="switchTerm('edit')">edit tools →</button>
+          </div>
+        </div>
+        <div class="tp" id="editView">
+          <div id="edTools">
+            <button type="button" onclick="editTool('upper')">UPPER</button>
+            <button type="button" onclick="editTool('lower')">lower</button>
+            <button type="button" onclick="editTool('trim')">trim lines</button>
+            <button type="button" onclick="editTool('sort')">sort lines</button>
+            <button type="button" onclick="editTool('dedupe')">dedupe</button>
+            <button type="button" onclick="editTool('comment')">toggle #</button>
+            <button type="button" onclick="editTool('ws')">strip trailing ws</button>
+            <button type="button" onclick="editTool('crlf')">normalize NL</button>
+            <button type="button" onclick="editTool('datetime')">insert datetime</button>
+            <button type="button" onclick="editTool('psHeader')">ps1 header</button>
+            <button type="button" onclick="openFind()">find…</button>
+            <button type="button" onclick="openReplace()">replace…</button>
+            <button type="button" class="danger" onclick="editTool('clearBuffer')">clear buffer</button>
+          </div>
+          <div id="replaceBar" style="display:none;background:var(--side);border-bottom:1px solid var(--border);padding:4px 8px;gap:6px;align-items:center;font-size:11px;flex-shrink:0">
+            <span class="lbl" style="color:var(--dim)">Replace</span>
+            <input type="text" id="repFind" placeholder="find" style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:3px;font-family:inherit">
+            <input type="text" id="repWith" placeholder="with" style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:3px;font-family:inherit">
+            <button class="btn" style="padding:3px 8px;font-size:11px" onclick="doReplace(false)">one</button>
+            <button class="btn green" style="padding:3px 8px;font-size:11px" onclick="doReplace(true)">all</button>
+            <button class="btn" style="padding:3px 8px;font-size:11px" onclick="closeReplace()">×</button>
+          </div>
+          <div id="edOut"><span class="log">Edit tools operate on the open file (or selection). Open a file first.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/sara-icons.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const src=$('src'), hl=$('hl'), lineno=$('lineno'), out=$('termOut'), status=$('status'), treeBox=$('tree');
+let current=null, snapshot='';
+
+const IT={debug:'DEBUG',undo:'UNDO',redo:'REDO',find:'FIND',goto:'GOTO LINE',dag:'DAG CHECK',save:'SAVE',ai:'AI CHECK',newf:'NEW',del:'DEL',tree:'TREE',tools:'TOOLS',term:'PS'};
+function ico(k){try{if(window.SI&&SI[k])return SI[k];}catch(e){}return '';}
+function fillIcons(){
+  try{
+    document.querySelectorAll('[data-i]').forEach(b=>{
+      const k=b.getAttribute('data-i');
+      const s=ico(k);
+      if(s)b.innerHTML=s+' '+(IT[k]||'');
+      b.title=b.getAttribute('title')||IT[k]||'';
+    });
+  }catch(e){}
+}
+fillIcons();
+
+function log(m,c='log'){const d=document.createElement('div');d.className=c;d.textContent=m;out.appendChild(d);out.scrollTop=out.scrollHeight;}
+function logTo(el,m,c='log'){if(!el)return;const d=document.createElement('div');d.className=c;d.textContent=m;el.appendChild(d);el.scrollTop=el.scrollHeight;}
+function psLog(m,c='log'){logTo($('psOut'),m,c);}
+function edLog(m,c='log'){logTo($('edOut'),m,c);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function apiUrl(path){
+  const tok=(window.__SARA_TOKEN__||localStorage.getItem('saraWebToken')||'');
+  if(!tok)return path;
+  return path+(path.includes('?')?'&':'?')+'token='+encodeURIComponent(tok);
+}
+async function apiJson(url,opts){
+  const r=await fetch(apiUrl(url),opts);
+  let d=null;
+  try{d=await r.json();}catch(e){d=null;}
+  if(!r.ok)throw new Error((d&&d.error)||('HTTP '+r.status));
+  if(r.status===401||r.status===403)throw new Error((d&&d.error)||'access denied — open as /codex?token=YOUR_TOKEN');
+  return d||{};
+}
+/* ---------- bottom panel: Terminal | PowerShell | Edit Tools ---------- */
+function switchTerm(view){
+  const map={term:'termView',ps:'psView',edit:'editView'};
+  const id=map[view]||map.term;
+  document.querySelectorAll('#termTabs .tTab').forEach(b=>{
+    b.classList.toggle('on', (b.getAttribute('data-view')||'term')===view);
+  });
+  document.querySelectorAll('#termPanels .tp').forEach(p=>{
+    p.classList.toggle('on', p.id===id);
+  });
+  if(view==='ps'){$('psIn').focus();}
+}
+$('psIn')&&$('psIn').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();runPs();}
+});
+/* browser: base64 of UTF-16LE for PowerShell -EncodedCommand */
+function psB64(cmd){
+  const bytes=new Uint8Array(cmd.length*2);
+  for(let i=0;i<cmd.length;i++){const c=cmd.charCodeAt(i);bytes[i*2]=c&0xff;bytes[i*2+1]=(c>>8)&0xff;}
+  let bin='';for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+async function runPs(cmd){
+  const raw=(typeof cmd==='string'?cmd:$('psIn').value).trim();
+  if(!raw){psLog('type a command first','err');return;}
+  status.textContent='● powershell…';
+  psLog('PS> '+raw,'info');
+  try{
+    const enc=psB64(raw);
+    const shellCmd='powershell -NoProfile -NonInteractive -EncodedCommand '+enc;
+    const r=await fetch(apiUrl('/api/commands/run'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd:shellCmd})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||r.status);
+    const res=d.result||{};
+    const text=(res.output!=null?res.output:JSON.stringify(res));
+    String(text).split(/\r?\n/).forEach(line=>{if(line!=='')psLog(line,'log');});
+    psLog('(exit ok)','ok');
+    log('powershell run: '+raw.slice(0,80),'ok');
+  }catch(e){
+    psLog(String(e.message||e),'err');
+    log('ps err: '+e.message,'err');
+  }
+  status.textContent='● Ready';
+}
+function runPsQuick(cmd){$('psIn').value=cmd;runPs(cmd);}
+function psInsertSel(){
+  if(src.selectionEnd<=src.selectionStart){psLog('select text in the editor first','err');return;}
+  const sel=src.value.slice(src.selectionStart,src.selectionEnd);
+  const cur=$('psIn').value;
+  $('psIn').value=(cur?cur+' ':'')+sel.replace(/\s+/g,' ').trim().slice(0,200);
+  switchTerm('ps');$('psIn').focus();
+}
+/* ---------- edit tools ---------- */
+function needFile(label){
+  if(!current){edLog('open a file first — '+label,'err');return false;}
+  return true;
+}
+function dedupeLines(t){
+  const seen=new Set();
+  const lines=[];
+  t.split('\n').forEach(l=>{
+    const k=l.replace(/\s+$/,'');
+    if(!k){lines.push(l);return;}
+    if(!seen.has(k)){seen.add(k);lines.push(l);}
+  });
+  return lines.join('\n');
+}
+function applyEdit(fn,label){
+  if(!needFile(label))return;
+  pushHist();
+  const a=src.selectionStart,b=src.selectionEnd;
+  if(b>a){
+    const mid=fn(src.value.slice(a,b),true);
+    src.value=src.value.slice(0,a)+mid+src.value.slice(b);
+    src.setSelectionRange(a,a+mid.length);
+  }else{
+    src.value=fn(src.value,false);
+  }
+  render();
+  edLog('edit · '+label,'ok');
+  log('edit tool: '+label,'info');
+}
+function editTool(kind){
+  if(kind==='datetime'){
+    if(!current){edLog('open a file first','err');return;}
+    pushHist();
+    const stamp=new Date().toISOString();
+    const s=src.selectionStart;
+    src.value=src.value.slice(0,s)+stamp+src.value.slice(s);
+    src.setSelectionRange(s,s+stamp.length);render();
+    edLog('inserted ISO datetime','ok');return;
+  }
+  if(kind==='clearBuffer'){
+    if(!current){edLog('open a file first','err');return;}
+    if(!confirm('Clear editor buffer for '+current+'? (not saved until SAVE)'))return;
+    pushHist();src.value='';render();
+    edLog('buffer cleared (unsaved)','info');return;
+  }
+  const fns={
+    upper:(t)=>t.toUpperCase(),
+    lower:(t)=>t.toLowerCase(),
+    trim:(t)=>t.split('\n').map(l=>l.replace(/[ \t]+$/,'')).join('\n'),
+    sort:(t)=>t.split('\n').sort((a,b)=>a.localeCompare(b)).join('\n'),
+    dedupe:dedupeLines,
+    comment:(t)=>t.split('\n').map(l=>{
+      if(!l.trim())return l;
+      if(/^\s*#/.test(l))return l.replace(/^(\s*)#\s?/,'$1');
+      return l.replace(/^(\s*)/,'$1# ');
+    }).join('\n'),
+    ws:(t)=>t.split('\n').map(l=>l.replace(/[ \t]+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n'),
+    crlf:(t)=>t.replace(/\r\n/g,'\n').replace(/\r/g,'\n'),
+    psHeader:(t)=>{
+      const head='# --- PowerShell edit (SARAX-CODEX) '+new Date().toISOString()+' ---\n'+
+        '$ErrorActionPreference = "Stop"\n\n';
+      return head+t;
+    }
+  };
+  const fn=fns[kind];
+  if(!fn){edLog('unknown tool: '+kind,'err');return;}
+  applyEdit(fn,kind);
+}
+function openReplace(){
+  switchTerm('edit');
+  $('replaceBar').style.display='flex';
+  $('repFind').focus();
+}
+function closeReplace(){$('replaceBar').style.display='none';}
+function doReplace(all){
+  if(!needFile('replace'))return;
+  const f=$('repFind').value;
+  if(!f){edLog('replace: find text empty','err');return;}
+  const w=$('repWith').value;
+  pushHist();
+  if(all){
+    const parts=src.value.split(f);
+    const n=parts.length-1;
+    if(!n){edLog('replace: no matches','err');return;}
+    src.value=parts.join(w);
+    edLog('replaced '+n+' occurrence(s)','ok');
+    log('replace all · '+n+' · '+f.slice(0,40),'info');
+  }else{
+    const i=src.value.indexOf(f,src.selectionEnd>src.selectionStart?src.selectionEnd:0);
+    const j=i<0?src.value.indexOf(f):i;
+    if(j<0){edLog('replace: not found','err');return;}
+    src.value=src.value.slice(0,j)+w+src.value.slice(j+f.length);
+    src.setSelectionRange(j,j+w.length);
+    edLog('replaced 1 occurrence','ok');
+  }
+  render();
+}
+
+/* ---------- syntax highlighting (multi-language) ---------- */
+/* cm = regex SOURCE for new RegExp (double-escape — not JS string escapes) */
+const LANGS={
+ 'js':{cm:'//[^\\n]*|/\\*[\\s\\S]*?\\*/',kw:'function return const let var if else for while do switch case break continue new class extends super this typeof instanceof in of try catch throw finally async await yield import export default delete void null undefined true false','ty':'Object Array String Number Boolean Promise Date RegExp Error Map Set JSON Math console window document','fx':'console'},
+ 'mjs':'js','cjs':'js','jsx':'js','ts':'js','tsx':'js',
+ 'py':{cm:'#.*',kw:'def return if elif else for while in not and or try except finally raise import from as class lambda with pass break continue global nonlocal del None True False print NoneType','ty':'str int float bool list dict tuple set bytes','fx':'print len range type str int float map filter enumerate zip sorted reversed'},
+ 'java':{cm:'//[^\\n]*|/\\*[\\s\\S]*?\\*/',kw:'public private protected static final void class interface extends implements new return if else for while switch case break continue try catch finally throw throws this super import package synchronized abstract','ty':'String Integer Double Boolean List Map Set ArrayList HashMap Object System','fx':'System print println printf'},
+ 'c':{cm:'//[^\\n]*|/\\*[\\s\\S]*?\\*/',kw:'int void char float double long short struct typedef enum union static const extern return if else for while do switch case break continue goto define include sizeof','ty':'FILE char strcpy printf scanf malloc free NULL','fx':'printf scanf fopen fclose fprintf fgets strcpy strlen malloc free'},
+ 'cpp':{cm:'//[^\\n]*|/\\*[\\s\\S]*?\\*/',kw:'int void char float double bool class namespace template typename public private protected virtual override static constexpr const return if else for while new delete nullptr true false include using','ty':'string vector map set cout cin endl NULL','fx':'cout cin endl push_back'},
+ 'csharp':{cm:'//[^\\n]*|/\\*[\\s\\S]*?\\*/',kw:'public private protected internal static void class interface namespace using return if else for foreach while switch case break continue try catch finally new var get set value','ty':'string int long bool double decimal object List Dictionary Console','fx':'Console WriteLine Write'},
+ 'go':{cm:'//[^\\n]*|/\\*[\\s\\S]*?\\*/',kw:'func package import return if else for range switch case defer go chan select struct interface map var const type break continue','ty':'string int float64 bool byte error','fx':'fmt Println Printf len make append'},
+ 'rs':{cm:'//[^\\n]*|/\\*[\\s\\S]*?\\*/',kw:'fn let mut pub impl struct enum trait mod use return if else match while for in loop move async await ref where','ty':'String Vec i32 u64 bool Option Result dyn Box','fx':'println print format vec push'},
+ 'php':{cm:'//[^\\n]*|/\\*[\\s\\S]*?\\*/',kw:'function return if else foreach while for echo class public private protected static new use namespace require include true false null','ty':'string int float bool array object','fx':'echo print count array_merge strlen json_encode json_decode isset empty'},
+ 'rb':{cm:'#.*',kw:'def end if else elsif unless while for in do class module require include attr_reader attr_writer return nil true false yield lambda','ty':'String Integer Array Hash Symbol','fx':'puts print gets length size push'},
+ 'sh':{cm:'#.*',kw:'if then else elif fi for while do done case esac function return local export echo exit source','ty':"'",'fx':'echo printf ls cd rm mkdir cp mv cat grep sed awk curl wget git npm node python'},
+ 'bash':'sh',
+ 'sql':{cm:'--[^\\n]*|/\\*[\\s\\S]*?\\*/',kw:'select from where insert into values update set delete create table index view alter drop join left right inner outer on group by having order asc desc limit distinct as and or not null primary key foreign references count sum avg min max','ty':"'",'fx':'count sum avg max min'},
+ 'html':{cm:'<!--[\\s\\S]*?-->',kw:'doctype html head body div span a href src class style script link meta title ul li p b i table td tr h1 h2 h3 form input button nav section article header footer canvas','ty':"'",'fx':'fetch addEventListener querySelector getElementById innerHTML append load'},
+ 'htm':'html','vue':'html',
+ 'css':{cm:'/\\*[\\s\\S]*?\\*/',kw:'body html div class display flex grid position absolute relative fixed margin padding color background border width height font display none block inline-block','ty':"'",'fx':'hover focus active before after nth-child media'},
+ 'scss':'css',
+ 'json':{cm:'',kw:'true false null','ty':"'",'fx':''},
+ 'jsonc':'json',
+ 'md':{cm:'',kw:'',ty:'',fx:''},
+ 'xml':{cm:'<!--[\\s\\S]*?-->',kw:'xml version encoding root','ty':"'",'fx':''},
+ 'yml':{cm:'#.*',kw:'version services volumes networks name image ports build command environment depends_on container_name',
+       'ty':"'",'fx':''},
+ 'yaml':'yml','toml':'yml','ini':'yml',
+ 'bat':{cm:'rem.*',kw:'echo set if else for call goto pause exit cd mkdir del copy move start','ty':"'",'fx':'echo'},
+ 'ps1':{cm:'#.*',kw:'function param if else foreach while switch return new write-host exit import process start','ty':"'",'fx':'Write-Host Get-Content Set-Content Get-ChildItem Start-Process'},
+ 'text':{cm:'',kw:'',ty:'',fx:''},
+};
+function conf(ext){let c=LANGS[String(ext||'').toLowerCase()]||{};if(typeof c==='string')c=LANGS[c]||{};return c;}
+function buildRe(def){
+  const kw=String(def.kw||'').split(/\s+/).filter(Boolean).join('|');
+  const ty=String(def.ty||'').split(/\s+/).filter(Boolean).join('|');
+  const fx=String(def.fx||'').split(/\s+/).filter(Boolean).join('|');
+  let cm=String(def.cm||'');
+  try{ if(cm) new RegExp(cm); }catch(e){ cm=''; }
+  const groups=[
+    cm?'('+cm+')':'(?!)(?!)',
+    '(?:"(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*\`)',
+    '(\\b\\d+(?:\\.\\d+)?\\b)',
+    kw?'(\\b(?:'+kw+')\\b)':'(?!)',
+    ty?'(\\b(?:'+ty+')\\b)':'(?!)',
+    fx?'(\\b(?:'+fx+')\\b\\s*\\()':'(?!)',
+  ];
+  try{ return new RegExp(groups.join('|'),'g'); }
+  catch(e){ return /(?!)/g; }
+}
+function hlCode(code,ext){
+  try{
+    const def=conf(ext);const re=buildRe(def);const parts=[];let last=0,m;
+    re.lastIndex=0;
+    while((m=re.exec(code))){
+      if(!m[0]){ re.lastIndex++; continue; }
+      if(m.index>last)parts.push(esc(code.slice(last,m.index)));
+      let cls='';
+      if(m[1])cls='c';else if(m[2])cls='s';else if(m[3])cls='n';else if(m[4])cls='k';else if(m[5])cls='t';else if(m[6])cls='f';
+      parts.push('<span class="'+cls+'">'+esc(m[0])+'</span>');
+      last=m.index+m[0].length;
+    }
+    parts.push(esc(code.slice(last)));
+    let out=parts.join('');
+    const l=String(ext||'').toLowerCase();
+    if(l==='html'||l==='xml'||l==='vue'){
+      out=out.replace(/(&lt;\/?)([\w-]+)/g,(m,p,q,q2)=>p+'<span class="ta">'+q+'</span>');
+      out=out.replace(/([\w-]+)=(&quot;)/g,'<span class="at">$1</span>=<span class="s">$2');
+    }
+    return out;
+  }catch(e){ return esc(code); }
+}
+function render(){
+  try{
+    const code=src.value;
+    lineno.textContent=code.split('\n').map((_,i)=>i+1).join('\n');
+    hl.innerHTML=hlCode(code,current?current.split('.').pop():'text');
+    hl.scrollTop=src.scrollTop;hl.scrollLeft=src.scrollLeft;
+    $('dirty').textContent=(snapshot!==code)?'◉ modified':'';
+  }catch(e){
+    try{
+      lineno.textContent=src.value.split('\n').map((_,i)=>i+1).join('\n');
+      hl.textContent=src.value;
+    }catch(_){}
+  }
+}
+src.addEventListener('input',()=>{pushHist();render();});
+src.addEventListener('scroll',()=>{hl.scrollTop=src.scrollTop;hl.scrollLeft=src.scrollLeft;});
+src.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){const s=src.selectionStart;src.setRangeText('  ',s,src.selectionEnd,'end');e.preventDefault();render();}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveFile();}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();openFind();}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='g'){e.preventDefault();gotoLine();}
+});
+/* ---------- undo / redo ---------- */
+let hist=[],hi=-1,histTimer=null;
+function pushHist(){
+  const c=src.value;
+  if(hist[hi]===c)return;
+  clearTimeout(histTimer);
+  histTimer=setTimeout(()=>{
+    hist.length=hi+1;hist.push(c);
+    if(hist.length>300)hist.shift();else hi=hist.length-1;
+    syncHistBtns();
+  },350);
+}
+function histUndo(){if(hi<=0)return;clearTimeout(histTimer);hi--;src.value=hist[hi];render();src.focus();syncHistBtns();log('↩ undo','info');}
+function histRedo(){if(hi>=hist.length-1)return;clearTimeout(histTimer);hi++;src.value=hist[hi];render();src.focus();syncHistBtns();log('↪ redo','info');}
+function initHist(){clearTimeout(histTimer);hist=[src.value];hi=0;syncHistBtns();}
+function syncHistBtns(){} // buttons always enabled; state shown in terminal
+/* ---------- find (search syntax) ---------- */
+let findMatches=[];
+function openFind(){
+  const fb=$('findbar');fb.style.display='flex';const fi=$('findIn');
+  fi.value='';findMatches=[];$('findCount').textContent='';fi.focus();
+}
+function closeFind(){$('findbar').style.display='none';src.focus();}
+function findEsc(q){const s=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return new RegExp('('+s+')','gi');}
+function doFind(step){
+  const fi=$('findIn'),q=fi.value;
+  if(!q){$('findCount').textContent='';return;}
+  let re;
+  try{re=$('findRe').checked?new RegExp(q,$('findCs').checked?'g':'gi'):findEsc(q);}
+  catch(e){$('findCount').textContent='bad regex';return;}
+  const text=src.value;
+  findMatches=[...text.matchAll(re)].map(m=>({i:m.index,len:m[0].length}));
+  if(!findMatches.length){$('findCount').textContent='0 / 0';return;}
+  const caret=src.selectionStart;
+  let idx=0;
+  if(step==='next'){
+    idx=findMatches.findIndex(m=>m.i+m.len>caret);
+    if(idx<0)idx=0;
+  }else if(step==='prev'){
+    let r=-1;findMatches.forEach((m,k)=>{if(m.i<caret)r=k;});
+    idx=r<0?findMatches.length-1:r;
+  }else{
+    const first=findMatches.find(m=>m.i+m.len>caret)||findMatches[0];
+    idx=findMatches.indexOf(first);
+  }
+  const m=findMatches[idx];
+  src.focus();src.setSelectionRange(m.i,m.i+m.len);
+  $('findCount').textContent=(idx+1)+' / '+findMatches.length;
+}
+$('findIn')&&$('findIn').addEventListener('input',()=>{clearTimeout(histTimer);doFind('near');});
+$('findIn')&&$('findIn').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();doFind(e.shiftKey?'prev':'next');}
+  if(e.key==='Escape')closeFind();
+});
+/* ---------- goto line ---------- */
+function gotoLine(){
+  const l=prompt('Go to line:');
+  if(!l)return;
+  const n=parseInt(l,10)-1;
+  const lines=src.value.split('\n');
+  if(n<0||n>=lines.length){log('line out of range (1-'+lines.length+')','err');return;}
+  let pos=0;for(let i=0;i<n;i++)pos+=lines[i].length+1;
+  src.focus();src.setSelectionRange(pos,pos);render();
+  log('⤵ jumped to line '+(n+1),'info');
+}
+
+/* ---------- explorer ---------- */
+let openDirs=new Set();
+function extName(p){const m=/\.([A-Za-z0-9]+)$/.exec(p);return m?m[1]:'text';}
+function langLabel(ext){const names={js:'JavaScript',mjs:'JavaScript',cjs:'JavaScript',ts:'TypeScript',jsx:'JavaScript',tsx:'TypeScript',py:'Python',html:'HTML',vue:'HTML',css:'CSS',scss:'CSS',json:'JSON',jsonc:'JSON',md:'Markdown',sql:'SQL',c:'C',h:'C',cpp:'C++',java:'Java',go:'Go',rs:'Rust',sh:'Bash',rb:'Ruby',php:'PHP',yml:'YAML',yaml:'YAML',toml:'TOML',xml:'XML',bat:'Batch',ps1:'PowerShell',txt:'Text',ini:'INI'};return names[ext]||ext.toUpperCase()+'?';}
+function renderNode(n,pad){
+  const p=pad?pad:0;
+  const pathAttr=esc(n.path);
+  const jsPath=String(n.path||'').replace(/\\/g,'/').replace(/'/g,"\\'").replace(/`/g,'');
+  if(n.type==='dir'){
+    const open=openDirs.has(n.path);
+    return '<div class="tnode" data-path="'+pathAttr+'"><div class="d" style="padding-left:'+p+'px" onclick="toggleDir(\''+jsPath+'\')"><span>'+ico('folder')+'</span>'+esc(n.name)+'</div>'+
+      (open?n.children.map(c=>renderNode(c,p+14)).join(''):'')+'</div>';
+  }
+  return '<div class="tnode" data-path="'+pathAttr+'"><div class="f" style="padding-left:'+(p+14)+'px" onclick="openFile(this,\''+jsPath+'\')"><span>'+ico('file')+'</span>'+esc(n.name)+'</div></div>';
+}
+async function loadTree(){
+  status.textContent='● loading tree…';
+  treeBox.innerHTML='';
+  try{
+    const d=await apiJson('/codex/tree');
+    const nodes=d.tree||[];
+    treeBox.innerHTML=nodes.map(n=>renderNode(n,0)).join('');
+    log('tree loaded: '+nodes.length+' top entries','ok');
+    status.textContent='● Connected';
+  }catch(e){
+    treeBox.innerHTML='<div class="tnode"><div class="f" style="color:var(--red)">err: '+esc(e.message)+'</div></div>';
+    log('tree err: '+e.message,'err');
+    status.textContent='● tree error';
+  }
+}
+function toggleDir(p){if(openDirs.has(p))openDirs.delete(p);else openDirs.add(p);loadTree();}
+
+async function openFile(el,path){
+  current=path;
+  document.querySelectorAll('.tnode.selected').forEach(n=>n.classList.remove('selected'));
+  if(el&&el.closest)el.closest('.tnode')&&el.closest('.tnode').classList.add('selected');
+  status.textContent='● reading…';
+  $('cur').textContent=path;
+  $('langLbl').textContent=langLabel(extName(path));
+  try{
+    const d=await apiJson('/codex/read?path='+encodeURIComponent(path));
+    src.value=(d.content||'');
+    snapshot=src.value;
+    initHist();
+    $('dagChip').style.display='none';$('dagChip').className='badge';
+    if(d.truncated)log('! file truncated (>1.5MB)','info');
+    render();
+    log('opened '+path+' ('+(d.lines||0)+' lines, '+Math.round((d.size||0)/1024)+' KB)','info');
+    status.textContent='● Ready';
+  }catch(e){
+    log('read err: '+e.message,'err');
+    status.textContent='● read error';
+    current=null;
+    $('cur').textContent='untitled';
+    $('langLbl').textContent='—';
+    src.value='';snapshot='';initHist();render();
+  }
+}
+async function saveFile(){
+  if(!current){log('Open a file first','err');return;}
+  status.textContent='● saving…';
+  try{
+    const d=await apiJson('/codex/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:current,content:src.value})});
+    snapshot=src.value;render();
+    log('saved '+current+' ('+(d.lines||0)+' lines)','ok');
+    status.textContent='● Ready';
+  }catch(e){log('save err: '+e.message,'err');status.textContent='● save error';}
+}
+async function newFile(){
+  const name=prompt('New file name (extension required):','hello.py');
+  if(!name)return;
+  const dir=current?current.split('/').slice(0,-1).join('/'):'';
+  try{
+    const d=await apiJson('/codex/new',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir:dir,name:name})});
+    log('created '+(d.path||name),'ok');
+    if(dir)openDirs.add(dir);
+    await loadTree();
+    await new Promise(res=>setTimeout(()=>{
+      const n=document.querySelector('.tnode[data-path="'+(d.path||'').replace(/"/g,'\\"')+'"]');
+      if(n)n.querySelector('.f')&&n.querySelector('.f').click();
+    },50));
+  }catch(e){log('new err: '+e.message,'err');}
+}
+async function deleteFile(){
+  if(!current){log('Select a file first','err');return;}
+  if(!confirm('Delete '+current+'?'))return;
+  try{
+    const d=await apiJson('/codex/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:current})});
+    log('deleted '+(d.deleted||current),'ok');
+    current=null;src.value='';snapshot='';initHist();render();
+    $('cur').textContent='untitled';$('dagChip').style.display='none';
+    await loadTree();
+  }catch(e){log('delete err: '+e.message,'err');}
+}
+/* ---------- airflow dag check ---------- */
+async function dagCheck(){
+  if(!current){log('Select a .py DAG file first','err');return;}
+  const chip=$('dagChip');
+  try{
+    const d=await apiJson('/codex/dag',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:current,content:src.value})});
+    const i=d.info||{};
+    if(!i.isDag){chip.style.display='none';log('not an airflow DAG — no dag_id/schedule found','info');return;}
+    const ops=(i.operators||[]).length;
+    log('AIRFLOW DAG detected','ok');
+    log('   dag_id      : '+esc(i.dagId||'?'),'info');
+    log('   schedule    : '+(i.schedule||i.startDate||'-'),'info');
+    log('   operators   : '+(i.operators||[]).join(', ')||'general', 'info');
+    log('   task edges  : '+i.edges+' (>>)', 'info');
+    if(i.description)log('   description : '+esc(i.description),'info');
+    if(i.tags&&i.tags.length)log('   tags        : '+i.tags.join(', '),'info');
+    chip.textContent='DAG '+esc(i.dagId||'');
+    chip.className='badge ok';
+    chip.style.display='';
+  }catch(e){log('dag err: '+e.message,'err');}
+}
+/* ---------- debug (py_compile) ---------- */
+async function debugRun(){
+  if(!current){log('Select a file first','err');return;}
+  status.textContent='● debugging…';
+  try{
+    const d=await apiJson('/codex/debug',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:current,content:src.value})});
+    if(!d.supported){log('debug runs for .py files only','info');return;}
+    log('DEBUG RUN ('+d.path+')','info');
+    if(d.passed){
+      log('   PASS — py_compile OK','ok');
+      if(d.isDag)log('   airflow DAG syntax OK','ok');
+      if(d.dagLittle)log('   dag "'+d.dagLittle.dagId+'" · schedule '+(d.dagLittle.schedule||'-')+' · '+d.dagLittle.operators+' ops · '+d.dagLittle.edges+' edges','info');
+    }else{
+      log('   FAILED — '+d.errors.length+' error(s)','err');
+      d.errors.forEach(e=>log('   line '+e.line+': '+(e.error||'syntax error')+(e.source?'  → '+esc(e.source.trim().slice(0,80)):''),'err'));
+    }
+  }catch(e){log('debug err: '+e.message,'err');}
+  status.textContent='● Ready';
+}
+async function aiCheck(){
+  if(!current){log('Select a file, then AI CHECK','err');return;}
+  if(snapshot!==src.value){log('! unsaved changes — saving first','info');await saveFile();}
+  status.textContent='● AI analyzing…';
+  log('AI CHECK: '+current,'info');
+  try{
+    const d=await apiJson('/codex/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:current,content:src.value})});
+    const rep=d.report||{};
+    log('── AI REPORT ────────────────────────────',rep.status==='PASS'?'ok':'err');
+    log('   Status: '+rep.status+' | Lang: '+rep.language+' | '+rep.lines+' lines / '+rep.bytes+' bytes','info');
+    if(rep.funcs&&rep.funcs.length)log('   Functions: '+rep.funcs.join(', '),'info');
+    if(rep.classes&&rep.classes.length)log('   Classes: '+rep.classes.join(', '),'info');
+    if(rep.imports&&rep.imports.length)log('   Imports: '+rep.imports.join(', '),'info');
+    if(rep.todos&&rep.todos.length)log('   TODO/FIXME lines: '+rep.todos.join(', '),'info');
+    log('──────────────────────────────────────────',rep.status==='PASS'?'ok':'err');
+    (rep.checks||[]).forEach(c=>log('   ['+c.status+'] '+c.check+(c.detail?' — '+String(c.detail).slice(0,400):''),c.status==='PASS'?'ok':'err'));
+  }catch(e){log('AI err: '+e.message,'err');}
+  status.textContent='● Ready';
+}
+(async function bootCodex(){
+  try{ await loadTree(); }catch(e){}
+  const p=new URLSearchParams(location.search).get('path');
+  if(p) await openFile(null,p);
+})();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.711Z  |  warped 2026-10-05T15:03:22.071Z (+00:00:00.360)  |  5.0x  |  saved 0.360s  |  real 00:00:00.090  |  modelled 00:00:00.450  |  timesession: saved by the session that wrote it -->

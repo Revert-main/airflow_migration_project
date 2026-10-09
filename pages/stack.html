@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STACK — GS + MS + PS1</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s;text-decoration:none;display:inline-block}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green);background:transparent}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow);background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+#tabs{display:flex;gap:4px;padding:10px 14px 0;flex-wrap:wrap;border-bottom:1px solid var(--border);background:var(--bg)}
+.tab{background:transparent;color:var(--dim);border:1px solid transparent;border-bottom:none;padding:7px 14px;font-size:12px;cursor:pointer;border-radius:5px 5px 0 0;font-family:inherit}
+.tab:hover{color:var(--text);background:var(--panel)}
+.tab.on{color:var(--green);background:var(--panel);border-color:var(--border);position:relative;top:1px}
+.wrap{max-width:1080px;width:100%;margin:0 auto;padding:16px 14px 40px;flex:1}
+.panel{display:none}
+.panel.on{display:block}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;gap:8px;align-items:center}
+.card h2 .right{margin-left:auto;font-weight:400;letter-spacing:0;text-transform:none}
+.card .body{padding:14px}
+.meta{display:grid;grid-template-columns:170px 1fr;gap:7px 12px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.pill{font-size:10px;padding:2px 7px;border:1px solid var(--border);border-radius:10px;color:var(--dim)}
+.pill.g{color:var(--green);border-color:#2d4a3f}
+.pill.y{color:var(--yellow);border-color:#4a4a33}
+.chip{font-size:11px;padding:4px 9px;border:1px solid var(--border);border-radius:12px;color:var(--dim);background:var(--side);cursor:default}
+.chip.on{color:var(--green);border-color:#2d4a3f}
+#term{max-height:240px;background:var(--term);border:1px solid var(--border);border-radius:6px;overflow:auto;padding:10px 12px;font-size:11.5px;line-height:1.5;white-space:pre-wrap}
+#term .ERROR{color:var(--red)}#term .WARN{color:var(--yellow)}#term .OK{color:var(--green)}#term .INFO{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--border)}
+th{color:var(--dim);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+tr:last-child td{border-bottom:none}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.dot.up{background:var(--green)}.dot.down{background:var(--red)}
+input[type=text],select{background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:8px 10px;font-size:13px;font-family:inherit}
+input[type=text]{flex:1;min-width:180px}
+input:focus,select:focus{outline:none;border-color:var(--accent2)}
+.res{border:1px solid var(--border);border-radius:5px;background:var(--side);padding:10px 12px;margin-bottom:8px}
+.res a{color:var(--accent2);font-size:13.5px;text-decoration:none;word-break:break-all}
+.res a:hover{text-decoration:underline}
+.res .sn{font-size:11.5px;color:var(--dim);margin-top:4px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.lnk{display:block;border:1px solid var(--border);border-radius:6px;background:var(--side);padding:11px 12px;text-decoration:none;color:var(--text);transition:border-color .12s,background .12s}
+.lnk:hover{border-color:var(--accent2);background:var(--panel)}
+.lnk b{display:block;font-size:13px;margin-bottom:3px}
+.lnk span{display:block;font-size:11px;color:var(--dim)}
+.lnk code{font-size:10.5px;color:var(--green)}
+.cmd{display:flex;gap:9px;align-items:center;border:1px solid var(--border);border-radius:5px;background:var(--side);padding:8px 10px;margin-bottom:7px}
+.cmd code{flex:1;font-size:11.5px;color:var(--text);overflow:auto;white-space:nowrap}
+.cmd .where{font-size:10px;color:var(--yellow);border:1px dashed #4a4a33;border-radius:4px;padding:2px 5px}
+.empty{font-size:13px;color:var(--dim);padding:4px 2px}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">STACK <span>GS + MS + PS1</span></div>
+  <button class="btn" onclick="location.href='/hub'">← hub</button>
+  <button class="btn" onclick="refreshAll()">refresh</button>
+  <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+<div id="tabs">
+  <button class="tab on" data-p="gs">GS pipeline</button>
+  <button class="tab" data-p="ms">MS :8022</button>
+  <button class="tab" data-p="ps1">PS1 engine</button>
+  <button class="tab" data-p="skills">skills</button>
+  <button class="tab" data-p="search">online search</button>
+  <button class="tab" data-p="net">network</button>
+  <button class="tab" data-p="proj">projects</button>
+  <button class="tab" data-p="links">links</button>
+</div>
+<div class="wrap">
+
+  <!-- ===== GS ===== -->
+  <section class="panel on" id="p-gs">
+    <div class="card">
+      <h2>GS pipeline status <span class="right" id="gsClock"></span></h2>
+      <div class="body">
+        <div id="gsInfo" class="meta">…</div>
+        <div class="row">
+          <button class="btn" onclick="gsRun('status')">status</button>
+          <button class="btn warn" onclick="gsRun('check')">check</button>
+          <button class="btn green" onclick="gsRun('deploy')">deploy</button>
+          <button class="btn green" onclick="gsRun('deploy',false,'local')">local</button>
+          <button class="btn green" onclick="gsRun('all')">all</button>
+          <button class="btn warn" onclick="gsRun('all',true)">force deploy</button>
+          <a class="btn" href="/gs">open /gs</a>
+        </div>
+        <div id="gsResult" class="empty" style="margin-top:10px">no run yet</div>
+        <pre id="gsJson" style="display:none"></pre>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Pipeline log tail</h2>
+      <div class="body" style="padding:0"><div id="gsTerm">…</div></div>
+    </div>
+  </section>
+
+  <!-- ===== MS ===== -->
+  <section class="panel" id="p-ms">
+    <div class="card">
+      <h2>Mode Chat server :8022 <span class="right"><span class="pill g">Flask · auto-revive 60s</span></span></h2>
+      <div class="body">
+        <div id="msInfo" class="meta">…</div>
+        <div class="row">
+          <a class="btn green" href="/mode-chat">open /mode-chat</a>
+          <a class="btn" href="/ms">docs /ms</a>
+          <button class="btn" onclick="msLogs('chocolate')">logs chocolate</button>
+          <button class="btn" onclick="msLogs('ftp')">logs ftp</button>
+          <button class="btn" onclick="msLogs('ngrok')">logs ngrok</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Modes</h2>
+      <div class="body"><div class="row" id="msModes" style="margin-top:0"></div></div>
+    </div>
+    <div class="card">
+      <h2>Systems</h2>
+      <div class="body"><div class="row" id="msSystems" style="margin-top:0"></div></div>
+    </div>
+    <div class="card">
+      <h2>System log <span class="right" id="msLogName"></span></h2>
+      <div class="body" style="padding:0"><div id="msTerm" class="empty">pick a system above</div></div>
+    </div>
+  </section>
+
+  <!-- ===== PS1 ===== -->
+  <section class="panel" id="p-ps1">
+    <div class="card">
+      <h2>PowerShell engine <span class="right"><span class="pill y">-NoProfile · Bypass · timeout</span></span></h2>
+      <div class="body">
+        <div class="meta">
+          <b>engine</b><span>pwsh 7 → Windows PowerShell 5.1 (auto-detect)</span>
+          <b>GS timeout</b><span class="ok">180s</span>
+          <b>inventory timeout</b><span class="ok">300s</span>
+          <b>stamp</b><span>UTC+7 / UTC−5 / UTC−4 on every log line</span>
+          <b>scripts</b><span>gs_pipeline.ps1 · gs_inventory.ps1 · run_our_chat.ps1</span>
+        </div>
+        <div class="row">
+          <a class="btn" href="/ps1">docs /ps1</a>
+          <a class="btn" href="/gs-server">gs-server</a>
+          <a class="btn" href="/dev">dev console</a>
+          <button class="btn green" onclick="gsRun('status')">run status via web</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Commands <span class="right">click copy</span></h2>
+      <div class="body" id="ps1Cmds"></div>
+    </div>
+  </section>
+
+  <!-- ===== SKILLS ===== -->
+  <section class="panel" id="p-skills">
+    <div class="card">
+      <h2>Channels <span class="right" id="skChMeta"></span></h2>
+      <div class="body"><div class="row" id="skChannels" style="margin-top:0">…</div></div>
+    </div>
+    <div class="card">
+      <h2>Sound styles <span class="right" id="skSndMeta"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn" onclick="loadSoundStyles()">reload catalog</button>
+          <a class="btn" href="/whoisthis">open sound lab</a>
+          <span id="skApply" class="dim" style="font-size:11px"></span>
+        </div>
+        <div id="skStyles" style="margin-top:10px">…</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Music skills <span class="right">DB · next / random / mix</span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="skQ" placeholder="seed เช่น lofi…" onkeydown="if(event.key==='Enter')skMusic('next')">
+          <button class="btn green" onclick="skMusic('next')">next</button>
+          <button class="btn" onclick="skMusic('random')">random</button>
+          <button class="btn" onclick="skMusic('mix')">mix 12</button>
+        </div>
+        <div id="skMusic" class="empty" style="margin-top:10px">ใส่ seed แล้วกด next / random / mix</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Playlists <span class="right" id="skPlMeta"></span></h2>
+      <div class="body" style="padding:0">
+        <table><thead><tr><th>name</th><th>tracks</th><th>updated</th></tr></thead>
+        <tbody id="skPl"><tr><td colspan="3" class="dim">…</td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>TTS voices <span class="right" id="skTtsMeta"></span></h2>
+      <div class="body"><div class="row" id="skVoices" style="margin-top:0">…</div></div>
+    </div>
+    <div class="card">
+      <h2>Memory bots <span class="right" id="skBotMeta"></span></h2>
+      <div class="body" style="padding:0">
+        <table><thead><tr><th>bot</th><th>mode</th><th>status</th><th>memory</th></tr></thead>
+        <tbody id="skBots"><tr><td colspan="4" class="dim">…</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SEARCH ===== -->
+  <section class="panel" id="p-search">
+    <div class="card">
+      <h2>Online search <span class="right"><span class="pill g">8 channels</span> <a class="btn" href="/whoisthis">/whoisthis</a> <a class="btn" href="/mail">/mail</a></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="sq" placeholder="ค้นหาอะไรดี…" onkeydown="if(event.key==='Enter')doSearch()">
+          <select id="st">
+            <option value="google">web (ddg)</option>
+            <option value="youtube">youtube</option>
+            <option value="wiki">wikipedia TH</option>
+            <option value="github">github offline DB</option>
+            <option value="file">local project files</option>
+            <option value="music">music</option>
+            <option value="weather">weather</option>
+            <option value="mail">mail sara.local</option>
+          </select>
+          <button class="btn green" onclick="doSearch()">search</button>
+          <button class="btn" onclick="loadChannels()">channels</button>
+        </div>
+        <div id="chips" class="row" style="margin-top:10px"></div>
+        <div id="sRes" class="empty" style="margin-top:12px">เลือก channel แล้วพิมพ์คำค้น</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NETWORK ===== -->
+  <section class="panel" id="p-net">
+    <div class="card">
+      <h2>Host <span class="right" id="netClock"></span></h2>
+      <div class="body"><div id="netInfo" class="meta">…</div>
+        <div class="row">
+          <button class="btn" onclick="loadNet()">refresh</button>
+          <button class="btn" onclick="copyText(location.origin, this)">copy origin</button>
+          <span id="ngrokBox" class="dim" style="font-size:11px"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Network servers <span class="right">ports</span></h2>
+      <div class="body" style="padding:0">
+        <table><thead><tr><th>port</th><th>service</th><th>state</th></tr></thead>
+        <tbody id="netPorts"><tr><td colspan="3" class="dim">…</td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Service health <span class="right"><a class="btn" href="/tools">open /tools</a></span></h2>
+      <div class="body"><div class="row" id="svcRow" style="margin-top:0">…</div></div>
+    </div>
+    <div class="card">
+      <h2>Processes <span class="right"><button class="btn" onclick="loadProcs()">load</button></span></h2>
+      <div class="body" style="padding:0">
+        <table><thead><tr><th>pid</th><th>name</th><th>mem</th></tr></thead>
+        <tbody id="netProcs"><tr><td colspan="3" class="dim">…</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROJECTS ===== -->
+  <section class="panel" id="p-proj">
+    <div class="card">
+      <h2>All projects <span class="right" id="projMeta">…</span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="projQ" placeholder="กรองโครงการ…" oninput="renderProjects()">
+          <a class="btn" href="/files">file search</a>
+          <a class="btn" href="/ftp">ftp browser</a>
+          <a class="btn" href="/ide">IDE</a>
+          <button class="btn" onclick="loadProjects()">reload</button>
+        </div>
+        <div id="projList" class="grid" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LINKS ===== -->
+  <section class="panel" id="p-links">
+    <div class="card">
+      <h2>Tools &amp; pages <span class="right">ทั้งหมด</span></h2>
+      <div class="body"><div class="grid" id="lnkTools"></div></div>
+    </div>
+    <div class="card">
+      <h2>Project docs</h2>
+      <div class="body"><div class="grid" id="lnkDocs"></div></div>
+    </div>
+  </section>
+
+</div>
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+(function initToken(){ const q = new URLSearchParams(location.search).get('token'); if (q) localStorage.setItem('stackToken', q); })();
+const TOKEN = localStorage.getItem('stackToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('gsToken') || localStorage.getItem('opencodeToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){ if (!TOKEN) return p; return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN); }
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function cls(v){ return (v === true || v === 'true' || v === 'OK' || v === 'UP') ? 'ok' : (v === false || v === 'false' || v === 'ERROR' || v === 'DOWN') ? 'bad' : 'warn'; }
+async function get(url){
+  const r = await fetch(apiUrl(url));
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401) throw new Error('token required — open as /stack?token=YOUR_TOKEN');
+  if (!r.ok) throw new Error((d && (d.error || d.message)) || ('HTTP ' + r.status));
+  return d;
+}
+function setStatus(t){ $('status').textContent = '● ' + t; }
+
+/* tabs */
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  $('p-' + b.dataset.p).classList.add('on');
+}));
+
+/* ---------- GS ---------- */
+function gsTerm(level, msg){
+  const d = document.createElement('div');
+  d.className = level;
+  d.textContent = '[' + level + '] ' + msg;
+  $('gsTerm').appendChild(d);
+  $('gsTerm').scrollTop = $('gsTerm').scrollHeight;
+}
+function renderGs(s){
+  const rows = [
+    ['deploy mode', s.deploy_mode === 'gcs' ? 'warn' : true, s.deploy_mode || 'gcs'],
+    ['gcloud', s.gcloud_found, s.gcloud_found ? 'found' : 'missing'],
+    ['local dags', s.local_exists, s.local_path],
+    ['deployed .py', (s.deployed_py_count||0) > 0, (s.deployed_py_count||0) + ' in deploy_out'],
+    ['gcs target', true, s.gcs_target],
+    ['effective target', true, s.effective_target || s.gcs_target],
+    ['sa key', s.sa_key_present, s.sa_key_email || (s.sa_key_present ? 'present' : 'missing')],
+    ['billing', !!s.billing_enabled, s.billing_enabled ? 'enabled' : 'CLOSED'],
+    ['dag .py count', true, String(s.dag_py_count || 0)],
+    ['TODO/FIXME', (s.todo_fixme||0) === 0, String(s.todo_fixme || 0)]
+  ];
+  $('gsInfo').innerHTML = rows.map(r => '<b>' + esc(r[0]) + '</b><span class="' + cls(r[1]) + '">' + esc(r[2]) + '</span>').join('');
+}
+async function loadGs(){
+  try{
+    const d = await get('/gs/status');
+    renderGs(d.status || d);
+    $('gsTerm').innerHTML = '';
+    (d.log || []).forEach(l => { const m = String(l).match(/\[(ERROR|WARN|OK|INFO)\]/); gsTerm(m ? m[1] : 'INFO', l); });
+    $('gsClock').textContent = 'ok';
+    setStatus('connected');
+  }catch(e){ $('gsClock').textContent = 'error'; setStatus('gs: ' + e.message); }
+}
+let gsBusy = false;
+async function gsRun(mode, force, target){
+  if (gsBusy) return;
+  gsBusy = true;
+  $('gsResult').textContent = 'running…';
+  try{
+    const r = await fetch(apiUrl('/gs/run'), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({mode, force:!!force, target: target||'auto'}) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    $('gsJson').textContent = JSON.stringify(d, null, 2);
+    $('gsJson').style.display = 'block';
+    $('gsResult').innerHTML = '<span class="' + cls(!!d.ok) + '">' + (d.ok ? 'OK' : 'FAILED') + '</span> — mode=' + esc(d.mode) + ' exit=' + esc(d.exit_code);
+    (d.log || []).forEach(l => { const m = String(l).match(/\[(ERROR|WARN|OK|INFO)\]/); gsTerm(m ? m[1] : 'INFO', l); });
+    await loadGs();
+  }catch(e){ $('gsResult').innerHTML = '<span class="bad">error</span> ' + esc(e.message); }
+  finally{ gsBusy = false; }
+}
+
+/* ---------- MS ---------- */
+async function loadMs(){
+  try{
+    const d = await get('/mode-chat-api/api/status');
+    const rt = d.runtime || {};
+    $('msInfo').innerHTML = [
+      ['status', true, 'UP · :8022'],
+      ['modes', true, (d.modes || []).join(' · ')],
+      ['systems', true, (d.systems || []).join(' · ')],
+      ['running', true, Object.keys(rt).length ? Object.keys(rt).join(', ') : 'idle'],
+      ['UTC+7', true, (d.time && d.time.utc_plus_7) || '-']
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="ok">' + esc(r[2]) + '</span>').join('');
+    $('msModes').innerHTML = (d.modes || []).map(m => '<span class="chip">' + esc(m) + '</span>').join('') || '<span class="empty">none</span>';
+    $('msSystems').innerHTML = (d.systems || []).map(s => '<span class="chip">' + esc(s) + '</span>').join('') || '<span class="empty">none</span>';
+  }catch(e){ $('msInfo').innerHTML = '<b>status</b><span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function msLogs(sys){
+  try{
+    $('msLogName').textContent = sys;
+    $('msTerm').className = '';
+    const d = await get('/mode-chat-api/api/logs/' + encodeURIComponent(sys) + '?lines=40');
+    const lines = d.lines || d.log || d.content || d;
+    $('msTerm').textContent = Array.isArray(lines) ? lines.join('\n') : String(typeof lines === 'string' ? lines : JSON.stringify(lines, null, 2));
+    $('msTerm').scrollTop = 0;
+  }catch(e){ $('msTerm').textContent = 'error: ' + e.message; }
+}
+
+/* ---------- PS1 ---------- */
+const PS1_CMDS = [
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode status -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode check -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode deploy -Target gcs -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode deploy -Target local -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_inventory.ps1 -Mode rebuild -Hash -Quiet'],
+  ['CMD', 'pwsh -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode all -Quiet']
+];
+function loadPs1(){
+  $('ps1Cmds').innerHTML = PS1_CMDS.map((c, i) =>
+    '<div class="cmd"><span class="where">' + c[0] + '</span><code>' + esc(c[1]) + '</code>' +
+    '<button class="btn" data-i="copy" data-c="' + i + '">copy</button></div>').join('');
+  document.querySelectorAll('#ps1Cmds .btn').forEach(b => b.addEventListener('click', () => {
+    copyText(PS1_CMDS[+b.dataset.c][1], b);
+  }));
+}
+function copyText(text, btn){
+  const done = () => { const o = btn.textContent; btn.textContent = 'copied'; setTimeout(() => btn.textContent = o, 1200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  done();
+}
+
+/* ---------- SKILLS ---------- */
+async function loadSkills(){
+  loadSkillChannels(); loadSoundStyles(); loadSkillPlaylists(); loadTtsVoices(); loadMemoryBots();
+}
+async function loadSkillChannels(){
+  try{
+    const d = await get('/api/whoisthis/channels');
+    const list = d.channels || [];
+    $('skChMeta').textContent = list.length + ' channels';
+    $('skChannels').innerHTML = list.map(c =>
+      '<span class="chip' + (c.online ? ' on' : '') + '" title="' + esc(c.example || '') + '">' + esc(c.label) + '</span>').join('');
+  }catch(e){ $('skChannels').innerHTML = '<span class="empty">' + esc(e.message) + '</span>'; }
+}
+async function loadSoundStyles(){
+  try{
+    const d = await get('/api/whoisthis/sound/styles');
+    const cats = d.cats || {};
+    $('skSndMeta').textContent = (d.count || 0) + ' styles';
+    const keys = Object.keys(cats).sort();
+    $('skStyles').innerHTML = keys.length ? keys.map(c =>
+      '<div style="margin-bottom:8px"><span class="pill">' + esc(c) + '</span> ' +
+      cats[c].map(n => '<button class="btn" style="margin:2px" onclick="skApplyStyle(\'' + esc(n) + '\')">' + esc(n) + '</button>').join('') + '</div>').join('')
+      : '<span class="empty">no styles</span>';
+  }catch(e){ $('skStyles').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function skApplyStyle(name){
+  try{
+    $('skApply').textContent = 'applying ' + name + '…';
+    const r = await fetch(apiUrl('/api/whoisthis/sound/apply'), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name, save: true }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    $('skApply').textContent = 'applied ' + d.name + ' · saved';
+  }catch(e){ $('skApply').textContent = 'error: ' + e.message; }
+}
+function skTrackHtml(t, i){
+  const yt = t.video_id ? ' · <a href="https://www.youtube.com/watch?v=' + esc(t.video_id) + '" target="_blank" rel="noopener">▶ youtube</a>' : '';
+  return '<div class="res"><b style="font-size:13px">' + (i != null ? (i + 1) + '. ' : '') + esc(t.title || t.query) + '</b>' +
+    '<div class="sn">score ' + esc(t.score) + ' · ' + esc(t.reason || t.query || '') + yt + '</div></div>';
+}
+async function skMusic(kind){
+  const q = ($('skQ').value || '').trim();
+  $('skMusic').textContent = 'running ' + kind + '…';
+  try{
+    let url = '/api/whoisthis/music/' + kind + '?limit=8';
+    if (q) url += '&' + (kind === 'mix' ? 'seed=' : 'query=') + encodeURIComponent(q);
+    const d = await get(url);
+    if (kind === 'mix'){
+      const items = d.items || [];
+      $('skMusic').innerHTML = (d.reason ? '<div class="empty">' + esc(d.reason) + '</div>' : '') +
+        (items.length ? items.map((t, i) => skTrackHtml(t, i)).join('') : '<span class="empty">no mix tracks</span>');
+    } else {
+      const n = d.next;
+      $('skMusic').innerHTML = n ? skTrackHtml(n) : '<span class="empty">empty</span>';
+    }
+  }catch(e){ $('skMusic').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function loadSkillPlaylists(){
+  try{
+    const d = await get('/api/whoisthis/playlists');
+    const rows = d.playlists || [];
+    $('skPlMeta').textContent = rows.length + ' lists';
+    $('skPl').innerHTML = rows.length ? rows.map(p =>
+      '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.count) + '</td><td class="dim">' + esc(String(p.updated_at || '').slice(0, 10)) + '</td></tr>').join('')
+      : '<tr><td colspan="3" class="dim">none</td></tr>';
+  }catch(e){ $('skPl').innerHTML = '<tr><td colspan="3" class="bad">' + esc(e.message) + '</td></tr>'; }
+}
+async function loadTtsVoices(){
+  try{
+    const d = await get('/api/whoisthis/tts/voices');
+    const list = d.voices || [];
+    $('skTtsMeta').textContent = list.length + ' voices · default ' + (d.default || '-');
+    $('skVoices').innerHTML = list.map(v =>
+      '<span class="chip" title="' + esc(v.name + ' · ' + v.rate + ' · ' + v.pitch) + '">' + esc(v.short) + '</span>').join('');
+  }catch(e){ $('skVoices').innerHTML = '<span class="empty">' + esc(e.message) + '</span>'; }
+}
+async function loadMemoryBots(){
+  try{
+    const d = await get('/api/memory/bots');
+    const list = d.bots || d.list || [];
+    $('skBotMeta').textContent = list.length + ' bots';
+    $('skBots').innerHTML = list.length ? list.map(b =>
+      '<tr><td>' + esc(b.name) + '</td><td class="dim">' + esc(b.mode || '') + '</td>' +
+      '<td class="' + (String(b.status).toUpperCase().indexOf('ON') >= 0 ? 'ok' : 'dim') + '">' + esc(b.status || '') + '</td>' +
+      '<td>' + esc(b.memory_count != null ? b.memory_count : (b.count != null ? b.count : '—')) + '</td></tr>').join('')
+      : '<tr><td colspan="4" class="dim">none</td></tr>';
+  }catch(e){ $('skBots').innerHTML = '<tr><td colspan="4" class="bad">' + esc(e.message) + '</td></tr>'; }
+}
+
+/* ---------- SEARCH ---------- */
+const TYPE_LABEL = { google:'web', youtube:'youtube', wiki:'wiki', github:'github', file:'file', music:'music', weather:'weather', mail:'mail' };
+async function loadChannels(){
+  try{
+    const d = await get('/api/whoisthis/channels');
+    $('chips').innerHTML = (d.channels || []).map(c =>
+      '<span class="chip' + (c.online ? ' on' : '') + '" title="' + esc(c.example || '') + '" ' +
+      'style="cursor:pointer" onclick="pickChannel(\'' + esc(c.id) + '\')">' + esc(c.label) + (c.online ? ' · online' : ' · local') + '</span>').join('');
+  }catch(e){ $('chips').innerHTML = '<span class="empty">' + esc(e.message) + '</span>'; }
+}
+function pickChannel(id){
+  const sel = $('st');
+  if ([...sel.options].some(o => o.value === id)) sel.value = id;
+  if (!$('sq').value) $('sq').value = 'server';
+  doSearch();
+}
+function linkFor(it, type){
+  if (type === 'file') return '/ftp';
+  if (it.url && /^https?:\/\//i.test(it.url)) return it.url;
+  return null;
+}
+async function doSearch(){
+  const q = $('sq').value.trim();
+  const type = $('st').value;
+  if (!q && type !== 'weather'){ $('sRes').innerHTML = '<span class="empty">พิมพ์คำค้นก่อน</span>'; return; }
+  $('sRes').textContent = 'searching ' + TYPE_LABEL[type] + '…';
+  try{
+    const d = await get('/api/whoisthis/search?q=' + encodeURIComponent(q || 'Bangkok') + '&type=' + type + '&limit=12');
+    const items = d.items || [];
+    if (!items.length){ $('sRes').innerHTML = '<span class="empty">no results for “' + esc(q) + '”</span>'; return; }
+    $('sRes').innerHTML = items.map(it => {
+      const href = linkFor(it, type);
+      const body = href
+        ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(it.title || href) + '</a>'
+        : '<b style="font-size:13px">' + esc(it.title || it.url || '') + '</b>';
+      const path = type === 'file' ? '<div class="sn">/ ' + esc(it.url || '') + '</div>' : '';
+      const sn = it.snippet ? '<div class="sn">' + esc(it.snippet) + '</div>' : '';
+      return '<div class="res">' + body + path + sn + '</div>';
+    }).join('') +
+    '<div class="empty">' + items.length + ' results · ' + esc(d.source || TYPE_LABEL[type]) + ' · channel ' + esc(d.type || type) + '</div>';
+  }catch(e){ $('sRes').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+
+/* ---------- NETWORK ---------- */
+const SVC = [
+  { port: 80, name: 'chocolate', url: '/' },
+  { port: 2121, name: 'ftp', url: '/ftp' },
+  { port: 8022, name: 'mode-chat', url: '/mode-chat' },
+  { port: 4096, name: 'opencode', url: '/opencode' },
+  { port: 4040, name: 'ngrok', url: null },
+  { port: 8000, name: 'learner', url: null },
+  { port: 5000, name: 'api', url: null }
+];
+async function loadNet(){
+  try{
+    const d = await get('/tools/health');
+    const h = d.health || {};
+    $('netInfo').innerHTML = [
+      ['hostname', true, h.hostname],
+      ['CPU', true, h.cpu_model + ' ×' + h.cpus],
+      ['memory', h.mem_free_pct > 10, h.mem_used_gb + ' / ' + h.mem_total_gb + ' GB (' + h.mem_free_pct + '% free)'],
+      ['local IP', true, h.local_ip],
+      ['ngrok', !!h.ngrok_url, h.ngrok_url],
+      ['uptime', true, h.uptime_h + ' h'],
+      ['deployed .py', (h.deployed_py || 0) > 0, String(h.deployed_py || 0)],
+      ['UTC+7', true, (d.dual_time && d.dual_time.utc_plus_7) || '-']
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + cls(r[1]) + '">' + esc(r[2]) + '</span>').join('');
+    const ports = d.ports || [];
+    $('netPorts').innerHTML = ports.map(p =>
+      '<tr><td>' + esc(p.port) + '</td><td>' + esc(p.service) + '</td>' +
+      '<td class="' + (p.listening ? 'ok' : 'bad') + '"><span class="dot ' + (p.listening ? 'up' : 'down') + '"></span>' +
+      (p.listening ? 'listening' : 'down') + '</td></tr>').join('');
+    $('ngrokBox').textContent = h.ngrok_url || '';
+    renderServices(ports, h);
+    $('netClock').textContent = 'refreshed';
+    setStatus('connected');
+  }catch(e){ $('netClock').textContent = 'error'; setStatus('net: ' + e.message); }
+}
+async function renderServices(ports, h){
+  const map = {};
+  ports.forEach(p => { map[p.port] = p.listening; });
+  let oc = false;
+  try { const r = await get('/opencode-api/global/health'); oc = !!(r && r.healthy); } catch(e) { oc = false; }
+  $('svcRow').innerHTML = SVC.map(s => {
+    const up = s.port === 4096 ? oc : !!map[s.port];
+    const label = esc(s.name) + ' :' + s.port;
+    const inner = '<span class="dot ' + (up ? 'up' : 'down') + '"></span>' + label;
+    return s.url && up
+      ? '<a class="chip on" style="text-decoration:none;cursor:pointer" href="' + s.url + '">' + inner + '</a>'
+      : '<span class="chip' + (up ? ' on' : '') + '">' + inner + '</span>';
+  }).join('') + (h && h.ngrok_url ? '<a class="chip on" style="text-decoration:none" href="' + esc(h.ngrok_url) + '" target="_blank" rel="noopener">ngrok ' + esc(String(h.ngrok_url).replace(/^https?:\/\//, '')) + '</a>' : '');
+}
+async function loadProcs(){
+  try{
+    const d = await get('/tools/procs');
+    const rows = (d.lines || []).map(l => String(l).split('\t'));
+    $('netProcs').innerHTML = rows.length ? rows.map(r =>
+      '<tr><td>' + esc(r[1] || '') + '</td><td>' + esc(r[0] || '') + '</td><td>' + esc(r[4] || r[2] || '') + '</td></tr>').join('')
+      : '<tr><td colspan="3" class="dim">none</td></tr>';
+  }catch(e){ $('netProcs').innerHTML = '<tr><td colspan="3" class="bad">' + esc(e.message) + '</td></tr>'; }
+}
+
+/* ---------- PROJECTS ---------- */
+let PROJ = [];
+async function loadProjects(){
+  try{
+    $('projMeta').textContent = 'loading…';
+    const d = await get('/stack/projects');
+    PROJ = d.projects || [];
+    $('projMeta').textContent = PROJ.length + ' folders · ' + d.root;
+    renderProjects();
+  }catch(e){ $('projMeta').textContent = 'error: ' + e.message; }
+}
+function renderProjects(){
+  const q = ($('projQ').value || '').toLowerCase().trim();
+  const list = PROJ.filter(p => !q || p.name.toLowerCase().indexOf(q) >= 0 || (p.tags || []).join(' ').indexOf(q) >= 0);
+  $('projList').innerHTML = list.length ? list.map(p => {
+    const tags = (p.tags || []).map(t => '<span class="pill g">' + esc(t) + '</span>').join(' ');
+    const keys = (p.key || []).slice(0, 3).map(k => '<code>' + esc(k) + '</code>').join(' ');
+    const link = p.page ? '<a class="btn green" href="' + p.page + '">open ' + esc(p.page) + '</a>' : '';
+    return '<div class="res" style="margin:0">' +
+      '<b style="font-size:13.5px">' + esc(p.name) + (p.hidden ? ' <span class="pill">hidden</span>' : '') + '</b>' +
+      '<div class="sn">' + esc(p.files) + ' files' + (p.capped ? '+ (capped)' : '') + ' · ' + tags + '</div>' +
+      (keys ? '<div class="sn">' + keys + '</div>' : '') +
+      '<div class="row" style="margin-top:7px">' + link +
+        '<a class="btn" href="/files">search</a>' +
+        '<a class="btn" href="/ftp">browse</a>' +
+      '</div></div>';
+  }).join('') : '<span class="empty">no project matches</span>';
+}
+
+/* ---------- LINKS ---------- */
+const TOOLS = [
+  ['Ops Toolbox','/tools','health · ports · scan · logs'],
+  ['GS Pipeline','/gs','deploy · check · status'],
+  ['GS Server','/gs-server','GCS deploy pipeline docs'],
+  ['MS Server','/ms','Mode Chat :8022 docs'],
+  ['PS1 Server','/ps1','PowerShell engine docs'],
+  ['Mode Chat','/mode-chat','ops chat · generate · start · stop'],
+  ['File Search','/files','search + rebuild index'],
+  ['Bot Memory','/memory','bot key-value store'],
+  ['Full Bot Chat','/bot','chat · tools · memory'],
+  ['Mail','/mail','inbox · outbox · local accounts'],
+  ['System Dashboard','/system','health · skills · activity'],
+  ['Dev Console','/dev','scan · certify · rebuild'],
+  ['TodoData','/tododata','+1%/day progress'],
+  ['E: Storage','/estore','E:\\whoisthis_db\\storage'],
+  ['Daily Timestamp','/timestamp','anchor 23:30 UTC+7'],
+  ['Online Time','/time','triple TZ live'],
+  ['Airflow Toolkit','/airflow','version · migration scan'],
+  ['JS Runner','/runjs','run node code · 5s timeout'],
+  ['Security Scan','/security-scan','malware + tracker sweep'],
+  ['opencode','/opencode','AI agent gateway'],
+  ['opencode Chat','/opencode/chat','agent chat · space bunny free'],
+  ['WhoisThis AI','/whoisthis','token-free chat'],
+  ['ID Chat','/idchat','search ID · DM · image'],
+  ['Code Gallery','/codegallery','snippets · send to AI'],
+  ['SARA IDE','/ide','full code studio'],
+  ['Codex Editor','/codex','code editor + AI helpers'],
+  ['FTP Manager','/ftp','browse · edit · upload'],
+  ['HTML Check','/htmlcheck','page issues + auto-fix'],
+  ['API Dashboard','/apidb','SQL · tables · CSV'],
+  ['API Docs','/dashboard','infinity dashboard'],
+  ['Guide','/guide','วิธีใช้งาน TH/EN'],
+  ['Hub','/hub','all cards']
+];
+const DOCS = [
+  ['README','/files','README.md · project entry'],
+  ['AGENTS','/files','AGENTS.md · agent rules'],
+  ['AI memory','/files','AI_PROJECT_MEMORY.md'],
+  ['Migration plan','/files','MIGRATION_PLAN.md'],
+  ['Root map','/files','ROOT_MAP.md'],
+  ['Inventory','/files','file_inventory.md'],
+  ['Workflow','/files','DEPLOYMENT_WORKFLOW.md'],
+  ['Claude','/files','CLAUDE.md'],
+  ['Gemini','/files','GEMINI.md'],
+  ['FTP browser','/ftp','read any project file'],
+  ['Search','/files','full-text file search']
+];
+function loadLinks(){
+  $('lnkTools').innerHTML = TOOLS.map(t =>
+    '<a class="lnk" href="' + t[1] + '"><b>' + esc(t[0]) + '</b><code>' + esc(t[1]) + '</code><span>' + esc(t[2]) + '</span></a>').join('');
+  $('lnkDocs').innerHTML = DOCS.map(t =>
+    '<a class="lnk" href="' + t[1] + '"><b>' + esc(t[0]) + '</b><code>' + esc(t[1]) + '</code><span>' + esc(t[2]) + '</span></a>').join('');
+}
+
+function refreshAll(){ loadGs(); loadMs(); loadNet(); loadSkills(); }
+refreshAll();
+loadPs1();
+loadLinks();
+loadChannels();
+loadSkills();
+loadProjects();
+loadProcs();
+setInterval(refreshAll, 45000);
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.780Z  |  warped 2026-10-05T15:03:22.416Z (+00:00:00.636)  |  5.0x  |  saved 0.636s  |  real 00:00:00.159  |  modelled 00:00:00.795  |  timesession: saved by the session that wrote it -->

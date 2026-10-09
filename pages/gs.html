@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GS PIPELINE — GCS + PS1</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400}
+#toolbar small{display:none}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green{background:transparent;border-color:transparent}
+.btn.green:hover{color:var(--green);border-color:var(--green);background:transparent}
+.btn.warn{background:transparent;border-color:transparent}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow);background:transparent}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.7}
+.wrap{max-width:1000px;width:100%;margin:0 auto;padding:18px 16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side)}
+.card .body{padding:14px}
+.meta{display:grid;grid-template-columns:160px 1fr;gap:8px 12px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.meta .ok{color:var(--green)}.meta .bad{color:var(--red)}.meta .warn{color:var(--yellow)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#term{height:220px;background:var(--term);border:1px solid var(--border);border-radius:6px;overflow:auto;padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap}
+#term .ERROR{color:var(--red)}#term .WARN{color:var(--yellow)}#term .OK{color:var(--green)}#term .INFO{color:var(--dim)}
+pre{background:var(--side);border:1px solid var(--border);padding:10px;border-radius:4px;font-size:11px;overflow:auto;max-height:180px}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">GS <span>pipeline</span></div>
+  <button class="btn" data-i="home" onclick="location.href='/hub'">← hub</button>
+  <button class="btn" data-i="clock" onclick="run('status')">status</button>
+  <button class="btn warn" data-i="check" onclick="run('check')">check</button>
+  <button class="btn green" data-i="rocket" onclick="run('deploy')">deploy</button>
+  <button class="btn green" data-i="layers" onclick="run('deploy', false, 'local')">local</button>
+  <button class="btn" data-i="bolt" onclick="run('all')">all</button>
+  <button class="btn" data-i="book" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+<div class="wrap">
+  <div class="card">
+    <h2>Pipeline status</h2>
+    <div class="body"><div id="info" class="meta">…</div></div>
+  </div>
+  <div class="card">
+    <h2>Run result</h2>
+    <div class="body">
+      <div class="row">
+        <button class="btn green" onclick="run('all', true)">force deploy</button>
+      </div>
+      <div id="result" style="margin-top:12px;font-size:13px;color:var(--dim)">no run yet</div>
+      <pre id="json" style="display:none;margin-top:10px"></pre>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Log tail</h2>
+    <div class="body" style="padding:0"><div id="term">…</div></div>
+  </div>
+</div>
+<script src="/ide-icons.js"></script>
+<script>
+(function fillIcons(){
+  document.querySelectorAll('[data-i]').forEach(el => {
+    const k = el.getAttribute('data-i');
+    if (window.ICO && ICO[k]) el.innerHTML = ICO[k] + el.innerHTML;
+  });
+})();
+const $ = id => document.getElementById(id);
+let busy = false;
+
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) localStorage.setItem('gsToken', q);
+})();
+const TOKEN = localStorage.getItem('gsToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('modeChatToken') || localStorage.getItem('dataSearchToken') || window.__SARA_TOKEN__ || '';
+
+function apiUrl(p){
+  if (!TOKEN) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+}
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function cls(v){
+  if (v === true || v === 'true' || v === 'OK' || v === 'UP') return 'ok';
+  if (v === false || v === 'false' || v === 'ERROR' || v === 'DOWN') return 'bad';
+  return 'warn';
+}
+
+function renderStatus(s){
+  const rows = [
+    ['deploy mode', s.deploy_mode === 'gcs' ? 'warn' : true, s.deploy_mode || 'gcs'],
+    ['gcloud', s.gcloud_found, s.gcloud_found ? 'found' : 'missing'],
+    ['local dags', s.local_exists, s.local_path],
+    ['deployed .py', (s.deployed_py_count||0) > 0, String(s.deployed_py_count||0) + ' in deploy_out'],
+    ['gcs target', true, s.gcs_target],
+    ['effective target', true, s.effective_target || s.gcs_target],
+    ['sa key', s.sa_key_present, s.sa_email || (s.sa_key_present ? 'present' : 'missing')],
+    ['billing', !!s.billing_enabled, s.billing_enabled ? 'enabled' : 'CLOSED (reopen in console)'],
+    ['gcs watcher', !!s.watch_running, s.watch_running ? 'running (auto-activate on)' : 'idle'],
+    ['gcs activated', !!s.gcs_activated, s.gcs_activated ? 'yes' : 'waiting billing'],
+    ['dag .py count', s.dag_py_count, String(s.dag_py_count)],
+    ['TODO/FIXME', s.todo_fixme === 0, s.todo_fixme + ' markers'],
+    ['time UTC+7', true, (s.dual_time && s.dual_time.utc_plus_7) || '-'],
+    ['time UTC-5', true, (s.dual_time && s.dual_time.utc_minus_5) || '-'],
+    ['time UTC-4', true, (s.dual_time && s.dual_time.utc_minus_4) || '-'],
+  ];
+  $('info').innerHTML = rows.map(r => {
+    let c;
+    if (r[1] === true || r[1] === 'true' || r[1] === 'OK' || r[1] === 'UP') c = 'ok';
+    else if (r[1] === false || r[1] === 'false' || r[1] === 'ERROR' || r[1] === 'DOWN') c = 'bad';
+    else c = 'warn';
+    return '<b>'+esc(r[0])+'</b><span class="'+c+'">'+esc(r[2])+'</span>';
+  }).join('');
+}
+
+function termLine(level, msg){
+  const d = document.createElement('div');
+  d.className = level;
+  d.textContent = '['+level+'] '+msg;
+  $('term').appendChild(d);
+  $('term').scrollTop = $('term').scrollHeight;
+}
+
+async function run(mode, force, target){
+  if (busy) return;
+  busy = true;
+  $('status').textContent = '● running…';
+  $('result').textContent = 'running…';
+  $('json').style.display = 'none';
+  try{
+    const body = {mode, force: !!force};
+    if (target) body.target = target;
+    const r = await fetch(apiUrl('/gs/run'), {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    const d = await r.json();
+    if (r.status === 401){
+      $('result').textContent = 'token required — open as /gs?token=YOUR_TOKEN';
+      $('status').textContent = '● token required';
+      return;
+    }
+    if (!r.ok) throw new Error(d.error || r.status);
+    $('json').textContent = JSON.stringify(d, null, 2);
+    $('json').style.display = 'block';
+    const ok = d.ok;
+    $('result').innerHTML = '<span class="'+cls(ok)+'">'+(ok ? 'OK' : 'FAILED')+'</span> — mode='+esc(d.mode)+
+      (d.stopped ? ' — '+esc(d.stopped) : '')+
+      (d.deploy ? ' — exit='+esc(d.deploy.exit_code) : '');
+    (d.log || []).forEach(line => {
+      const m = String(line).match(/\[(ERROR|WARN|OK|INFO)\]/);
+      termLine(m ? m[1] : 'INFO', line);
+    });
+    $('status').textContent = '● done';
+    await loadStatus();
+  }catch(e){
+    $('result').textContent = 'error: '+e.message;
+    termLine('ERROR', e.message);
+    $('status').textContent = '● error';
+  }finally{
+    busy = false;
+  }
+}
+
+async function loadStatus(){
+  try{
+    const r = await fetch(apiUrl('/gs/status'));
+    const d = await r.json();
+    if (r.status === 401){ $('info').textContent = 'token required (/gs?token=...)'; return; }
+    renderStatus(d.status || d);
+    $('status').textContent = '● connected';
+    if (d.log && d.log.length){
+      $('term').innerHTML = '';
+      d.log.forEach(line => {
+        const m = String(line).match(/\[(ERROR|WARN|OK|INFO)\]/);
+        termLine(m ? m[1] : 'INFO', line);
+      });
+    }
+  }catch(e){
+    $('info').textContent = 'error: '+e.message;
+    $('status').textContent = '● offline';
+  }
+}
+loadStatus();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.726Z  |  warped 2026-10-05T15:03:22.146Z (+00:00:00.420)  |  5.0x  |  saved 0.420s  |  real 00:00:00.105  |  modelled 00:00:00.525  |  timesession: saved by the session that wrote it -->

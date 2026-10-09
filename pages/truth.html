@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>truth — สิ่งที่วัดได้จริง</title>
+<style>
+  :root { --bg:#0b0d10; --fg:#dfe4ea; --dim:#8b949e; --line:#21262d;
+          --ok:#3fb950; --bad:#f85149; --warn:#d29922; --acc:#58a6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:28px 20px 60px; background:var(--bg); color:var(--fg);
+         font:15px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .wrap { max-width:860px; margin:0 auto; }
+  h1 { font-size:19px; margin:0 0 4px; letter-spacing:.3px; }
+  .sub { color:var(--dim); font-size:13px; margin:0 0 26px; }
+  .row { border:1px solid var(--line); border-radius:8px; padding:13px 15px; margin-bottom:10px;
+         display:flex; gap:14px; align-items:baseline; }
+  .k { color:var(--dim); min-width:172px; font-size:13px; }
+  .v { flex:1; word-break:break-word; }
+  .yes { color:var(--ok); } .no { color:var(--bad); } .unk { color:var(--warn); }
+  h2 { font-size:13px; color:var(--dim); text-transform:uppercase; letter-spacing:1px;
+       margin:26px 0 10px; font-weight:600; }
+  button { background:var(--acc); color:#04121f; border:0; border-radius:6px;
+           padding:9px 15px; font:inherit; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .note { color:var(--dim); font-size:13px; margin-top:8px; }
+  .truth { border-left:3px solid var(--warn); padding:10px 0 10px 14px; margin-top:8px;
+           color:var(--dim); font-size:13.5px; }
+  #stamp { position:fixed; right:16px; bottom:14px; color:var(--dim); font-size:12px; }
+</style>
+</head>
+<body data-no-i18n="1">
+<div class="wrap">
+  <h1>truth</h1>
+  <p class="sub">ทุกตัวเลขบนหน้านี้วัดตอนโหลดจริง ถ้าอะไรวัดไม่ได้จะเขียนว่า "ยังไม่ได้วัด" ไม่เดา</p>
+
+  <h2>เครื่อง</h2>
+  <div class="row"><span class="k">host</span><span class="v" id="h_host">-</span></div>
+  <div class="row"><span class="k">cpu</span><span class="v" id="h_cpu">-</span></div>
+  <div class="row"><span class="k">memory free</span><span class="v" id="h_mem">-</span></div>
+  <div class="row"><span class="k">uptime</span><span class="v" id="h_up">-</span></div>
+  <div class="row"><span class="k">เวลาตอนนี้</span><span class="v" id="h_time">-</span></div>
+
+  <h2>gateway (4097)</h2>
+  <div class="row"><span class="k">ติดต่อได้</span><span class="v" id="g_ok">-</span></div>
+  <div class="row"><span class="k">ตอบใน</span><span class="v" id="g_ms">-</span></div>
+
+  <h2>โมเดลที่ตั้งค่าไว้</h2>
+  <div class="row"><span class="k">model</span><span class="v" id="c_model">-</span></div>
+  <div class="row"><span class="k">อ่านมาจาก</span><span class="v" id="c_src">-</span></div>
+  <div class="row"><span class="k">gateway version</span><span class="v" id="g_ver">-</span></div>
+  <div class="row"><span class="k">ตอบได้จริงไหม</span><span class="v" id="m_ok">ยังไม่ได้วัด</span></div>
+  <div style="margin:14px 0 6px">
+    <button id="probe">วัดว่าโมเดลตอบไหม (ใช้คำตอบจริง 1 ครั้ง)</button>
+  </div>
+  <div class="note" id="probe_note">กดแล้วจะเห็นเวลาที่ใช้และคำตอบที่ได้จริง ถ้าไม่ตอบก็จะบอกว่าไม่ตอบ ไม่เดาแทน</div>
+
+  <h2>เรื่องที่หน้านี้จงใจไม่พูด</h2>
+  <div class="truth" id="t_cost">-</div>
+</div>
+<div id="stamp"></div>
+
+<script>
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+
+function put(id, text, cls) { var e = $(id); if (e) { e.textContent = text; if (cls) e.className = 'v ' + cls; } }
+
+function render(d) {
+    var h = d.host || {}, g = d.gateway || {}, c = d.config || {};
+    put('h_host', h.hostname + '  (' + h.platform + ')');
+    put('h_cpu', h.cpus + ' cores');
+    put('h_mem', h.mem_free_gb + ' GB free of ' + h.mem_total_gb + ' GB  (' + h.mem_free_pct + '%)',
+        h.mem_free_pct < 10 ? 'no' : '');
+    put('h_up', h.uptime_h + ' h');
+    var t = d.dual_time;
+    put('h_time', t ? (t.utc7_date + ' ' + t.utc7 + ' UTC+7   |   ' + t.utc_minus5_date + ' ' + t.utc_minus5 +
+        ' UTC-5   |   ' + t.utc_minus4_date + ' ' + t.utc_minus4 + ' UTC-4') : '-');
+    put('g_ver', d.gateway_version || (g.body && g.body.version) || 'not reported');
+
+    put('g_ok', g.reachable ? 'yes' : 'no', g.reachable ? 'yes' : 'no');
+    put('g_ms', g.ms + ' ms' + (g.error ? '  (' + g.error + ')' : ''));
+    put('c_model', (c.model || 'not reported') + (c.agents && c.agents.length ? '   agents: ' + c.agents.join(', ') : ''),
+        c.model ? '' : 'unk');
+    put('c_src', c.source || '-');
+    put('t_cost', d.cost_claim || '-');
+    $('stamp').textContent = 'วัดเมื่อ ' + (d.measured_at || '').replace('T', ' ').slice(0, 19);
+}
+
+function load() {
+    put('g_ok', 'กำลังวัด...', 'unk');
+    fetch('/api/truth', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(render)
+        .catch(function (e) { put('g_ok', 'วัดไม่ได้: ' + e.message, 'no'); });
+}
+
+$('probe').addEventListener('click', function () {
+    var b = $('probe');
+    b.disabled = true;
+    put('m_ok', 'กำลังรอคำตอบ...', 'unk');
+    var t0 = Date.now();
+    fetch('/api/truth/probe', { method: 'POST', credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+            var secs = ((Date.now() - t0) / 1000).toFixed(1);
+            if (r.ok) {
+                put('m_ok', 'ตอบได้ ใช้เวลา ' + r.ms + ' ms (รอรอบนี้ ' + secs + ' วิ)', 'yes');
+                $('probe_note').textContent = 'คำตอบจริง: ' + r.text + '  |  กลไก: ' + r.mechanism;
+            } else {
+                put('m_ok', 'ไม่ตอบ (' + (r.ms || 0) + ' ms): ' + (r.error || 'ไม่ทราบสาเหตุ'), 'no');
+                $('probe_note').textContent = 'นี่คือผลวัดจริง ไม่ใช่การเดา กดซ้ำได้เมื่อโควตาฟรีกลับมา';
+            }
+        })
+        .catch(function (e) { put('m_ok', 'ยิงไม่ได้: ' + e.message, 'no'); })
+        .then(function () { b.disabled = false; });
+});
+
+load();
+</script>
+</body>
+</html>

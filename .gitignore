@@ -1,0 +1,72 @@
+# --- secrets: never commit these ---
+# values live in .secrets.local.json (see data/_secrets.cjs for the shape)
+.secrets.local.json
+**/web_tokens.json
+**/tokens.json
+**/exec_token.txt
+**/credentials.json
+**/smb.credentials
+**/gate.passwd
+**/*.token
+**/*.pem
+**/*.key
+chocolate_server/E*sara_memory/
+chocolate_server/E*sara_sync/
+chocolate_server/E*sara_uploads/
+tunnel/.tunnel.*
+
+# --- machine-local config, backup copies, and transcripts, not source ---
+# airflow.cfg holds paths, ports and this box's webserver secret_key
+airflow.cfg
+session-*.md
+session_*.md
+*.bak
+*.bak-*
+*.ab-bak
+*~
+
+# --- vendored installers and archives ---
+*.exe
+*.msi
+*.7z
+*.iso
+
+# --- huge binary stores and vendored trees ---
+blobs/
+element/
+.venv/
+venv/
+node_modules/
+.opencode/
+nexus_core.build/
+uploads/
+deploy_out/
+
+# --- runtime state, not source ---
+infinity_memory/
+bot_vscode_sim/workspace/
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.err
+*.out
+
+# --- data/ carries ~12 GB of archived logs and scratch; track only source ---
+data/log_archive/
+data/_scratch/
+data/_tmp*/
+
+# --- OS / editor noise ---
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+
+# --- junction farm pointing outside the project (into .gemini) ---
+.agents/
+.opencode/
+

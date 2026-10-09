@@ -1,0 +1,1354 @@
+'use strict';
+
+/**
+ * whatisthis — the assistant surface.
+ *
+ * Routes live under /api/wt so nothing collides with the older /api/botjoy block,
+ * and the page is /whatisthis. Registered from server.cjs like the other modules and
+ * handed its paths in, so the same file runs whether this is the dev portal or the
+ * installed service under C:\Program Files\whatisthis.
+ */
+
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
+
+const knowledge = require('./knowledge.cjs');
+const brain = require('./brain.cjs');
+const answerer = require('./answer.cjs');
+const sources = require('./sources.cjs');
+const { Memory } = require('./memory.cjs');
+const registry = require('./registry.cjs');
+const studio = require('./studio.cjs');
+const { Root, ZONES } = require('./root.cjs');
+const attach = require('./attach.cjs');
+const websearch = require('./websearch.cjs');
+const terminal = require('./terminal.cjs');
+const { registerTerminal } = terminal;
+const { registerThisCode } = require('./thiscode/server.cjs');
+
+/* The labels the wizard shows, next to the schema rather than inside it.
+   root.cjs is the resolution logic and must not know about Thai text; the page is the
+   presentation and must not know about defaults. This is the seam, and it is a map so a
+   new setting is unlabelled and visibly missing rather than silently blank. */
+const SETUP_LABELS = {
+    dataDir: 'ที่เก็บดัชนี',
+    port: 'พอร์ตที่รับคำขอ',
+    host: 'ที่รับจาก',
+    memoryEnabled: 'จำบทสนทนาไว้',
+    memoryDays: 'เก็บความจำกี่วัน',
+    maxTokens: 'ความยาวคำตอบสูงสุด',
+    webEnabled: 'ค้นเว็บเมื่อไฟล์ไม่มี',
+    modelId: 'โมเดลที่ใช้ตอบ',
+    reindexOnStart: 'สร้างดัชนีใหม่ตอนเปิด',
+    warpFactor: 'เร่งเวลา (ตัวคูณ)',
+    askTimeoutSec: 'รอโมเดลกี่วินาที',
+    musicEnabled: 'เล่นเพลงจาก YouTube',
+    uiLang: 'ภาษาของหน้าจอ'
+};
+
+/* The zone headings, in the same order root.cjs declares ZONES. The page groups by these
+   ids, so a setting in a zone with no heading would be rendered under the previous one —
+   an English page showing a Thai heading is the kind of thing that gets blamed on the
+   browser, so a missing heading is a visible gap instead. */
+const SETUP_ZONES = {
+    language: 'ภาษา',
+    answering: 'การตอบคำถาม',
+    media: 'เสียงและสื่อ',
+    memory: 'ความจำ',
+    index: 'ดัชนีไฟล์',
+    system: 'ระบบ'
+};
+
+const SETUP_ZONES_EN = {
+    language: 'Language',
+    answering: 'Answering',
+    media: 'Sound and media',
+    memory: 'Memory',
+    index: 'File index',
+    system: 'System'
+};
+
+/* English labels for the same keys.
+   The wizard was Thai-only, so the one page a person uses to change settings could not
+   be read by the person who writes the code — and there is no way for a non-Thai user
+   to find out what a setting is called without reading this file. Keyed by the same
+   string as SETUP_LABELS on purpose: a setting with no label in a language must show
+   up as missing rather than silently falling back to Thai, because a mistranslated
+   label is worse than a blank one. */
+const SETUP_LABELS_EN = {
+    dataDir: 'Index storage folder',
+    port: 'Port that receives requests',
+    host: 'Accepted from',
+    memoryEnabled: 'Remember conversations',
+    memoryDays: 'Keep memories for how many days',
+    maxTokens: 'Maximum answer length',
+    webEnabled: 'Search the web when files do not have it',
+    modelId: 'Model used to answer',
+    reindexOnStart: 'Rebuild the index on start',
+    warpFactor: 'Time acceleration (multiplier)',
+    askTimeoutSec: 'Wait for the model for how many seconds',
+    musicEnabled: 'Play music from YouTube',
+    uiLang: 'Interface language'
+};
+
+/* Language options offered in the wizard. `both` is first and is the default, because
+   the answers themselves are written in Thai and an English-only UI on top of a Thai
+   assistant is a worse experience than a bilingual one. */
+const UI_LANGS = ['both', 'th', 'en'];
+
+const PREFIX = '/api/wt';
+/* The assistant page's own API. Exported so a test can assert that the two namespaces are
+   different rather than assuming it — a prefix that silently mirrors everything would make
+   "the page's API" a name for the same thing twice. */
+const PAGE = '/api/page';
+
+/* 350, not 500. Measured decode on this machine is 3.4 tok/s, so the token budget *is*
+   the response time: 500 tokens is about 147 seconds, 350 is about 103, 250 is about 74.
+   The answers measured were well under 200 tokens anyway, so the larger budget was only
+   ever a ceiling that nobody hit — except on the rare question where the model rambles,
+   and that is exactly the case worth cutting off. */
+const DEFAULT_MAX_TOKENS = 350;
+
+let state = null;         // { postings, docLen, avg, docs, docList }
+let manifest = null;
+let summary = null;
+let lastBuild = { at: 0, ms: 0, error: null };
+
+/* One shared pool of conversation memory on disk, partitioned by day.
+   It replaced a Map keyed by IP that held the last 8 messages and died with the
+   process: the assistant could not remember anything between restarts, which made
+   "learn the machine" only true for files. Set in register(), because the data dir
+   is only known there. */
+let memory = null;
+
+/**
+ * Load the index from disk, or build it if it is missing or stale.
+ * Staleness is a fingerprint over file counts and newest mtime per source, so an
+ * unchanged tree costs one readdir pass and nothing else.
+ */
+async function ensureIndex(force, dir) {
+    const loaded = !force ? knowledge.load(dir) : null;
+    const fp = knowledge.fingerprint(sources);
+    if (loaded && loaded.manifest.fingerprint === fp) {
+        state = loaded.state;
+        manifest = loaded.manifest;
+        summary = loaded.manifest.summary;
+        return { rebuilt: false, ms: 0 };
+    }
+    const t0 = Date.now();
+    const built = knowledge.build(sources, {});
+    built.manifest.fingerprint = fp;
+    knowledge.save(dir, built);
+    state = built.state;
+    manifest = built.manifest;
+    summary = built.manifest.summary;
+    lastBuild = { at: Date.now(), ms: Date.now() - t0, error: null };
+    return { rebuilt: true, ms: lastBuild.ms };
+}
+
+/**
+ * The installed copy indexes different folders than the dev portal, so the list of
+ * sources is overridable: drop a whatisthis.config.json next to the index and it wins.
+ * A bad config is reported rather than silently ignored — an assistant that indexes
+ * nothing and says nothing is the worst possible failure mode.
+ */
+function applyConfig(list, dir) {
+    const file = path.join(dir, 'whatisthis.config.json');
+    let cfg = {};
+    try { cfg = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return { file, error: null, active: false }; }
+    if (!Array.isArray(cfg.sources) || !cfg.sources.length) return { file, error: 'no "sources" array', active: false };
+    const bad = cfg.sources.filter(s => !s || !s.id || !s.root);
+    if (bad.length) return { file, error: bad.length + ' source(s) missing id or root', active: false };
+    list.length = 0;
+    for (const s of cfg.sources) {
+        list.push({
+            id: String(s.id), label: String(s.label || s.id), root: path.resolve(String(s.root)),
+            maxDepth: s.maxDepth, onlyTop: !!s.onlyTop, onlyExt: s.onlyExt
+        });
+    }
+    return { file, error: null, active: true, count: list.length };
+}
+
+function register(o) {
+    const app = o.app;
+    const fileAuth = o.fileAuth;
+    const ledger = o.ledger || function () {};
+    const pagesDir = o.pagesDir;
+    const dataDir = o.dataDir ||
+        path.join(process.env.ProgramData || path.join(os.homedir(), '.whatisthis'), 'wt_index');
+
+    /* The assistant page's own API: /api/page/*.
+     *
+     * /api/wt/* is the original path and stays, because the installed service, every
+     * studio/setup test and anything already bookmarked speak it. Both are registered from
+     * the same handler, so there is one implementation — the second path cannot drift into
+     * a subtly different behaviour, which is the only way a duplicated API is ever safe.
+     *
+     * Two separate registrations rather than Express's `app.get(['/a', '/b'], ...)` on
+     * purpose: studio_route_test.cjs and setup_route_test.cjs drive a fake app whose
+     * `get(p, mw, h)` keys routes by a *string* path. An array would be coerced into a
+     * single nonsense key, every route in those suites would report "no route", and the
+     * suite would read as the product being unwired while the product was fine. */
+    const pageGet = (p, ...mw) => { app.get(PREFIX + p, ...mw); app.get(PAGE + p, ...mw); };
+    const pagePost = (p, ...mw) => { app.post(PREFIX + p, ...mw); app.post(PAGE + p, ...mw); };
+
+    /* Memory lives beside the index, not inside it: the index is a rebuildable cache of
+       files on disk, whereas the memory is the only record of what was said here and
+       must not be thrown away and rebuilt by a reindex. */
+    memory = new Memory(path.join(path.dirname(dataDir), 'memory'), o.memory || {});
+
+    /* Attachments get their scratch area beside the memory, not inside the index: the
+       index directory is a rebuildable cache, and dropping an uploaded file in there would
+       have it deleted by the next reindex. init() also clears anything a previous process
+       left, which is the intended meaning of "gone when the service restarts". */
+    try { attach.init(path.dirname(dataDir)); }
+    catch (e) { console.warn('whatisthis: attachments unavailable — ' + e.message); }
+
+    /* Where the model preference lives. Beside the memory, not in the index: it is a
+       setting, and a reindex must not reset it. */
+    const prefDir = path.join(path.dirname(dataDir), 'memory');
+
+    /* Resolve sources after the data dir is known, so a config file can be honoured. */
+    let configInfo;
+    try { configInfo = applyConfig(sources, dataDir); } catch (e) { configInfo = { file: '', error: e.message, active: false }; }
+    if (configInfo.error) {
+        const w = 'whatisthis: ' + configInfo.file + ' ignored — ' + configInfo.error;
+        console.warn(w);
+        if (ledger) ledger('BOTJOY', 'WARN', w);
+    }
+
+    pageGet('/health', fileAuth, async (req, res) => {
+        try {
+            const p = await brain.cachedPlan();
+            res.json({
+                ok: true,
+                name: 'Bot-Joy',
+                index: summary,
+                indexDir: dataDir,
+                config: configInfo,
+                mode: o.mode || 'portal',
+                stale: !state,
+                lastBuild,
+                backends: p.backends.map(b => ({
+                    id: b.id, base: b.base, port: b.port, source: b.source,
+                    model: b.model || (b.models && b.models[0]) || '',
+                    models: b.models || b.ids || []
+                })),
+                /* Memory health sits next to index health on purpose: "is it actually
+                   remembering?" has to be answerable from the same screen as "what does
+                   it know?", because both silently stop working otherwise. */
+                memory: memory ? memory.health() : null,
+                notes: p.notes
+            });
+        } catch (e) {
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    pageGet('/sources', fileAuth, (req, res) => {
+        res.json({
+            ok: true,
+            dir: dataDir,
+            summary,
+            manifest: manifest ? { builtAt: manifest.builtAt, docCount: manifest.docCount, skipped: manifest.skipped } : null
+        });
+    });
+
+    /* ------------------------------------------------------------------ attach */
+
+    /* Files and folders attached to one conversation. Not part of the machine index:
+       they live in a scratch directory, get their own small index, and are dropped when
+       the process restarts or after two idle hours. That is the whole point — a file
+       dropped into a chat must not quietly become something the assistant "knows" and
+       cannot point at on disk.
+
+       The body is JSON with base64 rather than multipart. The content is text, the counts
+       are small, and a JSON body needs no parser on either side; a 400 MB multipart parser
+       sitting in front of an endpoint that refuses files over 8 MB is a liability. */
+    pagePost('/attach', fileAuth, (req, res) => {
+        try {
+            /* The body was refused for size before any of this ran. Saying so is the whole
+               point: the alternative is a reset connection, which the user cannot act on. */
+            if (req.bodyTooLarge) {
+                return res.status(413).json({
+                    ok: false,
+                    error: 'แนบครั้งเดียวใหญ่เกิน ' + Math.round(req.bodyTooLarge / 1048576) + ' MB — แนบทีละโฟลเดอร์ย่อย หรือเลือกไฟล์เฉพาะที่ต้องการ'
+                });
+            }
+            const b = req.body || {};
+            /* Refused here, where the caller gets a 400 with a reason, rather than
+               inside add() where it would surface as a 500. A bad session id is a
+               malformed request, not a server fault. */
+            if (!attach.goodId(b.session)) {
+                return res.status(400).json({ ok: false, error: 'session id ไม่ถูกต้อง' });
+            }
+            const files = Array.isArray(b.files) ? b.files : [];
+            if (!files.length) return res.status(400).json({ ok: false, error: 'ไม่มีไฟล์ให้แนบ' });
+            if (files.length > attach.MAX_FILES) {
+                return res.status(400).json({ ok: false, error: 'แนบได้สูงสุด ' + attach.MAX_FILES + ' ไฟล์ต่อครั้ง' });
+            }
+            const decoded = [];
+            for (const f of files) {
+                let data = null;
+                try {
+                    data = f.base64 != null ? Buffer.from(String(f.base64), 'base64')
+                        : (f.text != null ? Buffer.from(String(f.text), 'utf8') : null);
+                } catch (e) { data = null; }
+                if (!data) continue;
+                decoded.push({ name: String(f.name || ''), rel: f.rel || f.name, data });
+            }
+            if (!decoded.length) return res.status(400).json({ ok: false, error: 'อ่านไฟล์แนบไม่ได้' });
+            res.json(Object.assign({ ok: true }, attach.add(b.session, decoded)));
+        } catch (e) {
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    pageGet('/attach', fileAuth, (req, res) => {
+        try {
+            const s = attach.list(String(req.query.session || ''));
+            res.json(Object.assign({ ok: true }, s, { stats: attach.stats() }));
+        } catch (e) {
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    pagePost('/attach/clear', fileAuth, (req, res) => {
+        try {
+            res.json(Object.assign({ ok: true }, attach.clear(String((req.body || {}).session || ''))));
+        } catch (e) {
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    /* ------------------------------------------------------------------ setup */
+
+    /* The wizard's settings, and the routes it drives. The store is constructed here
+       rather than passed in so that the dev portal and the installed service both get it
+       without either having to remember: a setup screen that only exists in the installed
+       copy is a setup screen nobody develops against. */
+    /* One root, shared.
+
+       The wizard used to have its own store with its own schema and its own defaults, and
+       the service read the same values out of a third place. That is three answers to
+       "what is this machine configured to do", and the wizard's answer could be right
+       while the running program's was not. So the store is gone: the wizard writes
+       through root, the running program reads from root, and the two cannot disagree
+       because there is only one of each.
+
+       A root passed in by the host is used as-is, which is what lets a change made in the
+       wizard take effect on the next request rather than the next restart. Otherwise one
+       is built here, for the dev portal and for tests that pass no host. */
+    const root = o.root || new Root({ dataDir, env: process.env });
+    const settings = root.all();
+
+    /* What the wizard is shown, and what it may write, both come from root: the fields
+       are its schema and the values are its resolved set. A field the server does not
+       know cannot be saved, and a setting the server knows cannot be missing from the
+       form — which is the property that stops the wizard growing controls that do
+       nothing. */
+    const fields = () => Object.keys(root.detail()).map((key) => {
+        const d = root.detail()[key];
+        return {
+            key,
+            value: d.value,
+            type: d.type,
+            min: d.min,
+            max: d.max,
+            def: d.def,
+            /* the allowed values for an enum. setup.js renders a picker from these, and
+               without them the picker comes up empty: the setting is listed, it cannot
+               be chosen, and saving leaves it at whatever it was — which looks like the
+               form refusing rather than the server withholding the list. root already
+               carries them; they are forwarded here rather than restated. */
+            options: d.options || null,
+            /* the zone this setting is drawn under, decided by root.cjs */
+            zone: d.zone || 'system',
+            /* Both languages travel with the field, and the page decides which to show.
+               A key missing from either map comes back as null rather than as the key
+               itself, so an unlabelled setting is visible as unlabelled instead of
+               quietly displaying its variable name as if that were a label. */
+            label: SETUP_LABELS[key] || null,
+            labelEn: SETUP_LABELS_EN[key] || null,
+            /* An overridden key is shown as such and disabled, because writing it would
+               put a value on disk that the environment discards on the next start. */
+            from: d.from,
+            locked: d.overridden,
+            lockedBy: d.env
+        };
+    });
+
+    app.get(PREFIX + '/setup', fileAuth, (req, res) => {
+        res.json({
+            ok: true,
+            settings: root.all(),
+            detail: root.detail(),
+            fields: fields(),
+            locked: root.locked(),
+            notes: root.notes,
+            /* The languages the wizard can be read in, and the two label maps behind
+               them, so the page has one fetch instead of one per language. */
+            uiLangs: UI_LANGS,
+            labels: SETUP_LABELS,
+            labelsEn: SETUP_LABELS_EN,
+            zones: SETUP_ZONES,
+            zonesEn: SETUP_ZONES_EN,
+            /* The order the zones are drawn in, and which settings belong to each. The
+               page reads this rather than inventing its own grouping, so a new setting
+               gets a zone from root.cjs and shows up in the right place without the page
+               being edited — which is the failure a hand-kept list always eventually has. */
+            /* Read from the module, not from the instance: root here is a Root, and
+             * root.ZONES is undefined on it, so the order arrived empty and the page fell
+             * back to arranging the zones by whatever order the settings happened to be
+             * in — which is the "groups move around" problem the zones were meant to fix. */
+            zoneOrder: (ZONES || []).map(z => z.id),
+            sources: sources.map((s) => ({
+                id: s.id, label: s.label, root: s.root,
+                present: fs.existsSync(s.root),
+                maxDepth: s.maxDepth, onlyTop: s.onlyTop, onlyExt: s.onlyExt
+            })),
+            configFile: configInfo && configInfo.file,
+            configActive: !!(configInfo && configInfo.active),
+            indexDir: dataDir,
+            summary
+        });
+    });
+
+    app.post(PREFIX + '/setup', fileAuth, (req, res) => {
+        try {
+            const patch = (req.body || {}).settings;
+            if (!patch || typeof patch !== 'object') {
+                return res.status(400).json({ ok: false, error: 'no settings were sent' });
+            }
+            const before = root.all();
+            const r = root.save(patch);
+            if (!r.ok) {
+                return res.status(400).json({ ok: false, error: r.error, notes: r.notes, locked: r.locked || root.locked() });
+            }
+
+            /* The running values follow the file, so a change takes effect on the next
+               question rather than the next restart. Where that is not true, it says so:
+               "saved" with no qualification is how a setting that does nothing until a
+               reboot gets mistaken for one that works. */
+            Object.assign(settings, root.all());
+            brain.invalidate();
+
+            const needs = [];
+            if (before.memoryEnabled !== r.values.memoryEnabled) needs.push('การจำมีผลกับคำถามถัดไป');
+            if (before.memoryDays !== r.values.memoryDays) needs.push('จำนวนวันที่เก็บมีผลเมื่อวันเก่าถึงเวลาตัดทิ้ง');
+            if (before.maxTokens !== r.values.maxTokens) needs.push('ความยาวคำตอบมีผลกับคำถามถัดไป');
+            if (before.webEnabled !== r.values.webEnabled) needs.push('การค้นเว็บมีผลกับคำถามถัดไป');
+            if (before.askTimeoutSec !== r.values.askTimeoutSec) needs.push('เวลารอโมเดลมีผลกับคำถามถัดไป');
+            if (before.musicEnabled !== r.values.musicEnabled) needs.push('การเล่นเพลงมีผลกับคำถามถัดไป');
+            if (before.uiLang !== r.values.uiLang) needs.push('ภาษามีผลทันที');
+            if (before.reindexOnStart !== r.values.reindexOnStart) needs.push('การสร้างดัชนีตอนเปิดมีผลตอนเปิดโปรแกรมครั้งถัดไป');
+            if (before.warpFactor !== r.values.warpFactor) needs.push('ตัวคูณเวลามีผลกับเครื่องมือที่เปิดใหม่');
+            if (before.port !== r.values.port) needs.push('พอร์ตมีผลหลังเปิดโปรแกรมใหม่');
+
+            res.json({ ok: true, values: r.values, detail: root.detail(), notes: r.notes, needs, fields: fields() });
+        } catch (e) {
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    app.post(PREFIX + '/setup/reset', fileAuth, (req, res) => {
+        try {
+            const r = root.reset();
+            Object.assign(settings, root.all());
+            brain.invalidate();
+            res.json({ ok: r.ok, values: r.values, detail: root.detail(), notes: r.notes,
+                fields: fields(), error: r.error || null });
+        } catch (e) {
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    /* ---------------------------------------------------------------- registry */
+
+    /* Everything the assistant knows about the machine, in one place, each with an id.
+       The portal passes its command palette and hub cards in, because those live in
+       server.cjs and duplicating them here would guarantee they drift. The installed
+       service has no command palette of its own, so actions stay empty there — but it
+       does pass hub cards that link out to the portal's pages, because a standalone
+       assistant with nowhere to point is a dead end next to a portal full of tools. */
+    async function buildRegistry() {
+        const plan = await brain.cachedPlan().catch(() => ({ backends: [] }));
+        /* Models come from the gateway, not from `opencode models`.
+         *
+         * The CLI list is a process spawn costing tens of seconds on this box, and this
+         * function runs on the answer path as well as the panel — so every question paid
+         * for a model list before the model was asked, and the wait was spent before the
+         * first thing the user could see. The gateway publishes the same ids over HTTP in
+         * milliseconds, cached for five minutes, and it is the process that will actually
+         * serve them. The CLI stays as the fallback for a box with no gateway. */
+        const gwModels = await brain.gatewayModels().catch(() => null);
+        const ocBin = terminal.resolveBin();
+        const opencodeModels = (gwModels && gwModels.length)
+            ? gwModels
+            : (ocBin ? await terminal.listModels(ocBin).catch(() => []) : []);
+        const reg = registry.load({
+            sources,
+            plan,
+            opencodeModels,
+            dataDir,
+            actions: o.actions && o.actions.length ? o.actions : null,
+            hubCards: o.hubCards && o.hubCards.length ? o.hubCards : null
+        });
+        const pref = registry.readPreference(prefDir);
+        /* "effective" is the model that will actually answer.
+           The registry now offers opencode ids (provider/model), so the effective
+           model has to be computed against that list first. The old code only
+           looked at local LLM backends, which is why a preference like
+           "opencode/space-bunny-free" could never be reported as honoured even
+           after it had been saved and used. Local backends stay as the fallback,
+           because brain.ask() still reaches for a loaded local server when the
+           preference is empty. */
+        const effective = (() => {
+            /* Preferred but stale (model uninstalled since it was saved) must not be
+               reported as effective — that was the original "preference ignored"
+               complaint, in the other direction. */
+            if (pref && reg.models.some(m => m.id === pref)) return pref;
+            if (!pref) {
+                /* No preference: opencode's own default, which is what the terminal
+                   tab uses. The server default is whatever `opencode models` lists
+                   first, so report the opencode list's presence rather than a local
+                   backend the assistant may never touch. */
+                return reg.models.length ? (reg.models[0].id) : (plan.model || (plan.backends[0] || {}).model || null);
+            }
+            for (const be of plan.backends) {
+                const names = (be.ids && be.ids.length) ? be.ids : (be.models || []);
+                /* Registry ids vs raw plan names — see matchModelId. */
+                if (names.some(n => registry.matchModelId(n, pref, be.id))) return pref;
+            }
+            return reg.models.length ? (reg.models[0].id) : (plan.model || (plan.backends[0] || {}).model || null);
+        })();
+        reg.preference = {
+            modelId: pref,
+            effective,
+            honoured: !!pref && effective === pref,
+            /* A saved preference naming a model opencode no longer lists. Surfaced so
+               the panel can explain a blank instead of quietly swapping models. */
+            stale: !!pref && !reg.models.some(m => m.id === pref)
+        };
+        return reg;
+    }
+
+    /* The model every answer should use, read fresh on each ask.
+       Reading it per request rather than caching it at register() time is what makes
+       changing the preference take effect on the next question instead of the next
+       restart — the file is two lines and reading it is free. */
+    /* The model every answer should use, read fresh on each ask.
+       Reading it per request rather than caching it at register() time is what makes
+       changing the preference take effect on the next question instead of the next
+       restart — the file is two lines and reading it is free.
+
+       It is validated against what opencode actually serves before being handed on.
+       A saved preference can outlive the model it names — removing the ollama
+       provider from opencode's config left "ollama/gemma4:12b" on disk, and passing
+       that straight to brain.ask made every single question fail: opencode was asked
+       for a model it does not have, and the chat answered from the index every time
+       with no explanation. An unusable preference is dropped so opencode picks its
+       own default, which is the same thing the registry panel reports as `effective`. */
+    const preferredModel = async () => {
+        /* resolvePreference, not readPreference: the stored value may be a set name, and
+         * a name is not a model. Read raw, "This Project" would fail the check below as an
+         * unknown model and be dropped — the set would never apply, and nothing would say
+         * why. The set resolves to its default id first, so what gets validated is a model
+         * that exists. */
+        const want = registry.resolvePreference(prefDir);
+        if (!want) return null;
+        /* Checked against the gateway, which is what will serve it. This used to spawn
+           `opencode models` — tens of seconds of the user's question spent before the
+           model was asked, on a list the gateway can return in milliseconds. The CLI is
+           still the fallback for a box where no gateway is listening. */
+        const served = await brain.gatewayModels().catch(() => null);
+        if (served) return served.indexOf(want) !== -1 ? want : null;
+        const bin = terminal.resolveBin();
+        if (!bin) return null;
+        const known = await terminal.modelKnown(bin, want).catch(() => false);
+        return known ? want : null;
+    };
+
+    pageGet('/registry', fileAuth, async (req, res) => {
+        try { res.json(Object.assign({ ok: true }, await buildRegistry())); }
+        catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
+
+    pagePost('/registry/preference', fileAuth, async (req, res) => {
+        try {
+            const want = String(((req.body || {}).modelId) || '').slice(0, 300);
+            const reg = await buildRegistry();
+            /* A model id or a set name — both are valid choices, so both are accepted.
+             * A set is only accepted when it has a model this machine can serve: a set
+             * whose members are all missing would be saved happily and then resolve to a
+             * default that is not there, which is the same dead preference as a typo, one
+             * layer further out. */
+            const set = want
+                ? registry.withAvailability(registry.readModelSet(want), reg.models)
+                : null;
+            if (want && !set && !reg.models.some(m => m.id === want)) {
+                return res.status(400).json({ ok: false, error: 'no such model: ' + want });
+            }
+            if (set && !set.usable) {
+                return res.status(400).json({
+                    ok: false,
+                    error: 'no model in this set is available here: ' +
+                        (set.missing || []).join(', ')
+                });
+            }
+            const wrote = registry.writePreference(prefDir, want || null);
+            if (wrote && want) brain.invalidate();
+            res.json({
+                ok: wrote,
+                modelId: want || null,
+                applied: wrote && !!want,
+                /* What will actually be asked for. Sent back so the panel can show the
+                 * resolved id instead of a name that is not a model. */
+                resolvesTo: set ? set.default : (want || null),
+                setLabel: set ? set.label : null
+            });
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
+
+    pagePost('/reindex', fileAuth, async (req, res) => {
+        try {
+            const r = await ensureIndex(true, dataDir);
+            brain.invalidate();
+            ledger('BOTJOY', 'OK', 'reindex ' + manifest.docCount + ' chunks in ' + r.ms + 'ms');
+            res.json({ ok: true, chunks: manifest.docCount, ms: r.ms, summary });
+        } catch (e) {
+            ledger('BOTJOY', 'FAIL', 'reindex ' + e.message);
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    pageGet('/search', fileAuth, async (req, res) => {
+        try {
+            if (!state) await ensureIndex(false, dataDir);
+            const q = String(req.query.q || '');
+            const k = Math.min(parseInt(req.query.k, 10) || 10, 30);
+
+            /* A citation click asks for one exact place: that file, that line. Serving
+               it instead of a ranked search matters, because ranking by file name
+               returns the first chunk of the file, not the one the user clicked. */
+            const line = parseInt(req.query.line, 10);
+            if (req.query.path && line) {
+                const d = knowledge.chunkAt(state, req.query.path, line);
+                return res.json({
+                    ok: true,
+                    query: req.query.path,
+                    exact: true,
+                    hits: d ? [{ source: d.s, path: d.p, from: d.f, to: d.t, mtime: d.m, score: 0, text: d.x }] : []
+                });
+            }
+
+            const r = knowledge.search(state, q, k);
+            res.json({ ok: true, query: q, terms: r.terms, hits: r.hits });
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
+
+    /* The page's own online search — /api/page/web, and only there.
+     *
+     * The answer routes already search the web as part of answering, which is right when
+     * the question is the whole interaction. The page also needs the raw thing: a query in,
+     * hits out, before any answer exists, so a reader can see what the online half of the
+     * system actually found instead of taking the prose on faith. It is the same
+     * websearch.cjs the answers use, with nothing in front of it.
+     *
+     * Deliberately registered under /api/page only and not mirrored to /api/wt: it is a new
+     * route with no old callers, and having exactly one path is what makes /api/page mean
+     * something other than an alias — a test that expects /api/wt/web to 404 is the check
+     * that the prefix is real.
+     *
+     * No API key, and that is a constraint rather than an omission: a key would live in the
+     * config, and the config ends up on an installable ISO. */
+    app.get(PAGE + '/web', fileAuth, async (req, res) => {
+        try {
+            const q = String(req.query.q || '').trim();
+            if (!q) return res.status(400).json({ ok: false, error: 'ถามอะไรหน่อย' });
+            if (settings.webEnabled === false) {
+                return res.status(403).json({ ok: false, error: 'ปิดการค้นเว็บไว้ในหน้าตั้งค่า (/setup)' });
+            }
+            const t0 = Date.now();
+            const r = await websearch.search(q, { fetchPages: req.query.snippets !== '0' });
+            /* websearch never throws — a dead network is an ok:false, not an exception —
+               but the shape is normalised here so a caller never has to check two ways. */
+            res.json(Object.assign({ ok: !!(r && r.ok), ms: Date.now() - t0, query: q }, r || {}));
+        } catch (e) {
+            res.json({ ok: false, hits: [], engines: [], queries: [], error: e.message, ms: 0 });
+        }
+    });
+
+    /* Streaming answer.
+     *
+     * Measured on this box: the model decodes at 3.4 tok/s, so a 500-token answer takes
+     * about 147 seconds, and the non-streaming route returns nothing at all until the
+     * last token. The person asking is left staring at three dots for two and a half
+     * minutes with no idea whether it is working.
+     *
+     * brain.cjs could stream all along; nothing called it that way. So this route sends
+     * three things in order, and the order is the whole point:
+     *
+     *   `sources`  as soon as retrieval finishes — under a second. The user sees which
+     *               files were found, so the wait is at least visibly doing something.
+     *   `memory`   the same, for the recall that was used.
+     *   `delta`    each token as the model produces it, so the answer builds on screen.
+     *   `done`     the citations and the final source label.
+     *
+     * Retrieval is the part that must never be slow — it is 150 ms — and streaming it
+     * first means the answer starts appearing in about a second instead of 147. */
+    pagePost('/ask/stream', fileAuth, async (req, res) => {
+        const t0 = Date.now();
+        try {
+            const b = req.body || {};
+            const q = String(b.question || b.q || '').trim();
+            if (!q) return res.status(400).json({ ok: false, error: 'ถามอะไรหน่อย' });
+            /* Checked before the stream opens, because afterwards only events can be
+               sent. The failure mode this prevents is the dangerous one: an invalid
+               session would otherwise return zero attachment hits and the question would
+               be answered from the machine index as if the file had never been attached —
+               a confident answer to a question about a file the user is looking at. */
+            if (!attach.goodId(b.attach)) {
+                return res.status(400).json({ ok: false, error: 'session id ของไฟล์แนบไม่ถูกต้อง — แนบไฟล์ใหม่อีกครั้ง' });
+            }
+
+            res.writeHead(200, {
+                'content-type': 'text/event-stream; charset=utf-8',
+                'cache-control': 'no-cache, no-transform',
+                connection: 'keep-alive',
+                'x-accel-buffering': 'no'      /* tell any proxy not to buffer it */
+            });
+            const send = (event, data) => {
+                try { res.write('event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n'); }
+                catch (e) { /* client hung up */ }
+            };
+
+            if (!state) await ensureIndex(false, dataDir);
+
+            /* Attachments for this conversation are searched before the machine index and
+               put in front of it, because a file somebody just dropped in is a stronger
+               statement of what they want than anything the index could have guessed. */
+            const attachHits = b.attach ? (attach.search(String(b.attach), q, 4) || { hits: [] }).hits : [];
+
+            let recall = { turns: [], scanned: 0 };
+            if (b.useMemory !== false && memory) {
+                try { recall = memory.recall(q, { k: 6 }); } catch (e) { /* non-fatal */ }
+            }
+
+            /* The index is consulted here rather than inside answer(), so the sources can
+               be reported before the model is even asked. answer() is still the single
+               place that decides what to do, and it is given the state it already holds. */
+            const found = knowledge.search(state, q, Math.min(parseInt(b.topK, 10) || 6, 20));
+            send('sources', {
+                ms: Date.now() - t0,
+                hits: attachHits.concat(found.hits || [])
+                    .map(h => ({ source: h.source, path: h.path, from: h.from, to: h.to })),
+                memory: (recall.turns || []).length
+            });
+
+            let text = '';
+            const r = await answerer.answer({
+                question: q,
+                state,
+                manifest,
+                memory: recall.turns,
+                registry: await buildRegistry().catch(() => null),
+                allowModel: b.allowModel !== false,
+                /* Memory off means the recall block is not sent and nothing is written.
+                   Read from the wizard settings as well as the per-request flag: the
+                   flag alone only stopped the answer from using recall, the write still
+                   happened, so a checkbox in the wizard would have been half a promise. */
+                useMemory: settings.memoryEnabled !== false && b.useMemory !== false,
+                /* Whatever the user attached to this conversation, searched separately and
+                   handed over ahead of the machine index. */
+                attachHits,
+                topK: Math.min(parseInt(b.topK, 10) || 6, 20),
+                maxTokens: Math.min(parseInt(b.maxTokens, 10) ||
+                    Number(settings.maxTokens) || DEFAULT_MAX_TOKENS, 2000),
+                /* Two switches, and they are not the same one.
+                   allowWeb is the master: the wizard's "ค้นเว็บเมื่อไฟล์ไม่มี", which turns the
+                   internet off for the whole installation.
+                   useWeb is the switch in the composer, per question.
+                   webForced is what that switch means in practice: with the web on, a
+                   question that does not name a file or a port is treated as a general one
+                   rather than being held to a regex only "คืออะไร" would satisfy. Without it
+                   the switch looks broken, because the only questions it changed were the
+                   ones that had already matched. */
+                allowWeb: settings.webEnabled !== false,
+                useWeb: b.useWeb !== false,
+                webForced: settings.webEnabled !== false && b.useWeb !== false,
+                /* The model the registry says to use, validated against what opencode
+                   actually serves. Awaited rather than passed as a promise: brain.ask
+                   compares strings, so a Promise there would silently mean "no
+                   preference" and every question would ignore the setting. */
+                preferModel: await preferredModel(),
+                /* Music is the one path that reaches a third party without the person
+                   having asked for the web, so its switch is read here rather than
+                   inside answer(). */
+                musicEnabled: settings.musicEnabled !== false,
+                /* Only used when the model path is taken; the extractive fallback has
+                    nothing to stream and arrives whole a moment later. */
+                onDelta: (whole, piece) => {
+                    if (piece) text = whole;
+                    send('delta', { text: whole || '' });
+                },
+                /* Which model is thinking, and for how long. Without it the composer sits
+                   on one fixed label through the whole run, and a model that needs forty
+                   seconds to start looks exactly like a request that never left. */
+                onStage: (msg) => { if (msg) send('stage', { text: String(msg) }); }
+            });
+            if (!r.ok) {
+                /* A deadline is not a failure with nothing to show.
+                 *
+                 * The model was cut off at the budget, and the text it did produce is in
+                 * `r.text` and has already been streamed to the browser. Reporting a bare
+                 * error made the page throw that text away and show a red box, which
+                 * reads as "nothing worked" when in fact most of an answer was on screen.
+                 * So a partial is sent as a done with a flag, and the page shows what
+                 * arrived plus why it stopped. */
+                const partial = !!(r.partial || r.text || (r.answer && String(r.answer).trim()));
+                if (partial) {
+                const text2 = r.answer || r.text || '';
+                send('done', {
+                    ok: true,
+                    answer: String(text2).trim(),
+                    from: 'model',
+                    partial: true,
+                    reason: r.reason || r.error || 'the model did not finish in time',
+                    deadline: !!r.deadline,
+                    model: r.model || null,
+                    backend: r.backend || null,
+                    citations: r.citations || [],
+                    web: r.web || null,
+                    localCount: r.localCount || 0,
+                    fromAttach: r.fromAttach,
+                    attachOnly: r.attachOnly,
+                    ms: Date.now() - t0,
+                    firstTokenMs: r.ms || null
+                });
+                    ledger('BOTJOY', 'PARTIAL', q.slice(0, 60) + ' -> ' + (r.error || 'cut off'));
+                    return res.end();
+                }
+                send('error', { error: r.error, tried: r.tried || null });
+                return res.end();
+            }
+
+            if (memory && b.remember !== false && settings.memoryEnabled !== false) {
+                memory.append({ role: 'user', text: q });
+                memory.append({ role: 'assistant', text: r.answer, from: r.from, model: r.model, cites: r.citations });
+            }
+
+            send('done', {
+                ok: true,
+                answer: r.answer,
+                from: r.from,
+                backend: r.backend,
+                model: r.model,
+                /* True only when the chosen opencode model actually answered. brain.ask
+                   falls back to a local backend when it cannot, and without this flag the
+                   page cannot tell "you got your chosen model" from "you got something
+                   else entirely" — which is the whole point of choosing one. */
+                viaOpencode: !!r.viaOpencode,
+                /* Why the chosen model did not answer, when it did not. */
+                preferredModel: preferredModel() || null,
+                citations: r.citations,
+                usedMemory: r.usedMemory,
+                weak: r.weak,
+                note: r.note,
+                web: r.web || null,
+                localCount: r.localCount || 0,
+                /* forwarded so the badge can appear on the streaming path too — it is
+                   the path the composer actually uses, so without this the flag existed
+                   only on a route nobody calls from the page */
+                fromAttach: r.fromAttach,
+                attachOnly: r.attachOnly,
+                /* Resolved videos, so the page can embed a player. Without this the
+                   streaming path — the one the composer actually uses — printed links
+                   and nothing else, and a link is not a song. */
+                media: r.media || null,
+                musicQuery: r.query || null,
+                ms: Date.now() - t0,
+                firstTokenMs: r.ms || null
+            });
+            ledger('BOTJOY', 'OK', q.slice(0, 60) + ' -> ' + r.from + ' ' + (r.ms || 0) + 'ms');
+            res.end();
+        } catch (e) {
+            ledger('BOTJOY', 'FAIL', e.message);
+            try {
+                res.write('event: error\ndata: ' + JSON.stringify({ error: e.message }) + '\n\n');
+            } catch (x) { /* already gone */ }
+            res.end();
+        }
+    });
+
+    pagePost('/ask', fileAuth, async (req, res) => {
+        const t0 = Date.now();
+        try {
+            const b = req.body || {};
+            const q = String(b.question || b.q || '').trim();
+            if (!q) return res.status(400).json({ ok: false, error: 'ถามอะไรหน่อย' });
+            /* the same guard as the streaming route — see the comment there */
+            if (!attach.goodId(b.attach)) {
+                return res.status(400).json({ ok: false, error: 'session id ของไฟล์แนบไม่ถูกต้อง — แนบไฟล์ใหม่อีกครั้ง' });
+            }
+            if (!state) await ensureIndex(false, dataDir);
+
+            /* What was said before, found with the same matcher as the file index. This is
+               the difference between an assistant and a search box: "we moved the ISO to
+               E: yesterday" is answerable only because yesterday was kept. */
+            let recall = { turns: [], scanned: 0, terms: [] };
+            if (b.useMemory !== false && memory) {
+                try { recall = memory.recall(q, { k: b.recallK ? Math.min(+b.recallK || 6, 12) : 6 }); }
+                catch (e) { ledger('BOTJOY', 'WARN', 'recall failed: ' + e.message); }
+            }
+
+            const r = await answerer.answer({
+                question: q,
+                state,
+                manifest,
+                memory: recall.turns,
+                /* Registry questions ("what skills do you have") cannot be answered by
+                   searching files, so the registry is passed in and consulted first. */
+                registry: await buildRegistry().catch(() => null),
+                allowModel: b.allowModel !== false,
+                /* Memory off means the recall block is not sent and nothing is written.
+                   Read from the wizard settings as well as the per-request flag: the
+                   flag alone only stopped the answer from using recall, the write still
+                   happened, so a checkbox in the wizard would have been half a promise. */
+                useMemory: settings.memoryEnabled !== false && b.useMemory !== false,
+                /* the same two switches as the streaming route, for the same reason */
+                attachHits: b.attach ? (attach.search(String(b.attach), q, 4) || { hits: [] }).hits : [],
+                topK: Math.min(parseInt(b.topK, 10) || 6, 20),
+                maxTokens: Math.min(parseInt(b.maxTokens, 10) ||
+                    Number(settings.maxTokens) || DEFAULT_MAX_TOKENS, 2000),
+                allowWeb: settings.webEnabled !== false,
+                useWeb: b.useWeb !== false,
+                webForced: settings.webEnabled !== false && b.useWeb !== false,
+            /* validated against what opencode serves — see preferredModel() */
+                preferModel: await preferredModel(),
+                musicEnabled: settings.musicEnabled !== false
+            });
+            if (!r.ok) return res.status(400).json({ ok: false, error: r.error });
+
+            /* Both sides are kept. The question alone would be useless on recall — it is
+               the answer that carries the finding, and the question gives it context. */
+            if (memory && b.remember !== false && settings.memoryEnabled !== false) {
+                memory.append({ role: 'user', text: q });
+                memory.append({ role: 'assistant', text: r.answer, from: r.from, model: r.model, cites: r.citations });
+            }
+
+            ledger('BOTJOY', 'OK', q.slice(0, 60) + ' -> ' + r.from + ' ' + (r.ms || 0) + 'ms');
+            res.json(Object.assign({
+                ms: Date.now() - t0,
+                memory: {
+                    recalled: recall.turns.length,
+                    scanned: recall.scanned,
+                    turns: recall.turns.map(x => ({
+                        role: x.t.role, text: x.t.text.slice(0, 300),
+                        when: x.t.ts, score: x.score, from: x.t.from
+                    }))
+                }
+            }, r));
+        } catch (e) {
+            ledger('BOTJOY', 'FAIL', e.message);
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    /* ---------------------------------------------------------------- memory */
+
+    pageGet('/memory', fileAuth, (req, res) => {
+        try {
+            const q = req.query.q ? String(req.query.q) : '';
+            const h = memory ? memory.health() : { ok: false, error: 'memory not initialised' };
+            let turns = [];
+            if (q && memory) {
+                const r = memory.recall(q, { k: Math.min(parseInt(req.query.k, 10) || 10, 50) });
+                turns = r.turns.map(x => ({ role: x.t.role, text: x.t.text, when: x.t.ts, score: x.score, from: x.t.from, cites: x.t.cites }));
+            }
+            res.json({ ok: true, health: h, query: q, turns });
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
+
+    /* Deletes one day, never "everything". A single misclick should not be able to
+       wipe months of history, and there is no undo in a tool like this. */
+    pagePost('/memory/forget', fileAuth, (req, res) => {
+        try {
+            if (!memory) return res.status(503).json({ ok: false, error: 'memory not initialised' });
+            const day = String(((req.body || {}).day) || '').slice(0, 10);
+            const r = memory.forget(day);
+            ledger('BOTJOY', r.ok ? 'OK' : 'WARN', 'memory forget ' + day + (r.ok ? '' : ' — ' + r.error));
+            res.status(r.ok ? 200 : 400).json(r);
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
+
+    pagePost('/memory/prune', fileAuth, (req, res) => {
+        try {
+            if (!memory) return res.status(503).json({ ok: false, error: 'memory not initialised' });
+            const r = memory.prune(req.body || {});
+            ledger('BOTJOY', 'OK', 'memory prune removed ' + (r.removed || []).length);
+            res.json(Object.assign({ health: memory.health() }, r));
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
+
+    pagePost('/reset', fileAuth, (req, res) => {
+        /* "Reset" used to mean "forget this conversation". It now means "start a new
+           conversation turn" — clearing the whole store is `forget`, per day, on
+           purpose. Silently wiping months of memory behind a button labelled reset is
+           the kind of surprise nobody forgives. */
+        res.json({ ok: true, note: 'memory is kept; use /api/wt/memory/forget with a day to delete it' });
+    });
+
+    /* -------------------------------------------------------------- terminal */
+
+    /* Mode terminal: run opencode from the page. Wired here rather than inline so the
+       spawning rules (no shell, fixed subcommand, model allowlist) live in one
+       module with their own tests, and this file only decides the routes exist. */
+    registerTerminal({ app, fileAuth, pageGet, pagePost });
+
+    /* -------------------------------------------------------------- thiscode */
+
+    /* The model layer, rebuilt: discovery that separates what the catalogue lists from what
+     * this machine can serve, one budget and one kill for a turn, and the message format in
+     * a file rather than in code. Same reason as the terminal above — the rules live in
+     * their own module with their own tests, and this file only decides the routes exist. */
+    registerThisCode({ app, fileAuth, pageGet, pagePost });
+
+    /* ---------------------------------------------------------------- studio */
+
+    /* The five making-things steps, and the order they run in. The order is enforced
+       here as well as inside studio.cjs, so the UI cannot walk past a gate by calling the
+       stages out of sequence: a request for a stage whose prerequisite is missing comes
+       back with the missing stage named, and the page shows that rather than an error. */
+    pageGet('/studio/stages', fileAuth, (req, res) => {
+        res.json({
+            ok: true,
+            stages: studio.STAGES.map((s) => ({
+                id: s.id, label: s.label, needs: s.needs, out: s.out
+            }))
+        });
+    });
+
+    /* What a run has produced so far, read from disk. A stage that already has a result
+       is not re-paid for, which matters at 3.4 tokens per second: a run that is resumed
+       after a failure should not start from nothing. */
+    pageGet('/studio/run', fileAuth, (req, res) => {
+        try {
+            const runId = String(req.query.run || 'adhoc').replace(/[:+]/g, '_');
+            const dir = path.join(dataDir, '..', 'botjoy_studio', runId);
+            const done = {};
+            for (const s of studio.STAGES) {
+                try {
+                    const raw = fs.readFileSync(path.join(dir, s.id + '.json'), 'utf8');
+                    const j = JSON.parse(raw);
+                    done[s.id] = { ok: j.ok !== false, at: j.at, summary: summariseStage(s.id, j), path: j.path };
+                } catch (e) { done[s.id] = null; }
+            }
+            res.json({ ok: true, run: runId, dir, stages: done });
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
+
+    /* One line per finished stage, for the strip in the rail.
+
+       It reads the model's own arrays, and it used to read them as if they were numbers:
+       `j.shots + ' ภาพ'` on an array of two shots produced "[object Object],[object Object]
+       ภาพ · ? วินาที", and `j.seconds` and `j.before` do not exist on the file at all —
+       the model wrote `lengthSeconds` and `before_you_start`. So every stage after the
+       brief showed a line of broken text in the strip, and the counts were never real.
+
+       The fields are read by name now, and anything missing says so rather than showing
+       a zero that looks like an answer. */
+    function summariseStage(id, j) {
+        /* A missing or unreadable file reaches here as null. The route catches a parse
+           failure and passes null along, and reading a property off null throws inside a
+           GET, so the whole /studio/run request 500s and the strip shows nothing at all —
+           one corrupt file takes out the list of the other four.
+
+           The model's output is read from `data`, because that is where the route now
+           writes it. It used to be spread across the top level, where it collided with
+           the response's own `files` key. Both are tried, so a run written by an older
+           build still summarises instead of reporting zeroes. */
+        const o = (j && j.data && typeof j.data === 'object') ? j.data : (j || {});
+        const n = (v) => (Array.isArray(v) ? v.length : 0);
+        if (id === 'brief') return o.summary || 'ทำเสร็จแล้ว';
+        if (id === 'storyboard') {
+            const total = (Array.isArray(o.shots) ? o.shots : [])
+                .reduce((s, x) => s + (Number(x && x.seconds) || 0), 0);
+            return n(o.shots) + ' ภาพ · ' + (total || o.lengthSeconds || '?') + ' วินาที' +
+                (o.title ? ' · ' + o.title : '');
+        }
+        if (id === 'plan') {
+            return n(o.steps) + ' ขั้นตอน · ต้องเตรียม ' + n(o.before_you_start) + ' อย่างก่อน';
+        }
+        if (id === 'graph') {
+            return n(o.nodes) + ' จุด · ' + n(o.edges) + ' เส้น' + (o.title ? ' · ' + o.title : '');
+        }
+        if (id === 'code') {
+            const files = Array.isArray(o.files) ? o.files.length : 0;
+            return files + ' ไฟล์ (ยังไม่ถูกเขียนลงดิสก์)';
+        }
+        return '';
+    }
+
+    pagePost('/studio/:stage', fileAuth, async (req, res) => {
+        const stage = String(req.params.stage || '');
+        const t0 = Date.now();
+        try {
+            const b = req.body || {};
+            const q = String(b.question || b.q || '').trim();
+            if (!studio.STAGE_INDEX.hasOwnProperty(stage)) {
+                return res.status(400).json({ ok: false, error: 'unknown stage: ' + stage });
+            }
+            if (!state) await ensureIndex(false, dataDir);
+
+            /* What is already in this run, read from disk, so the page can be resumed
+               after a restart and the DAG can retry a single stage. */
+            const runDir = path.join(dataDir, '..', 'botjoy_studio', String(b.run || 'adhoc').replace(/[:+]/g, '_'));
+            const readStage = (id) => {
+                try { return JSON.parse(fs.readFileSync(path.join(runDir, id + '.json'), 'utf8')); }
+                catch (e) { return null; }
+            };
+            const have = {};
+            for (const s of studio.STAGES) have[s.id] = stage === s.id || !!readStage(s.id);
+
+            /* The brief, as text the later stages build on. */
+            const bj = readStage('brief');
+            const briefText = bj ? [
+                bj.summary,
+                'เป้าหมาย: ' + ((bj.data || {}).goal || ''),
+                'กลุ่มผู้ใช้: ' + ((bj.data || {}).audience || ''),
+                'ข้อจำกัด: ' + (((bj.data || {}).constraints) || []).join('; '),
+                'เสร็จเมื่อ: ' + (((bj.data || {}).done_when) || []).join('; ')
+            ].filter(Boolean).join('\n') : '';
+
+            /* Retrieval grounds the stage. `code` gets more excerpts than the others
+               because it is the one that has to match the conventions of this project. */
+            const k = stage === 'code' ? 6 : 4;
+            const found = knowledge.search(state, q || briefText.slice(0, 300) || stage, k);
+
+            const priorStage = readStage('plan') || readStage('storyboard');
+            /* These stages ask for JSON, and JSON is longer per token of content than
+               prose is, so the answering path's budget is not enough: at 900-1000 tokens
+               against a 60-second budget the reply is usually cut off mid-object. The
+               stage budget is therefore its own, derived from root's askTimeoutSec rather
+               than a second literal, so the wizard's setting is the only place the number
+               lives. Before this, 120000 was written here as well and the wizard's value
+               had no effect on the studio at all. */
+            const askMs = Number(settings.askTimeoutSec) > 0
+                ? Number(settings.askTimeoutSec) * 1000 : 60000;
+            const stageMs = Math.max(askMs, Math.round(askMs * 1.5));
+            const result = await studio.runStage(stage, {
+                question: q,
+                brief: briefText,
+                prior: stage === 'code' && priorStage ? JSON.stringify(priorStage.data || priorStage).slice(0, 2000) : '',
+                hits: (found.hits || []).slice(0, k),
+                state,
+                completed: have,
+                preferModel: root.get('modelId'),
+                totalMs: stageMs,
+                maxTokens: stage === 'brief' ? 700 : 1000
+            });
+
+            /* Everything the stage said, carried through. It used to copy only six
+               fields, so the fields that explain a *refusal* were dropped: a stage
+               blocked by the chain returned needs, order and hint from studio.cjs and
+               the route threw all three away, leaving a bare "needs plan first" with no
+               way for the page to say which stage or why. The same applied to `raw` and
+               `hint` for a cut-off reply, which is the one thing worth showing when a
+               stage fails. The one field not passed on is `data` when there is none,
+               which the page checks for before it renders. */
+            const out = Object.assign({}, result, {
+                ok: result.ok, stage, ms: Date.now() - t0
+            });
+
+            /* Written whether it worked or not. A refused stage is a result, and losing it
+               means the same failure is paid for again with no memory of why. */
+            try {
+                fs.mkdirSync(runDir, { recursive: true });
+                const at = new Date().toISOString();
+                /* The stage's data is written under its own key, not spread into the top
+                   level. Spreading both collided: the response carries `files` as the
+                   *verification report* ({kept, rejected}) while the data's `files` is
+                   the list the model proposed, so the report won and the strip counted
+                   zero files for every code stage — and the graph's nodes were overwritten
+                   the same way, so its count was short by the number of verified files. */
+                const file = Object.assign({ at, ms: out.ms }, out, {
+                    data: result.data || null
+                });
+                fs.writeFileSync(path.join(runDir, stage + '.json'),
+                    JSON.stringify(file, null, 2), 'utf8');
+                out.savedTo = path.join(runDir, stage + '.json');
+            } catch (e) { out.savedTo = null; }
+
+            ledger('BOTJOY-STUDIO', out.ok ? 'OK' : 'FAIL', stage + ' ' + out.ms + 'ms' + (out.error ? ' — ' + out.error : ''));
+            res.json(out);
+        } catch (e) {
+            ledger('BOTJOY-STUDIO', 'FAIL', e.message);
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    /* `/whatisthis` was already taken (it has long served console.html) and
+       `pages/whatisthis.html` is the home page, so the assistant lives at
+       `/assistant` and its markup is `pages/wt-assistant.html`.
+
+       Served from the module's own folder, not from the host's pagesDir. There used to
+       be a copy in each place, and the portal served the stale one: the page was edited
+       in the module, the test loaded the old markup, and the new panels silently never
+       appeared. The module ships in the ISO from this folder, so this is also the one
+       location that has to be right for the installed service. */
+    /* Thai-text for this module's own pages, injected on the way out the way the portal
+       injects it (server.cjs). The portal does this to every page it serves; this is a
+       separate process on a separate port with no injector, so a page that does not carry
+       the refs itself renders with the tracking still attached to every Thai element.
+
+       It is done here rather than by writing the refs into the files because one of these
+       pages must not carry them: setup_page_test requires the first-run welcome page to
+       link no external stylesheet and load no external script, so that it renders before
+       anything is installed. Refs in the file cannot satisfy that and also fix the page.
+       A page is therefore allowed to link the two itself and skip this, or not.
+
+       send() rather than sendFile(): the transformation happens after the read, and the
+       shim's send() already answers text/html, which is what these are. */
+    /* The three files the portal's own injector would have added, added here
+       because this module does not go through the injector.
+       Measured before this change (2026-10-08): /assistant answered 200 with
+       thai-text.css present but sara-theme, responsive.css and botjoy.js all
+       absent, because withThaiText below is the only injection this route gets --
+       server.cjs wraps res.sendFile, and this handler calls res.send.
+
+       Consequences of leaving it that way, all three real:
+         - no responsive.css means the page gets none of the breakpoints or the
+           opt-in motion classes the other 77 pages get
+         - no botjoy.js means no bot: the arms and the greeting never exist here,
+           which is also why #bjBot could not be found on this page
+         - no theme means the page carries its own styling and is not restyled
+           when the portal theme changes
+
+       Order matters and is why this list is not just the injector's: botjoy.js is
+       last, and responsive.css last of all, so the motion classes win the cascade
+       over the theme's fixed declarations, same order as server.cjs. Each is
+       guarded by the same "already present" test, so a page that links one itself
+       is left alone. */
+    const withThaiText = (html) => {
+        if (!/thai-text\.css/.test(html)) {
+            const css = '<link rel="stylesheet" href="/thai-text.css">';
+            html = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, css + '\n</head>') : css + '\n' + html;
+        }
+        if (!/thai-text\.js/.test(html)) {
+            const js = '<script src="/thai-text.js"></script>';
+            html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, js + '\n</body>') : html + '\n' + js;
+        }
+        /* The portal serves these from the root, so the absolute paths are correct
+           here as well. What sets font-guard/tool-layout first is the order in this
+           array, not the order in the page: they are all injected at the same
+           anchor, so a later array entry ends up earlier in the document and wins. */
+        const sheets = ['/pages/font-guard.css', '/pages/tool-layout.css', '/pages/sara-theme.css', '/responsive.css'];
+        for (const href of sheets) {
+            if (html.indexOf(href) !== -1) continue;
+            const tag = '<link rel="stylesheet" href="' + href + '">';
+            html = /<\/head>/i.test(html)
+                ? html.replace(/<\/head>/i, tag + '\n</head>')
+                : html + '\n' + tag;
+        }
+        /* Bot-Joy last: it mounts a floating orb and must find the document ready,
+           and it is the piece most likely to fail loudly, so it goes where a
+           failure is easy to see rather than blocking the stylesheets above. */
+        if (html.indexOf('/pages/botjoy.js') === -1 &&
+            !/name="botjoy"\s+content="off"/i.test(html)) {
+            const js = '<script src="/pages/botjoy.js" defer></script>';
+            html = /<\/body>/i.test(html)
+                ? html.replace(/<\/body>/i, js + '\n</body>')
+                : html + '\n' + js;
+        }
+        return html;
+    };
+    const sendHtml = (res, file) => {
+        try { res.send(withThaiText(fs.readFileSync(file, 'utf8'))); }
+        catch (e) { res.status(404).send(path.basename(file) + ' not found'); }
+    };
+
+    const pageFile = path.join(__dirname, 'pages', 'wt-assistant.html');
+    const fallbackPage = pagesDir ? path.join(pagesDir, 'wt-assistant.html') : null;
+    app.get('/assistant', fileAuth, (req, res) => {
+        if (fs.existsSync(pageFile)) return sendHtml(res, pageFile);
+        /* An older host that predates the module folder still has its own copy. */
+        if (fallbackPage && fs.existsSync(fallbackPage)) return sendHtml(res, fallbackPage);
+        res.status(404).send('wt-assistant.html not found');
+    });
+    app.get('/wt', fileAuth, (req, res) => res.redirect(302, '/assistant'));
+
+    /* The Thai-text fix, served here as well as from the portal.
+     *
+     * The portal injects these two files into every page it serves, but this module is a
+     * separate process on a separate port with its own pages -- so /assistant was measured
+     * with eight Thai elements still carrying the tracking that detaches their tone marks,
+     * and a fix that covers ten pages and misses the eleventh is worse than none because
+     * it reads as done. The module keeps its own copy so it also works standalone, from
+     * the ISO, with no portal at all; the host's pagesDir is the fallback, same pattern as
+     * the pages above. */
+    /* No res.type() on any branch of this handler. sendFile sets the Content-Type from
+       the file extension, which is what the working routes in this module rely on, and
+       the standalone shim implements status/json/send/redirect/sendFile/writeHead/write/
+       end and nothing else. Calling .type() on the 404 branch therefore threw, the route
+       answered 500 instead of 404, and the browser got
+       {"error":"res.status(...).type is not a function"} for a stylesheet that was not
+       there — a missing file reporting as a broken server, which is why nothing looked
+       like staging. Same shape as servePage below. */
+    const serveModuleAsset = (name) => (req, res) => {
+        const own = path.join(__dirname, 'pages', name);
+        const shared = pagesDir ? path.join(pagesDir, name) : null;
+        if (fs.existsSync(own)) return res.sendFile(own);
+        if (shared && fs.existsSync(shared)) return res.sendFile(shared);
+        res.status(404).send(name + ' not found');
+    };
+    app.get('/thai-text.css', serveModuleAsset('thai-text.css'));
+    app.get('/thai-text.js', serveModuleAsset('thai-text.js'));
+
+    /* The first run is two pages, and they are separate files on purpose.
+       /welcome explains and cannot change anything; /setup writes. One file could not
+       be both: the checks that keep the welcome read-only (no form, no fetch, no HTTP
+       method) are exactly the things the wizard needs, so shipping them together would
+       mean one of the two checks was always lying. */
+    const servePage = (name) => (req, res) => {
+        const own = path.join(__dirname, 'pages', name);
+        const shared = pagesDir ? path.join(pagesDir, name) : null;
+        if (fs.existsSync(own)) return sendHtml(res, own);
+        if (shared && fs.existsSync(shared)) return sendHtml(res, shared);
+        res.status(404).send(name + ' not found');
+    };
+    app.get('/welcome', fileAuth, servePage('wt-welcome.html'));
+    app.get('/setup', fileAuth, servePage('wt-setup.html'));
+    app.get('/setup.js', fileAuth, (req, res) =>
+        res.sendFile(path.join(__dirname, 'setup.js')));
+    /* The client lives next to this module, not in pages/, so an installed copy under
+       Program Files serves it from its own folder and needs nothing else copied. */
+    app.get('/whatisthis.js', fileAuth, (req, res) =>
+        res.sendFile(path.join(__dirname, 'whatisthis.js')));
+    app.get('/studio.js', fileAuth, (req, res) =>
+        res.sendFile(path.join(__dirname, 'studio.js')));
+    app.get('/whatisthis-launcher.js', fileAuth, (req, res) =>
+        res.sendFile(path.join(__dirname, 'launcher.js')));
+
+    /* Warm the index in the background so the first question is not the one that
+       pays for the build. Failure here is not fatal: /ask will build on demand.
+
+       ensureIndex(false) already rebuilds when the fingerprint says the tree moved, so
+       the wizard's reindexOnStart is not about noticing changes — it is about rebuilding
+       unconditionally on every start, which is what you want when a file was edited
+       while the service was down and the mtime came back unchanged, or after changing
+       something in the config. Off by default: on this machine a full build is about
+       nineteen seconds, and paying that on every restart to catch a case the fingerprint
+       normally catches is a poor trade. */
+    const forceOnStart = settings.reindexOnStart === true;
+    ensureIndex(forceOnStart, dataDir).catch((e) => {
+        lastBuild = { at: Date.now(), ms: 0, error: e.message };
+    });
+
+    return { prefix: PREFIX, ensureIndex: (f) => ensureIndex(!!f, dataDir) };
+}
+
+module.exports = { registerWhatIsThis: register, PREFIX, PAGE };
+
+// time: real 2026-10-07T10:36:26.045Z  |  warped 2026-10-07T10:36:26.292Z (+00:00:00.159)  |  5.0x  |  saved 0.159s  |  real 00:00:00.080  |  modelled 00:00:00.239  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

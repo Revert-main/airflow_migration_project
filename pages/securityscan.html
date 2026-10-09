@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SECURITY SCAN — malware + tracker sweep</title>
+<style>
+:root{--bg:#12141a;--panel:#1a1d26;--side:#14161e;--text:#d7dae2;--dim:#8b90a0;--line:#2a2e3c;--green:#3ddc97;--red:#ff6b7a;--yellow:#e8d36a;--cyan:#4fc3f7;--term:#0e1015}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+#toolbar{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim);letter-spacing:.3px}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit}
+.btn:hover{color:var(--text);border-color:var(--line)}
+.btn.green:hover{color:var(--green);border-color:var(--green)}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow)}
+.btn:disabled{opacity:.45;cursor:default}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.8}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;text-align:center}
+.stat .n{font-size:20px;font-weight:600}
+.stat .l{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.n.ok{color:var(--green)}.n.bad{color:var(--red)}.n.warn{color:var(--yellow)}.n.cyan{color:var(--cyan)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--side)}
+.card h2 .n{float:right;color:var(--text);opacity:.7}
+.card .body{padding:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:400;font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+td.f{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;word-break:break-all;color:var(--cyan)}
+.tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:999px;border:1px solid var(--line)}
+.tag.critical{color:var(--red);border-color:rgba(255,107,122,.5)}
+.tag.high{color:#ff9d5c;border-color:rgba(255,157,92,.5)}
+.tag.medium{color:var(--yellow);border-color:rgba(232,211,106,.45)}
+.tag.low{color:var(--dim)}
+.tag.done{color:var(--green);border-color:rgba(61,220,151,.5)}
+.empty{color:var(--dim);font-size:13px;padding:6px 2px}
+.meta{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;font-size:12px}
+.meta b{color:var(--dim);font-weight:400}
+code{color:var(--cyan)}
+@media(max-width:700px){.meta{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SEC <span>scan</span></div>
+  <button class="btn" onclick="location.href='/hub'">← hub</button>
+  <button class="btn green" id="btnFix" onclick="runScan(true)">scan + fix</button>
+  <button class="btn warn" id="btnOnly" onclick="runScan(false)">scan only</button>
+  <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+<div class="wrap">
+  <div class="stats" id="stats">
+    <div class="stat"><div class="n" id="stFiles">…</div><div class="l">files scanned</div></div>
+    <div class="stat"><div class="n" id="stCrit">…</div><div class="l">critical</div></div>
+    <div class="stat"><div class="n" id="stHigh">…</div><div class="l">high</div></div>
+    <div class="stat"><div class="n" id="stMed">…</div><div class="l">medium</div></div>
+    <div class="stat"><div class="n" id="stLow">…</div><div class="l">low</div></div>
+    <div class="stat"><div class="n" id="stQuar">…</div><div class="l">quarantined</div></div>
+    <div class="stat"><div class="n" id="stStrip">…</div><div class="l">lines stripped</div></div>
+    <div class="stat"><div class="n" id="stAutorun">…</div><div class="l">autoruns</div></div>
+  </div>
+
+  <div class="card">
+    <h2>findings <span class="n" id="fCount">0</span></h2>
+    <div class="body" style="padding:0;overflow:auto;max-height:420px">
+      <table id="fTable">
+        <thead><tr><th>sev</th><th>category</th><th>rule</th><th>file : line</th><th>detail</th><th>action</th></tr></thead>
+        <tbody><tr><td colspan="6" class="empty" style="padding:12px">waiting for first scan…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>autoruns <span class="n" id="aCount">0</span> <span class="n" style="opacity:.5">report only</span></h2>
+    <div class="body" style="padding:0;overflow:auto;max-height:200px">
+      <table id="aTable">
+        <thead><tr><th>where</th><th>entry</th></tr></thead>
+        <tbody><tr><td colspan="2" class="empty" style="padding:12px">none found</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>about</h2>
+    <div class="body">
+      <div class="meta">
+        <b>what it scans</b><span>project code (pages · chocolate_server · data) + every user space (uploads · mail attachments · user saves)</span>
+        <b>signatures</b><span>tracking (analytics/beacons/fingerprinting) · malware (reverse shells · encoded PowerShell · droppers · miners · cookie exfil · hidden iframes)</span>
+        <b>auto-repair</b><span>critical files in user spaces → <code>data\quarantine</code> · tracker lines → stripped (backup kept) · IP logs → masked · autoruns → report only</span>
+        <b>schedule</b><span>boot + every 6 h · manual anytime</span>
+        <b>report</b><span><code>E:\whoisthis_db\portal\security_scan.json</code></span>
+        <b>endpoint</b><span><code>GET /api/security-scan</code> · <code>POST /api/security-scan/run?fix=0|1</code></span>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+function apiUrl(p){
+  const t = localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || window.__SARA_TOKEN__ || '';
+  if (!t) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(t);
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function toast(msg, kind){
+  let box = $('toasts');
+  if (!box){ box = document.createElement('div'); box.id = 'toasts'; document.body.appendChild(box); }
+  const d = document.createElement('div');
+  d.className = 'toast ' + (kind||'');
+  d.textContent = msg;
+  box.appendChild(d);
+  setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; setTimeout(()=>d.remove(), 320); }, 2600);
+}
+
+function paint(d){
+  const rep = d.report, running = !!d.running;
+  $('status').textContent = running ? '● scanning…' : (rep ? '● report ' + (rep.scanned_at||'').slice(11,19) : '● no report yet');
+  $('btnFix').disabled = running;
+  $('btnOnly').disabled = running;
+  if (!rep){ return; }
+  $('stFiles').textContent = rep.scanned_files != null ? rep.scanned_files : '…';
+  const crit = $('stCrit'), high = $('stHigh');
+  crit.textContent = rep.critical; high.textContent = rep.high;
+  crit.className = 'n ' + (rep.critical ? 'bad' : 'ok');
+  high.className = 'n ' + (rep.high ? 'bad' : 'ok');
+  $('stMed').textContent = rep.medium;
+  $('stMed').className = 'n ' + (rep.medium ? 'warn' : 'ok');
+  $('stLow').textContent = rep.low;
+  $('stAutorun').textContent = rep.autorun_count;
+  const a = rep.actions || {};
+  $('stQuar').textContent = a.quarantined || 0;
+  $('stQuar').className = 'n ' + ((a.quarantined||0) ? 'bad' : 'ok');
+  $('stStrip').textContent = (a.stripped || 0) + (a['masked-ips'] ? ' +' + a['masked-ips'] + ' masked' : '');
+
+  const rows = (rep.findings || []);
+  $('fCount').textContent = rows.length;
+  const tb = $('fTable').querySelector('tbody');
+  if (!rows.length){
+    tb.innerHTML = '<tr><td colspan="6" class="empty" style="padding:12px;color:var(--green)">✓ clean — no dangerous or tracking code found in ' + (rep.scanned_files||0) + ' files</td></tr>';
+  } else {
+    tb.innerHTML = rows.map(f =>
+      '<tr>' +
+        '<td><span class="tag ' + esc(f.sev) + '">' + esc(f.sev) + '</span></td>' +
+        '<td>' + esc(f.cat) + '</td>' +
+        '<td>' + esc(f.rule) + '</td>' +
+        '<td class="f">' + esc(f.file) + ':' + esc(f.line) + '</td>' +
+        '<td>' + esc(f.msg) + '<br><span style="color:var(--dim)">hit: ' + esc(f.hit) + '</span></td>' +
+        '<td><span class="tag ' + (f.action === 'report' ? 'low' : 'done') + '">' + esc(f.action) + '</span>' +
+          (f.to ? '<br><span style="color:var(--dim)">' + esc(f.to) + '</span>' : '') +
+          (f.backup ? '<br><span style="color:var(--dim)">' + esc(f.backup) + '</span>' : '') +
+        '</td>' +
+      '</tr>'
+    ).join('');
+  }
+  const autos = rep.autoruns || [];
+  $('aCount').textContent = autos.length;
+  const ab = $('aTable').querySelector('tbody');
+  ab.innerHTML = autos.length
+    ? autos.map(x => '<tr><td>' + esc(x.where) + '</td><td class="f">' + esc(x.entry || x.name || '') + (x.dir ? ' <span style="color:var(--dim)">@' + esc(x.dir) + '</span>' : '') + '</td></tr>').join('')
+    : '<tr><td colspan="2" class="empty" style="padding:12px">none found</td></tr>';
+}
+
+async function load(){
+  try{
+    const r = await fetch(apiUrl('/api/security-scan'), { cache: 'no-store' });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) paint(d); else $('status').textContent = '● HTTP ' + r.status;
+    return d;
+  }catch(e){
+    $('status').textContent = '● offline';
+    return null;
+  }
+}
+async function runScan(fix){
+  $('btnFix').disabled = true; $('btnOnly').disabled = true;
+  try{
+    const r = await fetch(apiUrl('/api/security-scan/run?fix=' + (fix ? 1 : 0)), { method: 'POST' });
+    const d = await r.json().catch(() => ({}));
+    toast(d.started ? 'scan started · ' + (fix ? 'auto-repair on' : 'scan only') : ('not started: ' + (d.reason || '?')), d.started ? 'ok' : 'err');
+    $('status').textContent = d.started ? '● scanning…' : '● ' + (d.reason || 'not started');
+  }catch(e){
+    toast('start failed: ' + e.message, 'err');
+  }
+  setTimeout(load, 1200);
+  const poll = setInterval(async () => {
+    const d = await load();
+    if (d && !d.running && d.report){ clearInterval(poll); toast('scan done · ' + (d.report.critical + d.report.high) + ' critical/high', d.report.critical ? 'err' : 'ok'); }
+  }, 4000);
+}
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.779Z  |  warped 2026-10-05T15:03:22.411Z (+00:00:00.632)  |  5.0x  |  saved 0.632s  |  real 00:00:00.158  |  modelled 00:00:00.790  |  timesession: saved by the session that wrote it -->

@@ -1,0 +1,86 @@
+/* ============================================================
+   SARA theme - aurora dark + glass  (2026-09-27)
+   injected by server.cjs into every HTML response, after
+   font-guard.css and tool-layout.css so it wins the cascade.
+   ============================================================ */
+
+:root{
+  --bg:#07090f !important;
+  --panel:#111826 !important;
+  --side:#0a0f1a !important;
+  --term:#080c14 !important;
+  --line:#1d2738 !important;
+  --border:#1d2738 !important;
+  --text:#e6ecf7 !important;
+  --dim:#93a1b8 !important;
+  --accent:#3ec9e2 !important;
+  --accent2:#7c8cff !important;
+  --cyan:#3ec9e2 !important;
+  --green:#4ec9b0 !important;
+  --red:#ff7b8a !important;
+  --yellow:#ffd166 !important;
+  --purple:#c586c0 !important;
+  --pink:#ff6bb5 !important;
+  --metal1:#9fb0c8 !important;
+  --user:#12203a !important;
+}
+
+/* ---- aurora backdrop on the root element, behind every page ---- */
+html{
+  background-color:#07090f !important;
+  background-image:
+    radial-gradient(1100px 720px at 6% -12%, rgba(62,201,226,.22), transparent 62%),
+    radial-gradient(980px 640px at 94% -8%, rgba(124,140,255,.20), transparent 60%),
+    radial-gradient(1300px 900px at 50% 118%, rgba(78,201,176,.16), transparent 64%),
+    linear-gradient(180deg,#07090f 0%,#080c15 55%,#060910 100%) !important;
+  background-attachment:fixed !important;
+  color-scheme:dark;
+}
+body{
+  background:transparent !important;
+  background-image:none !important;
+  color:var(--text);
+}
+
+/* ---- glass surfaces ---- */
+#bar,#toolbar,.top,#whoBar,.side,aside.nav,
+.card,.panel,.stat,.box,.statusBox,.miniCard,.tool,.noteBox,.view,.panelRow,.section{
+  background-image:linear-gradient(160deg,rgba(23,31,48,.78),rgba(12,17,28,.88)) !important;
+  background-color:rgba(12,17,28,.66) !important;
+  border-color:rgba(126,160,210,.18) !important;
+}
+#bar,#toolbar,.top,#whoBar{
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom-color:rgba(126,160,210,.20) !important;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+
+/* ---- controls ---- */
+input,select,textarea{
+  background:rgba(9,13,22,.92) !important;
+  background-image:none !important;
+  border-color:rgba(126,160,210,.24) !important;
+  color:var(--text) !important;
+}
+input::placeholder,textarea::placeholder{color:#6b778e !important}
+input:focus,select:focus,textarea:focus{border-color:rgba(62,201,226,.55) !important;box-shadow:0 0 0 3px rgba(62,201,226,.16)}
+button{font-family:inherit}
+code,kbd,samp{background:rgba(62,201,226,.10) !important;border-color:rgba(126,160,210,.20) !important;color:#9fe6f5 !important}
+pre{background:rgba(6,10,18,.9) !important;border-color:rgba(126,160,210,.18) !important}
+table{background-color:rgba(10,15,25,.55)}
+thead th{background:rgba(18,25,40,.92) !important;color:#b9c7dd !important;border-bottom-color:rgba(126,160,210,.22) !important}
+tbody tr:hover{background:rgba(62,201,226,.07)}
+td,th{border-bottom-color:rgba(126,160,210,.12) !important}
+a{color:#6fd8ee}
+a:hover{color:#a5ebf8}
+
+::selection{background:rgba(62,201,226,.32);color:#fff}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#080c14}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#1e2b41,#16223a);border:2px solid #080c14;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#2a3d5c,#1e2f4c)}
+*{scrollbar-color:#22304a #080c14;scrollbar-width:thin}
+
+/* ---- keep floating tool chrome on top of the glass ---- */
+#saraRail,#afSide,#saraDock,#saraClock,#helpBotRoot{z-index:9990}

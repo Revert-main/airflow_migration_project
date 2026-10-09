@@ -1,0 +1,297 @@
+/* ============================================================
+   SARA theme for the embedded Airflow UI  (generated 2026-09-27)
+   injected by server.cjs into every /airflow-ui HTML response
+   source: data/gen_afui_theme.js  (reads the live Chakra tokens)
+   ============================================================ */
+
+:root,html,html.light,html.dark{
+  color-scheme:dark;
+  --chakra-colors-bg: #07090f;
+  --chakra-colors-bg-panel: #0d1220;
+  --chakra-colors-bg-subtle: #0a0e18;
+  --chakra-colors-bg-muted: #121a2a;
+  --chakra-colors-bg-emphasized: #172033;
+  --chakra-colors-bg-inverted: #e8edf7;
+  --chakra-colors-bg-error: #2a1016;
+  --chakra-colors-bg-success: #0b241c;
+  --chakra-colors-bg-warning: #2a210b;
+  --chakra-colors-bg-info: #0d1c30;
+  --chakra-colors-fg: #e6ecf7;
+  --chakra-colors-fg-muted: #9aa8bf;
+  --chakra-colors-fg-subtle: #66738a;
+  --chakra-colors-fg-inverted: #07090f;
+  --chakra-colors-fg-error: #ff8f9c;
+  --chakra-colors-fg-success: #5fd8b8;
+  --chakra-colors-fg-warning: #ffd166;
+  --chakra-colors-fg-info: #79b8ff;
+  --chakra-colors-border: rgba(126,160,210,.20);
+  --chakra-colors-border-muted: rgba(126,160,210,.14);
+  --chakra-colors-border-subtle: rgba(126,160,210,.08);
+  --chakra-colors-border-emphasized: rgba(126,160,210,.34);
+  --chakra-colors-border-error: #ff6b7a;
+  --chakra-colors-border-success: #3ddc97;
+  --chakra-colors-border-warning: #ffd166;
+  --chakra-colors-border-info: #79b8ff;
+  --chakra-colors-brand-fg: #3ec9e2;
+  --chakra-colors-brand-muted: rgba(62,201,226,.16);
+  --chakra-colors-brand-subtle: rgba(62,201,226,.08);
+  --chakra-colors-color-palette-fg: #3ec9e2;
+  --chakra-colors-color-palette-muted: rgba(62,201,226,.16);
+  --chakra-colors-color-palette-subtle: rgba(62,201,226,.08);
+  --chakra-colors-color-palette-border: rgba(62,201,226,.35);
+  --chakra-colors-active-fg: oklch(0.7400 0.1000 265.638);
+  --chakra-colors-active-muted: oklch(0.1300 0.0550 254.128);
+  --chakra-colors-active-subtle: oklch(0.1300 0.0320 255.585);
+  --chakra-colors-amber-fg: oklch(0.7400 0.1000 46.201);
+  --chakra-colors-amber-muted: oklch(0.1300 0.0550 95.746);
+  --chakra-colors-amber-subtle: oklch(0.1300 0.0550 95.617);
+  --chakra-colors-awaiting_input-fg: oklch(0.7400 0.1000 45.164);
+  --chakra-colors-awaiting_input-muted: oklch(0.1300 0.0550 79.975);
+  --chakra-colors-awaiting_input-subtle: oklch(0.1300 0.0330 82.320);
+  --chakra-colors-blue-fg: oklch(0.7400 0.1000 265.638);
+  --chakra-colors-blue-muted: oklch(0.1300 0.0550 254.128);
+  --chakra-colors-blue-subtle: oklch(0.1300 0.0320 255.585);
+  --chakra-colors-cyan-fg: oklch(0.7400 0.0850 224.283);
+  --chakra-colors-cyan-muted: oklch(0.1300 0.0550 205.041);
+  --chakra-colors-cyan-subtle: oklch(0.1300 0.0450 203.388);
+  --chakra-colors-danger-fg: oklch(0.7400 0.1000 26.899);
+  --chakra-colors-danger-muted: oklch(0.1300 0.0550 18.334);
+  --chakra-colors-danger-subtle: oklch(0.1300 0.0320 17.717);
+  --chakra-colors-deferred-fg: oklch(0.7400 0.1000 303.724);
+  --chakra-colors-deferred-muted: oklch(0.1300 0.0550 306.703);
+  --chakra-colors-deferred-subtle: oklch(0.1300 0.0330 307.174);
+  --chakra-colors-emerald-fg: oklch(0.7400 0.0950 166.913);
+  --chakra-colors-emerald-muted: oklch(0.1300 0.0550 164.150);
+  --chakra-colors-emerald-subtle: oklch(0.1300 0.0520 163.051);
+  --chakra-colors-error-fg: oklch(0.7400 0.1000 26.899);
+  --chakra-colors-error-muted: oklch(0.1300 0.0550 18.334);
+  --chakra-colors-error-subtle: oklch(0.1300 0.0320 17.717);
+  --chakra-colors-failed-fg: oklch(0.7400 0.1000 26.899);
+  --chakra-colors-failed-muted: oklch(0.1300 0.0550 18.334);
+  --chakra-colors-failed-subtle: oklch(0.1300 0.0320 17.717);
+  --chakra-colors-fuchsia-fg: oklch(0.7400 0.1000 324.591);
+  --chakra-colors-fuchsia-muted: oklch(0.1300 0.0550 319.620);
+  --chakra-colors-fuchsia-subtle: oklch(0.1300 0.0370 318.852);
+  --chakra-colors-gray-fg: oklch(0.7400 0.0350 251.000);
+  --chakra-colors-gray-muted: oklch(0.1300 0.0100 253.000);
+  --chakra-colors-gray-subtle: oklch(0.1300 0.0060 253.000);
+  --chakra-colors-green-fg: oklch(0.7400 0.1000 151.328);
+  --chakra-colors-green-muted: oklch(0.1300 0.0550 155.995);
+  --chakra-colors-green-subtle: oklch(0.1300 0.0440 156.743);
+  --chakra-colors-indigo-fg: oklch(0.7400 0.1000 277.366);
+  --chakra-colors-indigo-muted: oklch(0.1300 0.0550 274.039);
+  --chakra-colors-indigo-subtle: oklch(0.1300 0.0340 272.788);
+  --chakra-colors-info-fg: oklch(0.7400 0.1000 265.638);
+  --chakra-colors-info-muted: oklch(0.1300 0.0550 254.128);
+  --chakra-colors-info-subtle: oklch(0.1300 0.0320 255.585);
+  --chakra-colors-lime-fg: oklch(0.7400 0.1000 130.933);
+  --chakra-colors-lime-muted: oklch(0.1300 0.0550 124.321);
+  --chakra-colors-lime-subtle: oklch(0.1300 0.0550 122.328);
+  --chakra-colors-neutral-fg: oklch(0.7400 0.0000 0.000);
+  --chakra-colors-neutral-muted: oklch(0.1300 0.0000 0.000);
+  --chakra-colors-neutral-subtle: oklch(0.1300 0.0000 0.000);
+  --chakra-colors-no_status-fg: oklch(0.7400 0.0350 251.000);
+  --chakra-colors-no_status-muted: oklch(0.1300 0.0100 253.000);
+  --chakra-colors-no_status-subtle: oklch(0.1300 0.0060 253.000);
+  --chakra-colors-none-fg: oklch(0.7400 0.0350 251.000);
+  --chakra-colors-none-muted: oklch(0.1300 0.0100 253.000);
+  --chakra-colors-none-subtle: oklch(0.1300 0.0060 253.000);
+  --chakra-colors-orange-fg: oklch(0.7400 0.1000 45.164);
+  --chakra-colors-orange-muted: oklch(0.1300 0.0550 79.975);
+  --chakra-colors-orange-subtle: oklch(0.1300 0.0330 82.320);
+  --chakra-colors-pink-fg: oklch(0.7400 0.1000 3.815);
+  --chakra-colors-pink-muted: oklch(0.1300 0.0550 343.231);
+  --chakra-colors-pink-subtle: oklch(0.1300 0.0280 342.258);
+  --chakra-colors-purple-fg: oklch(0.7400 0.1000 303.724);
+  --chakra-colors-purple-muted: oklch(0.1300 0.0550 306.703);
+  --chakra-colors-purple-subtle: oklch(0.1300 0.0330 307.174);
+  --chakra-colors-queued-fg: oklch(0.7400 0.0070 34.298);
+  --chakra-colors-queued-muted: oklch(0.1300 0.0030 48.717);
+  --chakra-colors-queued-subtle: oklch(0.1300 0.0010 106.424);
+  --chakra-colors-red-fg: oklch(0.7400 0.1000 26.899);
+  --chakra-colors-red-muted: oklch(0.1300 0.0550 18.334);
+  --chakra-colors-red-subtle: oklch(0.1300 0.0320 17.717);
+  --chakra-colors-removed-fg: oklch(0.7400 0.0410 260.031);
+  --chakra-colors-removed-muted: oklch(0.1300 0.0130 255.508);
+  --chakra-colors-removed-subtle: oklch(0.1300 0.0070 247.896);
+  --chakra-colors-restarting-fg: oklch(0.7400 0.1000 292.759);
+  --chakra-colors-restarting-muted: oklch(0.1300 0.0550 293.283);
+  --chakra-colors-restarting-subtle: oklch(0.1300 0.0290 294.588);
+  --chakra-colors-rose-fg: oklch(0.7400 0.1000 13.697);
+  --chakra-colors-rose-muted: oklch(0.1300 0.0550 10.001);
+  --chakra-colors-rose-subtle: oklch(0.1300 0.0300 12.580);
+  --chakra-colors-running-fg: oklch(0.7400 0.0850 224.283);
+  --chakra-colors-running-muted: oklch(0.1300 0.0550 205.041);
+  --chakra-colors-running-subtle: oklch(0.1300 0.0450 203.388);
+  --chakra-colors-scheduled-fg: oklch(0.7400 0.0060 286.033);
+  --chakra-colors-scheduled-muted: oklch(0.1300 0.0040 286.320);
+  --chakra-colors-scheduled-subtle: oklch(0.1300 0.0010 286.375);
+  --chakra-colors-skipped-fg: oklch(0.7400 0.1000 3.815);
+  --chakra-colors-skipped-muted: oklch(0.1300 0.0550 343.231);
+  --chakra-colors-skipped-subtle: oklch(0.1300 0.0280 342.258);
+  --chakra-colors-sky-fg: oklch(0.7400 0.1000 240.790);
+  --chakra-colors-sky-muted: oklch(0.1300 0.0550 230.902);
+  --chakra-colors-sky-subtle: oklch(0.1300 0.0260 236.824);
+  --chakra-colors-slate-fg: oklch(0.7400 0.0410 260.031);
+  --chakra-colors-slate-muted: oklch(0.1300 0.0130 255.508);
+  --chakra-colors-slate-subtle: oklch(0.1300 0.0070 247.896);
+  --chakra-colors-stone-fg: oklch(0.7400 0.0070 34.298);
+  --chakra-colors-stone-muted: oklch(0.1300 0.0030 48.717);
+  --chakra-colors-stone-subtle: oklch(0.1300 0.0010 106.424);
+  --chakra-colors-success-fg: oklch(0.7400 0.1000 151.328);
+  --chakra-colors-success-muted: oklch(0.1300 0.0550 155.995);
+  --chakra-colors-success-subtle: oklch(0.1300 0.0440 156.743);
+  --chakra-colors-teal-fg: oklch(0.7400 0.0780 188.216);
+  --chakra-colors-teal-muted: oklch(0.1300 0.0550 180.426);
+  --chakra-colors-teal-subtle: oklch(0.1300 0.0510 180.801);
+  --chakra-colors-up_for_reschedule-fg: oklch(0.7400 0.1000 240.790);
+  --chakra-colors-up_for_reschedule-muted: oklch(0.1300 0.0550 230.902);
+  --chakra-colors-up_for_reschedule-subtle: oklch(0.1300 0.0260 236.824);
+  --chakra-colors-up_for_retry-fg: oklch(0.7400 0.1000 61.907);
+  --chakra-colors-up_for_retry-muted: oklch(0.1300 0.0550 101.540);
+  --chakra-colors-up_for_retry-subtle: oklch(0.1300 0.0550 103.193);
+  --chakra-colors-upstream_failed-fg: oklch(0.7400 0.1000 46.201);
+  --chakra-colors-upstream_failed-muted: oklch(0.1300 0.0550 95.746);
+  --chakra-colors-upstream_failed-subtle: oklch(0.1300 0.0550 95.617);
+  --chakra-colors-violet-fg: oklch(0.7400 0.1000 292.759);
+  --chakra-colors-violet-muted: oklch(0.1300 0.0550 293.283);
+  --chakra-colors-violet-subtle: oklch(0.1300 0.0290 294.588);
+  --chakra-colors-warning-fg: oklch(0.7400 0.1000 46.201);
+  --chakra-colors-warning-muted: oklch(0.1300 0.0550 95.746);
+  --chakra-colors-warning-subtle: oklch(0.1300 0.0550 95.617);
+  --chakra-colors-yellow-fg: oklch(0.7400 0.1000 61.907);
+  --chakra-colors-yellow-muted: oklch(0.1300 0.0550 101.540);
+  --chakra-colors-yellow-subtle: oklch(0.1300 0.0550 103.193);
+  --chakra-colors-zinc-fg: oklch(0.7400 0.0060 286.033);
+  --chakra-colors-zinc-muted: oklch(0.1300 0.0040 286.320);
+  --chakra-colors-zinc-subtle: oklch(0.1300 0.0010 286.375);
+}
+
+/* ---- aurora backdrop ---- */
+html,body,#root,#root>div{
+  background-color:#07090f !important;
+  background-image:
+    radial-gradient(1000px 700px at 4% -12%, rgba(62,201,226,.20), transparent 62%),
+    radial-gradient(900px 620px at 96% -6%, rgba(124,140,255,.18), transparent 60%),
+    linear-gradient(180deg,#07090f 0%,#080c15 60%,#060910 100%) !important;
+  background-attachment:fixed !important;
+}
+body{color:#e6ecf7}
+
+/* ============================================================
+   the left rail (chakra-stack css-zw805s) - modern glass tool bar
+   structural selector first, build hash as the fallback
+   ============================================================ */
+#root>div>div:first-of-type,
+.css-zw805s{
+  width:76px !important;
+  background:
+    linear-gradient(180deg, rgba(16,23,38,.92), rgba(8,12,22,.96)) !important;
+  background-image:
+    radial-gradient(120px 240px at 50% 0%, rgba(62,201,226,.16), transparent 70%),
+    linear-gradient(180deg, rgba(16,23,38,.92), rgba(8,12,22,.96)) !important;
+  border-right:1px solid rgba(126,160,210,.20) !important;
+  box-shadow:14px 0 40px rgba(0,0,0,.45), inset -1px 0 0 rgba(62,201,226,.10);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  padding-top:8px !important;
+  padding-bottom:8px !important;
+}
+#root>div>div:first-of-type>div,
+.css-zw805s>div{
+  gap:6px !important;
+}
+
+/* icon buttons inside the rail */
+#root>div>div:first-of-type a,
+#root>div>div:first-of-type button,
+.css-zw805s a,
+.css-zw805s button{
+  width:52px !important;
+  height:52px !important;
+  min-width:52px !important;
+  border-radius:14px !important;
+  color:#9aa8bf !important;
+  background:rgba(255,255,255,.03) !important;
+  border:1px solid rgba(126,160,210,.14) !important;
+  transition:transform .16s ease, box-shadow .16s ease, background .16s ease, color .16s ease, border-color .16s ease;
+}
+#root>div>div:first-of-type a:hover,
+#root>div>div:first-of-type button:hover,
+.css-zw805s a:hover,
+.css-zw805s button:hover{
+  color:#eaf7fb !important;
+  background:rgba(62,201,226,.14) !important;
+  border-color:rgba(62,201,226,.45) !important;
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(0,0,0,.4), 0 0 0 1px rgba(62,201,226,.25);
+}
+#root>div>div:first-of-type a[aria-current="page"],
+#root>div>div:first-of-type button[data-state="open"],
+.css-zw805s a[aria-current="page"],
+.css-zw805s button[data-state="open"]{
+  color:#04141a !important;
+  background:linear-gradient(150deg, #5fe0f2, #3ec9e2 55%, #4ec9b0) !important;
+  border-color:transparent !important;
+  box-shadow:0 8px 22px rgba(62,201,226,.35);
+}
+/* brand cap above the rail - the portal infinity mark instead of the stock logo */
+#root>div>div:first-of-type a:first-child,
+.css-zw805s a:first-child{
+  background-image:url("/infinity.svg"), linear-gradient(150deg, rgba(62,201,226,.22), rgba(78,201,176,.12)) !important;
+  background-repeat:no-repeat, no-repeat !important;
+  background-position:center, center !important;
+  background-size:66%, cover !important;
+  background-color:rgba(8,13,22,.7) !important;
+  border-color:rgba(62,201,226,.35) !important;
+  margin-bottom:6px;
+}
+#root>div>div:first-of-type a:first-child>*,
+.css-zw805s a:first-child>*{visibility:hidden !important}
+#root>div>div:first-of-type a:first-child:hover,
+.css-zw805s a:first-child:hover{
+  background-image:url("/infinity.svg"), linear-gradient(150deg, rgba(62,201,226,.34), rgba(78,201,176,.22)) !important;
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(0,0,0,.4), 0 0 0 1px rgba(62,201,226,.35);
+}
+
+/* keep the main column aligned with the wider rail */
+#root>div>div:nth-of-type(2){padding-left:12px}
+
+/* ---- surfaces inside the app ---- */
+[class*="chakra-stack"],
+[class*="chakra-card"],
+[class*="chakra-table"],
+[class*="chakra-input"],
+[class*="chakra-button"]{font-family:inherit}
+
+input,select,textarea{
+  background:rgba(9,13,22,.92) !important;
+  color:#e6ecf7 !important;
+  border-color:rgba(126,160,210,.24) !important;
+}
+input::placeholder{color:#6b778e !important}
+
+/* ---- monaco code editors (asset extra, config viewers) ---- */
+.monaco-editor,
+.monaco-editor .monaco-editor-background,
+.monaco-editor .margin,
+.monaco-editor .overflow-guard,
+.monaco-editor .scroll-decoration,
+.monaco-editor .lines-content{background:#0b1019 !important}
+.monaco-editor .view-lines{color:#d7e0ee !important}
+.monaco-editor .inputarea{background:transparent !important;color:#d7e0ee !important;caret-color:#3ec9e2 !important}
+.monaco-editor .cursor{background:#3ec9e2 !important}
+.monaco-editor .selection{background:rgba(62,201,226,.28) !important}
+.monaco-editor .current-line{background:rgba(62,201,226,.06) !important}
+.monaco-editor .slider{background:rgba(126,160,210,.32) !important;border-radius:6px}
+.monaco-editor .slider.active,.monaco-editor .slider:hover{background:rgba(62,201,226,.55) !important}
+.monaco-editor .sticky-widget-lines,
+.monaco-editor .sticky-widget-line-numbers,
+.monaco-editor .sticky-widget-lines-scrollable{background:#0b1019 !important}
+
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#080c14}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#1e2b41,#16223a);border:2px solid #080c14;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#2a3d5c,#1e2f4c)}
+::selection{background:rgba(62,201,226,.32);color:#fff}

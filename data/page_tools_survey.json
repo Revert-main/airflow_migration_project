@@ -1,0 +1,647 @@
+{
+  "at": "2026-09-24T04:25:11.506Z",
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": false,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": true,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_tools_bar",
+        "no_home_link"
+      ],
+      "len": 74367
+    },
+    {
+      "path": "/htmlcheck",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": true,
+        "rawApi": true,
+        "backHome": true,
+        "statusDot": true
+      },
+      "missing": [],
+      "len": 23868
+    },
+    {
+      "path": "/apidb",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": true,
+        "backHome": true,
+        "statusDot": true
+      },
+      "missing": [],
+      "len": 18586
+    },
+    {
+      "path": "/visit",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": false,
+        "refresh": false,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_tools_bar",
+        "no_refresh",
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 6881
+    },
+    {
+      "path": "/hub",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": true,
+        "statusDot": true
+      },
+      "missing": [
+        "no_export_or_raw"
+      ],
+      "len": 11170
+    },
+    {
+      "path": "/tools",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": true,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link"
+      ],
+      "len": 13376
+    },
+    {
+      "path": "/system",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 11244
+    },
+    {
+      "path": "/ide",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": true,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link"
+      ],
+      "len": 38703
+    },
+    {
+      "path": "/files",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": false,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_refresh",
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 16674
+    },
+    {
+      "path": "/memory",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": true,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link"
+      ],
+      "len": 19014
+    },
+    {
+      "path": "/mail",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": true,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link"
+      ],
+      "len": 24712
+    },
+    {
+      "path": "/gs",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": false,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_refresh",
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 9139
+    },
+    {
+      "path": "/ps1",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": false,
+        "refresh": false,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": true,
+        "statusDot": true
+      },
+      "missing": [
+        "no_tools_bar",
+        "no_refresh",
+        "no_export_or_raw"
+      ],
+      "len": 15910
+    },
+    {
+      "path": "/ms",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": false,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": true,
+        "statusDot": true
+      },
+      "missing": [
+        "no_refresh",
+        "no_export_or_raw"
+      ],
+      "len": 18118
+    },
+    {
+      "path": "/timestamp",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": true,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link"
+      ],
+      "len": 17375
+    },
+    {
+      "path": "/tododata",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": false,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_refresh",
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 12645
+    },
+    {
+      "path": "/time",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": false,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_refresh",
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 8817
+    },
+    {
+      "path": "/estore",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 14487
+    },
+    {
+      "path": "/whatisthis",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": false,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": true,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_tools_bar",
+        "no_home_link"
+      ],
+      "len": 74367
+    },
+    {
+      "path": "/create-token",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": false,
+        "refresh": false,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_tools_bar",
+        "no_refresh",
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 8655
+    },
+    {
+      "path": "/lex",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 11614
+    },
+    {
+      "path": "/binary",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 9485
+    },
+    {
+      "path": "/codex",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": false,
+        "exportJson": true,
+        "rawApi": true,
+        "backHome": true,
+        "statusDot": true
+      },
+      "missing": [
+        "no_refresh"
+      ],
+      "len": 40872
+    },
+    {
+      "path": "/dev",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 29188
+    },
+    {
+      "path": "/chat",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": true,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link"
+      ],
+      "len": 18329
+    },
+    {
+      "path": "/idchat",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 51691
+    },
+    {
+      "path": "/bot",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": true,
+        "rawApi": true,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link"
+      ],
+      "len": 17247
+    },
+    {
+      "path": "/botflow",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": true,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link"
+      ],
+      "len": 12343
+    },
+    {
+      "path": "/codegallery",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 14638
+    },
+    {
+      "path": "/photobooth",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 21744
+    },
+    {
+      "path": "/mode-chat",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": false,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_refresh",
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 12468
+    },
+    {
+      "path": "/ftp",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": true,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 15291
+    },
+    {
+      "path": "/gs-server",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": false,
+        "refresh": false,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": true,
+        "statusDot": true
+      },
+      "missing": [
+        "no_tools_bar",
+        "no_refresh",
+        "no_export_or_raw"
+      ],
+      "len": 16689
+    },
+    {
+      "path": "/dashboard",
+      "status": 200,
+      "has": {
+        "saraKit": true,
+        "toolsBar": true,
+        "refresh": false,
+        "exportJson": false,
+        "rawApi": false,
+        "backHome": false,
+        "statusDot": true
+      },
+      "missing": [
+        "no_refresh",
+        "no_home_link",
+        "no_export_or_raw"
+      ],
+      "len": 21832
+    }
+  ],
+  "need": [
+    "/",
+    "/visit",
+    "/hub",
+    "/tools",
+    "/system",
+    "/ide",
+    "/files",
+    "/memory",
+    "/mail",
+    "/gs",
+    "/ps1",
+    "/ms",
+    "/timestamp",
+    "/tododata",
+    "/time",
+    "/estore",
+    "/whatisthis",
+    "/create-token",
+    "/lex",
+    "/binary",
+    "/codex",
+    "/dev",
+    "/chat",
+    "/idchat",
+    "/bot",
+    "/botflow",
+    "/codegallery",
+    "/photobooth",
+    "/mode-chat",
+    "/ftp",
+    "/gs-server",
+    "/dashboard"
+  ]
+}

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARA System Dashboard</title>
+<style>
+:root{--bg:#121214;--panel:#1a1a1e;--side:#0d0d10;--accent:#ff2d95;--accent2:#00f0ff;--text:#e8e8ec;--dim:#8a8a96;--green:#00f0ff;--red:#f48771;--yellow:#dcdcaa;--border:#2e2e36;--pink:#ff2d95;--cyan:#00f0ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--pink);font-weight:400;text-shadow:0 0 8px rgba(255,45,149,.6)}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--cyan);border-color:var(--cyan);background:transparent;box-shadow:0 0 8px rgba(0,240,255,.3)}
+#status{margin-left:auto;font-size:11px;color:var(--cyan);text-shadow:0 0 6px rgba(0,240,255,.45);opacity:.9;animation:sysBlink 2s infinite}
+@keyframes sysBlink{0%,100%{opacity:1}50%{opacity:.45}}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:18px 16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wrap .full{grid-column:1/-1}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--pink);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);text-shadow:0 0 6px rgba(255,45,149,.35)}
+.card .body{padding:14px}
+.meta{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.ok{color:var(--cyan)}.bad{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
+th{color:var(--dim);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+#activity,#skills{height:220px;overflow:auto;background:var(--side);border:1px solid var(--border);border-radius:4px;padding:8px 10px;font-size:12px;line-height:1.55}
+#activity div,#skills div{padding:3px 0;border-bottom:1px solid rgba(60,60,60,.5);word-break:break-word}
+#activity .SUCCESS,#skills .ok{color:var(--cyan)}
+#activity .ERROR{color:var(--red)}
+#activity .WARN{color:var(--yellow)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11px;padding:3px 8px;border:1px solid var(--border);border-radius:10px;color:var(--dim);background:var(--side);cursor:default}
+.chip.ok{border-color:rgba(0,240,255,.45);color:var(--cyan)}
+.chip.bad{border-color:rgba(244,135,113,.45);color:var(--red)}
+.statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:10px 12px}
+.stat .n{font-size:22px;font-weight:600;color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;text-shadow:0 0 6px rgba(0,240,255,.4)}
+.stat .l{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-top:3px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SARA <span>system</span></div>
+  <button class="btn" data-i="home" onclick="location.href='/hub'">← hub</button>
+  <button class="btn green" data-i="refresh" onclick="loadOverview()">refresh</button>
+  <button class="btn" data-i="book" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+<div class="wrap">
+  <div class="card">
+    <h2>Identity</h2>
+    <div class="body"><div id="identity" class="meta">…</div></div>
+  </div>
+  <div class="card">
+    <h2>Host health</h2>
+    <div class="body"><div id="health" class="meta">…</div></div>
+  </div>
+  <div class="card">
+    <h2>Services</h2>
+    <div class="body" style="padding:0">
+      <table id="svctbl"><thead><tr><th>Port</th><th>Service</th><th>State</th></tr></thead>
+      <tbody><tr><td colspan="3" class="dim">…</td></tr></tbody></table>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Inventory</h2>
+    <div class="body">
+      <div class="statrow" id="invstats"></div>
+      <div id="invtbl" style="margin-top:12px"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Learning</h2>
+    <div class="body"><div class="statrow" id="learnstats"></div></div>
+  </div>
+  <div class="card">
+    <h2>GS pipeline · tunnel</h2>
+    <div class="body"><div id="gsng" class="meta">…</div></div>
+  </div>
+  <div class="card full">
+    <h2>Skills</h2>
+    <div class="body"><div id="skills">…</div></div>
+  </div>
+  <div class="card full">
+    <h2>Recent activity</h2>
+    <div class="body"><div id="activity">…</div></div>
+  </div>
+</div>
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('[data-i]').forEach(el => {
+  const k = el.getAttribute('data-i');
+  if (window.ICO && ICO[k]) el.innerHTML = ICO[k] + el.innerHTML;
+});
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) localStorage.setItem('systemToken', q);
+})();
+const TOKEN = localStorage.getItem('systemToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('toolsToken') || localStorage.getItem('gsToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){
+  if (!TOKEN) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+}
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function cls(v){
+  if (v === true || v === 'true' || v === 'OK' || v === 'LISTENING' || v === 'UP') return 'ok';
+  if (v === false || v === 'false' || v === 'ERROR' || v === 'DOWN') return 'bad';
+  return 'warn';
+}
+function metaRows(rows){
+  return rows.map(r => '<b>'+esc(r[0])+'</b><span class="'+(r[1]===true?'':cls(r[1]))+'">'+esc(r[2])+'</span>').join('');
+}
+function stats(el, items){
+  el.innerHTML = items.map(i => '<div class="stat"><div class="n">'+esc(i[0])+'</div><div class="l">'+esc(i[1])+'</div></div>').join('');
+}
+function fmtBytes(n){
+  n = Number(n)||0;
+  if (n >= 1073741824) return (n/1073741824).toFixed(2)+' GB';
+  if (n >= 1048576) return (n/1048576).toFixed(1)+' MB';
+  if (n >= 1024) return (n/1024).toFixed(1)+' KB';
+  return n+' B';
+}
+async function getJson(url){
+  const r = await fetch(apiUrl(url));
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 403) throw new Error('token required — open as /system?token=YOUR_TOKEN');
+  if (!r.ok) throw new Error(d.error || ('HTTP '+r.status));
+  return d;
+}
+async function loadOverview(){
+  $('status').textContent = '● loading…';
+  try{
+    const d = await getJson('/api/system/overview');
+    const id = d.identity || {};
+    $('identity').innerHTML = metaRows([
+      ['name', true, id.name || '-'],
+      ['version', true, id.version || '-'],
+      ['lead AI', true, id.lead_ai || '-'],
+      ['status', id.status || true, id.status || '-'],
+      ['time UTC+7', true, (d.dual_time && d.dual_time.utc_plus_7) || '-'],
+      ['time UTC-5', true, (d.dual_time && d.dual_time.utc_minus_5) || '-'],
+      ['time UTC-4', true, (d.dual_time && d.dual_time.utc_minus_4) || '-']
+    ]);
+    const h = d.health || {};
+    $('health').innerHTML = metaRows([
+      ['hostname', true, h.hostname || '-'],
+      ['cpu', true, (h.cpus||0)+' × '+(h.cpu_model||'')],
+      ['ram', h.mem_free_pct > 10, (h.mem_used_gb||0)+' / '+(h.mem_total_gb||0)+' GB · free '+(h.mem_free_pct||0)+'%'],
+      ['uptime', true, (h.uptime_h||0)+' h'],
+      ['local IP', true, h.local_ip || '-'],
+      ['ngrok', !!h.ngrok_url, h.ngrok_url || 'not found'],
+      ['deployed .py', (h.deployed_py||0) > 0, String(h.deployed_py||0)]
+    ]);
+    const ports = d.ports || d.health_ports || [];
+    $('svctbl').querySelector('tbody').innerHTML = ports.map(p =>
+      '<tr><td>'+esc(p.port)+'</td><td>'+esc(p.service)+'</td><td class="'+cls(p.listening?'LISTENING':'DOWN')+'">'+(p.listening?'LISTENING':'down')+'</td></tr>'
+    ).join('') || '<tr><td colspan="3" class="dim">none</td></tr>';
+    const inv = d.inventory || {};
+    const meta = inv.meta || {};
+    stats($('invstats'), [
+      [meta.file_count||0, 'files'],
+      [fmtBytes(meta.total_size_bytes), 'total size'],
+      [(inv.extensions||[]).length, 'extensions'],
+      [(inv.top_dirs||[]).length, 'dirs tracked']
+    ]);
+    const exts = (inv.extensions||[]).slice(0,6).map(e => '<span class="chip">'+esc(e.ext)+' · '+esc(e.count)+'</span>').join('');
+    const dirs = (inv.top_dirs||[]).slice(0,6).map(e => '<span class="chip">'+esc(e.dir)+' · '+esc(e.count)+'</span>').join('');
+    $('invtbl').innerHTML = '<div class="chips" style="margin-bottom:8px">'+(exts||'<span class="chip">—</span>')+'</div><div class="chips">'+(dirs||'<span class="chip">—</span>')+'</div>';
+    const ls = (d.learning && d.learning.stats) || {};
+    stats($('learnstats'), [
+      [ls.messages_seen||0, 'messages seen'],
+      [ls.heals||0, 'heals'],
+      [ls.guard_events||0, 'guard events'],
+      [ls.errors_seen||0, 'errors']
+    ]);
+    const gs = d.gs || {};
+    const gstat = gs.status || {};
+    const ngrok = d.ngrok || {};
+    $('gsng').innerHTML = metaRows([
+      ['deploy mode', true, gstat.deploy_mode || '-'],
+      ['dags local', gstat.dag_py_count != null, String(gstat.dag_py_count != null ? gstat.dag_py_count : '-')],
+      ['deployed', gstat.deployed_py_count != null, String(gstat.deployed_py_count != null ? gstat.deployed_py_count : '-')],
+      ['gcs activated', !!gstat.gcs_activated, gstat.gcs_activated ? 'yes' : 'no'],
+      ['web tunnel', !!ngrok.web, ngrok.web || 'off']
+    ]);
+    const skills = d.skills || [];
+    $('skills').innerHTML = skills.length
+      ? skills.map(s => '<div><b class="ok">'+esc(s.name)+'</b> — <span class="dim">'+esc(s.description||'')+'</span></div>').join('')
+      : '<div class="dim">no skills found</div>';
+    const act = d.activity || [];
+    $('activity').innerHTML = act.length
+      ? act.map(a => '<div class="'+esc(a.status||'')+'">'+esc((a.timestamp||'').replace('T',' ').slice(0,19))+' · '+esc(a.action||'')+' · '+esc(a.status||'')+' — '+esc(a.details||'')+'</div>').join('')
+      : '<div class="dim">no activity</div>';
+    $('status').textContent = '● connected';
+  }catch(e){
+    $('status').textContent = '● ' + e.message;
+    $('identity').innerHTML = '<b>error</b><span class="bad">'+esc(e.message)+'</span>';
+  }
+}
+loadOverview();
+setInterval(loadOverview, 30000);
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.783Z  |  warped 2026-10-05T15:03:22.431Z (+00:00:00.648)  |  5.0x  |  saved 0.648s  |  real 00:00:00.162  |  modelled 00:00:00.810  |  timesession: saved by the session that wrote it -->

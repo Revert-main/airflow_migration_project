@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SARAX-LEX — EU Law Registry</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#89d185;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+#toolbar .title{font-weight:700;letter-spacing:1px}
+#toolbar .title span{color:var(--accent2)}
+#toolbar small{color:var(--dim);font-weight:400}
+.btn{background:var(--accent);color:#fff;border:none;padding:6px 12px;font-size:13px;cursor:pointer;border-radius:3px;font-family:inherit}
+.btn:hover{background:var(--accent2)}
+.btn.green{background:#388a34}.btn.green:hover{background:#4aa145}
+#status{margin-left:auto;font-size:12px;color:var(--dim)}
+#frame{flex:1;display:flex;min-height:0}
+#side{width:250px;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:auto}
+#side h3{font-size:11px;text-transform:uppercase;color:var(--dim);padding:10px 12px 4px;letter-spacing:1px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:4px;margin:4px 12px;padding:8px 10px}
+.stat b{color:var(--green);font-size:20px;display:block}
+.stat span{font-size:11px;color:var(--dim)}
+#alpha{padding:10px 12px;font-size:11px;color:var(--dim);border-top:1px solid var(--border);margin-top:auto}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+#tabs{background:var(--panel);border-bottom:1px solid var(--border);display:flex;gap:4px;padding:6px 8px;flex-wrap:wrap}
+.tab{background:none;border:1px solid var(--border);color:var(--dim);padding:4px 12px;font-size:12px;cursor:pointer;border-radius:3px;font-family:inherit}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+#content{flex:1;overflow:auto;padding:10px 12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:12px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--side)}
+.h{font-size:13px;padding:7px 12px;border-bottom:1px dashed var(--border);display:flex;gap:10px;align-items:baseline}
+.h b{color:var(--accent2);font-size:10px;border:1px solid var(--accent2);padding:1px 6px;border-radius:8px;flex-shrink:0}
+.h span{cursor:pointer}
+.h span:hover{color:var(--green)}
+.l{font-size:12px;padding:6px 12px;border-bottom:1px dashed var(--border);display:flex;gap:8px;align-items:center;word-break:break-all}
+.l .host{background:var(--accent);color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;white-space:nowrap;flex-shrink:0}
+.l a{color:var(--accent2);text-decoration:none}
+.l a:hover{text-decoration:underline}
+.l .t{color:var(--dim);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+.chip{display:inline-block;background:var(--side);border:1px solid var(--border);border-radius:4px;padding:5px 10px;font-size:11px;margin:4px 4px 0 0;color:var(--dim)}
+#term{height:110px;background:var(--term);border-top:1px solid var(--border);display:flex;flex-direction:column}
+#term h4{font-size:11px;color:var(--dim);text-transform:uppercase;padding:5px 10px;letter-spacing:1px;border-bottom:1px solid var(--border)}
+#termOut{flex:1;overflow:auto;padding:6px 10px;font-size:11px;line-height:16px;white-space:pre-wrap}
+#termOut .log{color:var(--dim)}#termOut .ok{color:var(--green)}#termOut .err{color:var(--red)}
+::selection{background:var(--accent)}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SARAX-<span>LEX</span> <small>— EU Law Registry · our data format</small></div>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn" data-i="list" onclick="load('H')">HEADINGS</button>
+  <button class="btn" data-i="globe" onclick="load('L')">LINKS</button>
+  <button class="btn" data-i="img" onclick="load('I')">IMAGES</button>
+  <button class="btn green" data-i="tree" onclick="load()">REFRESH ALL</button>
+  <button class="btn" data-i="book" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● -</div>
+</div>
+<div id="frame">
+  <div id="side">
+    <h3>Registry — Summary</h3>
+    <div id="sum"></div>
+    <h3>Tables in use (sara_sql.db)</h3>
+    <div id="tables"></div>
+    <div id="alpha">source: uploads/binary.md<br>engine: SARA SQL ENGINE</div>
+  </div>
+  <div id="main">
+    <div id="tabs">
+      <button class="tab active" onclick="load('P')">PAGE</button>
+      <button class="tab" onclick="load('H')">HEADINGS</button>
+      <button class="tab" onclick="load('L')">LINKS</button>
+      <button class="tab" onclick="load('I')">IMAGES</button>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+<div id="term">
+  <h4>Terminal — SQL ENGINE</h4>
+  <div id="termOut"></div>
+</div>
+<script src="/sara-icons.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const content=$('content'), sum=$('sum'), out=$('termOut'), status=$('status');
+(function(){document.querySelectorAll('[data-i]').forEach(b=>{const k=b.getAttribute('data-i');if(SI[k])b.innerHTML=SI[k]+' '+b.textContent.trim();});})();
+function log(m,c='log'){const d=document.createElement('div');d.className=c;d.textContent=m;out.appendChild(d);out.scrollTop=out.scrollHeight;}
+function esc(s){return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+async function sql(q){
+  const r=await fetch('/sql/exec',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sql:q,mode:'LEX'})});
+  const d=await r.json();
+  if(!r.ok) throw new Error(d.error||r.status);
+  return d;
+}
+function tab(elm){document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));if(elm)elm.classList.add('active');}
+async function run(q,who){
+  status.textContent='● running '+who+'…';
+  status.textContent='● ok';
+  log('▶ '+q, 'log');
+  return await sql(q);
+}
+async function load(view,ev){
+/* The event was being read as a bare `e`, which is not in scope here — the parameter is
+   `ev`. It threw "e is not defined" the first time any view was clicked, so the whole
+   snapshot viewer was dead behind a page that loads perfectly. Reading it off the
+   explicit parameter, and defaulting when called without one, is the fix. */
+const t=(ev||{}).target;
+  if(t&&t.classList&&t.classList.contains('tab')) tab(t);
+  const v=view||'P';
+  try{
+    if(v==='P') await pageView();
+    else if(v==='H') await headingsView();
+    else if(v==='L') await linksView();
+    else if(v==='I') await imagesView();
+    await summary();
+  }catch(e){ content.innerHTML='<div class="card"><h2>ERROR</h2><div style="padding:12px;color:var(--red)">'+esc(e.message)+'</div></div>'; log('ERR '+e.message,'err'); }
+  status.textContent='● Connected';
+}
+async function pageView(){
+  const d=await run("SELECT id, subject, source_url, saved_date, html_len FROM bin_pages ORDER BY id DESC LIMIT 1;",'PAGE');
+  const r=d.rows[0]||[];
+  const [id,subject,url,date,len]=r;
+  content.innerHTML=`
+    <div class="card"><h2>Page — EUR-Lex Snapshot</h2>
+      <div class="h"><b>PAGE</b><span>Subject: <b style="color:var(--yellow)">${esc(subject)}</b></span></div>
+      <div class="h"><b>URL</b><span><a href="${esc(url)}" target="_blank">${esc(url)}</a></span></div>
+      <div class="h"><b>DATE</b><span>${esc(date)}</span></div>
+      <div class="h"><b>SIZE</b><span>${esc(len)} chars html · stored in ${'sara_sql.db / bin_pages'}</span></div>
+    </div>
+    <div class="card"><h2>What you can query</h2>
+      <div class="l" style="flex-wrap:wrap"><span style="color:var(--green)">SELECT subject FROM bin_pages;</span></div>
+      <div class="l" style="flex-wrap:wrap"><span style="color:var(--green)">SELECT level, text FROM bin_headings;</span></div>
+      <div class="l" style="flex-wrap:wrap"><span style="color:var(--green)">SELECT host, url FROM bin_links;</span></div>
+    </div>`;
+}
+async function headingsView(){
+  const d=await run("SELECT level, COUNT(*) AS n FROM bin_headings GROUP BY level ORDER BY level;",'HEADINGS');
+  const byLevel=d.rows.map(r=>'<span class="chip">H'+r[0]+' ×'+r[1]+'</span>').join('');
+  const h=await run("SELECT id, level, text FROM bin_headings ORDER BY id;",'HEADINGS');
+  content.innerHTML='<div class="card"><h2>Headings ('+h.rowCount+')</h2><div style="padding:8px 12px 4px">'+byLevel+'</div>'+
+    h.rows.map(r=>'<div class="h"><b>H'+r[1]+'</b><span>'+esc(r[2])+'</span></div>').join('')+'</div>';
+}
+async function linksView(){
+  const d=await run("SELECT host, COUNT(*) AS n FROM bin_links GROUP BY host ORDER BY n DESC;",'LINKS');
+  const chips=d.rows.map(r=>'<span class="chip">'+esc(r[0])+' ×'+r[1]+'</span>').join('');
+  const l=await run("SELECT id, host, url, text FROM bin_links ORDER BY host, id LIMIT 300;",'LINKS');
+  content.innerHTML='<div class="card"><h2>Links — '+l.rowCount+' (showing '+l.rows.length+')</h2><div style="padding:8px 12px 4px">'+chips+'</div>'+
+    l.rows.map(r=>'<div class="l"><span class="host">'+esc(r[1])+'</span><a href="'+esc(r[2])+'" target="_blank" rel="noreferrer">'+esc(r[2])+'</a><span class="t">'+esc(r[3])+'</span></div>').join('')+'</div>';
+}
+async function imagesView(){
+  const d=await run("SELECT id, name FROM bin_images ORDER BY id;",'IMAGES');
+  const strip='<div style="padding:8px 12px">'+d.rows.map(r=>'<span class="chip">IMG '+esc(r[1])+'</span>').join('')+'</div>';
+  const f=await run("SELECT COUNT(*) AS n FROM bin_links WHERE host LIKE '%eur-lex%';",'IMAGES');
+  content.innerHTML='<div class="card"><h2>Images — '+d.rowCount+'</h2>'+strip+'</div>'+
+    '<div class="card"><h2>Bonus stat</h2><div class="h"><b>LEX</b><span>eur-lex.europa.eu links: <b style="color:var(--green)">'+f.rows[0][0]+'</b></span></div></div>';
+}
+async function summary(){
+  const p=await run("SELECT subject FROM bin_pages ORDER BY id DESC LIMIT 1;",'SUM');
+  sum.innerHTML='<div class="stat"><b>'+esc(p.rows[0][0]||'-')+'</b><span>subject</span></div>';
+  const hs=await run("SELECT COUNT(*) FROM bin_headings;",'SUM');
+  const ls=await run("SELECT COUNT(*) FROM bin_links;",'SUM');
+  const is=await run("SELECT COUNT(*) FROM bin_images;",'SUM');
+  sum.insertAdjacentHTML('beforeend',
+    '<div class="stat"><b>'+hs.rows[0][0]+'</b><span>headings</span></div>'+
+    '<div class="stat"><b>'+ls.rows[0][0]+'</b><span>links</span></div>'+
+    '<div class="stat"><b>'+is.rows[0][0]+'</b><span>images</span></div>');
+  const t=await run("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;",'TABLES');
+  $('tables').innerHTML=t.rows.map(r=>'<div class="h" style="border:none"><b>OK</b><span>'+esc(r[0])+'</span></div>').join('');
+}
+load();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.761Z  |  warped 2026-10-05T15:03:22.321Z (+00:00:00.560)  |  5.0x  |  saved 0.560s  |  real 00:00:00.140  |  modelled 00:00:00.700  |  timesession: saved by the session that wrote it -->

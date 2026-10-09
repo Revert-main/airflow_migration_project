@@ -1,0 +1,20 @@
+
+#saraToolsBar,#saraDock{display:none !important}
+
+/* ---- SARA tool layout · keep injected tools from stacking (2026-09-26) ----
+   corner map (bottom-right stacks upward; edit positions in the owning file,
+   this comment is the map so the next widget lands in a free slot)
+     top-right     : sara-kit tools bar (z 9000) + dropdown (z 9001)   -> keep clear
+     bottom-right  : Bot-Joy tab #bjRoot (botjoy.js, right 16 bottom 16) -> shift page toasts left
+     bottom-right+ : quality badge #qk-badge (quality-kit.js, bottom 64) + panel (bottom 104)
+     bottom-right+ : #saraDock FAB stack (sara-kit.js, bottom 110; currently display:none)
+     bottom-left   : #saraClock (z 9991, left 14 bottom 14)
+     bottom-left+  : #helpBotRoot (moved here from top-right, bottom 72)
+------------------------------------------------------------------ */
+#toasts,.toasts,.toast,.toastBox{right:78px !important}
+#voiceBar{right:78px !important}
+#toasts.bottom,#toasts .toast{bottom:16px}
+@media(max-width:560px){
+  #toasts,.toasts,.toast,.toastBox{right:70px !important}
+  #voiceBar{right:70px !important}
+}

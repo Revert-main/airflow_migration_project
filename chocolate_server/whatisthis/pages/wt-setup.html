@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- an empty data: icon stops the browser asking for /favicon.ico, which the
+     standalone service has no reason to serve and which showed up as a console 404 -->
+<link rel="icon" href="data:,">
+<title>Bot-Joy — ตั้งค่า</title>
+<style>
+/* The half of the first run that writes.
+   The explaining half is wt-welcome.html, and it is a separate file on purpose: its
+   checks require that it has no form, no fetch and no method, which are exactly the
+   things this page needs. One file could not satisfy both. */
+:root{
+  --ink:#e8eef7;
+  --ink-dim:#9fb0c8;
+  --ink-faint:#66788f;
+  --bg:#0b0f16;
+  --panel:#131b29;
+  --panel-2:#182233;
+  --line:#253149;
+  --line-hot:#33465f;
+  --accent:#4fd6c8;
+  --accent-2:#7aa2ff;
+  --warm:#ffc46b;
+  --hot:#ff7a9c;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --sans:"Segoe UI",system-ui,-apple-system,sans-serif;
+  --r:12px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:
+    radial-gradient(1100px 620px at 10% -10%, #16283a 0%, transparent 62%),
+    radial-gradient(900px 520px at 100% 0%, #1a1630 0%, transparent 58%),
+    var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15.5px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+main{max-width:900px;margin:0 auto;padding:38px 26px 110px}
+
+#head{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+#dot{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px rgba(79,214,200,.13)}
+#name{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:13px}
+#name small{color:var(--ink-faint);font-weight:500;letter-spacing:.02em;text-transform:none;font-size:12px;margin-left:8px}
+h1{font-size:27px;line-height:1.25;margin:0 0 8px;letter-spacing:-.01em;font-weight:650}
+.sub{color:var(--ink-dim);margin:0 0 30px;font-size:15px;max-width:64ch}
+
+h2{
+  font-size:11.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink-faint);margin:0 0 13px;
+}
+section{margin:34px 0 0}
+
+/* ---------------- the fields ---------------- */
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden;
+}
+.row{
+  display:grid;
+  grid-template-columns:minmax(180px,1fr) 128px minmax(0,1.5fr);
+  gap:16px;align-items:center;
+  padding:15px 18px;
+  border-bottom:1px solid var(--line);
+}
+.row:last-child{border-bottom:0}
+.lab{font-weight:600;font-size:14.5px}
+.hint{color:var(--ink-faint);font-size:13.5px;line-height:1.55}
+.box{display:flex;justify-content:flex-end}
+
+/* The zone heading. A full-width band rather than a row, because it names a group and
+   not a setting — the settings below it belong together and the band is what says so. */
+.zone-head{
+  padding:11px 18px;
+  font:700 11.5px/1 var(--sans);
+  letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink-faint);
+  background:var(--panel-2);
+  border-bottom:1px solid var(--line);
+}
+/* Not uppercase: Thai has no case, and letter-spacing breaks the joining marks in
+   Thai script, so a heading in the language the page is actually set to must not be
+   styled for a Latin one. The class is only applied from the English pack. */
+.zone-head.lat{
+  text-transform:none;letter-spacing:normal;
+}
+
+/* A select, styled like the number input beside it. It was unstyled before, which is why
+   a language picker would have looked like a different control from every other row. */
+select{
+  width:150px;
+  font:500 13.5px/1 var(--sans);
+  padding:9px 10px;
+  color:var(--ink);
+  background:var(--panel-2);
+  border:1px solid var(--line-hot);
+  border-radius:8px;
+  cursor:pointer;
+}
+select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,214,200,.14)}
+select:disabled{opacity:.4;cursor:default}
+
+input[type=number]{
+  width:118px;
+  font:500 14px/1 var(--mono);
+  padding:9px 10px;
+  text-align:right;
+  color:var(--ink);
+  background:var(--panel-2);
+  border:1px solid var(--line-hot);
+  border-radius:8px;
+}
+input[type=number]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,214,200,.14)}
+input[type=checkbox]{
+  width:21px;height:21px;
+  accent-color:var(--accent);
+  cursor:pointer;
+}
+input[type=checkbox]:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+input[type=checkbox],input[type=number]{justify-self:end}
+input:disabled{opacity:.4;cursor:default}
+input:disabled:hover{border-color:var(--line-hot)}
+/* A value the environment decides. It is shown, but not offered, and the row says so —
+   a control that looks live and does nothing is worse than one that is visibly off. */
+.val{
+  font:500 13.5px/1.4 var(--mono);
+  color:var(--ink-dim);text-align:right;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.row.locked{background:rgba(255,196,107,.045)}
+.row.locked .hint{color:var(--warm);opacity:.85}
+
+/* ---------------- the sources ---------------- */
+.src{
+  display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.7fr) auto;
+  gap:14px;align-items:center;
+  padding:10px 18px;border-bottom:1px solid var(--line);font-size:14px;
+}
+.src:last-child{border-bottom:0}
+.src-name{font-weight:600}
+.src-path{
+  font:500 12.5px/1.4 var(--mono);color:var(--ink-faint);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.src-state{font-size:12.5px;color:var(--accent);white-space:nowrap}
+.src.gone{opacity:.5}
+.src.gone .src-state{color:var(--warm)}
+.note{color:var(--ink-faint);font-size:13.5px;margin:11px 2px 0}
+.note code{font:500 12.5px/1 var(--mono);color:var(--ink-dim)}
+
+/* ---------------- what happened ---------------- */
+#after{margin-top:14px}
+#after:empty{display:none}
+.line{
+  margin:0 0 7px;padding:10px 14px;border-radius:9px;
+  font-size:14px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink-dim);
+}
+.line.warn{border-color:rgba(255,196,107,.34);background:rgba(255,196,107,.06);color:var(--warm)}
+.line.bad{border-color:rgba(255,122,156,.38);background:rgba(255,122,156,.06);color:var(--hot)}
+.line.info{border-color:rgba(122,162,255,.30);background:rgba(122,162,255,.055);color:var(--accent-2)}
+
+/* ---------------- the bar ---------------- */
+#bar{
+  position:fixed;left:0;right:0;bottom:0;
+  display:flex;align-items:center;gap:14px;
+  padding:14px 26px;
+  background:rgba(11,15,22,.93);
+  border-top:1px solid var(--line);
+  backdrop-filter:blur(10px);
+}
+.status{font-size:14px;color:var(--ink-faint);margin-right:auto}
+.status.good{color:var(--accent)}
+.status.warn{color:var(--warm)}
+.status.bad{color:var(--hot)}
+.status.busy{color:var(--accent-2)}
+button{
+  font:600 13.5px/1 var(--sans);
+  padding:10px 17px;border-radius:9px;cursor:pointer;
+  background:var(--panel-2);color:var(--ink);border:1px solid var(--line-hot);
+}
+button:hover:not(:disabled){border-color:var(--accent-2)}
+button:disabled{opacity:.42;cursor:default}
+button.primary{background:var(--accent);color:#06231f;border-color:var(--accent)}
+button.primary:hover:not(:disabled){background:#63e3d6}
+button:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);
+  color:var(--ink-faint);font-size:12.5px;font-family:var(--mono)}
+
+@media (max-width:680px){
+  main{padding:26px 16px 120px}
+  .row{grid-template-columns:1fr auto;gap:8px 14px}
+  .hint{grid-column:1 / -1}
+  .src{grid-template-columns:1fr;gap:4px}
+  .src-path{white-space:normal;word-break:break-all}
+  #bar{padding:12px 16px;gap:10px;flex-wrap:wrap}
+  .status{width:100%;margin:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  #dot{animation:beat 2.8s ease-in-out infinite}
+  @keyframes beat{0%,100%{opacity:1}50%{opacity:.4}}
+}
+ </style>
+<link rel="stylesheet" href="/thai-text.css">
+</head>
+<body>
+<main>
+
+  <div id="head">
+    <span id="dot"></span>
+    <span id="name">Bot-Joy<small>ตั้งค่า</small></span>
+  </div>
+
+  <h1>ตั้งค่า</h1>
+  <p class="sub">
+    ทุกค่าบนหน้านี้ถูกอ่านโดยโปรแกรมจริง ไม่มีตัวไหนที่แสดงอยู่แต่ไม่มีผล
+    ค่าที่แก้แล้วมีผลทันทีบางค่า บางค่าต้องเปิดโปรแกรมใหม่ ระบบจะบอกใต้ฟอร์มทุกครั้ง
+  </p>
+
+  <!-- One card holds every setting, divided into zones by root.cjs. The zone headings
+       are generated rather than written here, because a heading in the markup would be a
+       second list to keep in step with the one the server sends. -->
+  <section>
+    <h2 id="h2-settings">ตั้งค่าทั้งหมด</h2>
+    <div class="card" id="fields">
+      <p class="note">กำลังโหลด…</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="h2-sources">ชั้นข้อมูลที่อ่านอยู่</h2>
+    <div class="card" id="sources">
+      <p class="note">กำลังโหลด…</p>
+    </div>
+    <p class="note">
+      <span id="src-count">…</span> · ไฟล์ตั้งค่า <code id="src-file">…</code> · <span id="src-active">…</span>
+      · ดัชนี <span id="index">…</span><br>
+      ชั้นข้อมูลกำหนดในไฟล์นี้ ไม่ได้แก้จากหน้าเว็บ เพราะตัวติดตั้งเขียนไฟล์เดียวกันนี้
+      แก้ที่ <code id="dir">…</code> แล้วกด reindex
+    </p>
+  </section>
+
+  <div id="after"></div>
+
+  <footer>Bot-Joy · ทุกค่าบนหน้านี้ถูกอ่านจริง</footer>
+</main>
+
+<div id="bar">
+  <span class="status" id="status">กำลังโหลด…</span>
+  <button id="reset" type="button">คืนค่าเริ่มต้น</button>
+  <button class="primary" id="save" type="button" disabled>บันทึก</button>
+</div>
+
+<script src="/setup.js" defer></script>
+<!-- time: real 2026-09-28T20:38:44.020Z  |  warped 2026-09-28T20:38:44.320Z (+00:00:00.300)  |  5.0x  |  saved 0.300s  |  real 00:00:00.060  |  modelled 00:00:00.300  |  Bot-Joy: setup wizard, welcome page, model preference honoured -->
+
+<!-- time: real 2026-09-28T21:00:44.094Z  |  warped 2026-09-28T21:00:44.450Z (+00:00:00.228)  |  5.0x  |  saved 0.228s  |  real 00:00:00.057  |  modelled 00:00:00.285  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:24:11.916Z  |  warped 2026-09-28T21:24:12.284Z (+00:00:00.260)  |  5.0x  |  saved 0.260s  |  real 00:00:00.065  |  modelled 00:00:00.325  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:24:49.934Z  |  warped 2026-09-28T21:24:50.278Z (+00:00:00.232)  |  5.0x  |  saved 0.232s  |  real 00:00:00.058  |  modelled 00:00:00.290  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:35:59.734Z  |  warped 2026-09-28T21:36:00.066Z (+00:00:00.200)  |  5.0x  |  saved 0.200s  |  real 00:00:00.050  |  modelled 00:00:00.250  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:45:38.254Z  |  warped 2026-09-28T21:45:38.642Z (+00:00:00.240)  |  5.0x  |  saved 0.240s  |  real 00:00:00.060  |  modelled 00:00:00.300  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:46:23.879Z  |  warped 2026-09-28T21:46:24.199Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.053  |  modelled 00:00:00.265  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:46:33.387Z  |  warped 2026-09-28T21:46:33.730Z (+00:00:00.240)  |  5.0x  |  saved 0.240s  |  real 00:00:00.060  |  modelled 00:00:00.300  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:48:28.738Z  |  warped 2026-09-28T21:48:29.062Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.054  |  modelled 00:00:00.270  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T22:29:55.167Z  |  warped 2026-09-28T22:29:55.399Z (+00:00:00.232)  |  5.0x  |  saved 0.232s  |  real 00:00:00.058  |  modelled 00:00:00.290  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T06:07:49.721Z  |  warped 2026-09-29T06:07:49.993Z (+00:00:00.272)  |  5.0x  |  saved 0.272s  |  real 00:00:00.068  |  modelled 00:00:00.340  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T06:11:50.764Z  |  warped 2026-09-29T06:11:50.988Z (+00:00:00.224)  |  5.0x  |  saved 0.224s  |  real 00:00:00.056  |  modelled 00:00:00.280  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T11:28:26.839Z  |  warped 2026-09-29T11:28:27.255Z (+00:00:00.276)  |  5.0x  |  saved 0.276s  |  real 00:00:00.069  |  modelled 00:00:00.345  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T11:41:24.740Z  |  warped 2026-09-29T11:41:25.052Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.051  |  modelled 00:00:00.255  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T12:47:21.449Z  |  warped 2026-09-29T12:47:21.761Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.052  |  modelled 00:00:00.260  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T12:50:48.264Z  |  warped 2026-09-29T12:50:48.588Z (+00:00:00.220)  |  5.0x  |  saved 0.220s  |  real 00:00:00.055  |  modelled 00:00:00.275  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T12:52:45.397Z  |  warped 2026-09-29T12:52:45.701Z (+00:00:00.192)  |  5.0x  |  saved 0.192s  |  real 00:00:00.048  |  modelled 00:00:00.240  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+<script src="/thai-text.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-09-30T08:33:18.223Z  |  warped 2026-09-30T08:33:18.555Z (+00:00:00.220)  |  5.0x  |  saved 0.220s  |  real 00:00:00.055  |  modelled 00:00:00.275  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:34:07.745Z  |  warped 2026-09-30T08:34:08.061Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.051  |  modelled 00:00:00.255  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:34:16.989Z  |  warped 2026-09-30T08:34:17.365Z (+00:00:00.260)  |  5.0x  |  saved 0.260s  |  real 00:00:00.065  |  modelled 00:00:00.325  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:35:07.210Z  |  warped 2026-09-30T08:35:07.566Z (+00:00:00.244)  |  5.0x  |  saved 0.244s  |  real 00:00:00.061  |  modelled 00:00:00.305  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:37:43.250Z  |  warped 2026-09-30T08:37:43.646Z (+00:00:00.264)  |  5.0x  |  saved 0.264s  |  real 00:00:00.066  |  modelled 00:00:00.330  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:23:04.099Z  |  warped 2026-09-30T17:23:04.555Z (+00:00:00.248)  |  5.0x  |  saved 0.248s  |  real 00:00:00.062  |  modelled 00:00:00.310  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:24:57.009Z  |  warped 2026-09-30T17:24:57.373Z (+00:00:00.196)  |  5.0x  |  saved 0.196s  |  real 00:00:00.049  |  modelled 00:00:00.245  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:25:11.145Z  |  warped 2026-09-30T17:25:11.549Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.053  |  modelled 00:00:00.265  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:26:57.736Z  |  warped 2026-09-30T17:26:58.072Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.052  |  modelled 00:00:00.260  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:31:47.493Z  |  warped 2026-09-30T17:31:47.941Z (+00:00:00.276)  |  5.0x  |  saved 0.276s  |  real 00:00:00.069  |  modelled 00:00:00.345  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T15:43:43.215Z  |  warped 2026-10-05T15:43:43.711Z (+00:00:00.312)  |  5.0x  |  saved 0.312s  |  real 00:00:00.078  |  modelled 00:00:00.390  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T15:44:35.172Z  |  warped 2026-10-05T15:44:35.572Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.051  |  modelled 00:00:00.255  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T16:08:00.101Z  |  warped 2026-10-05T16:08:00.733Z (+00:00:00.260)  |  5.0x  |  saved 0.260s  |  real 00:00:00.065  |  modelled 00:00:00.325  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T17:55:25.387Z  |  warped 2026-10-05T17:55:25.791Z (+00:00:00.260)  |  5.0x  |  saved 0.260s  |  real 00:00:00.065  |  modelled 00:00:00.325  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:02:53.742Z  |  warped 2026-10-07T09:02:54.002Z (+00:00:00.179)  |  5.0x  |  saved 0.179s  |  real 00:00:00.090  |  modelled 00:00:00.269  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:03:29.312Z  |  warped 2026-10-07T09:03:29.553Z (+00:00:00.168)  |  5.0x  |  saved 0.168s  |  real 00:00:00.084  |  modelled 00:00:00.252  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:22:24.648Z  |  warped 2026-10-07T09:22:24.893Z (+00:00:00.173)  |  5.0x  |  saved 0.173s  |  real 00:00:00.087  |  modelled 00:00:00.260  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:23:03.569Z  |  warped 2026-10-07T09:23:03.833Z (+00:00:00.169)  |  5.0x  |  saved 0.169s  |  real 00:00:00.085  |  modelled 00:00:00.254  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:43:49.597Z  |  warped 2026-10-07T09:43:49.856Z (+00:00:00.176)  |  5.0x  |  saved 0.176s  |  real 00:00:00.089  |  modelled 00:00:00.265  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:49:16.211Z  |  warped 2026-10-07T09:49:16.457Z (+00:00:00.171)  |  5.0x  |  saved 0.171s  |  real 00:00:00.085  |  modelled 00:00:00.256  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T10:36:26.050Z  |  warped 2026-10-07T10:36:26.308Z (+00:00:00.170)  |  5.0x  |  saved 0.170s  |  real 00:00:00.085  |  modelled 00:00:00.255  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

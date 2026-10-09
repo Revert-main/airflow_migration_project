@@ -1,0 +1,7 @@
+{
+  "type": "plugin",
+  "runner": "node",
+  "owner": "tr4200812",
+  "name": "js-code-sandbox",
+  "revision": 7
+}

@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GUIDE — วิธีใช้งาน / How to use</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--term:#1a1a1a;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--cyan:#29b8db;--purple:#c586c0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Tahoma,Consolas,monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim);letter-spacing:.3px}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green)}
+.btn.cyan:hover{color:var(--cyan);border-color:var(--cyan)}
+.btn.active{color:var(--cyan);border-color:var(--cyan);background:rgba(41,184,219,.08)}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+.wrap{max-width:1060px;width:100%;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px;flex:1}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--side);display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--text)}
+.card h2 .num{color:var(--cyan);font-family:Consolas,monospace;margin-right:4px}
+.card h2 .anchor{margin-left:auto;font-size:10px;color:var(--dim);text-decoration:none;font-weight:400;letter-spacing:0}
+.card h2 .anchor:hover{color:var(--cyan)}
+.card .body{padding:14px}
+h3{font-size:12px;color:var(--yellow);letter-spacing:.5px;margin:16px 0 8px;font-weight:600}
+h3:first-child{margin-top:0}
+h4{font-size:11px;color:var(--cyan);letter-spacing:.5px;margin:12px 0 6px;font-weight:600;text-transform:uppercase}
+p{font-size:13px;line-height:1.7;margin-bottom:8px;color:var(--text)}
+ul,ol{font-size:13px;line-height:1.75;margin:0 0 10px 20px}
+li{margin-bottom:4px}
+li b,li strong,p b{color:var(--yellow);font-weight:600}
+code{background:var(--side);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-family:Consolas,monospace;font-size:12px;color:var(--cyan);word-break:break-all}
+pre.code{background:var(--term);border:1px solid var(--border);border-radius:4px;overflow:auto;padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--green);margin-bottom:10px;font-family:Consolas,monospace}
+pre.code .c{color:var(--dim)}
+pre.code .k{color:var(--cyan)}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top;word-break:break-word}
+th{color:var(--dim);font-weight:400;font-size:10px;text-transform:uppercase;letter-spacing:.5px;background:var(--side)}
+td.f,td code{color:var(--cyan)}
+td.good{color:var(--green)}
+td.bad{color:var(--red)}
+.tip{border-left:3px solid var(--green);background:rgba(78,201,176,.06);padding:8px 12px;border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.65;margin-bottom:10px}
+.warn{border-left:3px solid var(--yellow);background:rgba(220,220,170,.05);padding:8px 12px;border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.65;margin-bottom:10px}
+.danger{border-left:3px solid var(--red);background:rgba(244,135,113,.06);padding:8px 12px;border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.65;margin-bottom:10px}
+.note{border-left:3px solid var(--accent2);background:rgba(17,119,187,.07);padding:8px 12px;border-radius:0 4px 4px 0;font-size:12.5px;line-height:1.65;margin-bottom:10px}
+.pill{display:inline-block;font-size:10px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--dim);font-family:Consolas,monospace}
+.pill.ok{color:var(--green);border-color:rgba(78,201,176,.45)}
+.pill.no{color:var(--red);border-color:rgba(244,135,113,.45)}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.toc a{display:block;background:var(--side);border:1px solid var(--border);border-radius:4px;padding:9px 12px;color:var(--text);text-decoration:none;font-size:12.5px;transition:border-color .12s,background .12s}
+.toc a:hover{border-color:var(--cyan);background:#202020}
+.toc a .sub{display:block;font-size:10.5px;color:var(--dim);margin-top:2px}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+/* language visibility: data-lang = th | en | both */
+.lang{display:none !important}
+body[data-lang="th"] .lang.th:not(.inl){display:block !important}
+body[data-lang="en"] .lang.en:not(.inl){display:block !important}
+body[data-lang="th"] .lang.inl.th{display:inline !important}
+body[data-lang="en"] .lang.inl.en{display:inline !important}
+body[data-lang="both"] .lang:not(.inl){display:block !important}
+body[data-lang="both"] .lang.inl{display:inline !important}
+body[data-lang="both"] .lang.en:not(.inl){border-top:1px dashed rgba(133,133,133,.35);padding-top:8px;margin-top:8px}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:min(360px,90vw)}
+.toast{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:8px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:toastIn .22s ease}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.foot{font-size:11.5px;color:var(--dim);line-height:1.7;padding:10px 14px;border-top:1px solid var(--border);background:var(--side)}
+@media(max-width:700px){table{font-size:11px}}
+</style>
+</head>
+<body data-lang="th">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <button class="btn" onclick="location.href='/hub'">← hub</button>
+  <button class="btn green" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH+EN</button>
+  <div id="status">● <span id="langLabel">ภาษาไทย</span></div>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <div class="card">
+    <h2><span class="lang inl th">คู่มือการใช้งาน portal ทั้งหมด</span><span class="lang inl en">Portal usage guide</span><a class="anchor" href="#top" id="top">top ↑</a></h2>
+    <div class="body">
+      <div class="lang th">
+        <p>หน้านี้คือ <b>วิธีใช้งานแบบละเอียด</b> ของ portal SARA (เซิร์ฟเวอร์ port 80 ที่รันจาก <code>chocolate_server/server.cjs</code>) ครอบคลุม (1) วิธีเข้าใช้ portal ทั้งแบบ LAN และ Internet (2) เครื่องมือ 4 ตัว ได้แก่ <b>Airflow Toolkit</b> · <b>JS Runner</b> · <b>CSV demo</b> · <b>Ops dashboards</b> (/ops /console /system /tools) (3) คู่มือสำหรับผู้ดูแล (4) opencode gateway + stack และ (5) ตาราง endpoint สรุป</p>
+        <p>ใช้ปุ่ม <b>ไทย / EN / TH+EN</b> ที่แถบด้านบนเพื่อสลับภาษา — เลือก <code>TH+EN</code> จะแสดงทั้งสองภาษาพร้อมกัน (เหมาะสำหรับ copy อ่านเทียบกัน) ทุกครั้งที่เปิดหน้านี้ ระบบจะจำภาษาล่าสุดไว้ให้</p>
+      </div>
+      <div class="lang en">
+        <p>This page is the <b>step-by-step usage guide</b> for the SARA portal (the port-80 server running <code>chocolate_server/server.cjs</code>). It covers (1) how to access the portal over LAN and over the Internet, (2) four tools — <b>Airflow Toolkit</b>, <b>JS Runner</b>, <b>CSV demo</b>, <b>Ops dashboards</b> (/ops /console /system /tools), (3) a maintainer/developer section, (4) the opencode gateway + stack, and (5) a full endpoint summary table.</p>
+        <p>Use the <b>ไทย / EN / TH+EN</b> buttons in the top bar to switch language — pick <code>TH+EN</code> to show both languages at once (handy for side-by-side reading). Your last choice is remembered on this device.</p>
+      </div>
+      <div class="note">
+        <b>Version note:</b> guide for build of <span class="pill ok">2026-09-26</span> — pages <code>airflow.html</code> · <code>runjs.html</code> · <code>guide.html</code> · apidb CSV demo · <code>ops.html</code> · hub regrouped into 7 groups with filter.
+      </div>
+
+      <h3><span class="lang inl th">สารบัญ</span><span class="lang inl en">Table of contents</span></h3>
+      <div class="toc">
+        <a href="#access">1 · <span class="lang inl th">เข้าใช้ portal</span><span class="lang inl en">Access the portal</span><span class="sub">LAN · Internet · token · /hub</span></a>
+        <a href="#airflow">2 · Airflow Toolkit<span class="sub">/airflow · version · scan · DagBag</span></a>
+        <a href="#runjs">3 · JS Runner<span class="sub">/runjs · run node · 5s timeout</span></a>
+        <a href="#csv">4 · CSV demo<span class="sub">/apidb · usa_names.csv · chart</span></a>
+        <a href="#maintainer">5 · <span class="lang inl th">สำหรับผู้ดูแล</span><span class="lang inl en">For maintainers</span><span class="sub"><span class="lang inl th">restart · check · verify</span><span class="lang inl en">restart · syntax check · regression</span></span></a>
+        <a href="#gateway">6 · opencode + stack<span class="sub">/opencode · /opencode/chat · /stack</span></a>
+        <a href="#endpoints">7 · <span class="lang inl th">ตาราง endpoint</span><span class="lang inl en">Endpoint summary</span><span class="sub">GET/POST · auth · purpose</span></a>
+        <a href="#dashboards">8 · <span class="lang inl th">Ops dashboards</span><span class="lang inl en">Ops dashboards</span><span class="sub">/ops · /console · /system · /tools</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 1. ACCESS ============ -->
+  <div class="card" id="access">
+    <h2><span class="num">1</span><span class="lang inl th">เข้าใช้ portal — LAN / Internet / Token</span><span class="lang inl en">Access the portal — LAN / Internet / Token</span><a class="anchor" href="#access">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>ภาพรวม 2 ช่องทาง</h3>
+        <ul>
+          <li><b>LAN / เครื่องในวงเดียวกัน</b> — <span class="pill ok">ฟรี</span> ไม่ต้องใช้ token เปิดได้ทุกหน้าทันที</li>
+          <li><b>Internet (จากข้างนอก)</b> — <span class="pill no">ต้องใช้ token</span> ทุกหน้าจะแสดงหน้า <code>Unlock</code> ให้ใส่ token ก่อน</li>
+        </ul>
+
+        <h3>วิธีที่ 1 · เปิดจากเครื่องเดียวกัน (127.0.0.1)</h3>
+        <ol>
+          <li>เปิดเบราว์เซอร์ไปที่ <code>http://127.0.0.1/hub</code> (หรือ <code>http://localhost/hub</code>)</li>
+          <li>ถ้าเซิร์ฟเพิ่งบูต จะเห็น log บน console: <code>💻 Exclusive Access: http://&lt;IP&gt;</code> — นั่นคือ IP ภายในของเครื่องนี้</li>
+          <li>หน้า hub จะขึ้นสถานะ <code>● token ok</code> หรือ <code>● LAN free · no token</code> — ทั้งสองอย่างใช้งานได้ปกติ</li>
+        </ol>
+
+        <h3>วิธีที่ 2 · เปิดจากอุปกรณ์อื่นใน LAN</h3>
+        <ol>
+          <li>ดู IP ของเซิร์ฟจาก log ตอนบูต หรือเปิด <code>/tools</code> → การ์ด <b>System health</b> จะแสดง IP</li>
+          <li>บนมือถือ/เครื่องอื่นที่อยู่ Wi-Fi เดียวกัน เปิด <code>http://&lt;IP นั้น&gt;/hub</code></li>
+          <li>ยืนยันว่าอุปกรณ์นั้นอยู่วงเครือข่ายเดียวกัน (subnet เดียวกัน) ถ้าเข้าไม่ได้ให้ตรวจ firewall ของ Windows</li>
+        </ol>
+
+        <h3>วิธีที่ 3 · เข้าผ่าน Internet ด้วย ngrok</h3>
+        <ol>
+          <li>Tunnel สาธารณะ: <code>https://<current-tunnel>.ngrok-free.dev</code></li>
+          <li>เปิดลิงก์นั้นตามด้วย path เช่น <code>…/hub</code> — เจอหน้า Unlock ทันที</li>
+          <li>ใส่ token แล้วกด <b>Unlock</b> → ระบบตั้ง cookie <code>sara_web_token</code> ให้อัตโนมัติ (อายุ 1 ปี) ครั้งต่อไปไม่ต้องใส่ใหม่บนเครื่อง/เบราว์เซอร์นั้น</li>
+          <li>URL แบบ <code>?token=YOUR_TOKEN</code> ก็ใช้ได้เช่นกัน — เช่น <code>/hub?token=sara-…</code> และ hub จะแนบ token ไปกับทุกลิงก์ภายในให้เอง</li>
+        </ol>
+
+        <h3>Token คืออะไร · ขอจากไหน</h3>
+        <ul>
+          <li><b>รูปแบบ</b> — <code>sara-…</code> (ทั่วไป) หรือ <code>cr_…</code> / <code>ak_…</code> (สร้างเอง)</li>
+          <li><b>ขอ/ mint</b> — จาก LAN เท่านั้นที่หน้า <code>/create-token</code> (ลิงก์อยู่ท้าย hub) — Internet สร้างเองไม่ได้เพื่อความปลอดภัย</li>
+          <li><b>วางใน hub</b> — ช่อง <code>paste web token</code> ด้านล่างหน้า hub → ปุ่ม <b>USE TOKEN</b> → ระบบเช็คก่อนแล้วจึงบันทึก + รีโหลด</li>
+          <li><b>ส่งผ่าน 3 แบบ</b> — 1) <code>?token=</code> ใน URL 2) header <code>x-web-token</code> (ใช้ตอน fetch/API) 3) cookie <code>sara_web_token</code> (ตั้งอัตโนมัติหลัง unlock)</li>
+          <li><b>ระบบเกมจะแนบ token ให้อัตโนมัติ</b> — หน้า hub / airflow / runjs / guide / apidb อ่านค่าจาก <code>localStorage</code> (key: <code>hubToken</code> / <code>saraWebToken</code> ฯลฯ) แล้วต่อท้ายทุก fetch ให้เอง ผู้ใช้จึงไม่ต้องคอย paste ทุกหน้า</li>
+          <li><b>เคลียร์</b> — ปุ่ม <b>clear</b> ใน hub ลบ token ทั้งหมดจาก localStorage + cookie แล้วกลับเป็นสถานะ LAN free</li>
+        </ul>
+
+        <div class="tip">💡 <b>เริ่มต้นใช้งานครั้งแรก:</b> เปิด <code>/hub</code> จาก LAN → ใช้งานได้เลยทุกหน้า → ถ้าจะเข้าจากข้างนอก ให้ mint token ที่ <code>/create-token</code> แล้วเปิด <code>https://…ngrok-free.dev/hub?token=YOUR_TOKEN</code> หนึ่งครั้ง หลังจากนั้น cookie จะจำให้เอง</div>
+      </div>
+
+      <div class="lang en">
+        <h3>Overview — two access paths</h3>
+        <ul>
+          <li><b>LAN / same network</b> — <span class="pill ok">free</span>, no token required, every page opens immediately</li>
+          <li><b>Internet (from outside)</b> — <span class="pill no">token required</span>, every page shows an <code>Unlock</code> form first</li>
+        </ul>
+
+        <h3>Option 1 · open from this machine (127.0.0.1)</h3>
+        <ol>
+          <li>Open <code>http://127.0.0.1/hub</code> (or <code>http://localhost/hub</code>) in a browser.</li>
+          <li>If the server just booted, the console prints <code>💻 Exclusive Access: http://&lt;IP&gt;</code> — that is the machine's internal IP.</li>
+          <li>The hub status shows <code>● token ok</code> or <code>● LAN free · no token</code> — both states work fine.</li>
+        </ol>
+
+        <h3>Option 2 · open from another device on the LAN</h3>
+        <ol>
+          <li>Read the server IP from the boot log, or open <code>/tools</code> → the <b>System health</b> card shows it.</li>
+          <li>On a phone/PC on the same Wi-Fi, browse to <code>http://&lt;IP&gt;/hub</code>.</li>
+          <li>Devices must share the same subnet; if it does not load, check the Windows firewall for port 80.</li>
+        </ol>
+
+        <h3>Option 3 · access over the Internet via ngrok</h3>
+        <ol>
+          <li>Public tunnel: <code>https://<current-tunnel>.ngrok-free.dev</code></li>
+          <li>Append a path, e.g. <code>…/hub</code> — the Unlock page appears immediately.</li>
+          <li>Type a token and press <b>Unlock</b> — the server sets an <code>sara_web_token</code> cookie (1-year life) so the next visit on that browser needs nothing.</li>
+          <li>Query-string form <code>?token=YOUR_TOKEN</code> also works, e.g. <code>/hub?token=sara-…</code>; the hub automatically forwards the token to every internal link.</li>
+        </ol>
+
+        <h3>What is a token · where to get one</h3>
+        <ul>
+          <li><b>Formats</b> — <code>sara-…</code> (general) or <code>cr_…</code> / <code>ak_…</code> (custom mints)</li>
+          <li><b>Create / mint</b> — LAN only, at <code>/create-token</code> (linked at the bottom of the hub). Internet users cannot mint — by design.</li>
+          <li><b>Paste into hub</b> — the <code>paste web token</code> field at the bottom of the hub → <b>USE TOKEN</b> → the hub validates it against the server before saving and reloading.</li>
+          <li><b>3 transport forms</b> — 1) <code>?token=</code> in the URL, 2) <code>x-web-token</code> header (for fetch/API calls), 3) <code>sara_web_token</code> cookie (set automatically after unlock).</li>
+          <li><b>Auto-attach</b> — hub / airflow / runjs / guide / apidb read <code>localStorage</code> (<code>hubToken</code>, <code>saraWebToken</code>, …) and append the token to every API call, so you never re-paste per page.</li>
+          <li><b>Clear</b> — the hub <b>clear</b> button wipes all tokens from localStorage + cookie and returns to LAN-free mode.</li>
+        </ul>
+
+        <div class="tip">💡 <b>First-time setup:</b> open <code>/hub</code> from LAN → everything works instantly → when you need outside access, mint a token at <code>/create-token</code> and open <code>https://…ngrok-free.dev/hub?token=YOUR_TOKEN</code> once — the cookie keeps you signed in afterwards.</div>
+      </div>
+
+      <h3><span class="lang inl th">สถานะที่เจอได้บ่อย</span><span class="lang inl en">Common status messages</span></h3>
+      <table>
+        <thead><tr>
+          <th><span class="lang inl th">ข้อความ</span><span class="lang inl en">Message</span></th>
+          <th><span class="lang inl th">ความหมาย</span><span class="lang inl en">Meaning</span></th>
+          <th><span class="lang inl th">ทำอย่างไร</span><span class="lang inl en">What to do</span></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><code>● LAN free · no token</code></td>
+            <td><span class="lang th">อยู่บน LAN — ใช้ได้ทุกอย่าง</span><span class="lang en">On LAN — everything available</span></td>
+            <td><span class="lang th">ไม่ต้องทำอะไร</span><span class="lang en">Nothing to do</span></td>
+          </tr>
+          <tr>
+            <td><code>token required from internet</code></td>
+            <td><span class="lang th">เรียกจากนอก LAN โดยไม่มี token</span><span class="lang en">Called from outside LAN without a token</span></td>
+            <td><span class="lang th">เปิดด้วย <code>?token=…</code> หรือ paste ใน hub</span><span class="lang en">Open with <code>?token=…</code> or paste it in the hub</span></td>
+          </tr>
+          <tr>
+            <td><code>invalid or revoked web token</code></td>
+            <td><span class="lang th">token ผิด/ถูกเพิกถอน</span><span class="lang en">Token wrong or revoked</span></td>
+            <td><span class="lang th">mint อันใหม่ที่ <code>/create-token</code></span><span class="lang en">Mint a new one at <code>/create-token</code></span></td>
+          </tr>
+          <tr>
+            <td><code>● error</code> (มุมขวาบน)</td>
+            <td><span class="lang th">API ของหน้านั้นล้มเหลว</span><span class="lang en">That page's API call failed</span></td>
+            <td><span class="lang th">ดู toast สีแดงล่างขวา · เช็คเซิร์ฟว่ารันอยู่</span><span class="lang en">Read the red toast bottom-right · check the server is up</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ 2. AIRFLOW ============ -->
+  <div class="card" id="airflow">
+    <h2><span class="num">2</span>Airflow Toolkit — <code>/airflow</code><a class="anchor" href="#airflow">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>คืออะไร</h3>
+        <p>หน้าเว็บสำหรับ <b>สั่ง Apache Airflow 3.3.1</b> ที่ติดตั้งอยู่ใน <code>E:\airflow_venv</code> โดยไม่ต้องเปิด terminal หรือ WSL — เซิร์ฟเวอร์รับคำสั่งแล้ว spawn process ของ venv แล้วคืนผลเป็น JSON ให้หน้าเว็บแสดงเป็นการ์ด/ตาราง</p>
+        <ul>
+          <li><b>ดูเวอร์ชัน</b> — ยืนยันว่า venv ยังสมบูรณ์ ใช้ได้ ~1–3 วินาที</li>
+          <li><b>สแกน migration</b> — ตรวจไฟล์ DAG ว่ามี API ที่ Airflow 3 ถอดออก/เปลี่ยนแล้วหรือยัง (อ่านอย่างเดียว ไม่แก้ไฟล์)</li>
+          <li><b>DagBag load</b> — import DAG จริงทุกตัว บอกว่าโหลดผ่านกี่ตัว และมี import error หรือไม่ (เกณฑ์สุขภาพ: ต้องเป็น 0)</li>
+        </ul>
+
+        <h3>วิธีใช้งานทีละขั้น</h3>
+        <ol>
+          <li>เปิด <code>/airflow</code> (การ์ด <b>Airflow Toolkit</b> ใน hub) — ระบบจะ <b>รัน <code>version</code> ให้อัตโนมัติ</b> ทันทีที่เปิดหน้า</li>
+          <li>แถว <b>target · dags folder</b> — ตรวจสอบว่า path ชี้ไปที่โฟลเดอร์ DAG ที่ถูกต้อง (ค่าเริ่มต้น <code>C:\Users\User\airflow_migration_project\dags</code>) ระบบจำค่าไว้ใน localStorage รอบหน้าไม่ต้องพิมพ์ใหม่</li>
+          <li>กด <b>version</b> — แสดงเลขเวอร์ชัน (คาดว่า <code>3.3.1</code>) + เวลาที่ใช้</li>
+          <li>กด <b>scan dags</b> — ดูการ์ด <b>migration scanner</b>: จำนวนไฟล์ที่สแกน + จำนวน issues + ตาราง findings (ถ้ามี) แถวละ <code>ไฟล์:บรรทัด: [CHECK-ID] คำอธิบาย</code></li>
+          <li>กด <b>dagbag</b> — ดูการ์ด <b>DagBag load test</b>: สถิติ dags / import errors + ตารางรายชื่อทุก DAG (สีเขียว) หรือข้อความ error (สีแดง) + กล่อง raw output ด้านล่างไว้ดู traceback เต็ม</li>
+          <li>ปุ่ม <b>1 งาน/ครั้ง</b> — ถ้ามีคำสั่งกำลังรันอยู่ คำสั่งถัดไปจะถูกปฏิเสธ (409) ให้รอให้ตัวก่อนจบก่อน</li>
+        </ol>
+
+        <div class="tip">💡 <b>ผลลัพธ์ปกติของเครื่องนี้ (ณ 2026-09-25):</b> <code>version = 3.3.1</code> · <code>scan = 8 files, 0 issues</code> · <code>dagbag = 7 dags, 0 import errors</code> (ใช้เวลา ~2–3 วินาที) — ถ้าตัวเลขเท่ากับนี้ = สภาพปกติ</div>
+
+        <h3>อธิบายปุ่ม/พื้นที่บนหน้า</h3>
+      </div>
+      <div class="lang en">
+        <h3>What it is</h3>
+        <p>A web front-end to <b>run Apache Airflow 3.3.1</b> installed at <code>E:\airflow_venv</code> without opening a terminal or WSL — the server receives the command, spawns the venv binary, and returns JSON that the page renders as cards/tables.</p>
+        <ul>
+          <li><b>Version check</b> — confirms the venv is healthy; takes ~1–3 s.</li>
+          <li><b>Migration scan</b> — flags DAG files that still use APIs removed/changed in Airflow 3 (read-only, never modifies files).</li>
+          <li><b>DagBag load</b> — imports every real DAG and reports how many load and how many have import errors (health target: 0).</li>
+        </ul>
+
+        <h3>Step-by-step</h3>
+        <ol>
+          <li>Open <code>/airflow</code> (hub card <b>Airflow Toolkit</b>) — the page <b>auto-runs <code>version</code></b> on load.</li>
+          <li>Check the <b>target · dags folder</b> row points at the right DAG folder (default <code>C:\Users\User\airflow_migration_project\dags</code>). The path is remembered in localStorage, so next visit needs no typing.</li>
+          <li>Press <b>version</b> — shows the version number (expected <code>3.3.1</code>) plus elapsed time.</li>
+          <li>Press <b>scan dags</b> — the <b>migration scanner</b> card shows files scanned, issue count, and a findings table where each row is <code>file:line: [CHECK-ID] description</code>.</li>
+          <li>Press <b>dagbag</b> — the <b>DagBag load test</b> card shows dags / import-errors stats, a table of every DAG (green) or error (red), and a raw-output box with the full traceback tail.</li>
+          <li><b>One command at a time</b> — while one runs, the next is rejected with 409; wait for the first to finish.</li>
+        </ol>
+
+        <div class="tip">💡 <b>Expected healthy output on this machine (2026-09-25):</b> <code>version = 3.3.1</code> · <code>scan = 8 files, 0 issues</code> · <code>dagbag = 7 dags, 0 import errors</code> (~2–3 s each) — matching these numbers means everything is normal.</div>
+
+        <h3>UI regions explained</h3>
+      </div>
+
+      <table>
+        <thead><tr>
+          <th><span class="lang inl th">ส่วน</span><span class="lang inl en">Region</span></th>
+          <th><span class="lang inl th">ใช้ทำอะไร</span><span class="lang inl en">Purpose</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="f">toolbar: version / scan dags / dagbag</td><td><span class="lang th">ปุ่มสั่งรัน 3 คำสั่ง — ปุ่มจะเทาลงระหว่างรัน</span><span class="lang en">The 3 run buttons — they grey out while running</span></td></tr>
+          <tr><td class="f">target · dags folder</td><td><span class="lang th">โฟลเดอร์เป้าหมายของ scan/dagbag + ช่อง path ที่แก้ได้ (จำใน localStorage)</span><span class="lang en">Target folder for scan/dagbag + editable path field (saved in localStorage)</span></td></tr>
+          <tr><td class="f">version card</td><td><span class="lang th">แสดง <code>3.3.1</code> · exit · ms ถ้า parse ไม่ได้จะโชว์ raw ให้ดูเอง</span><span class="lang en">Shows <code>3.3.1</code> · exit · ms; falls back to raw text if unparsable</span></td></tr>
+          <tr><td class="f">migration scanner card</td><td><span class="lang th">stats files/issues + ตาราง findings หรือข้อความ <b>clean — 0 issues</b></span><span class="lang en">files/issues stats + findings table or <b>clean — 0 issues</b></span></td></tr>
+          <tr><td class="f">DagBag load test card</td><td><span class="lang th">stats dags/import errors + ตาราง DAG/ERR + raw output (toggle ดูได้ตลอด)</span><span class="lang en">dags/import-errors stats + DAG/ERR table + raw output (always available)</span></td></tr>
+          <tr><td class="f">related card</td><td><span class="lang th">ลิงก์ข้ามไป JS Runner / apidb / tools / dev / hub</span><span class="lang en">Links to JS Runner / apidb / tools / dev / hub</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <h3>ตารางคำสั่งที่อยู่เบื้องหลัง</h3>
+      </div>
+      <div class="lang en">
+        <h3>Underlying commands</h3>
+      </div>
+      <table>
+        <thead><tr><th>cmd</th><th><span class="lang inl th">binary</span><span class="lang inl en">binary</span></th><th><span class="lang inl th">อาร์กิวเมนต์</span><span class="lang inl en">arguments</span></th><th><span class="lang inl th">timeout</span><span class="lang inl en">timeout</span></th><th><span class="lang inl th">ได้ผลลัพธ์อะไร</span><span class="lang inl en">result</span></th></tr></thead>
+        <tbody>
+          <tr><td><code>version</code></td><td class="f">E:\airflow_venv\Scripts\airflow.exe</td><td><code>version</code></td><td>30 s</td><td><span class="lang th">เลขเวอร์ชัน (<code>parsed.version</code>)</span><span class="lang en">version number (<code>parsed.version</code>)</span></td></tr>
+          <tr><td><code>scan</code></td><td class="f">E:\airflow_venv\Scripts\python.exe</td><td><code>airflow_migration_scanner.py &lt;dags&gt;</code></td><td>60 s</td><td><span class="lang th">files · issues · findings[]</span><span class="lang en">files · issues · findings[]</span></td></tr>
+          <tr><td><code>dagbag</code></td><td class="f">E:\airflow_venv\Scripts\python.exe</td><td><code>check_dagbag.py &lt;dags&gt;</code></td><td>120 s</td><td><span class="lang th">dag_count · import_errors · dags[] · errs[]</span><span class="lang en">dag_count · import_errors · dags[] · errs[]</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <h3>CHECK-ID ที่ scanner ตรวจอะไรบ้าง</h3>
+        <p> scanner ทำงานแบบ regex บนทุกบรรทัดของไฟล์ <code>.py</code> ในโฟลเดอร์เป้าหมาย — เจอตรงไหนก็รายงาน <code>ไฟล์:บรรทัด: [ID]</code> จำนวน "issues" คือจำนวนบรรทัดที่เข้าเกณฑ์ (ไม่ใช่จำนวนไฟล์)</p>
+      </div>
+      <div class="lang en">
+        <h3>What each CHECK-ID looks for</h3>
+        <p>The scanner runs regexes over every line of every <code>.py</code> file in the target folder — each hit is reported as <code>file:line: [ID]</code>. "issues" counts matching lines, not files.</p>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th><span class="lang inl th">ตรวจหา (ไทย)</span><span class="lang inl en">Finds (English)</span></th></tr></thead>
+        <tbody>
+          <tr><td class="f">AF3-IMPORT</td><td><span class="lang th">import เก่าของ Airflow 3 เช่น <code>airflow.models.dag</code>, <code>airflow.operators.bash</code> — ต้องเปลี่ยนเป็น SDK/standard provider</span><span class="lang en">Legacy Airflow 3 imports such as <code>airflow.models.dag</code>, <code>airflow.operators.bash</code> — move to SDK/standard-provider equivalents</span></td></tr>
+          <tr><td class="f">AF3-DATASET</td><td><span class="lang th">ใช้ <code>Dataset(</code> — ให้ใช้ <code>airflow.sdk.Asset</code></span><span class="lang en"><code>Dataset(</code> usage — replace with <code>airflow.sdk.Asset</code></span></td></tr>
+          <tr><td class="f">AF3-METADATA-DB</td><td><span class="lang th">เข้าถึง metadata DB ตรง ๆ (<code>@provide_session</code>) — Airflow 3 ไม่รองรับ</span><span class="lang en">Direct metadata-DB access (<code>@provide_session</code>) — unsupported in Airflow 3</span></td></tr>
+          <tr><td class="f">AF3-SUBDAG</td><td><span class="lang th"><code>SubDagOperator</code> ถูกถอดออก — ใช้ TaskGroup แทน</span><span class="lang en"><code>SubDagOperator</code> removed — use TaskGroup instead</span></td></tr>
+          <tr><td class="f">AF3-SLA</td><td><span class="lang th"><code>sla=</code> ถูกถอดใน Airflow 3</span><span class="lang en"><code>sla=</code> removed in Airflow 3</span></td></tr>
+          <tr><td class="f">AF3-CONTEXT</td><td><span class="lang th">ตัวแปร context ที่เลิกใช้ เช่น <code>execution_date</code>, <code>prev_ds</code></span><span class="lang en">Deprecated context variables such as <code>execution_date</code>, <code>prev_ds</code></span></td></tr>
+          <tr><td class="f">AF211-DESCRIPTION-HTML</td><td><span class="lang th">HTML ดิบใน <code>doc_md</code>/<code>description</code> — 2.11 escape ให้แล้ว</span><span class="lang en">Raw HTML in <code>doc_md</code>/<code>description</code> — escaped by default since 2.11</span></td></tr>
+          <tr><td class="f">AF211-TEARDOWN</td><td><span class="lang th"><code>as_teardown</code> — เช็คว่า task ทำซ้ำได้ (idempotent)</span><span class="lang en"><code>as_teardown</code> — confirm the task is idempotent</span></td></tr>
+          <tr><td class="f">AF211-PENDULUM</td><td><span class="lang th"><code>pendulum.Period/period</code> — Pendulum 3 ใช้ <code>Interval</code></span><span class="lang en"><code>pendulum.Period/period</code> — Pendulum 3 wants <code>Interval</code></span></td></tr>
+          <tr><td class="f">PROVIDER-SSH-TIMEOUT</td><td><span class="lang th"><code>SSHHook(timeout=)</code> — เปลี่ยนเป็น <code>conn_timeout</code></span><span class="lang en"><code>SSHHook(timeout=)</code> — use <code>conn_timeout</code></span></td></tr>
+          <tr><td class="f">PROVIDER-SIMPLE-HTTP</td><td><span class="lang th"><code>SimpleHttpOperator</code> — เปลี่ยนเป็น <code>HttpOperator</code></span><span class="lang en"><code>SimpleHttpOperator</code> — replace with <code>HttpOperator</code></span></td></tr>
+          <tr><td class="f">PROVIDER-REMOVED-GOOGLE</td><td><span class="lang th">operator  Google ที่ถูกถอด เช่น <code>BigQueryExecuteQueryOperator</code> — ต้อง review</span><span class="lang en">Removed Google operators such as <code>BigQueryExecuteQueryOperator</code> — need review</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <h3>API (สำหรับเรียกจาก script/Postman/curl)</h3>
+        <div class="warn">⚠️ จาก Internet ต้องแนบ token ด้วย: header <code>x-web-token: YOUR_TOKEN</code> หรือ <code>?token=YOUR_TOKEN</code></div>
+      </div>
+      <div class="lang en">
+        <h3>API (for scripts / Postman / curl)</h3>
+        <div class="warn">⚠️ From the Internet, attach a token: header <code>x-web-token: YOUR_TOKEN</code> or <code>?token=YOUR_TOKEN</code></div>
+      </div>
+<pre class="code"><span class="c"># version</span>
+POST /api/airflow/run
+Content-Type: application/json
+{ "cmd": "version" }
+
+<span class="c"># scan a folder</span>
+POST /api/airflow/run
+{ "cmd": "scan", "path": "C:\\Users\\User\\airflow_migration_project\\dags" }
+
+<span class="c"># load DagBag (path optional — defaults to project dags/)</span>
+POST /api/airflow/run
+{ "cmd": "dagbag" }
+
+<span class="c"># 200 response shape</span>
+{ "ok": true, "cmd": "dagbag", "exit": 0, "timed_out": false, "ms": 2304,
+  "out": "…raw stdout+stderr…",
+  "parsed": { "dags_dir": "…", "dag_count": 7, "import_errors": 0,
+              "dags": ["databrew_ga4", "…"], "errs": [] },
+  "dual_time": { … } }
+
+<span class="c"># errors</span>
+400 { "error": "cmd must be version|scan|dagbag" }   <span class="c">// cmd ผิด</span>
+400 { "error": "dags path not found: …" }            <span class="c">// path ไม่มีจริง</span>
+409 { "error": "airflow command already running" }   <span class="c">// มีงานรันอยู่</span>
+500 { "error": "…" }                                 <span class="c">// spawn ล้มเหลว</span></pre>
+
+      <div class="lang th">
+        <h3>แก้ปัญหาที่พบบ่อย</h3>
+        <ul>
+          <li><b><code>dags path not found</code></b> — พิมพ์ path ผิด/มีช่องว่างหัวท้าย → ตรวจช่อง target ให้ชี้โฟลเดอร์ที่มีไฟล์ <code>.py</code> จริง</li>
+          <li><b><code>airflow command already running</code> (409)</b> — คำสั่งก่อนยังไม่จบ (dagbag หนักสุด ~2–4 วิ) → รอสักครู่แล้วกดใหม่</li>
+          <li><b>scan คืน <code>No Python DAG files found</code></b> — โฟลเดอร์เป้าหมายไม่มี <code>.py</code> เลย → เปลี่ยน path</li>
+          <li><b>มี ERR ในตาราง dagbag</b> — ดู 6 บรรทัดท้ายของ traceback ในกล่อง raw → ส่วนใหญ่เป็น import ผิด/ไม่มี module → แก้ไฟล์ DAG ตัวนั้น แล้วรันใหม่</li>
+          <li><b>ใช้เวลาเกิน timeout</b> — คืน <code>timed_out: true</code> → process ถูก kill แล้ว; scan เกิน 60 วิ หรือ dagbag เกิน 120 วิ แปลว่า DAG เยอะ/ช้า ให้ดูผลจาก raw ที่ได้ก่อนถูกตัด</li>
+          <li><b>เตือน Windows warning</b> — Airflow บน Windows ใช้ได้เฉพาะเครื่องมือ offline (เช่นหน้านี้) — <b>scheduler/worker จริงต้องใช้ WSL2 หรือ Docker</b> ข้อความนี้ใน log เป็นเรื่องปกติ ไม่ใช่ error</li>
+        </ul>
+      </div>
+      <div class="lang en">
+        <h3>Troubleshooting</h3>
+        <ul>
+          <li><b><code>dags path not found</code></b> — path typo or stray spaces → make the target field point at a folder that really contains <code>.py</code> files.</li>
+          <li><b><code>airflow command already running</code> (409)</b> — previous command still going (dagbag is slowest, ~2–4 s) → wait and retry.</li>
+          <li><b>Scan returns <code>No Python DAG files found</code></b> — target folder has no <code>.py</code> files → change the path.</li>
+          <li><b>ERR rows in the dagbag table</b> — read the last 6 traceback lines in the raw box → usually a missing module/bad import → fix that DAG file and rerun.</li>
+          <li><b>Exceeded timeout</b> — response has <code>timed_out: true</code> and the process was killed; scan &gt; 60 s or dagbag &gt; 120 s means many/slow DAGs — inspect whatever raw output arrived before the cut.</li>
+          <li><b>Windows warning in output</b> — Airflow on Windows is for offline tooling only (like this page); a real <b>scheduler/worker needs WSL2 or Docker</b>. That log line is expected, not an error.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 3. JS RUNNER ============ -->
+  <div class="card" id="runjs">
+    <h2><span class="num">3</span>JS Runner — <code>/runjs</code><a class="anchor" href="#runjs">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>คืออะไร</h3>
+        <p>หน้าเว็บสำหรับ <b>รัน JavaScript (Node.js) บนเซิร์ฟเวอร์</b> แล้วเห็นผลในกล่อง output ทันที — เหมาะกับทดสอบสคริปต์สั้น ๆ, ดูค่า, เช็ค logic โดยไม่ต้องเปิด terminal บนเซิร์ฟ</p>
+
+        <h3>วิธีใช้งานทีละขั้น</h3>
+        <ol>
+          <li>เปิด <code>/runjs</code> (การ์ด <b>JS Runner</b> ใน hub) หรือจาก <code>/airflow</code> → related</li>
+          <li>พิมพ์โค้ดในกล่อง <b>code</b> (มีโค้ดตัวอย่างค่าเริ่มต้นให้แล้ว) — โค้ดที่เคยเขียนจะถูกจำไว้ใน localStorage รอบหน้าเปิดมาเจอของเดิม</li>
+          <li>กดปุ่ม <b>snips</b> เพื่อโหลดตัวอย่าง: <code>hello</code> / <code>fs</code> / <code>fetch</code> / <code>loop 5s</code> / <code>throw</code></li>
+          <li>เลือก <b>timeout</b> (2s / 5s / 10s / 15s — ค่าเริ่มต้น 5 วินาที)</li>
+          <li>กด <b>▶ run</b> หรือ <b>Ctrl+Enter</b> — กล่อง <b>output</b> จะแสดง stdout+stderr รวมกัน พร้อมป้ายสถานะ <code>OK</code> / <code>EXIT n</code> / <code>TIMEOUT</code> และเวลาที่ใช้ (ms)</li>
+          <li>ปุ่ม <b>clear</b> เช็ด output กลับเป็น <code>—</code></li>
+        </ol>
+
+        <div class="tip">💡 สถานะที่ดี: ป้ายเขียว <code>OK</code> = โค้ดจบด้วย exit 0 ภายในเวลา · ป้ายเหลือง <code>TIMEOUT</code> = ถูก kill เพราะเกินเวลา · ป้ายแดง <code>EXIT n</code> = มี exception ให้อ่านบรรทัดสีแดงใน output</div>
+
+        <h3>กติกาและข้อจำกัด (สำคัญ)</h3>
+        <ul>
+          <li><b>timeout 500ms–15s</b> (เลือกได้ในหน้า, ค่าเริ่ม 5000ms) — เกินกว่านั้น process ถูก kill อัตโนมัติ แล้วคืน <code>timed_out: true</code></li>
+          <li><b>โค้ดสูงสุด 200,000 ตัวอักษร</b> — เกินจะถูกปฏิเสธ (400)</li>
+          <li><b>output รวมสูงสุด ~400KB</b> — เกินจะถูกตัด (เช่น <code>while(true) console.log(x)</code> จะได้ output ถูกตัด + timeout)</li>
+          <li><b>ทุกครั้งเป็น temp file จริง</b> — เขียนลง <code>data/tmp/runjs_*.js</code> → spawn <code>node</code> → เสร็จ/timeout แล้ว <b>ลบไฟล์เสมอ</b></li>
+          <li><b>รันบนเซิร์ฟเวอร์</b> — process นี้มีสิทธิ์เท่ากับ service node อ่าน/เขียนไฟล์และยิง network ได้เท่าที่โค้ดสั่ง — <b>รันเฉพาะโค้ดที่ไว้ใจได้เท่านั้น</b></li>
+        </ul>
+        <div class="danger">🛑 ความปลอดภัย: endpoint นี้<i>ตั้งใจ</i>รัน arbitrary code — ป้องกันด้วยระบบ auth เดียวกับหน้าอื่น (LAN ฟรี / Internet ต้อง token) อย่าแชร์ URL โดยไม่มี token และอย่า paste โค้ดที่ไม่รู้ที่มาจาก Internet</div>
+
+        <h3>ตัวอย่าง snips แต่ละตัว</h3>
+      </div>
+      <div class="lang en">
+        <h3>What it is</h3>
+        <p>A page to <b>run JavaScript (Node.js) on the server</b> and see stdout instantly — handy for quick script tests, inspecting values, or checking logic without opening a terminal on the host.</p>
+
+        <h3>Step-by-step</h3>
+        <ol>
+          <li>Open <code>/runjs</code> (hub card <b>JS Runner</b>) or via <code>/airflow</code> → related.</li>
+          <li>Type code in the <b>code</b> box (sample code pre-filled). Your last code is kept in localStorage and restored next visit.</li>
+          <li>Click a <b>snips</b> chip to load an example: <code>hello</code> / <code>fs</code> / <code>fetch</code> / <code>loop 5s</code> / <code>throw</code>.</li>
+          <li>Pick a <b>timeout</b> (2 s / 5 s / 10 s / 15 s — default 5 s).</li>
+          <li>Press <b>▶ run</b> or <b>Ctrl+Enter</b> — the <b>output</b> box shows combined stdout+stderr with a status pill <code>OK</code> / <code>EXIT n</code> / <code>TIMEOUT</code> and elapsed ms.</li>
+          <li><b>clear</b> resets output to <code>—</code>.</li>
+        </ol>
+
+        <div class="tip">💡 Reading the pill: green <code>OK</code> = finished with exit 0 inside the time budget · yellow <code>TIMEOUT</code> = killed after the limit · red <code>EXIT n</code> = exception — read the red lines in output.</div>
+
+        <h3>Rules &amp; limits (important)</h3>
+        <ul>
+          <li><b>Timeout 500 ms–15 s</b> (chosen in the UI, default 5000 ms) — beyond that the process is killed automatically and <code>timed_out: true</code> is returned.</li>
+          <li><b>Code ≤ 200,000 characters</b> — longer input is rejected with 400.</li>
+          <li><b>Combined output ≤ ~400 KB</b> — output is truncated past that (e.g. a logging infinite loop gets cut + timed out).</li>
+          <li><b>Every run is a real temp file</b> — written to <code>data/tmp/runjs_*.js</code> → spawns <code>node</code> → the file is <b>always deleted</b> on finish or timeout.</li>
+          <li><b>It runs on the server</b> — the process has the same rights as the node service (file + network access exactly as your code requests) — <b>run only code you trust</b>.</li>
+        </ul>
+        <div class="danger">🛑 Security: this endpoint <i>intentionally</i> executes arbitrary code, guarded by the same auth as every other page (LAN free / Internet needs a token). Never share a tokenized URL publicly, and never paste code you did not write yourself.</div>
+
+        <h3>What each snip demonstrates</h3>
+      </div>
+
+      <table>
+        <thead><tr><th>snip</th><th><span class="lang inl th">สอนเรื่องอะไร</span><span class="lang inl en">What it demonstrates</span></th></tr></thead>
+        <tbody>
+          <tr><td class="f">hello</td><td><span class="lang th">hello world + ดู <code>process.version</code> / cwd + บวกลบเลข — smoke test ว่า runner ทำงาน</span><span class="lang en">hello world + <code>process.version</code> / cwd + arithmetic — a smoke test that the runner works</span></td></tr>
+          <tr><td class="f">fs</td><td><span class="lang th">อ่านไดเรกทอรีจริงด้วย <code>require('fs')</code> — แสดง 10 รายการแรกของ <code>pages/</code></span><span class="lang en">reads a real directory via <code>require('fs')</code> — lists the first 10 entries of <code>pages/</code></span></td></tr>
+          <tr><td class="f">fetch</td><td><span class="lang th">ยิง HTTP กลับเข้า portal ตัวเอง (<code>/api/whoisthis/status</code>) — ทดสอบ network จากฝั่งเซิร์ฟ</span><span class="lang en">calls back into the portal itself (<code>/api/whoisthis/status</code>) — proves server-side networking</span></td></tr>
+          <tr><td class="f">loop 5s</td><td><span class="lang th">loop ไม่จบ — ใช้ทดสอบกลไก timeout/kill (ได้ <code>TIMEOUT</code> ~ตามที่ตั้ง)</span><span class="lang en">an endless loop — exercises the timeout/kill path (you get <code>TIMEOUT</code> at your setting)</span></td></tr>
+          <tr><td class="f">throw</td><td><span class="lang th">โยน exception — ได้ <code>EXIT 1</code> + ข้อความ error สีแดงใน output</span><span class="lang en">throws — yields <code>EXIT 1</code> plus the red error text in output</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th"><h3>API</h3></div>
+      <div class="lang en"><h3>API</h3></div>
+<pre class="code">POST /api/run-js
+Content-Type: application/json
+{ "code": "console.log(1+1)", "timeout_ms": 5000 }   <span class="c">// timeout_ms optional · 500–15000</span>
+
+<span class="c"># 200 response</span>
+{ "ok": true, "exit": 0, "timed_out": false, "ms": 87, "out": "2\n" }
+
+<span class="c"># errors</span>
+400 { "error": "code required" }          <span class="c">// code ว่าง</span>
+400 { "error": "code too long (…)" }      <span class="c">// เกิน 200k</span>
+500 { "error": "…" }                      <span class="c">// spawn ล้มเหลว</span></pre>
+
+      <div class="lang th">
+        <h3>แก้ปัญหา</h3>
+        <ul>
+          <li><b>output ว่าง / <code>(no output)</code></b> — โค้ดไม่มี <code>console.log</code> → เพิ่ม logging หรือ <code>process.stdout.write</code></li>
+          <li><b>ป้าย <code>TIMEOUT</code></b> — โค้ดไม่จบในเวลา (loop/await ค้าง) → เพิ่ม timeout (สูงสุด 15s) หรือให้โค้ดจบเร็วขึ้น</li>
+          <li><b>ป้าย <code>EXIT 1</code> + แดง</b> — อ่านบรรทัดสุดท้ายของ output มี stack trace บอกบรรทัดที่ผิด</li>
+          <li><b><code>fetch</code> snip fail</b> — เซิร์ฟไม่ตอบ (server down) หรือยิงข้าม origin ผิด port → เช็คว่า port 80 รันอยู่</li>
+          <li><b>401 / 403 token</b> — เปิดจาก Internet ไม่ได้แนบ token → ต่อ <code>?token=…</code> หรือใช้จาก hub ที่มี token แล้ว</li>
+        </ul>
+      </div>
+      <div class="lang en">
+        <h3>Troubleshooting</h3>
+        <ul>
+          <li><b>Empty output / <code>(no output)</code></b> — code never logged anything → add <code>console.log</code> or <code>process.stdout.write</code>.</li>
+          <li><b>Pill <code>TIMEOUT</code></b> — code did not finish (loop/await stuck) → raise the timeout (max 15 s) or make the code finish sooner.</li>
+          <li><b>Pill <code>EXIT 1</code> + red text</b> — the last output lines contain the stack trace pointing at the failing line.</li>
+          <li><b><code>fetch</code> snip fails</b> — the server did not answer (down) or wrong port/origin → confirm port 80 is serving.</li>
+          <li><b>401 / 403 token</b> — opened from the Internet without a token → append <code>?token=…</code> or open via a tokenized hub link.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 4. CSV DEMO ============ -->
+  <div class="card" id="csv">
+    <h2><span class="num">4</span><span class="lang inl th">CSV demo — usa_names.csv ที่ <code>/apidb</code></span><span class="lang inl en">CSV demo — usa_names.csv in <code>/apidb</code></span><a class="anchor" href="#csv">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>คืออะไร · อยู่ตรงไหน</h3>
+        <p>เดโมข้อมูลตารางจริงบนหน้า <code>/apidb</code> (API db browser) — การ์ดชื่อ <b>csv demo · usa_names.csv</b> อยู่ใต้รายการตาราง db เลื่อนหานิดเดียวก็เห็น ข้อมูลตัวอย่างคือตารางชื่อคนอเมริกัน <code>state,gender,year,name,number</code> ขนาด <b>1,000 แถว</b> (21 KB) จากโปรเจกต์ย้ายระบบ Airflow</p>
+
+        <h3>วิธีใช้งานทีละขั้น</h3>
+        <ol>
+          <li>เปิด <code>/apidb</code> → เลื่อนลงมาที่การ์ด <b>csv demo · usa_names.csv</b></li>
+          <li>กด <b>load csv</b> — ดึงข้อมูลจาก <code>GET /api/data/usa-names</code> แล้วแสดงสถิติ 4 ช่อง: <b>rows</b> (1,000) · <b>states</b> · <b>years</b> · <b>names</b> (ค่าไม่ซ้ำ)</li>
+          <li><b>group by</b> — เปลี่ยนกลุ่มเป็น <code>name</code> / <code>state</code> / <code>year</code> ทั้ง 3 ตัวเลขนี้ <b>total</b> = ผลรวมคอลัมน์ <code>number</code> (จำนวนคน) และ <b>rows</b> = จำนวนบรรทัด CSV ในกลุ่มนั้น</li>
+          <li><b>gender filter</b> — กรองเฉพาะ <code>F</code> หรือ <code>M</code> หรือ <code>all</code></li>
+          <li>ดู <b>bar chart top 12</b> (แถบสีฟ้า/น้ำเงิน เรียงตาม total จากมากไปน้อย) + <b>ตารางกลุ่ม</b> (แสดง 60 แถวแรก) + <b>ตาราง raw</b> (40 แถวแรกของ CSV จริง)</li>
+          <li>กด <b>raw csv →</b> เปิดไฟล์ CSV เต็มในแท็บใหม่ ถ้าอยากได้ข้อมูลทั้งหมด</li>
+        </ol>
+
+        <div class="tip">💡 ตัวอย่างคำถามที่ตอบได้ทันที: "ชื่อไหนมีคนเยอะสุดรวมทุกรัฐ?" → group by name · "รัฐไหนออกลูกซ้ำปี 1910 มากสุด?" → group by state + ดู rows · "ปีไหนข้อมูลเยอะ?" → group by year</div>
+
+        <div class="note">ℹ️ การ์ด <b>database files</b> ด้านบนรีเฟรชรายการ db อัตโนมัติทุก 45 วินาที — ไม่เกี่ยวกับ csv demo (กด load เองเมื่อไหร่ก็ได้)</div>
+      </div>
+      <div class="lang en">
+        <h3>What it is · where</h3>
+        <p>A real table-data demo on the <code>/apidb</code> (API db browser) page — the card titled <b>csv demo · usa_names.csv</b> sits right under the database-files card. The sample data is a US baby-name table <code>state,gender,year,name,number</code> with <b>1,000 rows</b> (21 KB) taken from the Airflow migration project.</p>
+
+        <h3>Step-by-step</h3>
+        <ol>
+          <li>Open <code>/apidb</code> → scroll to the <b>csv demo · usa_names.csv</b> card.</li>
+          <li>Press <b>load csv</b> — data comes from <code>GET /api/data/usa-names</code>; four stats fill in: <b>rows</b> (1,000) · <b>states</b> · <b>years</b> · <b>names</b> (distinct values).</li>
+          <li><b>group by</b> — switch grouping between <code>name</code> / <code>state</code> / <code>year</code>. <b>total</b> is the sum of the <code>number</code> column (people count) and <b>rows</b> is how many CSV lines fall into that group.</li>
+          <li><b>gender filter</b> — restrict to <code>F</code> only, <code>M</code> only, or all.</li>
+          <li>Read the <b>top-12 bar chart</b> (blue bars sorted by total descending) plus the <b>groups table</b> (first 60 rows) and the <b>raw table</b> (first 40 actual CSV rows).</li>
+          <li>Click <b>raw csv →</b> to open the full CSV file in a new tab when you need everything.</li>
+        </ol>
+
+        <div class="tip">💡 Example questions you can answer instantly: "which name is most common overall?" → group by name · "which state has the most 1910 entries?" → group by state + look at rows · "which year has the most data?" → group by year.</div>
+
+        <div class="note">ℹ️ The <b>database files</b> card above auto-refreshes its db list every 45 seconds — unrelated to the CSV demo (you can load the CSV whenever you like).</div>
+      </div>
+
+      <div class="lang th"><h3>API</h3></div>
+      <div class="lang en"><h3>API</h3></div>
+<pre class="code">GET /api/data/usa-names     <span class="c">// fileAuth · returns text/csv (21,197 bytes)</span>
+GET /api/data/usa-names?token=YOUR_TOKEN   <span class="c">// from Internet</span></pre>
+
+      <div class="lang th"><h3>แก้ปัญหา</h3></div>
+      <div class="lang en"><h3>Troubleshooting</h3></div>
+      <table>
+        <thead><tr><th><span class="lang inl th">อาการ</span><span class="lang inl en">Symptom</span></th><th><span class="lang inl th">สาเหตุ</span><span class="lang inl en">Cause</span></th><th><span class="lang inl th">วิธีแก้</span><span class="lang inl en">Fix</span></th></tr></thead>
+        <tbody>
+          <tr><td><span class="lang th">ปุ่ม load ขึ้น <code>ERROR</code></span><span class="lang en">load shows <code>ERROR</code></span></td><td><span class="lang th">ไฟล์ต้นทางถูกย้าย/ลบ</span><span class="lang en">source file moved/deleted</span></td><td><span class="lang th">ตรวจ path <code>E:\github_extract\airflow_migration_project\data\usa_names.csv</code></span><span class="lang en">check path <code>E:\github_extract\airflow_migration_project\data\usa_names.csv</code></span></td></tr>
+          <tr><td><span class="lang th">สถิติเป็น 0</span><span class="lang en">stats show 0</span></td><td><span class="lang th">CSV เปลี่ยนหัวตาราง</span><span class="lang en">CSV header changed</span></td><td><span class="lang th">หัวตารางต้องเป็น <code>state,gender,year,name,number</code></span><span class="lang en">header must stay <code>state,gender,year,name,number</code></span></td></tr>
+          <tr><td><span class="lang th">401/403</span><span class="lang en">401/403</span></td><td><span class="lang th">เรียกจาก Internet ไม่มี token</span><span class="lang en">called from Internet without token</span></td><td><span class="lang th">เพิ่ม <code>?token=…</code></span><span class="lang en">append <code>?token=…</code></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ 5. MAINTAINER ============ -->
+  <div class="card" id="maintainer">
+    <h2><span class="num">5</span><span class="lang inl th">สำหรับผู้ดูแล — check / restart / verify</span><span class="lang inl en">For maintainers — check / restart / verify</span><a class="anchor" href="#maintainer">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>กฎการทำงานของสายนี้</h3>
+        <ul>
+          <li><b>ห้ามรัน restart + verify พร้อมกัน</b> — ใช้คำสั่งเดียวต่อครั้ง รอผลก่อน แล้วค่อยคำสั่งถัดไป</li>
+          <li>หลัง restart ต้องได้ <code>PID=… count=1 status=200</code> เท่านั้น ถ้า <code>count≠1</code> แสดงว่ามี instance ซ้ำ → restart อีกรอบ</li>
+          <li>รอ ~6 วินาทีหลัง restart แล้วค่อย verify (sequential — เช็คทีละตัว ห้าม parallel)</li>
+          <li>รายงานผลเป็น <b>ตาราง</b> เสมอ (check · ผล · รายละเอียด)</li>
+          <li><b>HTML แก้ได้เลยไม่ต้อง restart</b> — หน้าถูกเสิร์ฟด้วย <code>sendFile</code> อ่านไฟล์ทุกครั้งที่เรียก · แต่ถ้าแก้ <code>server.cjs</code> → <b>ต้อง restart</b></li>
+        </ul>
+
+        <h3>คำสั่งมาตรฐาน</h3>
+      </div>
+      <div class="lang en">
+        <h3>Operating rules for this project</h3>
+        <ul>
+          <li><b>Never run restart + verify together</b> — one command at a time; wait for its result before the next.</li>
+          <li>After restart you must see <code>PID=… count=1 status=200</code>; <code>count≠1</code> means duplicate instances → restart again.</li>
+          <li>Wait ~6 s after restart, then verify sequentially (one check at a time — no parallel runs).</li>
+          <li>Always report results as a <b>table</b> (check · result · detail).</li>
+          <li><b>HTML edits need no restart</b> — pages are served with <code>sendFile</code> (re-read per request) · but editing <code>server.cjs</code> <b>requires a restart</b>.</li>
+        </ul>
+
+        <h3>Standard commands</h3>
+      </div>
+
+<pre class="code"><span class="c"># 1) syntax check (after every server.cjs edit)</span>
+node --check chocolate_server/server.cjs
+
+<span class="c"># 2) inline &lt;script&gt; syntax of edited pages</span>
+node data/check_pages_js.js pages/airflow.html pages/runjs.html pages/guide.html pages/apidb.html pages/hub.html pages/index.html pages/ops.html pages/console.html pages/mail.html
+
+<span class="c"># 3) restart (server.cjs only) — expect: PID=… count=1 status=200</span>
+powershell -ExecutionPolicy Bypass -File data\restart_server.ps1
+
+<span class="c"># 4) wait ~6s, then verify one by one (sequential — never parallel)</span>
+node data/verify_new_tools.js    <span class="c">// 17 checks · airflow + runjs + csv + pages + regression</span>
+node data/final_check.js         <span class="c">// 9 checks · full portal regression (run on port 80)</span>
+node data/verify_mail_flow.js    <span class="c">// 30 checks · mail regression</span>
+node data/verify_mail_gw.js      <span class="c">// 24 checks · outbound relay to Gmail</span>
+
+<span class="c"># 5) local SMTP tunnel (Python only, run from tunnel/)</span>
+C:\Python314\python.exe tunnel\ctl.py stop   <span class="c">// then start (one call)</span>
+C:\Python314\python.exe tunnel\ctl.py start  <span class="c">// then test (separate call)</span>
+C:\Python314\python.exe tunnel\ctl.py test   <span class="c">// expect: TUNNEL_SMTP_ALL_OK 3/3</span></pre>
+
+      <div class="lang th"><h3>ไฟล์ที่เกี่ยวข้องกับ 3 เครื่องมือใหม่</h3></div>
+      <div class="lang en"><h3>Files behind the 3 new tools</h3></div>
+      <table>
+        <thead><tr><th><span class="lang inl th">ไฟล์</span><span class="lang inl en">File</span></th><th><span class="lang inl th">หน้าที่</span><span class="lang inl en">Role</span></th></tr></thead>
+        <tbody>
+          <tr><td class="f">chocolate_server/server.cjs</td><td><span class="lang th">endpoints ทั้งหมด อยู่ในบล็อก <code>// ---- Airflow toolkit …</code> (~บรรทัด 10977) ก่อนเรียก <code>seedDb()</code> (~บรรทัด 11196)</span><span class="lang en">all endpoints live in the <code>// ---- Airflow toolkit …</code> block (~line 10977), with <code>seedDb()</code> called at ~line 11196</span></td></tr>
+          <tr><td class="f">pages/airflow.html</td><td><span class="lang th">Airflow Toolkit UI</span><span class="lang en">Airflow Toolkit UI</span></td></tr>
+          <tr><td class="f">pages/runjs.html</td><td><span class="lang th">JS Runner UI</span><span class="lang en">JS Runner UI</span></td></tr>
+          <tr><td class="f">pages/guide.html</td><td><span class="lang th">หน้านี้ (คู่มือ TH/EN)</span><span class="lang en">this page (TH/EN guide)</span></td></tr>
+          <tr><td class="f">pages/apidb.html</td><td><span class="lang th">card csv demo + JS parse/chart</span><span class="lang en">csv demo card + parse/chart JS</span></td></tr>
+          <tr><td class="f">pages/hub.html</td><td><span class="lang th">การ์ดลิงก์ Airflow Toolkit / JS Runner / Guide</span><span class="lang en">hub cards for Airflow Toolkit / JS Runner / Guide</span></td></tr>
+          <tr><td class="f">data/verify_new_tools.js</td><td><span class="lang th">สคริปต์ verify 17 ข้อ</span><span class="lang en">17-check verification script</span></td></tr>
+          <tr><td class="f">data/check_pages_js.js</td><td><span class="lang th">เช็ค syntax ของ inline script ใน HTML</span><span class="lang en">inline-script syntax checker for HTML pages</span></td></tr>
+          <tr><td class="f">data/restart_server.ps1</td><td><span class="lang th">kill + start + รอ status 200 + กัน instance ซ้ำ</span><span class="lang en">kill + start + wait for 200 + de-dup instances</span></td></tr>
+          <tr><td class="f">E:\airflow_venv\…</td><td><span class="lang th">Airflow 3.3.1 (airflow.exe / python.exe)</span><span class="lang en">Airflow 3.3.1 (airflow.exe / python.exe)</span></td></tr>
+          <tr><td class="f">E:\github_extract\…</td><td><span class="lang th">scanner · check_dagbag.py · usa_names.csv</span><span class="lang en">scanner · check_dagbag.py · usa_names.csv</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <div class="warn">⚠️ ถ้า airflow endpoint เคยคืน error — เช็ค 3 อย่างนี้ก่อน: (1) <code>E:\airflow_venv\Scripts\python.exe</code> ยังอยู่ (2) <code>E:\github_extract\check_dagbag.py</code> ยังอยู่ (3) ไม่มีคำสั่ง airflow ค้างอยู่ (409) — ถ้า venv หายให้รัน <code>E:\github_extract\setup_airflow_venv.ps1</code> (รองรับ <code>-Clean</code>) ซึ่งติดตั้ง + patch + verify ให้ครบในสคริปต์เดียว</div>
+      </div>
+      <div class="lang en">
+        <div class="warn">⚠️ If the airflow endpoint ever errors, check in this order: (1) <code>E:\airflow_venv\Scripts\python.exe</code> still exists, (2) <code>E:\github_extract\check_dagbag.py</code> still exists, (3) no airflow command is already running (409). If the venv is gone, run <code>E:\github_extract\setup_airflow_venv.ps1</code> (supports <code>-Clean</code>) — it installs + patches + verifies everything in one script.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 6. OPENCODE GATEWAY + STACK ============ -->
+  <div class="card" id="gateway">
+    <h2><span class="num">6</span><span class="lang inl th">opencode gateway และ stack รวม</span><span class="lang inl en">opencode gateway and stack dashboard</span><a class="anchor" href="#gateway">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>หน้าที่เพิ่มเข้ามา</h3>
+        <ul>
+          <li><code>/opencode</code> — dashboard ของ AI gateway: การ์ด session ปักหมุด (<code>:whatisTHis-V.infinity</code>) พร้อม todo/transcript/rename/abort · การ์ด <b>Tools</b> 12 ช่อง · health probe อัตโนมัติทุก 60 วินาที</li>
+          <li><code>/opencode/chat</code> — หน้าแชทต่อ session โดยตรง (session ปักหมุดถูกเลือกให้ตั้งแต่เปิด)</li>
+          <li><code>/stack</code> — ศูนย์รวม 7 แท็บ: GS / MS / PS1 / search 8 ช่อง / network + service grid / projects 31 รายการ / links</li>
+        </ul>
+
+        <h3>ข้อควรรู้ (สำคัญ)</h3>
+        <ul>
+          <li>gateway รันที่พอร์ต <b>4096</b> ห้าม kill (PID ถูก track ไว้) — server ทำ proxy <code>/opencode-api</code> ให้และอนุญาตเฉพาะ 11 route ใน allowlist (บล็อก config/global, file, todo write)</li>
+          <li>session ปักหมุดสร้างจากโฟลเดอร์ <code>C:\Windows\System32</code> จึงไม่โชว์ใน <code>GET /session?directory=project</code> → หน้า <code>/opencode</code> รวม list ให้เองฝั่ง client</li>
+          <li>โมเดลถูกบังคับเป็น <code>opencode/mimo-v2.6-flash-free</code> และ inject <code>directory</code> ของโปรเจกต์เข้าไปทุกคำสั่ง</li>
+          <li>ปุ่มสีแดง เช่น abort ใช้ได้จริง — ถ้าเทิร์นค้างให้กดเพื่อยุติ (ทุก session มีคิว permission/question แยกต่างหาก ถ้ามีขึ้นต้องไปอนุมัติ)</li>
+        </ul>
+      </div>
+
+      <div class="lang en">
+        <h3>What was added</h3>
+        <ul>
+          <li><code>/opencode</code> — AI gateway dashboard: pinned-session card (<code>:whatisTHis-V.infinity</code>) with todo/transcript/rename/abort · 12-slot <b>Tools</b> card · auto health probe every 60 s</li>
+          <li><code>/opencode/chat</code> — chat page bound to one session (the pinned session is pre-selected on open)</li>
+          <li><code>/stack</code> — single view with 7 tabs: GS / MS / PS1 / 8-channel search / network + service grid / 31 projects / links</li>
+        </ul>
+
+        <h3>Good to know (important)</h3>
+        <ul>
+          <li>The gateway runs on port <b>4096</b> and must not be killed (PID is tracked) — the server proxies <code>/opencode-api</code> and only allows the 11 routes in the allowlist (config/global, file and todo writes are blocked)</li>
+          <li>The pinned session was created under <code>C:\Windows\System32</code> so it never appears in <code>GET /session?directory=project</code> → <code>/opencode</code> merges it client-side</li>
+          <li>The model is forced to <code>opencode/mimo-v2.6-flash-free</code> and the project <code>directory</code> is injected into every call</li>
+          <li>Red buttons such as abort are real — press one if a turn hangs (permission/question queues are separate; approve there when they appear)</li>
+        </ul>
+      </div>
+
+      <div class="lang th"><h3>ไฟล์ที่เกี่ยวข้อง</h3></div>
+      <div class="lang en"><h3>Files behind these pages</h3></div>
+      <table>
+        <thead><tr><th><span class="lang inl th">ไฟล์</span><span class="lang inl en">File</span></th><th><span class="lang inl th">หน้าที่</span><span class="lang inl en">Role</span></th></tr></thead>
+        <tbody>
+          <tr><td class="f">pages/opencode.html</td><td><span class="lang th">gateway dashboard + pinned session + Tools</span><span class="lang en">gateway dashboard + pinned session + Tools</span></td></tr>
+          <tr><td class="f">pages/opencode_chat.html</td><td><span class="lang th">หน้าแชทต่อ session (default = session ปักหมุด)</span><span class="lang en">per-session chat (default = pinned session)</span></td></tr>
+          <tr><td class="f">pages/stack.html</td><td><span class="lang th">stack dashboard 7 แท็บ</span><span class="lang en">7-tab stack dashboard</span></td></tr>
+          <tr><td class="f">chocolate_server/server.cjs</td><td><span class="lang th">proxy <code>/opencode-api</code> + <code>OPENCODE_RULES</code> + <code>ensureOpenCode()</code> (~บรรทัด 3802) และ <code>/stack</code> + <code>GET /stack/projects</code></span><span class="lang en"><code>/opencode-api</code> proxy + <code>OPENCODE_RULES</code> + <code>ensureOpenCode()</code> (~line 3802), plus <code>/stack</code> + <code>GET /stack/projects</code></span></td></tr>
+          <tr><td class="f">data/verify_opencode.js</td><td><span class="lang th">สคริปต์ verify 34 ข้อ (gateway + page + rules)</span><span class="lang en">34-check verification script (gateway + page + rules)</span></td></tr>
+          <tr><td class="f">data/verify_stack.js</td><td><span class="lang th">สคริปต์ verify 32 ข้อของ /stack</span><span class="lang en">32-check verification script for /stack</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <div class="warn">⚠️ ถ้าหน้า /opencode ขึ้น disconnected — เช็คก่อนว่า gateway พอร์ต 4096 ยังรันอยู่ (หน้าจะ retry เองทุก 60 วินาที) · ถ้า session ปักหมุดหายจากลิสต์ ให้กด reload บนการ์ด (merge ฝั่ง client ไม่กระทบฐานข้อมูล)</div>
+      </div>
+      <div class="lang en">
+        <div class="warn">⚠️ If /opencode shows disconnected — first check the gateway on port 4096 is still running (the page retries every 60 s) · if the pinned session is missing from the list, hit reload on its card (client-side merge, no database impact)</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ 7. ENDPOINTS ============ -->
+  <div class="card" id="endpoints">
+    <h2><span class="num">7</span><span class="lang inl th">ตาราง endpoint สรุป</span><span class="lang inl en">Endpoint summary</span><a class="anchor" href="#endpoints">#</a></h2>
+    <div class="body" style="padding:0;overflow:auto">
+      <table style="margin:0">
+        <thead><tr>
+          <th>method</th><th>path</th><th>auth</th>
+          <th><span class="lang inl th">หน้าที่</span><span class="lang inl en">Purpose</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="f">GET</td><td class="f">/hub</td><td>fileAuth</td><td><span class="lang th">ศูนย์รวมลิงก์ทุกหน้า + จัดการ token</span><span class="lang en">Link hub for every page + token management</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/airflow</td><td>fileAuth</td><td><span class="lang th">Airflow Toolkit UI (หน้า 2 ของคู่มือ)</span><span class="lang en">Airflow Toolkit UI (guide section 2)</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/runjs · /run-js</td><td>fileAuth</td><td><span class="lang th">JS Runner UI (หน้า 3)</span><span class="lang en">JS Runner UI (section 3)</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/guide</td><td>fileAuth</td><td><span class="lang th">หน้านี้ — คู่มือ TH/EN</span><span class="lang en">this page — TH/EN guide</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/apidb</td><td>fileAuth</td><td><span class="lang th">db browser + CSV demo (หน้า 4)</span><span class="lang en">db browser + CSV demo (section 4)</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/opencode</td><td>fileAuth</td><td><span class="lang th">AI gateway dashboard — session ปักหมุด + Tools (หน้า 6)</span><span class="lang en">AI gateway dashboard — pinned session + Tools (section 6)</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/opencode/chat</td><td>fileAuth</td><td><span class="lang th">หน้าแชทต่อ session เดียว (หน้า 6)</span><span class="lang en">single-session chat (section 6)</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/stack</td><td>fileAuth</td><td><span class="lang th">stack dashboard 7 แท็บ (หน้า 6)</span><span class="lang en">7-tab stack dashboard (section 6)</span></td></tr>
+          <tr><td class="f">ANY</td><td class="f">/opencode-api/*</td><td>fileAuth + rules</td><td><span class="lang th">proxy ไป gateway 4096 · ผ่านเฉพาะ 11 route ใน allowlist</span><span class="lang en">proxy to gateway 4096 · only the 11 allowlisted routes pass</span></td></tr>
+          <tr><td class="f">POST</td><td class="f">/api/airflow/run</td><td>fileAuth</td><td><span class="lang th">version | scan | dagbag → JSON (ดูกติกาในหน้า 2)</span><span class="lang en">version | scan | dagbag → JSON (see section 2)</span></td></tr>
+          <tr><td class="f">POST</td><td class="f">/api/run-js</td><td>fileAuth</td><td><span class="lang th">รันโค้ด node ชั่วคราว → {exit, out, ms} (หน้า 3)</span><span class="lang en">run temp node code → {exit, out, ms} (section 3)</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/api/data/usa-names</td><td>fileAuth</td><td><span class="lang th">ส่ง CSV ตัวอย่าง 1,000 แถว (หน้า 4)</span><span class="lang en">serve sample CSV, 1,000 rows (section 4)</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/ops</td><td>fileAuth</td><td><span class="lang th">Ops dashboard 6 แท็บ — servers · gs · run ps/js · ms · skills · mail (หน้า 8)</span><span class="lang en">Ops dashboard, 6 tabs — servers · gs · run ps/js · ms · skills · mail (section 8)</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/console</td><td>fileAuth</td><td><span class="lang th">Console 8 แท็บ (หน้า 8)</span><span class="lang en">8-tab console (section 8)</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/system · /tools</td><td>fileAuth</td><td><span class="lang th">dashboard สุขภาพ · skills · inventory · ports · scan (หน้า 8)</span><span class="lang en">health · skills · inventory · ports · scan dashboards (section 8)</span></td></tr>
+          <tr><td class="f">GET</td><td class="f">/mail</td><td>fileAuth</td><td><span class="lang th">หน้าเมล — inbox · outbox · local accounts · gateway status</span><span class="lang en">mail page — inbox · outbox · local accounts · gateway status</span></td></tr>
+          <tr><td colspan="4" style="color:var(--dim);font-size:11px">
+            <span class="lang th">fileAuth = LAN ฟรี · Internet ต้อง token (header <code>x-web-token</code> / <code>?token=</code> / cookie <code>sara_web_token</code>) — หน้าอื่น ๆ ของ portal ทั้ง mail/tools/dev/gs/files ฯลฯ ใช้ระบบเดียวกัน</span>
+            <span class="lang en">fileAuth = free on LAN · token required from Internet (<code>x-web-token</code> header / <code>?token=</code> / <code>sara_web_token</code> cookie) — every other portal page (mail/tools/dev/gs/files …) uses the same system</span>
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="foot">
+      <span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · portal SARA · หน้าใหม่: <a href="/ops" style="color:var(--cyan)">/ops</a> · <a href="/console" style="color:var(--cyan)">/console</a> · <a href="/airflow" style="color:var(--cyan)">/airflow</a> · <a href="/runjs" style="color:var(--cyan)">/runjs</a> · <a href="/guide" style="color:var(--cyan)">/guide</a> · <a href="/opencode" style="color:var(--cyan)">/opencode</a> · <a href="/stack" style="color:var(--cyan)">/stack</a> — ดูทั้งหมดที่ <a href="/hub" style="color:var(--cyan)">/hub</a></span>
+      <span class="lang en">Guide version 2026-09-26 · SARA portal · new pages: <a href="/ops" style="color:var(--cyan)">/ops</a> · <a href="/console" style="color:var(--cyan)">/console</a> · <a href="/airflow" style="color:var(--cyan)">/airflow</a> · <a href="/runjs" style="color:var(--cyan)">/runjs</a> · <a href="/guide" style="color:var(--cyan)">/guide</a> · <a href="/opencode" style="color:var(--cyan)">/opencode</a> · <a href="/stack" style="color:var(--cyan)">/stack</a> — everything at <a href="/hub" style="color:var(--cyan)">/hub</a></span>
+    </div>
+  </div>
+
+  <!-- ============ 8. OPS DASHBOARDS ============ -->
+  <div class="card" id="dashboards">
+    <h2><span class="num">8</span><span class="lang inl th">Ops dashboards — /ops /console /system /tools</span><span class="lang inl en">Ops dashboards — /ops /console /system /tools</span><a class="anchor" href="#dashboards">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>ภาพรวม</h3>
+        <p>หน้า <code>/ops</code> คือ <b>ศูนย์กลางตรวจสอบและสั่งงานเซิร์ฟเวอร์</b> ทั้ง 4 ตัวของโปรเจกต์นี้ เปิดจาก hub แท็บ <b>Status &amp; dashboards</b> ได้ทันที</p>
+        <table>
+          <thead><tr><th>แท็บ</th><th>ทำอะไรได้</th></tr></thead>
+          <tbody>
+            <tr><td class="f">Servers</td><td>list เซิร์ฟเวอร์ + ปุ่ม restart (kill + start + รอ status 200)</td></tr>
+            <tr><td class="f">GS</td><td><code>/gs/status</code> และรันคำสั่ง GS (<code>/gs/run</code>)</td></tr>
+            <tr><td class="f">Run PS1 / JS</td><td><code>/api/run-ps</code> · <code>/api/run-js</code> — รันสคริปต์จากหน้าเว็บ</td></tr>
+            <tr><td class="f">MS</td><td><code>/mode-chat-api/api/status</code> · logs · start / stop</td></tr>
+            <tr><td class="f">Skills</td><td><code>/api/skills</code> — ดู/จัดการ skill ที่โหลด</td></tr>
+            <tr><td class="f">Mail gateway</td><td><code>/mail/api/gw/status</code> — outbound/inbound ของเซิร์ฟเมล</td></tr>
+          </tbody>
+        </table>
+
+        <h3>หน้า dashboard อื่นที่ควรรู้</h3>
+        <ul>
+          <li><code>/console</code> — 8 แท็บ: gs · ps1 · ms · chocolate · skills · drive F: · log stream</li>
+          <li><code>/system</code> — health · skills · inventory · activity</li>
+          <li><code>/tools</code> — health · ports · security scan · logs</li>
+        </ul>
+        <div class="tip">💡 ทุกหน้าข้างต้นใช้ <code>fileAuth</code> — LAN ฟรี, จากอินเทอร์เน็ตต้องใช้ token เหมือนหน้าอื่น</div>
+      </div>
+
+      <div class="lang en">
+        <h3>Overview</h3>
+        <p>The <code>/ops</code> page is the <b>central status and control hub</b> for all four servers of this project — reachable from the <b>Status &amp; dashboards</b> group in /hub.</p>
+        <table>
+          <thead><tr><th>Tab</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td class="f">Servers</td><td>server list + restart button (kill + start + wait for status 200)</td></tr>
+            <tr><td class="f">GS</td><td><code>/gs/status</code> plus running GS commands (<code>/gs/run</code>)</td></tr>
+            <tr><td class="f">Run PS1 / JS</td><td><code>/api/run-ps</code> · <code>/api/run-js</code> — run scripts from the browser</td></tr>
+            <tr><td class="f">MS</td><td><code>/mode-chat-api/api/status</code> · logs · start / stop</td></tr>
+            <tr><td class="f">Skills</td><td><code>/api/skills</code> — view and manage loaded skills</td></tr>
+            <tr><td class="f">Mail gateway</td><td><code>/mail/api/gw/status</code> — inbound/outbound state of the mail server</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Other dashboards worth knowing</h3>
+        <ul>
+          <li><code>/console</code> — 8 tabs: gs · ps1 · ms · chocolate · skills · drive F: · log stream</li>
+          <li><code>/system</code> — health · skills · inventory · activity</li>
+          <li><code>/tools</code> — health · ports · security scan · logs</li>
+        </ul>
+        <div class="tip">💡 All of the above use <code>fileAuth</code> — free on LAN, token required from the Internet, same as every other page.</div>
+      </div>
+
+      <div class="lang th"><h3>ไฟล์ที่เกี่ยวข้อง</h3></div>
+      <div class="lang en"><h3>Files behind these pages</h3></div>
+      <table>
+        <thead><tr><th><span class="lang inl th">ไฟล์</span><span class="lang inl en">File</span></th><th><span class="lang inl th">หน้าที่</span><span class="lang inl en">Role</span></th></tr></thead>
+        <tbody>
+          <tr><td class="f">pages/ops.html</td><td><span class="lang th">หน้า /ops · 6 แท็บ</span><span class="lang en">the /ops page · 6 tabs</span></td></tr>
+          <tr><td class="f">pages/console.html</td><td><span class="lang th">หน้า /console · 8 แท็บ</span><span class="lang en">the /console page · 8 tabs</span></td></tr>
+          <tr><td class="f">chocolate_server/server.cjs</td><td><span class="lang th">route <code>GET /ops</code> + <code>GET /console</code> + <code>GET /system</code> และ endpoint ที่หน้าเรียก (<code>/api/servers</code> · <code>/gs/*</code> · <code>/api/run-ps</code> · <code>/api/run-js</code> · <code>/api/skills</code>)</span><span class="lang en">routes <code>GET /ops</code> + <code>GET /console</code> + <code>GET /system</code> and the endpoints those pages call (<code>/api/servers</code> · <code>/gs/*</code> · <code>/api/run-ps</code> · <code>/api/run-js</code> · <code>/api/skills</code>)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+<div id="toasts"></div>
+
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const LANG_KEY = 'guideLang';
+const LABELS = { th: 'ภาษาไทย', en: 'English', both: 'TH + EN' };
+
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) { localStorage.setItem('saraWebToken', q); localStorage.setItem('hubToken', q); localStorage.setItem('guideToken', q); }
+})();
+
+function setLang(l){
+  if (!LABELS[l]) l = 'th';
+  document.body.setAttribute('data-lang', l);
+  localStorage.setItem(LANG_KEY, l);
+  document.documentElement.lang = (l === 'en' ? 'en' : 'th');
+  $('langLabel').textContent = LABELS[l];
+  $('btnTH').classList.toggle('active', l === 'th');
+  $('btnEN').classList.toggle('active', l === 'en');
+  $('btnBOTH').classList.toggle('active', l === 'both');
+}
+setLang(localStorage.getItem(LANG_KEY) || 'th');
+
+document.addEventListener('keydown', (e) => {
+  if (e.altKey && (e.key === 't' || e.key === 'T')) { e.preventDefault(); setLang('th'); }
+  if (e.altKey && (e.key === 'e' || e.key === 'E')) { e.preventDefault(); setLang('en'); }
+  if (e.altKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); setLang('both'); }
+});
+</script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-09-28T20:38:22.717Z  |  warped 2026-09-28T20:38:23.189Z (+00:00:00.380)  |  5.0x  |  saved 0.380s  |  real 00:00:00.095  |  modelled 00:00:00.475  |  Bot-Joy: bootable ISO, autorun, studio tab, payload and stamp coverage -->
+
+<!-- time: real 2026-09-28T20:38:44.017Z  |  warped 2026-09-28T20:38:44.457Z (+00:00:00.336)  |  5.0x  |  saved 0.336s  |  real 00:00:00.084  |  modelled 00:00:00.420  |  Bot-Joy release: bootable ISO, autorun, studio, memory, registry, warp 5x -->
+
+<!-- time: real 2026-09-28T21:00:44.150Z  |  warped 2026-09-28T21:00:44.730Z (+00:00:00.452)  |  5.0x  |  saved 0.452s  |  real 00:00:00.113  |  modelled 00:00:00.565  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:24:11.971Z  |  warped 2026-09-28T21:24:12.559Z (+00:00:00.480)  |  5.0x  |  saved 0.480s  |  real 00:00:00.120  |  modelled 00:00:00.600  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:24:49.967Z  |  warped 2026-09-28T21:24:50.443Z (+00:00:00.364)  |  5.0x  |  saved 0.364s  |  real 00:00:00.091  |  modelled 00:00:00.455  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:35:59.776Z  |  warped 2026-09-28T21:36:00.276Z (+00:00:00.368)  |  5.0x  |  saved 0.368s  |  real 00:00:00.092  |  modelled 00:00:00.460  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:45:38.319Z  |  warped 2026-09-28T21:45:38.967Z (+00:00:00.500)  |  5.0x  |  saved 0.500s  |  real 00:00:00.125  |  modelled 00:00:00.625  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:46:23.911Z  |  warped 2026-09-28T21:46:24.359Z (+00:00:00.340)  |  5.0x  |  saved 0.340s  |  real 00:00:00.085  |  modelled 00:00:00.425  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:46:33.417Z  |  warped 2026-09-28T21:46:33.880Z (+00:00:00.360)  |  5.0x  |  saved 0.360s  |  real 00:00:00.090  |  modelled 00:00:00.450  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T21:48:28.768Z  |  warped 2026-09-28T21:48:29.212Z (+00:00:00.336)  |  5.0x  |  saved 0.336s  |  real 00:00:00.084  |  modelled 00:00:00.420  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-28T22:29:55.218Z  |  warped 2026-09-28T22:29:55.654Z (+00:00:00.436)  |  5.0x  |  saved 0.436s  |  real 00:00:00.109  |  modelled 00:00:00.545  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T06:07:49.782Z  |  warped 2026-09-29T06:07:50.298Z (+00:00:00.516)  |  5.0x  |  saved 0.516s  |  real 00:00:00.129  |  modelled 00:00:00.645  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T06:11:50.797Z  |  warped 2026-09-29T06:11:51.153Z (+00:00:00.356)  |  5.0x  |  saved 0.356s  |  real 00:00:00.089  |  modelled 00:00:00.445  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T11:28:26.899Z  |  warped 2026-09-29T11:28:27.555Z (+00:00:00.516)  |  5.0x  |  saved 0.516s  |  real 00:00:00.129  |  modelled 00:00:00.645  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T11:41:24.772Z  |  warped 2026-09-29T11:41:25.212Z (+00:00:00.332)  |  5.0x  |  saved 0.332s  |  real 00:00:00.083  |  modelled 00:00:00.415  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T12:47:21.479Z  |  warped 2026-09-29T12:47:21.911Z (+00:00:00.328)  |  5.0x  |  saved 0.328s  |  real 00:00:00.082  |  modelled 00:00:00.410  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T12:50:48.291Z  |  warped 2026-09-29T12:50:48.723Z (+00:00:00.328)  |  5.0x  |  saved 0.328s  |  real 00:00:00.082  |  modelled 00:00:00.410  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-29T12:52:45.426Z  |  warped 2026-09-29T12:52:45.846Z (+00:00:00.308)  |  5.0x  |  saved 0.308s  |  real 00:00:00.077  |  modelled 00:00:00.385  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:33:18.259Z  |  warped 2026-09-30T08:33:18.735Z (+00:00:00.364)  |  5.0x  |  saved 0.364s  |  real 00:00:00.091  |  modelled 00:00:00.455  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:34:07.775Z  |  warped 2026-09-30T08:34:08.211Z (+00:00:00.324)  |  5.0x  |  saved 0.324s  |  real 00:00:00.081  |  modelled 00:00:00.405  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:34:17.021Z  |  warped 2026-09-30T08:34:17.525Z (+00:00:00.388)  |  5.0x  |  saved 0.388s  |  real 00:00:00.097  |  modelled 00:00:00.485  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:35:07.243Z  |  warped 2026-09-30T08:35:07.731Z (+00:00:00.376)  |  5.0x  |  saved 0.376s  |  real 00:00:00.094  |  modelled 00:00:00.470  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T08:37:43.306Z  |  warped 2026-09-30T08:37:43.926Z (+00:00:00.488)  |  5.0x  |  saved 0.488s  |  real 00:00:00.122  |  modelled 00:00:00.610  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:23:04.183Z  |  warped 2026-09-30T17:23:04.975Z (+00:00:00.584)  |  5.0x  |  saved 0.584s  |  real 00:00:00.146  |  modelled 00:00:00.730  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:24:57.046Z  |  warped 2026-09-30T17:24:57.558Z (+00:00:00.344)  |  5.0x  |  saved 0.344s  |  real 00:00:00.086  |  modelled 00:00:00.430  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:25:11.184Z  |  warped 2026-09-30T17:25:11.744Z (+00:00:00.368)  |  5.0x  |  saved 0.368s  |  real 00:00:00.092  |  modelled 00:00:00.460  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:26:57.771Z  |  warped 2026-09-30T17:26:58.247Z (+00:00:00.348)  |  5.0x  |  saved 0.348s  |  real 00:00:00.087  |  modelled 00:00:00.435  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-09-30T17:31:47.565Z  |  warped 2026-09-30T17:31:48.301Z (+00:00:00.564)  |  5.0x  |  saved 0.564s  |  real 00:00:00.141  |  modelled 00:00:00.705  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T15:43:43.393Z  |  warped 2026-10-05T15:43:44.601Z (+00:00:01.024)  |  5.0x  |  saved 1.024s  |  real 00:00:00.256  |  modelled 00:00:01.280  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T15:44:35.271Z  |  warped 2026-10-05T15:44:36.067Z (+00:00:00.600)  |  5.0x  |  saved 0.600s  |  real 00:00:00.150  |  modelled 00:00:00.750  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T16:08:00.271Z  |  warped 2026-10-05T16:08:01.583Z (+00:00:00.940)  |  5.0x  |  saved 0.940s  |  real 00:00:00.235  |  modelled 00:00:01.175  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-05T17:55:25.492Z  |  warped 2026-10-05T17:55:26.316Z (+00:00:00.680)  |  5.0x  |  saved 0.680s  |  real 00:00:00.170  |  modelled 00:00:00.850  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:02:53.817Z  |  warped 2026-10-07T09:02:54.228Z (+00:00:00.330)  |  5.0x  |  saved 0.330s  |  real 00:00:00.165  |  modelled 00:00:00.495  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:03:29.355Z  |  warped 2026-10-07T09:03:29.681Z (+00:00:00.253)  |  5.0x  |  saved 0.253s  |  real 00:00:00.127  |  modelled 00:00:00.380  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:22:24.711Z  |  warped 2026-10-07T09:22:25.082Z (+00:00:00.299)  |  5.0x  |  saved 0.299s  |  real 00:00:00.150  |  modelled 00:00:00.449  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:23:03.614Z  |  warped 2026-10-07T09:23:03.969Z (+00:00:00.261)  |  5.0x  |  saved 0.261s  |  real 00:00:00.130  |  modelled 00:00:00.391  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:43:49.667Z  |  warped 2026-10-07T09:43:50.067Z (+00:00:00.317)  |  5.0x  |  saved 0.317s  |  real 00:00:00.159  |  modelled 00:00:00.476  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T09:49:16.272Z  |  warped 2026-10-07T09:49:16.639Z (+00:00:00.291)  |  5.0x  |  saved 0.291s  |  real 00:00:00.146  |  modelled 00:00:00.437  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-10-07T10:36:26.106Z  |  warped 2026-10-07T10:36:26.476Z (+00:00:00.282)  |  5.0x  |  saved 0.282s  |  real 00:00:00.141  |  modelled 00:00:00.423  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

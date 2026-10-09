@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARA hub</title>
+<style>
+:root{
+  --bg:#14161c;--panel:#1e222c;--side:#101219;--accent:#0e639c;--accent2:#4dc3ff;
+  --text:#d4d8e0;--dim:#8b90a0;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;
+  --border:#2b3040;--purple:#9b7bff;--pink:#ff3d8a;--cyan:#4dc3ff;--lime:#a8d84f;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI','Kanit',Tahoma,Consolas,monospace;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 500px at 12% -8%,rgba(77,195,255,.10),transparent 60%),
+             radial-gradient(760px 460px at 92% 4%,rgba(155,123,255,.10),transparent 62%),
+             radial-gradient(700px 700px at 50% 108%,rgba(78,201,176,.06),transparent 60%)}
+a{color:inherit}
+
+.viewTabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px;
+background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:11px;padding:6px}
+.viewTabs .vt{font:inherit;font-size:12.5px;padding:7px 13px;border-radius:8px;cursor:pointer;
+background:transparent;color:var(--dim);border:1px solid transparent;transition:.15s}
+.viewTabs .vt:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.viewTabs .vt.on{color:#fff;background:linear-gradient(180deg,var(--accent),#0b4d7a);border-color:rgba(255,255,255,.14)}
+.viewTabs .sp{flex:1}
+.viewTabs .vthint{font-size:10.5px;color:var(--dim);padding-right:8px}
+.view[hidden]{display:none}
+.viewHead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.viewHead .vtTitle{font-size:17px;font-weight:700;letter-spacing:.3px}
+.viewHead .vtSub{font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.6}
+.viewHead .pill{margin-left:auto}
+.panelRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:11px}
+a.panel{display:block;text-decoration:none;color:var(--text);border:1px solid var(--border);
+border-left:3px solid var(--cyan);border-radius:11px;padding:13px 14px;
+background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.01));transition:.16s}
+a.panel:hover{border-color:var(--accent);border-left-color:var(--accent2);transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+a.panel .pt{display:block;font-size:13.5px;font-weight:600}
+a.panel .pd{display:block;font-size:11.5px;color:var(--dim);line-height:1.6;margin-top:4px}
+.noteBox{margin-top:13px;font-size:12px;line-height:1.75;color:var(--dim);
+border-left:3px solid var(--yellow);background:rgba(220,220,170,.06);padding:10px 13px;border-radius:0 8px 8px 0}
+.noteBox b{color:var(--text)}
+@media(max-width:640px){.viewTabs .vthint{display:none}.panelRow{grid-template-columns:1fr 1fr}a.panel .pd{display:none}}
+#toolbar{position:relative;z-index:5;display:flex;align-items:center;gap:8px;padding:9px 16px;flex-wrap:wrap;
+  background:rgba(16,18,25,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);overflow:hidden}
+#toolbar::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent2),var(--purple),transparent);opacity:.55;
+  animation:slideLine 7s linear infinite}
+@keyframes slideLine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+#toolbar .title{font-weight:700;letter-spacing:1.4px;font-size:14px;text-transform:uppercase;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400;text-transform:none;letter-spacing:.3px}
+.brandpulse{display:inline-block;animation:pulseSoft 3s ease-in-out infinite}
+@keyframes pulseSoft{0%,100%{opacity:1}50%{opacity:.6}}
+.tb{font-size:12px;color:var(--dim);text-decoration:none;padding:5px 10px;border:1px solid transparent;border-radius:6px;transition:.15s}
+.tb:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+#hubStatus{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+.onlySmall{display:none}
+
+.wrap{position:relative;z-index:1;max-width:1220px;width:100%;margin:0 auto;padding:18px 18px 40px}
+
+.hero{position:relative;height:180px;border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  background:#0a0c12;box-shadow:0 20px 50px rgba(0,0,0,.6);margin-bottom:20px}
+.hero::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 1px,transparent 1px 12px);pointer-events:none;z-index:2}
+.hero::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 50%, rgba(77,195,255,.12), transparent 50%),
+              radial-gradient(circle at 80% 50%, rgba(155,123,255,.1), transparent 50%);pointer-events:none;z-index:1}
+.slide{position:absolute;inset:0;padding:20px 30px;display:flex;flex-direction:column;justify-content:center;gap:10px;
+  opacity:0;transform:scale(.95) translateY(20px);transition:all .8s cubic-bezier(0.34, 1.56, 0.64, 1);pointer-events:none}
+.slide.on{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}
+.slide .kick{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--accent2);font-weight:700;
+  text-shadow:0 0 12px rgba(77,195,255,.6);animation:kickIn .8s ease forwards;animation-delay:.1s}
+.slide h2{font-size:24px;font-weight:800;letter-spacing:-0.3px;color:#fff;line-height:1.1;
+  text-shadow:0 4px 20px rgba(0,0,0,.8), 0 0 10px rgba(255,255,255,.2);
+  animation:titleIn .8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;animation-delay:.3s}
+.slide p{font-size:14px;color:#cbd5e1;max-width:600px;line-height:1.6;opacity:0.9;
+  animation:descIn .8s ease forwards;animation-delay:.5s}
+.slide .go{align-self:flex-start;margin-top:10px;font-size:13px;font-weight:600;padding:10px 22px;border-radius:10px;text-decoration:none;
+  background:linear-gradient(135deg, #4dc3ff, #0e639c);color:#fff;border:1px solid rgba(255,255,255,.2);
+  transition:.3s;box-shadow:0 8px 20px rgba(14,99,156,.4);animation:btnIn .8s ease forwards;animation-delay:.7s}
+.slide .go:hover{filter:brightness(1.1);transform:translateY(-3px) scale(1.05);box-shadow:0 12px 25px rgba(14,99,156,.6)}
+@keyframes kickIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes titleIn{from{opacity:0;transform:scale(.8) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes descIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes btnIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes kickIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes titleIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes descIn{from{opacity:0}to{opacity:1}}
+@keyframes btnIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.dots{position:absolute;right:16px;bottom:13px;display:flex;gap:7px;z-index:3}
+.dots i{width:8px;height:8px;border-radius:50%;background:#3a4152;cursor:pointer;transition:.2s}
+.dots i.on{background:var(--accent2);box-shadow:0 0 9px var(--accent2);transform:scale(1.25)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:linear-gradient(160deg,var(--panel),#191d26);border:1px solid var(--border);border-radius:11px;
+  padding:11px 13px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent2);opacity:.85}
+.stat:nth-child(2)::after{background:var(--purple)}
+.stat:nth-child(3)::after{background:var(--green)}
+.stat:nth-child(4)::after{background:var(--pink)}
+.stat .k{font-size:9.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim)}
+.stat .v{font-size:18px;font-weight:700;margin-top:3px;color:var(--text)}
+.stat .v small{font-size:11px;color:var(--dim);font-weight:400}
+
+#findRow{display:flex;gap:9px;align-items:center;margin-bottom:6px}
+#findBox{flex:1;min-width:0;background:var(--side);color:var(--text);border:1px solid var(--border);
+  padding:10px 13px;font-size:13.5px;font-family:inherit;border-radius:9px;transition:.15s}
+#findBox:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(77,195,255,.14)}
+#findBox::placeholder{color:#5d6375}
+#findCount{font-size:11px;white-space:nowrap;color:var(--dim)}
+.kbd{font-size:10px;border:1px solid var(--border);border-radius:4px;padding:1px 5px;color:var(--dim);background:var(--side)}
+
+.shell{display:grid;grid-template-columns:206px 1fr;gap:24px;align-items:start}
+aside.nav{position:sticky;top:14px;background:linear-gradient(180deg,var(--side),#0c0e14);
+  border:1px solid var(--border);border-radius:13px;padding:13px 11px;box-shadow:var(--shadow)}
+aside.nav .cap{font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--dim);margin:2px 4px 9px}
+aside.nav a{display:flex;align-items:center;gap:8px;font-size:12.4px;color:var(--dim);text-decoration:none;
+  padding:7px 9px;border-radius:8px;border:1px solid transparent;transition:.14s;margin-bottom:3px}
+aside.nav a .bul{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 7px currentColor}
+aside.nav a .n{margin-left:auto;font-size:10px;opacity:.6}
+aside.nav a:hover{background:var(--panel);color:var(--text);transform:translateX(3px)}
+aside.nav a.on{background:var(--panel);color:var(--text);border-color:var(--border)}
+aside.nav .sep{height:1px;background:var(--border);margin:9px 3px}
+aside.nav .mini{display:block;font-size:11.5px;color:var(--dim);text-decoration:none;padding:5px 9px;border-radius:7px}
+aside.nav .mini:hover{color:var(--accent2);background:var(--panel)}
+
+section.group{margin-bottom:26px;scroll-margin-top:16px}
+section.group h3{display:flex;align-items:center;gap:9px;font-size:11px;text-transform:uppercase;
+  letter-spacing:1.5px;color:var(--dim);margin-bottom:11px}
+section.group h3 .gi{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;
+  background:var(--panel);border:1px solid var(--border);color:var(--gc)}
+section.group h3 .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+section.group h3 .n{font-size:10px;color:var(--dim);opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:13px}
+
+a.card{position:relative;display:block;padding:14px 14px 13px;border-radius:12px;text-decoration:none;color:var(--text);
+  background:linear-gradient(160deg,#23273400,#1b1f2a00);
+  background-color:var(--panel);border:1px solid var(--border);overflow:hidden;
+  transform:translateZ(0);transition:transform .2s ease,border-color .2s,box-shadow .2s;animation:cardIn .3s ease both}
+a.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gc);opacity:.55;transition:.2s}
+a.card::after{content:'';position:absolute;top:-60%;left:-70%;width:55%;height:220%;transform:rotate(22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);opacity:0;transition:opacity .3s}
+a.card:hover{border-color:#3d465c;transform:translateY(-5px);box-shadow:0 14px 30px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.03)}
+a.card:hover::before{opacity:1;width:5px;box-shadow:0 0 14px var(--gc)}
+a.card:hover::after{opacity:1;animation:sweep .65s ease}
+@keyframes sweep{from{left:-70%}to{left:135%}}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+a.card .ico{display:block;height:21px;margin-bottom:8px;color:var(--dim);transition:.2s}
+a.card .ico .ico{transition:transform .25s}
+a.card:hover .ico{color:var(--gc)}
+a.card:hover .ico .ico{transform:rotate(-8deg) scale(1.1)}
+a.card .name{font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+a.card .path{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;margin-top:3px}
+a.card .desc{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.45;opacity:.8}
+a.card .idx{position:absolute;right:10px;top:9px;font-size:10px;color:#3f4658;font-weight:700}
+a.card.hide{display:none}
+section.group.hide{display:none}
+
+.badge{display:inline-block;font-size:8.5px;padding:1px 5px;border-radius:3px;letter-spacing:.6px;text-transform:uppercase}
+.badge.lan{color:var(--yellow);border:1px solid rgba(220,220,170,.35)}
+.badge.token{color:var(--dim);border:1px solid var(--border)}
+.badge.open{color:var(--green);border:1px solid rgba(78,201,176,.4)}
+
+.foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--dim);line-height:1.7}
+.foot b{color:var(--yellow);font-weight:400}
+.tokRow{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tokRow input{flex:1;min-width:190px;background:var(--side);color:var(--text);border:1px solid var(--border);
+  padding:7px 10px;font-size:12px;border-radius:6px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.tokRow input:focus{outline:none;border-color:var(--accent2)}
+.tokRow button{font-size:11.5px;padding:7px 11px;border:0;border-radius:6px;cursor:pointer;background:var(--accent);color:#fff}
+.tokRow button.ghost{background:transparent;color:var(--dim);border:1px solid var(--border)}
+.tokRow a{font-size:11px;color:var(--dim)}
+#tokMsg{font-size:11px;color:var(--dim)}
+#times{display:block;margin-top:8px;font-size:11px;color:var(--dim);opacity:.8}
+
+#scrim{display:none}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .onlySmall{display:inline-flex;align-items:center}
+  aside.nav{position:fixed;left:0;top:0;bottom:0;width:238px;z-index:70;border-radius:0;
+    transform:translateX(-102%);transition:transform .26s ease;overflow:auto}
+  aside.nav.open{transform:none}
+  #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:65;opacity:0;
+    pointer-events:none;transition:opacity .26s}
+  #scrim.on{opacity:1;pointer-events:auto}
+  .hero{height:172px}
+  .slide h2{font-size:17px}
+}
+@media(max-width:520px){
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  a.card{padding:11px}
+  a.card .desc{display:none}
+}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <button class="tb onlySmall" id="menuBtn" type="button">groups</button>
+  <a class="title" href="/hub" style="text-decoration:none">SARA <span class="brandpulse">hub</span></a>
+  <a class="tb" href="/">home</a>
+  <a class="tb" href="/guide">วิธีใช้งาน</a>
+  <a class="tb" href="/ops">ops</a>
+  <div id="hubStatus">— ready</div>
+</div>
+
+<div class="wrap">
+  <div class="viewTabs" id="viewTabs" role="tablist">
+    <button class="vt on" data-view="tools" role="tab">เครื่องมือทั้งหมด</button>
+    <button class="vt" data-view="airflow" role="tab">Airflow · 8091</button>
+    <button class="vt" data-view="dev" role="tab">Dev · servers</button>
+    <span class="sp"></span>
+    <span class="vthint">หน้าเดียวครบ · เดิมที่ /mixed และ /hub-old ยังเปิดได้</span>
+  </div>
+
+  <div class="view" id="viewTools">
+  <div class="hero" id="hero"></div>
+
+  <div class="stats" id="stats"></div>
+
+  <div id="findRow">
+    <input id="findBox" type="text" placeholder="ค้นหาหน้า / search pages — name · path · description" autocomplete="off">
+    <span id="findCount"></span>
+  </div>
+
+  <div class="shell">
+    <aside class="nav" id="sideNav">
+      <div class="cap">groups</div>
+      <div id="navLinks"></div>
+      <div class="sep"></div>
+      <div class="cap">quick</div>
+      <a class="mini" href="/guide">guide · คู่มือ 16 บท</a>
+      <a class="mini" href="/docs-manual">docs · คู่มือ API</a>
+      <a class="mini" href="/#account" data-sara-account="1">account · login / token ของฉัน</a>
+    </aside>
+    <div id="scrim"></div>
+    <main id="groups"></main>
+  </div>
+
+  </div>
+
+  <div class="view" id="viewAirflow" hidden>
+    <div class="viewHead">
+      <div>
+        <div class="vtTitle">Airflow</div>
+        <div class="vtSub">portal<span data-host></span> เชื่อม Airflow ผ่าน <code>/airflow-api/*</code> → <code>127.0.0.1:8091</code> (WSL)</div>
+      </div>
+      <span class="pill" id="afPill">checking…</span>
+    </div>
+    <div class="panelRow">
+      <a class="panel" href="/airflow">
+        <span class="pt">Airflow UI</span>
+        <span class="pd">หน้า UI เต็ม ฝังใน iframe · ออกแบบใหม่ มีโลโก้ SARA</span>
+      </a>
+      <a class="panel" href="/airflow-board">
+        <span class="pt">Board</span>
+        <span class="pd">status · DAGs · pools · import errors · auto-refresh 30s</span>
+      </a>
+      <a class="panel" href="/airflow-toolkit">
+        <span class="pt">Toolkit</span>
+        <span class="pd">version · migration scan · DagBag load</span>
+      </a>
+      <a class="panel" href="/airflow-ui/" target="_blank" rel="noopener">
+        <span class="pt">เปิดตรง 8091</span>
+        <span class="pd">ข้าม portal ไปหน้า Airflow ตรง ๆ (ต้องรันอยู่)</span>
+      </a>
+    </div>
+    <div class="noteBox">
+      <b>หมายเหตุเรื่องพอร์ต</b> — ตัวที่ portal ใช้จริงคือ <b>8091</b> (WSL)
+      ส่วน <b>8081</b> เป็น Airflow ฝั่ง Windows ที่ <code>airflow_migration_project\.venv</code> ซึ่งแยก AIRFLOW_HOME และมี 0 DAG — ไม่ต้องยิงไปที่นั่น
+    </div>
+  </div>
+
+  <div class="view" id="viewDev" hidden>
+    <div class="viewHead">
+      <div>
+        <div class="vtTitle">Dev · servers</div>
+        <div class="vtSub">คำสั่งและสถานะเซิร์ฟเวอร์ทั้งชุด — เปิดจาก LAN ได้เลย</div>
+      </div>
+      <span class="pill" id="devPill">—</span>
+    </div>
+    <div class="panelRow">
+      <a class="panel" href="/ops"><span class="pt">Ops</span><span class="pd">servers · restart · run PS1/JS · GS · MS · skills · mail</span></a>
+      <a class="panel" href="/console"><span class="pt">Console</span><span class="pd">8 แท็บ + log stream</span></a>
+      <a class="panel" href="/dev"><span class="pt">Dev Console</span><span class="pd">scan · certify · multi-dim · rebuild</span></a>
+      <a class="panel" href="/stack"><span class="pt">Stack</span><span class="pd">GS + MS + PS1 รวม · search · network</span></a>
+      <a class="panel" href="/system"><span class="pt">System</span><span class="pd">health · skills · inventory · activity</span></a>
+      <a class="panel" href="/tools"><span class="pt">Tools</span><span class="pd">ports · logs · security scan</span></a>
+    </div>
+  </div>
+
+  <div class="foot">
+    token gate retired — every page is open from LAN and from any public URL
+    <div class="tokRow">
+      <a href="/#account" data-sara-account="1">account</a>
+      <span id="tokMsg"></span>
+    </div>
+    <span id="times"></span>
+  </div>
+</div>
+
+<script src="/sara-icons.js"></script>
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+/* token retired: no key is seeded, no fallback secret, and links carry no ?token= */
+(function initToken(){
+  const keys = ['hubToken','saraWebToken','toolsToken','gsToken','modeChatToken','dataSearchToken','airflowToken'];
+  keys.forEach(k => localStorage.removeItem(k));
+})();
+let TOKEN = '';
+
+function href(p){
+  return p;
+}
+function icon(key){
+  try { if (window.ICO && ICO[key]) return ICO[key]; } catch(e){}
+  try { if (window.SI && SI[key]) return SI[key]; } catch(e){}
+  return 'ว·';
+}
+function badge(access){
+  /* every card is open now — the old lan/open/token labels are retired */
+  return '<span class="badge open">OPEN</span>';
+}
+function card(key, name, path, desc, access){
+  return '<a class="card" href="' + href(path) + '" data-hay="' + (path + ' ' + name + ' ' + desc).toLowerCase().replace(/"/g, '') + '">' +
+    '<span class="idx"></span>' +
+    '<span class="ico">' + icon(key) + '</span>' +
+    '<div class="name">' + name + badge(access) + '</div>' +
+    '<div class="path">' + path + '</div>' +
+    '<div class="desc">' + desc + '</div></a>';
+}
+
+const SLIDES = [
+  { kick: 'server control', h: 'Ops Dashboard', p: 'Servers · restart · GS · run PS1/JS · MS · Skills · Mail gateway — ดูและสั่งทุกเซิร์ฟเวอร์จากหน้าเดียว', href: '/ops', go: 'open /ops' },
+  { kick: 'documentation', h: 'Guide วิธีใช้งาน', p: 'คู่มือ TH/EN 16 บท — access · tools · maintainer commands · endpoint table · ops dashboards', href: '/guide', go: 'open guide' },
+  { kick: 'ai agent', h: 'opencode gateway', p: 'Sessions · chat · bot 3-pane · tools · โมเดลฟรี space bunny (โควตาต่อช่วงเวลา ไม่ใช่ unlimited)', href: '/opencode', go: 'open opencode' },
+  { kick: 'network', h: 'Mail gateway', p: 'Inbox · outbox · local accounts · outbound relay + inbound status + public IP', href: '/mail', go: 'open mail' }
+];
+
+const GROUPS = [
+  { id: 'status', title: 'Status & dashboards', icon: 'cpu', color: 'var(--cyan)', cards: [
+    card('cpu','Ops Dashboard','/ops','servers · gs · run ps/js · skills · mail','token'),
+    card('terminal','Server Console','/console','gs · ps1 · ms · chocolate + skills + F: + stream','token'),
+    card('target','Stack','/stack','GS + MS + PS1 · search · network · links','token'),
+    card('cpu','System Dashboard','/system','health · skills · inventory · activity','token'),
+    card('tools','Ops Toolbox','/tools','health · ports · scan · logs','token'),
+    card('bug','Security Scan','/security-scan','malware + tracker sweep · auto-repair','token'),
+    card('check','HTML Check','/htmlcheck','AI html check · auto-fix','token'),
+    card('clock','Check History','/htmlcheck/history','auto-fix log · past runs','token'),
+    card('clock','Daily Timestamp','/timestamp','anchor 23:30 UTC+7 · every 24h','token'),
+    card('clock','Online Time','/time','triple TZ live · UTC-5 · UTC-4 · UTC+7','token')
+  ]},
+  { id: 'ai', title: 'AI & chat', icon: 'spark', color: 'var(--purple)', cards: [
+    card('spark','WhoisThis AI','/whoisthis','token-free chat · avatar · skills memory','token'),
+    card('code','opencode','/opencode','AI agent gateway · sessions · rename · delete','token'),
+    card('spark','opencode Chat','/opencode/chat','agent chat · space bunny free model','token'),
+    card('spark','opencode Bot','/opencode/bot','agent bot · 3-pane · tools ครบ · โมเดลฟรี (โควตาต่อช่วงเวลา)','token'),
+    card('msg','Full Bot Chat','/bot','chat · tools · memory · history','token'),
+    card('msg','Our Chat','/chat','persistent user ↔ sara log','token'),
+    card('msg','ID Chat','/idchat','search ID · DM · image · camera · voice','token'),
+    card('wand','Mode Code Chat','/mode-chat','system ops · generate · start · stop','token'),
+    card('msg','resume_chat','/resume-chat','resume opencode + whoisthis + bot + idchat','token'),
+    card('code','Code Gallery','/codegallery','snippets · classify · flash · send to AI','token')
+  ]},
+  { id: 'files', title: 'Files & code', icon: 'folder', color: 'var(--green)', cards: [
+    card('git','File Search','/files','search + rebuild index','token'),
+    card('folderPlus','FTP Manager','/ftp','browse · edit · upload · download','token'),
+    card('code','SARA IDE','/ide','full code studio · icons + motion','token'),
+    card('code','Codex Editor','/codex','code editor + AI helpers','token'),
+    card('file','Binary Extract','/binary','extract code blobs','token'),
+    card('file','Lex Parser','/lex','lexical utilities','token'),
+    card('folderPlus','E: Storage','/estore','E:\\whoisthis_db\\storage · files + JSON','token'),
+    card('db','API DB','/apidb','db browser · csv demo · chart','token'),
+    card('bolt','JS Runner','/runjs','run node code · 5s timeout','token')
+  ]},
+  { id: 'deploy', title: 'Deploy & data', icon: 'rocket', color: 'var(--yellow)', cards: [
+    card('rocket','GS Pipeline','/gs','deploy · check · status','token'),
+    card('rocket','GS Server','/gs-server','GCS deploy pipeline','token'),
+    card('terminal','PS1 Server','/ps1','PowerShell automation','token'),
+    card('msg','MS Server','/ms','Mode Chat :8022','token'),
+    card('debug','Dev Console','/dev','scan · certify · multi-dim · GS+PS1 rebuild','token'),
+    card('layers','Bot Memory','/memory','bot key-value store','token'),
+    card('layers','TodoData','/tododata','+1%/day progress · ~2 months · PC check','token'),
+    card('flow','Airflow UI','/airflow','portal <span data-host></span> · embedded api-server · 127.0.0.1:8091','token'),
+    card('flow','Airflow Control','/control','run pause clear pools logs source'),
+ card('flow','Airflow Board','/airflow-board','status · DAGs · pools · import errors','token'),
+    card('flow','Airflow Toolkit','/airflow-toolkit','version · migration scan · DagBag load','token'),
+    card('code','DAG Source \u00b7 skill','/control','view source of any DAG \u00b7 opencode dag-source skill','open')
+  ]},
+  { id: 'media', title: 'Mail & media', icon: 'mail', color: 'var(--pink)', cards: [
+    card('mail','Mail','/mail','inbox · outbox · local accounts · gateway','token'),
+    card('image','Flash Photobooth','/photo','FX camera — one-tap shoot','token'),
+    card('globe','API Dashboard','/dashboard','infinity dashboard','open'),
+    card('term','Bot VS Code','/bot-vscode','simulated workspace','open'),
+    card('term','Botflow','/botflow','message flow designer','open'),
+    card('globe','Visit','/visit','public entry gate','open')
+  ]},
+  { id: 'docs', title: 'Docs & links', icon: 'book', color: 'var(--accent2)', cards: [
+    card('book','Guide วิธีใช้งาน','/guide','manual TH/EN · 16 บท · maintainer','token'),
+    card('globe','API Manual','/docs-manual','คู่มืออ่านง่าย · 34 กลุ่ม','open'),
+    card('info','whatisthis','/','home · clocks · modules · live board','open'),
+    card('key','My Account','/#account','login · token ของฉัน','mine')]},
+  { id: 'lan', title: 'LAN only', icon: 'lock', color: 'var(--red)', cards: [
+    card('bug','Bugs Tracker','/bugs','view · filter · manage bugs','lan'),
+    card('db','Portal Data','/portal','user save · usage history · raw JSON','lan')
+  ]}
+];
+
+(function render(){
+  const total = GROUPS.reduce((n, g) => n + g.cards.length, 0);
+  const openCount = GROUPS.reduce((n, g) => n + g.cards.filter(c => c.indexOf('badge open') >= 0).length, 0);
+
+  $('stats').innerHTML =
+    '<div class="stat"><div class="k">pages</div><div class="v">' + total + ' <small>linked</small></div></div>' +
+    '<div class="stat"><div class="k">groups</div><div class="v">' + GROUPS.length + ' <small>sections</small></div></div>' +
+    '<div class="stat"><div class="k">open access</div><div class="v">' + openCount + ' <small>no token</small></div></div>' +
+    '<div class="stat"><div class="k">server</div><div class="v">:80 <small>online</small></div></div>';
+
+  let n = 0;
+  $('groups').innerHTML = GROUPS.map(g => {
+    const cards = g.cards.map(c => c.replace('<span class="idx"></span>', '<span class="idx">' + String(++n).padStart(2, '0') + '</span>')).join('');
+    return '<section class="group" id="g-' + g.id + '" style="--gc:' + g.color + '">' +
+      '<h3><span class="gi">' + icon(g.icon) + '</span>' + g.title +
+      '<span class="line"></span><span class="n">' + g.cards.length + '</span></h3>' +
+      '<div class="grid">' + cards + '</div></section>';
+  }).join('');
+
+  $('navLinks').innerHTML = GROUPS.map(g =>
+    '<a href="#g-' + g.id + '" data-g="' + g.id + '"><span class="bul" style="color:' + g.color + '"></span>' +
+    g.title + '<span class="n">' + g.cards.length + '</span></a>').join('');
+
+  $('hero').innerHTML = SLIDES.map((s, i) =>
+    '<div class="slide' + (i === 0 ? ' on' : '') + '">' +
+      '<div class="kick">' + s.kick + '</div>' +
+      '<h2>' + s.h + '</h2>' +
+      '<p>' + s.p + '</p>' +
+      '<a class="go" href="' + href(s.href) + '">' + s.go + ' →</a>' +
+    '</div>').join('') +
+    '<div class="dots">' + SLIDES.map((s, i) => '<i data-i="' + i + '"' + (i === 0 ? ' class="on"' : '') + '></i>').join('') + '</div>';
+})();
+
+(function hero(){
+  const hero = $('hero');
+  if (!hero) return;
+  const slides = hero.querySelectorAll('.slide');
+  const dots = hero.querySelectorAll('.dots i');
+  let i = 0, timer = null;
+  function go(k){
+    i = (k + slides.length) % slides.length;
+    slides.forEach((s, j) => s.classList.toggle('on', j === i));
+    dots.forEach((d, j) => d.classList.toggle('on', j === i));
+  }
+  function play(){ timer = setInterval(() => go(i + 1), 5200); }
+  function stop(){ clearInterval(timer); }
+  dots.forEach(d => d.addEventListener('click', () => { stop(); go(+d.dataset.i); play(); }));
+  hero.addEventListener('mouseenter', stop);
+  hero.addEventListener('mouseleave', play);
+  play();
+})();
+
+(function filterBox(){
+  const box = $('findBox'), cnt = $('findCount');
+  if (!box) return;
+  const total = GROUPS.reduce((n, g) => n + g.cards.length, 0);
+  function apply(){
+    const q = box.value.trim().toLowerCase();
+    let shown = 0;
+    GROUPS.forEach(g => {
+      const sec = document.getElementById('g-' + g.id);
+      if (!sec) return;
+      let gs = 0;
+      sec.querySelectorAll('.card').forEach(el => {
+        const hay = (el.getAttribute('data-hay') || '') + ' ' + el.textContent.toLowerCase();
+        const hit = !q || hay.indexOf(q) >= 0;
+        el.classList.toggle('hide', !hit);
+        if (hit) gs++;
+      });
+      sec.classList.toggle('hide', gs === 0);
+      shown += gs;
+      const link = document.querySelector('aside.nav a[data-g="' + g.id + '"]');
+      if (link) link.style.opacity = gs === 0 ? '.35' : '';
+    });
+    if (cnt) cnt.textContent = q ? (shown + ' / ' + total + ' pages') : (total + ' pages');
+  }
+  box.addEventListener('input', apply);
+  apply();
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== box) { e.preventDefault(); box.focus(); }
+    if (e.key === 'Escape' && document.activeElement === box) { box.value = ''; apply(); box.blur(); }
+  });
+})();
+
+(function spy(){
+  const links = [...document.querySelectorAll('aside.nav a[data-g]')];
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  const obs = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.toggle('on', l.dataset.g === e.target.id.replace('g-', '')));
+    });
+  }, { rootMargin: '-10% 0px -75% 0px' });
+  document.querySelectorAll('section.group').forEach(s => obs.observe(s));
+})();
+
+(function drawer(){
+  const nav = $('sideNav'), scrim = $('scrim'), btn = $('menuBtn');
+  if (!nav || !btn) return;
+  function close(){ nav.classList.remove('open'); scrim.classList.remove('on'); }
+  btn.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    scrim.classList.toggle('on', open);
+  });
+  scrim.addEventListener('click', close);
+  nav.addEventListener('click', e => { if (e.target.closest('a')) close(); });
+})();
+
+(function tokenBar(){
+  /* the token input/apply/clear buttons are gone; clear any stale keys once */
+  ['hubToken','toolsToken','gsToken','modeChatToken','dataSearchToken','saraWebToken','airflowToken']
+    .forEach(k => localStorage.removeItem(k));
+  document.cookie = 'sara_web_token=; Path=/; Max-Age=0; SameSite=Lax';
+})();
+
+(function times(){
+  const a = new Date(Date.now() - 5 * 3600000).toISOString().slice(0,19).replace('T',' ');
+  const c = new Date(Date.now() - 4 * 3600000).toISOString().slice(0,19).replace('T',' ');
+  const b = new Date(Date.now() + 7 * 3600000).toISOString().slice(0,19).replace('T',' ');
+  $('times').textContent = 'Time  ' + a + ' UTC-5  |  ' + c + ' UTC-4  |  ' + b + ' UTC+7';
+  $('hubStatus').textContent = '— ' + 'open · no token';
+})();
+</script>
+<script src="/airflow-client.js"></script>
+<script>
+
+(function hubViews(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.viewTabs .vt'));
+  var panes = { tools: $('viewTools'), airflow: $('viewAirflow'), dev: $('viewDev') };
+  function show(name){
+    if (!panes[name]) name = 'tools';
+    Object.keys(panes).forEach(function(k){ if (panes[k]) panes[k].hidden = (k !== name); });
+    tabs.forEach(function(t){ t.classList.toggle('on', t.dataset.view === name); });
+    if (history.replaceState) history.replaceState(null, '', '#' + name);
+    if (name === 'airflow') airStatus();
+    if (name === 'dev') devStatus();
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.dataset.view); }); });
+  var start = (location.hash || '').replace('#', '');
+  show(['tools','airflow','dev'].indexOf(start) >= 0 ? start : 'tools');
+
+  function airStatus(){
+    var pill = $('afPill');
+    if (!pill) return;
+    if (!window.AIRFLOW) {
+      /* client script may not have parsed yet — retry a few times instead of dying on "checking…" */
+      pill.textContent = 'checking…';
+      if (airStatus._n == null) airStatus._n = 0;
+      if (airStatus._n++ < 20) setTimeout(airStatus, 250);
+      return;
+    }
+    airStatus._n = 0;
+    pill.textContent = 'checking…';
+    AIRFLOW.status().then(function(s){
+      if (!s || !s.online){ pill.textContent = 'offline'; pill.style.color = 'var(--red)'; return; }
+      pill.textContent = 'online · 8091'; pill.style.color = 'var(--green)';
+    }, function(){ pill.textContent = "offline"; pill.style.color = "var(--red)"; });
+  }
+
+  function devStatus(){
+    var pill = $('devPill');
+    if (!pill) return;
+    fetch(saraApi ? saraApi('/api/servers') : '/api/servers', { headers: window.__SARA_TOKEN__ ? { 'x-web-token': window.__SARA_TOKEN__ } : {} })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var n = Array.isArray(d) ? d.length : ((d.servers && d.servers.length) || 0);
+        pill.textContent = n ? (n + ' server' + (n > 1 ? 's' : '')) : 'no data';
+        pill.style.color = n ? 'var(--green)' : 'var(--dim)';
+      })
+      .catch(function(){ pill.textContent = 'offline'; pill.style.color = 'var(--red)'; });
+  }
+})();
+
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+<script>
+/* Fill the portal's own address into any [data-portal] / [data-host] the page carries,
+   from the address the browser actually reached. Never a hardcoded address.
+
+   Observed rather than run once: several of these spans are injected later by the
+   card builders, so a single pass at DOMContentLoaded left them blank — the text
+   silently disappeared instead of showing the old address, which is a worse bug than
+   the one being fixed. */
+(function () {
+  var queued = false;
+  function apply() {
+    var host = location.hostname || 'localhost';
+    var base = location.origin || ('http://' + host);
+    document.querySelectorAll('[data-portal]').forEach(function (el) {
+      if (el.textContent !== base) el.textContent = base;
+    });
+    document.querySelectorAll('[data-host]').forEach(function (el) {
+      if (el.textContent !== host) el.textContent = host;
+    });
+  }
+  function fill() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; apply(); });
+  }
+  fill();
+  document.addEventListener('DOMContentLoaded', fill);
+  window.addEventListener('load', fill);
+  try {
+    /* only write when the text actually differs, otherwise assigning textContent
+       queues another record and this observer re-triggers itself forever */
+    new MutationObserver(fill).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  } catch (e) { /* very old browser: the load handler above still covers it */ }
+})();
+</script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.760Z  |  warped 2026-10-05T15:03:22.316Z (+00:00:00.556)  |  5.0x  |  saved 0.556s  |  real 00:00:00.139  |  modelled 00:00:00.695  |  timesession: saved by the session that wrote it -->

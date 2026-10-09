@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>opencode chat — :whatisTHis-V.infinity</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 12px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green);background:transparent}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow);background:transparent}
+.btn.red:hover{color:var(--red);border-color:var(--red);background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+select{background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:4px 6px;font-size:12px;font-family:inherit;max-width:260px}
+#msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:#12324a;border-color:#1d4b6e;color:#d8e6f2}
+.msg.assistant{align-self:flex-start;background:var(--panel)}
+.msg .who{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px}
+.msg .txt+.txt{margin-top:8px}
+.tool{font-size:11px;color:var(--yellow);border:1px dashed #4a4a33;border-radius:4px;padding:3px 6px;margin-top:6px;background:#20200f}
+.rsn{font-size:11px;color:var(--dim);margin-top:6px}
+.rsn summary{cursor:pointer;color:#6d6d6d}
+.wait{align-self:flex-start;font-size:12px;color:var(--yellow);border:1px dashed #4a4a33;border-radius:6px;padding:7px 11px;background:#20200f}
+#composer{border-top:1px solid var(--border);background:var(--side);padding:10px 12px;display:flex;gap:8px;align-items:flex-end}
+#input{flex:1;min-height:44px;max-height:180px;resize:vertical;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:9px 11px;font-size:13px;font-family:inherit;line-height:1.5}
+#input:focus{outline:none;border-color:var(--accent2)}
+#hint{font-size:10px;color:var(--dim);padding:0 14px 8px;background:var(--side);display:flex;gap:12px;flex-wrap:wrap}
+#empty{color:var(--dim);font-size:13px;text-align:center;margin-top:40px}
+/* storage notice: where this user's data is kept */
+#store{background:#191919;border-bottom:1px solid var(--border);padding:7px 12px;font-size:11px;color:var(--dim);display:flex;gap:9px;align-items:flex-start}
+#storeBody{min-width:0;flex:1}
+#store .stHead{font-weight:700;color:var(--yellow);letter-spacing:.4px;cursor:pointer;user-select:none}
+#store .stRow{margin-top:3px;overflow-wrap:anywhere;line-height:1.5}
+#store .stRow .k{display:inline-block;min-width:104px;color:#6d6d6d}
+#store .stRow .v{color:#c9d2e3;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+#store .stRow .v.ok{color:var(--green)}
+#store .stMsg{margin-top:4px;color:var(--yellow);overflow-wrap:anywhere}
+#store.collapsed #storeBody{display:none}
+/* powershell panel */
+#psPanel{border-top:1px solid var(--border);background:#141414;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+#psHead{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--yellow);text-transform:uppercase;letter-spacing:1px}
+#psHead .who{color:var(--dim);text-transform:none;letter-spacing:0}
+#psRun{display:flex;gap:8px;align-items:flex-end}
+#psCmd{flex:1;min-height:38px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:12px;resize:vertical}
+#psCmd:focus{outline:none;border-color:var(--accent2)}
+#psOut{background:#0d0d0d;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:11.5px;color:#c9d2e3;max-height:190px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0}
+#psOut .err{color:var(--red)}
+#psOut .meta{color:var(--dim)}
+.hidden{display:none !important}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">opencode <span>chat</span></div>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn" onclick="location.href='/opencode'">← sessions</button>
+  <select id="pick" onchange="switchTo(this.value)" title="session"></select>
+  <button class="btn green" onclick="newChat()">new chat</button>
+  <button class="btn green" onclick="newTool()">new tool</button>
+  <button class="btn" id="psBtn" onclick="togglePs()">powershell</button>
+  <button class="btn warn" id="stopBtn" onclick="abortRun()" disabled>stop</button>
+  <span class="pill" id="model" style="font-size:10px;color:var(--green);border:1px solid #2d4a3f;border-radius:10px;padding:2px 7px">opencode/space-bunny-free</span>
+  <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+<div id="store">
+  <button class="btn storeT" id="storeT" onclick="toggleStore()" title="show/hide storage location">storage</button>
+  <div id="storeBody">
+    <div class="stHead" onclick="toggleStore()">where will my data be stored? · ข้อมูลจะถูกเก็บไว้ตรงไหนของเครื่องผู้ใช้</div>
+    <div class="stRow"><span class="k">server · per user</span><span class="v" id="stSrv">loading…</span></div>
+    <div class="stRow"><span class="k">browser · this machine</span><span class="v" id="stBr">localStorage — checking…</span></div>
+    <div class="stMsg" id="stMsg"></div>
+  </div>
+</div>
+<div id="msgs"><div id="empty">pick a session or start a new chat</div></div>
+<div id="psPanel" class="hidden">
+  <div id="psHead">powershell <span class="who" id="psShell">—</span><button class="btn" style="margin-left:auto" onclick="togglePs()">close</button></div>
+  <div id="psRun">
+    <textarea id="psCmd" rows="2" placeholder="Get-Date; $PSVersionTable.PSVersion.ToString()"></textarea>
+    <button class="btn green" id="psGo" onclick="runPs()">run</button>
+  </div>
+  <pre id="psOut">ready — commands run on the server machine, not in your browser</pre>
+</div>
+<div id="hint"><span>session: <b id="sid" class="dim">—</b></span><span id="todos" class="dim">todos —</span><span id="elapsed" class="dim"></span></div>
+<div id="composer">
+  <textarea id="input" placeholder="Ask opencode…  (Ctrl+Enter to send)" rows="2"></textarea>
+  <button class="btn green" id="sendBtn" onclick="send()">send</button>
+</div>
+<script src="/ide-icons.js"></script>
+<script>
+(function fillIcons(){ document.querySelectorAll('[data-i]').forEach(el => { const k = el.getAttribute('data-i'); if (window.ICO && ICO[k]) el.innerHTML = ICO[k] + el.innerHTML; }); })();
+const $ = id => document.getElementById(id);
+(function initToken(){ const q = new URLSearchParams(location.search).get('token'); if (q) localStorage.setItem('opencodeToken', q); })();
+const TOKEN = localStorage.getItem('opencodeToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('gsToken') || localStorage.getItem('modeChatToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){ if (!TOKEN) return p; return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN); }
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtTok(n){ return n >= 1000 ? (n/1000).toFixed(1)+'k' : String(n); }
+
+const FEATURED = { id: 'ses_f3797a6e8ffeaQVuAY7H470iI1', title: ':whatisTHis-V.infinity' };
+const OC_MODEL = { providerID: 'opencode', modelID: 'space-bunny-free' };
+let SID = new URLSearchParams(location.search).get('ses') || FEATURED.id;
+let busy = false;
+let pollTimer = null;
+let tickTimer = null;
+
+async function call(method, path, body){
+  const opt = { method, headers: {} };
+  if (body !== undefined){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  const r = await fetch(apiUrl(path), opt);
+  let data = null;
+  if (r.status !== 204) { try { data = await r.json(); } catch(e) {} }
+  if (r.status === 401) throw new Error('token required — open as /opencode/chat?token=YOUR_TOKEN');
+  if (r.status === 403) throw new Error('proxy blocked: ' + ((data && data.path) || ''));
+  if (r.status === 502) throw new Error('opencode backend offline (auto-starting…)');
+  if (!r.ok) throw new Error((data && (data.error || data.message)) || ('HTTP ' + r.status));
+  return data;
+}
+
+function setStatus(txt, cls){ $('status').textContent = '● ' + txt; $('status').className = cls || ''; }
+
+function partHtml(p){
+  if (p.type === 'text') return p.text ? '<div class="txt">' + esc(p.text) + '</div>' : '';
+  if (p.type === 'reasoning') return p.text ? '<details class="rsn"><summary>reasoning (' + fmtTok(String(p.text).length) + ' chars)</summary>' + esc(p.text) + '</details>' : '';
+  if (p.type === 'tool') {
+    const st = p.state && p.state.status ? p.state.status : 'ok';
+    return '<div class="tool">tool · ' + esc(p.tool || 'call') + ' · ' + esc(st) + '</div>';
+  }
+  if (p.type === 'step-start' || p.type === 'step-end' || p.type === 'snapshot') return '';
+  if (p.type === 'file') return '<div class="tool">file · ' + esc(p.filename || p.type) + '</div>';
+  return '<div class="tool">' + esc(p.type) + '</div>';
+}
+
+function renderHistory(arr){
+  const box = $('msgs');
+  if (!arr.length){ box.innerHTML = '<div id="empty">no messages yet — say hi</div>'; return; }
+  box.innerHTML = arr.map(m => {
+    const role = (m.info && m.info.role) || 'assistant';
+    const parts = m.parts || [];
+    const body = parts.map(partHtml).join('');
+    const tk = m.info && m.info.tokens ? fmtTok((m.info.tokens.total || 0)) : '';
+    return '<div class="msg ' + esc(role) + '">' +
+      '<div class="who">' + esc(role) + (tk ? ' · ' + tk + ' tok' : '') + '</div>' +
+      (body || '<div class="txt dim">…</div>') +
+    '</div>';
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function addOptimistic(role, text){
+  const box = $('msgs');
+  const empty = document.getElementById('empty');
+  if (empty) empty.remove();
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  d.innerHTML = '<div class="who">' + esc(role) + '</div><div class="txt">' + esc(text) + '</div>';
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function setWaiting(on){
+  const box = $('msgs');
+  let w = document.getElementById('wait');
+  if (on && !w){
+    w = document.createElement('div');
+    w.id = 'wait';
+    w.className = 'wait';
+    w.textContent = 'generating… 0s';
+    box.appendChild(w);
+    box.scrollTop = box.scrollHeight;
+  } else if (!on && w){ w.remove(); }
+}
+
+async function loadMessages(){
+  if (!SID) return [];
+  const arr = await call('GET', '/opencode-api/session/' + SID + '/message?limit=200');
+  renderHistory(Array.isArray(arr) ? arr : []);
+  return Array.isArray(arr) ? arr : [];
+}
+
+async function loadTodos(){
+  if (!SID){ $('todos').textContent = 'todos —'; return; }
+  try {
+    const t = await call('GET', '/opencode-api/session/' + SID + '/todo');
+    const arr = Array.isArray(t) ? t : ((t && t.todos) || []);
+    if (!arr.length){ $('todos').textContent = 'todos 0'; return; }
+    const done = arr.filter(x => x.status === 'completed').length;
+    const run = arr.filter(x => x.status === 'in_progress').length;
+    $('todos').textContent = 'todos ' + done + '/' + arr.length + (run ? ' · ' + run + ' in progress' : '');
+    $('todos').className = done === arr.length ? 'ok' : 'warn';
+  } catch(e){ $('todos').textContent = 'todos ?'; }
+}
+
+async function loadSessions(){
+  const list = await call('GET', '/opencode-api/session?limit=50');
+  let arr = Array.isArray(list) ? list : [];
+  if (!arr.some(s => s.id === FEATURED.id)) arr = [{ id: FEATURED.id, title: FEATURED.title, pinned: true }].concat(arr);
+  if (SID && !arr.some(s => s.id === SID)) arr = [{ id: SID, title: SID }].concat(arr);
+  $('pick').innerHTML = arr.map(s => '<option value="' + esc(s.id) + '"' + (s.id === SID ? ' selected' : '') + '>' + esc(s.title || s.slug || s.id) + (s.pinned ? ' ★' : '') + '</option>').join('');
+  if (!SID && arr.length){ SID = arr[0].id; $('pick').value = SID; }
+  return arr;
+}
+
+async function boot(){
+  try {
+    setStatus('connecting…');
+    await loadSessions();
+    if (!SID) {
+      const s = await call('POST', '/opencode-api/session', { title: 'chat ' + new Date().toISOString().slice(0,16).replace('T',' '), model: OC_MODEL });
+      SID = s.id;
+      await loadSessions();
+    }
+    $('sid').textContent = SID;
+    $('pick').value = SID;
+    await loadMessages();
+    await loadTodos();
+    setStatus('ready');
+  } catch(e){
+    setStatus('error', 'bad');
+    $('msgs').innerHTML = '<div id="empty" style="color:var(--red)">' + esc(e.message) + '</div>';
+  }
+}
+
+async function switchTo(id){
+  if (!id) return;
+  stopPoll();
+  SID = id;
+  $('sid').textContent = SID;
+  history.replaceState(null, '', '/opencode/chat?ses=' + encodeURIComponent(SID));
+  try { await loadMessages(); await loadTodos(); setStatus('ready'); } catch(e){ setStatus('error', 'bad'); }
+}
+
+async function newChat(){
+  try {
+    stopPoll();
+    const s = await call('POST', '/opencode-api/session', { title: 'chat ' + new Date().toISOString().slice(0,16).replace('T',' '), model: OC_MODEL });
+    SID = s.id;
+    $('sid').textContent = SID;
+    await loadSessions();
+    $('pick').value = SID;
+    history.replaceState(null, '', '/opencode/chat?ses=' + encodeURIComponent(SID));
+    $('msgs').innerHTML = '<div id="empty">new session — say hi</div>';
+    $('todos').textContent = 'todos 0';
+    setStatus('ready');
+  } catch(e){ alert(e.message); }
+}
+
+function stopPoll(){
+  if (pollTimer) clearInterval(pollTimer);
+  if (tickTimer) clearInterval(tickTimer);
+  pollTimer = null; tickTimer = null;
+  setWaiting(false);
+  $('stopBtn').disabled = true;
+  $('sendBtn').disabled = false;
+  $('elapsed').textContent = '';
+}
+
+async function send(){
+  const text = $('input').value.trim();
+  if (!text || busy || !SID) return;
+  busy = true;
+  $('sendBtn').disabled = true;
+  $('stopBtn').disabled = false;
+  $('input').value = '';
+  addOptimistic('user', text);
+  setWaiting(true);
+  setStatus('sending…');
+  const t0 = Date.now();
+  tickTimer = setInterval(() => { $('elapsed').textContent = 'wait ' + ((Date.now()-t0)/1000).toFixed(0) + 's'; }, 500);
+
+  let before = 0;
+  try {
+    const cur = await call('GET', '/opencode-api/session/' + SID + '/message?limit=200');
+    before = Array.isArray(cur) ? cur.length : 0;
+  } catch(e) { before = document.querySelectorAll('#msgs .msg').length - 1; if (before < 0) before = 0; }
+
+  try {
+    await call('POST', '/opencode-api/session/' + SID + '/prompt_async', { parts: [{ type: 'text', text: text }], model: OC_MODEL });
+  } catch(e){
+    stopPoll(); busy = false;
+    setStatus('error', 'bad');
+    addOptimistic('assistant', 'error: ' + e.message);
+    return;
+  }
+
+  let tries = 0;
+  pollTimer = setInterval(async () => {
+    tries++;
+    try {
+      const hist = await call('GET', '/opencode-api/session/' + SID + '/message?limit=200');
+      const arr = Array.isArray(hist) ? hist : [];
+      const tail = arr.slice(before);
+      const last = tail[tail.length - 1];
+      const done = last && last.info && last.info.role === 'assistant' && last.info.time && last.info.time.completed;
+      if (done){
+        stopPoll(); busy = false;
+        renderHistory(arr);
+        setStatus('ready');
+        await loadSessions().catch(()=>{});
+        $('pick').value = SID;
+        await loadTodos().catch(()=>{});
+        return;
+      }
+      if (tries > 180){
+        stopPoll(); busy = false;
+        setStatus('timeout', 'bad');
+        await loadMessages().catch(()=>{});
+      }
+    } catch(e){
+      stopPoll(); busy = false;
+      setStatus('error', 'bad');
+      addOptimistic('assistant', 'poll error: ' + e.message);
+    }
+  }, 1000);
+}
+
+async function abortRun(){
+  try { await call('POST', '/opencode-api/session/' + SID + '/abort'); } catch(e) {}
+  stopPoll(); busy = false;
+  setStatus('stopped');
+  await loadMessages().catch(()=>{});
+}
+
+/* ---- new tool: fresh session pre-filled with a tool brief ---- */
+const TOOL_TEMPLATE = ['New tool request', 'Tool name: ', 'What it does: ', 'Runs where: (page / server / PowerShell)',
+  'Input -> Output: ', 'Acceptance check: '].join('\n');
+async function newTool(){
+  try {
+    stopPoll();
+    const s = await call('POST', '/opencode-api/session', { title: 'tool ' + new Date().toISOString().slice(0,16).replace('T',' ') });
+    SID = s.id;
+    $('sid').textContent = SID;
+    await loadSessions();
+    $('pick').value = SID;
+    history.replaceState(null, '', '/opencode/chat?ses=' + encodeURIComponent(SID));
+    $('msgs').innerHTML = '<div id="empty">new tool session — fill the brief below, then press send</div>';
+    $('todos').textContent = 'todos 0';
+    $('input').value = TOOL_TEMPLATE;
+    $('input').focus();
+    const p = TOOL_TEMPLATE.indexOf(': ');
+    if (p > -1) $('input').setSelectionRange(p + 2, p + 2);
+    setStatus('ready');
+  } catch(e){ alert(e.message); }
+}
+
+/* ---- powershell panel: runs on the server machine via POST /api/run-ps ---- */
+function togglePs(){
+  const p = $('psPanel');
+  const open = p.classList.contains('hidden');
+  p.classList.toggle('hidden', !open);
+  if (open){
+    if (!$('psShell').textContent || $('psShell').textContent === '—') loadShell().catch(()=>{});
+    $('psCmd').focus();
+  }
+}
+async function loadShell(){
+  const d = await call('GET', '/api/storage-paths');
+  $('psShell').textContent = (d.shell_version || 'PowerShell') + ' · ' + (d.shell || '');
+  return d;
+}
+async function runPs(){
+  const cmd = $('psCmd').value.trim();
+  if (!cmd) return;
+  const out = $('psOut');
+  $('psGo').disabled = true;
+  out.innerHTML = '<span class="meta">running…</span>';
+  try {
+    const d = await call('POST', '/api/run-ps', { cmd: cmd });
+    try { localStorage.setItem('ocPsLast', cmd); } catch(e){}
+    const meta = '<span class="meta">exit ' + esc(d.exit) + ' · ' + esc(d.ms) + ' ms' +
+      (d.timed_out ? ' · TIMED OUT' : '') + ' · ' + esc(d.shell_version || '') + '</span>';
+    out.innerHTML = meta + '\n' + (d.out ? esc(d.out) : '<span class="meta">(no output)</span>');
+  } catch(e){
+    out.innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+  }
+  $('psGo').disabled = false;
+}
+
+/* ---- storage notice: server per-user files + this machine's localStorage ---- */
+const LS_KEYS = ['opencodeToken', 'saraWebToken', 'hubToken', 'gsToken', 'modeChatToken', 'ocPsLast'];
+function lsKeys(){
+  return LS_KEYS.filter(k => { try { return localStorage.getItem(k) !== null; } catch(e){ return false; } });
+}
+async function loadStorage(){
+  const keys = lsKeys();
+  $('stBr').textContent = 'localStorage of this browser on this computer → ' + (keys.length ? keys.join(' · ') : 'no keys yet');
+  try {
+    const d = await call('GET', '/api/storage-paths');
+    $('stSrv').textContent = d.files.prefs + '  ·  memory ' + d.files.memory_backup;
+    $('stSrv').className = 'v ok';
+    $('stMsg').textContent = 'data is kept in two places — server files per user (uid ' + d.uid + ' on ' + d.machine +
+      ', ไฟล์รายคน) and browser localStorage per machine (เครื่องใครเครื่องมัน): ' + (keys.length ? keys.join(', ') : 'no keys yet');
+    if (!$('psShell').textContent || $('psShell').textContent === '—') $('psShell').textContent = d.shell_version || 'PowerShell';
+  } catch(e){
+    $('stSrv').textContent = 'unavailable — ' + e.message;
+    $('stMsg').textContent = 'browser localStorage on this machine still applies: ' + (keys.length ? keys.join(', ') : 'no keys yet');
+  }
+}
+function toggleStore(){
+  const collapsed = $('store').classList.toggle('collapsed');
+  $('storeT').textContent = collapsed ? 'storage >' : 'storage';
+}
+
+$('input').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); send(); }
+});
+$('psCmd').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); runPs(); }
+});
+loadStorage();
+boot();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.771Z  |  warped 2026-10-05T15:03:22.371Z (+00:00:00.600)  |  5.0x  |  saved 0.600s  |  real 00:00:00.150  |  modelled 00:00:00.750  |  timesession: saved by the session that wrote it -->

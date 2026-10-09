@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>resume_chat — Sara Local</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--user:#264f78}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim);letter-spacing:.3px}
+#toolbar .title span{color:var(--green);font-weight:400}
+#toolbar .spacer{flex:1}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s;text-decoration:none;display:inline-block}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.primary{color:var(--green);border-color:var(--green)}
+.btn.primary:hover{background:rgba(78,201,176,.1)}
+.muted{font-size:11px;color:var(--dim);opacity:.7}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:18px 16px 40px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;gap:8px;align-items:center}
+.card h2 .right{margin-left:auto;font-weight:400;letter-spacing:0;text-transform:none}
+.card .body{padding:12px 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.sess{border:1px solid var(--border);border-radius:5px;background:var(--side);padding:8px 10px;margin-bottom:8px}
+.sess .top{display:flex;gap:8px;align-items:center}
+.sess .t{font-size:13px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess .sub{font-size:11px;color:var(--dim);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+.bub{font-size:12.5px;line-height:1.55;padding:7px 10px;border-radius:8px;margin-bottom:6px;white-space:pre-wrap;word-break:break-word;max-height:120px;overflow:hidden}
+.bub.user{background:rgba(14,99,156,.18);border:1px solid rgba(14,99,156,.45)}
+.bub.bot{background:rgba(78,201,176,.07);border:1px solid rgba(78,201,176,.3)}
+.bub .who{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:2px}
+.thread{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:5px;background:var(--side);margin-bottom:8px}
+.thread .h{font-size:13px;font-weight:600}
+.thread .p{font-size:11.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.thread .t{font-size:10px;color:var(--dim);white-space:nowrap}
+.empty{font-size:12.5px;color:var(--dim);padding:4px 2px}
+.bad{color:var(--red)}.ok{color:var(--green)}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">resume<span>_chat</span></div>
+  <a class="btn" href="/guide">guide</a>
+  <a class="btn" href="/hub">← hub</a>
+  <a class="btn" href="/api-docs">API Docs</a>
+  <div class="spacer"></div>
+  <span class="muted" id="status">● …</span>
+  <button class="btn primary" id="refreshBtn">Refresh all</button>
+</div>
+
+<div class="wrap">
+  <section class="card wide">
+    <h2>opencode sessions <span class="right" id="ocMeta"></span></h2>
+    <div class="body">
+      <div class="row" style="margin-top:0">
+        <a class="btn primary" href="/opencode/chat">+ new chat</a>
+        <a class="btn" href="/opencode">dashboard</a>
+      </div>
+      <div id="ocList" style="margin-top:10px"><span class="empty">loading…</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>whoisthis <span class="right" id="whoMeta"></span></h2>
+    <div class="body">
+      <div id="whoPrev"><span class="empty">loading…</span></div>
+      <div class="row"><a class="btn primary" href="/whoisthis">resume → /whoisthis</a></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>bot <span class="right" id="botMeta"></span></h2>
+    <div class="body">
+      <div id="botPrev"><span class="empty">loading…</span></div>
+      <div class="row"><a class="btn primary" href="/bot">resume → /bot</a></div>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>idchat threads <span class="right" id="idMeta"></span></h2>
+    <div class="body">
+      <div id="idList"><span class="empty">loading…</span></div>
+      <div class="row"><a class="btn primary" href="/idchat">resume → /idchat</a></div>
+    </div>
+  </section>
+
+  <section class="card wide">
+    <h2>web search <span class="right">google · youtube · wiki · github · file · music · weather · mail</span></h2>
+    <div class="body">
+      <div class="row" style="margin-top:0">
+        <input type="text" id="webQ" placeholder="ค้น Google / เว็บนอก…" onkeydown="if(event.key==='Enter')webSearch()" style="flex:1;min-width:200px;background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:8px 10px;font-size:13px;font-family:inherit">
+        <select id="webT" style="background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:8px 10px;font-size:13px;font-family:inherit">
+          <option value="google">google / web</option>
+          <option value="youtube">youtube</option>
+          <option value="wiki">wikipedia TH</option>
+          <option value="github">github offline DB</option>
+          <option value="file">local files</option>
+          <option value="music">music skills</option>
+          <option value="weather">weather</option>
+          <option value="mail">mail sara.local</option>
+        </select>
+        <button class="btn primary" onclick="webSearch()">search</button>
+      </div>
+      <div id="webRes" style="margin-top:10px"><span class="empty">พิมพ์คำค้นแล้วกด search</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+(function initToken(){ const q = new URLSearchParams(location.search).get('token'); if (q) localStorage.setItem('resumeToken', q); })();
+const TOKEN = localStorage.getItem('resumeToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('whoToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){ if (!TOKEN) return p; return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN); }
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
+function setStatus(t){ $('status').textContent = '● ' + t; }
+async function get(url){
+  const r = await fetch(apiUrl(url));
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401) throw new Error('token required — open as /resume-chat?token=YOUR_TOKEN');
+  if (!r.ok) throw new Error((d && (d.error || d.message)) || ('HTTP ' + r.status));
+  return d;
+}
+function roleOf(e){ return (e.role || e.direction || (e.from === 'user' ? 'user' : 'bot') || 'bot'); }
+function textOf(e){ return (e.text || e.message || e.reply || ''); }
+function bubHtml(e){
+  const r = roleOf(e) === 'user' ? 'user' : 'bot';
+  return '<div class="bub ' + r + '"><span class="who">' + esc(r === 'user' ? 'you' : 'assistant') + '</span>' + esc(textOf(e)).slice(0, 400) + '</div>';
+}
+
+async function loadOpencode(){
+  try{
+    const list = await get('/opencode-api/session?limit=50');
+    const rows = Array.isArray(list) ? list : (list.sessions || list.data || []);
+    $('ocMeta').textContent = rows.length + ' sessions';
+    $('ocList').innerHTML = rows.length ? rows.map(s => {
+      const title = s.title || s.slug || s.id;
+      const upd = (s.time && s.time.updated) || s.updated_at || s.updatedAt || '';
+      return '<div class="sess"><div class="top"><div class="t" title="' + esc(s.id) + '">' + esc(title) + '</div>' +
+        '<a class="btn primary" href="/opencode/chat?ses=' + encodeURIComponent(s.id) + '">resume</a></div>' +
+        '<div class="sub"><span>' + esc(s.id) + '</span>' + (upd ? '<span>updated ' + esc(String(upd).slice(0, 19).replace('T', ' ')) + '</span>' : '') + '</div></div>';
+    }).join('') : '<span class="empty">no sessions — start one from /opencode/chat</span>';
+  }catch(e){ $('ocMeta').textContent = 'error'; $('ocList').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+
+async function loadWho(){
+  try{
+    const d = await get('/api/whoisthis/chat/history?limit=6');
+    const rows = (d.history || []).slice(-4);
+    $('whoMeta').textContent = (d.count != null ? d.count : rows.length) + ' msgs';
+    $('whoPrev').innerHTML = rows.length ? rows.map(bubHtml).join('') : '<span class="empty">no history yet</span>';
+  }catch(e){ $('whoMeta').textContent = 'error'; $('whoPrev').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+
+async function loadBot(){
+  try{
+    const d = await get('/bot/api/history?limit=6');
+    const rows = (d.history || []).slice(-4);
+    $('botMeta').textContent = rows.length + ' recent';
+    $('botPrev').innerHTML = rows.length ? rows.map(bubHtml).join('') : '<span class="empty">no history yet</span>';
+  }catch(e){ $('botMeta').textContent = 'error'; $('botPrev').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+
+async function loadIdchat(){
+  try{
+    const d = await get('/idchat/api/threads');
+    const rows = d.threads || [];
+    $('idMeta').textContent = (d.count != null ? d.count : rows.length) + ' threads · as ' + (d.me || '?');
+    $('idList').innerHTML = rows.length ? rows.map(t =>
+      '<div class="thread"><div style="flex:1;min-width:0"><div class="h">' + esc(t.name || t.handle) + '</div>' +
+      '<div class="p">' + esc(t.preview || '') + '</div></div>' +
+      '<span class="t">' + esc(String(t.last_at || '').slice(0, 16).replace('T', ' ')) + '</span>' +
+      '<a class="btn primary" href="/idchat">resume</a></div>').join('')
+      : '<span class="empty">no threads yet</span>';
+  }catch(e){ $('idMeta').textContent = 'error'; $('idList').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+
+async function webSearch(){
+  const q = ($('webQ').value || '').trim();
+  const type = $('webT').value;
+  if (!q && type !== 'weather'){ $('webRes').innerHTML = '<span class="empty">พิมพ์คำค้นก่อน</span>'; return; }
+  $('webRes').innerHTML = '<span class="empty">searching ' + esc(type) + '…</span>';
+  try{
+    const d = await get('/api/whoisthis/search?q=' + encodeURIComponent(q || 'Bangkok') + '&type=' + type + '&limit=12');
+    const items = d.items || [];
+    if (!items.length){ $('webRes').innerHTML = '<span class="empty">no results for “' + esc(q) + '”</span>'; return; }
+    $('webRes').innerHTML = items.map(it => {
+      const href = (it.url && /^https?:\/\//i.test(it.url)) ? it.url : null;
+      const body = href
+        ? '<a href="' + esc(href) + '" target="_blank" rel="noopener" style="color:var(--accent2);font-size:13px;text-decoration:none">' + esc(it.title || href) + '</a>'
+        : '<b style="font-size:13px">' + esc(it.title || it.url || '') + '</b>';
+      const sn = it.snippet ? '<div style="font-size:11.5px;color:var(--dim);margin-top:4px">' + esc(it.snippet) + '</div>' : '';
+      return '<div class="sess">' + body + sn + '</div>';
+    }).join('') + '<div class="empty">' + items.length + ' results · ' + esc(d.source || type) + '</div>';
+  }catch(e){ $('webRes').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+
+function loadAll(){
+  setStatus('loading…');
+  Promise.allSettled([loadOpencode(), loadWho(), loadBot(), loadIdchat()]).then(() => setStatus('connected'));
+}
+$('refreshBtn').addEventListener('click', loadAll);
+loadAll();
+</script>
+<script src="sara-side.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.777Z  |  warped 2026-10-05T15:03:22.401Z (+00:00:00.624)  |  5.0x  |  saved 0.624s  |  real 00:00:00.156  |  modelled 00:00:00.780  |  timesession: saved by the session that wrote it -->

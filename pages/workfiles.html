@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ไฟล์งาน · work files</title>
+<style>
+:root{
+  --bg:#0b0d16; --panel:#121527; --panel2:#171b30; --line:#262c48;
+  --text:#e7e9f3; --dim:#8b93b8; --mint:#39f0c8; --lav:#9b7bff; --pink:#ff5a7a; --amber:#ffd166;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Kanit',system-ui,'Segoe UI',sans-serif}
+header{
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  /* The strip is pinned 18px from the top, so reserving only its height leaves the title
+     18px short of clearing it. 18px offset + height + 10px gap is what actually fits. */
+  padding:calc(var(--saraCarH, 35px) + 28px) 14px 10px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#141830,#0d1020);position:sticky;top:0;z-index:5;
+}
+h1{font-size:15px;margin:0;letter-spacing:.5px}
+h1 small{color:var(--dim);font-weight:400;font-size:11px;margin-left:8px}
+.btn{
+  background:var(--panel2);color:var(--text);border:1px solid var(--line);
+  border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;
+}
+.btn:hover{border-color:var(--mint)}
+.btn.mint{border-color:var(--mint);color:var(--mint)}
+.btn:disabled{opacity:.5;cursor:default}
+#q{
+  flex:1 1 240px;min-width:180px;background:#0a0c18;color:var(--text);
+  border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;font-family:inherit;
+}
+#q:focus{outline:none;border-color:var(--mint)}
+select{background:#0a0c18;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;font-family:inherit}
+main{display:flex;height:calc(100vh - 53px);min-height:0}
+#barIndex,#barBrowse{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1 1 auto}
+#bPath{flex:1 1 220px;min-width:150px;background:#0a0c18;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px;font-family:inherit}
+#bPath:focus{outline:none;border-color:var(--mint)}
+.btn.on{border-color:var(--mint);color:var(--mint)}
+.row .k{color:var(--amber);font-size:10px;flex:0 0 auto}
+.row.dir .n{color:var(--mint)}
+#listWrap{flex:1 1 46%;display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line)}
+#listHead{padding:8px 12px;font-size:11px;color:var(--dim);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#list{flex:1;overflow:auto;min-height:0}
+.row{
+  display:flex;gap:10px;align-items:baseline;padding:7px 12px;cursor:pointer;
+  border-bottom:1px solid rgba(38,44,72,.5);font-size:12px;
+}
+.row:hover{background:#161b30}
+.row.sel{background:#1d2444;border-left:3px solid var(--mint);padding-left:9px}
+.row .n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .d{color:var(--dim);font-size:10px;flex:0 1 40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:right}
+.row .t{color:var(--lav);font-size:10px;flex:0 0 auto;width:52px;text-align:right}
+.row .s{color:var(--dim);font-size:10px;flex:0 0 auto;width:62px;text-align:right}
+#view{flex:1 1 54%;display:flex;flex-direction:column;min-width:0}
+#viewHead{padding:8px 12px;border-bottom:1px solid var(--line);font-size:11px;color:var(--dim);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#path{color:var(--mint);word-break:break-all;font-size:11px;flex:1 1 100%}
+pre{
+  flex:1;overflow:auto;margin:0;padding:12px;font-size:12px;line-height:1.5;min-height:0;
+  font-family:'JetBrains Mono',Consolas,monospace;white-space:pre;tab-size:2;
+}
+#note{padding:10px 14px;color:var(--dim);font-size:12px}
+.pill{font-size:10px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.pill.ok{border-color:var(--mint);color:var(--mint)}
+.pill.warn{border-color:var(--amber);color:var(--amber)}
+.pill.bad{border-color:var(--pink);color:var(--pink)}
+a{color:var(--mint)}
+</style>
+</head>
+<body>
+<header>
+  <h1>ไฟล์งาน <small>work files · ทุกไดรฟ์</small></h1>
+  <button class="btn on" id="btnModeIndex" title="ดัชนีไฟล์งาน — กรอง dependency/cache/installer ออก">ไฟล์งาน</button>
+  <button class="btn" id="btnModeBrowse" title="ดูทั้งไดรฟ์ตามที่เป็นจริง ไม่กรองอะไร">ทั้งไดรฟ์</button>
+  <span id="barIndex">
+    <input id="q" type="search" placeholder="ค้นด้วยชื่อไฟล์ หรือพาธ…  เช่น botjoy / .cjs / E:/" autocomplete="off">
+    <select id="fExt"><option value="">ทุกชนิดไฟล์</option></select>
+    <select id="fDrive"><option value="">ทุกไดรฟ์</option></select>
+    <button class="btn mint" id="btnReload">สแกนใหม่</button>
+  </span>
+  <span id="barBrowse" style="display:none">
+    <button class="btn" id="btnUp" title="ขึ้นไปโฟลเดอร์ก่อนหน้า">⬆ ขึ้น</button>
+    <select id="bDrive"></select>
+    <input id="bPath" type="text" placeholder="พาธโฟลเดอร์ เช่น D:\ หรือ E:\sara_memory" autocomplete="off">
+    <button class="btn mint" id="btnGo">ไปที่</button>
+  </span>
+</header>
+<main>
+  <section id="listWrap">
+    <div id="listHead"><span id="count">กำลังโหลด…</span><span id="scanNote"></span></div>
+    <div id="list"></div>
+  </section>
+  <section id="view">
+    <div id="viewHead"><span id="path">เลือกไฟล์ทางซ้ายเพื่อดูเนื้อหา</span></div>
+    <pre id="body">—</pre>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let ALL = [];
+
+function fmtSize(n){
+  if (n == null) return '';
+  if (n < 1024) return n + ' B';
+  if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+  return (n/1048576).toFixed(1) + ' MB';
+}
+function when(iso){
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 60) return 'เมื่อครู่';
+  if (diff < 3600) return Math.round(diff/60) + ' นาที';
+  if (diff < 86400) return Math.round(diff/3600) + ' ชม.';
+  if (diff < 604800) return Math.round(diff/86400) + ' วัน';
+  return d.toLocaleDateString('th-TH', { year: '2-digit', month: 'short', day: 'numeric' });
+}
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+}
+
+function filtered(){
+  const q = $('q').value.trim().toLowerCase();
+  const ext = $('fExt').value;
+  const drive = $('fDrive').value;
+  return ALL.filter(f => {
+    if (ext && f.ext !== ext) return false;
+    if (drive && f.path.slice(0,2).toUpperCase() !== drive) return false;
+    if (!q) return true;
+    return (f.name + ' ' + f.path).toLowerCase().indexOf(q) >= 0;
+  });
+}
+
+function render(){
+  const rows = filtered();
+  $('count').textContent = rows.length.toLocaleString() + ' ไฟล์'
+    + (rows.length !== ALL.length ? ' (จากทั้งหมด ' + ALL.length.toLocaleString() + ')' : '');
+  /* Capped for the DOM: a few thousand rows of markup is enough to make the list feel
+     broken, and the filter still searches the whole set. */
+  const shown = rows.slice(0, 800);
+  $('list').innerHTML = shown.map((f, i) =>
+    '<div class="row" data-i="' + i + '">' +
+      '<span class="n">' + esc(f.name) + '</span>' +
+      '<span class="d" title="' + esc(f.dir) + '">' + esc(f.dir) + '</span>' +
+      '<span class="s">' + esc(fmtSize(f.size)) + '</span>' +
+      '<span class="t">' + esc(when(f.mtime)) + '</span>' +
+    '</div>'
+  ).join('') + (rows.length > shown.length
+    ? '<div class="row" style="color:var(--dim);cursor:default">… และอีก ' + (rows.length - shown.length).toLocaleString() + ' ไฟล์ · ค้นหาเพื่อกรองให้เหลือน้อยลง</div>'
+    : '');
+  Array.prototype.forEach.call($('list').querySelectorAll('.row[data-i]'), el => {
+    el.addEventListener('click', () => open(shown[Number(el.dataset.i)]));
+  });
+}
+
+async function open(f){
+  Array.prototype.forEach.call($('list').querySelectorAll('.row'), el => el.classList.remove('sel'));
+  const rows = $('list').querySelectorAll('.row');
+  const idx = Array.prototype.indexOf.call(filtered().slice(0, 800), f);
+  if (idx >= 0 && rows[idx]) rows[idx].classList.add('sel');
+  $('path').textContent = f.path;
+  $('body').textContent = 'กำลังอ่าน…';
+  try {
+    const r = await fetch('/api/workfiles/read?path=' + encodeURIComponent(f.path), { credentials: 'same-origin' })
+      .then(x => x.json());
+    if (!r.ok) { $('body').textContent = 'เปิดไม่ได้: ' + (r.error || 'ไม่ทราบสาเหตุ'); return; }
+    if (r.binary) {
+      $('body').textContent = 'ไฟล์นี้เป็นข้อมูลไบนารี (' + fmtSize(r.size) + ') — อ่านเป็นข้อความไม่ได้';
+      return;
+    }
+    const head = '// ' + r.name + '  ·  ' + fmtSize(r.size) + '  ·  ' + r.encoding
+      + (r.truncated ? '  ·  ตัดไว้ที่ 400 KB (ไฟล์ใหญ่กว่านั้น)' : '') + '\n\n';
+    $('body').textContent = head + r.text;
+  } catch (e) {
+    $('body').textContent = 'อ่านไม่สำเร็จ: ' + e.message;
+  }
+}
+
+function fillFilters(){
+  const exts = {}, drives = {};
+  for (const f of ALL) {
+    if (f.ext) exts[f.ext] = (exts[f.ext] || 0) + 1;
+    const d = f.path.slice(0, 2).toUpperCase();
+    drives[d] = (drives[d] || 0) + 1;
+  }
+  $('fExt').innerHTML = '<option value="">ทุกชนิดไฟล์</option>' +
+    Object.keys(exts).sort((a, b) => exts[b] - exts[a]).map(e =>
+      '<option value="' + esc(e) + '">' + esc(e) + ' (' + exts[e] + ')</option>').join('');
+  $('fDrive').innerHTML = '<option value="">ทุกไดรฟ์</option>' +
+    Object.keys(drives).sort().map(d =>
+      '<option value="' + esc(d) + '">' + esc(d) + ' (' + drives[d] + ')</option>').join('');
+}
+
+async function load(refresh){
+  $('count').textContent = 'กำลังสแกน…';
+  $('scanNote').textContent = '';
+  try {
+    const r = await fetch('/api/workfiles' + (refresh ? '?refresh=1' : ''), { credentials: 'same-origin' })
+      .then(x => x.json());
+    if (!r.ok) { $('count').textContent = 'โหลดไม่สำเร็จ: ' + (r.error || '') + (r.hint ? ' — ' + r.hint : ''); return; }
+    ALL = r.files || [];
+    fillFilters();
+    render();
+    const bits = ['สแกน ' + r.ms + ' ms'];
+    if (r.cached) bits.push('ใช้แคช');
+    /* Said plainly, because a capped index is not the whole machine and a page that
+       looks complete while hiding most of the disk is worse than one that admits it. */
+    if (r.truncated) bits.push('⚠ สแกนได้ไม่ครบ (จำกัดที่ ' + r.perRootLimit + ' ไฟล์ต่อไดรฟ์) — ย่อยการค้นหาให้เจาะจงกว่านี้');
+    $('scanNote').textContent = bits.join(' · ');
+  } catch (e) {
+    $('count').textContent = 'โหลดไม่สำเร็จ: ' + e.message;
+  }
+}
+
+$('q').addEventListener('input', render);
+$('fExt').addEventListener('change', render);
+$('fDrive').addEventListener('change', render);
+$('btnReload').addEventListener('click', () => load(true));
+
+/* ---------- whole-drive mode ----------
+   The index answers "what did I work on". This answers "what is actually on the disk" —
+   no filtering at all, so a driver folder or a game's data folder shows up instead of being
+   silently absent. Same list, same viewer, same read guard; only the source differs. */
+let MODE = 'index';
+let CUR = 'C:\\';
+/* Guards against out-of-order replies. Two rapid folder clicks each start a request, and
+   the slower one can land last — which showed C:\ while the path bar said D:\ and read the
+   wrong file entirely. Only the newest request is allowed to paint. */
+let browseSeq = 0;
+
+function setMode(m){
+  MODE = m;
+  const idx = m === 'index';
+  $('barIndex').style.display = idx ? '' : 'none';
+  $('barBrowse').style.display = idx ? 'none' : '';
+  $('btnModeIndex').classList.toggle('on', idx);
+  $('btnModeBrowse').classList.toggle('on', !idx);
+  $('list').innerHTML = '';
+  if (idx) load(false);
+  else browse(CUR);
+}
+
+async function browse(p){
+  CUR = p || 'C:\\';
+  const mine = ++browseSeq;
+  $('bPath').value = CUR;
+  $('count').textContent = 'กำลังเปิด…';
+  $('scanNote').textContent = '';
+  try {
+    const r = await fetch('/api/workfiles/browse?path=' + encodeURIComponent(CUR), { credentials: 'same-origin' })
+      .then(x => x.json());
+    if (mine !== browseSeq) return;
+    if (!r.ok) { $('count').textContent = 'เปิดไม่ได้: ' + (r.error || '') + (r.hint ? ' — ' + r.hint : ''); return; }
+    CUR = r.path;
+    $('bPath').value = CUR;
+    const sel = $('bDrive');
+    if (sel.options.length !== (r.roots || []).length) {
+      sel.innerHTML = (r.roots || []).map(d => '<option value="' + esc(d + '\\') + '">' + esc(d) + '</option>').join('');
+    }
+    sel.value = CUR.slice(0, 2).toUpperCase() + '\\';
+
+    $('count').textContent = r.dirs.length + ' โฟลเดอร์ · ' + r.files.length + ' ไฟล์';
+    const bits = [esc(r.path)];
+    if (r.truncated) bits.push('⚠ แสดงได้ ' + r.limit.toLocaleString() + ' รายการแรกเท่านั้น');
+    bits.push('ไม่มีการกรอง — ทั้งที่ดัชนีไฟล์งานซ่อนไว้จะเห็นในนี้');
+    $('scanNote').textContent = bits.join(' · ');
+
+    const rows = [];
+    if (r.parent && r.parent !== r.path) rows.push({ up: true, name: '.. (ขึ้นไปข้างบน)', path: r.parent });
+    for (const d of r.dirs) rows.push({ dir: true, name: d.name, path: d.path });
+    for (const f of r.files) rows.push({ dir: false, name: f.name, path: f.path, size: f.size, mtime: f.mtime, isWork: f.isWork });
+
+    $('list').innerHTML = rows.map((f, i) =>
+      '<div class="row' + (f.dir ? ' dir' : '') + '" data-i="' + i + '">' +
+        '<span class="n">' + (f.dir ? '📁 ' : '📄 ') + esc(f.name) + '</span>' +
+        (f.isWork ? '<span class="k" title="ไฟล์งาน — จะแสดงในแท็บไฟล์งาน">งาน</span>' : '') +
+        '<span class="s">' + (f.dir ? '' : esc(fmtSize(f.size))) + '</span>' +
+        '<span class="t">' + (f.mtime ? esc(when(f.mtime)) : '') + '</span>' +
+      '</div>').join('');
+    Array.prototype.forEach.call($('list').querySelectorAll('.row[data-i]'), el => {
+      el.addEventListener('click', () => {
+        const row = rows[Number(el.dataset.i)];
+        if (row.up || row.dir) browse(row.path);
+        else openRaw(row);
+      });
+    });
+  } catch (e) {
+    $('count').textContent = 'เปิดไม่สำเร็จ: ' + e.message;
+  }
+}
+
+/* Browse mode reads with browse=1 so files the index would refuse are still viewable. */
+async function openRaw(f){
+  Array.prototype.forEach.call($('list').querySelectorAll('.row'), el => el.classList.remove('sel'));
+  const rows = $('list').querySelectorAll('.row');
+  const idx = Array.prototype.findIndex.call(rows, el => el.textContent.indexOf(f.name) >= 0);
+  if (idx >= 0 && rows[idx]) rows[idx].classList.add('sel');
+  $('path').textContent = f.path;
+  $('body').textContent = 'กำลังอ่าน…';
+  try {
+    const r = await fetch('/api/workfiles/read?browse=1&path=' + encodeURIComponent(f.path), { credentials: 'same-origin' })
+      .then(x => x.json());
+    if (!r.ok) { $('body').textContent = 'เปิดไม่ได้: ' + (r.error || ''); return; }
+    if (r.binary) { $('body').textContent = 'ไฟล์นี้เป็นข้อมูลไบนารี (' + fmtSize(r.size) + ')'; return; }
+    $('body').textContent = '// ' + r.name + '  ·  ' + fmtSize(r.size) + '  ·  ' + r.encoding
+      + (r.truncated ? '  ·  ตัดไว้ที่ 400 KB' : '') + '\n\n' + r.text;
+  } catch (e) {
+    $('body').textContent = 'อ่านไม่สำเร็จ: ' + e.message;
+  }
+}
+
+$('btnModeIndex').addEventListener('click', () => setMode('index'));
+$('btnModeBrowse').addEventListener('click', () => setMode('browse'));
+$('btnGo').addEventListener('click', () => browse($('bPath').value.trim()));
+$('bPath').addEventListener('keydown', e => { if (e.key === 'Enter') browse($('bPath').value.trim()); });
+$('bDrive').addEventListener('change', () => browse($('bDrive').value));
+$('btnUp').addEventListener('click', () => {
+  const p = CUR.replace(/\\/g, '/').replace(/\/+$/, '');
+  const parent = p.slice(0, 3).replace(/\/$/, '');
+  browse(parent || 'C:\\');
+});
+
+load(false);
+</script>
+</body>
+</html>

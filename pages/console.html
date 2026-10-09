@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONSOLE — gs · ps1 · ms · chocolate + skills</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s;text-decoration:none;display:inline-block}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green);background:transparent}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow);background:transparent}
+.btn.danger:hover{color:var(--red);border-color:var(--red);background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+#tabs{display:flex;gap:4px;padding:10px 14px 0;flex-wrap:wrap;border-bottom:1px solid var(--border);background:var(--bg)}
+.tab{background:transparent;color:var(--dim);border:1px solid transparent;border-bottom:none;padding:7px 14px;font-size:12px;cursor:pointer;border-radius:5px 5px 0 0;font-family:inherit}
+.tab:hover{color:var(--text);background:var(--panel)}
+.tab.on{color:var(--green);background:var(--panel);border-color:var(--border);position:relative;top:1px}
+.wrap{max-width:1080px;width:100%;margin:0 auto;padding:16px 14px 40px;flex:1}
+.panel{display:none}
+.panel.on{display:block}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;gap:8px;align-items:center}
+.card h2 .right{margin-left:auto;font-weight:400;letter-spacing:0;text-transform:none}
+.card .body{padding:14px}
+.meta{display:grid;grid-template-columns:170px 1fr;gap:7px 12px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.pill{font-size:10px;padding:2px 7px;border:1px solid var(--border);border-radius:10px;color:var(--dim)}
+.pill.g{color:var(--green);border-color:#2d4a3f}
+.pill.y{color:var(--yellow);border-color:#4a4a33}
+.chip{font-size:11px;padding:4px 9px;border:1px solid var(--border);border-radius:12px;color:var(--dim);background:var(--side)}
+.chip.on{color:var(--green);border-color:#2d4a3f}
+.term{max-height:300px;background:var(--term);border:1px solid var(--border);border-radius:6px;overflow:auto;padding:10px 12px;font-size:11.5px;line-height:1.5;white-space:pre-wrap}
+.term .ERROR{color:var(--red)}.term .WARN{color:var(--yellow)}.term .OK{color:var(--green)}.term .INFO{color:var(--dim)}
+.codeview{max-height:420px;background:var(--term);border:1px solid var(--border);border-radius:6px;overflow:auto;padding:10px 12px;font-size:11.5px;line-height:1.5;white-space:pre}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--border)}
+th{color:var(--dim);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+tr:last-child td{border-bottom:none}
+input[type=text],select,textarea{background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:8px 10px;font-size:13px;font-family:inherit}
+input[type=text]{flex:1;min-width:180px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent2)}
+textarea{width:100%;min-height:120px;resize:vertical;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:12px}
+.res{border:1px solid var(--border);border-radius:5px;background:var(--side);padding:10px 12px;margin-bottom:8px;font-size:12.5px}
+.res a{color:var(--accent2);text-decoration:none}
+.res .sn{font-size:11.5px;color:var(--dim);margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.lnk{display:block;border:1px solid var(--border);border-radius:6px;background:var(--side);padding:11px 12px;text-decoration:none;color:var(--text)}
+.lnk:hover{border-color:var(--accent2);background:var(--panel)}
+.lnk b{display:block;font-size:13px;margin-bottom:3px}
+.lnk span{display:block;font-size:11px;color:var(--dim)}
+.empty{font-size:13px;color:var(--dim);padding:4px 2px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.dot.up{background:var(--green)}.dot.down{background:var(--red)}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">CONSOLE <span>gs · ps1 · ms · chocolate + skills + F:</span></div>
+  <a class="btn" href="/guide">guide</a>
+  <button class="btn" onclick="location.href='/hub'">← hub</button>
+  <button class="btn" onclick="location.href='/stack'">stack</button>
+  <button class="btn" onclick="refreshAll()">refresh</button>
+  <div id="status">● …</div>
+</div>
+<div id="tabs">
+  <button class="tab on" data-p="gs">GS pipeline</button>
+  <button class="tab" data-p="ps1">PS1 + JS run</button>
+  <button class="tab" data-p="ms">MS :8022</button>
+  <button class="tab" data-p="choco">Chocolate</button>
+  <button class="tab" data-p="servers">Servers DB</button>
+  <button class="tab" data-p="skills">Skills</button>
+  <button class="tab" data-p="fmem">Memory F:</button>
+  <button class="tab" data-p="stream">Stream</button>
+</div>
+<div class="wrap">
+
+  <!-- ===== GS ===== -->
+  <section class="panel on" id="p-gs">
+    <div class="card">
+      <h2>GS pipeline <span class="right" id="gsClock"></span></h2>
+      <div class="body">
+        <div id="gsInfo" class="meta">…</div>
+        <div class="row">
+          <button class="btn" onclick="gsRun('status')">status</button>
+          <button class="btn warn" onclick="gsRun('check')">check</button>
+          <button class="btn green" onclick="gsRun('deploy')">deploy</button>
+          <button class="btn green" onclick="gsRun('all')">all</button>
+          <button class="btn warn" onclick="gsRun('all',true)">force deploy</button>
+        </div>
+        <div id="gsResult" class="empty" style="margin-top:10px">no run yet</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Pipeline log tail</h2>
+      <div class="body" style="padding:0"><div id="gsTerm" class="term">…</div></div>
+    </div>
+    <div class="card">
+      <h2>Embedded code · gs_pipeline.ps1 <span class="right" id="gsCodeMeta"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn" onclick="loadCode('gs_pipeline.ps1','gsCode','gsCodeMeta')">load code</button>
+          <a class="btn" href="/gs">open /gs</a>
+        </div>
+        <div id="gsCode" class="codeview" style="margin-top:10px">not loaded</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PS1 + JS ===== -->
+  <section class="panel" id="p-ps1">
+    <div class="card">
+      <h2>Run PowerShell <span class="right" id="psShell"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="psCmd" placeholder="Get-Date; hostname" onkeydown="if(event.key==='Enter')runPs()">
+          <button class="btn green" onclick="runPs()">run ps1</button>
+        </div>
+        <div class="row" id="psSaved"></div>
+        <div id="psOut" class="term" style="margin-top:10px">no run yet</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Run Node.js <span class="right">5–15s timeout</span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="jsCmd" placeholder="console.log(process.version)" onkeydown="if(event.key==='Enter')runJs()">
+          <button class="btn green" onclick="runJs()">run js</button>
+          <a class="btn" href="/runjs">open /runjs</a>
+        </div>
+        <div id="jsOut" class="term" style="margin-top:10px">no run yet</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MS ===== -->
+  <section class="panel" id="p-ms">
+    <div class="card">
+      <h2>Mode Chat server :8022</h2>
+      <div class="body">
+        <div id="msInfo" class="meta">…</div>
+        <div class="row">
+          <a class="btn green" href="/mode-chat">open /mode-chat</a>
+          <a class="btn" href="/ms">docs /ms</a>
+          <button class="btn" onclick="msLogs('chocolate')">logs chocolate</button>
+          <button class="btn" onclick="msLogs('ftp')">logs ftp</button>
+          <button class="btn" onclick="msLogs('ngrok')">logs ngrok</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Modes / Systems</h2>
+      <div class="body">
+        <div class="row" id="msModes" style="margin-top:0"></div>
+        <div class="row" id="msSystems"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>System log <span class="right" id="msLogName"></span></h2>
+      <div class="body" style="padding:0"><div id="msTerm" class="term">pick a system above</div></div>
+    </div>
+  </section>
+
+  <!-- ===== CHOCOLATE ===== -->
+  <section class="panel" id="p-choco">
+    <div class="card">
+      <h2>Chocolate server <span class="right" id="chMeta"></span></h2>
+      <div class="body">
+        <div id="chInfo" class="meta">…</div>
+        <div class="row">
+          <button class="btn" onclick="loadChoco()">reload info</button>
+          <button class="btn green" onclick="chTrigger('security')">run security scan</button>
+          <button class="btn green" onclick="chTrigger('html')">run html check</button>
+          <a class="btn" href="/dashboard">dashboard</a>
+          <a class="btn" href="/api-docs">api docs</a>
+        </div>
+        <div id="chOut" class="empty" style="margin-top:10px">idle</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Mail gateway <span class="right" id="gwMeta"></span></h2>
+      <div class="body"><div id="gwInfo" class="meta">…</div></div>
+    </div>
+    <div class="card">
+      <h2>Embedded code · chocolate_server/server.cjs <span class="right" id="chCodeMeta"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn" onclick="loadCode('chocolate_server/server.cjs','chCode','chCodeMeta')">load code</button>
+          <a class="btn" href="/dev">open /dev</a>
+        </div>
+        <div id="chCode" class="codeview" style="margin-top:10px">not loaded</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SERVERS DB ===== -->
+  <section class="panel" id="p-servers">
+    <div class="card">
+      <h2>Sources <span class="right" id="svMeta"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn green" onclick="loadServers()">refresh</button>
+          <a class="btn" href="/stack">stack</a>
+          <a class="btn" href="/tools">tools</a>
+        </div>
+        <div id="svList" style="margin-top:10px"><span class="empty">…</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Drives + counts <span class="right">E: live · F: memory</span></h2>
+      <div class="body"><div id="svDrives" class="meta">…</div></div>
+    </div>
+  </section>
+
+  <!-- ===== SKILLS ===== -->
+  <section class="panel" id="p-skills">
+    <div class="card">
+      <h2>Channels <span class="right" id="skChMeta"></span></h2>
+      <div class="body"><div class="row" id="skChannels" style="margin-top:0">…</div></div>
+    </div>
+    <div class="card">
+      <h2>Sound styles <span class="right" id="skSndMeta"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn" onclick="loadSoundStyles()">reload catalog</button>
+          <a class="btn" href="/whoisthis">open sound lab</a>
+          <span id="skApply" class="dim" style="font-size:11px"></span>
+        </div>
+        <div id="skStyles" style="margin-top:10px">…</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Music skills <span class="right">DB · next / random / mix</span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="skQ" placeholder="seed เช่น lofi…" onkeydown="if(event.key==='Enter')skMusic('next')">
+          <button class="btn green" onclick="skMusic('next')">next</button>
+          <button class="btn" onclick="skMusic('random')">random</button>
+          <button class="btn" onclick="skMusic('mix')">mix 12</button>
+        </div>
+        <div id="skMusic" class="empty" style="margin-top:10px">ใส่ seed แล้วกด next / random / mix</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Playlists <span class="right" id="skPlMeta"></span></h2>
+      <div class="body" style="padding:0">
+        <table><thead><tr><th>name</th><th>tracks</th><th>updated</th></tr></thead>
+        <tbody id="skPl"><tr><td colspan="3" class="dim">…</td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>TTS voices <span class="right" id="skTtsMeta"></span></h2>
+      <div class="body"><div class="row" id="skVoices" style="margin-top:0">…</div></div>
+    </div>
+    <div class="card">
+      <h2>Memory bots <span class="right" id="skBotMeta"></span></h2>
+      <div class="body" style="padding:0">
+        <table><thead><tr><th>bot</th><th>mode</th><th>status</th><th>memory</th></tr></thead>
+        <tbody id="skBots"><tr><td colspan="4" class="dim">…</td></tr></tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Agent skills · .gemini catalog <span class="right" id="skGemMeta"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn green" onclick="gemSync()">sync .gemini → .agents</button>
+          <span id="skGemMsg" class="dim" style="font-size:11px"></span>
+        </div>
+        <div id="skGem" style="margin-top:10px;max-height:300px;overflow:auto">…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MEMORY F: ===== -->
+  <section class="panel" id="p-fmem">
+    <div class="card">
+      <h2>F: memory volume <span class="right" id="fmMeta"></span></h2>
+      <div class="body">
+        <div id="fmInfo" class="meta">…</div>
+        <div class="row">
+          <button class="btn" onclick="loadFmem()">reload</button>
+          <a class="btn" href="/estore">E: storage</a>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Browser <span class="right" id="fmPath"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="fmDir" placeholder="path เช่น docs/notes" onkeydown="if(event.key==='Enter')fmList()">
+          <button class="btn" onclick="fmList()">list</button>
+          <button class="btn" onclick="fmMkdir()">mkdir</button>
+        </div>
+        <div id="fmList" style="margin-top:10px"><span class="empty">…</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Editor <span class="right" id="fmFile"></span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <input type="text" id="fmName" placeholder="file path เช่น docs/todo.md">
+          <button class="btn" onclick="fmRead()">read</button>
+          <button class="btn green" onclick="fmWrite(false)">save</button>
+          <button class="btn warn" onclick="fmWrite(true)">append</button>
+          <button class="btn danger" onclick="fmDel()">delete</button>
+        </div>
+        <textarea id="fmText" style="margin-top:10px" placeholder="file content…"></textarea>
+        <div id="fmMsg" class="empty" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STREAM ===== -->
+  <section class="panel" id="p-stream">
+    <div class="card">
+      <h2>Live stream <span class="right">gs log + ms log + scans · 3s poll</span></h2>
+      <div class="body">
+        <div class="row" style="margin-top:0">
+          <button class="btn green" id="stBtn" onclick="streamToggle()">start</button>
+          <button class="btn" onclick="streamClear()">clear</button>
+          <label class="dim" style="font-size:11px"><input type="checkbox" id="stAuto" checked> autoscroll</label>
+          <span class="dim" id="stMeta" style="font-size:11px"></span>
+        </div>
+        <div id="streamTerm" class="term" style="margin-top:10px;max-height:420px">press start</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script>
+const $ = id => document.getElementById(id);
+(function initToken(){ const q = new URLSearchParams(location.search).get('token'); if (q) localStorage.setItem('consoleToken', q); })();
+const TOKEN = localStorage.getItem('consoleToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('gsToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){ if (!TOKEN) return p; return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN); }
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"'); }
+function cls(v){ return (v === true || v === 'true' || v === 'OK' || v === 'UP') ? 'ok' : (v === false || v === 'false' || v === 'ERROR' || v === 'DOWN') ? 'bad' : 'warn'; }
+async function get(url){
+  const r = await fetch(apiUrl(url));
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401) throw new Error('token required — open as /console?token=YOUR_TOKEN');
+  if (!r.ok) throw new Error((d && (d.error || d.message)) || ('HTTP ' + r.status));
+  return d;
+}
+async function post(url, body){
+  const r = await fetch(apiUrl(url), { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body || {}) });
+  let d = null; try { d = await r.json(); } catch(e) {}
+  if (r.status === 401) throw new Error('token required — open as /console?token=YOUR_TOKEN');
+  if (!r.ok) throw new Error((d && (d.error || d.message)) || ('HTTP ' + r.status));
+  return d;
+}
+function setStatus(t){ $('status').textContent = '● ' + t; }
+function termOut(el, text, ok){
+  el.innerHTML = '<span class="' + (ok == null ? '' : ok ? 'OK' : 'ERROR') + '">' + esc(text) + '</span>';
+}
+
+/* tabs */
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  $('p-' + b.dataset.p).classList.add('on');
+}));
+
+/* ---------- code viewer (embedded server code) ---------- */
+async function loadCode(rel, outId, metaId){
+  const out = $(outId);
+  out.textContent = 'loading ' + rel + '…';
+  try{
+    const d = await get('/ftp/read?path=' + encodeURIComponent(rel));
+    if (metaId) $(metaId).textContent = (d.lines || 0) + ' lines · ' + ((d.size || 0) / 1024).toFixed(1) + ' KB' + (d.truncated ? ' · truncated' : '');
+    out.textContent = d.content || '';
+  }catch(e){ out.textContent = 'error: ' + e.message; }
+}
+
+/* ---------- GS ---------- */
+function gsTerm(level, msg){
+  const d = document.createElement('div');
+  d.className = level;
+  d.textContent = '[' + level + '] ' + msg;
+  $('gsTerm').appendChild(d);
+  $('gsTerm').scrollTop = $('gsTerm').scrollHeight;
+}
+async function loadGs(){
+  try{
+    const d = await get('/gs/status');
+    const s = d.status || d;
+    $('gsInfo').innerHTML = [
+      ['deploy mode', s.deploy_mode === 'gcs' ? 'warn' : true, s.deploy_mode || 'gcs'],
+      ['gcloud', s.gcloud_found, s.gcloud_found ? 'found' : 'missing'],
+      ['local dags', s.local_exists, s.local_path],
+      ['deployed .py', (s.deployed_py_count||0) > 0, (s.deployed_py_count||0) + ' in deploy_out'],
+      ['effective target', true, s.effective_target || s.gcs_target]
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + cls(r[1]) + '">' + esc(r[2]) + '</span>').join('');
+    $('gsTerm').innerHTML = '';
+    (d.log || []).forEach(l => { const m = String(l).match(/\[(ERROR|WARN|OK|INFO)\]/); gsTerm(m ? m[1] : 'INFO', l); });
+    $('gsClock').textContent = 'ok';
+    setStatus('connected');
+  }catch(e){ $('gsClock').textContent = 'error'; setStatus('gs: ' + e.message); }
+}
+let gsBusy = false;
+async function gsRun(mode, force){
+  if (gsBusy) return;
+  gsBusy = true;
+  $('gsResult').textContent = 'running ' + mode + '…';
+  try{
+    const d = await post('/gs/run', { mode, force: !!force, target: 'auto' });
+    $('gsResult').innerHTML = '<span class="' + cls(!!d.ok) + '">' + (d.ok ? 'OK' : 'FAILED') + '</span> — mode=' + esc(d.mode) + ' exit=' + esc(d.exit_code);
+    (d.log || []).forEach(l => { const m = String(l).match(/\[(ERROR|WARN|OK|INFO)\]/); gsTerm(m ? m[1] : 'INFO', l); });
+    await loadGs();
+  }catch(e){ $('gsResult').innerHTML = '<span class="bad">error</span> ' + esc(e.message); }
+  finally{ gsBusy = false; }
+}
+
+/* ---------- PS1 + JS ---------- */
+const PS1_SAVED = [
+  'Get-Date; hostname',
+  'Get-ChildItem C:\\Users\\User\\airflow_migration_project\\pages | Measure-Object | Select-Object Count',
+  'Get-PSDrive -PSProvider FileSystem | Format-Table Name, Free, Used -AutoSize'
+];
+function loadPsSaved(){
+  $('psSaved').innerHTML = PS1_SAVED.map((c, i) => '<button class="btn" onclick="psFill(' + i + ')">' + esc(c.slice(0, 42)) + '…</button>').join('');
+  $('psShell').textContent = 'pwsh 7 → 5.1 · 0.5–20s';
+}
+function psFill(i){ $('psCmd').value = PS1_SAVED[i]; }
+async function runPs(){
+  const cmd = $('psCmd').value.trim();
+  if (!cmd) return;
+  $('psOut').textContent = 'running…';
+  try{
+    const d = await post('/api/run-ps', { cmd, timeout_ms: 12000 });
+    termOut($('psOut'), 'exit=' + d.exit + ' · ' + d.ms + 'ms · ' + d.shell + '\n' + (d.out || ''), d.ok);
+  }catch(e){ termOut($('psOut'), 'error: ' + e.message, false); }
+}
+async function runJs(){
+  const code = $('jsCmd').value.trim();
+  if (!code) return;
+  $('jsOut').textContent = 'running…';
+  try{
+    const d = await post('/api/run-js', { code, timeout_ms: 8000 });
+    termOut($('jsOut'), 'exit=' + d.exit + ' · ' + d.ms + 'ms\n' + (d.out || ''), d.ok);
+  }catch(e){ termOut($('jsOut'), 'error: ' + e.message, false); }
+}
+
+/* ---------- MS ---------- */
+async function loadMs(){
+  try{
+    const d = await get('/mode-chat-api/api/status');
+    $('msInfo').innerHTML = [
+      ['status', true, 'UP · :8022'],
+      ['modes', true, (d.modes || []).join(' · ')],
+      ['systems', true, (d.systems || []).join(' · ')],
+      ['UTC+7', true, (d.time && d.time.utc_plus_7) || '-']
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="ok">' + esc(r[2]) + '</span>').join('');
+    $('msModes').innerHTML = (d.modes || []).map(m => '<span class="chip">' + esc(m) + '</span>').join('') || '<span class="empty">none</span>';
+    $('msSystems').innerHTML = (d.systems || []).map(s => '<span class="chip">' + esc(s) + '</span>').join('') || '<span class="empty">none</span>';
+  }catch(e){ $('msInfo').innerHTML = '<b>status</b><span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function msLogs(sys){
+  try{
+    $('msLogName').textContent = sys;
+    const d = await get('/mode-chat-api/api/logs/' + encodeURIComponent(sys) + '?lines=40');
+    const lines = d.lines || d.log || d.content || d;
+    $('msTerm').textContent = Array.isArray(lines) ? lines.join('\n') : String(typeof lines === 'string' ? lines : JSON.stringify(lines, null, 2));
+  }catch(e){ $('msTerm').textContent = 'error: ' + e.message; }
+}
+
+/* ---------- CHOCOLATE ---------- */
+async function loadChoco(){
+  try{
+    const d = await get('/api/storage-paths');
+    $('chMeta').textContent = d.machine + ' · ' + d.shell_version;
+    $('chInfo').innerHTML = [
+      ['server root', true, d.server_root],
+      ['shell', true, d.shell + ' (' + d.shell_version + ')'],
+      ['sound lab', true, d.files.sound_lab],
+      ['mail db', true, 'E:\\whoisthis_db\\portal\\mail.db'],
+      ['F: memory', true, 'F:\\sara_memory']
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="ok">' + esc(r[2]) + '</span>').join('');
+    $('psShell').textContent = d.shell_version;
+  }catch(e){ $('chInfo').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>'; }
+  try{
+    const g = await get('/mail/api/gw/status');
+    const o = g.outbound || {};
+    $('gwMeta').textContent = o.ready ? 'ready' : 'not ready';
+    $('gwInfo').innerHTML = [
+      ['outbound', o.ready, (o.host || '') + ':' + (o.port || '')],
+      ['inbound', (g.inbound || {}).listening, 'SMTP :' + ((g.inbound || {}).port || '')],
+      ['public ip', true, g.public_ip || '-'],
+      ['domains', true, (g.local_domains || []).join(', ')]
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + cls(r[1]) + '">' + esc(r[2]) + '</span>').join('');
+  }catch(e){ $('gwInfo').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function chTrigger(kind){
+  $('chOut').textContent = 'starting ' + kind + ' scan…';
+  try{
+    const d = kind === 'security'
+      ? await post('/api/security-scan/run', {})
+      : await post('/api/html-check/run', {});
+    $('chOut').innerHTML = '<span class="ok">started</span> — watch Stream tab';
+  }catch(e){ $('chOut').innerHTML = '<span class="bad">error</span> ' + esc(e.message); }
+}
+
+/* ---------- SERVERS DB ---------- */
+async function loadServers(){
+  try{
+    const d = await get('/api/servers');
+    const s = d.sources || {};
+    $('svMeta').textContent = 'snapshot ' + d.ms + 'ms';
+    const row = (name, ok, detail, href) => {
+      const inner = '<b style="font-size:13px;flex:1">' + esc(name) + ' <span class="' + (ok ? 'ok' : 'bad') + '">● ' + (ok ? 'up' : 'down') + '</span></b>' +
+        '<span class="dim" style="font-size:11px">' + esc(detail) + '</span>';
+      return href ? '<a class="res" style="display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--text)" href="' + href + '">' + inner + '</a>'
+        : '<div class="res" style="display:flex;gap:8px;align-items:center">' + inner + '</div>';
+    };
+    $('svList').innerHTML =
+      row('chocolate :80', s.chocolate && s.chocolate.ok, (s.chocolate.hostname || '') + ' · up ' + (s.chocolate.uptime_h || 0) + 'h · ' + (s.chocolate.mem || ''), '/dashboard') +
+      row('ms :8022', s.ms && s.ms.ok, (s.ms.modes || 0) + ' modes · ' + (s.ms.systems || 0) + ' systems · ' + (s.ms.ms || 0) + 'ms' + (s.ms.error ? ' · ' + s.ms.error : ''), '/mode-chat') +
+      row('opencode :4096', s.opencode && s.opencode.ok, (s.opencode.healthy ? 'healthy' : 'down') + ' · ' + (s.opencode.version || '') + ' · ' + (s.opencode.ms || 0) + 'ms' + (s.opencode.error ? ' · ' + s.opencode.error : ''), '/opencode') +
+      row('ftp :2121', s.ftp && s.ftp.ok, (s.ftp.ms || 0) + 'ms' + (s.ftp.error ? ' · ' + s.ftp.error : ''), '/ftp') +
+      row('mail gateway', s.mail && s.mail.ok && s.mail.outbound_ready, 'relay ' + (s.mail.outbound_ready ? 'ready' : 'not ready') + ' · in ' + (s.mail.received || 0) + '/' + (s.mail.rejected || 0), '/mail');
+    const dr = d.drives || {};
+    const c = d.counts || {};
+    $('svDrives').innerHTML = [
+      ['E: free', dr.e && dr.e.free_gb != null, ((dr.e || {}).free_gb || 0) + ' / ' + ((dr.e || {}).size_gb || 0) + ' GB'],
+      ['F: free', dr.f && dr.f.free_gb != null, ((dr.f || {}).free_gb || 0) + ' / ' + ((dr.f || {}).size_gb || 0) + ' GB'],
+      ['pages', true, String(c.pages || 0)],
+      ['gemini skills', true, String(c.gemini_skills || 0)],
+      ['F: mem files', true, String(c.fmem_files || 0)]
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + cls(r[1]) + '">' + esc(r[2]) + '</span>').join('');
+    setStatus('connected');
+  }catch(e){ $('svList').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+
+/* ---------- SKILLS (full) ---------- */
+async function loadSkills(){
+  loadSkillChannels(); loadSoundStyles(); loadSkillPlaylists(); loadTtsVoices(); loadMemoryBots(); loadGemSkills();
+}
+async function loadGemSkills(){
+  try{
+    const d = await get('/api/skills');
+    const list = d.skills || [];
+    $('skGemMeta').textContent = d.count + ' skills · gemini ' + d.in_gemini + ' · agents ' + d.in_agents + ' · stale ' + d.stale;
+    $('skGem').innerHTML = list.length ? list.map(s =>
+      '<div class="res"><b style="font-size:13px">' + esc(s.name) + '</b> ' +
+      (s.in_gemini ? '<span class="pill g">gemini</span>' : '') +
+      (s.in_agents ? '<span class="pill g">agents</span>' : '<span class="pill y">agents missing</span>') +
+      (s.stale ? '<span class="pill y">stale</span>' : '') +
+      '<div class="sn">' + esc(s.description || s.dir) + '</div></div>').join('')
+      : '<span class="empty">no skills</span>';
+  }catch(e){ $('skGem').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function gemSync(){
+  $('skGemMsg').textContent = 'syncing…';
+  try{
+    const d = await post('/api/skills/sync', {});
+    $('skGemMsg').textContent = 'added ' + d.added.length + ' · updated ' + d.updated.length + ' · skipped ' + d.skipped;
+    loadGemSkills();
+  }catch(e){ $('skGemMsg').textContent = 'error: ' + e.message; }
+}
+async function loadSkillChannels(){
+  try{
+    const d = await get('/api/whoisthis/channels');
+    const list = d.channels || [];
+    $('skChMeta').textContent = list.length + ' channels';
+    $('skChannels').innerHTML = list.map(c =>
+      '<span class="chip' + (c.online ? ' on' : '') + '" title="' + esc(c.example || '') + '">' + esc(c.label) + '</span>').join('');
+  }catch(e){ $('skChannels').innerHTML = '<span class="empty">' + esc(e.message) + '</span>'; }
+}
+async function loadSoundStyles(){
+  try{
+    const d = await get('/api/whoisthis/sound/styles');
+    const cats = d.cats || {};
+    $('skSndMeta').textContent = (d.count || 0) + ' styles';
+    $('skStyles').innerHTML = Object.keys(cats).sort().map(c =>
+      '<div style="margin-bottom:8px"><span class="pill">' + esc(c) + '</span> ' +
+      cats[c].map(n => '<button class="btn" style="margin:2px" onclick="skApplyStyle(\'' + esc(n) + '\')">' + esc(n) + '</button>').join('') + '</div>').join('') || '<span class="empty">no styles</span>';
+  }catch(e){ $('skStyles').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function skApplyStyle(name){
+  try{
+    $('skApply').textContent = 'applying ' + name + '…';
+    const d = await post('/api/whoisthis/sound/apply', { name, save: true });
+    $('skApply').textContent = 'applied ' + d.name + ' · saved';
+  }catch(e){ $('skApply').textContent = 'error: ' + e.message; }
+}
+function skTrackHtml(t, i){
+  const yt = t.video_id ? ' · <a href="https://www.youtube.com/watch?v=' + esc(t.video_id) + '" target="_blank" rel="noopener">▶ youtube</a>' : '';
+  return '<div class="res"><b style="font-size:13px">' + (i != null ? (i + 1) + '. ' : '') + esc(t.title || t.query) + '</b>' +
+    '<div class="sn">score ' + esc(t.score) + ' · ' + esc(t.reason || t.query || '') + yt + '</div></div>';
+}
+async function skMusic(kind){
+  const q = ($('skQ').value || '').trim();
+  $('skMusic').textContent = 'running ' + kind + '…';
+  try{
+    let url = '/api/whoisthis/music/' + kind + '?limit=8';
+    if (q) url += '&' + (kind === 'mix' ? 'seed=' : 'query=') + encodeURIComponent(q);
+    const d = await get(url);
+    if (kind === 'mix'){
+      const items = d.items || [];
+      $('skMusic').innerHTML = (d.reason ? '<div class="empty">' + esc(d.reason) + '</div>' : '') +
+        (items.length ? items.map((t, i) => skTrackHtml(t, i)).join('') : '<span class="empty">no mix tracks</span>');
+    } else {
+      $('skMusic').innerHTML = d.next ? skTrackHtml(d.next) : '<span class="empty">empty</span>';
+    }
+  }catch(e){ $('skMusic').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function loadSkillPlaylists(){
+  try{
+    const d = await get('/api/whoisthis/playlists');
+    const rows = d.playlists || [];
+    $('skPlMeta').textContent = rows.length + ' lists';
+    $('skPl').innerHTML = rows.length ? rows.map(p =>
+      '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.count) + '</td><td class="dim">' + esc(String(p.updated_at || '').slice(0, 10)) + '</td></tr>').join('')
+      : '<tr><td colspan="3" class="dim">none</td></tr>';
+  }catch(e){ $('skPl').innerHTML = '<tr><td colspan="3" class="bad">' + esc(e.message) + '</td></tr>'; }
+}
+async function loadTtsVoices(){
+  try{
+    const d = await get('/api/whoisthis/tts/voices');
+    const list = d.voices || [];
+    $('skTtsMeta').textContent = list.length + ' voices · default ' + (d.default || '-');
+    $('skVoices').innerHTML = list.map(v =>
+      '<span class="chip" title="' + esc(v.name + ' · ' + v.rate + ' · ' + v.pitch) + '">' + esc(v.short) + '</span>').join('');
+  }catch(e){ $('skVoices').innerHTML = '<span class="empty">' + esc(e.message) + '</span>'; }
+}
+async function loadMemoryBots(){
+  try{
+    const d = await get('/api/memory/bots');
+    const list = d.bots || d.list || [];
+    $('skBotMeta').textContent = list.length + ' bots';
+    $('skBots').innerHTML = list.length ? list.map(b =>
+      '<tr><td>' + esc(b.name) + '</td><td class="dim">' + esc(b.mode || '') + '</td>' +
+      '<td class="' + (String(b.status).toUpperCase().indexOf('ON') >= 0 ? 'ok' : 'dim') + '">' + esc(b.status || '') + '</td>' +
+      '<td>' + esc(b.memory_count != null ? b.memory_count : (b.count != null ? b.count : '—')) + '</td></tr>').join('')
+      : '<tr><td colspan="4" class="dim">none</td></tr>';
+  }catch(e){ $('skBots').innerHTML = '<tr><td colspan="4" class="bad">' + esc(e.message) + '</td></tr>'; }
+}
+
+/* ---------- MEMORY F: ---------- */
+async function loadFmem(){
+  try{
+    const d = await get('/api/fmem');
+    const dr = d.drive || {};
+    $('fmMeta').textContent = (d.counts.files || 0) + ' files · ' + (dr.free_gb != null ? dr.free_gb + ' GB free' : 'F: ?');
+    $('fmInfo').innerHTML = [
+      ['root', true, d.root],
+      ['files / dirs', true, (d.counts.files || 0) + ' / ' + (d.counts.dirs || 0)],
+      ['total', true, (d.total_kb || 0) + ' KB'],
+      ['F: free', dr.free_gb != null, (dr.free_gb || 0) + ' / ' + (dr.size_gb || 0) + ' GB (' + (dr.free_pct != null ? dr.free_pct + '%' : '?') + ')']
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + cls(r[1]) + '">' + esc(r[2]) + '</span>').join('');
+    setStatus('connected');
+  }catch(e){ $('fmInfo').innerHTML = '<b>error</b><span class="bad">' + esc(e.message) + '</span>'; }
+  fmList();
+}
+async function fmList(){
+  const dir = ($('fmDir').value || '').trim();
+  $('fmPath').textContent = '/' + dir;
+  try{
+    const d = await get('/api/fmem/list?path=' + encodeURIComponent(dir));
+    const rows = d.entries || [];
+    $('fmList').innerHTML = rows.length ? rows.map(e =>
+      '<div class="res" style="display:flex;gap:8px;align-items:center">' +
+      '<b style="font-size:13px;flex:1">' + (e.type === 'dir' ? '📁 ' : '📄 ') + esc(e.name) + '</b>' +
+      '<span class="dim" style="font-size:11px">' + (e.size || 0) + ' B</span>' +
+      (e.type === 'dir'
+        ? '<button class="btn" onclick="fmOpen(\'' + esc(e.path) + '\')">open</button>'
+        : '<button class="btn" onclick="fmOpenFile(\'' + esc(e.path) + '\')">edit</button>') +
+      '<button class="btn danger" onclick="fmDel(\'' + esc(e.path) + '\')">del</button></div>').join('')
+      : '<span class="empty">empty folder</span>';
+  }catch(e){ $('fmList').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+function fmOpen(p){ $('fmDir').value = p; fmList(); }
+function fmOpenFile(p){ $('fmName').value = p; fmRead(); }
+async function fmMkdir(){
+  const dir = ($('fmDir').value || '').trim();
+  if (!dir) return;
+  try{ await post('/api/fmem/mkdir', { path: dir }); fmList(); }
+  catch(e){ $('fmList').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function fmRead(){
+  const p = ($('fmName').value || '').trim();
+  if (!p) return;
+  $('fmFile').textContent = p;
+  try{
+    const d = await get('/api/fmem/read?path=' + encodeURIComponent(p));
+    $('fmText').value = d.content || '';
+    $('fmMsg').innerHTML = '<span class="ok">loaded ' + d.size + ' B</span>';
+  }catch(e){ $('fmMsg').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function fmWrite(append){
+  const p = ($('fmName').value || '').trim();
+  if (!p) return;
+  try{
+    const d = await post('/api/fmem/write', { path: p, content: $('fmText').value, append: !!append });
+    $('fmMsg').innerHTML = '<span class="ok">saved ' + d.size + ' B' + (append ? ' (append)' : '') + '</span>';
+    fmList(); loadFmem();
+  }catch(e){ $('fmMsg').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+async function fmDel(){
+  const p = ($('fmName').value || '').trim() || ($('fmDir').value || '').trim();
+  if (!p || !confirm('delete F:/' + p + ' ?')) return;
+  try{
+    await fetch(apiUrl('/api/fmem?path=' + encodeURIComponent(p)), { method: 'DELETE' }).then(async r => {
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || r.status);
+    });
+    $('fmMsg').innerHTML = '<span class="ok">deleted</span>';
+    fmList(); loadFmem();
+  }catch(e){ $('fmMsg').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; }
+}
+
+/* ---------- STREAM ---------- */
+let streamOn = false, streamIv = 0;
+function streamLine(tag, msg, ok){
+  const el = $('streamTerm');
+  const d = document.createElement('div');
+  if (ok === true) d.className = 'OK';
+  else if (ok === false) d.className = 'ERROR';
+  d.textContent = new Date().toLocaleTimeString() + ' [' + tag + '] ' + msg;
+  el.appendChild(d);
+  while (el.children.length > 500) el.removeChild(el.firstChild);
+  if ($('stAuto').checked) el.scrollTop = el.scrollHeight;
+  $('stMeta').textContent = el.children.length + ' lines';
+}
+async function streamTick(){
+  try{
+    const g = await get('/gs/status');
+    const log = g.log || [];
+    log.slice(-4).forEach(l => streamLine('gs', l));
+  }catch(e){ streamLine('gs', 'error: ' + e.message, false); }
+  try{
+    const m = await get('/mode-chat-api/api/logs/chocolate?lines=6');
+    const lines = m.lines || m.log || m.content || [];
+    (Array.isArray(lines) ? lines.slice(-3) : [String(lines)]).forEach(l => streamLine('ms', String(l).slice(0, 160)));
+  }catch(e){ streamLine('ms', 'error: ' + e.message, false); }
+  try{
+    const s = await get('/api/security-scan');
+    const r = s.report || {};
+    streamLine('sec', 'scan crit=' + (r.critical != null ? r.critical : '?') + ' high=' + (r.high != null ? r.high : '?'), (r.critical === 0 && r.high === 0));
+  }catch(e){ streamLine('sec', 'error: ' + e.message, false); }
+  try{
+    const h = await get('/api/html-check?history=5');
+    const open = h.history && h.history.open;
+    streamLine('html', 'open=' + open, open === 0);
+  }catch(e){ streamLine('html', 'error: ' + e.message, false); }
+}
+function streamToggle(){
+  streamOn = !streamOn;
+  $('stBtn').textContent = streamOn ? 'stop' : 'start';
+  if (streamOn){ streamLine('sys', 'stream started · 3s poll', true); streamTick(); streamIv = setInterval(streamTick, 3000); }
+  else { clearInterval(streamIv); streamIv = 0; streamLine('sys', 'stream stopped'); }
+}
+function streamClear(){ $('streamTerm').innerHTML = ''; $('stMeta').textContent = '0 lines'; }
+
+function refreshAll(){ loadGs(); loadMs(); loadChoco(); loadFmem(); loadServers(); }
+refreshAll();
+/* No loadPs1() here. This page's PS1 tab is a run box (type a command, run it), not the
+   command list that /stack shows, and the call was copied from there: the function has
+   never existed in this file, so it threw on load and stopped every statement after it
+   — refreshAll's own work was already queued, the interval still started, and the
+   failure was a single line in the console nobody reads. A page that dies at the last
+   statement of its script still looks half-alive, which is why this needs a check. */
+loadSkills();
+setInterval(refreshAll, 60000);
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.713Z  |  warped 2026-10-05T15:03:22.081Z (+00:00:00.368)  |  5.0x  |  saved 0.368s  |  real 00:00:00.092  |  modelled 00:00:00.460  |  timesession: saved by the session that wrote it -->

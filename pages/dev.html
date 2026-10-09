@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARA Dev Console</title>
+<style>
+:root{--bg:#0b0b10;--panel:#14141c;--side:#0a0a0f;--accent:#ff2d95;--accent2:#00f0ff;--text:#e8e8ec;--dim:#8a8a96;--green:#00f0ff;--red:#f48771;--yellow:#dcdcaa;--border:#2a2a36;--pink:#ff2d95;--cyan:#00f0ff;--violet:#9b7bff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--pink);font-weight:400;text-shadow:0 0 8px rgba(255,45,149,.6)}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:0 0 8px rgba(0,240,255,.3)}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow);box-shadow:0 0 8px rgba(220,222,170,.25)}
+.btn.pink:hover{color:var(--pink);border-color:var(--pink);box-shadow:0 0 8px rgba(255,45,149,.35)}
+#status{margin-left:auto;font-size:11px;color:var(--cyan);text-shadow:0 0 6px rgba(0,240,255,.45)}
+.wrap{max-width:1200px;width:100%;margin:0 auto;padding:18px 16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wrap .full{grid-column:1/-1}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--pink);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);text-shadow:0 0 6px rgba(255,45,149,.35)}
+.card .body{padding:14px}
+.statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:10px 12px}
+.stat .n{font-size:20px;font-weight:600;color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;text-shadow:0 0 6px rgba(0,240,255,.4);word-break:break-all}
+.stat .l{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-top:3px}
+.ok{color:var(--cyan)}.bad{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--dim);font-weight:400;font-size:10px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none}
+th:hover{color:var(--text)}
+th.sorted{color:var(--cyan)}
+td.mono{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:11px;word-break:break-all}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=number],select{background:var(--side);color:var(--text);border:1px solid var(--border);padding:6px 8px;font-size:13px;border-radius:3px;font-family:inherit;min-width:180px;flex:1}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#fileTableBox{max-height:360px;overflow:auto;background:var(--side);border:1px solid var(--border);border-radius:4px}
+#certOut,#scanOut{min-height:72px;background:var(--side);border:1px solid var(--border);border-radius:4px;padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-height:120px;overflow:auto}
+.chip{font-size:11px;padding:3px 8px;border:1px solid var(--border);border-radius:10px;color:var(--dim);background:var(--side)}
+.chip b{color:var(--cyan);font-weight:600}
+.bars{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.bar{display:grid;grid-template-columns:110px 1fr 50px;gap:8px;align-items:center;font-size:11px}
+.bar .name{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .track{background:var(--side);border:1px solid var(--border);border-radius:3px;height:14px;overflow:hidden}
+.bar .fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--violet));min-width:2px}
+.bar .cnt{color:var(--cyan);text-align:right;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.matrix{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.cell{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:8px 10px}
+.cell .k{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+.cell .v{font-size:16px;color:var(--violet);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;margin-top:2px}
+#tzMini{font-size:11px;color:var(--dim)}
+#toolFab{position:fixed;right:16px;bottom:76px;z-index:9980;width:52px;height:52px;border-radius:50%;border:1px solid var(--pink);background:linear-gradient(145deg,#1a1020,#120c16);color:var(--pink);font-size:22px;cursor:pointer;box-shadow:0 8px 24px rgba(255,45,149,.35);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+#toolFab:hover{transform:scale(1.08)}
+#toolSlide{position:fixed;top:0;right:0;bottom:0;width:min(340px,92vw);background:var(--panel);border-left:1px solid var(--pink);z-index:9981;transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-16px 0 48px rgba(0,0,0,.55)}
+#toolSlide.open{transform:none}
+#toolSlide .sh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--side);font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--pink)}
+#toolSlide .sh button{margin-left:auto;background:transparent;border:1px solid var(--border);color:var(--dim);border-radius:4px;padding:4px 8px;cursor:pointer;font-size:12px;font-family:inherit}
+#toolSlide .sh button:hover{color:var(--text);border-color:var(--pink)}
+#toolSlide .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;overflow:auto;flex:1;align-content:start}
+#toolSlide .ti{background:var(--side);border:1px solid var(--border);border-radius:8px;padding:12px 8px;cursor:pointer;text-align:center;color:var(--text);transition:border-color .12s,transform .12s;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit}
+#toolSlide .ti:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,240,255,.15)}
+#toolSlide .ti svg{color:var(--cyan)}
+#toolSlide .ti .lbl{font-size:11px;color:var(--dim);line-height:1.3}
+#toolSlide .sec{padding:10px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--dim)}
+#toolSlide .extRow{display:flex;gap:6px;margin-top:8px}
+#toolSlide .extRow input{flex:1;background:var(--side);border:1px solid var(--border);color:var(--text);padding:6px 8px;font-size:12px;border-radius:3px;font-family:inherit;min-width:0}
+#toolSlide .extRow button{background:var(--pink);border:none;color:#fff;padding:6px 10px;border-radius:3px;cursor:pointer;font-size:12px;font-family:inherit}
+#toolSlide .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:96px;overflow:auto}
+#toolSlide .xchip{font-size:11px;padding:3px 8px;border:1px solid var(--border);border-radius:10px;color:var(--cyan);background:var(--side);cursor:pointer}
+#toolSlide .xchip.rm{color:var(--red);border-color:var(--red)}
+#pycOut{min-height:72px;background:var(--side);border:1px solid var(--border);border-radius:4px;padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:var(--dim);margin-top:10px}
+#toolScrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9979;opacity:0;pointer-events:none;transition:opacity .2s}
+#toolScrim.open{opacity:1;pointer-events:auto}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SARA <span>dev console</span></div>
+  <button class="btn" data-i="home" onclick="location.href='/hub'">← hub</button>
+  <button class="btn green" data-i="database" onclick="loadInventory()">inventory</button>
+  <button class="btn warn" data-i="filter" onclick="loadScan()">live scan</button>
+  <button class="btn pink" data-i="shield" onclick="certify()">certify</button>
+  <button class="btn green" data-i="refresh" onclick="rebuildInventory()" title="GS+PS1 multi-language rebuild">rebuild</button>
+  <button class="btn pink" data-i="tools" onclick="toggleToolSlide()" title="tool slide">tools ⚒</button>
+  <span id="tzMini"></span>
+  <button class="btn" data-i="book" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● ready</div>
+</div>
+
+<button id="toolFab" onclick="toggleToolSlide()" title="tool slide">⚒</button>
+<div id="toolScrim" onclick="closeToolSlide()"></div>
+<aside id="toolSlide" aria-label="tool slide">
+  <div class="sh">tool slide <button onclick="closeToolSlide()">✕</button></div>
+  <div class="grid" id="toolGrid"></div>
+  <div class="sec">
+    extensions · add support (e.g. pyc)
+    <div class="extRow">
+      <input type="text" id="extNew" placeholder=".pyc" spellcheck="false">
+      <button onclick="addExt()">+ add</button>
+    </div>
+    <div class="chips" id="extChips"></div>
+    <div class="row" style="margin-top:8px">
+      <input type="text" id="pycPath" placeholder="path or leave blank = scan pyc" spellcheck="false" style="min-width:0">
+      <button class="btn green" onclick="runPyc()" style="font-size:11px">inspect pyc</button>
+    </div>
+    <div id="pycOut">pyc tool ready — add .pyc above, then inspect</div>
+  </div>
+</aside>
+
+<div class="wrap">
+  <div class="card full">
+    <h2>Certify file (sha256)</h2>
+    <div class="body">
+      <div class="row">
+        <input type="text" id="certPath" placeholder="path e.g. pages/dev.html or file_inventory.json">
+        <button class="btn pink" data-i="shield" onclick="certify()">run</button>
+      </div>
+      <div id="certOut" style="margin-top:10px">enter a relative path and run certify</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Scan summary</h2>
+    <div class="body">
+      <div class="statrow" id="scanStats"></div>
+      <div class="row" style="margin-top:10px">
+        <label class="dim" style="font-size:12px">source</label>
+        <select id="scanMode">
+          <option value="inventory">file_inventory.json (cached)</option>
+          <option value="live">live scan (hash optional)</option>
+        </select>
+        <label class="dim" style="font-size:11px"><input type="checkbox" id="withHash"> sha256</label>
+        <button class="btn green" data-i="database" onclick="loadCurrent()">load</button>
+      </div>
+      <div id="scanOut" style="margin-top:10px">no data yet — click load</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Multi-dim matrix</h2>
+    <div class="body">
+      <div class="matrix" id="matrix">
+        <div class="cell"><div class="k">mode</div><div class="v" id="mMode">—</div></div>
+        <div class="cell"><div class="k">files</div><div class="v" id="mFiles">—</div></div>
+        <div class="cell"><div class="k">bytes</div><div class="v" id="mBytes">—</div></div>
+        <div class="cell"><div class="k">text / bin</div><div class="v" id="mMime">—</div></div>
+        <div class="cell"><div class="k">top ext</div><div class="v" id="mExt">—</div></div>
+        <div class="cell"><div class="k">top folder</div><div class="v" id="mDir">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Language distribution</h2>
+    <div class="body"><div class="bars" id="langBars"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Extension distribution</h2>
+    <div class="body"><div class="bars" id="extBars"></div></div>
+  </div>
+
+  <div class="card">
+    <h2>Folder distribution (depth ≤ 2)</h2>
+    <div class="body"><div class="bars" id="dirBars"></div></div>
+  </div>
+
+  <div class="card full">
+    <h2>Files <span id="fileCount" class="dim"></span></h2>
+    <div class="body">
+      <div class="filters">
+        <input type="text" id="q" placeholder="filter path…" oninput="renderTable()">
+        <select id="extFilter" onchange="renderTable()"><option value="">all extensions</option></select>
+        <select id="textFilter" onchange="renderTable()">
+          <option value="">all mime</option>
+          <option value="1">text only</option>
+          <option value="0">binary only</option>
+        </select>
+        <input type="number" id="minSize" placeholder="min size B" min="0" oninput="renderTable()" style="min-width:110px">
+        <button class="btn" data-i="refresh" onclick="renderTable()">filter</button>
+      </div>
+      <div id="fileTableBox">
+        <table>
+          <thead>
+            <tr>
+              <th data-k="relative_path" onclick="sortBy('relative_path')">path</th>
+              <th data-k="size_bytes" onclick="sortBy('size_bytes')">size</th>
+              <th data-k="extension" onclick="sortBy('extension')">ext</th>
+              <th data-k="language" onclick="sortBy('language')">lang</th>
+              <th data-k="is_text" onclick="sortBy('is_text')">mime</th>
+              <th data-k="modified_utc_minus_5" onclick="sortBy('modified_utc_minus_5')">mtime −5</th>
+              <th data-k="line_count" onclick="sortBy('line_count')">lines</th>
+              <th>sha256</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"><tr><td colspan="8" class="dim">…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let STATE = { files: [], mode: '', sortKey: 'relative_path', sortDir: 1, agg: null, languages: [] };
+
+function fmtBytes(n){
+  n = Number(n) || 0;
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+function setStatus(t, cls){ const s = $('status'); s.textContent = t; s.style.color = cls || ''; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function tickTz(){
+  const a = new Date(Date.now() - 5*3600000).toISOString().slice(11,19);
+  const c = new Date(Date.now() - 4*3600000).toISOString().slice(11,19);
+  const b = new Date(Date.now() + 7*3600000).toISOString().slice(11,19);
+  $('tzMini').textContent = a + ' · ' + c + ' · ' + b;
+}
+tickTz(); setInterval(tickTz, 1000);
+
+function renderStats(agg, mode){
+  $('scanStats').innerHTML = [
+    ['files', agg.file_count],
+    ['size', fmtBytes(agg.total_size_bytes)],
+    ['text', agg.text_files],
+    ['binary', agg.binary_files],
+    ['langs', (agg.languages || []).length || (STATE.languages || []).length],
+    ['exts', agg.extensions.length],
+    ['folders', agg.folders.length]
+  ].map(([l, n]) => '<div class="stat"><div class="n">' + esc(n) + '</div><div class="l">' + l + '</div></div>').join('');
+  $('mMode').textContent = mode || '—';
+  $('mFiles').textContent = agg.file_count;
+  $('mBytes').textContent = fmtBytes(agg.total_size_bytes);
+  $('mMime').textContent = agg.text_files + ' / ' + agg.binary_files;
+  const langs = (agg.languages && agg.languages.length) ? agg.languages : (STATE.languages || []);
+  $('mExt').textContent = agg.extensions[0] ? '.' + agg.extensions[0].ext + ' (' + agg.extensions[0].count + ')' : '—';
+  $('mDir').textContent = agg.folders[0] ? agg.folders[0].folder + ' (' + agg.folders[0].count + ')' : '—';
+  if (!$('mLang')) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.innerHTML = '<div class="k">top lang</div><div class="v" id="mLang">—</div>';
+    $('matrix').appendChild(cell);
+  }
+  $('mLang').textContent = langs[0] ? langs[0].language + ' (' + langs[0].count + ')' : '—';
+  renderBars($('langBars'), langs, 'language');
+}
+
+function renderBars(el, rows, keyName){
+  const max = Math.max(1, ...rows.map(r => r.count));
+  el.innerHTML = rows.slice(0, 30).map(r =>
+    '<div class="bar"><div class="name" title="' + esc(r[keyName]) + '">' + esc(r[keyName]) + '</div>' +
+    '<div class="track"><div class="fill" style="width:' + (r.count / max * 100).toFixed(1) + '%"></div></div>' +
+    '<div class="cnt">' + r.count + '</div></div>'
+  ).join('') || '<div class="dim">no data</div>';
+}
+
+function filtered(){
+  const q = ($('q').value || '').toLowerCase();
+  const ext = $('extFilter').value;
+  const tf = $('textFilter').value;
+  const min = parseInt($('minSize').value, 10) || 0;
+  return STATE.files.filter(f => {
+    if (q && !String(f.relative_path || '').toLowerCase().includes(q)) return false;
+    if (ext && String(f.extension || '').toLowerCase() !== ext) return false;
+    if (tf === '1' && !f.is_text) return false;
+    if (tf === '0' && f.is_text) return false;
+    if (min && (Number(f.size_bytes) || 0) < min) return false;
+    return true;
+  });
+}
+
+function sortBy(k){
+  if (STATE.sortKey === k) STATE.sortDir = -STATE.sortDir;
+  else { STATE.sortKey = k; STATE.sortDir = 1; }
+  document.querySelectorAll('th[data-k]').forEach(th => th.classList.toggle('sorted', th.dataset.k === k));
+  renderTable();
+}
+
+function renderTable(){
+  const rows = filtered().slice().sort((a, b) => {
+    const k = STATE.sortKey;
+    let av = a[k], bv = b[k];
+    if (k === 'size_bytes' || k === 'line_count' || k === 'is_text') {
+      av = Number(av) || 0; bv = Number(bv) || 0;
+      return (av - bv) * STATE.sortDir;
+    }
+    return String(av == null ? '' : av).localeCompare(String(bv == null ? '' : bv)) * STATE.sortDir;
+  });
+  $('fileCount').textContent = '(' + rows.length + ' / ' + STATE.files.length + ')';
+  $('tbody').innerHTML = rows.length ? rows.map(f =>
+    '<tr>' +
+    '<td class="mono">' + esc(f.relative_path) + '</td>' +
+    '<td class="mono">' + fmtBytes(f.size_bytes) + '</td>' +
+    '<td>' + esc(f.extension || '') + '</td>' +
+    '<td class="ok">' + esc(f.language || '—') + '</td>' +
+    '<td class="' + (f.is_text ? 'ok' : 'warn') + '">' + (f.is_text ? 'text' : 'bin') + '</td>' +
+    '<td class="mono dim">' + esc(f.modified_utc_minus_5 || '') + '</td>' +
+    '<td class="mono dim">' + (f.line_count == null ? '' : f.line_count) + '</td>' +
+    '<td class="mono dim" title="' + esc(f.sha256 || '') + '">' + (f.sha256 ? esc(f.sha256.slice(0, 12)) + '…' : '—') + '</td>' +
+    '</tr>'
+  ).join('') : '<tr><td colspan="8" class="dim">no matches</td></tr>';
+}
+
+function fillExtFilter(){
+  const fromFiles = STATE.files.map(f => String(f.extension || '').toLowerCase());
+  const custom = getExts().map(e => normExt(e).replace(/^\./, ''));
+  const set = [...new Set(fromFiles.concat(custom))].sort();
+  const cur = $('extFilter').value;
+  $('extFilter').innerHTML = '<option value="">all extensions</option>' +
+    set.map(e => '<option value="' + esc(e) + '">' + (e || '(none)') + '</option>').join('');
+  if (set.includes(cur)) $('extFilter').value = cur;
+}
+
+function applyPayload(payload, mode){
+  STATE.files = Array.isArray(payload.files) ? payload.files : [];
+  STATE.agg = payload.aggregate;
+  STATE.languages = payload.languages || (payload.aggregate && payload.aggregate.languages) || [];
+  STATE.mode = mode;
+  renderStats(STATE.agg, mode);
+  renderBars($('extBars'), STATE.agg.extensions, 'ext');
+  renderBars($('dirBars'), STATE.agg.folders, 'folder');
+  fillExtFilter();
+  renderTable();
+  const tool = payload.tool || payload.meta && payload.meta.tool || 'file_inventory.json';
+  const ver = payload.tool_version || payload.meta && payload.meta.tool_version || '';
+  const langs = STATE.languages.length;
+  $('scanOut').textContent = [
+    'source: ' + (payload.source || '?'),
+    'tool: ' + tool + (ver ? ' v' + ver : ''),
+    'languages: ' + langs + (langs ? ' (top: ' + STATE.languages[0].language + ')' : ''),
+    'meta: ' + (payload.meta ? JSON.stringify(payload.meta).slice(0, 500) : '—'),
+    'truncated: ' + (payload.truncated ? 'yes (' + payload.scanned + ')' : 'no')
+  ].join('\n');
+}
+
+async function loadInventory(){
+  setStatus('loading inventory…', 'var(--yellow)');
+  try {
+    const r = await fetch('/api/dev/inventory');
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'fail');
+    applyPayload(j, 'file_inventory.json');
+    setStatus('● inventory ' + j.aggregate.file_count + ' files', 'var(--cyan)');
+  } catch (e) { setStatus('● ' + e.message, 'var(--red)'); }
+}
+
+async function loadScan(){
+  setStatus('live scanning…', 'var(--yellow)');
+  try {
+    const hash = $('withHash').checked ? '&hash=1' : '';
+    const r = await fetch('/api/dev/scan?limit=2000' + hash);
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'fail');
+    applyPayload(j, 'live_scan' + ($('withHash').checked ? ' +sha256' : ''));
+    setStatus('● scanned ' + j.scanned + (j.truncated ? '+ (truncated)' : ''), 'var(--cyan)');
+  } catch (e) { setStatus('● ' + e.message, 'var(--red)'); }
+}
+
+async function rebuildInventory(){
+  const wantHash = confirm('Include sha256 hashes? (slower)');
+  setStatus('GS+PS1 rebuild running…', 'var(--yellow)');
+  $('scanOut').textContent = 'rebuilding via gs_inventory.ps1 …';
+  try {
+    const r = await fetch('/api/dev/rebuild', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'rebuild', hash: wantHash, include_excluded: false })
+    });
+    const j = await r.json();
+    if (!j.ok && !j.state) throw new Error(j.error || 'rebuild failed');
+    const st = j.state || {};
+    $('scanOut').textContent = [
+      'rebuild: ' + (j.ok ? 'OK' : 'FAIL') + ' exit=' + j.exit_code,
+      'files: ' + (st.file_count != null ? st.file_count : '—'),
+      'languages: ' + (st.languages != null ? st.languages : '—'),
+      'top lang: ' + (st.top_language || '—') + ' | top ext: ' + (st.top_ext || '—'),
+      'duration: ' + (st.duration_ms != null ? st.duration_ms + ' ms' : '—'),
+      'hash: ' + (st.hash ? 'sha256 yes' : 'no'),
+      (j.log || []).slice(-8).join('\n')
+    ].join('\n');
+    if (j.ok) {
+      await loadInventory();
+      setStatus('● rebuild ok · ' + (st.file_count || '?') + ' files', 'var(--cyan)');
+    } else {
+      setStatus('● rebuild failed exit=' + j.exit_code, 'var(--red)');
+    }
+  } catch (e) {
+    $('scanOut').textContent = 'rebuild error: ' + e.message;
+    setStatus('● ' + e.message, 'var(--red)');
+  }
+}
+
+function loadCurrent(){
+  if ($('scanMode').value === 'live') loadScan();
+  else loadInventory();
+}
+
+async function certify(){
+  const p = ($('certPath').value || '').trim();
+  if (!p){ $('certOut').textContent = 'path required'; return; }
+  setStatus('certifying…', 'var(--yellow)');
+  try {
+    const r = await fetch('/api/dev/certify?path=' + encodeURIComponent(p));
+    const j = await r.json();
+    if (!j.ok && !j.sha256) throw new Error(j.error || 'fail');
+    const lines = [
+      'path      : ' + j.relative_path,
+      'size      : ' + fmtBytes(j.size_bytes) + ' (' + j.size_bytes + ' B)',
+      'type      : ' + (j.is_text ? 'text' : 'binary') + (j.line_count != null ? ', ' + j.line_count + ' lines' : ''),
+      'mtime −5  : ' + (j.modified_utc_minus_5 || '—'),
+      'mtime +7  : ' + (j.modified_utc_plus_7 || '—'),
+      'sha256    : ' + j.sha256,
+      'inventory : ' + (j.in_inventory
+        ? 'yes, size ' + (j.inventory_match && j.inventory_match.size_match ? 'MATCH' : 'MISMATCH')
+        : 'not indexed')
+    ];
+    $('certOut').textContent = lines.join('\n');
+    setStatus('● certified ' + j.relative_path, 'var(--cyan)');
+  } catch (e) {
+    $('certOut').textContent = 'error: ' + e.message;
+    setStatus('● ' + e.message, 'var(--red)');
+  }
+}
+
+$('certPath').addEventListener('keydown', e => { if (e.key === 'Enter') certify(); });
+
+const EXT_KEY = 'devCustomExtensions';
+const DEFAULT_EXTS = ['.pyc'];
+function getExts(){
+  try { const a = JSON.parse(localStorage.getItem(EXT_KEY) || 'null'); if (Array.isArray(a) && a.length) return a; } catch (e) {}
+  return DEFAULT_EXTS.slice();
+}
+function setExts(a){ localStorage.setItem(EXT_KEY, JSON.stringify(a)); }
+function normExt(e){
+  e = String(e || '').trim().toLowerCase();
+  if (!e) return '';
+  if (!e.startsWith('.')) e = '.' + e;
+  return e;
+}
+function renderExtChips(){
+  const list = getExts();
+  $('extChips').innerHTML = list.map(e =>
+    '<span class="xchip" onclick="useExt(\'' + esc(e) + '\')">' + esc(e) + ' · use</span>' +
+    '<span class="xchip rm" onclick="rmExt(\'' + esc(e) + '\')">' + esc(e) + ' · ✕</span>'
+  ).join('') || '<span class="dim">none</span>';
+}
+function addExt(){
+  const e = normExt($('extNew').value);
+  if (!e){ setStatus('● extension required', 'var(--red)'); return; }
+  const list = getExts();
+  if (!list.includes(e)) list.push(e);
+  setExts(list);
+  $('extNew').value = '';
+  renderExtChips();
+  fillExtFilter();
+  setStatus('● extension added ' + e, 'var(--cyan)');
+}
+function rmExt(e){
+  setExts(getExts().filter(x => x !== e));
+  renderExtChips();
+}
+function useExt(e){
+  $('extFilter').value = e.replace(/^\./, '');
+  renderTable();
+  setStatus('● filter ' + e, 'var(--cyan)');
+  closeToolSlide();
+}
+async function runPyc(){
+  const p = ($('pycPath').value || '').trim();
+  const list = getExts();
+  if (!list.includes('.pyc')) { setExts(list.concat(['.pyc'])); renderExtChips(); fillExtFilter(); }
+  setStatus('pyc inspect…', 'var(--yellow)');
+  $('pycOut').textContent = 'running pyc_loader…';
+  try {
+    const r = await fetch('/api/dev/pyc' + (p ? '?path=' + encodeURIComponent(p) : ''));
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'fail');
+    $('pycOut').textContent = j.output || JSON.stringify(j, null, 2);
+    setStatus('● pyc ok · ' + (j.count != null ? j.count + ' file(s)' : 'done'), 'var(--cyan)');
+  } catch (e) {
+    $('pycOut').textContent = 'error: ' + e.message;
+    setStatus('● ' + e.message, 'var(--red)');
+  }
+}
+
+const TOOL_SLIDE = [
+  { ico: 'database', lbl: 'inventory', run: () => { loadInventory(); closeToolSlide(); } },
+  { ico: 'filter', lbl: 'live scan', run: () => { loadScan(); closeToolSlide(); } },
+  { ico: 'shield', lbl: 'certify', run: () => { closeToolSlide(); $('certPath').focus(); } },
+  { ico: 'refresh', lbl: 'rebuild', run: () => { closeToolSlide(); rebuildInventory(); } },
+  { ico: 'target', lbl: 'pyc', run: () => { $('pycPath').focus(); runPyc(); } },
+  { ico: 'layers', lbl: 'matrix', run: () => { closeToolSlide(); $('matrix').scrollIntoView({ behavior: 'smooth' }); } },
+  { ico: 'list', lbl: 'files', run: () => { closeToolSlide(); $('fileTableBox').scrollIntoView({ behavior: 'smooth' }); } },
+  { ico: 'code', lbl: 'IDE', href: '/ide' },
+  { ico: 'folder', lbl: 'FTP', href: '/ftp' },
+  { ico: 'search', lbl: 'files idx', href: '/files' },
+  { ico: 'terminal', lbl: 'tools', href: '/tools' },
+  { ico: 'home', lbl: 'hub', href: '/hub' },
+  { ico: 'git', lbl: 'GS', href: '/gs' },
+  { ico: 'msg', lbl: 'chat', href: '/chat' },
+  { ico: 'cpu', lbl: 'system', href: '/system' },
+  { ico: 'db', lbl: 'memory', href: '/memory' },
+  { ico: 'book', lbl: 'gallery', href: '/codegallery' },
+  { ico: 'globe', lbl: 'whois', href: '/whoisthis' }
+];
+function renderToolSlide(){
+  $('toolGrid').innerHTML = TOOL_SLIDE.map((t, i) =>
+    '<button class="ti" data-i="' + i + '">' + ((window.ICO && ICO[t.ico]) ? ICO[t.ico] : '') +
+    '<span class="lbl">' + esc(t.lbl) + '</span></button>'
+  ).join('');
+  $('toolGrid').querySelectorAll('.ti').forEach(btn => {
+    btn.onclick = () => {
+      const t = TOOL_SLIDE[Number(btn.dataset.i)];
+      if (!t) return;
+      if (t.href) { location.href = t.href; return; }
+      if (typeof t.run === 'function') t.run();
+    };
+  });
+}
+function toggleToolSlide(){
+  const el = $('toolSlide');
+  const open = !el.classList.contains('open');
+  el.classList.toggle('open', open);
+  $('toolScrim').classList.toggle('open', open);
+  if (open) renderExtChips();
+}
+function closeToolSlide(){
+  $('toolSlide').classList.remove('open');
+  $('toolScrim').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeToolSlide(); });
+renderToolSlide();
+renderExtChips();
+loadInventory();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.720Z  |  warped 2026-10-05T15:03:22.116Z (+00:00:00.396)  |  5.0x  |  saved 0.396s  |  real 00:00:00.099  |  modelled 00:00:00.495  |  timesession: saved by the session that wrote it -->

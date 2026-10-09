@@ -1,0 +1,18 @@
+[Unit]
+Description=Local PostgreSQL 16 for the Airflow metadata DB (user unit)
+After=network.target
+
+[Service]
+Type=forking
+WorkingDirectory=/home/this-project
+Environment=HOME=/home/this-project
+Environment=LD_LIBRARY_PATH=/home/this-project/pgsrv/pgserver.libs
+ExecStart=/home/this-project/pgsrv/pgserver/pginstall/bin/pg_ctl -D /home/this-project/pgdata -l /home/this-project/pgdata/server.log -o "-p 5433 -k /tmp -c listen_addresses=127.0.0.1" -w start
+ExecStop=/home/this-project/pgsrv/pgserver/pginstall/bin/pg_ctl -D /home/this-project/pgdata -m fast -w stop
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=90
+TimeoutStopSec=45
+
+[Install]
+WantedBy=default.target

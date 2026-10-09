@@ -1,0 +1,15 @@
+/* Faders instead of dials. Sizes are on the canvas via the injected script;
+   this only removes the circular look and lets the strip breathe. */
+.knobWrap{min-width:58px;padding:2px 1px}
+canvas.knob{width:30px!important;height:132px!important;border-radius:6px;
+ cursor:ns-resize}
+.knobNum{width:52px;font-size:11px}
+.knobName{max-width:56px;text-align:center;line-height:1.25}
+/* The faders read as one console strip rather than a row of loose controls. */
+.sl-row:has(canvas.knob){align-items:flex-start;gap:2px;
+ padding:8px 6px;background:rgba(255,255,255,.02);
+ border:1px solid var(--border);border-radius:10px}
+.sl-row label:has(canvas.knob){display:flex;flex-direction:column;
+ align-items:center;gap:3px;font-size:10px;color:var(--dim);
+ padding:0 2px;border-radius:8px}
+.sl-row label:has(canvas.knob):hover{background:rgba(57,240,200,.05)}

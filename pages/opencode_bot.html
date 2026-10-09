@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>opencode bot — free unlimited agent</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 12px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green);background:transparent}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow);background:transparent}
+.btn.red:hover{color:var(--red);border-color:var(--red);background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:2px 7px;font-size:11px}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+.pill{font-size:10px;padding:2px 7px;border:1px solid var(--border);border-radius:10px;color:var(--dim);white-space:nowrap}
+.pill.g{color:var(--green);border-color:#2d4a3f}
+#layout{flex:1;display:grid;grid-template-columns:250px 1fr 260px;min-height:0}
+@media(max-width:1100px){#layout{grid-template-columns:220px 1fr}#right{display:none}}
+@media(max-width:760px){#layout{grid-template-columns:1fr}#left{display:none}}
+aside{background:var(--side);border-right:1px solid var(--border);overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+#right{border-right:none;border-left:1px solid var(--border)}
+aside h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+.sess{border:1px solid var(--border);border-radius:6px;padding:8px;background:var(--panel);cursor:pointer}
+.sess:hover{border-color:var(--accent2)}
+.sess.on{border-color:var(--green)}
+.sess .t{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess .s{font-size:10.5px;color:var(--dim);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess .ops{display:flex;gap:4px;margin-top:6px}
+#center{display:flex;flex-direction:column;min-width:0}
+#msgs{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:#12324a;border-color:#1d4b6e;color:#d8e6f2}
+.msg.assistant{align-self:flex-start;background:var(--panel)}
+.msg .who{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:5px}
+.msg .txt+.txt{margin-top:8px}
+.tool{font-size:11px;color:var(--yellow);border:1px dashed #4a4a33;border-radius:4px;padding:3px 6px;margin-top:6px;background:#20200f}
+.rsn{font-size:11px;color:var(--dim);margin-top:6px}
+.rsn summary{cursor:pointer;color:#6d6d6d}
+.wait{align-self:flex-start;font-size:12px;color:var(--yellow);border:1px dashed #4a4a33;border-radius:6px;padding:7px 11px;background:#20200f}
+#composer{border-top:1px solid var(--border);background:var(--side);padding:10px 12px;display:flex;gap:8px;align-items:flex-end}
+#input{flex:1;min-height:44px;max-height:180px;resize:vertical;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:9px 11px;font-size:13px;font-family:inherit;line-height:1.5}
+#input:focus{outline:none;border-color:var(--accent2)}
+#hint{font-size:10px;color:var(--dim);padding:0 14px 8px;background:var(--side);display:flex;gap:12px;flex-wrap:wrap}
+.kv{font-size:11.5px;display:grid;grid-template-columns:86px 1fr;gap:4px 8px}
+.kv b{color:var(--dim);font-weight:400}
+.kv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#psOut{background:#0d0d0d;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:11.5px;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#psOut .err{color:var(--red)}
+#psOut .meta{color:var(--dim)}
+#psCmd{width:100%;min-height:38px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:12px;resize:vertical}
+#psCmd:focus{outline:none;border-color:var(--accent2)}
+.hidden{display:none !important}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">opencode <span>bot · free unlimited</span></div>
+  <a class="btn" href="/guide">guide</a>
+  <button class="btn" onclick="location.href='/opencode'">sessions</button>
+  <button class="btn" onclick="location.href='/opencode/chat'">classic chat</button>
+  <button class="btn" onclick="location.href='/hub'">hub</button>
+  <span class="pill g" id="modelPill">opencode/space-bunny-free · free · unlimited</span>
+  <span class="pill" id="tokPill" title="token source">token …</span>
+  <div id="status">● …</div>
+</div>
+<div id="layout">
+  <aside id="left">
+    <h3>sessions <span id="sessCount" style="float:right"></span></h3>
+    <button class="btn green" onclick="newChat()">+ new chat</button>
+    <div id="sessList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <h3 style="margin-top:6px">todos</h3>
+    <div id="todoList" class="kv"><span class="dim" style="font-size:11px">none selected</span></div>
+  </aside>
+  <div id="center">
+    <div id="msgs"><div id="empty" style="color:var(--dim);font-size:13px;text-align:center;margin-top:40px">pick a session or start a new chat</div></div>
+    <div id="hint"><span>session: <b id="sid" class="dim">—</b></span><span id="elapsed" class="dim"></span></div>
+    <div id="composer">
+      <textarea id="input" placeholder="Ask the agent anything… (Ctrl+Enter to send, no length limit)" rows="2"></textarea>
+      <button class="btn green" id="sendBtn" onclick="send()">send</button>
+      <button class="btn warn" id="stopBtn" onclick="abortRun()" disabled>stop</button>
+    </div>
+  </div>
+  <aside id="right">
+    <h3>session tools</h3>
+    <div class="kv" id="sessInfo"><span class="dim" style="font-size:11px">none selected</span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn sm" onclick="renameSession()">rename</button>
+      <button class="btn sm red" onclick="deleteSession()">delete</button>
+      <button class="btn sm" onclick="exportSession()">export json</button>
+      <button class="btn sm" onclick="copySid()">copy id</button>
+    </div>
+    <h3 style="margin-top:12px">health</h3>
+    <div class="kv" id="healthBox"><span class="dim" style="font-size:11px">…</span></div>
+    <h3 style="margin-top:12px">powershell (server)</h3>
+    <textarea id="psCmd" rows="2" placeholder="Get-Date"></textarea>
+    <button class="btn green sm" id="psGo" onclick="runPs()" style="margin-top:6px">run</button>
+    <pre id="psOut" style="margin-top:6px">ready</pre>
+  </aside>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) { try { localStorage.setItem('opencodeToken', q); } catch(e){} }
+  if (window.__SARA_TOKEN__) {
+    try { if (!localStorage.getItem('opencodeToken')) localStorage.setItem('opencodeToken', window.__SARA_TOKEN__); } catch(e){}
+  }
+})();
+const TOKEN = (function(){
+  try {
+    return localStorage.getItem('opencodeToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || window.__SARA_TOKEN__ || '';
+  } catch(e){ return window.__SARA_TOKEN__ || ''; }
+})();
+function apiUrl(p){ if (!TOKEN) return p; return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN); }
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtTok(n){ return n >= 1000 ? (n/1000).toFixed(1)+'k' : String(n); }
+function setStatus(txt){ $('status').textContent = '● ' + txt; }
+
+const FEATURED = { id: 'ses_f3797a6e8ffeaQVuAY7H470iI1', title: ':whatisTHis-V.infinity' };
+let SID = new URLSearchParams(location.search).get('ses') || FEATURED.id;
+let busy = false;
+let pollTimer = null;
+let tickTimer = null;
+const HIST_LIMIT = 500;
+const SESS_LIMIT = 200;
+
+async function call(method, path, body){
+  const opt = { method, headers: {} };
+  if (body !== undefined){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  const r = await fetch(apiUrl(path), opt);
+  let data = null;
+  if (r.status !== 204) { try { data = await r.json(); } catch(e) {} }
+  if (r.status === 401) throw new Error('token required — open as /opencode/bot?token=YOUR_TOKEN');
+  if (r.status === 403) throw new Error('proxy blocked: ' + ((data && data.path) || ''));
+  if (r.status === 502) throw new Error('opencode backend offline (auto-starting…)');
+  if (!r.ok) throw new Error((data && (data.error || data.message)) || ('HTTP ' + r.status));
+  return data;
+}
+
+function renderTok(){
+  $('tokPill').textContent = TOKEN ? 'token local ✓' : 'token missing';
+  $('tokPill').className = 'pill' + (TOKEN ? ' g' : '');
+}
+
+function partHtml(p){
+  if (p.type === 'text') return p.text ? '<div class="txt">' + esc(p.text) + '</div>' : '';
+  if (p.type === 'reasoning') return p.text ? '<details class="rsn"><summary>reasoning (' + fmtTok(String(p.text).length) + ' chars)</summary>' + esc(p.text) + '</details>' : '';
+  if (p.type === 'tool') {
+    const st = p.state && p.state.status ? p.state.status : 'ok';
+    return '<div class="tool">tool · ' + esc(p.tool || 'call') + ' · ' + esc(st) + '</div>';
+  }
+  if (p.type === 'step-start' || p.type === 'step-end' || p.type === 'snapshot') return '';
+  if (p.type === 'file') return '<div class="tool">file · ' + esc(p.filename || p.type) + '</div>';
+  return '<div class="tool">' + esc(p.type) + '</div>';
+}
+
+function renderHistory(arr){
+  const box = $('msgs');
+  if (!arr.length){ box.innerHTML = '<div id="empty" style="color:var(--dim);font-size:13px;text-align:center;margin-top:40px">no messages yet — say hi</div>'; return; }
+  box.innerHTML = arr.map(m => {
+    const role = (m.info && m.info.role) || 'assistant';
+    const parts = m.parts || [];
+    const tk = m.info && m.info.tokens ? fmtTok(m.info.tokens.total || 0) : '';
+    return '<div class="msg ' + esc(role) + '">' +
+      '<div class="who">' + esc(role) + (tk ? ' · ' + tk + ' tok' : '') + '</div>' +
+      (parts.map(partHtml).join('') || '<div class="txt dim">…</div>') +
+    '</div>';
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+function addOptimistic(role, text){
+  const box = $('msgs');
+  const empty = document.getElementById('empty');
+  if (empty) empty.remove();
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  d.innerHTML = '<div class="who">' + esc(role) + '</div><div class="txt">' + esc(text) + '</div>';
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function setWaiting(on, secs){
+  const box = $('msgs');
+  let w = document.getElementById('wait');
+  if (on && !w){
+    w = document.createElement('div');
+    w.id = 'wait';
+    w.className = 'wait';
+    box.appendChild(w);
+    box.scrollTop = box.scrollHeight;
+  } else if (!on && w){ w.remove(); return; }
+  if (on && w) w.textContent = 'generating… ' + (secs || 0) + 's';
+}
+
+async function sessInfo(){
+  if (!SID) return null;
+  try {
+    const s = await call('GET', '/opencode-api/session/' + SID);
+    $('sessInfo').innerHTML =
+      '<b>title</b><span>' + esc(s.title || s.slug || s.id) + '</span>' +
+      '<b>id</b><span>' + esc(s.id) + '</span>' +
+      '<b>model</b><span>' + esc(s.model && s.model.id ? (s.model.providerID + '/' + s.model.id) : 'free default') + '</span>' +
+      '<b>agent</b><span>' + esc(s.agent || 'build') + '</span>' +
+      '<b>updated</b><span>' + esc(s.time && s.time.updated ? String(s.time.updated).slice(0,19).replace('T',' ') : '-') + '</span>';
+    return s;
+  } catch(e){
+    $('sessInfo').innerHTML = '<span class="dim" style="font-size:11px">' + esc(e.message) + '</span>';
+    return null;
+  }
+}
+
+async function loadTodos(){
+  if (!SID) return;
+  try {
+    const t = await call('GET', '/opencode-api/session/' + SID + '/todo');
+    const arr = Array.isArray(t) ? t : ((t && t.todos) || []);
+    if (!arr.length){ $('todoList').innerHTML = '<span class="dim" style="font-size:11px">todos 0</span>'; return; }
+    const done = arr.filter(x => x.status === 'completed').length;
+    $('todoList').innerHTML = '<span style="font-size:11px;color:var(--green)">' + done + '/' + arr.length + ' done</span>' +
+      arr.map(x => '<div class="sess" style="padding:6px"><div class="t" style="font-size:11.5px">' + esc(x.content) + '</div><div class="s">[' + esc(x.status) + ']' + (x.priority ? ' · ' + esc(x.priority) : '') + '</div></div>').join('');
+  } catch(e){ $('todoList').innerHTML = '<span class="dim" style="font-size:11px">todos ?</span>'; }
+}
+
+async function loadSessions(){
+  const list = await call('GET', '/opencode-api/session?limit=' + SESS_LIMIT);
+  let arr = Array.isArray(list) ? list : [];
+  if (!arr.some(s => s.id === FEATURED.id)) arr = [{ id: FEATURED.id, title: FEATURED.title, pinned: true }].concat(arr);
+  if (SID && !arr.some(s => s.id === SID)) arr = [{ id: SID, title: SID }].concat(arr);
+  $('sessCount').textContent = arr.length + ' rows';
+  $('sessList').innerHTML = arr.map(s =>
+    '<div class="sess' + (s.id === SID ? ' on' : '') + '" onclick="switchTo(\'' + esc(s.id) + '\')">' +
+    '<div class="t">' + esc(s.title || s.slug || s.id) + (s.id === FEATURED.id ? ' ★' : '') + '</div>' +
+    '<div class="s">' + esc(s.id) + '</div></div>').join('');
+  return arr;
+}
+
+async function boot(){
+  try {
+    renderTok();
+    setStatus('connecting…');
+    try {
+      const h = await call('GET', '/opencode-api/global/health');
+      $('healthBox').innerHTML = '<b>backend</b><span>' + (h.healthy ? 'online' : 'degraded') + '</span><b>version</b><span>' + esc(h.version || '-') + '</span>';
+    } catch(e){ $('healthBox').innerHTML = '<span class="dim" style="font-size:11px">' + esc(e.message) + '</span>'; }
+    await loadSessions();
+    if (!SID) {
+      const s = await call('POST', '/opencode-api/session', { title: 'chat ' + new Date().toISOString().slice(0,16).replace('T',' '), model: { providerID: 'opencode', modelID: 'space-bunny-free' } });
+      SID = s.id;
+      await loadSessions();
+    }
+    $('sid').textContent = SID;
+    await loadMessages();
+    await loadTodos();
+    await sessInfo();
+    setStatus('ready · free unlimited');
+  } catch(e){
+    setStatus('error');
+    $('msgs').innerHTML = '<div style="color:var(--red);font-size:13px;text-align:center;margin-top:40px">' + esc(e.message) + '</div>';
+  }
+}
+
+async function loadMessages(){
+  if (!SID) return [];
+  const arr = await call('GET', '/opencode-api/session/' + SID + '/message?limit=' + HIST_LIMIT);
+  renderHistory(Array.isArray(arr) ? arr : []);
+  return Array.isArray(arr) ? arr : [];
+}
+
+async function switchTo(id){
+  if (!id || busy) return;
+  stopPoll();
+  SID = id;
+  $('sid').textContent = SID;
+  history.replaceState(null, '', '/opencode/bot?ses=' + encodeURIComponent(SID));
+  try { await loadSessions(); await loadMessages(); await loadTodos(); await sessInfo(); setStatus('ready'); }
+  catch(e){ setStatus('error'); }
+}
+
+async function newChat(){
+  try {
+    stopPoll();
+    const s = await call('POST', '/opencode-api/session', { title: 'chat ' + new Date().toISOString().slice(0,16).replace('T',' '), model: { providerID: 'opencode', modelID: 'space-bunny-free' } });
+    SID = s.id;
+    $('sid').textContent = SID;
+    await loadSessions();
+    history.replaceState(null, '', '/opencode/bot?ses=' + encodeURIComponent(SID));
+    $('msgs').innerHTML = '<div style="color:var(--dim);font-size:13px;text-align:center;margin-top:40px">new session — say hi</div>';
+    await loadTodos();
+    await sessInfo();
+    setStatus('ready');
+  } catch(e){ alert(e.message); }
+}
+
+async function renameSession(){
+  if (!SID) return;
+  const cur = prompt('Rename session', '');
+  if (cur === null || !cur.trim()) return;
+  try {
+    await call('PATCH', '/opencode-api/session/' + SID, { title: cur.trim() });
+    await loadSessions();
+    await sessInfo();
+  } catch(e){ alert(e.message); }
+}
+
+async function deleteSession(){
+  if (!SID) return;
+  if (!confirm('Delete session ' + SID + '?')) return;
+  try {
+    await call('DELETE', '/opencode-api/session/' + SID);
+    SID = FEATURED.id;
+    await boot();
+  } catch(e){ alert(e.message); }
+}
+
+async function exportSession(){
+  if (!SID) return;
+  try {
+    const arr = await call('GET', '/opencode-api/session/' + SID + '/message?limit=' + HIST_LIMIT);
+    const blob = new Blob([JSON.stringify({ session: SID, exported_at: new Date().toISOString(), messages: arr }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'opencode_' + SID + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch(e){ alert(e.message); }
+}
+
+function copySid(){
+  if (!SID) return;
+  const done = () => setStatus('copied id');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(SID).then(done, () => setStatus('copy failed'));
+  else setStatus('copy failed');
+}
+
+function stopPoll(){
+  if (pollTimer) clearInterval(pollTimer);
+  if (tickTimer) clearInterval(tickTimer);
+  pollTimer = null; tickTimer = null;
+  setWaiting(false);
+  $('stopBtn').disabled = true;
+  $('sendBtn').disabled = false;
+  $('elapsed').textContent = '';
+}
+
+async function send(){
+  const text = $('input').value.trim();
+  if (!text || busy || !SID) return;
+  busy = true;
+  $('sendBtn').disabled = true;
+  $('stopBtn').disabled = false;
+  $('input').value = '';
+  addOptimistic('user', text);
+  setWaiting(true, 0);
+  setStatus('sending…');
+  const t0 = Date.now();
+  tickTimer = setInterval(() => { $('elapsed').textContent = 'wait ' + ((Date.now()-t0)/1000).toFixed(0) + 's'; setWaiting(true, ((Date.now()-t0)/1000).toFixed(0)); }, 500);
+
+  let before = 0;
+  try {
+    const cur = await call('GET', '/opencode-api/session/' + SID + '/message?limit=' + HIST_LIMIT);
+    before = Array.isArray(cur) ? cur.length : 0;
+  } catch(e) { before = 0; }
+
+  try {
+    await call('POST', '/opencode-api/session/' + SID + '/prompt_async', { parts: [{ type: 'text', text: text }], model: { providerID: 'opencode', modelID: 'space-bunny-free' } });
+  } catch(e){
+    stopPoll(); busy = false;
+    setStatus('error');
+    addOptimistic('assistant', 'error: ' + e.message);
+    return;
+  }
+
+  let tries = 0;
+  pollTimer = setInterval(async () => {
+    tries++;
+    try {
+      const hist = await call('GET', '/opencode-api/session/' + SID + '/message?limit=' + HIST_LIMIT);
+      const arr = Array.isArray(hist) ? hist : [];
+      const tail = arr.slice(before);
+      const last = tail[tail.length - 1];
+      const done = last && last.info && last.info.role === 'assistant' && last.info.time && last.info.time.completed;
+      if (done){
+        stopPoll(); busy = false;
+        renderHistory(arr);
+        setStatus('ready');
+        await loadSessions().catch(()=>{});
+        await loadTodos().catch(()=>{});
+        await sessInfo().catch(()=>{});
+        return;
+      }
+      if (tries > 300){
+        stopPoll(); busy = false;
+        setStatus('timeout');
+        await loadMessages().catch(()=>{});
+      }
+    } catch(e){
+      stopPoll(); busy = false;
+      setStatus('error');
+      addOptimistic('assistant', 'poll error: ' + e.message);
+    }
+  }, 1000);
+}
+
+async function abortRun(){
+  try { await call('POST', '/opencode-api/session/' + SID + '/abort'); } catch(e) {}
+  stopPoll(); busy = false;
+  setStatus('stopped');
+  await loadMessages().catch(()=>{});
+}
+
+async function runPs(){
+  const cmd = $('psCmd').value.trim();
+  if (!cmd) return;
+  const out = $('psOut');
+  out.innerHTML = '<span class="meta">running…</span>';
+  try {
+    const r = await fetch(apiUrl('/api/run-ps'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cmd: cmd }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    out.innerHTML = '<span class="meta">exit ' + esc(d.exit) + ' · ' + esc(d.ms) + ' ms' + (d.timed_out ? ' · TIMED OUT' : '') + '</span>\n' + (d.out ? esc(d.out) : '<span class="meta">(no output)</span>');
+  } catch(e){
+    out.innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+  }
+}
+
+$('input').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); send(); }
+});
+$('psCmd').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); runPs(); }
+});
+boot();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.769Z  |  warped 2026-10-05T15:03:22.361Z (+00:00:00.592)  |  5.0x  |  saved 0.592s  |  real 00:00:00.148  |  modelled 00:00:00.740  |  timesession: saved by the session that wrote it -->

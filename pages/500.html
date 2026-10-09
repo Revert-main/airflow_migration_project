@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>500 — Server Error</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--text:#cccccc;--dim:#858585;--red:#f48771;--green:#4ec9b0;--border:#3c3c3c;--yellow:#dcdcaa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.container{text-align:center;max-width:520px}
+.code{font-size:72px;font-weight:700;color:var(--red);line-height:1;letter-spacing:-4px}
+.msg{font-size:14px;color:var(--dim);margin:16px 0 8px}
+.detail{font-size:12px;color:var(--yellow);margin-bottom:24px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;background:var(--panel);border:1px solid var(--border);padding:12px;border-radius:4px;max-height:200px;overflow:auto;text-align:left;white-space:pre-wrap}
+.btn{background:transparent;color:var(--dim);border:1px solid var(--border);padding:10px 20px;font-size:13px;cursor:pointer;border-radius:4px;font-family:inherit;transition:all .12s;margin:0 4px}
+.btn:hover{color:var(--text);border-color:var(--green);background:var(--panel)}
+.btn.primary{color:var(--green);border-color:var(--green)}
+.btn.primary:hover{background:rgba(78,201,176,.1)}
+.actions{margin-bottom:24px}
+.meta{font-size:11px;color:var(--dim);opacity:.7}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div class="container">
+  <div class="code">500</div>
+  <div class="msg">Internal server error</div>
+  <div class="detail" id="detail">Loading...</div>
+  <div class="actions">
+    <a class="btn primary" href="/">← Home</a>
+    <a class="btn" href="/hub">Hub</a>
+    <a class="btn" href="/guide">Guide</a>
+    <button class="btn" id="retry">Retry</button>
+    <a class="btn" href="/api/bugs">Report Bug</a>
+  </div>
+  <div class="meta" id="meta"></div>
+</div>
+<script>
+const params = new URLSearchParams(window.location.search);
+const err = params.get('err') || 'Unknown error';
+const path = params.get('path') || window.location.pathname;
+document.getElementById('detail').textContent = err;
+document.getElementById('meta').textContent = 'Path: ' + path + ' · ' + new Date().toISOString();
+document.getElementById('retry').onclick = () => location.href = path;
+</script>
+<script src="sara-side.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.695Z  |  warped 2026-10-05T15:03:21.991Z (+00:00:00.296)  |  5.0x  |  saved 0.296s  |  real 00:00:00.074  |  modelled 00:00:00.370  |  timesession: saved by the session that wrote it -->

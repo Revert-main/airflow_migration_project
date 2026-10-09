@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OUR CHAT</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap;flex-shrink:0}
+#toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green)}
+.btn.on{color:var(--yellow);border-color:var(--yellow);background:rgba(220,220,170,.06)}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.7}
+.badge{font-size:10px;padding:1px 6px;border-radius:8px;background:var(--red);color:#fff;min-width:16px;text-align:center}
+.badge.hide{display:none}
+#main{flex:1;display:flex;min-height:0}
+#msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;max-width:900px;width:100%;margin:0 auto}
+.msg{max-width:78%;padding:9px 12px;border-radius:8px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;animation:in .18s ease both}
+.msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:2px}
+.msg.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--border);border-bottom-left-radius:2px}
+.msg .who{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;opacity:.65;margin-bottom:4px}
+.msg .ts{display:block;font-size:10px;opacity:.5;margin-top:6px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#side{width:320px;flex-shrink:0;border-left:1px solid var(--border);background:var(--side);display:none;flex-direction:column;min-height:0}
+#side.open{display:flex}
+#tabs{display:flex;border-bottom:1px solid var(--border);background:var(--panel);flex-shrink:0}
+.tab{flex:1;background:transparent;border:none;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:10px 6px;cursor:pointer;font-family:inherit;border-bottom:2px solid transparent}
+.tab.on{color:var(--green);border-bottom-color:var(--green);background:var(--side)}
+.tab .n{color:var(--yellow);margin-left:4px}
+.view{display:none;flex:1;min-height:0;flex-direction:column}
+.view.on{display:flex}
+#panelBody{overflow:auto;padding:10px;flex:1}
+.group{margin-bottom:12px}
+.group .g{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);margin:8px 0 6px}
+.opt{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:8px 10px;margin-bottom:6px;cursor:pointer;color:var(--text);font-family:inherit}
+.opt:hover{border-color:var(--accent2);background:#222}
+.opt .lab{font-size:12px;font-weight:600}
+.opt .dsc{font-size:11px;color:var(--dim);margin-top:2px}
+.opt:disabled{opacity:.45;cursor:default}
+#customRow,#todoForm{padding:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+#customRow{flex-direction:row;align-items:center}
+#customCmd,#todoTitle,#todoNote,#todoDue{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:7px 9px;font-size:12px;font-family:inherit;width:100%}
+#customCmd:focus,#todoTitle:focus,#todoNote:focus,#todoDue:focus{outline:none;border-color:var(--accent2)}
+#customCmd{flex:1;width:auto}
+#runCustom,#todoAdd{background:var(--accent);color:#fff;border:none;border-radius:4px;padding:7px 12px;font-size:12px;cursor:pointer;font-family:inherit;flex-shrink:0}
+#runCustom:hover,#todoAdd:hover{background:var(--accent2)}
+#runCustom:disabled,#todoAdd:disabled{opacity:.5;cursor:default}
+.formRow{display:flex;gap:6px}
+.formRow #todoDue{flex:1}
+label.ck{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);cursor:pointer}
+.todo{display:flex;gap:8px;align-items:flex-start;background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:8px 10px;margin-bottom:6px}
+.todo.done{opacity:.5}
+.todo.overdue{border-color:rgba(244,135,113,.55)}
+.todo.soon{border-color:rgba(220,220,170,.55)}
+.todo input[type=checkbox]{margin-top:2px;accent-color:#4ec9b0}
+.todo .body{flex:1;min-width:0}
+.todo .t{font-size:12px;font-weight:600;word-break:break-word}
+.todo.done .t{text-decoration:line-through;color:var(--dim)}
+.todo .m{font-size:10px;color:var(--dim);margin-top:3px}
+.todo .m .od{color:var(--red)}
+.todo .m .sn{color:var(--yellow)}
+.todo .m .au{color:var(--green)}
+.todo .del{background:transparent;border:none;color:var(--dim);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+.todo .del:hover{color:var(--red)}
+#todoEmpty{font-size:12px;color:var(--dim);padding:8px 2px}
+#todoBar{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--dim);padding:8px 10px 0}
+#todoBar button{background:transparent;border:1px solid var(--border);color:var(--dim);font-size:10px;padding:3px 6px;border-radius:3px;cursor:pointer;font-family:inherit}
+#todoBar button:hover{color:var(--text);border-color:var(--accent2)}
+#composer{flex-shrink:0;border-top:1px solid var(--border);padding:10px 14px;display:flex;gap:8px;max-width:900px;width:100%;margin:0 auto;box-sizing:border-box}
+#input{flex:1;background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:9px 12px;font-size:13px;font-family:inherit;resize:none;min-height:40px;max-height:120px}
+#input:focus{outline:none;border-color:var(--accent2)}
+#send{background:var(--accent);color:#fff;border:none;border-radius:4px;padding:0 16px;font-size:13px;cursor:pointer;font-family:inherit}
+#send:hover{background:var(--accent2)}
+#send:disabled{opacity:.5;cursor:default}
+#empty{color:var(--dim);font-size:13px;text-align:center;margin:auto}
+@media(max-width:800px){#side{position:fixed;right:0;top:41px;bottom:0;z-index:5;box-shadow:-8px 0 24px rgba(0,0,0,.4)}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SARA <span>our chat</span></div>
+  <button class="btn" data-i="home" onclick="location.href='/hub'">← hub</button>
+  <button class="btn" id="todoBtn" data-i="list" onclick="openSide('todo')">todo <span class="badge hide" id="todoBadge">0</span></button>
+  <button class="btn" id="cmdBtn" data-i="terminal" onclick="openSide('cmd')">commands</button>
+  <button class="btn green" data-i="refresh" onclick="loadHistory(true);loadTodos()">reload</button>
+  <button class="btn" data-i="book" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+<div id="main">
+  <div id="msgs"><div id="empty">loading history…</div></div>
+  <aside id="side">
+    <div id="tabs">
+      <button class="tab on" id="tabTodo" onclick="showView('todo')">Todo<span class="n" id="todoOpenN"></span></button>
+      <button class="tab" id="tabCmd" onclick="showView('cmd')">Commands</button>
+    </div>
+    <div class="view on" id="viewTodo">
+      <div id="todoBar">
+        <span id="todoSum">…</span>
+        <span style="flex:1"></span>
+        <button onclick="clearDone()">clear done</button>
+        <button onclick="clearAll()">clear all</button>
+      </div>
+      <div id="panelBody" style="padding-top:6px"><div id="todoList"><div id="todoEmpty">loading…</div></div></div>
+      <div id="todoForm">
+        <input id="todoTitle" placeholder="New todo…" spellcheck="false">
+        <input id="todoNote" placeholder="note (optional)">
+        <div class="formRow">
+          <input id="todoDue" type="datetime-local" title="due time">
+          <button id="todoAdd">Add</button>
+        </div>
+        <label class="ck"><input type="checkbox" id="todoAuto"> auto — mark urgent when due</label>
+      </div>
+    </div>
+    <div class="view" id="viewCmd">
+      <div id="panelBody">…</div>
+      <div id="customRow">
+        <input id="customCmd" placeholder="custom shell… e.g. dir" spellcheck="false">
+        <button id="runCustom">Run</button>
+      </div>
+    </div>
+  </aside>
+</div>
+<div id="composer">
+  <textarea id="input" rows="1" placeholder="Type a message… · todo / commands on the side"></textarea>
+  <button id="send">Send</button>
+</div>
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('[data-i]').forEach(el => {
+  const k = el.getAttribute('data-i');
+  if (window.ICO && ICO[k]) el.innerHTML = ICO[k] + el.innerHTML;
+});
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) localStorage.setItem('chatToken', q);
+})();
+const TOKEN = localStorage.getItem('chatToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('toolsToken') || localStorage.getItem('systemToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){
+  if (!TOKEN) return p;
+  return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
+}
+function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtTs(t){
+  try{ return String(t).replace('T',' ').slice(0,19); }catch(e){ return ''; }
+}
+function render(list){
+  const box = $('msgs');
+  if (!list.length){
+    box.innerHTML = '<div id="empty">no messages yet — open <b>todo</b> or <b>commands</b></div>';
+    return;
+  }
+  box.innerHTML = list.map(m => {
+    const role = m.role === 'user' ? 'user' : 'assistant';
+    const who = role === 'user' ? 'you' : 'sara';
+    return '<div class="msg '+role+'"><span class="who">'+who+'</span>'+esc(m.content)+'<span class="ts">'+esc(fmtTs(m.ts))+'</span></div>';
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+async function api(url, opts){
+  const r = await fetch(apiUrl(url), opts);
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401 || r.status === 403) throw new Error('token required — open as /chat?token=YOUR_TOKEN');
+  if (!r.ok) throw new Error(d.error || ('HTTP '+r.status));
+  return d;
+}
+function openSide(which){
+  $('side').classList.add('open');
+  showView(which);
+  if (which === 'cmd') loadCommands();
+  if (which === 'todo') loadTodos();
+}
+function showView(which){
+  const isTodo = which === 'todo';
+  $('tabTodo').classList.toggle('on', isTodo);
+  $('tabCmd').classList.toggle('on', !isTodo);
+  $('viewTodo').classList.toggle('on', isTodo);
+  $('viewCmd').classList.toggle('on', !isTodo);
+  $('todoBtn').classList.toggle('on', $('side').classList.contains('open') && isTodo);
+  $('cmdBtn').classList.toggle('on', $('side').classList.contains('open') && !isTodo);
+}
+async function loadHistory(){
+  $('status').textContent = '● loading…';
+  try{
+    const d = await api('/api/our-chat');
+    render(d.messages || []);
+    const shell = d.shell_version || d.shell || 'powershell';
+    $('status').textContent = '● ' + (d.messages || []).length + ' msgs · ' + shell;
+  }catch(e){
+    $('status').textContent = '● ' + e.message;
+    $('msgs').innerHTML = '<div id="empty">'+esc(e.message)+'</div>';
+  }
+}
+async function sendMsg(){
+  const text = $('input').value.trim();
+  if (!text) return;
+  $('send').disabled = true;
+  $('input').value = '';
+  try{
+    await api('/api/our-chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: 'user', content: text })
+    });
+    await loadHistory();
+  }catch(e){
+    $('status').textContent = '● ' + e.message;
+  }finally{
+    $('send').disabled = false;
+    $('input').focus();
+  }
+}
+async function loadTodos(){
+  try{
+    const d = await api('/api/todos');
+    const list = d.todos || [];
+    const open = list.filter(t => !t.done);
+    const urgent = list.filter(t => !t.done && (t.due_state === 'overdue' || t.due_state === 'soon'));
+    $('todoOpenN').textContent = open.length ? ' ' + open.length : '';
+    const badge = $('todoBadge');
+    badge.textContent = urgent.length;
+    badge.classList.toggle('hide', !urgent.length);
+    $('todoSum').textContent = open.length + ' open · ' + urgent.length + ' due soon';
+    const box = $('todoList');
+    if (!list.length){
+      box.innerHTML = '<div id="todoEmpty">no todos — add one below</div>';
+      return;
+    }
+    const order = list.slice().sort((a,b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      return (b.created||'').localeCompare(a.created||'');
+    });
+    box.innerHTML = order.map(t => {
+      let meta = [];
+      if (t.due) meta.push('due ' + fmtTs(t.due).replace('T',' '));
+      if (t.due_state === 'overdue') meta.push('<span class="od">OVERDUE</span>');
+      if (t.due_state === 'soon') meta.push('<span class="sn">SOON</span>');
+      if (t.auto) meta.push('<span class="au">auto</span>');
+      if (t.note) meta.push(esc(t.note));
+      return '<div class="todo '+(t.done?'done ':'')+(t.due_state||'')+'" data-id="'+esc(t.id)+'">' +
+        '<input type="checkbox" '+(t.done?'checked':'')+' data-act="toggle">' +
+        '<div class="body"><div class="t">'+esc(t.title)+'</div>' +
+        (meta.length ? '<div class="m">'+meta.join(' · ')+'</div>' : '') +
+        '</div><button class="del" data-act="del" title="delete">×</button></div>';
+    }).join('');
+    box.querySelectorAll('.todo').forEach(el => {
+      const id = el.getAttribute('data-id');
+      el.querySelector('[data-act=toggle]').addEventListener('change', async (e) => {
+        await api('/api/todos/'+id, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ done: e.target.checked }) });
+        loadTodos();
+      });
+      el.querySelector('[data-act=del]').addEventListener('click', async () => {
+        await api('/api/todos/'+id, { method:'DELETE' });
+        loadTodos();
+      });
+    });
+  }catch(e){
+    $('todoList').innerHTML = '<div id="todoEmpty" style="color:var(--red)">'+esc(e.message)+'</div>';
+  }
+}
+async function addTodo(){
+  const title = $('todoTitle').value.trim();
+  if (!title) { $('todoTitle').focus(); return; }
+  try{
+    await api('/api/todos', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        title,
+        note: $('todoNote').value.trim(),
+        due: $('todoDue').value ? new Date($('todoDue').value).toISOString() : '',
+        auto: $('todoAuto').checked
+      })
+    });
+    $('todoTitle').value = '';
+    $('todoNote').value = '';
+    $('todoDue').value = '';
+    $('todoAuto').checked = false;
+    loadTodos();
+  }catch(e){ $('status').textContent = '● ' + e.message; }
+}
+async function clearDone(){
+  await api('/api/todos?keep=done', { method:'DELETE' });
+  loadTodos();
+}
+async function clearAll(){
+  if (!confirm('Delete ALL todos?')) return;
+  await api('/api/todos', { method:'DELETE' });
+  loadTodos();
+}
+async function loadCommands(){
+  try{
+    const d = await api('/api/commands');
+    const list = d.commands || [];
+    const groups = {};
+    list.forEach(c => {
+      const g = c.group || 'Other';
+      (groups[g] = groups[g] || []).push(c);
+    });
+    $('panelBody').innerHTML = Object.keys(groups).map(g =>
+      '<div class="group"><div class="g">'+esc(g)+'</div>' +
+      groups[g].map(c =>
+        '<button class="opt" data-id="'+esc(c.id)+'" title="'+esc(c.desc||'')+'">' +
+        '<div class="lab">'+esc(c.label)+'</div>' +
+        '<div class="dsc">'+esc(c.desc||c.kind||'')+'</div></button>'
+      ).join('') + '</div>'
+    ).join('');
+    $('panelBody').querySelectorAll('.opt').forEach(btn => {
+      btn.addEventListener('click', () => runCommand(btn.getAttribute('data-id'), btn));
+    });
+  }catch(e){
+    $('panelBody').innerHTML = '<div style="color:var(--red);font-size:12px">'+esc(e.message)+'</div>';
+  }
+}
+async function runCommand(id, btn){
+  if (btn) btn.disabled = true;
+  $('status').textContent = '● run ' + id + '…';
+  try{
+    const d = await api('/api/commands/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+    if (d.result && d.result.open) {
+      location.href = apiUrl(d.result.open);
+      return;
+    }
+    $('status').textContent = '● ' + id + ' ok';
+    await loadHistory();
+  }catch(e){
+    $('status').textContent = '● ' + e.message;
+  }finally{
+    if (btn) btn.disabled = false;
+  }
+}
+async function runCustom(){
+  const cmd = $('customCmd').value.trim();
+  if (!cmd) return;
+  $('runCustom').disabled = true;
+  $('status').textContent = '● shell…';
+  try{
+    await api('/api/commands/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cmd })
+    });
+    $('customCmd').value = '';
+    $('status').textContent = '● shell ok';
+    await loadHistory();
+  }catch(e){
+    $('status').textContent = '● ' + e.message;
+  }finally{
+    $('runCustom').disabled = false;
+  }
+}
+$('send').addEventListener('click', sendMsg);
+$('input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMsg(); }
+});
+$('runCustom').addEventListener('click', runCustom);
+$('customCmd').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); runCustom(); }
+});
+$('todoAdd').addEventListener('click', addTodo);
+$('todoTitle').addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ e.preventDefault(); addTodo(); }
+});
+const qs = new URLSearchParams(location.search);
+if (qs.get('cmds') === '1') openSide('cmd');
+else openSide('todo');
+loadHistory();
+loadTodos();
+setInterval(() => { loadHistory(); loadTodos(); }, 15000);
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script></body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.708Z  |  warped 2026-10-05T15:03:22.056Z (+00:00:00.348)  |  5.0x  |  saved 0.348s  |  real 00:00:00.087  |  modelled 00:00:00.435  |  timesession: saved by the session that wrote it -->

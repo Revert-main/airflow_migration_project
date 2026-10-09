@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIME — online triple TZ · UTC-5 primary</title>
+<style>
+:root{--bg:#121214;--panel:#1a1a1e;--side:#0d0d10;--accent:#ff2d95;--cyan:#00f0ff;--text:#e8e8ec;--dim:#8a8a96;--green:#3ddc97;--yellow:#dcdcaa;--border:#2e2e36;--pink:#ff2d95}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,.5)}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:.12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green)}
+#status{margin-left:auto;font-size:11px;color:var(--cyan);opacity:.9}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:18px;display:grid;gap:14px}
+.hero{background:var(--panel);border:2px solid var(--cyan);border-radius:8px;padding:22px;text-align:center;box-shadow:0 0 24px rgba(0,240,255,.12)}
+.hero .label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
+.hero .clock{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:clamp(32px,6vw,56px);font-weight:700;color:var(--text);letter-spacing:2px;text-shadow:0 0 18px rgba(0,240,255,.35)}
+.hero .date{margin-top:8px;font-size:15px;color:var(--dim)}
+.hero .badge{display:inline-block;margin-top:10px;font-size:11px;background:var(--side);border:1px solid var(--cyan);color:var(--cyan);padding:3px 10px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:16px;text-align:center}
+.card.primary{border-color:var(--cyan);box-shadow:0 0 14px rgba(0,240,255,.15)}
+.card .tz{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.card.primary .tz{color:var(--cyan)}
+.card .t{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:24px;font-weight:600;color:var(--text)}
+.card.primary .t{text-shadow:0 0 12px rgba(0,240,255,.35)}
+.card .d{font-size:12px;color:var(--dim);margin-top:6px}
+.card .tag{display:inline-block;margin-top:8px;font-size:10px;padding:2px 8px;border-radius:999px;background:var(--side);border:1px solid var(--border);color:var(--dim)}
+.card.primary .tag{border-color:var(--cyan);color:var(--cyan)}
+.meta{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:14px}
+.meta h2{font-size:11px;text-transform:uppercase;color:var(--pink);letter-spacing:1px;margin-bottom:10px}
+.meta .row{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.meta .cy{color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.hint{font-size:11px;color:var(--dim);margin-top:8px}
+@media(max-width:600px){.card .t{font-size:22px}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SARA <span>online time</span></div>
+  <button class="btn" onclick="location.href='/hub'">← hub</button>
+  <button class="btn green" onclick="syncServer()">sync server</button>
+  <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● live</div>
+</div>
+<div class="wrap">
+  <section class="hero">
+    <div class="label">PRIMARY · UTC-5 · international standard</div>
+    <div class="clock" id="mainClock">--:--:--</div>
+    <div class="date" id="mainDate">—</div>
+    <div class="badge" id="mainBadge">UTC-5 · primary</div>
+  </section>
+
+  <section class="grid">
+    <div class="card primary" id="card-5">
+      <div class="tz">UTC-5 · primary</div>
+      <div class="t" id="t5">--:--:--</div>
+      <div class="d" id="d5">—</div>
+      <div class="tag">standard reference</div>
+    </div>
+    <div class="card" id="card-4">
+      <div class="tz">UTC-4</div>
+      <div class="t" id="t4">--:--:--</div>
+      <div class="d" id="d4">—</div>
+      <div class="tag">secondary</div>
+    </div>
+    <div class="card" id="card-7">
+      <div class="tz">UTC+7</div>
+      <div class="t" id="t7">--:--:--</div>
+      <div class="d" id="d7">—</div>
+      <div class="tag">local · Bangkok</div>
+    </div>
+  </section>
+
+  <section class="meta">
+    <h2>server · dual_time · UTC-5 first</h2>
+    <div class="row" id="serverMeta"><b>status</b><span class="cy">loading…</span></div>
+    <div class="hint">ออนไลน์ live จากเครื่อง + sync กับ local server · anchor หลัก = UTC-5</div>
+  </section>
+</div>
+<script>
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) localStorage.setItem('hubToken', q);
+})();
+const TOKEN = localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('toolsToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){ return p + (TOKEN ? (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN) : ''); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function offsetParts(msOffset){
+  const now = Date.now();
+  const shifted = new Date(now + msOffset);
+  /* read UTC fields after shift = wall clock in that fixed offset */
+  return {
+    h: shifted.getUTCHours(),
+    m: shifted.getUTCMinutes(),
+    s: shifted.getUTCSeconds(),
+    y: shifted.getUTCFullYear(),
+    mo: shifted.getUTCMonth(),
+    dy: shifted.getUTCDate(),
+    dow: shifted.getUTCDay(),
+    iso: shifted.toISOString()
+  };
+}
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtTime(p){ return pad(p.h)+':'+pad(p.m)+':'+pad(p.s); }
+function fmtDate(p){ return DOW[p.dow]+' '+p.dy+' '+MON[p.mo]+' '+p.y; }
+
+let skew = 0; /* server_ms - client_ms */
+async function syncServer(){
+  try{
+    const r = await fetch(apiUrl('/api/time'), { cache: 'no-store' });
+    const d = await r.json();
+    if (d && typeof d.epoch_ms === 'number'){
+      skew = d.epoch_ms - Date.now();
+      renderMeta(d);
+      document.getElementById('status').textContent = '● synced · skew=' + Math.round(skew) + 'ms';
+    }
+  }catch(e){
+    document.getElementById('status').textContent = '● ' + e.message;
+  }
+}
+
+function renderMeta(d){
+  const el = document.getElementById('serverMeta');
+  const rows = [
+    ['primary', d.primary || 'UTC-5'],
+    ['utc_minus_5', (d.zones && d.zones.utc_minus_5 && d.zones.utc_minus_5.label) || d.utc_minus_5 || '-'],
+    ['utc_minus_4', (d.zones && d.zones.utc_minus_4 && d.zones.utc_minus_4.label) || d.utc_minus_4 || '-'],
+    ['utc_plus_7', (d.zones && d.zones.utc_plus_7 && d.zones.utc_plus_7.label) || d.utc_plus_7 || '-'],
+    ['epoch_ms', String(d.epoch_ms || '')],
+    ['source', d.source || 'local-server']
+  ];
+  el.innerHTML = rows.map(r => '<b>'+r[0]+'</b><span class="cy">'+String(r[1]).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</span>').join('');
+}
+
+function tick(){
+  const now = Date.now() + skew;
+  const p5 = offsetParts(-5 * 3600000 + (now - Date.now()) + (Date.now() - Date.now()));
+  /* recompute cleanly from adjusted now */
+  const adj = new Date(now);
+  /* build shifted dates using UTC getters on a Date built from adjusted epoch */
+  function zone(offMs){
+    const d = new Date(now + offMs);
+    return {
+      h:d.getUTCHours(), m:d.getUTCMinutes(), s:d.getUTCSeconds(),
+      y:d.getUTCFullYear(), mo:d.getUTCMonth(), dy:d.getUTCDate(), dow:d.getUTCDay()
+    };
+  }
+  const z5 = zone(-5*3600000);
+  const z4 = zone(-4*3600000);
+  const z7 = zone(7*3600000);
+
+  document.getElementById('t5').textContent = fmtTime(z5);
+  document.getElementById('d5').textContent = fmtDate(z5);
+  document.getElementById('t4').textContent = fmtTime(z4);
+  document.getElementById('d4').textContent = fmtDate(z4);
+  document.getElementById('t7').textContent = fmtTime(z7);
+  document.getElementById('d7').textContent = fmtDate(z7);
+
+  document.getElementById('mainClock').textContent = fmtTime(z5);
+  document.getElementById('mainDate').textContent = fmtDate(z5) + ' · UTC-5';
+  document.getElementById('mainBadge').textContent = 'UTC-5 · primary · ' + fmtTime(z5);
+}
+
+syncServer();
+tick();
+setInterval(tick, 1000);
+setInterval(syncServer, 30000);
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.784Z  |  warped 2026-10-05T15:03:22.436Z (+00:00:00.652)  |  5.0x  |  saved 0.652s  |  real 00:00:00.163  |  modelled 00:00:00.815  |  timesession: saved by the session that wrote it -->

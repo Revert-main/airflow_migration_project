@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — SARA Portal</title>
+  <!-- Server auto-injects: theme CSS, Bot-Joy, SARA side rail, helpbot, i18n, tokens, favicon -->
+  <link rel="stylesheet" href="font-guard.css">
+  <link rel="stylesheet" href="tool-layout.css">
+  <link rel="stylesheet" href="sara-theme.css">
+  <style>
+    h1 { font-size: 24px; font-weight: 800; letter-spacing: .5px; line-height: 1.2; margin: 0 0 6px; }
+    h2 { font-size: 16px; font-weight: 700; letter-spacing: .3px; }
+  </style>
+</head>
+<body>
+  <main class="container" style="padding:2rem; max-width:1200px; margin:0 auto;">
+    <header style="margin-bottom:2rem;">
+      <h1>System Dashboard</h1>
+      <p style="color:var(--dim);">Real-time overview of all services</p>
+    </header>
+
+    <section style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem; margin-bottom:2rem;">
+      <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
+        <h3 style="color:var(--cyan); margin-bottom:1rem;">Airflow</h3>
+        <div id="af-status" class="pill wait">checking…</div>
+        <div style="margin-top:1rem; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; font-size:12px; color:var(--dim);" id="af-stats">—</div>
+        <a href="/airflow" class="btn" style="margin-top:1rem; display:inline-block; padding:0.5rem 1rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text); text-decoration:none;">Open Airflow</a>
+      </article>
+
+      <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
+        <h3 style="color:var(--green); margin-bottom:1rem;">Bot-Joy AI</h3>
+        <div id="bj-status" class="pill wait">checking…</div>
+        <div style="margin-top:1rem; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; font-size:12px; color:var(--dim);" id="bj-stats">—</div>
+        <button onclick="var o=document.querySelector('#bj-orb'); o ? o.click() : location.href='/bot'" class="btn" style="margin-top:1rem; padding:0.5rem 1rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text); cursor:pointer;">Open Chat</button>
+      </article>
+
+      <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
+        <h3 style="color:var(--yellow); margin-bottom:1rem;">Opencode Gateway</h3>
+        <div id="oc-status" class="pill wait">checking…</div>
+        <div style="margin-top:1rem; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; font-size:12px; color:var(--dim);" id="oc-stats">—</div>
+        <a href="/opencode" class="btn" style="margin-top:1rem; display:inline-block; padding:0.5rem 1rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text); text-decoration:none;">Open Gateway</a>
+      </article>
+
+      <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
+        <h3 style="color:var(--red); margin-bottom:1rem;">System Resources</h3>
+        <div id="sys-status" class="pill wait">checking…</div>
+        <div style="margin-top:1rem; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; font-size:12px; color:var(--dim);" id="sys-stats">—</div>
+        <a href="/tools" class="btn" style="margin-top:1rem; display:inline-block; padding:0.5rem 1rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text); text-decoration:none;">Open Tools</a>
+      </article>
+    </section>
+
+    <section style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
+        <h3 style="color:var(--cyan); margin-bottom:1rem;">Recent DAG Runs</h3>
+        <table style="width:100%; font-size:12px;">
+          <thead>
+            <tr style="color:var(--dim); text-align:left;">
+              <th>DAG</th><th>Run ID</th><th>State</th><th>Start</th>
+            </tr>
+          </thead>
+          <tbody id="dag-runs"></tbody>
+        </table>
+      </article>
+
+      <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
+        <h3 style="color:var(--green); margin-bottom:1rem;">Quick Actions</h3>
+        <div style="display:flex; flex-direction:column; gap:0.5rem;">
+          <a href="/airflow-toolkit" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">Manage DAGs</a>
+          <a href="/airflow-board" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">View Board</a>
+          <a href="/bot" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">Chat with Bot-Joy</a>
+          <a href="/memory" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">Memory ∞</a>
+          <a href="/console" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">Console</a>
+          <a href="/ops" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">Ops Panel</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/airflow-client.js"></script>
+  <script>
+    (function () {
+      const pill = (el, state, text) => {
+        el.className = 'pill ' + (state === 'ok' ? 'ok' : state === 'bad' ? 'bad' : 'wait');
+        el.textContent = text;
+      };
+
+      async function checkAirflow() {
+        try {
+          const [status, runs] = await Promise.all([
+            AIRFLOW.status(),
+            AIRFLOW.get('dagRuns?limit=10&order_by=-start_date')
+          ]);
+          if (status.online) {
+            pill(document.getElementById('af-status'), 'ok', 'online');
+            document.getElementById('af-stats').textContent = `DAGs: ${status.dags} | Pools: ${status.pools}`;
+            const tbody = document.getElementById('dag-runs');
+            tbody.innerHTML = (runs.dag_runs || []).slice(0,5).map(r => `
+              <tr style="border-top:1px solid var(--line);">
+                <td><code>${r.dag_id}</code></td>
+                <td>${r.dag_run_id}</td>
+                <td><span class="pill ${r.state === 'success' ? 'ok' : r.state === 'running' ? 'wait' : 'bad'}">${r.state}</span></td>
+                <td>${new Date(r.start_date).toLocaleString()}</td>
+              </tr>
+            `).join('') || '<tr><td colspan="4" style="color:var(--dim);">No recent runs</td></tr>';
+          } else {
+            pill(document.getElementById('af-status'), 'bad', 'offline');
+            document.getElementById('af-stats').textContent = 'Airflow not reachable';
+          }
+        } catch (e) {
+          pill(document.getElementById('af-status'), 'bad', 'error');
+          document.getElementById('af-stats').textContent = e.message;
+        }
+      }
+
+      async function checkBotJoy() {
+        try {
+          const res = await fetch('/api/botjoy/health', { credentials: 'same-origin' });
+          const data = await res.json();
+          if (data.ok) {
+            pill(document.getElementById('bj-status'), 'ok', 'online');
+            document.getElementById('bj-stats').textContent = `Provider: ${data.provider || '—'} | Model: ${data.model || '—'}`;
+          } else {
+            pill(document.getElementById('bj-status'), 'bad', 'offline');
+          }
+        } catch (e) {
+          pill(document.getElementById('bj-status'), 'bad', 'error');
+        }
+      }
+
+      async function checkOpencode() {
+        try {
+          const res = await fetch('/opencode-api/global/health', { credentials: 'same-origin' });
+          const data = await res.json();
+          if (data.healthy) {
+            pill(document.getElementById('oc-status'), 'ok', 'online');
+            document.getElementById('oc-stats').textContent = `Version: ${data.version || '—'}`;
+          } else {
+            pill(document.getElementById('oc-status'), 'bad', 'unhealthy');
+          }
+        } catch (e) {
+          pill(document.getElementById('oc-status'), 'bad', 'error');
+        }
+      }
+
+      async function checkSystem() {
+        try {
+          const res = await fetch('/api/servers', { credentials: 'same-origin' });
+          const data = await res.json();
+          if (data.ok) {
+            const ch = data.sources.chocolate;
+            pill(document.getElementById('sys-status'), 'ok', 'online');
+            document.getElementById('sys-stats').textContent = `Mem: ${ch.mem || '—'} | Uptime: ${ch.uptime_h || '—'}h`;
+          } else {
+            pill(document.getElementById('sys-status'), 'bad', 'error');
+          }
+        } catch (e) {
+          pill(document.getElementById('sys-status'), 'bad', 'error');
+        }
+      }
+
+      checkAirflow();
+      checkBotJoy();
+      checkOpencode();
+      checkSystem();
+      setInterval(() => { checkAirflow(); checkBotJoy(); checkOpencode(); checkSystem(); }, 30000);
+    })();
+  </script>
+  <script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.719Z  |  warped 2026-10-05T15:03:22.111Z (+00:00:00.392)  |  5.0x  |  saved 0.392s  |  real 00:00:00.098  |  modelled 00:00:00.490  |  timesession: saved by the session that wrote it -->

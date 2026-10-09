@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAILY TIMESTAMP — 23:30 UTC+7 · every 24h</title>
+<style>
+:root{--bg:#121214;--panel:#1a1a1e;--side:#0d0d10;--accent:#ff2d95;--accent2:#00f0ff;--text:#e8e8ec;--dim:#8a8a96;--green:#3ddc97;--red:#f48771;--yellow:#dcdcaa;--border:#2e2e36;--pink:#ff2d95;--cyan:#00f0ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap;position:relative;overflow:hidden}
+#toolbar::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.4;animation:slide 6s linear infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim);letter-spacing:1px}
+#toolbar .title span{color:var(--cyan);text-shadow:0 0 8px rgba(0,240,255,.5)}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:.12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.green:hover{color:var(--green);border-color:var(--green);box-shadow:0 0 8px rgba(61,220,151,.25)}
+.btn.pink:hover{color:var(--pink);border-color:var(--pink);box-shadow:0 0 8px rgba(255,45,149,.3)}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow)}
+#status{margin-left:auto;font-size:11px;color:var(--cyan);opacity:.9}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:18px 16px;display:grid;gap:14px}
+.hero{background:var(--panel);border:2px solid var(--cyan);border-radius:8px;padding:22px;text-align:center;box-shadow:0 0 24px rgba(0,240,255,.12);position:relative;overflow:hidden}
+.hero .label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
+.hero .big{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:clamp(30px,5.5vw,50px);font-weight:700;color:var(--text);letter-spacing:2px;text-shadow:0 0 18px rgba(0,240,255,.35);line-height:1.1}
+.hero .sub{margin-top:8px;font-size:14px;color:var(--dim)}
+.hero .badge{display:inline-block;margin-top:12px;font-size:11px;background:var(--side);border:1px solid var(--cyan);color:var(--cyan);padding:4px 12px;border-radius:999px}
+.hero .badge.off{border-color:var(--yellow);color:var(--yellow)}
+.hero .badge.due{border-color:var(--pink);color:var(--pink);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.hero .ring{position:absolute;inset:-40%;background:radial-gradient(circle,rgba(0,240,255,.08) 0%,transparent 55%);pointer-events:none}
+.statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:12px}
+.stat .n{font-size:20px;font-weight:600;color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;word-break:break-word}
+.stat .l{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-top:4px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--pink);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;align-items:center;gap:8px}
+.card h2 .n{margin-left:auto;color:var(--cyan);font-weight:400}
+.card .body{padding:14px}
+.jobgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.job{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:12px;position:relative;overflow:hidden}
+.job.ok{border-color:rgba(61,220,151,.35)}
+.job.bad{border-color:rgba(244,135,113,.5)}
+.job .top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.job .dot{width:8px;height:8px;border-radius:50%;background:var(--dim);box-shadow:0 0 6px currentColor}
+.job.ok .dot{background:var(--green);color:var(--green)}
+.job.bad .dot{background:var(--red);color:var(--red)}
+.job .name{font-size:13px;font-weight:600;color:var(--text)}
+.job .link{margin-left:auto;font-size:10px;color:var(--cyan);text-decoration:none;border:1px solid rgba(0,240,255,.3);padding:2px 6px;border-radius:3px}
+.job .link:hover{background:rgba(0,240,255,.1)}
+.job .detail{font-size:11px;color:var(--dim);line-height:1.45;word-break:break-word}
+.job .tag{display:inline-block;margin-top:8px;font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:2px 6px;border-radius:3px;background:rgba(61,220,151,.12);color:var(--green);border:1px solid rgba(61,220,151,.3)}
+.job.bad .tag{background:rgba(244,135,113,.12);color:var(--red);border-color:rgba(244,135,113,.35)}
+.linkrow{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--side);border:1px solid var(--border);color:var(--text);text-decoration:none;font-size:12px;padding:8px 12px;border-radius:6px;transition:.12s}
+.chip:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(0,240,255,.18);transform:translateY(-1px)}
+.chip .k{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px}
+.chip b{font-weight:600;color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.meta{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.meta .ok{color:var(--green)}.meta .bad{color:var(--red)}.meta .cy{color:var(--cyan)}.meta .dim{color:var(--dim)}
+#hist{max-height:220px;overflow:auto;font-size:12px;line-height:1.5;background:var(--side);border:1px solid var(--border);border-radius:4px;padding:8px 10px}
+#hist div{padding:4px 0;border-bottom:1px solid rgba(60,60,60,.45);word-break:break-word}
+#hist .ok{color:var(--green)}#hist .warn{color:var(--yellow)}#hist .bad{color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.hint{font-size:11px;color:var(--dim)}
+@media(max-width:640px){.meta{grid-template-columns:1fr}.hero .big{font-size:26px}}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">SARA <span>daily timestamp</span></div>
+  <button class="btn" onclick="location.href='/hub'">← hub</button>
+  <button class="btn green" onclick="runNow(false)">refresh</button>
+  <button class="btn pink" onclick="runNow(true)">run now</button>
+  <button class="btn warn" id="enBtn" onclick="toggleEnable()">enable</button>
+  <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+  <div id="status">● …</div>
+</div>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="ring"></div>
+    <div class="label">NEXT RUN · ANCHOR 23:30 UTC+7 · EVERY 24H</div>
+    <div class="big" id="countdown">--:--:--</div>
+    <div class="sub" id="nextLine">loading…</div>
+    <div class="badge" id="stateBadge">…</div>
+  </section>
+
+  <section class="card">
+    <h2>Schedule <span class="n" id="runsN">runs 0</span></h2>
+    <div class="body">
+      <div class="statrow" id="stats"></div>
+      <div class="meta" id="scheduleMeta" style="margin-top:14px"></div>
+      <div class="row">
+        <span class="hint">jobs run automatically at the anchor · or force now</span>
+        <button class="btn green" onclick="runNow(true)">force run jobs</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Connected jobs <span class="n" id="jobsN">0</span></h2>
+    <div class="body">
+      <div class="jobgrid" id="jobs"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Linked systems · live</h2>
+    <div class="body">
+      <div class="linkrow" id="links"></div>
+      <div class="meta" id="liveMeta" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>History · last runs</h2>
+    <div class="body"><div id="hist">…</div></div>
+  </section>
+</div>
+
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+(function initToken(){
+  const q = new URLSearchParams(location.search).get('token');
+  if (q) localStorage.setItem('hubToken', q);
+})();
+const TOKEN = localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('toolsToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){ return p + (TOKEN ? (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN) : ''); }
+function esc(s){ return String(s==null?'':s).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])); }
+function pad(n){ return String(n).padStart(2,'0'); }
+
+const JOB_LINKS = {
+  memory_backup: { label: 'memory', href: '/memory' },
+  memory_backup_e: { label: 'E: backup', href: '/estore' },
+  tododata_daily: { label: 'tododata', href: '/tododata' },
+  tododata_files: { label: 'files', href: '/tododata' },
+  pc_health: { label: 'tools', href: '/tools' },
+  estore: { label: 'E: storage', href: '/estore' }
+};
+
+let nextMs = 0;
+let enabled = true;
+let hoursLeft = 0;
+
+async function load(force){
+  $('status').textContent = '● ' + (force ? 'running…' : 'loading…');
+  try{
+    const r = await fetch(apiUrl('/api/timestamp'), force ? {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enable: enabled })
+    } : undefined);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    render(d);
+    $('status').textContent = '● ' + (d.due ? 'DUE now' : 'ok · next ' + (d.next_run_utc_plus_7 || '')) + ' · runs=' + (d.runs||0);
+  }catch(e){
+    $('status').textContent = '● ' + e.message;
+    $('nextLine').textContent = 'error: ' + e.message;
+  }
+}
+
+async function runNow(force){
+  if (!force){ return load(false); }
+  $('status').textContent = '● running jobs…';
+  try{
+    const r = await fetch(apiUrl('/api/timestamp/run'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ force: true, reason: 'page' })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    render(d);
+    $('status').textContent = d.ran
+      ? ('● ran · ' + (d.jobs_ok != null ? d.jobs_ok : '?') + '/' + (d.jobs ? d.jobs.length : '?') + ' jobs ok')
+      : ('● skip · ' + (d.skip_reason || ''));
+  }catch(e){ $('status').textContent = '● ' + e.message; }
+}
+
+async function toggleEnable(){
+  enabled = !enabled;
+  try{
+    const r = await fetch(apiUrl('/api/timestamp'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enable: enabled })
+    });
+    const d = await r.json();
+    render(d);
+    $('status').textContent = '● ' + (enabled ? 'enabled' : 'disabled');
+  }catch(e){
+    enabled = !enabled;
+    $('status').textContent = '● ' + e.message;
+  }
+}
+
+function render(d){
+  nextMs = Number(d.next_run_ms) || 0;
+  enabled = d.enabled !== false;
+  hoursLeft = Number(d.hours_left) || 0;
+
+  $('enBtn').textContent = enabled ? 'enabled' : 'disabled';
+  $('enBtn').className = 'btn warn';
+  $('runsN').textContent = 'runs ' + (d.runs || 0);
+
+  $('nextLine').textContent =
+    'next ' + (d.next_run_utc_plus_7 || d.next_run_iso || '—') +
+    ' · left ' + hoursLeft + 'h · every ' + (d.interval_h || 24) + 'h';
+
+  const badge = $('stateBadge');
+  if (!enabled){ badge.textContent = 'DISABLED'; badge.className = 'badge off'; }
+  else if (d.due){ badge.textContent = 'DUE · RUN NOW'; badge.className = 'badge due'; }
+  else { badge.textContent = 'ARMED · ' + (d.anchor || '23:30 UTC+7'); badge.className = 'badge'; }
+
+  $('stats').innerHTML = [
+    [esc(d.anchor || '23:30 UTC+7'), 'anchor'],
+    [esc(d.interval_h || 24) + 'h', 'interval'],
+    [esc(d.tz || 'UTC+7'), 'timezone'],
+    [String(d.runs || 0), 'total runs'],
+    [hoursLeft + 'h', 'until next'],
+    [d.last_run_day || '—', 'last day']
+  ].map(x => '<div class="stat"><div class="n">' + esc(x[0]) + '</div><div class="l">' + esc(x[1]) + '</div></div>').join('');
+
+  $('scheduleMeta').innerHTML = [
+    ['enabled', enabled ? '<span class="ok">yes</span>' : '<span class="bad">no</span>'],
+    ['anchor', d.anchor || '23:30 UTC+7'],
+    ['last_run', d.last_run_iso || '(never)'],
+    ['next_run', d.next_run_utc_plus_7 || d.next_run_iso || '—'],
+    ['next_iso', d.next_run_iso || '—'],
+    ['due', d.due ? '<span class="ok">yes</span>' : 'no'],
+    ['files', 'infinity_memory/daily_timestamp.json · E:\\whoisthis_db\\daily_timestamp.json'],
+    ['jobs', 'memory · tododata · pc · estore · dual files']
+  ].map(r => '<b>' + r[0] + '</b><span class="' + (r[0]==='enabled'||r[0]==='due' ? '' : 'cy') + '">' + r[1] + '</span>').join('');
+
+  renderJobs(d.last_jobs || (d.history && d.history[0] && d.history[0].jobs) || []);
+  renderHist(d.history || []);
+  loadLive();
+}
+
+function renderJobs(jobs){
+  $('jobsN').textContent = jobs.length ? (jobs.filter(j => j.ok).length + '/' + jobs.length + ' ok') : '—';
+  if (!jobs.length){
+    $('jobs').innerHTML = '<div class="hint">no run yet — press <b>run now</b> to snapshot all jobs</div>';
+    return;
+  }
+  $('jobs').innerHTML = jobs.map(j => {
+    const ok = !!j.ok;
+    const link = JOB_LINKS[j.job] || null;
+    return '<div class="job ' + (ok ? 'ok' : 'bad') + '">' +
+      '<div class="top">' +
+        '<span class="dot"></span>' +
+        '<span class="name">' + esc(j.job) + '</span>' +
+        (link ? '<a class="link" href="' + link.href + '">open ' + esc(link.label) + '</a>' : '') +
+      '</div>' +
+      '<div class="detail">' + esc(j.detail || '') + '</div>' +
+      '<div class="tag">' + (ok ? 'connected · ok' : 'failed') + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderHist(hist){
+  if (!hist.length){ $('hist').innerHTML = '(empty)'; return; }
+  $('hist').innerHTML = hist.slice(0, 12).map(h => {
+    const cls = h.jobs_ok === h.jobs_total ? 'ok' : (h.jobs_ok > 0 ? 'warn' : 'bad');
+    return '<div class="' + cls + '">[' + esc(h.day || '') + '] ' + esc(h.reason || '') +
+      ' · ' + esc(h.jobs_ok) + '/' + esc(h.jobs_total) + ' ok · ' + esc(h.ms) + 'ms · ' + esc(h.at || '') + '</div>';
+  }).join('');
+}
+
+async function loadLive(){
+  const chips = [
+    { k: 'tododata', href: '/tododata' },
+    { k: 'memory', href: '/memory' },
+    { k: 'tools / PC', href: '/tools' },
+    { k: 'E: storage', href: '/estore' },
+    { k: 'online time', href: '/time' },
+    { k: 'system', href: '/system' },
+    { k: 'hub', href: '/hub' }
+  ];
+  const live = [];
+
+  try{
+    const t = await (await fetch(apiUrl('/api/tododata'))).json();
+    if (t && t.ok !== false){
+      chips[0].v = (t.percent != null ? t.percent + '%' : '—') + ' · +' + (t.daily_pct || 1) + '%/d';
+      live.push(['tododata', t.percent + '% · plan ' + (t.plan_days || 60) + 'd · ' + (t.daily_applied ? 'daily done +' + t.daily_added + '%' : 'pending daily')]);
+    }
+  }catch(e){ chips[0].v = 'offline'; }
+
+  try{
+    const m = await (await fetch(apiUrl('/api/memory/bots'))).json();
+    if (m && m.bots){
+      const keys = m.bots.reduce((s,b) => s + (b.memory_count|0), 0);
+      chips[1].v = m.bots.length + ' bots · ' + keys + ' keys';
+      live.push(['bot memory', m.bots.length + ' bots · ' + keys + ' keys']);
+    }
+  }catch(e){ chips[1].v = 'offline'; }
+
+  try{
+    const h = await (await fetch(apiUrl('/tools/health'))).json();
+    const hp = h.health || h;
+    if (hp && (hp.hostname || hp.cpus)){
+      chips[2].v = (hp.hostname || '?') + ' · cpu ' + (hp.cpu_pct != null ? hp.cpu_pct + '%' : (hp.cpus || '?') + ' cores');
+      live.push(['pc health', (hp.hostname||'?') + ' · cpu=' + (hp.cpu_pct != null ? hp.cpu_pct+'%' : hp.cpus) + ' · mem_free%=' + (hp.mem_free_pct != null ? hp.mem_free_pct : '?') + ' · up=' + (hp.uptime_h != null ? hp.uptime_h+'h' : '?')]);
+    }
+  }catch(e){ chips[2].v = 'offline'; }
+
+  try{
+    const s = await (await fetch(apiUrl('/api/time'))).json();
+    if (s && (s.utc_plus_7 || (s.zones && s.zones.utc_plus_7))){
+      const u7 = s.utc_plus_7 || (s.zones && s.zones.utc_plus_7 && s.zones.utc_plus_7.label) || '';
+      chips[4].v = u7 || 'live';
+      live.push(['dual time', 'UTC-5 ' + (s.utc_minus_5 || (s.zones&&s.zones.utc_minus_5&&s.zones.utc_minus_5.label)||'') + ' · UTC+7 ' + u7]);
+    }
+  }catch(e){ /* soft */ }
+
+  $('links').innerHTML = chips.map(c =>
+    '<a class="chip" href="' + c.href + '"><span class="k">' + esc(c.k) + '</span>' + (c.v ? '<b>' + esc(c.v) + '</b>' : '') + '</a>'
+  ).join('');
+
+  if (live.length){
+    $('liveMeta').innerHTML = live.map(r =>
+      '<b>' + esc(r[0]) + '</b><span class="cy">' + esc(r[1]) + '</span>'
+    ).join('');
+  }
+}
+
+function tick(){
+  if (!nextMs){ $('countdown').textContent = '--:--:--'; return; }
+  let ms = Math.max(0, nextMs - Date.now());
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  $('countdown').textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+}
+
+load(false);
+tick();
+setInterval(tick, 1000);
+setInterval(() => load(false), 30000);
+</script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.785Z  |  warped 2026-10-05T15:03:22.441Z (+00:00:00.656)  |  5.0x  |  saved 0.656s  |  real 00:00:00.164  |  modelled 00:00:00.820  |  timesession: saved by the session that wrote it -->

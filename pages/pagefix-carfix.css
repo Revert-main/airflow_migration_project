@@ -1,0 +1,42 @@
+/* Dock the announcement carousel at the left edge, collapsed to a tab.
+   top:18px put the pill over #bar's buttons on /whoisthis; no fixed spot is
+   free on every page (measured -- see carfix.py), so it only opens on demand. */
+#saraCar{
+  top:50%!important;bottom:auto!important;left:6px!important;right:auto!important;
+  transform:translateY(-50%)!important;
+  width:26px;height:26px;min-width:26px;max-width:26px;
+  padding:0;border-radius:50%;overflow:hidden;
+  justify-content:center;align-items:center;
+}
+/* Collapsed: nothing inside is painted or hit-testable, so the tab can never
+   cover a control. The glyph is the only thing visible. */
+#saraCar>*{display:none!important}
+#saraCar::after{content:'\25C0';display:block;font-size:12px;line-height:1;color:#7a8499}
+/* Open: the real pill, still anchored to the left edge so it stays on screen. */
+#saraCar:hover,#saraCar:focus,#saraCar:focus-within{
+  width:auto;height:auto;min-width:0;max-width:min(640px,calc(100vw - 12px));
+  padding:6px 10px;border-radius:999px;overflow:visible;justify-content:flex-start;
+}
+#saraCar:hover>*,#saraCar:focus>*,#saraCar:focus-within>*{display:flex!important}
+#saraCar:hover::after,#saraCar:focus::after,#saraCar:focus-within::after{display:none}
+/* The label is the one child that must lay out as text, not a flex box.
+   It also needs a floor: with 20 slide dots and 8 buttons sharing a 640px
+   flex row, `overflow:hidden` lets it shrink to nothing -- measured 12px on
+   /console, so the announcement read as a sliver. */
+#saraCar:hover>.lbl,#saraCar:focus>.lbl,#saraCar:focus-within>.lbl{
+  display:inline-block!important;flex:1 1 auto;min-width:160px}
+#saraCar:hover,#saraCar:focus,#saraCar:focus-within{scroll-margin:0}
+/* The picker is `white-space:nowrap` with 8 filter buttons, so on a narrow
+   window it is wider than the viewport and opens off the right edge. Let it
+   wrap instead -- it is anchored to the pill, which is already on screen. */
+#saraCarTools{
+  white-space:normal!important;flex-wrap:wrap;
+  max-width:min(505px,calc(100vw - 24px))!important;
+}
+/* Keyboard focus has to be visible, since the open state is the only way to
+   reach any of the controls inside. */
+#saraCar:focus-visible{outline:1px solid #6c9eff;outline-offset:2px}
+#saraCar:hover .lbl,#saraCar:focus-within .lbl{max-width:min(420px,52vw)}
+@media (prefers-reduced-motion:no-preference){
+  #saraCar{transition:width .2s ease,padding .2s ease}
+}

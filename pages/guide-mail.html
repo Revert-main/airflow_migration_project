@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. ระบบเมล — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+</head>
+<body data-lang="both">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">EN·TH</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">English · ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="mail" data-chapter="mail"><h2><span class="num">12</span><span class="lang inl th">ระบบเมล</span><span class="lang inl en">Mail system</span><a class="anchor" href="#top" id="top">top ↑</a></h2><div class="body"><div class="lead">หน้า <code>/mail</code> คือหน้าจัดการเมลทั้งหมด — inbox · outbox · draft · trash · บัญชีในเครื่อง และแถบสถานะ gateway</div><div class="lang th"><h3>ส่วนประกอบของหน้าเมล</h3></div><div class="lang en"><h3>What is on the mail page</h3></div><ul><li><b>กล่องจดหมาย</b> — inbox · outbox · drafts · trash สลับได้จากด้านข้าง พร้อมปุ่ม restore/purge</li><li><b>แถบ gateway (gwBar)</b> — แสดงสถานะ outbound/inbound แบบเรียลไทม์ อัปเดตเองเมื่อเปิดหน้า</li><li><b>บัญชีในเครื่อง</b> — บัญชี <code>@portal.sara.com</code> สำหรับทดสอบภายใน</li></ul><div class="lang th"><h3>ทางออก (outbound)</h3></div><div class="lang en"><h3>Outbound</h3></div><ul><li>รีเลย์ผ่าน <code>smtp.gmail.com:465</code> — สถานะ <code>ready=True</code> ใช้งานได้</li><li>โหมด <code>auto</code> — เลือกเส้นทางเองตามชนิดของผู้รับ</li><li>ส่งภายใน (<code>@portal.sara.com</code>) ไม่ออกอินเทอร์เน็ต เร็วและไม่มีค่าใช้จ่าย</li></ul><div class="tip">💡 ทดสอบการส่งจริงด้วย <code>node data/gw_send_test.js</code> — ตัว verify ตามปกติจะข้ามการส่งจริงไป</div><div class="lang th"><h3>ทางเข้า (inbound)</h3></div><div class="lang en"><h3>Inbound</h3></div><ul><li>เซิร์ฟเมลฟังพอร์ต <code>25</code> ภายใน LAN — ทดสอบแล้วส่งถึงมือได้จริง (มี probe ในชุด verify)</li><li><b>จำกัดเฉพาะโดเมนในเครื่อง</b> — <code>portal.sara.com</code> · <code>sara.com</code> · <code>sara.local</code> ที่อยู่อื่นถูกปฏิเสธด้วย <code>550 5.7.1 relay access denied</code></li><li><b>ยังรับจากอินเทอร์เน็ตไม่ได้</b> — ISP บล็อกการเข้า TCP 25 จากภายนอก และยังไม่มี DNS ชี้ <code>portal.sara.com</code>/<code>mail.sara.com</code> มาที่เครื่องนี้ จึงยังไม่มีเมลจากข้างนอกเข้า (<code>received=0</code>)</li></ul><div class="warn">⚠️ เรื่องเมลอยู่ระหว่างพักงาน — อย่าแตะคอนฟิกเมลโดยไม่ได้รับอนุญาต</div><div class="lang th"><h3>IP สาธารณะ</h3></div><div class="lang en"><h3>Public IP</h3></div><p>IP สาธารณะของเครื่องนี้ (เป้าหมาย MX เมื่อพร้อม) คือ <code>27.145.206.41</code></p><div class="quickRow"><a href="/mail">เปิด /mail</a><a href="/ops">ops → mail gateway</a><a href="/guide/faq">FAQ</a></div></div></div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · บทที่ 12 จาก 16 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-09-26 · chapter 12 of 16 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.743Z  |  warped 2026-10-05T15:03:22.231Z (+00:00:00.488)  |  5.0x  |  saved 0.488s  |  real 00:00:00.122  |  modelled 00:00:00.610  |  timesession: saved by the session that wrote it -->

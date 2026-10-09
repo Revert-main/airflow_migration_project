@@ -1,0 +1,25 @@
+{
+    "version": "1.0",
+    "project": "MEP_Proto_Simulation",
+    "timestamp": "2026-09-21 22:00:00 (UTC+7)",
+    "components": {
+        "electrical": {
+            "id": "E-01",
+            "name": "Main Power Panel",
+            "check_interval": "daily",
+            "criticality": "high"
+        },
+        "mechanical": {
+            "id": "M-01",
+            "name": "HVAC Chiller Unit",
+            "check_interval": "weekly",
+            "criticality": "medium"
+        },
+        "plumbing": {
+            "id": "P-01",
+            "name": "Main Water Pump",
+            "check_interval": "monthly",
+            "criticality": "high"
+        }
+    }
+}
