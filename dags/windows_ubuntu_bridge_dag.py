@@ -38,7 +38,7 @@ from localsync_client import call
 # Inside this WSL distro the api-server listens on localhost:8091, so a task
 # can read the real metadata -- the same endpoint infinity_wsl_health uses.
 AIRFLOW_API = os.environ.get("AIRFLOW_API_BASE",
-                             "http://localhost:8091").rstrip("/") + "/api/v2"
+                             "http://127.0.0.1:8091").rstrip("/") + "/api/v2"
 IMPORT_POLL_ATTEMPTS = 6
 IMPORT_POLL_DELAY = 7
 

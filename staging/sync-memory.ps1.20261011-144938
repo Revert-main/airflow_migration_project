@@ -1,0 +1,144 @@
+<#
+.SYNOPSIS
+  One-way memory sync: Mint -> D:\thisgood\memory.
+
+.DESCRIPTION
+  Pulls two files from the Mint box over HTTP and lays them out under
+  D:\thisgood\memory:
+
+    mcp-memory.jsonl   mirror of ~/.config/whatisthis/memory.jsonl (overwritten)
+    heart.jsonl        the heart keys (CREATED ONCE, never overwritten)
+
+  and makes sure one mcp-<name>.jsonl exists per MCP server, empty and ready.
+
+  Two rules this script will not break:
+    1. heart.jsonl is written only when it does not exist. If the owner adds a
+       heart key later, syncing will report it and leave the file alone.
+    2. Every file it overwrites gets a backup copy named with the stamp first.
+
+  ASCII only, on purpose. Thai script text crossing the exec gate is lossy --
+  the existing thisgood-run.ps1 carries mangled Thai for that reason -- so all
+  Thai content arrives as HTTP bytes instead.
+
+.PARAMETER Token
+  Mint web token. Defaults to the contents of the token file beside this script.
+
+.PARAMETER Mint
+  Mint base URL. Defaults to http://192.168.108.128:8099
+
+.EXAMPLE
+  pwsh -File D:\thisgood\bin\sync-memory.ps1
+#>
+param(
+  [string]$Mint  = "http://192.168.108.128:8099",
+  [string]$Token = "",
+  [switch]$Quiet
+)
+$ErrorActionPreference = "Stop"
+
+$MEMDIR = "D:\thisgood\memory"
+$HEART  = Join-Path $MEMDIR "heart.jsonl"
+$MIRROR = Join-Path $MEMDIR "mcp-memory.jsonl"
+$TOKFILE = Join-Path $PSScriptRoot "memory-sync.token"
+$STAMP = Get-Date -Format "yyyyMMdd-HHmmss"
+
+# One file per MCP server. memory is the mirror, the other 13 start empty.
+$MCP = @("thisgood","airflow-api","box-state","dot-files","dag","vm-files",
+         "win-files","work-find","peek","win-code","win-exec","selfcheck","thiscode")
+
+function Say($s) { if (-not $Quiet) { Write-Host $s } }
+
+New-Item -ItemType Directory -Force -Path $MEMDIR | Out-Null
+
+if ([string]::IsNullOrEmpty($Token)) {
+  if (-not (Test-Path $TOKFILE)) {
+    Write-Host "NO TOKEN FILE: $TOKFILE" -ForegroundColor Red
+    Write-Host "Put the Mint web token (~/.config/whatisthis/web.token) in that file."
+    exit 2
+  }
+  $Token = (Get-Content $TOKFILE -Raw).Trim()
+}
+
+# Fetch one file as raw bytes. Returns a byte[].
+#
+# Bytes, not .Content: on PowerShell 7 an application/x-ndjson body comes back
+# as a string whose characters are the individual byte values ("123 34 116"),
+# which silently corrupts every record. Measured, not guessed -- it wrote a
+# 111-line mirror as one line of numbers. Reading the response stream keeps the
+# file exactly as Mint served it, whatever the charset says.
+function Get-Remote($route, $dest) {
+  $url = "$Mint$route`?token=$Token"
+  try {
+    $r = Invoke-WebRequest $url -TimeoutSec 60 -UseBasicParsing
+  } catch {
+    $code = "?"
+    if ($_.Exception.PSObject.Properties["Response"]) { $code = [int]$_.Exception.Response.StatusCode }
+    throw "GET $route failed (HTTP $code): $($_.Exception.Message)"
+  }
+  if ($r.StatusCode -ne 200) { throw "GET $route -> HTTP $($r.StatusCode)" }
+  if ($r.RawContentStream) {
+    $ms = New-Object System.IO.MemoryStream
+    $r.RawContentStream.CopyTo($ms)
+    return $ms.ToArray()
+  }
+  # PowerShell 5.1 fallback: no raw stream, so encode the string as UTF-8.
+  return [System.Text.Encoding]::UTF8.GetBytes([string]$r.Content)
+}
+
+function Backup-IfExists($path) {
+  if (Test-Path $path) {
+    Copy-Item $path "$path.bak-$STAMP" -Force
+    return "$path.bak-$STAMP"
+  }
+  return $null
+}
+
+$report = @()
+Say "== memory sync Mint -> $MEMDIR @ $STAMP =="
+
+# ---- 1. the mirror: one-way, Mint is the source of truth -------------------
+try {
+  $body = Get-Remote "/api/memory-jsonl" $MIRROR
+  $bak = Backup-IfExists $MIRROR
+  [System.IO.File]::WriteAllBytes($MIRROR, $body)
+  $n = (Get-Content $MIRROR | Where-Object { $_.Trim() -ne "" }).Count
+  Say ("[mirror] mcp-memory.jsonl  {0} lines{1}" -f $n, $(if ($bak) { "  (backup $bak)" } else { "" }))
+  $report += "mirror=$n lines"
+} catch {
+  Say "[mirror] FAILED: $($_.Exception.Message)" -ForegroundColor Red
+  $report += "mirror=FAILED"
+}
+
+# ---- 2. the heart: created once, never overwritten -------------------------
+if (Test-Path $HEART) {
+  $hb = (Get-Content $HEART | Where-Object { $_.Trim() -ne "" }).Count
+  $mb = 0
+  if (Test-Path $MIRROR) { $mb = (Get-Content $MIRROR | Where-Object { $_.Trim() -ne "" }).Count }
+  Say ("[heart]  heart.jsonl exists ({0} lines) -- left untouched, by rule" -f $hb)
+  $report += "heart=$hb lines (preserved)"
+} else {
+  try {
+    $body = Get-Remote "/api/heart-jsonl" $HEART
+    [System.IO.File]::WriteAllBytes($HEART, $body)
+    $n = (Get-Content $HEART | Where-Object { $_.Trim() -ne "" }).Count
+    Say ("[heart]  heart.jsonl created, {0} lines" -f $n)
+    $report += "heart=$n lines (created)"
+  } catch {
+    Say "[heart]  FAILED: $($_.Exception.Message)" -ForegroundColor Red
+    $report += "heart=FAILED"
+  }
+}
+
+# ---- 3. one ready-to-use file per MCP --------------------------------------
+$made = 0; $present = 0
+foreach ($m in $MCP) {
+  $f = Join-Path $MEMDIR ("mcp-{0}.jsonl" -f $m)
+  if (Test-Path $f) { $present++ } else {
+    [System.IO.File]::WriteAllText($f, "", (New-Object System.Text.UTF8Encoding $false))
+    $made++
+  }
+}
+Say ("[mcp]    {0} ready, {1} created, 1 mirror = 14 files" -f $present, $made)
+
+Say ("== done: " + ($report -join "  |  ") + " ==")
+exit 0

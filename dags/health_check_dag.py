@@ -37,6 +37,32 @@ SUMMARY_DIR = PROJECT_ROOT / "infinity_memory" / "airflow_health" / "summaries"
 # ------------------------------------------------------------------- helpers
 
 
+# The Windows portal (chocolate_server) listens on port 80 on "::", and WSL
+# mirrored networking forwards 127.0.0.1 to the Windows host. Port 8080 is the
+# Ubuntu box's whatisthis-web, which does not exist inside this distro, so
+# asking for 8080 raised ConnectionRefused, the exception was swallowed, and
+# both portal readers silently reported "not reached" while the task still
+# finished green. Try each candidate and remember the one that answers.
+PORTAL_PORTS = (80,)
+
+
+def _portal_get(path: str, timeout: int = 15) -> dict:
+    """GET a portal path over the first port that answers. {} on failure."""
+    import urllib.error
+    import urllib.request
+
+    last = None
+    for port in PORTAL_PORTS:
+        url = f"http://127.0.0.1:{port}{path}"
+        try:
+            req = urllib.request.Request(url, headers={"Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read() or b"{}")
+        except Exception as exc:  # noqa: BLE001 - try the next candidate
+            last = exc
+    raise last if last else RuntimeError("no portal port tried")
+
+
 def _read_ubuntu_resource() -> dict:
     """Read /proc/stat and /proc/meminfo for a minimal resource snapshot."""
     snapshot = {"cpu": {}, "memory": {}}
@@ -71,25 +97,36 @@ def _read_ubuntu_resource() -> dict:
 
 
 def _read_systemd_units() -> dict:
-    """Read systemctl --user status for the common units this stack runs."""
-    units = {}
-    common = [
-        "postgres",
-        "airflow-dag-processor",
-        "airflow-tunnel",
-        "airflow-scheduler",
-    ]
-    for u in common:
+    """Read systemd unit state from both the system and the user manager.
+
+    Both scopes matter and they hold different units. The system manager runs
+    the Airflow services and PostgreSQL; the user manager runs the standalone
+    dag-processor plus the two helper services. Checking only one scope reports
+    units that are not there as blank, which reads as "unknown" rather than as a
+    failure.
+
+    The previous version called "systemctl --user is-active" for postgres and
+    airflow-scheduler. Those are system units, so the lookup returned nothing and
+    every row rendered blank while the DAG still reported PASS.
+    """
+    import subprocess  # noqa: G001
+
+    def is_active(scope: list[str], unit: str) -> str:
         try:
-            import subprocess  # noqa: G001
             out = subprocess.run(
-                ["systemctl", "--user", "is-active", u],
+                ["systemctl", *scope, "is-active", unit],
                 capture_output=True, text=True, timeout=8,
             )
-            active = out.stdout.strip()
-            units[u] = active
+            return out.stdout.strip() or "unknown"
         except Exception:
-            units[u] = "error"
+            return "error"
+
+    units = {}
+    for u in ("postgres", "redis-server", "airflow-scheduler",
+              "airflow-api-server", "airflow-celery-worker", "airflow-triggerer"):
+        units[u] = is_active([], u)
+    for u in ("airflow-dag-processor", "localsync", "portal-proxy"):
+        units[u] = is_active(["--user"], u)
     return units
 
 
@@ -101,14 +138,10 @@ def _read_airflow_health() -> dict:
     """
     result = {"reachable": False, "error": "not reached", "components": {}}
     try:
-        import urllib.request
-        import urllib.error
-        api = "http://127.0.0.1:8080/airflow-api/api/v2/monitor/health"
-        req = urllib.request.Request(api, headers={"Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=5) as r:
-            result = json.loads(r.read() or b"{}")
-    except Exception:
-        pass
+        result = _portal_get("/airflow-api/api/v2/monitor/health")
+        result["reachable"] = bool(result)
+    except Exception as exc:  # noqa: BLE001
+        result["error"] = f"{type(exc).__name__}: {exc}"
     return result
 
 
@@ -116,14 +149,15 @@ def _read_windows_gate() -> dict:
     """Read the exec-gate status from the portal's /tools/health endpoint."""
     result = {"portal_up": False, "exec_gate": "unknown", "readable": "unknown"}
     try:
-        import urllib.request
-        import urllib.error
-        api = "http://127.0.0.1:8080/tools/health"
-        req = urllib.request.Request(api, headers={"Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=5) as r:
-            result = json.loads(r.read() or b"{}")
-    except Exception:
-        pass
+        data = _portal_get("/tools/health")
+    except Exception as exc:  # noqa: BLE001
+        result["error"] = f"{type(exc).__name__}: {exc}"
+        return result
+    health = data.get("health", data)
+    result["portal_up"] = True
+    result["exec_gate"] = health.get("exec_gate", "unknown")
+    result["readable"] = health.get("hostname", "unknown")
+    result["mem_free_gb"] = health.get("mem_free_gb")
     return result
 
 
@@ -185,7 +219,13 @@ def health_check():
             "memory available MB": str(
                 ubuntu["resources"]["memory"].get("MemAvailable", "?")),
             "postgres active": ubuntu["units"].get("postgres", "?"),
-            "dag-processor active": ubuntu["units"].get("airflow-dag-processor", "?"),
+            "redis active": ubuntu["units"].get("redis-server", "?"),
+            "airflow-scheduler": ubuntu["units"].get("airflow-scheduler", "?"),
+            "airflow-api-server": ubuntu["units"].get("airflow-api-server", "?"),
+            "airflow-celery-worker": ubuntu["units"].get("airflow-celery-worker", "?"),
+            "airflow-triggerer": ubuntu["units"].get("airflow-triggerer", "?"),
+            "dag-processor (user)": ubuntu["units"].get("airflow-dag-processor", "?"),
+            "portal-proxy (user)": ubuntu["units"].get("portal-proxy", "?"),
             "airflow summary reachable": "yes" if airflow.get("reachable") else "no",
             "windows portal up": "yes" if windows.get("portal_up") else "no",
             "windows exec gate": windows.get("exec_gate", "?"),

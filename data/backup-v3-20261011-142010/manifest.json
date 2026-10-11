@@ -1,0 +1,32 @@
+[
+  {
+    "Path": "D:\\thisgood\\bin\\llama-vulkan\\llama-server.exe",
+    "Bytes": 9216,
+    "Modified": "2026-10-10T19:42:42+07:00",
+    "MD5": "39F03B0A8463CA266678D4DAB651A9AC"
+  },
+  {
+    "Path": "D:\\thisgood\\bin\\llama-vulkan\\llama-server-impl.dll",
+    "Bytes": 9231872,
+    "Modified": "2026-10-10T19:42:42+07:00",
+    "MD5": "53A84F2EC348925BB1CA3FB090FA2A98"
+  },
+  {
+    "Path": "D:\\thisgood\\bin\\llama-vulkan\\ggml-vulkan.dll",
+    "Bytes": 45383168,
+    "Modified": "2026-10-10T19:41:30+07:00",
+    "MD5": "683A980CC403AEFAA664980BC022691B"
+  },
+  {
+    "Path": "D:\\thisgood\\models\\thisgood-v3-q4.gguf",
+    "Bytes": 4683074368,
+    "Modified": "2026-10-11T10:01:03.4179281+07:00",
+    "MD5": "7B117963D0F86288DB0C9970E1C7113A"
+  },
+  {
+    "Path": "D:\\thisgood\\models\\thisgood-v4-koa.gguf",
+    "Bytes": 4683074496,
+    "Modified": "2026-10-11T13:25:31.8334793+07:00",
+    "MD5": "2C9FD16F0D62BF77B92DD84B573B91D2"
+  }
+]

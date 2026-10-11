@@ -22,7 +22,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from airflow.decorators import dag, task
+from airflow.sdk import dag, task
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DAGS_DIR = PROJECT_ROOT / "dags"
@@ -241,7 +241,13 @@ def infinity_ps_opencode_schedule() -> None:
             })
             print(f"{job['id']}: exit={code} {tail[:120]}")
         if not rows:
-            raise RuntimeError("no due jobs: the schedule file has nothing enabled for this hour")
+            # Nothing enabled for this hour is a normal outcome, not a failure.
+            # Raising here failed the entire DAG on every run whose schedule
+            # file had nothing enabled, which is most of them: 177 failed runs
+            # all carried this exact message. The downstream tasks iterate over
+            # results["runs"], so returning an empty list lets them do nothing
+            # and the run goes green instead of red.
+            return {"runs": [], "note": "no due jobs: nothing enabled for this hour"}
         return {"runs": rows}
 
     @task
@@ -249,14 +255,17 @@ def infinity_ps_opencode_schedule() -> None:
         """Hand each script's output to opencode, with the row's own agent and
         model, and record the answer and its token cost.
 
-        Talks to the opencode server on 127.0.0.1:4096, which is the Windows
-        instance: this WSL has nothing listening on 4096 and cannot reach the
-        Ubuntu box directly, so the address is fixed rather than discovered.
+        Talks to opencode through the Mint front door
+        (http://192.168.108.128:8080, which proxies /session to 127.0.0.1:4096
+        on the Ubuntu box). 127.0.0.1:4096 inside this WSL has nothing
+        listening (measured 2026-10-11: connection refused both ways), so the
+        front-door address is fixed rather than discovered. Each call retries
+        because the model answer can take minutes.
         """
         import urllib.error
         import urllib.request
 
-        base = "http://127.0.0.1:4096"
+        base = "http://192.168.108.128:8080"
         answers = []
         for row in results["runs"]:
             prompt = (
@@ -271,13 +280,20 @@ def infinity_ps_opencode_schedule() -> None:
             body = json.dumps({
                 "title": f"schedule-{row['id']}-{plan['run_id']}",
             }).encode()
-            req = urllib.request.Request(f"{base}/session", data=body,
-                                         headers={"Content-Type": "application/json"})
-            try:
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    session = json.loads(resp.read()).get("id")
-            except Exception as exc:  # noqa: BLE001
-                answers.append({"id": row["id"], "ok": False, "error": f"session failed: {exc}"})
+            session = None
+            for attempt in range(3):
+                req = urllib.request.Request(f"{base}/session", data=body,
+                                             headers={"Content-Type": "application/json"})
+                try:
+                    with urllib.request.urlopen(req, timeout=20) as resp:
+                        session = json.loads(resp.read()).get("id")
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    print(f"{row['id']}: session try {attempt + 1}/3: {exc}")
+                    time.sleep(5 * (attempt + 1))
+            if not session:
+                answers.append({"id": row["id"], "ok": False,
+                                "error": "session failed after 3 tries"})
                 continue
 
             provider, _, model = row.get("model", "opencode/space-bunny-free").partition("/")
@@ -291,12 +307,18 @@ def infinity_ps_opencode_schedule() -> None:
                                          data=payload,
                                          headers={"Content-Type": "application/json"})
             started = time.monotonic()
-            try:
-                with urllib.request.urlopen(req, timeout=180) as resp:
-                    msg = json.loads(resp.read())
-            except Exception as exc:  # noqa: BLE001
+            msg = None
+            for attempt in range(2):
+                try:
+                    with urllib.request.urlopen(req, timeout=180) as resp:
+                        msg = json.loads(resp.read())
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    print(f"{row['id']}: message try {attempt + 1}/2: {exc}")
+                    time.sleep(10)
+            if msg is None:
                 answers.append({"id": row["id"], "ok": False,
-                                "error": f"{type(exc).__name__}: {exc}"})
+                                "error": "message failed after 2 tries"})
                 continue
             info = msg.get("info", {})
             text = " ".join(p.get("text", "") for p in msg.get("parts", [])
@@ -315,7 +337,11 @@ def infinity_ps_opencode_schedule() -> None:
             })
             print(f"{row['id']}: agent={info.get('agent')} tokens={(info.get('tokens') or {}).get('total')} "
                   f"err={err}")
-        if not any(a.get("ok") for a in answers):
+        # Only fail when jobs actually ran and opencode failed for all of them.
+        # any() over an empty list is False, so guarding on "answers" first keeps
+        # the no-work case green while still catching a genuine outage: when the
+        # schedule file has nothing enabled there is nobody to ask.
+        if answers and not any(a.get("ok") for a in answers):
             raise RuntimeError(f"no opencode answer: {answers}")
         return {"answers": answers}
 
@@ -392,7 +418,11 @@ def infinity_ps_opencode_schedule() -> None:
 
         finished = _now()
         plan_data = json.loads(PLAN_FILE.read_text(encoding="utf-8"))
-        first = results["runs"][0]
+        # results["runs"] is empty whenever the schedule file has nothing
+        # enabled for the hour, which is the common case. Every use of
+        # first below already supplies a default via .get(...), so default
+        # it to an empty dict instead of indexing past the end of the list.
+        first = results["runs"][0] if results["runs"] else {}
         answer = next((a for a in answers["answers"] if a.get("ok")), {})
 
         b_rep = before["report"]

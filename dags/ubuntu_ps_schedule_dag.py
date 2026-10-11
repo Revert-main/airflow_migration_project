@@ -175,7 +175,12 @@ def ubuntu_ps_schedule() -> None:
                          "output": tail})
             print(f"{job['id']}: exit={rc} {tail[:110]}")
         if not rows:
-            raise RuntimeError("no due jobs in the schedule file for this hour")
+            # Nothing enabled for this hour is a normal outcome, not a failure.
+            # Raising here fails the whole DAG on every run whose schedule file
+            # has nothing enabled, which is most of them. The downstream tasks
+            # iterate over results["runs"], so returning an empty list lets them
+            # do nothing and the run goes green instead of red.
+            return {"runs": [], "note": "no due jobs: nothing enabled for this hour"}
         return {"runs": rows}
 
     @task
@@ -235,7 +240,10 @@ def ubuntu_ps_schedule() -> None:
                             "error": err, "text": text[:600]})
             print(f"{row['id']}: agent={info.get('agent')} "
                   f"tokens={(info.get('tokens') or {}).get('total')} err={err}")
-        if not any(a.get("ok") for a in answers):
+        # Only fail when jobs actually ran and opencode failed for all of them.
+        # any() over an empty list is False, so guarding on "answers" first keeps
+        # the no-work case green while still catching a genuine outage.
+        if answers and not any(a.get("ok") for a in answers):
             raise RuntimeError(f"no opencode answer: {answers}")
         return {"answers": answers}
 

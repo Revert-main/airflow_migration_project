@@ -206,7 +206,13 @@
       var el = e.target.closest('.it');
       if (!el || !pane.contains(el)) return;
       var key = el.getAttribute('data-a') || '';
-      if (key.charAt(0) === 'g') { e.preventDefault(); return; }  /* <a href> */
+      if (key.charAt(0) === 'g') {
+        /* Go-to links are real anchors: navigate explicitly (a bare
+           preventDefault+return left all 14 dead -- fixed 2026-10-11). */
+        var g = GO[parseInt(key.slice(1), 10)];
+        if (g && g[3]) { location.href = g[3]; return; }
+        e.preventDefault(); return;
+      }
       var list = key.charAt(0) === 'p' ? page : screen;
       var it = list[parseInt(key.slice(1), 10)];
       if (it && it.fn) it.fn();

@@ -1,0 +1,36 @@
+{
+  "memory_index": {
+    "shared": {
+      "path": "data/agent_memory/shared.md",
+      "description": "ความจำร่วมกันทุก agent — สถานะระบบ, งานล่าสุด, ความจำสำคัญ, โครงสร้าง agent, ปัญหาที่เจอ",
+      "last_updated": "2026-10-11T10:30:00Z"
+    },
+    "agents": {
+      "longcat": {
+        "path": "data/agent_memory/longcat.md",
+        "description": "CEO หลัก — LongCat 2.5 Preview Free (opencode Zen), ประวัติการทำงานทั้งหมด",
+        "last_updated": "2026-10-11T10:50:00Z"
+      },
+      "tglocal": {
+        "path": "data/agent_memory/tglocal.md",
+        "description": "แชทไทย, MAXScript, งานจริงบน Windows, muse-spark-1.3",
+        "last_updated": "2026-10-11T09:00:00Z"
+      },
+      "thisgood": {
+        "path": "data/agent_memory/thisgood.md",
+        "description": "Agent บน Ubuntu Mint — Flash modal, งานทั่วไป, memory, ระบบ",
+        "last_updated": "2026-10-11T07:00:00Z"
+      },
+      "whatisthis": {
+        "path": "data/agent_memory/whatisthis.md",
+        "description": "Agent บน Windows This-Pc — Bunny, งานหนัก, portal, Max, Airflow",
+        "last_updated": "2026-10-11T07:00:00Z"
+      }
+    },
+    "sync": {
+      "rule": "อัพเดตไฟล์นี้ทุกครั้งที่มีงานสำคัญเสร็จ",
+      "owner": "shared.md"
+    },
+    "ceo": "longcat"
+  }
+}

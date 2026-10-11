@@ -20,7 +20,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from airflow.decorators import dag, task
+from airflow.sdk import dag, task
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 STATE_DIR = PROJECT_ROOT / "data" / "terminal_ui"
@@ -78,7 +78,8 @@ def _record(entry: dict) -> None:
     catchup=False,
     max_active_runs=1,
     tags=["infinity", "terminal", "ui", "powershell"],
-    default_args={"owner": "whatisthis", "retries": 0},
+    default_args={"owner": "whatisthis", "retries": 2,
+                  "retry_delay": dt.timedelta(minutes=2)},
     doc_md=__doc__,
 )
 def infinity_terminal_ui() -> None:
