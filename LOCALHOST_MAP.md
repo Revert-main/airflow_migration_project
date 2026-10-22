@@ -13,7 +13,7 @@ ngrok api /api/tunnels                    the public tunnel
 ```
 
 Three execution contexts exist, and they are not interchangeable:
-**Ubuntu** (this box), **Windows host** (`this-pc` / `192.168.1.37`),
+**Ubuntu** (this box), **Windows host** (`this-pc` / `192.168.1.10`),
 **WSL2** (Ubuntu-26.04 *inside* the Windows host — Airflow and Postgres live there).
 
 ---
@@ -27,7 +27,7 @@ flowchart TB
         CFD["cloudflared quick tunnel<br/>Airflow UI"]
     end
 
-    subgraph U["Ubuntu 26.04 — ubuntu-2604 — 192.168.108.128"]
+    subgraph U["Ubuntu 26.04 — ubuntu-2604 — 192.168.137.1"]
         GATE["whatisthis-gate :8443<br/>TLS + password"]
         WEB["whatisthis-web :8080<br/>tools / ops / airflow / chat"]
         GW["opencode :4096<br/>model gateway"]
@@ -39,7 +39,7 @@ flowchart TB
         WDT["watchdog timer<br/>every 5 min"]
     end
 
-    subgraph W["Windows host — this-pc — 192.168.1.37 / 192.168.108.1"]
+    subgraph W["Windows host — this-pc — 192.168.1.10 / 192.168.137.1"]
         PORTAL["chocolate server :80<br/>node server.cjs — every portal page"]
         SMB["SMB :445<br/>share users"]
         MS["mode chat :8022"]
@@ -93,7 +93,7 @@ Bind `127.0.0.1` = reachable only from this box. Bind `0.0.0.0` = reachable from
 | **4196** | 0.0.0.0 | `portal_proxy.py 8081` | `portal-proxy.service` (user) | raw TCP pipe `LAN:4196 → 127.0.0.1:4096` so the Windows `brain.cjs` needs no edit |
 | **8080** | 127.0.0.1 | `whatisthis_web.py` | `whatisthis-web.service` (user) | the whatisthis frontend: tools, ops, issues, hub, SARA pages, chat proxy. Loopback only — the gate is the front door |
 | **8081** | 0.0.0.0 | `portal_proxy.py 8081` | `portal-proxy.service` (user) | second portal mirror + the `:4196` relay above |
-| **8091** | 127.0.0.1 | `airflow_local.py` | `airflow-bridge.service` (user) | **local Airflow API bridge**: one retry policy, one upstream — `→ 192.168.1.37/airflow-api → WSL` |
+| **8091** | 127.0.0.1 | `airflow_local.py` | `airflow-bridge.service` (user) | **local Airflow API bridge**: one retry policy, one upstream — `→ 192.168.1.10/airflow-api → WSL` |
 | **8092** | 0.0.0.0 | `localsync.py serve` | `localsync.service` (user) | keeps portal fixes and DAG copies in step across all entry points; `/` answers 404 by design (status routes only) |
 | **8443** | 0.0.0.0 | `gate.py 8443` | `whatisthis-gate.service` (user) | TLS + password → `127.0.0.1:8080`. Plain `http://:8443` gets no answer; unauthenticated gets `401` — enforced |
 | 35341 | 127.0.0.1 | `code` | — | VS Code remote server |
@@ -111,7 +111,7 @@ Notes measured on this port set:
 
 ## 3. Windows host — what each port does
 
-`this-pc` = `192.168.108.1` (LAN B) = `192.168.1.37` (LAN A) = the same machine, two NICs.
+`this-pc` = `192.168.137.1` (LAN B) = `192.168.1.10` (LAN A) = the same machine, two NICs.
 
 | Port | Bind | Process | Duty |
 |---|---|---|---|
@@ -203,7 +203,7 @@ are injected on the way past. **The source it patches is
 ```mermaid
 flowchart LR
     T["tool on Ubuntu<br/>dagcheck / airflowview / /airflow"] --> B["airflow-bridge<br/>127.0.0.1:8091"]
-    B -->|"one retry policy"| P["192.168.1.37/airflow-api"]
+    B -->|"one retry policy"| P["192.168.1.10/airflow-api"]
     P --> R["WSL relay dllhost :8091"]
     R --> A["airflow api-server :8091"]
     A --> D[("postgres :5433")]
@@ -217,7 +217,7 @@ with one retry policy exists instead of every tool retrying its own way.
 
 ```mermaid
 flowchart LR
-    J["brain.cjs (Windows)"] -->|"LAN 192.168.108.128:4196"| R["TCP relay<br/>inside portal_proxy :8081"]
+    J["brain.cjs (Windows)"] -->|"LAN 192.168.137.1:4196"| R["TCP relay<br/>inside portal_proxy :8081"]
     R -->|"127.0.0.1:4096"| G["opencode gateway<br/>space-bunny-free"]
 ```
 
