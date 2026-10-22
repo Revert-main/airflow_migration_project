@@ -188,7 +188,7 @@ sequenceDiagram
     participant P as portal-proxy80 :80
     participant S as server.cjs (Windows :80)
     B->>P: GET /whoisthis
-    P->>S: GET http://192.168.1.37/whoisthis
+    P->>S: GET http://192.168.1.10/whoisthis
     S-->>P: 175869 bytes HTML
     P->>P: inject ytfix / joyfix / carfix / wtpanel
     P-->>B: 294347 bytes, fixed
