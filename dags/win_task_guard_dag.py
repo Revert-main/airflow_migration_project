@@ -77,7 +77,8 @@ def win_task_guard():
         """powershell.exe ผ่าน WSL interop: ไม่ต้องมี channel ไม่ต้องมี token"""
         try:
             proc = subprocess.run(
-                ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", PS],
+                ["/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
+                 "-NoProfile", "-NonInteractive", "-Command", PS],
                 capture_output=True, text=True, timeout=120,
                 stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
