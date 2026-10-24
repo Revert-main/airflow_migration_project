@@ -47,4 +47,4 @@ $out += Try-Delete '/api/whoisthis/chat/history'
 $out += Try-Get '/api/whoisthis/chat/history?limit=5'
 $out | ConvertTo-Json -Depth 4
 
-# time: real 2026-10-07T10:36:26.150Z  |  warped 2026-10-07T10:36:26.606Z (+00:00:00.368)  |  5.0x  |  saved 0.368s  |  real 00:00:00.185  |  modelled 00:00:00.553  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.286Z  |  warped 2026-10-23T16:21:46.247Z (+00:00:00.766)  |  5.0x  |  saved 0.766s  |  real 00:00:00.383  |  modelled 00:00:01.149  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

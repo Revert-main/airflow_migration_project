@@ -23,4 +23,4 @@ for (const p of files) {
 if (bad) process.exit(1);
 console.log('SCRIPT_SYNTAX_OK');
 
-// time: real 2026-10-07T10:36:26.085Z  |  warped 2026-10-07T10:36:26.413Z (+00:00:00.240)  |  5.0x  |  saved 0.240s  |  real 00:00:00.120  |  modelled 00:00:00.360  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.137Z  |  warped 2026-10-23T16:21:45.801Z (+00:00:00.468)  |  5.0x  |  saved 0.468s  |  real 00:00:00.234  |  modelled 00:00:00.702  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

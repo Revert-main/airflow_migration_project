@@ -52,4 +52,4 @@ const t = encodeURIComponent(TOKEN);
   process.exit(fail === 0 ? 0 : 1);
 })();
 
-// time: real 2026-10-07T10:36:26.158Z  |  warped 2026-10-07T10:36:26.631Z (+00:00:00.384)  |  5.0x  |  saved 0.384s  |  real 00:00:00.193  |  modelled 00:00:00.577  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.311Z  |  warped 2026-10-23T16:21:46.322Z (+00:00:00.816)  |  5.0x  |  saved 0.816s  |  real 00:00:00.408  |  modelled 00:00:01.224  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

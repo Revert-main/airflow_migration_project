@@ -68,4 +68,4 @@ function ok(n, c, d) {
   console.log('VISIT_GATE_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-10-07T10:36:26.179Z  |  warped 2026-10-07T10:36:26.693Z (+00:00:00.426)  |  5.0x  |  saved 0.426s  |  real 00:00:00.214  |  modelled 00:00:00.640  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.367Z  |  warped 2026-10-23T16:21:46.490Z (+00:00:00.927)  |  5.0x  |  saved 0.927s  |  real 00:00:00.464  |  modelled 00:00:01.391  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

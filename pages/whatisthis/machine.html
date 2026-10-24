@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machines</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<!-- This page keeps its own palette and its own light theme; the
+     portal's global sara-theme.css is injected with !important and would
+     override both. The marker is how the injector knows to skip it. -->
+<script>window.WT_OWN_THEME = true;</script>
+</head>
+<body>
+<main>
+  <nav class="crumb">
+    <a href="index.html">whatisthis</a><span class="sep">›</span><a class="here" href="machine.html">machines</a>
+  <a href="/guide">guide</a><a href="/hub">hub</a></nav>
+
+  <h1 class="no-flash">Machines</h1>
+  <p class="sub">This box, and what can actually be reached of the other one. Reachability is
+     measured; whether a thing answers once connected is not, because that is a different claim.</p>
+
+  <div id="flags"></div>
+
+  <h2 class="no-flash">This machine</h2>
+  <div class="cards" id="here"></div>
+  <table>
+    <thead><tr><th>thing</th><th>value</th></tr></thead>
+    <tbody id="hdetails"><tr><td colspan="2" class="dim">measuring</td></tr></tbody>
+  </table>
+
+  <h2 class="sec no-flash">The other machine</h2>
+  <p class="sub" style="margin-bottom:10px">Both addresses are the same physical computer on
+     two networks.</p>
+  <table>
+    <thead><tr><th>host</th><th>open</th><th>closed</th><th>verdict</th></tr></thead>
+    <tbody id="remote"><tr><td colspan="4" class="dim">measuring</td></tr></tbody>
+  </table>
+
+  <h2 class="sec no-flash">What is readable from the Windows side</h2>
+  <div id="winflags"></div>
+  <table>
+    <thead><tr><th>name</th><th>kind</th><th>size or entries</th></tr></thead>
+    <tbody id="winlist"><tr><td colspan="3" class="dim">measuring</td></tr></tbody>
+  </table>
+
+  <div class="src" id="src"></div>
+</main>
+
+<script>
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pill = (t,k) => `<span class="pill ${k||'mute'}">${esc(t)}</span>`;
+const gb = n => n==null?'—':n>=1e9?(n/1e9).toFixed(2)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':n+' B';
+const kb = n => n==null?'—':n>=1e6?(n/1e6).toFixed(1)+' MB':n>=1e3?(n/1e3).toFixed(1)+' KB':n+' B';
+const age = iso => { if(!iso) return 'never';
+  const m=(Date.now()-new Date(iso).getTime())/60000;
+  return m<1?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'; };
+
+const grab = f => fetch('snap/'+f+'?t='+Date.now(), {cache:'no-store'})
+  .then(r=>r.json()).catch(e=>({error:String(e.message||e)}));
+
+(async function(){
+  const [m, r, w] = await Promise.all([grab('machine.json'), grab('reach.json'), grab('windows.json')]);
+
+  if(m.error){
+    document.getElementById('here').innerHTML = `<div class="card fail"><b>—</b><span>${esc(m.error)}</span></div>`;
+    return;
+  }
+
+  const mem = m.mem_avail_pct, memCls = mem==null?'mute':mem<10?'fail':mem<20?'warn':'pass';
+  const up = Math.floor((m.uptime_s||0)/3600), upd = Math.floor(((m.uptime_s||0)%3600)/60);
+
+  document.getElementById('here').innerHTML = [
+    ['', m.hostname, (m.os||'').split(' on ')[0], 'kernel '+(m.kernel||'?')],
+    [memCls, mem+'%', 'memory free', gb(m.mem_avail_bytes)+' of '+gb(m.mem_total_bytes)],
+    [(m.disk_free_bytes<1.5e9)?'warn':'pass', gb(m.disk_free_bytes), 'free on /', m.disk_root||''],
+    ['', m.cpus, 'cpus', 'load '+(m.load||'?')],
+    ['', up+'h '+upd+'m', 'uptime', ''],
+    ['', (m.listening||[]).length, 'ports listening here', ''],
+  ].map(c=>`<div class="card ${c[0]}"><b>${esc(c[1])}</b><span>${esc(c[2])}</span>${c[3]?`<span class="hint">${esc(c[3])}</span>`:''}</div>`).join('');
+
+  document.getElementById('hdetails').innerHTML = [
+    ['hostname', esc(m.hostname)], ['operating system', esc(m.os)], ['kernel', esc(m.kernel)],
+    ['load average', esc(m.load)], ['cpus', esc(m.cpus)],
+    ['memory total', gb(m.mem_total_bytes)], ['memory available', gb(m.mem_avail_bytes)+' ('+mem+'%)'],
+    ['root filesystem', esc(m.disk_root)], ['root free', gb(m.disk_free_bytes)],
+    ['uptime', up+' hours '+upd+' minutes'],
+  ].map(d=>`<tr><td>${d[0]}</td><td class="n">${d[1]}</td></tr>`).join('');
+
+  /* ---- remote ---- */
+  const anyPortal = (r.hosts||[]).some(h=>(h.ports||[]).some(p=>p.what==='portal'&&p.open));
+  const anySsh    = (r.hosts||[]).some(h=>(h.ports||[]).some(p=>p.what==='sshd'&&p.open));
+  document.getElementById('remote').innerHTML = (r.hosts||[]).map(h=>{
+    const open=(h.ports||[]).filter(p=>p.open).map(p=>esc(p.what));
+    const shut=(h.ports||[]).filter(p=>!p.open).map(p=>esc(p.what));
+    const v = anySsh ? pill('a shell is reachable','pass')
+            : anyPortal ? pill('readable only','warn')
+            : pill('nothing is reachable','fail');
+    return `<tr><td><b>${esc(h.host)}</b></td>
+      <td>${open.length?open.map(p=>pill(p,'pass')).join(' '):'<span class="dim">none</span>'}</td>
+      <td class="sm">${shut.join(', ')}</td><td>${v}</td></tr>`;
+  }).join('');
+
+  const flags=[];
+  if(!anyPortal) flags.push(['fail','No portal is listening on the other machine.',
+    'Every tool that runs something there goes through it, so nothing on that machine can be started from here. Changing names or renaming things does not make a port listen.']);
+  if(!anySsh) flags.push(['warn','No ssh either.',
+    'One channel that everything depends on is a single point of failure wearing a channel\'s name. Opening sshd is the cheapest way to stop the next outage being a full stop.']);
+  if(mem!=null&&mem<10) flags.push(['fail','Memory is nearly exhausted on this box: '+mem+'% free.',
+    gb(m.mem_avail_bytes)+' of '+gb(m.mem_total_bytes)+'. Below about 10% free, allocation starts failing and processes are killed for it.']);
+  if(r.note) flags.push(['info','An open port is not a working service.',
+    esc(r.note)]);
+  document.getElementById('flags').innerHTML = flags.map(f=>`<div class="note ${f[0]}"><b>${esc(f[1])}</b> ${f[2]||''}</div>`).join('');
+
+  /* ---- what is readable ---- */
+  if(w.error){
+    document.getElementById('winflags').innerHTML = `<div class="note fail"><b>The Windows share could not be read.</b> ${esc(w.error)}</div>`;
+  } else {
+    const gu = w.credential_files_left_alone||[];
+    document.getElementById('winflags').innerHTML =
+      `<div class="note pass"><b>${gu.length} credential files were left unread.</b>
+       ${gu.map(c=>esc(c.file)).join(', ')}. Listed by name only; none of their contents appear in any snapshot.</div>
+       <div class="note">Read-only. ${esc(w.write_access||'')}.
+       The share root is <code>${esc(w.share_root_is)}</code>, so the whole user profile is visible, not just the project.</div>`;
+    const list = (w.entries||[]).slice().sort((a,b)=>{
+      if(a.kind!==b.kind) return a.kind==='dir'?-1:1;
+      return a.kind==='dir' ? (b.entries||0)-(a.entries||0) : (b.bytes||0)-(a.bytes||0);
+    });
+    document.getElementById('winlist').innerHTML = list.map(e=>
+      `<tr><td>${esc(e.name)}</td><td>${pill(e.kind, e.kind==='dir'?'info':'mute')}</td>
+       <td class="n">${e.kind==='dir' ? (e.entries==null?'—':e.entries+' entries') : kb(e.bytes)}</td></tr>`).join('');
+  }
+
+  document.getElementById('src').innerHTML =
+    '<b>measured</b> '+esc(age(m.read_at))+' for this box, '+esc(age(r.read_at))+' for reachability, '+
+    esc(age(w.read_at))+' for the share. Port checks are a TCP connect only: they say something is '+
+    'listening, not that it answers, and those are different claims.';
+})();
+</script>
+</body>
+</html>

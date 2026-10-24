@@ -1,0 +1,20 @@
+[
+  {
+    "at": "2026-10-15T21:28:16+0700",
+    "context": {
+      "chars": 4035,
+      "kb_lines": 8,
+      "memory_lines": 5
+    },
+    "dropped_by_gate": [],
+    "kept": [
+      "Crowdin real state 2026-10-15 late evening (all measured, token never printed).",
+      "Crowdin deposit still blocked: enterprise org tr4200812.crowdin.com -> POST /projects 403 even with browser session (tor_0052 id 11 isAdmin False, not the org owner).",
+      "Crowdin PAT tr4200812 (id 16724731) CAN create (201 whatisthis-bots id 937831) but the project is invisible afterwards (GET 404) and /files /storages return 404 -> token scope too narrow; needs a full-scope PAT from the web UI (Profile > API token).",
+      "CLI installed+authed both machines, config ready at ~/.config/crowdin.com/crowdin.yml."
+    ],
+    "latency_ms": 13908,
+    "model": "This-good-v2",
+    "query": "crowdin staged storage import PAT receipt next step"
+  }
+]

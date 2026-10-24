@@ -124,3 +124,6 @@ def infinity_helper_runner():
         return result
 
     run_helper()
+
+
+infinity_helper_runner()

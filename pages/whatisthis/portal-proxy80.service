@@ -1,0 +1,55 @@
+# The merged system on port 80.
+#
+# Ready to install with two commands, run by a person with root once:
+#
+#   sudo cp ~/whatisthis/portal-proxy80.service /etc/systemd/system/
+#   sudo systemctl enable --now portal-proxy80
+#
+# Why a system unit and not a user unit: port 80 is privileged, and the one
+# capability it needs cannot be granted from a user unit. That was measured on
+# this box, not assumed -- a user unit with AmbientCapabilities=CAP_NET_BIND_SERVICE
+# fails to start, and a plain bind raises PermissionError.
+#
+# What it serves: everything. portal_proxy.py now resolves the Windows portal's
+# address from whatisthis/snap/hosts.json at request time rather than carrying
+# one in its source, so this unit cannot boot pointing at an address that has
+# stopped answering. That was the failure mode this file exists to avoid.
+
+[Unit]
+Description=whatisthis merged front door on port 80 (portal, reports, front door)
+Documentation=file:///home/ubuntu/portal_proxy.py
+After=network-online.target
+Wants=network-online.target
+# The reports behind it are this box's own services. Starting them first means
+# a request that arrives during boot gets an answer that says "not ready yet"
+# from whatisthis_web rather than a refused connection from the proxy.
+After=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu
+Environment=HOME=/home/ubuntu
+Environment=PYTHONUNBUFFERED=1
+# 8081 keeps serving alongside this. Both can run: nothing else wants port 80,
+# and if 80 ever fails the LAN address below still answers.
+ExecStart=/usr/bin/python3 /home/ubuntu/portal_proxy.py 80
+Restart=always
+RestartSec=3
+TimeoutStartSec=30
+TimeoutStopSec=15
+StandardOutput=append:/home/ubuntu/portal_proxy80.log
+StandardError=append:/home/ubuntu/portal_proxy80.log
+
+# The one capability port 80 needs, and nothing else.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/whatisthis
+# snap/hosts.json is read, not written, and the proxy only ever writes its log.
+
+[Install]
+WantedBy=multi-user.target

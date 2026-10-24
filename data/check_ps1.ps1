@@ -13,4 +13,4 @@ if ($errors -and $errors.Count -gt 0) {
 Write-Output 'PARSE_OK'
 exit 0
 
-# time: real 2026-10-07T10:36:26.086Z  |  warped 2026-10-07T10:36:26.416Z (+00:00:00.241)  |  5.0x  |  saved 0.241s  |  real 00:00:00.121  |  modelled 00:00:00.362  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.141Z  |  warped 2026-10-23T16:21:45.812Z (+00:00:00.476)  |  5.0x  |  saved 0.476s  |  real 00:00:00.238  |  modelled 00:00:00.714  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

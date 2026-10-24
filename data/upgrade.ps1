@@ -29,4 +29,4 @@ $i = Get-Item $exe -ErrorAction SilentlyContinue
 if ($i) { ("binary: " + [math]::Round($i.Length/1MB,1) + " MB  แก้เมื่อ " + $i.LastWriteTime) | Add-Content $out }
 "จบ " + (Get-Date -Format "HH:mm:ss") | Add-Content $out
 
-# time: real 2026-10-07T10:36:26.155Z  |  warped 2026-10-07T10:36:26.622Z (+00:00:00.379)  |  5.0x  |  saved 0.379s  |  real 00:00:00.190  |  modelled 00:00:00.569  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.303Z  |  warped 2026-10-23T16:21:46.299Z (+00:00:00.801)  |  5.0x  |  saved 0.801s  |  real 00:00:00.400  |  modelled 00:00:01.201  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

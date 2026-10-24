@@ -3,12 +3,12 @@
  "kb_root": "C:\\Users\\User\\whatisthis-knowledge",
  "files": [
   {
-   "rel": "00-profile.md",
+   "rel": "profile.md",
    "days": 2.2920585044154413,
    "bytes": 933
   },
   {
-   "rel": "05-machine.md",
+   "rel": "machine.md",
    "days": 2.292030187270553,
    "bytes": 1593
   },
@@ -18,1926 +18,1926 @@
    "bytes": 2070
   },
   {
-   "rel": "30-knowledge/this-project.md",
+   "rel": "knowledge/this-project.md",
    "days": 1.8808768745846218,
    "bytes": 25068
   },
   {
-   "rel": "30-knowledge/ubuntu-vm/capabilities.md",
+   "rel": "knowledge/ubuntu-vm/capabilities.md",
    "days": 1.40885925809507,
    "bytes": 10452
   },
   {
-   "rel": "30-knowledge/ubuntu-vm/localhtml-page.md",
+   "rel": "knowledge/ubuntu-vm/localhtml-page.md",
    "days": 1.4088573152556243,
    "bytes": 3984
   },
   {
-   "rel": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "rel": "knowledge/ubuntu-vm/portal-users-settings.md",
    "days": 1.4088533348818177,
    "bytes": 6622
   },
   {
-   "rel": "30-knowledge/ubuntu-vm/windows-command-channel.md",
+   "rel": "knowledge/ubuntu-vm/windows-command-channel.md",
    "days": 1.4088494701809353,
    "bytes": 7231
   },
   {
-   "rel": "30-knowledge/ubuntu-vm/10-hardware.md",
+   "rel": "knowledge/ubuntu-vm/hardware.md",
    "days": 1.4088473494861744,
    "bytes": 1737
   },
   {
-   "rel": "30-knowledge/mcp-lsp-and-limits.md",
+   "rel": "knowledge/mcp-lsp-and-limits.md",
    "days": 1.3849168550844546,
    "bytes": 6097
   },
   {
-   "rel": "30-knowledge/moving-the-run-location.md",
+   "rel": "knowledge/moving-the-run-location.md",
    "days": 1.3611512348853216,
    "bytes": 6682
   },
   {
-   "rel": "30-knowledge/vscode-chat-extension.md",
+   "rel": "knowledge/vscode-chat-extension.md",
    "days": 1.3551830568355985,
    "bytes": 5256
   },
   {
-   "rel": "30-knowledge/portable-one-config.md",
+   "rel": "knowledge/portable-one-config.md",
    "days": 1.3445993190228498,
    "bytes": 6745
   },
   {
-   "rel": "30-knowledge/ubuntu-vm/README.md",
+   "rel": "knowledge/ubuntu-vm/README.md",
    "days": 0.7757858826644333,
    "bytes": 6648
   },
   {
-   "rel": "30-knowledge/ubuntu-vm/network.md",
+   "rel": "knowledge/ubuntu-vm/network.md",
    "days": 0.4674874283175998,
    "bytes": 5060
   },
   {
-   "rel": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "rel": "knowledge/thiscode-portable-and-vm-password.md",
    "days": 0.43635666111698856,
    "bytes": 12125
   },
   {
-   "rel": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "rel": "knowledge/ubuntu-vm/vm-setup.md",
    "days": 0.40717412427266436,
    "bytes": 8531
   },
   {
-   "rel": "30-knowledge/vmware-ubuntu-desktop.md",
+   "rel": "knowledge/vmware-ubuntu-desktop.md",
    "days": 0.2575916178470188,
    "bytes": 6667
   },
   {
-   "rel": "30-knowledge/ubuntu-vm/RESTORE.md",
+   "rel": "knowledge/ubuntu-vm/RESTORE.md",
    "days": 0.24228586650707104,
    "bytes": 4486
   },
   {
-   "rel": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "rel": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "days": 0.2414386801175718,
    "bytes": 4578
   },
   {
-   "rel": "20-work.md",
+   "rel": "work.md",
    "days": 0.24133449411462854,
    "bytes": 23041
   },
   {
-   "rel": "30-knowledge/next-steps.md",
+   "rel": "knowledge/next-steps.md",
    "days": 0.2291718588369864,
    "bytes": 25206
   },
   {
-   "rel": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "rel": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "days": 0.1531677498626709,
    "bytes": 21479
   }
  ],
  "unresolved_paths_windows": [
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 8,
    "token": "whatisthis_web.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 11,
    "token": "gate.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 14,
    "token": "joybridge.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 15,
    "token": "botjoy-engineer.ps1"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 24,
-   "token": "30-knowledge/portal-users-settings.md"
+   "token": "knowledge/portal-users-settings.md"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 34,
    "token": "ytfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 34,
    "token": "faders.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 35,
    "token": "joyfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 52,
    "token": "grub.cfg"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 53,
    "token": "test-iso.sh"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 59,
    "token": "auth.sh"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 61,
    "token": "fadercheck.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 61,
    "token": "botcheck.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 61,
    "token": "dagcheck.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 61,
    "token": "test_ytfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 66,
    "token": "install.sh"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 66,
    "token": "install.ps1"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 80,
    "token": "joyfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 80,
    "token": "carfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 80,
    "token": "wtpanel.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 80,
    "token": "localsync.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 80,
    "token": "airflowact.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 80,
    "token": "airflow_local.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 81,
    "token": "carcheck.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 91,
    "token": "botjoy-engineer.ps1"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 91,
    "token": "agent.joy.tools"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 92,
    "token": "dotfind.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 93,
    "token": "airflow_migration_projectairflow.cfg"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 106,
    "token": "winbox.sh"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 112,
    "token": "ytfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 113,
    "token": "faders.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 113,
    "token": "joyfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 113,
    "token": "carfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 113,
    "token": "wtpanel.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 119,
    "token": "ytfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 120,
    "token": "faders.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 121,
    "token": "joyfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 122,
    "token": "carfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 123,
    "token": "wtpanel.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 124,
    "token": "carcheck.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 137,
    "token": "carcheck.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 175,
    "token": "portal_proxy.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 175,
    "token": "ytfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 175,
    "token": "faders.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 175,
    "token": "joyfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 175,
    "token": "carfix.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 175,
    "token": "wtpanel.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 176,
    "token": "airflow_local.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 178,
    "token": "airflowact.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 178,
    "token": "localsync.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 190,
    "token": "airflow_local.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 202,
    "token": "airflowact.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 212,
    "token": "local_sync_all_dag.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 214,
    "token": "local_change_watch_dag.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 216,
    "token": "windows_ubuntu_bridge_dag.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 220,
    "token": "localsync_client.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 221,
    "token": "infinity_summary.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 230,
    "token": "ast.Name"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 230,
    "token": "ast.Call"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 241,
    "token": "opencode/mimo-v2.6-flash-free"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 245,
    "token": "Date.now"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 273,
    "token": "dagcmd_job.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 277,
    "token": "dags/dagcmd_out.json"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 284,
    "token": "Ubuntu-26.04"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 295,
-   "token": "30-knowledge/windows-command-channel.md"
+   "token": "knowledge/windows-command-channel.md"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 297,
    "token": "dagcmd.py"
   },
   {
-   "file": "30-knowledge/mcp-lsp-and-limits.md",
+   "file": "knowledge/mcp-lsp-and-limits.md",
    "line": 29,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/mcp-lsp-and-limits.md",
+   "file": "knowledge/mcp-lsp-and-limits.md",
    "line": 31,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/mcp-lsp-and-limits.md",
+   "file": "knowledge/mcp-lsp-and-limits.md",
    "line": 44,
    "token": "data/upgrade2.ps1:35-40"
   },
   {
-   "file": "30-knowledge/mcp-lsp-and-limits.md",
+   "file": "knowledge/mcp-lsp-and-limits.md",
    "line": 73,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/moving-the-run-location.md",
+   "file": "knowledge/moving-the-run-location.md",
    "line": 24,
    "token": "mcp.cjs"
   },
   {
-   "file": "30-knowledge/moving-the-run-location.md",
+   "file": "knowledge/moving-the-run-location.md",
    "line": 35,
    "token": "skills.paths"
   },
   {
-   "file": "30-knowledge/moving-the-run-location.md",
+   "file": "knowledge/moving-the-run-location.md",
    "line": 37,
    "token": "pwsh.exe"
   },
   {
-   "file": "30-knowledge/moving-the-run-location.md",
+   "file": "knowledge/moving-the-run-location.md",
    "line": 48,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 7,
    "token": "this-project.md"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 87,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 110,
    "token": "agent.joy"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 117,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 126,
    "token": "lib/knowledge.cjs"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 130,
    "token": "lib/references.cjs"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 132,
    "token": "lib/sessions.cjs"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 140,
    "token": "tc.ask"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 140,
    "token": "tc.chat"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 140,
    "token": "tc.refs"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 147,
    "token": "ev.text"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 147,
    "token": "ev.part.text"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 254,
    "token": "MSWIN5.0"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 288,
    "token": "lib/sessions.cjs"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 312,
    "token": "eltorito.h"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 351,
    "token": "MSWIN5.0"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 377,
    "token": "AUTORUN.INF"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 378,
    "token": "INSTALL.CMD"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 3,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 11,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 11,
    "token": "~\\.config\\opencode\\opencode.json"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 13,
    "token": "resolve_config.py"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 14,
    "token": "start-gateways.ps1"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 38,
    "token": "json.load"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 39,
    "token": "resolve_config.py"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 41,
    "token": "json.load"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 61,
    "token": "env.ps1"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 69,
    "token": "env.sh"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 77,
    "token": "env.sh"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 131,
    "token": "resolve_config.py"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 143,
    "token": "references.wit.path"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 28,
    "token": "Ubuntu-26.04"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 70,
    "token": "Ubuntu-26.04"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 98,
    "token": "web_tokens.json"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 98,
    "token": "ftp_credentials.json"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 123,
    "token": "chocolate_server/airflow.cfg"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 136,
    "token": ".s.PGSQL.5432"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 332,
    "token": "opencode/muse-spark-1.3-contributor-free"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 333,
    "token": "opencode/nemotron-3.5-lightning-free"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 335,
    "token": "opencode/longcat-2.5-preview-free"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 336,
    "token": "opencode/mimo-v2.6-flash-free"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 337,
    "token": "opencode/ling-3.1-flash-free"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 338,
    "token": "opencode/ling-3.0-flash-fin-free"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 382,
    "token": "lib/config.json"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 391,
    "token": "ev.text"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 391,
    "token": "ev.part.text"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 401,
    "token": "./lib/core.cjs"
   },
   {
-   "file": "30-knowledge/this-project.md",
+   "file": "knowledge/this-project.md",
    "line": 401,
    "token": "whatisthis/lib/core.cjs"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 17,
    "token": "lib/core.cjs"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 19,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 46,
    "token": "core.cjs"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 58,
    "token": "clean_latency.py"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 74,
    "token": "env.ps1"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 74,
    "token": "env.sh"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 108,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 123,
    "token": "env.sh"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 176,
    "token": "vm-setup.md"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 178,
    "token": "env.sh"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 182,
    "token": "env.sh"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 184,
    "token": "$HOME/.opencode/bin"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 243,
    "token": "SMB_HOST=100.70.176.124"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 243,
    "token": "env.sh"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 248,
    "token": "mcp.cjs"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 42,
-   "token": "30-knowledge/windows-command-channel.md"
+   "token": "knowledge/windows-command-channel.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 64,
    "token": ".opencode/skill(s)/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 70,
    "token": "github.com/i3lacksugra55"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 104,
    "token": "ubuntu-vm/README.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/RESTORE.md",
+   "file": "knowledge/ubuntu-vm/RESTORE.md",
    "line": 29,
    "token": "./localsync.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/RESTORE.md",
+   "file": "knowledge/ubuntu-vm/RESTORE.md",
    "line": 29,
    "token": "./whatisthis/winfiles.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/RESTORE.md",
+   "file": "knowledge/ubuntu-vm/RESTORE.md",
    "line": 30,
    "token": "./units/localsync.service"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 76,
    "token": "wit-core/iso-build.sh"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/windows-command-channel.md",
+   "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 142,
    "token": "wsl_units/restart_airflow.sh:18-28"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 12,
    "token": "disk.vmdk"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 12,
    "token": "disk.vhdx"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 12,
    "token": ".avhdx"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 37,
    "token": "ubuntu-26.04.1-desktop-amd64.iso"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 40,
    "token": "ubuntu-25.10-desktop-amd64.iso"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 49,
    "token": "disk.vmdk"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 56,
    "token": "BOOTX64.EFI"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 78,
    "token": "localsync.py"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 79,
    "token": "portal_proxy.py"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 79,
    "token": "dagcmd.py"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 79,
    "token": "winfiles.py"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 93,
    "token": "ubuntu-vm/localsync-restore-2026-10-07.md"
   },
   {
-   "file": "30-knowledge/vscode-chat-extension.md",
+   "file": "knowledge/vscode-chat-extension.md",
    "line": 4,
    "token": "%USERPROFILE%\\.vscode\\extensions\\sara.sara-whatisthis-chat-0.2.0"
   },
   {
-   "file": "30-knowledge/vscode-chat-extension.md",
+   "file": "knowledge/vscode-chat-extension.md",
    "line": 15,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/vscode-chat-extension.md",
+   "file": "knowledge/vscode-chat-extension.md",
    "line": 22,
    "token": "lib/mcp.js"
   },
   {
-   "file": "30-knowledge/vscode-chat-extension.md",
+   "file": "knowledge/vscode-chat-extension.md",
    "line": 29,
    "token": "mcp.cjs"
   },
   {
-   "file": "30-knowledge/vscode-chat-extension.md",
+   "file": "knowledge/vscode-chat-extension.md",
    "line": 62,
    "token": "test/webview.test.js"
   },
   {
-   "file": "30-knowledge/vscode-chat-extension.md",
+   "file": "knowledge/vscode-chat-extension.md",
    "line": 68,
    "token": "next-steps.md"
   },
   {
-   "file": "30-knowledge/vscode-chat-extension.md",
+   "file": "knowledge/vscode-chat-extension.md",
    "line": 83,
    "token": "test/webview.test.js"
   },
   {
-   "file": "30-knowledge/vscode-chat-extension.md",
+   "file": "knowledge/vscode-chat-extension.md",
    "line": 86,
    "token": "test/vscode-stub.js"
   },
   {
-   "file": "30-knowledge/vscode-chat-extension.md",
+   "file": "knowledge/vscode-chat-extension.md",
    "line": 90,
    "token": "LICENSE.txt"
   }
  ],
  "vm_paths_not_checkable": [
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 7,
    "token": "~/whatisthis"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 28,
    "token": "~/portal_proxy.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 43,
    "token": "~/wit-core"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 52,
    "token": "~/wit-core/out/whatisthis-1.0-amd64.iso"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 65,
    "token": "~/portable"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 103,
    "token": "~/agentcheck.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 155,
    "token": "~/.config/systemd/user/localsync.service"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 165,
    "token": "~/localsync.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 210,
    "token": "~/whatisthis/dags/"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 225,
    "token": "~/whatisthis/dagmap.py"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 268,
    "token": "~/dagcmd.log"
   },
   {
-   "file": "20-work.md",
+   "file": "work.md",
    "line": 295,
    "token": "~/dagcmd.py"
   },
   {
-   "file": "30-knowledge/mcp-lsp-and-limits.md",
+   "file": "knowledge/mcp-lsp-and-limits.md",
    "line": 56,
    "token": "~/.config/systemd/user/opencode.service"
   },
   {
-   "file": "30-knowledge/mcp-lsp-and-limits.md",
+   "file": "knowledge/mcp-lsp-and-limits.md",
    "line": 134,
    "token": "~/.venvs/smb"
   },
   {
-   "file": "30-knowledge/moving-the-run-location.md",
+   "file": "knowledge/moving-the-run-location.md",
    "line": 38,
    "token": "~/.local/node/bin/node"
   },
   {
-   "file": "30-knowledge/moving-the-run-location.md",
+   "file": "knowledge/moving-the-run-location.md",
    "line": 120,
    "token": "~/.local/node/bin"
   },
   {
-   "file": "30-knowledge/next-steps.md",
+   "file": "knowledge/next-steps.md",
    "line": 396,
    "token": "~/pagefix-loader.test.cjs"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 11,
    "token": "~/.config/opencode/opencode.json"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 12,
    "token": "~/opencode-portable/env.sh"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 94,
    "token": "~/whatisthis/dot_mcp.py"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 97,
    "token": "~/.venvs/smb"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 108,
    "token": "~/.config/opencode/opencode.json.bak-before-portable"
   },
   {
-   "file": "30-knowledge/portable-one-config.md",
+   "file": "knowledge/portable-one-config.md",
    "line": 109,
    "token": "~/.config/systemd/user/opencode.service.bak-before-portable"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 47,
    "token": "~/thiscode"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 53,
    "token": "~/terminal.cjs"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 86,
    "token": "~/.ssh/config"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 147,
    "token": "~/.config/whatisthis/vm.password"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 180,
    "token": "~/.bashrc"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 181,
    "token": "~/.profile"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 218,
    "token": "~/opencode-portable"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 227,
    "token": "~/.opencode/bin/opencode"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 229,
    "token": "~/.venvs/smb"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 231,
    "token": "~/opencode-portable/env.sh"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 231,
    "token": "~/.config/opencode/opencode.json"
   },
   {
-   "file": "30-knowledge/thiscode-portable-and-vm-password.md",
+   "file": "knowledge/thiscode-portable-and-vm-password.md",
    "line": 247,
    "token": "~/.config/whatisthis/exec.token"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/10-hardware.md",
+   "file": "knowledge/ubuntu-vm/hardware.md",
    "line": 3,
-   "token": "05-machine.md"
+   "token": "machine.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 10,
    "token": "~/whatisthis-knowledge"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 11,
    "token": "~/wit-core/src/search.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 13,
    "token": "agentcheck.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 14,
    "token": "~/whatisthis/dagcheck.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 17,
    "token": "~/skills"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 17,
    "token": "skills.paths"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 17,
    "token": "~/.config/opencode/opencode.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 18,
    "token": "~/.local/node"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 25,
    "token": "~/dagcmd.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 25,
    "token": "dagcmd.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 26,
-   "token": "00-profile.md"
+   "token": "profile.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 32,
    "token": "~/.venvs/smb"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 39,
    "token": "nexus_core.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 39,
    "token": "gs_pipeline.ps1"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 39,
    "token": "gs_inventory.ps1"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 40,
    "token": "start_all.ps1"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 41,
    "token": "winbox.sh"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 61,
    "token": "~/agentcheck.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 62,
    "token": "~/.config/whatisthis/smb.credentials"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 64,
    "token": "~/.config/opencode/skill(s)/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 64,
    "token": "~/.claude/skills/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 64,
    "token": "~/.agents/skills/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 64,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 66,
    "token": "dagmap.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 66,
    "token": "t0..tN"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 71,
    "token": "wincheck.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/capabilities.md",
+   "file": "knowledge/ubuntu-vm/capabilities.md",
    "line": 75,
-   "token": "05-machine.md"
+   "token": "machine.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localhtml-page.md",
+   "file": "knowledge/ubuntu-vm/localhtml-page.md",
    "line": 4,
    "token": "portal-users-settings.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localhtml-page.md",
+   "file": "knowledge/ubuntu-vm/localhtml-page.md",
    "line": 5,
    "token": "windows-command-channel.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localhtml-page.md",
+   "file": "knowledge/ubuntu-vm/localhtml-page.md",
    "line": 6,
    "token": "capabilities.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localhtml-page.md",
+   "file": "knowledge/ubuntu-vm/localhtml-page.md",
    "line": 12,
    "token": "~/localhtml.html"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localhtml-page.md",
+   "file": "knowledge/ubuntu-vm/localhtml-page.md",
    "line": 14,
    "token": "~/whatisthis/w.html"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localhtml-page.md",
+   "file": "knowledge/ubuntu-vm/localhtml-page.md",
    "line": 16,
    "token": "whatisthis_web.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localhtml-page.md",
+   "file": "knowledge/ubuntu-vm/localhtml-page.md",
    "line": 26,
    "token": "~/whatisthis/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localhtml-page.md",
+   "file": "knowledge/ubuntu-vm/localhtml-page.md",
    "line": 27,
    "token": "~/.gitignore"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localhtml-page.md",
+   "file": "knowledge/ubuntu-vm/localhtml-page.md",
    "line": 35,
    "token": "os.path.join"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localhtml-page.md",
+   "file": "knowledge/ubuntu-vm/localhtml-page.md",
    "line": 51,
    "token": "~/localhtml_report.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 16,
    "token": "localsync.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 16,
    "token": "portal_proxy.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 16,
    "token": "dagcmd.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 17,
    "token": "winfiles.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 25,
    "token": ".tar.gz"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 35,
    "token": "airflowact.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 35,
    "token": "airflow_local.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 35,
    "token": "agentcheck.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 35,
    "token": "~/whatisthis/{winfiles,dagmap,airflowview,dagmap,dotfind,health,dagcheck}.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 35,
    "token": "~/whatisthis/dags/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 35,
    "token": "~/.config/systemd/user/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 70,
    "token": "probe.sh"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 162,
    "token": "windows_ubuntu_bridge_dag.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 178,
    "token": "status.ok"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 212,
    "token": "01-runtime.tar.gz"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 212,
    "token": "MANIFEST.txt"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 212,
    "token": "RESTORE.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 213,
    "token": "install.sh"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 213,
    "token": "build.sh"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 213,
    "token": "sha256sums.txt"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 271,
    "token": "AGENTS.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 306,
    "token": "~/extract-pagefix-assets.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 339,
    "token": "quality-kit.js"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 343,
    "token": "~/pagefix-loader.test.cjs"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 352,
    "token": "next-steps.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 368,
    "token": "~/.opencode/bin/opencode"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 374,
    "token": "~/.config/opencode/opencode.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 376,
    "token": "~/.config/opencode/skills/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 377,
    "token": "~/whatisthis/memory_mcp.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 390,
    "token": "env.sh"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 392,
    "token": "~/opencode-portable/env.sh"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 453,
    "token": "unlock-whatisthis.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
+   "file": "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md",
    "line": 453,
    "token": "unlock-top.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/network.md",
+   "file": "knowledge/ubuntu-vm/network.md",
    "line": 5,
-   "token": "05-machine.md"
+   "token": "machine.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/network.md",
+   "file": "knowledge/ubuntu-vm/network.md",
    "line": 12,
    "token": "whatisthis_web.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/network.md",
+   "file": "knowledge/ubuntu-vm/network.md",
    "line": 13,
    "token": "gate.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/network.md",
+   "file": "knowledge/ubuntu-vm/network.md",
    "line": 14,
    "token": "portal_proxy.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/network.md",
+   "file": "knowledge/ubuntu-vm/network.md",
    "line": 74,
    "token": "wincheck.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/network.md",
+   "file": "knowledge/ubuntu-vm/network.md",
    "line": 77,
    "token": "~/.venvs/smb"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/network.md",
+   "file": "knowledge/ubuntu-vm/network.md",
    "line": 103,
    "token": "env.sh"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/network.md",
+   "file": "knowledge/ubuntu-vm/network.md",
    "line": 113,
    "token": "~/.config/whatisthis/exec.token"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "file": "knowledge/ubuntu-vm/portal-users-settings.md",
    "line": 5,
-   "token": "05-machine.md"
+   "token": "machine.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "file": "knowledge/ubuntu-vm/portal-users-settings.md",
    "line": 6,
    "token": "windows-command-channel.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "file": "knowledge/ubuntu-vm/portal-users-settings.md",
    "line": 22,
    "token": "users.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "file": "knowledge/ubuntu-vm/portal-users-settings.md",
    "line": 53,
    "token": "airflow.cfg"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "file": "knowledge/ubuntu-vm/portal-users-settings.md",
    "line": 53,
    "token": "opencode.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "file": "knowledge/ubuntu-vm/portal-users-settings.md",
    "line": 54,
    "token": "web_tokens.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "file": "knowledge/ubuntu-vm/portal-users-settings.md",
    "line": 121,
    "token": "language.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "file": "knowledge/ubuntu-vm/portal-users-settings.md",
    "line": 121,
    "token": "model.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "file": "knowledge/ubuntu-vm/portal-users-settings.md",
    "line": 122,
    "token": "network.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "file": "knowledge/ubuntu-vm/portal-users-settings.md",
    "line": 122,
    "token": "airflow.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/portal-users-settings.md",
+   "file": "knowledge/ubuntu-vm/portal-users-settings.md",
    "line": 145,
    "token": "pages\\settings.html"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 30,
    "token": "gs_pipeline.ps1"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 91,
    "token": "~/whatisthis-knowledge"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 96,
    "token": "next-steps.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 96,
    "token": "this-project.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 96,
    "token": "vscode-chat-extension.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 97,
    "token": "capabilities.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 97,
    "token": "localhtml-page.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 97,
    "token": "network.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 98,
    "token": "portal-users-settings.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 98,
    "token": "ubuntu-backup-location.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 99,
    "token": "windows-command-channel.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 99,
    "token": "10-hardware.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 107,
-   "token": "20-work.md"
+   "token": "work.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 113,
-   "token": "05-machine.md"
+   "token": "machine.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/README.md",
+   "file": "knowledge/ubuntu-vm/README.md",
    "line": 120,
    "token": "AGENTS.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/RESTORE.md",
+   "file": "knowledge/ubuntu-vm/RESTORE.md",
    "line": 11,
    "token": "~/whatisthis"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/RESTORE.md",
+   "file": "knowledge/ubuntu-vm/RESTORE.md",
    "line": 11,
    "token": "~/wit-core"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/RESTORE.md",
+   "file": "knowledge/ubuntu-vm/RESTORE.md",
    "line": 12,
    "token": "MANIFEST.txt"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 7,
    "token": ".tar.gz"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 7,
    "token": "01-runtime.tar.gz"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 7,
    "token": "RESTORE.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 16,
    "token": "localsync-restore-2026-10-07.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 36,
    "token": "localsync.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 36,
    "token": "portal_proxy.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 36,
    "token": "dagcmd.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 37,
    "token": "~/whatisthis/{winfiles,airflowview,dagmap,dagcheck,health,dotfind}.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 38,
    "token": "~/whatisthis/dags/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 42,
    "token": "~/whatisthis"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 42,
    "token": "index.html"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 43,
    "token": "joybridge.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 43,
    "token": "gate.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 43,
    "token": "~/wit-core"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 73,
    "token": "~/.config/whatisthis/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 73,
    "token": "exec.token"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 73,
    "token": "portal.token"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 73,
    "token": "web.token"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 74,
    "token": "gate.key"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 74,
    "token": "localhtml.html"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 88,
    "token": "localhtml-page.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/ubuntu-backup-location.md",
+   "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 88,
    "token": "windows-command-channel.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 5,
-   "token": "05-machine.md"
+   "token": "machine.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 23,
    "token": "~/.config/whatisthis/vm.password"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 84,
    "token": "~/.opencode/bin/opencode"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 86,
    "token": "~/.venvs/smb"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 88,
    "token": "~/opencode-portable/env.sh"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 88,
    "token": "~/.config/opencode/opencode.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 113,
    "token": "~/.config/whatisthis/smb.credentials"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 114,
    "token": "network.md"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 123,
    "token": "~/.config/whatisthis/exec.token"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 151,
    "token": "airflow_mcp.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 187,
    "token": "env.ps1"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 191,
    "token": "~/wincheck.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 192,
    "token": "~/win_mcp.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 192,
    "token": "~/workfind_mcp.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 193,
    "token": "~/ops_mcp.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 194,
    "token": "~/whatisthis/dot_mcp.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 194,
    "token": "dotfind.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 195,
    "token": "~/win_code_mcp.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 195,
    "token": "~/win_exec_mcp.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 196,
    "token": "~/opencode-portable/thiscode/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/vm-setup.md",
+   "file": "knowledge/ubuntu-vm/vm-setup.md",
    "line": 197,
    "token": "~/whatisthis-knowledge/"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/windows-command-channel.md",
+   "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 4,
    "token": "joybridge.py"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/windows-command-channel.md",
+   "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 4,
    "token": "ubuntu.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/windows-command-channel.md",
+   "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 4,
    "token": "winbox.sh"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/windows-command-channel.md",
+   "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 10,
    "token": "~/whatisthis/winbox.sh"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/windows-command-channel.md",
+   "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 67,
    "token": "~/.config/whatisthis/exec.token"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/windows-command-channel.md",
+   "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 71,
    "token": "web_tokens.json"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/windows-command-channel.md",
+   "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 91,
    "token": "server.cjs"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/windows-command-channel.md",
+   "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 154,
    "token": "airflow.cfg"
   },
   {
-   "file": "30-knowledge/ubuntu-vm/windows-command-channel.md",
+   "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 156,
    "token": "botjoy-engineer.ps1"
   },
   {
-   "file": "30-knowledge/vmware-ubuntu-desktop.md",
+   "file": "knowledge/vmware-ubuntu-desktop.md",
    "line": 79,
    "token": "~/whatisthis/dags/"
   },
   {
-   "file": "30-knowledge/vscode-chat-extension.md",
+   "file": "knowledge/vscode-chat-extension.md",
    "line": 22,
    "token": "~/.config/opencode/opencode.json"
   }
@@ -1947,296 +1947,296 @@
    "port": 21,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:33",
-    "30-knowledge/vmware-ubuntu-desktop.md:74"
+    "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:33",
+    "knowledge/vmware-ubuntu-desktop.md:74"
    ]
   },
   {
    "port": 22,
    "listening": false,
    "cited_in": [
-    "30-knowledge/thiscode-portable-and-vm-password.md:127",
-    "30-knowledge/thiscode-portable-and-vm-password.md:130",
-    "30-knowledge/thiscode-portable-and-vm-password.md:131"
+    "knowledge/thiscode-portable-and-vm-password.md:127",
+    "knowledge/thiscode-portable-and-vm-password.md:130",
+    "knowledge/thiscode-portable-and-vm-password.md:131"
    ]
   },
   {
    "port": 24,
    "listening": false,
    "cited_in": [
-    "20-work.md:223",
-    "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:211",
-    "30-knowledge/ubuntu-vm/ubuntu-backup-location.md:21"
+    "work.md:223",
+    "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:211",
+    "knowledge/ubuntu-vm/ubuntu-backup-location.md:21"
    ]
   },
   {
    "port": 30,
    "listening": false,
    "cited_in": [
-    "30-knowledge/vmware-ubuntu-desktop.md:64",
-    "30-knowledge/vmware-ubuntu-desktop.md:83"
+    "knowledge/vmware-ubuntu-desktop.md:64",
+    "knowledge/vmware-ubuntu-desktop.md:83"
    ]
   },
   {
    "port": 35,
    "listening": false,
    "cited_in": [
-    "30-knowledge/mcp-lsp-and-limits.md:44",
-    "30-knowledge/ubuntu-vm/capabilities.md:65"
+    "knowledge/mcp-lsp-and-limits.md:44",
+    "knowledge/ubuntu-vm/capabilities.md:65"
    ]
   },
   {
    "port": 38,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/README.md:132",
-    "30-knowledge/vmware-ubuntu-desktop.md:23"
+    "knowledge/ubuntu-vm/README.md:132",
+    "knowledge/vmware-ubuntu-desktop.md:23"
    ]
   },
   {
    "port": 45,
    "listening": false,
    "cited_in": [
-    "30-knowledge/next-steps.md:165"
+    "knowledge/next-steps.md:165"
    ]
   },
   {
    "port": 54,
    "listening": false,
    "cited_in": [
-    "30-knowledge/mcp-lsp-and-limits.md:39",
-    "30-knowledge/mcp-lsp-and-limits.md:40",
-    "30-knowledge/mcp-lsp-and-limits.md:41"
+    "knowledge/mcp-lsp-and-limits.md:39",
+    "knowledge/mcp-lsp-and-limits.md:40",
+    "knowledge/mcp-lsp-and-limits.md:41"
    ]
   },
   {
    "port": 55,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:38"
+    "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:38"
    ]
   },
   {
    "port": 56,
    "listening": false,
    "cited_in": [
-    "30-knowledge/vmware-ubuntu-desktop.md:77"
+    "knowledge/vmware-ubuntu-desktop.md:77"
    ]
   },
   {
    "port": 57,
    "listening": false,
    "cited_in": [
-    "30-knowledge/moving-the-run-location.md:41",
-    "30-knowledge/thiscode-portable-and-vm-password.md:12"
+    "knowledge/moving-the-run-location.md:41",
+    "knowledge/thiscode-portable-and-vm-password.md:12"
    ]
   },
   {
    "port": 67,
    "listening": false,
    "cited_in": [
-    "30-knowledge/next-steps.md:276",
-    "30-knowledge/this-project.md:298"
+    "knowledge/next-steps.md:276",
+    "knowledge/this-project.md:298"
    ]
   },
   {
    "port": 80,
    "listening": true,
    "cited_in": [
-    "20-work.md:147",
-    "20-work.md:311",
-    "20-work.md:314"
+    "work.md:147",
+    "work.md:311",
+    "work.md:314"
    ]
   },
   {
    "port": 96,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:10"
+    "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:10"
    ]
   },
   {
    "port": 127,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:116"
+    "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:116"
    ]
   },
   {
    "port": 167,
    "listening": false,
    "cited_in": [
-    "30-knowledge/next-steps.md:102"
+    "knowledge/next-steps.md:102"
    ]
   },
   {
    "port": 192,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:118"
+    "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:118"
    ]
   },
   {
    "port": 200,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/ubuntu-backup-location.md:59"
+    "knowledge/ubuntu-vm/ubuntu-backup-location.md:59"
    ]
   },
   {
    "port": 310,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/windows-command-channel.md:49"
+    "knowledge/ubuntu-vm/windows-command-channel.md:49"
    ]
   },
   {
    "port": 314,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/windows-command-channel.md:47"
+    "knowledge/ubuntu-vm/windows-command-channel.md:47"
    ]
   },
   {
    "port": 445,
    "listening": true,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/network.md:95",
-    "30-knowledge/ubuntu-vm/vm-setup.md:173"
+    "knowledge/ubuntu-vm/network.md:95",
+    "knowledge/ubuntu-vm/vm-setup.md:173"
    ]
   },
   {
    "port": 476,
    "listening": false,
    "cited_in": [
-    "05-machine.md:20"
+    "machine.md:20"
    ]
   },
   {
    "port": 483,
    "listening": false,
    "cited_in": [
-    "30-knowledge/next-steps.md:391",
-    "30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:288"
+    "knowledge/next-steps.md:391",
+    "knowledge/ubuntu-vm/localsync-restore-2026-10-07.md:288"
    ]
   },
   {
    "port": 4096,
    "listening": false,
    "cited_in": [
-    "20-work.md:10",
-    "20-work.md:237",
-    "30-knowledge/mcp-lsp-and-limits.md:129"
+    "work.md:10",
+    "work.md:237",
+    "knowledge/mcp-lsp-and-limits.md:129"
    ]
   },
   {
    "port": 4144,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/windows-command-channel.md:72"
+    "knowledge/ubuntu-vm/windows-command-channel.md:72"
    ]
   },
   {
    "port": 4306,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/windows-command-channel.md:45"
+    "knowledge/ubuntu-vm/windows-command-channel.md:45"
    ]
   },
   {
    "port": 4420,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/windows-command-channel.md:93"
+    "knowledge/ubuntu-vm/windows-command-channel.md:93"
    ]
   },
   {
    "port": 4939,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/windows-command-channel.md:35"
+    "knowledge/ubuntu-vm/windows-command-channel.md:35"
    ]
   },
   {
    "port": 5433,
    "listening": true,
    "cited_in": [
-    "20-work.md:88"
+    "work.md:88"
    ]
   },
   {
    "port": 6379,
    "listening": true,
    "cited_in": [
-    "30-knowledge/this-project.md:71"
+    "knowledge/this-project.md:71"
    ]
   },
   {
    "port": 8080,
    "listening": false,
    "cited_in": [
-    "20-work.md:10",
-    "30-knowledge/portable-one-config.md:93",
-    "30-knowledge/ubuntu-vm/localhtml-page.md:13"
+    "work.md:10",
+    "knowledge/portable-one-config.md:93",
+    "knowledge/ubuntu-vm/localhtml-page.md:13"
    ]
   },
   {
    "port": 8081,
    "listening": true,
    "cited_in": [
-    "20-work.md:36",
-    "20-work.md:37",
-    "20-work.md:146"
+    "work.md:36",
+    "work.md:37",
+    "work.md:146"
    ]
   },
   {
    "port": 8088,
    "listening": true,
    "cited_in": [
-    "20-work.md:310",
-    "20-work.md:318",
-    "20-work.md:321"
+    "work.md:310",
+    "work.md:318",
+    "work.md:321"
    ]
   },
   {
    "port": 8091,
    "listening": true,
    "cited_in": [
-    "20-work.md:190",
-    "20-work.md:193",
-    "20-work.md:194"
+    "work.md:190",
+    "work.md:193",
+    "work.md:194"
    ]
   },
   {
    "port": 8092,
    "listening": true,
    "cited_in": [
-    "20-work.md:156",
-    "20-work.md:162",
-    "20-work.md:162"
+    "work.md:156",
+    "work.md:162",
+    "work.md:162"
    ]
   },
   {
    "port": 8093,
    "listening": false,
    "cited_in": [
-    "20-work.md:268"
+    "work.md:268"
    ]
   },
   {
    "port": 8443,
    "listening": false,
    "cited_in": [
-    "30-knowledge/ubuntu-vm/localhtml-page.md:15",
-    "30-knowledge/ubuntu-vm/localhtml-page.md:48"
+    "knowledge/ubuntu-vm/localhtml-page.md:15",
+    "knowledge/ubuntu-vm/localhtml-page.md:48"
    ]
   },
   {
    "port": 8788,
    "listening": true,
    "cited_in": [
-    "30-knowledge/next-steps.md:153",
-    "30-knowledge/vscode-chat-extension.md:74"
+    "knowledge/next-steps.md:153",
+    "knowledge/vscode-chat-extension.md:74"
    ]
   }
  ],

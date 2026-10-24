@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stimming Display — Bot Output Streams</title>
+<style>
+:root{
+  --bg:#0a0e14; --panel:#111823; --panel-2:#161f2c; --line:#1f2b3a; --line-hot:#2b3a4d;
+  --ink:#e6edf5; --dim:#9fb0c4; --faint:#6b7d92;
+  --accent:#4fd6c8; --accent-2:#7aa2ff; --warm:#ffc46b; --hot:#ff7a9c; --good:#5fd98a;
+  --sans:"Chakra Petch","Leelawadee UI","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Share Tech Mono",Consolas,"Leelawadee UI",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;padding:20px}
+a{color:var(--accent-2);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{letter-spacing:normal;text-transform:none}
+.num,.mono{font-family:var(--mono)}
+.wrap{max-width:1400px;margin:0 auto}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:22px;font-weight:800}
+h1 small{display:block;font-size:12px;color:var(--faint);font-weight:500;margin-top:2px}
+.spacer{flex:1}
+button{font:600 13px/1 var(--sans);padding:8px 14px;border-radius:8px;cursor:pointer;
+  background:var(--panel-2);color:var(--ink);border:1px solid var(--line-hot)}
+button:hover:not(:disabled){border-color:var(--accent-2)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);color:#06231f;border-color:var(--accent)}
+button.danger{background:var(--hot);color:#2a050c;border-color:var(--hot)}
+select,input{font:13px var(--sans);padding:8px 12px;border-radius:8px;
+  background:var(--panel-2);color:var(--ink);border:1px solid var(--line-hot)}
+select:focus,input:focus{outline:none;border-color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.pill{width:8px;height:8px;border-radius:50%;flex:none;background:var(--faint)}
+.pill.heartbeat{background:var(--good);box-shadow:0 0 8px rgba(95,217,138,.5);animation:pulse 1.5s infinite}
+.pill.progress{background:var(--accent-2)}
+.pill.metric{background:var(--warm)}
+.pill.info{background:var(--accent-2)}
+.pill.debug{background:var(--dim)}
+.pill.warn{background:var(--warm)}
+.pill.error{background:var(--hot)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.name{font-weight:600;font-size:13.5px;min-width:140px}
+.text{flex:1;font-size:13px;color:var(--dim);word-break:break-word}
+.source{font:600 11px/1 var(--mono);padding:3px 7px;border-radius:5px;
+  background:var(--panel-2);border:1px solid var(--line-hot);color:var(--accent);white-space:nowrap}
+.timestamp{font:11px/1 var(--mono);color:var(--faint);white-space:nowrap}
+.tag{font:600 10px/1 var(--mono);padding:2px 6px;border-radius:4px;
+  background:var(--panel-2);border:1px solid var(--line-hot);color:var(--dim)}
+.tag.heartbeat{color:var(--good);border-color:rgba(95,217,138,.35)}
+.tag.progress{color:var(--accent-2);border-color:rgba(122,162,255,.35)}
+.tag.metric{color:var(--warm);border-color:rgba(255,196,107,.35)}
+.tag.info{color:var(--accent-2);border-color:rgba(122,162,255,.35)}
+.tag.debug{color:var(--dim);border-color:rgba(155,176,196,.35)}
+.tag.warn{color:var(--warm);border-color:rgba(255,196,107,.35)}
+.tag.error{color:var(--hot);border-color:rgba(255,122,156,.35)}
+
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.stream-selector{min-width:280px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.stream-panel{display:none}
+.stream-panel.active{display:block}
+.stream-header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel-2);border-bottom:1px solid var(--line)}
+.stream-messages{max-height:600px;overflow:auto}
+.empty{padding:40px;text-align:center;color:var(--faint)}
+.data-toggle{cursor:pointer;color:var(--faint);font-size:11px}
+.data-toggle:hover{color:var(--accent)}
+.data-content{display:none;font:11px/1.5 var(--mono);color:var(--dim);background:#070a10;
+  border:1px solid var(--line);border-radius:6px;padding:10px;margin-top:6px;white-space:pre-wrap;max-height:200px;overflow:auto}
+.data-content.open{display:block}
+@media (max-width:760px){
+  .name{min-width:0}.row{gap:6px;padding:8px 10px}
+  .controls{flex-direction:column;align-items:stretch}
+  .stream-selector{min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Stimming Display<small>สตรีมสถานะบอทแบบต่อเนื่อง · ไม่มีป๊อปอัพ</small></h1>
+  <div class="spacer"></div>
+  <nav style="display:flex;gap:10px;align-items:center">
+    <a href="/">portal</a>
+    <a href="/control">Airflow control</a>
+    <a href="/assistant">assistant</a>
+    <a href="/ops">ops</a>
+    <a href="/api-docs">API index</a>
+  </nav>
+</header>
+
+<div class="controls">
+  <select class="stream-selector" id="streamSelect">
+    <option value="">— เลือกสตรีม —</option>
+  </select>
+  <div class="filters">
+    <select id="typeFilter"><option value="">ทั้งหมด</option>
+      <option value="heartbeat">heartbeat</option>
+      <option value="progress">progress</option>
+      <option value="metric">metric</option>
+      <option value="info">info</option>
+      <option value="debug">debug</option>
+      <option value="warn">warn</option>
+      <option value="error">error</option>
+    </select>
+    <select id="levelFilter"><option value="2">ระดับทั้งหมด</option>
+      <option value="0">จำเป็น (0)</option>
+      <option value="1">รายละเอียด (1)</option>
+      <option value="2">ดีบัก (2)</option>
+    </select>
+    <input type="number" id="limitInput" placeholder="limit (default 200)" value="200" style="width:160px">
+    <button id="refreshBtn" class="primary">รีเฟรช</button>
+    <button id="clearBtn" class="danger">ล้างสตรีมนี้</button>
+    <button id="autoBtn" class="primary">ออโต้รีเฟรช: ปิด</button>
+  </div>
+</div>
+
+<div id="streamPanels"></div>
+
+<div class="card" style="margin-top:20px">
+  <div class="row" style="background:var(--panel-2);font-weight:600;font-size:12px;color:var(--faint)">
+    <span style="width:150px">เวลา</span>
+    <span style="width:80px">ประเภท</span>
+    <span style="width:120px">แหล่งที่มา</span>
+    <span>ข้อความ</span>
+    <span style="width:100px">ข้อมูล</span>
+  </div>
+</div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  var $ = function(id) { return document.getElementById(id); };
+  var esc = function(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+      return {'&':'&','<':'<','>':'>','"':'"',"'":'''}[c];
+    });
+  };
+  var fmtTime = function(ts) {
+    var d = new Date(ts);
+    return d.toLocaleTimeString('th-TH', {hour12:false}) + '.' + String(d.getMilliseconds()).padStart(3,'0');
+  };
+
+  var currentStream = null;
+  var autoRefresh = false;
+  var autoTimer = null;
+  var eventSource = null;
+
+  function loadStreams() {
+    fetch('/thiscode/stimming/streams', {credentials:'same-origin'})
+      .then(r => r.json())
+      .then(function(j) {
+        if (!j.ok) return;
+        var sel = $('streamSelect');
+        var currentVal = sel.value;
+        sel.innerHTML = '<option value="">— เลือกสตรีม —</option>';
+        j.streams.forEach(function(s) {
+          var opt = document.createElement('option');
+          opt.value = s.id;
+          var last = s.lastMessage ? ' · ' + esc(s.lastMessage.text).slice(0,50) : '';
+          opt.textContent = s.id + ' (' + s.messageCount + ' msgs)' + last;
+          sel.appendChild(opt);
+        });
+        if (currentVal) sel.value = currentVal;
+        renderPanels(j.streams);
+      })
+      .catch(function(e) { console.error(e); });
+  }
+
+  function renderPanels(streams) {
+    var host = $('streamPanels');
+    host.innerHTML = '';
+    streams.forEach(function(s) {
+      var panel = document.createElement('div');
+      panel.className = 'stream-panel';
+      panel.id = 'panel-' + s.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+      panel.dataset.streamId = s.id;
+      panel.innerHTML = '<div class="card"><div class="stream-messages" id="msg-' + s.id.replace(/[^a-zA-Z0-9_-]/g, '_') + '"><div class="empty">คลิก "รีเฟรช" เพื่อโหลดข้อความ</div></div></div>';
+      host.appendChild(panel);
+    });
+    if (currentStream) {
+      var active = document.getElementById('panel-' + currentStream.replace(/[^a-zA-Z0-9_-]/g, '_'));
+      if (active) active.classList.add('active');
+    }
+  }
+
+  function loadMessages(streamId) {
+    var type = $('typeFilter').value;
+    var level = parseInt($('levelFilter').value, 10);
+    var limit = parseInt($('limitInput').value, 10) || 200;
+    var url = '/thiscode/stimming/' + encodeURIComponent(streamId) + '?limit=' + limit + '&maxLevel=' + level;
+    if (type) url += '&types=' + encodeURIComponent(type);
+
+    fetch(url, {credentials:'same-origin'})
+      .then(r => r.json())
+      .then(function(j) {
+        if (!j.ok) return;
+        var container = $('msg-' + streamId.replace(/[^a-zA-Z0-9_-]/g, '_'));
+        if (!container) return;
+        if (!j.messages.length) {
+          container.innerHTML = '<div class="empty">ไม่มีข้อความ</div>';
+          return;
+        }
+        container.innerHTML = '';
+        j.messages.forEach(function(m) {
+          var row = document.createElement('div');
+          row.className = 'row';
+          var pillClass = m.type;
+          var tagClass = m.type;
+          var dataBtn = '';
+          var dataContent = '';
+          if (m.data && Object.keys(m.data).length) {
+            dataBtn = '<span class="data-toggle" onclick="toggleData(this)">▼ ดูข้อมูล</span>';
+            dataContent = '<div class="data-content">' + esc(JSON.stringify(m.data, null, 2)) + '</div>';
+          }
+          row.innerHTML =
+            '<span class="pill ' + pillClass + '"></span>' +
+            '<span class="timestamp">' + fmtTime(m.timestamp) + '</span>' +
+            '<span class="name">' + esc(m.type) + '</span>' +
+            '<span class="tag ' + tagClass + '">' + esc(m.type) + '</span>' +
+            '<span class="source">' + esc(m.source) + '</span>' +
+            '<span class="text">' + esc(m.text) + '</span>' +
+            '<span style="width:100px;text-align:right">' + dataBtn + dataContent + '</span>';
+          container.appendChild(row);
+        });
+        container.scrollTop = container.scrollHeight;
+      })
+      .catch(function(e) { console.error(e); });
+  }
+
+  window.toggleData = function(btn) {
+    var content = btn.parentElement.querySelector('.data-content');
+    content.classList.toggle('open');
+    btn.textContent = content.classList.contains('open') ? '▲ ซ่อนข้อมูล' : '▼ ดูข้อมูล';
+  };
+
+  function connectSSE(streamId) {
+    if (eventSource) { eventSource.close(); eventSource = null; }
+    eventSource = new EventSource('/thiscode/stimming/' + encodeURIComponent(streamId) + '/stream', {withCredentials:true});
+    eventSource.onmessage = function(e) {
+      try {
+        var m = JSON.parse(e.data);
+        appendMessage(streamId, m);
+      } catch (err) { }
+    };
+    eventSource.onerror = function() { eventSource.close(); eventSource = null; };
+  }
+
+  function appendMessage(streamId, m) {
+    var container = $('msg-' + streamId.replace(/[^a-zA-Z0-9_-]/g, '_'));
+    if (!container) return;
+    if (container.querySelector('.empty')) container.innerHTML = '';
+    var row = document.createElement('div');
+    row.className = 'row';
+    var pillClass = m.type;
+    var tagClass = m.type;
+    var dataBtn = '';
+    var dataContent = '';
+    if (m.data && Object.keys(m.data).length) {
+      dataBtn = '<span class="data-toggle" onclick="toggleData(this)">▼ ดูข้อมูล</span>';
+      dataContent = '<div class="data-content">' + esc(JSON.stringify(m.data, null, 2)) + '</div>';
+    }
+    row.innerHTML =
+      '<span class="pill ' + pillClass + '"></span>' +
+      '<span class="timestamp">' + fmtTime(m.timestamp) + '</span>' +
+      '<span class="name">' + esc(m.type) + '</span>' +
+      '<span class="tag ' + tagClass + '">' + esc(m.type) + '</span>' +
+      '<span class="source">' + esc(m.source) + '</span>' +
+      '<span class="text">' + esc(m.text) + '</span>' +
+      '<span style="width:100px;text-align:right">' + dataBtn + dataContent + '</span>';
+    container.appendChild(row);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  $('streamSelect').addEventListener('change', function() {
+    currentStream = this.value || null;
+    document.querySelectorAll('.stream-panel').forEach(function(p) {
+      p.classList.toggle('active', p.dataset.streamId === currentStream);
+    });
+    if (currentStream) {
+      loadMessages(currentStream);
+      connectSSE(currentStream);
+    } else if (eventSource) {
+      eventSource.close(); eventSource = null;
+    }
+  });
+
+  $('refreshBtn').addEventListener('click', function() {
+    if (currentStream) loadMessages(currentStream);
+    else loadStreams();
+  });
+
+  $('clearBtn').addEventListener('click', function() {
+    if (!currentStream) return;
+    if (!confirm('ล้างสตรีม ' + currentStream + '?')) return;
+    fetch('/thiscode/stimming/' + encodeURIComponent(currentStream) + '/clear', {
+      method:'POST', credentials:'same-origin',
+      headers:{'content-type':'application/json'}, body:'{}'
+    }).then(r => r.json()).then(function(j) {
+      if (j.ok) loadMessages(currentStream);
+    });
+  });
+
+  $('autoBtn').addEventListener('click', function() {
+    autoRefresh = !autoRefresh;
+    this.textContent = 'ออโต้รีเฟรช: ' + (autoRefresh ? 'เปิด' : 'ปิด');
+    this.classList.toggle('primary', autoRefresh);
+    this.classList.toggle('danger', !autoRefresh);
+    if (autoRefresh) {
+      autoTimer = setInterval(function() { if (currentStream) loadMessages(currentStream); }, 3000);
+    } else if (autoTimer) {
+      clearInterval(autoTimer); autoTimer = null;
+    }
+  });
+
+  ['typeFilter','levelFilter','limitInput'].forEach(function(id) {
+    $(id).addEventListener('change', function() { if (currentStream) loadMessages(currentStream); });
+  });
+
+  loadStreams();
+  setInterval(loadStreams, 30000);
+})();
+</script>
+</body>
+</html>

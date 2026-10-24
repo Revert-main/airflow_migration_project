@@ -15,7 +15,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from airflow.decorators import dag, task
+from airflow.sdk import dag, task
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 

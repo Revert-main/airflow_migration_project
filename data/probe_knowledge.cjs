@@ -15,4 +15,4 @@ console.log('  rendered {{MEMORY}}: ' + k.render(q).length + ' chars');
 console.log('  empty query      : ' + k.render('').length + ' chars (must be 0)');
 console.log('  nonsense query   : ' + k.render('zzqqxx flurble').length + ' chars (must be 0)');
 
-// time: real 2026-10-07T10:36:26.130Z  |  warped 2026-10-07T10:36:26.548Z (+00:00:00.330)  |  5.0x  |  saved 0.330s  |  real 00:00:00.165  |  modelled 00:00:00.495  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.241Z  |  warped 2026-10-23T16:21:46.112Z (+00:00:00.676)  |  5.0x  |  saved 0.676s  |  real 00:00:00.338  |  modelled 00:00:01.014  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

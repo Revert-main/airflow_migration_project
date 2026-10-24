@@ -16,11 +16,14 @@ Written in English like every other file in this project.
 
 from __future__ import annotations
 
+import base64
 import datetime as dt
 import json
+import os
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 from airflow.decorators import dag, task
@@ -44,7 +47,21 @@ TZ = dt.timezone(dt.timedelta(hours=7))  # UTC+7, the project's clock
 # and `airflow db migrate` created the sqlite metadata db at
 # ~/airflow-ubuntu/airflow.db. Airflow needs python < 3.15 and the system
 # interpreter here is 3.14.4, which is why the venv is not the system python.
-PROVEN_MODELS = {("opencode", "space-bunny-free")}
+# Proved through the gateway on 2026-10-24 with a "Reply with exactly: OK"
+# prompt against POST /api/session + /prompt: these three came back with
+# finish=stop in about 4s. space-bunny-free and minimax-m3.1-flash-free are
+# gone from the gateway model list (37 entries, measured), and minimax-m3
+# answers HTTP 402 provider.quota "Insufficient account funds", so it is
+# deliberately NOT on this list.
+PROVEN_MODELS = {
+    ("opencode", "mimo-v2.6-flash-free"),
+    ("opencode", "deepseek-v4.1-flash-free"),
+    ("opencode", "glm-5.3-flash-free"),
+}
+
+# What a row falls back to when neither the row nor the schedule defaults name
+# a model. One of the proved free models above.
+DEFAULT_MODEL = "opencode/mimo-v2.6-flash-free"
 
 
 def _now() -> dt.datetime:
@@ -86,13 +103,90 @@ def _load_schedule() -> list[dict]:
                   f"{PROJECT_ROOT}, will fall back to the windows tree")
         job = dict(row)
         job["agent"] = row.get("agent", defaults.get("agent", "build"))
-        job["model"] = row.get("model", defaults.get("model", "opencode/space-bunny-free"))
+        job["model"] = row.get("model", defaults.get("model", DEFAULT_MODEL))
         job["provider"] = row.get("provider", defaults.get("provider", "opencode"))
         job["scheduled_at"] = _stamp(when)
         due.append(job)
     due.sort(key=lambda j: j["scheduled_at"], reverse=True)
     print(f"{len(due)} job(s) due at {_stamp(now)}")
     return due
+
+
+
+# The gateway put every route under /api and behind HTTP Basic on 2026-10-24
+# (measured: POST /session answers 405 because the SPA owns that path now,
+# /api/session answers 401 without credentials). The password is the one the
+# serve-guard generated on the Windows host; it is read here, never logged.
+GATEWAY_BASE = "http://127.0.0.1:4096/api"
+GATEWAY_USER = "opencode"
+GATEWAY_TOKEN_FILE = Path("/mnt/c/ProgramData/whatisthis/opencode-gateway.pw")
+
+
+def _gateway_auth() -> str:
+    """The gateway password: env var first, then the serve-guard's file."""
+    token = os.environ.get("OPENCODE_GATEWAY_TOKEN", "").strip()
+    if token:
+        return token
+    try:
+        token = GATEWAY_TOKEN_FILE.read_text(encoding="ascii").strip()
+    except OSError as exc:
+        raise RuntimeError(
+            f"gateway token missing: set OPENCODE_GATEWAY_TOKEN or make "
+            f"{GATEWAY_TOKEN_FILE} readable ({exc.strerror})") from None
+    if not token:
+        raise RuntimeError(f"gateway token missing: {GATEWAY_TOKEN_FILE} is empty")
+    return token
+
+
+def _gateway_call(path: str, payload: dict | None = None, timeout: int = 30) -> dict:
+    """One authenticated gateway call: GET when payload is None, POST otherwise."""
+    body = None if payload is None else json.dumps(payload).encode()
+    basic = base64.b64encode(f"{GATEWAY_USER}:{_gateway_auth()}".encode()).decode()
+    req = urllib.request.Request(
+        GATEWAY_BASE + path, data=body,
+        headers={"Content-Type": "application/json", "Authorization": f"Basic {basic}"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read() or b"{}")
+
+
+def _create_session(title: str) -> str:
+    """A gateway session that carries one job's question."""
+    return _gateway_call("/session", {"title": title})["data"]["id"]
+
+
+def _send_message(session: str, row: dict, prompt: str, timeout: int = 180) -> dict:
+    """Ask one question and wait for the finished answer.
+
+    The route set changed with the API version: agent and model are set on the
+    session, the question goes to /prompt, and the answer streams back through
+    GET /message, so this polls until the assistant message carries a finish
+    reason instead of reading one response body. Raises with the reason the
+    model itself gave when it finishes as an error.
+    """
+    provider, _, model = str(row.get("model", DEFAULT_MODEL)).partition("/")
+    _gateway_call(f"/session/{session}/agent", {"agent": row.get("agent", "build")})
+    _gateway_call(f"/session/{session}/model",
+                  {"model": {"providerID": provider or "opencode", "id": model}})
+    _gateway_call(f"/session/{session}/prompt", {"text": prompt})
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        time.sleep(4)
+        messages = _gateway_call(f"/session/{session}/message?limit=50")["data"]
+        assistant = next((m for m in messages if m.get("type") == "assistant"), None)
+        if assistant is None or not assistant.get("finish"):
+            continue  # still streaming, or the gateway is retrying the provider
+        if assistant["finish"] == "error":
+            err = assistant.get("error") or {}
+            raise RuntimeError(f"{err.get('type', 'model error')}: {err.get('message', '')}")
+        text = " ".join(p.get("text", "") for p in assistant.get("content", [])
+                        if p.get("type") == "text").strip()
+        tokens = assistant.get("tokens") or {}
+        model_ref = assistant.get("model") or {}
+        return {"agent": assistant.get("agent"),
+                "model": f"{model_ref.get('providerID')}/{model_ref.get('id')}",
+                "tokens": sum(v for v in tokens.values() if isinstance(v, int)),
+                "text": text}
+    raise RuntimeError(f"no gateway answer within {timeout}s")
 
 
 @dag(
@@ -175,21 +269,21 @@ def ubuntu_ps_schedule() -> None:
                          "output": tail})
             print(f"{job['id']}: exit={rc} {tail[:110]}")
         if not rows:
-            # Nothing enabled for this hour is a normal outcome, not a failure.
-            # Raising here fails the whole DAG on every run whose schedule file
-            # has nothing enabled, which is most of them. The downstream tasks
-            # iterate over results["runs"], so returning an empty list lets them
-            # do nothing and the run goes green instead of red.
+            # Nothing enabled is due is a normal outcome, not a failure: most
+            # half-hour slots have no job. Raising here is what failed the run
+            # on every empty hour, so the table just records that nothing ran.
             return {"runs": [], "note": "no due jobs: nothing enabled for this hour"}
         return {"runs": rows}
 
     @task
     def ask_opencode(plan: dict, results: dict) -> dict:
-        """Hand each result to the local opencode gateway with the row's agent."""
-        import urllib.error
-        import urllib.request
+        """Hand each result to the local opencode gateway with the row's agent.
 
-        base = "http://127.0.0.1:4096"
+        The answer used to come straight back from one POST; the gateway now
+        streams it, so _send_message waits for the assistant message to finish.
+        """
+        if not results["runs"]:
+            return {"answers": [], "note": "nothing ran, so nothing to ask"}
         answers = []
         for row in results["runs"]:
             prompt = (
@@ -199,51 +293,22 @@ def ubuntu_ps_schedule() -> None:
                 f"Answer in at most three lines: did it do what its label claims, "
                 f"and what is the one thing to look at next."
             )
+            started = time.monotonic()
             try:
-                req = urllib.request.Request(
-                    f"{base}/session",
-                    data=json.dumps({"title": f"ubuntu-{row['id']}-{plan['run_id']}"}).encode(),
-                    headers={"Content-Type": "application/json"})
-                with urllib.request.urlopen(req, timeout=20) as resp:
-                    session = json.loads(resp.read()).get("id")
-            except Exception as exc:  # noqa: BLE001
-                answers.append({"id": row["id"], "ok": False, "error": str(exc)[:200]})
+                session = _create_session(f"ubuntu-{row['id']}-{plan['run_id']}")
+                answer = _send_message(session, row, prompt)
+            except Exception as exc:  # noqa: BLE001 - one row must not kill the rest
+                answers.append({"id": row["id"], "ok": False,
+                                "error": f"{type(exc).__name__}: {exc}"[:200]})
                 continue
-
-            provider, _, model = row.get("model", "opencode/space-bunny-free").partition("/")
-            payload = json.dumps({
-                "model": {"providerID": provider,
-                          "modelID": model or "space-bunny-free"},
-                "agent": row["agent"],
-                "parts": [{"type": "text", "text": prompt}],
-            }).encode()
-            req = urllib.request.Request(f"{base}/session/{session}/message",
-                                         data=payload,
-                                         headers={"Content-Type": "application/json"})
-            t0 = time.monotonic()
-            try:
-                with urllib.request.urlopen(req, timeout=180) as resp:
-                    msg = json.loads(resp.read())
-            except Exception as exc:  # noqa: BLE001
-                answers.append({"id": row["id"], "ok": False, "error": f"{type(exc).__name__}: {exc}"})
-                continue
-            info = msg.get("info", {})
-            text = " ".join(p.get("text", "") for p in msg.get("parts", [])
-                            if p.get("type") == "text").strip()
-            err = (info.get("error") or {}).get("data", {}).get("message")
-            answers.append({"id": row["id"], "ok": not err,
-                            "agent": info.get("agent"),
-                            "model": f"{info.get('providerID')}/{info.get('modelID')}",
-                            "session": session,
-                            "tokens": (info.get("tokens") or {}).get("total"),
-                            "ms": int((time.monotonic() - t0) * 1000),
-                            "error": err, "text": text[:600]})
-            print(f"{row['id']}: agent={info.get('agent')} "
-                  f"tokens={(info.get('tokens') or {}).get('total')} err={err}")
-        # Only fail when jobs actually ran and opencode failed for all of them.
-        # any() over an empty list is False, so guarding on "answers" first keeps
-        # the no-work case green while still catching a genuine outage.
-        if answers and not any(a.get("ok") for a in answers):
+            answers.append({"id": row["id"], "ok": True,
+                            "agent": answer["agent"], "model": answer["model"],
+                            "session": session, "tokens": answer["tokens"],
+                            "ms": int((time.monotonic() - started) * 1000),
+                            "error": None, "text": answer["text"][:600]})
+            print(f"{row['id']}: agent={answer['agent']} model={answer['model']} "
+                  f"tokens={answer['tokens']} text={answer['text'][:80]!r}")
+        if not any(a.get("ok") for a in answers):
             raise RuntimeError(f"no opencode answer: {answers}")
         return {"answers": answers}
 

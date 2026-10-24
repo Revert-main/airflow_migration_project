@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airflow: what ran, how often, and what is broken</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="/pages/font-guard.css">
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--line:#242832;--ink:#e6e8ec;--dim:#8b93a3;
+        --pass:#7dd3a0;--warn:#e0a458;--fail:#e06c75;--miss:#6b7488;
+        --card2:#141720;--muted:#3a4050}
+  /* The light palette, same variable names as the shared stylesheet. This page
+     carried its own dark-only variables until now, so a machine set to light
+     could read every other report page and not this one. */
+  html[data-theme="light"]{
+    --bg:#f4f6fa;--card:#ffffff;--line:#dde2ec;--ink:#141821;--dim:#5a6377;
+    --pass:#16794f;--warn:#a55a0b;--fail:#b3261e;--miss:#7a8398;
+    --card2:#f2f4f9;--muted:#dfe3ec;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif}
+  main{max-width:1240px;margin:0 auto;padding:28px 20px 70px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--dim);font-size:13px;margin:0 0 20px}
+  .tot{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+  .t{flex:1 1 130px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .t b{display:block;font-size:27px;line-height:1.1;font-weight:650}
+  .t span{color:var(--dim);font-size:12.5px}
+  table{width:100%;border-collapse:collapse;background:var(--card);
+        border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;font-size:13.5px;border-bottom:1px solid var(--line);
+        vertical-align:top}
+  th{color:var(--dim);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;
+     background:var(--card2)}
+  tr:last-child td{border-bottom:0}
+  td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:650}
+  .P{background:rgba(125,211,160,.14);color:var(--pass)}
+  .W{background:rgba(224,164,88,.14);color:var(--warn)}
+  .F{background:rgba(224,108,117,.14);color:var(--fail)}
+  .bar{height:5px;border-radius:3px;background:var(--card2);overflow:hidden;min-width:110px;margin-top:5px}
+  .bar i{display:block;height:100%}
+  .hl{color:var(--dim);font-size:12.5px;max-width:420px}
+  .notes{color:var(--dim);font-size:12px;margin-top:4px}
+  section{margin-top:26px}
+  h2{font-size:15px;margin:0 0 9px}
+  .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--warn);
+        border-radius:9px;padding:13px 15px;color:var(--ink);font-size:13.5px;margin-bottom:10px}
+  .note code,.src code{background:var(--card2);padding:1px 5px;border-radius:4px;font-size:12.5px}
+  .note.bad{border-left-color:var(--fail)}
+  .src{margin-top:24px;color:var(--dim);font-size:12.5px;background:var(--card);
+       border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+</style>
+<!-- This page keeps its own palette and its own light theme; the
+     portal's global sara-theme.css is injected with !important and would
+     override both. The marker is how the injector knows to skip it. -->
+<script>window.WT_OWN_THEME = true;</script>
+</head>
+<body>
+<main>
+  <nav class="crumb"><a class="here" href="index.html">whatisthis</a><a href="/guide">guide</a><a href="/hub">hub</a></nav>
+  <h1 class="no-flash">Airflow, from the outside</h1>
+  <p class="sub">Read from the run summaries on disk. No guesswork, and nothing here is typed by hand.</p>
+
+  <div class="tot" id="tot"></div>
+
+  <table>
+    <thead><tr>
+      <th>dag</th><th>runs</th><th>last verdict</th><th>outcome mix</th>
+      <th>last run</th><th>headline</th>
+    </tr></thead>
+    <tbody id="rows"><tr><td colspan="6" style="color:var(--dim)">loading</td></tr></tbody>
+  </table>
+
+  <section>
+    <h2 class="no-flash">Findings</h2>
+    <div id="findings"></div>
+  </section>
+
+  <div class="src" id="src"></div>
+</main>
+
+<script>
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function ago(m){
+  if(m==null) return 'never';
+  if(m<1) return 'just now';
+  if(m<60) return m+' min ago';
+  if(m<1440) return Math.round(m/60)+' h ago';
+  return Math.round(m/1440)+' d ago';
+}
+function cls(o){return o==='PASS'?'P':o==='WARN'?'W':o==='FAIL'?'F':'';}
+function short(s){return String(s||'').replace(/\s+/g,' ').trim();}
+
+function render(s){
+  var t=s.totals||{}, runs=s.run_count||0, dags=s.dags||[];
+  document.getElementById('tot').innerHTML=[
+    ['runs read', runs], ['PASS', t.PASS||0], ['WARN', t.WARN||0], ['FAIL', t.FAIL||0],
+    ['dags seen', dags.length]
+  ].map(function(p){
+    return '<div class="t"><b>'+esc(p[1])+'</b><span>'+esc(p[0])+'</span></div>';
+  }).join('');
+
+  document.getElementById('rows').innerHTML = dags.map(function(d){
+    var tot=d.runs||1;
+    var seg=[['P',d.PASS||0],['W',d.WARN||0],['F',d.FAIL||0]].map(function(x){
+      return '<i style="width:'+(100*x[1]/tot)+'%;background:var(--'+
+             (x[0]==='P'?'pass':x[0]==='W'?'warn':'fail')+')"></i>';
+    }).join('');
+    return '<tr>'+
+      '<td><b>'+esc(d.dag_id)+'</b>'+
+        (d.last_overall==='WARN'&&d.runs>=20&&d.PASS<d.runs/2
+          ? '<div class="notes">mostly WARN: worth a look</div>' : '')+'</td>'+
+      '<td class="n">'+esc(d.runs)+'</td>'+
+      '<td><span class="pill '+cls(d.last_overall)+'">'+esc(d.last_overall||'?')+'</span></td>'+
+      '<td><div class="bar">'+seg+'</div>'+
+        '<div class="notes">'+esc((d.PASS||0))+' ok · '+esc((d.WARN||0))+' warn · '+esc((d.FAIL||0))+' fail</div></td>'+
+      '<td class="n">'+esc(ago(d.minutes_since_last))+
+        '<div class="notes">'+esc((d.last||'').slice(0,16).replace('T',' '))+'</div></td>'+
+      '<td class="hl">'+esc(short(d.last_headline))+'</td>'+
+    '</tr>';
+  }).join('');
+
+  // Findings are rendered from the measured grouping, not written out by hand.
+  // The hardcoded version that used to be here said "local_change_watch has
+  // failed 42 times" in prose that could never be right again; the snapshot
+  // carries the grouping, the share, how long ago it last happened, and the DAG
+  // files it is holding up, and all four go stale on their own.
+  var f=[];
+  var fs = s.findings||[];
+  if (s.finding_summary) f.push('<div class="note"><b>'+esc(s.finding_summary)+'</b></div>');
+  fs.slice(0,6).forEach(function(x, i){
+    var age = x.minutes_since_last==null ? 'unknown' : ago(x.minutes_since_last);
+    var fresh = x.minutes_since_last!=null && x.minutes_since_last <= 5;
+    var held = (x.holding_up||[]).length
+      ? '<div class="notes">holding up '+esc((x.holding_up||[]).join(', '))+'</div>' : '';
+    f.push('<div class="note '+(fresh?'bad':'warn')+'">'+
+      '<b>'+esc(x.occurrences)+' x '+esc(x.share_pct)+'%</b> &mdash; last '+esc(age)+' ago'+
+      (x.dags && x.dags.length ? ', from '+esc(x.dags.join(', ')) : '')+
+      '<div class="notes">'+esc(x.cause)+'</div>'+held+'</div>');
+  });
+  if (!fs.length){
+    // No grouping in the snapshot: this reading predates airflow_snap.py, and
+    // saying so is better than an empty box that reads as "nothing is wrong".
+    f.push('<div class="note warn">This reading carries no grouped findings, so the '+
+      'failure count below cannot be broken down by cause. Re-run '+
+      '<code>python3 ~/whatisthis/airflow_snap.py</code>.</div>');
+  }
+  var notes=[];
+  (s.recent_failures||[]).forEach(function(r){
+    var n=short((r.notes||[]).join(' '));
+    if(n && notes.indexOf(n)<0) notes.push(n);
+  });
+  notes.slice(0,1).forEach(function(n){
+    f.push('<div class="notes" style="margin:0 0 9px">Raw note from a failing run: '+esc(n)+'</div>');
+  });
+  if(!s.durations_available){
+    f.push('<div class="note"><b>No durations here, and not by choice.</b> '+
+      esc(s.why_no_durations||'')+'</div>');
+  }
+  document.getElementById('findings').innerHTML = f.join('') || '<div class="note">nothing to flag</div>';
+
+  document.getElementById('src').innerHTML =
+    '<b>source</b> ' + esc(s.source||'?') +
+    ' &middot; produced by <code>' + esc(s.producer || 'nothing recorded') + '</code>' +
+    (s.skip_note ? ' &middot; ' + esc(s.skip_note) : '') +
+    ' &middot; read over SMB at ' + esc((s.read_at||'').replace('T',' ').slice(0,19)) +
+    ' &middot; this is a snapshot taken once, not a live feed' +
+    (s.durations_available ? '' : ' &middot; no duration field in this data');
+}
+
+fetch('snap/airflow_snapshot.json',{cache:'no-store'})
+  .then(function(r){if(!r.ok) throw new Error('HTTP '+r.status); return r.json();})
+  .then(render)
+  .catch(function(e){
+    document.getElementById('src').innerHTML =
+      '<b>could not read the snapshot</b> &mdash; ' + esc(String(e.message||e));
+  });
+</script>
+</body>
+</html>

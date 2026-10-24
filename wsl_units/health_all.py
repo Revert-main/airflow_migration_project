@@ -9,6 +9,7 @@ leaving the reader to infer it from a partial list.
     python health_all.py --verbose  # plus the slow details
 """
 import json
+import os
 import subprocess
 import sys
 import time
@@ -20,6 +21,33 @@ VERBOSE = "--verbose" in sys.argv
 
 FAIL = []
 WARN = []
+
+
+# Aim the HTTP sweep at the fixed LAN address with WT_HOST, e.g.
+#   $env:WT_HOST = '192.168.1.10'
+# The default stays 127.0.0.1 because this script also runs inside WSL, where
+# the portal and the Airflow bridge are only reachable on loopback; pointing it
+# at a LAN address there would report a false outage.
+_WT_HOST = os.environ.get("WT_HOST") or "127.0.0.1"
+
+
+def _lan_token():
+    try:
+        with open(r"C:\ProgramData\whatisthis\wt_index\lan.token", "r", encoding="utf-8") as fh:
+            return fh.read().strip()
+    except Exception:
+        return ""
+
+
+_TOKEN = _lan_token() if _WT_HOST != "127.0.0.1" else ""
+
+
+def _retarget(table):
+    # Applied after the tables are built, not before: the list they rewrite is
+    # defined further down and referencing it earlier is a NameError.
+    if _WT_HOST == "127.0.0.1":
+        return table
+    return [(n, u.replace("127.0.0.1", _WT_HOST), e) for (n, u, e) in table]
 
 
 def mark(ok, label, detail=""):
@@ -37,7 +65,13 @@ def mark(ok, label, detail=""):
 
 def http(url, timeout=25, expect=None):
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as r:
+        req = urllib.request.Request(url)
+        # whatisthis (8788) answers 403 to any non-loopback caller that does not
+        # present its LAN token, which would otherwise show a healthy service as
+        # down whenever this script is pointed at the LAN address.
+        if _TOKEN and ":8788" in url:
+            req.add_header("X-Whatisthis-Token", _TOKEN)
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             body = r.read().decode("utf-8", "replace")
             if expect and expect not in body:
                 return False, f"answered {r.status} but body missing {expect!r}"
@@ -74,6 +108,7 @@ SERVICES = [
     ("infinity api", "http://127.0.0.1:5000/status", '"status"'),
     ("ollama", "http://127.0.0.1:11434/api/tags", '"models"'),
 ]
+SERVICES = _retarget(SERVICES)
 for label, url, expect in SERVICES:
     ok, detail = http(url, expect=expect)
     mark(ok, f"{label:<22}", detail)

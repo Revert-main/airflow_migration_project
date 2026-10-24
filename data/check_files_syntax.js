@@ -20,4 +20,4 @@ for (const f of files) {
 if (bad) { console.log('FILES_SYNTAX_FAIL=' + bad); process.exit(1); }
 console.log('FILES_SYNTAX_OK');
 
-// time: real 2026-10-07T10:36:26.082Z  |  warped 2026-10-07T10:36:26.402Z (+00:00:00.232)  |  5.0x  |  saved 0.232s  |  real 00:00:00.117  |  modelled 00:00:00.349  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.128Z  |  warped 2026-10-23T16:21:45.772Z (+00:00:00.449)  |  5.0x  |  saved 0.449s  |  real 00:00:00.225  |  modelled 00:00:00.674  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

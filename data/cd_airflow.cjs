@@ -219,4 +219,4 @@ child.on('exit', (code, signal) => {
     process.exit(keepGoing ? 0 : (code === null ? 1 : code));
 });
 
-// time: real 2026-10-07T10:36:26.077Z  |  warped 2026-10-07T10:36:26.389Z (+00:00:00.224)  |  5.0x  |  saved 0.224s  |  real 00:00:00.112  |  modelled 00:00:00.336  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.116Z  |  warped 2026-10-23T16:21:45.737Z (+00:00:00.425)  |  5.0x  |  saved 0.425s  |  real 00:00:00.213  |  modelled 00:00:00.638  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

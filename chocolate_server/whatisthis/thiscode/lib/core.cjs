@@ -1,5 +1,5 @@
 'use strict';
-/* thiscode — the core. New format, three ideas opencode-as-used-here does not have.
+/* thiscode — the core. New format, three ideas Thiscode-as-used-here does not have.
  *
  * 1. A listed model is not a working model. The gateway lists 67 across three providers
  *    and 57 of them fail in ~3.5s because nothing is configured for anthropic or google.
@@ -14,7 +14,7 @@
  * 3. One deadline and one kill. Three modules in this project each owned a timeout and a
  *    kill and they disagreed — 150s in one place, 240s in another, SIGTERM-only in a third
  *    where the agent survived it. The budget is configured once and the kill escalates to
- *    the whole process tree, because opencode's own children are what hold the pipe open.
+ *    the whole process tree, because Thiscode's own children are what hold the pipe open.
  *
  * Config and the message format are files, not code, so neither needs a release to
  * change. See config.json and ../../../../This-Project.txt.
@@ -23,6 +23,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const { spawn, execFile } = require('child_process');
+const keys = require('./keys.cjs');
 
 const HERE = __dirname;
 /* One directory up is the thiscode root; three more is the project root. Named once and
@@ -51,7 +52,7 @@ let CONFIG_ERROR = null;
  *
  * An unset variable with no fallback is left as the literal text, so it shows up
  * in reference_list as an unresolvable source rather than silently becoming "".
- * The same syntax opencode uses in its own config, deliberately: one convention
+ * The same syntax Thiscode uses in its own config, deliberately: one convention
  * to remember across both machines rather than two.
  */
 function substitute(value, seen) {
@@ -139,21 +140,48 @@ function messageFormat(maxAgeMs = 30000) {
 
 /* --------------------------------------------------------------- http helpers */
 
-function getJson(host, port, urlPath, timeoutMs = 8000) {
+/* Basic auth for a source that needs it. The password is read from a FILE rather than kept
+ * in config.json: that file is staged onto an ISO and copied between trees, and a secret
+ * stops being a secret the moment it is copied. The file is written by the guard that
+ * starts the gateway and is the only thing that knows the value.
+ * opencode v2.0.32 answers 401 without it (measured 2026-10-18). */
+function authHeaders(src) {
+    const a = src && src.auth;
+    if (!a || a.type !== 'basic') return null;
+    let pw = '';
+    if (a.passwordFile) {
+        try { pw = require('fs').readFileSync(a.passwordFile, 'utf8').trim(); } catch (e) { pw = ''; }
+    } else if (typeof a.password === 'string') pw = a.password;
+    if (!pw) return null;
+    return { Authorization: 'Basic ' + Buffer.from(String(a.username || 'opencode') + ':' + pw).toString('base64') };
+}
+
+function getJson(host, port, urlPath, timeoutMs = 8000, useHttps = false, headers = null) {
+    const mod = useHttps ? require('https') : require('http');
     return new Promise((resolve) => {
-        const req = http.get({ host, port, path: urlPath, timeout: timeoutMs }, (res) => {
+        const req = mod.get({ host, port, path: urlPath, timeout: timeoutMs, headers: headers || undefined }, (res) => {
             const cs = [];
             res.on('data', d => cs.push(d));
             res.on('end', () => {
                 const body = Buffer.concat(cs).toString('utf8');
                 const ct = String(res.headers['content-type'] || '');
-                /* A 200 that is not JSON is not a result. The gateway answers every unknown
-                 * path with the web UI and a 200, so parsing first and reporting a syntax
-                 * error would blame the JSON for the gateway's routing. */
+                /* Status before content-type. A 401 from the Thiscode server answers with
+                 * application/json and a body that is an error object, not a catalogue, so
+                 * the check below would have called it a good answer: the source reported
+                 * `up, models 0` for a locked endpoint, which reads exactly like a machine
+                 * that has no models. Measured 2026-10-14 on Thiscode v2.0.26, where every
+                 * /api/* route is behind auth and /config/* falls through to the SPA. */
+                const st = res.statusCode;
+                if (st < 200 || st >= 300) {
+                    return resolve({
+                        ok: false, error: 'http ' + st, status: st,
+                        detail: body.slice(0, 160)
+                    });
+                }
                 if (!/json/i.test(ct)) {
                     return resolve({
                         ok: false, error: 'not json: ' + ct.split(';')[0],
-                        status: res.statusCode, html: body.slice(0, 120)
+                        status: st, html: body.slice(0, 120)
                     });
                 }
                 try { resolve({ ok: true, json: JSON.parse(body), status: res.statusCode }); }
@@ -200,7 +228,7 @@ async function fetchCatalogue(cfg) {
     const all = cfg.sources || [];
     const fetched = await Promise.all(all.map(src => src.enabled === false
         ? null
-        : getJson(src.host, src.port, src.modelsPath, 8000)));
+        : getJson(src.host, src.port, src.modelsPath, 8000, src.protocol === 'https', authHeaders(src))));
     for (let i = 0; i < all.length; i++) {
         const src = all[i];
         if (src.enabled === false) {
@@ -216,12 +244,13 @@ async function fetchCatalogue(cfg) {
         for (const p of (Array.isArray(r.json) ? r.json : (r.json.providers || r.json.data || []))) {
             const pid = String((p && (p.id || p.name)) || '').replace(/\/$/, '');
             /* A provider ships a literal api key when it needs no credential from the user
-             * — opencode's is the string "public". That is a fact about the configuration,
+             * — Thiscode's is the string "public". That is a fact about the configuration,
              * not a guess from the provider's name. */
             const publicKey = !!(p && p.options && typeof p.options.apiKey === 'string' &&
                 p.options.apiKey.length > 0);
             const needs = Array.isArray(p && p.env) ? p.env.map(String) : [];
-            const missing = publicKey ? [] : needs.filter(k => !process.env[k]);
+            /* Use keys.hasKey() which checks env first, then fallback file. */
+            const missing = publicKey ? [] : needs.filter(k => !keys.hasKey(k));
             const credentialsOk = missing.length === 0;
 
             for (const [k, meta] of Object.entries((p && p.models) || {})) {
@@ -250,6 +279,57 @@ async function fetchCatalogue(cfg) {
                     servable: null
                 });
             }
+
+            /* Two catalogue shapes reach this line. The gateway answers with
+             * `{providers:[{id, models:{name:{cost,limit,capabilities}}}]}` and the loop
+             * above reads it. An OpenAI-compatible /v1/models answers with
+             * `{data:[{id, object:"model", owned_by}]}` -- no `models` object at all, so the
+             * loop above iterated nothing and the source reported `up, models 0` while
+             * holding 86 records. Measured 2026-10-14 against opencode.ai/zen/v1/models.
+             * A flat record carries no cost and no limits, so free is null, meaning
+             * unknown: a name ending in -free is a spelling, not a price, and this file
+             * already refuses to read one as one. */
+            if (!p || !p.models) {
+                const flatId = pid || String((p && p.name) || '');
+                if (!flatId) continue;
+                /* The gateway's /api/model is the flat shape WITH a price and a limit on the
+                 * record, and the comment above was written before it had seen one: read that
+                 * way, every flat model came out free-unknown, so the ten that really are free
+                 * were indistinguishable from the 89 that need a key -- and `free` is the field
+                 * the picker sorts by. Measured 2026-10-18 against opencode v2.0.32. */
+                /* Two shapes, measured on the same endpoint 2026-10-18. `cost` is an ARRAY of
+                 * tiers there ([{input,output,cache}]), so reading .input off it yields
+                 * undefined and every model comes out free-unknown -- which is the exact field
+                 * this whole file exists to get right. `capabilities` also changed shape:
+                 * {tools:true, input:['text','image'], output:['text']} rather than
+                 * {toolcall,reasoning,attachment}. Anything not stated stays null, because
+                 * null is unknown here and false is a claim. */
+                const flatTiers = Array.isArray(p && p.cost) ? p.cost : ((p && p.cost) ? [p.cost] : []);
+                const flatCost = flatTiers[0] || {};
+                const flatHasCost = typeof flatCost.input === 'number' && typeof flatCost.output === 'number';
+                const flatCaps = (p && p.capabilities) || {};
+                const flatIn = Array.isArray(flatCaps.input) ? flatCaps.input : null;
+                const flatProvider = (p && p.providerID) || src.id;
+                const flatModel = (p && (p.modelID || p.id)) || flatId;
+                list.push({
+                    id: flatProvider + '/' + flatModel,
+                    provider: flatProvider,
+                    model: flatModel,
+                    name: (p && p.name) || flatModel,
+                    free: flatHasCost ? (Number(flatCost.input) === 0 && Number(flatCost.output) === 0) : null,
+                    needsEnv: credentialsOk ? [] : missing,
+                    context: (p && p.limit && p.limit.context) || null,
+                    toolcall: typeof flatCaps.tools === 'boolean' ? flatCaps.tools
+                        : (flatCaps.toolcall === undefined ? null : !!flatCaps.toolcall),
+                    reasoning: flatCaps.reasoning === undefined ? null : !!flatCaps.reasoning,
+                    attachment: flatIn ? flatIn.some(x => x !== 'text')
+                        : (flatCaps.attachment === undefined ? null : !!flatCaps.attachment),
+                    status: (p && p.status) || null,
+                    listed: true,
+                    candidate: credentialsOk,
+                    servable: null
+                });
+            }
         }
         out.sources.push({ id: src.id, state: 'up', models: list.length, path: src.modelsPath });
         out.models = out.models.concat(list);
@@ -259,16 +339,21 @@ async function fetchCatalogue(cfg) {
     loadLatency();
     for (const m of out.models) {
         const s = latency.samples[m.id];
-        m.servable = !!(s && s.lastOk);
+        m.servable = s ? !!s.lastOk : null;   // no sample is unknown, not a failed turn
         m.lastMs = s ? s.lastMs : null;
         m.probed = !!s;
     }
     out.counts = {
         listed: out.models.length,
         candidate: out.models.filter(m => m.candidate).length,
-        servable: out.models.filter(m => m.servable).length,
+        servable: out.models.filter(m => m.servable === true).length,
+        unprobed: out.models.filter(m => m.servable === null).length,
         needsCredentials: out.models.filter(m => !m.candidate).length,
-        free: out.models.filter(m => m.free).length
+        free: out.models.filter(m => m.free === true).length,
+        /* A count of 0 free next to a source that returned 86 models is not a measurement,
+         * it is a gap. The flat catalogue shape carries no cost, so it says so itself
+         * instead of letting `free: 0` stand for "this endpoint told us nothing". */
+        costUnknown: out.models.filter(m => m.free === null).length
     };
     return out;
 }
@@ -326,11 +411,11 @@ async function discover(opts = {}) {
  * Written as a named constant because the first version said path.join(HERE, '..',
  * 'terminal.cjs') — which resolves to thiscode/terminal.cjs, does not exist, and was
  * swallowed by a try/catch into a silent null. The symptom was a health check reporting
- * "opencode binary not found" on a machine where opencode had just answered a question
+ * "Thiscode binary not found" on a machine where Thiscode had just answered a question
  * through the same process. */
 const TERMINAL_MODULE = path.resolve(HERE, '..', '..', 'terminal.cjs');
 
-/* Resolve the opencode binary through the existing terminal module rather than repeating
+/* Resolve the Thiscode binary through the existing terminal module rather than repeating
  * its search: it already handles the installing-user profile, which a service running as
  * SYSTEM does not have. Two copies of that search is how they drift. */
 function resolveBin() {
@@ -350,7 +435,9 @@ function runOnce({ bin, message, model, timeoutMs, maxOutputBytes, workdir }) {
 
         let child;
         try {
-            child = spawn(bin, ['run', message, '-m', model, '--format', 'json', '--dir', workdir], {
+            /* opencode v2+ uses: opencode run --model "model" "message"
+             * --dir and --prompt are not supported. Use cwd for working directory. */
+            child = spawn(bin, ['run', '--model', model, '--format', 'json', message], {
                 cwd: workdir, windowsHide: true,
                 stdio: ['ignore', 'pipe', 'pipe'], env
             });
@@ -541,14 +628,14 @@ function latencyFor(model) {
 async function probe(model, opts = {}) {
     const cfg = config();
     const bin = resolveBin();
-    if (!bin) return { ok: false, model, error: 'opencode binary not found' };
+    if (!bin) return { ok: false, model, error: 'Thiscode binary not found' };
     const cached = latencyFor(model);
     if (!opts.force && cached && Date.now() - latency.at < (cfg.probe.cacheMs || 900000)) {
         return { ok: cached.lastOk !== false, model, cached: true, ...cached };
     }
     /* defaults.workdir, not PROJECT_ROOT. PROJECT_ROOT is three levels up from
      * this file, which is the repo on Windows but resolves to `/` when thiscode
-     * sits at ~/thiscode on a Linux box -- and spawning opencode with `--dir /`
+     * sits at ~/thiscode on a Linux box -- and spawning Thiscode with `--dir /`
      * is how the probe answers from the filesystem root instead of the project.
      * The config value is the one that can be named per machine, and the
      * fallback keeps the old behaviour where config says nothing. */
@@ -576,4 +663,4 @@ latencyPath, legacyLatencyPath, latencySource, LATENCY_DIR,
     HTTP_TIMEOUT_DEFAULT: 8000
 };
 
-// time: real 2026-10-07T10:36:26.060Z  |  warped 2026-10-07T10:36:26.339Z (+00:00:00.190)  |  5.0x  |  saved 0.190s  |  real 00:00:00.095  |  modelled 00:00:00.285  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.060Z  |  warped 2026-10-23T16:21:45.569Z (+00:00:00.314)  |  5.0x  |  saved 0.314s  |  real 00:00:00.157  |  modelled 00:00:00.471  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -496,6 +496,14 @@ function register(o) {
             hubCards: o.hubCards && o.hubCards.length ? o.hubCards : null
         });
         const pref = registry.readPreference(prefDir);
+        /* The stored value is not always a model id. It can be an alias
+         * ("ThisAirflow/Thisaflow") or a set name ("ThisCode"), and both resolve to a
+         * model id. This report compares against a list of model ids, so an alias was
+         * never in it: a preference that was working was reported as neither honoured
+         * nor stale, and the panel showed a red mark over a green answer. Resolving
+         * here is the same rule the save path and the ask path already use
+         * (resolvePreference), so one name means one thing in every place. */
+        const prefResolved = pref ? registry.resolvePreference(prefDir) : null;
         /* "effective" is the model that will actually answer.
            The registry now offers opencode ids (provider/model), so the effective
            model has to be computed against that list first. The old code only
@@ -508,7 +516,7 @@ function register(o) {
             /* Preferred but stale (model uninstalled since it was saved) must not be
                reported as effective — that was the original "preference ignored"
                complaint, in the other direction. */
-            if (pref && reg.models.some(m => m.id === pref)) return pref;
+            if (prefResolved && reg.models.some(m => m.id === prefResolved)) return prefResolved;
             if (!pref) {
                 /* No preference: opencode's own default, which is what the terminal
                    tab uses. The server default is whatever `opencode models` lists
@@ -519,18 +527,28 @@ function register(o) {
             for (const be of plan.backends) {
                 const names = (be.ids && be.ids.length) ? be.ids : (be.models || []);
                 /* Registry ids vs raw plan names — see matchModelId. */
-                if (names.some(n => registry.matchModelId(n, pref, be.id))) return pref;
+                if (names.some(n => registry.matchModelId(n, prefResolved, be.id))) return prefResolved;
             }
             return reg.models.length ? (reg.models[0].id) : (plan.model || (plan.backends[0] || {}).model || null);
         })();
         reg.preference = {
             modelId: pref,
+            /* What the stored name resolves to, so the panel can show the model that
+             * will answer instead of the name that was typed. */
+            resolvesTo: prefResolved,
             effective,
-            honoured: !!pref && effective === pref,
+            /* Honoured means the stored name resolves to the model that answers. An
+             * alias that resolves to a served model is honoured, even though the alias
+             * is not itself in the model list. */
+            honoured: !!pref && !!prefResolved && effective === prefResolved,
             /* A saved preference naming a model opencode no longer lists. Surfaced so
                the panel can explain a blank instead of quietly swapping models. */
-            stale: !!pref && !reg.models.some(m => m.id === pref)
+            stale: !!pref && !reg.models.some(m => m.id === prefResolved)
         };
+        /* The names this project answers to, so the panel can offer them next to the raw
+         * ids. The long name is not a model id: it means "the model this project uses
+         * now", so it is the one name that survives the default moving. */
+        reg.longNames = registry.longNames();
         return reg;
     }
 
@@ -587,7 +605,7 @@ function register(o) {
             const set = want
                 ? registry.withAvailability(registry.readModelSet(want), reg.models)
                 : null;
-            if (want && !set && !reg.models.some(m => m.id === want)) {
+            if (want && !set && !reg.models.some(m => m.id === registry.resolveModelName(want))) {
                 return res.status(400).json({ ok: false, error: 'no such model: ' + want });
             }
             if (set && !set.usable) {
@@ -605,7 +623,7 @@ function register(o) {
                 applied: wrote && !!want,
                 /* What will actually be asked for. Sent back so the panel can show the
                  * resolved id instead of a name that is not a model. */
-                resolvesTo: set ? set.default : (want || null),
+                resolvesTo: set ? set.default : (want ? registry.resolveModelName(want) : null),
                 setLabel: set ? set.label : null
             });
         } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -850,8 +868,11 @@ function register(o) {
                    page cannot tell "you got your chosen model" from "you got something
                    else entirely" — which is the whole point of choosing one. */
                 viaOpencode: !!r.viaOpencode,
-                /* Why the chosen model did not answer, when it did not. */
-                preferredModel: preferredModel() || null,
+                /* Why the chosen model did not answer, when it did not. It was
+                 * `preferredModel() || null` -- the call is async, so this was a
+                 * PROMISE, and a promise serialises to {}: the field that says which
+                 * model was wanted said nothing at all. */
+                preferredModel: (await preferredModel()) || null,
                 citations: r.citations,
                 usedMemory: r.usedMemory,
                 weak: r.weak,
@@ -1145,7 +1166,16 @@ function register(o) {
                 hits: (found.hits || []).slice(0, k),
                 state,
                 completed: have,
-                preferModel: root.get('modelId'),
+                /* The model to use, resolved. The stored preference can be a NAME --
+                 * an alias ("ThisAirflow/Thisaflow") or a set name ("ThisCode") -- and
+                 * the studio hands this straight to the model call, which wants a model
+                 * id. Passed as typed, every studio stage asked for a model called
+                 * "ThisAirflow/Thisaflow" and got nothing back.
+                 *
+                 * resolvePreference, not root.get(): root reads the value, but it does
+                 * not know that a name is not a model -- the set and the alias both have
+                 * to become an id first, and this is the one function that does it. */
+                preferModel: registry.resolvePreference(prefDir) || null,
                 totalMs: stageMs,
                 maxTokens: stage === 'brief' ? 700 : 1000
             });
@@ -1351,4 +1381,4 @@ function register(o) {
 
 module.exports = { registerWhatIsThis: register, PREFIX, PAGE };
 
-// time: real 2026-10-07T10:36:26.045Z  |  warped 2026-10-07T10:36:26.292Z (+00:00:00.159)  |  5.0x  |  saved 0.159s  |  real 00:00:00.080  |  modelled 00:00:00.239  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.013Z  |  warped 2026-10-23T16:21:45.429Z (+00:00:00.220)  |  5.0x  |  saved 0.220s  |  real 00:00:00.110  |  modelled 00:00:00.331  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

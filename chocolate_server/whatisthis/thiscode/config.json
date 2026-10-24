@@ -1,6 +1,6 @@
 {
   "name": "thiscode",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "note": "Data, not code. Every other module in this project has its settings inline in a .cjs file, which means changing a port means editing and re-testing source. thiscode keeps its configuration here so it can be changed without touching a line of code, and so the file itself documents what this thing believes to be true.",
   "listen": {
     "host": "127.0.0.1",
@@ -12,13 +12,32 @@
       "kind": "gateway",
       "host": "127.0.0.1",
       "port": 4096,
-      "modelsPath": "/config/providers",
-      "note": "The ONLY endpoint here that answers with JSON. /v1/models, /v1/chat/completions and /health all return the web UI's HTML with status 200 — measured 2026-10-05 — so an OpenAI-compatible client pointed at this port gets a 200 and a web page. Discovery uses modelsPath, not the /v1 path the name suggests."
+      "modelsPath": "/api/model",
+      "enabled": true,
+      "auth": {
+        "type": "basic",
+        "username": "opencode",
+        "passwordFile": "C:\\ProgramData\\whatisthis\\opencode-gateway.pw"
+      },
+      "note": "The only remote anything, and it is not remote: the opencode gateway on this machine. On v2.0.32 (measured 2026-10-18) every API path moved under /api and the server sits behind basic auth, so /config/providers answers 200 with the SPA html -- a 200 that is not a catalogue -- and /api/model answers 401 without the password file that data/opencode_serve_guard.ps1 writes. It carried 99 models across five providers on that day: 10 opencode models are free by its own cost record and 89 need a key this box does not have. Those 10 are the ones the model set is built from."
+    },
+    {
+      "id": "thisgood-v2-local",
+      "kind": "openai-compatible",
+      "host": "127.0.0.1",
+      "port": 8181,
+      "modelsPath": "/v1/models",
+      "enabled": true,
+      "note": "llama.cpp on this box serving D:\\thisgood\\models\\thisgood-v2-q4.gguf under the name This-good-v2. Measured 2026-10-18: /v1/models answers with that one model and a real turn returned Pong. No key, no network, ours -- and the reason the config points here and not at 8180, where a note used to describe a server that shut down."
     }
   ],
   "time": {
     "note": "Every timestamp thiscode prints, in the zones the project already uses. Fixed offsets, not IANA zone names: Get-DualTimestamp in gs_pipeline.ps1 writes UTC-5 / UTC-4 / UTC+7, and a zone that follows daylight saving would disagree with those lines for half the year — UTC-4 is EDT in July and AST in January. Add a zone here, or edit the list, and no code changes. A zone that cannot be read is reported and skipped rather than dropped silently.",
-    "zones": ["UTC-5", "UTC-4", "UTC+7"],
+    "zones": [
+      "UTC-5",
+      "UTC-4",
+      "UTC+7"
+    ],
     "primary": "UTC+7"
   },
   "binary": {
@@ -29,17 +48,43 @@
   },
   "projectDocs": "${WT_PROJECT_DOCS:-.}",
   "defaults": {
-    "model": "opencode/space-bunny-free",
-    "timeoutMs": 240000,
-    "maxOutputBytes": 2000000,
+    "model": "opencode/minimax-m3.1-flash-free",
+    "timeoutMs": 600000,
+    "maxOutputBytes": 8000000,
     "workdir": "${WT_WORKDIR:-.}"
   },
+  "modelSets": {
+    "thisgood-free": {
+      "label": "This-Good FREE (3 models, measured 2026-10-22)",
+      "models": [
+        "opencode/minimax-m3.1-flash-free",
+        "opencode/beam-free",
+        "opencode/nemotron-3.5-lightning-free"
+      ],
+      "owner": "free",
+      "description": "The free opencode models this machine can actually answer with, measured 2026-10-22 with `opencode run -m <model>`. The gateway lists 43 models and ten of them are free in its own cost record; of those ten, four answered a real turn and are here. space-bunny-free is out: it is retired from the catalogue, so it is not served at all and a request for it is refused with `Model unavailable`. mimo-v2.6-flash-free, big-pickle, glm-5.3-flash-free, deepseek-v4.1-flash-free and nemotron-3.5-super-vl-free answer `Free usage limit reached`, and longcat-2.5-preview-free answers `Upstream request failed: Endpoint is unavailable`. A listed model is not a working model -- the free quota is per model and it moves: glm-5.3-flash-free answered one turn out of three samples and was out of quota in the other two, so it is named and still not a member. Reachable only through the gateway source above."
+    },
+    "thisgood-all": {
+      "label": "This-Good ALL (43 models, 2026-10-22)",
+      "models": [],
+      "owner": "mixed",
+      "description": "Everything the gateway lists: 43 models across agnes, anthropic, e2e, google and opencode, measured 2026-10-22. Only the ten free opencode models answer without a key, and only four of those answered; the rest need an API key this box does not have."
+    },
+    "ours-local": {
+      "label": "Ours (local llama.cpp, 1 model)",
+      "models": [
+        "thisgood-v2-local/This-good-v2"
+      ],
+      "owner": "free",
+      "description": "The one model that runs on this machine with no account and no network: llama.cpp on 8181 serving thisgood-v2-q4.gguf. Measured 2026-10-18, a real turn answered Pong. This is what \"ours\" means here -- it keeps working when the gateway does not."
+    }
+  },
   "servability": {
-    "note": "A listed model is not a working model. The gateway lists 67 across three providers; 57 of them are anthropic or google models that need an API key this machine does not have, and each fails in about 3.5s. So discovery keeps three tiers apart and never adds them together. Credentials are checked by presence only — a key must never travel through a log line or a response to prove it is set. 'free' is read from the gateway's own cost record, not from whether the name ends in -free: opencode/big-pickle costs nothing and is not named 'free', and a name that ends in it is not a price."
+    "note": "A listed model is not a working model, and a source that cannot answer is not a source. On 2026-10-18 this file listed seven sources and four of them could not answer for a reason that was written in their own notes: three remote ones needed THISGOOD_API_KEY / TEERAK_API_KEY / WHATISTHIS_API_KEY, none of which exist in the environment (the stale values in %LOCALAPPDATA%\\whatisthis\\thiscode\\keys.json are the only trace of them, and they are dead credentials), and three local ones pointed at 8180, 1234 and 11434 where nothing is listening. They are gone rather than listed-but-disabled, because a dead source still costs a round trip and still shows up in every answer as a line saying nothing. Credentials are still checked by presence only -- a key must never travel through a log line or a response to prove it is set -- and free is still read from the gateway own cost record rather than from whether a name ends in -free."
   },
   "discovery": {
     "cacheMs": 60000,
-    "note": "How long a fetched catalogue may be reused. Measured 2026-10-05: /config/providers is 57KB and answers in 875ms cold, then 95ms warm, so re-fetching it per call made every model question pay for a round trip it did not need. The age is reported with the result and `fresh` bypasses the cache, so this shortens the wait without making a stale count look measured. 0 disables reuse."
+    "note": "How long a fetched catalogue may be reused. The opencode gateway answers /api/model in about 90ms warm and needs the password file named in the source above; without it the answer is 401 and the source is reported absent with that as the reason, rather than as a machine with no models. 0 disables reuse."
   },
   "latency": {
     "note": "Measured probe results live in ONE place, because they are facts about a machine rather than about an install. They used to be written beside whichever copy of thiscode happened to be running, which made two truths: the installed service held 21 real probe turns for three models and the project's copy found no file at all and reported `proven 0`. The write location now follows the platform: %LOCALAPPDATA%\\whatisthis\\thiscode on Windows, $XDG_DATA_HOME/whatisthis/thiscode on Linux, or WT_THISCODE_LATENCY_DIR to name one directory that both machines share. readAlso lists older locations to READ — those entries are never written to, and their samples are merged rather than one winning over the other, so nothing measured in one tree is lost when it is read from another.",
@@ -50,7 +95,7 @@
   "probe": {
     "note": "The only honest answer to 'can this model actually answer' is to ask it. Probing runs a real turn with a trivial prompt, so it costs time and tokens; it is explicit, never automatic, and the result is cached with a timestamp.",
     "prompt": "Reply with exactly: OK",
-    "timeoutMs": 120000,
+    "timeoutMs": 180000,
     "cacheMs": 900000
   }
 }

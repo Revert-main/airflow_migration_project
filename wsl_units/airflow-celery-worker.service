@@ -1,0 +1,28 @@
+[Unit]
+Description=Apache Airflow 3.3.1 Celery worker (CeleryExecutor pool)
+After=network.target redis-server.service postgres.service
+Wants=redis-server.service postgres.service
+Requires=postgres.service
+
+[Service]
+Type=simple
+User=this-project
+Group=this-project
+WorkingDirectory=/home/this-project
+Environment=HOME=/home/this-project
+Environment=AIRFLOW_HOME=/home/this-project/airflow
+Environment=PATH=/home/this-project/.venvs/airflow-migration-331/bin:/usr/local/bin:/usr/bin:/bin
+Environment=AIRFLOW__CORE__PLUGINS_FOLDER=/mnt/c/Users/User/airflow_migration_project/plugins
+Environment=AIRFLOW__CORE__DAGS_FOLDER=/mnt/c/Users/User/airflow_migration_project/dags
+Environment=AIRFLOW__API__HOST=0.0.0.0
+Environment=AIRFLOW__API__PORT=8091
+Environment=AIRFLOW__API__BASE_URL=http://192.168.108.1.nip.io:8091
+ExecStart=/home/this-project/.venvs/airflow-migration-331/bin/airflow celery worker
+Restart=always
+RestartSec=10
+TimeoutStopSec=45
+KillMode=mixed
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -88,4 +88,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-07T10:36:26.175Z  |  warped 2026-10-07T10:36:26.683Z (+00:00:00.420)  |  5.0x  |  saved 0.420s  |  real 00:00:00.210  |  modelled 00:00:00.630  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.354Z  |  warped 2026-10-23T16:21:46.451Z (+00:00:00.902)  |  5.0x  |  saved 0.902s  |  real 00:00:00.451  |  modelled 00:00:01.353  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

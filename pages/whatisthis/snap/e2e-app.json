@@ -1,0 +1,18 @@
+{
+  "name": "e2e-app-all",
+  "purpose": "Unified E2E status aggregator (mint + windows + joy)",
+  "checks": {
+    "strict": ["mint_door80","mint_hub8080","airflow_api","portal_root","portal_status","exec_roundtrip"],
+    "soft": ["joy_e2e","ftp_banner"]
+  },
+  "targets": {
+    "airflow_api": {"field":"total_entries","expected_min":1},
+    "portal_root": {"method":"GET","url":"http://192.168.108.1/"},
+    "portal_status": {"json":true,"url":"http://127.0.0.1:8080/sara/status.json"},
+    "exec_roundtrip": {"marker":"E2E-ROUNDTRIP-OK","via":"portal exec gate"},
+    "joy_e2e": {"url":"http://127.0.0.1:8080/joy.json","field":"ok","expected":true},
+    "ftp_banner": {"host":"192.168.108.1","port":2121,"expected":"220","soft":true}
+  },
+  "policy": {"strict_fail_exit":1,"soft_warn_only":true,"no_secrets_in_artifact":true},
+  "source": "/home/mint/whatisthis/e2e.py"
+}

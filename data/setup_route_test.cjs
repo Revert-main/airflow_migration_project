@@ -210,4 +210,4 @@ const call = async (routes, key, req) => {
     process.exit(1);
 });
 
-// time: real 2026-10-07T10:36:26.142Z  |  warped 2026-10-07T10:36:26.584Z (+00:00:00.353)  |  5.0x  |  saved 0.353s  |  real 00:00:00.177  |  modelled 00:00:00.530  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.267Z  |  warped 2026-10-23T16:21:46.191Z (+00:00:00.728)  |  5.0x  |  saved 0.728s  |  real 00:00:00.364  |  modelled 00:00:01.092  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

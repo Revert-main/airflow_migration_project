@@ -115,4 +115,4 @@ if (fs.existsSync(JS) && !DRY) {
     console.log('  studio.js written from studio_client_body.cjs');
 }
 
-// time: real 2026-10-07T10:36:26.128Z  |  warped 2026-10-07T10:36:26.541Z (+00:00:00.325)  |  5.0x  |  saved 0.325s  |  real 00:00:00.163  |  modelled 00:00:00.488  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.234Z  |  warped 2026-10-23T16:21:46.090Z (+00:00:00.661)  |  5.0x  |  saved 0.661s  |  real 00:00:00.331  |  modelled 00:00:00.992  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

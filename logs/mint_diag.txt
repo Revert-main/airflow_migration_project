@@ -1,2 +1,0 @@
-EXCEPTION TimeoutExpired(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'C:\\Users\\User\\airflow_migration_project\\start_all.ps1'], 420)
-finished 2026-10-10 06:52:23

@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#89d185;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;height:100vh;display:flex;flex-direction:column}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;height:100vh;display:flex;flex-direction:column}
 #toolbar{background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
 #toolbar .title{font-weight:700;letter-spacing:1px;margin-right:auto}
 #toolbar .title span{color:var(--accent2)}
@@ -35,8 +35,8 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe
 #tabbar b{color:var(--yellow)}
 #editorWrap{flex:1;display:flex;position:relative;overflow:hidden}
 #lineno{width:52px;background:#1a1a1a;color:var(--dim);font-size:13.5px;line-height:21px;text-align:right;padding:8px 8px 8px 0;overflow:hidden;user-select:none;border-right:1px solid var(--border);height:100%;overflow-y:hidden}
-#hl{position:absolute;left:60px;right:0;top:0;bottom:0;background:var(--bg);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:13.5px;line-height:21px;padding:8px 12px;white-space:pre;overflow:auto;pointer-events:none;z-index:0}
-#src{position:absolute;left:60px;right:0;top:0;bottom:0;background:transparent;color:transparent;caret-color:var(--text);border:none;outline:none;resize:none;padding:8px 12px;font-size:13.5px;line-height:21px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;white-space:pre;overflow:auto;z-index:1}
+#hl{position:absolute;left:60px;right:0;top:0;bottom:0;background:var(--bg);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:13.5px;line-height:21px;padding:8px 12px;white-space:pre;overflow:auto;pointer-events:none;z-index:0}
+#src{position:absolute;left:60px;right:0;top:0;bottom:0;background:transparent;color:transparent;caret-color:var(--text);border:none;outline:none;resize:none;padding:8px 12px;font-size:13.5px;line-height:21px;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;white-space:pre;overflow:auto;z-index:1}
 #hl .k{color:#569cd6}#hl .t{color:#4ec9b0}#hl .s{color:#ce9178}#hl .c{color:#6a9955;font-style:italic}#hl .n{color:#b5cea8}#hl .f{color:#dcdcaa}#hl .a{color:#9cdcfe}#hl .p{color:#c586c0}#hl .ta{color:#569cd6;color:#dcdcaa}#hl .at{color:#9cdcfe}
 ::selection{background:rgba(14,99,156,.5)}
 #term{height:170px;background:var(--term);border-top:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
@@ -53,7 +53,7 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe
 #termOut .log,#psOut .log,#edOut .log{color:var(--dim)}#termOut .ok,#psOut .ok,#edOut .ok{color:var(--green)}#termOut .err,#psOut .err,#edOut .err{color:var(--red)}#termOut .info,#psOut .info,#edOut .info{color:var(--yellow)}
 #psBar{display:flex;gap:6px;padding:6px 8px;border-top:1px solid var(--border);flex-shrink:0;align-items:center}
 #psBar .prompt{color:var(--accent2);font-size:11px;font-weight:700;padding:0 4px}
-#psIn{flex:1;background:#0d0d0d;border:1px solid var(--border);color:var(--text);padding:5px 8px;font-size:12px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;border-radius:3px;outline:none}
+#psIn{flex:1;background:#0d0d0d;border:1px solid var(--border);color:var(--text);padding:5px 8px;font-size:12px;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;border-radius:3px;outline:none}
 #psIn:focus{border-color:var(--accent2)}
 #psQuick{display:flex;gap:4px;padding:0 8px 6px;flex-wrap:wrap;flex-shrink:0}
 #psQuick button,#edTools button{background:var(--panel);border:1px solid var(--border);color:var(--dim);font-size:10px;padding:3px 8px;cursor:pointer;border-radius:3px;font-family:inherit}

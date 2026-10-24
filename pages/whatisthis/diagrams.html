@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagrams</title><script src="theme.js"></script>
+<link rel="stylesheet" href="style.css"><!-- This page keeps its own palette and its own light theme; the portal's global sara-theme.css is injected with !important and would override both. The marker is how the injector knows to skip it. --><script>window.WT_OWN_THEME = true;</script></head>
+<body>
+<nav class="crumb"><a class="here" href="index.html">whatisthis</a><a href="/guide">guide</a><a href="/hub">hub</a></nav>
+  <h1 class="no-flash">Diagrams</h1>
+<p class="sub">Generated, not drawn by hand. Regenerate with
+<code>python3 ~/whatisthis/chains.py --svg</code> and reload.</p>
+
+<div class="card">
+  <p class="sub">136 edges &#183; 66 shared targets &#183;
+  128 chains &#183; 0 cycles</p>
+  <img src="00-overview.svg" alt="overview" style="width:100%;max-width:1180px;
+       border:1px solid var(--line);border-radius:8px;display:block">
+</div>
+
+<div class="card">
+  <h2 class="no-flash">Every edge, one per line</h2>
+  <p class="sub">The same graph as rows. Rows can be read; a hairball cannot.</p>
+  <img src="02-chains-rows.svg" alt="every edge" style="width:100%;
+       border:1px solid var(--line);border-radius:8px;display:block">
+</div>
+
+<p class="foot"><a href="index.html">&larr; all pages</a></p>
+</body></html>

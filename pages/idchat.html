@@ -12,7 +12,7 @@
   --green:#3ddc97;--red:#ff6b7a;--yellow:#ffd166;--cyan:#5eead4;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI','Kanit',system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 #toolbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#121722,#0e131c);flex-shrink:0;flex-wrap:wrap}
 #toolbar .title{font-weight:700;font-size:13px;color:var(--dim)}
 #toolbar .title span{color:var(--cyan);font-weight:400}
@@ -21,7 +21,7 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe
 .btn.on{color:var(--yellow);border-color:var(--yellow);background:rgba(255,209,102,.08)}
 .btn.live{color:var(--green);border-color:rgba(61,220,151,.5)}
 .btn.liveLocalOn{color:var(--cyan);border-color:var(--cyan);background:rgba(94,234,212,.12)}
-#meId{margin-left:auto;font:11px 'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--cyan);max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#meId{margin-left:auto;font:11px 'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;color:var(--cyan);max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #status{font-size:11px;color:var(--dim);opacity:.8}
 #main{flex:1;display:flex;min-height:0}
 #side{width:min(300px,88vw);border-right:1px solid var(--line);background:var(--side);display:flex;flex-direction:column;min-height:0;flex-shrink:0}
@@ -49,7 +49,7 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe
 #chatPane{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
 #peerBar{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--panel);flex-shrink:0}
 #peerBar .pn{font-weight:700;font-size:14px}
-#peerBar .ph{font:11px 'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--dim)}
+#peerBar .ph{font:11px 'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;color:var(--dim)}
 #msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
 #empty{margin:auto;text-align:center;color:var(--dim);font-size:13px;max-width:360px;line-height:1.6}
 .msg{max-width:min(72%,560px);padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.5;word-break:break-word;animation:in .18s ease both;position:relative}

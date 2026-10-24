@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-height:100vh}
 #toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 14px;flex-wrap:wrap}
 #toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
 #toolbar .title span{color:var(--green);font-weight:400}
@@ -25,7 +25,7 @@ a.card .ico .ico{transition:transform .2s}
 a.card:hover .ico{color:var(--accent2);transform:translateY(-1px) scale(1.08)}
 a.card:hover .ico .ico{transform:rotate(-6deg)}
 a.card .name{font-weight:500;font-size:13px;margin-bottom:3px}
-a.card .path{font-size:11px;color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+a.card .path{font-size:11px;color:var(--dim);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
 a.card .desc{font-size:11px;color:var(--dim);margin-top:5px;line-height:1.4;opacity:.75}
 @keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 a.card{animation:cardIn .28s ease both}
@@ -53,7 +53,7 @@ a.card{animation:cardIn .28s ease both}
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<style>.pghead{font-size:10px;color:var(--dim);opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style></head>
 <body>
 <div id="toolbar">
   <div class="title">SARA <span class="brandpulse">hub</span></div>
@@ -63,8 +63,10 @@ a.card{animation:cardIn .28s ease both}
   <div id="status">— ready</div>
 </div>
 <div class="wrap">
-  <h3>Core tools</h3>
+  <h3 id="tools">Core tools</h3>
   <div class="grid" id="core"></div>
+  <h3>AI &amp; Models</h3>
+  <div class="grid" id="ai"></div>
   <h3>Files &amp; deploy</h3>
   <div class="grid" id="files"></div>
   <h3>Chat &amp; bots</h3>
@@ -94,6 +96,43 @@ function icon(key){
   try { if (window.SI && SI[key]) return SI[key]; } catch(e){}
   return 'ว·';
 }
+const HEADINGS = {
+  "/mixed":"Mixed · all-in-one",
+  "/tools":"OPS TOOLBOX",
+  "/gs":"GS PIPELINE — GCS + PS1",
+  "/files":"DATA SEARCH — Chocolate Index",
+  "/memory":"BOT MEMORY — Sara Infinity",
+  "/bot":"FLASH BOT — Sara Infinity",
+  "/mail":"MAIL — Sara Local",
+  "/system":"SARA System Dashboard",
+  "/vpn":"VPN (Tailscale) — SARA Portal",
+  "/dev":"SARA Dev Console",
+  "/stack":"STACK — GS + MS + PS1",
+  "/opencode":"whatisTHisMini — opencode gateway",
+  "/opencode/chat":"opencode chat — :whatisTHis-V.infinity",
+  "/tododata":"TODODATA — daily +1% · ~2 months",
+  "/estore":"E: STORAGE — local drive update",
+  "/timestamp":"DAILY TIMESTAMP — 23:30 UTC+7 · every 24h",
+  "/time":"TIME — online triple TZ · UTC-5 primary",
+  "/airflow":"Airflow (local :8091) — SARA Portal",
+  "/control":"AIRFLOW CONTROL",
+  "/airflow-board":"Airflow Board (:8091) — SARA Portal",
+  "/airflow-toolkit":"Airflow Toolkit (:8091) — SARA Portal",
+  "/runjs":"JS RUNNER — local portal",
+  "/guide":"GUIDE — วิธีใช้งาน / How to use",
+  "/ftp":"SARAX-FTP — Remote File Control",
+  "/ide":"SARA IDE — Code Studio",
+  "/codex":"SARAX-CODEX — Multi-Language Editor",
+  "/binary":"BINARY VIEWER — EUR-Lex Snapshot",
+  "/lex":"SARAX-LEX — EU Law Registry",
+  "/whoisthis":"WhoisThis — Dark Lock Bot",
+  "/idchat":"ID Chat — search · talk · attach",
+  "/codegallery":"Code Gallery — WhoisThis",
+  "/mode-chat":"Mode Code Chat — Sara Infinity",
+  "/chat":"OUR CHAT",
+  "/botflow":"BOTFLOW — Sara Infinity",
+  "/dashboard":"Dashboard — SARA Portal"
+};
 function card(key, name, path, desc, access){
   /* 'token' is what the old call sites still pass; the gate is retired, so
      anything that is not LAN-only is simply OPEN now. */
@@ -103,7 +142,7 @@ function card(key, name, path, desc, access){
     '<span class="ico">'+icon(key)+'</span>'+
     '<div class="name">'+name+badge+'</div>'+
     '<div class="path">'+path+'</div>'+
-    '<div class="desc">'+desc+'</div></a>';
+    '<div class="desc">'+desc+'</div>'+(HEADINGS[path]?'<div class="pghead">'+HEADINGS[path]+'</div>':'')+'</a>';
 }
 /* the token bar is gone: every route on this server is open, and a paste box
    that can only ever fail is worse than no box at all */
@@ -135,6 +174,17 @@ $('core').innerHTML = [
   card('book','Guide วิธีใช้งาน','/guide','manual TH/EN · access · 3 tools','token'),
 
   card('lock','Security Scan','/security-scan','malware + tracker sweep · auto-repair','token'),
+].join('');
+
+$('ai').innerHTML = [
+  card('code','opencode','/opencode','AI agent gateway · sessions · rename · delete','token'),
+  card('spark','opencode Chat','/opencode/chat','agent chat · space bunny free model','token'),
+  card('code','opencode Bot','/opencode/bot','agent bot · 3 panes (chat · tools · files)','token'),
+  card('spark','WhoisThis AI','/whoisthis','token-free chat · avatar · skills memory','token'),
+  card('code','Code Gallery','/codegallery','snippets · classify · flash · send to AI','token'),
+  card('wand','Mode Code Chat','/mode-chat','system ops · generate · start · stop','token'),
+  card('msg','Our Chat','/chat','persistent user ↔ sara log','token'),
+  card('msg','Resume Chat','/resume_chat','reopen the last session of opencode · whoisthis · bot · idchat','token'),
 ].join('');
 
 $('files').innerHTML = [

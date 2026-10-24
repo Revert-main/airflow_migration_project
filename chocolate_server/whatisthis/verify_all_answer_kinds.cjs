@@ -110,4 +110,4 @@ async function askAndRead(page, q, timeoutMs) {
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-10-07T10:36:26.064Z  |  warped 2026-10-07T10:36:26.348Z (+00:00:00.196)  |  5.0x  |  saved 0.196s  |  real 00:00:00.099  |  modelled 00:00:00.295  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.073Z  |  warped 2026-10-23T16:21:45.607Z (+00:00:00.339)  |  5.0x  |  saved 0.339s  |  real 00:00:00.170  |  modelled 00:00:00.509  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -69,4 +69,4 @@ function ok(n, c, d) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-10-07T10:36:26.180Z  |  warped 2026-10-07T10:36:26.696Z (+00:00:00.428)  |  5.0x  |  saved 0.428s  |  real 00:00:00.215  |  modelled 00:00:00.643  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.370Z  |  warped 2026-10-23T16:21:46.500Z (+00:00:00.934)  |  5.0x  |  saved 0.934s  |  real 00:00:00.467  |  modelled 00:00:01.401  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

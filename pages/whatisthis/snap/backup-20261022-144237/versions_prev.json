@@ -1,0 +1,864 @@
+{
+  "measured_at": "2026-10-08T09:32:09.240696+07:00",
+  "programs": [
+    {
+      "version": "02c9f2335c3d365b",
+      "name": "serve.py",
+      "locations": [
+        "~/serve.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 5031,
+      "modified": "2026-10-08T06:34:16+07:00"
+    },
+    {
+      "version": "031a5c26d109e23c",
+      "name": "audit.py",
+      "locations": [
+        "~/whatisthis/audit.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 10529,
+      "modified": "2026-10-08T09:25:10+07:00"
+    },
+    {
+      "version": "04779f237876be89",
+      "name": "dagmap.py",
+      "locations": [
+        "~/dagmap.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "airflowview",
+        "winfiles"
+      ],
+      "bytes": 34785,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "07746bd31a8a19b6",
+      "name": "profsw.py",
+      "locations": [
+        "~/whatisthis/profsw.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 11583,
+      "modified": "2026-10-08T09:29:12+07:00"
+    },
+    {
+      "version": "113d130663af3a99",
+      "name": "memory_mcp.py",
+      "locations": [
+        "~/whatisthis/memory_mcp.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 6546,
+      "modified": "2026-10-07T22:51:17+07:00"
+    },
+    {
+      "version": "16817d9ae61ae9b2",
+      "name": "oc_config.py",
+      "locations": [
+        "~/whatisthis/oc_config.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 6967,
+      "modified": "2026-10-08T08:33:39+07:00"
+    },
+    {
+      "version": "1bd53d382867fc3e",
+      "name": "ytfix.py",
+      "locations": [
+        "~/ytfix.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 4694,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "203a2aed0970d1fc",
+      "name": "carcheck.py",
+      "locations": [
+        "~/carcheck.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 10565,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "2b2a3049fcdb3b59",
+      "name": "dagstore.py",
+      "locations": [
+        "~/whatisthis/dagstore.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 16757,
+      "modified": "2026-10-08T08:19:17+07:00"
+    },
+    {
+      "version": "2d9168bd05726255",
+      "name": "portal_proxy.py",
+      "locations": [
+        "~/portal_proxy.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "carfix",
+        "faders",
+        "joyfix",
+        "toolsfix",
+        "wtpanel",
+        "ytfix"
+      ],
+      "bytes": 19332,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "32e43c9aceaa593f",
+      "name": "winfiles.py",
+      "locations": [
+        "~/winfiles.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "airflowview",
+        "hosts"
+      ],
+      "bytes": 20671,
+      "modified": "2026-10-08T09:25:45+07:00"
+    },
+    {
+      "version": "35636bf8bc1ab3af",
+      "name": "agentcheck.py",
+      "locations": [
+        "~/agentcheck.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 14919,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "396c05412ec858ea",
+      "name": "whatisthis_web.py",
+      "locations": [
+        "~/whatisthis/whatisthis_web.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "airflowview",
+        "dagmap",
+        "faders",
+        "joybridge",
+        "joyfix",
+        "oc_config",
+        "sara_pages",
+        "winfiles",
+        "ytfix"
+      ],
+      "bytes": 118673,
+      "modified": "2026-10-08T08:33:46+07:00"
+    },
+    {
+      "version": "3dcc16d93f7ecbb9",
+      "name": "vm_mcp.py",
+      "locations": [
+        "~/vm_mcp.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "paramiko"
+      ],
+      "bytes": 31296,
+      "modified": "2026-10-07T15:52:14+07:00"
+    },
+    {
+      "version": "541796da5e185fa6",
+      "name": "wincheck.py",
+      "locations": [
+        "~/wincheck.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "smbclient"
+      ],
+      "bytes": 13278,
+      "modified": "2026-10-07T15:52:14+07:00"
+    },
+    {
+      "version": "54777664a4fababe",
+      "name": "faders.py",
+      "locations": [
+        "~/faders.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 8184,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "559ce03f3f535c20",
+      "name": "airflow_snap.py",
+      "locations": [
+        "~/whatisthis/airflow_snap.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "common"
+      ],
+      "bytes": 13653,
+      "modified": "2026-10-08T08:28:48+07:00"
+    },
+    {
+      "version": "5f009854d2e4fbbf",
+      "name": "discover.py",
+      "locations": [
+        "~/whatisthis/discover.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "smbclient"
+      ],
+      "bytes": 11353,
+      "modified": "2026-10-08T09:24:45+07:00"
+    },
+    {
+      "version": "61747b8ffa3b20d6",
+      "name": "dot_mcp.py",
+      "locations": [
+        "~/whatisthis/dot_mcp.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 7270,
+      "modified": "2026-10-07T15:52:14+07:00"
+    },
+    {
+      "version": "6811eab3cb464682",
+      "name": "dagcheck.py",
+      "locations": [
+        "~/dagcheck.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 13937,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "6ab7b65f328071a7",
+      "name": "carfix.py",
+      "locations": [
+        "~/carfix.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 6258,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "787bdf50dd1d705a",
+      "name": "dagcmd.py",
+      "locations": [
+        "~/dagcmd.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "winfiles"
+      ],
+      "bytes": 14031,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "80e23b5af54dd30d",
+      "name": "gate.py",
+      "locations": [
+        "~/gate.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 24190,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "8209d9f6786aac81",
+      "name": "origins.py",
+      "locations": [
+        "~/whatisthis/origins.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "hosts"
+      ],
+      "bytes": 15461,
+      "modified": "2026-10-08T09:02:29+07:00"
+    },
+    {
+      "version": "8240a8e183594a29",
+      "name": "airflow_local.py",
+      "locations": [
+        "~/airflow_local.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "hosts"
+      ],
+      "bytes": 9192,
+      "modified": "2026-10-08T09:25:45+07:00"
+    },
+    {
+      "version": "93ab22165c47a34c",
+      "name": "netscan.py",
+      "locations": [
+        "~/whatisthis/netscan.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 14224,
+      "modified": "2026-10-08T09:28:27+07:00"
+    },
+    {
+      "version": "9488761e23b57cee",
+      "name": "health.py",
+      "locations": [
+        "~/health.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "oc_config"
+      ],
+      "bytes": 40537,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "950c00a8c66ef8bd",
+      "name": "toolsfix.py",
+      "locations": [
+        "~/toolsfix.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 15903,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "9de3a56f83639240",
+      "name": "link.py",
+      "locations": [
+        "~/whatisthis/link.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "common"
+      ],
+      "bytes": 41754,
+      "modified": "2026-10-08T09:25:24+07:00"
+    },
+    {
+      "version": "9df8b3194158e2b9",
+      "name": "localsync.py",
+      "locations": [
+        "~/localsync.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "hosts",
+        "winfiles"
+      ],
+      "bytes": 31578,
+      "modified": "2026-10-08T09:25:45+07:00"
+    },
+    {
+      "version": "a54c1354b99f136d",
+      "name": "wtpanel.py",
+      "locations": [
+        "~/wtpanel.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 23320,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "a72f443a69e03c40",
+      "name": "joyfix.py",
+      "locations": [
+        "~/joyfix.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 5206,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "aa3e8e57e1ab7631",
+      "name": "hosts.py",
+      "locations": [
+        "~/whatisthis/hosts.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 10230,
+      "modified": "2026-10-08T09:07:11+07:00"
+    },
+    {
+      "version": "accb08c51902a235",
+      "name": "wt.py",
+      "locations": [
+        "~/whatisthis/wt.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "common"
+      ],
+      "bytes": 13286,
+      "modified": "2026-10-08T07:32:33+07:00"
+    },
+    {
+      "version": "ae2fbd737d424b94",
+      "name": "win_exec_mcp.py",
+      "locations": [
+        "~/win_exec_mcp.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "hosts"
+      ],
+      "bytes": 16786,
+      "modified": "2026-10-08T09:25:45+07:00"
+    },
+    {
+      "version": "b176bd62a7ba899e",
+      "name": "joybridge.py",
+      "locations": [
+        "~/whatisthis/joybridge.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "airflowview",
+        "hosts"
+      ],
+      "bytes": 29790,
+      "modified": "2026-10-08T09:25:36+07:00"
+    },
+    {
+      "version": "b19e6f7d4c61d185",
+      "name": "collect.py",
+      "locations": [
+        "~/whatisthis/collect.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "hosts"
+      ],
+      "bytes": 13874,
+      "modified": "2026-10-08T09:07:11+07:00"
+    },
+    {
+      "version": "b24fe02e2f2ebd2e",
+      "name": "whatisthis-staging-rowtally.py",
+      "locations": [
+        "~/whatisthis-staging-rowtally.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "smbclient"
+      ],
+      "bytes": 1569,
+      "modified": "2026-10-08T08:26:24+07:00"
+    },
+    {
+      "version": "b52f5f5c12e603b7",
+      "name": "dotfind.py",
+      "locations": [
+        "~/dotfind.py",
+        "~/whatisthis/dotfind.py"
+      ],
+      "copies": 2,
+      "imports": [],
+      "bytes": 7001,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "b9e80cf6ef142a04",
+      "name": "airflowact.py",
+      "locations": [
+        "~/airflowact.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 11746,
+      "modified": "2026-10-08T08:30:09+07:00"
+    },
+    {
+      "version": "c2370a8e8c3ca419",
+      "name": "win_mcp.py",
+      "locations": [
+        "~/win_mcp.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "smbclient",
+        "wincheck"
+      ],
+      "bytes": 24806,
+      "modified": "2026-10-08T02:08:35+07:00"
+    },
+    {
+      "version": "c36f447b2ff734b6",
+      "name": "airflowview.py",
+      "locations": [
+        "~/airflowview.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "hosts",
+        "sara_pages"
+      ],
+      "bytes": 49286,
+      "modified": "2026-10-08T09:25:45+07:00"
+    },
+    {
+      "version": "d481ec6d15523ee9",
+      "name": "ops_mcp.py",
+      "locations": [
+        "~/ops_mcp.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 23801,
+      "modified": "2026-10-07T15:52:14+07:00"
+    },
+    {
+      "version": "dc9b78c4b2df11a4",
+      "name": "win_code_mcp.py",
+      "locations": [
+        "~/win_code_mcp.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "hosts"
+      ],
+      "bytes": 33096,
+      "modified": "2026-10-08T09:25:45+07:00"
+    },
+    {
+      "version": "dca0aa838616f2fa",
+      "name": "sara_pages.py",
+      "locations": [
+        "~/whatisthis/sara_pages.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "hosts"
+      ],
+      "bytes": 10361,
+      "modified": "2026-10-08T09:02:29+07:00"
+    },
+    {
+      "version": "e6ed7cd3cf585364",
+      "name": "verify.py",
+      "locations": [
+        "~/whatisthis/verify.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "common",
+        "hosts"
+      ],
+      "bytes": 63151,
+      "modified": "2026-10-08T09:25:24+07:00"
+    },
+    {
+      "version": "f01bbd5ea80327ce",
+      "name": "common.py",
+      "locations": [
+        "~/whatisthis/common.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "hosts"
+      ],
+      "bytes": 18040,
+      "modified": "2026-10-08T09:16:39+07:00"
+    },
+    {
+      "version": "f734a290c8fad1b5",
+      "name": "versions.py",
+      "locations": [
+        "~/whatisthis/versions.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 12597,
+      "modified": "2026-10-08T09:32:09+07:00"
+    },
+    {
+      "version": "fa6986815113d890",
+      "name": "flow.py",
+      "locations": [
+        "~/whatisthis/flow.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 32008,
+      "modified": "2026-10-08T08:29:00+07:00"
+    },
+    {
+      "version": "faf48c47aa76d28d",
+      "name": "workfind_mcp.py",
+      "locations": [
+        "~/workfind_mcp.py"
+      ],
+      "copies": 1,
+      "imports": [
+        "smbclient",
+        "wincheck"
+      ],
+      "bytes": 24138,
+      "modified": "2026-10-08T02:09:15+07:00"
+    },
+    {
+      "version": "fcda19bec56bdd5b",
+      "name": "dagrun.py",
+      "locations": [
+        "~/whatisthis/dagrun.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 11930,
+      "modified": "2026-10-08T07:35:48+07:00"
+    },
+    {
+      "version": "fe5fb9b79b3b31e1",
+      "name": "web.py",
+      "locations": [
+        "~/whatisthis/web.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 22975,
+      "modified": "2026-10-08T08:56:50+07:00"
+    },
+    {
+      "version": "fef92412a8a7ffbe",
+      "name": "dag_mcp.py",
+      "locations": [
+        "~/whatisthis/dag_mcp.py"
+      ],
+      "copies": 1,
+      "imports": [],
+      "bytes": 18938,
+      "modified": "2026-10-08T08:19:27+07:00"
+    }
+  ],
+  "runtime": [
+    {
+      "name": "python",
+      "version": "Python 3.14.4",
+      "command": "python3"
+    },
+    {
+      "name": "node",
+      "version": "v22.22.1",
+      "command": "node"
+    },
+    {
+      "name": "opencode",
+      "version": "1.18.35",
+      "command": "opencode"
+    },
+    {
+      "name": "smbclient",
+      "version": "installed",
+      "command": "/home/ubuntu/.venvs/smb/bin/python"
+    }
+  ],
+  "edges": [
+    {
+      "src": "~/dagmap.py",
+      "dst": "~/airflowview.py"
+    },
+    {
+      "src": "~/dagmap.py",
+      "dst": "~/winfiles.py"
+    },
+    {
+      "src": "~/portal_proxy.py",
+      "dst": "~/carfix.py"
+    },
+    {
+      "src": "~/portal_proxy.py",
+      "dst": "~/faders.py"
+    },
+    {
+      "src": "~/portal_proxy.py",
+      "dst": "~/joyfix.py"
+    },
+    {
+      "src": "~/portal_proxy.py",
+      "dst": "~/toolsfix.py"
+    },
+    {
+      "src": "~/portal_proxy.py",
+      "dst": "~/wtpanel.py"
+    },
+    {
+      "src": "~/portal_proxy.py",
+      "dst": "~/ytfix.py"
+    },
+    {
+      "src": "~/winfiles.py",
+      "dst": "~/airflowview.py"
+    },
+    {
+      "src": "~/winfiles.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/whatisthis/whatisthis_web.py",
+      "dst": "~/airflowview.py"
+    },
+    {
+      "src": "~/whatisthis/whatisthis_web.py",
+      "dst": "~/dagmap.py"
+    },
+    {
+      "src": "~/whatisthis/whatisthis_web.py",
+      "dst": "~/faders.py"
+    },
+    {
+      "src": "~/whatisthis/whatisthis_web.py",
+      "dst": "~/whatisthis/joybridge.py"
+    },
+    {
+      "src": "~/whatisthis/whatisthis_web.py",
+      "dst": "~/joyfix.py"
+    },
+    {
+      "src": "~/whatisthis/whatisthis_web.py",
+      "dst": "~/whatisthis/oc_config.py"
+    },
+    {
+      "src": "~/whatisthis/whatisthis_web.py",
+      "dst": "~/whatisthis/sara_pages.py"
+    },
+    {
+      "src": "~/whatisthis/whatisthis_web.py",
+      "dst": "~/winfiles.py"
+    },
+    {
+      "src": "~/whatisthis/whatisthis_web.py",
+      "dst": "~/ytfix.py"
+    },
+    {
+      "src": "~/whatisthis/airflow_snap.py",
+      "dst": "~/whatisthis/common.py"
+    },
+    {
+      "src": "~/dagcmd.py",
+      "dst": "~/winfiles.py"
+    },
+    {
+      "src": "~/whatisthis/origins.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/airflow_local.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/health.py",
+      "dst": "~/whatisthis/oc_config.py"
+    },
+    {
+      "src": "~/whatisthis/link.py",
+      "dst": "~/whatisthis/common.py"
+    },
+    {
+      "src": "~/localsync.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/localsync.py",
+      "dst": "~/winfiles.py"
+    },
+    {
+      "src": "~/whatisthis/wt.py",
+      "dst": "~/whatisthis/common.py"
+    },
+    {
+      "src": "~/win_exec_mcp.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/whatisthis/joybridge.py",
+      "dst": "~/airflowview.py"
+    },
+    {
+      "src": "~/whatisthis/joybridge.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/whatisthis/collect.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/win_mcp.py",
+      "dst": "~/wincheck.py"
+    },
+    {
+      "src": "~/airflowview.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/airflowview.py",
+      "dst": "~/whatisthis/sara_pages.py"
+    },
+    {
+      "src": "~/win_code_mcp.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/whatisthis/sara_pages.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/whatisthis/verify.py",
+      "dst": "~/whatisthis/common.py"
+    },
+    {
+      "src": "~/whatisthis/verify.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/whatisthis/common.py",
+      "dst": "~/whatisthis/hosts.py"
+    },
+    {
+      "src": "~/workfind_mcp.py",
+      "dst": "~/wincheck.py"
+    }
+  ],
+  "counts": {
+    "locations": 54,
+    "distinct_versions": 53,
+    "duplicated": 1,
+    "edges": 41
+  },
+  "changed_since_last": [
+    {
+      "name": "versions.py",
+      "kind": "changed",
+      "was": "78b05a7387985016",
+      "now": "f734a290c8fad1b5"
+    }
+  ]
+}

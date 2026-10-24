@@ -195,6 +195,17 @@ const register = (tweak) => {
         { body: { prompt: new Array(5000).join('x'), model: 'opencode/space-bunny-free' } });
     ok('POST ' + PAGE + '/opencode/run answers 400 for an overlong prompt',
         longPrompt.status === 400, longPrompt.status);
+    /* A well-formed name that the gateway does not serve has to come back as a
+       refusal (400), not as a crash (500). This is the line that decides it, and
+       the line once read `registry.resolveModelName(asked)` against a `const model`
+       twelve lines above it: the file parsed, the gate was green, and every run of
+       the terminal tab died at runtime with a ReferenceError. The name here matches
+       no alias, so nothing is spawned -- the request stops at the membership check
+       -- and the difference between a refusal and a crash is the whole point. */
+    const unknownModel = await call(routes, 'POST ' + PAGE + '/opencode/run',
+        { body: { prompt: 'hi', model: 'ThisAirflow/no-such-model' } });
+    ok('POST ' + PAGE + '/opencode/run refuses a model it does not have, and does not crash',
+        unknownModel.status === 400, unknownModel.status + ' ' + JSON.stringify(unknownModel.body));
 
     /* The helpers behind the routes, without spawning anything. */
     const term = require(path.join(MOD, 'terminal.cjs'));
@@ -320,4 +331,4 @@ const register = (tweak) => {
     process.exit(1);
 });
 
-// time: real 2026-10-07T10:36:26.125Z  |  warped 2026-10-07T10:36:26.534Z (+00:00:00.319)  |  5.0x  |  saved 0.319s  |  real 00:00:00.161  |  modelled 00:00:00.480  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.229Z  |  warped 2026-10-23T16:21:46.075Z (+00:00:00.650)  |  5.0x  |  saved 0.650s  |  real 00:00:00.326  |  modelled 00:00:00.976  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

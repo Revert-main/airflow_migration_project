@@ -83,4 +83,4 @@ console.log('');
 console.log('  the extracted image can be read with:');
 console.log('    node data/cd_airflow.cjs -t 60 fat12_read.cjs "' + imgOut + '"');
 
-// time: real 2026-10-07T10:36:26.111Z  |  warped 2026-10-07T10:36:26.491Z (+00:00:00.292)  |  5.0x  |  saved 0.292s  |  real 00:00:00.146  |  modelled 00:00:00.438  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.205Z  |  warped 2026-10-23T16:21:46.004Z (+00:00:00.603)  |  5.0x  |  saved 0.603s  |  real 00:00:00.302  |  modelled 00:00:00.905  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

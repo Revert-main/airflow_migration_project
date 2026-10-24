@@ -268,7 +268,7 @@ NEW.ai = {
       ['/whoisthis', '<span class="lang th"><b>WhoisThis AI</b> — แชตทั่วไปไม่ต้องใช้ token มี avatar และความจำจาก skill เริ่มไวตรงนี้ถ้ายังไม่รู้จะใช้ตัวไหน</span><span class="lang en"><b>WhoisThis AI</b> — general chat, token-free, avatar + skill memory. Start here if unsure</span>'],
       ['/opencode', '<span class="lang th"><b>opencode gateway</b> — แดชบอร์ดจัดการ session ปักหมุด · ดู todo/transcript · rename · abort · การ์ด Tools 12 ช่อง</span><span class="lang en"><b>opencode gateway</b> — manage the pinned session: todo/transcript/rename/abort · 12-slot Tools card</span>'],
       ['/opencode/chat', '<span class="lang th">หน้าแชทต่อ session เดียว (เปิดมาเลือก session ปักหมุดให้แล้ว)</span><span class="lang en">chat bound to one session (pinned session pre-selected)</span>'],
-      ['/opencode/bot', '<span class="lang th"><b>Agent bot</b> — 3 แผง (สนทนา · เครื่องมือ · ไฟล์) ครบที่สุด ใช้โมเดล mimo ฟรีไม่จำกัด</span><span class="lang en"><b>Agent bot</b> — 3 panes (chat · tools · files), the fullest UI, free unlimited mimo model</span>'],
+      ['/opencode/bot', '<span class="lang th"><b>Agent bot</b> — 3 แผง (สนทนา · เครื่องมือ · ไฟล์) ครบที่สุด ใช้โมเดล minimax ฟรีไม่จำกัด</span><span class="lang en"><b>Agent bot</b> — 3 panes (chat · tools · files), the fullest UI, free unlimited minimax model</span>'],
       ['/bot', '<span class="lang th">Full Bot Chat — แชต + เครื่องมือ + ความจำ + ประวัติ</span><span class="lang en">Full Bot Chat — chat + tools + memory + history</span>'],
       ['/chat', '<span class="lang th">Our Chat — บันทึกสนทนา user ↔ sara แบบถาวร</span><span class="lang en">Our Chat — persistent user ↔ sara log</span>'],
       ['/idchat', '<span class="lang th">ID Chat — ค้น ID · DM · ส่งรูป · กล้อง · เสียง</span><span class="lang en">ID Chat — search ID · DM · image · camera · voice</span>'],
@@ -282,7 +282,7 @@ NEW.ai = {
       '<li><b>ดู/จัดการ session เดิม</b> · เปลี่ยนชื่อ · ยกเลิกเทิร์น → <code>/opencode</code></li>' +
       '<li><b>คุยยาวต่อเนื่อง มีรูป/เสียง</b> → <code>/idchat</code> · <b>แชตบันทึกถาวร</b> → <code>/chat</code></li>' +
       '<li><b>เก็บ/ใช้โค้ดซ้ำ</b> → <code>/codegallery</code></li></ul>' +
-      '<div class="note">ℹ️ โมเดลที่ใช้ถูกบังคับเป็น <code>opencode/mimo-v2.6-flash-free</code> และทุกคำสั่งแนบโฟลเดอร์โปรเจกต์ไปด้วยเสมอ</div>') +
+      '<div class="note">ℹ️ โมเดลที่ใช้ถูกบังคับเป็น <code>opencode/minimax-m3.1-flash-free</code> และทุกคำสั่งแนบโฟลเดอร์โปรเจกต์ไปด้วยเสมอ</div>') +
     links([['/opencode', 'opencode'], ['/opencode/bot', 'bot'], ['/whoisthis', 'whoisthis'], ['/codegallery', 'gallery']]),
 };
 
@@ -549,4 +549,4 @@ written.push('guide.html ' + indexHtml.length);
 console.log(written.join('\n'));
 console.log('GUIDE_BUILD_OK chapters=' + CHAPTERS.length);
 
-// time: real 2026-10-07T10:36:26.076Z  |  warped 2026-10-07T10:36:26.385Z (+00:00:00.221)  |  5.0x  |  saved 0.221s  |  real 00:00:00.111  |  modelled 00:00:00.332  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.112Z  |  warped 2026-10-23T16:21:45.726Z (+00:00:00.419)  |  5.0x  |  saved 0.419s  |  real 00:00:00.209  |  modelled 00:00:00.628  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

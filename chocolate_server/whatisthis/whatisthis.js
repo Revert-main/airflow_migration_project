@@ -30,6 +30,10 @@ var state = {
            preference; kept here so the picker can show the current value without a
            round-trip, and so a failed save can roll back to what is really on disk. */
         chatModel: '',
+        /* The model's own names -- the long name, the set, the aliases -- and the list
+           they belong to. They are not ids, so they are kept apart from the id list. */
+        modelNames: {},
+        termModels: [], termDefault: '', termUsable: [],
     /* Attachments for this conversation only. The session id is generated here, in the
        page, and is not a login of any kind: it names a scratch directory on this machine
        that is deleted when the service restarts or after two idle hours, and it is
@@ -305,15 +309,7 @@ var state = {
            payload still lists Ollama/LM Studio because the health screen is about what
            is running on the box, but nothing answers from them any more, so naming one
            here told the reader something false. */
-        var pref = state.registry && state.registry.preference;
-        var modelName = pref && pref.effective;
-        if (modelName) {
-            $('c-model').textContent = 'model: ' + modelName.slice(0, 46);
-            $('c-model').className = 'chip good';
-        } else {
-            $('c-model').textContent = 'model: ไม่มี (ตอบจากดัชนี)';
-            $('c-model').className = 'chip warn';
-        }
+        paintModelChip();
         $('c-time').textContent = 'indexed ' + new Date(s.builtAt || Date.now()).toLocaleString();
         $('c-time').className = 'chip';
 
@@ -398,7 +394,27 @@ var state = {
     /* The registry: everything the assistant knows about the machine, by id. Rendered as
        counts plus whatever is actually wrong, rather than as a list of 35 skill names
        nobody scrolls to. */
+    /* The chip that names the model is painted from the registry, and the registry is a
+       separate request from the health one. Painting the chip inside the health handler
+       alone made it a race: health is the fast answer and registry the slow one, so on a
+       cold page the header said "model: ไม่มี (ตอบจากดัชนี)" — a claim that the assistant
+       has no model — while the assistant was answering with one, and nothing repainted it
+       afterwards. Both handlers call this, so whichever answer lands last wins and the
+       chip always matches the registry it was painted from. */
+    function paintModelChip() {
+        var pref = state.registry && state.registry.preference;
+        var modelName = pref && pref.effective;
+        if (modelName) {
+            $('c-model').textContent = 'model: ' + modelName.slice(0, 46);
+            $('c-model').className = 'chip good';
+        } else {
+            $('c-model').textContent = 'model: ไม่มี (ตอบจากดัชนี)';
+            $('c-model').className = 'chip warn';
+        }
+    }
+
     function paintRegistry(reg) {
+        paintModelChip();
         if (!reg || !reg.ok === false && !reg.counts) {
             $('registry').innerHTML = '<div class="chip warn">registry: ไม่ทราบ</div>';
             return;
@@ -422,13 +438,28 @@ var state = {
 
         /* Model picker over the opencode list. "อัตโนมัติ" means: use whatever the
            opencode server would use, which is the same default the terminal tab gets,
-           so the two tabs cannot answer with different models. */
+           so the two tabs cannot answer with different models.
+           The project's own names come first: the long name, the set and the aliases.
+           They are not ids, so a picker with only the ids cannot offer them -- and a
+           stored alias was invisible here, which made a working setting look unset. */
         var pref = (reg.preference && reg.preference.modelId) || '';
+        var sets = reg.modelSets || {};
+        var setAliases = {};
+        for (var sn in sets) {
+            if (!Object.prototype.hasOwnProperty.call(sets, sn)) continue;
+            var al = sets[sn].aliases || {};
+            for (var an in al) {
+                if (Object.prototype.hasOwnProperty.call(al, an)) setAliases[an] = al[an];
+            }
+        }
+        var g = modelNameGroups({ longs: reg.longNames || [], sets: Object.keys(sets), aliases: setAliases });
         html += '<select id="model-pref" class="mini">' +
             '<option value="">อัตโนมัติ (ตามที่ opencode เลือก)</option>' +
+            nameGroup('ชื่อยาวของโปรเจกต์', g.longs, pref) +
+            nameGroup('ชุดโมเดลของโปรเจกต์', g.sets, pref) +
+            nameGroup('ชื่อเต็มของโปรเจกต์', g.aliases, pref) +
             (reg.models || []).map(function (m) {
-                return '<option value="' + esc(m.id) + '"' + (m.id === pref ? ' selected' : '') + '>' +
-                    esc(m.id) + '</option>';
+                return nameOption(m.id, pref);
             }).join('') + '</select>';
 
         if (reg.preference) {
@@ -476,9 +507,14 @@ var state = {
         var sel = $('model-pref');
         if (sel) sel.addEventListener('change', function () {
             var want = sel.value;
+            var prev = state.chatModel;
             /* Disabled while saving so a second change cannot race the first and
                leave the panel showing one model while another is on disk. */
             sel.disabled = true;
+            /* The composer's picker mirrors this setting, so it is updated here too.
+               Otherwise the panel would say one model and the composer another, which
+               is the drift this setting was supposed to end. */
+            state.chatModel = want;
             fetch(API + '/registry/preference', {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
@@ -486,7 +522,7 @@ var state = {
                 body: JSON.stringify({ modelId: want })
             }).then(function (r) { return r.json(); })
               .then(function (j) {
-                  if (!j || !j.ok) { sel.value = pref; return; }
+                  if (!j || !j.ok) { sel.value = pref; state.chatModel = prev; return; }
                   /* Re-read the registry rather than trusting the POST response. The
                      POST only says "written to disk"; it does not say which model will
                      actually answer, and that depends on the preference still being in
@@ -496,9 +532,13 @@ var state = {
                   return loadRegistry().then(function () {
                       loadHealth();
                       wtNoteModel(null);
+                      /* The composer's picker shows the saved name, so it is repainted
+                         from the registry that was just read -- the same source of truth
+                         the panel is showing. */
+                      paintChatModels(state.termModels || [], state.termDefault || '', state.termUsable || []);
                   });
               })
-              .catch(function (e) { console.error(e); sel.value = pref; })
+              .catch(function (e) { console.error(e); sel.value = pref; state.chatModel = prev; })
               .finally(function () { sel.disabled = false; });
         });
     }
@@ -554,9 +594,18 @@ var state = {
             '<div class="meta"><span class="who">Bot-Joy</span>' +
             '<span class="chip" data-stage>กำลังค้นหาในดัชนี…</span></div>' +
             '<div class="body"><div class="thinking"><i></i><i></i><i></i> อ่านไฟล์ที่เกี่ยวข้อง</div></div>' +
+            '<details class="activity" open><summary>กำลังทำอะไรอยู่…</summary><ul data-activity></ul></details>' +
             '</div>');
         var stage = node.querySelector('[data-stage]');
         var body = node.querySelector('.body');
+        var activity = node.querySelector('[data-activity]');
+        var logStep = function (msg) {
+            if (!activity) return;
+            var li = document.createElement('li');
+            li.textContent = (new Date().toLocaleTimeString('th-TH')) + ' · ' + msg;
+            activity.appendChild(li);
+            activity.scrollTop = activity.scrollHeight;
+        };
 
         var t0 = Date.now();
         var streaming = false;
@@ -704,7 +753,9 @@ var state = {
                     /* Sub-second, and it turns the wait from a mystery into a fact. */
                     stage.textContent = 'เจอแล้ว! พบ ' + data.hits.length + ' ไฟล์ · กำลังอ่าน…';
                     stage.className = 'chip';
+                    logStep('พบ ' + data.hits.length + ' ไฟล์ที่เกี่ยวข้อง' + (data.memory ? ' + ความจำ ' + data.memory + ' รายการ' : ''));
                 } else if (ev === 'delta' && data.text) {
+                    if (!seenText) logStep('โมเดลเริ่มเขียนคำตอบ');
                     seenText = true;
                     seenAnswer = true;
                     streaming = true;
@@ -716,9 +767,11 @@ var state = {
                        it has been thinking. It is more honest than a local counter and it
                        is the difference between "slow" and "stuck". */
                     if (!seenText) { staging = true; stage.textContent = data.text; }
+                    logStep(data.text);
                 } else if (ev === 'done') {
                     seenAnswer = true;
                     clearInterval(tick);
+                    logStep('เสร็จสิ้น — ' + (data && data.from ? data.from : 'done'));
                     /* Which model answered, shown under the composer. brain.ask falls back
                        to a local Ollama/LM Studio model when the chosen opencode model
                        cannot serve the question, and that substitution was invisible. */
@@ -877,8 +930,40 @@ var state = {
     /* ---------------- mode terminal ---------------- */
 
     /* The model list comes from the machine, not from this file: a model installed
-       tomorrow appears without a code change. space-bunny-free is preselected when
-       present, because it is the reason this tab exists — but any listed model runs. */
+       tomorrow appears without a code change. The preselected model is the one the
+       server names, because a name written here is a name that goes stale: this
+       file asked for space-bunny-free for months after it was retired from the
+       catalogue, and the picker then silently showed something else instead. */
+    /* The project's own names for its models: the long name, the set, and the
+       project-scoped aliases. They arrive with the model list and are kept here,
+       because they are not model ids -- the page cannot invent them either, since a
+       name the server does not resolve answers with "no such model". */
+    function modelNameGroups(names) {
+        names = names || {};
+        var aliases = [];
+        var map = names.aliases || {};
+        for (var k in map) {
+            if (Object.prototype.hasOwnProperty.call(map, k) && aliases.indexOf(k) === -1) aliases.push(k);
+        }
+        var sets = (names.sets || []).map(function (s) {
+            return (s && s.name) ? s.name : s;
+        });
+        return { longs: names.longs || [], sets: sets, aliases: aliases };
+    }
+
+    /* One option row per name, with the selected one marked. Shared by the three
+       pickers so they cannot disagree about what a name looks like. */
+    function nameOption(v, want, label) {
+        return '<option value="' + esc(v) + '"' + (v === want ? ' selected' : '') + '>' +
+            esc(label || v) + '</option>';
+    }
+    function nameGroup(label, items, want, labeller) {
+        if (!items.length) return '';
+        return '<optgroup label="' + esc(label) + '">' +
+            items.map(function (i) { return nameOption(i, want, labeller ? labeller(i) : i); }).join('') +
+            '</optgroup>';
+    }
+
     function loadTermModels() {
         var sel = $('term-model');
         var chat = $('chat-model');
@@ -886,14 +971,31 @@ var state = {
             .then(function (r) { return r.json(); })
             .then(function (j) {
                 var models = (j && j.models) || [];
-                var want = 'opencode/space-bunny-free';
-                if (sel) sel.innerHTML = models.length
-                    ? models.map(function (m) {
-                        return '<option value="' + esc(m) + '"' +
-                            (m === want ? ' selected' : '') + '>' + esc(m) + '</option>';
-                    }).join('')
+                var usable = (j && j.usable) || [];
+                var want = (j && j.default) || usable[0] || '';
+                /* The project's names travel with the ids, because the long name -- the
+                   one that survives a change of default -- is not an id and a picker that
+                   only knows the ids cannot offer it. */
+                state.modelNames = {
+                    longs: (j && j.longNames) || [],
+                    sets: (j && j.sets) || [],
+                    aliases: (j && j.aliases) || {}
+                };
+                /* Kept so the picker can be repainted from the registry without asking
+                   the model list again. */
+                state.termModels = models;
+                state.termDefault = want;
+                state.termUsable = usable;
+                state.termContextFloor = (j && j.contextFloor) || 0;
+                state.termDroppedByContext = (j && j.droppedByContext) || [];
+                var g = modelNameGroups(state.modelNames);
+                if (sel) sel.innerHTML = (models.length || g.longs.length || g.aliases.length)
+                    ? nameGroup('ชื่อยาวของโปรเจกต์', g.longs, want) +
+                      nameGroup('ชุดโมเดลของโปรเจกต์', g.sets, want) +
+                      nameGroup('ชื่อเต็มของโปรเจกต์', g.aliases, want) +
+                      models.map(function (m) { return nameOption(m, want); }).join('')
                     : '<option value="">ไม่มีโมเดลเลยค่ะ</option>';
-                paintChatModels(models, want);
+                paintChatModels(models, want, usable);
                 if (window.wtTabCounts) {
                     window.wtTabCounts('terminal', models.length ? models.length + ' โมเดล' : '—');
                 }
@@ -910,10 +1012,11 @@ var state = {
        writes the registry preference rather than a local variable, so the chat, the
        terminal tab and the registry panel are always looking at one setting instead of
        three that can drift apart.
-       Free models are listed before the rest: 121 of the 129 listed need an API key
-       this machine does not have, so putting them first would be a list of things
-       that cannot be chosen. */
-    function paintChatModels(models, current) {
+       Models that can actually answer are listed before the rest. Which ones those are
+       is the server's answer, not a guess from the name: the old guess put every
+       `opencode/*` model in the "works now" group, and the ones among them that need
+       an API key this machine does not have answered with an error instead. */
+    function paintChatModels(models, current, usable) {
         var sel = $('chat-model');
         if (!sel) return;
         if (!sel.dataset.wired) {
@@ -924,25 +1027,45 @@ var state = {
                 setChatModel(want).finally(function () { sel.disabled = false; });
             });
         }
-        if (!models.length) {
+        var g = modelNameGroups(state.modelNames);
+        if (!models.length && !g.longs.length && !g.sets.length && !g.aliases.length) {
             sel.innerHTML = '<option value="">ไม่มีโมเดลค่ะ</option>';
             sel.disabled = true;
             return;
         }
         sel.disabled = false;
-        var free = [], keyed = [];
+        var free = [], keyed = [], small = [];
+        var dropped = state.termDroppedByContext || [];
         models.forEach(function (m) {
-            (/-free$/.test(m) || /^opencode\//.test(m) ? free : keyed).push(m);
+            /* Three buckets, not two, and each one is actually filled. A conditional
+               expression used as a statement evaluates and discards — the old line never
+               pushed, so ใช้ได้เลย and ต้องใช้คีย์ API were always empty and only the project
+               names ever showed. A model the context floor dropped is neither usable (its
+               window is too small for whole-file reading) nor keyed (it needs no API key);
+               it gets its own group so the reader sees the real reason it was not offered. */
+            var bucket;
+            if (usable && usable.length) {
+                if (usable.indexOf(m) !== -1) bucket = free;
+                else if (dropped.indexOf(m) !== -1) bucket = small;
+                else bucket = keyed;
+            } else {
+                bucket = (/-free$/.test(m) || /^opencode\//.test(m)) ? free : keyed;
+            }
+            bucket.push(m);
         });
-        var want = current || (state.chatModel || '') || 'opencode/space-bunny-free';
-        var opt = function (m) {
-            return '<option value="' + esc(m) + '"' + (m === want ? ' selected' : '') + '>' + esc(m) + '</option>';
-        };
+        /* The saved preference wins over the server's default. The default is the set's
+           default -- the model the project uses now -- while the saved preference is the
+           name the person actually chose, which may be an alias or the long name, and
+           either way it is the thing that is on disk. */
+        var want = state.chatModel || current || (free[0] || '');
+        var floorNote = state.termContextFloor ? ' (>=' + state.termContextFloor + 'tok)' : '';
         sel.innerHTML = '<option value=""' + (want ? '' : ' selected') + '>อัตโนมัติ</option>' +
-            (free.length ? '<optgroup label="ใช้ได้เลย (' + free.length + ')">' +
-                free.map(opt).join('') + '</optgroup>' : '') +
-            (keyed.length ? '<optgroup label="ต้องใช้คีย์ API (' + keyed.length + ')">' +
-                keyed.map(opt).join('') + '</optgroup>' : '');
+            nameGroup('ชื่อยาวของโปรเจกต์ (' + g.longs.length + ')', g.longs, want) +
+            nameGroup('ชุดโมเดลของโปรเจกต์ (' + g.sets.length + ')', g.sets, want) +
+            nameGroup('ชื่อเต็มของโปรเจกต์ (' + g.aliases.length + ')', g.aliases, want) +
+            nameGroup('ใช้ได้เลย (' + free.length + ')', free, want) +
+            nameGroup('context น้อยเกินไป' + floorNote + ' (' + small.length + ')', small, want) +
+            nameGroup('ต้องใช้คีย์ API (' + keyed.length + ')', keyed, want);
     }
 
     /* Saving from the composer writes the same registry preference the registry tab
@@ -1394,4 +1517,4 @@ var state = {
     setTimeout(loadRegistry, 1200);
 })();
 
-// time: real 2026-10-07T10:36:26.065Z  |  warped 2026-10-07T10:36:26.352Z (+00:00:00.199)  |  5.0x  |  saved 0.199s  |  real 00:00:00.100  |  modelled 00:00:00.299  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.077Z  |  warped 2026-10-23T16:21:45.619Z (+00:00:00.346)  |  5.0x  |  saved 0.346s  |  real 00:00:00.174  |  modelled 00:00:00.520  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

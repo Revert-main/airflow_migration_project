@@ -82,12 +82,24 @@ async function askOpencode(modelId, o) {
         id = (served && served[0]) || cli[0] || '';
         if (!id) return { ok: false, error: 'opencode ไม่มีโมเดลให้เลือก', tried: ['opencode: empty model list'] };
     }
-    /* Checked before the run, because a typo should say so instead of burning an agent
-       loop. Only when the list is actually known: an unreachable gateway is not evidence
-       that a model is missing, and the run below is the real test. */
-    if (served && served.indexOf(id) === -1) {
-        return { ok: false, error: 'opencode ไม่มีโมเดลนี้แล้ว: ' + id, tried: ['opencode: unknown model'] };
-    }
+    /* The catalogue is a hint, not a verdict.
+     *
+     * It was a verdict, and it was wrong: the gateway's list is what the gateway
+     * can serve *right now*, and a free-tier model that is out of quota for a minute
+     * is simply not in it. In one DAG run, `brief` and `plan` answered and
+     * `storyboard` and `graph` were refused in the same second with "opencode does
+     * not have this model" -- for the model that had answered two minutes earlier.
+     * The quota belongs to the gateway and it moves under you.
+     *
+     * So the catalogue still chooses the model when no preference is given (that is
+     * where it matters), and it is still reported when a call fails, but it no
+     * longer refuses one. The gateway's own answer is the authority: a model id it
+     * does not know is refused in about a second, with the reason.
+     */
+    const catalogueNote = (served && served.length && !servedHas(served, id))
+        ? ' (the gateway listed ' + served.length + ' models and not this one: ' +
+          served.slice(0, 5).join(', ') + ')'
+        : '';
 
     /* opencode run takes one prompt string, not a messages array, so the system
        prompt and any excerpts have to be flattened into it. That is a real
@@ -141,7 +153,16 @@ async function askOpencode(modelId, o) {
      * one reply. */
     const budget = Number(o.totalMs) > 0 ? Number(o.totalMs) : DEFAULT_ASK_MS;
     const streamed = await gwAsk(prompt, id, o, budget);
-    if (streamed.ok) return { ok: true, text: streamed.text, backend: 'opencode', model: id, via: 'gateway' };
+    if (streamed.ok) {
+        /* The model the gateway's own record says answered, which is not always the
+           model that was asked for. Reporting the requested one would make the
+           studio's stage files say something the server does not agree with. */
+        return {
+            ok: true, text: streamed.text, backend: 'opencode',
+            model: streamed.model || id, askedModel: streamed.askedModel || id,
+            via: 'gateway'
+        };
+    }
     if (String(streamed.partial || '').trim()) {
         return {
             ok: false, partial: String(streamed.partial).trim(), error: streamed.error,
@@ -149,7 +170,7 @@ async function askOpencode(modelId, o) {
         };
     }
     if (!streamed.retryable) {
-        return { ok: false, error: streamed.error || 'opencode ไม่ได้ตอบ', tried: ['opencode gateway: ' + (streamed.error || 'failed')] };
+        return { ok: false, error: (streamed.error || 'opencode ไม่ได้ตอบ') + catalogueNote, tried: ['opencode gateway: ' + (streamed.error || 'failed')] };
     }
 
     const r = await t.runOpencode(bin, prompt, id);
@@ -163,10 +184,27 @@ async function askOpencode(modelId, o) {
 
 /* The opencode the portal already runs, reached directly instead of through its own
  * proxy. Talking to itself over HTTP would work and would be silly. */
-const GW = { host: '127.0.0.1', port: 4096 };
+const GW = { host: '127.0.0.1', port: 28894 };
+
+/* A path that means the same tree to the gateway.
+   The gateway is a Windows process, and it resolves a session's location against its
+   own root. A WSL path means nothing to it: given /mnt/c/Users/User/airflow_migration_project
+   it created a *second* project with a "../../../mnt/c/..." subpath -- a tree that does
+   not exist -- so the model would answer about files that are not there while every
+   answer looked completely normal. Measured from WSL, 2026-10-22. */
+function gwLocalPath(p) {
+    const s = String(p || '');
+    const m = /^\/mnt\/([a-z])\/(.*)$/i.exec(s);
+    if (!m) return s;
+    const rest = m[2].split('/').filter(Boolean).join('/');
+    return m[1].toUpperCase() + ':/' + rest;
+}
+const GW_DIR_RAW = (() => {
+    try { return gwLocalPath(require('path').join(__dirname, '..', '..')); } catch (e) { return ''; }
+})();
 const GW_DIR = (() => {
     try {
-        return encodeURIComponent(require('path').join(__dirname, '..', '..').replace(/\\/g, '/'));
+        return encodeURIComponent(GW_DIR_RAW.replace(/\\/g, '/'));
     } catch (e) { return ''; }
 })();
 
@@ -177,12 +215,68 @@ function gwPath(p) {
     return GW_DIR ? p + (p.indexOf('?') < 0 ? '?' : '&') + 'directory=' + GW_DIR : p;
 }
 
+/* ---- the password ------------------------------------------------------------
+   opencode v2 puts Basic auth in front of the whole API and answers 401 without it
+   (measured 2026-10-18 on 2.0.32, and again on 2.1.2 on this box). The password is
+   not something this file gets to keep: it is read from the file that the guard
+   which starts the gateway writes, and from the environment when one is set, because
+   a gateway started with OPENCODE_SERVER_PASSWORD is the one that is actually
+   running.
+
+   Several files are listed because the gateway is reachable through more than one
+   route -- the Windows gateway on :4096, the WSL relay on :4197, and the installed
+   service on its own port -- and each of them was given the same password by
+   different people at different times. The first one that answers is the one that
+   is the gateway; the others are tried on a 401 rather than guessed at. */
+const GW_PW_FILES = [
+    'C:\\ProgramData\\whatisthis\\opencode-gateway.pw',
+    '/mnt/c/ProgramData/whatisthis/opencode-gateway.pw',
+    '/etc/whatisthis/opencode-gateway.pw'
+];
+let gwPwList = null;
+let gwPwIndex = 0;
+function gwPasswords() {
+    if (gwPwList) return gwPwList;
+    const out = [];
+    const take = (v) => {
+        const s = v ? String(v).trim() : '';
+        if (s && out.indexOf(s) < 0) out.push(s);
+    };
+    take(process.env.OPENCODE_SERVER_PASSWORD);
+    const files = GW_PW_FILES.slice();
+    try {
+        const home = require('os').homedir();
+        files.push(require('path').join(home, '.config', 'whatisthis', 'opencode-gateway.pw'));
+        files.push(require('path').join(home, '.local', 'state', 'opencode', 'service.json'));
+    } catch (e) { /* no home directory: the listed paths still apply */ }
+    for (const f of files) {
+        try {
+            const raw = require('fs').readFileSync(f, 'utf8');
+            if (/\.json$/i.test(f)) take((JSON.parse(raw) || {}).password);
+            else take(raw);
+        } catch (e) { /* not this one */ }
+    }
+    gwPwList = out;
+    return gwPwList;
+}
+function gwAuthAt(i) {
+    const pws = gwPasswords();
+    if (!pws.length) return null;
+    return 'Basic ' + Buffer.from('opencode:' + pws[((i % pws.length) + pws.length) % pws.length]).toString('base64');
+}
+
 /* One request to the gateway. Not `requestJson`: that helper picks GET or POST from
- * whether it was given a body, and cleaning up the throwaway session needs a DELETE. */
-function gw(method, p, body, timeoutMs) {
+ * whether it was given a body, and cleaning up the throwaway session needs a DELETE.
+ *
+ * `html` is the field that matters here. opencode v2 answers every path it does not
+ * serve with the SPA's index.html and a 200 -- a JSON caller that only looks at the
+ * status code sees success and gets markup. Every check below asks for the shape it
+ * needs as well as the status. */
+function gwOnce(method, p, body, timeoutMs, authz) {
     return new Promise(resolve => {
         const payload = body === undefined ? null : JSON.stringify(body);
-        const headers = {};
+        const headers = { accept: 'application/json' };
+        if (authz) headers.authorization = authz;
         if (payload) {
             headers['content-type'] = 'application/json';
             headers['content-length'] = Buffer.byteLength(payload);
@@ -198,7 +292,9 @@ function gw(method, p, body, timeoutMs) {
                 const raw = Buffer.concat(cs).toString('utf8');
                 let json = null;
                 try { json = JSON.parse(raw); } catch (e) { /* not json */ }
-                finish({ status: res.statusCode || 0, json, raw });
+                const ct = String((res.headers && res.headers['content-type']) || '').toLowerCase();
+                const html = ct.indexOf('text/html') >= 0 || /^\s*<(?:!doctype|html)/i.test(raw);
+                finish({ status: res.statusCode || 0, json, raw, html });
             });
         });
         req.on('error', e => finish({ status: 0, error: e.message }));
@@ -208,10 +304,92 @@ function gw(method, p, body, timeoutMs) {
     });
 }
 
+/* The gateway, with the password worked out. A 401 means "wrong password", not
+ * "no gateway", so the next candidate is tried before the answer is given up on.
+ *
+ * The candidates are read once and kept, because reading a file per request would
+ * be silly -- but the guard that starts the gateway writes a *new* password when
+ * the file is missing, so a list that is suddenly wrong is re-read once rather
+ * than believed for the rest of the process's life. */
+async function gw(method, p, body, timeoutMs) {
+    for (let pass = 0; pass < 2; pass++) {
+        const pws = gwPasswords();
+        let last = { status: 0, error: 'no attempt' };
+        for (let n = 0; n < Math.max(1, pws.length); n++) {
+            const idx = (gwPwIndex + n) % Math.max(1, pws.length);
+            last = await gwOnce(method, p, body, timeoutMs, gwAuthAt(idx));
+            if (last.status !== 401) { gwPwIndex = idx; return last; }
+        }
+        if (pass === 0) {
+            /* Every candidate was refused: the file may have been rewritten under us. */
+            gwPwList = null;
+            gwPwIndex = 0;
+        } else {
+            return last;
+        }
+    }
+    return { status: 0, error: 'no attempt' };
+}
+
+/* Which model actually answered, according to the gateway's own record.
+   The server stores the model of every assistant message, and it serves them at
+   GET /api/session/<id>/message. The id of the model that was asked for is not
+   the same question: the gateway falls back, and "it answered" is not "it
+   answered as that model". A record is the only thing a fallback cannot fake,
+   so this is what the studio writes into its stage files. */
+async function gwAnsweredModel(sid) {
+    if (!sid) return '';
+    try {
+        const r = await gw('GET', gwPath('/api/session/' + sid + '/message?limit=4'), undefined, 10000);
+        const data = r && r.json && r.json.data;
+        if (!Array.isArray(data)) return '';
+        for (const m of data) {
+            if (!m || m.role !== 'assistant') continue;
+            const id = String((m.model && (m.model.id || m.model.modelID)) || '');
+            const pid = String((m.model && m.model.providerID) || '');
+            if (!id) continue;
+            return pid && id.indexOf('/') < 0 ? pid + '/' + id : id;
+        }
+    } catch (e) { /* the answer matters more than the attribution */ }
+    return '';
+}
+
+/* ---- which API is this --------------------------------------------------------   v2 moved every API route under /api and left the old spellings answering with the
+   SPA. v1 has no /api at all. The difference is not cosmetic: a v1 caller against a
+   v2 gateway gets a 200 and 7k of markup where it expected a session id, and then
+   reports "the model did not answer" -- which is true and points at the wrong thing
+   entirely. */
+let gwVerCache = { at: 0, v: '' };
+async function gwVersion() {
+    if (gwVerCache.v && Date.now() - gwVerCache.at < 30000) return gwVerCache.v;
+    let v = '';
+    const two = await gw('GET', '/api/info', undefined, 5000);
+    if (two.status === 200 && two.json && !two.html) v = 'v2';
+    if (!v) {
+        const one = await gw('GET', '/global/health', undefined, 5000);
+        if (one.status === 200 && one.json && !one.html) v = 'v1';
+    }
+    gwVerCache = { at: Date.now(), v };
+    return v;
+}
+
 /* "opencode/space-bunny-free" is the shape the registry stores. The gateway wants the
  * two halves apart, and only if there are two halves to split: an id with no provider
  * in it is left out entirely so the gateway uses whatever it is configured with, which
  * is the old behaviour rather than a guess. */
+/* Is this model in the catalogue? The provider half is optional on both sides: the
+ * catalogue may list "minimax-m3.1-flash-free" and the preference may say
+ * "opencode/minimax-m3.1-flash-free", and those are the same model. */
+function servedHas(served, id) {
+    if (!served || !served.length) return false;
+    const want = String(id || '').trim();
+    if (!want) return false;
+    if (served.indexOf(want) >= 0) return true;
+    const tail = want.split('/').pop();
+    if (!tail) return false;
+    return served.some(x => x === tail || String(x).endsWith('/' + tail));
+}
+
 function gwModel(id) {
     const s = String(id || '').trim();
     const i = s.indexOf('/');
@@ -221,18 +399,81 @@ function gwModel(id) {
 
 /* Every model the gateway can serve, as `provider/model`. Null when the gateway is not
  * answering, which is not the same as an empty list: one means "ask it", the other means
- * "there is nothing to ask". */
-let gwModelCache = { at: -1e9, ids: null };
-async function gatewayModels() {
-    if (gwModelCache.ids && Date.now() - gwModelCache.at < 300000) return gwModelCache.ids;
-    const r = await gw('GET', '/config/providers', undefined, 8000);
-    if (r.status !== 200 || !r.json || !Array.isArray(r.json.providers)) return null;
-    const ids = [];
-    for (const p of r.json.providers) {
-        for (const k of Object.keys((p && p.models) || {})) ids.push(String(p.id) + '/' + k);
+ * "there is nothing to ask".
+ *
+ * v2 publishes the catalogue at /api/model, one flat entry per model with the provider
+ * as a field of its own; v1 published it at /config/providers, one provider with a map
+ * of models. Both are read into the same `provider/model` shape, because that is what
+ * the callers already hold: a preference string, a registry entry, a saved choice.
+ *
+ * A catalogue that parses to *nothing* is reported as unknown rather than as empty.
+ * That distinction is the whole point: the gateway refreshes its model list from
+ * models.dev, and a request that lands in the middle of a refresh comes back with a
+ * list that is short or missing entries. Read as "empty catalogue", the next step is
+ * "this model does not exist" -- and the stage is refused for a model that is very
+ * much there. Seen twice on this box during one DAG run: brief and plan answered,
+ * storyboard and graph were refused in the same second with the same message. */
+let gwModelCache = { at: -1e9, cat: null };
+/* The gateway's catalogue, read once and used two ways: the ids (`gatewayModels`) and each
+ * model's context window in tokens (`gatewayModelContexts`). v2 publishes both on /api/model
+ * (context under `limit.context`); the v1 /config/providers fallback carries ids only, so its
+ * contexts come back empty and a caller filtering on context must fail open. One fetch and one
+ * 300s cache behind both views, because they are the same request. */
+async function gatewayCatalogue() {
+    if (gwModelCache.cat && Date.now() - gwModelCache.at < 300000) return gwModelCache.cat;
+    let ids = null, contexts = null;
+    const v = await gwVersion();
+    if (v === 'v2') {
+        const r = await gw('GET', '/api/model', undefined, 10000);
+        if (r.status === 200 && r.json && !r.html) {
+            const data = Array.isArray(r.json.data) ? r.json.data
+                : (Array.isArray(r.json) ? r.json : []);
+            ids = [];
+            contexts = {};
+            for (const m of data) {
+                if (!m) continue;
+                const id = String((typeof m === 'string' ? m : (m.id || m.modelID)) || '');
+                if (!id) continue;
+                const pid = String((typeof m === 'object' && (m.providerID || m.provider ||
+                    (m.settings && m.settings.provider))) || '');
+                const full = pid && id.indexOf('/') < 0 ? pid + '/' + id : id;
+                ids.push(full);
+                if (typeof m === 'object') {
+                    const lim = m.limit || (m.info && m.info.limit) || {};
+                    if (typeof lim.context === 'number' && lim.context > 0) contexts[full] = lim.context;
+                }
+            }
+            /* Nothing usable in it: that is a catalogue this box cannot read, not a
+               catalogue with no models. */
+            if (!ids.length) { ids = null; contexts = null; }
+        }
     }
-    gwModelCache = { at: Date.now(), ids };
-    return ids;
+    if (!ids) {
+        const r = await gw('GET', '/config/providers', undefined, 8000);
+        if (r.status === 200 && r.json && !r.html && Array.isArray(r.json.providers)) {
+            ids = [];
+            for (const p of r.json.providers) {
+                for (const k of Object.keys((p && p.models) || {})) ids.push(String(p.id) + '/' + k);
+            }
+            /* v1 publishes no context window, so there is nothing to filter a caller on. */
+            if (!ids.length) { ids = null; contexts = null; }
+        }
+    }
+    if (!ids) { gwModelCache = { at: -1e9, cat: null }; return null; }
+    gwModelCache = { at: Date.now(), cat: { ids, contexts: contexts || {} } };
+    return gwModelCache.cat;
+}
+async function gatewayModels() {
+    const cat = await gatewayCatalogue();
+    return cat ? cat.ids : null;
+}
+/* Every model's context window, in tokens, as the gateway's own catalogue states it
+ * (`limit.context`), keyed `provider/model`. A model the catalogue did not measure — or the
+ * whole map when the gateway is down or on v1 — comes back absent, never zero: an absent entry
+ * means "not measured here", which a caller must read as pass, not as a floor of nothing. */
+async function gatewayModelContexts() {
+    const cat = await gatewayCatalogue();
+    return cat ? cat.contexts : {};
 }
 
 /* Ask through the gateway and hand each piece of the answer to onDelta as it lands.
@@ -243,7 +484,9 @@ async function gatewayModels() {
  * message.updated event that opens the reply, and only text parts belonging to that
  * message are streamed. Filtering on role alone is not enough — the part events for a
  * run carry no role at all on this gateway version. */
-function gwAsk(prompt, modelId, o, budgetMs) {
+/* Ask through a v1 gateway. Kept because the relay on the Linux side may still be a
+ * v1 opencode, and a caller that works there must not be broken by the v2 work. */
+function gwAskV1(prompt, modelId, o, budgetMs) {
     return new Promise(resolve => {
         const t0 = Date.now();
         const onDelta = typeof o.onDelta === 'function' ? o.onDelta : null;
@@ -373,6 +616,180 @@ function gwAsk(prompt, modelId, o, budgetMs) {
             });
         })().catch(e => finish({ ok: !!text.trim(), partial: text, retryable: true, error: 'gateway: ' + (e && e.message ? e.message : e) }));
     });
+}
+
+/* ---- the v2 path --------------------------------------------------------------
+   v2 moved the API under /api, put Basic auth in front of it, and changed the shape
+   of the run itself: the session carries the model, the prompt is POSTed to
+   /prompt as {text}, and the answer arrives as `session.text.delta` events on
+   /api/event. The prompt's own reply is the *user* message, not the answer -- which
+   is why reading the response body for text finds the question and not the reply.
+
+   Measured on this box (2.1.2): the order of events for one run is
+   session.inbox.enqueued, session.execution.started, session.instructions.updated,
+   session.inbox.delivered, session.step.started, session.text.started,
+   session.text.delta, session.text.ended, session.step.streamed, session.step.ended,
+   session.usage.updated, session.execution.succeeded. The last one is the end of the
+   run; the two text events carry the answer. */
+function gwAskV2(prompt, modelId, o, budgetMs) {
+    return new Promise(resolve => {
+        const t0 = Date.now();
+        const onDelta = typeof o.onDelta === 'function' ? o.onDelta : null;
+        const onStage = typeof o.onStage === 'function' ? o.onStage : null;
+        let es = null, settled = false, sid = '', text = '', deltas = 0, idle = false;
+        let beat = null;
+
+        const finish = (v) => {
+            if (settled) return;
+            settled = true;
+            if (beat) { clearInterval(beat); beat = null; }
+            if (es) { try { es.destroy(); } catch (e) { /* already closed */ } es = null; }
+            /* The session exists only to carry this one question, so it is deleted
+               instead of left behind as a one-line conversation in the history. */
+            if (sid) gw('DELETE', gwPath('/api/session/' + sid), undefined, 5000);
+            resolve(v);
+        };
+
+        const timer = setTimeout(() => {
+            finish({
+                ok: !!text.trim(), partial: text, retryable: false,
+                error: 'opencode ตอบไม่ทันใน ' + Math.round(budgetMs / 1000) + ' วินาที'
+            });
+        }, budgetMs);
+
+        (async () => {
+            const info = await gw('GET', '/api/info', undefined, 5000);
+            if (info.status !== 200 || !info.json || info.html) {
+                return finish({
+                    ok: false, retryable: true, error: 'gateway ไม่ทำงาน',
+                    tried: ['gateway: no v2 API on ' + GW.port]
+                });
+            }
+
+            /* The model is chosen when the session is created, and Model.Ref spells the
+               model id `id`, not `modelID`. Sending the v1 shape here is a 400, and a
+               400 that says "expected object" reads like a broken request rather than a
+               field that was spelled the old way. */
+            const m = gwModel(modelId);
+            const body = { title: 'whatisthis-' + Date.now() };
+            if (GW_DIR_RAW) body.location = { directory: GW_DIR_RAW };
+            if (m) body.model = { providerID: m.providerID, id: m.modelID };
+            const made = await gw('POST', gwPath('/api/session'), body, 20000);
+            sid = (made.json && made.json.data && made.json.data.id) ||
+                  (made.json && made.json.id) || '';
+            if (!sid) {
+                return finish({
+                    ok: false, retryable: true, error: 'เปิด session ไม่ได้',
+                    tried: ['gateway: no session id (' + (made.status || 0) + ')']
+                });
+            }
+
+            const esHeaders = { accept: 'text/event-stream' };
+            const esAuth = gwAuthAt(gwPwIndex);
+            if (esAuth) esHeaders.authorization = esAuth;
+            es = http.get({
+                host: GW.host, port: GW.port, path: gwPath('/api/event'),
+                headers: esHeaders
+            }, res => {
+                let buf = '';
+                res.setEncoding('utf8');
+                res.on('data', chunk => {
+                    buf += chunk;
+                    let i;
+                    while ((i = buf.indexOf('\n\n')) >= 0) {
+                        const frame = buf.slice(0, i);
+                        buf = buf.slice(i + 2);
+                        for (const line of frame.split('\n')) {
+                            if (line.slice(0, 5) !== 'data:') continue;
+                            let ev; try { ev = JSON.parse(line.slice(5).trim()); } catch (e) { continue; }
+                            const d = ev.data || {};
+                            if (d.sessionID && d.sessionID !== sid) continue;
+                            const t = ev.type;
+                            if (t === 'session.text.delta') {
+                                const delta = typeof d.delta === 'string' ? d.delta : '';
+                                if (!delta) continue;
+                                deltas++;
+                                text += delta;
+                                if (onDelta) { try { onDelta(text, text); } catch (e) { /* advisory */ } }
+                            } else if (t === 'session.text.ended') {
+                                if (typeof d.text === 'string' && d.text.length > text.length) text = d.text;
+                            } else if (t === 'session.idle') {
+                                idle = true;
+                            } else if (t === 'session.execution.succeeded') {
+                                /* Which model answered, from the server's own record.
+                                   The model that was asked for and the model that
+                                   answered are two different questions: the gateway
+                                   falls back, and "it answered" is not "it answered as
+                                   that model". The record is the only thing a fallback
+                                   cannot fake, and the studio writes it into the stage
+                                   file -- so the file says what actually ran. */
+                                gwAnsweredModel(sid).then(actual => {
+                                    finish({
+                                        ok: !!text.trim(), text: text.trim(), retryable: false, idle,
+                                        backend: 'opencode', via: 'gateway',
+                                        model: actual || modelId, askedModel: modelId,
+                                        ms: Date.now() - t0
+                                    });
+                                });
+                                return;
+                            } else if (t === 'session.execution.failed') {
+                                finish({
+                                    ok: !!text.trim(), partial: text, retryable: false,
+                                    error: String(d.error || d.message || 'the run failed'),
+                                    backend: 'opencode', via: 'gateway', model: modelId,
+                                    ms: Date.now() - t0
+                                });
+                                return;
+                            } else if (t === 'session.permission.create') {
+                                /* A tool call would park the run until a human answers, so
+                                   the request is refused and the model keeps its turn
+                                   instead of the request hanging until the deadline. */
+                                gw('POST', gwPath('/api/session/' + sid + '/permission/' + d.requestID + '/reply'),
+                                    { decision: 'reject', message: 'text only' }, 5000);
+                            }
+                        }
+                    }
+                });
+                res.on('error', () => { /* the run is already known by its own response */ });
+            });
+            es.on('error', e => finish({
+                ok: !!text.trim(), partial: text, retryable: false,
+                error: 'event stream หลุด: ' + e.message
+            }));
+
+            if (onStage) {
+                beat = setInterval(() => {
+                    if (settled || deltas > 0) return;
+                    const s = Math.round((Date.now() - t0) / 1000);
+                    try { onStage('opencode กำลังคิด… ' + s + ' วิ · ' + (modelId || '')); } catch (e) { /* advisory */ }
+                }, 5000);
+            }
+
+            const sent0 = Date.now();
+            const pr = await gw('POST', gwPath('/api/session/' + sid + '/prompt'), { text: prompt }, 20000);
+            if (pr.status >= 400) {
+                return finish({
+                    ok: !!text.trim(), partial: text, retryable: false,
+                    error: 'opencode ตอบไม่ได้ (' + (pr.status || 0) + ')',
+                    tried: ['gateway: prompt ' + (pr.status || 0)]
+                });
+            }
+            /* The prompt's reply is the question, not the answer. The answer is in the
+               event stream, and the run ends with session.execution.succeeded -- so
+               there is nothing to wait for here. The timeout above is the backstop. */
+            void sent0;
+        })().catch(e => finish({
+            ok: !!text.trim(), partial: text, retryable: true,
+            error: 'gateway: ' + (e && e.message ? e.message : e)
+        }));
+    });
+}
+
+/* Which one is on the other end of the socket, decided by asking it. */
+function gwAsk(prompt, modelId, o, budgetMs) {
+    return gwVersion().then(v =>
+        v === 'v2' ? gwAskV2(prompt, modelId, o, budgetMs) : gwAskV1(prompt, modelId, o, budgetMs)
+    );
 }
 
 /* ------------------------------------------------------------------ http */
@@ -507,7 +924,22 @@ async function plan() {
         notes.push('Ollama: nothing listening on :11434');
     }
 
-    if (!backends.length) notes.push('no language model available — answers will be quoted straight from the knowledge index');
+    /* The gateway is the model path that actually answers, and the note below used to
+     * be written without asking it. So a box where Ollama and LM Studio were both
+     * absent was told "no language model available — answers will be quoted straight
+     * from the knowledge index" while the gateway was answering every question with a
+     * real model, and the page said so in the header. The local runtimes stay out of
+     * `backends` on purpose (nothing queries them any more, and their ids would
+     * collide with the registry's opencode ids), but the gateway has to be counted
+     * before the claim is made. */
+    const gw = await gatewayModels().catch(() => null);
+    if (gw && gw.length) {
+        notes.push('opencode gateway: ' + gw.length + ' models on :' + GW.port + ' — this is what answers');
+    } else {
+        notes.push('opencode gateway: not answering on :' + GW.port);
+    }
+
+    if (!backends.length && !(gw && gw.length)) notes.push('no language model available — answers will be quoted straight from the knowledge index');
     return { backends, notes, at: Date.now() };
 }
 
@@ -526,6 +958,90 @@ async function cachedPlan() {
 function invalidate() { cache = { at: -1e9, plan: null, inflight: null }; }
 
 /* ------------------------------------------------------------------ chat */
+
+/* --------------------------------------------------------------- local ollama */
+
+/* Ask the local Ollama server directly, streaming, and hand every piece of the answer
+ * to onDelta as it lands so the browser types the reply instead of holding a spinner.
+ *
+ * This path is tried FIRST, before the opencode gateway and the CLI below, for three
+ * measured reasons. The gateway's free models are quota-exhausted, so they answer
+ * nothing and the page falls back to the extractive index -- no real answer, no typing.
+ * Ollama on :11434 is on this box, needs no quota and no auth, and a 7B model returns
+ * its first token well inside the gateway's round trip, so the wait is shorter. And
+ * because the stream is read piece by piece the composer gets its delta events, which
+ * is the whole point: characters flow into the answer box as they are generated.
+ *
+ * Any failure here -- connection refused, an HTTP error, an empty completion, a timeout
+ * -- is not an error to the caller: it returns {ok:false,...} and ask() falls through to
+ * the existing opencode path unchanged, so this can never make the answer worse than it
+ * was. The messages are the ones ask() already received (page IDENTITY + context + the
+ * user's turn); a short female/no-CoT guard is prepended because a small local model
+ * follows a plain, up-front instruction in Thai more reliably than the long IDENTITY on
+ * its own, which keeps the ค่ะ voice and stops reasoning from leaking into the reply. */
+async function askOllama(o) {
+    const messages = Array.isArray(o.messages) ? o.messages.slice() : [];
+    messages.unshift({
+        role: 'system',
+        content: 'คุณคือจอย ผู้ช่วยหญิงสาว ตอบภาษาไทยสุภาพด้วยคำลงท้าย ค่ะ/คะ ไม่ใช้ ครับ/ผม และไม่แสดงขั้นตอนการคิดออกมาในคำตอบ'
+    });
+
+    const onDelta = typeof o.onDelta === 'function' ? o.onDelta : null;
+    const onStage = typeof o.onStage === 'function' ? o.onStage : null;
+    if (onStage) { try { onStage('กำลังเขียนคำตอบจากโมเดลในเครื่อง…'); } catch (e) { /* advisory */ } }
+
+    const t0 = Date.now();
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 40000) : null;
+    let text = '';
+    try {
+        const res = await fetch('http://127.0.0.1:11434/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ model: 'qwen2.5:7b', messages, stream: true, temperature: 0.6 }),
+            signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) return { ok: false, error: 'ollama http ' + res.status, tried: ['ollama: http ' + res.status] };
+        if (!res.body) return { ok: false, error: 'ollama: no stream body', tried: ['ollama: no body'] };
+
+        /* Read the SSE by hand. Each `data: ` line is one JSON chunk; the OpenAI shape
+           puts the text in choices[0].delta.content. A TextDecoder with stream:true keeps
+           multi-byte Thai characters that are split across network chunks whole. */
+        const reader = res.body.getReader();
+        const dec = typeof TextDecoder === 'function' ? new TextDecoder('utf-8') : null;
+        let buf = '';
+        for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec ? dec.decode(value, { stream: true }) : String(value);
+            let nl;
+            while ((nl = buf.indexOf('\n')) >= 0) {
+                const line = buf.slice(0, nl).replace(/\r$/, '');
+                buf = buf.slice(nl + 1);
+                if (line.slice(0, 5) !== 'data:') continue;
+                const payload = line.slice(5).trim();
+                if (!payload || payload === '[DONE]') continue;
+                let j; try { j = JSON.parse(payload); } catch (e) { continue; }
+                const piece = j && j.choices && j.choices[0] && j.choices[0].delta
+                    && typeof j.choices[0].delta.content === 'string' ? j.choices[0].delta.content : '';
+                if (!piece) continue;
+                text += piece;
+                if (onDelta) { try { onDelta(text, piece); } catch (e) { /* advisory */ } }
+            }
+        }
+        if (!String(text).trim()) return { ok: false, error: 'ollama: empty answer', tried: ['ollama: empty'] };
+        return {
+            ok: true, text, from: 'model',
+            backend: 'ollama qwen2.5:7b', via: 'e2e-local',
+            model: 'qwen2.5:7b', ms: Date.now() - t0
+        };
+    } catch (e) {
+        const msg = e && e.name === 'AbortError' ? 'ollama: timeout' : 'ollama: ' + (e && e.message ? e.message : e);
+        return { ok: false, error: msg, tried: ['ollama: ' + msg] };
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
 
 /**
  * Ask every available model in turn and take the first real answer.
@@ -561,6 +1077,24 @@ async function ask(o) {
 const prefer = String(o.preferModel || '').trim();
     let tried = [];
 
+    /* The local Ollama server is asked FIRST, before opencode below, and deliberately so.
+     * The gateway's free models are quota-exhausted and answer nothing, so every chat was
+     * dropping to the extractive index with no typing; Ollama on :11434 is local, needs no
+     * quota, and streams so the composer gets its delta events. A failure here is not fatal
+     * -- it just records what was tried and the opencode path below runs as it always did. */
+    let local;
+    try {
+        local = await askOllama(o);
+    } catch (e) {
+        local = { ok: false, error: 'ollama: ' + (e && e.message ? e.message : e), tried: ['ollama: ' + e] };
+    }
+    if (local.ok && String(local.text || '').trim()) {
+        /* The exact shape the gateway path returns (ok/text/backend/model/via/ms), plus
+           from:'model' so answer.cjs labels it a real model answer, not the index. */
+        return local;
+    }
+    tried.push('ollama: ' + (local.error || 'no answer'));
+
     /* opencode is the only model path. Local LLM servers (Ollama, LM Studio) are no
      * longer consulted at all.
      *
@@ -584,7 +1118,7 @@ const prefer = String(o.preferModel || '').trim();
             oc
         );
     }
-    tried = (oc.tried || []).concat(['opencode: ' + (oc.error || 'no answer')]);
+    tried = tried.concat(oc.tried || [], ['opencode: ' + (oc.error || 'no answer')]);
     /* A cut-off run still produced text. Handing that back as a partial is the whole
        reason runOpencode carries one — throwing it away and showing nothing is worse
        than showing an answer that stops mid-sentence with the reason attached. */
@@ -603,7 +1137,7 @@ const prefer = String(o.preferModel || '').trim();
 
 module.exports = {
     plan, cachedPlan, ask, askOpencode, invalidate, requestJson, gatewayModels,
-    DEFAULT_MAX_TOKENS, DEFAULT_ASK_MS
+    gatewayModelContexts, DEFAULT_MAX_TOKENS, DEFAULT_ASK_MS
 };
 
-// time: real 2026-10-07T10:36:26.040Z  |  warped 2026-10-07T10:36:26.277Z (+00:00:00.149)  |  5.0x  |  saved 0.149s  |  real 00:00:00.075  |  modelled 00:00:00.224  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:44.993Z  |  warped 2026-10-23T16:21:45.369Z (+00:00:00.181)  |  5.0x  |  saved 0.181s  |  real 00:00:00.090  |  modelled 00:00:00.271  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

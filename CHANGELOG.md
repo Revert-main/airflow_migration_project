@@ -3,6 +3,30 @@
 All notable changes to Bot-Joy / whatisthis.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] — 2026-10-12
+
+### Fixed
+- **Disk space crisis resolved** — Deleted 22.7 GB orphaned GGUF models from `blobs\` (gemma4 16.2 GB, Qwen3 8B 5 GB, clip 1.1 GB, gemma4-assistant 0.4 GB). C: free space: 3.8 GB → 25.5 GB.
+- **Chinese text defects in Sound Lab** — Fixed 2 Thai strings with fused Chinese characters in `chocolate_server/server.cjs` (chill.desc, epic.th).
+- **OpenCode gateway port hardcoded to dead 4097** — Both `start_all.ps1` and `restart_choco.ps1` now probe port 4096 first, fallback to 4097 only if needed.
+- **Uncaught SQLite "database is locked" crash** — `refreshDevops()` socket callbacks wrapped in try/catch; telemetry failures no longer crash the portal.
+- **NVIDIA references removed** — Detection pattern in `data/model_offload.cjs` changed from `"Radeon|NVIDIA|Arc"` to `"Radeon|Arc"` (no NVIDIA hardware on this box).
+- **Mint proxy rate limiting** — Added circuit breaker, retry with exponential backoff, and concurrency limit (6) to `chocolate_server/mint/index.cjs`.
+
+### Added
+- **AMD Radeon RX 7600 local LLM service** — Single-version, RAM-efficient `amd_llm_service.ps1` + `amd_service.cjs` with routes: `/thiscode/amd/start|stop|status|install`.
+- **Unified key management** — `keys.cjs` with platform-specific fallback files (Windows: `%LOCALAPPDATA%\whatisthis\thiscode\keys.json`, Linux: `$XDG_CONFIG_HOME/whatisthis/thiscode/keys.json`). Routes: `/thiscode/keys` (presence only, never values).
+- **This-Good Zen provider** — Added `thisgood` and `teerak` sources to `thiscode/config.json` (HTTPS, port 443, public API key).
+- **Mint config synced** — `thiscode/config.json` on mint VM updated to match Windows (v1.1.0 with This-Good sources).
+
+### Changed
+- **Portal version** — `VERSION` bumped to 1.2.0.
+- **thiscode config version** — `chocolate_server/whatisthis/thiscode/config.json` bumped to 1.1.0.
+- **OpenCode health check** — `/api/servers` now reports `healthy: true` on HTTP 200 (gateway serves HTML at `/global/health`, not JSON).
+
+### Security
+- **Key values never logged** — `keys.cjs` only reports presence (boolean), never actual key values in responses or logs.
+
 ## [1.1.0] — 2026-09-29
 
 The release where the ISO went from "builds and boots" to "installs and runs".

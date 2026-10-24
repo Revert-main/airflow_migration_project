@@ -97,4 +97,4 @@ if (missing.length) {
 }
 process.exit(missing.length ? 1 : 0);
 
-// time: real 2026-10-07T10:36:26.137Z  |  warped 2026-10-07T10:36:26.569Z (+00:00:00.344)  |  5.0x  |  saved 0.344s  |  real 00:00:00.172  |  modelled 00:00:00.516  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.255Z  |  warped 2026-10-23T16:21:46.153Z (+00:00:00.703)  |  5.0x  |  saved 0.703s  |  real 00:00:00.352  |  modelled 00:00:01.055  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

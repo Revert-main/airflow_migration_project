@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-density="comfortable">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whatisTHisMini — opencode gateway</title>
+<style>
+:root{
+  --bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;
+  --text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;
+  --border:#3c3c3c;--term:#1a1a1a;--purple:#c586c0;--blue:#569cd6;
+  --row:#2d2d2d;--shadow:0 10px 34px rgba(0,0,0,.55);
+}
+html[data-theme=light]{
+  --bg:#f3f3f3;--panel:#ffffff;--side:#fafafa;--accent:#0e639c;--accent2:#1177bb;
+  --text:#3b3b3b;--dim:#6f6f6f;--green:#0f7b6c;--red:#c4342b;--yellow:#8a6d00;
+  --border:#d4d4d4;--term:#f7f7f7;--purple:#8e2f8e;--blue:#1f5c9e;--row:#ececec;
+  --shadow:0 10px 34px rgba(0,0,0,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html[data-density=compact]{font-size:13px}
+html[data-density=comfortable]{font-size:14px}
+/* body: the page's own layout layer.
+   font-family is deliberately NOT set here — font-guard.css enforces the real
+   stack with !important on html,body, so any value below loses the fight and
+   only confuses the next person. 100vh (not 100%) because html carries no
+   height rule, so a percentage here would resolve against an auto height and
+   the flex column would collapse to content on a short session list. */
+body{
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  font-size:.93em;
+  line-height:1.55;
+  letter-spacing:.1px;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+/* background watermark banner. Sits behind everything: position:fixed instead of
+   absolute so a long session list does not drag it down the page, and
+   pointer-events:none so it never swallows a click on the cards above. */
+#bgArt{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  margin:0;
+  padding:5vh 0 0;
+  display:flex;
+  justify-content:center;
+  font-family:'Fira Code','JetBrains Mono',Consolas,monospace !important;
+  font-size:clamp(7px,1.05vw,13px);
+  line-height:1.18;
+  white-space:pre;
+  letter-spacing:0;
+  font-variant-ligatures:none;
+  color:var(--border);
+  opacity:.34;
+  pointer-events:none;
+  user-select:none;
+  overflow:hidden;
+}
+#bgArt .blk{color:var(--green);opacity:.75}
+#bgArt .hollow{color:var(--dim);opacity:.6}
+#bgArt .cap{color:var(--accent2);opacity:.7}
+.wrap{position:relative;z-index:1}
+@media (max-width:760px){#bgArt{display:none}}
+
+::selection{background:color-mix(in srgb,var(--accent2) 40%,transparent);color:#fff}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+code,.mono{font-family:inherit}
+code{background:var(--side);border:1px solid var(--border);padding:1px 5px;border-radius:3px;color:var(--green);font-size:.95em}
+kbd{background:var(--side);border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:1px 5px;font-size:.9em;color:var(--text)}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{
+  outline:2px solid var(--accent2);outline-offset:2px}
+code::-webkit-scrollbar,kbd::-webkit-scrollbar,div::-webkit-scrollbar,textarea::-webkit-scrollbar,.pop::-webkit-scrollbar{
+  width:9px;height:9px}
+div::-webkit-scrollbar-thumb,textarea::-webkit-scrollbar-thumb,.pop::-webkit-scrollbar-thumb{
+  background:var(--border);border-radius:5px}
+div::-webkit-scrollbar-thumb:hover,textarea::-webkit-scrollbar-thumb:hover{
+  background:var(--accent2)}
+div::-webkit-scrollbar-track,textarea::-webkit-scrollbar-track,.pop::-webkit-scrollbar-track{
+  background:transparent}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
+/* ---------- top bar ---------- */
+#topbar{background:var(--bg);border-bottom:1px solid var(--border);padding:8px 14px 0;flex-wrap:wrap}
+#topbar .row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px}
+.title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
+.title span{color:var(--green);font-weight:400}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.8}
+
+/* ---------- the tapbar ---------- */
+#tapbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:0 0 8px;border-top:1px solid var(--border);padding-top:8px}
+.menu{position:relative}
+.mbtn{display:flex;align-items:center;gap:6px;background:transparent;color:var(--dim);
+  border:1px solid var(--border);padding:5px 11px;font-size:12px;cursor:pointer;border-radius:5px;
+  font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.mbtn:hover{color:var(--text);border-color:var(--accent2)}
+.mbtn .caret{font-size:9px;opacity:.7}
+.mbtn .cnt{font-size:10px;color:var(--accent2);border:1px solid var(--accent2);border-radius:9px;padding:0 5px;line-height:15px}
+.menu.open .mbtn{color:var(--text);border-color:var(--accent2);background:var(--panel)}
+.mbtn.ghost{border-color:transparent}
+.mbtn.ghost:hover{border-color:var(--border)}
+.tsep{width:1px;height:18px;background:var(--border);margin:0 5px}
+.mspacer{flex:1}
+
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:1200;min-width:290px;max-width:min(760px,92vw);
+  background:var(--panel);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);
+  padding:10px;display:none;max-height:70vh;overflow:auto}
+.menu.open .pop{display:block}
+.pop h4{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:2px 0 8px;display:flex;align-items:center;gap:8px}
+.pop h4:not(:first-child){margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.pop .note{font-size:11px;color:var(--dim);margin:6px 0 0;line-height:1.5}
+.pop .loading{font-size:12px;color:var(--dim);padding:10px 2px}
+
+.mrow{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:5px;font-size:12px}
+.mrow:hover{background:var(--row)}
+.mrow .nm{color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .ds{color:var(--dim);font-size:11px;flex:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow code{font-size:11px}
+.pill{font-size:10px;padding:1px 6px;border:1px solid var(--border);border-radius:9px;color:var(--dim);white-space:nowrap;flex:none}
+.pill.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.pill.warn{color:var(--yellow);border-color:color-mix(in srgb,var(--yellow) 45%,transparent)}
+.pill.bad{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.pill.info{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,transparent)}
+
+.optgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.opt{background:var(--side);border:1px solid var(--border);border-radius:6px;padding:7px 9px;cursor:pointer;
+  font-size:12px;color:var(--dim);font-family:inherit;text-align:left}
+.opt:hover{border-color:var(--accent2);color:var(--text)}
+.opt[aria-pressed=true]{border-color:var(--accent2);color:var(--text);background:color-mix(in srgb,var(--accent2) 16%,var(--side))}
+.opt b{display:block;color:var(--text);font-weight:600;font-size:12px}
+.opt em{font-style:normal;font-size:10px;color:var(--dim)}
+
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:6px}
+.tool{background:var(--side);border:1px solid var(--border);border-radius:5px;padding:6px 9px;font-size:12px;
+  display:flex;align-items:center;gap:7px;justify-content:space-between}
+.tool b{color:var(--text);font-weight:600;font-size:12px}
+.tool.allow b{color:var(--green)} .tool.ask b{color:var(--yellow)} .tool.deny b{color:var(--red)}
+
+.apitab{width:100%;border-collapse:collapse;font-size:11.5px}
+.apitab td{padding:3px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+.apitab tr:hover{background:var(--row);cursor:pointer}
+.apitab td.v{color:var(--green);white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
+.apitab td.p{color:var(--blue);font-family:ui-monospace,Consolas,monospace}
+.apitab td.m{color:var(--purple);white-space:nowrap;width:1%}
+.apitab td.x{color:var(--dim);font-size:10.5px}
+
+/* ---------- body ---------- */
+.wrap{max-width:1000px;width:100%;margin:0 auto;padding:18px 16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.card h2{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;align-items:center;gap:8px}
+.card .body{padding:14px}
+.meta{display:grid;grid-template-columns:170px 1fr;gap:8px 12px;font-size:13px}
+.meta b{color:var(--dim);font-weight:400}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--side)}
+.btn.green:hover{color:var(--green);border-color:var(--green);background:transparent}
+.btn.warn:hover{color:var(--yellow);border-color:var(--yellow);background:transparent}
+.btn.red:hover{color:var(--red);border-color:var(--red);background:transparent}
+.sess{border:1px solid var(--border);border-radius:5px;margin-bottom:8px;background:var(--side)}
+.sess .top{display:flex;align-items:center;gap:8px;padding:9px 11px;flex-wrap:wrap}
+.sess .t{font-size:13px;color:var(--text);flex:1;min-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sess .sub{font-size:11px;color:var(--dim);padding:0 11px 9px;display:flex;gap:14px;flex-wrap:wrap}
+.pin{color:var(--green);font-size:10px;border:1px solid var(--green);border-radius:10px;padding:1px 6px}
+#empty{font-size:13px;color:var(--dim);padding:6px 2px}
+select{background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:3px 6px;font-size:11px;font-family:inherit;max-width:280px}
+select:focus{outline:none;border-color:var(--accent2)}
+#featPrompt{flex:1;min-height:46px;max-height:150px;resize:vertical;background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:12px;font-family:inherit;line-height:1.5}
+#featPrompt:focus{outline:none;border-color:var(--accent2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.toolcard{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:5px;padding:8px 10px;background:var(--side);font-size:12px}
+.ids-off .sess .sub .tech,.ids-off #featSub.tech{display:none}
+.tech{color:var(--dim)}
+a{color:var(--accent2)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:2000;background:var(--panel);
+  border:1px solid var(--accent2);border-radius:7px;padding:9px 15px;font-size:12px;box-shadow:var(--shadow);display:none}
+.toast.show{display:block}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" href="/thai-text.css">
+<link rel="icon" type="image/svg+xml" href="/infinity.svg"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/infinity.svg"><meta name="theme-color" content="#0b0e14">
+<link rel="stylesheet" href="/pages/font-guard.css">
+<link rel="stylesheet" href="/pages/tool-layout.css">
+<link rel="stylesheet" href="/pages/sara-theme.css">
+<link rel="stylesheet" href="/responsive.css">
+</head>
+<body>
+
+<pre id="bgArt" aria-hidden="true"><span class="cap">W H A T I S T H I S | T H I S G O O D   P R E S E N T</span>
+
+T h i s   p r o j e c t ⟨━━━ PRESENT ━━━⟩⟨━━━ TNESERP ━━━⟩
+
+<span class="blk">█░░░█ █░█ █▀▀█ ▀▀█▀▀</span>   ┌─────────────┐ ┌─────────────┐
+<span class="blk">█▄█▄█ █▀█ █▄▄█   █</span>     │  \███████/  │ │  \░░░░░░░/  │
+<span class="blk">░▀░▀░ ▀░▀ ▀░░▀   ▀</span>     │   \█████/   │ │   \░░░░░/   │
+                       │    \███/    │ │    \░░░/    │
+       █ █▀▀           │     \█/     │ │     \░/     │
+       █ ▀▀█           │     /░\     │ │     /█\     │
+       ▀ ▀▀▀           │    /░░░\    │ │    /███\    │
+                       │   /░░░░░\   │ │   /█████\   │
+<span class="blk">▀▀█▀▀ █░░█ █ █▀▀</span>       │  /░░░░░░░\  │ │  /███████\  │
+<span class="blk">░░█░░ █▀▀█ █ ▀▀█</span>       └─────────────┘ └─────────────┘
+<span class="blk">░░▀░░ ▀░░▀ ▀ ▀▀▀</span>         <span class="hollow">FUTURE FLOWS   FLOWS FUTURE</span>
+
+<span class="cap">⬢ ⬡ BY E2E COME BACK TO ME █▓▒░ WHOISWHO ░▒▓█ thx for you ⬢ ⬡</span></pre>
+
+<div id="topbar">
+  <div class="row1">
+    <div class="title">whatisTHisMini <span>:opencode gateway</span></div>
+    <button class="btn" onclick="location.href='/hub'">← hub</button>
+    <button class="btn" onclick="location.href='/opencode/chat'">chat</button>
+    <button class="btn green" onclick="newSession()">new session</button>
+    <button class="btn" onclick="refresh()">refresh</button>
+    <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
+    <div id="status">● …</div>
+  </div>
+
+  <div id="tapbar">
+    <span class="title" style="font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-right:4px">toolbar</span>
+
+    <div class="menu" id="m-tools">
+      <button class="mbtn" onclick="toggleMenu('m-tools',loadToolsMenu)">Tools <span class="caret">▼</span></button>
+      <div class="pop"></div>
+    </div>
+
+    <div class="menu" id="m-api">
+      <button class="mbtn" onclick="toggleMenu('m-api',loadApiMenu)">API <span class="caret">▼</span></button>
+      <div class="pop"></div>
+    </div>
+
+    <div class="menu" id="m-mcp">
+      <button class="mbtn" onclick="toggleMenu('m-mcp',loadMcpMenu)">MCP <span class="cnt" id="cntMcp">…</span></button>
+      <div class="pop"></div>
+    </div>
+
+    <div class="menu" id="m-ui">
+      <button class="mbtn" onclick="toggleMenu('m-ui',loadUiMenu)">UI <span class="caret">▼</span></button>
+      <div class="pop"></div>
+    </div>
+
+    <div class="menu" id="m-server">
+      <button class="mbtn" onclick="toggleMenu('m-server',loadServerMenu)">Server <span class="caret">▼</span></button>
+      <div class="pop"></div>
+    </div>
+
+    <div class="tsep"></div>
+    <select id="modelPick" onchange="setModel(this.value)" title="model"></select>
+    <select id="agentPick" onchange="setAgent(this.value)" title="agent"></select>
+    <span class="mspacer"></span>
+    <button class="btn" onclick="location.href='/stack'">/stack</button>
+    <button class="btn" onclick="location.href='/tools'">/tools</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card" id="featCard">
+    <h2>Pinned session <span class="pin">featured</span> <span class="dim" id="featSub" style="margin-left:auto;letter-spacing:0;text-transform:none">…</span></h2>
+    <div class="body">
+      <div id="featMeta" class="meta">…</div>
+      <div class="row">
+        <button class="btn green" onclick="openFeatured()">open chat</button>
+        <button class="btn" onclick="loadFeat()">reload</button>
+        <button class="btn" onclick="loadFeatTodos()">context</button>
+        <button class="btn" onclick="countMessages()">transcript</button>
+        <button class="btn warn" onclick="abortFeatured()">abort run</button>
+        <button class="btn" onclick="renameFeatured()">rename</button>
+        <button class="btn" onclick="copyFeatured()">copy id</button>
+        <button class="btn red" onclick="deleteFeatured()">delete</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <textarea id="featPrompt" placeholder="quick prompt → pinned session (Ctrl+Enter to send)" rows="2"></textarea>
+        <button class="btn green" onclick="sendPrompt()">send</button>
+      </div>
+      <div id="featMsgs" class="dim" style="font-size:12px;margin-top:10px">transcript — hit “transcript” to count</div>
+      <div id="featTodos" class="meta" style="margin-top:10px"><b>context</b><span class="dim">—</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Gateway</h2>
+    <div class="body"><div id="health" class="meta">…</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Sessions <span class="dim" id="count" style="margin-left:auto;letter-spacing:0;text-transform:none">…</span></h2>
+    <div class="body">
+      <div id="list"><div id="empty">loading…</div></div>
+      <div class="row">
+        <button class="btn green" onclick="newSession()">+ new session</button>
+        <button class="btn" onclick="refresh()">reload</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="/ide-icons.js"></script>
+<script>
+(function fillIcons(){ document.querySelectorAll('[data-i]').forEach(el => { const k = el.getAttribute('data-i'); if (window.ICO && ICO[k]) el.innerHTML = ICO[k] + el.innerHTML; }); })();
+const $ = id => document.getElementById(id);
+const esc = s => (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const when = ms => { try { return ms ? new Date(Number(ms)).toLocaleString() : '-'; } catch(e){ return '-'; } };
+const M = (arr, fn) => (Array.isArray(arr) ? arr : (arr && Array.isArray(arr.data) ? arr.data : [])).map(fn);
+
+/* ---------- auth token (unchanged contract with the rest of the portal) ---------- */
+(function initToken(){ const q = new URLSearchParams(location.search).get('token'); if (q) localStorage.setItem('opencodeToken', q); })();
+const TOKEN = localStorage.getItem('opencodeToken') || localStorage.getItem('saraWebToken') || localStorage.getItem('hubToken') || localStorage.getItem('gsToken') || localStorage.getItem('modeChatToken') || window.__SARA_TOKEN__ || '';
+function apiUrl(p){ if (!TOKEN) return p; return p + (p.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN); }
+
+async function call(method, path, body){
+  const opt = { method, headers: {} };
+  if (body !== undefined){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+  const r = await fetch(apiUrl(path), opt);
+  let data = null;
+  try { data = await r.json(); } catch(e) {}
+  if (r.status === 401) throw new Error('token required — open as /opencode?token=YOUR_TOKEN');
+  if (r.status === 403) throw new Error('proxy blocked: ' + ((data && data.path) || ''));
+  if (r.status === 502) throw new Error((data && data.error) || 'opencode backend offline (auto-starting…)');
+  if (!r.ok) throw new Error((data && (data.error || data.message || data.detail)) || ('HTTP ' + r.status));
+  return data;
+}
+let toastT = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function copyText(txt, label){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => toast('copied ' + (label || txt)), () => prompt('copy', txt));
+  } else prompt('copy', txt);
+}
+
+/* =============================================================================
+   UI preferences — the UI menu is the only writer, and it writes to localStorage
+   so the choice survives a reload. Kept separate from the server-side /api/settings
+   groups: those are per-account and live on E:, this is per-browser and instant.
+   ============================================================================= */
+const UI_KEY = 'opencode.ui.v1';
+const UI_DEFAULTS = { theme:'dark', density:'comfortable', ids:true, menu:'open' };
+let UI = Object.assign({}, UI_DEFAULTS, JSON.parse(localStorage.getItem(UI_KEY) || '{}'));
+function saveUI(){ localStorage.setItem(UI_KEY, JSON.stringify(UI)); applyUI(); }
+function applyUI(){
+  document.documentElement.setAttribute('data-theme', UI.theme);
+  document.documentElement.setAttribute('data-density', UI.density);
+  document.body.classList.toggle('ids-off', !UI.ids);
+}
+applyUI();
+
+/* =============================================================================
+   Tapbar menus
+   ============================================================================= */
+let openMenu = null;
+function toggleMenu(id, loader){
+  const el = $(id);
+  const wasOpen = el.classList.contains('open');
+  closeMenu();
+  if (wasOpen) return;
+  el.classList.add('open'); openMenu = id;
+  const pop = el.querySelector('.pop');
+  pop.innerHTML = '<div class="loading">loading…</div>';
+  Promise.resolve(loader ? loader() : null).catch(e => {
+    pop.innerHTML = '<div class="loading bad">' + esc(e.message) + '</div>';
+  });
+}
+function closeMenu(){
+  if (!openMenu) return;
+  $(openMenu).classList.remove('open'); openMenu = null;
+}
+document.addEventListener('click', ev => {
+  if (openMenu && !ev.target.closest('.menu')) closeMenu();
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') { closeMenu(); }
+});
+/* The open menu follows you when you resize, otherwise it detaches from its button. */
+window.addEventListener('resize', () => { /* pop is absolutely positioned, nothing to do */ });
+
+function pop(id){ return $(id).querySelector('.pop'); }
+function setPop(id, html){ pop(id).innerHTML = html; }
+
+/* ---- Tools: derived from the gateway, not a hand-written list ----------------
+   opencode has no /api/tool. What a model can actually call is expressed as the
+   permission ruleset on each agent, so that is the honest source: it is whatever
+   the running gateway decided, and it changes when the config changes. */
+let TOOLS_CACHE = null;
+async function loadToolsMenu(){
+  const id = 'm-tools';
+  if (TOOLS_CACHE){ renderToolsMenu(TOOLS_CACHE); return; }
+  setPop(id, '<div class="loading">loading…</div>');
+  const [agents, skills, cmds, plugins] = await Promise.all([
+    call('GET', '/opencode-api/api/agent').catch(() => ({ data: [] })),
+    call('GET', '/opencode-api/api/skill').catch(() => ({ data: [] })),
+    call('GET', '/opencode-api/api/command').catch(() => ({ data: [] })),
+    call('GET', '/opencode-api/api/plugin').catch(() => ({ data: [] }))
+  ]);
+  TOOLS_CACHE = {
+    agents: agents.data || [],
+    skills: skills.data || [],
+    cmds: cmds.data || [],
+    plugins: plugins.data || []
+  };
+  renderToolsMenu(TOOLS_CACHE);
+}
+function agentTools(ag){
+  const rank = { allow: 0, ask: 1, deny: 2 };
+  const by = {};
+  (ag.permissions || []).forEach(p => {
+    if (p.action === '*') return;                       /* wildcard, not a tool */
+    const prev = by[p.action];
+    if (!prev || rank[p.effect] < rank[prev.effect]) by[p.action] = p.effect;
+  });
+  return Object.keys(by).sort().map(k => ({ name: k, effect: by[k] }));
+}
+function renderToolsMenu(c){
+  const ag = c.agents.find(a => a.id === CURRENT_AGENT) || c.agents[0];
+  const tools = ag ? agentTools(ag) : [];
+  const allow = tools.filter(t => t.effect === 'allow').length;
+  const ask = tools.filter(t => t.effect === 'ask').length;
+  const deny = tools.filter(t => t.effect === 'deny').length;
+  setPop('m-tools',
+    '<h4>tools · ' + esc(ag ? ag.id : '?') + ' <span class="pill ' + (allow ? 'ok' : 'warn') + '">' + allow + ' allow</span>'
+      + '<span class="pill ' + (ask ? 'warn' : '') + '">' + ask + ' ask</span>'
+      + '<span class="pill ' + (deny ? 'bad' : '') + '">' + deny + ' deny</span></h4>'
+    + '<div class="toolgrid">' + (tools.length ? tools.map(t =>
+        '<div class="tool ' + t.effect + '" title="' + esc(t.effect) + '"><b>' + esc(t.name) + '</b>'
+        + '<span class="pill ' + (t.effect === 'allow' ? 'ok' : t.effect === 'ask' ? 'warn' : 'bad') + '">' + esc(t.effect) + '</span></div>'
+      ).join('') : '<div class="loading dim">no permission rules on this agent</div>') + '</div>'
+    + '<p class="note">Read live from <code>/api/agent</code>. opencode has no tool endpoint — a model\'s callable set <em>is</em> its permission ruleset, so this is the gateway\'s own answer rather than a list written into this page.</p>'
+    + '<h4>agents <span class="pill">' + c.agents.length + '</span></h4>'
+    + c.agents.map(a => '<div class="mrow"><span class="nm">' + esc(a.id)
+        + (a.id === CURRENT_AGENT ? ' <span class="pill info">active</span>' : '')
+        + '</span><span class="ds">' + esc((a.description || '').slice(0, 70)) + '</span>'
+        + '<span class="pill">' + esc(a.mode) + '</span>'
+        + '<span class="pill">' + agentTools(a).length + ' tools</span></div>').join('')
+    + '<h4>skills <span class="pill">' + c.skills.length + '</span> · commands <span class="pill">' + c.cmds.length + '</span> · plugins <span class="pill">' + c.plugins.length + '</span></h4>'
+    + c.skills.slice(0, 12).map(s => '<div class="mrow" title="' + esc((s.description || '').slice(0, 300)) + '">'
+        + '<span class="nm">' + esc(s.name || s.id) + '</span><span class="ds">' + esc((s.description || '').slice(0, 80)) + '</span></div>').join('')
+    + (c.skills.length > 12 ? '<p class="note">+' + (c.skills.length - 12) + ' more</p>' : '')
+    + (c.cmds.length ? '<h4>commands</h4>' + c.cmds.map(x =>
+        '<div class="mrow"><span class="nm">/' + esc(x.name) + '</span><span class="ds">' + esc(x.description || '') + '</span></div>').join('') : '')
+    + '<h4>elsewhere</h4>'
+    + '<div class="row" style="margin-top:0"><button class="btn" onclick="location.href=\'/stack\'">/stack</button>'
+    + '<button class="btn" onclick="location.href=\'/tools\'">/tools</button>'
+    + '<button class="btn" onclick="location.href=\'/ops\'">/ops</button></div>');
+}
+
+/* ---- API: what this proxy actually speaks ------------------------------------ */
+const API_MAP = [
+  ['GET',  '/opencode-api/global/health',             '/api/info',                  'v1 path kept so every existing page still works'],
+  ['GET',  '/opencode-api/agent',                     '/api/agent',                'agents + permission rulesets'],
+  ['GET',  '/opencode-api/session',                   '/api/session',              'v1 array shape restored'],
+  ['POST', '/opencode-api/session',                   '/api/session',              '{parts:[…]} reshaped to {text}'],
+  ['GET',  '/opencode-api/session/{id}/message',      '/api/session/{id}/message', '{info,parts} envelope restored'],
+  ['GET',  '/opencode-api/session/{id}/todo',         '/api/session/{id}/context', 'v2 dropped todo; context is the nearest thing'],
+  ['POST', '/opencode-api/session/{id}/prompt_async', '/api/session/{id}/prompt',   'v1 names it prompt_async, v2 prompt'],
+  ['POST', '/opencode-api/session/{id}/abort',        '/api/session/{id}/interrupt','renamed in v2'],
+  ['GET',  '/opencode-api/event',                     '/api/event',                'SSE, never buffered'],
+  ['GET',  '/opencode-api/api/mcp',                   '/api/mcp',                  'native v2 passthrough'],
+  ['GET',  '/opencode-api/api/skill',                 '/api/skill',                'native v2 passthrough'],
+  ['GET',  '/opencode-api/api/plugin',                '/api/plugin',               'native v2 passthrough'],
+  ['GET',  '/opencode-api/api/provider',              '/api/provider',             'native v2 passthrough'],
+  ['GET',  '/opencode-api/api/config',                '/api/config',               'native v2 passthrough']
+];
+async function loadApiMenu(){
+  const id = 'm-api';
+  setPop(id, '<div class="loading">loading…</div>');
+  let info = {};
+  try { info = await call('GET', '/opencode-api/global/health'); } catch(e) {}
+  setPop(id,
+    '<h4>this proxy <span class="pill ' + (info.version ? 'ok' : 'bad') + '">v' + esc(info.version || 'offline') + '</span></h4>'
+    + '<p class="note">opencode v2 moved its REST surface under <code>/api/</code> and put Basic auth on it. v2 answers the old root paths with the web UI\'s HTML at HTTP 200, so a JSON caller sees a healthy response carrying nothing. The translation lives in the proxy (<code>server.cjs</code>), not in each page, so all ten callers were fixed at once.</p>'
+    + '<h4>routes <span class="pill">' + API_MAP.length + '</span></h4>'
+    + '<table class="apitab">' + API_MAP.map(r =>
+        '<tr onclick="copyText(\'' + r[1] + '\',\'route\')" title="click to copy the public path">'
+        + '<td class="m">' + esc(r[0]) + '</td><td class="p">' + esc(r[1]) + '</td>'
+        + '<td class="v">' + esc(r[2]) + '</td><td class="x">' + esc(r[3] || '') + '</td></tr>').join('') + '</table>'
+    + '<h4>openapi</h4>'
+    + '<p class="note">The gateway publishes its full contract at <code>/openapi.json</code> on the server itself; the list above is only what this proxy allows through. Everything is read-only except the four session writes — connecting an MCP server or editing config from a LAN-reachable page is deliberately not offered.</p>'
+    + '<div class="row" style="margin-top:10px"><button class="btn" onclick="location.href=\'/api\'">/api browser</button>'
+    + '<button class="btn" onclick="location.href=\'/docs_manual\'">/docs manual</button></div>');
+}
+
+/* ---- MCP -------------------------------------------------------------------- */
+async function loadMcpMenu(){
+  const id = 'm-mcp';
+  setPop(id, '<div class="loading">loading…</div>');
+  const [mcp, res] = await Promise.all([
+    call('GET', '/opencode-api/api/mcp').catch(e => ({ data: [], _err: e.message })),
+    call('GET', '/opencode-api/api/mcp/resource').catch(e => ({ data: { resources: [], templates: [] }, _err: e.message }))
+  ]);
+  const servers = mcp.data || [];
+  const rd = res.data || {};
+  const resources = rd.resources || [];
+  const templates = rd.templates || [];
+  $('cntMcp').textContent = servers.length;
+  setPop(id,
+    '<h4>mcp servers <span class="pill ' + (servers.length ? 'ok' : '') + '">' + servers.length + '</span></h4>'
+    + (servers.length ? servers.map(s => {
+        const st = s.status || {};
+        const kind = Object.keys(st)[0] || 'pending';
+        return '<div class="mrow"><span class="nm">' + esc(s.name || s.id) + '</span>'
+          + '<span class="ds">' + esc((st[kind] && (st[kind].error || st[kind].version)) || JSON.stringify(st).slice(0, 60)) + '</span>'
+          + '<span class="pill">' + esc(kind) + '</span></div>';
+      }).join('') : '<div class="mrow"><span class="nm dim">none configured</span></div>')
+    + '<p class="note">Declared under <code>mcp.servers</code> in <code>~/.config/opencode/opencode.json</code>. On this machine that key is an empty object, which is why the count is zero — not a proxy or auth failure.</p>'
+    + '<h4>resources <span class="pill">' + resources.length + '</span> · templates <span class="pill">' + templates.length + '</span></h4>'
+    + (resources.length || templates.length
+        ? resources.map(r => '<div class="mrow"><span class="nm">' + esc(r.name || r.uri) + '</span><span class="ds">' + esc(r.uri || '') + '</span></div>').join('')
+          + templates.map(t => '<div class="mrow"><span class="nm">' + esc(t.name || t.uriTemplate) + '</span><span class="ds">' + esc(t.uriTemplate || '') + '</span></div>').join('')
+        : '<div class="mrow"><span class="nm dim">no resources exposed</span></div>')
+    + (mcp._err || res._err ? '<p class="note bad">' + esc(mcp._err || res._err) + '</p>' : '')
+    + '<h4>add one</h4><p class="note">Adding a server writes gateway state, so it is not a button here. Run <code>opencode mcp add &lt;name&gt; --global --url &lt;url&gt;</code>, then reopen this menu.</p>');
+}
+
+/* ---- UI --------------------------------------------------------------------- */
+function loadUiMenu(){ renderUiMenu(); }
+function renderUiMenu(){
+  const choice = (key, val, name, hint) =>
+    '<button class="opt" aria-pressed="' + (UI[key] === val) + '" onclick="setUI(\'' + key + '\',\'' + val + '\')">'
+    + '<b>' + esc(name) + '</b><em>' + esc(hint) + '</em></button>';
+  setPop('m-ui',
+    '<h4>theme</h4><div class="optgrid">'
+    + choice('theme', 'dark', 'Dark', 'VS Code dark')
+    + choice('theme', 'light', 'Light', 'high contrast on daylight')
+    + choice('theme', 'system', 'System', 'follow the OS') + '</div>'
+    + '<h4>density</h4><div class="optgrid">'
+    + choice('density', 'comfortable', 'Comfortable', 'default spacing')
+    + choice('density', 'compact', 'Compact', 'more rows on screen') + '</div>'
+    + '<h4>technical detail</h4><div class="optgrid">'
+    + '<button class="opt" aria-pressed="' + UI.ids + '" onclick="setUI(\'ids\',' + (!UI.ids) + ')">'
+    + '<b>Session ids</b><em>' + (UI.ids ? 'shown' : 'hidden') + '</em></button>'
+    + '<button class="opt" aria-pressed="' + (UI.menu === 'open') + '" onclick="setUI(\'menu\',\'' + (UI.menu === 'open' ? 'closed' : 'open') + '\')">'
+    + '<b>Menus</b><em>' + (UI.menu === 'open' ? 'open on load' : 'stay closed') + '</em></button>'
+    + '</div>'
+    + '<p class="note">Stored in this browser\'s <code>localStorage</code> under <code>' + UI_KEY + '</code>. Server-side, per-account settings live in <a href="/settings">/settings</a> under E:\\sara_memory — this menu is deliberately not that: it must apply instantly and work when signed out.</p>'
+    + '<div class="row" style="margin-top:10px"><button class="btn" onclick="resetUI()">reset to defaults</button>'
+    + '<button class="btn" onclick="location.href=\'/settings\'">/settings</button></div>');
+}
+function setUI(k, v){ UI[k] = (typeof v === 'string' && (v === 'true' || v === 'false')) ? (v === 'true') : v; saveUI(); renderUiMenu(); }
+function resetUI(){ UI = Object.assign({}, UI_DEFAULTS); saveUI(); renderUiMenu(); toast('ui reset'); }
+
+/* ---- Server ----------------------------------------------------------------- */
+async function loadServerMenu(){
+  const id = 'm-server';
+  setPop(id, '<div class="loading">loading…</div>');
+  const [info, loc, provs, refs, ws, cfg] = await Promise.all([
+    call('GET', '/opencode-api/global/health').catch(() => ({})),
+    call('GET', '/opencode-api/api/location').catch(() => null),
+    call('GET', '/opencode-api/api/provider').catch(() => ({ data: [] })),
+    call('GET', '/opencode-api/api/reference').catch(() => ({ data: [] })),
+    call('GET', '/opencode-api/api/websearch/provider').catch(() => ({ data: [] })),
+    call('GET', '/opencode-api/api/config').catch(() => [])
+  ]);
+  const docs = Array.isArray(cfg) ? cfg : [];
+  setPop(id,
+    '<h4>process</h4>'
+    + row('version', 'v' + esc(info.version || '?'))
+    + row('pid', esc(info.pid || '?'))
+    + row('listening', esc((info.urls || []).join(', ') || '?'))
+    + row('tmp', esc((info.paths && info.paths.tmp) || '-'))
+    + row('location', esc((loc && loc.directory) || '-'))
+    + row('project', esc((loc && loc.project && loc.project.id) || '-'))
+    + '<h4>providers <span class="pill">' + (provs.data || []).length + '</span></h4>'
+    + (provs.data || []).map(p => '<div class="mrow"><span class="nm">' + esc(p.name || p.id)
+        + '</span><span class="ds">' + esc(p.package || '') + '</span>'
+        + '<span class="pill ' + (p.activation === 'auto' ? 'ok' : 'warn') + '">' + esc(p.activation || '?') + '</span></div>').join('')
+    + '<h4>web search</h4>'
+    + (ws.data || []).map(w => '<div class="mrow"><span class="nm">' + esc(w.name || w.id) + '</span><span class="ds">' + esc(w.id) + '</span></div>').join('')
+    + '<h4>references</h4>'
+    + (refs.data || []).map(r => '<div class="mrow"><span class="nm">' + esc(r.name) + '</span><span class="ds" title="' + esc(r.path || '') + '">' + esc(r.path || '') + '</span></div>').join('')
+    + '<h4>config files</h4>'
+    + docs.map(d => '<div class="mrow"><span class="nm" title="' + esc(d.path || '') + '">' + esc(d.path || '') + '</span>'
+        + '<span class="ds">' + esc(d.type || '') + '</span>'
+        + '<span class="pill">' + Object.keys((d.info) || {}).length + ' keys</span></div>').join(''));
+}
+function row(k, v){ return '<div class="mrow"><span class="nm">' + esc(k) + '</span><span class="ds">' + v + '</span></div>'; }
+
+/* =============================================================================
+   Model / agent — live from the gateway, with the previous hardcoded list kept
+   only as the placeholder until the first answer arrives.
+   ============================================================================= */
+/* Measured 2026-10-16: default model is e2e/e2e-merged (unified e2e gateway); opencode run -m e2e/e2e-merged answers 13.8s exit 0; thisgood dead (Invalid credential), nemotron hangs. */ const DEFAULT_MODEL = 'e2e/e2e-merged';
+const FALLBACK_MODELS = [DEFAULT_MODEL, 'opencode/space-bunny-free'];
+const FALLBACK_AGENTS = ['build', 'longcat', 'whatisthis'];
+let MODELS = FALLBACK_MODELS.slice();
+let AGENTS = FALLBACK_AGENTS.slice();
+let CURRENT_MODEL = localStorage.getItem('opencode.model.v2') || DEFAULT_MODEL;
+let CURRENT_AGENT = localStorage.getItem('opencode.agent') || 'build';
+
+function fillPick(el, items, current){
+  el.innerHTML = items.map(m => '<option value="' + esc(m) + '"' + (m === current ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
+}
+function setModel(m){ CURRENT_MODEL = m; localStorage.setItem('opencode.model.v2', m); fillPick($('modelPick'), MODELS, m); toast('model → ' + m); }
+function setAgent(a){ CURRENT_AGENT = a; localStorage.setItem('opencode.agent', a); toast('agent → ' + a); if (TOOLS_CACHE) { closeMenu(); TOOLS_CACHE = null; } }
+
+async function loadPickers(){
+  const [mods, ags] = await Promise.all([
+    call('GET', '/opencode-api/api/model').catch(() => null),
+    call('GET', '/opencode-api/api/agent').catch(() => null)
+  ]);
+  if (mods && Array.isArray(mods.data) && mods.data.length){
+    /* Only models this gateway can actually serve. The previous list was typed by
+       hand and had already drifted out of date. */
+    MODELS = [...new Set(mods.data.map(m => m.providerID + '/' + (m.modelID || m.id)))];
+    if (!MODELS.includes(CURRENT_MODEL) && mods.data.some(m => m.modelID === CURRENT_MODEL.split('/').pop())) CURRENT_MODEL = CURRENT_MODEL;
+  }
+  if (ags && Array.isArray(ags.data) && ags.data.length){
+    AGENTS = ags.data.map(a => a.id);
+    if (!AGENTS.includes(CURRENT_AGENT)) CURRENT_AGENT = AGENTS.includes('build') ? 'build' : AGENTS[0];
+  }
+  fillPick($('modelPick'), MODELS, CURRENT_MODEL);
+  fillPick($('agentPick'), AGENTS, CURRENT_AGENT);
+}
+
+/* =============================================================================
+   Sessions
+   ============================================================================= */
+const PIN_KEY = 'opencode.pinned';
+let FEATURED = { id: localStorage.getItem(PIN_KEY) || 'ses_f3797a6e8ffeaQVuAY7H470iI1', title: ':whatisTHis-V.infinity' };
+let featInfo = null;
+
+async function loadFeat(){
+  try {
+    const info = await call('GET', '/opencode-api/session/' + FEATURED.id);
+    featInfo = info;
+    const t = info.tokens || {};
+    $('featSub').textContent = (info.slug ? info.slug + ' · ' : '') + 'updated ' + when(info.time && info.time.updated);
+    $('featSub').dataset.base = $('featSub').textContent;
+    $('featMeta').innerHTML = [
+      ['title', info.title || FEATURED.title],
+      ['session id', info.id],
+      ['directory', info.directory || '-'],
+      ['agent', info.agent || '-'],
+      ['model', info.model ? (info.model.providerID + '/' + info.model.id) : '-'],
+      ['project', info.projectID || '-'],
+      ['outcome', info.outcome || '-'],
+      ['tokens', (t.input || 0) + ' in / ' + (t.output || 0) + ' out / cache ' + ((t.cache && t.cache.read) || 0)],
+      ['created', when(info.time && info.time.created)]
+    ].map(r => '<b>' + esc(r[0]) + '</b><span class="dim">' + esc(r[1]) + '</span>').join('');
+    return info;
+  } catch(e){
+    /* v2 has no todo route and a pinned session can be deleted from anywhere; a
+       missing pin is a normal state, not an error worth a red card. */
+    $('featMeta').innerHTML = '<b>pinned</b><span class="dim">' + esc(e.message) + '</span>';
+    return null;
+  }
+}
+async function loadFeatTodos(){
+  const box = $('featTodos');
+  try {
+    const arr = await call('GET', '/opencode-api/session/' + FEATURED.id + '/todo');
+    const list = Array.isArray(arr) ? arr : ((arr && arr.data) || []);
+    if (!list.length){ box.innerHTML = '<b>context</b><span class="dim">empty</span>'; return list; }
+    box.innerHTML = list.map((m, i) =>
+      '<b>' + (i + 1) + '. ' + esc(m.type || 'msg') + '</b>'
+      + '<span class="dim">' + esc((m.text || '').replace(/\s+/g, ' ').slice(0, 160)) + '</span>').join('');
+    $('featSub').textContent = list.length + ' in context · ' + ($('featSub').dataset.base || '');
+    return list;
+  } catch(e){
+    box.innerHTML = '<b>context</b><span class="dim">' + esc(e.message) + '</span>';
+    return [];
+  }
+}
+async function countMessages(){
+  try {
+    toast('counting transcript…');
+    const hist = await call('GET', '/opencode-api/session/' + FEATURED.id + '/message?limit=10000');
+    const arr = Array.isArray(hist) ? hist : [];
+    const asst = arr.filter(m => m.info && m.info.role === 'assistant');
+    const done = asst.filter(m => m.info.time && m.info.time.completed);
+    const last = done[done.length - 1];
+    const txt = last ? (last.parts || []).filter(p => p.type === 'text').map(p => p.text).join(' ') : '';
+    $('featMsgs').innerHTML = '<b class="ok">' + arr.length + ' messages</b> · ' + asst.length + ' assistant · '
+      + done.length + ' completed'
+      + (txt ? '<br><span class="dim">last reply: ' + esc(txt.replace(/\s+/g, ' ').slice(0, 220)) + '…</span>' : '');
+    toast('transcript: ' + arr.length + ' messages');
+  } catch(e){ toast('transcript error: ' + e.message); }
+}
+function openFeatured(){ location.href = '/opencode/chat?ses=' + encodeURIComponent(FEATURED.id); }
+async function abortFeatured(){
+  try { await call('POST', '/opencode-api/session/' + FEATURED.id + '/abort'); toast('abort sent'); await countMessages(); }
+  catch(e){ toast('abort failed: ' + e.message); }
+}
+async function renameFeatured(){
+  const cur = (featInfo && featInfo.title) || FEATURED.title;
+  const next = prompt('Rename pinned session', cur);
+  if (!next || next === cur) return;
+  try { await call('PATCH', '/opencode-api/session/' + FEATURED.id, { title: next }); await refresh(); }
+  catch(e){ alert(e.message); }
+}
+async function deleteFeatured(){
+  if (!confirm('DELETE pinned session ' + FEATURED.id + '?\nThis removes its whole transcript.')) return;
+  try {
+    await call('DELETE', '/opencode-api/session/' + FEATURED.id);
+    localStorage.removeItem(PIN_KEY); FEATURED = { id: '', title: '' };
+    $('featCard').style.display = 'none';
+    toast('pinned session deleted');
+    await refresh();
+  } catch(e){ alert(e.message); }
+}
+function copyFeatured(){ copyText(FEATURED.id, 'session id'); }
+function pinSession(id){
+  localStorage.setItem(PIN_KEY, id);
+  FEATURED = { id: id, title: (listOf().find(s => s.id === id) || {}).title || id };
+  $('featCard').style.display = '';
+  toast('pinned ' + id);
+  loadFeat(); loadFeatTodos();
+}
+let SESSION_LIST = [];
+function listOf(){ return SESSION_LIST; }
+async function sendPrompt(){
+  const box = $('featPrompt');
+  const text = (box.value || '').trim();
+  if (!text) return;
+  try {
+    toast('sending…');
+    await call('POST', '/opencode-api/session/' + FEATURED.id + '/prompt_async', {
+      parts: [{ type: 'text', text: text }],
+      model: { providerID: CURRENT_MODEL.split('/')[0], modelID: CURRENT_MODEL.split('/').pop() }
+    });
+    box.value = '';
+    toast('prompt queued — open chat to watch it stream');
+    setTimeout(countMessages, 15000);
+  } catch(e){ toast('send failed: ' + e.message); }
+}
+
+function renderHealth(h){
+  $('health').innerHTML = [
+    ['status', h && h.version ? 'UP' : 'DOWN', h && h.version ? 'ok' : 'bad'],
+    ['version', (h && h.version) || '-'],
+    ['pid', (h && h.pid) || '-'],
+    ['listening', (h && (h.urls || []).join(', ')) || '-'],
+    ['model', CURRENT_MODEL],
+    ['agent', CURRENT_AGENT],
+    ['workspace', 'C:/Users/User/airflow_migration_project'],
+    ['proxy', '/opencode-api (allowlisted, read-only + session writes)']
+  ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + r[2] + '">' + esc(r[1]) + '</span>').join('');
+}
+function renderSessions(list){
+  SESSION_LIST = list || [];
+  $('count').textContent = list.length + ' rows';
+  if (!list.length){ $('list').innerHTML = '<div id="empty">no sessions in this workspace — hit “new session”</div>'; return; }
+  $('list').innerHTML = list.map(s => {
+    const tk = (s.tokens && ((s.tokens.input || 0) + (s.tokens.output || 0))) || 0;
+    const mdl = s.model && s.model.id ? (s.model.providerID + '/' + s.model.id) : 'default';
+    return '<div class="sess" data-id="' + esc(s.id) + '">'
+      + '<div class="top">'
+      +   '<div class="t" title="' + esc(s.id) + '">' + esc(s.title || s.id) + '</div>'
+      +   (s.id === FEATURED.id ? '<span class="pin">pinned</span>' : '')
+      +   '<span class="pill info">' + esc(mdl) + '</span>'
+      +   '<button class="btn green" onclick="location.href=\'/opencode/chat?ses=' + encodeURIComponent(s.id) + '\'">open</button>'
+      +   '<button class="btn" onclick="pinSession(\'' + esc(s.id) + '\')">pin</button>'
+      +   '<button class="btn" onclick="renameSession(this)">rename</button>'
+      +   '<button class="btn red" onclick="deleteSession(this)">delete</button>'
+      + '</div>'
+      + '<div class="sub">'
+      +   '<span class="tech">' + esc(s.id) + '</span>'
+      +   '<span>updated ' + esc(when(s.time && s.time.updated)) + '</span>'
+      +   '<span>' + tk + ' tok</span>'
+      +   '<span>' + esc(s.agent || 'build') + '</span>'
+      +   (s.outcome ? '<span>' + esc(s.outcome) + '</span>' : '')
+      + '</div></div>';
+  }).join('');
+}
+async function refresh(){
+  $('status').textContent = '● loading…';
+  try {
+    const h = await call('GET', '/opencode-api/global/health');
+    renderHealth(h);
+    const list = await call('GET', '/opencode-api/session?limit=50');
+    renderSessions(Array.isArray(list) ? list : []);
+    if (FEATURED.id) { await loadFeat(); await loadFeatTodos(); }
+    else $('featCard').style.display = 'none';
+    $('status').textContent = (LIVE ? '● live · v' : '● connected · v') + (h.version || '?');
+  } catch(e){
+    $('status').textContent = '● error';
+    $('list').innerHTML = '<div id="empty" class="bad">' + esc(e.message) + '</div>';
+    $('health').innerHTML = '<b>status</b><span class="bad">' + esc(e.message) + '</span>';
+  }
+}
+async function newSession(){
+  try {
+    $('status').textContent = '● creating…';
+    const s = await call('POST', '/opencode-api/session', {
+      title: 'chat ' + new Date().toISOString().slice(0, 16).replace('T', ' '),
+      agent: CURRENT_AGENT,
+      model: { id: CURRENT_MODEL.split('/').pop(), providerID: CURRENT_MODEL.split('/')[0] }
+    });
+    if (!s || !s.id) throw new Error('gateway returned no session id');
+    location.href = '/opencode/chat?ses=' + encodeURIComponent(s.id);
+  } catch(e){ alert(e.message); $('status').textContent = '● error'; }
+}
+async function renameSession(btn){
+  const box = btn.closest('.sess');
+  const id = box.getAttribute('data-id');
+  const cur = box.querySelector('.t').textContent;
+  const next = prompt('New session title', cur);
+  if (!next || next === cur) return;
+  try { await call('PATCH', '/opencode-api/session/' + id, { title: next }); await refresh(); }
+  catch(e){ alert(e.message); }
+}
+async function deleteSession(btn){
+  const box = btn.closest('.sess');
+  const id = box.getAttribute('data-id');
+  if (!confirm('Delete session ' + id + '?')) return;
+  try { await call('DELETE', '/opencode-api/session/' + id); await refresh(); }
+  catch(e){ alert(e.message); }
+}
+
+$('featPrompt').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); sendPrompt(); }
+});
+
+fillPick($('modelPick'), MODELS, CURRENT_MODEL);
+fillPick($('agentPick'), AGENTS, CURRENT_AGENT);
+// ---- live data: subscribe to the gateway's SSE stream -------------------
+// The page used to poll every 45s; /opencode-api/event was documented in the
+// route table and never wired up. Events now drive refresh, debounced so a
+// burst of message.part events costs one refresh, not twenty. The 45s poll
+// below stays as the fallback when the stream drops.
+let LIVE = false, liveTimer = null;
+function scheduleRefresh(){
+  if (liveTimer) clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => { liveTimer = null; refresh(); }, 900);
+}
+function wireLive(){
+  let es;
+  try { es = new EventSource(apiUrl('/opencode-api/event')); }
+  catch(e){ return; }                       // no SSE here: poll alone still works
+  es.onopen = () => { LIVE = true; };
+  es.onmessage = (ev) => {
+    let ev1 = null;
+    try { ev1 = JSON.parse(ev.data); } catch(e){ return; }
+    const t = (ev1 && ev1.type) || '';
+    if (/session|message|agent|model|provider|server/.test(t)) scheduleRefresh();
+  };
+  es.onerror = () => { LIVE = false; };     // EventSource reconnects on its own
+}
+wireLive();
+loadPickers().then(refresh);
+setInterval(refresh, 45000);   // fallback when the SSE stream is down
+if (UI.menu === 'open'){ /* keep the bar collapsed; menus open on click */ }
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+<script src="/thai-text.js"></script>
+<script src="/helpbot.js"></script>
+<script src="/i18n.js"></script>
+<script src="/pages/sara-account.js"></script>
+<script src="/pages/botjoy.js" defer></script>
+<script src="/pages/sara-feed.js" defer></script>
+<script src="/quality-kit.js" defer></script>
+</body>
+</html>

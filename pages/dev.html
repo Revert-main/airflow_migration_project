@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#0b0b10;--panel:#14141c;--side:#0a0a0f;--accent:#ff2d95;--accent2:#00f0ff;--text:#e8e8ec;--dim:#8a8a96;--green:#00f0ff;--red:#f48771;--yellow:#dcdcaa;--border:#2a2a36;--pink:#ff2d95;--cyan:#00f0ff;--violet:#9b7bff}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-height:100vh}
 #toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
 #toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
 #toolbar .title span{color:var(--pink);font-weight:400;text-shadow:0 0 8px rgba(255,45,149,.6)}
@@ -25,7 +25,7 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe
 .card .body{padding:14px}
 .statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .stat{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:10px 12px}
-.stat .n{font-size:20px;font-weight:600;color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;text-shadow:0 0 6px rgba(0,240,255,.4);word-break:break-all}
+.stat .n{font-size:20px;font-weight:600;color:var(--cyan);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;text-shadow:0 0 6px rgba(0,240,255,.4);word-break:break-all}
 .stat .l{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-top:3px}
 .ok{color:var(--cyan)}.bad{color:var(--red)}.warn{color:var(--yellow)}.dim{color:var(--dim)}
 table{width:100%;border-collapse:collapse;font-size:12px}
@@ -33,7 +33,7 @@ th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);vert
 th{color:var(--dim);font-weight:400;font-size:10px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;user-select:none}
 th:hover{color:var(--text)}
 th.sorted{color:var(--cyan)}
-td.mono{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:11px;word-break:break-all}
+td.mono{font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:11px;word-break:break-all}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input[type=text],input[type=number],select{background:var(--side);color:var(--text);border:1px solid var(--border);padding:6px 8px;font-size:13px;border-radius:3px;font-family:inherit;min-width:180px;flex:1}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -47,11 +47,11 @@ input[type=text],input[type=number],select{background:var(--side);color:var(--te
 .bar .name{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .track{background:var(--side);border:1px solid var(--border);border-radius:3px;height:14px;overflow:hidden}
 .bar .fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--violet));min-width:2px}
-.bar .cnt{color:var(--cyan);text-align:right;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.bar .cnt{color:var(--cyan);text-align:right;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
 .matrix{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .cell{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:8px 10px}
 .cell .k{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
-.cell .v{font-size:16px;color:var(--violet);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;margin-top:2px}
+.cell .v{font-size:16px;color:var(--violet);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;margin-top:2px}
 #tzMini{font-size:11px;color:var(--dim)}
 #toolFab{position:fixed;right:16px;bottom:76px;z-index:9980;width:52px;height:52px;border-radius:50%;border:1px solid var(--pink);background:linear-gradient(145deg,#1a1020,#120c16);color:var(--pink);font-size:22px;cursor:pointer;box-shadow:0 8px 24px rgba(255,45,149,.35);display:flex;align-items:center;justify-content:center;transition:transform .15s}
 #toolFab:hover{transform:scale(1.08)}

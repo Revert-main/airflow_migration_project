@@ -96,4 +96,4 @@ for (let i = 0; i < rootEntries; i++) {
 console.log('');
 console.log('  ' + live + ' live entries');
 
-// time: real 2026-10-07T10:36:26.095Z  |  warped 2026-10-07T10:36:26.442Z (+00:00:00.258)  |  5.0x  |  saved 0.258s  |  real 00:00:00.130  |  modelled 00:00:00.388  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.171Z  |  warped 2026-10-23T16:21:45.901Z (+00:00:00.535)  |  5.0x  |  saved 0.535s  |  real 00:00:00.268  |  modelled 00:00:00.803  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

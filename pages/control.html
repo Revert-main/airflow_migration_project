@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--purple:#c586c0;--border:#3c3c3c;--term:#1a1a1a}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh;display:flex;flex-direction:column}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-height:100vh;display:flex;flex-direction:column}
 #toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
 #toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
 #toolbar .title span{color:var(--green);font-weight:400}
@@ -46,7 +46,7 @@ tbody tr.sel{background:#1e3a4d}
 input[type=text],input[type=number],input[type=search],textarea,select{background:var(--side);color:var(--text);border:1px solid var(--border);padding:6px 8px;font-size:13px;border-radius:3px;font-family:inherit}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.mono{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:12px}
+.mono{font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:12px}
 .muted{font-size:11px;color:var(--dim)}
 .scroll{max-height:340px;overflow:auto}
 #bulkbar{display:none;gap:8px;align-items:center;padding:8px 12px;background:var(--side);border-bottom:1px solid var(--border);font-size:12px}
@@ -56,7 +56,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)
 #detailbody{padding:0;max-height:52vh;overflow:auto}
 .ri{display:flex;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px;cursor:pointer}
 .ri:hover{background:#2a2d2e}
-.ri .id{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--dim);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ri .id{font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;color:var(--dim);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #logbox{background:var(--term);border-top:1px solid var(--border);max-height:300px;overflow:auto;padding:10px 12px;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;color:#b5cea8}
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;align-items:center;justify-content:center;padding:24px}
 #modal.on{display:flex}
@@ -66,7 +66,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)
 #modalbody{padding:12px;overflow:auto;font-size:12px}
 #errlist{font-size:12px}
 #errlist .e{border-bottom:1px solid var(--border);padding:7px 0}
-#errlist .e b{color:var(--red);font-weight:400;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+#errlist .e b{color:var(--red);font-weight:400;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
 #errlist .e pre{color:var(--dim);white-space:pre-wrap;max-height:90px;overflow:auto;margin-top:4px}
 .chk{width:14px;height:14px;accent-color:var(--accent2);cursor:pointer}
 /* ---- opencode assistant (space bunny free) — sized to ~1/3 of the page ---- */
@@ -562,7 +562,13 @@ document.getElementById('ocIn').addEventListener('keydown', e => {
 </script>
 <script src="/ide-icons.js"></script>
 <script src="sara-side.js"></script>
-<script src="/sara-kit.js"></script></body>
+<script src="/sara-kit.js"></script><style>
+.pagenav{display:flex;gap:8px;margin:30px auto 14px;max-width:1180px;font-size:12.5px}
+.pagenav a{border:1px solid currentColor;border-radius:999px;padding:4px 13px;text-decoration:none;opacity:.65}
+.pagenav a:hover{opacity:1}
+</style>
+<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
+</body>
 </html>
 
 <!-- time: real 2026-10-05T15:03:21.717Z  |  warped 2026-10-05T15:03:22.101Z (+00:00:00.384)  |  5.0x  |  saved 0.384s  |  real 00:00:00.096  |  modelled 00:00:00.480  |  timesession: saved by the session that wrote it -->

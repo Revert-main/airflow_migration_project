@@ -25,28 +25,28 @@
       <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
         <h3 style="color:var(--cyan); margin-bottom:1rem;">Airflow</h3>
         <div id="af-status" class="pill wait">checking…</div>
-        <div style="margin-top:1rem; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; font-size:12px; color:var(--dim);" id="af-stats">—</div>
+        <div style="margin-top:1rem; font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace; font-size:12px; color:var(--dim);" id="af-stats">—</div>
         <a href="/airflow" class="btn" style="margin-top:1rem; display:inline-block; padding:0.5rem 1rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text); text-decoration:none;">Open Airflow</a>
       </article>
 
       <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
         <h3 style="color:var(--green); margin-bottom:1rem;">Bot-Joy AI</h3>
         <div id="bj-status" class="pill wait">checking…</div>
-        <div style="margin-top:1rem; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; font-size:12px; color:var(--dim);" id="bj-stats">—</div>
+        <div style="margin-top:1rem; font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace; font-size:12px; color:var(--dim);" id="bj-stats">—</div>
         <button onclick="var o=document.querySelector('#bj-orb'); o ? o.click() : location.href='/bot'" class="btn" style="margin-top:1rem; padding:0.5rem 1rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text); cursor:pointer;">Open Chat</button>
       </article>
 
       <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
         <h3 style="color:var(--yellow); margin-bottom:1rem;">Opencode Gateway</h3>
         <div id="oc-status" class="pill wait">checking…</div>
-        <div style="margin-top:1rem; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; font-size:12px; color:var(--dim);" id="oc-stats">—</div>
+        <div style="margin-top:1rem; font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace; font-size:12px; color:var(--dim);" id="oc-stats">—</div>
         <a href="/opencode" class="btn" style="margin-top:1rem; display:inline-block; padding:0.5rem 1rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text); text-decoration:none;">Open Gateway</a>
       </article>
 
       <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
         <h3 style="color:var(--red); margin-bottom:1rem;">System Resources</h3>
         <div id="sys-status" class="pill wait">checking…</div>
-        <div style="margin-top:1rem; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; font-size:12px; color:var(--dim);" id="sys-stats">—</div>
+        <div style="margin-top:1rem; font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace; font-size:12px; color:var(--dim);" id="sys-stats">—</div>
         <a href="/tools" class="btn" style="margin-top:1rem; display:inline-block; padding:0.5rem 1rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text); text-decoration:none;">Open Tools</a>
       </article>
     </section>
@@ -168,6 +168,12 @@
     })();
   </script>
   <script src="/sara-kit.js"></script>
+<style>
+.pagenav{display:flex;gap:8px;margin:30px auto 14px;max-width:1180px;font-size:12.5px}
+.pagenav a{border:1px solid currentColor;border-radius:999px;padding:4px 13px;text-decoration:none;opacity:.65}
+.pagenav a:hover{opacity:1}
+</style>
+<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
 </body>
 </html>
 

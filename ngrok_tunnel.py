@@ -54,6 +54,21 @@ TCP_DENIED = os.path.join(MEM, "ngrok_tcp_denied")
 TCP_LOCK = os.path.join(MEM, "ngrok_tcp.lock")
 ENDPOINTS = os.path.join(MEM, "ngrok_endpoints.json")
 
+# When the portal was last asked to start, and how long a copy is given to bind
+# before another one is allowed to be started. The portal does its startup work
+# before it listens, and that work is slower than the poll interval -- so the
+# grace period is what stops every slow start from producing a second portal.
+CHOCO_START_GRACE = 90
+_choco_spawned_at = 0.0
+
+# The assistant service on :8788, the installed program rather than the dev tree.
+WT_PORT = 8788
+WT_DIR = r"C:\Program Files\whatisthis"
+WT_NODE = os.path.join(WT_DIR, "app", "node.exe")
+WT_STANDALONE = os.path.join(WT_DIR, "app", "whatisthis", "standalone.cjs")
+WT_START_GRACE = 90
+_wt_spawned_at = 0.0
+
 
 def dual_ts():
     now = time.time()
@@ -123,13 +138,37 @@ def port_open(port, host="127.0.0.1"):
 
 
 def ensure_chocolate():
+    """Keep the portal on :80 alive.
+
+    The wait after the spawn is the whole point. The portal does its startup work
+    before it binds -- the mail gateway and the sync index -- and on this box that
+    takes longer than the poll interval. So the old two-second check asked "is the
+    port open yet?" while the copy it had just started was still starting, said no,
+    and the next poll started another one. Every slow start produced a second
+    portal, and the loser stayed alive with no listener at all: it was still in its
+    own startup, holding memory and a handle on the same database, and nothing in
+    the process table said it was useless.
+
+    So: spawn once, then wait for the port for up to a minute, and do not spawn
+    again while a copy is still on its way up.
+    """
+    global _choco_spawned_at
     if port_open(TARGET_PORT):
         return True
+    now = time.time()
+    if _choco_spawned_at and (now - _choco_spawned_at) < CHOCO_START_GRACE:
+        # A copy is already on its way up. Starting another one now only creates a
+        # duplicate that loses the bind and stays alive without a listener.
+        return False
+    _choco_spawned_at = now
     try:
         subprocess.Popen([NODE, CHOCO], cwd=os.path.dirname(CHOCO),
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        time.sleep(2)
+        for _ in range(30):
+            time.sleep(2)
+            if port_open(TARGET_PORT):
+                break
         log("CHOCO", "chocolate server restarted on :{}".format(TARGET_PORT), port_open(TARGET_PORT))
         return port_open(TARGET_PORT)
     except Exception as e:
@@ -164,6 +203,55 @@ def ensure_ftp():
         return ok
     except Exception as e:
         log("FTP", "failed to start ftp server: {}".format(e), False)
+        return False
+
+
+def ensure_whatisthis():
+    """Keep the assistant service on :8788 alive.
+
+    Measured 2026-10-22: the same program, run by hand as the user, listens in
+    about fifteen seconds. Run from the Scheduled Task it never listens at all --
+    the process sits at a few megabytes and never gets past its own module load.
+    And as SYSTEM it is worse: more than four minutes for the module load, and
+    then it hangs without binding. The difference is the account, not the code:
+    the module's startup work reaches the WSL share and the user's home, and from
+    the system profile both are somewhere else.
+
+    So the service runs here, as the user, the same way the portal and the FTP
+    server do -- one mechanism for the whole fleet instead of a task whose launch
+    is the thing that is broken.
+
+    The interface is 0.0.0.0 because that is what puts it on the LAN, and the LAN
+    is token-protected: standalone.cjs refuses any non-loopback request that does
+    not present lan.token. A missing token fails closed, so an open bind without
+    a working token cannot happen.
+
+    The wait is the same as the portal's: the program does its startup work before
+    it listens, and a second copy started in that window only produces a process
+    with no listener at all.
+    """
+    global _wt_spawned_at
+    if port_open(WT_PORT):
+        return True
+    now = time.time()
+    if _wt_spawned_at and (now - _wt_spawned_at) < WT_START_GRACE:
+        return False
+    _wt_spawned_at = now
+    try:
+        env = dict(os.environ)
+        env["WT_HOST"] = "0.0.0.0"
+        proc = subprocess.Popen([WT_NODE, WT_STANDALONE], cwd=WT_DIR, env=env,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        for _ in range(30):
+            time.sleep(2)
+            if port_open(WT_PORT):
+                break
+        ok = port_open(WT_PORT)
+        log("WT", "whatisthis assistant on :{} (pid {})".format(WT_PORT, proc.pid), ok)
+        return ok
+    except Exception as e:
+        log("WT", "failed to start whatisthis: {}".format(e), False)
         return False
 
 
@@ -236,6 +324,23 @@ def start_ftp_tunnels(exe):
     return [], False
 
 
+def lan_only():
+    """Is this machine meant to be LAN only?
+
+    The owner asked for it on 2026-10-22. The portal refuses a caller that is
+    not on this machine's own networks, so the public tunnel is a door in front
+    of a wall: it exposes the name of the machine and nothing else.
+
+    The flag is a file so it survives a reboot, and an environment variable
+    does the same for a single run. Either one turns it on. """
+    if os.environ.get("SARA_LAN_ONLY"):
+        return True
+    try:
+        return os.path.exists(os.path.join(MEM, "lan_only"))
+    except Exception:
+        return False
+
+
 def start_tunnel(exe):
     # localhost:80 is the primary target. A reserved domain is used when
     # infinity_memory\ngrok_domain.txt names one, otherwise ngrok assigns a
@@ -267,6 +372,24 @@ def main():
 
     ensure_chocolate()
     ensure_ftp()
+    ensure_whatisthis()
+    if lan_only():
+        # The keeper keeps the services alive and leaves the tunnel shut. It
+        # must not open it again behind the owner's back, which is why this is
+        # a check here and not only a task that is disabled: the task can be
+        # started again by hand, and the file is what the keeper obeys.
+        log("LIVE", "LAN only: the public tunnel stays closed", True)
+        try:
+            with open(os.path.join(MEM, "ngrok_url.json"), "w", encoding="utf-8") as f:
+                json.dump({"url": "", "urls": [], "lan_only": True, "ts": dual_ts()},
+                          f, ensure_ascii=False)
+        except Exception:
+            pass
+        while True:
+            ensure_chocolate()
+            ensure_ftp()
+            ensure_whatisthis()
+            time.sleep(20)
     proc = start_tunnel(exe)
     ftp_procs, ftp_ok, ftp_tried = [], False, False
     while True:
@@ -293,6 +416,7 @@ def main():
             proc = start_tunnel(exe)
         ensure_chocolate()
         ensure_ftp()
+        ensure_whatisthis()
 
         # ftp tcp tunnels (ngrok free plan typically requires a card - ERR_NGROK_8013)
         if not ftp_tried:

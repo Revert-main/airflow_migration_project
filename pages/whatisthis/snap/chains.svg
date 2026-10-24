@@ -1,0 +1,883 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="812" height="3801" viewBox="0 0 812 3801" font-family="ui-monospace,monospace" font-size="11">
+<rect width="812" height="3801" fill="#0b0d12"/>
+<text x="12" y="20" fill="#5eead4" font-size="13">219 edges &#183; 0 clash point(s)</text>
+<text x="12" y="34" fill="#7c8499">from</text>
+<text x="482" y="34" fill="#7c8499">to</text>
+<text x="732" y="34" fill="#7c8499">kind</text>
+<text x="12" y="44" fill="#7c8499">opencode.json:airflow-api</text>
+<text x="470" y="44" fill="#7c8499">&#8594;</text>
+<text x="482" y="44" fill="#e6e9f2">--mcp</text>
+<text x="732" y="44" fill="#7c8499">runs *</text>
+<text x="12" y="61" fill="#7c8499">flow.html</text>
+<text x="470" y="61" fill="#7c8499">&#8594;</text>
+<text x="482" y="61" fill="#e6e9f2">/api/flow</text>
+<text x="732" y="61" fill="#7c8499">reads *</text>
+<text x="12" y="78" fill="#7c8499">lanapi.html</text>
+<text x="470" y="78" fill="#7c8499">&#8594;</text>
+<text x="482" y="78" fill="#e6e9f2">/api/lan-token</text>
+<text x="732" y="78" fill="#7c8499">reads *</text>
+<text x="12" y="95" fill="#7c8499">lanapi.html</text>
+<text x="470" y="95" fill="#7c8499">&#8594;</text>
+<text x="482" y="95" fill="#e6e9f2">/api/lan-token</text>
+<text x="732" y="95" fill="#7c8499">reads *</text>
+<text x="12" y="112" fill="#7c8499">notifications.html</text>
+<text x="470" y="112" fill="#7c8499">&#8594;</text>
+<text x="482" y="112" fill="#e6e9f2">/api/notify</text>
+<text x="732" y="112" fill="#7c8499">reads *</text>
+<text x="12" y="129" fill="#7c8499">origins.html</text>
+<text x="470" y="129" fill="#7c8499">&#8594;</text>
+<text x="482" y="129" fill="#e6e9f2">/api/origins</text>
+<text x="732" y="129" fill="#7c8499">reads *</text>
+<text x="12" y="146" fill="#7c8499">flow.html</text>
+<text x="470" y="146" fill="#7c8499">&#8594;</text>
+<text x="482" y="146" fill="#e6e9f2">/api/run</text>
+<text x="732" y="146" fill="#7c8499">reads *</text>
+<text x="12" y="163" fill="#7c8499">profile.html</text>
+<text x="470" y="163" fill="#7c8499">&#8594;</text>
+<text x="482" y="163" fill="#e6e9f2">/engine.json</text>
+<text x="732" y="163" fill="#7c8499">reads *</text>
+<text x="12" y="180" fill="#7c8499">forge.html</text>
+<text x="470" y="180" fill="#7c8499">&#8594;</text>
+<text x="482" y="180" fill="#e6e9f2">/forge/gate</text>
+<text x="732" y="180" fill="#7c8499">reads *</text>
+<text x="12" y="197" fill="#7c8499">forge.html</text>
+<text x="470" y="197" fill="#7c8499">&#8594;</text>
+<text x="482" y="197" fill="#e6e9f2">/forge/pages</text>
+<text x="732" y="197" fill="#7c8499">reads *</text>
+<text x="12" y="214" fill="#7c8499">profile.html</text>
+<text x="470" y="214" fill="#7c8499">&#8594;</text>
+<text x="482" y="214" fill="#e6e9f2">/forge/pages</text>
+<text x="732" y="214" fill="#7c8499">reads *</text>
+<text x="12" y="231" fill="#7c8499">opencode.json:thisgood</text>
+<text x="470" y="231" fill="#7c8499">&#8594;</text>
+<text x="482" y="231" fill="#e6e9f2">/home/mint/.local/share/thisgood/mcp_thisg</text>
+<text x="732" y="231" fill="#7c8499">runs *</text>
+<text x="12" y="248" fill="#7c8499">opencode.json:thiscode</text>
+<text x="470" y="248" fill="#7c8499">&#8594;</text>
+<text x="482" y="248" fill="#e6e9f2">/home/mint/opencode-portable/thiscode/mcp.</text>
+<text x="732" y="248" fill="#7c8499">runs *</text>
+<text x="12" y="265" fill="#7c8499">opencode.json:box-state</text>
+<text x="470" y="265" fill="#7c8499">&#8594;</text>
+<text x="482" y="265" fill="#e6e9f2">/home/mint/ops_mcp.py</text>
+<text x="732" y="265" fill="#7c8499">runs *</text>
+<text x="12" y="282" fill="#7c8499">opencode.json:peek</text>
+<text x="470" y="282" fill="#7c8499">&#8594;</text>
+<text x="482" y="282" fill="#e6e9f2">/home/mint/peek_mcp.py</text>
+<text x="732" y="282" fill="#7c8499">runs *</text>
+<text x="12" y="299" fill="#7c8499">opencode.json:selfcheck</text>
+<text x="470" y="299" fill="#7c8499">&#8594;</text>
+<text x="482" y="299" fill="#e6e9f2">/home/mint/selfcheck_mcp.py</text>
+<text x="732" y="299" fill="#7c8499">runs *</text>
+<text x="12" y="316" fill="#7c8499">opencode.json:vm-files</text>
+<text x="470" y="316" fill="#7c8499">&#8594;</text>
+<text x="482" y="316" fill="#e6e9f2">/home/mint/vm_mcp.py</text>
+<text x="732" y="316" fill="#7c8499">runs *</text>
+<text x="12" y="333" fill="#7c8499">opencode.json:dag</text>
+<text x="470" y="333" fill="#7c8499">&#8594;</text>
+<text x="482" y="333" fill="#e6e9f2">/home/mint/whatisthis/dag_mcp.py</text>
+<text x="732" y="333" fill="#7c8499">runs *</text>
+<text x="12" y="350" fill="#7c8499">opencode.json:dot-files</text>
+<text x="470" y="350" fill="#7c8499">&#8594;</text>
+<text x="482" y="350" fill="#e6e9f2">/home/mint/whatisthis/dot_mcp.py</text>
+<text x="732" y="350" fill="#7c8499">runs *</text>
+<text x="12" y="367" fill="#7c8499">opencode.json:memory</text>
+<text x="470" y="367" fill="#7c8499">&#8594;</text>
+<text x="482" y="367" fill="#e6e9f2">/home/mint/whatisthis/memory_mcp.py</text>
+<text x="732" y="367" fill="#7c8499">runs *</text>
+<text x="12" y="384" fill="#7c8499">opencode.json:notify</text>
+<text x="470" y="384" fill="#7c8499">&#8594;</text>
+<text x="482" y="384" fill="#e6e9f2">/home/mint/whatisthis/notify_wrapper.py</text>
+<text x="732" y="384" fill="#7c8499">runs *</text>
+<text x="12" y="401" fill="#7c8499">opencode.json:skills-plugins</text>
+<text x="470" y="401" fill="#7c8499">&#8594;</text>
+<text x="482" y="401" fill="#e6e9f2">/home/mint/whatisthis/skills_plugins_mcp.p</text>
+<text x="732" y="401" fill="#7c8499">runs *</text>
+<text x="12" y="418" fill="#7c8499">opencode.json:win-code</text>
+<text x="470" y="418" fill="#7c8499">&#8594;</text>
+<text x="482" y="418" fill="#e6e9f2">/home/mint/win_code_mcp.py</text>
+<text x="732" y="418" fill="#7c8499">runs *</text>
+<text x="12" y="435" fill="#7c8499">opencode.json:win-exec</text>
+<text x="470" y="435" fill="#7c8499">&#8594;</text>
+<text x="482" y="435" fill="#e6e9f2">/home/mint/win_exec_mcp.py</text>
+<text x="732" y="435" fill="#7c8499">runs *</text>
+<text x="12" y="452" fill="#7c8499">opencode.json:win-files</text>
+<text x="470" y="452" fill="#7c8499">&#8594;</text>
+<text x="482" y="452" fill="#e6e9f2">/home/mint/win_mcp.py</text>
+<text x="732" y="452" fill="#7c8499">runs *</text>
+<text x="12" y="469" fill="#7c8499">opencode.json:work-find</text>
+<text x="470" y="469" fill="#7c8499">&#8594;</text>
+<text x="482" y="469" fill="#e6e9f2">/home/mint/workfind_mcp.py</text>
+<text x="732" y="469" fill="#7c8499">runs *</text>
+<text x="12" y="486" fill="#7c8499">profile.html</text>
+<text x="470" y="486" fill="#7c8499">&#8594;</text>
+<text x="482" y="486" fill="#e6e9f2">/localhost.json</text>
+<text x="732" y="486" fill="#7c8499">reads *</text>
+<text x="12" y="503" fill="#7c8499">araikhonmung.html</text>
+<text x="470" y="503" fill="#7c8499">&#8594;</text>
+<text x="482" y="503" fill="#e6e9f2">/maxtool/run</text>
+<text x="732" y="503" fill="#7c8499">reads *</text>
+<text x="12" y="520" fill="#7c8499">profile.html</text>
+<text x="470" y="520" fill="#7c8499">&#8594;</text>
+<text x="482" y="520" fill="#e6e9f2">/ops.json</text>
+<text x="732" y="520" fill="#7c8499">reads *</text>
+<text x="12" y="537" fill="#7c8499">profile.html</text>
+<text x="470" y="537" fill="#7c8499">&#8594;</text>
+<text x="482" y="537" fill="#e6e9f2">/profile.json</text>
+<text x="732" y="537" fill="#7c8499">reads *</text>
+<text x="12" y="554" fill="#7c8499">radar.html</text>
+<text x="470" y="554" fill="#7c8499">&#8594;</text>
+<text x="482" y="554" fill="#e6e9f2">/radar.json</text>
+<text x="732" y="554" fill="#7c8499">reads *</text>
+<text x="12" y="571" fill="#7c8499">profile.html</text>
+<text x="470" y="571" fill="#7c8499">&#8594;</text>
+<text x="482" y="571" fill="#e6e9f2">/ubuntu.json</text>
+<text x="732" y="571" fill="#7c8499">reads *</text>
+<text x="12" y="588" fill="#7c8499">profile.html</text>
+<text x="470" y="588" fill="#7c8499">&#8594;</text>
+<text x="482" y="588" fill="#e6e9f2">/whoami.json</text>
+<text x="732" y="588" fill="#7c8499">reads *</text>
+<text x="12" y="605" fill="#7c8499">dagsflow.py</text>
+<text x="470" y="605" fill="#7c8499">&#8594;</text>
+<text x="482" y="605" fill="#e6e9f2">airflow_api.py</text>
+<text x="732" y="605" fill="#7c8499">imports *</text>
+<text x="12" y="622" fill="#7c8499">radar.py</text>
+<text x="470" y="622" fill="#7c8499">&#8594;</text>
+<text x="482" y="622" fill="#e6e9f2">airflow_api.py</text>
+<text x="732" y="622" fill="#7c8499">imports *</text>
+<text x="12" y="639" fill="#7c8499">infinity_code_quality_gate_dag.py</text>
+<text x="470" y="639" fill="#7c8499">&#8594;</text>
+<text x="482" y="639" fill="#e6e9f2">airflow_migration_scanner.py</text>
+<text x="732" y="639" fill="#7c8499">calls *</text>
+<text x="12" y="656" fill="#7c8499">migration_automation_dag.py</text>
+<text x="470" y="656" fill="#7c8499">&#8594;</text>
+<text x="482" y="656" fill="#e6e9f2">airflow_migration_scanner.py</text>
+<text x="732" y="656" fill="#7c8499">calls *</text>
+<text x="12" y="673" fill="#7c8499">dagmap.py</text>
+<text x="470" y="673" fill="#7c8499">&#8594;</text>
+<text x="482" y="673" fill="#e6e9f2">airflowview.py</text>
+<text x="732" y="673" fill="#7c8499">imports *</text>
+<text x="12" y="690" fill="#7c8499">joybridge.py</text>
+<text x="470" y="690" fill="#7c8499">&#8594;</text>
+<text x="482" y="690" fill="#e6e9f2">airflowview.py</text>
+<text x="732" y="690" fill="#7c8499">imports *</text>
+<text x="12" y="707" fill="#7c8499">topoview.py</text>
+<text x="470" y="707" fill="#7c8499">&#8594;</text>
+<text x="482" y="707" fill="#e6e9f2">airflowview.py</text>
+<text x="732" y="707" fill="#7c8499">imports *</text>
+<text x="12" y="724" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="724" fill="#7c8499">&#8594;</text>
+<text x="482" y="724" fill="#e6e9f2">airflowview.py</text>
+<text x="732" y="724" fill="#7c8499">imports *</text>
+<text x="12" y="741" fill="#7c8499">winfiles.py</text>
+<text x="470" y="741" fill="#7c8499">&#8594;</text>
+<text x="482" y="741" fill="#e6e9f2">airflowview.py</text>
+<text x="732" y="741" fill="#7c8499">imports *</text>
+<text x="12" y="758" fill="#7c8499">infinity_helpers.py</text>
+<text x="470" y="758" fill="#7c8499">&#8594;</text>
+<text x="482" y="758" fill="#e6e9f2">auto_evolve.ps1</text>
+<text x="732" y="758" fill="#7c8499">calls *</text>
+<text x="12" y="775" fill="#7c8499">infinity_sync_dag.py</text>
+<text x="470" y="775" fill="#7c8499">&#8594;</text>
+<text x="482" y="775" fill="#e6e9f2">auto_evolve.ps1</text>
+<text x="732" y="775" fill="#7c8499">calls *</text>
+<text x="12" y="792" fill="#7c8499">jobs.py</text>
+<text x="470" y="792" fill="#7c8499">&#8594;</text>
+<text x="482" y="792" fill="#e6e9f2">blender_tool.py</text>
+<text x="732" y="792" fill="#7c8499">imports *</text>
+<text x="12" y="809" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="809" fill="#7c8499">&#8594;</text>
+<text x="482" y="809" fill="#e6e9f2">blender_tool.py</text>
+<text x="732" y="809" fill="#7c8499">imports *</text>
+<text x="12" y="826" fill="#7c8499">botjoy_ui.py</text>
+<text x="470" y="826" fill="#7c8499">&#8594;</text>
+<text x="482" y="826" fill="#e6e9f2">brandart.py</text>
+<text x="732" y="826" fill="#7c8499">imports *</text>
+<text x="12" y="843" fill="#7c8499">portal_proxy.py</text>
+<text x="470" y="843" fill="#7c8499">&#8594;</text>
+<text x="482" y="843" fill="#e6e9f2">carfix.py</text>
+<text x="732" y="843" fill="#7c8499">imports *</text>
+<text x="12" y="860" fill="#7c8499">selftest.py</text>
+<text x="470" y="860" fill="#7c8499">&#8594;</text>
+<text x="482" y="860" fill="#e6e9f2">chains.py</text>
+<text x="732" y="860" fill="#7c8499">imports *</text>
+<text x="12" y="877" fill="#7c8499">airflow_snap.py</text>
+<text x="470" y="877" fill="#7c8499">&#8594;</text>
+<text x="482" y="877" fill="#e6e9f2">common.py</text>
+<text x="732" y="877" fill="#7c8499">imports *</text>
+<text x="12" y="894" fill="#7c8499">link.py</text>
+<text x="470" y="894" fill="#7c8499">&#8594;</text>
+<text x="482" y="894" fill="#e6e9f2">common.py</text>
+<text x="732" y="894" fill="#7c8499">imports *</text>
+<text x="12" y="911" fill="#7c8499">verify.py</text>
+<text x="470" y="911" fill="#7c8499">&#8594;</text>
+<text x="482" y="911" fill="#e6e9f2">common.py</text>
+<text x="732" y="911" fill="#7c8499">imports *</text>
+<text x="12" y="928" fill="#7c8499">wt.py</text>
+<text x="470" y="928" fill="#7c8499">&#8594;</text>
+<text x="482" y="928" fill="#e6e9f2">common.py</text>
+<text x="732" y="928" fill="#7c8499">imports *</text>
+<text x="12" y="945" fill="#7c8499">dagsflow.py</text>
+<text x="470" y="945" fill="#7c8499">&#8594;</text>
+<text x="482" y="945" fill="#e6e9f2">dagmap.py</text>
+<text x="732" y="945" fill="#7c8499">imports *</text>
+<text x="12" y="962" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="962" fill="#7c8499">&#8594;</text>
+<text x="482" y="962" fill="#e6e9f2">dagmap.py</text>
+<text x="732" y="962" fill="#7c8499">imports *</text>
+<text x="12" y="979" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="979" fill="#7c8499">&#8594;</text>
+<text x="482" y="979" fill="#e6e9f2">dagsflow.py</text>
+<text x="732" y="979" fill="#7c8499">imports *</text>
+<text x="12" y="996" fill="#7c8499">dagshow.html</text>
+<text x="470" y="996" fill="#7c8499">&#8594;</text>
+<text x="482" y="996" fill="#e6e9f2">dagshow.js</text>
+<text x="732" y="996" fill="#7c8499">reads *</text>
+<text x="12" y="1013" fill="#7c8499">dagshow.html</text>
+<text x="470" y="1013" fill="#7c8499">&#8594;</text>
+<text x="482" y="1013" fill="#e6e9f2">dagshow_markup.html</text>
+<text x="732" y="1013" fill="#7c8499">reads *</text>
+<text x="12" y="1030" fill="#7c8499">hosts_watch.py</text>
+<text x="470" y="1030" fill="#7c8499">&#8594;</text>
+<text x="482" y="1030" fill="#e6e9f2">desktop_status.py</text>
+<text x="732" y="1030" fill="#7c8499">imports *</text>
+<text x="12" y="1047" fill="#7c8499">radar_note.py</text>
+<text x="470" y="1047" fill="#7c8499">&#8594;</text>
+<text x="482" y="1047" fill="#e6e9f2">desktop_status.py</text>
+<text x="732" y="1047" fill="#7c8499">imports *</text>
+<text x="12" y="1064" fill="#7c8499">hosts_watch.py</text>
+<text x="470" y="1064" fill="#7c8499">&#8594;</text>
+<text x="482" y="1064" fill="#e6e9f2">discover.py</text>
+<text x="732" y="1064" fill="#7c8499">imports *</text>
+<text x="12" y="1081" fill="#7c8499">selftest.py</text>
+<text x="470" y="1081" fill="#7c8499">&#8594;</text>
+<text x="482" y="1081" fill="#e6e9f2">discover.py</text>
+<text x="732" y="1081" fill="#7c8499">imports *</text>
+<text x="12" y="1098" fill="#7c8499">portal_proxy.py</text>
+<text x="470" y="1098" fill="#7c8499">&#8594;</text>
+<text x="482" y="1098" fill="#e6e9f2">faders.py</text>
+<text x="732" y="1098" fill="#7c8499">imports *</text>
+<text x="12" y="1115" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="1115" fill="#7c8499">&#8594;</text>
+<text x="482" y="1115" fill="#e6e9f2">faders.py</text>
+<text x="732" y="1115" fill="#7c8499">imports *</text>
+<text x="12" y="1132" fill="#7c8499">infinity_code_quality_gate_dag.py</text>
+<text x="470" y="1132" fill="#7c8499">&#8594;</text>
+<text x="482" y="1132" fill="#e6e9f2">file_guard.py</text>
+<text x="732" y="1132" fill="#7c8499">calls *</text>
+<text x="12" y="1149" fill="#7c8499">infinity_file_inventory_dag.py</text>
+<text x="470" y="1149" fill="#7c8499">&#8594;</text>
+<text x="482" y="1149" fill="#e6e9f2">file_inventory_checker.py</text>
+<text x="732" y="1149" fill="#7c8499">calls *</text>
+<text x="12" y="1166" fill="#7c8499">infinity_gcs_deploy_dag.py</text>
+<text x="470" y="1166" fill="#7c8499">&#8594;</text>
+<text x="482" y="1166" fill="#e6e9f2">gs_pipeline.ps1</text>
+<text x="732" y="1166" fill="#7c8499">calls *</text>
+<text x="12" y="1183" fill="#7c8499">airflow_api.py</text>
+<text x="470" y="1183" fill="#7c8499">&#8594;</text>
+<text x="482" y="1183" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1183" fill="#7c8499">imports *</text>
+<text x="12" y="1200" fill="#7c8499">airflow_local.py</text>
+<text x="470" y="1200" fill="#7c8499">&#8594;</text>
+<text x="482" y="1200" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1200" fill="#7c8499">imports *</text>
+<text x="12" y="1217" fill="#7c8499">airflowview.py</text>
+<text x="470" y="1217" fill="#7c8499">&#8594;</text>
+<text x="482" y="1217" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1217" fill="#7c8499">imports *</text>
+<text x="12" y="1234" fill="#7c8499">collect.py</text>
+<text x="470" y="1234" fill="#7c8499">&#8594;</text>
+<text x="482" y="1234" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1234" fill="#7c8499">imports *</text>
+<text x="12" y="1251" fill="#7c8499">common.py</text>
+<text x="470" y="1251" fill="#7c8499">&#8594;</text>
+<text x="482" y="1251" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1251" fill="#7c8499">imports *</text>
+<text x="12" y="1268" fill="#7c8499">dagcheck.py</text>
+<text x="470" y="1268" fill="#7c8499">&#8594;</text>
+<text x="482" y="1268" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1268" fill="#7c8499">imports *</text>
+<text x="12" y="1285" fill="#7c8499">desktop_status.py</text>
+<text x="470" y="1285" fill="#7c8499">&#8594;</text>
+<text x="482" y="1285" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1285" fill="#7c8499">imports *</text>
+<text x="12" y="1302" fill="#7c8499">joybridge.py</text>
+<text x="470" y="1302" fill="#7c8499">&#8594;</text>
+<text x="482" y="1302" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1302" fill="#7c8499">imports *</text>
+<text x="12" y="1319" fill="#7c8499">localsync.py</text>
+<text x="470" y="1319" fill="#7c8499">&#8594;</text>
+<text x="482" y="1319" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1319" fill="#7c8499">imports *</text>
+<text x="12" y="1336" fill="#7c8499">netinfo.py</text>
+<text x="470" y="1336" fill="#7c8499">&#8594;</text>
+<text x="482" y="1336" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1336" fill="#7c8499">imports *</text>
+<text x="12" y="1353" fill="#7c8499">notify_img.py</text>
+<text x="470" y="1353" fill="#7c8499">&#8594;</text>
+<text x="482" y="1353" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1353" fill="#7c8499">imports *</text>
+<text x="12" y="1370" fill="#7c8499">origins.py</text>
+<text x="470" y="1370" fill="#7c8499">&#8594;</text>
+<text x="482" y="1370" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1370" fill="#7c8499">imports *</text>
+<text x="12" y="1387" fill="#7c8499">portal_proxy.py</text>
+<text x="470" y="1387" fill="#7c8499">&#8594;</text>
+<text x="482" y="1387" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1387" fill="#7c8499">imports *</text>
+<text x="12" y="1404" fill="#7c8499">sara_pages.py</text>
+<text x="470" y="1404" fill="#7c8499">&#8594;</text>
+<text x="482" y="1404" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1404" fill="#7c8499">imports *</text>
+<text x="12" y="1421" fill="#7c8499">self_fix.py</text>
+<text x="470" y="1421" fill="#7c8499">&#8594;</text>
+<text x="482" y="1421" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1421" fill="#7c8499">imports *</text>
+<text x="12" y="1438" fill="#7c8499">selftest.py</text>
+<text x="470" y="1438" fill="#7c8499">&#8594;</text>
+<text x="482" y="1438" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1438" fill="#7c8499">imports *</text>
+<text x="12" y="1455" fill="#7c8499">topoview.py</text>
+<text x="470" y="1455" fill="#7c8499">&#8594;</text>
+<text x="482" y="1455" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1455" fill="#7c8499">imports *</text>
+<text x="12" y="1472" fill="#7c8499">verify.py</text>
+<text x="470" y="1472" fill="#7c8499">&#8594;</text>
+<text x="482" y="1472" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1472" fill="#7c8499">imports *</text>
+<text x="12" y="1489" fill="#7c8499">win_code_mcp.py</text>
+<text x="470" y="1489" fill="#7c8499">&#8594;</text>
+<text x="482" y="1489" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1489" fill="#7c8499">imports *</text>
+<text x="12" y="1506" fill="#7c8499">win_exec_mcp.py</text>
+<text x="470" y="1506" fill="#7c8499">&#8594;</text>
+<text x="482" y="1506" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1506" fill="#7c8499">imports *</text>
+<text x="12" y="1523" fill="#7c8499">win_memory.py</text>
+<text x="470" y="1523" fill="#7c8499">&#8594;</text>
+<text x="482" y="1523" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1523" fill="#7c8499">imports *</text>
+<text x="12" y="1540" fill="#7c8499">wincheck.py</text>
+<text x="470" y="1540" fill="#7c8499">&#8594;</text>
+<text x="482" y="1540" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1540" fill="#7c8499">imports *</text>
+<text x="12" y="1557" fill="#7c8499">winfiles.py</text>
+<text x="470" y="1557" fill="#7c8499">&#8594;</text>
+<text x="482" y="1557" fill="#e6e9f2">hosts.py</text>
+<text x="732" y="1557" fill="#7c8499">imports *</text>
+<text x="12" y="1574" fill="#7c8499">unified_knowledge_bridge_dag.py</text>
+<text x="470" y="1574" fill="#7c8499">&#8594;</text>
+<text x="482" y="1574" fill="#e6e9f2">infinity_cache.py</text>
+<text x="732" y="1574" fill="#7c8499">imports *</text>
+<text x="12" y="1591" fill="#7c8499">auto_fix_dag.py</text>
+<text x="470" y="1591" fill="#7c8499">&#8594;</text>
+<text x="482" y="1591" fill="#e6e9f2">infinity_helpers.py</text>
+<text x="732" y="1591" fill="#7c8499">imports *</text>
+<text x="12" y="1608" fill="#7c8499">infinity_helper_runner.py</text>
+<text x="470" y="1608" fill="#7c8499">&#8594;</text>
+<text x="482" y="1608" fill="#e6e9f2">infinity_helpers.py</text>
+<text x="732" y="1608" fill="#7c8499">imports *</text>
+<text x="12" y="1625" fill="#7c8499">whatisthis_maintenance_dag.py</text>
+<text x="470" y="1625" fill="#7c8499">&#8594;</text>
+<text x="482" y="1625" fill="#e6e9f2">infinity_helpers.py</text>
+<text x="732" y="1625" fill="#7c8499">imports *</text>
+<text x="12" y="1642" fill="#7c8499">auto_fix_dag.py</text>
+<text x="470" y="1642" fill="#7c8499">&#8594;</text>
+<text x="482" y="1642" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1642" fill="#7c8499">imports *</text>
+<text x="12" y="1659" fill="#7c8499">dag_health_scanner_dag.py</text>
+<text x="470" y="1659" fill="#7c8499">&#8594;</text>
+<text x="482" y="1659" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1659" fill="#7c8499">imports *</text>
+<text x="12" y="1676" fill="#7c8499">dl3ds_watch_dag.py</text>
+<text x="470" y="1676" fill="#7c8499">&#8594;</text>
+<text x="482" y="1676" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1676" fill="#7c8499">imports *</text>
+<text x="12" y="1693" fill="#7c8499">factory_pipeline_dag.py</text>
+<text x="470" y="1693" fill="#7c8499">&#8594;</text>
+<text x="482" y="1693" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1693" fill="#7c8499">imports *</text>
+<text x="12" y="1710" fill="#7c8499">health_check_dag.py</text>
+<text x="470" y="1710" fill="#7c8499">&#8594;</text>
+<text x="482" y="1710" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1710" fill="#7c8499">imports *</text>
+<text x="12" y="1727" fill="#7c8499">infinity_dagbag_live_dag.py</text>
+<text x="470" y="1727" fill="#7c8499">&#8594;</text>
+<text x="482" y="1727" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1727" fill="#7c8499">imports *</text>
+<text x="12" y="1744" fill="#7c8499">infinity_helper_runner.py</text>
+<text x="470" y="1744" fill="#7c8499">&#8594;</text>
+<text x="482" y="1744" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1744" fill="#7c8499">imports *</text>
+<text x="12" y="1761" fill="#7c8499">infinity_pg_backup_dag.py</text>
+<text x="470" y="1761" fill="#7c8499">&#8594;</text>
+<text x="482" y="1761" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1761" fill="#7c8499">imports *</text>
+<text x="12" y="1778" fill="#7c8499">infinity_wsl_health_dag.py</text>
+<text x="470" y="1778" fill="#7c8499">&#8594;</text>
+<text x="482" y="1778" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1778" fill="#7c8499">imports *</text>
+<text x="12" y="1795" fill="#7c8499">local_change_watch_dag.py</text>
+<text x="470" y="1795" fill="#7c8499">&#8594;</text>
+<text x="482" y="1795" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1795" fill="#7c8499">imports *</text>
+<text x="12" y="1812" fill="#7c8499">local_sync_all_dag.py</text>
+<text x="470" y="1812" fill="#7c8499">&#8594;</text>
+<text x="482" y="1812" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1812" fill="#7c8499">imports *</text>
+<text x="12" y="1829" fill="#7c8499">master_orchestrator_dag.py</text>
+<text x="470" y="1829" fill="#7c8499">&#8594;</text>
+<text x="482" y="1829" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1829" fill="#7c8499">imports *</text>
+<text x="12" y="1846" fill="#7c8499">migration_automation_dag.py</text>
+<text x="470" y="1846" fill="#7c8499">&#8594;</text>
+<text x="482" y="1846" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1846" fill="#7c8499">imports *</text>
+<text x="12" y="1863" fill="#7c8499">whatisthis_maintenance_dag.py</text>
+<text x="470" y="1863" fill="#7c8499">&#8594;</text>
+<text x="482" y="1863" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1863" fill="#7c8499">imports *</text>
+<text x="12" y="1880" fill="#7c8499">windows_ubuntu_bridge_dag.py</text>
+<text x="470" y="1880" fill="#7c8499">&#8594;</text>
+<text x="482" y="1880" fill="#e6e9f2">infinity_summary.py</text>
+<text x="732" y="1880" fill="#7c8499">imports *</text>
+<text x="12" y="1897" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="1897" fill="#7c8499">&#8594;</text>
+<text x="482" y="1897" fill="#e6e9f2">jobs.py</text>
+<text x="732" y="1897" fill="#7c8499">imports *</text>
+<text x="12" y="1914" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="1914" fill="#7c8499">&#8594;</text>
+<text x="482" y="1914" fill="#e6e9f2">joybridge.py</text>
+<text x="732" y="1914" fill="#7c8499">imports *</text>
+<text x="12" y="1931" fill="#7c8499">portal_proxy.py</text>
+<text x="470" y="1931" fill="#7c8499">&#8594;</text>
+<text x="482" y="1931" fill="#e6e9f2">joyfix.py</text>
+<text x="732" y="1931" fill="#7c8499">imports *</text>
+<text x="12" y="1948" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="1948" fill="#7c8499">&#8594;</text>
+<text x="482" y="1948" fill="#e6e9f2">joyfix.py</text>
+<text x="732" y="1948" fill="#7c8499">imports *</text>
+<text x="12" y="1965" fill="#7c8499">knowledge.html</text>
+<text x="470" y="1965" fill="#7c8499">&#8594;</text>
+<text x="482" y="1965" fill="#e6e9f2">knowledge/fix-index.json</text>
+<text x="732" y="1965" fill="#7c8499">reads *</text>
+<text x="12" y="1982" fill="#7c8499">knowledge.html</text>
+<text x="470" y="1982" fill="#7c8499">&#8594;</text>
+<text x="482" y="1982" fill="#e6e9f2">knowledge/notes.json</text>
+<text x="732" y="1982" fill="#7c8499">reads *</text>
+<text x="12" y="1999" fill="#7c8499">local_change_watch_dag.py</text>
+<text x="470" y="1999" fill="#7c8499">&#8594;</text>
+<text x="482" y="1999" fill="#e6e9f2">localsync_client.py</text>
+<text x="732" y="1999" fill="#7c8499">imports *</text>
+<text x="12" y="2016" fill="#7c8499">local_sync_all_dag.py</text>
+<text x="470" y="2016" fill="#7c8499">&#8594;</text>
+<text x="482" y="2016" fill="#e6e9f2">localsync_client.py</text>
+<text x="732" y="2016" fill="#7c8499">imports *</text>
+<text x="12" y="2033" fill="#7c8499">windows_ubuntu_bridge_dag.py</text>
+<text x="470" y="2033" fill="#7c8499">&#8594;</text>
+<text x="482" y="2033" fill="#e6e9f2">localsync_client.py</text>
+<text x="732" y="2033" fill="#7c8499">imports *</text>
+<text x="12" y="2050" fill="#7c8499">jobs.py</text>
+<text x="470" y="2050" fill="#7c8499">&#8594;</text>
+<text x="482" y="2050" fill="#e6e9f2">maxtool.py</text>
+<text x="732" y="2050" fill="#7c8499">imports *</text>
+<text x="12" y="2067" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="2067" fill="#7c8499">&#8594;</text>
+<text x="482" y="2067" fill="#e6e9f2">maxtool.py</text>
+<text x="732" y="2067" fill="#7c8499">imports *</text>
+<text x="12" y="2084" fill="#7c8499">infinity_system_health_dag.py</text>
+<text x="470" y="2084" fill="#7c8499">&#8594;</text>
+<text x="482" y="2084" fill="#e6e9f2">mep_logic_engine.py</text>
+<text x="732" y="2084" fill="#7c8499">imports *</text>
+<text x="12" y="2101" fill="#7c8499">mep_maintenance_dag.py</text>
+<text x="470" y="2101" fill="#7c8499">&#8594;</text>
+<text x="482" y="2101" fill="#e6e9f2">mep_logic_engine.py</text>
+<text x="732" y="2101" fill="#7c8499">imports *</text>
+<text x="12" y="2118" fill="#7c8499">infinity_system_health_dag.py</text>
+<text x="470" y="2118" fill="#7c8499">&#8594;</text>
+<text x="482" y="2118" fill="#e6e9f2">nexus_core</text>
+<text x="732" y="2118" fill="#7c8499">imports *</text>
+<text x="12" y="2135" fill="#7c8499">infinity_system_health_dag.py</text>
+<text x="470" y="2135" fill="#7c8499">&#8594;</text>
+<text x="482" y="2135" fill="#e6e9f2">nexus_core.py</text>
+<text x="732" y="2135" fill="#7c8499">calls *</text>
+<text x="12" y="2152" fill="#7c8499">hosts_watch.py</text>
+<text x="470" y="2152" fill="#7c8499">&#8594;</text>
+<text x="482" y="2152" fill="#e6e9f2">notify_img.py</text>
+<text x="732" y="2152" fill="#7c8499">imports *</text>
+<text x="12" y="2169" fill="#7c8499">radar_note.py</text>
+<text x="470" y="2169" fill="#7c8499">&#8594;</text>
+<text x="482" y="2169" fill="#e6e9f2">notify_img.py</text>
+<text x="732" y="2169" fill="#7c8499">imports *</text>
+<text x="12" y="2186" fill="#7c8499">self_fix.py</text>
+<text x="470" y="2186" fill="#7c8499">&#8594;</text>
+<text x="482" y="2186" fill="#e6e9f2">notify_img.py</text>
+<text x="732" y="2186" fill="#7c8499">imports *</text>
+<text x="12" y="2203" fill="#7c8499">notify_wrapper.py</text>
+<text x="470" y="2203" fill="#7c8499">&#8594;</text>
+<text x="482" y="2203" fill="#e6e9f2">notify_mcp.py</text>
+<text x="732" y="2203" fill="#7c8499">imports *</text>
+<text x="12" y="2220" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="2220" fill="#7c8499">&#8594;</text>
+<text x="482" y="2220" fill="#e6e9f2">oc_config.py</text>
+<text x="732" y="2220" fill="#7c8499">imports *</text>
+<text x="12" y="2237" fill="#7c8499">peek_mcp.py</text>
+<text x="470" y="2237" fill="#7c8499">&#8594;</text>
+<text x="482" y="2237" fill="#e6e9f2">peek.py</text>
+<text x="732" y="2237" fill="#7c8499">imports *</text>
+<text x="12" y="2254" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="2254" fill="#7c8499">&#8594;</text>
+<text x="482" y="2254" fill="#e6e9f2">peek.py</text>
+<text x="732" y="2254" fill="#7c8499">imports *</text>
+<text x="12" y="2271" fill="#7c8499">infinity_sync_dag.py</text>
+<text x="470" y="2271" fill="#7c8499">&#8594;</text>
+<text x="482" y="2271" fill="#e6e9f2">post_restart_sync.ps1</text>
+<text x="732" y="2271" fill="#7c8499">calls *</text>
+<text x="12" y="2288" fill="#7c8499">infinity_ps_opencode_schedule_dag.py</text>
+<text x="470" y="2288" fill="#7c8499">&#8594;</text>
+<text x="482" y="2288" fill="#e6e9f2">ps_probe.ps1</text>
+<text x="732" y="2288" fill="#7c8499">calls *</text>
+<text x="12" y="2305" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="2305" fill="#7c8499">&#8594;</text>
+<text x="482" y="2305" fill="#e6e9f2">radar.py</text>
+<text x="732" y="2305" fill="#7c8499">imports *</text>
+<text x="12" y="2322" fill="#7c8499">infinity_chat_bridge_dag.py</text>
+<text x="470" y="2322" fill="#7c8499">&#8594;</text>
+<text x="482" y="2322" fill="#e6e9f2">run_our_chat.ps1</text>
+<text x="732" y="2322" fill="#7c8499">calls *</text>
+<text x="12" y="2339" fill="#7c8499">airflowview.py</text>
+<text x="470" y="2339" fill="#7c8499">&#8594;</text>
+<text x="482" y="2339" fill="#e6e9f2">sara_pages.py</text>
+<text x="732" y="2339" fill="#7c8499">imports *</text>
+<text x="12" y="2356" fill="#7c8499">selftest.py</text>
+<text x="470" y="2356" fill="#7c8499">&#8594;</text>
+<text x="482" y="2356" fill="#e6e9f2">sara_pages.py</text>
+<text x="732" y="2356" fill="#7c8499">imports *</text>
+<text x="12" y="2373" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="2373" fill="#7c8499">&#8594;</text>
+<text x="482" y="2373" fill="#e6e9f2">sara_pages.py</text>
+<text x="732" y="2373" fill="#7c8499">imports *</text>
+<text x="12" y="2390" fill="#7c8499">infinity_system_health_dag.py</text>
+<text x="470" y="2390" fill="#7c8499">&#8594;</text>
+<text x="482" y="2390" fill="#e6e9f2">sentry_monitor.py</text>
+<text x="732" y="2390" fill="#7c8499">calls *</text>
+<text x="12" y="2407" fill="#7c8499">index.html</text>
+<text x="470" y="2407" fill="#7c8499">&#8594;</text>
+<text x="482" y="2407" fill="#e6e9f2">snap/</text>
+<text x="732" y="2407" fill="#7c8499">reads *</text>
+<text x="12" y="2424" fill="#7c8499">machine.html</text>
+<text x="470" y="2424" fill="#7c8499">&#8594;</text>
+<text x="482" y="2424" fill="#e6e9f2">snap/</text>
+<text x="732" y="2424" fill="#7c8499">reads *</text>
+<text x="12" y="2441" fill="#7c8499">airflow.html</text>
+<text x="470" y="2441" fill="#7c8499">&#8594;</text>
+<text x="482" y="2441" fill="#e6e9f2">snap/airflow_snapshot.json</text>
+<text x="732" y="2441" fill="#7c8499">reads *</text>
+<text x="12" y="2458" fill="#7c8499">index.html</text>
+<text x="470" y="2458" fill="#7c8499">&#8594;</text>
+<text x="482" y="2458" fill="#e6e9f2">snap/airflow_snapshot.json</text>
+<text x="732" y="2458" fill="#7c8499">reads *</text>
+<text x="12" y="2475" fill="#7c8499">dagshow.html</text>
+<text x="470" y="2475" fill="#7c8499">&#8594;</text>
+<text x="482" y="2475" fill="#e6e9f2">snap/dagshow_data.json</text>
+<text x="732" y="2475" fill="#7c8499">reads *</text>
+<text x="12" y="2492" fill="#7c8499">collect.py</text>
+<text x="470" y="2492" fill="#7c8499">&#8594;</text>
+<text x="482" y="2492" fill="#e6e9f2">snap/fix-index.json</text>
+<text x="732" y="2492" fill="#7c8499">writes *</text>
+<text x="12" y="2509" fill="#7c8499">collect.py</text>
+<text x="470" y="2509" fill="#7c8499">&#8594;</text>
+<text x="482" y="2509" fill="#e6e9f2">snap/knowledge.json</text>
+<text x="732" y="2509" fill="#7c8499">writes *</text>
+<text x="12" y="2526" fill="#7c8499">dags.html</text>
+<text x="470" y="2526" fill="#7c8499">&#8594;</text>
+<text x="482" y="2526" fill="#e6e9f2">snap/link.json</text>
+<text x="732" y="2526" fill="#7c8499">reads *</text>
+<text x="12" y="2543" fill="#7c8499">collect.py</text>
+<text x="470" y="2543" fill="#7c8499">&#8594;</text>
+<text x="482" y="2543" fill="#e6e9f2">snap/machine.json</text>
+<text x="732" y="2543" fill="#7c8499">writes *</text>
+<text x="12" y="2560" fill="#7c8499">collect.py</text>
+<text x="470" y="2560" fill="#7c8499">&#8594;</text>
+<text x="482" y="2560" fill="#e6e9f2">snap/reach.json</text>
+<text x="732" y="2560" fill="#7c8499">writes *</text>
+<text x="12" y="2577" fill="#7c8499">collect.py</text>
+<text x="470" y="2577" fill="#7c8499">&#8594;</text>
+<text x="482" y="2577" fill="#e6e9f2">snap/tools.json</text>
+<text x="732" y="2577" fill="#7c8499">writes *</text>
+<text x="12" y="2594" fill="#7c8499">tools.html</text>
+<text x="470" y="2594" fill="#7c8499">&#8594;</text>
+<text x="482" y="2594" fill="#e6e9f2">snap/tools.json</text>
+<text x="732" y="2594" fill="#7c8499">reads *</text>
+<text x="12" y="2611" fill="#7c8499">verify.py</text>
+<text x="470" y="2611" fill="#7c8499">&#8594;</text>
+<text x="482" y="2611" fill="#e6e9f2">snap/verify-preview.html</text>
+<text x="732" y="2611" fill="#7c8499">writes *</text>
+<text x="12" y="2628" fill="#7c8499">index.html</text>
+<text x="470" y="2628" fill="#7c8499">&#8594;</text>
+<text x="482" y="2628" fill="#e6e9f2">snap/verify.json</text>
+<text x="732" y="2628" fill="#7c8499">reads *</text>
+<text x="12" y="2645" fill="#7c8499">verify.html</text>
+<text x="470" y="2645" fill="#7c8499">&#8594;</text>
+<text x="482" y="2645" fill="#e6e9f2">snap/verify.json</text>
+<text x="732" y="2645" fill="#7c8499">reads *</text>
+<text x="12" y="2662" fill="#7c8499">verify.py</text>
+<text x="470" y="2662" fill="#7c8499">&#8594;</text>
+<text x="482" y="2662" fill="#e6e9f2">snap/verify.json</text>
+<text x="732" y="2662" fill="#7c8499">writes *</text>
+<text x="12" y="2679" fill="#7c8499">collect.py</text>
+<text x="470" y="2679" fill="#7c8499">&#8594;</text>
+<text x="482" y="2679" fill="#e6e9f2">snap/windows.json</text>
+<text x="732" y="2679" fill="#7c8499">writes *</text>
+<text x="12" y="2696" fill="#7c8499">jobs.py</text>
+<text x="470" y="2696" fill="#7c8499">&#8594;</text>
+<text x="482" y="2696" fill="#e6e9f2">terminal.py</text>
+<text x="732" y="2696" fill="#7c8499">imports *</text>
+<text x="12" y="2713" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="2713" fill="#7c8499">&#8594;</text>
+<text x="482" y="2713" fill="#e6e9f2">terminal.py</text>
+<text x="732" y="2713" fill="#7c8499">imports *</text>
+<text x="12" y="2730" fill="#7c8499">portal_proxy.py</text>
+<text x="470" y="2730" fill="#7c8499">&#8594;</text>
+<text x="482" y="2730" fill="#e6e9f2">toolsfix.py</text>
+<text x="732" y="2730" fill="#7c8499">imports *</text>
+<text x="12" y="2747" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="2747" fill="#7c8499">&#8594;</text>
+<text x="482" y="2747" fill="#e6e9f2">topoview.py</text>
+<text x="732" y="2747" fill="#7c8499">imports *</text>
+<text x="12" y="2764" fill="#7c8499">chains.py</text>
+<text x="470" y="2764" fill="#7c8499">&#8594;</text>
+<text x="482" y="2764" fill="#e6e9f2">versions.py</text>
+<text x="732" y="2764" fill="#7c8499">imports *</text>
+<text x="12" y="2781" fill="#7c8499">selftest.py</text>
+<text x="470" y="2781" fill="#7c8499">&#8594;</text>
+<text x="482" y="2781" fill="#e6e9f2">versions.py</text>
+<text x="732" y="2781" fill="#7c8499">imports *</text>
+<text x="12" y="2798" fill="#7c8499">selftest.py</text>
+<text x="470" y="2798" fill="#7c8499">&#8594;</text>
+<text x="482" y="2798" fill="#e6e9f2">web.py</text>
+<text x="732" y="2798" fill="#7c8499">imports *</text>
+<text x="12" y="2815" fill="#7c8499">collect.py</text>
+<text x="470" y="2815" fill="#7c8499">&#8594;</text>
+<text x="482" y="2815" fill="#e6e9f2">whatisthis/airflow_snapshot.json</text>
+<text x="732" y="2815" fill="#7c8499">reads-from *</text>
+<text x="12" y="2832" fill="#7c8499">jobs.py</text>
+<text x="470" y="2832" fill="#7c8499">&#8594;</text>
+<text x="482" y="2832" fill="#e6e9f2">win_code_mcp.py</text>
+<text x="732" y="2832" fill="#7c8499">imports *</text>
+<text x="12" y="2849" fill="#7c8499">jobs.py</text>
+<text x="470" y="2849" fill="#7c8499">&#8594;</text>
+<text x="482" y="2849" fill="#e6e9f2">win_exec_mcp.py</text>
+<text x="732" y="2849" fill="#7c8499">imports *</text>
+<text x="12" y="2866" fill="#7c8499">maxtool.py</text>
+<text x="470" y="2866" fill="#7c8499">&#8594;</text>
+<text x="482" y="2866" fill="#e6e9f2">win_exec_mcp.py</text>
+<text x="732" y="2866" fill="#7c8499">imports *</text>
+<text x="12" y="2883" fill="#7c8499">max_fetch.py</text>
+<text x="470" y="2883" fill="#7c8499">&#8594;</text>
+<text x="482" y="2883" fill="#e6e9f2">wincheck.py</text>
+<text x="732" y="2883" fill="#7c8499">imports *</text>
+<text x="12" y="2900" fill="#7c8499">peek.py</text>
+<text x="470" y="2900" fill="#7c8499">&#8594;</text>
+<text x="482" y="2900" fill="#e6e9f2">wincheck.py</text>
+<text x="732" y="2900" fill="#7c8499">imports *</text>
+<text x="12" y="2917" fill="#7c8499">radar.py</text>
+<text x="470" y="2917" fill="#7c8499">&#8594;</text>
+<text x="482" y="2917" fill="#e6e9f2">wincheck.py</text>
+<text x="732" y="2917" fill="#7c8499">imports *</text>
+<text x="12" y="2934" fill="#7c8499">watch_fetch.py</text>
+<text x="470" y="2934" fill="#7c8499">&#8594;</text>
+<text x="482" y="2934" fill="#e6e9f2">wincheck.py</text>
+<text x="732" y="2934" fill="#7c8499">imports *</text>
+<text x="12" y="2951" fill="#7c8499">win_mcp.py</text>
+<text x="470" y="2951" fill="#7c8499">&#8594;</text>
+<text x="482" y="2951" fill="#e6e9f2">wincheck.py</text>
+<text x="732" y="2951" fill="#7c8499">imports *</text>
+<text x="12" y="2968" fill="#7c8499">workfind_mcp.py</text>
+<text x="470" y="2968" fill="#7c8499">&#8594;</text>
+<text x="482" y="2968" fill="#e6e9f2">wincheck.py</text>
+<text x="732" y="2968" fill="#7c8499">imports *</text>
+<text x="12" y="2985" fill="#7c8499">win_exec_mcp.py</text>
+<text x="470" y="2985" fill="#7c8499">&#8594;</text>
+<text x="482" y="2985" fill="#e6e9f2">windows host reachable (SMB over STATUS_AC</text>
+<text x="732" y="2985" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3002" fill="#7c8499">dagstore.py</text>
+<text x="470" y="3002" fill="#7c8499">&#8594;</text>
+<text x="482" y="3002" fill="#e6e9f2">windows host reachable (SMB over airflow_m</text>
+<text x="732" y="3002" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3019" fill="#7c8499">dagsync.py</text>
+<text x="470" y="3019" fill="#7c8499">&#8594;</text>
+<text x="482" y="3019" fill="#e6e9f2">windows host reachable (SMB over airflow_m</text>
+<text x="732" y="3019" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3036" fill="#7c8499">maxtool.py</text>
+<text x="470" y="3036" fill="#7c8499">&#8594;</text>
+<text x="482" y="3036" fill="#e6e9f2">windows host reachable (SMB over airflow_m</text>
+<text x="732" y="3036" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3053" fill="#7c8499">notify_mcp.py</text>
+<text x="470" y="3053" fill="#7c8499">&#8594;</text>
+<text x="482" y="3053" fill="#e6e9f2">windows host reachable (SMB over airflow_m</text>
+<text x="732" y="3053" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3070" fill="#7c8499">self_fix.py</text>
+<text x="470" y="3070" fill="#7c8499">&#8594;</text>
+<text x="482" y="3070" fill="#e6e9f2">windows host reachable (SMB over airflow_m</text>
+<text x="732" y="3070" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3087" fill="#7c8499">vm_mcp.py</text>
+<text x="470" y="3087" fill="#7c8499">&#8594;</text>
+<text x="482" y="3087" fill="#e6e9f2">windows host reachable (SMB over airflow_m</text>
+<text x="732" y="3087" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3104" fill="#7c8499">win_code_mcp.py</text>
+<text x="470" y="3104" fill="#7c8499">&#8594;</text>
+<text x="482" y="3104" fill="#e6e9f2">windows host reachable (SMB over airflow_m</text>
+<text x="732" y="3104" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3121" fill="#7c8499">winfiles.py</text>
+<text x="470" y="3121" fill="#7c8499">&#8594;</text>
+<text x="482" y="3121" fill="#e6e9f2">windows host reachable (SMB over airflow_m</text>
+<text x="732" y="3121" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3138" fill="#7c8499">agentcheck.py</text>
+<text x="470" y="3138" fill="#7c8499">&#8594;</text>
+<text x="482" y="3138" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3138" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3155" fill="#7c8499">airflow_snap.py</text>
+<text x="470" y="3155" fill="#7c8499">&#8594;</text>
+<text x="482" y="3155" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3155" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3172" fill="#7c8499">collect.py</text>
+<text x="470" y="3172" fill="#7c8499">&#8594;</text>
+<text x="482" y="3172" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3172" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3189" fill="#7c8499">common.py</text>
+<text x="470" y="3189" fill="#7c8499">&#8594;</text>
+<text x="482" y="3189" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3189" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3206" fill="#7c8499">discover.py</text>
+<text x="470" y="3206" fill="#7c8499">&#8594;</text>
+<text x="482" y="3206" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3206" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3223" fill="#7c8499">hosts_watch.py</text>
+<text x="470" y="3223" fill="#7c8499">&#8594;</text>
+<text x="482" y="3223" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3223" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3240" fill="#7c8499">link.py</text>
+<text x="470" y="3240" fill="#7c8499">&#8594;</text>
+<text x="482" y="3240" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3240" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3257" fill="#7c8499">max_fetch.py</text>
+<text x="470" y="3257" fill="#7c8499">&#8594;</text>
+<text x="482" y="3257" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3257" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3274" fill="#7c8499">notify_img.py</text>
+<text x="470" y="3274" fill="#7c8499">&#8594;</text>
+<text x="482" y="3274" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3274" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3291" fill="#7c8499">ops_mcp.py</text>
+<text x="470" y="3291" fill="#7c8499">&#8594;</text>
+<text x="482" y="3291" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3291" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3308" fill="#7c8499">peek.py</text>
+<text x="470" y="3308" fill="#7c8499">&#8594;</text>
+<text x="482" y="3308" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3308" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3325" fill="#7c8499">peek_mcp.py</text>
+<text x="470" y="3325" fill="#7c8499">&#8594;</text>
+<text x="482" y="3325" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3325" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3342" fill="#7c8499">radar.py</text>
+<text x="470" y="3342" fill="#7c8499">&#8594;</text>
+<text x="482" y="3342" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3342" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3359" fill="#7c8499">selftest.py</text>
+<text x="470" y="3359" fill="#7c8499">&#8594;</text>
+<text x="482" y="3359" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3359" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3376" fill="#7c8499">verify.py</text>
+<text x="470" y="3376" fill="#7c8499">&#8594;</text>
+<text x="482" y="3376" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3376" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3393" fill="#7c8499">versions.py</text>
+<text x="470" y="3393" fill="#7c8499">&#8594;</text>
+<text x="482" y="3393" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3393" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3410" fill="#7c8499">watch_fetch.py</text>
+<text x="470" y="3410" fill="#7c8499">&#8594;</text>
+<text x="482" y="3410" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3410" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3427" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="3427" fill="#7c8499">&#8594;</text>
+<text x="482" y="3427" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3427" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3444" fill="#7c8499">win_mcp.py</text>
+<text x="470" y="3444" fill="#7c8499">&#8594;</text>
+<text x="482" y="3444" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3444" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3461" fill="#7c8499">win_memory.py</text>
+<text x="470" y="3461" fill="#7c8499">&#8594;</text>
+<text x="482" y="3461" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3461" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3478" fill="#7c8499">wincheck.py</text>
+<text x="470" y="3478" fill="#7c8499">&#8594;</text>
+<text x="482" y="3478" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3478" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3495" fill="#7c8499">workfind_mcp.py</text>
+<text x="470" y="3495" fill="#7c8499">&#8594;</text>
+<text x="482" y="3495" fill="#e6e9f2">windows host reachable (SMB over smbclient</text>
+<text x="732" y="3495" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3512" fill="#7c8499">airflowview.py</text>
+<text x="470" y="3512" fill="#7c8499">&#8594;</text>
+<text x="482" y="3512" fill="#e6e9f2">windows host reachable (SMB over this-pc)</text>
+<text x="732" y="3512" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3529" fill="#7c8499">audit.py</text>
+<text x="470" y="3529" fill="#7c8499">&#8594;</text>
+<text x="482" y="3529" fill="#e6e9f2">windows host reachable (SMB over this-pc)</text>
+<text x="732" y="3529" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3546" fill="#7c8499">dagcheck.py</text>
+<text x="470" y="3546" fill="#7c8499">&#8594;</text>
+<text x="482" y="3546" fill="#e6e9f2">windows host reachable (SMB over this-pc)</text>
+<text x="732" y="3546" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3563" fill="#7c8499">origins.py</text>
+<text x="470" y="3563" fill="#7c8499">&#8594;</text>
+<text x="482" y="3563" fill="#e6e9f2">windows host reachable (SMB over this-pc)</text>
+<text x="732" y="3563" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3580" fill="#7c8499">portal_proxy.py</text>
+<text x="470" y="3580" fill="#7c8499">&#8594;</text>
+<text x="482" y="3580" fill="#e6e9f2">windows host reachable (SMB over this-pc)</text>
+<text x="732" y="3580" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3597" fill="#7c8499">selfcheck_mcp.py</text>
+<text x="470" y="3597" fill="#7c8499">&#8594;</text>
+<text x="482" y="3597" fill="#e6e9f2">windows host reachable (SMB over wincheck)</text>
+<text x="732" y="3597" fill="#7c8499">reads-over-s *</text>
+<text x="12" y="3614" fill="#7c8499">dagcmd.py</text>
+<text x="470" y="3614" fill="#7c8499">&#8594;</text>
+<text x="482" y="3614" fill="#e6e9f2">winfiles.py</text>
+<text x="732" y="3614" fill="#7c8499">imports *</text>
+<text x="12" y="3631" fill="#7c8499">dagmap.py</text>
+<text x="470" y="3631" fill="#7c8499">&#8594;</text>
+<text x="482" y="3631" fill="#e6e9f2">winfiles.py</text>
+<text x="732" y="3631" fill="#7c8499">imports *</text>
+<text x="12" y="3648" fill="#7c8499">dagsync.py</text>
+<text x="470" y="3648" fill="#7c8499">&#8594;</text>
+<text x="482" y="3648" fill="#e6e9f2">winfiles.py</text>
+<text x="732" y="3648" fill="#7c8499">imports *</text>
+<text x="12" y="3665" fill="#7c8499">localsync.py</text>
+<text x="470" y="3665" fill="#7c8499">&#8594;</text>
+<text x="482" y="3665" fill="#e6e9f2">winfiles.py</text>
+<text x="732" y="3665" fill="#7c8499">imports *</text>
+<text x="12" y="3682" fill="#7c8499">topoview.py</text>
+<text x="470" y="3682" fill="#7c8499">&#8594;</text>
+<text x="482" y="3682" fill="#e6e9f2">winfiles.py</text>
+<text x="732" y="3682" fill="#7c8499">imports *</text>
+<text x="12" y="3699" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="3699" fill="#7c8499">&#8594;</text>
+<text x="482" y="3699" fill="#e6e9f2">winfiles.py</text>
+<text x="732" y="3699" fill="#7c8499">imports *</text>
+<text x="12" y="3716" fill="#7c8499">portal_proxy.py</text>
+<text x="470" y="3716" fill="#7c8499">&#8594;</text>
+<text x="482" y="3716" fill="#e6e9f2">wtpanel.py</text>
+<text x="732" y="3716" fill="#7c8499">imports *</text>
+<text x="12" y="3733" fill="#7c8499">portal_proxy.py</text>
+<text x="470" y="3733" fill="#7c8499">&#8594;</text>
+<text x="482" y="3733" fill="#e6e9f2">ytfix.py</text>
+<text x="732" y="3733" fill="#7c8499">imports *</text>
+<text x="12" y="3750" fill="#7c8499">whatisthis_web.py</text>
+<text x="470" y="3750" fill="#7c8499">&#8594;</text>
+<text x="482" y="3750" fill="#e6e9f2">ytfix.py</text>
+<text x="732" y="3750" fill="#7c8499">imports *</text>
+</svg>

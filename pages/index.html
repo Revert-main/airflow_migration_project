@@ -14,7 +14,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI','Kanit',Tahoma,Consolas,monospace;min-height:100vh}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-height:100vh}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   background:radial-gradient(900px 500px at 12% -8%,rgba(77,195,255,.10),transparent 60%),
              radial-gradient(760px 460px at 92% 4%,rgba(155,123,255,.10),transparent 62%),
@@ -154,7 +154,7 @@ a.card .ico .ico{transition:transform .25s}
 a.card:hover .ico{color:var(--gc)}
 a.card:hover .ico .ico{transform:rotate(-8deg) scale(1.1)}
 a.card .name{font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-a.card .path{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;margin-top:3px}
+a.card .path{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;margin-top:3px}
 a.card .desc{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.45;opacity:.8}
 a.card .idx{position:absolute;right:10px;top:9px;font-size:10px;color:#3f4658;font-weight:700}
 a.card.hide{display:none}
@@ -169,7 +169,7 @@ section.group.hide{display:none}
 .foot b{color:var(--yellow);font-weight:400}
 .tokRow{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tokRow input{flex:1;min-width:190px;background:var(--side);color:var(--text);border:1px solid var(--border);
-  padding:7px 10px;font-size:12px;border-radius:6px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+  padding:7px 10px;font-size:12px;border-radius:6px;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
 .tokRow input:focus{outline:none;border-color:var(--accent2)}
 .tokRow button{font-size:11.5px;padding:7px 11px;border:0;border-radius:6px;cursor:pointer;background:var(--accent);color:#fff}
 .tokRow button.ghost{background:transparent;color:var(--dim);border:1px solid var(--border)}
@@ -198,7 +198,7 @@ section.group.hide{display:none}
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<style>.pghead{font-size:10px;color:var(--dim);opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style></head>
 <body>
 <div id="toolbar">
   <button class="tb onlySmall" id="menuBtn" type="button">groups</button>
@@ -219,6 +219,12 @@ section.group.hide{display:none}
   </div>
 
   <div class="view" id="viewTools">
+  <div class="viewHead">
+    <div>
+      <div class="vtTitle" id="tools">เครื่องมือทั้งหมด</div>
+      <div class="vtSub">ทุกหน้าและทุกเครื่องมือของระบบในที่เดียว — ค้นหาได้ด้านล่าง · คลิกการ์ดเพื่อเปิด · หัวข้อนี้คือปลายทางของ <code>/hub#tools</code></div>
+    </div>
+  </div>
   <div class="hero" id="hero"></div>
 
   <div class="stats" id="stats"></div>
@@ -328,13 +334,61 @@ function badge(access){
   /* every card is open now — the old lan/open/token labels are retired */
   return '<span class="badge open">OPEN</span>';
 }
+const HEADINGS = {
+  "/ops":"OPS — servers · gs · run · skills",
+  "/console":"whatisTHisMini terminal — gs · ps1 · ms · chocolate + skills",
+  "/stack":"STACK — GS + MS + PS1",
+  "/system":"SARA System Dashboard",
+  "/tools":"OPS TOOLBOX",
+  "/htmlcheck":"AI HTML CHECK — local portal",
+  "/timestamp":"DAILY TIMESTAMP — 23:30 UTC+7 · every 24h",
+  "/time":"TIME — online triple TZ · UTC-5 primary",
+  "/whoisthis":"WhoisThis — Dark Lock Bot",
+  "/opencode":"whatisTHisMini — opencode gateway",
+  "/opencode/chat":"opencode chat — :whatisTHis-V.infinity",
+  "/opencode/bot":"opencode bot — free unlimited agent",
+  "/bot":"FLASH BOT — Sara Infinity",
+  "/chat":"OUR CHAT",
+  "/idchat":"ID Chat — search · talk · attach",
+  "/mode-chat":"Mode Code Chat — Sara Infinity",
+  "/resume-chat":"resume_chat — Sara Local",
+  "/codegallery":"Code Gallery — WhoisThis",
+  "/files":"DATA SEARCH — Chocolate Index",
+  "/ftp":"SARAX-FTP — Remote File Control",
+  "/ide":"SARA IDE — Code Studio",
+  "/codex":"SARAX-CODEX — Multi-Language Editor",
+  "/binary":"BINARY VIEWER — EUR-Lex Snapshot",
+  "/lex":"SARAX-LEX — EU Law Registry",
+  "/estore":"E: STORAGE — local drive update",
+  "/apidb":"API DB — local portal",
+  "/runjs":"JS RUNNER — local portal",
+  "/gs":"GS PIPELINE — GCS + PS1",
+  "/gs-server":"GS SERVER — GCS deploy pipeline",
+  "/ps1":"PS1 SERVER — PowerShell automation",
+  "/ms":"MS SERVER — Mode Chat :8022",
+  "/dev":"SARA Dev Console",
+  "/memory":"BOT MEMORY — Sara Infinity",
+  "/tododata":"TODODATA — daily +1% · ~2 months",
+  "/airflow":"Airflow (local :8091) — SARA Portal",
+  "/control":"AIRFLOW CONTROL",
+  "/airflow-board":"Airflow Board (:8091) — SARA Portal",
+  "/airflow-toolkit":"Airflow Toolkit (:8091) — SARA Portal",
+  "/mail":"MAIL — Sara Local",
+  "/dashboard":"Dashboard — SARA Portal",
+  "/botflow":"BOTFLOW — Sara Infinity",
+  "/visit":"VISIT PAGE — enter home",
+  "/guide":"GUIDE — วิธีใช้งาน / How to use",
+  "/docs-manual":"คู่มือ API — SARA Portal",
+  "/bugs":"Bugs — Sara Local",
+  "/portal":"Portal — User Data"
+};
 function card(key, name, path, desc, access){
   return '<a class="card" href="' + href(path) + '" data-hay="' + (path + ' ' + name + ' ' + desc).toLowerCase().replace(/"/g, '') + '">' +
     '<span class="idx"></span>' +
     '<span class="ico">' + icon(key) + '</span>' +
     '<div class="name">' + name + badge(access) + '</div>' +
     '<div class="path">' + path + '</div>' +
-    '<div class="desc">' + desc + '</div></a>';
+    '<div class="desc">' + desc + '</div>' + (HEADINGS[path] ? '<div class="pghead">' + HEADINGS[path] + '</div>' : '') + '</a>';
 }
 
 const SLIDES = [
@@ -369,6 +423,13 @@ const GROUPS = [
     card('msg','resume_chat','/resume-chat','resume opencode + whoisthis + bot + idchat','token'),
     card('code','Code Gallery','/codegallery','snippets · classify · flash · send to AI','token')
   ]},
+  { id: 'aimodels', title: 'AI & Models', icon: 'spark', color: 'var(--accent2)', cards: [
+    card('code','opencode Bot','/opencode/bot','agent bot · 3 panes (chat · tools · files)','token'),
+    card('spark','opencode Chat','/opencode/chat','agent chat · space bunny free model','token'),
+    card('spark','WhoisThis AI','/whoisthis','token-free chat · avatar · skills memory','token'),
+    card('spark','whatisthismini','/whatisthismini','whatisthis mini page','token'),
+    card('msg','Resume Chat','/resume-chat','reopen the last session of opencode · whoisthis · bot · idchat','token')
+  ]},
   { id: 'files', title: 'Files & code', icon: 'folder', color: 'var(--green)', cards: [
     card('git','File Search','/files','search + rebuild index','token'),
     card('folderPlus','FTP Manager','/ftp','browse · edit · upload · download','token'),
@@ -396,7 +457,8 @@ const GROUPS = [
   ]},
   { id: 'media', title: 'Mail & media', icon: 'mail', color: 'var(--pink)', cards: [
     card('mail','Mail','/mail','inbox · outbox · local accounts · gateway','token'),
-    card('image','Flash Photobooth','/photo','FX camera — one-tap shoot','token'),
+    card('image','Flash Photobooth','/photo','FX camera — one-tap shoot','token'),
+
     card('globe','API Dashboard','/dashboard','infinity dashboard','open'),
     card('term','Bot VS Code','/bot-vscode','simulated workspace','open'),
     card('term','Botflow','/botflow','message flow designer','open'),
@@ -406,10 +468,32 @@ const GROUPS = [
     card('book','Guide วิธีใช้งาน','/guide','manual TH/EN · 16 บท · maintainer','token'),
     card('globe','API Manual','/docs-manual','คู่มืออ่านง่าย · 34 กลุ่ม','open'),
     card('info','whatisthis','/','home · clocks · modules · live board','open'),
-    card('key','My Account','/#account','login · token ของฉัน','mine')]},
-  { id: 'lan', title: 'LAN only', icon: 'lock', color: 'var(--red)', cards: [
+    card('key','My Account','/#account','login · token ของฉัน','mine'),
+    card('key','Profile','/profile','account - tokens - providers','token')]},
+  { id: 'system', title: 'System & Infra', icon: 'cpu', color: 'var(--cyan)', cards: [
     card('bug','Bugs Tracker','/bugs','view · filter · manage bugs','lan'),
-    card('db','Portal Data','/portal','user save · usage history · raw JSON','lan')
+    card('terminal','System Console','/console','gs · ps1 · ms · chocolate + skills + F: + stream','token'),
+    card('cpu','Ops','/ops','ops dashboard','token'),
+    card('layers','Portal Data','/portal','user save · usage history · raw JSON','lan'),
+    card('terminal','Settings','/settings','settings · config','token'),
+    card('check','HTML Check','/htmlcheck','AI html check · auto-fix','token'),
+    card('clock','Check History','/htmlcheck/history','auto-fix log · past runs','token'),
+    card('lock','Create Token','/create-token','create web token','lan'),
+    card('book','Docs Manual','/docs-manual','manual · 34 groups','open')
+  ]},
+  { id: 'media', title: 'Media & Tools', icon: 'image', color: 'var(--pink)', cards: [
+    card('image','Flash Photobooth','/photobooth','FX camera — one-tap shoot','token'),
+    card('msg','Resume Chat','/resume-chat','reopen the last session of opencode · whoisthis · bot · idchat','token'),
+    card('spark','WhoisThis','/whatisthis','whoisthis AI page','token'),
+    card('spark','whatisthismini','/whatisthismini','whatisthis mini page','token'),
+    card('layers','Work','/work','work files','token'),
+    card('layers','Workfiles','/workfiles','work files browser','token'),
+    card('clock','Shifts','/shifts','shifts','token'),
+    card('book','Truth','/truth','truth page','token'),
+    card('book','Wlog','/wlog','wlog page','token'),
+    card('msg','MS Server','/ms','Mode Chat :8022','token'),
+    card('terminal','PS1 Server','/ps1','PowerShell automation','token'),
+    card('rocket','GS Server','/gs-server','GCS deploy pipeline','token')
   ]}
 ];
 
@@ -429,7 +513,7 @@ const GROUPS = [
     return '<section class="group" id="g-' + g.id + '" style="--gc:' + g.color + '">' +
       '<h3><span class="gi">' + icon(g.icon) + '</span>' + g.title +
       '<span class="line"></span><span class="n">' + g.cards.length + '</span></h3>' +
-      '<div class="grid">' + cards + '</div></section>';
+'<div class="grid">' + cards + '</div></section>';
   }).join('');
 
   $('navLinks').innerHTML = GROUPS.map(g =>

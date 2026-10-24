@@ -155,6 +155,50 @@ const sseEvents = (raw) => {
     ok('the socket is ended', r4.ended === true);
 
     console.log('');
+    console.log('=== the portal assets come through the shim ===');
+    /* The assistant page asks the portal for five assets -- four stylesheets and
+     * botjoy.js -- and the route fetched them with pipe(). The shim's res is a
+     * plain object with writeHead/write/end and no `on`, so pipe() died on
+     * "dest.on is not a function", the catch wrote a second set of headers, and
+     * every asset 500d: the page rendered with no stylesheet and no botjoy.js
+     * while the service reported healthy, because the fault was in the response
+     * path and not in the listener.
+     *
+     * A stub portal stands in for the real one, so the test says something about
+     * the route rather than about whether the portal happens to be up. */
+    const http = require('http');
+    const { registerPortalAssets } = require(path.join(MOD, 'standalone.cjs'));
+    const stub = http.createServer((rq, rs) => {
+        if (rq.url === '/pages/sara-theme.css') {
+            rs.writeHead(200, { 'content-type': 'text/css' });
+            rs.end('body{color:red}');
+        } else {
+            rs.writeHead(404, { 'content-type': 'text/plain' });
+            rs.end('not here');
+        }
+    });
+    await new Promise((r) => stub.listen(0, '127.0.0.1', r));
+    const stubBase = 'http://127.0.0.1:' + stub.address().port;
+    const assetApp = makeApp();
+    registerPortalAssets(assetApp, stubBase);
+    const rawAsset = makeRaw();
+    assetApp.handle({ method: 'GET', url: '/pages/sara-theme.css', headers: { host: 'x' } },
+        makeRes(rawAsset));
+    /* The fetch is asynchronous, so the socket is polled rather than assumed. */
+    for (let i = 0; i < 50 && !rawAsset.ended; i++) {
+        await new Promise((r) => setTimeout(r, 20));
+    }
+    ok('the asset is served, not 500d', rawAsset.head && rawAsset.head.code === 200,
+        rawAsset.head && rawAsset.head.code);
+    ok('and its body arrives', rawAsset.chunks.join('') === 'body{color:red}',
+        JSON.stringify(rawAsset.chunks));
+    ok('and the content type is carried', rawAsset.head &&
+        /text\/css/.test(rawAsset.head.headers['content-type'] || ''),
+        rawAsset.head && JSON.stringify(rawAsset.head.headers));
+    ok('and the socket is ended', rawAsset.ended === true);
+    stub.close();
+
+    console.log('');
     console.log('=== the hub answer lists doors, not files ===');
     /* The hub cards are links the index can never hold, so they are answered from the
        registry directly — no index state needed, which is why answer() is driven here
@@ -184,6 +228,32 @@ const sseEvents = (raw) => {
         emptyHub && emptyHub.from);
 
     console.log('');
+    console.log('=== the params of the route that matched ===');
+    /* They used to be bound inside parseUrl(), which runs BEFORE the match -- so
+     * req.params carried the values of the PREVIOUS request, and on the first request
+     * it carried none. A handler that reads req.params therefore answered with the
+     * wrong thing whenever it mattered. The order is the whole assertion here: two
+     * requests with different names, and each must get its own. */
+    const paramApp = makeApp();
+    paramApp.get('/thing/:id', (req, res) => {
+        res.json({ id: (req.params || {}).id, q: (req.query || {}).q });
+    });
+    const call = async (url) => {
+        const raw = makeRaw();
+        await paramApp.handle({ method: 'GET', url, headers: { host: 'x' } }, makeRes(raw));
+        /* The shim's json() ends the response with the body, so that is where it is. */
+        const body = raw.endArg !== undefined ? String(raw.endArg) : raw.chunks.join('');
+        try { return JSON.parse(body); } catch (e) { return null; }
+    };
+    const first = await call('/thing/alpha?q=1');
+    ok('the first request already has its own param', first && first.id === 'alpha',
+        JSON.stringify(first));
+    const second = await call('/thing/beta?q=2');
+    ok('and the next one is not the one before it', second && second.id === 'beta',
+        JSON.stringify(second));
+    ok('the query string is still parsed', second && second.q === '2', JSON.stringify(second));
+
+    console.log('');
     console.log('  ' + pass + ' passed, ' + fail + ' failed');
     process.exit(fail ? 1 : 0);
 })().catch((e) => {
@@ -191,4 +261,4 @@ const sseEvents = (raw) => {
     process.exit(1);
 });
 
-// time: real 2026-10-07T10:36:26.146Z  |  warped 2026-10-07T10:36:26.595Z (+00:00:00.361)  |  5.0x  |  saved 0.361s  |  real 00:00:00.181  |  modelled 00:00:00.542  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.278Z  |  warped 2026-10-23T16:21:46.222Z (+00:00:00.748)  |  5.0x  |  saved 0.748s  |  real 00:00:00.375  |  modelled 00:00:01.123  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

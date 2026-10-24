@@ -1,0 +1,49 @@
+{
+  "measured_at": "2026-10-14T15:33:18.059198+07:00",
+  "describes": "the Ubuntu box this agent runs on, not the Windows host",
+  "os": "Linux Mint 22.3",
+  "kernel": "7.0.0-38-generic",
+  "architecture": "x86_64",
+  "hostname": "mint-virtual-machine",
+  "memory": "5.9 GiB",
+  "disks": [
+    {
+      "name": "fd0",
+      "size_gb": 0.0,
+      "mount": ""
+    },
+    {
+      "name": "nvme0n1",
+      "size_gb": 68.7,
+      "mount": ""
+    }
+  ],
+  "interfaces": [
+    {
+      "name": "ens32",
+      "driver": "e1000e",
+      "firmware": "not exposed by this driver",
+      "state": "up"
+    },
+    {
+      "name": "lo",
+      "driver": "none (virtual)",
+      "firmware": "not exposed by this driver",
+      "state": "unknown"
+    }
+  ],
+  "runtime": {
+    "python": "Python 3.12.3",
+    "node": "v22.22.1",
+    "opencode": "opencode v2.0.26"
+  },
+  "system": {
+    "in_virtual_machine": false,
+    "vm_tools": "active",
+    "disk_free_home": [
+      66787553280,
+      33855000576,
+      29506752512
+    ]
+  }
+}

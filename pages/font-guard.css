@@ -1,4 +1,7 @@
 /* ---- SARA font guard · readable TH/EN fallback (2026-09-26) ---- */
+/* ---- extended: Fira Code + Noto Sans Thai added 2026-10-14 ---- */
+@import url('fonts/extra-fonts.css');
+
 /* ---- Kanit (embedded, Thai) ---- */
 @font-face{
   font-family:'Kanit';font-style:normal;font-weight:400;font-display:swap;
@@ -20,15 +23,35 @@
   src:url('/pages/fonts/Kanit-Bold.ttf') format('truetype');
   unicode-range:U+0E00-0E7F,U+200C-200D;
 }
+/* Kanit sits before Segoe UI on purpose: Segoe UI carries Thai glyphs of its own,
+   so listing it first meant Thai rendered in Segoe UI and the embedded Kanit
+   never got a chance. JetBrains Mono stays first so latin keeps its mono look.
+   The order IS the rule: the browser takes the first face in the list that has
+   the glyph, so a stack that lists Segoe UI before Kanit renders every Thai
+   character in the Windows Thai face and the embedded Kanit is never used. */
 html,body{
-  font-family:'JetBrains Mono', 'Segoe UI','Kanit','Leelawadee UI','Noto Sans Thai',Tahoma,sans-serif !important;
+  font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,sans-serif !important;
 }
+
+/* No page may declare a face of its own. This rule used to be plain
+   font-family:inherit, which a page's own CSS could beat on specificity --
+   and did: forty pages declared 'JetBrains Mono', 'Segoe UI', Consolas, 'Kanit',
+   with Segoe UI in front of Kanit, so Thai rendered in Segoe UI on exactly the
+   pages that thought they had asked for Kanit. !important closes that: the
+   family comes from the body, and the body decides by script. */
 body :is(h1,h2,h3,h4,h5,h6,p,li,td,th,label,summary,caption,dt,dd,span,div,section,article,header,footer,main,nav,button,input,select,textarea,option,legend,strong,b,em,i,a,small,code,kbd,samp,blockquote,figure,figcaption){
-  font-family:inherit;
+  font-family:inherit !important;
+}
+
+/* ---- terminal / ASCII-art blocks (banner art, boxes, flow diagrams) ---- */
+.ascii,.ascii-art,pre.ascii,code.ascii,.banner,[data-ascii]{
+  font-family:'Fira Code','JetBrains Mono',Consolas,'Cascadia Mono',monospace !important;
+  font-variant-ligatures:none;
+  letter-spacing:0;
 }
 code,kbd,samp,pre,.mono,tt{
-  font-family:'JetBrains Mono', Consolas,'Cascadia Mono','Kanit','Leelawadee UI',monospace !important;
+  font-family:'JetBrains Mono','Fira Code',Consolas,'Cascadia Mono','Kanit','Leelawadee UI',monospace !important;
 }
 input,textarea,select,button{
-  font-family:'JetBrains Mono', 'Segoe UI','Kanit','Leelawadee UI',Tahoma,sans-serif !important;
+  font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,sans-serif !important;
 }

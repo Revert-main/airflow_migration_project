@@ -28,4 +28,4 @@ foreach ($m in $scripts) {
 }
 if ($fail -eq 0) { Write-Host 'WHO_HIS_JS_OK' } else { Write-Host ('WHO_HIS_JS_FAIL n=' + $fail); exit 1 }
 
-# time: real 2026-10-07T10:36:26.088Z  |  warped 2026-10-07T10:36:26.421Z (+00:00:00.245)  |  5.0x  |  saved 0.245s  |  real 00:00:00.123  |  modelled 00:00:00.368  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.146Z  |  warped 2026-10-23T16:21:45.827Z (+00:00:00.486)  |  5.0x  |  saved 0.486s  |  real 00:00:00.243  |  modelled 00:00:00.729  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

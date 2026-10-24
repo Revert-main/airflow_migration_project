@@ -10,4 +10,4 @@ for (const t of ['issues', 'fix_history', 'scan_runs']) {
   } catch (e) { console.log(t + ' ERR', e.message); }
 }
 
-// time: real 2026-10-07T10:36:26.078Z  |  warped 2026-10-07T10:36:26.391Z (+00:00:00.225)  |  5.0x  |  saved 0.225s  |  real 00:00:00.113  |  modelled 00:00:00.338  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.117Z  |  warped 2026-10-23T16:21:45.741Z (+00:00:00.428)  |  5.0x  |  saved 0.428s  |  real 00:00:00.214  |  modelled 00:00:00.642  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

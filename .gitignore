@@ -41,10 +41,16 @@ node_modules/
 nexus_core.build/
 uploads/
 deploy_out/
+WhoisWho/
+bot_vscode_sim/
+bin/
+logs/
+__usb_stage/
+chocolate_server/pages/
+chocolate_server/logs/
 
 # --- runtime state, not source ---
 infinity_memory/
-bot_vscode_sim/workspace/
 __pycache__/
 *.pyc
 *.pyo

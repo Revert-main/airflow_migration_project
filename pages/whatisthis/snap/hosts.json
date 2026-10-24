@@ -1,0 +1,35 @@
+{
+  "generated": "2026-10-22T14:37:55.211927+07:00",
+  "self": {
+    "addresses": [
+      {
+        "interface": "ens32",
+        "address": "192.168.137.106",
+        "cidr": 24
+      }
+    ],
+    "lan": "192.168.137.106",
+    "default_route": "192.168.108.2",
+    "hostname": "mint-virtual-machine"
+  },
+  "peer": {
+    "label": "The Windows host",
+    "address": "192.168.1.10",
+    "found_by": "declared sara_host",
+    "probed": [
+      {
+        "address": "192.168.1.10",
+        "source": "declared sara_host",
+        "open": true,
+        "ms": 1,
+        "error": "",
+        "verified": true,
+        "entries": 201,
+        "why": "",
+        "http_open": true,
+        "http_error": ""
+      }
+    ]
+  },
+  "verdict": "peer found at 192.168.1.10 via declared sara_host"
+}

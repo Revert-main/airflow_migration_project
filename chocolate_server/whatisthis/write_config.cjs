@@ -56,4 +56,4 @@ if (missing.length) {
     console.log('    ' + missing.length + ' layer(s) are not on this machine; they stay listed so it is visible rather than silently absent.');
 }
 
-// time: real 2026-10-07T10:36:26.066Z  |  warped 2026-10-07T10:36:26.356Z (+00:00:00.201)  |  5.0x  |  saved 0.201s  |  real 00:00:00.101  |  modelled 00:00:00.302  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.079Z  |  warped 2026-10-23T16:21:45.625Z (+00:00:00.351)  |  5.0x  |  saved 0.351s  |  real 00:00:00.176  |  modelled 00:00:00.527  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

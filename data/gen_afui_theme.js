@@ -248,4 +248,4 @@ input::placeholder{color:#6b778e !important}
   console.log('WROTE  ' + OUT + ' (' + Buffer.byteLength(css, 'utf8') + ' bytes)');
 })().catch(e => { console.error('FAIL ' + e.message); process.exit(1); });
 
-// time: real 2026-10-07T10:36:26.103Z  |  warped 2026-10-07T10:36:26.467Z (+00:00:00.276)  |  5.0x  |  saved 0.276s  |  real 00:00:00.138  |  modelled 00:00:00.414  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.188Z  |  warped 2026-10-23T16:21:45.954Z (+00:00:00.570)  |  5.0x  |  saved 0.570s  |  real 00:00:00.285  |  modelled 00:00:00.855  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

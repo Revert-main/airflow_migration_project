@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools and agents</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<!-- This page keeps its own palette and its own light theme; the
+     portal's global sara-theme.css is injected with !important and would
+     override both. The marker is how the injector knows to skip it. -->
+<script>window.WT_OWN_THEME = true;</script>
+<style>
+/* ---- DAG preflight: this tool's controls. Same palette as the report home
+   (style.css variables), same .pill/.note/.bar vocabulary as every other
+   report page — only the toolbar layout is new here. ---- */
+.lyBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}
+.lyBar label{font-size:12px;color:var(--dim)}
+.lyBar select{flex:1 1 320px;min-width:240px;padding:7px 9px;border:1px solid var(--line);
+  border-radius:8px;background:var(--card2);color:var(--ink);font:inherit;font-size:13px}
+.lyBar button,.admRow button{padding:7px 14px;border:1px solid var(--line2);border-radius:8px;
+  background:var(--card2);color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.lyBar button:hover,.admRow button:hover{border-color:var(--info);color:var(--info)}
+.lyBar button:disabled{opacity:.55;cursor:default}
+.lyStamp{font-size:12px;color:var(--dim);margin:2px 0 6px}
+#lyWarn{margin:8px 0}
+#lyLayers .bar{display:block;min-width:130px}
+.lyLinks{font-size:13px;color:var(--dim);margin-top:10px}
+.lyLinks a{color:var(--info)}
+.admGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 18px;margin:8px 0}
+.admGrid label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink)}
+.admGrid input[type=number]{width:84px;padding:5px 7px;border:1px solid var(--line);
+  border-radius:6px;background:var(--card2);color:var(--ink);font:inherit;font-size:13px}
+.admRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <nav class="crumb">
+    <a href="index.html">whatisthis</a><span class="sep">›</span><a class="here" href="tools.html">tools</a>
+  <a href="/guide">guide</a><a href="/hub">hub</a></nav>
+
+  <h1 class="no-flash">Tools and agents</h1>
+  <p class="sub">What is configured, what is switched on, and what cannot be removed at all.</p>
+
+  <div class="cards" id="headline"></div>
+  <div id="flags"></div>
+
+  <h2 class="no-flash">Agent servers</h2>
+  <table>
+    <thead><tr><th>server</th><th>state</th><th>runs</th><th>target</th><th>note</th></tr></thead>
+    <tbody id="servers"><tr><td colspan="5" class="dim">measuring</td></tr></tbody>
+  </table>
+
+  <h2 class="sec no-flash">Agents</h2>
+  <table>
+    <thead><tr><th>kind</th><th>names</th><th>can they be removed</th></tr></thead>
+    <tbody id="agents"><tr><td colspan="3" class="dim">measuring</td></tr></tbody>
+  </table>
+
+  <h2 class="sec no-flash">DAG preflight — seconds per layer, before the run</h2>
+  <p class="sub">Real Airflow through the portal's same-origin proxy: <b>every</b> DAG in the
+    catalog and <b>every</b> run of the one selected — no <code>limit</code> parameters are sent
+    anywhere, because a capped answer here would hide exactly the run that matters. It reports
+    how long each layer of the last finished run took, what the next run should cost, and what
+    would stop it, before anything is triggered.</p>
+
+  <div class="lyBar">
+    <label for="lyDag">dag</label>
+    <select id="lyDag" aria-label="DAG to check"></select>
+    <button type="button" id="lyGo">check this dag</button>
+    <button type="button" id="lyAll">check every dag</button>
+    <span class="pill mute" id="lyVerdict">not checked</span>
+  </div>
+  <div class="lyStamp" id="lyStamp"></div>
+  <div id="lyWarn"></div>
+  <div id="lyLayers"></div>
+
+  <h2 class="sec no-flash">Admin — settings for this tool</h2>
+  <p class="sub">Which checks run (the plugins of this tool) and the maximum values they may
+    use. Saved in <b>this browser only</b>: the portal has no settings store and this page will
+    not pretend it does. <b>0 means unlimited</b> — the default, because this box would rather
+    show everything than hide the part that matters.</p>
+  <div class="admGrid" id="admGrid">
+    <label><input type="checkbox" id="admImport"> check import errors (file cannot parse)</label>
+    <label><input type="checkbox" id="admOverdue"> warn when the next run is overdue</label>
+    <label><input type="checkbox" id="admBreaker"> check the consecutive-failure breaker</label>
+    <label><input type="checkbox" id="admMissing"> flag tasks that produced no output</label>
+    <label><input type="checkbox" id="admSnap"> snapshot fallback when live timings fail</label>
+    <label><input type="checkbox" id="admAuto"> auto-check the first dag on open</label>
+    <label>max runs to analyse <input type="number" id="admRuns" min="0" step="1"> (0 = all)</label>
+    <label>overdue after <input type="number" id="admDue" min="1" step="1"> min</label>
+    <label>pause between dags in batch <input type="number" id="admDelay" min="0" step="50"> ms</label>
+  </div>
+  <div class="admRow">
+    <button type="button" id="admSave">save settings</button>
+    <button type="button" id="admReset">reset to defaults</button>
+    <span class="lyStamp" id="admEff"></span>
+  </div>
+
+  <div class="lyLinks">pages tied to the same data:
+    <a href="airflow.html">Airflow run history</a> ·
+    <a href="dags.html">Program DAGs</a> ·
+    <a href="diagrams.html">Diagrams</a> ·
+    <a href="dagshow.html">DAG showcase</a> ·
+    <a href="index.html">report home</a></div>
+
+  <div class="src" id="src"></div>
+</main>
+
+<script>
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pill = (t,k) => `<span class="pill ${k||'mute'}">${esc(t)}</span>`;
+const age = iso => { if(!iso) return 'never';
+  const m=(Date.now()-new Date(iso).getTime())/60000;
+  return m<1?'just now':m<60?Math.round(m)+' min ago':Math.round(m/60)+' h ago'; };
+
+(async function(){
+  const t = await fetch('snap/tools.json?t='+Date.now(), {cache:'no-store'})
+    .then(r=>r.json()).catch(e=>({error:String(e.message||e)}));
+
+  if(t.error){
+    document.getElementById('headline').innerHTML =
+      `<div class="card fail"><b>—</b><span>could not read the configuration</span>
+       <span class="hint">${esc(t.error)}</span></div>`;
+    document.getElementById('src').textContent = t.error;
+    return;
+  }
+
+  const on  = t.servers.filter(s=>s.enabled===true);
+  const off = t.servers.filter(s=>s.enabled!==true);
+  const missing = t.servers.filter(s=>s.target_exists===false);
+
+  document.getElementById('headline').innerHTML = [
+    ['pass', on.length, 'of '+t.servers.length+' servers on', off.length?off.map(s=>s.name).join(', ')+' off':'none off'],
+    ['', (t.agents||[]).length, 'agent'+(t.agents||[]).length===1?'':'s', (t.agents||[]).join(', ')||'none'],
+    [missing.length?'fail':'', missing.length, 'servers with a missing target', missing.map(s=>s.name).join(', ')],
+    [t.problems.length?'warn':'pass', t.problems.length, 'configuration problems', t.problems.join(', ')||'none'],
+  ].map(c=>`<div class="card ${c[0]}"><b>${esc(c[1])}</b><span>${esc(c[2])}</span>${c[3]?`<span class="hint">${esc(c[3])}</span>`:''}</div>`).join('');
+
+  const flags=[];
+  if(missing.length) flags.push(['fail','A server is enabled but its script is not there.',
+    missing.map(s=>esc(s.name)+' → '+esc(s.target)).join(' · ')+'. It would fail on every call, and the config would not say so.']);
+  if(t.problems.length) flags.push(['warn','Configuration problems.',
+    t.problems.map(esc).join(' · ')]);
+  if(off.length) flags.push(['info', off.length+' server'+(off.length===1?'':'s')+' switched off.',
+    off.map(s=>esc(s.name)).join(', ')+'. Off is a legitimate state; it is listed here so it is a choice rather than an oversight.']);
+  if((t.agents||[]).length===1) flags.unshift(['pass','One agent is configured.',
+    'Only '+esc(t.agents[0])+'. The seven built-ins listed below remain because they belong to the tool, not to this configuration.']);
+  document.getElementById('flags').innerHTML = flags.map(f=>`<div class="note ${f[0]}"><b>${esc(f[1])}</b> ${f[2]||''}</div>`).join('');
+
+  document.getElementById('servers').innerHTML = t.servers.map(s=>{
+    const state = s.enabled===true ? pill('on','pass') : pill('off','mute');
+    const tgt = s.target==null ? '<span class="dim">not a local script</span>'
+      : (s.target_exists===false ? pill('missing','fail') : pill('present','pass')) + ' <span class="dim">'+esc(s.target)+'</span>';
+    return `<tr><td><b>${esc(s.name)}</b></td><td>${state}</td>
+      <td class="n">${s.enabled===true?'—':'skipped'}</td>
+      <td class="sm">${tgt}</td>
+      <td class="sm">${esc(s.problem||'')}</td></tr>`;
+  }).join('');
+
+  document.getElementById('agents').innerHTML =
+    `<tr><td><b>configured here</b></td><td>${(t.agents||[]).map(a=>esc(a)).join(', ')||'<span class="dim">none</span>'}</td>
+      <td class="sm">yes — these live in <code>~/.config/opencode</code></td></tr>
+     <tr><td><b>built into the tool</b></td>
+      <td>${(t.builtin_agents_not_removable||[]).map(a=>esc(a)).join(', ')}</td>
+      <td class="sm">no — these are part of opencode. They can be avoided, not deleted. A
+      <code>disabled_agents</code> key is not read by opencode and is ignored without a word.</td></tr>`;
+
+  document.getElementById('src').innerHTML =
+    '<b>config</b> <code>'+esc(t.config)+'</code> &middot; <b>env</b> <code>'+esc(t.env)+
+    '</code> &middot; <b>measured</b> '+esc(age(t.read_at))+
+    ' &middot; "runs" is not a measurement: whether a server starts is decided by the process that launched this page, not by this file.';
+})();
+</script>
+
+<script>
+/* ==== DAG preflight — real seconds per layer + advance warnings ====
+   Sources, in the order this box trusts them:
+     1. live Airflow  (/airflow-api proxy -> 127.0.0.1:8091/api/v2) — every
+        endpoint call here sends NO limit/order params: the admin may cap the
+        runs to analyse (maxRuns, 0 = all), but the tool never caps by itself.
+     2. snap/dagshow_data.json — the showcase's stamped snapshot, only when
+        live timings are unreadable AND the admin's snapshot fallback is on.
+   Failure is data: an endpoint that does not answer becomes a note with the
+   reason, never a blank panel and never a fabricated number. */
+(async function(){
+  const gx = id => document.getElementById(id);
+  const X  = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const P  = (t,k) => '<span class="pill '+(k||'mute')+'">'+X(t)+'</span>';
+  const MIN = 60000;
+  const num = x => (typeof x === 'number' && isFinite(x)) ? x : 0;
+  const STATE_K = { success:'pass', failed:'fail', upstream_failed:'fail', running:'info',
+                    queued:'mute', none:'warn', skipped:'mute', removed:'mute' };
+  const sp = t => P(t, STATE_K[t] || 'mute');
+  const stampNow = () => new Date().toISOString().slice(0,19).replace('T',' ');
+
+  /* ---------------- admin settings (this browser, honestly labelled) ------ */
+  const ADM_KEY = 'wtToolsAdmin.v1';
+  const ADMIN_DEF = {
+    pImport: true, pOverdue: true, pBreaker: true, pMissing: true,
+    pSnap: true, pAuto: true,
+    maxRuns: 0,        // 0 = every run. Unlimited by default, on purpose.
+    overdueMin: 5,
+    batchDelay: 0
+  };
+  let adm = Object.assign({}, ADMIN_DEF);
+  try { const raw = localStorage.getItem(ADM_KEY); if (raw) adm = Object.assign({}, ADMIN_DEF, JSON.parse(raw)); }
+  catch (e) {}
+  const ADM_ELS = { pImport:'admImport', pOverdue:'admOverdue', pBreaker:'admBreaker',
+                    pMissing:'admMissing', pSnap:'admSnap', pAuto:'admAuto',
+                    maxRuns:'admRuns', overdueMin:'admDue', batchDelay:'admDelay' };
+  function admPaint(){
+    for (const k in ADM_ELS){
+      const el = gx(ADM_ELS[k]); if (!el) continue;
+      if (el.type === 'checkbox') el.checked = !!adm[k]; else el.value = String(adm[k]);
+    }
+    const onN = ['pImport','pOverdue','pBreaker','pMissing','pSnap','pAuto'].filter(k => adm[k]).length;
+    gx('admEff').textContent = 'effective: max runs = ' + (adm.maxRuns ? adm.maxRuns : 'unlimited') +
+      ' · overdue after ' + adm.overdueMin + ' min · batch pause ' + adm.batchDelay + ' ms · plugins on ' + onN + '/6';
+  }
+  function admRead(){
+    for (const k in ADM_ELS){
+      const el = gx(ADM_ELS[k]); if (!el) continue;
+      if (el.type === 'checkbox') adm[k] = !!el.checked;
+      else { const n = Math.floor(Number(el.value)); adm[k] = (isFinite(n) && n >= 0) ? n : ADMIN_DEF[k]; }
+    }
+    if (adm.overdueMin < 1) adm.overdueMin = 1;
+  }
+
+  /* ---------------- helpers: timeout, signed clock, parse ---------------- */
+  async function jget(url, ms){
+    const c = new AbortController();
+    const to = setTimeout(function(){ c.abort(); }, ms || 20000);
+    try {
+      const r = await fetch(url, { signal: c.signal, cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(to); }
+  }
+  function ago(iso){
+    if (!iso) return null;
+    const t = new Date(iso).getTime();
+    if (!isFinite(t)) return null;
+    const d = Date.now() - t, a = Math.abs(d);
+    const s = a < 60000 ? Math.round(a/1000)+' s' : a < 3600000 ? Math.round(a/60000)+' min'
+             : Math.round(a/3600000)+' h';
+    return d >= 0 ? s + ' ago' : 'in ' + s;
+  }
+
+  /* ---- topological layers: layer(t) = longest path in. Same rule the
+     showcase draws with, so "layer 2" means the same thing on both pages. -- */
+  function layersOf(tasks, edges){
+    const lv = {};
+    tasks.forEach(function(t){ lv[t.id] = 0; });
+    const es = (edges || []).filter(function(p){ return Array.isArray(p) && p.length === 2; });
+    for (let k = 0; k < tasks.length; k++){
+      let moved = false;
+      es.forEach(function(p){
+        if (!(p[0] in lv) || !(p[1] in lv)) return;
+        const v = lv[p[0]] + 1;
+        if (v > lv[p[1]]){ lv[p[1]] = v; moved = true; }
+      });
+      if (!moved) break;                      // converged (or a cycle: cap ends it)
+    }
+    let maxL = 0;
+    tasks.forEach(function(t){ maxL = Math.max(maxL, lv[t.id]); });
+    const out = [];
+    for (let l = 0; l <= maxL; l++) out.push(tasks.filter(function(t){ return lv[t.id] === l; }));
+    return out;
+  }
+
+  /* ---------------- the showcase snapshot, read once, honestly ---------- */
+  let SHAPES = null;
+  async function shapes(){
+    if (SHAPES) return SHAPES;
+    try {
+      const d = await jget('snap/dagshow_data.json?t=' + Date.now(), 12000);
+      const byId = {};
+      (d.dags || []).forEach(function(x){ byId[x.id] = x; });
+      SHAPES = { byId: byId, err: null };
+    } catch (err){
+      SHAPES = { byId: {}, err: 'snap/dagshow_data.json not read — ' + (err.message || err) };
+    }
+    return SHAPES;
+  }
+
+  /* ---------------- read one dag: state, history, timings --------------- */
+  async function probe(id, opts){
+    const o = opts || {};
+    const ctx = { id: id, dag: o.dag || null, runs: [], runTotal: null, completed: null,
+                  tis: null, importErrors: null, shape: null,
+                  dagErr: null, runErr: null, tiErr: null, impErr: null, snapErr: null };
+    const base = '/airflow-api/dags/' + encodeURIComponent(id);
+    if (!ctx.dag){
+      try { ctx.dag = await jget(base, 15000); } catch (err){ ctx.dagErr = String(err.message || err); }
+    }
+    if (adm.pImport){
+      if (o.importErrors) ctx.importErrors = o.importErrors;
+      else {
+        try { ctx.importErrors = (await jget('/airflow-api/importErrors', 12000)).import_errors || []; }
+        catch (err){ ctx.importErrors = []; ctx.impErr = String(err.message || err); }
+      }
+    }
+    /* every run, no limit — admin cap slices locally after they are all counted */
+    try {
+      const rr = await jget(base + '/dagRuns', 45000);
+      let runs = rr.dag_runs || [];
+      runs.sort(function(a, b){
+        const ta = new Date(a.start_date || a.queued_at || a.logical_date || 0).getTime();
+        const tb = new Date(b.start_date || b.queued_at || b.logical_date || 0).getTime();
+        return tb - ta;
+      });
+      ctx.runTotal = (rr.total_entries != null) ? rr.total_entries : runs.length;
+      if (adm.maxRuns > 0) runs = runs.slice(0, adm.maxRuns);
+      ctx.runs = runs;
+      ctx.completed = runs.filter(function(r){ return r.state === 'success' || r.state === 'failed'; })[0] || null;
+    } catch (err){ ctx.runErr = String(err.message || err); }
+    if (ctx.completed){
+      try {
+        const tt = await jget(base + '/dagRuns/' + encodeURIComponent(ctx.completed.dag_run_id) + '/taskInstances', 30000);
+        ctx.tis = tt.task_instances || [];
+      } catch (err){ ctx.tiErr = String(err.message || err); }
+    }
+    /* timing source: live task instances first, snapshot second, nothing invented */
+    const sh = await shapes();
+    ctx.shape = sh.byId[id] || null;
+    let tasks = null, timed = '';
+    if (ctx.tis && ctx.tis.length){
+      tasks = ctx.tis.map(function(t){ return { id: t.task_id, s: num(t.duration), st: t.state }; });
+      timed = 'live · run ' + ctx.completed.dag_run_id + ' · ' + ctx.completed.state +
+              ' · ended ' + (ago(ctx.completed.end_date) || '?');
+    } else if (adm.pSnap && ctx.shape){
+      tasks = (ctx.shape.tasks || []).map(function(t){
+        const m = /([\d.]+)\s*s/.exec(t.dur || '');
+        return { id: t.id, s: m ? parseFloat(m[1]) : 0, st: t.state };
+      });
+      timed = 'snapshot · snap/dagshow_data.json · run ' + (ctx.shape.run_state || '?') + ' ' +
+              (ago(ctx.shape.run_after) || '') + (ctx.tiErr ? ' — live timings unavailable' : '');
+    } else {
+      ctx.snapErr = !adm.pSnap ? 'the snapshot fallback is switched off in admin'
+        : (sh.err || 'the snapshot has no shape for ' + id);
+      timed = 'not read — ' + ctx.snapErr;
+    }
+    ctx.tasks = tasks;
+    ctx.edges = ctx.shape ? (ctx.shape.edges || null) : null;
+    ctx.timed = timed;
+    return ctx;
+  }
+
+  /* ---------------- what would stand in the way (advance) --------------- */
+  function warnsFor(ctx){
+    const W = [];
+    const d = ctx.dag;
+    if (!d){ W.push(['fail', 'The DAG could not be read.', X(ctx.dagErr || 'unknown error')]); return W; }
+    if (d.is_paused) W.push(['fail', 'Paused.',
+      'Nothing will be scheduled until it is unpaused — the seconds below describe a past run, not an upcoming one.']);
+    if (adm.pImport && ctx.impErr) W.push(['warn', 'Import errors could not be checked.', X(ctx.impErr)]);
+    if (adm.pImport && d.has_import_errors){
+      const file = String(d.fileloc || '').split(/[\\/]/).pop();
+      const hit = (ctx.importErrors || []).filter(function(x){
+        return String(x.filename || '').split(/[\\/]/).pop() === file;
+      })[0];
+      const tail = hit ? String(hit.stacktrace || '').split('\n').filter(Boolean).slice(-2).join(' · ') : '';
+      W.push(['fail', 'The file does not parse.',
+        'Airflow reports an import error on ' + X(d.fileloc || '?') + (tail ? ' — ' + X(tail) : '') +
+        '. No run can start until it parses.']);
+    }
+    if (d.is_stale) W.push(['warn', 'Not reparsed recently.',
+      'is_stale is set: the code on disk may be newer than what the scheduler is holding.']);
+    if (adm.pOverdue && d.next_dagrun_run_after){
+      const t = new Date(d.next_dagrun_run_after).getTime();
+      if (isFinite(t) && Date.now() - t > adm.overdueMin * MIN)
+        W.push(['warn', 'The next run is overdue.',
+          'run_after was ' + X(ago(d.next_dagrun_run_after) || '?') +
+          ' — the scheduler has not started it, which usually means a late heartbeat or a full queue.']);
+    }
+    if (ctx.runErr) W.push(['warn', 'Run history could not be read.', X(ctx.runErr)]);
+    if (!ctx.runs.length && !ctx.runErr)
+      W.push(['warn', 'Never ran.', 'There is no run to take seconds from — nothing can be predicted yet.']);
+    if (ctx.runs.length){
+      const r0 = ctx.runs[0];
+      if (r0.state === 'failed') W.push(['warn', 'The newest run failed.',
+        'ended ' + X(ago(r0.end_date) || '?') + '. The layer table names the step that stopped.']);
+      else if (r0.state === 'running' || r0.state === 'queued') W.push(['info', 'A run is in progress.',
+        X(r0.state) + ' · started ' + X(ago(r0.start_date || r0.queued_at) || '?') +
+        '. The table below is the last finished run.']);
+      if (!ctx.completed) W.push(['warn', 'No finished run yet.',
+        'Seconds cannot be taken until a run reaches success or failed.']);
+      if (adm.pBreaker && num(d.max_consecutive_failed_dag_runs) > 0){
+        let n = 0;
+        for (let i = 0; i < ctx.runs.length && ctx.runs[i].state === 'failed'; i++) n++;
+        if (n >= d.max_consecutive_failed_dag_runs)
+          W.push(['fail', 'The circuit breaker has tripped.',
+            n + ' consecutive failed runs against a limit of ' + d.max_consecutive_failed_dag_runs +
+            ': Airflow stops scheduling this dag until one succeeds or the limit is raised.']);
+      }
+    }
+    if (ctx.tiErr) W.push(['warn', 'Task timings of the finished run could not be read.',
+      X(ctx.tiErr) + ' — the snapshot durations are used instead.']);
+    if (ctx.snapErr && !ctx.tasks) W.push(['warn', 'No timing source.', X(ctx.snapErr)]);
+    return W;
+  }
+
+  function verdictOf(W){
+    const f = W.filter(w => w[0] === 'fail').length;
+    const a = W.filter(w => w[0] === 'warn').length;
+    return f ? ['fail', 'no-go · ' + f + ' blocker' + (f > 1 ? 's' : '')]
+         : a ? ['warn', 'caution · ' + a + ' warning' + (a > 1 ? 's' : '')]
+         : ['pass', 'go · clean'];
+  }
+
+  /* ---------------- render: one dag ------------------------------------- */
+  function renderFull(ctx){
+    const W = warnsFor(ctx);
+    const v = verdictOf(W);
+    const vv = gx('lyVerdict');
+    vv.className = 'pill ' + v[0]; vv.textContent = v[1];
+    gx('lyWarn').innerHTML = W.map(function(w){
+      return '<div class="note ' + w[0] + '"><b>' + X(w[1]) + '</b> ' + w[2] + '</div>';
+    }).join('') || '<div class="note pass"><b>Nothing in the way.</b> Active, parses, not overdue, newest run finished.</div>';
+
+    const counted = ctx.runTotal != null ? ctx.runTotal : ctx.runs.length;
+    gx('lyStamp').textContent = (ctx.timed || '') +
+      ' · runs counted: ' + (adm.maxRuns > 0
+        ? Math.min(adm.maxRuns, counted) + ' of ' + counted + ' (admin cap)'
+        : counted + ' (all — no limit)') +
+      ' · checked ' + stampNow();
+
+    if (!ctx.tasks || !ctx.tasks.length){ gx('lyLayers').innerHTML = ''; return; }
+    const groups = (ctx.edges && ctx.edges.length) ? layersOf(ctx.tasks, ctx.edges) : [ctx.tasks.slice()];
+    const rows = groups.map(function(ts, i){
+      const st = {}; let s = 0;
+      ts.forEach(function(t){ s += t.s; const k = t.st || '?'; st[k] = (st[k] || 0) + 1; });
+      return { n: i + 1, k: ts.length, s: s, st: st };
+    });
+    let maxS = 0.001;
+    rows.forEach(function(r){ maxS = Math.max(maxS, r.s); });
+    const total = rows.reduce(function(a, r){ return a + r.s; }, 0);
+    let slow = rows[0];
+    rows.forEach(function(r){ if (r.s > slow.s) slow = r; });
+    const stops = adm.pMissing ? ctx.tasks.filter(function(t){
+      return t.st === 'failed' || t.st === 'upstream_failed' || t.st === 'none' ||
+             t.st === 'skipped' || t.st === 'removed';
+    }) : [];
+    const wall = (ctx.completed && typeof ctx.completed.duration === 'number') ? num(ctx.completed.duration) : null;
+    const shapeNote = (ctx.edges && ctx.edges.length) ? ''
+      : ' No layer shape is in the snapshot, so every task counts as one layer.';
+
+    gx('lyLayers').innerHTML =
+      '<table class="lyT"><thead><tr><th>layer</th><th>tasks</th><th>seconds</th>' +
+      '<th>share of the run</th><th>states</th></tr></thead><tbody>' +
+      rows.map(function(r){
+        const brk = (r.st.failed || r.st.upstream_failed) ? 'var(--fail)' : 'var(--info)';
+        return '<tr><td><b>' + r.n + '</b></td><td class="n">' + r.k + '</td>' +
+          '<td class="n"><b>' + r.s.toFixed(1) + 's</b></td>' +
+          '<td><span class="bar"><i style="width:' + Math.max(3, Math.round(r.s / maxS * 100)) +
+          '%;background:' + brk + '"></i></span></td>' +
+          '<td class="sm">' + Object.keys(r.st).map(function(k){
+            return sp(k) + (r.st[k] > 1 ? ' ×' + r.st[k] : ''); }).join(' ') + '</td></tr>';
+      }).join('') +
+      '<tr><td><b>all</b></td><td class="n"><b>' + ctx.tasks.length + '</b></td>' +
+      '<td class="n"><b>' + total.toFixed(1) + 's</b></td>' +
+      '<td class="sm dim">slowest: layer ' + slow.n + ' (' + slow.s.toFixed(1) + 's)' +
+      (wall != null ? ' · wall clock ' + wall.toFixed(1) + 's' : '') + '</td>' +
+      '<td class="sm">' + (ctx.completed ? sp(ctx.completed.state) : '—') + '</td></tr>' +
+      '</tbody></table>' +
+      '<div class="note"><b>Next run expectation:</b> about <b>' + total.toFixed(1) + 's</b> end to end ' +
+      'at the same load — taken from real seconds of the last finished run' +
+      (wall != null ? ', which itself took ' + wall.toFixed(1) + 's wall clock' : '') +
+      ', slowest layer ' + slow.n + ' (' + slow.s.toFixed(1) + 's).' + shapeNote + '</div>' +
+      (stops.length ? '<div class="note fail"><b>Data stops here:</b> ' + stops.length +
+        ' task' + (stops.length === 1 ? '' : 's') + ' of the finished run never produced output — ' +
+        stops.map(function(t){ return '<code>' + X(t.id) + '</code> (' + X(t.st || '?') + ')'; }).join(', ') +
+        '.</div>' : '');
+  }
+
+  /* ---------------- render: every dag (batch, no cap) ------------------- */
+  async function lyAll(){
+    if (BUSY || !CATALOG.length) return;
+    BUSY = true; busy(true);
+    const vv = gx('lyVerdict');
+    vv.className = 'pill mute'; vv.textContent = 'batch…';
+    gx('lyWarn').innerHTML = ''; gx('lyLayers').innerHTML = '';
+    let sharedImp = [];
+    if (adm.pImport){
+      try { sharedImp = (await jget('/airflow-api/importErrors', 12000)).import_errors || []; }
+      catch (e){ sharedImp = []; }
+    }
+    const ids = CATALOG.map(function(d){ return d.dag_id; });
+    const rows = [];
+    for (let i = 0; i < ids.length; i++){
+      const id = ids[i];
+      gx('lyStamp').textContent = 'checking ' + (i + 1) + '/' + ids.length + ' · ' + id + '…';
+      const cat = CATALOG[i];
+      let ctx;
+      try { ctx = await probe(id, { dag: cat, importErrors: sharedImp }); }
+      catch (err){ ctx = { id: id, dag: cat, runs: [], runTotal: null, completed: null,
+                           tasks: null, edges: null, importErrors: sharedImp,
+                           dagErr: null, runErr: String(err.message || err),
+                           tiErr: null, impErr: null, snapErr: null }; }
+      const W = warnsFor(ctx);
+      const v = verdictOf(W);
+      const stopsN = ctx.tasks ? ctx.tasks.filter(function(t){
+        return t.st === 'failed' || t.st === 'upstream_failed' || t.st === 'none' ||
+               t.st === 'skipped' || t.st === 'removed'; }).length : null;
+      const tot = ctx.tasks ? ctx.tasks.reduce(function(a, t){ return a + t.s; }, 0) : null;
+      rows.push({
+        id: id, v: v,
+        counted: ctx.runTotal != null ? ctx.runTotal : ctx.runs.length,
+        last: ctx.runs.length ? ctx.runs[0].state : 'never',
+        tot: tot, stops: stopsN,
+        first: W.filter(function(w){ return w[0] !== 'info'; })[0] || null
+      });
+      if (adm.batchDelay) await new Promise(function(r){ setTimeout(r, adm.batchDelay); });
+    }
+    const noGo = rows.filter(r => r.v[0] === 'fail').length;
+    const caution = rows.filter(r => r.v[0] === 'warn').length;
+    vv.className = 'pill ' + (noGo ? 'fail' : caution ? 'warn' : 'pass');
+    vv.textContent = noGo ? noGo + ' no-go' : caution ? caution + ' caution' : rows.length + ' clean';
+    gx('lyStamp').textContent = rows.length +
+      ' dags checked — every one the catalog returned (no limit) · ' + stampNow();
+    gx('lyLayers').innerHTML =
+      '<table class="lyT"><thead><tr><th>dag</th><th>verdict</th><th>runs</th><th>newest</th>' +
+      '<th>seconds (finished)</th><th>stops at</th><th>first thing in the way</th></tr></thead><tbody>' +
+      rows.map(function(r){
+        return '<tr><td><b>' + X(r.id) + '</b></td>' +
+          '<td>' + P(r.v[1].split(' · ')[0], r.v[0]) + '</td>' +
+          '<td class="n">' + (adm.maxRuns > 0 ? Math.min(adm.maxRuns, r.counted) : r.counted) + '</td>' +
+          '<td>' + sp(r.last) + '</td>' +
+          '<td class="n">' + (r.tot != null ? '<b>' + r.tot.toFixed(1) + 's</b>' : '<span class="dim">—</span>') + '</td>' +
+          '<td class="n">' + (r.stops != null ? '<span class="pill ' + (r.stops ? 'fail' : 'pass') + '">' + r.stops + '</span>' : '<span class="dim">—</span>') + '</td>' +
+          '<td class="sm">' + (r.first ? '<b>' + X(r.first[1]) + '</b>' : '<span class="dim">none</span>') + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<div class="note"><b>Reading this table:</b> a red verdict is something that stops the next run ' +
+      'before it starts; “stops at” counts tasks of the last finished run that never produced output — ' +
+      'that is where the data breaks.</div>';
+    BUSY = false; busy(false);
+  }
+
+  /* ---------------- one dag check + wiring ------------------------------ */
+  let BUSY = false, CATALOG = [];
+  function busy(b){ gx('lyGo').disabled = b || !CATALOG.length; gx('lyAll').disabled = b || !CATALOG.length; }
+  async function lyCheck(){
+    const id = gx('lyDag').value;
+    if (!id || BUSY) return;
+    BUSY = true; busy(true);
+    const vv = gx('lyVerdict');
+    vv.className = 'pill mute'; vv.textContent = 'checking…';
+    gx('lyWarn').innerHTML = ''; gx('lyLayers').innerHTML = ''; gx('lyStamp').textContent = '';
+    try { renderFull(await probe(id, {})); }
+    catch (err){
+      vv.className = 'pill fail'; vv.textContent = 'not read';
+      gx('lyWarn').innerHTML = '<div class="note fail"><b>Not read.</b> ' + X(err.message || err) + '</div>';
+      gx('lyStamp').textContent = 'the check failed before any answer — ' + stampNow();
+    }
+    BUSY = false; busy(false);
+  }
+  async function loadCatalog(){
+    try {
+      const d = await jget('/airflow-api/dags', 20000);     // no limit: every dag
+      CATALOG = (d.dags || []).slice().sort(function(a, b){ return a.dag_id < b.dag_id ? -1 : 1; });
+      const keep = gx('lyDag').value;
+      gx('lyDag').innerHTML = CATALOG.map(function(x){
+        return '<option value="' + X(x.dag_id) + '">' + X(x.dag_id) + (x.is_paused ? ' (paused)' : '') + '</option>';
+      }).join('');
+      if (keep && CATALOG.some(function(x){ return x.dag_id === keep; })) gx('lyDag').value = keep;
+      busy(false);
+      return CATALOG.length > 0;
+    } catch (err){
+      CATALOG = []; gx('lyDag').innerHTML = '';
+      busy(true);
+      const vv = gx('lyVerdict');
+      vv.className = 'pill fail'; vv.textContent = 'not read';
+      gx('lyWarn').innerHTML = '<div class="note fail"><b>Not read.</b> GET /airflow-api/dags failed: ' +
+        X(err.message || err) + '. No dag list, and no guessing at one.</div>';
+      return false;
+    }
+  }
+
+  gx('admSave').onclick = function(){
+    admRead();
+    try { localStorage.setItem(ADM_KEY, JSON.stringify(adm)); } catch (e) {}
+    admPaint(); lyCheck();
+  };
+  gx('admReset').onclick = function(){
+    adm = Object.assign({}, ADMIN_DEF);
+    try { localStorage.removeItem(ADM_KEY); } catch (e) {}
+    admPaint(); lyCheck();
+  };
+  admPaint();
+  gx('lyGo').addEventListener('click', lyCheck);
+  gx('lyAll').addEventListener('click', lyAll);
+  gx('lyDag').addEventListener('change', lyCheck);
+
+  const ok = await loadCatalog();
+  if (ok && adm.pAuto){
+    const first = CATALOG.filter(function(x){ return !x.is_paused; })[0] || CATALOG[0];
+    gx('lyDag').value = first.dag_id;
+    await lyCheck();
+  }
+})();
+</script>
+</body>
+</html>

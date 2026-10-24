@@ -12,4 +12,4 @@ $health = "no"
 try { $health = (Invoke-WebRequest "http://127.0.0.1/api/botjoy/health" -TimeoutSec 12 -UseBasicParsing).StatusCode } catch { $health = ("fail " + $_.Exception.Message) }
 Set-Content -Path $stamp -Value ("killed=" + ($ids -join ",") + " new=" + $p.Id + " port80=" + $listen.Count + " health=" + $health)
 
-# time: real 2026-10-07T10:36:26.129Z  |  warped 2026-10-07T10:36:26.544Z (+00:00:00.327)  |  5.0x  |  saved 0.327s  |  real 00:00:00.164  |  modelled 00:00:00.491  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.236Z  |  warped 2026-10-23T16:21:46.098Z (+00:00:00.666)  |  5.0x  |  saved 0.666s  |  real 00:00:00.333  |  modelled 00:00:00.999  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -471,7 +471,13 @@ if ($health -and $health.ok) {
     if ($health.backends -and $health.backends.Count) {
         Say ('  โมเดล  : ' + (($health.backends | ForEach-Object { $_.id }) -join ', ')) 'Gray'
     } else {
-        Say '  โมเดล  : ไม่มี (จะตอบจากดัชนี ซึ่งยังใช้ได้ปกติ)' 'Yellow'
+        # The local runtimes are not the model path any more -- the opencode gateway is.
+        # The old line here said "no model (it will answer from the index)" on a box
+        # whose assistant was answering every question with a real model, so the
+        # installer's last line was the one thing on screen that was false.
+        $gwNote = (@($health.notes | Where-Object { $_ -like 'opencode gateway:*' }) | Select-Object -First 1)
+        if ($gwNote) { Say ('  โมเดล  : ' + $gwNote) 'Gray' }
+        else { Say '  โมเดล  : ไม่มี (จะตอบจากดัชนี ซึ่งยังใช้ได้ปกติ)' 'Yellow' }
     }
 }
 Say ''
@@ -482,4 +488,4 @@ Say ''
 
 Start-Process "http://127.0.0.1:$Port/assistant"
 
-# time: real 2026-10-07T10:36:26.046Z  |  warped 2026-10-07T10:36:26.296Z (+00:00:00.162)  |  5.0x  |  saved 0.162s  |  real 00:00:00.081  |  modelled 00:00:00.243  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.017Z  |  warped 2026-10-23T16:21:45.439Z (+00:00:00.227)  |  5.0x  |  saved 0.227s  |  real 00:00:00.114  |  modelled 00:00:00.341  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -38,3 +38,5 @@ const say = (...a) => console.log(new Date().toISOString().slice(11,19), ...a);
     await browser.close();
     say('done');
 })().catch(e => { say('FATAL ' + String(e.stack||e).slice(0,300)); process.exit(1); });
+
+// time: real 2026-10-23T16:21:45.213Z  |  warped 2026-10-23T16:21:46.029Z (+00:00:00.621)  |  5.0x  |  saved 0.621s  |  real 00:00:00.310  |  modelled 00:00:00.931  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,33 @@
+{
+  "generated": "2026-10-14T15:59:29.747132+07:00",
+  "self": {
+    "addresses": [
+      {
+        "interface": "ens32",
+        "address": "192.168.108.128",
+        "cidr": 24
+      }
+    ],
+    "lan": "192.168.108.128",
+    "default_route": "192.168.108.2",
+    "hostname": "mint-virtual-machine"
+  },
+  "peer": {
+    "label": "The Windows host",
+    "address": "192.168.108.1",
+    "found_by": "resolved 192.168.108.1",
+    "probed": [
+      {
+        "address": "192.168.108.1",
+        "source": "resolved 192.168.108.1",
+        "open": true,
+        "ms": 1,
+        "error": "",
+        "verified": true,
+        "entries": 185,
+        "why": ""
+      }
+    ]
+  },
+  "verdict": "peer found at 192.168.108.1 via resolved 192.168.108.1"
+}

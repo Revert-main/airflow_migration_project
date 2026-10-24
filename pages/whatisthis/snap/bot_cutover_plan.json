@@ -1,0 +1,65 @@
+{
+  "at": "2026-10-15T21:43:13+0700",
+  "plan": [
+    {
+      "bot": "choco_bridge",
+      "current": [
+        "choco_bridge_ledger.jsonl"
+      ],
+      "state": "pending new server",
+      "target": "server now (live postgres 0.0.0.0:5433 on mint)"
+    },
+    {
+      "bot": "github_bridge",
+      "current": [
+        "github_repos.db",
+        "github_bridge_ledger.jsonl"
+      ],
+      "state": "pending new server",
+      "target": "server now (live postgres 0.0.0.0:5433 on mint)"
+    },
+    {
+      "bot": "mail_gateway",
+      "current": [
+        "mail_gateway.json"
+      ],
+      "state": "pending new server",
+      "target": "server now (live postgres 0.0.0.0:5433 on mint)"
+    },
+    {
+      "bot": "idchat",
+      "current": [
+        "idchat_users.json"
+      ],
+      "state": "pending new server",
+      "target": "server now (live postgres 0.0.0.0:5433 on mint)"
+    },
+    {
+      "bot": "sara",
+      "current": [
+        "sara_sql.db",
+        "bot_chat_history.json",
+        "message_flow.jsonl"
+      ],
+      "state": "pending new server",
+      "target": "server now (live postgres 0.0.0.0:5433 on mint)"
+    },
+    {
+      "bot": "whoisthis_music",
+      "current": [
+        "music_skills.db",
+        "music_history.db"
+      ],
+      "state": "pending new server",
+      "target": "server now (live postgres 0.0.0.0:5433 on mint)"
+    },
+    {
+      "bot": "bot_joy",
+      "current": [
+        "memory.jsonl (mint, .config/whatisthis)"
+      ],
+      "state": "excluded",
+      "target": "server now (live postgres 0.0.0.0:5433 on mint)"
+    }
+  ]
+}

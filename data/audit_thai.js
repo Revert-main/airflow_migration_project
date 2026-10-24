@@ -30,4 +30,4 @@ const healthy = files.length - broken.length;
 console.log('\nhealthy=' + healthy);
 console.log(broken.length === 0 ? 'THAI_OK' : 'THAI_BROKEN ' + broken.map(b => b.f).join(' '));
 
-// time: real 2026-10-07T10:36:26.072Z  |  warped 2026-10-07T10:36:26.374Z (+00:00:00.213)  |  5.0x  |  saved 0.213s  |  real 00:00:00.107  |  modelled 00:00:00.320  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.099Z  |  warped 2026-10-23T16:21:45.685Z (+00:00:00.391)  |  5.0x  |  saved 0.391s  |  real 00:00:00.196  |  modelled 00:00:00.587  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

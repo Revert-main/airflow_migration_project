@@ -12,7 +12,7 @@
     '#afSide{position:fixed;left:0;top:0;bottom:0;width:264px;z-index:9992;display:flex;flex-direction:column;',
     'background:linear-gradient(180deg,#141821,#0d1016);border-right:1px solid #28303d;',
     'box-shadow:14px 0 40px rgba(0,0,0,.5);transform:translateX(-100%);transition:transform .2s cubic-bezier(.2,.8,.2,1);',
-    'font-family:"Segoe UI",Consolas,Kanit,monospace;color:#d6dae2}',
+    'font-family:"JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;color:#d6dae2}',
     '#afSide.open{transform:none}',
     'body.afSbOpen #helpBotRoot{transform:translateX(276px);transition:transform .2s}',
     '#afSide .h{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid #232b38}',
@@ -32,20 +32,20 @@
     '#afSide .card{background:#11151d;border:1px solid #232b38;border-radius:10px;padding:10px 11px;font-size:11.5px;line-height:1.75;color:#9aa4b2}',
     '#afSide .card b{color:#d6dae2;font-weight:600}',
     '#afSide .card .kv{display:flex;justify-content:space-between;gap:8px}',
-    '#afSide .card .kv span:last-child{font-family:Consolas,Kanit,monospace;color:#3ec9e2;text-align:right;word-break:break-all}',
+    '#afSide .card .kv span:last-child{font-family:"JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;color:#3ec9e2;text-align:right;word-break:break-all}',
     '#afSide .card .g1{color:#4ec9b0}#afSide .card .g0{color:#f48771}',
     '#afSide input{width:100%;background:#0b0e14;border:1px solid #232b38;color:#d6dae2;border-radius:7px;',
-    'padding:7px 10px;font:12px Consolas,Kanit,monospace;margin-bottom:7px}',
+    'padding:7px 10px;font:12px "JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;margin-bottom:7px}',
     '#afSide input:focus{outline:none;border-color:#3ec9e2}',
     '#afSide .dags{max-height:190px;overflow:auto;border:1px solid #1b222d;border-radius:8px;background:#0b0e14}',
-    '#afSide .dags a{display:block;font:11px/1.6 Consolas,Kanit,monospace;color:#9fd0ff;padding:4px 9px;',
+    '#afSide .dags a{display:block;font:11px/1.6 "JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;color:#9fd0ff;padding:4px 9px;',
     'text-decoration:none;border-bottom:1px solid #141a23;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '#afSide .dags a:hover{background:rgba(62,201,226,.1);color:#fff}',
-    '#afSide .dags .none{padding:8px 9px;font:11px Consolas,Kanit,monospace;color:#6d7686}',
+    '#afSide .dags .none{padding:8px 9px;font:11px "JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;color:#6d7686}',
     '#afSide .note{font-size:10.5px;color:#6d7686;line-height:1.6;margin-top:7px}',
     '#afSbBtn{position:fixed;left:0;top:50%;transform:translateY(-50%) translateX(-100%);z-index:9991;',
     'background:#141821;border:1px solid #28303d;border-left:0;border-radius:0 8px 8px 0;color:#3ec9e2;',
-    'cursor:pointer;padding:11px 6px;font:11px Consolas,Kanit,monospace;letter-spacing:1.6px;writing-mode:vertical-rl;transition:.2s}',
+    'cursor:pointer;padding:11px 6px;font:11px "JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;letter-spacing:1.6px;writing-mode:vertical-rl;transition:.2s}',
     'body.afSbOpen #afSbBtn{transform:translateY(-50%) translateX(264px)}',
     '#afSbBtn:hover{background:#1b2230;color:#fff}',
     '@media(max-width:700px){#afSide{width:238px}body.afSbOpen #afSbBtn{transform:translateY(-50%) translateX(238px)}}'
@@ -69,7 +69,7 @@
       el = document.createElement('div');
       el.id = 'sbToast';
       el.style.cssText = 'position:fixed;left:276px;bottom:16px;z-index:9993;background:#141821;border:1px solid #2c3a4a;' +
-        'color:#d6dae2;border-radius:8px;padding:8px 13px;font:12px Consolas,Kanit,monospace;box-shadow:0 8px 24px rgba(0,0,0,.45)';
+        'color:#d6dae2;border-radius:8px;padding:8px 13px;font:12px "JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;box-shadow:0 8px 24px rgba(0,0,0,.45)';
       document.body.appendChild(el);
     }
     el.textContent = t;
@@ -252,7 +252,7 @@
     var side = document.createElement('aside');
     side.id = 'afSide';
     side.innerHTML =
-      '<div class="h"><b>sara airflow tools</b><span id="sbCount" style="font:10.5px Consolas,Kanit,monospace;color:#6d7686"></span>' +
+      '<div class="h"><b>sara airflow tools</b><span id="sbCount" style="font:10.5px "JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;color:#6d7686"></span>' +
       '<button class="x" type="button" title="close">×</button></div>' +
       '<div class="bd">' +
         itemsHtml() +

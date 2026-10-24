@@ -6,7 +6,9 @@
         "note": "Values may carry a trailing ' (description)' - strip it before treating as a path"
     },
     "project_identity": {
-        "name": "Airflow Migration Project",
+        "name": "whatisTHisMini",
+        "former_name": "Airflow Migration Project",
+        "opencode_ui_name": "whatisTHisMini",
         "version": "3.0-HOT",
         "lead_ai": "Sarah-Omni-Sync / Sara-Infinity",
         "status": "Optimized"

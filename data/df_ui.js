@@ -155,4 +155,4 @@ function dfZip() {
 
 dfList('dags');
 
-// time: real 2026-10-07T10:36:26.090Z  |  warped 2026-10-07T10:36:26.427Z (+00:00:00.249)  |  5.0x  |  saved 0.249s  |  real 00:00:00.125  |  modelled 00:00:00.374  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.153Z  |  warped 2026-10-23T16:21:45.847Z (+00:00:00.498)  |  5.0x  |  saved 0.498s  |  real 00:00:00.250  |  modelled 00:00:00.748  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

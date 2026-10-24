@@ -1,134 +1,32 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>shifts</title>
-<style>
-  :root { --bg:#0b0d10; --fg:#dfe4ea; --dim:#8b949e; --line:#21262d;
-          --ok:#3fb950; --acc:#58a6ff; --warn:#d29922; }
-  * { box-sizing:border-box; }
-  body { margin:0; padding:24px 18px 60px; background:var(--bg); color:var(--fg);
-         font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
-  .wrap { max-width:1180px; margin:0 auto; }
-  h1 { font-size:17px; margin:0 0 3px; }
-  .sub { color:var(--dim); font-size:12.5px; margin:0 0 18px; }
-  .now { border:1px solid var(--line); border-left:3px solid var(--warn); border-radius:6px;
-         padding:9px 12px; margin-bottom:16px; font-size:13px; }
-  .now b { color:var(--warn); }
-  h2 { font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:1px;
-       margin:20px 0 8px; font-weight:600; }
-  table { width:100%; border-collapse:collapse; }
-  th, td { border:1px solid var(--line); padding:8px 10px; vertical-align:top; text-align:left; }
-  th { color:var(--dim); font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.8px; }
-  td.date { white-space:nowrap; font-weight:600; }
-  td.today { color:var(--warn); }
-  .cell { min-height:34px; }
-  .cell.cur { box-shadow:inset 0 0 0 1px var(--warn); }
-  .n { border-left:2px solid var(--line); padding-left:8px; margin:0 0 7px; }
-  .n:last-child { margin-bottom:0; }
-  .n .m { color:var(--dim); font-size:11px; }
-  .n .t { white-space:pre-wrap; word-break:break-word; }
-  .empty { color:#4d5560; }
-  form { display:flex; gap:8px; margin-top:10px; }
-  textarea { flex:1; background:#0d1117; color:var(--fg); border:1px solid var(--line);
-             border-radius:6px; padding:8px 10px; font:inherit; resize:vertical; min-height:62px; }
-  button { background:var(--acc); color:#04121f; border:0; border-radius:6px; padding:8px 16px;
-           font:inherit; font-weight:600; cursor:pointer; }
-  button:disabled { opacity:.5; cursor:default; }
-  #msg { color:var(--ok); font-size:12.5px; margin-top:7px; }
-  #err { color:#f85149; }
-  .legend { color:var(--dim); font-size:12px; margin-top:14px; }
-</style>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four shifts &middot; moved</title>
+<!-- This page was the first version of the shift report, from 2026-10-08, kept
+     at the root of pages/ by an older copy step. The report set lives under
+     /pages/whatisthis/ and has its own theme and its own link back to the other
+     reports; this copy was an orphan with no way back to anything. It now says
+     where the page went. The file is kept, not deleted, because a bookmark may
+     still point at it. -->
+<meta http-equiv="refresh" content="0; url=whatisthis/shifts.html">
+<script src="whatisthis/theme.js"></script>
+<link rel="stylesheet" href="whatisthis/style.css">
+<script>window.WT_OWN_THEME = true;</script>
 </head>
-<body data-no-i18n="1">
-<div class="wrap">
-  <h1>shifts</h1>
-  <p class="sub">The work record, bucketed by day and by shift. Each day is one file in
-     the memory folder and is only ever appended to. The bucket is decided by the clock in
-     UTC+7, so a note cannot be filed into yesterday.</p>
-
-  <div class="now" id="now">-</div>
-
-  <h2>record</h2>
-  <form id="f">
-    <textarea id="txt" placeholder="what was done"></textarea>
-    <button id="go">write</button>
-  </form>
-  <div id="msg"></div>
-
-  <h2>days on record</h2>
-  <div id="grid">loading...</div>
-  <div class="legend">Shifts: 00:00-06:00 · 06:00-12:00 · 12:00-18:00 · 18:00-00:00, UTC+7.</div>
-</div>
-<script>
-'use strict';
-var $ = function (id) { return document.getElementById(id); };
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-
-function render(d) {
-    var n = d.now || {};
-    $('now').innerHTML = 'now <b>' + esc(n.date) + '</b> · shift <b>' + esc(n.shift) +
-        '</b> (' + esc(n.window) + ') · ' + esc(n.hour_utc7) + ':00 UTC+7';
-
-    if (!d.days.length) {
-        $('grid').innerHTML = '<div class="cell empty">nothing recorded yet</div>';
-        return;
-    }
-    var html = '<table><thead><tr><th>date</th>';
-    (d.shifts || []).forEach(function (s) { html += '<th>' + esc(s) + '</th>'; });
-    html += '</tr></thead><tbody>';
-    d.days.forEach(function (day) {
-        html += '<tr><td class="date' + (day.is_today ? ' today' : '') + '">' + esc(day.date) +
-                '<div style="color:#4d5560;font-weight:400;font-size:11px">' + day.entries + ' note(s)</div></td>';
-        day.shifts.forEach(function (sh) {
-            html += '<td class="cell' + (sh.current ? ' cur' : '') + '">';
-            if (!sh.entries.length) { html += '<span class="empty">-</span>'; }
-            sh.entries.forEach(function (e) {
-                var at = String(e.t || '').replace('T', ' ').slice(0, 19);
-                html += '<div class="n"><div class="m">' + esc(at) + ' · ' + esc(e.kind || 'note') +
-                        '</div><div class="t">' + esc(e.text) + '</div></div>';
-            });
-            html += '</td>';
-        });
-        html += '</tr>';
-    });
-    html += '</tbody></table>';
-    $('grid').innerHTML = html;
-}
-
-function load() {
-    return fetch('/api/truth/shifts', { credentials: 'same-origin' })
-        .then(function (r) { return r.json(); })
-        .then(function (d) { if (d.ok) { render(d); return d; } $('msg').textContent = d.error || 'failed'; });
-}
-
-$('f').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var text = $('txt').value.trim();
-    if (!text) return;
-    $('go').disabled = true;
-    $('msg').style.color = '';
-    fetch('/api/truth/note', {
-        method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: text, kind: 'note' })
-    })
-        .then(function (r) { return r.json(); })
-        .then(function (r) {
-            if (r.ok) {
-                $('txt').value = '';
-                $('msg').style.color = '';
-                $('msg').textContent = 'filed into ' + r.bucket.date + ' shift ' + r.bucket.shift;
-                render(r.grid);
-            } else { $('msg').style.color = '#f85149'; $('msg').textContent = r.error || 'failed'; }
-        })
-        .catch(function (e) { $('msg').style.color = '#f85149'; $('msg').textContent = e.message; })
-        .then(function () { $('go').disabled = false; });
-});
-
-load();
-</script>
+<body>
+<main>
+  <nav class="crumb"><a class="here" href="whatisthis/shifts.html">Four shifts</a></nav>
+  <h1>Four shifts</h1>
+  <p class="lead">This page moved into the report set. It is now
+     <a href="whatisthis/shifts.html">whatisthis/shifts.html</a>.</p>
+  <p class="sub">The copy that used to live here was the first version of the same
+     report, from 2026-10-08, and nothing linked to it.</p>
+</main>
+<style>
+.pagenav{display:flex;gap:8px;margin:30px auto 14px;max-width:1180px;font-size:12.5px}
+.pagenav a{border:1px solid currentColor;border-radius:999px;padding:4px 13px;text-decoration:none;opacity:.65}
+.pagenav a:hover{opacity:1}
+</style>
+<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
 </body>
 </html>

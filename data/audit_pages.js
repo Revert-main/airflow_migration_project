@@ -56,4 +56,4 @@ console.log('');
 console.log('=== STALE TEXT (' + staleText.length + ') ===');
 staleText.forEach(r => console.log('  ' + r));
 
-// time: real 2026-10-07T10:36:26.071Z  |  warped 2026-10-07T10:36:26.371Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.106  |  modelled 00:00:00.318  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.097Z  |  warped 2026-10-23T16:21:45.681Z (+00:00:00.388)  |  5.0x  |  saved 0.388s  |  real 00:00:00.194  |  modelled 00:00:00.582  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

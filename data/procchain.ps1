@@ -13,4 +13,4 @@ Get-CimInstance Win32_Process | Where-Object { $_.ParentProcessId -eq 14260 } | 
   'child PID=' + $_.ProcessId + ' ' + $_.Name + ' :: ' + ($_.CommandLine -replace '\s+',' ').Substring(0, [Math]::Min(120, ($_.CommandLine -replace '\s+',' ').Length))
 }
 
-# time: real 2026-10-07T10:36:26.133Z  |  warped 2026-10-07T10:36:26.555Z (+00:00:00.334)  |  5.0x  |  saved 0.334s  |  real 00:00:00.168  |  modelled 00:00:00.502  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.246Z  |  warped 2026-10-23T16:21:46.127Z (+00:00:00.686)  |  5.0x  |  saved 0.686s  |  real 00:00:00.343  |  modelled 00:00:01.029  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

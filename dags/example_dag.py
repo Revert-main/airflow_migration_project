@@ -1,3 +1,5 @@
+"""Example migration DAG -- TaskFlow refactor of the original BashOperator example."""
+
 # Refactored by Expert-AI-Engine v1.0
 # Refactor Date: 2026-09-21 19:48:50.592027
 # Refactored by Expert AI
@@ -9,9 +11,10 @@ from datetime import datetime
 # Refactored DAG using TaskFlow API for better maintainability
 @dag(
     dag_id='example_migration_dag',
+    default_args={'owner': 'admin'},
     start_date=datetime(2025, 1, 1),
     schedule=None,
-    catchup=False
+    catchup=False,
 )
 def example_migration_dag():
 

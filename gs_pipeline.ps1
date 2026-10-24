@@ -10,9 +10,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $LocalDags = 'C:\Users\User\airflow_migration_project\dags'
 $GcsBucket = 'gs://airflow-dags-bucket/dags'
-# Where the deployed DAG copies land. Moved to G: on 2026-10-06: C: had 49 GB
-# free and every deploy wrote here, G: has 9.9 TB.
-$LocalDeployRoot = 'G:\gs\deploy_out'
+# Where the deployed DAG copies land. Was G: from 2026-10-06, but that drive
+# was disconnected and is no longer on the box (all 3 local disks = C/D/E).
+# E: has 214 GB free and already holds an airflow_migration_project copy.
+$LocalDeployRoot = 'E:\gs\deploy_out'
 # The FORCE_LOCAL marker deliberately stays on C:, next to the project.
 # gcs_activate.ps1 and dags/infinity_gcs_deploy_dag.py both compute it from
 # PROJECT_ROOT, so moving it would flip the pipeline back to GCS while billing

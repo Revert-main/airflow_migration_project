@@ -353,12 +353,60 @@ function aliasMap(dir) {
     return out;
 }
 
+/* The long name for this project's default model.
+ *
+ * It is code rather than a line in the sets file, on purpose. The set's default
+ * moves with the free quota -- the model that answers today is not the one that
+ * answered last week -- and an alias written as `ThisAirflow/Thisaflow ->
+ * opencode/some-model` would keep pointing at a model that stopped being
+ * served, which is the exact failure this name exists to prevent. Read as code
+ * it always means "the model this project uses now": the set's current default,
+ * whatever that is today.
+ */
+const LONG_NAME = 'ThisAirflow/Thisaflow';
+const LONG_SUFFIX = 'Thisaflow';
+
+/* Every long name this project answers to.
+ *
+ * The canonical one is the constant above. The derived ones follow whatever the sets file
+ * calls the project, so renaming the project does not orphan the name that is meant to
+ * survive a change of default. Both resolve to the same thing -- the set's current default
+ * -- and both are ADVERTISED, because a name the server resolves but never offers is a
+ * name nobody can pick: the picker would show the raw ids and the long name would only
+ * be reachable by typing it. */
+function longNames() {
+    const out = [LONG_NAME];
+    for (const s of Object.values(readModelSets())) {
+        if (s && s.project) {
+            const n = String(s.project) + '/' + LONG_SUFFIX;
+            if (out.indexOf(n) === -1) out.push(n);
+        }
+    }
+    return out;
+}
+
 /* Any name a person or a caller might use -> the real model id. Falls through unchanged,
  * so a plain id still works and an unknown name still gets rejected by the check that
  * follows. */
 function resolveModelName(name, dir) {
     const raw = String(name || '').trim();
     if (!raw) return raw;
+    if (longNames().indexOf(raw) !== -1) {
+        /* The same rule the project-name branch below uses: the set that belongs
+         * to the project named in the alias decides. The fallback to the first set
+         * with a default is only there for an install with no project recorded. */
+        const project = raw.split('/')[0].toLowerCase();
+        const sets = Object.values(readModelSets());
+        for (const s of sets) {
+            if (s && s.project && String(s.project).toLowerCase() === project && s.default) {
+                return String(s.default);
+            }
+        }
+        for (const s of sets) {
+            if (s && s.default) return String(s.default);
+        }
+        return raw;
+    }
     const map = aliasMap(dir);
     if (Object.prototype.hasOwnProperty.call(map, raw)) return map[raw];
     /* `ThisAirflow/ling-3.1-flash-free` for a model the gateway calls
@@ -367,6 +415,15 @@ function resolveModelName(name, dir) {
     const tail = raw.includes('/') ? raw.split('/').pop() : raw;
     const hits = Object.entries(map).filter(([, to]) => to.split('/').pop() === tail);
     if (hits.length === 1) return hits[0][1];
+    /* The project's own name, in whatever case it was typed, addresses the project's
+     * default model: `ThisAirflow/Thisaflow` is the long form of one name twice, and
+     * a person who types it means the model this project answers with. The case is
+     * ignored because a name typed from memory is never typed in the case it was
+     * declared in. */
+    const lc = tail.toLowerCase();
+    for (const s of Object.values(readModelSets())) {
+        if (s.project && String(s.project).toLowerCase() === lc) return s.default;
+    }
     return raw;
 }
 
@@ -450,6 +507,27 @@ function withAvailability(set, models) {
     });
 }
 
+/* Keep only the models whose context window meets a floor.
+ *
+ * `wants.minimumContext` is a real gate, not a note: ThisAirflow reads whole files, so a model
+ * handed a smaller window reasons over a truncated one — it is not the same model, it is a
+ * worse one wearing the same name. `contexts` maps `provider/model` -> tokens, straight from
+ * the gateway catalogue. A model with no measured context is KEPT: an absent reading means the
+ * gateway did not say, and dropping every model because a catalogue was mid-refresh or a relay
+ * is v1 would leave nothing to offer. No floor (0, undefined, non-numeric) keeps the list
+ * unchanged, so a set that declares none is not silently filtered. Pure, so a test can drive it
+ * without a gateway. */
+function filterByContext(ids, contexts, floor) {
+    const f = Number(floor);
+    if (!Number.isFinite(f) || f <= 0) return (ids || []).slice();
+    const ctx = contexts || {};
+    return (ids || []).filter(id => {
+        const c = ctx[id];
+        if (typeof c !== 'number') return true;
+        return c >= f;
+    });
+}
+
 /* Which model answers. Stored beside the memory, not in the index, because it is a
  * setting rather than derived data, and a reindex must not reset it. */
 function readPreference(dir) {
@@ -505,8 +583,8 @@ module.exports = {
     load, readPreference, writePreference, resolvePreference, resolveUserHome,
     readSkillMeta, IDENTITY, PREF_FILE,
     readModelSets, readModelSet, withAvailability, aliasMap, resolveModelName, SETS_FILE,
-    matchModelId,
+    matchModelId, longNames, LONG_NAME, LONG_SUFFIX, filterByContext,
     CACHE_MS
 };
 
-// time: real 2026-10-07T10:36:26.055Z  |  warped 2026-10-07T10:36:26.323Z (+00:00:00.179)  |  5.0x  |  saved 0.179s  |  real 00:00:00.090  |  modelled 00:00:00.269  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.042Z  |  warped 2026-10-23T16:21:45.515Z (+00:00:00.277)  |  5.0x  |  saved 0.277s  |  real 00:00:00.139  |  modelled 00:00:00.416  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

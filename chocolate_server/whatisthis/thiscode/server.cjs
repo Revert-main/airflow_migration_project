@@ -10,6 +10,8 @@
  * Every route reports the tiers separately (listed / candidate / servable). Returning one
  * merged number is how 67 models that cannot answer became a machine that supposedly has 67.
  */
+const path = require('path');
+const fs = require('fs');
 const core = require('./lib/core.cjs');
 const knowledge = require('./lib/knowledge.cjs');
 const references = require('./lib/references.cjs');
@@ -17,6 +19,10 @@ const sessions = require('./lib/sessions.cjs');
 const time = require('./lib/time.cjs');
 const binary = require('./lib/binary.cjs');
 const registry = require('../registry.cjs');
+const keys = require('./lib/keys.cjs');
+const amd = require('./lib/amd_service.cjs');
+const toolsMemory = require('./lib/tools_memory.cjs');
+const stimming = require('./lib/stimming_display.cjs');
 
 const ok = (res, body, code = 200) => {
     res.status(code).json(Object.assign({ ok: true }, body));
@@ -58,6 +64,40 @@ function registerThisCode({ pageGet, pagePost, fileAuth }) {
                 }
             });
         } catch (e) { return bad(res, e); }
+    });
+
+    /* Key/credential status — presence only, never values. Works on both Windows and mint
+     * because keys.cjs abstracts the platform-specific fallback file locations. */
+    pageGet('/thiscode/keys', fileAuth, async (req, res) => {
+        try {
+            const cfg = core.config();
+            return ok(res, {
+                keys: keys.keysStatus(cfg),
+                missing: keys.getMissingKeys(cfg),
+                present: keys.getPresentKeys(cfg),
+                filePath: keys.keysFilePath()
+            });
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* AMD Radeon RX 7600 local LLM service control — single version, RAM-efficient. */
+    pageGet('/thiscode/amd/status', fileAuth, async (req, res) => {
+        try { return ok(res, await amd.amdStatus()); } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/amd/start', fileAuth, async (req, res) => {
+        try {
+            const b = req.body || {};
+            return ok(res, await amd.amdStart({
+                model: b.model, port: b.port, ctx: b.ctx,
+                threads: b.threads, gpuLayers: b.gpuLayers
+            }));
+        } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/amd/stop', fileAuth, async (req, res) => {
+        try { return ok(res, await amd.amdStop()); } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/amd/install', fileAuth, async (req, res) => {
+        try { return ok(res, await amd.amdInstall()); } catch (e) { return bad(res, e); }
     });
 
     /* The knowledge, on its own, so what would be said can be seen before it is said. */
@@ -349,6 +389,267 @@ function registerThisCode({ pageGet, pagePost, fileAuth }) {
             return ok(res, references.list());
         } catch (e) { return bad(res, e); }
     });
+
+    /* ---- opencode config sync ---- */
+    const opencodeConfig = require('./lib/opencode_config.cjs');
+
+    /* Sync status: compare ThisCode config with opencode.json */
+    pageGet('/thiscode/opencode/status', fileAuth, async (req, res) => {
+        try { return ok(res, opencodeConfig.getSyncStatus()); } catch (e) { return bad(res, e); }
+    });
+
+    /* Sync ThisCode → opencode.json (push) */
+    pagePost('/thiscode/opencode/sync/push', fileAuth, async (req, res) => {
+        try {
+            const opts = req.body || {};
+            const result = opencodeConfig.syncThisCodeToOpencode(opts);
+            return ok(res, result);
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* Sync opencode.json → ThisCode (pull model preference) */
+    pagePost('/thiscode/opencode/sync/pull', fileAuth, async (req, res) => {
+        try { return ok(res, opencodeConfig.syncOpencodeToThisCode()); } catch (e) { return bad(res, e); }
+    });
+
+    /* Full bidirectional sync */
+    pagePost('/thiscode/opencode/sync/full', fileAuth, async (req, res) => {
+        try {
+            const opts = req.body || {};
+            const result = opencodeConfig.fullSync(opts);
+            return ok(res, result);
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* Read opencode.json raw */
+    pageGet('/thiscode/opencode/config', fileAuth, async (req, res) => {
+        try { return ok(res, opencodeConfig.readOpencodeConfig()); } catch (e) { return bad(res, e); }
+    });
+
+    /* Write opencode.json raw (with validation) */
+    pagePost('/thiscode/opencode/config', fileAuth, async (req, res) => {
+        try {
+            const cfg = req.body;
+            if (!cfg || typeof cfg !== 'object') return bad(res, 'config object required', 400);
+            const result = opencodeConfig.writeOpencodeConfig(cfg);
+            return ok(res, result);
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* Resolve opencode executable path */
+    const OPENCODE_EXE = (() => {
+        if (process.platform === 'win32') {
+            const npmPath = process.env.APPDATA ? path.join(process.env.APPDATA, 'npm', 'opencode.cmd') : '';
+            if (npmPath && fs.existsSync(npmPath)) return npmPath;
+            const localNpmPath = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'npm', 'opencode.cmd') : '';
+            if (localNpmPath && fs.existsSync(localNpmPath)) return localNpmPath;
+            return 'opencode'; // fallback
+        }
+        return 'opencode';
+    })();
+
+    /* Reload opencode server config */
+    pagePost('/thiscode/opencode/cli/reload', fileAuth, async (req, res) => {
+        try {
+            const { spawn } = require('child_process');
+            const proc = spawn(OPENCODE_EXE, ['reload'], { windowsHide: true, shell: true });
+            let out = '', err = '';
+            proc.stdout.on('data', d => out += d);
+            proc.stderr.on('data', d => err += d);
+            await new Promise((resolve) => proc.on('close', resolve));
+            return ok(res, { out, err, code: proc.exitCode });
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* List opencode models via CLI */
+    pageGet('/thiscode/opencode/models', fileAuth, async (req, res) => {
+        try {
+            const { spawn } = require('child_process');
+            const proc = spawn(OPENCODE_EXE, ['models'], { windowsHide: true, shell: true });
+            let out = '', err = '';
+            proc.stdout.on('data', d => out += d);
+            proc.stderr.on('data', d => err += d);
+            await new Promise((resolve) => proc.on('close', resolve));
+            const models = out.trim().split('\n').filter(l => l && l.includes('/'));
+            return ok(res, { models, count: models.length, raw: out });
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* opencode server status */
+    pageGet('/thiscode/opencode/server/status', fileAuth, async (req, res) => {
+        try {
+            const { spawn } = require('child_process');
+            const proc = spawn(OPENCODE_EXE, ['service', 'status'], { windowsHide: true, shell: true });
+            let out = '', err = '';
+            proc.stdout.on('data', d => out += d);
+            proc.stderr.on('data', d => err += d);
+            await new Promise((resolve) => proc.on('close', resolve));
+            return ok(res, { out, err, code: proc.exitCode });
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* ============================================================
+       TOOLS MEMORY — Persistent storage for tools, folders, files,
+       certification, and intermediate memory. All on E:\ drive.
+       ============================================================ */
+    const toolsMemory = require('./lib/tools_memory.cjs');
+
+    /* ---- FOLDERS ---- */
+    pageGet('/thiscode/tools/folders', fileAuth, async (req, res) => {
+        try { return ok(res, toolsMemory.listFolders()); } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/folders', fileAuth, async (req, res) => {
+        try {
+            const { name, parentId, description } = req.body || {};
+            if (!name) return bad(res, 'name required', 400);
+            return ok(res, toolsMemory.createFolder(name, parentId, description));
+        } catch (e) { return bad(res, e); }
+    });
+    pageGet('/thiscode/tools/folders/:id', fileAuth, async (req, res) => {
+        try {
+            const folder = toolsMemory.getFolder(req.params.id);
+            if (!folder) return bad(res, 'folder not found', 404);
+            return ok(res, folder);
+        } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/folders/:id', fileAuth, async (req, res) => {
+        try {
+            const updated = toolsMemory.updateFolder(req.params.id, req.body || {});
+            if (!updated) return bad(res, 'folder not found', 404);
+            return ok(res, updated);
+        } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/folders/:id/delete', fileAuth, async (req, res) => {
+        try {
+            toolsMemory.deleteFolder(req.params.id);
+            return ok(res, { deleted: true });
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* ---- FILES ---- */
+    pageGet('/thiscode/tools/files', fileAuth, async (req, res) => {
+        try {
+            const folderId = req.query.folderId || null;
+            return ok(res, toolsMemory.listFiles(folderId));
+        } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/files', fileAuth, async (req, res) => {
+        try {
+            const { name, content, folderId, mimeType, metadata } = req.body || {};
+            if (!name) return bad(res, 'name required', 400);
+            return ok(res, toolsMemory.createFile(name, content || '', folderId, mimeType || 'text/plain', metadata || {}));
+        } catch (e) { return bad(res, e); }
+    });
+    pageGet('/thiscode/tools/files/:id', fileAuth, async (req, res) => {
+        try {
+            const file = toolsMemory.getFile(req.params.id);
+            if (!file) return bad(res, 'file not found', 404);
+            return ok(res, file);
+        } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/files/:id', fileAuth, async (req, res) => {
+        try {
+            const updated = toolsMemory.updateFile(req.params.id, req.body || {});
+            if (!updated) return bad(res, 'file not found', 404);
+            return ok(res, updated);
+        } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/files/:id/delete', fileAuth, async (req, res) => {
+        try {
+            toolsMemory.deleteFile(req.params.id);
+            return ok(res, { deleted: true });
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* ---- CERTIFICATION ---- */
+    pageGet('/thiscode/tools/certification', fileAuth, async (req, res) => {
+        try { return ok(res, toolsMemory.listCertifications()); } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/certification', fileAuth, async (req, res) => {
+        try {
+            const { toolId, toolName, status, details, evidence } = req.body || {};
+            if (!toolId || !toolName || !status) return bad(res, 'toolId, toolName, status required', 400);
+            return ok(res, toolsMemory.createCertification(toolId, toolName, status, details || {}, evidence || []));
+        } catch (e) { return bad(res, e); }
+    });
+    pageGet('/thiscode/tools/certification/:id', fileAuth, async (req, res) => {
+        try {
+            const cert = toolsMemory.getCertification(req.params.id);
+            if (!cert) return bad(res, 'certification not found', 404);
+            return ok(res, cert);
+        } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/certification/:id', fileAuth, async (req, res) => {
+        try {
+            const updated = toolsMemory.updateCertification(req.params.id, req.body || {});
+            if (!updated) return bad(res, 'certification not found', 404);
+            return ok(res, updated);
+        } catch (e) { return bad(res, e); }
+    });
+    pageGet('/thiscode/tools/certification/tool/:toolId', fileAuth, async (req, res) => {
+        try {
+            const certs = toolsMemory.getCertificationsByTool(req.params.toolId);
+            return ok(res, { certifications: certs });
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* ---- INTERMEDIATE MEMORY ---- */
+    pageGet('/thiscode/tools/intermediate', fileAuth, async (req, res) => {
+        try { return ok(res, toolsMemory.listIntermediate()); } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/intermediate', fileAuth, async (req, res) => {
+        try {
+            const { key, value, tags, ttl } = req.body || {};
+            if (!key) return bad(res, 'key required', 400);
+            return ok(res, toolsMemory.createIntermediate(key, value, tags || [], ttl || null));
+        } catch (e) { return bad(res, e); }
+    });
+    pageGet('/thiscode/tools/intermediate/:key', fileAuth, async (req, res) => {
+        try {
+            const item = toolsMemory.getIntermediate(req.params.key);
+            if (!item) return bad(res, 'not found or expired', 404);
+            return ok(res, item);
+        } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/intermediate/:key', fileAuth, async (req, res) => {
+        try {
+            const { value, tags } = req.body || {};
+            const updated = toolsMemory.updateIntermediate(req.params.key, value, tags || []);
+            return ok(res, updated);
+        } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/intermediate/:key/delete', fileAuth, async (req, res) => {
+        try {
+            toolsMemory.deleteIntermediate(req.params.key);
+            return ok(res, { deleted: true });
+        } catch (e) { return bad(res, e); }
+    });
+    pagePost('/thiscode/tools/intermediate/cleanup', fileAuth, async (req, res) => {
+        try {
+            const count = toolsMemory.cleanupExpired();
+            return ok(res, { cleaned: count });
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* ---- SUMMARY ---- */
+    pageGet('/thiscode/tools/summary', fileAuth, async (req, res) => {
+        try {
+            const folders = toolsMemory.listFolders();
+            const files = toolsMemory.listFiles();
+            const certs = toolsMemory.listCertifications();
+            const intermediate = toolsMemory.listIntermediate();
+            return ok(res, {
+                folders: folders.folders.length,
+                files: files.files.length,
+                certifications: certs.certifications.length,
+                intermediate: intermediate.items.length,
+                storageRoot: 'E:\\airflow_migration_project\\tools_memory'
+            });
+        } catch (e) { return bad(res, e); }
+    });
+
+    /* ---- STIMMING DISPLAY (non-popup bot output) ---- */
+    stimming.registerStimmingRoutes({ pageGet, pagePost, fileAuth });
 }
 
 /* The set-availability check needs the same list of served ids the panel uses. Taken from
@@ -362,4 +663,4 @@ async function servedModels() {
 
 module.exports = { registerThisCode };
 
-// time: real 2026-10-07T10:36:26.063Z  |  warped 2026-10-07T10:36:26.347Z (+00:00:00.195)  |  5.0x  |  saved 0.195s  |  real 00:00:00.098  |  modelled 00:00:00.293  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.072Z  |  warped 2026-10-23T16:21:45.604Z (+00:00:00.336)  |  5.0x  |  saved 0.336s  |  real 00:00:00.169  |  modelled 00:00:00.505  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

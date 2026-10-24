@@ -218,4 +218,4 @@ async function check (name, fn) {
     process.exit(1);
 });
 
-// time: real 2026-10-07T10:36:26.044Z  |  warped 2026-10-07T10:36:26.290Z (+00:00:00.158)  |  5.0x  |  saved 0.158s  |  real 00:00:00.079  |  modelled 00:00:00.237  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.009Z  |  warped 2026-10-23T16:21:45.416Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.106  |  modelled 00:00:00.318  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

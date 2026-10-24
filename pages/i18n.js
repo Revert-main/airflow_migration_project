@@ -2403,7 +2403,7 @@
       css.textContent =
         '#saraI18nBar{position:fixed;left:12px;bottom:12px;z-index:99998;display:flex;gap:0;' +
         'background:rgba(18,23,34,.92);border:1px solid #1e2636;border-radius:999px;overflow:hidden;' +
-        'box-shadow:0 4px 18px rgba(0,0,0,.45);font-family:Segoe UI,Kanit,Noto Sans Thai,system-ui,sans-serif}' +
+        'box-shadow:0 4px 18px rgba(0,0,0,.45);font-family:"JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace}' +
         '#saraI18nBar button{background:transparent;border:none;color:#7a8499;font-size:11px;font-weight:700;' +
         'letter-spacing:.6px;padding:7px 12px;cursor:pointer;font-family:inherit;transition:color .12s,background .12s}' +
         '#saraI18nBar button:hover{color:#5eead4;background:rgba(94,234,212,.08)}' +

@@ -272,7 +272,7 @@
     '<tr><td><code>http://192.168.1.37/</code> (the Windows host itself)</td>' +
     '<td><b>no fixes at all</b> — those files cannot be written from here. If ' +
     'two URLs disagree, compare against the table in ' +
-    '<code>~/whatisthis-knowledge/20-work.md</code></td></tr>' +
+    '<code>~/whatisthis-knowledge/work.md</code></td></tr>' +
     '</table>';
 
   function build() {

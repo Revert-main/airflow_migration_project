@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notifications</title><script src="theme.js"></script>
+<link rel="stylesheet" href="style.css"><!-- This page keeps its own palette and its own light theme; the portal's global sara-theme.css is injected with !important and would override both. The marker is how the injector knows to skip it. --><script>window.WT_OWN_THEME = true;</script></head>
+<body>
+<nav class="crumb"><a class="here" href="index.html">whatisthis</a><a href="/guide">guide</a><a href="/hub">hub</a></nav>
+  <h1 class="no-flash">Notifications</h1>
+<p class="sub">What is wrong, grouped by cause. One dead portal makes four checks red; it
+is shown once, with the four checks underneath it. Severity means how soon someone has
+to do something, not how loud the page is &mdash; see
+<a href="origins.html">where every number came from</a>.</p>
+
+<div id="tally" class="tally"></div>
+<div id="groups"></div>
+
+<p class="foot"><a href="index.html">&larr; all pages</a></p>
+<script>
+const $ = (id) => document.getElementById(id);
+
+const RESP = {
+  act:  { label: "act on it",  cls: "act",
+          note: "something is broken and waiting" },
+  look: { label: "worth knowing", cls: "look",
+          note: "wrong, not urgent" },
+  note: { label: "a fact", cls: "note",
+          note: "not a problem; the state of the world, not a defect here" },
+  quiet:{ label: "not raised", cls: "quiet", note: "" }
+};
+async function load() {
+  // Snapshot first: the portal's /api/notify answers 200, but with a payload it
+  // generated on 2026-10-12 -- a live route carrying ten-day-old groups is
+  // exactly what origins.html exists to expose. snap/notifications.json is
+  // written by `origins.py notify` and stamped like every file in this folder.
+  let d = null, url = null;
+  const tried = [];
+  for (const u of ["snap/notifications.json", "/api/notify"]) {
+    try {
+      const r = await fetch(u, { cache: "no-store" });
+      if (!r.ok) { tried.push(u + " → HTTP " + r.status); continue; }
+      const j = await r.json();
+      if (j && Array.isArray(j.groups) && j.by_response) { d = j; url = u; break; }
+      tried.push(u + " → payload has no groups/by_response");
+    } catch (e) { tried.push(u + " → " + e); }
+  }
+  if (!d) {
+    $("tally").innerHTML = '<span class="pill act">not read</span>';
+    $("groups").innerHTML = '<div class="card"><p class="bad">not read &mdash; ' +
+      tried.join(" · ") + "</p></div>";
+    return;
+  }
+  const t = $("tally");
+  t.innerHTML = Object.keys(RESP).map(k =>
+    '<span class="pill ' + RESP[k].cls + '">' + RESP[k].label + " " +
+    (d.by_response[k] || 0) + "</span>").join("") +
+    '<span class="pill">generated ' + d.generated + "</span>" +
+    '<span class="pill">read from ' + url + "</span>";
+
+  const box = $("groups");
+  box.innerHTML = "";
+  if (!d.groups.length) {
+    box.innerHTML = '<div class="card"><p>Nothing is wrong right now. ' +
+      "That is a real answer, not an empty fetch &mdash; the count above is the " +
+      "grouping, not a placeholder.</p></div>";
+    return;
+  }
+  for (const g of d.groups) {
+    const meta = RESP[g.response] || RESP.look;
+    const d2 = document.createElement("div");
+    d2.className = "card " + meta.cls;
+    let h = '<h2 class="no-flash">' + g.machine + " <span class='pill " + meta.cls + "'>" +
+            meta.label + "</span></h2>";
+    h += "<p class='sub'>" + g.count + " check" + (g.count === 1 ? "" : "s") +
+         " in one group. " + meta.note + ".</p>";
+    if (g.first_step) {
+      h += "<p class='step'>First step: <code>" + g.first_step + "</code></p>";
+    }
+    h += "<table><tbody>";
+    for (const c of g.checks) {
+      h += "<tr><td>" + c.name + "</td><td>" + (c.detail || "") +
+           "</td><td><span class='tag " + (c.kind || "state") + "'>" +
+           (c.kind || "state") + "</span></td><td>" + (c.family || "") + "</td></tr>";
+    }
+    d2.innerHTML = h + "</tbody></table>";
+    box.appendChild(d2);
+  }
+}
+load();
+setInterval(load, 30000);
+</script>
+</body></html>

@@ -140,4 +140,4 @@ module.exports = {
     primary: () => { const z = zoneList(); return z.primary || (z.zones[0] && z.zones[0].label) || 'UTC'; }
 };
 
-// time: real 2026-10-07T10:36:26.062Z  |  warped 2026-10-07T10:36:26.344Z (+00:00:00.194)  |  5.0x  |  saved 0.194s  |  real 00:00:00.097  |  modelled 00:00:00.291  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.068Z  |  warped 2026-10-23T16:21:45.592Z (+00:00:00.328)  |  5.0x  |  saved 0.328s  |  real 00:00:00.165  |  modelled 00:00:00.493  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

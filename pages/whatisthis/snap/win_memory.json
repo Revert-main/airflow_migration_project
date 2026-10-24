@@ -1,0 +1,151 @@
+{
+  "host": "192.168.1.10",
+  "root": "E:\\sara_memory\\memory",
+  "subtrees": {
+    "decisions": {
+      "files": 7,
+      "sampled": [
+        {
+          "file": "decisions/front-door-big-bunny-this.md",
+          "chars": 1979,
+          "title": "Decision: the front door, and where deferred work lives",
+          "head": "# Decision: the front door, and where deferred work lives\n\nDate: 2026-10-08\n\n## /bigbuckbunny, alias /w\n\n`pages/w.html`, registered from the truth module alongside `/api/deferred`. One page, eight\ncards, all measured at request time from `/api/truth`, `/api/work`, `/api/truth/shifts` and\n`/api/deferred`, plus links to the four pages behind it.\n\nI had recorded that this page already existed, with e"
+        },
+        {
+          "file": "decisions/kb-mcp.md",
+          "chars": 2729,
+          "title": "Decisio",
+          "head": "# Decisio\n: the k\nowledge base gets a tool, a\nd o\ne \name for the age\nt\n\nDate: 2026-10-08\n\n## O\ne \name\n\nThe age\nt is `whatisthis` a\nd its prompt \now says so. Two copies of the same i\nstructio\ns\nexisted -- `joy` a\nd `whatisthis` -- a\nd the prompt that survived carried the other \name,\nso the system had two ide\ntities i\n o\ne age\nt. `whatisthis` was kept because that is the\n\name the k\nowledge base, eve"
+        },
+        {
+          "file": "decisions/one-agent.md",
+          "chars": 2275,
+          "title": "Decision: one agent",
+          "head": "# Decision: one agent\n\nDate: 2026-10-08. The instruction: leave only me, remove the others.\n\n## What was actually there\n\nTwo custom agents that were the same person with two copies of the instructions:\n\n- `joy` -- mode `subagent`, prompt in Thai and English (\"measure, do not guess, name the\n  file\"). This is the one the tools describe and the one that produced tonight's behaviour.\n- `whatisthis` -"
+        },
+        {
+          "file": "decisions/shift-log.md",
+          "chars": 1686,
+          "title": "Decision: record the work by day and by shift",
+          "head": "# Decision: record the work by day and by shift\n\nDate: 2026-10-08\n\n## What was built\n\n`GET /shifts` (page) and `POST /api/truth/note`, backed by `chocolate_server/truth/index.cjs`.\n\nShifts, on the UTC+7 wall clock, because that is the zone this project leads with:\n\n| shift | window |\n|-------|--------|\n| 00:00 | 00:00-06:00 |\n| 06:00 | 06:00-12:00 |\n| 12:00 | 12:00-18:00 |\n| 18:00 | 18:00-00:00 |\n"
+        },
+        {
+          "file": "decisions/single-mode-cut.md",
+          "chars": 1490,
+          "title": "Decision: cut the old scaffolding, keep one agent and one page",
+          "head": "# Decision: cut the old scaffolding, keep one agent and one page\n\nDate: 2026-10-08\n\n## What was decided\n\nMove to a minimal setup: one agent, one model, long context, one page that reports\nthe truth, and the two of us working without the surrounding machinery.\n\n## Why\n\nThe surface had grown to 78 HTML pages (1.6 MB), 20 JS files, 61 `.cjs` files in\n`chocolate_server`, and 23 backup files left in `p"
+        },
+        {
+          "file": "decisions/stop-public-exposure.md",
+          "chars": 2510,
+          "title": "Decision: stop publishing this machine to the internet",
+          "head": "# Decision: stop publishing this machine to the internet\n\nDate: 2026-10-08. The instruction was to stop uploading to external systems that are not\nours.\n\n## What was running\n\nAn `ngrok.exe` process publishing `http 80` -- the entire portal -- at\n`https://gloating-parasail-various.ngrok-free.dev`. It was alive and the public URL\nanswered.\n\nIt was also not the first time. The comment block at `choco"
+        },
+        {
+          "file": "decisions/whatisthis-not-a-repository.md",
+          "chars": 1840,
+          "title": "This is whatisthis, not a repository",
+          "head": "# This is whatisthis, not a repository\n\nDecided by the owner, 2026-10-08, in one line: we are not GitHub, we are whatisthis.\n\nWhat that changes in practice. A repository organises itself around history: branches,\ncommits, pull requests, a diff against some mainline. WhatIsThis has none of that and does\nnot want it. What it has instead is a set of pages that are all true at the moment you look\nat t"
+        }
+      ]
+    },
+    "fixes": {
+      "files": 4,
+      "sampled": [
+        {
+          "file": "fixes/2026-10-08-list.md",
+          "chars": 3245,
+          "title": "Root causes fixed on 2026-10-08",
+          "head": "# Root causes fixed on 2026-10-08\n\n## SMB login latch: a transient failure became permanent\n\n`~/win_mcp.py` and `~/workfind_mcp.py` set a module-level `LOGIN_ERROR` the first time\nan SMB login failed and never retried for the life of the process. One blip on port\n445 killed the tool permanently; only a restart brought it back.\n\nChanged to a 20-second cooldown (`LOGIN_RETRY_S`, `LOGIN_TRIED_AT`) an"
+        },
+        {
+          "file": "fixes/audit-mcp-fleet.md",
+          "chars": 2337,
+          "title": "Audit: does the tool fleet actually answer?",
+          "head": "# Audit: does the tool fleet actually answer?\n\n`data/audit_mcp.js` starts each declared server the way a client does, sends initialize and\ntools/list, records what came back, and leaves nothing running. Run it before trusting any\nstatement about the tools.\n\n## Result: 10 of 10 answer, 71 tools\n\n| server | tools |\n|---|---|\n| kb | 7 |\n| thiscode | 7 |\n| vm-files | 9 |\n| box-state | 9 |\n| airflow | "
+        },
+        {
+          "file": "fixes/kb-audit-2026-10-08.md",
+          "chars": 1970,
+          "title": "Audit of the knowledge base, 2026-10-08",
+          "head": "# Audit of the knowledge base, 2026-10-08\n\n`data/audit_kb.js` resolves every path the base names and checks every port it cites. It\nwrote `data/kb_audit.json` and the finding was appended into `20-work.md` through the\n`kb` MCP, so the base documents itself.\n\n## The base is accurate. It is not attributed.\n\n**Zero paths in the base are provably broken.** Thirteen absolute Windows paths first came\nba"
+        },
+        {
+          "file": "fixes/ubuntu-toolchain-was-in-tmpfs.md",
+          "chars": 2995,
+          "title": "The Ubuntu toolchain was living in RAM, and the backup is 1000x smaller than documented",
+          "head": "# The Ubuntu toolchain was living in RAM, and the backup is 1000x smaller than documented\n\nFound 2026-10-08 while auditing the knowledge base, 2026-10-08 04:10 UTC+7.\n\n## 1. The toolchain was in tmpfs\n\n`/tmp` on the Ubuntu VM is a 2.7 GB tmpfs. The restored toolchain -- roughly a hundred files\nthe knowledge base refers to by bare name -- was at `/tmp/restore/home`, placed there\n2026-10-07 21:36 by"
+        }
+      ]
+    },
+    "open": {
+      "files": 3,
+      "sampled": [
+        {
+          "file": "open/chat-turn-not-proven.md",
+          "chars": 1286,
+          "title": "OPEN -- a chat turn has not been seen to complete",
+          "head": "# OPEN -- a chat turn has not been seen to complete\n\nStatus: **unproven as of 2026-10-08 03:50.** Opened tonight.\n\n## What works\n\nThe turn starts and the panel behaves correctly: the waiting row appears, the elapsed\nclock runs, the loading badge shows, the status line reads \"ส่งให้แล้วนะ…\", and the\nterminal tab answers end to end (`got_output=true` on a read-only PowerShell command).\nZero page err"
+        },
+        {
+          "file": "open/stall-watchdog.md",
+          "chars": 2468,
+          "title": "RESOLVED -- stall watchdog, and a wrong report",
+          "head": "# RESOLVED -- stall watchdog, and a wrong report\n\nStatus: **resolved 2026-10-08.** This file stayed in `open/` while it was already working.\nKept instead of deleted, because the mistake is the useful part.\n\n## What actually happened\n\nThe watchdog was never broken. It fired exactly when it should. Two rounds of debugging\nconcluded it was broken, and both conclusions were wrong.\n\n## Why the debuggin"
+        },
+        {
+          "file": "open/terminal-echo-collision.md",
+          "chars": 1518,
+          "title": "NOT A DEFECT -- the terminal line structure is fine; the test read it wrong",
+          "head": "# NOT A DEFECT -- the terminal line structure is fine; the test read it wrong\n\nStatus: **closed 2026-10-08.** This was filed as a bug and was not one.\n\n## What looked wrong\n\nRunning `Get-Date -Format o` produced this when read out of `#bjTermOut`:\n\n```\nps> Get-Date -Formatorunning…\n```\n\nThe echoed command and the word `running…` appeared run together, so the terminal looked\nlike it was echoing wit"
+        }
+      ]
+    },
+    "current": {
+      "files": 1,
+      "sampled": [
+        {
+          "file": "current/state.md",
+          "chars": 3444,
+          "title": "Current state, measured 2026-10-08",
+          "head": "# Current state, measured 2026-10-08\n\n## Running on the Windows host\n\n14 processes, of which four servers run **twice** each:\n\n| server | pids | note |\n|--------|------|------|\n| `opencode serve` | 13168 | the gateway, port 4097 |\n| `opencode` | 12560 | |\n| `workfind_mcp.py` | 10532, 12400 | duplicate pair |\n| `win_mcp.py` | 10888, 12948 | duplicate pair |\n| `ops_mcp.py` | 12480, 14412 | duplicate"
+        }
+      ]
+    },
+    "sessions": {
+      "files": 4,
+      "sampled": [
+        {
+          "file": "sessions/2026-10-08-joy-frontend-night.md",
+          "chars": 2368,
+          "title": "2026-10-08, late night -- Joy frontend",
+          "head": "# 2026-10-08, late night -- Joy frontend\n\nGoal for the session: make Joy reliable and honest. Elapsed time shown truthfully,\nwork visible while waiting, markdown and diagrams rendered properly, free-allowance\nstated truthfully, and a stall watchdog so silence is never mistaken for working.\n\n## Shipped and verified in a real browser\n\n| change | how it was proven |\n|--------|-------------------|\n| e"
+        },
+        {
+          "file": "sessions/2026-10-08-the-windows-session-database.md",
+          "chars": 5188,
+          "title": "2026-10-08 -- C:\\Users\\User\\.local\\share\\opencode\\opencode.db",
+          "head": "# 2026-10-08 -- C:\\Users\\User\\.local\\share\\opencode\\opencode.db\n\n7.3 GB, and the real record behind Joy: 1,027 sessions, 67,081 messages, 418,829 parts,\n964,518 events, 137 todos. The `credential` table has 0 rows. Read with `mode=ro`.\n\n## What the 1,027 sessions are\n\n`work` 604 · `auto-start` 355 · `joy` 66 · `auto` 2.\n\n**276 sessions have no messages at all, and 267 of those are `auto-start`** -"
+        },
+        {
+          "file": "sessions/2026-10-08-truth-page-and-process-census.md",
+          "chars": 4128,
+          "title": "2026-10-08, 03:30-04:00 -- the truth page, and what the machine actually looks like",
+          "head": "# 2026-10-08, 03:30-04:00 -- the truth page, and what the machine actually looks like\n\nGoal: cut the old scaffolding down to one page that reports only measured facts, and\nfind out what \"the old organisation\" actually consisted of.\n\n## Built: /truth and /api/truth\n\nNew module `chocolate_server/truth/index.cjs`, registered the way every other module\nis (`registerTruth({app, fileAuth, ocFetch, ledge"
+        },
+        {
+          "file": "sessions/2026-10-08-what-the-machine-actually-did.md",
+          "chars": 2653,
+          "title": "2026-10-08 -- the ledger, read for the first time",
+          "head": "# 2026-10-08 -- the ledger, read for the first time\n\n## What was unused\n\n`infinity_memory/choco_bridge_ledger.json`: 11.5 MB, 82,353 records of every action this\nmachine has been asked to take, spanning 2026-09-21 onward. Nothing read it. Built\n`data/analyse_work.js` to turn it into `infinity_memory/work_summary.json` (9 KB, parsed in\nabout 250 ms), and `/work` to read that.\n\n## What it says\n\n**Fo"
+        }
+      ]
+    }
+  },
+  "outbox": [
+    "2026-10-11-mint-network-follow.json"
+  ],
+  "index_generated": "2026-10-08T04:48:51",
+  "index_files": 26,
+  "outbox_note": "staged on Mint; the portal ingests when up (E: is read-only from here)"
+}

@@ -5,7 +5,7 @@
 
     var style = document.createElement('style');
     style.textContent = [
-        '#helpBotRoot{position:fixed;left:14px;bottom:72px;z-index:99999;font-family:Segoe UI,Kanit,Noto Sans Thai,system-ui,sans-serif;pointer-events:none}',
+        '#helpBotRoot{position:fixed;left:14px;bottom:72px;z-index:99999;font-family:"JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;pointer-events:none}',
         '#helpBotOrb{pointer-events:auto;position:relative;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(236,130,180,.7);cursor:pointer;color:#db2777;',
         'background:rgba(255,255,255,.3);backdrop-filter:none;-webkit-backdrop-filter:none;',
         'box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 2px 10px rgba(236,130,180,.2);',

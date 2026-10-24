@@ -49,4 +49,4 @@ console.log('    device boot indicator 0x20, media 0x21, system type 0x24, load 
 if (!DRY) fs.writeFileSync(P, c);
 console.log('  ' + n + ' edits' + (DRY ? ' (dry run)' : ' written'));
 
-// time: real 2026-10-07T10:36:26.098Z  |  warped 2026-10-07T10:36:26.452Z (+00:00:00.266)  |  5.0x  |  saved 0.266s  |  real 00:00:00.133  |  modelled 00:00:00.399  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.177Z  |  warped 2026-10-23T16:21:45.921Z (+00:00:00.549)  |  5.0x  |  saved 0.549s  |  real 00:00:00.274  |  modelled 00:00:00.823  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

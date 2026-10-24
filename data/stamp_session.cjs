@@ -161,4 +161,4 @@ const FILES = [
     console.log('  start factor : ' + start.running + 'x of a maximum ' + ts.MAX);
 })();
 
-// time: real 2026-10-07T10:36:26.146Z  |  warped 2026-10-07T10:36:26.594Z (+00:00:00.360)  |  5.0x  |  saved 0.360s  |  real 00:00:00.181  |  modelled 00:00:00.541  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.276Z  |  warped 2026-10-23T16:21:46.218Z (+00:00:00.747)  |  5.0x  |  saved 0.747s  |  real 00:00:00.373  |  modelled 00:00:01.120  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

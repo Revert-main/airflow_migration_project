@@ -1107,4 +1107,4 @@ load_state()
 ensure_dirs()
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=8022)
+    app.run(host="0.0.0.0", port=8022)

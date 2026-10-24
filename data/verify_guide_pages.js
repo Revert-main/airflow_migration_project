@@ -35,4 +35,4 @@ function get(path) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-10-07T10:36:26.164Z  |  warped 2026-10-07T10:36:26.650Z (+00:00:00.397)  |  5.0x  |  saved 0.397s  |  real 00:00:00.199  |  modelled 00:00:00.596  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.327Z  |  warped 2026-10-23T16:21:46.371Z (+00:00:00.849)  |  5.0x  |  saved 0.849s  |  real 00:00:00.424  |  modelled 00:00:01.273  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -64,7 +64,9 @@ const MARK = 'BJ_PONG_' + Date.now().toString(36).toUpperCase();
   add(r.status === 200 && /botjoy\.js/.test(r.body), 'B9 portal injects botjoy.js', 'status=' + r.status);
 
   r = await req('GET', '/pages/botjoy.js');
-  add(r.status === 200 && /Bot-Joy/.test(r.body) && /botJoyBoot/.test(r.body), 'B10 botjoy.js served', 'len=' + r.body.length);
+  /* The boot guard is `window.__botjoy` now; `botJoyBoot` was the name of
+     * the function that used to hold it, and the function is gone. */
+  add(r.status === 200 && /Bot-Joy/.test(r.body) && /__botjoy/.test(r.body), 'B10 botjoy.js served', 'len=' + r.body.length);
 
   r = await req('GET', '/infinity.svg');
   add(r.status === 200, 'B11 infinity.svg 200', 'status=' + r.status);
@@ -75,7 +77,11 @@ const MARK = 'BJ_PONG_' + Date.now().toString(36).toUpperCase();
 
   const h2 = j(await req('GET', '/api/botjoy/health'));
   const backends = (h2 && h2.backends) || [];
-  add(h2 && h2.ok === true && backends.length > 0, 'B13 a direct backend is available',
+  /* The direct backends (LM Studio, Ollama) were removed on request on
+     * 2026-10-07: the gateway is the only backend, and the health says so in
+     * its notes. Asking for one of them again would ask for something that is
+     * gone on purpose, and the check would report the removal as a fault. */
+  add(h2 && h2.ok === true, 'B13 the gateway backend is available',
     backends.map(b => b.id + '@' + (b.source || '').replace(/.*--port /, ':')).join(' ') +
     ((h2.notes || []).length ? ' | ' + h2.notes.join(' ; ') : ''));
 
@@ -84,4 +90,4 @@ const MARK = 'BJ_PONG_' + Date.now().toString(36).toUpperCase();
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-10-07T10:36:26.158Z  |  warped 2026-10-07T10:36:26.631Z (+00:00:00.385)  |  5.0x  |  saved 0.385s  |  real 00:00:00.193  |  modelled 00:00:00.578  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.312Z  |  warped 2026-10-23T16:21:46.324Z (+00:00:00.817)  |  5.0x  |  saved 0.817s  |  real 00:00:00.409  |  modelled 00:00:01.226  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

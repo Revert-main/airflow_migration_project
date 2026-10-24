@@ -94,4 +94,4 @@ function looksLikeMp3(buf) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-10-07T10:36:26.178Z  |  warped 2026-10-07T10:36:26.692Z (+00:00:00.426)  |  5.0x  |  saved 0.426s  |  real 00:00:00.213  |  modelled 00:00:00.639  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.366Z  |  warped 2026-10-23T16:21:46.488Z (+00:00:00.926)  |  5.0x  |  saved 0.926s  |  real 00:00:00.463  |  modelled 00:00:01.389  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

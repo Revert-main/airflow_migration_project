@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;height:100vh;display:flex;flex-direction:column;overflow:hidden}
 #toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 12px;flex-wrap:wrap}
 #toolbar .title{font-weight:600;font-size:13px;color:var(--dim)}
 #toolbar .title span{color:var(--green);font-weight:400}
@@ -41,7 +41,7 @@ select{background:var(--side);color:var(--text);border:1px solid var(--border);b
 #store .stHead{font-weight:700;color:var(--yellow);letter-spacing:.4px;cursor:pointer;user-select:none}
 #store .stRow{margin-top:3px;overflow-wrap:anywhere;line-height:1.5}
 #store .stRow .k{display:inline-block;min-width:104px;color:#6d6d6d}
-#store .stRow .v{color:#c9d2e3;font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+#store .stRow .v{color:#c9d2e3;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
 #store .stRow .v.ok{color:var(--green)}
 #store .stMsg{margin-top:4px;color:var(--yellow);overflow-wrap:anywhere}
 #store.collapsed #storeBody{display:none}
@@ -50,9 +50,9 @@ select{background:var(--side);color:var(--text);border:1px solid var(--border);b
 #psHead{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--yellow);text-transform:uppercase;letter-spacing:1px}
 #psHead .who{color:var(--dim);text-transform:none;letter-spacing:0}
 #psRun{display:flex;gap:8px;align-items:flex-end}
-#psCmd{flex:1;min-height:38px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:12px;resize:vertical}
+#psCmd{flex:1;min-height:38px;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:12px;resize:vertical}
 #psCmd:focus{outline:none;border-color:var(--accent2)}
-#psOut{background:#0d0d0d;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:11.5px;color:#c9d2e3;max-height:190px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0}
+#psOut{background:#0d0d0d;border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:11.5px;color:#c9d2e3;max-height:190px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0}
 #psOut .err{color:var(--red)}
 #psOut .meta{color:var(--dim)}
 .hidden{display:none !important}
@@ -70,7 +70,7 @@ select{background:var(--side);color:var(--text);border:1px solid var(--border);b
   <button class="btn green" onclick="newTool()">new tool</button>
   <button class="btn" id="psBtn" onclick="togglePs()">powershell</button>
   <button class="btn warn" id="stopBtn" onclick="abortRun()" disabled>stop</button>
-  <span class="pill" id="model" style="font-size:10px;color:var(--green);border:1px solid #2d4a3f;border-radius:10px;padding:2px 7px">opencode/space-bunny-free</span>
+  <span class="pill" id="model" style="font-size:10px;color:var(--green);border:1px solid #2d4a3f;border-radius:10px;padding:2px 7px">e2e/e2e-merged</span>
   <button class="btn" onclick="location.href='/guide'">วิธีใช้งาน</button>
   <div id="status">● …</div>
 </div>
@@ -107,12 +107,17 @@ function apiUrl(p){ if (!TOKEN) return p; return p + (p.includes('?') ? '&' : '?
 function esc(s){ return (s==null?'':String(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function fmtTok(n){ return n >= 1000 ? (n/1000).toFixed(1)+'k' : String(n); }
 
-const FEATURED = { id: 'ses_f3797a6e8ffeaQVuAY7H470iI1', title: ':whatisTHis-V.infinity' };
-const OC_MODEL = { providerID: 'opencode', modelID: 'space-bunny-free' };
-let SID = new URLSearchParams(location.search).get('ses') || FEATURED.id;
+/* Real-time first (2026-10-21): the SSE stream drives the transcript; the 1s
+   poll only runs while that stream is down. No hardcoded featured session —
+   the old default pointed at a dead System32 session. Model: mimo answers
+   directly (pong 14.8s); e2e-merged rides the flaky merge gateway, space-bunny
+   403s on the flagged-IP free tier. */
+const OC_MODEL = { providerID: 'opencode', modelID: 'mimo-v2.6-flash-free' };
+let SID = new URLSearchParams(location.search).get('ses') || '';
 let busy = false;
 let pollTimer = null;
 let tickTimer = null;
+let liveES = null, LIVE = false, liveEl = null;
 
 async function call(method, path, body){
   const opt = { method, headers: {} };
@@ -204,7 +209,7 @@ async function loadTodos(){
 async function loadSessions(){
   const list = await call('GET', '/opencode-api/session?limit=50');
   let arr = Array.isArray(list) ? list : [];
-  if (!arr.some(s => s.id === FEATURED.id)) arr = [{ id: FEATURED.id, title: FEATURED.title, pinned: true }].concat(arr);
+  arr.sort((a, b) => ((b.time && b.time.updated) || 0) - ((a.time && a.time.updated) || 0));   // newest first; no synthetic pin row
   if (SID && !arr.some(s => s.id === SID)) arr = [{ id: SID, title: SID }].concat(arr);
   $('pick').innerHTML = arr.map(s => '<option value="' + esc(s.id) + '"' + (s.id === SID ? ' selected' : '') + '>' + esc(s.title || s.slug || s.id) + (s.pinned ? ' ★' : '') + '</option>').join('');
   if (!SID && arr.length){ SID = arr[0].id; $('pick').value = SID; }
@@ -293,6 +298,7 @@ async function send(){
     return;
   }
 
+  if (LIVE){ setStatus('streaming…'); return; }   // events finalize the run
   let tries = 0;
   pollTimer = setInterval(async () => {
     tries++;
@@ -300,8 +306,9 @@ async function send(){
       const hist = await call('GET', '/opencode-api/session/' + SID + '/message?limit=200');
       const arr = Array.isArray(hist) ? hist : [];
       const tail = arr.slice(before);
-      const last = tail[tail.length - 1];
-      const done = last && last.info && last.info.role === 'assistant' && last.info.time && last.info.time.completed;
+      /* v2 appends an idle message after the assistant, so "last message" is
+         never the assistant — check ANY completed assistant in the tail. */
+      const done = tail.some(m => m && m.info && m.info.role === 'assistant' && m.info.time && m.info.time.completed);
       if (done){
         stopPoll(); busy = false;
         renderHistory(arr);
@@ -323,6 +330,45 @@ async function send(){
     }
   }, 1000);
 }
+
+/* ---- real-time: one SSE stream, session-scoped ---------------------------- */
+function wireLive(){
+  try { liveES = new EventSource(apiUrl('/opencode-api/event')); } catch(e){ return; }
+  liveES.onopen = () => { LIVE = true; };
+  liveES.onerror = () => { LIVE = false; };   // EventSource reconnects on its own
+  liveES.onmessage = (ev) => {
+    let e1 = null; try { e1 = JSON.parse(ev.data); } catch(e){ return; }
+    handleLive(e1);
+  };
+}
+function liveBubble(){
+  const box = $('msgs');
+  const empty = document.getElementById('empty'); if (empty) empty.remove();
+  if (liveEl && liveEl.isConnected) return liveEl;
+  const d = document.createElement('div');
+  d.className = 'msg assistant';
+  d.innerHTML = '<div class="who">assistant · streaming</div><div class="txt"></div>';
+  box.appendChild(d);
+  liveEl = d; box.scrollTop = box.scrollHeight;
+  return d;
+}
+async function handleLive(e1){
+  const t = (e1 && e1.type) || '';
+  const d = (e1 && e1.data) || {};
+  if (d.sessionID && SID && d.sessionID !== SID) return;
+  if (t === 'session.text.started'){ setWaiting(false); liveBubble(); setStatus('streaming…'); }
+  else if (t === 'session.text.delta' && d.delta){ const b = liveBubble().querySelector('.txt'); b.textContent += d.delta; $('msgs').scrollTop = $('msgs').scrollHeight; }
+  else if (t === 'session.reasoning.delta' && d.delta && busy){ setStatus('thinking…'); }
+  else if ((t === 'session.execution.succeeded' || t === 'session.execution.failed') && busy){
+    stopPoll(); busy = false; liveEl = null;
+    const failed = t.endsWith('failed');
+    setStatus(failed ? 'failed' : 'ready', failed ? 'bad' : '');
+    try { await loadMessages(); } catch(e){}
+    await loadSessions().catch(()=>{});
+    await loadTodos().catch(()=>{});
+  }
+}
+wireLive();
 
 async function abortRun(){
   try { await call('POST', '/opencode-api/session/' + SID + '/abort'); } catch(e) {}

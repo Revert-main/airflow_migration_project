@@ -5,7 +5,9 @@ reachable. Written to be run when something is broken, because the question is a
     python whatisthis_status.py
 """
 import json
+import os
 import subprocess
+import sys
 import urllib.error
 import urllib.request
 
@@ -13,9 +15,9 @@ WSL = ["wsl", "-d", "Ubuntu-26.04", "-e", "bash", "-lc"]
 
 # (label, url, what a healthy answer looks like)
 HTTP = [
-    ("airflow api", "http://localhost:8091/api/v2/version", '"version"'),
-    ("airflow health", "http://localhost:8091/api/v2/monitor/health", '"metadatabase"'),
-    ("airflow dag list", "http://localhost:8091/api/v2/dags?limit=1", '"total_entries"'),
+    ("airflow api", "http://127.0.0.1/airflow-api/version", '"version"'),
+    ("airflow health", "http://127.0.0.1/airflow-api/monitor/health", '"metadatabase"'),
+    ("airflow dag list", "http://127.0.0.1/airflow-api/dags?limit=1", '"total_entries"'),
     ("portal health", "http://127.0.0.1/tools/health", '"ok":true'),
     ("control api", "http://127.0.0.1/api/control/overview", '"ok":true'),
     ("control page", "http://127.0.0.1/control", '<'),
@@ -25,18 +27,44 @@ HTTP = [
     ("infinity api", "http://127.0.0.1:5000/status", '"status"'),
 ]
 
+# Point the whole sweep at another host with WT_HOST, e.g.
+#   $env:WT_HOST = '192.168.1.10'
+# The default stays loopback because this script also runs inside WSL, where the
+# portal and the Airflow bridge are only reachable on 127.0.0.1 -- rewriting
+# those to a LAN address would report a false outage.
+_WT_HOST = os.environ.get('WT_HOST') or '127.0.0.1'
+if _WT_HOST != '127.0.0.1':
+    HTTP = [(n, u.replace('127.0.0.1', _WT_HOST), e) for (n, u, e) in HTTP]
+
 UNITS = [
     ("airflow-api-server", "system"),
     ("airflow-scheduler", "system"),
     ("airflow-triggerer", "system"),
     ("airflow-celery-worker", "system"),
     ("airflow-dag-processor", "user"),
-    ("airflow-tunnel", "user"),
-    ("postgres", "user"),
 ]
 
 
 def run_wsl(script):
+    """Run a bash command in the distro, and survive a wedged WSL service.
+
+    The plain `wsl -d ... -e bash -lc` call is what this used to do, and it
+    reports "Wsl/Service/WSAETIMEDOUT" whenever the service cannot start a
+    session -- which, on this box, it cannot while a stuck client from an
+    earlier failed call is still around (wsl_units/wsl_run.py explains the
+    mechanism and cleans it up). Inside WSL there is no wsl.exe to wedge, so
+    the old call is kept for that case.
+    """
+    if os.name == 'nt':
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from wsl_run import run as _wsl_run
+            code, out, err = _wsl_run(script, timeout=30, retries=3)
+            if code == 0:
+                return out.strip()
+            return (out or err or "ERR exit %s" % code).strip()
+        except Exception as exc:
+            return "ERR %s" % exc
     try:
         r = subprocess.run(WSL + [script], capture_output=True, text=True, timeout=30)
         return r.stdout.strip()
@@ -44,14 +72,33 @@ def run_wsl(script):
         return f"ERR {exc}"
 
 
+def lan_token():
+    # 8788 refuses any non-loopback request that does not present this token, so
+    # a sweep aimed at the LAN address would report a healthy whatisthis as DOWN.
+    # The file is readable by SYSTEM and Administrators only; if it is missing
+    # or unreadable the sweep still runs, and the 403 is then a true reading.
+    path = r"C:\ProgramData\whatisthis\wt_index\lan.token"
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            return fh.read().strip()
+    except Exception:
+        return ""
+
+
 def check_http():
     print("=" * 72)
     print("http endpoints")
     print("=" * 72)
     bad = 0
+    token = lan_token() if _WT_HOST != "127.0.0.1" else ""
+    if token:
+        print("  (sending the whatisthis LAN token on :8788)")
     for label, url, needle in HTTP:
         try:
-            with urllib.request.urlopen(url, timeout=20) as r:
+            req = urllib.request.Request(url)
+            if token and ":8788" in url:
+                req.add_header("X-Whatisthis-Token", token)
+            with urllib.request.urlopen(req, timeout=20) as r:
                 body = r.read().decode("utf-8", "replace")
             ok = needle in body
             if not ok:

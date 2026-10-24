@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow &middot; whatisthis</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+/* Only what the shared stylesheet has no word for. */
+.step{border:1px solid var(--line);border-left-width:3px;border-radius:11px;
+  background:var(--card);padding:13px 15px;margin:0 0 11px}
+.step.would{border-left-color:var(--info)}
+.step.same{border-left-color:var(--pass)}
+.step.stop{border-left-color:var(--fail)}
+.step h2{font-size:14.5px;margin:0 0 4px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.step .cmd{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--dim);
+  word-break:break-all;margin:0 0 7px}
+.step dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12.5px}
+.step dt{color:var(--dim)}
+.step dd{margin:0}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);
+  color:var(--dim);white-space:nowrap}
+.chip.on{border-color:var(--info);color:var(--info)}
+.flowmap{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.flowmap a{font-size:12px}
+.arrow{color:var(--muted)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.bar button,.bar input{background:#141720;border:1px solid var(--line);border-radius:8px;
+  color:var(--ink);padding:7px 11px;font:13px inherit}
+.bar button{cursor:pointer}
+.bar button.on{border-color:var(--info);color:var(--info)}
+.bar .sp{flex:1}
+pre.out{background:#0e1017;border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;font:12.5px ui-monospace,Menlo,Consolas,monospace;
+  white-space:pre-wrap;margin:0;max-height:230px;overflow:auto}
+</style>
+<!-- This page keeps its own palette and its own light theme; the
+     portal's global sara-theme.css is injected with !important and would
+     override both. The marker is how the injector knows to skip it. -->
+<script>window.WT_OWN_THEME = true;</script>
+</head>
+<body>
+<main>
+  <nav class="crumb">
+    <a href="index.html">whatisthis</a><span class="sep">&rsaquo;</span><a class="here" href="flow.html">flow</a>
+  <a href="/guide">guide</a><a href="/hub">hub</a></nav>
+
+  <h1 class="no-flash">Flow</h1>
+  <p class="sub">The DAG engine on this box: which declared step would run, which would be
+     left alone because nothing it reads has changed, and what each attempt actually did.
+     Steps come from <code>edges.json</code>; this page reads the engine's own state.</p>
+
+  <div class="note warn"><b>This is the engine's state, not the work's result.</b>
+     It knows which steps would run and why. It does not know whether what a step produced is
+     any good &mdash; a flow that runs four green steps and writes nothing useful looks
+     exactly like this.</div>
+
+  <div class="cards" id="head"></div>
+
+  <h2 class="sec no-flash">The graph</h2>
+  <div class="flowmap" id="map"></div>
+
+  <h2 class="sec no-flash">Run a step</h2>
+  <p class="sub">The backend runs a step that is declared in <code>edges.json</code> and
+     nothing else &mdash; it does not take a command from this page. It needs a token,
+     which lives in <code>~/.config/whatisthis/web.token</code>; paste it once and it is
+     kept in this browser only.</p>
+  <div class="bar">
+    <input id="tok" type="password" placeholder="web token" autocomplete="off" spellcheck="false"
+      style="background:#141720;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:7px 11px;font:13px inherit;min-width:220px">
+    <button id="saveTok">keep it here</button>
+    <span id="runstate" class="dim"></span>
+  </div>
+  <div class="bar" id="runbar"></div>
+  <pre class="out" id="runOut" style="display:none"></pre>
+
+  <h2 class="sec no-flash">All steps</h2>
+  <div class="bar">
+    <button id="all">show all</button>
+    <button data-f="would">would run</button>
+    <button data-f="unchanged">unchanged</button>
+    <button data-f="blocked">blocked</button>
+    <span class="sp"></span>
+    <span class="dim" id="count"></span>
+  </div>
+  <div id="steps"></div>
+
+  <h2 class="sec no-flash">Recent attempts</h2>
+  <table>
+    <thead><tr><th>when</th><th>step</th><th>try</th><th>state</th><th>exit</th><th>waited</th></tr></thead>
+    <tbody id="attempts"><tr><td colspan="6" class="dim">loading</td></tr></tbody>
+  </table>
+
+  <h2 class="sec no-flash">Commands</h2>
+  <p class="sub">There is no backend behind this page &mdash; the server here is a static file
+     server &mdash; so a button copies rather than runs.</p>
+  <div class="bar">
+    <button data-copy="python3 ~/whatisthis/flow.py plan">copy: plan</button>
+    <button data-copy="python3 ~/whatisthis/flow.py run">copy: run</button>
+    <button data-copy="python3 ~/whatisthis/flow.py selftest">copy: selftest</button>
+    <button data-copy="python3 ~/whatisthis/flow.py export">copy: export</button>
+    <button data-copy="python3 ~/whatisthis/dagrun.py status">copy: dagrun status</button>
+    <span class="dim" id="copied"></span>
+  </div>
+  <pre class="out" id="whyOut" style="display:none"></pre>
+
+  <div class="src" id="src"></div>
+</main>
+
+<script>
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pill = (t,k) => `<span class="pill ${k||'mute'}">${esc(t)}</span>`;
+
+let DATA = null, filter = null;
+
+function stateOf(s){
+  if (s.blocked_because) return ['stop', 'blocked', 'fail'];
+  if (s.unchanged)         return ['same', 'unchanged', 'pass'];
+  return ['would', 'will run', 'info'];
+}
+
+function chip(text, on){ return `<span class="chip${on?' on':''}">${esc(text)}</span>`; }
+
+function draw(){
+  const shown = DATA.steps.filter(s =>
+    !filter || (filter==='would' && s.would_run) ||
+    (filter==='unchanged' && s.unchanged) ||
+    (filter==='blocked' && !!s.blocked_because));
+  document.getElementById('count').textContent =
+    shown.length + ' of ' + DATA.steps.length + ' step(s)';
+
+  document.getElementById('steps').innerHTML = shown.map(s => {
+    const [cls, label, kind] = stateOf(s);
+    const last = s.last_state
+      ? `<dd>${pill(s.last_state, s.last_state==='ok'?'pass':'fail')} ${esc(s.last_seconds)}s
+         &middot; ${esc(String(s.last_ran_at||'').replace('T',' ').slice(0,19))}</dd>`
+      : '<dd class="dim">never run</dd>';
+    return `<div class="step ${cls}">
+      <h2 class="no-flash">${esc(s.name)} ${pill(label, kind)}
+        ${chip('trigger: '+s.trigger)}
+        ${chip(s.retries+' retry(ies)')}
+        ${s.skip_if_unchanged ? chip('skip if unchanged','on') : chip('always runs')}
+      </h2>
+      <p class="cmd">${esc(s.command)}</p>
+      <dl>
+        <dt>needs</dt><dd>${s.needs.length? esc(s.needs.join(', ')) : '<span class="dim">nothing</span>'}</dd>
+        <dt>reads</dt><dd>${s.inputs.length? esc(s.inputs.join(', ')) : '<span class="dim">only its upstreams</span>'}</dd>
+        <dt>writes</dt><dd>${s.produces.length? esc(s.produces.map(p=>p.split('/').pop()).join(', ')) : '<span class="dim">nothing declared</span>'}</dd>
+        <dt>retry on</dt><dd>${s.retry_when.length? esc(s.retry_when.join(', ')) : '<span class="dim">nothing — a failure is not retried</span>'}</dd>
+        <dt>give up on</dt><dd>${s.fail_when.length? esc(s.fail_when.join(', ')) : '<span class="dim">nothing</span>'}</dd>
+        <dt>last</dt><dd>${last}</dd>
+        ${s.blocked_because ? `<dt>blocked</dt><dd>${esc(s.blocked_because)}</dd>` : ''}
+        ${s.unchanged ? `<dt>unchanged</dt><dd>${esc(s.skip_reason)}; fingerprint ${esc(s.fingerprint)} matches the last ok run</dd>` : ''}
+      </dl>
+      ${s.why ? `<p class="sub" style="margin:8px 0 0">${esc(s.why)}</p>` : ''}
+      <p class="sub" style="margin:7px 0 0"><a href="#" data-why="${esc(s.name)}">why would this run?</a></p>
+    </div>`;
+  }).join('') || '<p class="empty">nothing matches</p>';
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-why]'), a =>
+    a.addEventListener('click', e => { e.preventDefault(); showWhy(a.dataset.why); }));
+}
+
+function showWhy(name){
+  const out = document.getElementById('whyOut');
+  out.style.display = 'block';
+  out.textContent = 'python3 ~/whatisthis/flow.py why ' + name + '\n\n' +
+    '  (run it in a terminal — the engine\'s own reasoning is printed there, including\n' +
+    '   the fingerprint it would compare against)';
+}
+
+function wireRuns(){
+  const tok = () => localStorage.getItem('wtWebToken') || '';
+  document.getElementById('saveTok').addEventListener('click', () => {
+    const v = document.getElementById('tok').value.trim();
+    if (v) { localStorage.setItem('wtWebToken', v); document.getElementById('runstate').textContent =
+      'token kept in this browser only'; }
+    else { localStorage.removeItem('wtWebToken'); document.getElementById('runstate').textContent = 'token forgotten'; }
+    document.getElementById('tok').value = '';
+    renderRunBar();
+  });
+  const saved = tok();
+  if (saved) document.getElementById('runstate').textContent = 'a token is already kept in this browser';
+  renderRunBar();
+}
+
+function renderRunBar(){
+  const bar = document.getElementById('runbar');
+  if (!DATA) return;
+  if (!tok()) {
+    bar.innerHTML = '<span class="dim">paste a token above and the buttons appear</span>';
+    return;
+  }
+  bar.innerHTML = DATA.steps.map(s =>
+    `<button data-step="${esc(s.name)}">run ${esc(s.name)}</button>`).join('') +
+    '<button id="reload">reload</button>';
+  Array.prototype.forEach.call(bar.querySelectorAll('[data-step]'), b =>
+    b.addEventListener('click', () => runStep(b.dataset.step)));
+  document.getElementById('reload').addEventListener('click', () => main());
+}
+
+async function runStep(name){
+  const out = document.getElementById('runOut');
+  const st = document.getElementById('runstate');
+  st.textContent = 'running ' + name + '…';
+  out.style.display = 'block';
+  out.textContent = 'POST /api/run {"step":"' + name + '"}';
+  try{
+    const r = await fetch('/api/run?token=' + encodeURIComponent(tok()), {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({step: name})});
+    const j = await r.json();
+    out.textContent = 'HTTP ' + r.status + '\n\n' + JSON.stringify(j, null, 2);
+    st.textContent = r.ok ? (name + ' exit ' + j.exit_code + ' in ' + j.seconds + 's')
+                          : (name + ' refused: ' + (j.error || r.status));
+  }catch(e){
+    out.textContent = 'could not reach the backend: ' + e.message;
+    st.textContent = 'the backend is not answering on 127.0.0.1:8099';
+  }
+  main();
+}
+
+async function main(){
+  try{
+    // The API re-exports before it answers, so what arrives is the engine's
+    // state as of this request. The page used to fetch snap/flow.json, which is
+    // a file written by whatever ran last and can be an hour old with nothing on
+    // it saying so.
+    DATA = await fetch('/api/flow?t='+Date.now(), {cache:'no-store'}).then(async r => {
+      if (!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    });
+  } catch(e){
+    document.getElementById('steps').innerHTML =
+      '<p class="empty">snap/flow.json could not be read: '+esc(e.message)+
+      ' — the backend on 127.0.0.1:8099 re-exports on every request; run ' +
+      'python3 ~/whatisthis/flow.py export to write the file instead</p>';
+    return;
+  }
+
+  const t = DATA.totals;
+  document.getElementById('head').innerHTML = [
+    ['', t.steps, 'declared step(s)', 'in edges.json'],
+    [t.would_run?'info':'', t.would_run, 'would run now', t.unchanged+' unchanged, '+t.blocked+' blocked'],
+    ['pass', t.unchanged, 'skipped as unchanged', 'fingerprint matched and the output is there'],
+    ['warn', t.retries_recorded, 'retry recorded', 'of '+t.attempts_recorded+' attempt(s)'],
+  ].map(c=>`<div class="card ${c[0]}"><b>${esc(c[1])}</b><span>${esc(c[2])}</span>`+
+    `<span class="hint">${esc(c[3])}</span></div>`).join('');
+
+  document.getElementById('map').innerHTML = DATA.steps.map(s => {
+    const [cls, label, kind] = stateOf(s);
+    return `<a href="#" data-why="${esc(s.name)}">${pill(s.name, kind)}</a>` +
+           `<span class="arrow">&rarr;</span>`;
+  }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('[data-why]'), a =>
+    a.addEventListener('click', e => { e.preventDefault(); showWhy(a.dataset.why); }));
+
+  draw();
+  renderRunBar();
+
+  const lin = DATA.lineage || [];
+  document.getElementById('lineage').innerHTML = lin.length
+    ? lin.slice(0, 40).map(l => `<tr><td class="sm">${esc(l.run_id)}</td>` +
+        `<td>${esc(l.src)}</td><td>${esc(l.dst)}</td>` +
+        `<td class="sm">${esc(String(l.at).replace('T',' ').slice(0,19))}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">no step has recorded a lineage row yet</td></tr>';
+
+  document.getElementById('attempts').innerHTML = DATA.attempts.length
+    ? DATA.attempts.map(a => `<tr><td class="sm">${esc(String(a.at).replace('T',' ').slice(0,19))}</td>` +
+        `<td>${esc(a.step)}</td><td class="n">${esc(a.attempt)}</td>` +
+        `<td>${pill(a.state, a.state==='ok'?'pass':a.state==='ok'?'pass':'fail')}</td>` +
+        `<td class="n">${esc(a.exit_code==null?'—':a.exit_code)}</td>` +
+        `<td class="n">${esc(a.waited_s)}s</td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty">no attempt has been recorded</td></tr>';
+
+  document.getElementById('src').innerHTML =
+    '<b>not what this is</b> ' + esc(DATA.what_this_is_not) +
+    ' &middot; <b>source</b> <code>' + esc(DATA.plan_file || 'snap/flow.json') + '</code>, ' +
+    'state in <code>' + esc(DATA.state_db || 'snap/flow.db') + '</code>, exported by ' +
+    '<code>python3 ~/whatisthis/flow.py export</code> &middot; state in ' +
+    '<code>snap/flow.db</code> &middot; ' + esc(DATA.why_single_threaded) +
+    ' &middot; <span class="stale">this page needs a server; for a frozen copy ' +
+    'run flow.py --preview</span>';
+}
+
+document.getElementById('all').addEventListener('click', () => setFilter(null));
+Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), b =>
+  b.addEventListener('click', () => setFilter(b.dataset.f)));
+function setFilter(f){
+  filter = f;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-f]'), b =>
+    b.classList.toggle('on', b.dataset.f === f));
+  draw();
+}
+Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), b =>
+  b.addEventListener('click', () =>
+    navigator.clipboard.writeText(b.dataset.copy).then(() =>
+      document.getElementById('copied').textContent = 'copied: '+b.dataset.copy,
+      () => document.getElementById('copied').textContent = 'copy blocked by the browser')));
+
+main();
+</script>
+</body>
+</html>

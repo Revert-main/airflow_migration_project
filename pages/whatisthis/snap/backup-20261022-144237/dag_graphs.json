@@ -1,0 +1,1866 @@
+{
+ "airflow_migration_automation": {
+  "label": "airflow_migration_automation",
+  "schedule": "0 0 * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/migration_automation_dag.py",
+  "tasks": [
+   {
+    "task_id": "execute_scanner",
+    "owner": "migration_bot",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-21T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 1.441779,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "report",
+    "owner": "migration_bot",
+    "trigger_rule": "all_done",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-21T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 1.513648,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "execute_scanner",
+    "report"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T00:00:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T00:00:00Z"
+  }
+ },
+ "celery_smoke_test": {
+  "label": "celery_smoke_test",
+  "schedule": null,
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/celery_smoke_test.py",
+  "tasks": [
+   {
+    "task_id": "work",
+    "owner": "airflow",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.191826,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "manual_ok2_20261005T163431_celery_smoke_test",
+   "state": "success",
+   "run_after": "2026-10-05T16:34:32.829856Z"
+  }
+ },
+ "example_migration_dag": {
+  "label": "example_migration_dag",
+  "schedule": null,
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/example_dag.py",
+  "tasks": [
+   {
+    "task_id": "print_message",
+    "owner": "airflow",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2025-01-01T00:00:00Z",
+    "downstream": [
+     "sample_task"
+    ],
+    "state": "success",
+    "duration_s": 0.329304,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "sample_task",
+    "owner": "airflow",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2025-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.227378,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "print_message",
+    "sample_task"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "diag_20261006T000927_example_migration_dag",
+   "state": "success",
+   "run_after": "2026-10-05T17:09:26.587140Z"
+  }
+ },
+ "expert_random_pipeline_v3": {
+  "label": "expert_random_pipeline_v3",
+  "schedule": "0 * * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/random_expert_dag.py",
+  "tasks": [
+   {
+    "task_id": "extract_data",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 3.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-21T00:00:00Z",
+    "downstream": [
+     "transform_data"
+    ],
+    "state": "success",
+    "duration_s": 0.520906,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "fetch_source_configs",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 3.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-21T00:00:00Z",
+    "downstream": [
+     "extract_data"
+    ],
+    "state": "success",
+    "duration_s": 0.18145,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "load_to_warehouse",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_done",
+    "retries": 3.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-21T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.209887,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "transform_data",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 3.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-21T00:00:00Z",
+    "downstream": [
+     "load_to_warehouse"
+    ],
+    "state": "success",
+    "duration_s": 1.353562,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "extract_data",
+    "transform_data"
+   ],
+   [
+    "fetch_source_configs",
+    "extract_data"
+   ],
+   [
+    "transform_data",
+    "load_to_warehouse"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T04:00:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T04:00:00Z"
+  }
+ },
+ "health_check": {
+  "label": "health_check",
+  "schedule": "*/5 * * * *",
+  "paused": true,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/health_check_dag.py",
+  "tasks": [
+   {
+    "task_id": "capture_airflow",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "summarise_snapshot"
+    ]
+   },
+   {
+    "task_id": "capture_ubuntu",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "summarise_snapshot"
+    ]
+   },
+   {
+    "task_id": "capture_windows_gate",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "summarise_snapshot"
+    ]
+   },
+   {
+    "task_id": "summarise_snapshot",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_done",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": []
+   }
+  ],
+  "edges": [
+   [
+    "capture_airflow",
+    "summarise_snapshot"
+   ],
+   [
+    "capture_ubuntu",
+    "summarise_snapshot"
+   ],
+   [
+    "capture_windows_gate",
+    "summarise_snapshot"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": null,
+   "state": null,
+   "run_after": null
+  },
+  "no_run": true
+ },
+ "infinity_botjoy_knowledge": {
+  "label": "infinity_botjoy_knowledge",
+  "schedule": "0 0 * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_botjoy_knowledge_dag.py",
+  "tasks": [
+   {
+    "task_id": "check_memory",
+    "owner": "botjoy",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-01T00:00:00Z",
+    "downstream": [],
+    "state": "upstream_failed",
+    "duration_s": 0.0,
+    "try_number": 0,
+    "try_total": 0,
+    "queued": false
+   },
+   {
+    "task_id": "check_portal",
+    "owner": "botjoy",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-01T00:00:00Z",
+    "downstream": [
+     "check_memory"
+    ],
+    "state": "failed",
+    "duration_s": 0.147835,
+    "try_number": 3,
+    "try_total": 3,
+    "queued": false
+   },
+   {
+    "task_id": "find_missing_sources",
+    "owner": "botjoy",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-01T00:00:00Z",
+    "downstream": [
+     "check_memory"
+    ],
+    "state": "failed",
+    "duration_s": 0.272289,
+    "try_number": 3,
+    "try_total": 3,
+    "queued": false
+   },
+   {
+    "task_id": "reindex",
+    "owner": "botjoy",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-01T00:00:00Z",
+    "downstream": [
+     "check_memory"
+    ],
+    "state": "failed",
+    "duration_s": 0.131652,
+    "try_number": 3,
+    "try_total": 3,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "check_portal",
+    "check_memory"
+   ],
+   [
+    "find_missing_sources",
+    "check_memory"
+   ],
+   [
+    "reindex",
+    "check_memory"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T00:00:00+00:00",
+   "state": "failed",
+   "run_after": "2026-10-08T00:00:00Z"
+  }
+ },
+ "infinity_botjoy_studio": {
+  "label": "infinity_botjoy_studio",
+  "schedule": null,
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_botjoy_studio_dag.py",
+  "tasks": [
+   {
+    "task_id": "do_brief",
+    "owner": "botjoy",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-01T00:00:00Z",
+    "downstream": [
+     "do_graph",
+     "do_storyboard",
+     "do_plan",
+     "summarise"
+    ],
+    "state": "success",
+    "duration_s": 363.321073,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "do_code",
+    "owner": "botjoy",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-01T00:00:00Z",
+    "downstream": [
+     "summarise"
+    ],
+    "state": "upstream_failed",
+    "duration_s": 0.0,
+    "try_number": 0,
+    "try_total": 0,
+    "queued": false
+   },
+   {
+    "task_id": "do_graph",
+    "owner": "botjoy",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-01T00:00:00Z",
+    "downstream": [
+     "summarise"
+    ],
+    "state": "failed",
+    "duration_s": 552.097061,
+    "try_number": 2,
+    "try_total": 2,
+    "queued": false
+   },
+   {
+    "task_id": "do_plan",
+    "owner": "botjoy",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-01T00:00:00Z",
+    "downstream": [
+     "do_code",
+     "summarise"
+    ],
+    "state": "failed",
+    "duration_s": 1.139368,
+    "try_number": 2,
+    "try_total": 2,
+    "queued": false
+   },
+   {
+    "task_id": "do_storyboard",
+    "owner": "botjoy",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-01T00:00:00Z",
+    "downstream": [
+     "summarise"
+    ],
+    "state": "failed",
+    "duration_s": 238.742146,
+    "try_number": 2,
+    "try_total": 2,
+    "queued": false
+   },
+   {
+    "task_id": "prepare",
+    "owner": "botjoy",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-01T00:00:00Z",
+    "downstream": [
+     "do_plan",
+     "do_brief",
+     "do_code",
+     "do_graph",
+     "do_storyboard",
+     "summarise"
+    ],
+    "state": "success",
+    "duration_s": 0.297276,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "summarise",
+    "owner": "botjoy",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-01T00:00:00Z",
+    "downstream": [],
+    "state": "upstream_failed",
+    "duration_s": 0.0,
+    "try_number": 0,
+    "try_total": 0,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "do_brief",
+    "do_graph"
+   ],
+   [
+    "do_brief",
+    "do_storyboard"
+   ],
+   [
+    "do_brief",
+    "do_plan"
+   ],
+   [
+    "do_brief",
+    "summarise"
+   ],
+   [
+    "do_code",
+    "summarise"
+   ],
+   [
+    "do_graph",
+    "summarise"
+   ],
+   [
+    "do_plan",
+    "do_code"
+   ],
+   [
+    "do_plan",
+    "summarise"
+   ],
+   [
+    "do_storyboard",
+    "summarise"
+   ],
+   [
+    "prepare",
+    "do_plan"
+   ],
+   [
+    "prepare",
+    "do_brief"
+   ],
+   [
+    "prepare",
+    "do_code"
+   ],
+   [
+    "prepare",
+    "do_graph"
+   ],
+   [
+    "prepare",
+    "do_storyboard"
+   ],
+   [
+    "prepare",
+    "summarise"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "fix_test_20261006T071332",
+   "state": "failed",
+   "run_after": "2026-10-06T00:13:32.492692Z"
+  }
+ },
+ "infinity_chat_bridge": {
+  "label": "infinity_chat_bridge",
+  "schedule": null,
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_chat_bridge_dag.py",
+  "tasks": [
+   {
+    "task_id": "drain_queue",
+    "owner": "sarah_ai",
+    "trigger_rule": "one_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 1.632634,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "manual_ok2_20261005T163431_infinity_chat_bridge",
+   "state": "success",
+   "run_after": "2026-10-05T16:34:39.522684Z"
+  }
+ },
+ "infinity_code_quality_gate": {
+  "label": "infinity_code_quality_gate",
+  "schedule": "0 0 * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_code_quality_gate_dag.py",
+  "tasks": [
+   {
+    "task_id": "dag_compatibility_scan",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.269798,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "dag_syntax_gate",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 2.888582,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "security_audit",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 2.986197,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T00:00:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T00:00:00Z"
+  }
+ },
+ "infinity_dagbag_live": {
+  "label": "infinity_dagbag_live",
+  "schedule": "0 0 * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_dagbag_live_dag.py",
+  "tasks": [
+   {
+    "task_id": "build_dagbag",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 1.082939,
+    "try_number": 2,
+    "try_total": 2,
+    "queued": false
+   },
+   {
+    "task_id": "check_health_dag_parsed",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 1.377838,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "check_inventory_dag_parsed",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 1.101345,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "check_quality_dag_parsed",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 1.69195,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "report",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_done",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.257098,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "build_dagbag",
+    "report"
+   ],
+   [
+    "check_health_dag_parsed",
+    "report"
+   ],
+   [
+    "check_inventory_dag_parsed",
+    "report"
+   ],
+   [
+    "check_quality_dag_parsed",
+    "report"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T00:00:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T00:00:00Z"
+  }
+ },
+ "infinity_file_inventory": {
+  "label": "infinity_file_inventory",
+  "schedule": "0 0 * * 0",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_file_inventory_dag.py",
+  "tasks": [
+   {
+    "task_id": "build_python_inventory",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "verify_inventory_output"
+    ],
+    "state": "success",
+    "duration_s": 6.160957,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "verify_inventory_output",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.209347,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "build_python_inventory",
+    "verify_inventory_output"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "manual_ok2_20261005T163431_infinity_file_inventory",
+   "state": "success",
+   "run_after": "2026-10-05T16:34:40.773719Z"
+  }
+ },
+ "infinity_gcs_deploy": {
+  "label": "infinity_gcs_deploy",
+  "schedule": null,
+  "paused": true,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_gcs_deploy_dag.py",
+  "tasks": [
+   {
+    "task_id": "preflight",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "run_deploy"
+    ],
+    "state": "failed",
+    "duration_s": 13.250236,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "run_deploy",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "upstream_failed",
+    "duration_s": 0.0,
+    "try_number": 0,
+    "try_total": 0,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "preflight",
+    "run_deploy"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "manual_ok2_20261005T163431_infinity_gcs_deploy",
+   "state": "failed",
+   "run_after": "2026-10-05T16:34:41.164503Z"
+  }
+ },
+ "infinity_pg_backup": {
+  "label": "infinity_pg_backup",
+  "schedule": "0 3 * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_pg_backup_dag.py",
+  "tasks": [
+   {
+    "task_id": "preflight",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 4.462997,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "preflight__1",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "take_backup"
+    ],
+    "state": "success",
+    "duration_s": 0.291007,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "prune_old",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 1.595812,
+    "try_number": 3,
+    "try_total": 3,
+    "queued": false
+   },
+   {
+    "task_id": "report",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_done",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.382189,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "take_backup",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report",
+     "verify_dump"
+    ],
+    "state": "success",
+    "duration_s": 2.618887,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "verify_dump",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report",
+     "prune_old"
+    ],
+    "state": "success",
+    "duration_s": 0.623958,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "preflight",
+    "report"
+   ],
+   [
+    "preflight__1",
+    "take_backup"
+   ],
+   [
+    "prune_old",
+    "report"
+   ],
+   [
+    "take_backup",
+    "report"
+   ],
+   [
+    "take_backup",
+    "verify_dump"
+   ],
+   [
+    "verify_dump",
+    "report"
+   ],
+   [
+    "verify_dump",
+    "prune_old"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T03:00:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T03:00:00Z"
+  }
+ },
+ "infinity_ps_opencode_schedule": {
+  "label": "infinity_ps_opencode_schedule",
+  "schedule": "*/30 * * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_ps_opencode_schedule_dag.py",
+  "tasks": [
+   {
+    "task_id": "ask_opencode",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": [
+     "probe_after",
+     "capture_visual"
+    ],
+    "state": "failed",
+    "duration_s": 0.250703,
+    "try_number": 2,
+    "try_total": 2,
+    "queued": false
+   },
+   {
+    "task_id": "capture_visual",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": [],
+    "state": "upstream_failed",
+    "duration_s": 0.0,
+    "try_number": 0,
+    "try_total": 0,
+    "queued": false
+   },
+   {
+    "task_id": "load_plan",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": [
+     "ask_opencode",
+     "run_powershell",
+     "capture_visual",
+     "probe_after",
+     "probe_before"
+    ],
+    "state": "success",
+    "duration_s": 1.166355,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "probe_after",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": [
+     "capture_visual"
+    ],
+    "state": "upstream_failed",
+    "duration_s": 0.0,
+    "try_number": 0,
+    "try_total": 0,
+    "queued": false
+   },
+   {
+    "task_id": "probe_before",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": [
+     "run_powershell",
+     "capture_visual"
+    ],
+    "state": "success",
+    "duration_s": 32.420438,
+    "try_number": 2,
+    "try_total": 2,
+    "queued": false
+   },
+   {
+    "task_id": "run_powershell",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": [
+     "probe_after",
+     "ask_opencode",
+     "capture_visual"
+    ],
+    "state": "success",
+    "duration_s": 30.052338,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "ask_opencode",
+    "probe_after"
+   ],
+   [
+    "ask_opencode",
+    "capture_visual"
+   ],
+   [
+    "load_plan",
+    "ask_opencode"
+   ],
+   [
+    "load_plan",
+    "run_powershell"
+   ],
+   [
+    "load_plan",
+    "capture_visual"
+   ],
+   [
+    "load_plan",
+    "probe_after"
+   ],
+   [
+    "load_plan",
+    "probe_before"
+   ],
+   [
+    "probe_after",
+    "capture_visual"
+   ],
+   [
+    "probe_before",
+    "run_powershell"
+   ],
+   [
+    "probe_before",
+    "capture_visual"
+   ],
+   [
+    "run_powershell",
+    "probe_after"
+   ],
+   [
+    "run_powershell",
+    "ask_opencode"
+   ],
+   [
+    "run_powershell",
+    "capture_visual"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T04:30:00+00:00",
+   "state": "failed",
+   "run_after": "2026-10-08T04:30:00Z"
+  }
+ },
+ "infinity_sync": {
+  "label": "infinity_sync",
+  "schedule": "0 0 * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_sync_dag.py",
+  "tasks": [
+   {
+    "task_id": "post_restart_sync",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 3.556241,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "reconcile_root_map",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "post_restart_sync"
+    ],
+    "state": "success",
+    "duration_s": 1.861951,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "reconcile_root_map",
+    "post_restart_sync"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T00:00:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T00:00:00Z"
+  }
+ },
+ "infinity_system_health": {
+  "label": "infinity_system_health",
+  "schedule": "0 0 * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_system_health_dag.py",
+  "tasks": [
+   {
+    "task_id": "mep_component_audit",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.636809,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "nexus_pulse_check",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.802339,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "sentry_scan",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 1.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.218238,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T00:00:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T00:00:00Z"
+  }
+ },
+ "infinity_terminal_ui": {
+  "label": "infinity_terminal_ui",
+  "schedule": "*/5 * * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_terminal_ui_dag.py",
+  "tasks": [
+   {
+    "task_id": "collect",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": [
+     "execute"
+    ],
+    "state": "success",
+    "duration_s": 5.382301,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "execute",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.225559,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "collect",
+    "execute"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T04:45:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T04:45:00Z"
+  }
+ },
+ "infinity_wsl_health": {
+  "label": "infinity_wsl_health",
+  "schedule": "0 * * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_wsl_health_dag.py",
+  "tasks": [
+   {
+    "task_id": "capacity_and_assets",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 1.351883,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "dag_table_state",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 0.425665,
+    "try_number": 2,
+    "try_total": 2,
+    "queued": false
+   },
+   {
+    "task_id": "import_error_scan",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 0.265233,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "reach_api_server",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 0.250483,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "report",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_done",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 1.623806,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "capacity_and_assets",
+    "report"
+   ],
+   [
+    "dag_table_state",
+    "report"
+   ],
+   [
+    "import_error_scan",
+    "report"
+   ],
+   [
+    "reach_api_server",
+    "report"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T04:00:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T04:00:00Z"
+  }
+ },
+ "local_change_watch": {
+  "label": "local_change_watch",
+  "schedule": "*/5 * * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/local_change_watch_dag.py",
+  "tasks": [
+   {
+    "task_id": "apply",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 3.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 0.231226,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "poll",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 3.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "apply",
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 7.178774,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "report",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_done",
+    "retries": 3.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 2.719096,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "apply",
+    "report"
+   ],
+   [
+    "poll",
+    "apply"
+   ],
+   [
+    "poll",
+    "report"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T04:45:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T04:45:00Z"
+  }
+ },
+ "local_sync_all": {
+  "label": "local_sync_all",
+  "schedule": "*/30 * * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/local_sync_all_dag.py",
+  "tasks": [
+   {
+    "task_id": "read_status",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report",
+     "repair_if_needed",
+     "verify"
+    ],
+    "state": "success",
+    "duration_s": 1.509794,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "repair_if_needed",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report",
+     "verify"
+    ],
+    "state": "success",
+    "duration_s": 0.257303,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "report",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_done",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.38189,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "verify",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_done",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 3.403357,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "read_status",
+    "report"
+   ],
+   [
+    "read_status",
+    "repair_if_needed"
+   ],
+   [
+    "read_status",
+    "verify"
+   ],
+   [
+    "repair_if_needed",
+    "report"
+   ],
+   [
+    "repair_if_needed",
+    "verify"
+   ],
+   [
+    "verify",
+    "report"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T04:30:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T04:30:00Z"
+  }
+ },
+ "mep_prototype_maintenance_v1": {
+  "label": "mep_prototype_maintenance_v1",
+  "schedule": "0 0 * * 0",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/mep_maintenance_dag.py",
+  "tasks": [
+   {
+    "task_id": "check_mep_health",
+    "owner": "airflow",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-21T00:00:00Z",
+    "downstream": [
+     "execute_maintenance"
+    ],
+    "state": "success",
+    "duration_s": 0.154595,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "execute_maintenance",
+    "owner": "airflow",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-09-21T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 0.206729,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "check_mep_health",
+    "execute_maintenance"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "manual_ok2_20261005T163431_mep_prototype_maintenance_",
+   "state": "success",
+   "run_after": "2026-10-05T16:34:44.895516Z"
+  }
+ },
+ "ubuntu_ps_schedule": {
+  "label": "ubuntu_ps_schedule",
+  "schedule": "*/30 * * * *",
+  "paused": true,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/ubuntu_ps_schedule_dag.py",
+  "tasks": [
+   {
+    "task_id": "ask_opencode",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": [
+     "record"
+    ]
+   },
+   {
+    "task_id": "load_plan",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": [
+     "ask_opencode",
+     "run_powershell",
+     "record"
+    ]
+   },
+   {
+    "task_id": "record",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": []
+   },
+   {
+    "task_id": "run_powershell",
+    "owner": "whatisthis",
+    "trigger_rule": "all_success",
+    "retries": 0.0,
+    "pool": "default_pool",
+    "start_date": "2026-10-05T17:00:00Z",
+    "downstream": [
+     "ask_opencode",
+     "record"
+    ]
+   }
+  ],
+  "edges": [
+   [
+    "ask_opencode",
+    "record"
+   ],
+   [
+    "load_plan",
+    "ask_opencode"
+   ],
+   [
+    "load_plan",
+    "run_powershell"
+   ],
+   [
+    "load_plan",
+    "record"
+   ],
+   [
+    "run_powershell",
+    "ask_opencode"
+   ],
+   [
+    "run_powershell",
+    "record"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": null,
+   "state": null,
+   "run_after": null
+  },
+  "no_run": true
+ },
+ "windows_ubuntu_bridge": {
+  "label": "windows_ubuntu_bridge",
+  "schedule": "*/30 * * * *",
+  "paused": false,
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/windows_ubuntu_bridge_dag.py",
+  "tasks": [
+   {
+    "task_id": "dag_diff",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report",
+     "deploy"
+    ],
+    "state": "success",
+    "duration_s": 1.166676,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "deploy",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_success",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report",
+     "import_errors"
+    ],
+    "state": "success",
+    "duration_s": 0.294699,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "import_errors",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_done",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [
+     "report"
+    ],
+    "state": "success",
+    "duration_s": 0.261207,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   },
+   {
+    "task_id": "report",
+    "owner": "sarah_ai",
+    "trigger_rule": "all_done",
+    "retries": 2.0,
+    "pool": "default_pool",
+    "start_date": "2026-01-01T00:00:00Z",
+    "downstream": [],
+    "state": "success",
+    "duration_s": 4.635998,
+    "try_number": 1,
+    "try_total": 1,
+    "queued": false
+   }
+  ],
+  "edges": [
+   [
+    "dag_diff",
+    "report"
+   ],
+   [
+    "dag_diff",
+    "deploy"
+   ],
+   [
+    "deploy",
+    "report"
+   ],
+   [
+    "deploy",
+    "import_errors"
+   ],
+   [
+    "import_errors",
+    "report"
+   ]
+  ],
+  "source": "airflow-api-v2",
+  "run": {
+   "run_id": "scheduled__2026-10-08T04:30:00+00:00",
+   "state": "success",
+   "run_after": "2026-10-08T04:30:00Z"
+  }
+ }
+}

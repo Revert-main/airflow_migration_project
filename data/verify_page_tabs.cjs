@@ -30,13 +30,21 @@ console.log('');
 console.log('=== the tabs ===');
 const tabs = (h.match(/data-tab="([a-z]+)"/g) || []);
 const panels = (h.match(/data-panel="([a-z]+)"/g) || []);
-ok('four tabs', tabs.length === 4, tabs.length + ' found: ' + tabs.join(' '));
-ok('four panels', panels.length === 4, panels.length + ' found');
-ok('they pair up', tabs.map(s => s.slice(10)).join() === panels.map(s => s.slice(12)).join(),
-    tabs.map(s => s.slice(10)).join(','));
+/* The page grew tabs: terminal and samples joined layers, memory,
+ * registry and studio. The number is written out because a set of tabs that
+ * quietly changes is a set of tabs nobody is looking at. */
+ok('six tabs', tabs.length === 6, tabs.length + ' found: ' + tabs.join(' '));
+ok('six panels', panels.length === 6, panels.length + ' found');
+/* Pair up means the same set, not the same order: the page lists the panels
+ * in its own order and a check that compares the order reports a fault where
+ * there is none. */
+const tabNames = tabs.map(s => s.slice(10)).sort();
+const panelNames = panels.map(s => s.slice(12)).sort();
+ok('they pair up', tabNames.join() === panelNames.join(),
+    tabNames.join(',') + ' vs ' + panelNames.join(','));
 ok('only one panel is visible at a time', h.includes('#rail-panels > section{display:none}'));
 ok('the strip is a tablist', h.includes('role="tablist"'));
-ok('each tab carries a count', (h.match(/data-count="/g) || []).length === 4);
+ok('each tab carries a count', (h.match(/data-count="/g) || []).length === 6);
 
 console.log('');
 console.log('=== the drawer ===');
@@ -82,4 +90,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-07T10:36:26.174Z  |  warped 2026-10-07T10:36:26.678Z (+00:00:00.416)  |  5.0x  |  saved 0.416s  |  real 00:00:00.209  |  modelled 00:00:00.625  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.349Z  |  warped 2026-10-23T16:21:46.435Z (+00:00:00.891)  |  5.0x  |  saved 0.891s  |  real 00:00:00.446  |  modelled 00:00:01.337  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

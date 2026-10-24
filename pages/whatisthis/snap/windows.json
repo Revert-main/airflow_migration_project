@@ -1,0 +1,1040 @@
+{
+  "ok": true,
+  "host": "192.168.1.10",
+  "share_root_is": "C:\\Users\\User",
+  "entries": [
+    {
+      "name": ".agents",
+      "kind": "dir",
+      "entries": 1
+    },
+    {
+      "name": ".ai_memory",
+      "kind": "dir",
+      "entries": 1
+    },
+    {
+      "name": ".git",
+      "kind": "dir",
+      "entries": 14
+    },
+    {
+      "name": ".gitignore",
+      "kind": "file",
+      "bytes": 1311
+    },
+    {
+      "name": ".opencode",
+      "kind": "dir",
+      "entries": 11
+    },
+    {
+      "name": ".secrets.local.json",
+      "kind": "file",
+      "bytes": 87
+    },
+    {
+      "name": ".venv",
+      "kind": "dir",
+      "entries": 8
+    },
+    {
+      "name": "AGENTS.md",
+      "kind": "file",
+      "bytes": 34894
+    },
+    {
+      "name": "AI_CONTEXT_PROMPT.txt",
+      "kind": "file",
+      "bytes": 836
+    },
+    {
+      "name": "AI_PROJECT_MEMORY.md",
+      "kind": "file",
+      "bytes": 1083
+    },
+    {
+      "name": "AI_SESSION_STATE.json",
+      "kind": "file",
+      "bytes": 2861
+    },
+    {
+      "name": "CHANGELOG.md",
+      "kind": "file",
+      "bytes": 8938
+    },
+    {
+      "name": "CLAUDE.md",
+      "kind": "file",
+      "bytes": 860
+    },
+    {
+      "name": "DEPLOYMENT_WORKFLOW.md",
+      "kind": "file",
+      "bytes": 1565
+    },
+    {
+      "name": "GEMINI.md",
+      "kind": "file",
+      "bytes": 1392
+    },
+    {
+      "name": "LAUNCH_ALL.bat",
+      "kind": "file",
+      "bytes": 1475
+    },
+    {
+      "name": "LOCALHOST_MAP.md",
+      "kind": "file",
+      "bytes": 17721
+    },
+    {
+      "name": "MIGRATION_PLAN.md",
+      "kind": "file",
+      "bytes": 1206
+    },
+    {
+      "name": "README.md",
+      "kind": "file",
+      "bytes": 2237
+    },
+    {
+      "name": "ROOT_MAP.md",
+      "kind": "file",
+      "bytes": 1178
+    },
+    {
+      "name": "RUNBOOK.md",
+      "kind": "file",
+      "bytes": 41408
+    },
+    {
+      "name": "THISGOOD_BLUEPRINT.md",
+      "kind": "file",
+      "bytes": 576
+    },
+    {
+      "name": "This-Project.txt",
+      "kind": "file",
+      "bytes": 8385
+    },
+    {
+      "name": "VERSION",
+      "kind": "file",
+      "bytes": 5
+    },
+    {
+      "name": "WhoisWho",
+      "kind": "dir",
+      "entries": 142
+    },
+    {
+      "name": "__pycache__",
+      "kind": "dir",
+      "entries": 25
+    },
+    {
+      "name": "__usb_stage",
+      "kind": "dir",
+      "entries": 1
+    },
+    {
+      "name": "_config_backups",
+      "kind": "dir",
+      "entries": 1
+    },
+    {
+      "name": "airflow.db",
+      "kind": "file",
+      "bytes": 737280
+    },
+    {
+      "name": "airflow.db-shm",
+      "kind": "file",
+      "bytes": 32768
+    },
+    {
+      "name": "airflow.db-wal",
+      "kind": "file",
+      "bytes": 0
+    },
+    {
+      "name": "airflow_migration_scanner.py",
+      "kind": "file",
+      "bytes": 7602
+    },
+    {
+      "name": "airflow_url.ps1",
+      "kind": "file",
+      "bytes": 1369
+    },
+    {
+      "name": "assets",
+      "kind": "dir",
+      "entries": 0
+    },
+    {
+      "name": "auto_compact.py",
+      "kind": "file",
+      "bytes": 1805
+    },
+    {
+      "name": "auto_evolve.ps1",
+      "kind": "file",
+      "bytes": 2915
+    },
+    {
+      "name": "auto_runner_server.py",
+      "kind": "file",
+      "bytes": 5408
+    },
+    {
+      "name": "auto_runner_server.py.bak-20261016-winrm",
+      "kind": "file",
+      "bytes": 5410
+    },
+    {
+      "name": "bin",
+      "kind": "dir",
+      "entries": 3
+    },
+    {
+      "name": "blobs",
+      "kind": "dir",
+      "entries": 10
+    },
+    {
+      "name": "bot_vscode_sim",
+      "kind": "dir",
+      "entries": 4
+    },
+    {
+      "name": "browser_root_dump",
+      "kind": "dir",
+      "entries": 3
+    },
+    {
+      "name": "build_dll.py",
+      "kind": "file",
+      "bytes": 2299
+    },
+    {
+      "name": "chocolate_server",
+      "kind": "dir",
+      "entries": 76
+    },
+    {
+      "name": "claude code",
+      "kind": "dir",
+      "entries": 0
+    },
+    {
+      "name": "config",
+      "kind": "dir",
+      "entries": 1
+    },
+    {
+      "name": "config.json",
+      "kind": "file",
+      "bytes": 82
+    },
+    {
+      "name": "create.bat",
+      "kind": "file",
+      "bytes": 130
+    },
+    {
+      "name": "create.py",
+      "kind": "file",
+      "bytes": 1545
+    },
+    {
+      "name": "dag_manager.py",
+      "kind": "file",
+      "bytes": 3429
+    },
+    {
+      "name": "dags",
+      "kind": "dir",
+      "entries": 70
+    },
+    {
+      "name": "dags_archive",
+      "kind": "dir",
+      "entries": 4
+    },
+    {
+      "name": "data",
+      "kind": "dir",
+      "entries": 440
+    },
+    {
+      "name": "db_manager.py",
+      "kind": "file",
+      "bytes": 2329
+    },
+    {
+      "name": "debug.log",
+      "kind": "file",
+      "bytes": 14956057
+    },
+    {
+      "name": "deploy_local.ps1",
+      "kind": "file",
+      "bytes": 3302
+    },
+    {
+      "name": "deploy_out",
+      "kind": "dir",
+      "entries": 16
+    },
+    {
+      "name": "deploy_to_gs.ps1",
+      "kind": "file",
+      "bytes": 710
+    },
+    {
+      "name": "docs",
+      "kind": "dir",
+      "entries": 1
+    },
+    {
+      "name": "done",
+      "kind": "dir",
+      "entries": 2
+    },
+    {
+      "name": "drop-agent-color.py",
+      "kind": "file",
+      "bytes": 2454
+    },
+    {
+      "name": "dual-proxy.cjs",
+      "kind": "file",
+      "bytes": 3735
+    },
+    {
+      "name": "dual-proxy.cjs.bak-20261016-merged",
+      "kind": "file",
+      "bytes": 3735
+    },
+    {
+      "name": "e2e-merge.cjs",
+      "kind": "file",
+      "bytes": 4783
+    },
+    {
+      "name": "e2e-merge.cjs.bak-20261016-merged",
+      "kind": "file",
+      "bytes": 4783
+    },
+    {
+      "name": "element",
+      "kind": "dir",
+      "entries": 13
+    },
+    {
+      "name": "expert_refactor_detail.log",
+      "kind": "file",
+      "bytes": 3475
+    },
+    {
+      "name": "expert_refactor_tool.py",
+      "kind": "file",
+      "bytes": 2905
+    },
+    {
+      "name": "extra_storage",
+      "kind": "dir",
+      "entries": 3
+    },
+    {
+      "name": "extract_bundle.py",
+      "kind": "file",
+      "bytes": 2105
+    },
+    {
+      "name": "fetch_3dsmax.ps1",
+      "kind": "file",
+      "bytes": 4993
+    },
+    {
+      "name": "file_guard.py",
+      "kind": "file",
+      "bytes": 8569
+    },
+    {
+      "name": "file_inventory.csv",
+      "kind": "file",
+      "bytes": 970659
+    },
+    {
+      "name": "file_inventory.json",
+      "kind": "file",
+      "bytes": 2772366
+    },
+    {
+      "name": "file_inventory.md",
+      "kind": "file",
+      "bytes": 827611
+    },
+    {
+      "name": "file_inventory_checker.py",
+      "kind": "file",
+      "bytes": 11409
+    },
+    {
+      "name": "fix_dag_imports.ps1",
+      "kind": "file",
+      "bytes": 3284
+    },
+    {
+      "name": "frontdoor.png",
+      "kind": "file",
+      "bytes": 763969
+    },
+    {
+      "name": "gcp_root_all.py",
+      "kind": "file",
+      "bytes": 2515
+    },
+    {
+      "name": "gcs_activate.ps1",
+      "kind": "file",
+      "bytes": 3403
+    },
+    {
+      "name": "gcs_sa_probe.ps1",
+      "kind": "file",
+      "bytes": 1219
+    },
+    {
+      "name": "gcs_watch.ps1",
+      "kind": "file",
+      "bytes": 1625
+    },
+    {
+      "name": "gemini_all_code.txt",
+      "kind": "file",
+      "bytes": 3343617
+    },
+    {
+      "name": "generated_modes",
+      "kind": "dir",
+      "entries": 2
+    },
+    {
+      "name": "github_db_build.py",
+      "kind": "file",
+      "bytes": 16508
+    },
+    {
+      "name": "google_cloud_dump",
+      "kind": "dir",
+      "entries": 0
+    },
+    {
+      "name": "gs_inventory.ps1",
+      "kind": "file",
+      "bytes": 47848
+    },
+    {
+      "name": "gs_pipeline.ps1",
+      "kind": "file",
+      "bytes": 20004
+    },
+    {
+      "name": "gs_pipeline.ps1.bak-before-gdrive-fix-20261014",
+      "kind": "file",
+      "bytes": 19905
+    },
+    {
+      "name": "gs_warning_check.ps1",
+      "kind": "file",
+      "bytes": 678
+    },
+    {
+      "name": "hello.py",
+      "kind": "file",
+      "bytes": 0
+    },
+    {
+      "name": "index_project.py",
+      "kind": "file",
+      "bytes": 639
+    },
+    {
+      "name": "infinity_api",
+      "kind": "dir",
+      "entries": 5
+    },
+    {
+      "name": "infinity_backup",
+      "kind": "dir",
+      "entries": 1
+    },
+    {
+      "name": "infinity_blueprint",
+      "kind": "dir",
+      "entries": 6
+    },
+    {
+      "name": "infinity_core",
+      "kind": "dir",
+      "entries": 8
+    },
+    {
+      "name": "infinity_file_hub.py",
+      "kind": "file",
+      "bytes": 3392
+    },
+    {
+      "name": "infinity_memory",
+      "kind": "dir",
+      "entries": 60
+    },
+    {
+      "name": "infinity_memory.json",
+      "kind": "file",
+      "bytes": 1144
+    },
+    {
+      "name": "infinity_orchestrator.py",
+      "kind": "file",
+      "bytes": 4227
+    },
+    {
+      "name": "infinity_system",
+      "kind": "dir",
+      "entries": 2
+    },
+    {
+      "name": "infinity_watcher.ps1",
+      "kind": "file",
+      "bytes": 1870
+    },
+    {
+      "name": "install-thisgood.ps1",
+      "kind": "file",
+      "bytes": 5363
+    },
+    {
+      "name": "install_autostart.ps1",
+      "kind": "file",
+      "bytes": 5354
+    },
+    {
+      "name": "install_tools.py",
+      "kind": "file",
+      "bytes": 3170
+    },
+    {
+      "name": "install_watch",
+      "kind": "dir",
+      "entries": 5
+    },
+    {
+      "name": "install_watch_capture.py",
+      "kind": "file",
+      "bytes": 4389
+    },
+    {
+      "name": "iso_builder",
+      "kind": "dir",
+      "entries": 1
+    },
+    {
+      "name": "js-code-sandbox",
+      "kind": "dir",
+      "entries": 8
+    },
+    {
+      "name": "log_manager.py",
+      "kind": "file",
+      "bytes": 1459
+    },
+    {
+      "name": "logs",
+      "kind": "dir",
+      "entries": 103
+    },
+    {
+      "name": "manifests",
+      "kind": "dir",
+      "entries": 2
+    },
+    {
+      "name": "mep_logic_engine.py",
+      "kind": "file",
+      "bytes": 2793
+    },
+    {
+      "name": "mep_proto",
+      "kind": "dir",
+      "entries": 3
+    },
+    {
+      "name": "message_flow.py",
+      "kind": "file",
+      "bytes": 4705
+    },
+    {
+      "name": "metadata",
+      "kind": "dir",
+      "entries": 3
+    },
+    {
+      "name": "migration_logs",
+      "kind": "dir",
+      "entries": 0
+    },
+    {
+      "name": "migration_report.md",
+      "kind": "file",
+      "bytes": 1890
+    },
+    {
+      "name": "migration_state.db",
+      "kind": "file",
+      "bytes": 12288
+    },
+    {
+      "name": "mode_chat_bundle.zip",
+      "kind": "file",
+      "bytes": 29814
+    },
+    {
+      "name": "mode_chat_server.py",
+      "kind": "file",
+      "bytes": 41453
+    },
+    {
+      "name": "music_skills_seed.py",
+      "kind": "file",
+      "bytes": 13050
+    },
+    {
+      "name": "my_urls.ps1",
+      "kind": "file",
+      "bytes": 1554
+    },
+    {
+      "name": "new_data_log.txt",
+      "kind": "file",
+      "bytes": 159190
+    },
+    {
+      "name": "nexus_core.build",
+      "kind": "dir",
+      "entries": 24
+    },
+    {
+      "name": "nexus_core.dist",
+      "kind": "dir",
+      "entries": 0
+    },
+    {
+      "name": "nexus_core.py",
+      "kind": "file",
+      "bytes": 4101
+    },
+    {
+      "name": "ngrok_tunnel.py",
+      "kind": "file",
+      "bytes": 17141
+    },
+    {
+      "name": "node_modules",
+      "kind": "dir",
+      "entries": 4
+    },
+    {
+      "name": "notify.ps1",
+      "kind": "file",
+      "bytes": 8805
+    },
+    {
+      "name": "nuitka-crash-report.xml",
+      "kind": "file",
+      "bytes": 329168
+    },
+    {
+      "name": "pages",
+      "kind": "dir",
+      "entries": 146
+    },
+    {
+      "name": "plugins",
+      "kind": "dir",
+      "entries": 10
+    },
+    {
+      "name": "post_restart_sync.ps1",
+      "kind": "file",
+      "bytes": 3159
+    },
+    {
+      "name": "project_index.json",
+      "kind": "file",
+      "bytes": 1662694
+    },
+    {
+      "name": "ps_probe.ps1",
+      "kind": "file",
+      "bytes": 5349
+    },
+    {
+      "name": "ps_visual.cjs",
+      "kind": "file",
+      "bytes": 17198
+    },
+    {
+      "name": "pyc_loader.py",
+      "kind": "file",
+      "bytes": 9562
+    },
+    {
+      "name": "pyc_report.txt",
+      "kind": "file",
+      "bytes": 346310
+    },
+    {
+      "name": "reap_orphans.ps1",
+      "kind": "file",
+      "bytes": 3481
+    },
+    {
+      "name": "requirements.txt",
+      "kind": "file",
+      "bytes": 6097
+    },
+    {
+      "name": "restart_llama.ps1",
+      "kind": "file",
+      "bytes": 1707
+    },
+    {
+      "name": "resume_chat.ps1",
+      "kind": "file",
+      "bytes": 328
+    },
+    {
+      "name": "retired",
+      "kind": "dir",
+      "entries": 1
+    },
+    {
+      "name": "run_migration_bg.py",
+      "kind": "file",
+      "bytes": 826
+    },
+    {
+      "name": "run_our_chat.bat",
+      "kind": "file",
+      "bytes": 158
+    },
+    {
+      "name": "run_our_chat.ps1",
+      "kind": "file",
+      "bytes": 5632
+    },
+    {
+      "name": "run_sara.bat",
+      "kind": "file",
+      "bytes": 582
+    },
+    {
+      "name": "run_shell_command__call_870086.txt",
+      "kind": "file",
+      "bytes": 6265348
+    },
+    {
+      "name": "sara_autoboot.bat",
+      "kind": "file",
+      "bytes": 1682
+    },
+    {
+      "name": "sara_infinity.py",
+      "kind": "file",
+      "bytes": 3429
+    },
+    {
+      "name": "sara_infinity_bot.py",
+      "kind": "file",
+      "bytes": 7968
+    },
+    {
+      "name": "sara_launch.py",
+      "kind": "file",
+      "bytes": 1681
+    },
+    {
+      "name": "sara_learner.py",
+      "kind": "file",
+      "bytes": 10191
+    },
+    {
+      "name": "sara_learner_widget.py",
+      "kind": "file",
+      "bytes": 60472
+    },
+    {
+      "name": "sara_memory.json",
+      "kind": "file",
+      "bytes": 242
+    },
+    {
+      "name": "scripts",
+      "kind": "dir",
+      "entries": 0
+    },
+    {
+      "name": "sendbox",
+      "kind": "dir",
+      "entries": 1
+    },
+    {
+      "name": "sentry_monitor.py",
+      "kind": "file",
+      "bytes": 1716
+    },
+    {
+      "name": "server.log",
+      "kind": "file",
+      "bytes": 404
+    },
+    {
+      "name": "server_err.log",
+      "kind": "file",
+      "bytes": 0
+    },
+    {
+      "name": "server_out.log",
+      "kind": "file",
+      "bytes": 424
+    },
+    {
+      "name": "session-ses_f379.md",
+      "kind": "file",
+      "bytes": 587228
+    },
+    {
+      "name": "set_runonce.ps1",
+      "kind": "file",
+      "bytes": 1330
+    },
+    {
+      "name": "setup.py",
+      "kind": "file",
+      "bytes": 264
+    },
+    {
+      "name": "share_port80_to_ubuntu.sh",
+      "kind": "file",
+      "bytes": 6816
+    },
+    {
+      "name": "shot_pages.tmp.cjs",
+      "kind": "file",
+      "bytes": 3388
+    },
+    {
+      "name": "staging",
+      "kind": "dir",
+      "entries": 2
+    },
+    {
+      "name": "start_airflow.ps1",
+      "kind": "file",
+      "bytes": 4322
+    },
+    {
+      "name": "start_all.ps1",
+      "kind": "file",
+      "bytes": 12501
+    },
+    {
+      "name": "start_all.ps1.bak-20261016-winrm",
+      "kind": "file",
+      "bytes": 11913
+    },
+    {
+      "name": "start_auto.bat",
+      "kind": "file",
+      "bytes": 245
+    },
+    {
+      "name": "system_runner.py",
+      "kind": "file",
+      "bytes": 2318
+    },
+    {
+      "name": "test_write.txt",
+      "kind": "file",
+      "bytes": 4
+    },
+    {
+      "name": "tests",
+      "kind": "dir",
+      "entries": 0
+    },
+    {
+      "name": "this_project.egg-info",
+      "kind": "dir",
+      "entries": 5
+    },
+    {
+      "name": "thisgood",
+      "kind": "dir",
+      "entries": 3
+    },
+    {
+      "name": "timestamp.py",
+      "kind": "file",
+      "bytes": 109
+    },
+    {
+      "name": "timesteam",
+      "kind": "dir",
+      "entries": 2
+    },
+    {
+      "name": "tools",
+      "kind": "dir",
+      "entries": 17
+    },
+    {
+      "name": "tts_thai.py",
+      "kind": "file",
+      "bytes": 2053
+    },
+    {
+      "name": "tunnel",
+      "kind": "dir",
+      "entries": 10
+    },
+    {
+      "name": "unified-e2e-gateway.cjs",
+      "kind": "file",
+      "bytes": 54237
+    },
+    {
+      "name": "unified-e2e-gateway.cjs.bak-20261016-merged",
+      "kind": "file",
+      "bytes": 13109
+    },
+    {
+      "name": "unified-e2e-gateway.cjs.bak-repair-20261021-214657",
+      "kind": "file",
+      "bytes": 52462
+    },
+    {
+      "name": "unified-e2e-gateway.cjs.bak-stdin-20261021-194551",
+      "kind": "file",
+      "bytes": 52141
+    },
+    {
+      "name": "unified-gateway.cjs",
+      "kind": "file",
+      "bytes": 8482
+    },
+    {
+      "name": "unified-gateway.cjs.bak-20261016-merged",
+      "kind": "file",
+      "bytes": 8482
+    },
+    {
+      "name": "unified_system",
+      "kind": "dir",
+      "entries": 1
+    },
+    {
+      "name": "unlock-top.py",
+      "kind": "file",
+      "bytes": 2883
+    },
+    {
+      "name": "unlock-whatisthis.py",
+      "kind": "file",
+      "bytes": 3425
+    },
+    {
+      "name": "unlock-whatisthis.py.bak-20261014",
+      "kind": "file",
+      "bytes": 3474
+    },
+    {
+      "name": "update_all_code.py",
+      "kind": "file",
+      "bytes": 2923
+    },
+    {
+      "name": "uploads",
+      "kind": "dir",
+      "entries": 11
+    },
+    {
+      "name": "usb-tools-verify",
+      "kind": "dir",
+      "entries": 3
+    },
+    {
+      "name": "useTheme.ts",
+      "kind": "file",
+      "bytes": 4003
+    },
+    {
+      "name": "watch_services.ps1",
+      "kind": "file",
+      "bytes": 6295
+    },
+    {
+      "name": "whoiswho.json",
+      "kind": "file",
+      "bytes": 3073
+    },
+    {
+      "name": "windows_optimizer.ps1",
+      "kind": "file",
+      "bytes": 2678
+    },
+    {
+      "name": "wsl_restart.ps1",
+      "kind": "file",
+      "bytes": 1664
+    },
+    {
+      "name": "wsl_units",
+      "kind": "dir",
+      "entries": 39
+    }
+  ],
+  "credential_files_left_alone": [
+    {
+      "file": "ftp_credentials.json",
+      "what": "ftp login",
+      "present": true,
+      "opened": false
+    },
+    {
+      "file": "web_tokens.json",
+      "what": "portal web tokens",
+      "present": true,
+      "opened": false
+    },
+    {
+      "file": "oauth_config.json",
+      "what": "oauth client credentials",
+      "present": true,
+      "opened": false
+    },
+    {
+      "file": "ngrok_url.json",
+      "what": "tunnel address",
+      "present": true,
+      "opened": false
+    }
+  ],
+  "write_access": "denied everywhere, tested in the project, Downloads, Desktop, Documents and the profile root",
+  "read_at": "2026-10-22T14:38:02.869501+07:00"
+}

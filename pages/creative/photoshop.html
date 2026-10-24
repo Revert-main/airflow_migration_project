@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photoshop Alternative - Photopea</title>
+<!--
+  photoshop.html -- Photopea, for when the built-in studio is not enough.
+
+  Why this page exists at all: the goal of the creative system here is that
+  someone who cannot buy a commercial licence still has a real tool. Photopea
+  runs entirely in the browser, opens and saves PSD, and costs nothing. That is
+  a far bigger capability than anything reimplementing Photoshop from scratch
+  reaches in a reasonable time, so the honest arrangement is to link to the
+  good one and spend the engineering effort on the things that are genuinely
+  ours.
+
+  Tradeoff worth stating plainly: Photopea is a third-party site, so opening it
+  means the file being edited is loaded into a page this machine does not
+  control. For work that must not leave the machine, use the Paint Studio next
+  door instead -- it never touches the network at all.
+
+  The embed is opt-in rather than automatic. Third-party frames load trackers
+  and advertising infrastructure, and this portal has no reason to hand that
+  to every visitor of a page that is mostly a launcher.
+-->
+<link rel="stylesheet" href="/responsive.css">
+<style>
+  :root { --bg:#14161a; --panel:#1c1f25; --line:#31353f; --text:#e6e8ec; --dim:#8d93a1; --accent:#4a9eff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header { display:flex; align-items:center; gap:10px; padding:10px 14px;
+           background:var(--panel); border-bottom:1px solid var(--line); }
+  h1 { font-size:14px; margin:0; font-weight:600; }
+  main { padding:16px; max-width:1080px; margin:0 auto; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px;
+          padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:13px; margin:0 0 8px; }
+  .card p { color:var(--dim); margin:0 0 12px; }
+  a.btn { display:inline-block; background:var(--accent); color:#06121f; font-weight:600;
+          padding:8px 14px; border-radius:5px; text-decoration:none; margin-right:8px; }
+  a.btn.sec { background:var(--panel); color:var(--text); border:1px solid var(--line); font-weight:400; }
+  a.btn.sec:hover { border-color:var(--accent); }
+  #frame { width:100%; height:76vh; border:1px solid var(--line); border-radius:8px; display:none; background:#fff; }
+  table { width:100%; border-collapse:collapse; }
+  td, th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:500; width:170px; }
+  ul { color:var(--dim); margin:0; padding-left:18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Photoshop Alternative</h1>
+  <a class="btn sec" href="/creative/paint.html">&larr; Paint Studio</a>
+  <a class="btn sec" href="/tools.html">All tools</a>
+</header>
+
+<main>
+  <div class="card">
+    <h2>Photopea</h2>
+    <p>
+      A complete image editor that runs in the browser. Opens and saves PSD,
+      layers, masks, adjustment layers, smart filters. Free, no account, no
+      install. This is what to reach for when Paint Studio is not enough.
+    </p>
+    <a class="btn" href="https://www.photopea.com/" target="_blank" rel="noopener noreferrer">Open Photopea</a>
+    <a class="btn sec" href="#" id="embedBtn">Embed here instead</a>
+    <iframe id="frame" title="Photopea"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups"
+            referrerpolicy="no-referrer"></iframe>
+  </div>
+
+  <div class="card">
+    <h2>Before you embed it</h2>
+    <p>Embedding loads a third-party page, which loads its own trackers. Know the tradeoff before you click.</p>
+    <table>
+      <tr><th>Paint Studio</th><td>Runs entirely on this machine. No network, nothing uploaded. Handles layers, brush, shapes, text, undo, and export to PNG, JPEG, WebP or SVG.</td></tr>
+      <tr><th>Photopea</th><td>Far more capable, but the file you open is loaded into a page this machine does not control. Fine for everyday work, wrong for anything that must not leave the machine.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Other free options</h2>
+    <ul>
+      <li><strong>Krita</strong> - free, offline, strong for digital painting.</li>
+      <li><strong>GIMP</strong> - free, offline, the general-purpose default.</li>
+      <li><strong>Adobe Photoshop on the web</strong> - Adobe's own free tier, limited file size.</li>
+      <li><strong>Adobe Express</strong> - Adobe's free tier, aimed at layouts and social graphics.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>If you own a Creative Cloud licence</h2>
+    <p>
+      This machine already has Adobe Creative Cloud installed, with the licensing
+      services running. If there is an account signed in, install Photoshop
+      through it and it is licensed properly - no crack, nothing to patch.
+    </p>
+  </div>
+</main>
+
+<script>
+document.getElementById('embedBtn').onclick = function (e) {
+  e.preventDefault();
+  var f = document.getElementById('frame');
+  if (f.style.display === 'block') {
+    f.style.display = 'none';
+    f.src = '';
+    this.textContent = 'Embed here instead';
+    return;
+  }
+  f.src = 'https://www.photopea.com/';
+  f.style.display = 'block';
+  this.textContent = 'Remove embed';
+};
+</script>
+</body>
+</html>

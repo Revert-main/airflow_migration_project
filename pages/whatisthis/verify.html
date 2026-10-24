@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<!-- This page keeps its own palette and its own light theme; the
+     portal's global sara-theme.css is injected with !important and would
+     override both. The marker is how the injector knows to skip it. -->
+<script>window.WT_OWN_THEME = true;</script>
+</head>
+<body>
+<main>
+  <nav class="crumb">
+    <a href="index.html">whatisthis</a><span class="sep">&rsaquo;</span><a class="here" href="verify.html">verify</a>
+  <a href="/guide">guide</a><a href="/hub">hub</a></nav>
+
+  <h1 class="no-flash">Verify</h1>
+  <p class="sub">One pass over the four kinds of data on this box: the DAG files on the
+     Windows project, the live-state snapshots the other pages render, whether GCP is
+     authenticated here at all, and the knowledge base this assistant answers from.
+     Read-only throughout.</p>
+
+  <div class="note" id="verdict">loading</div>
+
+  <div id="fam"></div>
+
+  <div class="note" style="margin-top:22px">
+    A question mark is not a pass. A family that could not reach its data says so rather
+    than returning an empty list, and that is a different answer from clean. Warnings are
+    not failures &mdash; <code>--strict</code> is how you ask for the other opinion.
+    Exit code 1 means an error, 2 means nothing ran at all.
+  </div>
+
+  <div class="src" id="src"></div>
+</main>
+
+<script>
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pill = (t,k) => `<span class="pill ${k||'mute'}">${esc(t)}</span>`;
+
+// Four states, not two, and the same four the preview and the home page use.
+// `f.ok` is the exit-code bit, and it is False whenever any check failed, so
+// reading it as pass/fail here would call a family with one warning "fail" and
+// contradict what the preview says about the same run.
+function verdict(f){
+  const st = f.state || (f.ok === null ? 'not_run' : (f.ok ? 'pass' : 'fail'));
+  if (st === 'not_run') return pill('not run', 'info');
+  if (st === 'pass')     return pill('pass', 'pass');
+  if (st === 'partial')  return pill('warnings', 'warn');
+  return pill('fail &middot; ' + f.errors_failed, 'fail');
+}
+
+function mark(c){
+  if (c.ok === true)  return pill('ok', 'pass');
+  if (c.ok === false) return c.severity === 'warn' ? pill('warn', 'warn') : pill('fail', 'fail');
+  return pill('not checked', 'info');
+}
+
+function facts(f){
+  const out = [];
+  if (f.dag_ids_found)     out.push(f.dag_ids_found.length + ' dag_id');
+  if (f.helper_modules)    out.push(f.helper_modules.length + ' helper module(s)');
+  if (f.snapshots)         out.push(f.snapshots + ' snapshot(s)');
+  if (f.cited_references != null)
+    out.push(f.cited_references + ' citation(s), ' + f.cited_into_windows_project +
+             ' into the Windows project');
+  if (f.files)             out.push(f.files + ' notes, ' + kb(f.bytes));
+  if (f.project)           out.push('project ' + f.project);
+  return out.join(' &middot; ');
+}
+
+async function main(){
+  let r;
+  try{
+    r = await fetch('snap/verify.json?t='+Date.now(), {cache:'no-store'}).then(x=>x.json());
+  } catch(e){
+    const v = document.getElementById('verdict');
+    v.className = 'note fail';
+    v.textContent = 'snap/verify.json could not be read: '+e.message+
+      ' — run python3 ~/whatisthis/verify.py';
+    return;
+  }
+
+  const v = document.getElementById('verdict');
+  v.className = 'note ' + (r.errors ? 'fail' : 'pass');
+  v.innerHTML = pill(r.errors ? r.errors + ' error(s)' : 'no errors',
+                     r.errors ? 'fail' : 'pass') + ' &nbsp; ' +
+    r.warnings + ' warning(s) &middot; ' + (r.unverified_total || 0) +
+    ' check(s) not run &middot; ran ' + esc(r.run_at);
+
+  document.getElementById('fam').innerHTML = (r.families || []).map((f, i) => {
+    const rows = (f.checks || []).map(c =>
+      '<tr><td>' + mark(c) + '</td><td>' + esc(c.name) + '</td><td class="sm">' +
+      esc(c.detail) + '</td></tr>').join('');
+    return '<h2 class="sec no-flash">' + esc(f.name) + ' &nbsp;' + verdict(f) + '</h2>' +
+      '<p class="sub" style="margin-bottom:9px">' + esc(f.what) +
+      (f.seconds != null ? ' &middot; ' + f.seconds + 's' : '') +
+      (facts(f) ? ' &middot; ' + facts(f) : '') + '</p>' +
+      '<table><thead><tr><th style="width:96px">check</th><th style="width:230px">what</th>' +
+      '<th>detail</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }).join('');
+
+  document.getElementById('src').innerHTML =
+    '<b>source</b> <code>snap/verify.json</code> &middot; written by ' +
+    '<code>python3 ~/whatisthis/verify.py</code>, which writes it on every run and exits ' +
+    'non-zero on an error &middot; <code>--json</code> for machine readable, ' +
+    '<code>--strict</code> to fail on warnings too, or name a family: ' +
+    '<code>verify.py dags snap cloud kb</code><br>' +
+    'This page needs a server, because it fetches the file above. For a frozen copy ' +
+    'that opens by double-clicking, run <code>python3 ~/whatisthis/verify.py --preview</code>, ' +
+    'which writes <code>snap/verify-preview.html</code> &mdash; self-contained, own CSS, ' +
+    'and the same four states as this page.';
+}
+main();
+function kb(n){ return n==null?'—':n>=1e6?(n/1e6).toFixed(1)+' MB':n>=1e3?(n/1e3).toFixed(1)+' KB':n+' B'; }
+</script>
+</body>
+</html>

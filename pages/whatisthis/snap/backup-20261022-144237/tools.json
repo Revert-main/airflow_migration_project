@@ -1,0 +1,135 @@
+{
+  "servers": [
+    {
+      "name": "thiscode",
+      "enabled": true,
+      "target": "/home/mint/opencode-portable/thiscode/mcp.cjs",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "vm-files",
+      "enabled": true,
+      "target": "/home/mint/vm_mcp.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "box-state",
+      "enabled": true,
+      "target": "/home/mint/ops_mcp.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "dot-files",
+      "enabled": true,
+      "target": "/home/mint/whatisthis/dot_mcp.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "dag",
+      "enabled": true,
+      "target": "/home/mint/whatisthis/dag_mcp.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "airflow-api",
+      "enabled": true,
+      "target": "--mcp",
+      "target_exists": null,
+      "connected": null
+    },
+    {
+      "name": "memory",
+      "enabled": true,
+      "target": "/home/mint/whatisthis/memory_mcp.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "thisgood",
+      "enabled": true,
+      "target": "/home/mint/.local/share/thisgood/mcp_thisgood.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "win-code",
+      "enabled": true,
+      "target": "/home/mint/win_code_mcp.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "win-exec",
+      "enabled": true,
+      "target": "/home/mint/win_exec_mcp.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "win-files",
+      "enabled": true,
+      "target": "/home/mint/win_mcp.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "work-find",
+      "enabled": true,
+      "target": "/home/mint/workfind_mcp.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "peek",
+      "enabled": true,
+      "target": "/home/mint/peek_mcp.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "selfcheck",
+      "enabled": true,
+      "target": "/home/mint/selfcheck_mcp.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "notify",
+      "enabled": true,
+      "target": "/home/mint/whatisthis/notify_wrapper.py",
+      "target_exists": true,
+      "connected": null
+    },
+    {
+      "name": "skills-plugins",
+      "enabled": true,
+      "target": "/home/mint/whatisthis/skills_plugins_mcp.py",
+      "target_exists": true,
+      "connected": null
+    }
+  ],
+  "agents": [
+    "joy",
+    "songchang",
+    "tglocal",
+    "whatisthis"
+  ],
+  "problems": [],
+  "config": "/home/mint/.config/opencode/opencode.json",
+  "env": "/home/mint/opencode-portable/env.sh",
+  "builtin_agents_not_removable": [
+    "build",
+    "compaction",
+    "explore",
+    "general",
+    "plan",
+    "summary",
+    "title"
+  ],
+  "read_at": "2026-10-14T15:33:39.550549+07:00"
+}

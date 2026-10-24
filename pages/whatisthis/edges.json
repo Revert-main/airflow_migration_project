@@ -1,0 +1,232 @@
+{
+  "_about": [
+    "Edges a person declares, and the questions waiting on a person.",
+    "",
+    "Everything link.py finds on its own is read out of source text, which means",
+    "it can only see references that someone wrote down in a file. Two things it",
+    "cannot see, and this file exists for both:",
+    "",
+    "  1. an edge that is real but was never written anywhere - DAG A is meant to",
+    "     run before DAG B because of an operational reason, not a line of code.",
+    "     Add it under edges and it joins the graph next to the discovered ones.",
+    "  2. a machine name the code spells differently from the way you say it.",
+    "",
+    "An edge here is trusted above a discovered one and says so: certainty",
+    "'human' instead of 'declared' or 'inferred'. It is still checked - if either",
+    "endpoint is not a node the graph already knows, the edge is reported as a",
+    "broken reference instead of being drawn, because a hand-written edge with a",
+    "typo in it is the one place a wrong edge is most likely to enter.",
+    "",
+    "Shape of one edge:",
+    "  src, dst   the two node names, exactly as they appear in link --json edges",
+    "  kind       what the link is: runs-before, feeds, replaces, reads-from",
+    "  why        one sentence, and it has to say why the source cannot",
+    "",
+    "Blank edges are not an error. An empty list here with three open questions",
+    "below is the honest starting state.",
+    "A human edge that the machine already measures is refused as a conflict, not merged. An earlier version of this file listed verify.py reading the Windows host, which the bridge family already finds on its own; the two disagreed on the word for it, and the conflict check named the pair instead of storing both. Only edges a person knows and no scan can see belong here."
+  ],
+  "edges": [
+    {
+      "src": "collect.py",
+      "dst": "whatisthis/airflow_snapshot.json",
+      "kind": "reads-from",
+      "why": "This one is inferred from the page rather than from collect.py, and it is on this list because it is wrong in a way worth recording. index.html and airflow.html both fetch airflow_snapshot.json, but collect.py does not write it; nothing on this box writes it. The file arrives from somewhere else and no tool here produces it."
+    }
+  ],
+  "pending": [
+    {
+      "question": "Which edges are allowed to be inferred?",
+      "decided": "Inferred edges stay visible and stay counted separately, and nothing treats them as load-bearing. Today that is 1 of 69 edges. The rule is that a family whose edges are mostly inferred says so in its own check, rather than the graph quietly mixing the two.",
+      "closes_when": "a second inferred edge appears, and the check has fired at least once.",
+      "status": "answered"
+    },
+    {
+      "question": "Should a DAG-to-DAG edge exist at all?",
+      "decided": "No, not from a shared helper. Measured across the 29 DAG files: infinity_helper_runner.py, the quality gate, the summary writers and the rest all call infinity_helpers and infinity_summary, and none of them calls another DAG. A shared helper is a dependency on a module, not an ordering between two schedules, and drawing a line between two DAGs because they share a helper would be inventing an order nobody wrote down.",
+      "closes_when": "an ordering shows up somewhere real - a DAG that waits on another, a schedule that implies one, or a person writing it under edges above.",
+      "status": "answered"
+    },
+    {
+      "question": "Is airflow_snapshot.json one file or two?",
+      "decided": "Two copies of one file, and the served one is whatisthis/airflow_snapshot.json. serve.py publishes that path explicitly in its EXTRA map; the copy at ~/airflow_snapshot.json is served by nothing. Same 25274 bytes, same minute. Neither was deleted: the stray copy is outside what these tools own and removing a file nobody asked about is not this system's call.",
+      "closes_when": "someone confirms the stray copy can go, or it gets edited and the two start to differ - which is the moment the fork becomes a real bug rather than untidiness.",
+      "status": "answered"
+    },
+    {
+      "question": "Is the program's own database going to move off this box?",
+      "decided": "Not decided, and it cannot be from here. The shared store both machines can reach is Postgres inside WSL2 on the Windows host: port 5432 answered on neither address when measured, and the portal that would carry win_wsl refuses connections. So program-dags.db is a local SQLite file for now, with sql printing the identical schema and load script for the day it is reachable.",
+      "closes_when": "the portal answers again and 5432 opens.",
+      "status": "answered"
+    },
+    {
+      "question": "Where does airflow_snapshot.json come from?",
+      "status": "answered",
+      "decided": "It had no producer at all, and that is now measured rather than suspected. The orphan said source=.../infinity_memory/airflow_health/summaries and run_count=794; that directory holds 818 per-run .json files written continuously by the DAGs, and the distinctive keys (run_count, durations_available, recent_failures) matched nothing in the 245 .py files on the Windows project and nothing on this box but a reader. So it had been aggregated once by something that no longer exists, and never refreshed: at 06:21 it was 794 of 818 runs, and FAIL read 37 against a real 55. airflow_snap.py is that producer now, it runs first in the plan, and the two orphan copies are retired to whatisthis/orphaned-20261008/ rather than deleted.",
+      "closes_when": "n/a - answered."
+    },
+    {
+      "question": "Can this box answer at all? thiscode says 0 models.",
+      "status": "answered",
+      "decided": "It can, and the two answers were both true at once. Measured 2026-10-08: thiscode's only Thiscode source is an HTTP gateway on 127.0.0.1:4096 and that port is refused. Thiscode itself is a binary at /home/ubuntu/.opencode/bin/Thiscode (v1.18.35, 185 MB) running as a process - pid 5009 - and it is what is answering. A gateway on 4096 and the binary that does the work are not the same thing, so 'Thiscode=absent' is a true statement about a port and a misleading summary of the machine. wt.py models now measures both and says which was which; discovery itself is left alone because it is another program's contract and mcp.cjs was running when this was written.",
+      "closes_when": "n/a - answered."
+    },
+    {
+      "question": "Should thiscode treat the Thiscode binary as a source?",
+      "status": "open",
+      "decided": "",
+      "closes_when": "someone who owns thiscode/config.json decides whether a process and a binary count as a model source, or whether discovery should stay strictly HTTP."
+    }
+  ],
+  "steps": [
+    {
+      "name": "selftest",
+      "run": [
+        "/home/mint/.venvs/smb/bin/python",
+        "/home/mint/whatisthis/selftest.py"
+      ],
+      "needs": [],
+      "why": "Ten checks for defects that actually happened on this box. First in the cycle, because the point of a check is to stop the run before a known bug reaches a page, not to explain it afterwards.",
+      "timeout": 120,
+      "retries": 0
+    },
+    {
+      "name": "netscan",
+      "run": [
+        "/usr/bin/python3",
+        "/home/mint/whatisthis/netscan.py"
+      ],
+      "needs": [
+        "selftest"
+      ],
+      "why": "Every adapter with its driver, IPv4 and IPv6, subnet and gateway, and what changed since the last scan. First after selftest because it is the only tool that reads the kernel for addresses, and discover.py consumes its answer instead of measuring a second time.",
+      "timeout": 90,
+      "skip_if_unchanged": false
+    },
+    {
+      "name": "discover",
+      "run": [
+        "/home/mint/.venvs/smb/bin/python",
+        "/home/mint/whatisthis/discover.py"
+      ],
+      "why": "Find the peer, and read this machine's own addresses from netscan's snapshot rather than measuring them a second time. Runs after netscan for that reason.",
+      "timeout": 60,
+      "retries": 1,
+      "needs": [
+        "netscan"
+      ]
+    },
+    {
+      "name": "profsw",
+      "run": [
+        "/usr/bin/python3",
+        "/home/mint/whatisthis/profsw.py"
+      ],
+      "needs": [
+        "discover"
+      ],
+      "why": "Software, drivers and runtime for this box, written to the knowledge base. Generated rather than hand-edited, because a hand-written hardware note is wrong within a week and nobody can tell.",
+      "timeout": 90,
+      "skip_if_unchanged": false
+    },
+    {
+      "name": "airflow_snapshot",
+      "run": [
+        "/home/mint/.venvs/smb/bin/python",
+        "/home/mint/whatisthis/airflow_snap.py"
+      ],
+      "why": "the two pages that show Airflow have no other producer; this aggregates the 818 per-run summaries on the Windows host into snap/airflow_snapshot.json",
+      "produces": [
+        "/home/mint/whatisthis/snap/airflow_snapshot.json"
+      ],
+      "retry_when": [
+        "timed out",
+        "ECONNRESET",
+        "Connection refused"
+      ],
+      "fail_when": [
+        "no smbclient",
+        "no credential file"
+      ],
+      "retries": 2,
+      "retry_delay": 10,
+      "backoff": 2,
+      "timeout": 120,
+      "needs": [
+        "discover"
+      ]
+    },
+    {
+      "name": "collect",
+      "run": [
+        "/home/mint/.venvs/smb/bin/python",
+        "/home/mint/whatisthis/collect.py"
+      ],
+      "needs": [
+        "airflow_snapshot",
+        "netscan"
+      ],
+      "why": "measure the machine; collect.py publishes to the same directory",
+      "produces": [
+        "/home/mint/whatisthis/snap/machine.json",
+        "/home/mint/whatisthis/snap/tools.json",
+        "/home/mint/whatisthis/snap/reach.json",
+        "/home/mint/whatisthis/snap/windows.json",
+        "/home/mint/whatisthis/snap/knowledge.json"
+      ],
+      "retries": 1,
+      "retry_when": [
+        "timed out",
+        "ECONNRESET"
+      ]
+    },
+    {
+      "name": "link",
+      "run": [
+        "/home/mint/.venvs/smb/bin/python",
+        "/home/mint/whatisthis/link.py"
+      ],
+      "needs": [
+        "collect",
+        "netscan"
+      ],
+      "why": "the graph reads the snapshots collect just wrote, plus the DAG files over SMB",
+      "produces": [
+        "/home/mint/whatisthis/snap/link.json"
+      ],
+      "retries": 1,
+      "retry_when": [
+        "timed out",
+        "ECONNRESET"
+      ]
+    },
+    {
+      "name": "ingest",
+      "run": [
+        "/home/mint/.venvs/smb/bin/python",
+        "/home/mint/whatisthis/dagstore.py",
+        "ingest"
+      ],
+      "needs": [
+        "link"
+      ],
+      "why": "store what link found, so a later run can compare against this one",
+      "produces": [
+        "/home/mint/whatisthis/snap/program-dags.db"
+      ]
+    },
+    {
+      "name": "chains",
+      "run": [
+        "/home/mint/.venvs/smb/bin/python",
+        "/home/mint/whatisthis/chains.py",
+        "--svg"
+      ],
+      "needs": [
+        "link"
+      ],
+      "why": "Which file reaches which, where two claims disagree, where each chain ends, and the coupling ratchet. Runs after link because it reads link.json, and it is the last step so a graph problem does not block measuring the machine.",
+      "timeout": 120
+    }
+  ]
+}

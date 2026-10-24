@@ -21,4 +21,4 @@ foreach ($u in $urls) {
   }
 }
 
-# time: real 2026-10-07T10:36:26.179Z  |  warped 2026-10-07T10:36:26.695Z (+00:00:00.428)  |  5.0x  |  saved 0.428s  |  real 00:00:00.214  |  modelled 00:00:00.642  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.369Z  |  warped 2026-10-23T16:21:46.496Z (+00:00:00.931)  |  5.0x  |  saved 0.931s  |  real 00:00:00.466  |  modelled 00:00:01.397  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

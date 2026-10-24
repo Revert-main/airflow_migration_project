@@ -128,4 +128,4 @@ console.log('');
 console.log('  the launcher file is still called whatisthis-launcher.js and the page');
 console.log('  wt-assistant.html: the bot has a new name, its files keep theirs.');
 
-// time: real 2026-10-07T10:36:26.137Z  |  warped 2026-10-07T10:36:26.568Z (+00:00:00.342)  |  5.0x  |  saved 0.342s  |  real 00:00:00.172  |  modelled 00:00:00.514  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.254Z  |  warped 2026-10-23T16:21:46.150Z (+00:00:00.700)  |  5.0x  |  saved 0.700s  |  real 00:00:00.351  |  modelled 00:00:01.051  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

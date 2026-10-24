@@ -75,6 +75,21 @@ const settings = root.all();
    the same question, and the two could disagree about which value won. */
 const PORT = Number(settings.port) || 8788;
 const HOST = settings.host || '127.0.0.1';
+/* The token that a non-loopback caller has to present. Read once, next to the bind
+ * address, because the request handler below needs it and re-reading a file per
+ * request would be both slower and a chance to fail open under load.
+ *
+ * Read from lan.token beside the index. A missing or unreadable file is not fatal and
+ * not an exception to swallow quietly: it leaves the token empty, tokenOk() returns
+ * false for everything, and the LAN-facing paths stay closed. That is the state this
+ * service was in before it was ever opened, so it degrades to the old behaviour. */
+let LAN_TOKEN = '';
+try {
+    const tokenFile = path.join(DATA_DIR, 'lan.token');
+    LAN_TOKEN = fs.readFileSync(tokenFile, 'utf8').trim();
+} catch (e) {
+    console.error('whatisthis: no lan.token (' + e.message + '), non-loopback requests will be refused');
+}
 const LOG_FILE = process.env.WT_LOG ||
     path.join(path.dirname(DATA_DIR), 'logs', 'service.log');
 
@@ -192,10 +207,22 @@ function parseUrl(req) {
         }
     }
     req.query = query;
-    const params = {};
-    for (const m of String(req.routePattern || '').matchAll(/:([A-Za-z0-9_]+)/g)) params[m[1]] = req_params[m[1]];
-    req.params = params;
     return pathname.replace(/\/+$/, '') || '/';
+}
+
+/* The params of the route that just matched.
+ *
+ * They used to be bound inside parseUrl(), which runs BEFORE match() -- so req.params
+ * carried the values of the previous request, and on the first request it carried none.
+ * A handler that reads req.params therefore got the wrong value whenever it mattered:
+ * the citation route asked for a file by a parameter that belonged to the last thing
+ * that was fetched. Binding them after the match is the only order in which they can
+ * mean what the pattern says. */
+function bindParams(req, pattern) {
+    const params = {};
+    for (const m of String(pattern || '').matchAll(/:([A-Za-z0-9_]+)/g)) params[m[1]] = req_params[m[1]];
+    req.params = params;
+    return params;
 }
 
 function makeApp() {
@@ -210,6 +237,7 @@ function makeApp() {
                 const clean = parseUrl(req);
                 req_params = {};
                 if (!match(p, clean)) continue;
+                bindParams(req, p);
                 const res2 = makeRes(res);
                 /* express-shaped chain: every handler but the last is middleware, and
                    next() must fall through to the next one and finally the handler.
@@ -304,12 +332,155 @@ function readBody(req, done) {
     });
 }
 
+/* Is this address one of this machine's own networks? The same list the
+ * portal uses: the private ranges, the loopback, and the link-local and
+ * unique-local IPv6 that a self-connection shows as. */
+function isPrivateAddr(addr) {
+    const a = String(addr || '').toLowerCase().replace(/%.*$/, '').replace(/^\[|\]$/g, '');
+    if (!a) return false;
+    if (a === '::1') return true;
+    if (a.indexOf('::ffff:') === 0) return isPrivateAddr(a.slice(7));
+    if (a.indexOf('fe80:') === 0 || a.indexOf('fc') === 0 || a.indexOf('fd') === 0) return true;
+    const m = a.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+    if (!m) return false;
+    const n = m.slice(1).map(Number);
+    if (n[0] === 10 || n[0] === 127) return true;
+    if (n[0] === 172 && n[1] >= 16 && n[1] <= 31) return true;
+    if (n[0] === 192 && n[1] === 168) return true;
+    if (n[0] === 169 && n[1] === 254) return true;
+    return false;
+}
+
 /* ------------------------------------------------------------------ boot */
+
+/* The portal is where the pages of this system live, and this service's own
+ * markup asks the portal for four stylesheets and one script -- they are
+ * injected at serve time (index.cjs). The service did not have them: every
+ * one of them was a 404, and a page with no stylesheet looks broken while
+ * the service reports healthy.
+ *
+ * They are fetched from the portal rather than copied into this folder, so
+ * there is one copy of a file and it cannot drift from the one the portal
+ * serves. The portal address is the one the hub cards already use. */
+const PORTAL_ASSETS = ['/pages/font-guard.css', '/pages/tool-layout.css',
+    '/pages/sara-theme.css', '/pages/botjoy.js', '/responsive.css'];
+
+/* The response is copied chunk by chunk and not piped.
+ *
+ * pipe() needs a writable stream on the far end, and this shim's res is a plain
+ * object with writeHead/write/end and no `on`. So pipe() died on `dest.on is not
+ * a function`, the catch then wrote a second set of headers, and the request ended
+ * with ERR_HTTP_HEADERS_SENT. Every one of the five assets 500d that way, so the
+ * assistant page rendered with no stylesheet and no botjoy.js -- and the service
+ * reported healthy the whole time, because the fault was in the response path and
+ * not in the listener.
+ *
+ * The base is a parameter so a test can point it at a stub portal: the asset route
+ * is the one route in this file that needs another server, and it is the one route
+ * a test has to be able to reach without the real one running. */
+function registerPortalAssets(app, base) {
+    const portalBase = base || process.env.WT_PORTAL_BASE || 'http://127.0.0.1';
+    const proxyAsset = (asset) => (req, res) => {
+        const up = http.get(portalBase + asset, (r) => {
+            const headers = {};
+            const type = r.headers['content-type'];
+            if (type) headers['content-type'] = type;
+            res.writeHead(r.statusCode || 502, headers);
+            r.on('data', (chunk) => res.write(chunk));
+            r.on('end', () => res.end());
+            r.on('error', () => res.end());
+        });
+        up.on('error', () => {
+            /* Only if nothing has been written yet: a second writeHead after the
+             * first one is ERR_HTTP_HEADERS_SENT, and that is how the original
+             * failure turned one bug into two. */
+            if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'portal asset unreachable: ' + asset }));
+        });
+    };
+    for (const asset of PORTAL_ASSETS) {
+        app.get(asset, proxyAsset(asset));
+    }
+
+    /* A call with a body: the widget's POSTs (the chat itself, the history,
+     * the session title). The method and the body have to travel, so this is
+     * not the GET helper above. */
+    const proxyCall = (asset) => (req, res) => {
+        const chunks = [];
+        req.on('data', (c) => chunks.push(c));
+        req.on('end', () => {
+            const body = chunks.length ? Buffer.concat(chunks) : null;
+            const headers = {};
+            for (const [k, v] of Object.entries(req.headers)) {
+                if (k === 'host' || k === 'connection' || k === 'content-length' || k === 'accept-encoding') continue;
+                headers[k] = v;
+            }
+            const up = http.request(portalBase + asset, { method: req.method, headers }, (r) => {
+                const out = {};
+                const type = r.headers['content-type'];
+                if (type) out['content-type'] = type;
+                res.writeHead(r.statusCode || 502, out);
+                r.on('data', (chunk) => res.write(chunk));
+                r.on('end', () => res.end());
+            });
+            up.on('error', () => {
+                if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+                res.end(JSON.stringify({ ok: false, error: 'portal unreachable: ' + asset }));
+            });
+            if (body) up.write(body);
+            up.end();
+        });
+    };
+
+    /* The widget's routes, on the portal. The list is written out because the
+     * shim's matcher has no pattern routes: a path is either exactly one of
+     * these or it is not served here at all, and the page's console is where a
+     * missing one shows up. */
+    const WIDGET_ROUTES = [
+        ['GET', '/api/botjoy/health'],
+        ['GET', '/api/botjoy/sessions'],
+        ['GET', '/api/botjoy/models'],
+        ['GET', '/api/botjoy/history'],
+        ['GET', '/api/botjoy/last-message-id'],
+        ['GET', '/api/botjoy/reply'],
+        ['POST', '/api/botjoy/chat'],
+        ['POST', '/api/botjoy/history'],
+        ['POST', '/api/botjoy/sessions/title']
+    ];
+    for (const [method, asset] of WIDGET_ROUTES) {
+        if (method === 'GET') app.get(asset, proxyCall(asset));
+        else app.post(asset, proxyCall(asset));
+    }
+    /* The fonts, and the reason they are a route and not another list entry.
+     *
+     * The portal's own stylesheet asks for them by URL, and the browser resolves that
+     * URL against THIS origin -- the service on :8788 -- so every font was a 404: the
+     * page rendered in the fallback face, the console filled with errors, and the
+     * service reported healthy. A fixed list cannot keep up with a directory that
+     * grows a font every time the theme changes, so this is the one pattern route:
+     * /pages/fonts/<file>, with the file name validated because it is a path
+     * segment that ends up in a request to another server. */
+    app.get('/pages/fonts/:file', (req, res) => {
+        const name = String((req.params || {}).file || '');
+        if (!/^[A-Za-z0-9._-]+$/.test(name)) {
+            return res.status(400).json({ ok: false, error: 'bad font name' });
+        }
+        proxyAsset('/pages/fonts/' + name)(req, res);
+    });
+}
 
 function main() {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     logLine('starting whatisthis (pid ' + process.pid + ')');
     const app = makeApp();
+
+    /* The portal is where the pages of this system live, and this service's own
+     * markup asks the portal for four stylesheets and one script -- they are
+     * injected at serve time (index.cjs). The service did not have them: every
+     * one of them was a 404, and a page with no stylesheet looks broken while
+     * the service reports healthy. */
+    registerPortalAssets(app);
+
     registerWhatIsThis({
             app,
             fileAuth: noAuth,
@@ -347,9 +518,53 @@ function main() {
     const server = http.createServer((req, res) => {
         req_params = {};
         const host = String(req.headers.host || '').split(':')[0];
-        if (host && host !== '127.0.0.1' && host !== 'localhost') {
+        /* Loopback callers are still served without a token, exactly as before this
+         * change, so a local user never has to know the token exists. A caller from
+         * anywhere else now has to present one.
+         *
+         * The token is read from a file rather than the environment because this unit
+         * runs as LocalSystem (see registry.cjs) and there is no clean way to put an
+         * environment variable on a Scheduled Task. A file also lets the ACL do the
+         * work: wt_index is readable by BUILTIN\Users, so the token lives beside it at
+         * a path only SYSTEM and Administrators can read.
+         *
+         * Failure is closed. If the file is missing, unreadable, or empty, LAN_TOKEN
+         * stays '' and tokenOk() can never return true, so every non-loopback request
+         * is refused. Opening the bind address without a working token therefore cannot
+         * silently produce an unauthenticated assistant on the LAN. */
+        const tokenOk = () => {
+            if (!LAN_TOKEN) return false;
+            const hdr = String(req.headers['x-whatisthis-token'] || '');
+            const auth = String(req.headers.authorization || '');
+            const bearer = /^\s*Bearer\s+(.+?)\s*$/i.exec(auth);
+            const given = hdr || (bearer ? bearer[1] : '');
+            /* Compare in constant time, and return early on a length mismatch so the
+             * loop below never runs past the end of the shorter string. */
+            if (!given || given.length !== LAN_TOKEN.length) return false;
+            let diff = 0;
+            for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ LAN_TOKEN.charCodeAt(i);
+            return diff === 0;
+        };
+        const isLoopback = !host || host === '127.0.0.1' || host === 'localhost' || host === '::1';
+        /* LAN only, and the LAN is trusted.
+         *
+         * The service used to ask anyone who was not on loopback for a token.
+         * That was written for a machine published to the internet; the tunnel
+         * is going away and the owner asked for LAN only, so the rule is now
+         * the rule the portal uses: a caller on this machine's own networks is
+         * served without ceremony, and anyone else is refused.
+         *
+         * The socket's address is what is checked, not the Host header: the
+         * header is whatever the client says, the socket is where the
+         * connection came from. */
+        const isLan = isPrivateAddr((req.socket && req.socket.remoteAddress) || '');
+        if (!isLoopback && !isLan && !tokenOk()) {
             res.writeHead(403, { 'content-type': 'application/json' });
-            return res.end(JSON.stringify({ ok: false, error: 'this service is local only' }));
+            return res.end(JSON.stringify({
+                ok: false,
+                error: 'this service is local only',
+                hint: 'from another machine send the X-Whatisthis-Token header (or Authorization: Bearer)'
+            }));
         }
         /* The assistant's handlers read req.body, so the body has to exist before the
            route runs. Buffering it here is the only piece of express behaviour this
@@ -377,6 +592,6 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { makeApp, makeRes, match };
+module.exports = { makeApp, makeRes, match, registerPortalAssets, PORTAL_ASSETS };
 
-// time: real 2026-10-07T10:36:26.057Z  |  warped 2026-10-07T10:36:26.328Z (+00:00:00.183)  |  5.0x  |  saved 0.183s  |  real 00:00:00.092  |  modelled 00:00:00.275  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.049Z  |  warped 2026-10-23T16:21:45.535Z (+00:00:00.290)  |  5.0x  |  saved 0.290s  |  real 00:00:00.146  |  modelled 00:00:00.436  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

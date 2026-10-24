@@ -64,6 +64,17 @@ Copy-Item (Join-Path $Mod 'thiscode\lib\sessions.cjs') (Join-Path $tc 'lib\sessi
 # caught it the first time anyone ran it.
 Copy-Item (Join-Path $Mod 'thiscode\lib\time.cjs')    (Join-Path $tc 'lib\time.cjs')    -Force
 Copy-Item (Join-Path $Mod 'thiscode\lib\binary.cjs')  (Join-Path $tc 'lib\binary.cjs')  -Force
+# The same defect a second time, five files wider. server.cjs requires keys, amd_service,
+# tools_memory, stimming_display and opencode_config, and core.cjs requires keys; every one
+# of them is code, not a secret -- keys.cjs is the READER, and the values it reads live in
+# %LOCALAPPDATA%\whatisthis\thiscode\keys.json, which is never staged. Without these the ISO
+# install loads, reports a config path, and dies on MODULE_NOT_FOUND the first time a route
+# touches a key, an AMD tool, memory or the display.
+Copy-Item (Join-Path $Mod 'thiscode\lib\keys.cjs')            (Join-Path $tc 'lib\keys.cjs')            -Force
+Copy-Item (Join-Path $Mod 'thiscode\lib\amd_service.cjs')     (Join-Path $tc 'lib\amd_service.cjs')     -Force
+Copy-Item (Join-Path $Mod 'thiscode\lib\tools_memory.cjs')    (Join-Path $tc 'lib\tools_memory.cjs')    -Force
+Copy-Item (Join-Path $Mod 'thiscode\lib\stimming_display.cjs')(Join-Path $tc 'lib\stimming_display.cjs')-Force
+Copy-Item (Join-Path $Mod 'thiscode\lib\opencode_config.cjs')(Join-Path $tc 'lib\opencode_config.cjs')-Force
 Copy-Item (Join-Path $Project 'This-Project.txt') (Join-Path $app 'This-Project.txt') -Force
 Copy-Item (Join-Path $Mod 'launcher.js') (Join-Path $app 'whatisthis\launcher.js') -Force
 Copy-Item (Join-Path $Mod 'studio.js') (Join-Path $app 'whatisthis\studio.js') -Force
@@ -376,4 +387,4 @@ Say ''
 
 if (-not $KeepStage) { Remove-Item $Stage -Recurse -Force -ErrorAction SilentlyContinue }
 
-# time: real 2026-10-07T10:36:26.077Z  |  warped 2026-10-07T10:36:26.387Z (+00:00:00.222)  |  5.0x  |  saved 0.222s  |  real 00:00:00.112  |  modelled 00:00:00.334  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.114Z  |  warped 2026-10-23T16:21:45.730Z (+00:00:00.421)  |  5.0x  |  saved 0.421s  |  real 00:00:00.211  |  modelled 00:00:00.632  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

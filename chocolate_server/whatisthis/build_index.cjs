@@ -78,4 +78,4 @@ if (missing) {
 console.log('');
 console.log('  done -> ' + saved.dir);
 
-// time: real 2026-10-07T10:36:26.041Z  |  warped 2026-10-07T10:36:26.279Z (+00:00:00.150)  |  5.0x  |  saved 0.150s  |  real 00:00:00.076  |  modelled 00:00:00.226  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:44.995Z  |  warped 2026-10-23T16:21:45.373Z (+00:00:00.183)  |  5.0x  |  saved 0.183s  |  real 00:00:00.092  |  modelled 00:00:00.275  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

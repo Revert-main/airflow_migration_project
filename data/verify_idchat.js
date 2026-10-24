@@ -160,4 +160,4 @@ const t = encodeURIComponent(TOKEN);
   process.exit(fail === 0 ? 0 : 1);
 })();
 
-// time: real 2026-10-07T10:36:26.167Z  |  warped 2026-10-07T10:36:26.658Z (+00:00:00.402)  |  5.0x  |  saved 0.402s  |  real 00:00:00.202  |  modelled 00:00:00.604  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.333Z  |  warped 2026-10-23T16:21:46.387Z (+00:00:00.858)  |  5.0x  |  saved 0.858s  |  real 00:00:00.430  |  modelled 00:00:01.288  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,186 @@
+{
+  "written": 36,
+  "files": {
+    "versions.py": {
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0
+    },
+    "hosts.py": {
+      "ca": 13,
+      "ce": 0,
+      "I": 0.0
+    },
+    "winfiles.py": {
+      "ca": 4,
+      "ce": 2,
+      "I": 0.333
+    },
+    "discover.py": {
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0
+    },
+    "joyfix.py": {
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0
+    },
+    "chains.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "faders.py": {
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0
+    },
+    "airflow_snap.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "origins.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "link.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "airflowview.py": {
+      "ca": 4,
+      "ce": 2,
+      "I": 0.333
+    },
+    "workfind_mcp.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "sara_pages.py": {
+      "ca": 3,
+      "ce": 1,
+      "I": 0.25
+    },
+    "collect.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "wtpanel.py": {
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0
+    },
+    "toolsfix.py": {
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0
+    },
+    "common.py": {
+      "ca": 4,
+      "ce": 1,
+      "I": 0.2
+    },
+    "test_ytfix.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "wt.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "dagmap.py": {
+      "ca": 1,
+      "ce": 2,
+      "I": 0.667
+    },
+    "dagcmd.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "win_mcp.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "carfix.py": {
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0
+    },
+    "selftest.py": {
+      "ca": 0,
+      "ce": 4,
+      "I": 1.0
+    },
+    "airflow_local.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "ytfix.py": {
+      "ca": 3,
+      "ce": 0,
+      "I": 0.0
+    },
+    "win_exec_mcp.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "win_code_mcp.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "wincheck.py": {
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0
+    },
+    "verify.py": {
+      "ca": 0,
+      "ce": 2,
+      "I": 1.0
+    },
+    "localsync.py": {
+      "ca": 0,
+      "ce": 2,
+      "I": 1.0
+    },
+    "portal_proxy.py": {
+      "ca": 0,
+      "ce": 6,
+      "I": 1.0
+    },
+    "joybridge.py": {
+      "ca": 1,
+      "ce": 2,
+      "I": 0.667
+    },
+    "health.py": {
+      "ca": 0,
+      "ce": 1,
+      "I": 1.0
+    },
+    "oc_config.py": {
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0
+    },
+    "whatisthis_web.py": {
+      "ca": 0,
+      "ce": 9,
+      "I": 1.0
+    }
+  },
+  "note": "delete this and the next run becomes the baseline"
+}

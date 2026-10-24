@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Localhost Control Panel - Unified Service Manager</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#0a0a12; --panel:#11111a; --border:#1e1e2e; --text:#e8e8f0;
+  --muted:#8888a0; --accent:#39f0c8; --accent-dim:#2bd4b0;
+  --red:#ff4757; --red-dim:#e8414f; --yellow:#ffa502; --green:#2ed573;
+  --font:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;padding:20px}
+h1{font-size:1.8rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+h1::before{content:'🖥️';font-size:2rem}
+.subtitle{color:var(--muted);margin-bottom:24px;font-size:0.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:var(--accent-dim);box-shadow:0 4px 24px rgba(57,240,200,.08)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.service-name{font-weight:600;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.service-name .port{background:var(--border);color:var(--muted);padding:2px 8px;border-radius:4px;font-size:0.75rem;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
+.status-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:0.8rem;font-weight:600}
+.status-badge.running{background:rgba(46,213,115,.15);color:var(--green)}
+.status-badge.stopped{background:rgba(255,71,87,.15);color:var(--red)}
+.status-badge.unknown{background:rgba(255,165,2,.15);color:var(--yellow)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.service-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;font-size:0.8rem;color:var(--muted)}
+.service-meta span{background:var(--border);padding:2px 8px;border-radius:4px}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:100px;padding:10px 16px;border:none;border-radius:8px;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-start{background:rgba(46,213,115,.15);color:var(--green);border:1px solid var(--green)}
+.btn-start:hover:not(:disabled){background:var(--green);color:#0a0a12}
+.btn-stop{background:rgba(255,71,87,.15);color:var(--red);border:1px solid var(--red)}
+.btn-stop:hover:not(:disabled){background:var(--red);color:#fff}
+.btn-restart{background:rgba(255,165,2,.15);color:var(--yellow);border:1px solid var(--yellow)}
+.btn-restart:hover:not(:disabled){background:var(--yellow);color:#0a0a12}
+.btn-test{background:rgba(57,240,200,.15);color:var(--accent);border:1px solid var(--accent)}
+.btn-test:hover:not(:disabled){background:var(--accent);color:#0a0a12}
+.btn-small{padding:6px 10px;font-size:0.75rem;flex:none}
+.log-area{margin-top:12px;padding:10px;background:#05050a;border-radius:6px;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:0.7rem;max-height:120px;overflow-y:auto;color:var(--muted);display:none}
+.log-area.show{display:block}
+.log-line{margin:2px 0}
+.log-line.error{color:var(--red)}
+.log-line.success{color:var(--green)}
+.log-line.info{color:var(--accent)}
+.global-actions{margin-bottom:20px;display:flex;gap:12px;flex-wrap:wrap}
+.global-btn{padding:12px 24px;border:none;border-radius:8px;font-weight:600;font-size:0.9rem;cursor:pointer;transition:all .15s}
+.global-btn.primary{background:var(--accent);color:#0a0a12}
+.global-btn.primary:hover{background:var(--accent-dim)}
+.global-btn.danger{background:var(--red);color:#fff}
+.global-btn.danger:hover{background:var(--red-dim)}
+.global-btn.warning{background:var(--yellow);color:#0a0a12}
+.global-btn.warning:hover{background:#e69500}
+.summary{display:flex;gap:24px;margin-bottom:20px;flex-wrap:wrap}
+.summary-item{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:10px}
+.summary-item .count{font-size:1.5rem;font-weight:700}
+.summary-item .label{color:var(--muted);font-size:0.85rem}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 20px;box-shadow:0 8px 32px rgba(0,0,0,.4);transform:translateY(100px);opacity:0;transition:all .3s;z-index:1000;display:flex;align-items:center;gap:10px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-left:4px solid var(--green)}
+.toast.error{border-left:4px solid var(--red)}
+.toast.info{border-left:4px solid var(--accent)}
+.refresh-indicator{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:0.8rem}
+.refresh-indicator .spinner{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<h1>Localhost Control Panel</h1>
+<p class="subtitle">Unified management for all localhost services — start, stop, restart, and test with one click</p>
+
+<div class="summary" id="summary">
+  <div class="summary-item"><span class="count" id="count-running">0</span><span class="label">Running</span></div>
+  <div class="summary-item"><span class="count" id="count-stopped">0</span><span class="label">Stopped</span></div>
+  <div class="summary-item"><span class="count" id="count-total">0</span><span class="label">Total Services</span></div>
+</div>
+
+<div class="global-actions">
+  <button class="global-btn primary" onclick="startAll()">▶ Start All</button>
+  <button class="global-btn warning" onclick="restartAll()">⟳ Restart All</button>
+  <button class="global-btn danger" onclick="stopAll()">■ Stop All</button>
+  <button class="global-btn" onclick="refreshAll()">↻ Refresh Status</button>
+  <span class="refresh-indicator" id="refresh-indicator">Last updated: <span id="last-updated">—</span></span>
+</div>
+
+<div class="grid" id="services-grid"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SERVICES = [
+  {id:'chocolate',name:'Chocolate Portal',port:80,type:'http',start:'schtasks /Run /TN choco-restart',stop:'schtasks /End /TN choco-restart',health:'/tools/health',desc:'Main portal & API proxy'},
+  {id:'opencode-gw',name:'OpenCode Gateway',port:4096,type:'http',start:'',stop:'',health:'/global/health',desc:'OpenCode gateway (auto-managed)'},
+  {id:'whatisthis',name:'WhatIsThis Assistant',port:8788,type:'http',start:'',stop:'',health:'/assistant',desc:'Assistant + setup'},
+  {id:'mode-chat',name:'Mode-Chat Server',port:8022,type:'http',start:'',stop:'',health:'/api/status',desc:'Modes dev/test/prod'},
+  {id:'infinity-api',name:'Infinity API',port:5000,type:'http',start:'',stop:'',health:'/status',desc:'Mode-Chat API system'},
+  {id:'airflow',name:'Airflow API',port:8091,type:'http',start:'wsl -d Ubuntu-26.04 -e bash -lc "systemctl restart airflow-api-server airflow-scheduler airflow-triggerer airflow-celery-worker"',stop:'wsl -d Ubuntu-26.04 -e bash -lc "systemctl stop airflow-api-server airflow-scheduler airflow-triggerer airflow-celery-worker"',health:'/api/v2/monitor/health',desc:'Airflow (WSL)'},
+  {id:'amd-llm',name:'AMD LLM (llama.cpp)',port:8180,type:'http',start:'powershell -NoProfile -ExecutionPolicy Bypass -File "C:\\\\Users\\\\User\\\\airflow_migration_project\\\\chocolate_server\\\\whatisthis\\\\thiscode\\\\amd_llm_service.ps1" Start -ModelPath "D:\\\\thisgood\\\\models\\\\thisgood-v4-koa.gguf"',stop:'powershell -NoProfile -ExecutionPolicy Bypass -File "C:\\\\Users\\\\User\\\\airflow_migration_project\\\\chocolate_server\\\\whatisthis\\\\thiscode\\\\amd_llm_service.ps1" Stop',health:'/v1/models',desc:'AMD Radeon RX 7600 Vulkan'},
+  {id:'localsync',name:'LocalSync',port:8092,type:'http',start:'',stop:'',health:'/health',desc:'DAG deploy sync (no auth!)'},
+  {id:'mail-gw',name:'Mail Gateway',port:25,type:'tcp',start:'',stop:'',health:'',desc:'SMTP inbound (port 25)'},
+  {id:'ftp',name:'FTP Server',port:2121,type:'tcp',start:'',stop:'',health:'',desc:'FTP (disabled)'},
+  {id:'ngrok',name:'Ngrok Inspector',port:4040,type:'http',start:'',stop:'',health:'',desc:'Tunnel inspector'}
+];
+
+const grid=document.getElementById('services-grid');
+const toast=document.getElementById('toast');
+let checkInterval=null;
+
+function showToast(msg,type='info'){
+  toast.textContent=msg;
+  toast.className='toast show '+type;
+  setTimeout(()=>toast.classList.remove('show'),4000);
+}
+
+function updateSummary(cards){
+  const running=cards.filter(c=>c.dataset.state==='running').length;
+  const stopped=cards.filter(c=>c.dataset.state==='stopped').length;
+  document.getElementById('count-running').textContent=running;
+  document.getElementById('count-stopped').textContent=stopped;
+  document.getElementById('count-total').textContent=cards.length;
+  document.getElementById('last-updated').textContent=new Date().toLocaleTimeString('th-TH');
+}
+
+function setCardState(card,state,logMsg=null){
+  card.dataset.state=state;
+  const badge=card.querySelector('.status-badge');
+  badge.className='status-badge '+state;
+  badge.innerHTML='<span class="status-dot"></span>'+(state==='running'?'Running':state==='stopped'?'Stopped':'Unknown');
+  const startBtn=card.querySelector('.btn-start');
+  const stopBtn=card.querySelector('.btn-stop');
+  const restartBtn=card.querySelector('.btn-restart');
+  if(state==='running'){
+    startBtn.disabled=true;stopBtn.disabled=false;restartBtn.disabled=false;
+  }else if(state==='stopped'){
+    startBtn.disabled=false;stopBtn.disabled=true;restartBtn.disabled=true;
+  }else{
+    startBtn.disabled=false;stopBtn.disabled=false;restartBtn.disabled=false;
+  }
+  if(logMsg)addLog(card,logMsg);
+  updateSummary(document.querySelectorAll('.card'));
+}
+
+function addLog(card,msg,type='info'){
+  const log=card.querySelector('.log-area');
+  if(!log.classList.contains('show'))log.classList.add('show');
+  const line=document.createElement('div');
+  line.className='log-line '+(type||'info');
+  line.textContent='['+new Date().toLocaleTimeString('th-TH')+'] '+msg;
+  log.insertBefore(line,log.firstChild);
+  while(log.children.length>50)log.removeChild(log.lastChild);
+}
+
+async function checkService(svc){
+  if(svc.type==='http' && svc.health){
+    try{
+      const ctrl=new AbortController();
+      const t=setTimeout(()=>ctrl.abort(),3000);
+      const r=await fetch('http://127.0.0.1:'+svc.port+svc.health,{signal:ctrl.signal});
+      clearTimeout(t);
+      return r.ok;
+    }catch{return false;}
+  }
+  if(svc.type==='tcp'){
+    try{
+      const ctrl=new AbortController();
+      const t=setTimeout(()=>ctrl.abort(),2000);
+      await fetch('http://127.0.0.1:'+svc.port,{method:'HEAD',signal:ctrl.signal});
+      clearTimeout(t);
+      return true;
+    }catch{return false;}
+  }
+  return null;
+}
+
+async function refreshOne(svc){
+  const card=document.getElementById('card-'+svc.id);
+  if(!card)return;
+  const up=await checkService(svc);
+  if(up===null){setCardState(card,'unknown');return;}
+  setCardState(card,up?'running':'stopped');
+}
+
+async function refreshAll(){
+  const cards=document.querySelectorAll('.card');
+  showToast('Checking all services...','info');
+  await Promise.all(SERVICES.map(refreshOne));
+  showToast('All services checked','success');
+}
+
+function runCommand(cmd,svc,action){
+  if(!cmd){showToast('No command configured for '+action,'warning');return Promise.resolve(false);}
+  return fetch('/api/localhost/run',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({cmd,service:svc.id,action})
+  }).then(r=>r.json()).then(d=>{
+    if(d.ok){showToast(svc.name+' '+action+' triggered','success');return true;}
+    else{showToast(svc.name+' '+action+' failed: '+(d.error||'unknown'),'error');return false;}
+  }).catch(e=>{showToast('Request failed: '+e.message,'error');return false;});
+}
+
+async function startService(svc){
+  const card=document.getElementById('card-'+svc.id);
+  addLog(card,'Starting...','info');
+  const ok=await runCommand(svc.start,svc,'start');
+  if(ok)setTimeout(()=>refreshOne(svc),3000);
+  return ok;
+}
+
+async function stopService(svc){
+  const card=document.getElementById('card-'+svc.id);
+  addLog(card,'Stopping...','info');
+  const ok=await runCommand(svc.stop,svc,'stop');
+  if(ok)setTimeout(()=>refreshOne(svc),2000);
+  return ok;
+}
+
+async function restartService(svc){
+  const card=document.getElementById('card-'+svc.id);
+  addLog(card,'Restarting...','info');
+  if(svc.stop)await runCommand(svc.stop,svc,'stop');
+  await new Promise(r=>setTimeout(r,2000));
+  if(svc.start)await runCommand(svc.start,svc,'start');
+  setTimeout(()=>refreshOne(svc),4000);
+}
+
+async function testService(svc){
+  const card=document.getElementById('card-'+svc.id);
+  addLog(card,'Testing connection...','info');
+  const up=await checkService(svc);
+  if(up===null){addLog(card,'No health check configured','warning');return;}
+  if(up){addLog(card,'Health check PASSED','success');showToast(svc.name+' is healthy','success');}
+  else{addLog(card,'Health check FAILED','error');showToast(svc.name+' is not responding','error');}
+  setCardState(card,up?'running':'stopped');
+}
+
+async function startAll(){
+  showToast('Starting all services...','info');
+  for(const svc of SERVICES){
+    if(svc.start){
+      await runCommand(svc.start,svc,'start');
+      await new Promise(r=>setTimeout(r,1500));
+    }
+  }
+  setTimeout(refreshAll,5000);
+}
+
+async function stopAll(){
+  if(!confirm('Stop ALL services? This will stop the portal too.'))return;
+  showToast('Stopping all services...','info');
+  for(const svc of SERVICES){
+    if(svc.stop){
+      await runCommand(svc.stop,svc,'stop');
+      await new Promise(r=>setTimeout(r,1000));
+    }
+  }
+  setTimeout(refreshAll,3000);
+}
+
+async function restartAll(){
+  if(!confirm('Restart ALL services?'))return;
+  showToast('Restarting all services...','info');
+  for(const svc of SERVICES){
+    if(svc.stop)await runCommand(svc.stop,svc,'stop');
+    await new Promise(r=>setTimeout(r,1500));
+    if(svc.start)await runCommand(svc.start,svc,'start');
+    await new Promise(r=>setTimeout(r,2000));
+  }
+  setTimeout(refreshAll,6000);
+}
+
+function renderServices(){
+  grid.innerHTML='';
+  SERVICES.forEach(svc=>{
+    const card=document.createElement('div');
+    card.className='card';
+    card.id='card-'+svc.id;
+    card.dataset.state='unknown';
+    const hasControl=svc.start||svc.stop;
+    card.innerHTML=`
+      <div class="card-header">
+        <div class="service-name">
+          <span>${svc.name}</span>
+          <span class="port">${svc.port}</span>
+        </div>
+        <span class="status-badge unknown"><span class="status-dot"></span>Unknown</span>
+      </div>
+      <div class="service-meta">
+        <span>${svc.type.toUpperCase()}</span>
+        <span>${svc.desc}</span>
+      </div>
+      <div class="btn-group">
+        ${hasControl?'<button class="btn btn-start" onclick="startService(SERVICES.find(s=>s.id==\''+svc.id+'\'))">▶ Start</button>':''}
+        ${svc.stop?'<button class="btn btn-stop" onclick="stopService(SERVICES.find(s=>s.id==\''+svc.id+'\'))">■ Stop</button>':''}
+        ${svc.start&&svc.stop?'<button class="btn btn-restart" onclick="restartService(SERVICES.find(s=>s.id==\''+svc.id+'\'))">⟳ Restart</button>':''}
+        ${svc.health?'<button class="btn btn-test" onclick="testService(SERVICES.find(s=>s.id==\''+svc.id+'\'))">✓ Test</button>':''}
+      </div>
+      <div class="log-area"></div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+renderServices();
+refreshAll();
+checkInterval=setInterval(refreshAll,60000);
+window.addEventListener('beforeunload',()=>clearInterval(checkInterval));
+</script>
+<style>
+.pagenav{display:flex;gap:8px;margin:30px auto 14px;max-width:1180px;font-size:12.5px}
+.pagenav a{border:1px solid currentColor;border-radius:999px;padding:4px 13px;text-decoration:none;opacity:.65}
+.pagenav a:hover{opacity:1}
+</style>
+<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
+</body>
+</html>

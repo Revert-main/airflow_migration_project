@@ -163,3 +163,5 @@ function main() {
     console.log('  summary -> ' + OUT + '  ' + fs.statSync(OUT).size + ' b');
 }
 main();
+
+// time: real 2026-10-23T16:21:45.086Z  |  warped 2026-10-23T16:21:45.647Z (+00:00:00.366)  |  5.0x  |  saved 0.366s  |  real 00:00:00.183  |  modelled 00:00:00.549  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

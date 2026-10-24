@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<!-- This page keeps its own palette and its own light theme; the
+     portal's global sara-theme.css is injected with !important and would
+     override both. The marker is how the injector knows to skip it. -->
+<script>window.WT_OWN_THEME = true;</script>
+</head>
+<body>
+<main>
+  <nav class="crumb">
+    <a href="index.html">whatisthis</a><span class="sep">›</span><a class="here" href="knowledge.html">knowledge</a>
+  <a href="/guide">guide</a><a href="/hub">hub</a></nav>
+
+  <h1 class="no-flash">Knowledge</h1>
+  <p class="sub">Notes that earned their place, and a fix index you can search by the symptom
+     you are actually looking at.</p>
+
+  <h2 class="no-flash">Find a fix by symptom</h2>
+  <p class="sub" style="margin-bottom:10px">Type it the way you would say it out loud. The index is
+     built from what was observed, not from which file it happened in, because problems that look
+     unrelated usually have the same repair.</p>
+  <div style="margin-bottom:14px">
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="port has no listener"
+      style="width:100%;max-width:520px;background:#141720;border:1px solid #242832;border-radius:9px;
+             color:#e6e8ec;padding:10px 13px;font:15px inherit">
+    <span class="dim" id="hint" style="margin-left:10px;font-size:12.5px"></span>
+  </div>
+  <div id="results"></div>
+
+  <h2 class="sec no-flash">The rule for what gets kept</h2>
+  <div id="rule" class="note"></div>
+
+  <h2 class="sec no-flash">Notes on this machine</h2>
+  <table>
+    <thead><tr><th>note</th><th>size</th><th>changed</th></tr></thead>
+    <tbody id="notes"><tr><td colspan="3" class="dim">loading</td></tr></tbody>
+  </table>
+
+  <div class="src" id="src"></div>
+</main>
+
+<script>
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pill = (t,k) => `<span class="pill ${k||'mute'}">${esc(t)}</span>`;
+
+/* Same idea as knowledge/lookup_fix.py, in the browser: rare words count for more,
+   and words that carry no signal are dropped. Scoring by raw count put unrelated entries
+   above the right one, which is worse than showing nothing. */
+const STOP = new Set(('a an the is are was were be been it its this that these those and or but not no yes if then else '+
+'when while of to in on at by for with from as do does did done get got can could will would should may might must '+
+'i we you he she they them me my our your their what which who how why where look looks like seem seems one two three '+
+'andor').split(/\s+/));
+
+let ENTRIES = [], IDF = {};
+
+function buildIdf(){
+  const df = {};
+  ENTRIES.forEach(e=>{
+    new Set((e.symptom+' '+e.also_says.join(' ')).toLowerCase().match(/[\w.+-]+/g)||[])
+      .forEach(w=>df[w]=(df[w]||0)+1);
+  });
+  IDF = {};
+  for(const w in df) IDF[w] = 1 + Math.log(ENTRIES.length/df[w]);
+}
+function score(e, words){
+  const hay = (e.symptom+' '+e.also_says.join(' ')).toLowerCase();
+  const tail= (e.fix+' '+e.not_this+' '+e.failed_first).toLowerCase();
+  let n = 0;
+  for(const w of words){
+    if(w.includes(' ')){ if(hay.includes(w)) n += 10*(1+hay.includes(w)); continue; }
+    if(STOP.has(w)) continue;
+    const wt = IDF[w]||1;
+    if(new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(hay)) n += 3*wt;
+    else if(tail.includes(w)) n += 1*wt;
+  }
+  return n;
+}
+function search(q){
+  const words = q.toLowerCase().split(/[^\w.+-]+/).filter(w=>w.length>1);
+  if(!words.length){ document.getElementById('results').innerHTML=''; return; }
+  const hits = ENTRIES.map(e=>[score(e,words),e]).filter(t=>t[0]>0).sort((a,b)=>b[0]-a[0]);
+  document.getElementById('hint').textContent =
+    hits.length ? hits.length+' match'+(hits.length===1?'':'es') : 'nothing matches — try a word you would see on screen';
+  document.getElementById('results').innerHTML = hits.slice(0,5).map(([s,e])=>
+    `<div class="note"><div style="margin-bottom:4px">${pill('symptom','info')} <b>${esc(e.symptom)}</b></div>
+     <div style="margin-bottom:4px">${pill('not this','fail')} ${esc(e.not_this)}</div>
+     <div style="margin-bottom:4px">${pill('fix','pass')} ${esc(e.fix)}</div>
+     ${e.failed_first?`<div>${pill('tried first','warn')} ${esc(e.failed_first)}</div>`:''}</div>`).join('')
+    || '<div class="note warn">Nothing matches. The ledger only holds things that actually happened here, so an unmatched symptom is a new one rather than a wrong phrasing.</div>';
+}
+
+(async function(){
+  try{
+    const j = await fetch('knowledge/fix-index.json?t='+Date.now(), {cache:'no-store'}).then(r=>r.json());
+    ENTRIES = j.entries||[]; buildIdf();
+    document.getElementById('rule').innerHTML =
+      '<b>Keep it</b> when it was expensive to find, when forgetting it causes a repeat, when it is a decision and the '+
+      'reason matters more than the outcome, or when it changes the next action. '+
+      '<b>Do not keep it</b> when the source already answers it, when it is a live status, when it is a secret, or when it is '+
+      'only a record of a mistake with no rule attached. The test: if deleting it causes someone to repeat a mistake, keep it; '+
+      'if deleting it costs one <code>cat</code>, delete it.';
+  } catch(e){
+    document.getElementById('rule').className = 'note fail';
+    document.getElementById('rule').textContent = 'could not read the fix index: '+e.message;
+  }
+
+  try{
+    const n = await fetch('knowledge/notes.json?t='+Date.now(), {cache:'no-store'}).then(r=>r.json());
+    document.getElementById('notes').innerHTML = (n.notes||[]).map(x=>
+      `<tr><td><b>${esc(x.name)}</b></td><td class="n">${kb(x.bytes)}</td><td class="n dim">${esc(x.mtime)}</td></tr>`).join('');
+    document.getElementById('src').innerHTML =
+      '<b>store</b> <code>'+esc(n.root||'?')+'</code> &middot; <b>'+(n.count||0)+' notes</b> &middot; '+
+      (n.guard? 'secret guard: '+esc(n.guard) : 'no guard result recorded')+
+      ' &middot; notes are markdown; open them in a viewer, the page only indexes them';
+  } catch(e){
+    document.getElementById('src').textContent = 'notes.json could not be read: '+e.message;
+  }
+
+  const q = document.getElementById('q');
+  q.addEventListener('input', ()=>search(q.value));
+})();
+
+function kb(n){ return n==null?'—':n>=1e6?(n/1e6).toFixed(1)+' MB':n>=1e3?(n/1e3).toFixed(1)+' KB':n+' B'; }
+</script>
+</body>
+</html>

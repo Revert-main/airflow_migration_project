@@ -53,7 +53,7 @@
       gap: 8px;
     }
     .metric-value {
-      font-family:'JetBrains Mono', 'Consolas', 'Kanit', monospace;
+      font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
       font-size: 20px;
       font-weight: 700;
       color: #fff;
@@ -73,7 +73,7 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 1rem;
-      font-family:'JetBrains Mono', 'Consolas', 'Kanit', monospace;
+      font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
       font-size: 12px;
       height: 300px;
       overflow-y: auto;
@@ -182,6 +182,12 @@
     addLog('Connected to localhost:80 proxy.', 'info');
   </script>
   <script src="/sara-kit.js"></script>
+<style>
+.pagenav{display:flex;gap:8px;margin:30px auto 14px;max-width:1180px;font-size:12.5px}
+.pagenav a{border:1px solid currentColor;border-radius:999px;padding:4px 13px;text-decoration:none;opacity:.65}
+.pagenav a:hover{opacity:1}
+</style>
+<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
 </body>
 </html>
 

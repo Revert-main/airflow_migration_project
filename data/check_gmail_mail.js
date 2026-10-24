@@ -126,4 +126,4 @@ function hdr(acc, key) {
     process.exit(0);
 })().catch((e) => { console.log('ERR ' + (e.stack || e.message)); process.exit(1); });
 
-// time: real 2026-10-07T10:36:26.082Z  |  warped 2026-10-07T10:36:26.403Z (+00:00:00.233)  |  5.0x  |  saved 0.233s  |  real 00:00:00.117  |  modelled 00:00:00.350  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.129Z  |  warped 2026-10-23T16:21:45.776Z (+00:00:00.452)  |  5.0x  |  saved 0.452s  |  real 00:00:00.226  |  modelled 00:00:00.678  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

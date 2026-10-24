@@ -1,0 +1,15 @@
+{
+  "hostname": "mint-virtual-machine",
+  "os": "Linux Mint 22.3",
+  "kernel": "7.0.0-38-generic",
+  "uptime_s": 159,
+  "cpus": 16,
+  "load": "0.22 0.12 0.05",
+  "disk_root": "/dev/nvme0n1p2   63G   32G   28G  54% /",
+  "disk_free_bytes": 29506752512,
+  "mem_total_bytes": 6290169856,
+  "mem_avail_bytes": 4345958400,
+  "mem_avail_pct": 69.1,
+  "listening": [],
+  "read_at": "2026-10-14T15:33:39.549774+07:00"
+}

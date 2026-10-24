@@ -1,0 +1,442 @@
+{
+  "read_at": "2026-10-14T15:33:39.486804+07:00",
+  "source": "\\\\192.168.108.1\\users\\User\\airflow_migration_project\\infinity_memory\\airflow_health\\summaries",
+  "producer": "python3 ~/whatisthis/airflow_snap.py",
+  "run_count": 3726,
+  "totals": {
+    "PASS": 1845,
+    "WARN": 1648,
+    "FAIL": 233
+  },
+  "dags": [
+    {
+      "dag_id": "local_change_watch",
+      "runs": 2080,
+      "PASS": 813,
+      "WARN": 1077,
+      "FAIL": 190,
+      "first": "2026-10-05T21:13:25.813891",
+      "last": "2026-10-14T10:20:05.210384",
+      "last_overall": "FAIL",
+      "last_headline": "change log entries: 49, repair: None",
+      "last_rows": {
+        "service reachable": "PASS",
+        "status ok": "[FAIL]",
+        "changes recorded": "49",
+        "work waiting": "yes",
+        "repair applied": "-",
+        "dag conflicts": "PASS"
+      },
+      "minutes_since_last": 313
+    },
+    {
+      "dag_id": "health_check",
+      "runs": 594,
+      "PASS": 594,
+      "WARN": 0,
+      "FAIL": 0,
+      "first": "2026-10-11T04:22:58.979583",
+      "last": "2026-10-14T10:20:04.038165",
+      "minutes_since_last": 313
+    },
+    {
+      "dag_id": "windows_ubuntu_bridge",
+      "runs": 382,
+      "PASS": 190,
+      "WARN": 190,
+      "FAIL": 2,
+      "first": "2026-10-05T21:13:26.761618",
+      "last": "2026-10-14T10:03:07.216175",
+      "last_overall": "FAIL",
+      "last_headline": "deployed 6 file(s); 0 file(s) on the Windows side",
+      "last_rows": {
+        "repo files": "6",
+        "windows files": "0",
+        "identical": "0",
+        "waiting to push": "6",
+        "waiting to pull": "0",
+        "conflicts": "PASS",
+        "pushed this run": "infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py",
+        "import errors": "[FAIL]"
+      },
+      "minutes_since_last": 330
+    },
+    {
+      "dag_id": "local_sync_all",
+      "runs": 382,
+      "PASS": 162,
+      "WARN": 182,
+      "FAIL": 38,
+      "first": "2026-10-05T21:13:26.880503",
+      "last": "2026-10-14T10:00:15.386753",
+      "last_overall": "FAIL",
+      "last_headline": "localsync status on 2026-10-14T00:30:03Z",
+      "last_rows": {
+        "service reachable": "PASS",
+        "all locals serving fixes": "[FAIL] see status",
+        "marker parity": "PASS",
+        "repair needed": "yes",
+        "repairs applied": "0",
+        "dag files pushed": "0",
+        "dag conflicts": "PASS",
+        "verified after repair": "[FAIL]"
+      },
+      "minutes_since_last": 333
+    },
+    {
+      "dag_id": "infinity_wsl_health",
+      "runs": 236,
+      "PASS": 37,
+      "WARN": 199,
+      "FAIL": 0,
+      "first": "2026-09-30T18:37:39.137115",
+      "last": "2026-10-14T10:00:14.183785",
+      "minutes_since_last": 333
+    },
+    {
+      "dag_id": "airflow_migration_automation",
+      "runs": 17,
+      "PASS": 17,
+      "WARN": 0,
+      "FAIL": 0,
+      "first": "2026-09-30T18:37:37.876579",
+      "last": "2026-10-14T07:00:19.991712",
+      "minutes_since_last": 513
+    },
+    {
+      "dag_id": "infinity_pg_backup",
+      "runs": 17,
+      "PASS": 16,
+      "WARN": 0,
+      "FAIL": 1,
+      "first": "2026-09-30T18:37:41.501571",
+      "last": "2026-10-14T10:00:14.183400",
+      "last_overall": "FAIL",
+      "last_headline": "Verified dump of the live Airflow metadata database (PostgreSQL)",
+      "last_rows": {
+        "postgres reachable": "PASS",
+        "dump path": "airflow-pg-airflow-dag-20260930-20260930-181052.dump",
+        "dump size": "0.35 MB",
+        "TOC entries": "0",
+        "core tables in dump": "0/5 ",
+        "restorable": "[FAIL] no",
+        "report file": "/mnt/c/Users/User/airflow_migration_project/infinity_memory/airflow_health/pg_backup_latest.json"
+      },
+      "minutes_since_last": 333
+    },
+    {
+      "dag_id": "infinity_dagbag_live",
+      "runs": 15,
+      "PASS": 13,
+      "WARN": 0,
+      "FAIL": 2,
+      "first": "2026-09-30T18:37:39.145113",
+      "last": "2026-10-14T07:00:22.592119",
+      "last_overall": "FAIL",
+      "last_headline": "In-process DagBag parse of 0 file(s) in /mnt/c/Users/User/airflow_migration_project/dags",
+      "last_rows": {
+        "python files scanned": "0",
+        "DAGs loaded": "[FAIL] 0",
+        "import errors": "PASS",
+        "guarded DAGs checked": "3",
+        "guarded DAGs with 0 tasks": "PASS",
+        "report file": "/mnt/c/Users/User/airflow_migration_project/infinity_memory/airflow_health/dagbag_live.json"
+      },
+      "minutes_since_last": 513
+    },
+    {
+      "dag_id": "infinity_action_runner",
+      "runs": 3,
+      "PASS": 3,
+      "WARN": 0,
+      "FAIL": 0,
+      "first": "2026-10-07T14:59:14.149281",
+      "last": "2026-10-07T15:09:45.832032",
+      "minutes_since_last": 10103
+    }
+  ],
+  "recent_failures": [
+    {
+      "generated": "2026-10-13T02:35:11.073222",
+      "dag_id": "local_change_watch",
+      "overall": "FAIL",
+      "headline": "change log entries: 49, repair: None",
+      "notes": [
+        "localsync reports: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    },
+    {
+      "generated": "2026-10-13T19:00:11.039468",
+      "dag_id": "local_change_watch",
+      "overall": "FAIL",
+      "headline": "change log entries: 49, repair: None",
+      "notes": [
+        "localsync reports: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    },
+    {
+      "generated": "2026-10-14T05:54:32.355992",
+      "dag_id": "local_change_watch",
+      "overall": "FAIL",
+      "headline": "change log entries: 49, repair: None",
+      "notes": [
+        "localsync reports: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    },
+    {
+      "generated": "2026-10-14T05:54:44.423646",
+      "dag_id": "local_change_watch",
+      "overall": "FAIL",
+      "headline": "change log entries: 49, repair: None",
+      "notes": [
+        "localsync reports: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    },
+    {
+      "generated": "2026-10-14T05:55:10.347512",
+      "dag_id": "local_change_watch",
+      "overall": "FAIL",
+      "headline": "change log entries: 49, repair: None",
+      "notes": [
+        "localsync reports: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    },
+    {
+      "generated": "2026-10-14T07:15:51.787029",
+      "dag_id": "local_change_watch",
+      "overall": "FAIL",
+      "headline": "change log entries: 49, repair: None",
+      "notes": [
+        "localsync reports: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    },
+    {
+      "generated": "2026-10-14T07:20:11.241685",
+      "dag_id": "local_change_watch",
+      "overall": "FAIL",
+      "headline": "change log entries: 49, repair: None",
+      "notes": [
+        "localsync reports: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    },
+    {
+      "generated": "2026-10-14T07:25:10.850411",
+      "dag_id": "local_change_watch",
+      "overall": "FAIL",
+      "headline": "change log entries: 49, repair: None",
+      "notes": [
+        "localsync reports: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    },
+    {
+      "generated": "2026-10-14T07:30:12.425743",
+      "dag_id": "local_change_watch",
+      "overall": "FAIL",
+      "headline": "change log entries: 49, repair: None",
+      "notes": [
+        "localsync reports: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    },
+    {
+      "generated": "2026-10-14T07:35:12.128179",
+      "dag_id": "local_change_watch",
+      "overall": "FAIL",
+      "headline": "change log entries: 49, repair: None",
+      "notes": [
+        "localsync reports: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    },
+    {
+      "generated": "2026-10-14T07:36:22.293669",
+      "dag_id": "local_sync_all",
+      "overall": "FAIL",
+      "headline": "localsync status on 2026-10-14T00:30:03Z",
+      "notes": [
+        "found: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    },
+    {
+      "generated": "2026-10-14T07:40:10.964464",
+      "dag_id": "local_change_watch",
+      "overall": "FAIL",
+      "headline": "change log entries: 49, repair: None",
+      "notes": [
+        "localsync reports: locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP 502, windows_airflow=unreachable; dag files waiting to be pushed: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "cause": "locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+      "occurrences": 200,
+      "dags": [
+        "local_change_watch",
+        "local_sync_all"
+      ],
+      "first": "2026-10-08T05:00:13.335309",
+      "last": "2026-10-14T07:40:10.964464",
+      "minutes_since_last": 473,
+      "holding_up": [
+        "health_check_dag.py",
+        "infinity_summary.py",
+        "local_change_watch_dag.py",
+        "local_sync_all_dag.py",
+        "localsync_client.py",
+        "ubuntu_ps_schedule_dag.py",
+        "windows_ubuntu_bridge_dag.py"
+      ],
+      "share_pct": 85.8
+    },
+    {
+      "cause": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: windows_ubuntu_bridge_dag.py",
+      "occurrences": 11,
+      "dags": [
+        "local_change_watch"
+      ],
+      "first": "2026-10-10T14:43:03.872390",
+      "last": "2026-10-11T01:01:52.360552",
+      "minutes_since_last": 5191,
+      "holding_up": [],
+      "share_pct": 4.7
+    },
+    {
+      "cause": "locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, ubuntu_proxy_80=HTTP <n>, windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+      "occurrences": 6,
+      "dags": [
+        "local_change_watch",
+        "local_sync_all"
+      ],
+      "first": "2026-10-06T10:52:16.716889",
+      "last": "2026-10-07T21:49:43.930813",
+      "minutes_since_last": 9703,
+      "holding_up": [
+        "infinity_summary.py",
+        "local_change_watch_dag.py",
+        "local_sync_all_dag.py",
+        "localsync_client.py",
+        "ubuntu_ps_schedule_dag.py",
+        "windows_ubuntu_bridge_dag.py"
+      ],
+      "share_pct": 2.6
+    },
+    {
+      "cause": "locals not ok: windows_airflow=HTTP <n>",
+      "occurrences": 4,
+      "dags": [
+        "local_change_watch"
+      ],
+      "first": "2026-10-06T13:55:26.495779",
+      "last": "2026-10-11T01:40:11.410618",
+      "minutes_since_last": 5153,
+      "holding_up": [],
+      "share_pct": 1.7
+    },
+    {
+      "cause": "this parses with the same Airflow that schedules (<n>). The Toolkit's scan/dagbag buttons use E:\\airflow_venv on Windows, which is a different install.",
+      "occurrences": 2,
+      "dags": [
+        "infinity_dagbag_live"
+      ],
+      "first": "2026-10-05T07:27:21.836229",
+      "last": "2026-10-05T23:42:58.790161",
+      "minutes_since_last": 12470,
+      "holding_up": [],
+      "share_pct": 0.9
+    },
+    {
+      "cause": "import check produced no result -- see the task log of import_errors",
+      "occurrences": 2,
+      "dags": [
+        "windows_ubuntu_bridge"
+      ],
+      "first": "2026-10-06T17:09:55.173097",
+      "last": "2026-10-06T19:11:31.084811",
+      "minutes_since_last": 11302,
+      "holding_up": [],
+      "share_pct": 0.9
+    },
+    {
+      "cause": "locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: windows_ubuntu_bridge_dag.py || resolve on the Ubuntu box with python3 localsync.py dagdeploy --push|--pull <file>",
+      "occurrences": 2,
+      "dags": [
+        "local_sync_all"
+      ],
+      "first": "2026-10-10T13:02:04.423715",
+      "last": "2026-10-10T14:36:13.975806",
+      "minutes_since_last": 5817,
+      "holding_up": [],
+      "share_pct": 0.9
+    },
+    {
+      "cause": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: local_change_watch_dag.py, wi",
+      "occurrences": 2,
+      "dags": [
+        "local_change_watch"
+      ],
+      "first": "2026-10-10T21:19:27.427680",
+      "last": "2026-10-11T01:12:08.166785",
+      "minutes_since_last": 5181,
+      "holding_up": [],
+      "share_pct": 0.9
+    },
+    {
+      "cause": "kept <n> dump(s), pruned <n> || restore with: pg_restore -h /tmp -p <n> -U airflow -d <scratch_db> -Fc '/home/this-project/pgbackup/airflow-pg-airflow-dag-<n>-<n>-<n>.dump'",
+      "occurrences": 1,
+      "dags": [
+        "infinity_pg_backup"
+      ],
+      "first": "2026-10-05T23:30:45.268194",
+      "last": "2026-10-05T23:30:45.268194",
+      "minutes_since_last": 12482,
+      "holding_up": [],
+      "share_pct": 0.4
+    },
+    {
+      "cause": "locals not ok: windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+      "occurrences": 1,
+      "dags": [
+        "local_change_watch"
+      ],
+      "first": "2026-10-06T21:04:00.214269",
+      "last": "2026-10-06T21:04:00.214269",
+      "minutes_since_last": 11189,
+      "holding_up": [
+        "infinity_summary.py",
+        "local_change_watch_dag.py",
+        "local_sync_all_dag.py",
+        "localsync_client.py",
+        "ubuntu_ps_schedule_dag.py",
+        "windows_ubuntu_bridge_dag.py"
+      ],
+      "share_pct": 0.4
+    },
+    {
+      "cause": "dag conflicts need a human: windows_ubuntu_bridge_dag.py || resolve on the Ubuntu box with python3 localsync.py dagdeploy --push|--pull <file>",
+      "occurrences": 1,
+      "dags": [
+        "local_sync_all"
+      ],
+      "first": "2026-10-11T01:22:01.987940",
+      "last": "2026-10-11T01:22:01.987940",
+      "minutes_since_last": 5171,
+      "holding_up": [],
+      "share_pct": 0.4
+    },
+    {
+      "cause": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: windows_airflow=HTTP <n>; dag files waiting to be pulled: ubuntu_ps_schedule_dag.py",
+      "occurrences": 1,
+      "dags": [
+        "local_change_watch"
+      ],
+      "first": "2026-10-11T11:45:49.598490",
+      "last": "2026-10-11T11:45:49.598490",
+      "minutes_since_last": 4547,
+      "holding_up": [],
+      "share_pct": 0.4
+    }
+  ],
+  "finding_summary": "233 failure(s) across 12 distinct cause(s). The count is not the result; the cause list is.",
+  "durations_available": false,
+  "why_no_durations": "A DAG run's own duration lives in Airflow's metadata database (postgres on a unix socket inside WSL) and in the Airflow REST API. Neither is reachable from this box: port 5432 answered on neither address when measured, and the portal that would carry the exec channel refuses connections. So every number here is a count and a time, never an elapsed time.",
+  "skip_note": "latest.json is excluded because it is a copy of the newest timestamped file; counting it would double-count one run"
+}

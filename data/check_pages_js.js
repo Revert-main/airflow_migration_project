@@ -18,4 +18,4 @@ for (const file of targets) {
 console.log(fail === 0 ? 'PAGES_JS_OK' : 'PAGES_JS_FAIL fail=' + fail);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-10-07T10:36:26.085Z  |  warped 2026-10-07T10:36:26.412Z (+00:00:00.239)  |  5.0x  |  saved 0.239s  |  real 00:00:00.120  |  modelled 00:00:00.359  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.137Z  |  warped 2026-10-23T16:21:45.799Z (+00:00:00.466)  |  5.0x  |  saved 0.466s  |  real 00:00:00.234  |  modelled 00:00:00.700  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LAN API token</title><script src="theme.js"></script>
+<link rel="stylesheet" href="style.css"><!-- This page keeps its own palette and its own light theme; the portal's global sara-theme.css is injected with !important and would override both. The marker is how the injector knows to skip it. --><script>window.WT_OWN_THEME = true;</script></head>
+<body>
+<nav class="crumb"><a class="here" href="index.html">whatisthis</a><a href="/guide">guide</a><a href="/hub">hub</a></nav>
+  <h1 class="no-flash">LAN API token</h1>
+<p class="sub">One token for the LAN-facing API. Generate it, copy it once, and put it
+where the client needs it. On this host that means a portal web token, sent as
+<code>x-web-token</code> or <code>?token=</code>: the value is fetched only when you
+press the button, shown once, and never written into the page or a log &mdash; only its
+fingerprint stays on screen.</p>
+
+<div class="card">
+  <button id="gen">Generate a new token</button>
+  <p class="hint">This mints into the portal's own store
+  (<code>E:\sara_memory\web_tokens.json</code>) through <code>POST /token/new</code>,
+  which is LAN-only &mdash; from off-LAN the portal refuses with its own message. It
+  <b>adds</b> a token: older ones keep working, and removing one is a separate
+  <code>POST /token/revoke</code>. The value appears below only when you press the
+  button.</p>
+  <p class="hint" id="access">reading access&hellip;</p>
+  <div id="out" hidden>
+    <label for="val">Copy this now &mdash; it is shown once</label>
+    <div class="row"><input id="val" readonly><button id="copy">Copy</button></div>
+    <p class="hint" id="where"></p>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="no-flash">What exists now</h2>
+  <p class="sub" id="src">reading&hellip;</p>
+  <table id="files"><thead><tr><th>file</th><th>what it is</th><th>present</th>
+  <th>read by this report</th></tr></thead>
+  <tbody><tr><td colspan="4">reading&hellip;</td></tr></tbody></table>
+</div>
+
+<div class="card">
+  <h2 class="no-flash">Where the tokens are</h2>
+  <p class="sub">Paths and purposes, checked when this page was written. The measured
+  state is the table above &mdash; this list is not re-measured on every load, and a
+  path that pretends to be a live reading is the failure this folder keeps
+  reporting on.</p>
+  <table><tbody>
+    <tr><td><code>E:\sara_memory\web_tokens.json</code></td>
+        <td>the portal's live store on <b>this</b> host &mdash; what this page mints into</td></tr>
+    <tr><td><code>E:\airflow_migration_project\infinity_memory\web_tokens.json</code></td>
+        <td>the pre-migration copy the portal migrated away from</td></tr>
+    <tr><td><code>C:\ProgramData\whatisthis\wt_index\lan.token</code></td>
+        <td>whatisthis on :8788 &mdash; the token this box's own status check sends</td></tr>
+    <tr><td><code>~/.config/whatisthis/{lan,web,exec}.token</code> on the VM</td>
+        <td>the Ubuntu box's own API (:8099), its exec gate and SMB credentials &mdash;
+        read on that box, not here</td></tr>
+  </tbody></table>
+  <p class="hint">Minting is refused from off-LAN, and nothing on this page can read a
+  stored value back out: the report records that these files exist and deliberately
+  never opens them.</p>
+</div>
+
+<p class="foot"><a href="index.html">&larr; all pages</a></p>
+<script>
+const $ = (id) => document.getElementById(id);
+
+// /api/lan-token belonged to the VM's own front door and answers 404 here, so
+// this page reads what the folder actually carries: the collector's list of
+// credential files -- presence measured over SMB, contents deliberately never
+// opened (collect.py CREDENTIAL_FILES, "opened": false on every row). A
+// fingerprint cannot be shown for a file the report refuses to read, and that
+// refusal is the point, so the last column says so instead of inventing one.
+async function load() {
+  const tb = $("files").querySelector("tbody");
+  try {
+    const r = await fetch("snap/windows.json", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const w = await r.json();
+    const rows = (w.credential_files_left_alone || []).filter(x => !x.error);
+    if (!rows.length) throw new Error("no credential_files_left_alone in snap/windows.json");
+    tb.innerHTML = "";
+    for (const f of rows) {
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        "<td><code>…\\infinity_memory\\" + f.file + "</code></td>" +
+        "<td>" + f.what + "</td>" +
+        "<td>" + (f.present ? "yes" : '<span class="bad">no</span>') + "</td>" +
+        '<td><span class="dim">never opened (by design)</span></td>';
+      tb.appendChild(tr);
+    }
+    $("src").textContent = "read from snap/windows.json · collector saw it at " +
+      (w.read_at || "an unstamped time");
+  } catch (e) {
+    tb.innerHTML = '<tr><td colspan="4" class="bad">not read &mdash; ' + e + "</td></tr>";
+    $("src").textContent = "not read — " + e;
+  }
+  // Live: how the portal itself judges access, from its own route.
+  try {
+    const a = await fetch("/api/access-info", { cache: "no-store" });
+    const j = await a.json();
+    $("access").textContent = "This portal right now: " +
+      (j.lan ? "LAN callers are free" : "LAN callers need a token") +
+      " · mode " + j.mode + " · public token " + (j.public_token || "none") +
+      " · seen from " + j.ip;
+  } catch (e) { $("access").textContent = "access-info not answered: " + e; }
+}
+$("gen").addEventListener("click", async () => {
+  const btn = $("gen");
+  btn.disabled = true;
+  btn.textContent = "generating...";
+  try {
+    // The portal's own mint route, called the way pages/create-token.html calls
+    // it (express.json parses the body; the route gates itself server-side).
+    const r = await fetch("/token/new", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "lanapi" })
+    });
+    const d = await r.json();
+    $("out").hidden = false;
+    if (!r.ok || !d.token) {
+      $("where").textContent = "refused: " + (d.error || ("HTTP " + r.status));
+    } else {
+      $("val").value = d.token;
+      // server.cjs tokenView's own hint rule: 12 leading + 4 trailing characters
+      // -- enough to tell two tokens apart, not enough to use one.
+      const fp = d.token.slice(0, 12) + "..." + d.token.slice(-4);
+      $("where").textContent = "stored as " + d.name + " in " + d.store +
+        " · created " + d.created + " · fingerprint " + fp +
+        " · send as x-web-token or ?token=";
+      $("copy").textContent = "Copy";
+    }
+    await load();
+  } catch (e) {
+    $("out").hidden = false;
+    $("where").textContent = "could not reach the portal: " + e;
+  }
+  btn.disabled = false;
+  btn.textContent = "Generate a new token";
+});
+$("copy").addEventListener("click", () => {
+  $("val").select();
+  navigator.clipboard.writeText($("val").value).then(
+    () => { $("copy").textContent = "copied"; setTimeout(() => $("copy").textContent = "Copy", 1500); },
+    () => { $("copy").textContent = "press Ctrl+C"; });
+});
+load();
+</script>
+</body></html>

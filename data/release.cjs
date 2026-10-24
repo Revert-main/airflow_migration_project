@@ -18,6 +18,20 @@ const MOD = path.join(__dirname, '..', 'chocolate_server', 'whatisthis');
 const steps = [
     ['stamp the source files', process.execPath,
         [path.join(__dirname, 'stamp_session.cjs'), NOTE]],
+    /* What the tree looked like when the gate started. Taken AFTER the stamp, because
+     * the stamp is the gate's own writing and the comparison is about OTHER writers.
+     * Two agents in one tree is the normal condition on this box: the first gate run
+     * here that went red for no visible reason had seven steps die on a require
+     * error, and the reason was that the file being required was being written while
+     * the gate required it. */
+    /* Wait for the tree to stop moving before the snapshot. The last step of this
+     * gate reports that somebody wrote while it was testing; the cure for that is
+     * a quiet window, and a run that starts mid-write measures a tree that is not
+     * the one it is about to test. */
+    ['wait for the tree to settle', process.execPath,
+        [path.join(__dirname, 'tree_quiet_test.cjs'), 'settle', '15000', '120000']],
+    ['record the tree', process.execPath,
+        [path.join(__dirname, 'tree_quiet_test.cjs'), 'record']],
     ['build the ISO', 'pwsh',
         ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
             path.join(__dirname, 'build_iso.ps1'), '-Out', OUT]],
@@ -110,6 +124,28 @@ const steps = [
      * walk cannot see it. */
     ['check the named model sets', process.execPath,
         [path.join(__dirname, 'model_sets_test.cjs')]],
+    /* The panel and the answer path have to agree about a name. The stored
+     * preference is an alias or a set name as often as it is a model id, and the
+     * report compared it raw against a list of model ids -- which an alias never
+     * is. So a preference that was working was reported as neither honoured nor
+     * stale, and the report named a different model than the one the assistant
+     * actually asked. Resolution has to happen before the comparison. */
+    ['check the preference report', process.execPath,
+        [path.join(__dirname, 'preference_alias_test.cjs')]],
+    /* A name a file uses but never declares. node --check is happy about that --
+       it asks whether the syntax is valid, not whether the code runs -- so the only
+       way to see it is to read the scope. This caught the merge of two agents'
+       edits to terminal.cjs, which left `registry.resolveModelName(asked)` on top
+       of a `const model = ...`: the file parsed, the gate was green, and the route
+       died at runtime on a line that read as if it were fine. The scope it reads
+       is the page's: the scripts under pages/ share one global scope with the
+       inline scripts of the HTML that loads them. It skips itself when no parser
+       is on the machine, because a guard that turns the gate red because a tool
+       moved teaches people to ignore it. */
+    ['check that every name is a name the file has', process.execPath,
+        [path.join(__dirname, 'undefined_identifiers_test.cjs'),
+            path.join(__dirname, '..', 'chocolate_server'),
+            path.join(__dirname, '..', 'pages')]],
     /* thiscode. Half of these assertions exist because the code was wrong on first run: a
      * config path counted ".." one level short and pointed at a file that does not exist,
      * and an empty default then made discovery report zero models — indistinguishable from
@@ -118,29 +154,65 @@ const steps = [
     ['check thiscode', process.execPath,
         [path.join(__dirname, 'thiscode_test.cjs')]],
     ['check the stamps', process.execPath,
-        [path.join(__dirname, 'stamp_scope.cjs')]]
+        [path.join(__dirname, 'stamp_scope.cjs')]],
+    /* The last step, and the one that explains the others. A file that changed while
+     * the gate was running is named here. That is not a failing build: it is
+     * somebody writing while the gate was testing, and the red steps above it are
+     * the consequence. Without this step the same thing reads as "the code is
+     * broken", and the fix people reach for is to change the code. */
+    ['check the tree did not move', process.execPath,
+        [path.join(__dirname, 'tree_quiet_test.cjs'), 'check']]
 ];
 
 let failed = 0;
+let treeMoved = false;
 
-for (const [what, cmd, args] of steps) {
-    console.log('\n=== ' + what + ' ===');
-    const t0 = Date.now();
-    try {
-        const r = execFileSync(cmd, args, { encoding: 'utf8', timeout: 600000, stdio: 'pipe' });
-        const lines = r.split(/\r?\n/).filter(l =>
-            /passed|failed|stamped|bootable|PASS|FAIL/.test(l) && !/^\s*$/.test(l));
-        for (const l of lines.slice(-6)) console.log('  ' + l.trim().slice(0, 110));
-        if (/FAIL|failed/.test(r) && !/0 failed/.test(r)) failed++;
-    } catch (e) {
-        failed++;
-        console.log('  the step exited non-zero');
-        const out = (e.stdout || '') + (e.stderr || '');
-        for (const l of out.split(/\r?\n/).filter(l => l.trim()).slice(-10)) {
-            console.log('  ' + l.trim().slice(0, 110));
+/* One pass over the steps. The tree-moved step is reported separately, because
+ * it is the one failure the gate can answer by running again: the steps above
+ * it were run against a tree that was being written, which the gate's own note
+ * calls the consequence of the collision rather than a fault of the code. */
+function runSteps() {
+    failed = 0;
+    treeMoved = false;
+    for (const [what, cmd, args] of steps) {
+        console.log('\n=== ' + what + ' ===');
+        const t0 = Date.now();
+        try {
+            const r = execFileSync(cmd, args, { encoding: 'utf8', timeout: 600000, stdio: 'pipe' });
+            const lines = r.split(/\r?\n/).filter(l =>
+                /passed|failed|stamped|bootable|PASS|FAIL/.test(l) && !/^\s*$/.test(l));
+            for (const l of lines.slice(-6)) console.log('  ' + l.trim().slice(0, 110));
+            if (/FAIL|failed/.test(r) && !/0 failed/.test(r)) failed++;
+        } catch (e) {
+            failed++;
+            const out = (e.stdout || '') + (e.stderr || '');
+            if (/the tree moved while the gate ran/.test(out)) treeMoved = true;
+            console.log('  the step exited non-zero');
+            for (const l of out.split(/\r?\n/).filter(l => l.trim()).slice(-10)) {
+                console.log('  ' + l.trim().slice(0, 110));
+            }
         }
+        console.log('  (' + Math.round((Date.now() - t0) / 1000) + 's)');
     }
-    console.log('  (' + Math.round((Date.now() - t0) / 1000) + 's)');
+}
+
+/* Two agents work in this tree, and a collision is normal there. The gate is
+ * a release gate: it certifies a tree, and a tree that moved under the test is
+ * not certified. So a collision means "run it again in a quiet window", and the
+ * gate says so out loud instead of going red for a reason nobody can act on.
+ * A real failure comes back on the next attempt, and the last attempt is the
+ * one reported -- so the verdict never gets weaker than it was. */
+const MAX_ATTEMPTS = Number(process.env.RELEASE_ATTEMPTS || 3);
+for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    if (attempt > 1) {
+        console.log('\n########## the tree moved while the gate was testing -- running it again (attempt '
+            + attempt + ' of ' + MAX_ATTEMPTS + ') ##########');
+    }
+    runSteps();
+    if (!treeMoved) break;
+    if (attempt === MAX_ATTEMPTS) {
+        console.log('\nthe tree was being written through every attempt: this run certifies nothing.');
+    }
 }
 
 console.log('\n' + (failed ? failed + ' step(s) failed' : 'release steps all passed'));
@@ -150,4 +222,4 @@ if (fs.existsSync(OUT)) {
 }
 process.exit(failed ? 1 : 0);
 
-// time: real 2026-10-07T10:36:26.137Z  |  warped 2026-10-07T10:36:26.567Z (+00:00:00.342)  |  5.0x  |  saved 0.342s  |  real 00:00:00.172  |  modelled 00:00:00.514  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.253Z  |  warped 2026-10-23T16:21:46.147Z (+00:00:00.699)  |  5.0x  |  saved 0.699s  |  real 00:00:00.350  |  modelled 00:00:01.049  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

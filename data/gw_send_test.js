@@ -88,4 +88,4 @@ function req(method, path, body, headers) {
   process.exit(bad ? 1 : 0);
 })();
 
-// time: real 2026-10-07T10:36:26.107Z  |  warped 2026-10-07T10:36:26.478Z (+00:00:00.283)  |  5.0x  |  saved 0.283s  |  real 00:00:00.142  |  modelled 00:00:00.425  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.195Z  |  warped 2026-10-23T16:21:45.975Z (+00:00:00.585)  |  5.0x  |  saved 0.585s  |  real 00:00:00.292  |  modelled 00:00:00.877  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

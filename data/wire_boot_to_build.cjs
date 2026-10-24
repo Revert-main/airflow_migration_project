@@ -63,4 +63,4 @@ must(
 if (!DRY) fs.writeFileSync(P, c);
 console.log('  ' + n + ' edits' + (DRY ? ' (dry run)' : ' written'));
 
-// time: real 2026-10-07T10:36:26.184Z  |  warped 2026-10-07T10:36:26.710Z (+00:00:00.438)  |  5.0x  |  saved 0.438s  |  real 00:00:00.219  |  modelled 00:00:00.657  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.381Z  |  warped 2026-10-23T16:21:46.531Z (+00:00:00.954)  |  5.0x  |  saved 0.954s  |  real 00:00:00.478  |  modelled 00:00:01.432  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

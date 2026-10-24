@@ -1,0 +1,557 @@
+/* One stylesheet for every report page, so a new page is mostly markup.
+   Colours carry meaning and are named for it: a red is never decoration here.
+
+   2026-10-22 -- theme and layout pass.
+     * The font import used to point at "/fonts/thai.css", which is a MINT asset:
+       the Windows portal has no such file, so the import fell through to the
+       catch-all proxy, hung for the proxy's own timeout, and the page arrived
+       unstyled. It now points at the portal's own /pages/font-guard.css, which
+       carries the same faces (Kanit, Noto Sans Thai, JetBrains Mono, Fira Code)
+       from /pages/fonts/. A stylesheet that waits on another machine is a
+       stylesheet that never arrives.
+     * Dark and light are both real. The portal's convention is
+       html[data-theme=light] overriding the same variable names, so a page that
+       sets data-theme on <html> gets the light palette without a second sheet.
+     * prefers-color-scheme is honoured when the page has not chosen, so a
+       machine set to light gets a readable report without a toggle press.
+     * Section rhythm moved out of inline styles: .sec is the spacing, .lead is
+       the paragraph under a heading, .grid is the shared column grid. */
+
+@import url("/pages/font-guard.css");
+
+:root {
+  --bg: #0f1115;
+  --bg2: #0b0d12;
+  --card: #171a21;
+  --card2: #141720;
+  --line: #242832;
+  --line2: #39404f;
+  --ink: #e6e8ec;
+  --dim: #8b93a3;
+  --muted: #3a4050;
+  --pass: #7dd3a0;
+  --warn: #e0a458;
+  --fail: #e06c75;
+  --info: #7aa2f7;
+  --banner-bg: #0d1117;
+  --banner-ink: #dfe4ea;
+  --shadow: 0 1px 0 rgba(255,255,255,.03), 0 8px 24px rgba(0,0,0,.28);
+  --radius: 12px;
+}
+
+/* Light: the same names, a paper palette. The contrast ratios are the point:
+   --dim on --card has to stay readable, and a status colour has to stay
+   distinguishable from the surface it sits on. */
+html[data-theme="light"] {
+  --bg: #f4f6fa;
+  --bg2: #eaeef5;
+  --card: #ffffff;
+  --card2: #f2f4f9;
+  --line: #dde2ec;
+  --line2: #c3cbdb;
+  --ink: #141821;
+  --dim: #5a6377;
+  --muted: #dfe3ec;
+  --pass: #16794f;
+  --warn: #a55a0b;
+  --fail: #b3261e;
+  --info: #2456c8;
+  --banner-bg: #12161f;
+  --banner-ink: #e8edf5;
+  --shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 20px rgba(16,24,40,.06);
+}
+
+/* The machine asked for light and the page did not say otherwise. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #f4f6fa;
+    --bg2: #eaeef5;
+    --card: #ffffff;
+    --card2: #f2f4f9;
+    --line: #dde2ec;
+    --line2: #c3cbdb;
+    --ink: #141821;
+    --dim: #5a6377;
+    --muted: #dfe3ec;
+    --pass: #16794f;
+    --warn: #a55a0b;
+    --fail: #b3261e;
+    --info: #2456c8;
+    --banner-bg: #12161f;
+    --banner-ink: #e8edf5;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 20px rgba(16,24,40,.06);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  /* The same rule as pages/font-guard.css: latin in the monospace face, Thai in
+     the embedded Kanit. The order decides it -- Segoe UI carries Thai glyphs of
+     its own, so a stack that lists it before Kanit renders every Thai character
+     in the Windows Thai face. */
+  font: 15px/1.55 'JetBrains Mono', 'Kanit', 'Noto Sans Thai', 'Segoe UI', 'Leelawadee UI', Tahoma, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* One measure for the whole set: a report line is read, not scanned. */
+main { max-width: 1180px; margin: 0 auto; padding: 28px 22px 72px; }
+
+h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.015em; font-weight: 650; }
+h2 { font-size: 15px; margin: 0 0 10px; font-weight: 650; }
+h3 { font-size: 13.5px; margin: 18px 0 8px; color: var(--dim); font-weight: 600; }
+.sub, .lead { color: var(--dim); font-size: 13.5px; margin: 0 0 20px; max-width: 74ch; }
+.sec { margin: 30px 0 12px; }
+.sec + .sub { margin-top: -4px; }
+
+a { color: var(--info); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; border-radius: 4px; }
+
+/* ---- navigation, shared by every page so you can always get back ---- */
+nav.crumb {
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  margin: 0 0 18px; font-size: 13px;
+}
+nav.crumb a, nav.crumb button {
+  color: var(--dim); padding: 3px 10px; border: 1px solid var(--line);
+  border-radius: 999px; background: transparent; font: inherit; font-size: 13px;
+  cursor: pointer; line-height: 1.5;
+}
+nav.crumb a:hover, nav.crumb button:hover { color: var(--ink); border-color: var(--line2); text-decoration: none; }
+nav.crumb a.here { color: var(--ink); background: var(--card); border-color: var(--line2); }
+nav.crumb span.sep { color: var(--muted); }
+nav.crumb .spacer { flex: 1 1 auto; }
+
+/* The banner is a module: the art in a frame, with a caption under it. */
+figure.banner { margin: 0 0 12px; }
+figure.banner figcaption {
+  display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  font-size: 11.5px; color: var(--dim); padding: 7px 4px 0;
+  letter-spacing: .04em;
+}
+
+/* ---- cards ---- */
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(196px, 1fr)); margin: 0 0 18px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 2px; min-height: 96px;
+  position: relative; overflow: hidden;
+}
+/* A card that carries a verdict wears it as a bar along the top: the colour
+   is the meaning here, so it should not have to be read off the number. */
+.card::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+  background: var(--line2);
+}
+.card.pass::before { background: var(--pass); }
+.card.warn::before { background: var(--warn); }
+.card.fail::before { background: var(--fail); }
+.card b { display: block; font-size: 26px; line-height: 1.15; font-weight: 650;
+           font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.card span { color: var(--dim); font-size: 12.5px; }
+.card.pass b { color: var(--pass); }
+.card.warn b { color: var(--warn); }
+.card.fail b { color: var(--fail); }
+.card .hint { color: var(--dim); font-size: 11.5px; margin-top: auto; padding-top: 6px; display: block; }
+
+/* ---- tables ---- */
+table { width: 100%; border-collapse: collapse; background: var(--card);
+        border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+        box-shadow: var(--shadow); }
+th, td { text-align: left; padding: 10px 14px; font-size: 13.5px;
+         border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--dim); font-weight: 600; font-size: 11.5px; text-transform: uppercase;
+     letter-spacing: .07em; background: var(--card2); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: var(--card2); }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.dim, .dim { color: var(--dim); }
+td.sm { font-size: 12.5px; color: var(--dim); }
+
+/* ---- pills ---- */
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 650; white-space: nowrap; }
+.pill.pass { background: rgba(125,211,160,.14); color: var(--pass); }
+.pill.warn { background: rgba(224,164,88,.14); color: var(--warn); }
+.pill.fail { background: rgba(224,108,117,.14); color: var(--fail); }
+.pill.info { background: rgba(122,162,247,.14); color: var(--info); }
+.pill.mute { background: var(--muted); color: var(--dim); }
+
+/* ---- notes and callouts ---- */
+.note {
+  background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--info);
+  border-radius: 10px; padding: 12px 15px; font-size: 13.5px; margin: 0 0 10px;
+}
+.note.warn { border-left-color: var(--warn); }
+.note.fail { border-left-color: var(--fail); }
+.note.pass { border-left-color: var(--pass); }
+.note b { font-weight: 650; }
+.note code, code {
+  background: var(--muted); padding: 1px 5px; border-radius: 4px;
+  font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ---- page links ---- */
+.pages { display: grid; gap: 11px; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); }
+.page {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; display: block; color: inherit; box-shadow: var(--shadow);
+  transition: border-color .12s ease, transform .12s ease;
+  position: relative;
+}
+.page:hover { border-color: var(--line2); text-decoration: none; transform: translateY(-1px); }
+/* The arrow only shows on hover, so a grid of links reads as a list first. */
+.page::after {
+  content: '\2192'; position: absolute; right: 14px; top: 13px;
+  color: var(--muted); opacity: 0; transition: opacity .12s ease, transform .12s ease;
+  transform: translateX(-4px);
+}
+.page:hover::after { opacity: 1; transform: none; }
+.page b { display: block; font-size: 14.5px; margin-bottom: 4px; color: var(--ink); font-weight: 650; padding-right: 18px; }
+.page span { color: var(--dim); font-size: 12.5px; display: block; }
+.page .when { color: var(--muted); font-size: 11.5px; display: block; margin-top: 7px; }
+
+/* ---- section headings: a hairline under them, so the page has a spine ---- */
+.sec { margin: 30px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+/* ---- bars ---- */
+.bar { height: 6px; border-radius: 3px; background: var(--card2); overflow: hidden;
+       min-width: 90px; margin-top: 5px; display: flex; border: 1px solid var(--line); }
+.bar i { display: block; height: 100%; }
+
+/* ---- source footer every page carries ---- */
+.src {
+  margin-top: 26px; color: var(--dim); font-size: 12.5px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 10px; padding: 12px 15px;
+}
+.src b { color: var(--ink); font-weight: 600; }
+.stale { color: var(--warn); }
+
+.empty { color: var(--dim); font-style: italic; font-size: 13px; }
+
+/* the present banner (owner's art, 2026-10-14) -- themed, so it does not stay
+   a black box on a light page, and it scrolls instead of widening the page.
+   The font is named: the art is drawn with box-drawing and block characters, and
+   the body face does not carry them, so it came out as a row of wrong glyphs
+   rather than as the picture. Fira Code is the face the portal uses for ASCII
+   art (pages/font-guard.css), and it has them. */
+/* The banner art is drawn with box-drawing and block characters, and only a
+   few faces carry them. Measured: Consolas draws it exactly as intended; Fira
+   Code, JetBrains Mono and Cascadia Mono all break the picture apart. The rule
+   is `pre.present` and it is !important because pages/font-guard.css has a
+   `pre` rule with !important too, and the guard is injected after this sheet.
+   ---
+   The module opens like a dial and the light in it runs backwards, the way the
+   owner asked: the flash is a conic gradient clipped to the glyphs, so it turns
+   around the art instead of washing over it, and the angle goes negative. The
+   module itself drops open from the top on load. Two background layers, two
+   clip values: the gradient is clipped to the text, the flat colour to the box,
+   so the art can glow without losing its background. */
+pre.present {
+  font-family: Consolas, 'Cascadia Mono', 'DejaVu Sans Mono', 'Noto Sans Mono', monospace !important;
+  font-size: 11.5px; line-height: 1.35; color: var(--banner-ink);
+  /* The sand overlay below is positioned against this element's padding box,
+     so it has to be the containing block: without position:relative the grains
+     would land wherever the nearest positioned ancestor happens to be. */
+  position: relative;
+  background-color: var(--banner-bg);
+  background-image:
+    conic-gradient(from var(--wtAngle, 0deg),
+      var(--banner-ink) 0deg 248deg,
+      var(--fxGlow2, rgba(94,234,212,.22)) 298deg,
+      var(--fxGlow, rgba(108,158,255,.60)) 344deg,
+      var(--banner-ink) 360deg),
+    linear-gradient(var(--banner-bg), var(--banner-bg));
+  background-clip: text, border-box;
+  -webkit-background-clip: text, border-box;
+  -webkit-text-fill-color: transparent;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px 18px; margin: 0 0 8px; overflow-x: auto; white-space: pre;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.04);
+  /* The module drops open, and the flash keeps turning afterwards. */
+  animation: wtDrop .85s cubic-bezier(.2,.8,.2,1) both,
+             wtClockBack 9s linear infinite;
+}
+/* Anticlockwise: the angle goes negative, the way a clock hand runs backwards. */
+@keyframes wtClockBack {
+  from { --wtAngle: 0deg; }
+  to   { --wtAngle: -360deg; }
+}
+/* The module drops: the art is revealed from the top, and it settles with a
+   turn in the opposite direction to the one the flash runs in. */
+@keyframes wtDrop {
+  0%   { clip-path: inset(0 0 100% 0); opacity: .25; transform: translateY(-18px) rotate(-1.2deg) scale(.985); }
+  55%  { opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  pre.present { animation: none; }
+}
+.present::-webkit-scrollbar { height: 8px; }
+.present::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 4px; }
+
+/* ---- small pieces other pages build on ---- */
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.sh { font-variant-numeric: tabular-nums; }
+.tot { font-weight: 650; }
+.lit { color: var(--ink); }
+.muted { color: var(--muted); }
+.tally { font-variant-numeric: tabular-nums; color: var(--dim); }
+.foot { color: var(--dim); font-size: 12px; }
+.win { color: var(--pass); }
+.bad { color: var(--fail); }
+.ok { color: var(--pass); }
+.out { color: var(--dim); }
+.noderef { color: var(--warn); }
+.meta { color: var(--dim); font-size: 12px; }
+.chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px;
+        border: 1px solid var(--line); background: var(--card2); color: var(--dim); }
+.chip.on { border-color: var(--line2); color: var(--ink); }
+.hl { color: var(--ink); font-weight: 600; }
+.arrow { color: var(--muted); }
+
+/* The theme button lives in the crumb bar on every page. It is a button, not a
+   link, because it changes the page and goes nowhere. */
+#themeToggle { min-width: 34px; }
+
+/* ---- the flash, as a hand that turns backwards --------------------------
+   The portal's own heading FX is a neon pulse: the glow grows and shrinks in
+   place (pages/sara-kit.js, @keyframes saraNeonH1). The report set wants it to
+   move -- to turn around the heading the way a clock hand does in reverse.
+
+   So the pulse becomes a sweep: a conic gradient clipped to the glyphs, with
+   its angle animated backwards (the angle goes negative, the way a clock hand
+   runs in reverse). Clipping it to the text is what keeps it a flash: a halo
+   behind the heading is a shape, and a shape big enough to read as one covers
+   the page. The gradient is the page's own ink for most of its circle, so the
+   heading stays readable in the light theme, where the portal's pale glow was
+   not. The class is still "no-flash": it means "not the portal's flash", and
+   this is what takes its place. */
+@property --wtAngle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+
+h1.no-flash, h2.no-flash, h3.no-flash {
+  background: conic-gradient(from var(--wtAngle, 0deg),
+    var(--ink) 0deg 250deg,
+    var(--fxGlow2, rgba(94,234,212,.18)) 300deg,
+    var(--fxGlow, rgba(108,158,255,.45)) 345deg,
+    var(--ink) 360deg);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--ink);
+  animation: wtClockBack 6s linear infinite;
+}
+/* Anticlockwise: the angle goes negative, the way a clock hand runs backwards. */
+@keyframes wtClockBack {
+  from { --wtAngle: 0deg; }
+  to   { --wtAngle: -360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  h1.no-flash, h2.no-flash, h3.no-flash { animation: none; }
+}
+
+/* ==== the hourglass: sand that actually falls ==========================
+   The picture is still art, so the motion is composited on top of it, on the
+   character grid the picture is drawn in: the frame is measured in `ch` (one
+   glyph of this banner's own face) and in line boxes, so the overlay lands on
+   the neck of each hourglass no matter which monospace face resolves -- it is
+   anchored to the same units the art is drawn with, not to pixels.
+
+   Coordinates, counted off the art (row 1 = first line of the pre):
+     box        rows 5..14, left box columns 23..37, right box 39..53
+     neck       row 9  -> 4.5 line boxes down the frame
+     pile       row 13 -> 8.5 line boxes, so the fall is 4 line boxes
+   The art's bottom row was one dash short per box (the sides sit at columns
+   23/37/39/53, the floor ended at 36/51), so the frame was corrected to
+   13 dashes before any of this was measured against it.
+
+   Keyed the way an animator would key it in a 3D package, not the way a CSS
+   demo usually does:
+     anticipation    the neck lights up before a grain is let go
+     tangents/segment the fall carries its own curve per stretch: easing out
+                     of the neck, gravity through the middle, decelerating
+                     into the pile -- one linear curve reads as a slide
+     squash & stretch the grain elongates with speed and flattens on impact,
+                     then rebounds -- the volume is what sells the weight
+     onion skin      the tail is a gradient, so the trail blurs instead of
+                     doubling the grain, and it stretches with it
+     overlap         six grains are phased a fifth of the cycle apart, so the
+                     stream never gaps, and the landing ring is phase-locked
+                     to the moment they arrive (62% of 2.4s = 1.488s, which
+                     mod 0.4s is 0.288 -- that is the ring's delay)
+     compositor only every grain animates transform + opacity with
+                     will-change, so nothing on this page re-lays-out. */
+.hg-fx {
+  position: absolute;
+  top: calc(16px + 4 * 1.35em);          /* pre padding + 4 line boxes */
+  width: 15ch;
+  height: calc(10 * 1.35em);
+  --row: 1.35em;
+  --neck-y: calc(4.5 * var(--row));
+  --drop: calc(4 * var(--row));
+  --sand: #e8b04b;
+  --dur: 2.4s;
+  pointer-events: none;
+  will-change: transform;
+}
+.hg-l { left: calc(18px + 23ch); }               /* pre padding + column 23 */
+.hg-r { left: calc(18px + 39ch); --sand: #67e8c4; } /* the mirror hourglass */
+
+/* A grain: falls from the neck into the pile, and the tail is drawn from the
+   grain's own box so it stretches whenever the grain does. */
+.grain {
+  position: absolute; left: 50%; top: var(--neck-y);
+  width: 3px; height: 3px; margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: var(--sand); color: var(--sand);
+  box-shadow: 0 0 5px currentColor;
+  opacity: 0;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  animation: hgFall var(--dur) linear infinite;
+  animation-delay: var(--d, 0s);
+}
+.grain::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 76%;
+  height: 320%;
+  background: linear-gradient(to bottom, transparent, var(--sand));
+  opacity: .3;
+  filter: blur(.4px);
+}
+@keyframes hgFall {
+  0% {
+    transform: translate3d(0, 0, 0) scale(.7, .7);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(.3, .9, .6, 1);      /* let go */
+  }
+  6% {
+    transform: translate3d(0, calc(var(--drop) * .05), 0) scale(.8, 1.35);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(.55, .055, .675, .19); /* gravity */
+  }
+  30% { transform: translate3d(0, calc(var(--drop) * .30), 0) scale(.8, 1.55); }
+  55% {
+    transform: translate3d(0, calc(var(--drop) * .72), 0) scale(.78, 1.75);
+    animation-timing-function: cubic-bezier(.21, .75, .35, 1);   /* brake */
+  }
+  62% {
+    transform: translate3d(0, var(--drop), 0) scale(1.6, .55);   /* squash */
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  73% { transform: translate3d(0, var(--drop), 0) scale(.9, 1.2); opacity: .85; }
+  86% { transform: translate3d(0, var(--drop), 0) scale(1, 1); opacity: 0; }
+  100% { transform: translate3d(0, var(--drop), 0) scale(1, 1); opacity: 0; }
+}
+/* Anticipation: the neck glows before each grain leaves it. */
+.hg-neck {
+  position: absolute; left: 50%; top: var(--neck-y);
+  width: 8px; height: 8px; margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sand) 0%, transparent 70%);
+  opacity: .3;
+  will-change: transform, opacity;
+  animation: hgArm var(--dur) ease-in-out infinite;
+}
+@keyframes hgArm {
+  0%, 100% { opacity: .26; transform: scale(.8); }
+  46%      { opacity: .95; transform: scale(1.35); }
+  58%      { opacity: .5;  transform: scale(1); }
+  70%      { opacity: .8;  transform: scale(1.15); }
+}
+/* Impact: one ring per arrival, phase-locked to the grains (see the header). */
+.hg-land {
+  position: absolute; left: 50%; top: calc(var(--neck-y) + var(--drop));
+  width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  border: 1px solid var(--sand);
+  opacity: 0;
+  animation: hgRipple .4s ease-out infinite;
+  animation-delay: .288s;
+}
+@keyframes hgRipple {
+  0%   { opacity: .75; transform: scale(.4); }
+  100% { opacity: 0;   transform: scale(2.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grain { animation: none; opacity: .5;
+           transform: translate3d(0, calc(var(--drop) * .5), 0); }
+  .hg-neck, .hg-land { animation: none; opacity: .4; }
+}
+
+/* ==== the page itself, dressed =========================================
+   The masthead follows you down a report this long, and it is where the
+   theme button lives. --crumb-h is shared with the table's sticky header so
+   a column header parks UNDER the bar instead of behind it. */
+:root {
+  --crumb-h: 54px;          /* measured: the bar renders 53.5px tall, round up
+                               so a sticky table header parks just below it */
+  --zebra: rgba(255,255,255,.02);
+  --led-glow: rgba(125,211,160,.18);
+}
+html[data-theme="light"] {
+  --zebra: rgba(16,24,40,.03);
+  --led-glow: rgba(22,121,79,.16);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) { --zebra: rgba(16,24,40,.03); --led-glow: rgba(22,121,79,.16); }
+}
+nav.crumb {
+  position: sticky; top: 0; z-index: 8;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  margin: -28px -22px 18px; padding: 14px 22px 11px;
+}
+table th { top: var(--crumb-h); }
+
+/* The masthead: what this folder is on the left, what the measurements say
+   on the right, both fed by the same script that fills the tables. */
+.hero {
+  display: flex; flex-wrap: wrap; align-items: flex-end;
+  justify-content: space-between; gap: 10px 24px; margin: 0 0 14px;
+}
+.kicker {
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  margin: 0 0 8px; font-size: 10.5px; letter-spacing: .17em;
+  text-transform: uppercase; color: var(--dim);
+}
+.kicker .sep { color: var(--muted); letter-spacing: 0; }
+.kicker .led {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--pass); box-shadow: 0 0 0 3px var(--led-glow);
+  animation: wtLed 2.6s ease-in-out infinite;
+}
+@keyframes wtLed {
+  0%, 100% { opacity: .5;  transform: scale(.8); }
+  50%      { opacity: 1;   transform: scale(1.2); }
+}
+.hero h1 { margin: 0; font-size: clamp(24px, 3.4vw, 32px); letter-spacing: -.03em; line-height: 1.1; }
+.hero .chips { display: flex; gap: 7px; flex-wrap: wrap; padding-bottom: 4px; }
+
+/* Sections count themselves, and so do the report cards: a report you can
+   point at by number beats one you have to name by looking. */
+main { counter-reset: sec; }
+h2.sec { counter-increment: sec; }
+h2.sec::before {
+  content: counter(sec, decimal-leading-zero);
+  display: inline-block; margin-right: 10px; padding: 2px 7px 1px;
+  border: 1px solid var(--line); border-radius: 7px;
+  font-size: 10px; letter-spacing: .1em; color: var(--dim);
+  -webkit-text-fill-color: var(--dim);   /* the sweep made this transparent */
+  vertical-align: middle; position: relative; top: -1px;
+}
+.pages { counter-reset: pg; }
+.page { counter-increment: pg; }
+.page::before {
+  content: counter(pg, decimal-leading-zero);
+  position: absolute; right: 15px; bottom: 11px;
+  font-size: 10px; letter-spacing: .1em; color: var(--muted);
+}
+/* Zebra under the hover, so a hovered row still reads as the hovered one. */
+tbody tr:nth-child(even) td { background: var(--zebra); }
+tbody tr:hover td { background: var(--card2); }

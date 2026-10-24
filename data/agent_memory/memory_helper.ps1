@@ -52,3 +52,5 @@ switch ($Action) {
         Get-ChildItem $memoryDir | Select-Object Name, Length, LastWriteTime
     }
 }
+
+# time: real 2026-10-23T16:21:45.085Z  |  warped 2026-10-23T16:21:45.642Z (+00:00:00.362)  |  5.0x  |  saved 0.362s  |  real 00:00:00.182  |  modelled 00:00:00.544  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -60,9 +60,58 @@ button:disabled{opacity:.45;cursor:not-allowed}
  background:var(--panel2);border-radius:999px;padding:5px 12px;font-size:12px}
 .toc a:hover{border-color:var(--acc)}
 .signin{color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:14px}
+
+/* ---- WHATISTHIS | THISGOOD PRESENT brand band ----
+   The page used to open on a bare "ตั้งค่า" heading, which gave no hint of which
+   machine the settings belong to. The band is plain text and box-shadows: no
+   image request, so it renders identically when the file is opened off disk and
+   costs nothing on the LAN. */
+.brand{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:var(--panel);margin:0 0 16px}
+.brand .top{display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:linear-gradient(90deg,var(--panel2),var(--panel));flex-wrap:wrap}
+.brand .glyphs{font-family:'JetBrains Mono','JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:19px;
+  letter-spacing:-1px;color:var(--acc);line-height:1;user-select:none}
+.brand .name{font-size:13px;letter-spacing:6px;font-weight:600;color:var(--fg);text-transform:uppercase}
+.brand .div{color:var(--line);font-size:13px}
+.brand .present{font-size:11px;letter-spacing:5px;color:var(--acc);text-transform:uppercase;
+  border:1px solid var(--acc);border-radius:999px;padding:2px 10px}
+.brand .spacer{flex:1}
+.brand .meta{font-size:11px;color:var(--dim);text-align:right;line-height:1.6}
+.brand .ascii{margin:0;padding:11px 16px;border-top:1px solid var(--line);background:var(--panel2);
+  color:var(--acc);opacity:.62;font-family:'JetBrains Mono','JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
+  font-size:11px;line-height:1.25;white-space:pre;overflow-x:auto}
+html[data-theme=light] .brand .ascii{opacity:.75}
+@media(max-width:640px){
+  .brand .ascii{display:none}
+  .brand .name{letter-spacing:4px}
+  .brand .meta{text-align:left}
+}
 </style>
 </head>
 <body>
+
+<div class="brand">
+  <div class="top">
+    <span class="glyphs" aria-hidden="true">⬢ ⬡</span>
+    <span class="name">Whatisthis</span>
+    <span class="div" aria-hidden="true">|</span>
+    <span class="present">Thisgood Present</span>
+    <span class="spacer"></span>
+    <span class="meta" id="brandMeta">ตั้งค่า · per-account · never touches server config</span>
+  </div>
+  <pre class="ascii" aria-hidden="true">█░░░█ █░█ █▀▀█ ▀▀█▀▀      ┌─────────────┐ ┌─────────────┐
+█▄█▄█ █▀█ █▄▄█   █      │  \███████/  │ │  \░░░░░░░/  │
+░▀░▀░ ▀░▀ ▀░░▀   ▀      │   \█████/   │ │   \░░░░░/   │
+                       │    \███/    │ │    \░░░/    │
+       █ █▀▀          │     \█/     │ │     \░/     │
+       █ ▀▀█          │     /░\     │ │     /█\     │
+       ▀ ▀▀▀          │    /░░░\    │ │    /███\    │
+                       │   /░░░░░\   │ │   /█████\   │
+▀▀█▀▀ █░░█ █ █▀▀      │  /░░░░░░░\  │ │  /███████\  │
+░░█░░ █▀▀█ █ ▀▀█      └─────────────┘ └─────────────┘
+░░▀░░ ▀░░▀ ▀ ▀▀▀        FUTURE FLOWS   FLOWS FUTURE</pre>
+</div>
 
 <h1>ตั้งค่า</h1>
 <p class="sub">
@@ -107,6 +156,9 @@ async function load() {
     who.innerHTML = '<div class="signin">ยังไม่ได้เข้าสู่ระบบ — '
       + 'ค่าที่บันทึกต้องผูกกับบัญชี เพื่อไม่ให้ค่าของคนหนึ่งไปตีความกับอีกคน '
       + 'เข้าที่ <a href="/portal">หน้า portal</a> แล้วกลับมาที่นี่</div>';
+    const bm0 = document.getElementById('brandMeta');
+    if (bm0) bm0.innerHTML = 'signed out &middot; ' + (schema ? schema.groups.length : 0)
+      + ' groups listed &middot; saving needs a login';
     document.getElementById('toc').innerHTML = '';
     document.getElementById('groups').innerHTML = '';
     return;
@@ -117,6 +169,19 @@ async function load() {
     : '<span class="pill member">สมาชิก</span>';
   who.innerHTML = '<div><b>' + esc(me.owner) + '</b> ' + rolePill
     + '  <span class="mono">' + esc(me.dir) + '</span></div>';
+
+  /* The brand band carries the same facts as the identity card below it, so the
+     header says who you are and where this landed without a second round trip. */
+  const groups = (schema && schema.groups) || [];
+  const owned = groups.filter(g => g.owner_only).length;
+  const bm = document.getElementById('brandMeta');
+  if (bm) {
+    bm.innerHTML = 'signed in as <b>' + esc(me.owner) + '</b> &middot; '
+      + (me.role === 'owner' ? 'owner' : 'member') + ' &middot; '
+      + groups.length + ' groups (' + owned + ' owner-only)<br>'
+      + '<span class="mono">' + esc(((schema && schema.storage) || {}).root || me.dir) + '</span>';
+  }
+
   render(me.settings || {});
 }
 
@@ -211,5 +276,11 @@ async function saveGroup(id, btn) {
 
 load();
 </script>
+<style>
+.pagenav{display:flex;gap:8px;margin:30px auto 14px;max-width:1180px;font-size:12.5px}
+.pagenav a{border:1px solid currentColor;border-radius:999px;padding:4px 13px;text-decoration:none;opacity:.65}
+.pagenav a:hover{opacity:1}
+</style>
+<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
 </body>
 </html>

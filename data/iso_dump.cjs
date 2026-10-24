@@ -66,4 +66,4 @@ console.log('  total blocks in the file: ' + (b.length / 2048) +
 
 if (!KEEP) { try { fs.rmSync(st, { recursive: true, force: true }); } catch (e) { /* best effort */ } }
 
-// time: real 2026-10-07T10:36:26.111Z  |  warped 2026-10-07T10:36:26.490Z (+00:00:00.291)  |  5.0x  |  saved 0.291s  |  real 00:00:00.146  |  modelled 00:00:00.437  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.204Z  |  warped 2026-10-23T16:21:46.001Z (+00:00:00.602)  |  5.0x  |  saved 0.602s  |  real 00:00:00.301  |  modelled 00:00:00.903  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

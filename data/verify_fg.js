@@ -117,4 +117,4 @@ function findFile(dir, name) {
   process.exit(pass === checks.length ? 0 : 1);
 })();
 
-// time: real 2026-10-07T10:36:26.163Z  |  warped 2026-10-07T10:36:26.645Z (+00:00:00.394)  |  5.0x  |  saved 0.394s  |  real 00:00:00.198  |  modelled 00:00:00.592  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.323Z  |  warped 2026-10-23T16:21:46.358Z (+00:00:00.840)  |  5.0x  |  saved 0.840s  |  real 00:00:00.420  |  modelled 00:00:01.260  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

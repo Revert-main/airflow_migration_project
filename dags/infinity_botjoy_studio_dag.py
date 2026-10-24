@@ -350,13 +350,16 @@ def _probe_flow() -> None:
         print("[flow] no session id -- brain stops here", flush=True)
         return
 
-    model = "mimo-v2.6-flash-free"
+    model = "opencode/space-bunny-free"
     dirm = "directory=%2Fmnt%2Fc%2FUsers%2FUser%2Fairflow_migration_project"
     # brain.cjs sends model as {providerID, modelID} (gwModel), never a bare
     # string -- a string is rejected with 400 "Expected object". The id comes
     # from served[0] when no preference is set, so the same shape is replayed
-    # with whatever provider the gateway listed first, plus the mimo id that
+    # with whatever provider the gateway listed first, plus the id that
     # the relay on the Linux box would serve, to see which one answers.
+    # 2026-10-21: that id was mimo-v2.6-flash-free, whose free tier is now spent,
+    # so every replay of it answered "Free usage limit reached" and the probe
+    # reported a model failure rather than a quota one. minimax answers (1.2-1.5 s).
     for tag, mobj in (
         ("first", {"providerID": first, "modelID": ms[0]} if first and ms else None),
         ("mimo", {"providerID": "opencode", "modelID": model}),
@@ -515,7 +518,7 @@ def _pinned_runner() -> str:
     anchor = "maxTokens: STAGE === 'brief' ? 700 : 1000\n        });"
     pin = ("maxTokens: STAGE === 'brief' ? 700 : (STAGE === 'code' ? 2200 : 1000),\n"
            "            preferModel: process.env.BOTJOY_PREFER_MODEL\n"
-           "                || 'opencode/mimo-v2.6-flash-free',\n"
+           "                || 'opencode/space-bunny-free',\n"
            "            /* timesession warps this process's clock (5x), so a timer of N ms\n"
            "               fires at N/factor real milliseconds -- a plain 120000 left the\n"
            "               model 24 real seconds to answer. The DAG passes the budget in\n"
@@ -841,4 +844,4 @@ def infinity_botjoy_studio():
 
 infinity_botjoy_studio()
 
-# time: real 2026-10-07T10:36:26.195Z  |  warped 2026-10-07T10:36:26.742Z (+00:00:00.459)  |  5.0x  |  saved 0.459s  |  real 00:00:00.230  |  modelled 00:00:00.689  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.406Z  |  warped 2026-10-23T16:21:46.607Z (+00:00:01.005)  |  5.0x  |  saved 1.005s  |  real 00:00:00.503  |  modelled 00:00:01.508  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

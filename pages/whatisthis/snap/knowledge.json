@@ -1,0 +1,228 @@
+{
+  "root": "/home/mint/whatisthis-knowledge",
+  "count": 44,
+  "notes": [
+    {
+      "name": "Consolidated",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "README.md",
+      "bytes": 2029,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "RESTORE.md",
+      "bytes": 4060,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "This",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "Windows",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "Written",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "blueprint.md",
+      "bytes": 306670,
+      "mtime": "2026-10-15 02:06"
+    },
+    {
+      "name": "blueprint.md.bak-20261014-2105",
+      "bytes": 286242,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "blueprint.md.bak-20261014-2200",
+      "bytes": 291687,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "blueprint.md.bak-20261014-2210",
+      "bytes": 295029,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "blueprint.md.bak-20261014-2225",
+      "bytes": 297028,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "blueprint.md.bak-20261014-2235",
+      "bytes": 299222,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "blueprint.md.bak-prefixes",
+      "bytes": 290973,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "blueprint.md.bak-prefixes2",
+      "bytes": 290660,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "by",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "clean_orphans.sh",
+      "bytes": 1558,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "corrections-2026-10-14.md",
+      "bytes": 5531,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "fix-plan-80day.md",
+      "bytes": 13344,
+      "mtime": "2026-10-14 23:19"
+    },
+    {
+      "name": "kb_airflow_orphans.md",
+      "bytes": 2647,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "kb_crowdin.md",
+      "bytes": 3664,
+      "mtime": "2026-10-15 21:23"
+    },
+    {
+      "name": "kb_e2e.md",
+      "bytes": 5525,
+      "mtime": "2026-10-15 22:36"
+    },
+    {
+      "name": "kb_forge.md",
+      "bytes": 5171,
+      "mtime": "2026-10-15 02:06"
+    },
+    {
+      "name": "kb_longcat.md",
+      "bytes": 2272,
+      "mtime": "2026-10-15 02:06"
+    },
+    {
+      "name": "kb_model.md",
+      "bytes": 3326,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "kb_portal_recovery.md",
+      "bytes": 2194,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "kb_workmap.md",
+      "bytes": 9988,
+      "mtime": "2026-10-15 22:37"
+    },
+    {
+      "name": "longcat_block.js",
+      "bytes": 3262,
+      "mtime": "2026-10-15 02:06"
+    },
+    {
+      "name": "lookup_fix.py",
+      "bytes": 3884,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "measured",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "memory-readable-2026-10-14.md",
+      "bytes": 60842,
+      "mtime": "2026-10-15 02:06"
+    },
+    {
+      "name": "memory-superseded-2026-10-14.jsonl",
+      "bytes": 977,
+      "mtime": "2026-10-14 23:42"
+    },
+    {
+      "name": "overwritten",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "owner",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "patch_longcat.py",
+      "bytes": 2909,
+      "mtime": "2026-10-15 02:06"
+    },
+    {
+      "name": "portal_restart_job.py",
+      "bytes": 2215,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "portal_restart_job2.py",
+      "bytes": 1373,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "re-measured",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "reversible",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "session",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "stale3.sh",
+      "bytes": 1362,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "them",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "they",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    },
+    {
+      "name": "ubuntu-machine.md",
+      "bytes": 1737,
+      "mtime": "2026-10-22 04:57"
+    },
+    {
+      "name": "with",
+      "bytes": 0,
+      "mtime": "2026-10-15 02:04"
+    }
+  ],
+  "guard": "a 1-character password makes a substring leak check meaningless; only a planted-probe test is trustworthy",
+  "read_at": "2026-10-22T14:38:02.874720+07:00"
+}

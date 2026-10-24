@@ -203,4 +203,4 @@ async function main() {
 
 main().catch(e => { console.error(e); process.exit(1); });
 
-// time: real 2026-10-07T10:36:26.117Z  |  warped 2026-10-07T10:36:26.510Z (+00:00:00.304)  |  5.0x  |  saved 0.304s  |  real 00:00:00.152  |  modelled 00:00:00.456  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.223Z  |  warped 2026-10-23T16:21:46.057Z (+00:00:00.639)  |  5.0x  |  saved 0.639s  |  real 00:00:00.320  |  modelled 00:00:00.959  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,128 @@
+{
+  "root": "/home/mint/whatisthis-knowledge/knowledge",
+  "count": 24,
+  "notes": [
+    {
+      "name": "3dsmax-batch-output.md",
+      "bytes": 10583,
+      "mtime": "2026-10-12 12:13"
+    },
+    {
+      "name": "airflow-data-foundation.md",
+      "bytes": 5441,
+      "mtime": "2026-10-09 17:33"
+    },
+    {
+      "name": "airflow-findings-2026-10-08.md",
+      "bytes": 2889,
+      "mtime": "2026-10-08 06:24"
+    },
+    {
+      "name": "blender-studio.md",
+      "bytes": 2033,
+      "mtime": "2026-10-11 05:44"
+    },
+    {
+      "name": "channel-topology.md",
+      "bytes": 2885,
+      "mtime": "2026-10-08 06:24"
+    },
+    {
+      "name": "code-review-2026-10-14.md",
+      "bytes": 7127,
+      "mtime": "2026-10-14 08:41"
+    },
+    {
+      "name": "findings-2026-10-12.md",
+      "bytes": 8168,
+      "mtime": "2026-10-12 12:04"
+    },
+    {
+      "name": "fix-ledger.md",
+      "bytes": 16836,
+      "mtime": "2026-10-14 08:51"
+    },
+    {
+      "name": "identity-whatisthis-not-a-repository.md",
+      "bytes": 2874,
+      "mtime": "2026-10-08 06:24"
+    },
+    {
+      "name": "lookup_fix.py",
+      "bytes": 3853,
+      "mtime": "2026-10-08 06:25"
+    },
+    {
+      "name": "mcp-lsp-and-limits.md",
+      "bytes": 6097,
+      "mtime": "2026-10-07 16:42"
+    },
+    {
+      "name": "measurement-traps.md",
+      "bytes": 3614,
+      "mtime": "2026-10-08 06:23"
+    },
+    {
+      "name": "moving-the-run-location.md",
+      "bytes": 6682,
+      "mtime": "2026-10-07 16:42"
+    },
+    {
+      "name": "next-steps.md",
+      "bytes": 21740,
+      "mtime": "2026-10-08 02:35"
+    },
+    {
+      "name": "open-work.md",
+      "bytes": 18893,
+      "mtime": "2026-10-14 08:41"
+    },
+    {
+      "name": "portable-one-config.md",
+      "bytes": 8759,
+      "mtime": "2026-10-09 17:33"
+    },
+    {
+      "name": "smb-quirks-this-box.md",
+      "bytes": 4722,
+      "mtime": "2026-10-12 12:04"
+    },
+    {
+      "name": "this-project.md",
+      "bytes": 25068,
+      "mtime": "2026-10-07 16:42"
+    },
+    {
+      "name": "thiscode-portable-and-vm-password.md",
+      "bytes": 10470,
+      "mtime": "2026-10-07 16:42"
+    },
+    {
+      "name": "timing-where-it-lives.md",
+      "bytes": 2958,
+      "mtime": "2026-10-08 06:24"
+    },
+    {
+      "name": "vmware-ubuntu-desktop.md",
+      "bytes": 4823,
+      "mtime": "2026-10-07 16:42"
+    },
+    {
+      "name": "vscode-chat-extension.md",
+      "bytes": 5256,
+      "mtime": "2026-10-07 16:42"
+    },
+    {
+      "name": "what-is-worth-keeping.md",
+      "bytes": 2594,
+      "mtime": "2026-10-08 06:26"
+    },
+    {
+      "name": "whatisthis-tools.md",
+      "bytes": 6265,
+      "mtime": "2026-10-09 17:14"
+    }
+  ],
+  "guard": "a 1-character password makes a substring leak check meaningless; only a planted-probe test is trustworthy",
+  "read_at": "2026-10-14T15:33:40.209252+07:00"
+}

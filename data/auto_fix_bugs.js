@@ -254,4 +254,4 @@ if (require.main === module) {
 
 module.exports = { autoFix, CHECKS };
 
-// time: real 2026-10-07T10:36:26.073Z  |  warped 2026-10-07T10:36:26.376Z (+00:00:00.215)  |  5.0x  |  saved 0.215s  |  real 00:00:00.108  |  modelled 00:00:00.323  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.101Z  |  warped 2026-10-23T16:21:45.691Z (+00:00:00.394)  |  5.0x  |  saved 0.394s  |  real 00:00:00.198  |  modelled 00:00:00.592  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

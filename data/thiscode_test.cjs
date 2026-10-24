@@ -72,8 +72,16 @@ ok('listed, candidate, servable and needsCredentials are separate counts',
     'all five are counted, never summed');
 ok('servable is null until a probe proves it',
     /servable: null/.test(src), 'a model must not be called working on the strength of a name');
-ok('and is only true from the probe cache',
-    /m\.servable = !!\(s && s\.lastOk\)/.test(src));
+/* 2026-10-18: this was `!!(s && s.lastOk)`, which turns a model nobody has probed into a
+   model that FAILED, and then reports `servable: 0` beside a catalogue of 100 models --
+   including one on this box that answers -- purely because probing is explicit and off by
+   default. Three-valued is the honest shape here and the line above already says so. */
+ok('and is only true from the probe cache, with unprobed left unknown',
+    /m\.servable = s \? !!s\.lastOk : null/.test(src) &&
+    !/m\.servable = !!\(s && s\.lastOk\)/.test(src));
+ok('and the counts say how many were never probed',
+    /unprobed: out\.models\.filter\(m => m\.servable === null\)/.test(src) &&
+    /servable: out\.models\.filter\(m => m\.servable === true\)/.test(src));
 /* Comments are stripped before the negative checks. The comment explaining that /-free$/ is
  * a spelling convention contains /-free$/, so a raw source search finds the very thing it is
  * warning against and fails on correct code. */
@@ -82,8 +90,12 @@ ok('"free" is read from the cost record, not the model name',
     /zeroCost = Number\(cost\.input\) === 0 && Number\(cost\.output\) === 0/.test(code) &&
     !/\/-free\$/.test(code) && !/free: *\/.*test\(/.test(code),
     'the gateway has no free field; /-free$/ is a spelling convention');
+/* The assertion used to want `needs.filter(k => !process.env[k])`, which is what the code
+   did before keys.json existed. It now asks keys.hasKey(), which checks the environment
+   FIRST and then the fallback file -- so it is the stricter of the two, and the point of
+   the rule is unchanged: a boolean leaves this function and a value never does. */
 ok('credentials are checked by presence, never by value',
-    /needs\.filter\(k => !process\.env\[k\]\)/.test(code) &&
+    /needs\.filter\(k => !keys\.hasKey\(k\)\)/.test(code) &&
     !/apiKey\s*[:=]\s*process\.env/.test(code),
     'names only leave this function');
 ok('a provider shipping a public api key needs nothing from the user',
@@ -169,8 +181,11 @@ ok('stdin is ignore, never a pipe',
     'a pipe held open with nothing written waits for EOF forever');
 ok('a timeout returns the partial answer instead of nothing',
     /partial: parsed\.text/.test(src));
+/* Still passed, still not merely logged -- and with the long flag, because opencode v2
+   takes `run --model <id> --format json <message>`; -m was the v1 spelling. Asserted on the
+   whole argv so a future edit that drops the model cannot satisfy it by writing the word. */
 ok('the model is passed, not merely logged',
-    /'run', message, '-m', model/.test(src));
+    /\['run', '--model', model, '--format', 'json', message\]/.test(code));
 ok('unparseable JSON lines are skipped, not trusted',
     /catch \(e\) \{ continue; \}/.test(src) && /parseJsonl/.test(src));
 ok('the answer is read from part.text, which is where it actually is',
@@ -251,10 +266,18 @@ console.log('');
 console.log('=== config is data ===');
 ok('config.json is valid JSON', !!cfg && Array.isArray(cfg.sources));
 ok('the opencode source uses the path that actually answers',
-    /\/config\/providers/.test(cfgText) &&
-    cfg.sources.some(s => s.modelsPath === '/config/providers'));
+    cfg.sources.some(s => s.id === 'opencode' && s.modelsPath === '/api/model'),
+    'on v2.0.32 /config/providers answers 200 with the SPA html, so a 200 there is not a catalogue');
 ok('and not the /v1 path the port name suggests',
     !cfg.sources.some(s => s.id === 'opencode' && /\/v1\//.test(s.modelsPath || '')));
+/* 401 without a password, so the gateway source has to bring one. It brings a PATH to it,
+   never the value: config.json is staged onto an ISO and copied between trees, and a
+   secret stops being a secret the moment it is copied. */
+ok('the gateway source brings basic auth as a file, not as a value',
+    /passwordFile/.test(cfgText) && !/"password"\s*:\s*"[^"]+"/.test(cfgText));
+ok('and the file it names is not inside the project',
+    !cfgText.includes('airflow_migration_project'),
+    'a password file inside the tree would be copied with it');
 /* lmstudio and ollama were removed on request 2026-10-07. The old assertion here was the
    opposite of this one — it demanded exactly two disabled entries be kept — and it failed
    the moment they were cut, which is the only reason anyone noticed. A source that is not
@@ -264,10 +287,23 @@ ok('and not the /v1 path the port name suggests',
    absent rather than dropped, so an entry that ever does use it keeps working. */
 ok('no source is listed but switched off',
     cfg.sources.filter(s => s.enabled === false).length === 0);
-ok('the remaining source is the one that answers',
-    cfg.sources.length === 1 && cfg.sources[0].id === 'opencode');
+/* 2026-10-18: five more sources went, and the two that are left are the two that answered
+   a real call that day -- the gateway on 4096 (/api/model, 99 models, 29ms) and llama.cpp on
+   8181 serving This-good-v2 (a turn returned Pong). The names are written out because a
+   list nobody checks is a list that drifts: change this and the test says which one moved. */
+ok('every source listed is one that answered, measured 2026-10-18',
+    cfg.sources.map(s => s.id).join(',') === 'opencode,thisgood-v2-local',
+    cfg.sources.map(s => s.id).join(','));
+ok('the local one is a model this box runs itself, on the port that answers',
+    cfg.sources.some(s => s.port === 8181 && s.modelsPath === '/v1/models'));
+/* 2026-10-21: space-bunny-free was retired from the catalogue, so it is not "a model
+   the machine can serve" any more -- the gateway does not list it at all, and a request
+   for it is answered by the default instead, which is how a dead model looks healthy.
+   minimax-m3.1-flash-free replaced it and answers a real turn in 1.2-1.5s here. The name
+   is written out because a default nobody checks is a default that drifts onto a model
+   the machine cannot serve. */
 ok('the default model is one the machine can serve',
-    cfg.defaults.model === 'opencode/space-bunny-free');
+    cfg.defaults.model === 'opencode/minimax-m3.1-flash-free');
 ok('the probe prompt asks for something trivial',
     /Reply with exactly/.test(cfg.probe.prompt));
 
@@ -279,14 +315,18 @@ const k = knowledge.load();
 ok('it loads the knowledge base and the project docs', k.chunks.length > 20, k.chunks.length + ' chunks');
 ok('with no unreadable source', k.errors.length === 0, k.errors.join('; '));
 
-/* 05-machine.md is overwritten by the installer on every run. Quoting a fact from it is
+/* machine.md is overwritten by the installer on every run. Quoting a fact from it is
  * quoting something that can be true now and false tomorrow, so it is excluded — and the
  * exclusion is reported, because a file that is quietly missing and a file that is
  * deliberately skipped are different things and only one of them is a decision. */
 const skipped = Object.fromEntries(k.sources.filter(s => s.skipped).map(s => [path.basename(s.file), s.skipped]));
-ok('05-machine.md is skipped', !!skipped['05-machine.md'], JSON.stringify(skipped));
+/* By shape, for the same reason as further down: the knowledge base numbers its files,
+   so the file that is rewritten under you is 05-machine.md on this machine. Naming it in
+   the assertion would test the name rather than the rule. */
+const machineSkip = Object.keys(skipped).find(n => /^\d*-machine\.md$/i.test(n));
+ok('the measured-facts file is skipped', !!machineSkip, JSON.stringify(skipped));
 ok('and says why — the installer rewrites it',
-    /installer/.test(skipped['05-machine.md'] || ''), skipped['05-machine.md']);
+    /installer/.test((machineSkip && skipped[machineSkip]) || ''), machineSkip && skipped[machineSkip]);
 ok('README.md is skipped as instructions, not facts',
     !!skipped['README.md'] && /instructions/.test(skipped['README.md']), skipped['README.md']);
 ok('the project orientation files are included',
@@ -337,14 +377,20 @@ const rl = references.list();
 ok('it lists every source', rl.references.length >= 6, rl.references.length + ' sources');
 ok('with nothing unreadable', rl.errors.length === 0, rl.errors.join('; '));
 
-/* Quotable is not the same as present. 05-machine.md is present and readable and the
+/* Quotable is not the same as present. machine.md is present and readable and the
  * installer rewrites it on every run, so a fact quoted from it can be true when quoted and
  * false tomorrow. A reference list that only said "present" would be reporting the wrong
  * thing. */
 const byFile = Object.fromEntries(rl.references.map(r => [r.file, r]));
-ok('05-machine.md is listed and marked not quotable',
-    byFile['knowledge/05-machine.md'] && byFile['knowledge/05-machine.md'].quotable === false);
-ok('and says why', /installer/.test(byFile['knowledge/05-machine.md'].why));
+/* Matched by shape, not by name. The knowledge base numbers its files so they sort, so on
+   this machine the file the installer rewrites is 05-machine.md; asserting the literal
+   machine.md tested a name that no longer exists and would have passed on a rule that had
+   quietly stopped applying -- which is the whole thing these two assertions exist to catch. */
+const machineRef = rl.references.find(r => /^\d*-machine\.md$/i.test(path.basename(r.file)));
+ok('the measured-facts file is listed and marked not quotable',
+    !!machineRef && machineRef.quotable === false,
+    machineRef ? machineRef.file : 'no machine file in the list at all');
+ok('and says why', !!machineRef && /installer/.test(machineRef.why), machineRef && machineRef.why);
 ok('README.md is not quotable either — instructions, not facts',
     byFile['knowledge/README.md'] && byFile['knowledge/README.md'].quotable === false);
 ok('the project documentation is quotable', byFile['RUNBOOK.md'] && byFile['RUNBOOK.md'].quotable === true);
@@ -354,16 +400,25 @@ ok('the counts separate total from quotable',
 console.log('');
 console.log('=== citation resolution ===');
 ok('a section of a real file resolves', references.resolve('RUNBOOK.md#1').ok === true);
+/* Both forms a person actually writes: the bare name, and the path as the list stores it.
+   The old assertion hardcoded `knowledge/this-project.md` and `knowledge/knowledge/...`,
+   and neither has existed since the knowledge base moved that file under 30-knowledge/ --
+   so it was checking paths that are not there and blaming the resolver. Read the real one. */
+const projectRef = rl.references.find(x => /this-project\.md$/.test(x.file));
 ok('with or without the knowledge-base prefix, both resolve',
-    references.resolve('30-knowledge/this-project.md#7').ok === true &&
-    references.resolve('knowledge/30-knowledge/this-project.md#7').ok === true,
-    'a bare path is how a person writes it; matching exactly called it a missing file');
+    references.resolve('this-project.md#7').ok === true &&
+    !!projectRef && references.resolve(projectRef.file + '#7').ok === true,
+    projectRef && projectRef.file);
 ok('a file that does not exist says so', /no such source/.test(references.resolve('nosuch.md').error));
 ok('a real file with a section that does not exist says which',
     /no section/.test(references.resolve('this-project.md#9999').error));
+const machineBase = path.basename(machineRef ? machineRef.file : 'machine.md');
 ok('a listed-but-unquotable file says that, not "no such source"',
-    /not quotable/.test(references.resolve('05-machine.md').error),
+    /not quotable/.test(references.resolve(machineBase).error),
     'only one of those is the answer being wrong');
+ok('and the stored path says the same thing as the bare name',
+    /not quotable/.test(references.resolve((machineRef && machineRef.file) || machineBase).error),
+    'a person writes the name, not the numbered path');
 ok('resolution returns rather than throwing', references.resolve(null).ok === false);
 ok('check() reports uncited as its own finding, not a pass',
     references.check('an answer with nothing in it').uncited === true);
@@ -467,4 +522,4 @@ console.log('');
 console.log(fail === 0 ? `  ${pass} passed, 0 failed` : `  ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-10-07T10:36:26.150Z  |  warped 2026-10-07T10:36:26.608Z (+00:00:00.370)  |  5.0x  |  saved 0.370s  |  real 00:00:00.185  |  modelled 00:00:00.555  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.289Z  |  warped 2026-10-23T16:21:46.257Z (+00:00:00.773)  |  5.0x  |  saved 0.773s  |  real 00:00:00.386  |  modelled 00:00:01.159  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

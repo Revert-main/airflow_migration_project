@@ -158,7 +158,7 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
   /* Lifted above the quality badge (bottom:64) because Bot-Joy owns the corner now.
      Right edge from the floor up: Bot-Joy tab, quality badge, this dock. */
   position:fixed;right:14px;bottom:110px;z-index:9991;display:flex;flex-direction:column;gap:8px;align-items:flex-end;
-  font-family:'Segoe UI','Kanit',system-ui,sans-serif;
+  font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
 }
 #saraDock .fab{
   width:46px;height:46px;border-radius:50%;border:1px solid rgba(108,158,255,.55);

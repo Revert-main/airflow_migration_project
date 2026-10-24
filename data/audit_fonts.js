@@ -48,4 +48,4 @@ console.log('remote/missing fonts : ' + remoteDep.length);
 remoteDep.forEach(r => console.log('   ' + r));
 console.log('\nFONT_AUDIT ' + (noGuard.length === 0 && missingFont.length === 0 && remoteDep.length === 0 ? 'CLEAN' : 'issues=' + (noGuard.length + missingFont.length + remoteDep.length)));
 
-// time: real 2026-10-07T10:36:26.068Z  |  warped 2026-10-07T10:36:26.362Z (+00:00:00.206)  |  5.0x  |  saved 0.206s  |  real 00:00:00.103  |  modelled 00:00:00.309  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.089Z  |  warped 2026-10-23T16:21:45.655Z (+00:00:00.370)  |  5.0x  |  saved 0.370s  |  real 00:00:00.186  |  modelled 00:00:00.556  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

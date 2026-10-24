@@ -1,3 +1,5 @@
+"""Migration automation DAG -- drives and summarises the project migration steps."""
+
 # Refactored by Expert-AI-Engine v1.0
 # Refactor Date: 2026-09-21 20:27:15
 from airflow.sdk import dag, task

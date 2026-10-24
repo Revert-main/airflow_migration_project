@@ -1,0 +1,135 @@
+{
+  "generated": "2026-10-22T14:48:27.827236+07:00",
+  "groups": [
+    {
+      "machine": "airflow",
+      "verdict": "look",
+      "response": "look",
+      "first_step": "",
+      "checks": [
+        {
+          "name": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: ubuntu_airflow_bridge=up; dag files waiting to be pulled: ubuntu_ps_schedule_dag.py",
+          "ok": false,
+          "detail": "240 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+          "ok": false,
+          "detail": "208 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "locals not ok: ubuntu_airflow_bridge=up; dag files waiting to be pulled: ubuntu_ps_schedule_dag.py; dag conflicts need a human: health_check_dag.py, localsync_client.py, windows_ubuntu_bridge_dag.py || resolve on the Ubu",
+          "ok": false,
+          "detail": "41 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "one or more QC gates failed - check logs",
+          "ok": false,
+          "detail": "22 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: windows_ubuntu_bridge_dag.py",
+          "ok": false,
+          "detail": "11 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, ubuntu_airflow_bridge=up, windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+          "ok": false,
+          "detail": "10 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, ubuntu_proxy_80=HTTP <n>, windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+          "ok": false,
+          "detail": "6 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "locals not ok: windows_airflow=HTTP <n>",
+          "ok": false,
+          "detail": "4 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "this parses with the same Airflow that schedules (<n>). The Toolkit's scan/dagbag buttons use E:\\airflow_venv on Windows, which is a different install.",
+          "ok": false,
+          "detail": "2 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "import check produced no result -- see the task log of import_errors",
+          "ok": false,
+          "detail": "2 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: windows_ubuntu_bridge_dag.py || resolve on the Ubuntu box with python3 localsync.py dagdeploy --push|--pull <file>",
+          "ok": false,
+          "detail": "2 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: local_change_watch_dag.py, wi",
+          "ok": false,
+          "detail": "2 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        }
+      ],
+      "count": 12
+    },
+    {
+      "machine": "this box",
+      "verdict": "note",
+      "response": "look",
+      "first_step": "",
+      "checks": [
+        {
+          "name": "every cited .md resolves",
+          "ok": false,
+          "detail": "1 not here and not in the Windows project: corrections-2026-10-14.md cites dags-README.md, which is not in the knowledge base or the Windows project",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "kb"
+        }
+      ],
+      "count": 1
+    }
+  ],
+  "total": 13,
+  "by_response": {
+    "act": 0,
+    "look": 2,
+    "note": 0,
+    "quiet": 0
+  },
+  "stale_after": 1800
+}

@@ -139,3 +139,5 @@ const sizeOf = 'id => { const e = document.getElementById(id); if (!e) return "M
     }
     console.log('\nNO_BROWSER_ERRORS');
 })();
+
+// time: real 2026-10-23T16:21:45.271Z  |  warped 2026-10-23T16:21:46.202Z (+00:00:00.736)  |  5.0x  |  saved 0.736s  |  real 00:00:00.368  |  modelled 00:00:01.104  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -104,11 +104,11 @@ function checkPaths(files) {
                 /* a file:line citation: check the file part, not the line number */
                 const cit = c.match(/^(.*\.[A-Za-z0-9]{1,5}):\d+$/);
                 const use = cit ? cit[1] : c;
-                /* A bare filename inside a file that lives under 30-knowledge/ubuntu-vm/
+                /* A bare filename inside a file that lives under knowledge/ubuntu-vm/
                    belongs to the VM even without a ~/ prefix. gate.py, ytfix.py and
                    joybridge.py are all VM files the base records from the Windows side,
                    where no amount of searching can find them. */
-                if (rel.indexOf('30-knowledge/ubuntu-vm/') === 0 && use.indexOf('/') < 0 && !/^[A-Za-z]:/.test(use)) {
+                if (rel.indexOf('knowledge/ubuntu-vm/') === 0 && use.indexOf('/') < 0 && !/^[A-Za-z]:/.test(use)) {
                     const k = rel + ':' + c;
                     if (!seenVm.has(k)) { seenVm.add(k); vm.push({ file: rel, line: i + 1, token: use }); }
                     continue;
@@ -230,3 +230,5 @@ function main() {
     console.log('summary -> data/kb_audit.json');
 }
 main();
+
+// time: real 2026-10-23T16:21:45.093Z  |  warped 2026-10-23T16:21:45.668Z (+00:00:00.380)  |  5.0x  |  saved 0.380s  |  real 00:00:00.190  |  modelled 00:00:00.570  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

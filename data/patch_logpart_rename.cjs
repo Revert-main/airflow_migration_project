@@ -36,4 +36,4 @@ const FLUSH_AT = 1024 * 1024;`);
 fs.writeFileSync(P, c);
 console.log('  renamed and FLUSH_AT added');
 
-// time: real 2026-10-07T10:36:26.127Z  |  warped 2026-10-07T10:36:26.539Z (+00:00:00.323)  |  5.0x  |  saved 0.323s  |  real 00:00:00.162  |  modelled 00:00:00.485  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.232Z  |  warped 2026-10-23T16:21:46.085Z (+00:00:00.657)  |  5.0x  |  saved 0.657s  |  real 00:00:00.329  |  modelled 00:00:00.986  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

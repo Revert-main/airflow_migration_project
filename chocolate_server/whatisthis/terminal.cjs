@@ -30,6 +30,7 @@ const { spawn, execFile } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const registry = require('./registry.cjs');
 
 const WORKDIR = path.join(__dirname, '..', '..');
 const TERM_TIMEOUT_MS = 240000;
@@ -145,7 +146,10 @@ function runOpencode(bin, prompt, model) {
         let child;
         try {
             child = spawn(bin,
-                ['run', prompt, '-m', model, '--format', 'json', '--dir', WORKDIR],
+                /* v2.0.32 dropped --dir (measured: "Unrecognized flag: --dir" killed
+                   every bot answer with no model error visible on the page). The
+                   working directory is cwd, set below — same tree, no flag. */
+                ['run', prompt, '-m', model, '--format', 'json'],
                 /* stdin MUST be ignore, not a pipe: with a pipe held open and nothing
                    written, opencode waits for EOF forever and the run sits silent until
                    the timeout kills it — which is exactly the 240s of nothing this
@@ -242,12 +246,67 @@ function registerTerminal({ app, fileAuth, pageGet, pagePost }) {
     /* Which models the page may offer. From the binary itself, so a model installed
        tomorrow appears without a code change — and a name nobody serves can never
        be offered, which is what makes the run route's membership check meaningful
-       rather than decorative. */
+       rather than decorative.
+       *
+       * The catalogue is not the same thing as what this machine can answer with:
+       * 43 models are listed, and the ones that need an API key this box does not
+       * have are listed too, next to the free ones. So the answer is split: `models`
+       * is everything the binary lists, `usable` is the ones a real turn was measured
+       * on, and `aliases` are the project-scoped names for those same models. The
+       * page groups on `usable` instead of guessing from the name, because a guess is
+       * wrong exactly where it matters — a listed model whose free quota is spent
+       * answers "Free usage limit reached", and in a list of everything it looks
+       * healthy. */
     const modelsHandler = async (req, res) => {
         const bin = resolveBin();
         if (!bin) return res.status(503).json({ ok: false, error: 'เครื่องนี้ยังไม่ได้ติดตั้ง opencode' });
         const models = await listModels(bin);
-        res.json({ ok: true, models, workdir: WORKDIR });
+        const sets = registry.readModelSets();
+        const usable = [];
+        const aliases = {};
+        const setList = [];
+        let preferred = null;
+        for (const s of Object.values(sets)) {
+            for (const id of s.models) {
+                if (models.indexOf(id) !== -1 && usable.indexOf(id) === -1) usable.push(id);
+            }
+            Object.assign(aliases, s.aliases || {});
+            if (!preferred && s.default) preferred = s.default;
+            setList.push({
+                name: s.name, label: s.label, project: s.project,
+                default: s.default, aliases: s.aliases || {}, models: s.models
+            });
+        }
+        /* The set's `wants.minimumContext` is a real gate, applied to what the picker is
+         * offered. A member below the floor is not "a little worse": ThisAirflow reads whole
+         * files, and a smaller window means the model reasons over a truncated one. The context
+         * comes from the gateway catalogue (`limit.context`); when it is unknown — the gateway
+         * is down, mid-refresh, or a v1 relay — the model is KEPT, because hiding every model
+         * over a catalogue hiccup is worse than offering one that may be too small. */
+        let contextFloor = 0;
+        for (const s of Object.values(sets)) {
+            const f = Number(s.wants && s.wants.minimumContext);
+            if (Number.isFinite(f) && f > contextFloor) contextFloor = f;
+        }
+        /* brain.cjs lazy-requires this module at runtime, so require it lazily here too — a
+         * top-level require would close that loop at load time. */
+        const brain = require('./brain.cjs');
+        const contexts = await brain.gatewayModelContexts();
+        const usableFinal = registry.filterByContext(usable, contexts, contextFloor);
+        const droppedByContext = usable.filter(id => usableFinal.indexOf(id) === -1);
+        res.json({
+            ok: true, models, usable: usableFinal, aliases,
+            /* The names the PROJECT answers to, sent with the ids so the picker can offer
+             * them. The long name is the one that survives a change of default -- it
+             * always means "the model this project uses now" -- and it is not a model id,
+             * so a page that only reads `models` cannot offer it at all. */
+            longNames: registry.longNames(),
+            sets: setList,
+            default: preferred,
+            contextFloor,
+            droppedByContext,
+            workdir: WORKDIR
+        });
     };
 
     const runHandler = async (req, res) => {
@@ -260,17 +319,23 @@ function registerTerminal({ app, fileAuth, pageGet, pagePost }) {
             return res.status(400).json({ ok: false, error: 'ยาวไปค่ะ ขอไม่เกิน ' + MAX_PROMPT + ' ตัวอักษร' });
         }
         const model = String(b.model || '').trim();
-        if (!validModelShape(model)) {
+        /* A set is a name for one model, so it is resolved before the shape rule: the
+         * shape rule is about the model id, and the set's default is one. The same goes
+         * for an alias, which is why the whole resolution happens here rather than after
+         * the check that would refuse it. */
+        const set = registry.readModelSet(model);
+        const wanted = set ? set.default : registry.resolveModelName(model);
+        if (!validModelShape(wanted)) {
             return res.status(400).json({ ok: false, error: 'ชื่อโมเดลต้องเป็นแบบ provider/model ค่ะ' });
         }
         const bin = resolveBin();
         if (!bin) return res.status(503).json({ ok: false, error: 'เครื่องนี้ยังไม่ได้ติดตั้ง opencode' });
         /* Membership, refreshed once on a miss: the list is cached for a minute and a
            model installed seconds ago should still work on the first try. */
-        if (!await modelKnown(bin, model, false) && !await modelKnown(bin, model, true)) {
+        if (!await modelKnown(bin, wanted, false) && !await modelKnown(bin, wanted, true)) {
             return res.status(400).json({ ok: false, error: 'โมเดลนี้ไม่มีใน `opencode models` ค่ะ ดูรายชื่อจากปุ่มด้านบนได้' });
         }
-        const r = await runOpencode(bin, prompt, model);
+        const r = await runOpencode(bin, prompt, wanted);
         if (!r.ok && !r.partial) return res.status(r.error.indexOf('เกิน ') !== -1 ? 504 : 500).json(r);
         res.json(r);
     };
@@ -285,4 +350,4 @@ module.exports = {
     WORKDIR, TERM_TIMEOUT_MS, MAX_PROMPT
 };
 
-// time: real 2026-10-07T10:36:26.058Z  |  warped 2026-10-07T10:36:26.332Z (+00:00:00.186)  |  5.0x  |  saved 0.186s  |  real 00:00:00.093  |  modelled 00:00:00.279  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.052Z  |  warped 2026-10-23T16:21:45.545Z (+00:00:00.298)  |  5.0x  |  saved 0.298s  |  real 00:00:00.149  |  modelled 00:00:00.447  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

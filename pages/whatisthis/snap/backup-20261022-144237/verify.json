@@ -1,0 +1,128 @@
+{
+  "run_at": "2026-10-14T08:51:25.890072+07:00",
+  "families": [
+    {
+      "name": "kb",
+      "what": "the knowledge base this assistant answers from",
+      "ok": false,
+      "checks": [
+        {
+          "name": "every note reads",
+          "ok": true,
+          "detail": "37 notes, 273169 bytes",
+          "severity": "error",
+          "kind": "defect"
+        },
+        {
+          "name": "every cited .md resolves",
+          "ok": false,
+          "detail": "2 not here and not in the Windows project: work.md cites /home/mint/.config/opencode/book.md, which is not in the knowledge base or the Windows project; ubuntu-backup-location.md cites RESTORE.md, which is not in the knowledge base or the Windows project",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "no citation points at a moved file",
+          "ok": true,
+          "detail": "clean",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "every .md#section resolves",
+          "ok": true,
+          "detail": "0 section refs resolve",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "no duplicate headings",
+          "ok": true,
+          "detail": "clean",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "no Thai script in identifiers",
+          "ok": true,
+          "detail": "clean",
+          "severity": "error",
+          "kind": "defect"
+        },
+        {
+          "name": "no leftover backup files",
+          "ok": false,
+          "detail": "work.md.bak-windows-stub (486 b, first line: # Work and projects)",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "README lists every note",
+          "ok": false,
+          "detail": "README covers 25 of 31 notes",
+          "severity": "warn",
+          "kind": "defect"
+        }
+      ],
+      "read_at": "2026-10-14T08:51:25.989900+07:00",
+      "files": 37,
+      "bytes": 273169,
+      "why_not_semantic": "a citation that resolves is not a claim that is true, and a note that parses is not a note that is correct. This family checks the shape of the knowledge base: which files exist, which references point at a file that moved or is gone, which headings are ambiguous. What the notes assert is still only as good as the last time a human read them.",
+      "cited_references": 80,
+      "cited_into_windows_project": 8,
+      "citations_drifted": [],
+      "notes": [
+        "3dsmax-batch-output.md",
+        "airflow-data-foundation.md",
+        "airflow-findings-2026-10-08.md",
+        "blender-studio.md",
+        "channel-topology.md",
+        "code-review-2026-10-14.md",
+        "findings-2026-10-12.md",
+        "fix-ledger.md",
+        "identity-whatisthis-not-a-repository.md",
+        "mcp-lsp-and-limits.md",
+        "measurement-traps.md",
+        "moving-the-run-location.md",
+        "next-steps.md",
+        "open-work.md",
+        "portable-one-config.md",
+        "smb-quirks-this-box.md",
+        "this-project.md",
+        "thiscode-portable-and-vm-password.md",
+        "timing-where-it-lives.md",
+        "ubuntu-vm/10-hardware.md",
+        "ubuntu-vm/README.md",
+        "ubuntu-vm/capabilities.md",
+        "ubuntu-vm/localhtml-page.md",
+        "ubuntu-vm/network.md",
+        "ubuntu-vm/portal-users-settings.md",
+        "ubuntu-vm/ubuntu-backup-location.md",
+        "ubuntu-vm/windows-command-channel.md",
+        "vmware-ubuntu-desktop.md",
+        "vscode-chat-extension.md",
+        "what-is-worth-keeping.md",
+        "whatisthis-tools.md"
+      ],
+      "unlisted_in_readme": [
+        "3dsmax-batch-output.md",
+        "airflow-data-foundation.md",
+        "blender-studio.md",
+        "code-review-2026-10-14.md",
+        "findings-2026-10-12.md",
+        "open-work.md"
+      ],
+      "failed": 3,
+      "passed": 5,
+      "unverified": 0,
+      "warnings": 6,
+      "errors_failed": 0,
+      "warnings_failed": 3,
+      "state": "partial",
+      "seconds": 0.1
+    }
+  ],
+  "unverified_total": 0,
+  "errors": 0,
+  "warnings": 3,
+  "ok": true
+}

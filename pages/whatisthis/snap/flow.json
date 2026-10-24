@@ -1,0 +1,1993 @@
+{
+  "exported_at": "2026-10-22T04:58:24.666136+07:00",
+  "plan_file": "/home/mint/whatisthis/edges.json",
+  "state_db": "/home/mint/whatisthis/snap/flow.db",
+  "steps": [
+    {
+      "name": "selftest",
+      "command": "/home/mint/.venvs/smb/bin/python /home/mint/whatisthis/selftest.py",
+      "needs": [],
+      "trigger": "all_success",
+      "retries": 0,
+      "retry_when": [],
+      "fail_when": [],
+      "timeout": 120.0,
+      "produces": [],
+      "inputs": [],
+      "skip_if_unchanged": false,
+      "skip_reason": "skipping is off for this step",
+      "would_run": true,
+      "blocked_because": null,
+      "unchanged": false,
+      "fingerprint": "fffb77e4cf96ae46",
+      "last_fingerprint": "fffb77e4cf96ae46",
+      "last_state": "ok",
+      "last_ran_at": "2026-10-22T04:57:54.629346+07:00",
+      "last_seconds": 18.97,
+      "why": "Ten checks for defects that actually happened on this box. First in the cycle, because the point of a check is to stop the run before a known bug reaches a page, not to explain it afterwards."
+    },
+    {
+      "name": "netscan",
+      "command": "/usr/bin/python3 /home/mint/whatisthis/netscan.py",
+      "needs": [
+        "selftest"
+      ],
+      "trigger": "all_success",
+      "retries": 0,
+      "retry_when": [],
+      "fail_when": [],
+      "timeout": 90.0,
+      "produces": [],
+      "inputs": [],
+      "skip_if_unchanged": false,
+      "skip_reason": "skipping is off for this step",
+      "would_run": true,
+      "blocked_because": null,
+      "unchanged": false,
+      "fingerprint": "fd45ed40eb2b9694",
+      "last_fingerprint": "fd45ed40eb2b9694",
+      "last_state": "ok",
+      "last_ran_at": "2026-10-22T04:57:55.094858+07:00",
+      "last_seconds": 0.46,
+      "why": "Every adapter with its driver, IPv4 and IPv6, subnet and gateway, and what changed since the last scan. First after selftest because it is the only tool that reads the kernel for addresses, and discover.py consumes its answer instead of measuring a second time."
+    },
+    {
+      "name": "discover",
+      "command": "/home/mint/.venvs/smb/bin/python /home/mint/whatisthis/discover.py",
+      "needs": [
+        "netscan"
+      ],
+      "trigger": "all_success",
+      "retries": 1,
+      "retry_when": [],
+      "fail_when": [],
+      "timeout": 60.0,
+      "produces": [],
+      "inputs": [],
+      "skip_if_unchanged": false,
+      "skip_reason": "skipping is off for this step",
+      "would_run": true,
+      "blocked_because": null,
+      "unchanged": false,
+      "fingerprint": "2cb8b4ca9efc24fb",
+      "last_fingerprint": "2cb8b4ca9efc24fb",
+      "last_state": "ok",
+      "last_ran_at": "2026-10-22T04:57:56.413083+07:00",
+      "last_seconds": 1.32,
+      "why": "Find the peer, and read this machine's own addresses from netscan's snapshot rather than measuring them a second time. Runs after netscan for that reason."
+    },
+    {
+      "name": "profsw",
+      "command": "/usr/bin/python3 /home/mint/whatisthis/profsw.py",
+      "needs": [
+        "discover"
+      ],
+      "trigger": "all_success",
+      "retries": 0,
+      "retry_when": [],
+      "fail_when": [],
+      "timeout": 90.0,
+      "produces": [],
+      "inputs": [],
+      "skip_if_unchanged": false,
+      "skip_reason": "skipping is off for this step",
+      "would_run": true,
+      "blocked_because": null,
+      "unchanged": false,
+      "fingerprint": "f4aea4bfc784e674",
+      "last_fingerprint": "f4aea4bfc784e674",
+      "last_state": "ok",
+      "last_ran_at": "2026-10-22T04:57:57.292437+07:00",
+      "last_seconds": 0.88,
+      "why": "Software, drivers and runtime for this box, written to the knowledge base. Generated rather than hand-edited, because a hand-written hardware note is wrong within a week and nobody can tell."
+    },
+    {
+      "name": "airflow_snapshot",
+      "command": "/home/mint/.venvs/smb/bin/python /home/mint/whatisthis/airflow_snap.py",
+      "needs": [
+        "discover"
+      ],
+      "trigger": "all_success",
+      "retries": 2,
+      "retry_when": [
+        "timed out",
+        "ECONNRESET",
+        "Connection refused"
+      ],
+      "fail_when": [
+        "no smbclient",
+        "no credential file"
+      ],
+      "timeout": 120.0,
+      "produces": [
+        "/home/mint/whatisthis/snap/airflow_snapshot.json"
+      ],
+      "inputs": [],
+      "skip_if_unchanged": false,
+      "skip_reason": "skipping is off for this step",
+      "would_run": true,
+      "blocked_because": null,
+      "unchanged": false,
+      "fingerprint": "bb435ffd49d658c9",
+      "last_fingerprint": "bb435ffd49d658c9",
+      "last_state": "ok",
+      "last_ran_at": "2026-10-22T04:58:10.131175+07:00",
+      "last_seconds": 12.84,
+      "why": "the two pages that show Airflow have no other producer; this aggregates the 818 per-run summaries on the Windows host into snap/airflow_snapshot.json"
+    },
+    {
+      "name": "collect",
+      "command": "/home/mint/.venvs/smb/bin/python /home/mint/whatisthis/collect.py",
+      "needs": [
+        "airflow_snapshot",
+        "netscan"
+      ],
+      "trigger": "all_success",
+      "retries": 1,
+      "retry_when": [
+        "timed out",
+        "ECONNRESET"
+      ],
+      "fail_when": [],
+      "timeout": 300.0,
+      "produces": [
+        "/home/mint/whatisthis/snap/machine.json",
+        "/home/mint/whatisthis/snap/tools.json",
+        "/home/mint/whatisthis/snap/reach.json",
+        "/home/mint/whatisthis/snap/windows.json",
+        "/home/mint/whatisthis/snap/knowledge.json"
+      ],
+      "inputs": [],
+      "skip_if_unchanged": false,
+      "skip_reason": "skipping is off for this step",
+      "would_run": true,
+      "blocked_because": null,
+      "unchanged": false,
+      "fingerprint": "4a556fd3af9ede40",
+      "last_fingerprint": "4a556fd3af9ede40",
+      "last_state": "ok",
+      "last_ran_at": "2026-10-22T04:58:21.738202+07:00",
+      "last_seconds": 11.61,
+      "why": "measure the machine; collect.py publishes to the same directory"
+    },
+    {
+      "name": "link",
+      "command": "/home/mint/.venvs/smb/bin/python /home/mint/whatisthis/link.py",
+      "needs": [
+        "collect",
+        "netscan"
+      ],
+      "trigger": "all_success",
+      "retries": 1,
+      "retry_when": [
+        "timed out",
+        "ECONNRESET"
+      ],
+      "fail_when": [],
+      "timeout": 300.0,
+      "produces": [
+        "/home/mint/whatisthis/snap/link.json"
+      ],
+      "inputs": [],
+      "skip_if_unchanged": false,
+      "skip_reason": "skipping is off for this step",
+      "would_run": true,
+      "blocked_because": null,
+      "unchanged": false,
+      "fingerprint": "f36902da2b116a5f",
+      "last_fingerprint": "f36902da2b116a5f",
+      "last_state": "ok",
+      "last_ran_at": "2026-10-22T04:58:22.313717+07:00",
+      "last_seconds": 0.58,
+      "why": "the graph reads the snapshots collect just wrote, plus the DAG files over SMB"
+    },
+    {
+      "name": "ingest",
+      "command": "/home/mint/.venvs/smb/bin/python /home/mint/whatisthis/dagstore.py ingest",
+      "needs": [
+        "link"
+      ],
+      "trigger": "all_success",
+      "retries": 0,
+      "retry_when": [],
+      "fail_when": [],
+      "timeout": 300.0,
+      "produces": [
+        "/home/mint/whatisthis/snap/program-dags.db"
+      ],
+      "inputs": [],
+      "skip_if_unchanged": false,
+      "skip_reason": "skipping is off for this step",
+      "would_run": true,
+      "blocked_because": null,
+      "unchanged": false,
+      "fingerprint": "8cf7ea60bce93c74",
+      "last_fingerprint": "8cf7ea60bce93c74",
+      "last_state": "ok",
+      "last_ran_at": "2026-10-22T04:58:23.212303+07:00",
+      "last_seconds": 0.9,
+      "why": "store what link found, so a later run can compare against this one"
+    },
+    {
+      "name": "chains",
+      "command": "/home/mint/.venvs/smb/bin/python /home/mint/whatisthis/chains.py --svg",
+      "needs": [
+        "link"
+      ],
+      "trigger": "all_success",
+      "retries": 0,
+      "retry_when": [],
+      "fail_when": [],
+      "timeout": 120.0,
+      "produces": [],
+      "inputs": [],
+      "skip_if_unchanged": false,
+      "skip_reason": "skipping is off for this step",
+      "would_run": true,
+      "blocked_because": null,
+      "unchanged": false,
+      "fingerprint": "bb5395986c9b8a25",
+      "last_fingerprint": "bb5395986c9b8a25",
+      "last_state": "ok",
+      "last_ran_at": "2026-10-22T04:58:24.585130+07:00",
+      "last_seconds": 1.37,
+      "why": "Which file reaches which, where two claims disagree, where each chain ends, and the coupling ratchet. Runs after link because it reads link.json, and it is the last step so a graph problem does not block measuring the machine."
+    }
+  ],
+  "attempts": [
+    {
+      "run_id": "flow-20261022-045735",
+      "step": "chains",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 1.37,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:58:24.585072+07:00",
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+    },
+    {
+      "run_id": "flow-20261022-045735",
+      "step": "ingest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.9,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:58:23.212258+07:00",
+      "detail": "  /home/mint/whatisthis/snap/program-dags.db\n  scan #438  2026-10-22T04:58:22.334670+07:00\n  + 202 node(s), 216 edge(s) this run\n  = 240 nodes, 258 edges, 438 scans stored\n"
+    },
+    {
+      "run_id": "flow-20261022-045735",
+      "step": "link",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.58,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:58:22.313671+07:00",
+      "detail": "(s)\n\nopen questions, before this is a finished system:\n  ? Which edges are allowed to be inferred?\n    Every inferred edge in this report is a convention match with no reference in either file. They are marked, not hidden, but nothing yet says which ones are load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\n  snap/link.json  143540 b\n"
+    },
+    {
+      "run_id": "flow-20261022-045735",
+      "step": "collect",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 11.61,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:58:21.738145+07:00",
+      "detail": "  machine.json       413 b\n  tools.json        3042 b\n  reach.json        1337 b\n  windows.json     18519 b\n  knowledge.json    4682 b\n  published knowledge/ (44 notes)\n"
+    },
+    {
+      "run_id": "flow-20261022-045735",
+      "step": "airflow_snapshot",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 12.84,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:58:10.131106+07:00",
+      "detail": "is.\n   240 x  43.2%  last 4891 min ago   conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n   208 x  37.5%  last 8912 min ago   locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, windows_airflow=unreachab  holding up: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py\n    41 x   7.4%  last 4888 min ago   locals not ok: ubuntu_airflow_bridge=up; dag files waiting to be pulled: ubuntu_ps_schedule_dag.\n    22 x   4.0%  last 7 min ago      one or more QC gates failed - check logs\n    11 x   2.0%  last 16076 min ago  conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n"
+    },
+    {
+      "run_id": "flow-20261022-045735",
+      "step": "profsw",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.88,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:57:57.292397+07:00",
+      "detail": "measured Linux Mint 22.3 | kernel 7.0.0-38-generic | mint-virtual-machine\n  ens32      e1000e           up\n  lo         none (virtual)   unknown\n  runtime: python 3.12.3, node v22.22.1, Thiscode v2.1.2\n  wrote /home/mint/whatisthis-knowledge/ubuntu-machine.md\n"
+    },
+    {
+      "run_id": "flow-20261022-045735",
+      "step": "discover",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 1.32,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:57:56.413041+07:00",
+      "detail": "discover: self 192.168.137.106 | peer 192.168.1.10\n   192.168.1.10     connect=yes   verified=YES  declared sara_host         201 entries\n"
+    },
+    {
+      "run_id": "flow-20261022-045735",
+      "step": "netscan",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.46,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:57:55.094353+07:00",
+      "detail": "network 04:57:55: 2 interface(s), lan=192.168.137.106, wifi=no, ipv6=yes\n  lo         loopback   UNKNOWN   mtu=65536  127.0.0.1\n       v4  127.0.0.1        net 127.0.0.0/8      mask 255.0.0.0        bcast 127.255.255.255\n       v6  ::1                                      net ::1/128/128\n  ens32      other      UP        mtu=1500   192.168.137.106\n       v4  192.168.137.106  net 192.168.137.0/24 mask 255.255.255.0    bcast 192.168.137.255\n       v6  fe80::1aa2:a862:e43c:6099                net fe80::/64/64\n       gateway v4 192.168.137.1 via ens32 (dhcp, metric 100)\n"
+    },
+    {
+      "run_id": "flow-20261022-045735",
+      "step": "selftest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 18.97,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:57:54.617079+07:00",
+      "detail": "ays so instead of falling back quietly\n  ok    an SMB path uses UNC, not an smb:// URL with an IP host\n  ok    versions opens '~' paths by expanding them\n  ok    versions --impact matches a module name against a stem, not a filename\n  ok    web.py serves /flow as well as /flow.html\n  ok    the report backend is threaded, so a page can call back into it\n  ok    the report backend answers, and its setup() keeps the buffers\n  ok    every page can reach the data it reads\n  ok    the coupling metric actually matches names between the two graphs\n  ok    every path the DAG will execute actually exists\n  ok    the DAG declares an interpreter for each step\n  ok    a failed step blocks its downstream rather than half-running\n  ok    sara_pages registers callables, and handlers accept the query dict\n"
+    },
+    {
+      "run_id": "flow-20261022-042735",
+      "step": "chains",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.91,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:29:51.304166+07:00",
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+    },
+    {
+      "run_id": "flow-20261022-042735",
+      "step": "ingest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 1.85,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:29:50.391008+07:00",
+      "detail": "  /home/mint/whatisthis/snap/program-dags.db\n  scan #437  2026-10-22T04:29:48.584844+07:00\n  + 202 node(s), 216 edge(s) this run\n  = 240 nodes, 258 edges, 437 scans stored\n"
+    },
+    {
+      "run_id": "flow-20261022-042735",
+      "step": "link",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.71,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:29:48.540886+07:00",
+      "detail": "(s)\n\nopen questions, before this is a finished system:\n  ? Which edges are allowed to be inferred?\n    Every inferred edge in this report is a convention match with no reference in either file. They are marked, not hidden, but nothing yet says which ones are load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\n  snap/link.json  143541 b\n"
+    },
+    {
+      "run_id": "flow-20261022-042735",
+      "step": "collect",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 11.04,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:29:47.827960+07:00",
+      "detail": "  machine.json       412 b\n  tools.json        3042 b\n  reach.json        1337 b\n  windows.json     18519 b\n  knowledge.json    4682 b\n  published knowledge/ (44 notes)\nsocket aborted by peer (ECONNRESET), treating as EOF\n"
+    },
+    {
+      "run_id": "flow-20261022-042735",
+      "step": "airflow_snapshot",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 39.77,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:29:36.792677+07:00",
+      "detail": "is.\n   240 x  43.3%  last 4862 min ago   conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n   208 x  37.5%  last 8883 min ago   locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, windows_airflow=unreachab  holding up: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py\n    41 x   7.4%  last 4859 min ago   locals not ok: ubuntu_airflow_bridge=up; dag files waiting to be pulled: ubuntu_ps_schedule_dag.\n    21 x   3.8%  last 9 min ago      one or more QC gates failed - check logs\n    11 x   2.0%  last 16047 min ago  conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n"
+    },
+    {
+      "run_id": "flow-20261022-042735",
+      "step": "profsw",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 12.19,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:28:57.019894+07:00",
+      "detail": "measured Linux Mint 22.3 | kernel 7.0.0-38-generic | mint-virtual-machine\n  ens32      e1000e           up\n  lo         none (virtual)   unknown\n  runtime: python 3.12.3, node v22.22.1, Thiscode TimeoutExpired)\n  wrote /home/mint/whatisthis-knowledge/ubuntu-machine.md\n"
+    },
+    {
+      "run_id": "flow-20261022-042735",
+      "step": "discover",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.47,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:28:44.824725+07:00",
+      "detail": "discover: self 192.168.137.106 | peer 192.168.1.10\n   192.168.1.10     connect=yes   verified=YES  declared sara_host         201 entries\n"
+    },
+    {
+      "run_id": "flow-20261022-042735",
+      "step": "netscan",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 3.16,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:28:44.302916+07:00",
+      "detail": "network 04:28:44: 2 interface(s), lan=192.168.137.106, wifi=no, ipv6=yes\n  lo         loopback   UNKNOWN   mtu=65536  127.0.0.1\n       v4  127.0.0.1        net 127.0.0.0/8      mask 255.0.0.0        bcast 127.255.255.255\n       v6  ::1                                      net ::1/128/128\n  ens32      other      UP        mtu=1500   192.168.137.106\n       v4  192.168.137.106  net 192.168.137.0/24 mask 255.255.255.0    bcast 192.168.137.255\n       v6  fe80::1aa2:a862:e43c:6099                net fe80::/64/64\n       gateway v4 192.168.137.1 via ens32 (dhcp, metric 100)\n"
+    },
+    {
+      "run_id": "flow-20261022-042735",
+      "step": "selftest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 65.39,
+      "waited_s": 0.0,
+      "at": "2026-10-22T04:28:40.998584+07:00",
+      "detail": "ays so instead of falling back quietly\n  ok    an SMB path uses UNC, not an smb:// URL with an IP host\n  ok    versions opens '~' paths by expanding them\n  ok    versions --impact matches a module name against a stem, not a filename\n  ok    web.py serves /flow as well as /flow.html\n  ok    the report backend is threaded, so a page can call back into it\n  ok    the report backend answers, and its setup() keeps the buffers\n  ok    every page can reach the data it reads\n  ok    the coupling metric actually matches names between the two graphs\n  ok    every path the DAG will execute actually exists\n  ok    the DAG declares an interpreter for each step\n  ok    a failed step blocks its downstream rather than half-running\n  ok    sara_pages registers callables, and handlers accept the query dict\n"
+    },
+    {
+      "run_id": "flow-20261022-035405",
+      "step": "selftest",
+      "attempt": 1,
+      "state": "timeout",
+      "exit_code": null,
+      "seconds": 314.67,
+      "waited_s": 0.0,
+      "at": "2026-10-22T03:59:19.891407+07:00",
+      "detail": "command 1 of 1: no answer in 120s; stopped"
+    },
+    {
+      "run_id": "flow-20261022-032404",
+      "step": "chains",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 10.13,
+      "waited_s": 0.0,
+      "at": "2026-10-22T03:25:14.179502+07:00",
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+    },
+    {
+      "run_id": "flow-20261022-032404",
+      "step": "ingest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 2.43,
+      "waited_s": 0.0,
+      "at": "2026-10-22T03:25:04.045385+07:00",
+      "detail": "  /home/mint/whatisthis/snap/program-dags.db\n  scan #436  2026-10-22T03:25:01.650603+07:00\n  + 202 node(s), 216 edge(s) this run\n  = 240 nodes, 258 edges, 436 scans stored\n"
+    },
+    {
+      "run_id": "flow-20261022-032404",
+      "step": "link",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 3.89,
+      "waited_s": 0.0,
+      "at": "2026-10-22T03:25:01.611816+07:00",
+      "detail": "(s)\n\nopen questions, before this is a finished system:\n  ? Which edges are allowed to be inferred?\n    Every inferred edge in this report is a convention match with no reference in either file. They are marked, not hidden, but nothing yet says which ones are load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\n  snap/link.json  143542 b\n"
+    },
+    {
+      "run_id": "flow-20261022-032404",
+      "step": "collect",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 11.37,
+      "waited_s": 0.0,
+      "at": "2026-10-22T03:24:57.714828+07:00",
+      "detail": "  machine.json       412 b\n  tools.json        3042 b\n  reach.json        1337 b\n  windows.json     18519 b\n  knowledge.json    4682 b\n  published knowledge/ (44 notes)\n"
+    },
+    {
+      "run_id": "flow-20261022-032404",
+      "step": "airflow_snapshot",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 30.15,
+      "waited_s": 0.0,
+      "at": "2026-10-22T03:24:46.344359+07:00",
+      "detail": "is.\n   240 x  43.5%  last 4797 min ago   conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n   208 x  37.7%  last 8818 min ago   locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, windows_airflow=unreachab  holding up: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py\n    41 x   7.4%  last 4794 min ago   locals not ok: ubuntu_airflow_bridge=up; dag files waiting to be pulled: ubuntu_ps_schedule_dag.\n    19 x   3.4%  last 34 min ago     one or more QC gates failed - check logs\n    11 x   2.0%  last 15982 min ago  conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n"
+    },
+    {
+      "run_id": "flow-20261022-032404",
+      "step": "profsw",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.37,
+      "waited_s": 0.0,
+      "at": "2026-10-22T03:24:16.195880+07:00",
+      "detail": "measured Linux Mint 22.3 | kernel 7.0.0-38-generic | mint-virtual-machine\n  ens32      e1000e           up\n  lo         none (virtual)   unknown\n  runtime: python 3.12.3, node v22.22.1, Thiscode v2.1.2\n  wrote /home/mint/whatisthis-knowledge/ubuntu-machine.md\n"
+    },
+    {
+      "run_id": "flow-20261022-032404",
+      "step": "discover",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.15,
+      "waited_s": 0.0,
+      "at": "2026-10-22T03:24:15.821291+07:00",
+      "detail": "discover: self 192.168.137.106 | peer 192.168.1.10\n   192.168.1.10     connect=yes   verified=YES  declared sara_host         201 entries\n"
+    },
+    {
+      "run_id": "flow-20261022-032404",
+      "step": "netscan",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.13,
+      "waited_s": 0.0,
+      "at": "2026-10-22T03:24:15.674125+07:00",
+      "detail": "network 03:24:15: 2 interface(s), lan=192.168.137.106, wifi=no, ipv6=yes\n  lo         loopback   UNKNOWN   mtu=65536  127.0.0.1\n       v4  127.0.0.1        net 127.0.0.0/8      mask 255.0.0.0        bcast 127.255.255.255\n       v6  ::1                                      net ::1/128/128\n  ens32      other      UP        mtu=1500   192.168.137.106\n       v4  192.168.137.106  net 192.168.137.0/24 mask 255.255.255.0    bcast 192.168.137.255\n       v6  fe80::1aa2:a862:e43c:6099                net fe80::/64/64\n       gateway v4 192.168.137.1 via ens32 (dhcp, metric 100)\n"
+    },
+    {
+      "run_id": "flow-20261022-032404",
+      "step": "selftest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 11.44,
+      "waited_s": 0.0,
+      "at": "2026-10-22T03:24:15.540637+07:00",
+      "detail": "ays so instead of falling back quietly\n  ok    an SMB path uses UNC, not an smb:// URL with an IP host\n  ok    versions opens '~' paths by expanding them\n  ok    versions --impact matches a module name against a stem, not a filename\n  ok    web.py serves /flow as well as /flow.html\n  ok    the report backend is threaded, so a page can call back into it\n  ok    the report backend answers, and its setup() keeps the buffers\n  ok    every page can reach the data it reads\n  ok    the coupling metric actually matches names between the two graphs\n  ok    every path the DAG will execute actually exists\n  ok    the DAG declares an interpreter for each step\n  ok    a failed step blocks its downstream rather than half-running\n  ok    sara_pages registers callables, and handlers accept the query dict\n"
+    },
+    {
+      "run_id": "flow-20261022-025359",
+      "step": "chains",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.82,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:54:50.209579+07:00",
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+    },
+    {
+      "run_id": "flow-20261022-025359",
+      "step": "ingest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.27,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:54:49.386493+07:00",
+      "detail": "  /home/mint/whatisthis/snap/program-dags.db\n  scan #435  2026-10-22T02:54:49.139085+07:00\n  + 202 node(s), 216 edge(s) this run\n  = 240 nodes, 258 edges, 435 scans stored\n"
+    },
+    {
+      "run_id": "flow-20261022-025359",
+      "step": "link",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.56,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:54:49.119363+07:00",
+      "detail": "(s)\n\nopen questions, before this is a finished system:\n  ? Which edges are allowed to be inferred?\n    Every inferred edge in this report is a convention match with no reference in either file. They are marked, not hidden, but nothing yet says which ones are load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\n  snap/link.json  143540 b\n"
+    },
+    {
+      "run_id": "flow-20261022-025359",
+      "step": "collect",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 10.99,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:54:48.557165+07:00",
+      "detail": "  machine.json       412 b\n  tools.json        3042 b\n  reach.json        1339 b\n  windows.json     18520 b\n  knowledge.json    4682 b\n  published knowledge/ (44 notes)\n"
+    },
+    {
+      "run_id": "flow-20261022-025359",
+      "step": "airflow_snapshot",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 25.17,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:54:37.563229+07:00",
+      "detail": "is.\n   240 x  43.5%  last 4767 min ago   conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n   208 x  37.7%  last 8788 min ago   locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, windows_airflow=unreachab  holding up: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py\n    41 x   7.4%  last 4764 min ago   locals not ok: ubuntu_airflow_bridge=up; dag files waiting to be pulled: ubuntu_ps_schedule_dag.\n    19 x   3.4%  last 4 min ago      one or more QC gates failed - check logs\n    11 x   2.0%  last 15952 min ago  conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n"
+    },
+    {
+      "run_id": "flow-20261022-025359",
+      "step": "profsw",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.18,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:54:12.382844+07:00",
+      "detail": "measured Linux Mint 22.3 | kernel 7.0.0-38-generic | mint-virtual-machine\n  ens32      e1000e           up\n  lo         none (virtual)   unknown\n  runtime: python 3.12.3, node v22.22.1, Thiscode v2.1.2\n  wrote /home/mint/whatisthis-knowledge/ubuntu-machine.md\n"
+    },
+    {
+      "run_id": "flow-20261022-025359",
+      "step": "discover",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 2.12,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:54:12.205684+07:00",
+      "detail": "discover: self 192.168.137.106 | peer 192.168.137.1\n   192.168.1.10     connect=no    verified=-    declared sara_host         TimeoutError\n   192.168.137.1    connect=yes   verified=YES  declared windows_share     201 entries\n"
+    },
+    {
+      "run_id": "flow-20261022-025359",
+      "step": "netscan",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.2,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:54:10.085713+07:00",
+      "detail": "network 02:54:10: 2 interface(s), lan=192.168.137.106, wifi=no, ipv6=yes\n  lo         loopback   UNKNOWN   mtu=65536  127.0.0.1\n       v4  127.0.0.1        net 127.0.0.0/8      mask 255.0.0.0        bcast 127.255.255.255\n       v6  ::1                                      net ::1/128/128\n  ens32      other      UP        mtu=1500   192.168.137.106\n       v4  192.168.137.106  net 192.168.137.0/24 mask 255.255.255.0    bcast 192.168.137.255\n       v6  fe80::1aa2:a862:e43c:6099                net fe80::/64/64\n       gateway v4 192.168.137.1 via ens32 (dhcp, metric 100)\n"
+    },
+    {
+      "run_id": "flow-20261022-025359",
+      "step": "selftest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 10.4,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:54:09.867281+07:00",
+      "detail": "ays so instead of falling back quietly\n  ok    an SMB path uses UNC, not an smb:// URL with an IP host\n  ok    versions opens '~' paths by expanding them\n  ok    versions --impact matches a module name against a stem, not a filename\n  ok    web.py serves /flow as well as /flow.html\n  ok    the report backend is threaded, so a page can call back into it\n  ok    the report backend answers, and its setup() keeps the buffers\n  ok    every page can reach the data it reads\n  ok    the coupling metric actually matches names between the two graphs\n  ok    every path the DAG will execute actually exists\n  ok    the DAG declares an interpreter for each step\n  ok    a failed step blocks its downstream rather than half-running\n  ok    sara_pages registers callables, and handlers accept the query dict\n"
+    },
+    {
+      "run_id": "flow-20261022-023914",
+      "step": "chains",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.84,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:40:00.730966+07:00",
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+    },
+    {
+      "run_id": "flow-20261022-023914",
+      "step": "ingest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.21,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:39:59.888324+07:00",
+      "detail": "  /home/mint/whatisthis/snap/program-dags.db\n  scan #434  2026-10-22T02:39:59.700464+07:00\n  + 202 node(s), 216 edge(s) this run\n  = 240 nodes, 258 edges, 434 scans stored\n"
+    },
+    {
+      "run_id": "flow-20261022-023914",
+      "step": "link",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.58,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:39:59.680894+07:00",
+      "detail": "(s)\n\nopen questions, before this is a finished system:\n  ? Which edges are allowed to be inferred?\n    Every inferred edge in this report is a convention match with no reference in either file. They are marked, not hidden, but nothing yet says which ones are load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\n  snap/link.json  143541 b\n"
+    },
+    {
+      "run_id": "flow-20261022-023914",
+      "step": "collect",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 10.88,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:39:59.100048+07:00",
+      "detail": "  machine.json       412 b\n  tools.json        3042 b\n  reach.json        1339 b\n  windows.json     18520 b\n  knowledge.json    4682 b\n  published knowledge/ (44 notes)\n"
+    },
+    {
+      "run_id": "flow-20261022-023914",
+      "step": "airflow_snapshot",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 13.44,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:39:48.220315+07:00",
+      "detail": "is.\n   240 x  43.6%  last 4752 min ago   conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n   208 x  37.7%  last 8773 min ago   locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, windows_airflow=unreachab  holding up: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py\n    41 x   7.4%  last 4749 min ago   locals not ok: ubuntu_airflow_bridge=up; dag files waiting to be pulled: ubuntu_ps_schedule_dag.\n    18 x   3.3%  last 38 min ago     one or more QC gates failed - check logs\n    11 x   2.0%  last 15937 min ago  conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n"
+    },
+    {
+      "run_id": "flow-20261022-023914",
+      "step": "profsw",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.2,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:39:34.782428+07:00",
+      "detail": "measured Linux Mint 22.3 | kernel 7.0.0-38-generic | mint-virtual-machine\n  ens32      e1000e           up\n  lo         none (virtual)   unknown\n  runtime: python 3.12.3, node v22.22.1, Thiscode v2.1.2\n  wrote /home/mint/whatisthis-knowledge/ubuntu-machine.md\n"
+    },
+    {
+      "run_id": "flow-20261022-023914",
+      "step": "discover",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 2.12,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:39:34.579200+07:00",
+      "detail": "discover: self 192.168.137.106 | peer 192.168.137.1\n   192.168.1.10     connect=no    verified=-    declared sara_host         TimeoutError\n   192.168.137.1    connect=yes   verified=YES  declared windows_share     201 entries\n"
+    },
+    {
+      "run_id": "flow-20261022-023914",
+      "step": "netscan",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.17,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:39:32.461521+07:00",
+      "detail": "network 02:39:32: 2 interface(s), lan=192.168.137.106, wifi=no, ipv6=yes\n  lo         loopback   UNKNOWN   mtu=65536  127.0.0.1\n       v4  127.0.0.1        net 127.0.0.0/8      mask 255.0.0.0        bcast 127.255.255.255\n       v6  ::1                                      net ::1/128/128\n  ens32      other      UP        mtu=1500   192.168.137.106\n       v4  192.168.137.106  net 192.168.137.0/24 mask 255.255.255.0    bcast 192.168.137.255\n       v6  fe80::1aa2:a862:e43c:6099                net fe80::/64/64\n       gateway v4 192.168.137.1 via ens32 (dhcp, metric 100)\n"
+    },
+    {
+      "run_id": "flow-20261022-023914",
+      "step": "selftest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 17.82,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:39:32.288550+07:00",
+      "detail": "ays so instead of falling back quietly\n  ok    an SMB path uses UNC, not an smb:// URL with an IP host\n  ok    versions opens '~' paths by expanding them\n  ok    versions --impact matches a module name against a stem, not a filename\n  ok    web.py serves /flow as well as /flow.html\n  ok    the report backend is threaded, so a page can call back into it\n  ok    the report backend answers, and its setup() keeps the buffers\n  ok    every page can reach the data it reads\n  ok    the coupling metric actually matches names between the two graphs\n  ok    every path the DAG will execute actually exists\n  ok    the DAG declares an interpreter for each step\n  ok    a failed step blocks its downstream rather than half-running\n  ok    sara_pages registers callables, and handlers accept the query dict\n"
+    },
+    {
+      "run_id": "flow-20261022-020911",
+      "step": "chains",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.95,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:09:57.931520+07:00",
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+    },
+    {
+      "run_id": "flow-20261022-020911",
+      "step": "ingest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.4,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:09:56.982520+07:00",
+      "detail": "  /home/mint/whatisthis/snap/program-dags.db\n  scan #433  2026-10-22T02:09:56.611119+07:00\n  + 202 node(s), 216 edge(s) this run\n  = 240 nodes, 258 edges, 433 scans stored\n"
+    },
+    {
+      "run_id": "flow-20261022-020911",
+      "step": "link",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.79,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:09:56.578773+07:00",
+      "detail": "(s)\n\nopen questions, before this is a finished system:\n  ? Which edges are allowed to be inferred?\n    Every inferred edge in this report is a convention match with no reference in either file. They are marked, not hidden, but nothing yet says which ones are load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\n  snap/link.json  143542 b\n"
+    },
+    {
+      "run_id": "flow-20261022-020911",
+      "step": "collect",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 10.9,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:09:55.772962+07:00",
+      "detail": "  machine.json       411 b\n  tools.json        3042 b\n  reach.json        1339 b\n  windows.json     18520 b\n  knowledge.json    4682 b\n  published knowledge/ (44 notes)\n"
+    },
+    {
+      "run_id": "flow-20261022-020911",
+      "step": "airflow_snapshot",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 10.28,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:09:44.870777+07:00",
+      "detail": "is.\n   240 x  43.6%  last 4722 min ago   conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n   208 x  37.7%  last 8743 min ago   locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, windows_airflow=unreachab  holding up: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py\n    41 x   7.4%  last 4719 min ago   locals not ok: ubuntu_airflow_bridge=up; dag files waiting to be pulled: ubuntu_ps_schedule_dag.\n    18 x   3.3%  last 8 min ago      one or more QC gates failed - check logs\n    11 x   2.0%  last 15907 min ago  conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n"
+    },
+    {
+      "run_id": "flow-20261022-020911",
+      "step": "profsw",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.38,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:09:34.590189+07:00",
+      "detail": "measured Linux Mint 22.3 | kernel 7.0.0-38-generic | mint-virtual-machine\n  ens32      e1000e           up\n  lo         none (virtual)   unknown\n  runtime: python 3.12.3, node v22.22.1, Thiscode v2.1.2\n  wrote /home/mint/whatisthis-knowledge/ubuntu-machine.md\n"
+    },
+    {
+      "run_id": "flow-20261022-020911",
+      "step": "discover",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 2.12,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:09:34.212692+07:00",
+      "detail": "discover: self 192.168.137.106 | peer 192.168.137.1\n   192.168.1.10     connect=no    verified=-    declared sara_host         TimeoutError\n   192.168.137.1    connect=yes   verified=YES  declared windows_share     201 entries\n"
+    },
+    {
+      "run_id": "flow-20261022-020911",
+      "step": "netscan",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.14,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:09:32.090534+07:00",
+      "detail": "network 02:09:32: 2 interface(s), lan=192.168.137.106, wifi=no, ipv6=yes\n  lo         loopback   UNKNOWN   mtu=65536  127.0.0.1\n       v4  127.0.0.1        net 127.0.0.0/8      mask 255.0.0.0        bcast 127.255.255.255\n       v6  ::1                                      net ::1/128/128\n  ens32      other      UP        mtu=1500   192.168.137.106\n       v4  192.168.137.106  net 192.168.137.0/24 mask 255.255.255.0    bcast 192.168.137.255\n       v6  fe80::1aa2:a862:e43c:6099                net fe80::/64/64\n       gateway v4 192.168.137.1 via ens32 (dhcp, metric 100)\n"
+    },
+    {
+      "run_id": "flow-20261022-020911",
+      "step": "selftest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 20.41,
+      "waited_s": 0.0,
+      "at": "2026-10-22T02:09:31.946481+07:00",
+      "detail": "ays so instead of falling back quietly\n  ok    an SMB path uses UNC, not an smb:// URL with an IP host\n  ok    versions opens '~' paths by expanding them\n  ok    versions --impact matches a module name against a stem, not a filename\n  ok    web.py serves /flow as well as /flow.html\n  ok    the report backend is threaded, so a page can call back into it\n  ok    the report backend answers, and its setup() keeps the buffers\n  ok    every page can reach the data it reads\n  ok    the coupling metric actually matches names between the two graphs\n  ok    every path the DAG will execute actually exists\n  ok    the DAG declares an interpreter for each step\n  ok    a failed step blocks its downstream rather than half-running\n  ok    sara_pages registers callables, and handlers accept the query dict\n"
+    },
+    {
+      "run_id": "flow-20261022-015452",
+      "step": "chains",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 1.57,
+      "waited_s": 0.0,
+      "at": "2026-10-22T01:56:27.449584+07:00",
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+    },
+    {
+      "run_id": "flow-20261022-015452",
+      "step": "ingest",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.49,
+      "waited_s": 0.0,
+      "at": "2026-10-22T01:56:25.879956+07:00",
+      "detail": "  /home/mint/whatisthis/snap/program-dags.db\n  scan #432  2026-10-22T01:56:25.498691+07:00\n  + 202 node(s), 216 edge(s) this run\n  = 240 nodes, 258 edges, 432 scans stored\n"
+    },
+    {
+      "run_id": "flow-20261022-015452",
+      "step": "link",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 0.97,
+      "waited_s": 0.0,
+      "at": "2026-10-22T01:56:25.386457+07:00",
+      "detail": "(s)\n\nopen questions, before this is a finished system:\n  ? Which edges are allowed to be inferred?\n    Every inferred edge in this report is a convention match with no reference in either file. They are marked, not hidden, but nothing yet says which ones are load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\n  snap/link.json  143542 b\n"
+    },
+    {
+      "run_id": "flow-20261022-015452",
+      "step": "collect",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 11.28,
+      "waited_s": 0.0,
+      "at": "2026-10-22T01:56:24.407280+07:00",
+      "detail": "  machine.json       411 b\n  tools.json        3042 b\n  reach.json        1339 b\n  windows.json     18520 b\n  knowledge.json    4682 b\n  published knowledge/ (44 notes)\n"
+    },
+    {
+      "run_id": "flow-20261022-015452",
+      "step": "airflow_snapshot",
+      "attempt": 1,
+      "state": "ok",
+      "exit_code": 0,
+      "seconds": 55.7,
+      "waited_s": 0.0,
+      "at": "2026-10-22T01:56:13.126463+07:00",
+      "detail": "is.\n   240 x  43.6%  last 4709 min ago   conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n   208 x  37.8%  last 8730 min ago   locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, windows_airflow=unreachab  holding up: health_check_dag.py, infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py\n    41 x   7.5%  last 4706 min ago   locals not ok: ubuntu_airflow_bridge=up; dag files waiting to be pulled: ubuntu_ps_schedule_dag.\n    17 x   3.1%  last 14 min ago     one or more QC gates failed - check logs\n    11 x   2.0%  last 15894 min ago  conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <fi\n"
+    }
+  ],
+  "lineage": [
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-22T04:58:24.589505+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-22T04:58:24.589502+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-22T04:58:24.589500+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-22T04:58:24.589498+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-22T04:58:24.589495+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-22T04:58:24.589493+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-22T04:58:24.589490+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-22T04:58:24.589486+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-22T04:58:24.589460+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-22T04:58:24.585144+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-22T04:29:51.310820+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-22T04:29:51.310811+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-22T04:29:51.310807+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-22T04:29:51.310785+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-22T04:29:51.310766+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-22T04:29:51.310763+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-22T04:29:51.310761+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-22T04:29:51.310757+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-22T04:29:51.310721+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-22T04:29:51.304215+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-22T03:59:19.923872+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-22T03:59:19.923870+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-22T03:59:19.923867+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-22T03:59:19.923865+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-22T03:59:19.923862+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-22T03:59:19.923858+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-22T03:59:19.923833+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-22T03:59:19.923815+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-22T03:59:19.923800+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-22T03:59:19.923431+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-22T03:25:14.189038+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-22T03:25:14.189033+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-22T03:25:14.189027+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-22T03:25:14.189022+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-22T03:25:14.189016+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-22T03:25:14.189010+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-22T03:25:14.189004+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-22T03:25:14.188996+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-22T03:25:14.188958+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-22T03:25:14.179576+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-22T02:54:50.213012+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-22T02:54:50.213000+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-22T02:54:50.212997+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-22T02:54:50.212995+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-22T02:54:50.212992+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-22T02:54:50.212978+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-22T02:54:50.212960+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-22T02:54:50.211692+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-22T02:54:50.211673+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-22T02:54:50.209649+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-22T02:40:00.734873+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-22T02:40:00.734857+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-22T02:40:00.732851+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-22T02:40:00.732848+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-22T02:40:00.732845+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-22T02:40:00.732843+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-22T02:40:00.732840+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-22T02:40:00.732836+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-22T02:40:00.732821+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-22T02:40:00.731022+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-22T02:09:57.936049+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-22T02:09:57.935445+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-22T02:09:57.935442+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-22T02:09:57.935440+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-22T02:09:57.935438+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-22T02:09:57.935436+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-22T02:09:57.935433+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-22T02:09:57.935430+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-22T02:09:57.935413+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-22T02:09:57.931577+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-22T01:56:27.467868+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-22T01:56:27.467856+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-22T01:56:27.467323+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-22T01:56:27.467314+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-22T01:56:27.467305+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-22T01:56:27.467296+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-22T01:56:27.467286+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-22T01:56:27.467223+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-22T01:56:27.467194+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-22T01:56:27.453311+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-22T01:22:00.641375+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-22T01:22:00.641366+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-22T01:22:00.641356+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-22T01:22:00.641347+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-22T01:22:00.641338+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-22T01:22:00.641328+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-22T01:22:00.641307+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-22T01:22:00.641296+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-22T01:22:00.641242+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-22T01:22:00.630627+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-22T00:51:24.213253+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-22T00:51:24.213244+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-22T00:51:24.213234+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-22T00:51:24.213221+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-22T00:51:24.213211+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-22T00:51:24.213195+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-22T00:51:24.213184+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-22T00:51:24.213167+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-22T00:51:24.211853+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-22T00:51:24.210954+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-22T00:23:04.765388+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-22T00:23:04.765370+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-22T00:23:04.765360+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-22T00:23:04.765343+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-22T00:23:04.765333+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-22T00:23:04.765304+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-22T00:23:04.765294+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-22T00:23:04.765284+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-22T00:23:04.765242+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-22T00:23:04.754259+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-21T23:53:00.993932+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-21T23:53:00.993904+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-21T23:53:00.993876+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-21T23:53:00.993849+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-21T23:53:00.993820+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-21T23:53:00.993767+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-21T23:53:00.993739+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-21T23:53:00.993711+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-21T23:53:00.993656+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-21T23:53:00.991836+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-21T23:22:58.801823+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-21T23:22:58.801812+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-21T23:22:58.801802+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-21T23:22:58.801792+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-21T23:22:58.801782+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-21T23:22:58.801771+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-21T23:22:58.801738+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-21T23:22:58.801714+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-21T23:22:58.800558+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-21T23:22:58.799835+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-21T23:00:58.218174+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-21T23:00:58.218164+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-21T23:00:58.218142+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-21T23:00:58.216988+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-21T23:00:58.216978+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-21T23:00:58.216968+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-21T23:00:58.216958+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-21T23:00:58.216947+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-21T23:00:58.216921+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-21T23:00:58.216078+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-21T22:30:54.156560+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-21T22:30:54.156519+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-21T22:30:54.148015+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-21T22:30:54.148005+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-21T22:30:54.147350+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-21T22:30:54.146537+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-21T22:30:54.146527+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-21T22:30:54.146518+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-21T22:30:54.146430+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-21T22:30:54.138247+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-21T22:00:52.948364+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-21T22:00:52.948288+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-21T22:00:52.948278+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-21T22:00:52.948261+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-21T22:00:52.948251+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-21T22:00:52.948242+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-21T22:00:52.948223+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-21T22:00:52.948213+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-21T22:00:52.948171+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-21T22:00:52.946196+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-21T21:30:51.898719+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-21T21:30:51.898709+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-21T21:30:51.898700+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-21T21:30:51.898691+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-21T21:30:51.898681+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-21T21:30:51.898671+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-21T21:30:51.898662+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-21T21:30:51.898651+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-21T21:30:51.898609+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-21T21:30:51.872556+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-21T21:00:40.645613+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-21T21:00:40.645603+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-21T21:00:40.645594+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-21T21:00:40.645583+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-21T21:00:40.645574+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-21T21:00:40.645564+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-21T21:00:40.645554+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-21T21:00:40.645544+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-21T21:00:40.645516+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-21T21:00:40.643960+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-21T20:30:16.901207+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-21T20:30:16.901178+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-21T20:30:16.901150+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-21T20:30:16.901121+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-21T20:30:16.901091+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-21T20:30:16.901063+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-21T20:30:16.901034+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-21T20:30:16.901004+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-21T20:30:16.900965+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-21T20:30:16.899552+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "chains",
+      "at": "2026-10-21T20:00:04.577397+07:00"
+    },
+    {
+      "src": "link",
+      "dst": "ingest",
+      "at": "2026-10-21T20:00:04.577369+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "link",
+      "at": "2026-10-21T20:00:04.577341+07:00"
+    },
+    {
+      "src": "collect",
+      "dst": "link",
+      "at": "2026-10-21T20:00:04.577314+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "collect",
+      "at": "2026-10-21T20:00:04.577286+07:00"
+    },
+    {
+      "src": "airflow_snapshot",
+      "dst": "collect",
+      "at": "2026-10-21T20:00:04.577259+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "airflow_snapshot",
+      "at": "2026-10-21T20:00:04.577231+07:00"
+    },
+    {
+      "src": "discover",
+      "dst": "profsw",
+      "at": "2026-10-21T20:00:04.577202+07:00"
+    },
+    {
+      "src": "netscan",
+      "dst": "discover",
+      "at": "2026-10-21T20:00:04.577141+07:00"
+    },
+    {
+      "src": "selftest",
+      "dst": "netscan",
+      "at": "2026-10-21T20:00:04.574786+07:00"
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "flow-20261022-045735",
+      "steps": 9,
+      "ok": 9
+    },
+    {
+      "run_id": "flow-20261022-042735",
+      "steps": 9,
+      "ok": 9
+    },
+    {
+      "run_id": "flow-20261022-035405",
+      "steps": 1,
+      "ok": 0
+    },
+    {
+      "run_id": "flow-20261022-032404",
+      "steps": 9,
+      "ok": 9
+    },
+    {
+      "run_id": "flow-20261022-025359",
+      "steps": 9,
+      "ok": 9
+    },
+    {
+      "run_id": "flow-20261022-023914",
+      "steps": 9,
+      "ok": 9
+    },
+    {
+      "run_id": "flow-20261022-020911",
+      "steps": 9,
+      "ok": 9
+    },
+    {
+      "run_id": "flow-20261022-015452",
+      "steps": 9,
+      "ok": 9
+    },
+    {
+      "run_id": "flow-20261022-012126",
+      "steps": 1,
+      "ok": 0
+    },
+    {
+      "run_id": "flow-20261022-005117",
+      "steps": 1,
+      "ok": 0
+    },
+    {
+      "run_id": "flow-20261022-002104",
+      "steps": 1,
+      "ok": 0
+    },
+    {
+      "run_id": "flow-20261021-235100",
+      "steps": 1,
+      "ok": 0
+    }
+  ],
+  "totals": {
+    "steps": 9,
+    "would_run": 9,
+    "unchanged": 0,
+    "blocked": 0,
+    "attempts_recorded": 60,
+    "retries_recorded": 0
+  },
+  "what_this_is_not": "the engine's own state, not the work's result. It knows which steps would run and why; it does not know whether the thing a step produced is any good. A flow that runs four green steps and writes nothing useful looks exactly like this.",
+  "why_single_threaded": "every parallel scheduler needs concurrency limits, cancellation of in-flight work and partial-failure states. A graph of four steps on one laptop needs none of that yet, so this walks the graph in declaration order and stops naming a failure when it sees one."
+}

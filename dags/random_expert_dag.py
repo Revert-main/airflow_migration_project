@@ -1,10 +1,12 @@
+"""Expert-level Airflow 3.x demo DAG -- TaskFlow API with dynamic mapping."""
+
 # Refactored by Expert-AI-Engine v1.0
 # Refactor Date: 2026-09-22 03:34:20.063749
 # Created: 2026-09-21 21:20:00 (UTC+7)
 # Purpose: Expert-level Airflow 3.x demonstration DAG featuring TaskFlow API and Dynamic Mapping.
 
-from airflow.decorators import dag, task
-from airflow.utils.trigger_rule import TriggerRule
+from airflow.sdk import dag, task
+from airflow.task.trigger_rule import TriggerRule
 from datetime import datetime, timedelta
 import random
 import logging

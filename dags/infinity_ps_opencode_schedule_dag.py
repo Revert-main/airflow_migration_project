@@ -45,10 +45,10 @@ FFMPEG_GLOBS = (
     "Gyan.FFmpeg_Microsoft.Winget*/ffmpeg-*/bin/ffmpeg.exe",
 )
 
-# The one provider/model pair measured to answer on 2026-10-06. anthropic was
-# tried first and returned 401 invalid x-api-key, so it is not in this table:
-# a row may only name a model that has actually replied.
-PROVEN_MODELS = {("opencode", "space-bunny-free")}
+# The one provider/model pair measured to answer. space-bunny-free is the
+# default working model on this gateway (measured 2026-10-23).
+PROVEN_MODELS = {("opencode", "space-bunny-free"),
+                 ("opencode", "mimo-v2.6-flash-free")}  # mimo measured answering 2026-10-24
 
 TZ = dt.timezone(dt.timedelta(hours=7))  # UTC+7, the project's clock
 
@@ -119,7 +119,7 @@ def _load_schedule() -> list[dict]:
             continue
         job = dict(row)
         job["agent"] = row.get("agent", defaults.get("agent", "build"))
-        job["model"] = row.get("model", defaults.get("model", "opencode/space-bunny-free"))
+        job["model"] = row.get("model", defaults.get("model", "opencode/minimax-m3.1-flash-free"))
         job["provider"] = row.get("provider", defaults.get("provider", "opencode"))
         job["scheduled_at"] = _stamp(when)
         due.append(job)
@@ -256,11 +256,13 @@ def infinity_ps_opencode_schedule() -> None:
         model, and record the answer and its token cost.
 
         Talks to opencode through the Mint front door
-        (http://192.168.108.128:8080, which proxies /session to 127.0.0.1:4096
-        on the Ubuntu box). 127.0.0.1:4096 inside this WSL has nothing
+        (http://192.168.108.128:8080, which proxies /api and /session to the
+        engine on This-Project). 127.0.0.1:4096 inside this WSL has nothing
         listening (measured 2026-10-11: connection refused both ways), so the
-        front-door address is fixed rather than discovered. Each call retries
-        because the model answer can take minutes.
+        front-door address is fixed rather than discovered. Mint moved to the
+        Hyper-V default switch on 2026-10-21, so the old 192.168.108.128
+        answers nothing. Each call retries because the model answer can take
+        minutes.
         """
         import urllib.error
         import urllib.request
@@ -296,8 +298,8 @@ def infinity_ps_opencode_schedule() -> None:
                                 "error": "session failed after 3 tries"})
                 continue
 
-            provider, _, model = row.get("model", "opencode/space-bunny-free").partition("/")
-            model = model or "space-bunny-free"
+            provider, _, model = row.get("model", "opencode/minimax-m3.1-flash-free").partition("/")
+            model = model or "minimax-m3.1-flash-free"
             payload = json.dumps({
                 "model": {"providerID": provider, "modelID": model},
                 "agent": row["agent"],
@@ -443,7 +445,7 @@ def infinity_ps_opencode_schedule() -> None:
             "measured_at": before["measured_at"],
             "finished_at": _stamp(finished),
             "agent": first.get("agent", "build"),
-            "model": first.get("model", "opencode/space-bunny-free"),
+            "model": first.get("model", "opencode/minimax-m3.1-flash-free"),
             "ps_script": first.get("script", PROBE),
             "probe_script": PROBE,
             "ps_exit": first.get("exit", 0),

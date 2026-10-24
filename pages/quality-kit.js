@@ -76,7 +76,7 @@
             '#qk-badge .dot{width:7px;height:7px;border-radius:50%;background:#4ec9b0}' +
             '#qk-panel{position:fixed;right:14px;bottom:104px;z-index:2147483000;width:320px;max-height:52vh;overflow:auto;display:none;' +
             'background:#252526;border:1px solid #3c3c3c;border-radius:6px;box-shadow:0 8px 26px rgba(0,0,0,.5);' +
-            'font:12px/1.5 "Segoe UI",Consolas,Kanit,monospace;color:#ccc}' +
+            'font:12px/1.5 "JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;color:#ccc}' +
             '#qk-panel h4{margin:0;padding:9px 12px;font-size:11px;letter-spacing:1px;text-transform:uppercase;' +
             'color:#858585;background:#181818;border-bottom:1px solid #3c3c3c;position:sticky;top:0}' +
             '#qk-panel li{padding:7px 12px;border-bottom:1px solid #2d2d30;list-style:none;display:flex;gap:8px;align-items:flex-start}' +
@@ -195,7 +195,7 @@
    "-nocookie" into a YouTube embed URL. That is a change to HTML source, and
    a browser cannot be handed a corrected copy of inline script text that has
    already executed. It still needs the proxy on :8081. See the note in
-   30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md.
+   knowledge/ubuntu-vm/localsync-restore-2026-10-07.md.
    --------------------------------------------------------------------------- */
 (function () {
     'use strict';

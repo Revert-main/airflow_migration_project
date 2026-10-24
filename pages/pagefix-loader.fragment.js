@@ -27,7 +27,7 @@
    "-nocookie" into a YouTube embed URL. That is a change to HTML source, and
    a browser cannot be handed a corrected copy of inline script text that has
    already executed. It still needs the proxy on :8081. See the note in
-   30-knowledge/ubuntu-vm/localsync-restore-2026-10-07.md.
+   knowledge/ubuntu-vm/localsync-restore-2026-10-07.md.
    --------------------------------------------------------------------------- */
 (function () {
     'use strict';

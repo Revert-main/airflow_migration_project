@@ -1,0 +1,35 @@
+{
+  "why_this_file": "Per-machine page settings. A person edits this; origins.py reads it. Looked up machine first, then defaults, so a slow link can be given a longer interval on the machine that has the slow link.",
+  "defaults": {
+    "refresh_seconds": 60,
+    "stale_after_seconds": 1800,
+    "show_notes": true
+  },
+  "machines": {
+    "ubuntu": {
+      "label": "This box",
+      "pages": {
+        "notifications": { "enabled": true, "order": 1, "refresh_seconds": 30 },
+        "origins": { "enabled": true, "order": 2, "refresh_seconds": 300 },
+        "airflow": { "enabled": true, "order": 3 }
+      }
+    },
+    "windows": {
+      "label": "The Windows host",
+      "pages": {
+        "notifications": {
+          "enabled": true,
+          "refresh_seconds": 120,
+          "note": "Reached over two networks and one of them is slow. Probing it every 30 seconds is how the page stops being usable."
+        },
+        "airflow": { "enabled": true, "stale_after_seconds": 3600 }
+      }
+    }
+  },
+  "response_meaning": {
+    "act": "Something is broken and waiting. It has a first step on the page.",
+    "look": "Wrong, not urgent, worth knowing about.",
+    "note": "A fact about this box. Not a problem, and never paged.",
+    "quiet": "Deliberately not raised. The reason is in the check itself."
+  }
+}

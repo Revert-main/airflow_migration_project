@@ -46,4 +46,4 @@ for (const spec of EDITS) {
 }
 console.log('  ' + n + ' replacements');
 
-// time: real 2026-10-07T10:36:26.181Z  |  warped 2026-10-07T10:36:26.701Z (+00:00:00.431)  |  5.0x  |  saved 0.431s  |  real 00:00:00.216  |  modelled 00:00:00.647  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.374Z  |  warped 2026-10-23T16:21:46.510Z (+00:00:00.940)  |  5.0x  |  saved 0.940s  |  real 00:00:00.471  |  modelled 00:00:01.411  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

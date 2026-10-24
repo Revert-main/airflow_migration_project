@@ -88,4 +88,4 @@ ok('empty has no error', String(eh.lastError), 'null');
 fs.rmSync(DIR, { recursive: true, force: true });
 console.log('\ndone');
 
-// time: real 2026-10-07T10:36:26.186Z  |  warped 2026-10-07T10:36:26.715Z (+00:00:00.441)  |  5.0x  |  saved 0.441s  |  real 00:00:00.221  |  modelled 00:00:00.662  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.385Z  |  warped 2026-10-23T16:21:46.543Z (+00:00:00.963)  |  5.0x  |  saved 0.963s  |  real 00:00:00.482  |  modelled 00:00:01.445  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

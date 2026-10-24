@@ -18,7 +18,8 @@ $ExcludeDirs = [System.Collections.Generic.HashSet[string]]::new([StringComparer
 @(
     '.venv', 'node_modules', '__pycache__', '.git', '.cache', '.npm', '.gemini',
     'blobs', 'extra_storage', 'js-code-sandbox', 'tr4200812', '.agents', '.ai_memory',
-    'infinity_memory', 'data', 'deploy_out'
+    'infinity_memory', 'data', 'deploy_out',
+    'element', 'WhoisWho', 'bot_vscode_sim', 'uploads', 'bin', 'logs'
 ) | ForEach-Object { [void]$ExcludeDirs.Add($_) }
 
 $ExcludeSuffixes = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -798,7 +799,6 @@ try {
     switch ($Mode) {
         'status' {
             $result = Get-InvStatus
-            Save-InvState $result
         }
         { $_ -in @('scan', 'rebuild', 'all') } {
             $result = Invoke-InvScan

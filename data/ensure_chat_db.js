@@ -15,4 +15,4 @@ console.log('table', db.prepare("SELECT name FROM sqlite_master WHERE type='tabl
 console.log('count', db.prepare('SELECT COUNT(*) AS n FROM chat_messages').get());
 db.close();
 
-// time: real 2026-10-07T10:36:26.093Z  |  warped 2026-10-07T10:36:26.437Z (+00:00:00.255)  |  5.0x  |  saved 0.255s  |  real 00:00:00.128  |  modelled 00:00:00.383  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.167Z  |  warped 2026-10-23T16:21:45.891Z (+00:00:00.528)  |  5.0x  |  saved 0.528s  |  real 00:00:00.264  |  modelled 00:00:00.792  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,207 @@
+{
+  "about": "symptom-indexed fixes; both the failed attempts and the fix that worked",
+  "ledger": "fix-ledger.md",
+  "entries": [
+    {
+      "symptom": "a port has no listener and the service will not come back",
+      "also_says": [
+        "dead",
+        "not coming up",
+        "stopped",
+        "nothing on port 80",
+        "no listener",
+        "wont start",
+        "supervisor not restarting"
+      ],
+      "not_this": "one cause. Three share this face: a stack trace in a new log, no log at all, or an unrelated empty one. Check which log appeared before doing anything.",
+      "fix": "if a fresh log holds a stack trace it is a require-time throw: load the module in a separate node process and print its exports. If there is no fresh log the restart never ran, because it was killed as a child of the process it stopped: Start-Process it first, then wait for the port separately.",
+      "failed_first": "believing the newest log by filename. Names carry only HHmmss so they sort as newest and can be ten days old; only the mtime is reliable.",
+      "note": "fix-ledger.md"
+    },
+    {
+      "symptom": "node --check passes but the process dies on start",
+      "also_says": [
+        "referenceerror",
+        "app is not defined",
+        "syntax ok but crash",
+        "require time",
+        "works when parsed"
+      ],
+      "not_this": "a syntax problem. The parser succeeded; the loader did not.",
+      "fix": "load the module in a separate node process and print its exports. To insert code safely, anchor on the last closing brace before module.exports, and verify where the target function's braces actually close.",
+      "failed_first": "inserting a block immediately before module.exports and assuming it landed inside the function that appears earlier in the file. It landed at module scope and every parameter reference became undefined.",
+      "note": "fix-ledger.md"
+    },
+    {
+      "symptom": "authentication rejected for a credential that used to work",
+      "also_says": [
+        "login failed",
+        "access denied",
+        "0xc000006d",
+        "0xc0000234",
+        "negotiate",
+        "authenticated as a guest",
+        "password rejected",
+        "wrong password"
+      ],
+      "not_this": "necessarily a wrong password. 'authenticated as a guest' means no such account was recognised. 0xc0000234 is a negotiate failure before the password is checked.",
+      "fix": "read which layer failed. guest means unknown account. 0xc000006d means wrong password. 0xc0000234 means negotiate, so the credential is not the problem at all. Then probe the network instead of arguing about the password.",
+      "failed_first": "generalising one failure into a rule: added a guard refusing short passwords, which then refused a credential that worked on every host.",
+      "note": "fix-ledger.md"
+    },
+    {
+      "symptom": "a directory lists files but none of them will open",
+      "also_says": [
+        "filenotfounderror",
+        "notfound",
+        "lists but cannot read",
+        "open fails",
+        "permissionerror on open"
+      ],
+      "not_this": "a missing file, and usually not permissions either. stat returning a plausible size proves the file is there.",
+      "fix": "use smbclient.open_file and collect the chunks, handling both bytes and single integers. bytes.join() over integers raises a TypeError that looks like a broken module.",
+      "failed_first": "concluding the files were absent because open() said so, and reporting an empty set from a directory that holds hundreds of them.",
+      "note": "smb-quirks-this-box.md"
+    },
+    {
+      "symptom": "two versions of a file reported as wildly different",
+      "also_says": [
+        "thousands of lines differ",
+        "size differs",
+        "backup differs",
+        "compare",
+        "diff"
+      ],
+      "not_this": "an edit of that size. A single insertion shifts every line after it when lines are compared by position.",
+      "fix": "report the line where they stop agreeing plus each side's length. 'same up to line 7124, live +15' is a fact; '4514 lines differ' is a number from the wrong question.",
+      "failed_first": "counting positional mismatches and sending the search after an edit that did not exist.",
+      "note": "measurement-traps.md"
+    },
+    {
+      "symptom": "a record is saved but nothing appears on the page",
+      "also_says": [
+        "renders empty",
+        "blank body",
+        "count went up but nothing shows",
+        "empty card",
+        "title only"
+      ],
+      "not_this": "a failed write. The file exists, the total went up, and the page is still broken.",
+      "fix": "check the field names the renderer reads, not the ones the writer used. Three entries written as done/answer/evidence rendered as titles with empty bodies because the page reads was/proof/class.",
+      "failed_first": "verifying that the write succeeded and the count increased. Both true, page still broken.",
+      "note": "measurement-traps.md"
+    },
+    {
+      "symptom": "searching a tool's output finds nothing in a file that exists",
+      "also_says": [
+        "empty file reported",
+        "no headings found",
+        "200 of 460",
+        "line number prefix",
+        "windowed read"
+      ],
+      "not_this": "an empty or missing file. The tool returns a window and presents it as the file.",
+      "fix": "read the first line of the response for a limit notice before concluding anything. kb_read returns 200 of 460 lines with a four-space line-number prefix.",
+      "failed_first": "grepping the response body for headings and reporting a 29 KB file as empty.",
+      "note": "measurement-traps.md"
+    },
+    {
+      "symptom": "a timeout fires on something that is only slow",
+      "also_says": [
+        "stall",
+        "watchdog false fire",
+        "stuck vs slow",
+        "hung",
+        "0.0s",
+        "duplicate row",
+        "deadline"
+      ],
+      "not_this": "stuck. Two states cannot tell slow from hung; three can - working with a moving heartbeat, stuck with a frozen one, dead with no process.",
+      "fix": "write a heartbeat per unit of work, and have every deadline state which clock it was read from. For multi-step server work, return a job id and let the client poll rather than holding the request open.",
+      "failed_first": "comparing Node's clock against the page's clock, which differ threefold here. Also counting down a seconds variable against a millisecond value, which printed 0.0 for a 20 second stall.",
+      "note": "measurement-traps.md"
+    },
+    {
+      "symptom": "a service reported down while it is running",
+      "also_says": [
+        "systemctl user",
+        "is-active fails",
+        "dbus",
+        "xdg_runtime_dir",
+        "celery task differs from terminal",
+        "unit down"
+      ],
+      "not_this": "a stopped unit. The check cannot reach the bus, which is a different failure that looks identical.",
+      "fix": "set XDG_RUNTIME_DIR and DBUS_SESSION_BUS_ADDRESS from the passwd entry on every call, and do not inherit them. The Celery unit's Environment block sets neither.",
+      "failed_first": "only setting them when the socket was absent. With a live login session the socket exists, so they stay unset and the command fails on a healthy bus. The guard is what breaks it.",
+      "note": "channel-topology.md"
+    },
+    {
+      "symptom": "files are readable from another machine but nothing there can be started",
+      "also_says": [
+        "read only",
+        "cannot run",
+        "no exec channel",
+        "locked out",
+        "smb is fine but no shell"
+      ],
+      "not_this": "a permissions fault. This is topology: one machine has a path out and nothing in.",
+      "fix": "nothing, from this side. Open a second independent channel - sshd is the cheapest. One channel that everything depends on is a single point of failure wearing a channel's name.",
+      "failed_first": "trying to work around it by guessing credentials and renaming things, neither of which can make a port listen.",
+      "note": "channel-topology.md"
+    },
+    {
+      "symptom": "copied text arrives with characters missing",
+      "also_says": [
+        "mangled",
+        "-OutFile becomes -Ourfile",
+        "copy paste fails",
+        "wrong option name",
+        "powershell command mangled"
+      ],
+      "not_this": "a syntax error in the target program, and not a long command.",
+      "fix": "stop asking for text to be copied. Serve a .bat that does the whole job; open the URL in a browser and double-click the download.",
+      "failed_first": "shortening the command three times. Every round helped and none removed the risk, because the problem is the copy, not the length.",
+      "note": "fix-ledger.md"
+    },
+    {
+      "symptom": "a secret leak check gives an answer that means nothing",
+      "also_says": [
+        "guard says clean but wrong",
+        "one character password",
+        "substring match everywhere",
+        "false positive"
+      ],
+      "not_this": "evidence either way. With a one-character secret, substring and whole-word searches both match unrelated files.",
+      "fix": "plant the value in a deliberately suspicious file, confirm the guard fails, remove the probe. A guard that passes both the probe and an unrelated store is measuring the wrong thing.",
+      "failed_first": "reporting a leak across 25 files because the needle was a single digit that appears in every date.",
+      "note": "smb-quirks-this-box.md"
+    },
+    {
+      "symptom": "health check reports worse when the system is healthier",
+      "also_says": [
+        "inverted",
+        "warn never fail",
+        "more dags worse score",
+        "0 dags pass"
+      ],
+      "not_this": "a healthy DAG. Check the distribution: a DAG that is mostly WARN and never FAIL is often measuring the wrong direction.",
+      "fix": "read the check's own headline per verdict. infinity_wsl_health scored WARN on 23 DAGs and PASS on 0, so finding more DAGs was worse than finding none.",
+      "failed_first": "trusting an alert that watches only for FAIL, which can never surface a check that never fails.",
+      "note": "airflow-findings-2026-10-08.md"
+    },
+    {
+      "symptom": "the metric you need is not in the data you can read",
+      "also_says": [
+        "no duration field",
+        "cannot find timings",
+        "summary has no timing",
+        "dag duration missing"
+      ],
+      "not_this": "a parsing problem. The field genuinely is not there.",
+      "fix": "794 run summaries carry only dag_id, generated, headline, notes, overall and rows. Durations live in Airflow's postgres and its REST API; check whether either is reachable before promising a chart.",
+      "failed_first": "expecting a per-layer timing chart to be buildable from files that carry no timing.",
+      "note": "timing-where-it-lives.md"
+    }
+  ]
+}

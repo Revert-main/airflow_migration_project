@@ -119,4 +119,4 @@ function ask(server, name, type, timeout) {
     process.exit(0);
 })().catch((e) => { console.log('ERR ' + (e.stack || e.message)); process.exit(1); });
 
-// time: real 2026-10-07T10:36:26.091Z  |  warped 2026-10-07T10:36:26.432Z (+00:00:00.252)  |  5.0x  |  saved 0.252s  |  real 00:00:00.126  |  modelled 00:00:00.378  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.156Z  |  warped 2026-10-23T16:21:45.856Z (+00:00:00.504)  |  5.0x  |  saved 0.504s  |  real 00:00:00.253  |  modelled 00:00:00.757  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

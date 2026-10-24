@@ -29,4 +29,4 @@ console.log('----');
 console.log(fail === 0 ? 'CREATE_OAUTH_OK' : 'CREATE_OAUTH_FAIL=' + fail);
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-07T10:36:26.081Z  |  warped 2026-10-07T10:36:26.399Z (+00:00:00.230)  |  5.0x  |  saved 0.230s  |  real 00:00:00.116  |  modelled 00:00:00.346  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.125Z  |  warped 2026-10-23T16:21:45.765Z (+00:00:00.444)  |  5.0x  |  saved 0.444s  |  real 00:00:00.222  |  modelled 00:00:00.667  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,124 @@
+{
+  "at": "2026-10-15T21:43:04+0700",
+  "bots": [
+    {
+      "db_migration": "to server now",
+      "name": "choco_bridge",
+      "role": "Chocolate server chat bridge (/api/chat)",
+      "stores": [
+        "choco_bridge_ledger.jsonl"
+      ]
+    },
+    {
+      "db_migration": "to server now",
+      "name": "github_bridge",
+      "role": "GitHub repositories bridge",
+      "stores": [
+        "github_repos.db",
+        "github_bridge_ledger.jsonl"
+      ]
+    },
+    {
+      "db_migration": "to server now",
+      "name": "mail_gateway",
+      "role": "Mail gateway",
+      "stores": [
+        "mail_gateway.json"
+      ]
+    },
+    {
+      "db_migration": "to server now",
+      "name": "idchat",
+      "role": "ID chat users bridge",
+      "stores": [
+        "idchat_users.json"
+      ]
+    },
+    {
+      "db_migration": "to server now",
+      "name": "sara",
+      "role": "SaraInfinity core memory (task SaraInfinity-StartAll Ready)",
+      "stores": [
+        "sara_sql.db",
+        "bot_chat_history.json",
+        "message_flow.jsonl"
+      ]
+    },
+    {
+      "db_migration": "to server now",
+      "name": "whoisthis_music",
+      "role": "WhoisThis music bot",
+      "stores": [
+        "music_skills.db",
+        "music_history.db"
+      ]
+    },
+    {
+      "db_migration": "excluded by owner",
+      "name": "bot_joy",
+      "role": "Bot-Joy chat assistant on the portal, Airflow-grounded (joybridge)",
+      "stores": [
+        "memory.jsonl (mint, .config/whatisthis)"
+      ]
+    }
+  ],
+  "cards": [
+    "card_choco_bridge.html",
+    "card_github_bridge.html",
+    "card_mail_gateway.html",
+    "card_idchat.html",
+    "card_sara.html",
+    "card_whoisthis_music.html",
+    "card_bot_joy.html"
+  ],
+  "cards_dir": "/home/mint/whatisthis/crowdin-bots",
+  "excluded": "bot_joy (db stays with the Airflow grounding on mint)",
+  "mint_files": [],
+  "mint_store_dir": "/home/mint/airflow/infinity_memory",
+  "windows_stores": [
+    {
+      "bytes": 14951972,
+      "file": "choco_bridge_ledger.jsonl"
+    },
+    {
+      "bytes": 12570624,
+      "file": "sara_sql.db"
+    },
+    {
+      "bytes": 1683504,
+      "file": "github_repos.db"
+    },
+    {
+      "bytes": 55661,
+      "file": "idchat_users.json"
+    },
+    {
+      "bytes": 53248,
+      "file": "bugs.db"
+    },
+    {
+      "bytes": 36864,
+      "file": "music_skills.db"
+    },
+    {
+      "bytes": 36864,
+      "file": "music_history.db"
+    },
+    {
+      "bytes": 7894,
+      "file": "bot_chat_history.json"
+    },
+    {
+      "bytes": 62441,
+      "file": "message_flow.jsonl"
+    },
+    {
+      "bytes": 2566,
+      "file": "github_bridge_ledger.jsonl"
+    },
+    {
+      "bytes": 2134,
+      "file": "mail_gateway.json"
+    }
+  ]
+}

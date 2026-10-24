@@ -59,4 +59,4 @@ if ($p.Count -gt 1 -and $status -eq '200') {
 $p = @(Get-Choco)
 Write-Output ("PID=" + (($p | ForEach-Object { $_.ProcessId }) -join ',') + " count=" + $p.Count + " status=" + $status)
 
-# time: real 2026-10-07T10:36:26.139Z  |  warped 2026-10-07T10:36:26.573Z (+00:00:00.346)  |  5.0x  |  saved 0.346s  |  real 00:00:00.174  |  modelled 00:00:00.520  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.258Z  |  warped 2026-10-23T16:21:46.161Z (+00:00:00.708)  |  5.0x  |  saved 0.708s  |  real 00:00:00.355  |  modelled 00:00:01.063  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

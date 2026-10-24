@@ -184,4 +184,4 @@ const get = (p, redirectsLeft = 5) => new Promise((resolve) => {
     process.exit(1);
 });
 
-// time: real 2026-10-07T10:36:26.129Z  |  warped 2026-10-07T10:36:26.543Z (+00:00:00.326)  |  5.0x  |  saved 0.326s  |  real 00:00:00.164  |  modelled 00:00:00.490  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.235Z  |  warped 2026-10-23T16:21:46.095Z (+00:00:00.665)  |  5.0x  |  saved 0.665s  |  real 00:00:00.332  |  modelled 00:00:00.997  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

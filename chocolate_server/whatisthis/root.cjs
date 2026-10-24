@@ -217,6 +217,25 @@ class Root {
 
     _file(rel) { return this.dataDir ? path.join(this.dataDir, rel) : null; }
 
+    /* Where the model preference lives.
+     *
+     * Beside the index, in the memory folder -- the same file registry.cjs reads and
+     * writes. It used to sit in the index directory, which meant there were two
+     * preference files with two values: the panel and the assistant read the one in
+     * the memory folder, and the wizard wrote the one in the index folder. The studio
+     * asks root for the model to use, so the studio was asking a file nobody had
+     * written since a model this gateway does not serve was chosen in it -- and every
+     * studio stage answered with a model that was not there.
+     *
+     * An install with no memory folder yet keeps one home instead of two: the data
+     * directory, which is where it was before. */
+    _prefFile() {
+        if (!this.dataDir) return null;
+        const beside = path.join(path.dirname(this.dataDir), 'memory', PREF_FILE);
+        try { if (fs.existsSync(path.dirname(beside))) return beside; } catch (e) { /* fall through */ }
+        return this._file(PREF_FILE);
+    }
+
     _readSettings() {
         const file = this._file(SETTINGS_FILE);
         if (!file) return;
@@ -256,7 +275,7 @@ class Root {
     }
 
     _readPreference() {
-        const file = this._file(PREF_FILE);
+        const file = this._prefFile();
         if (!file) return;
         try {
             const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -442,10 +461,13 @@ class Root {
         }
 
         /* The model preference is a separate file with its own history, so it is written
-           where brain.ask() reads it rather than folded into the settings blob. */
+           where brain.ask() reads it rather than folded into the settings blob. That is
+           the MEMORY file -- the same one registry.cjs reads and writes, so the wizard
+           and the panel cannot write two different preferences (see _prefFile). */
         if ('modelId' in wanted) {
-            const pref = this._file(PREF_FILE);
+            const pref = this._prefFile();
             try {
+                if (pref) fs.mkdirSync(path.dirname(pref), { recursive: true });
                 fs.writeFileSync(pref, JSON.stringify({
                     modelId: wanted.modelId, at: Date.now()
                 }, null, 2), 'utf8');
@@ -546,6 +568,29 @@ if (require.main === module) {
     })());
 
     console.log('');
+    console.log('=== the preference has ONE home ===');
+    /* It used to have two: this file in the index folder, and another one in the memory
+     * folder that registry.cjs read and wrote. The wizard wrote one and the assistant
+     * read the other, so the studio -- which asks root -- asked a file nobody had
+     * written since a model this gateway does not serve was chosen in it. */
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'bj-root-mem-'));
+    const idx = path.join(home, 'wt_index');
+    fs.mkdirSync(idx, { recursive: true });
+    fs.mkdirSync(path.join(home, 'memory'), { recursive: true });
+    fs.writeFileSync(path.join(home, 'memory', PREF_FILE),
+        JSON.stringify({ modelId: 'opencode/beam-free' }), 'utf8');
+    const rm = new Root({ dataDir: idx, env: {} });
+    ok('it is read from the memory folder beside the index',
+        rm.get('modelId') === 'opencode/beam-free', rm.get('modelId'));
+    rm.save({ modelId: 'opencode/minimax-m3.1-flash-free' });
+    ok('and it is written there',
+        JSON.parse(fs.readFileSync(path.join(home, 'memory', PREF_FILE), 'utf8')).modelId ===
+            'opencode/minimax-m3.1-flash-free');
+    ok('and not into the index folder as well',
+        !fs.existsSync(path.join(idx, PREF_FILE)),
+        'two files with two values is the fault this fixes');
+
+    console.log('');
     console.log('=== refusing bad input ===');
     const w3 = r3.save({ memoryDays: 'soon' });
     ok('a non-number is refused', (w3.notes || []).some(n => /not a number/.test(n.error)));
@@ -616,4 +661,4 @@ if (require.main === module) {
     process.exit(fail ? 1 : 0);
 }
 
-// time: real 2026-10-07T10:36:26.056Z  |  warped 2026-10-07T10:36:26.324Z (+00:00:00.180)  |  5.0x  |  saved 0.180s  |  real 00:00:00.091  |  modelled 00:00:00.271  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.044Z  |  warped 2026-10-23T16:21:45.520Z (+00:00:00.281)  |  5.0x  |  saved 0.281s  |  real 00:00:00.141  |  modelled 00:00:00.422  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

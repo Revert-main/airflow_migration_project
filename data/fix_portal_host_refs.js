@@ -63,4 +63,4 @@ for (const name of PAGES) {
 }
 console.log(touched + ' file(s) updated');
 
-// time: real 2026-10-07T10:36:26.099Z  |  warped 2026-10-07T10:36:26.455Z (+00:00:00.268)  |  5.0x  |  saved 0.268s  |  real 00:00:00.134  |  modelled 00:00:00.402  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.179Z  |  warped 2026-10-23T16:21:45.926Z (+00:00:00.552)  |  5.0x  |  saved 0.552s  |  real 00:00:00.276  |  modelled 00:00:00.828  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

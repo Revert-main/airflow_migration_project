@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airflow DAG Showcase — โอกาสผ่าน · SARA Portal</title>
+<link rel="stylesheet" href="fonts/jbmono.css">
+<style>
+:root{
+  --bg:#0f1218;--panel:#171b24;--side:#12151c;--line:#28303d;--text:#d6dae2;--dim:#828a99;
+  --cyan:#3ec9e2;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--accent:#0e639c;
+  --good:#4ec9b0;--warn:#dcdcaa;--bad:#f48771
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(900px 480px at 12% -6%,rgba(62,201,226,.10),transparent 62%),
+             radial-gradient(760px 420px at 92% 2%,rgba(78,201,176,.08),transparent 60%),
+             var(--bg);
+  color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
+  display:flex;flex-direction:column;overflow:hidden;font-size:12px
+}
+button{font:inherit;color:inherit}
+#bar{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap;
+  background:rgba(18,21,28,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}
+#bar h1{font-size:13px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+#bar h1 em{font-style:normal;color:var(--cyan)}
+#bar .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{font-size:11px;padding:5px 11px;background:transparent;border:0;cursor:pointer;color:var(--dim);transition:.14s}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{color:var(--text);background:var(--panel)}
+.seg button.on{color:var(--cyan);background:rgba(62,201,226,.14)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.pill .d{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.pill.ok{color:var(--green);border-color:rgba(78,201,176,.42)}
+.pill.ok .d{background:var(--green);box-shadow:0 0 8px var(--green)}
+.pill.bad{color:var(--red);border-color:rgba(244,135,113,.42)}
+.pill.bad .d{background:var(--red);box-shadow:0 0 8px var(--red)}
+.pill.wait .d{background:var(--yellow);animation:bl 1s ease-in-out infinite}
+@keyframes bl{50%{opacity:.25}}
+.ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{font-size:11px;padding:5px 10px;border-radius:6px;cursor:pointer;border:1px solid var(--line);
+  background:var(--side);color:var(--text);transition:.14s;white-space:nowrap}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.on{color:var(--cyan);border-color:rgba(62,201,226,.45);background:rgba(62,201,226,.12)}
+input[type=search]{font:inherit;font-size:11px;padding:5px 9px;border-radius:6px;border:1px solid var(--line);
+  background:#0b0e14;color:var(--text);width:140px}
+input[type=search]:focus{outline:none;border-color:var(--cyan)}
+select{font:inherit;font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);
+  background:var(--side);color:var(--text)}
+label.tog{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--dim);cursor:pointer;white-space:nowrap}
+
+#sum{display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);
+  background:rgba(23,27,36,.55);font-size:11px}
+#sum .cell{display:flex;flex-direction:column;gap:2px}
+#sum .cell b{font-size:15px;font-weight:700;line-height:1}
+#sum .cell span{font-size:9.5px;color:var(--dim);letter-spacing:.4px;text-transform:uppercase}
+#sum .cell.g b{color:var(--green)} #sum .cell.c b{color:var(--cyan)} #sum .cell.y b{color:var(--yellow)} #sum .cell.r b{color:var(--red)}
+
+#tabs{display:flex;gap:5px;overflow-x:auto;padding:7px 14px;border-bottom:1px solid var(--line);
+  background:rgba(7,10,16,.6);scrollbar-width:thin}
+#tabs::-webkit-scrollbar{height:6px}
+#tabs::-webkit-scrollbar-thumb{background:#263140;border-radius:3px}
+.tab{flex:none;display:flex;flex-direction:column;gap:3px;min-width:118px;cursor:pointer;
+  border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--panel);
+  transition:.14s;position:relative;overflow:hidden}
+.tab:hover{border-color:rgba(62,201,226,.5)}
+.tab.on{border-color:var(--cyan);background:rgba(62,201,226,.10);box-shadow:0 0 0 1px rgba(62,201,226,.25)}
+.tab .nm{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .meta{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--dim)}
+.tab .rate{font-weight:700}
+.tab .bar{height:3px;border-radius:2px;background:#232b36;overflow:hidden}
+.tab .bar i{display:block;height:100%;border-radius:2px;transform-origin:left;animation:grow .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tab.paused{opacity:.5}
+.tab .badge{position:absolute;top:5px;right:6px;font-size:8.5px;color:var(--dim)}
+
+#stage{flex:1;display:flex;min-height:0}
+#graphWrap{flex:1;position:relative;min-width:0;display:flex;flex-direction:column}
+#graphHead{display:flex;align-items:center;gap:10px;padding:8px 14px 4px;flex-wrap:wrap}
+#graphHead .title{font-size:14px;font-weight:700}
+#graphHead .sub{font-size:10.5px;color:var(--dim)}
+#graphHead .sp{flex:1}
+#graph{flex:1;min-height:0;overflow:auto}
+#graph svg{display:block;width:100%;height:100%}
+.mmd{padding:14px;background:#0b0e14;border-radius:8px;margin:0;overflow:auto}
+.mmd svg{max-width:100%;height:auto}
+.srcbox{margin:14px;background:#0b0e14;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.srcbox .hd{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);
+  font-size:10px;color:var(--dim);letter-spacing:.5px;text-transform:uppercase}
+.srcbox .hd .sp{flex:1}
+.srcbox pre{margin:0;padding:10px 12px;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;
+  line-height:1.5;color:var(--green);white-space:pre;overflow:auto;max-height:44vh}
+.jsonbox{margin:14px;background:#0b0e14;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.jsonbox pre{margin:0;padding:12px;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;
+  line-height:1.5;color:var(--text);white-space:pre;overflow:auto;max-height:calc(100% - 40px)}
+.jkey{color:var(--cyan)} .jstr{color:var(--green)} .jnum{color:var(--yellow)} .jbool{color:var(--red)}
+.copy{font-size:10px;padding:3px 8px;border-radius:5px;cursor:pointer;border:1px solid var(--line);background:var(--side);color:var(--dim)}
+.copy:hover{color:var(--cyan);border-color:var(--cyan)}
+
+#side{width:288px;flex:none;border-left:1px solid var(--line);background:rgba(18,21,28,.5);
+  padding:12px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+#side h2{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.gauge{display:flex;align-items:center;gap:14px}
+.gauge svg{width:104px;height:104px;flex:none}
+.gauge .cap{font-size:10px;color:var(--dim)}
+.gauge .cnt{font-size:10px;color:var(--dim);margin-top:4px}
+.gauge .cnt b{color:var(--text)}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:4px 0;border-bottom:1px dashed rgba(40,48,61,.6)}
+.kv span{color:var(--dim)} .kv b{font-weight:600;text-align:right}
+.hist{display:flex;gap:2px;align-items:flex-end;height:34px}
+.hist i{flex:1;border-radius:1px;min-width:3px;animation:pop .4s ease both}
+@keyframes pop{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+.hist i.success{background:var(--green)} .hist i.failed{background:var(--red)}
+.hist i.running{background:var(--yellow)} .hist i.queued,.hist i.up_for_reschedule{background:#5b6b82}
+.hist i.none{background:#33404f}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:9.5px;color:var(--dim);margin-top:6px}
+.legend i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:3px;vertical-align:middle}
+#foot{padding:6px 14px;border-top:1px solid var(--line);background:var(--side);font-size:10px;color:var(--dim);
+  display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#foot .sp{flex:1}
+#foot a{color:var(--dim)} #foot a:hover{color:var(--cyan)}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid rgba(62,201,226,.25);border-top-color:var(--cyan);
+  border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--dim);font-size:12px;flex-direction:column;gap:8px;text-align:center;padding:20px}
+@media(max-width:820px){#side{width:230px}}
+@media(max-width:680px){#stage{flex-direction:column}#side{width:auto;border-left:none;border-top:1px solid var(--line)}}
+body.rm .tab .bar i,body.rm .hist i,body.rm .pill.wait .d,body.rm .spin{animation:none!important}
+body.rm .node,body.rm .edgeAnim{animation:none!important}
+</style>
+</head>
+<body>
+<div id="bar">
+  <h1>Airflow <em>DAG Showcase</em></h1>
+  <span class="pill" id="pill"><span class="d"></span><span id="pillTxt">โหลด…</span></span>
+  <span class="sp"></span>
+  <div class="seg" id="viewSeg" title="รูปแบบการแสดงผล">
+    <button data-view="graph" class="on">Graph</button>
+    <button data-view="mermaid">Mermaid</button>
+    <button data-view="json">Raw JSON</button>
+  </div>
+  <div class="ctl">
+    <input type="search" id="q" placeholder="ค้นหา DAG…" autocomplete="off">
+    <select id="sort" title="เรียงตาม">
+      <option value="rate">โอกาสผ่าน ↓</option>
+      <option value="name">ชื่อ A→Z</option>
+      <option value="dur">เวลาเฉลี่ย ↓</option>
+      <option value="recent">ล่าสุด ↓</option>
+    </select>
+    <label class="tog"><input type="checkbox" id="showPaused"> paused</label>
+    <button class="btn on" id="autoBtn" title="หมุนอัตโนมัติ">▶ auto</button>
+    <button class="btn" id="refreshBtn" title="โหลดข้อมูลใหม่">↻</button>
+  </div>
+</div>
+
+<div id="sum">
+  <div class="cell c"><b id="sTotal">–</b><span>DAGs</span></div>
+  <div class="cell g"><b id="sHealthy">–</b><span>ผ่าน ≥90%</span></div>
+  <div class="cell y"><b id="sRisk">–</b><span>เสี่ยง &lt;90%</span></div>
+  <div class="cell r"><b id="sFailed">–</b><span>พังล่าสุด</span></div>
+  <div class="cell"><b id="sAvg">–</b><span>โอกาสผ่านเฉลี่ย</span></div>
+  <div class="cell"><b id="sRun">–</b><span>กำลังรัน</span></div>
+</div>
+
+<div id="tabs"></div>
+
+<div id="stage">
+  <div id="graphWrap">
+    <div id="graphHead">
+      <span class="title" id="gTitle">–</span>
+      <span class="sub" id="gSub"></span>
+      <span class="sp"></span>
+      <a class="btn" id="openUi" href="/airflow" target="_blank" rel="noopener">เปิดใน Airflow UI ↗</a>
+    </div>
+    <div id="graph"><div class="empty"><span class="spin"></span> กำลังดึงข้อมูล DAG…</div></div>
+  </div>
+  <div id="side">
+    <div>
+      <h2>โอกาสผ่าน (run ที่จบแล้ว)</h2>
+      <div class="gauge">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#232b36" stroke-width="11"></circle>
+          <circle id="gaugeArc" cx="60" cy="60" r="52" fill="none" stroke="var(--cyan)" stroke-width="11"
+                  stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"
+                  transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .9s cubic-bezier(.16,1,.3,1),stroke .3s"></circle>
+          <text id="gaugeTxt" x="60" y="66" text-anchor="middle" font-size="26" font-weight="700" fill="#d6dae2">–</text>
+        </svg>
+        <div>
+          <div class="cap" id="rateCap">–</div>
+          <div class="cnt" id="rateCnt"></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--green)"></i>สำเร็จ</span>
+        <span><i style="background:var(--red)"></i>ล้มเหลว</span>
+        <span><i style="background:var(--yellow)"></i>กำลังรัน</span>
+        <span><i style="background:#5b6b82"></i>เข้าคิว</span>
+      </div>
+    </div>
+    <div>
+      <h2>ประวัติ run (ใหม่→เก่า)</h2>
+      <div class="hist" id="hist"></div>
+    </div>
+    <div>
+      <h2>รายละเอียด</h2>
+      <div id="detail"></div>
+    </div>
+  </div>
+</div>
+
+<div id="foot">
+  <span>ข้อมูลสดจาก Airflow 3.3.2 ผ่าน <code>/airflow-api/*</code> · โอกาสผ่าน = สำเร็จ ÷ (สำเร็จ+ล้มเหลว) จากประวัติ run จริง</span>
+  <span class="sp"></span>
+  <span id="updated">–</span>
+</div>
+
+<script src="/airflow-client.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* Cross-platform by construction: plain SVG + CSS + ES5-flavoured JS; only fetch,
+     rAF and matchMedia are used beyond the DOM — so one file runs on this box's
+     Chrome and on Mint's Firefox. Every animation is gated behind RM, so a machine
+     that prefers reduced motion still gets all the data, just no motion. */
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (RM) document.body.classList.add('rm');
+
+  var WINDOW = 20;      /* runs per DAG pulled for the stats window */
+  var CONCURRENCY = 6;  /* parallel /dagRuns calls — the WSL relay resets a fresh
+                           socket ~28% of the time, so a small pool + the proxy's own
+                           retry stays clean while 33 at once would just contend */
+  var stateColor = { success:'#4ec9b0', failed:'#f48771', running:'#dcdcaa',
+                     queued:'#5b6b82', up_for_reschedule:'#5b6b82' };
+  var stateVar = { success:'var(--green)', failed:'var(--red)', running:'var(--yellow)',
+                   queued:'#5b6b82', up_for_reschedule:'#5b6b82' };
+
+  var D = [], idx = 0, view = 'graph';
+  var auto = true, autoTimer = null, hoverPause = false;
+  var sortKey = 'rate', showPaused = false, query = '';
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fmtDur(s){
+    if (s == null || isNaN(s)) return '—';
+    s = +s;
+    if (s < 60) return s.toFixed(1) + 's';
+    var m = Math.floor(s/60), r = Math.round(s%60);
+    if (m < 60) return m + 'm ' + r + 's';
+    return Math.floor(m/60) + 'h ' + (m%60) + 'm';
+  }
+  function fmtAgo(iso){
+    if (!iso) return '—';
+    var t = new Date(iso).getTime(); if (isNaN(t)) return '—';
+    var d = (Date.now() - t)/1000;
+    if (d < 60) return Math.max(0,Math.round(d)) + ' วิที่แล้ว';
+    if (d < 3600) return Math.round(d/60) + ' นาทีที่แล้ว';
+    if (d < 86400) return Math.round(d/3600) + ' ชม.ที่แล้ว';
+    return Math.round(d/86400) + ' วันที่แล้ว';
+  }
+
+  function stats(runs){
+    var s = { total: runs.length, success:0, failed:0, running:0, queued:0, other:0,
+              pass:null, avg:null, med:null, lastState:null, lastAfter:null, durs:[] };
+    var comp = 0, durSum = 0, durN = 0;
+    for (var i=0;i<runs.length;i++){
+      var r = runs[i], st = r.state || 'other';
+      if (s[st] != null) s[st]++; else s.other++;
+      if (st === 'success' || st === 'failed') comp++;
+      if (r.duration != null && !isNaN(r.duration)) { s.durs.push(+r.duration); durSum += +r.duration; durN++; }
+      if (i === 0) { s.lastState = st; s.lastAfter = r.run_after || r.logical_date; }
+    }
+    if (comp > 0) s.pass = s.success / comp;   /* denominator = completed runs only */
+    if (durN > 0) {
+      s.avg = durSum/durN;
+      var sorted = s.durs.slice().sort(function(a,b){return a-b;});
+      var mid = sorted.length>>1;
+      s.med = sorted.length%2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
+    }
+    return s;
+  }
+  function passColor(p){
+    if (p == null) return 'var(--dim)';
+    if (p >= 0.9) return 'var(--good)';
+    if (p >= 0.6) return 'var(--warn)';
+    return 'var(--bad)';
+  }
+
+  function mapLimit(items, limit, fn){
+    return new Promise(function(resolve){
+      var out = new Array(items.length), next = 0, active = 0, done = 0;
+      if (!items.length) return resolve(out);
+      function tick(){
+        while (active < limit && next < items.length){
+          (function(i){ active++;
+            Promise.resolve(fn(items[i], i)).then(function(v){ out[i]=v; }, function(e){ out[i]={__err:String(e)}; })
+              .then(function(){ active--; done++; if (done===items.length) resolve(out); else tick(); });
+          })(next++);
+        }
+      }
+      tick();
+    });
+  }
+
+  function load(){
+    $('pill').className = 'pill wait'; $('pillTxt').textContent = 'กำลังดึง DAG…';
+    $('graph').innerHTML = '<div class="empty"><span class="spin"></span> กำลังดึงข้อมูล DAG…</div>';
+    AIRFLOW.dags(200).catch(function(){ return { dags: [] }; }).then(function(res){
+      var list = (res && res.dags) || [];
+      return mapLimit(list, CONCURRENCY, function(dag){
+        return AIRFLOW.get('dags/' + encodeURIComponent(dag.dag_id) + '/dagRuns?limit=' + WINDOW)
+          .then(function(j){ return { dag: dag, runs: (j && j.dag_runs) || [] }; })
+          .catch(function(){ return { dag: dag, runs: [] }; });
+      });
+    }).then(function(rows){
+      D = [];
+      for (var i=0;i<rows.length;i++){
+        var row = rows[i], dag = row.dag, runs = row.runs;
+        var tags = (dag.tags||[]).map(function(t){ return (t && (t.name||t)) + ''; });
+        D.push({
+          id: dag.dag_id, raw: dag.dag_id,
+          label: (dag.dag_display_name || dag.dag_id || '').replace(/^infinity_/,'').replace(/_/g,' '),
+          paused: !!dag.is_paused,
+          owner: (dag.owners||[]).join(', ') || '—',
+          sched: dag.timetable_description || dag.timetable_summary || 'manual',
+          desc: dag.description || '',
+          tags: tags,
+          s: stats(runs),
+          runs: runs,
+          lastRunId: runs.length ? runs[0].dag_run_id : null,
+          graph: null, tasks: null, tis: null, graphLoaded: false
+        });
+      }
+      buildTabs(); renderSummary();
+      select(pickStart(), true);
+      $('pill').className = 'pill ok'; $('pillTxt').textContent = 'online · ' + D.length + ' dags';
+      $('updated').textContent = 'อัปเดต ' + new Date().toLocaleTimeString();
+      startAuto();
+    }).catch(function(e){
+      $('pill').className = 'pill bad'; $('pillTxt').textContent = 'err';
+      $('graph').innerHTML = '<div class="empty">โหลดไม่สำเร็จ: ' + esc(e.message) + '</div>';
+    });
+  }
+
+  function pickStart(){
+    var best = 0, bestScore = Infinity;
+    for (var i=0;i<D.length;i++){
+      if (D[i].paused) continue;
+      var p = D[i].s.pass, score = p == null ? 0.5 : p;
+      if (score < bestScore){ bestScore = score; best = i; }
+    }
+    return best;
+  }
+
+  function visible(){
+    var out = [];
+    for (var i=0;i<D.length;i++){
+      var d = D[i];
+      if (!showPaused && d.paused) continue;
+      if (query && (d.label + ' ' + d.raw + ' ' + d.owner).toLowerCase().indexOf(query) === -1) continue;
+      out.push({ d:d, i:i });
+    }
+    out.sort(function(a,b){
+      if (sortKey === 'name') return a.d.label.localeCompare(b.d.label);
+      if (sortKey === 'dur') return (b.d.s.avg||0) - (a.d.s.avg||0);
+      if (sortKey === 'recent') return new Date(b.d.s.lastAfter||0) - new Date(a.d.s.lastAfter||0);
+      var ap = a.d.s.pass==null?0.5:a.d.s.pass, bp = b.d.s.pass==null?0.5:b.d.s.pass;
+      return ap - bp;
+    });
+    return out;
+  }
+
+  function buildTabs(){
+    var host = $('tabs'); host.innerHTML = '';
+    var vis = visible();
+    for (var k=0;k<vis.length;k++){
+      (function(entry){
+        var d = entry.d, col = passColor(d.s.pass);
+        var pct = d.s.pass==null ? 0 : Math.round(d.s.pass*100);
+        var el = document.createElement('div');
+        el.className = 'tab' + (d.paused?' paused':'') + (entry.i===idx?' on':'');
+        el.setAttribute('data-i', entry.i);
+        el.innerHTML =
+          '<div class="nm" title="' + esc(d.raw) + '">' + esc(d.label) + '</div>' +
+          '<div class="meta"><span class="rate" style="color:'+col+'">' + (d.s.pass==null?'—':pct+'%') + '</span>' +
+            '<span>' + fmtDur(d.s.avg) + ' avg</span></div>' +
+          '<div class="bar"><i style="width:' + (d.s.pass==null?0:Math.max(2,pct)) + '%;background:'+col+'"></i></div>' +
+          (d.paused ? '<span class="badge">⏸ paused</span>' : '');
+        el.addEventListener('click', function(){ select(entry.i); });
+        host.appendChild(el);
+      })(vis[k]);
+    }
+  }
+  function markTabs(){
+    var tabs = $('tabs').querySelectorAll('.tab');
+    for (var i=0;i<tabs.length;i++)
+      tabs[i].classList.toggle('on', +tabs[i].getAttribute('data-i') === idx);
+  }
+
+  function renderSummary(){
+    var tot=0, healthy=0, risk=0, failedLast=0, running=0, rateSum=0, rateN=0;
+    for (var i=0;i<D.length;i++){
+      var s = D[i].s; tot++;
+      if (s.lastState==='failed') failedLast++;
+      if (s.lastState==='running') running++;
+      if (s.pass!=null){ rateSum+=s.pass; rateN++; if(s.pass>=0.9) healthy++; else risk++; }
+    }
+    $('sTotal').textContent = tot;
+    $('sHealthy').textContent = healthy;
+    $('sRisk').textContent = risk;
+    $('sFailed').textContent = failedLast;
+    $('sAvg').textContent = rateN ? Math.round(rateSum/rateN*100) + '%' : '—';
+    $('sRun').textContent = running;
+  }
+
+  function select(i, force){
+    if (i == null || !D[i]) return;
+    idx = i; markTabs();
+    var d = D[i];
+    $('gTitle').textContent = d.label;
+    $('gSub').textContent = d.raw + ' · ' + d.sched + (d.owner && d.owner!=='—' ? ' · ' + d.owner : '');
+    renderSide(d);
+    ensureGraph(d);
+    var act = $('tabs').querySelector('.tab.on');
+    if (act && act.scrollIntoView) act.scrollIntoView({block:'nearest', inline:'center', behavior: RM?'auto':'smooth'});
+  }
+
+  function renderSide(d){
+    var s = d.s;
+    var pct = s.pass==null?null:Math.round(s.pass*100);
+    var col = passColor(s.pass);
+    var C = 2*Math.PI*52, arc = $('gaugeArc');
+    arc.setAttribute('stroke', col);
+    arc.setAttribute('stroke-dasharray', C.toFixed(1));
+    arc.setAttribute('stroke-dashoffset', (C*(1-(s.pass==null?0:s.pass))).toFixed(1));
+    countTo($('gaugeTxt'), pct);
+    $('rateCap').textContent = s.pass==null ? 'ยังไม่มี run ที่จบแล้ว' :
+      (s.pass>=0.9?'มั่นคง':s.pass>=0.6?'เฝ้าดู':'เสี่ยงสูง');
+    $('rateCnt').innerHTML = 'สำเร็จ <b>'+s.success+'</b> · ล้มเหลว <b>'+s.failed+'</b> จาก <b>'+(s.success+s.failed)+'</b> ที่จบ';
+
+    var h = $('hist'); h.innerHTML = '';
+    for (var k=0;k<d.runs.length;k++){
+      var st = d.runs[k].state || 'none', dv = d.runs[k].duration;
+      var bar = document.createElement('i');
+      bar.className = st;
+      bar.style.height = (dv==null?22:Math.max(16, Math.min(100, 22 + (+dv||0)))) + '%';
+      bar.title = st + (dv!=null? ' · '+fmtDur(dv):'');
+      bar.style.animationDelay = (RM?0:k*18) + 'ms';
+      h.appendChild(bar);
+    }
+    if (!d.runs.length) h.innerHTML = '<span style="color:var(--dim);font-size:10px">ไม่มีประวัติ</span>';
+
+    $('detail').innerHTML =
+      kv('สถานะล่าสุด', '<b style="color:'+(stateVar[s.lastState]||'var(--text)')+'">'+esc(s.lastState||'—')+'</b>') +
+      kv('รันล่าสุด', fmtAgo(s.lastAfter)) +
+      kv('เวลาเฉลี่ย', fmtDur(s.avg)) +
+      kv('median', fmtDur(s.med)) +
+      kv('run ในหน้าต่าง', s.total + ' / ' + WINDOW) +
+      kv('Schedule', esc(d.sched)) +
+      kv('Owner', esc(d.owner)) +
+      (d.tags.length ? kv('Tags', d.tags.map(esc).join(', ')) : '') +
+      (d.desc ? kv('คำอธิบาย', esc(d.desc)) : '');
+  }
+  function kv(k,v){ return '<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'; }
+
+  function countTo(el, target){
+    if (target == null){ el.textContent = '—'; return; }
+    if (RM){ el.textContent = target + '%'; return; }
+    var start = performance.now(), dur = 700;
+    function step(t){
+      var k = Math.min(1, (t-start)/dur), e = 1-Math.pow(1-k,3);
+      el.textContent = Math.round(target*e) + '%';
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---- graph + task state (fetched once per DAG, cached) ---- */
+  function ensureGraph(d){
+    if (d.graphLoaded){ renderView(d); return; }
+    if (view === 'json'){ renderView(d); return; }   /* JSON shows list+runs without graph */
+    $('graph').innerHTML = '<div class="empty"><span class="spin"></span> กำลังดึงโครงสร้าง ' + esc(d.label) + '…</div>';
+    Promise.all([
+      AIRFLOW.get('dags/' + encodeURIComponent(d.raw) + '/tasks?limit=300').catch(function(){ return {tasks:[]}; }),
+      (d.lastRunId
+        ? AIRFLOW.get('dags/' + encodeURIComponent(d.raw) + '/dagRuns/' + encodeURIComponent(d.lastRunId) + '/taskInstances?limit=400').catch(function(){ return {task_instances:[]}; })
+        : Promise.resolve({task_instances:[]}))
+    ]).then(function(res){
+      d.tasks = (res[0] && res[0].tasks) || [];
+      d.tis = (res[1] && res[1].task_instances) || [];
+      d.graph = buildGraph(d.tasks, d.tis);
+      d.graphLoaded = true;
+      if (d === D[idx]) renderView(d);
+    }).catch(function(e){
+      $('graph').innerHTML = '<div class="empty">ดึงโครงสร้างไม่ได้: ' + esc(e.message) + '</div>';
+    });
+  }
+  function buildGraph(tasks, tis){
+    var ti = {}; for (var i=0;i<tis.length;i++) ti[tis[i].task_id] = tis[i];
+    var seen = {}, nodes = [], edges = [];
+    for (var j=0;j<tasks.length;j++){
+      var t = tasks[j], id = t.task_id;
+      if (!id || seen[id]) continue; seen[id]=1;
+      var st = ti[id] || {};
+      nodes.push({ id:id, state: st.state || null, dur: st.duration });
+      var downs = t.downstream_task_ids || [];
+      for (var k=0;k<downs.length;k++) edges.push([id, downs[k]]);
+    }
+    return { nodes:nodes, edges:edges };
+  }
+
+  function renderView(d){
+    if (view === 'graph') drawGraph(d);
+    else if (view === 'mermaid') drawMermaid(d);
+    else drawJson(d);
+  }
+
+  /* layered left→right layout: layer = longest path from a root */
+  function layout(nodes, edges){
+    var indeg = {}, adj = {}, layer = {};
+    nodes.forEach(function(n){ indeg[n.id]=0; adj[n.id]=[]; layer[n.id]=0; });
+    edges.forEach(function(e){ if (adj[e[0]]){ adj[e[0]].push(e[1]); indeg[e[1]]=(indeg[e[1]]||0)+1; } });
+    var q = [], seen = {};
+    nodes.forEach(function(n){ if (!indeg[n.id]) q.push(n.id); });
+    var guard = 0;
+    while (q.length && guard++ < 20000){
+      var id = q.shift(); if (seen[id]) continue; seen[id]=1;
+      (adj[id]||[]).forEach(function(to){
+        if (layer[to] < layer[id]+1) layer[to] = layer[id]+1;
+        indeg[to]--; if (indeg[to] <= 0) q.push(to);
+      });
+    }
+    nodes.forEach(function(n){ if (!seen[n.id]) layer[n.id] = (layer[n.id]||0)+1; });
+    var cols = {};
+    nodes.forEach(function(n){ (cols[layer[n.id]] = cols[layer[n.id]] || []).push(n); });
+    var pos = {}, NW=170, NH=54, VGAP=22, PADX=24, PADY=24;
+    var keys = Object.keys(cols).map(Number).sort(function(a,b){return a-b;});
+    var maxRows = 1; keys.forEach(function(k){ maxRows = Math.max(maxRows, cols[k].length); });
+    var W = PADX*2 + keys.length*(NW+VGAP) - VGAP;
+    var H = PADY*2 + maxRows*(NH+VGAP) - VGAP;
+    keys.forEach(function(k, ci){
+      var col = cols[k], x = PADX + ci*(NW+VGAP);
+      var colH = col.length*(NH+VGAP)-VGAP, offY = (H - colH)/2;
+      col.forEach(function(n, ri){ pos[n.id] = { x:x, y: offY + ri*(NH+VGAP), w:NW, h:NH }; });
+    });
+    return { pos:pos, W:Math.max(W,320), H:Math.max(H,180) };
+  }
+
+  function drawGraph(d){
+    var g = $('graph');
+    if (!d.graph || !d.graph.nodes.length){
+      g.innerHTML = '<div class="empty">ไม่มี task ที่จะแสดง<br><span style="font-size:10px">DAG นี้อาจยังไม่ parse หรือไม่มี task</span></div>';
+      return;
+    }
+    var L = layout(d.graph.nodes, d.graph.edges);
+    var out = ['<svg viewBox="0 0 '+L.W+' '+L.H+'" preserveAspectRatio="xMidYMid meet">',
+      '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">',
+      '<path d="M0,0 L10,5 L0,10 z" fill="#31404f"/></marker></defs>'];
+    for (var e=0;e<d.graph.edges.length;e++){
+      var a = L.pos[d.graph.edges[e][0]], b = L.pos[d.graph.edges[e][1]];
+      if (!a || !b) continue;
+      var x1=a.x+a.w, y1=a.y+a.h/2, x2=b.x, y2=b.y+b.h/2, mx=(x1+x2)/2;
+      var dd = 'M'+x1+','+y1+' C'+mx+','+y1+' '+mx+','+y2+' '+x2+','+y2;
+      var p = '<path class="edge" d="'+dd+'" fill="none" stroke="#31404f" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#ah)">';
+      if (!RM) p += '<animate attributeName="stroke-dashoffset" from="22" to="0" dur="1.1s" repeatCount="indefinite"/>';
+      out.push(p + '</path>');
+    }
+    for (var n=0;n<d.graph.nodes.length;n++){
+      var node = d.graph.nodes[n], pos = L.pos[node.id];
+      if (!pos) continue;
+      var col = stateColor[node.state] || '#3ec9e2';
+      var op = RM ? '1' : '0';
+      var gOpen = '<g class="node" opacity="'+op+'">';
+      if (!RM) gOpen += '<animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="'+(n*40/1000)+'s" fill="freeze"/>';
+      out.push(gOpen);
+      out.push('<rect x="'+pos.x+'" y="'+pos.y+'" width="'+pos.w+'" height="'+pos.h+'" rx="8" fill="#141a24" stroke="'+col+'" stroke-width="1.5"/>');
+      if (node.state==='running' && !RM)
+        out.push('<rect x="'+pos.x+'" y="'+pos.y+'" width="'+pos.w+'" height="'+pos.h+'" rx="8" fill="none" stroke="'+col+'" stroke-width="1.5" opacity="0.6"><animate attributeName="opacity" values="0.6;0.1;0.6" dur="1.6s" repeatCount="indefinite"/></rect>');
+      var label = node.id.length>22 ? node.id.slice(0,21)+'…' : node.id;
+      out.push('<text x="'+(pos.x+10)+'" y="'+(pos.y+22)+'" fill="#d6dae2" font-size="12" font-weight="600">'+esc(label)+'</text>');
+      var sub = (node.state?node.state:'') + (node.dur!=null?(node.state?' · ':'')+fmtDur(node.dur):'');
+      if (sub) out.push('<text x="'+(pos.x+10)+'" y="'+(pos.y+40)+'" fill="#828a99" font-size="10">'+esc(sub)+'</text>');
+      if (node.state) out.push('<circle cx="'+(pos.x+pos.w-12)+'" cy="'+(pos.y+14)+'" r="4" fill="'+col+'"/>');
+      out.push('</g>');
+    }
+    out.push('</svg>');
+    g.innerHTML = out.join('');
+  }
+
+  /* ---- mermaid: real task graph as flowchart source, rendered if the lib loads ---- */
+  function mid(id){ return ('n_' + String(id).replace(/[^A-Za-z0-9_]/g,'_')).slice(0,40); }
+  function mermaidSource(d){
+    if (!d.graph || !d.graph.nodes.length) return 'flowchart LR\n  empty["(ไม่มี task)"]';
+    var ti = {}; for (var i=0;i<d.tis.length;i++) ti[d.tis[i].task_id] = d.tis[i];
+    var lines = ['flowchart LR'];
+    for (var n=0;n<d.graph.nodes.length;n++){
+      var node = d.graph.nodes[n], st = ti[node.id] || {};
+      var lbl = node.id + (st.state ? '<br/>' + st.state : '') + (st.duration!=null ? ' · ' + fmtDur(st.duration) : '');
+      lines.push('  ' + mid(node.id) + '["' + lbl.replace(/"/g,'&quot;') + '"]');
+      var c = stateColor[st.state] || '#3ec9e2';
+      lines.push('  style ' + mid(node.id) + ' fill:#141a24,stroke:' + c + ',color:#d6dae2');
+    }
+    for (var e=0;e<d.graph.edges.length;e++)
+      lines.push('  ' + mid(d.graph.edges[e][0]) + ' --> ' + mid(d.graph.edges[e][1]));
+    return lines.join('\n');
+  }
+  var mmdReady = null;
+  function loadMermaid(){
+    if (mmdReady) return mmdReady;
+    mmdReady = new Promise(function(resolve){
+      if (window.mermaid) return resolve(true);
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+      s.onload = function(){ try{ window.mermaid.initialize({ startOnLoad:false, theme:'dark', securityLevel:'loose' }); resolve(true); }catch(e){ resolve(false); } };
+      s.onerror = function(){ resolve(false); };
+      document.head.appendChild(s);
+      setTimeout(function(){ resolve(!!window.mermaid); }, 6000);  /* offline (e.g. Mint w/o net): fall back to source */
+    });
+    return mmdReady;
+  }
+  function drawMermaid(d){
+    var g = $('graph');
+    var src = mermaidSource(d);
+    var box = document.createElement('div');
+    box.innerHTML =
+      '<div class="srcbox"><div class="hd">mermaid source (ค่าจริงจาก /dags/{id}/tasks)<span class="sp"></span>' +
+      '<button class="copy" id="mmdCopy">คัดลอก</button></div><pre id="mmdSrc"></pre></div>' +
+      '<div class="mmd" id="mmdOut"><span class="spin"></span> กำลังโหลด Mermaid…</div>';
+    g.innerHTML = ''; g.appendChild(box);
+    $('mmdSrc').textContent = src;
+    $('mmdCopy').addEventListener('click', function(){ copyText(src, this); });
+    loadMermaid().then(function(ok){
+      if (!ok){ $('mmdOut').innerHTML = '<span style="color:var(--dim);font-size:11px">โหลด Mermaid ไม่ได้ (ไม่มีเน็ต) — ดู source ด้านบนแทน ค่าจริงทั้งหมด</span>'; return; }
+      try{
+        window.mermaid.render('mmd' + Date.now(), src).then(function(r){
+          if (d === D[idx]) $('mmdOut').innerHTML = r.svg;
+        }).catch(function(){ $('mmdOut').innerHTML = '<span style="color:var(--red);font-size:11px">Mermaid render ไม่ได้ — ดู source ด้านบน</span>'; });
+      }catch(e){ $('mmdOut').innerHTML = '<span style="color:var(--red);font-size:11px">Mermaid: ' + esc(e.message) + '</span>'; }
+    });
+  }
+
+  /* ---- raw JSON: the real payloads behind this DAG, connected to what you see ---- */
+  function drawJson(d){
+    var payload = {
+      dag: { dag_id:d.raw, display:d.label, paused:d.paused, owner:d.owner, schedule:d.sched, tags:d.tags, description:d.desc },
+      stats: { pass_rate: d.s.pass==null?null:+d.s.pass.toFixed(3), success:d.s.success, failed:d.s.failed,
+               running:d.s.running, queued:d.s.queued, avg_duration_s: d.s.avg==null?null:+d.s.avg.toFixed(2),
+               median_duration_s: d.s.med==null?null:+d.s.med.toFixed(2), last_state:d.s.lastState, last_run_after:d.s.lastAfter },
+      dagRuns: d.runs,
+      tasks: d.tasks,
+      taskInstances: d.tis,
+      _source: { dags:'/airflow-api/dags', runs:'/airflow-api/dags/'+d.raw+'/dagRuns?limit='+WINDOW,
+                 tasks: d.tasks?'/airflow-api/dags/'+d.raw+'/tasks':'(ยังไม่ดึง — เปิด Graph/Mermaid ก่อน)',
+                 taskInstances: d.tis?'/airflow-api/dags/'+d.raw+'/dagRuns/'+d.lastRunId+'/taskInstances':'(ยังไม่ดึง)' }
+    };
+    var g = $('graph');
+    var box = document.createElement('div');
+    box.innerHTML = '<div class="jsonbox"><div class="hd" style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px">' +
+      'raw json · ' + esc(d.raw) + '<span style="flex:1"></span><button class="copy" id="jsonCopy">คัดลอก</button></div>' +
+      '<pre id="jsonOut"></pre></div>';
+    g.innerHTML = ''; g.appendChild(box);
+    var text = JSON.stringify(payload, null, 2);
+    $('jsonOut').innerHTML = syntaxJson(text);
+    $('jsonCopy').addEventListener('click', function(){ copyText(text, this); });
+  }
+  function syntaxJson(t){
+    return esc(t)
+      .replace(/&quot;([^&]*?)&quot;(\s*:)/g, '<span class="jkey">&quot;$1&quot;</span>$2')
+      .replace(/:(\s*)&quot;([^&]*?)&quot;/g, ':$1<span class="jstr">&quot;$2&quot;</span>')
+      .replace(/:(\s*)(-?\d+\.?\d*)/g, ':$1<span class="jnum">$2</span>')
+      .replace(/:(\s*)(true|false|null)/g, ':$1<span class="jbool">$2</span>');
+  }
+  function copyText(t, btn){
+    var old = btn.textContent;
+    function done(ok){ btn.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้'; setTimeout(function(){ btn.textContent = old; }, 1200); }
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(fallbackCopy(t)); });
+    else done(fallbackCopy(t));
+  }
+  function fallbackCopy(t){
+    try{ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+      var ok=document.execCommand('copy'); document.body.removeChild(ta); return ok; }catch(e){ return false; }
+  }
+
+  function startAuto(){
+    stopAuto();
+    if (!auto || RM) return;
+    autoTimer = setInterval(function(){
+      if (hoverPause) return;
+      var vis = visible(); if (vis.length < 2) return;
+      var at = -1; for (var i=0;i<vis.length;i++) if (vis[i].i===idx) at=i;
+      select(vis[(at+1) % vis.length].i);
+    }, 5200);
+  }
+  function stopAuto(){ if (autoTimer){ clearInterval(autoTimer); autoTimer=null; } }
+
+  /* ---- controls ---- */
+  $('refreshBtn').addEventListener('click', function(){ stopAuto(); load(); });
+  $('autoBtn').addEventListener('click', function(){
+    auto = !auto; this.classList.toggle('on', auto);
+    this.textContent = auto ? '▶ auto' : '⏸ auto';
+    if (auto) startAuto(); else stopAuto();
+  });
+  $('sort').addEventListener('change', function(){ sortKey=this.value; buildTabs(); markTabs(); });
+  $('showPaused').addEventListener('change', function(){ showPaused=this.checked; buildTabs(); markTabs(); });
+  var qt=null;
+  $('q').addEventListener('input', function(){
+    var v=this.value.toLowerCase(); clearTimeout(qt);
+    qt=setTimeout(function(){ query=v; buildTabs(); markTabs(); }, 160);
+  });
+  $('viewSeg').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    view = b.getAttribute('data-view');
+    var bs = this.querySelectorAll('button');
+    for (var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i]===b);
+    if (D[idx]) renderView(D[idx]);
+  });
+  $('stage').addEventListener('mouseenter', function(){ hoverPause=true; });
+  $('stage').addEventListener('mouseleave', function(){ hoverPause=false; });
+  document.addEventListener('keydown', function(e){
+    if (/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||'')) return;
+    var vis = visible(), at=-1; for (var i=0;i<vis.length;i++) if (vis[i].i===idx) at=i;
+    if (!vis.length) return;
+    if (e.key==='ArrowRight'){ select(vis[(at+1)%vis.length].i); e.preventDefault(); }
+    else if (e.key==='ArrowLeft'){ select(vis[(at-1+vis.length)%vis.length].i); e.preventDefault(); }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

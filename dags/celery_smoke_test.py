@@ -17,6 +17,7 @@ def _work(**_):
 
 with DAG(
     dag_id="celery_smoke_test",
+    default_args={"owner": "admin"},
     start_date=datetime.datetime(2026, 1, 1),
     schedule=None,
     catchup=False,

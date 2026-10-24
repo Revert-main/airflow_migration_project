@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paint Studio</title>
+<!--
+  paint.html -- the first front end over core.js.
+
+  Nothing about layers, undo or saving is implemented here; it is all in the
+  engine. This file is deliberately only the parts that are genuinely about
+  painting: the tool strip, the canvas view, the layer list and the colour
+  picker. That is the test of whether the engine is real -- if a second app can
+  be written without touching it, the split was correct.
+-->
+<link rel="stylesheet" href="/responsive.css">
+<style>
+  :root {
+    --bg: #14161a;
+    --panel: #1c1f25;
+    --panel-2: #23262e;
+    --line: #31353f;
+    --text: #e6e8ec;
+    --dim: #8d93a1;
+    --accent: #4a9eff;
+    --danger: #ff5f56;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; display: flex; flex-direction: column;
+    background: var(--bg); color: var(--text);
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    background: var(--panel); border-bottom: 1px solid var(--line); flex: 0 0 auto;
+  }
+  header h1 { font-size: 14px; margin: 0 12px 0 0; font-weight: 600; letter-spacing: .2px; }
+  button, select, input[type=number] {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 5px; padding: 5px 9px; font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: #4a505e; }
+  button.on { background: var(--accent); border-color: var(--accent); color: #06121f; font-weight: 600; }
+  button.danger:hover { border-color: var(--danger); color: var(--danger); }
+  input[type=number] { width: 62px; cursor: text; }
+  .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+  .grow { flex: 1 1 auto; }
+  main { flex: 1 1 auto; display: flex; min-height: 0; }
+  /* Tools are a vertical strip on the left, the way a paint program does it,
+     so the muscle memory transfers from anything else the user has used. */
+  #tools {
+    width: 54px; flex: 0 0 auto; background: var(--panel);
+    border-right: 1px solid var(--line); padding: 6px; display: flex;
+    flex-direction: column; gap: 5px; align-items: center;
+  }
+  #tools button { width: 40px; height: 34px; padding: 0; font-size: 15px; }
+  #tools .lbl { font-size: 9px; color: var(--dim); }
+  #stage {
+    flex: 1 1 auto; overflow: auto; display: flex; align-items: center;
+    justify-content: center; padding: 20px;
+    background:
+      repeating-conic-gradient(#1a1d23 0% 25%, #20242b 0% 50%) 50% / 18px 18px;
+  }
+  /* The canvas is shown at fit-scale, but the backing store stays at document
+     resolution. Scaling is presentation only, which keeps brush size honest. */
+  #view { box-shadow: 0 6px 26px rgba(0,0,0,.55); background: #fff; cursor: crosshair; }
+  aside {
+    width: 232px; flex: 0 0 auto; background: var(--panel);
+    border-left: 1px solid var(--line); display: flex; flex-direction: column;
+  }
+  .pane { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .pane h2 { font-size: 11px; margin: 0 0 8px; color: var(--dim); text-transform: uppercase; letter-spacing: .7px; }
+  .row { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+  .row label { color: var(--dim); min-width: 52px; }
+  #layers { flex: 1 1 auto; overflow: auto; margin: 0; padding: 6px; list-style: none; }
+  #layers li {
+    display: flex; align-items: center; gap: 7px; padding: 6px 7px;
+    border: 1px solid transparent; border-radius: 5px; cursor: pointer;
+  }
+  #layers li.on { border-color: var(--accent); background: rgba(74,158,255,.10); }
+  #layers li .nm { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #layers li .vis { width: 20px; }
+  footer {
+    flex: 0 0 auto; padding: 5px 12px; background: var(--panel);
+    border-top: 1px solid var(--line); color: var(--dim); font-size: 11px;
+    display: flex; gap: 16px;
+  }
+  #status.err { color: var(--danger); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Paint Studio</h1>
+  <button id="new">New</button>
+  <button id="open">Open</button>
+  <button id="save">Save</button>
+  <span class="sep"></span>
+  <button id="undo">Undo</button>
+  <button id="redo">Redo</button>
+  <span class="sep"></span>
+  <button id="png">Export PNG</button>
+  <button id="svg">Export SVG</button>
+  <span class="grow"></span>
+  <label style="color:var(--dim)">W</label><input type="number" id="docw" value="1280" min="1" max="8000">
+  <label style="color:var(--dim)">H</label><input type="number" docht="" id="docht" value="720" min="1" max="8000">
+  <button id="resize">Resize</button>
+</header>
+
+<main>
+  <div id="tools"></div>
+  <div id="stage"><canvas id="view"></canvas></div>
+  <aside>
+    <div class="pane">
+      <h2>Brush</h2>
+      <div class="row"><label>Size</label><input type="range" id="size" min="1" max="120" value="14" style="flex:1"></div>
+      <div class="row"><label>Flow</label><input type="range" id="flow" min="1" max="100" value="100" style="flex:1"></div>
+      <div class="row"><label>Colour</label><input type="color" id="colour" value="#1c1f25" style="width:44px;height:26px;padding:0;border:1px solid var(--line);background:none"></div>
+    </div>
+    <div class="pane">
+      <h2>Document</h2>
+      <div class="row"><span style="color:var(--dim)">Size</span><span id="dims" class="grow"></span></div>
+      <div class="row"><span style="color:var(--dim)">Layers</span><span id="layercount" class="grow"></span></div>
+    </div>
+    <ul id="layers"></ul>
+    <div class="pane" style="border-top:1px solid var(--line);border-bottom:none">
+      <div class="row">
+        <button id="addlayer" class="grow">Add layer</button>
+        <button id="dellayer" class="danger">Delete</button>
+      </div>
+      <div class="row">
+        <button id="up" class="grow">Raise</button>
+        <button id="down" class="grow">Lower</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <span id="status">ready</span>
+  <span class="grow"></span>
+  <span id="engine"></span>
+</footer>
+
+<script src="/creative/core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.CREATIVE;
+  if (!C) {
+    document.getElementById('status').textContent = 'core.js failed to load';
+    document.getElementById('status').className = 'err';
+    return;
+  }
+
+  var view = document.getElementById('view');
+  var vctx = view.getContext('2d');
+  var statusEl = document.getElementById('status');
+
+  var state = {
+    tool: 'brush',
+    size: 14,
+    flow: 1,
+    colour: '#1c1f25',
+    drawing: false,
+    last: null,
+    // The stroke is drawn on a scratch canvas and only merged into the layer
+    // on pointerup. Without it every move would force a full layer snapshot
+    // and the undo stack would fill with one entry per mouse event.
+    scratch: null,
+    sctx: null,
+    saved: false
+  };
+
+  var doc = null;
+
+  function say(msg, isError) {
+    statusEl.textContent = msg;
+    statusEl.className = isError ? 'err' : '';
+  }
+
+  /* ------------------------------------------------------------ document */
+
+  function newDoc(w, h) {
+    doc = new C.Document({ width: w, height: h });
+    var base = new C.Layer({ name: 'Background', kind: C.LayerKind.RASTER, width: w, height: h });
+    var ctx = base.canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    doc.addLayer(base, 0);
+    doc.history.clear();
+    // One entry for the starting state, so the very first undo has somewhere
+    // to land instead of doing nothing and looking broken.
+    doc.commit('New document');
+    state.saved = true;
+    listen();
+    renderAll();
+    say('new document ' + w + 'x' + h);
+  }
+
+  var bound = false;
+  function listen() {
+    if (bound) return;
+    bound = true;
+    doc.on('layers', renderLayers);
+    doc.on('history', renderHistory);
+  }
+
+  /* --------------------------------------------------------------- view */
+
+  function fit() {
+    var stage = document.getElementById('stage');
+    var pad = 40;
+    var s = Math.min(
+      (stage.clientWidth - pad) / doc.width,
+      (stage.clientHeight - pad) / doc.height,
+      1
+    );
+    if (!isFinite(s) || s <= 0) s = 1;
+    view.style.width  = Math.round(doc.width * s) + 'px';
+    view.style.height = Math.round(doc.height * s) + 'px';
+  }
+
+  function renderAll() {
+    view.width = doc.width;
+    view.height = doc.height;
+    fit();
+    renderCanvas();
+    renderLayers();
+    renderHistory();
+    document.getElementById('dims').textContent = doc.width + ' x ' + doc.height;
+    document.getElementById('layercount').textContent = String(doc.layers.length);
+  }
+
+  function renderCanvas() {
+    vctx.clearRect(0, 0, view.width, view.height);
+    vctx.drawImage(doc.flatten(), 0, 0);
+  }
+
+  function renderLayers() {
+    var ul = document.getElementById('layers');
+    ul.textContent = '';
+    // Top of the stack first, matching how every paint program shows it, so
+    // the list reads the same way round as the canvas.
+    for (var i = doc.layers.length - 1; i >= 0; i--) {
+      (function (layer, index) {
+        var li = document.createElement('li');
+        if (index === doc.activeIndex) li.className = 'on';
+        var vis = document.createElement('button');
+        vis.className = 'vis';
+        vis.textContent = layer.visible ? 'on' : '--';
+        vis.title = 'Toggle visibility';
+        vis.onclick = function (e) {
+          e.stopPropagation();
+          layer.visible = !layer.visible;
+          doc.commit('Toggle layer');
+          renderCanvas();
+          renderLayers();
+        };
+        var nm = document.createElement('span');
+        nm.className = 'nm';
+        nm.textContent = layer.name;
+        li.appendChild(vis);
+        li.appendChild(nm);
+        li.onclick = function () {
+          doc.activeIndex = index;
+          renderLayers();
+        };
+        ul.appendChild(li);
+      })(doc.layers[i], i);
+    }
+  }
+
+  function renderHistory() {
+    document.getElementById('undo').disabled = !doc.history.canUndo();
+    document.getElementById('redo').disabled = !doc.history.canRedo();
+  }
+
+  /* ------------------------------------------------------------ pointer */
+
+  function toDoc(ev) {
+    var r = view.getBoundingClientRect();
+    return {
+      x: (ev.clientX - r.left) * (doc.width / r.width),
+      y: (ev.clientY - r.top) * (doc.height / r.height)
+    };
+  }
+
+  function beginScratch() {
+    var layer = doc.activeLayer();
+    if (!layer || !layer.canvas) return false;
+    state.scratch = document.createElement('canvas');
+    state.scratch.width = doc.width;
+    state.scratch.height = doc.height;
+    state.sctx = state.scratch.getContext('2d');
+    // Start from what is already on the layer, so a stroke on a non-empty
+    // layer does not erase everything around it.
+    state.sctx.drawImage(layer.canvas, 0, 0);
+    return true;
+  }
+
+  function strokeTo(p) {
+    var ctx = state.sctx;
+    if (!ctx) return;
+    ctx.globalAlpha = state.flow;
+    ctx.strokeStyle = state.colour;
+    ctx.fillStyle = state.colour;
+    ctx.lineWidth = state.size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (state.tool === 'eraser') {
+      // Eraser as a paint stroke in the background colour would be wrong on a
+      // transparent layer, so it clears pixels directly.
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = 'rgba(0,0,0,1)';
+      ctx.fillStyle = 'rgba(0,0,0,1)';
+    } else if (state.tool === 'line') {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath();
+      ctx.moveTo(state.last.x, state.last.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    } else if (state.tool === 'rect' || state.tool === 'ellipse') {
+      // Shapes are previewed by clearing and redrawing on each move, so the
+      // user sees the shape grow rather than a pile of shapes.
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, state.scratch.width, state.scratch.height);
+      ctx.drawImage(doc.activeLayer().canvas, 0, 0);
+      ctx.beginPath();
+      var w = p.x - state.last.x, h = p.y - state.last.y;
+      if (state.tool === 'rect') ctx.rect(state.last.x, state.last.y, w, h);
+      else ctx.ellipse(state.last.x + w / 2, state.last.y + h / 2,
+                       Math.abs(w / 2), Math.abs(h / 2), 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath();
+      ctx.moveTo(state.last.x, state.last.y);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+    state.last = p;
+
+    // Preview the scratch over the composite without committing it.
+    vctx.clearRect(0, 0, view.width, view.height);
+    vctx.drawImage(doc.flatten(), 0, 0);
+    vctx.globalAlpha = 0.85;
+    vctx.drawImage(state.scratch, 0, 0);
+    vctx.globalAlpha = 1;
+  }
+
+  function onDown(ev) {
+    if (ev.button !== 0) return;
+    var layer = doc.activeLayer();
+    if (!layer || layer.kind !== C.LayerKind.RASTER) {
+      say('select a raster layer to paint on', true);
+      return;
+    }
+    if (state.tool === 'text') { placeText(toDoc(ev)); return; }
+    if (!beginScratch()) return;
+    state.drawing = true;
+    state.last = toDoc(ev);
+    view.setPointerCapture(ev.pointerId);
+    // A click with no movement still deserves one undo step, so seed it here
+    // rather than waiting for a pointermove that may never come.
+    strokeTo(state.last);
+    ev.preventDefault();
+  }
+
+  function onMove(ev) {
+    if (!state.drawing) return;
+    strokeTo(toDoc(ev));
+    ev.preventDefault();
+  }
+
+  function onUp(ev) {
+    if (!state.drawing) return;
+    state.drawing = false;
+    try { view.releasePointerCapture(ev.pointerId); } catch (e) { /* already gone */ }
+    var layer = doc.activeLayer();
+    var ctx = layer.canvas.getContext('2d');
+    ctx.clearRect(0, 0, doc.width, doc.height);
+    ctx.drawImage(state.scratch, 0, 0);
+    state.scratch = null;
+    state.sctx = null;
+    doc.commit(state.tool);
+    state.saved = false;
+    renderCanvas();
+    renderHistory();
+    say(state.tool + ' committed');
+  }
+
+  function placeText(p) {
+    var text = window.prompt('Text for this layer');
+    if (!text) return;
+    var layer = new C.Layer({
+      name: text.slice(0, 18) || 'Text',
+      kind: C.LayerKind.TEXT,
+      source: {
+        type: 'text',
+        text: text,
+        lines: text.split('\n'),
+        x: p.x,
+        y: p.y,
+        color: state.colour,
+        font: state.size + 8,
+        family: 'sans-serif',
+        lineHeight: state.size + 12
+      }
+    });
+    doc.addLayer(layer);
+    renderCanvas();
+    renderLayers();
+    say('text layer added');
+  }
+
+  /* -------------------------------------------------------------- tools */
+
+  var TOOLS = [
+    { id: 'brush',   label: 'Brush',  glyph: 'P' },
+    { id: 'eraser',  label: 'Eraser', glyph: 'E' },
+    { id: 'line',    label: 'Line',   glyph: 'L' },
+    { id: 'rect',    label: 'Rect',   glyph: 'R' },
+    { id: 'ellipse', label: 'Circle', glyph: 'O' },
+    { id: 'text',    label: 'Text',   glyph: 'T' }
+  ];
+  TOOLS.forEach(function (t) {
+    C.ToolRegistry.register({
+      id: t.id,
+      label: t.label,
+      onDown: function () { state.tool = t.id; renderTools(); }
+    });
+  });
+
+  function renderTools() {
+    var box = document.getElementById('tools');
+    box.textContent = '';
+    TOOLS.forEach(function (t) {
+      var b = document.createElement('button');
+      b.textContent = t.glyph;
+      b.title = t.label;
+      if (state.tool === t.id) b.className = 'on';
+      b.onclick = function () { C.ToolRegistry.get(t.id).onDown(); };
+      box.appendChild(b);
+    });
+  }
+
+  /* ------------------------------------------------------------ actions */
+
+  document.getElementById('new').onclick = function () {
+    if (newDoc(document.getElementById('docw').value | 0,
+               document.getElementById('docht').value | 0)) return;
+  };
+  document.getElementById('resize').onclick = function () {
+    doc.width  = Math.max(1, document.getElementById('docw').value | 0);
+    doc.height = Math.max(1, document.getElementById('docht').value | 0);
+    doc.layers.forEach(function (l) { l.width = doc.width; l.height = doc.height; });
+    doc.commit('Resize');
+    renderAll();
+  };
+  document.getElementById('undo').onclick = function () {
+    if (!doc.history.canUndo()) return;
+    doc.history.undo();
+    doc.restore(doc.history.stack[doc.history.index + 1]);
+    renderAll();
+  };
+  document.getElementById('redo').onclick = function () {
+    if (!doc.history.canRedo()) return;
+    doc.history.redo();
+    doc.restore(doc.history.stack[doc.history.index]);
+    renderAll();
+  };
+  document.getElementById('png').onclick = function () {
+    C.Exporter.download('paint-export.png', C.Exporter.png(doc), 'image/png');
+    say('exported PNG');
+  };
+  document.getElementById('svg').onclick = function () {
+    // SVG only makes sense when the document holds real geometry. The engine
+    // refuses a raster-only document rather than silently emitting a bitmap in
+    // an SVG wrapper, so that refusal is surfaced rather than swallowed.
+    try {
+      C.Exporter.download('paint-export.svg', C.Exporter.svg(doc), 'image/svg+xml');
+      say('exported SVG');
+    } catch (e) {
+      say(e.message, true);
+    }
+  };
+  document.getElementById('save').onclick = function () {
+    C.Exporter.download('document.creative', C.Exporter.json(doc, 'paint'), 'application/json');
+    state.saved = true;
+    say('saved document.creative');
+  };
+  document.getElementById('open').onclick = function () {
+    C.Exporter.open('.creative,application/json', function (text) {
+      try {
+        doc = C.deserialize(text);
+        doc.history.clear();
+        doc.commit('Open');
+        bound = false;
+        listen();
+        renderAll();
+        state.saved = true;
+        say('opened');
+      } catch (e) {
+        say('could not open: ' + e.message, true);
+      }
+    });
+  };
+  document.getElementById('addlayer').onclick = function () {
+    var n = doc.layers.length + 1;
+    doc.addLayer(new C.Layer({ name: 'Layer ' + n, kind: C.LayerKind.RASTER,
+                               width: doc.width, height: doc.height }));
+    renderCanvas();
+    renderLayers();
+  };
+  document.getElementById('dellayer').onclick = function () {
+    if (doc.layers.length <= 1) { say('the last layer cannot be deleted', true); return; }
+    doc.removeLayer(doc.activeLayer().id);
+    renderCanvas();
+    renderLayers();
+  };
+  document.getElementById('up').onclick = function () {
+    doc.moveLayer(doc.activeIndex, doc.activeIndex + 1);
+    renderCanvas(); renderLayers();
+  };
+  document.getElementById('down').onclick = function () {
+    doc.moveLayer(doc.activeIndex, doc.activeIndex - 1);
+    renderCanvas(); renderLayers();
+  };
+
+  document.getElementById('size').oninput  = function () { state.size = +this.value; };
+  document.getElementById('flow').oninput  = function () { state.flow = +this.value / 100; };
+  document.getElementById('colour').oninput = function () { state.colour = this.value; };
+
+  view.addEventListener('pointerdown', onDown);
+  view.addEventListener('pointermove', onMove);
+  view.addEventListener('pointerup', onUp);
+  view.addEventListener('pointercancel', onUp);
+  window.addEventListener('resize', function () { if (doc) { fit(); renderCanvas(); } });
+
+  // Ctrl+Z / Ctrl+Shift+Z, because that is what every other paint program uses
+  // and muscle memory beats a menu here.
+  window.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    var k = e.key.toLowerCase();
+    if (k === 'z') {
+      e.preventDefault();
+      (e.shiftKey ? document.getElementById('redo') : document.getElementById('undo')).click();
+    }
+  });
+
+  document.getElementById('engine').textContent = 'engine v' + C.version;
+  renderTools();
+  newDoc(1280, 720);
+})();
+</script>
+</body>
+</html>

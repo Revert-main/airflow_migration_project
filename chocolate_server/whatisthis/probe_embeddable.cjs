@@ -47,4 +47,4 @@ async function embeddable(id) {
     }
 })();
 
-// time: real 2026-10-07T10:36:26.051Z  |  warped 2026-10-07T10:36:26.312Z (+00:00:00.172)  |  5.0x  |  saved 0.172s  |  real 00:00:00.086  |  modelled 00:00:00.258  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.033Z  |  warped 2026-10-23T16:21:45.488Z (+00:00:00.260)  |  5.0x  |  saved 0.260s  |  real 00:00:00.130  |  modelled 00:00:00.390  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

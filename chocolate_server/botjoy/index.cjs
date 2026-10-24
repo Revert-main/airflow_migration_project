@@ -302,7 +302,12 @@ function registerBotJoy(o) {
         ensureGuestId(req, res);
         try {
             const gw = await ocFetch('GET', '/global/health');
-            const ok = !!(gw.json && gw.json.healthy === true);
+            /* v1 /global/health answered {healthy:true}; the v1->v2 path map sends
+               this probe to /api/info, which answers {version,pid,urls,...} with no
+               healthy field (measured 2026-10-15). A 200 carrying a version IS the
+               healthy answer now - keep reading the v1 field for a v1 gateway. */
+            const ok = !!(gw.json && (gw.json.healthy === true ||
+                (gw.status === 200 && gw.json.version)));
             const model = await resolveModel();
             res.json({
                 ok: ok,
@@ -373,7 +378,15 @@ app.get(PREFIX + '/web', fileAuth, async (req, res) => {
      * No shell is ever involved: argv array straight into spawn, so a message cannot
      * become a command no matter what it contains. */
     const OPENCODE_EXE = terminal.resolveBin();
-    const RUN_MODEL = 'opencode/space-bunny-free';
+    /* 2026-10-17: thisgood/* is dead — the provider hangs 75s+ (measured, oc_probe).
+ * opencode/mimo-v2.6-flash-free answered pong in 5.1s via the same `opencode run`
+ * path this line feeds, and is the global default in opencode.json too.
+ * 2026-10-21: mimo is out of free quota -- it is still in the catalogue, but every
+ * call answers "Free usage limit reached", which is the same failure as a model
+ * that is not there. minimax-m3.1-flash-free answers and costs nothing. */
+const RUN_MODEL = process.env.BOTJOY_RUN_MODEL || 'e2e/e2e-merged';
+const E2E_GATEWAY_URL = process.env.BOTJOY_E2E_URL || 'http://127.0.0.1:4098/v1/chat/completions';
+const E2E_TIMEOUT_MS = parseInt(process.env.BOTJOY_E2E_TIMEOUT_MS || '35000', 10);
     const runBudgetMs = () => {
         const fromHost = Number(o.askTimeoutSec && o.askTimeoutSec());
         const sec = Number.isFinite(fromHost) && fromHost > 0 ? fromHost
@@ -409,7 +422,7 @@ app.get(PREFIX + '/web', fileAuth, async (req, res) => {
         } catch (e) { return ''; }
     }
     function runDirect(promptText) {
-        const task = runChain.then(() => new Promise((resolve) => {
+        const task = runChain.then(() => new Promise(async (resolve) => {
             const t0 = Date.now();
             let child = null, out = '', done = false;
             const finish = (ok, text, error) => {
@@ -436,7 +449,26 @@ app.get(PREFIX + '/web', fileAuth, async (req, res) => {
             /* No binary is not a crash. resolveBin() returns null when opencode is simply
                not installed, and spawning null throws inside the promise, which surfaced
                as a 500 with a stack instead of the plain reason a person can act on. */
-            if (!OPENCODE_EXE) {
+            /* e2e local gateway first (2026-10-23): opencode run cannot resolve the
+               e2e/ollama models, but the merge gateway answers on loopback with no
+               quota. Tried before the CLI because it is the same model, faster, and
+               does not spend free-tier. On any failure, fall through to opencode run. */
+            if (!process.env.BOTJOY_SKIP_E2E) {
+              try {
+                const eres = await fetch(E2E_GATEWAY_URL, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ model: 'e2e-merged', messages: [{ role: 'user', content: promptText }], stream: false }),
+                  signal: AbortSignal.timeout(E2E_TIMEOUT_MS)
+                });
+                const etxt = await eres.text();
+                if (eres.ok) {
+                  let econ = etxt;
+                  try { const ej = JSON.parse(etxt); econ = (ej.choices && ej.choices[0] && ej.choices[0].message && ej.choices[0].message.content) || etxt; } catch (e) {}
+                  if (String(econ).trim()) { clearTimeout(timer); return finish(true, String(econ)); }
+                }
+              } catch (e) { /* fall through to opencode run */ }
+            }            if (!OPENCODE_EXE) {
                 clearTimeout(timer);
                 return finish(false, '', 'opencode is not installed on this machine');
             }
@@ -456,17 +488,22 @@ app.get(PREFIX + '/web', fileAuth, async (req, res) => {
                       stdio: ['ignore', 'pipe', 'pipe'] });
             } catch (e) { clearTimeout(timer); return resolve({ ok: false, text: '', error: e.message, ms: Date.now() - t0 }); }
             child.stdout.on('data', d => { out += d.toString(); });
-            /* Drain stderr too. A piped stream nobody reads fills its buffer (~64KB)
-               and then the child blocks forever waiting for room — which is exactly a
-               turn that never answers. The model writes progress noise there; it is not
-               the reply and is discarded on purpose. */
-            child.stderr.on('data', () => {});
+            /* Drain stderr into a small tail. A piped stream nobody reads fills its
+               buffer (~64KB) and then the child blocks forever — but throwing the text
+               away hid every real failure: "empty answer from model" with the actual
+               reason (auth, flag error, provider 5xx) one line below in stderr. The
+               tail rides along in the error when the answer comes back empty. */
+            let errTail = '';
+            child.stderr.on('data', d => {
+                errTail = (errTail + String(d)).slice(-2000);
+            });
             child.on('error', e => { clearTimeout(timer); finish(false, '', e.message); });
             child.on('close', () => {
                 clearTimeout(timer);
                 const text = extractRunAnswer(out);
                 if (text) finish(true, text);
-                else finish(false, '', 'empty answer from model');
+                else finish(false, '', 'empty answer from model' +
+                    (errTail && errTail.trim() ? ' — ' + errTail.trim().slice(-300) : ''));
             });
         }));
         /* The chain itself must never reject, or every later turn inherits the failure. */

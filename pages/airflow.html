@@ -16,7 +16,7 @@ body{
   background:radial-gradient(900px 480px at 12% -6%,rgba(62,201,226,.10),transparent 62%),
              radial-gradient(760px 420px at 92% 2%,rgba(78,201,176,.08),transparent 60%),
              var(--bg);
-  color:var(--text);font-family:'JetBrains Mono', 'Segoe UI','Kanit','Leelawadee UI',Tahoma,Consolas,monospace;
+  color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
   display:flex;flex-direction:column;overflow:hidden
 }
 
@@ -44,7 +44,7 @@ body{
 #status{display:flex;align-items:center;gap:8px}
 .pill{
   display:inline-flex;align-items:center;gap:6px;font-size:10.5px;padding:4px 10px;
-  border-radius:999px;border:1px solid var(--line);color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace
+  border-radius:999px;border:1px solid var(--line);color:var(--dim);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace
 }
 .pill .d{width:7px;height:7px;border-radius:50%;background:var(--dim)}
 .pill.ok{color:var(--green);border-color:rgba(78,201,176,.42);background:rgba(78,201,176,.08)}
@@ -54,7 +54,7 @@ body{
 .pill.wait{color:var(--yellow);border-color:rgba(220,220,170,.4)}
 .pill.wait .d{background:var(--yellow);animation:bl 1s ease-in-out infinite}
 @keyframes bl{50%{opacity:.25}}
-#addr{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+#addr{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
 
 /* ---- body ---- */
 #stage{flex:1;position:relative;min-height:0}
@@ -65,8 +65,8 @@ body{
 #whoBar .sp{flex:1}
 #whoBar .hint{color:var(--dim)}
 #whoBar h1{font-size:14px;font-weight:600;color:var(--text);letter-spacing:.2px;margin:0;white-space:nowrap}
-#whoBar h1 span{color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-weight:600}
-#whoBar .stat{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--cyan);font-size:11px}
+#whoBar h1 span{color:var(--cyan);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-weight:600}
+#whoBar .stat{font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;color:var(--cyan);font-size:11px}
 .pane{position:absolute;inset:35px 0 0 0;width:100%;height:100%;border:0;background:#fff;display:none}
 .pane.on{display:block}
 #ui{background:#fff}
@@ -82,7 +82,7 @@ body{
 #tabs button:hover{color:var(--text);border-color:var(--line);background:var(--panel)}
 #tabs button.on{color:var(--cyan);border-color:rgba(62,201,226,.45);background:rgba(62,201,226,.12)}
 #tabs .sp{flex:1}
-#tabs .hint{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;align-self:center}
+#tabs .hint{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;align-self:center}
 #off{
   position:absolute;inset:35px 0 0 0;display:flex;align-items:center;justify-content:center;
   padding:24px;z-index:2
@@ -98,7 +98,7 @@ body{
 #off ol li b{color:var(--yellow);font-weight:600}
 pre.cmd{
   background:#0b0e14;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
-  font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:11.5px;line-height:1.7;color:var(--green);
+  font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:11.5px;line-height:1.7;color:var(--green);
   overflow:auto;margin:0 0 12px;white-space:pre-wrap;word-break:break-word
 }
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -111,7 +111,7 @@ pre.cmd{
 .btn.pri:hover{filter:brightness(1.16);color:#fff}
 .note{font-size:11.5px;color:var(--dim);line-height:1.7;border-left:3px solid var(--cyan);
   background:rgba(62,201,226,.06);padding:8px 12px;border-radius:0 6px 6px 0;margin-top:12px}
-.note code{color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:11px}
+.note code{color:var(--cyan);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:11px}
 #foot{
   padding:7px 14px;border-top:1px solid var(--line);background:var(--side);
   font-size:10.5px;color:var(--dim);display:flex;gap:12px;flex-wrap:wrap;align-items:center
@@ -164,12 +164,14 @@ pre.cmd{
     <button data-pane="ui" class="on">Airflow UI</button>
     <button data-pane="board">Board</button>
     <button data-pane="toolkit">Toolkit</button>
+    <button data-pane="showcase">Showcase</button>
     <span class="sp"></span>
     <span class="hint" id="tabHint">127.0.0.1:8091 via portal proxy</span>
   </div>
   <iframe id="ui" class="pane on" src="/airflow-ui/" title="Airflow UI" allow="clipboard-write"></iframe>
   <iframe id="paneBoard" class="pane" src="/airflow-board" title="Airflow Board"></iframe>
   <iframe id="paneToolkit" class="pane" src="/airflow-toolkit" title="Airflow Toolkit"></iframe>
+  <iframe id="paneShowcase" class="pane" src="/airflow-showcase" title="Airflow Showcase"></iframe>
   <div id="off">
     <div class="box">
       <h1><span class="d"></span>Airflow api-server is not responding</h1>
@@ -209,7 +211,7 @@ pre.cmd{
   var ui = document.getElementById('ui');
   var off = document.getElementById('off');
   var footState = document.getElementById('footState');
-var PANES = { ui: 'ui', board: 'paneBoard', toolkit: 'paneToolkit' };
+var PANES = { ui: 'ui', board: 'paneBoard', toolkit: 'paneToolkit', showcase: 'paneShowcase' };
   var tabHint = document.getElementById('tabHint');
   var current = 'ui';
   var airState = 'wait';

@@ -119,4 +119,4 @@ function ok(n, c, d) {
   console.log('AI_HTML_HOME_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-10-07T10:36:26.157Z  |  warped 2026-10-07T10:36:26.628Z (+00:00:00.383)  |  5.0x  |  saved 0.383s  |  real 00:00:00.192  |  modelled 00:00:00.575  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.308Z  |  warped 2026-10-23T16:21:46.314Z (+00:00:00.811)  |  5.0x  |  saved 0.811s  |  real 00:00:00.405  |  modelled 00:00:01.216  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

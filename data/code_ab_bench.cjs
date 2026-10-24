@@ -160,7 +160,7 @@ function ask(prompt, task, factor) {
         messages: [{ role: 'user', content: prompt }],
         maxTokens: task.maxTokens,
         totalMs: Math.round(task.budgetMs * (factor || 1)),
-        preferModel: process.env.BOTJOY_PREFER_MODEL || 'opencode/mimo-v2.6-flash-free'
+        preferModel: process.env.BOTJOY_PREFER_MODEL || 'opencode/minimax-m3.1-flash-free'
     });
 }
 
@@ -329,3 +329,5 @@ async function main() {
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
+
+// time: real 2026-10-23T16:21:45.147Z  |  warped 2026-10-23T16:21:45.831Z (+00:00:00.488)  |  5.0x  |  saved 0.488s  |  real 00:00:00.244  |  modelled 00:00:00.732  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

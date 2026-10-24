@@ -72,4 +72,4 @@ try {
     console.log('  (no log file)');
 }
 
-// time: real 2026-10-07T10:36:26.116Z  |  warped 2026-10-07T10:36:26.506Z (+00:00:00.301)  |  5.0x  |  saved 0.301s  |  real 00:00:00.151  |  modelled 00:00:00.453  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.219Z  |  warped 2026-10-23T16:21:46.047Z (+00:00:00.632)  |  5.0x  |  saved 0.632s  |  real 00:00:00.316  |  modelled 00:00:00.948  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

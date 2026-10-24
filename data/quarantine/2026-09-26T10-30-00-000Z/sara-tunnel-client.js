@@ -164,4 +164,4 @@ connectControl();
 setInterval(() => { if (ctl && !ctl.destroyed) fillPool(); }, 15000);
 log('sara-tunnel-client up · server=' + SRV_HOST + ':' + SRV_PORT + ' · tunnels=' + CFG.tunnels.map(t => t.name + '->' + t.host + ':' + t.port).join(','));
 
-// time: real 2026-10-07T10:36:26.134Z  |  warped 2026-10-07T10:36:26.560Z (+00:00:00.338)  |  5.0x  |  saved 0.338s  |  real 00:00:00.169  |  modelled 00:00:00.507  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.249Z  |  warped 2026-10-23T16:21:46.135Z (+00:00:00.691)  |  5.0x  |  saved 0.691s  |  real 00:00:00.346  |  modelled 00:00:01.037  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

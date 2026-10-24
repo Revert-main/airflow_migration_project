@@ -30,4 +30,4 @@ Set-Content -LiteralPath $jsPath -Value $js -Encoding UTF8
 node $jsPath
 Write-Output ("node exit=" + $LASTEXITCODE)
 
-# time: real 2026-10-07T10:36:26.131Z  |  warped 2026-10-07T10:36:26.549Z (+00:00:00.330)  |  5.0x  |  saved 0.330s  |  real 00:00:00.166  |  modelled 00:00:00.496  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.243Z  |  warped 2026-10-23T16:21:46.117Z (+00:00:00.679)  |  5.0x  |  saved 0.679s  |  real 00:00:00.340  |  modelled 00:00:01.019  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

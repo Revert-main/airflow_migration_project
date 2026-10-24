@@ -50,4 +50,4 @@ console.log('  root starts with the label? ' +
     (img.toString('ascii', rootStart, rootStart + 8).trim() === 'BOTJOY' ? 'yes' : 'no — ' +
         JSON.stringify(img.toString('ascii', rootStart, rootStart + 11))));
 
-// time: real 2026-10-07T10:36:26.103Z  |  warped 2026-10-07T10:36:26.465Z (+00:00:00.274)  |  5.0x  |  saved 0.274s  |  real 00:00:00.138  |  modelled 00:00:00.412  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.186Z  |  warped 2026-10-23T16:21:45.948Z (+00:00:00.567)  |  5.0x  |  saved 0.567s  |  real 00:00:00.283  |  modelled 00:00:00.850  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

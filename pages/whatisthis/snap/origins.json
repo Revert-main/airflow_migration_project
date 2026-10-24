@@ -1,0 +1,304 @@
+{
+  "generated": "2026-10-22T14:40:06.308529+07:00",
+  "machines": {
+    "ubuntu": {
+      "label": "This box",
+      "endpoints": [
+        {
+          "url": "http://127.0.0.1:8080/engine.json",
+          "ok": true,
+          "ms": 45,
+          "error": "",
+          "status": 200,
+          "name": "front door"
+        },
+        {
+          "url": "http://127.0.0.1:8099/api/health",
+          "ok": true,
+          "ms": 45,
+          "error": "",
+          "status": 200,
+          "name": "report backend"
+        },
+        {
+          "url": "http://127.0.0.1:8081/whoisthis",
+          "ok": true,
+          "ms": 48,
+          "error": "",
+          "status": 200,
+          "name": "portal proxy"
+        }
+      ],
+      "services": [
+        {
+          "unit": "airflow-bridge.service"
+        },
+        {
+          "unit": "airflow-vm-apiserver.service"
+        },
+        {
+          "unit": "airflow-vm-dagprocessor.service"
+        },
+        {
+          "unit": "airflow-vm-scheduler.service"
+        },
+        {
+          "unit": "airflow-vm-triggerer.service"
+        },
+        {
+          "unit": "bot-server.service"
+        },
+        {
+          "unit": "dconf.service"
+        },
+        {
+          "unit": "filter-chain.service"
+        },
+        {
+          "unit": "gnome-keyring-daemon.service"
+        },
+        {
+          "unit": "local-capture.service"
+        },
+        {
+          "unit": "localsync.service"
+        },
+        {
+          "unit": "obex.service"
+        },
+        {
+          "unit": "pg-vm.service"
+        },
+        {
+          "unit": "portal-proxy.service"
+        },
+        {
+          "unit": "serve3ds.service"
+        },
+        {
+          "unit": "speech-dispatcher.service"
+        },
+        {
+          "unit": "thiscode-ui.service"
+        },
+        {
+          "unit": "thiscode.service"
+        },
+        {
+          "unit": "watch-fetch.service"
+        },
+        {
+          "unit": "whatisthis-gate.service"
+        },
+        {
+          "unit": "whatisthis-report.service"
+        },
+        {
+          "unit": "whatisthis-web.service"
+        }
+      ]
+    },
+    "windows": {
+      "label": "The Windows host",
+      "endpoints": [
+        {
+          "url": "http://192.168.1.10:80/",
+          "ok": true,
+          "ms": 56,
+          "error": "",
+          "status": 200,
+          "name": "portal"
+        },
+        {
+          "url": "http://192.168.1.10/",
+          "ok": true,
+          "ms": 6,
+          "error": "",
+          "status": 200,
+          "name": "portal, second address"
+        },
+        {
+          "url": "http://192.168.1.10:8091/",
+          "ok": true,
+          "ms": 4,
+          "error": "",
+          "status": 200,
+          "name": "airflow api"
+        },
+        {
+          "name": "smb",
+          "url": "smb://this-pc/users/User/airflow_migration_project",
+          "ok": false,
+          "ms": null,
+          "error": "FileNotFoundError",
+          "detail": "[Errno 2] No such file or directory: 'this-pc/'"
+        }
+      ],
+      "services": []
+    }
+  },
+  "sources": [
+    {
+      "id": "machine",
+      "path": "snap/machine.json",
+      "producer": "collect.py",
+      "what": "this box: CPU, memory, disk, services",
+      "consumers": [
+        "machine.html"
+      ],
+      "exists": true,
+      "bytes": 412,
+      "age_seconds": 128,
+      "age_human": "2 min ago",
+      "at": "2026-10-22T14:37:57.979828+07:00"
+    },
+    {
+      "id": "verify",
+      "path": "snap/verify.json",
+      "producer": "verify.py",
+      "what": "every check across the seven families",
+      "consumers": [
+        "verify.html"
+      ],
+      "exists": true,
+      "bytes": 2738,
+      "age_seconds": 649781,
+      "age_human": "7 days ago",
+      "at": "2026-10-15T02:10:24.546325+07:00"
+    },
+    {
+      "id": "link",
+      "path": "snap/link.json",
+      "producer": "link.py",
+      "what": "edges between programs, and open questions",
+      "consumers": [
+        "dags.html"
+      ],
+      "exists": true,
+      "bytes": 143540,
+      "age_seconds": 34904,
+      "age_human": "9 h ago",
+      "at": "2026-10-22T04:58:22.295826+07:00"
+    },
+    {
+      "id": "flow",
+      "path": "snap/flow.json",
+      "producer": "flow.py export",
+      "what": "the DAG engine's state after its last run",
+      "consumers": [
+        "flow.html"
+      ],
+      "exists": true,
+      "bytes": 76477,
+      "age_seconds": 34901,
+      "age_human": "9 h ago",
+      "at": "2026-10-22T04:58:24.666409+07:00"
+    },
+    {
+      "id": "airflow_snapshot",
+      "path": "snap/airflow_snapshot.json",
+      "producer": "airflow_snap.py",
+      "what": "every per-run summary from the Windows host",
+      "consumers": [
+        "airflow.html",
+        "notifications.html"
+      ],
+      "exists": true,
+      "bytes": 18346,
+      "age_seconds": 34916,
+      "age_human": "9 h ago",
+      "at": "2026-10-22T04:58:10.107674+07:00"
+    },
+    {
+      "id": "windows",
+      "path": "snap/windows.json",
+      "producer": "collect.py",
+      "what": "what can be reached of the Windows host",
+      "consumers": [
+        "machine.html"
+      ],
+      "exists": true,
+      "bytes": 18519,
+      "age_seconds": 123,
+      "age_human": "2 min ago",
+      "at": "2026-10-22T14:38:02.870102+07:00"
+    },
+    {
+      "id": "knowledge",
+      "path": "snap/knowledge.json",
+      "producer": "collect.py",
+      "what": "the knowledge base as one object",
+      "consumers": [
+        "knowledge.html"
+      ],
+      "exists": true,
+      "bytes": 4682,
+      "age_seconds": 123,
+      "age_human": "2 min ago",
+      "at": "2026-10-22T14:38:02.874437+07:00"
+    },
+    {
+      "id": "tools",
+      "path": "snap/tools.json",
+      "producer": "collect.py",
+      "what": "the Thiscode configuration, as read",
+      "consumers": [
+        "tools.html"
+      ],
+      "exists": true,
+      "bytes": 3042,
+      "age_seconds": 128,
+      "age_human": "2 min ago",
+      "at": "2026-10-22T14:37:57.986053+07:00"
+    }
+  ],
+  "config": {
+    "why_this_file": "Per-machine page settings. A person edits this; origins.py reads it. Looked up machine first, then defaults, so a slow link can be given a longer interval on the machine that has the slow link.",
+    "defaults": {
+      "refresh_seconds": 60,
+      "stale_after_seconds": 1800,
+      "show_notes": true
+    },
+    "machines": {
+      "ubuntu": {
+        "label": "This box",
+        "pages": {
+          "notifications": {
+            "enabled": true,
+            "order": 1,
+            "refresh_seconds": 30
+          },
+          "origins": {
+            "enabled": true,
+            "order": 2,
+            "refresh_seconds": 300
+          },
+          "airflow": {
+            "enabled": true,
+            "order": 3
+          }
+        }
+      },
+      "windows": {
+        "label": "The Windows host",
+        "pages": {
+          "notifications": {
+            "enabled": true,
+            "refresh_seconds": 120,
+            "note": "Reached over two networks and one of them is slow. Probing it every 30 seconds is how the page stops being usable."
+          },
+          "airflow": {
+            "enabled": true,
+            "stale_after_seconds": 3600
+          }
+        }
+      }
+    },
+    "response_meaning": {
+      "act": "Something is broken and waiting. It has a first step on the page.",
+      "look": "Wrong, not urgent, worth knowing about.",
+      "note": "A fact about this box. Not a problem, and never paged.",
+      "quiet": "Deliberately not raised. The reason is in the check itself."
+    }
+  }
+}

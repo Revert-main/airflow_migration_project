@@ -8,7 +8,7 @@ const methods = require('./methods.cjs');
 const jobs = require('./jobs.cjs');
 
 const PREFIX = '/api/run';
-const AIRFLOW_BASE = { host: '127.0.0.1', port: 8091 };
+const AIRFLOW_BASE = { host: '127.0.0.1', port: 8091 }; // measured 2026-10-16: .23 foreign device, relay answers on localhost
 
 function airPost(p, body) {
     return new Promise((resolve) => {

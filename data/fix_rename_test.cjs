@@ -32,4 +32,4 @@ c = c.replace(
 fs.writeFileSync(P, c);
 console.log('  verify_rename.cjs: 3 assertions corrected');
 
-// time: real 2026-10-07T10:36:26.100Z  |  warped 2026-10-07T10:36:26.456Z (+00:00:00.268)  |  5.0x  |  saved 0.268s  |  real 00:00:00.135  |  modelled 00:00:00.403  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.180Z  |  warped 2026-10-23T16:21:45.930Z (+00:00:00.554)  |  5.0x  |  saved 0.554s  |  real 00:00:00.277  |  modelled 00:00:00.831  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#121214;--panel:#1a1a1e;--side:#0d0d10;--accent:#ff2d95;--accent2:#00f0ff;--text:#e8e8ec;--dim:#8a8a96;--green:#3ddc97;--red:#f48771;--yellow:#dcdcaa;--border:#2e2e36;--pink:#ff2d95;--cyan:#00f0ff}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-height:100vh}
 #toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap;position:relative;overflow:hidden}
 #toolbar::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.4;animation:slide 6s linear infinite}
 @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
@@ -23,7 +23,7 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe
 .wrap{max-width:1100px;width:100%;margin:0 auto;padding:18px 16px;display:grid;gap:14px}
 .hero{background:var(--panel);border:2px solid var(--cyan);border-radius:8px;padding:22px;text-align:center;box-shadow:0 0 24px rgba(0,240,255,.12);position:relative;overflow:hidden}
 .hero .label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
-.hero .big{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;font-size:clamp(30px,5.5vw,50px);font-weight:700;color:var(--text);letter-spacing:2px;text-shadow:0 0 18px rgba(0,240,255,.35);line-height:1.1}
+.hero .big{font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:clamp(30px,5.5vw,50px);font-weight:700;color:var(--text);letter-spacing:2px;text-shadow:0 0 18px rgba(0,240,255,.35);line-height:1.1}
 .hero .sub{margin-top:8px;font-size:14px;color:var(--dim)}
 .hero .badge{display:inline-block;margin-top:12px;font-size:11px;background:var(--side);border:1px solid var(--cyan);color:var(--cyan);padding:4px 12px;border-radius:999px}
 .hero .badge.off{border-color:var(--yellow);color:var(--yellow)}
@@ -32,7 +32,7 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe
 .hero .ring{position:absolute;inset:-40%;background:radial-gradient(circle,rgba(0,240,255,.08) 0%,transparent 55%);pointer-events:none}
 .statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .stat{background:var(--side);border:1px solid var(--border);border-radius:4px;padding:12px}
-.stat .n{font-size:20px;font-weight:600;color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace;word-break:break-word}
+.stat .n{font-size:20px;font-weight:600;color:var(--cyan);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;word-break:break-word}
 .stat .l{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-top:4px}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
 .card h2{font-size:11px;text-transform:uppercase;color:var(--pink);letter-spacing:1px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--side);display:flex;align-items:center;gap:8px}
@@ -56,7 +56,7 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--side);border:1px solid var(--border);color:var(--text);text-decoration:none;font-size:12px;padding:8px 12px;border-radius:6px;transition:.12s}
 .chip:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(0,240,255,.18);transform:translateY(-1px)}
 .chip .k{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px}
-.chip b{font-weight:600;color:var(--cyan);font-family:'JetBrains Mono', Consolas,'Kanit',monospace}
+.chip b{font-weight:600;color:var(--cyan);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
 .meta{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;font-size:13px}
 .meta b{color:var(--dim);font-weight:400}
 .meta .ok{color:var(--green)}.meta .bad{color:var(--red)}.meta .cy{color:var(--cyan)}.meta .dim{color:var(--dim)}

@@ -146,4 +146,4 @@ async function get(path, headers) {
   process.exit(fail === 0 ? 0 : 1);
 })();
 
-// time: real 2026-10-07T10:36:26.170Z  |  warped 2026-10-07T10:36:26.666Z (+00:00:00.408)  |  5.0x  |  saved 0.408s  |  real 00:00:00.205  |  modelled 00:00:00.613  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.338Z  |  warped 2026-10-23T16:21:46.404Z (+00:00:00.870)  |  5.0x  |  saved 0.870s  |  real 00:00:00.435  |  modelled 00:00:01.306  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

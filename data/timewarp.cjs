@@ -46,6 +46,21 @@
 
 const MAX_FACTOR = 5;
 
+/* v4 (2026-10-14, by dot): the two factors are now EXPLICIT inputs instead of
+ * one number with a derived mean. time = 3 (spec: the speed people wait
+ * against), detail = 5 (spec: 1/5 ms stamp resolution). The old quantum =
+ * (1 + factor) / 2 was an arithmetic mean that merely COINCIDED with the spec
+ * at factor 5; at any other factor it silently invented a third number.
+ * Also new: (a) local-timezone anchor + stampLocal(), closing the recorded
+ * "stamps are UTC" gap - the original local stamp stays visible beside the
+ * warped reading, per spec; (b) NTP safety: a wall-clock step bigger than
+ * WALL_JUMP_MS re-anchors instead of letting max(0, elapsed) freeze the
+ * clock backwards. Balance is proven, not promised - see
+ * data/timewarp_balance.cjs + data/warp_calc.py. */
+const TIME_FACTOR_DEFAULT = 3;
+const DETAIL_FACTOR_DEFAULT = 5;
+const WALL_JUMP_MS = 250;
+
 const real = {
     Date: Date,
     DateNow: Date.now,
@@ -70,6 +85,7 @@ class TimeWarp {
         this.minRealDelay = 1;
         this.quantum = 1;
         this.detail = 1;
+        this.zoneOffsetMin = 0;
     }
 
     /* Real milliseconds since the anchor, measured on the finest clock this
@@ -89,9 +105,38 @@ class TimeWarp {
     now() {
         if (!this.running) return real.DateNow.call(Date);
         const elapsed = this._realElapsedMs();
-        /* quantum is halfway between 1 and factor: the modelled clock runs
-           faster than real, but not at the old full factor. */
+        /* NTP safety: the anchored formula is the integral - it is never
+           re-multiplied, so the reading can only change slope, never step.
+           A wall-clock step (NTP, manual set) is the one thing that used to
+           freeze it via max(0, elapsed); now it re-anchors to a continuous
+           virtual value instead. */
+        const wallNow = real.DateNow.call(Date);
+        if (Math.abs((wallNow - this.anchorReal) - elapsed) > WALL_JUMP_MS) {
+            this.anchorVirtual = this.anchorVirtual + Math.max(0, elapsed) * this.quantum;
+            this.anchorReal = wallNow;
+            this._pb = real.perfNow ? real.perfNow() : this._pb;
+            return this._quantise(this.anchorVirtual);
+        }
         return this._quantise(this.anchorVirtual + Math.max(0, elapsed) * this.quantum);
+    }
+
+    /* The spec's stamp: warped local time WITH the original local time beside
+       it. Zone-aware because the anchor captured getTimezoneOffset() at
+       start(); both readings on the same local axis, never bare UTC. */
+    stampLocal() {
+        const pad = (n, w) => String(Math.abs(n)).padStart(w, '0');
+        const fmt = (ms) => {
+            const d = new real.Date(ms);
+            const offMin = -d.getTimezoneOffset();
+            const sign = offMin >= 0 ? '+' : '-';
+            return d.getFullYear() + '-' + pad(d.getMonth() + 1, 2) + '-'
+                + pad(d.getDate(), 2) + 'T' + pad(d.getHours(), 2) + ':'
+                + pad(d.getMinutes(), 2) + ':' + pad(d.getSeconds(), 2) + '.'
+                + pad(Math.floor(d.getMilliseconds() / (1000 / this.detail)) * (1000 / this.detail), 3)
+                + sign + pad(Math.floor(Math.abs(offMin) / 60), 2) + ':'
+                + pad(Math.abs(offMin) % 60, 2);
+        };
+        return fmt(this.now()) + ' (orig ' + fmt(real.DateNow.call(Date)) + ')';
     }
 
     perf() {
@@ -102,11 +147,12 @@ class TimeWarp {
         return this._quantise(Math.max(0, elapsed) * this.quantum);
     }
 
-    start(factor) {
+    start(factor, detail) {
         const f = Number(factor);
         if (!isFinite(f) || f <= 0) throw new Error('factor must be a positive number');
         const want = Math.min(f, MAX_FACTOR);
-        if (this.running && this.factor === want) return this;
+        if (this.running && this.factor === want
+            && this.detail === Math.min(Number(detail) || want, MAX_FACTOR)) return this;
         if (this.running) {
             this.sync();
         } else {
@@ -114,10 +160,12 @@ class TimeWarp {
             this._pb = real.perfNow ? real.perfNow() : 0;
         }
         this.factor = want;
-        /* Halfway between flat (1.0) and the old full warp (factor): at 5x the
-           modelled clock runs 3x faster than real time. */
-        this.quantum = 1 + (want - 1) / 2;
-        this.detail = want;          /* the readings get finer */
+        /* explicit, per spec: time speed and stamp detail are two decisions */
+        this.quantum = TIME_FACTOR_DEFAULT;                 /* time x3 */
+        this.detail = Math.min(Number(detail) || DETAIL_FACTOR_DEFAULT, MAX_FACTOR); /* x5 */
+        /* the anchor carries the CURRENT TIMEZONE: minutes east of UTC, so
+           stampLocal() can render the original local time beside the warped */
+        this.zoneOffsetMin = -new real.Date().getTimezoneOffset();
         this.running = true;
         this.anchorReal = real.DateNow.call(Date);
         this.anchorVirtual = this.offset;
@@ -231,4 +279,4 @@ module.exports = new TimeWarp();
 module.exports.TimeWarp = TimeWarp;
 module.exports.MAX_FACTOR = MAX_FACTOR;
 
-// time: real 2026-10-07T10:36:26.152Z  |  warped 2026-10-07T10:36:26.614Z (+00:00:00.374)  |  5.0x  |  saved 0.374s  |  real 00:00:00.187  |  modelled 00:00:00.561  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.295Z  |  warped 2026-10-23T16:21:46.273Z (+00:00:00.782)  |  5.0x  |  saved 0.782s  |  real 00:00:00.392  |  modelled 00:00:01.174  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

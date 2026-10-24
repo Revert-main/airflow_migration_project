@@ -42,7 +42,7 @@
     '#saraAccount th{text-align:left;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#5f6b7e;',
     'padding:6px 8px;border-bottom:1px solid #1e2636}',
     '#saraAccount td{padding:8px;border-bottom:1px solid #161d2b;color:#c3ccdb;vertical-align:middle}',
-    '#saraAccount td.mono{font:11.5px Consolas,Kanit,monospace;color:#8fb6ff;word-break:break-all}',
+    '#saraAccount td.mono{font:11.5px "JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;color:#8fb6ff;word-break:break-all}',
     '#saraAccount .off{opacity:.45}',
     '#saraAccount .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;',
     'background:rgba(94,234,212,.14);color:#5eead4;border:1px solid rgba(94,234,212,.35)}',
@@ -105,7 +105,6 @@
         '<td>' + esc((t.created || '').slice(0, 10)) + '</td>' +
         '<td>' + (t.active ? '<span class="pill">active</span>' : '<span class="pill no">revoked</span>') + '</td>' +
         '<td style="text-align:right;white-space:nowrap">' +
-          '<button class="miniact" data-copy="' + esc(t.token) + '">copy</button>' +
           (t.active ? '<button class="miniact" data-revoke="' + i + '">revoke</button>' : '') +
         '</td></tr>';
     }).join('');
@@ -224,7 +223,7 @@
     } else if (t.dataset && t.dataset.revoke !== undefined) {
       var tk = st.tokens[Number(t.dataset.revoke)];
       if (!tk) return;
-      api('POST', '/api/user/token/revoke', { token: tk.token }).then(function (j) {
+      api('POST', '/api/user/token/revoke', { id: tk.id }).then(function (j) {
         if (!j || !j.ok) return msg((j && j.error) || 'ยกเลิกไม่สำเร็จ', 'err');
         return refresh().then(function () { msg('ยกเลิก token ' + tk.name + ' แล้ว', 'ok'); });
       });

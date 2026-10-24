@@ -1,0 +1,68 @@
+{
+  "hosts": [
+    {
+      "host": "192.168.1.10",
+      "ports": [
+        {
+          "port": 80,
+          "what": "portal",
+          "open": true
+        },
+        {
+          "port": 22,
+          "what": "sshd",
+          "open": true
+        },
+        {
+          "port": 445,
+          "what": "smb",
+          "open": true
+        },
+        {
+          "port": 8091,
+          "what": "airflow api",
+          "open": true
+        },
+        {
+          "port": 3389,
+          "what": "rdp",
+          "open": false
+        }
+      ],
+      "reachable_ports": 4
+    },
+    {
+      "host": "192.168.1.10",
+      "ports": [
+        {
+          "port": 80,
+          "what": "portal",
+          "open": true
+        },
+        {
+          "port": 22,
+          "what": "sshd",
+          "open": true
+        },
+        {
+          "port": 445,
+          "what": "smb",
+          "open": true
+        },
+        {
+          "port": 8091,
+          "what": "airflow api",
+          "open": true
+        },
+        {
+          "port": 3389,
+          "what": "rdp",
+          "open": false
+        }
+      ],
+      "reachable_ports": 4
+    }
+  ],
+  "note": "TCP reachability only. An open port is not a working service; 8091 accepts connections here and does not answer HTTP.",
+  "read_at": "2026-10-22T14:38:02.005290+07:00"
+}

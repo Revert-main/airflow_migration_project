@@ -8,7 +8,6 @@ Rules:
 4. If an issue is a false positive or risky to change, skip it.
 5. Finish with one line per issue: FIXED <file>:<line>   or   SKIP <file>:<line> (short reason).
 
-Issues to fix (3):
-1. pages/airflow_toolkit.html:574 [error] inline script #1 syntax: Node.js v24.21.0
-2. pages/photobooth.html:419 [error] inline script #1 syntax: Node.js v24.21.0
-3. pages/whoisthis.html:3106 [error] inline script #1 syntax: Node.js v24.21.0
+Issues to fix (2):
+1. pages/airflow_showcase.html:185 [warn] unexpected </circle>
+2. pages/airflow_showcase.html:188 [warn] unexpected </circle>

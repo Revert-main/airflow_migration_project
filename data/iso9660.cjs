@@ -630,4 +630,4 @@ const usedNames = new Set();
 
 module.exports = { writeIso, SECTOR };
 
-// time: real 2026-10-07T10:36:26.110Z  |  warped 2026-10-07T10:36:26.487Z (+00:00:00.289)  |  5.0x  |  saved 0.289s  |  real 00:00:00.145  |  modelled 00:00:00.434  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.201Z  |  warped 2026-10-23T16:21:45.991Z (+00:00:00.595)  |  5.0x  |  saved 0.595s  |  real 00:00:00.298  |  modelled 00:00:00.893  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

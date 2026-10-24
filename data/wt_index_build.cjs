@@ -70,4 +70,4 @@ const OUT = process.env.WT_INDEX_DIR ||
     }
 })().catch(e => { console.error('failed: ' + (e && e.stack || e)); process.exit(1); });
 
-// time: real 2026-10-07T10:36:26.185Z  |  warped 2026-10-07T10:36:26.713Z (+00:00:00.440)  |  5.0x  |  saved 0.440s  |  real 00:00:00.220  |  modelled 00:00:00.660  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.383Z  |  warped 2026-10-23T16:21:46.538Z (+00:00:00.960)  |  5.0x  |  saved 0.960s  |  real 00:00:00.480  |  modelled 00:00:01.440  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

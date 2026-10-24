@@ -1,0 +1,138 @@
+
+/* ===================== home — refreshed skin =====================
+   The front page had three visual languages fighting each other: 2px black borders with
+   hard offset shadows and chrome-gradient headings, flat VS-dark panels, and neon chips.
+   It read as a workbench rather than a page. This block settles it on the newest one in
+   the project — the flat panel, hairline border, soft hover that /hub and /tools use —
+   and touches only surfaces. The live widgets inside (DAG showcase, clocks, bot, sign-in)
+   keep the CSS they were built with, so nothing that draws or measures is affected. */
+:root{
+  --sk-bg:#14161a; --sk-panel:#1b1e24; --sk-panel2:#21252c; --sk-line:#2b3038;
+  --sk-line2:#3a414c; --sk-text:#e2e6ec; --sk-dim:#98a1ae; --sk-accent:#4aa3ff;
+}
+body{background:radial-gradient(1100px 640px at 10% -12%,#1a2231 0%,rgba(0,0,0,0) 62%),var(--sk-bg)}
+
+/* ---- top bar: sticky, flat, no bevel ---- */
+#bar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(20,22,26,.82);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--sk-line);box-shadow:none;padding:10px 18px;
+}
+#bar .brand{
+  background:none;-webkit-text-fill-color:var(--sk-text);color:var(--sk-text);
+  filter:none;font-size:12.5px;letter-spacing:2.4px;
+}
+#bar .brand span{background:none;-webkit-text-fill-color:var(--sk-dim);color:var(--sk-dim)}
+#bar .right{color:var(--sk-dim);letter-spacing:.6px}
+
+/* ---- hero ---- */
+.kicker{
+  border:0;background:none;box-shadow:none;color:var(--sk-dim);
+  font-size:9.4px;letter-spacing:2.2px;padding:0 0 10px;margin-bottom:18px;
+}
+.kicker .dot{width:6px;height:6px;box-shadow:0 0 8px var(--cyan)}
+h1{
+  background:linear-gradient(96deg,#ffffff 8%,#a8c8ff 62%,#7de8d2 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:none;text-shadow:none;letter-spacing:.5px;
+  font-size:clamp(34px,6vw,54px);margin-bottom:18px;
+}
+h1.reflected{-webkit-box-reflect:none}
+/* sara-kit appends its stylesheet at runtime, after this block, and its heading wash
+   (`h1:not(.no-flash){background:…;background-clip:border-box}`) replaces the gradient the
+   wordmark is painted with — transparent text filled by a border-box gradient is invisible,
+   which is exactly how the h1 disappeared. Specificity, not load order, settles it. */
+body h1.reflected:not(.no-flash){
+  background:linear-gradient(96deg,#ffffff 8%,#a8c8ff 62%,#7de8d2 100%) !important;
+  -webkit-background-clip:text !important;background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;padding-bottom:0 !important;
+}
+body .sectionHead h2:not(.no-flash){background:none !important;padding-bottom:0 !important}
+.lead{color:var(--sk-dim);max-width:min(620px,100%)}
+.lead b{color:var(--sk-text)}
+
+/* the free-ads strip: a panel, not a billboard */
+.freeBanner{
+  background:var(--sk-panel) !important;border:1px solid var(--sk-line) !important;
+  border-radius:10px !important;box-shadow:none !important;min-height:0 !important;
+  padding:12px 16px !important;
+}
+.freeBanner::before{opacity:.5 !important}
+.freeBanner .fbText{color:var(--sk-text) !important;font-size:11.5px !important;letter-spacing:.6px !important}
+.freeBanner .fbMeta{color:var(--sk-dim) !important}
+.freeBanner .fbLink{
+  border:1px solid var(--sk-line2) !important;border-radius:7px !important;
+  box-shadow:none !important;background:var(--sk-panel2) !important;color:var(--sk-accent) !important;
+  padding:6px 12px !important;transition:border-color .15s,color .15s !important;
+}
+.freeBanner .fbLink:hover{border-color:var(--sk-accent) !important;color:#fff !important;transform:none !important}
+
+/* ---- section headers: small label + hairline ---- */
+.section{margin-top:clamp(22px,3.4vw,38px) !important}
+.sectionHead h2{
+  color:var(--sk-text) !important;text-shadow:none !important;
+  font-size:10.4px !important;letter-spacing:2px !important;gap:10px !important;
+}
+.sectionHead h2::after{
+  height:1px !important;opacity:.5 !important;
+  background:linear-gradient(90deg,var(--sk-line2),rgba(58,65,76,0)) !important;
+}
+.sectionHead h2 .n{
+  color:var(--cyan) !important;border-color:rgba(62,242,226,.28) !important;
+  background:rgba(62,242,226,.06) !important;box-shadow:none !important;text-shadow:none !important;
+  border-radius:999px !important;padding:3px 10px !important;
+}
+.sectionHead a.more{
+  border:1px solid var(--sk-line) !important;border-radius:7px !important;box-shadow:none !important;
+  color:var(--sk-dim) !important;padding:6px 12px !important;font-size:8.6px !important;
+  transition:border-color .15s,color .15s !important;
+}
+.sectionHead a.more:hover{
+  color:var(--sk-text) !important;border-color:var(--sk-accent) !important;
+  transform:none !important;box-shadow:none !important;
+}
+
+/* ---- cards ---- */
+.panelRow{gap:12px !important}
+.miniCard{
+  background:var(--sk-panel) !important;border:1px solid var(--sk-line) !important;
+  border-radius:10px !important;box-shadow:none !important;
+  padding:14px 15px !important;
+  transition:border-color .15s,background .15s,transform .15s !important;
+}
+.miniCard:hover{
+  border-color:var(--sk-line2) !important;background:var(--sk-panel2) !important;
+  transform:translateY(-1px) !important;
+}
+.miniCard h3{color:var(--sk-dim) !important;letter-spacing:1.4px !important}
+.miniCard h3 .sp{box-shadow:none !important}
+
+/* ---- clocks ---- */
+.clocks .clock{
+  background:var(--sk-panel) !important;border:1px solid var(--sk-line) !important;
+  border-radius:10px !important;box-shadow:none !important;
+  transition:border-color .15s,transform .15s !important;
+}
+.clocks .clock:hover{border-color:var(--sk-line2) !important;transform:translateY(-1px) !important}
+
+/* ---- server chips ---- */
+.serverFx .fx-chip{
+  border-radius:8px !important;box-shadow:none !important;
+  transition:border-color .15s,background .15s,transform .15s !important;
+}
+.serverFx .fx-chip:hover{transform:translateY(-1px) !important}
+.serverFx .fx-chip::after{display:none !important}
+
+/* ---- sign-in card ---- */
+.login{
+  background:var(--sk-panel) !important;border:1px solid var(--sk-line) !important;
+  border-radius:12px !important;box-shadow:none !important;
+}
+
+/* ---- footer ---- */
+footer{
+  color:var(--sk-dim) !important;border-top:1px solid var(--sk-line);
+  padding:18px clamp(10px,2.5vw,20px) 26px !important;line-height:1.85 !important;
+}
+footer b{color:var(--sk-text) !important;font-weight:500 !important}

@@ -74,4 +74,4 @@ async function doWork(label, ms) {
     console.log('  report: ' + JSON.stringify(warp.report()));
 })();
 
-// time: real 2026-10-07T10:36:26.153Z  |  warped 2026-10-07T10:36:26.615Z (+00:00:00.374)  |  5.0x  |  saved 0.374s  |  real 00:00:00.188  |  modelled 00:00:00.562  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.298Z  |  warped 2026-10-23T16:21:46.281Z (+00:00:00.788)  |  5.0x  |  saved 0.788s  |  real 00:00:00.395  |  modelled 00:00:01.183  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

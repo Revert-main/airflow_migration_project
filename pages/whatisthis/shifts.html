@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four shifts</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="/pages/font-guard.css">
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --line:#242832; --ink:#e6e8ec; --dim:#8b93a3;
+    --here:#7dd3a0; --empty:#3a4050; --warn:#e0a458; --bad:#e06c75; --card2:#141720; --muted:#3a4050;
+    }
+    /* The light palette, same names as the shared stylesheet. */
+    html[data-theme="light"]{
+      --bg:#f4f6fa; --card:#ffffff; --line:#dde2ec; --ink:#141821; --dim:#5a6377;
+      --here:#16794f; --empty:#dfe3ec; --warn:#a55a0b; --bad:#b3261e; --card2:#f2f4f9; --muted:#dfe3ec;
+    }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif}
+  main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--dim);font-size:13px;margin:0 0 22px}
+
+  /* The date field is intentionally empty and never focused, never submitted.
+     It is a label for the page, not an input that asks anything of you. */
+  .when{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+        background:var(--card);border:1px solid var(--line);border-radius:10px;
+        padding:12px 14px;margin:0 0 18px}
+  .when label{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+  .when input{background:var(--empty);border:1px solid var(--line);border-radius:7px;
+              color:transparent;caret-color:transparent;padding:7px 11px;width:150px;
+              font:inherit;font-size:14px;pointer-events:none}
+  .when input::placeholder{color:var(--dim);opacity:.75}
+  .when .fill{color:var(--dim);font-size:13px}
+
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(258px,1fr))}
+  .sh{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px;
+      display:flex;flex-direction:column;gap:9px;min-height:190px}
+  .sh.now{border-color:var(--here);box-shadow:inset 0 0 0 1px rgba(125,211,160,.22)}
+  .sh .win{font-size:16px;font-weight:600;letter-spacing:.02em}
+  .sh .meta{color:var(--dim);font-size:12.5px;display:flex;gap:9px;flex-wrap:wrap}
+  .sh .n{font-size:31px;font-weight:650;line-height:1}
+  .sh .n small{font-size:12px;font-weight:400;color:var(--dim);margin-left:5px}
+  .sh ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .sh li{font-size:13px;color:var(--ink);opacity:.92;border-left:2px solid var(--line);
+         padding-left:9px;white-space:pre-wrap;word-break:break-word}
+  .sh li time{color:var(--dim);font-size:11px;margin-right:6px}
+  .empty{color:var(--dim);font-style:italic;font-size:13px}
+  .src{margin-top:22px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+       background:var(--card);color:var(--dim);font-size:13px}
+  .src b{color:var(--ink);font-weight:600}
+  .src.bad{border-color:var(--bad)}
+  code{background:var(--empty);padding:1px 5px;border-radius:4px;font-size:12.5px}
+  .note{color:var(--warn);font-size:12.5px;margin-top:9px}
+</style>
+<!-- This page keeps its own palette and its own light theme; the
+     portal's global sara-theme.css is injected with !important and would
+     override both. The marker is how the injector knows to skip it. -->
+<script>window.WT_OWN_THEME = true;</script>
+</head>
+<body>
+<main>
+  <nav class="crumb"><a class="here" href="index.html">whatisthis</a><a href="/guide">guide</a><a href="/hub">hub</a></nav>
+  <h1 class="no-flash">Four shifts</h1>
+  <p class="sub">The day in six-hour shifts, UTC+7. Read only: nothing on this page asks
+     anything of you, and it never takes focus.</p>
+
+  <div class="when">
+    <label for="day">date</label>
+    <input id="day" type="date" placeholder="empty on purpose" tabindex="-1">
+    <span class="fill" id="dayfill">left empty deliberately &mdash; fill it only if you want to look at a day other than the one being kept.</span>
+  </div>
+
+  <div class="grid" id="grid">
+    <div class="sh"><div class="win">00:00&ndash;06:00</div><div class="empty">loading</div></div>
+    <div class="sh"><div class="win">06:00&ndash;12:00</div><div class="empty">loading</div></div>
+    <div class="sh"><div class="win">12:00&ndash;18:00</div><div class="empty">loading</div></div>
+    <div class="sh"><div class="win">18:00&ndash;24:00</div><div class="empty">loading</div></div>
+  </div>
+
+  <div class="src" id="src">checking the shift log &hellip;</div>
+</main>
+
+<script>
+/* Shifts are UTC+7, four of them, six hours each. Fixed offsets, no timezone
+   database: the rest of this project's clocks are fixed-offset too, and a
+   daylight-saving rule would make two of them disagree for an hour twice a year. */
+var SHIFTS = ['00:00', '06:00', '12:00', '18:00'];
+/* Two-machine convention (2026-10-10): localhost:80 answers with both machines'
+   values on both machines, so this is the only form to write -- never
+   127.0.0.1:80 and never a bare LAN IP. Only needed from the :8099 report
+   backend, whose own port is not 80. */
+var PORTAL = location.port === '8099' ? 'http://localhost:80' : '';
+var PORTAL_PATHS = ['/api/truth/shifts'];
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function clock(iso) {
+  if (!iso) return '';
+  var d = new Date(iso);
+  if (isNaN(d)) return '';
+  var p = function (n) { return String(n).padStart(2, '0'); };
+  var u = new Date(d.getTime() + 7 * 3600e3);
+  return p(u.getUTCHours()) + ':' + p(u.getUTCMinutes());
+}
+
+function render(payload) {
+  var days = payload.days || [];
+  var day = days[0] || null;
+  var byShift = {};
+  (day && day.shifts || []).forEach(function (s) { byShift[s.shift] = s; });
+  var nowShift = (payload.now && payload.now.shift) || null;
+
+  var grid = document.getElementById('grid');
+  grid.innerHTML = SHIFTS.map(function (name) {
+    var s = byShift[name] || {};
+    var entries = s.entries || [];
+    var items = entries.length
+      ? entries.slice().reverse().map(function (e) {
+          return '<li><time>' + esc(clock(e.t)) + '</time>' + esc(e.text || '') + '</li>';
+        }).join('')
+      : '<li class="empty">nothing written in this shift</li>';
+    return '<div class="sh' + (name === nowShift ? ' now' : '') + '">' +
+             '<div class="win">' + esc(name) + '&ndash;' +
+               esc(SHIFTS[(SHIFTS.indexOf(name) + 1) % 4] === '00:00' ? '24:00' : SHIFTS[SHIFTS.indexOf(name) + 1]) + '</div>' +
+             '<div class="meta">' +
+               (name === nowShift ? '<span style="color:var(--here)">now</span>' : '') +
+               '<span>' + entries.length + ' entr' + (entries.length === 1 ? 'y' : 'ies') + '</span>' +
+               (day ? '<span>' + esc(day.date) + '</span>' : '') +
+             '</div>' +
+             '<div class="n">' + entries.length + '<small>written</small></div>' +
+             '<ul>' + items + '</ul>' +
+           '</div>';
+  }).join('');
+
+  var src = document.getElementById('src');
+  src.className = 'src';
+  src.innerHTML = '<b>source</b> ' + esc(payload.source || 'portal /api/truth/shifts') +
+    ' &middot; log ' + esc(payload.log_dir || '?') +
+    ' &middot; ' + ((payload.total_entries != null)
+      ? esc(payload.total_entries) + ' days on file'
+      : esc((days.length) + ' day(s) returned'));
+}
+
+function failed(why) {
+  document.getElementById('grid').innerHTML = SHIFTS.map(function (n) {
+    return '<div class="sh"><div class="win">' + esc(n) + '</div>' +
+           '<div class="empty">no data</div></div>';
+  }).join('');
+  var src = document.getElementById('src');
+  src.className = 'src bad';
+  src.innerHTML = '<b>no shift data</b> &mdash; ' + esc(why) +
+    '<div class="note">The shift log lives on the Windows drive and is read through the ' +
+    'portal. While the portal is down this page cannot fill itself, and it shows nothing ' +
+    'rather than inventing four empty-looking shifts that would read like a real report.</div>';
+}
+
+function tryPortal(i) {
+  if (i >= PORTAL_PATHS.length) return failed('the portal did not answer');
+  fetch(PORTAL + PORTAL_PATHS[i], { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(render)
+    .catch(function () { tryPortal(i + 1); });
+}
+
+tryPortal(0);
+</script>
+</body>
+</html>

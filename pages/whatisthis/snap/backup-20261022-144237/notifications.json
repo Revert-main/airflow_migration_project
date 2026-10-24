@@ -1,0 +1,247 @@
+{
+  "generated": "2026-10-12T09:52:44.910331+07:00",
+  "groups": [
+    {
+      "machine": "airflow",
+      "verdict": "look",
+      "response": "look",
+      "first_step": "",
+      "checks": [
+        {
+          "name": "locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+          "ok": false,
+          "detail": "174 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: windows_ubuntu_bridge_dag.py",
+          "ok": false,
+          "detail": "11 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, ubuntu_proxy_80=HTTP <n>, windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+          "ok": false,
+          "detail": "6 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "locals not ok: windows_airflow=HTTP <n>",
+          "ok": false,
+          "detail": "4 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "this parses with the same Airflow that schedules (<n>). The Toolkit's scan/dagbag buttons use E:\\airflow_venv on Windows, which is a different install.",
+          "ok": false,
+          "detail": "2 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "import check produced no result -- see the task log of import_errors",
+          "ok": false,
+          "detail": "2 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: windows_ubuntu_bridge_dag.py || resolve on the Ubuntu box with python3 localsync.py dagdeploy --push|--pull <file>",
+          "ok": false,
+          "detail": "2 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: local_change_watch_dag.py, wi",
+          "ok": false,
+          "detail": "2 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "kept <n> dump(s), pruned <n> || restore with: pg_restore -h /tmp -p <n> -U airflow -d <scratch_db> -Fc '/home/this-project/pgbackup/airflow-pg-airflow-dag-<n>-<n>-<n>.dump'",
+          "ok": false,
+          "detail": "1 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "locals not ok: windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+          "ok": false,
+          "detail": "1 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "dag conflicts need a human: windows_ubuntu_bridge_dag.py || resolve on the Ubuntu box with python3 localsync.py dagdeploy --push|--pull <file>",
+          "ok": false,
+          "detail": "1 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        },
+        {
+          "name": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: windows_airflow=HTTP <n>; dag files waiting to be pulled: ubuntu_ps_schedule_dag.py",
+          "ok": false,
+          "detail": "1 occurrences, last ?",
+          "severity": "warning",
+          "kind": "state",
+          "family": "airflow"
+        }
+      ],
+      "count": 12
+    },
+    {
+      "machine": "this box",
+      "verdict": "note",
+      "response": "look",
+      "first_step": "",
+      "checks": [
+        {
+          "name": "credential leak scan is meaningful",
+          "ok": false,
+          "detail": "password is 1 char(s); a substring scan over it cannot distinguish a leak from ordinary text, so no verdict is reported. See knowledge/smb-quirks-this-box.md",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "snap"
+        },
+        {
+          "name": "gcloud on PATH",
+          "ok": false,
+          "detail": "not installed",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "cloud"
+        },
+        {
+          "name": "bq on PATH",
+          "ok": false,
+          "detail": "not installed",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "cloud"
+        },
+        {
+          "name": "application default credentials",
+          "ok": false,
+          "detail": "absent at /home/ubuntu/.config/gcloud/application_default_credentials.json",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "cloud"
+        },
+        {
+          "name": "gcloud login database",
+          "ok": false,
+          "detail": "absent at /home/ubuntu/.config/gcloud/credentials.db",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "cloud"
+        },
+        {
+          "name": "a project is selected",
+          "ok": false,
+          "detail": "none in config_default",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "cloud"
+        },
+        {
+          "name": "BigQuery query possible",
+          "ok": false,
+          "detail": "no credential and no project on this box, so a query cannot be run here at all",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "cloud"
+        },
+        {
+          "name": "every cited .md resolves",
+          "ok": false,
+          "detail": "1 not here and not in the Windows project: ubuntu-backup-location.md cites RESTORE.md, which is not in the knowledge base or the Windows project",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "kb"
+        },
+        {
+          "name": "no leftover backup files",
+          "ok": false,
+          "detail": "work.md.bak-windows-stub (486 b, first line: # Work and projects)",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "kb"
+        },
+        {
+          "name": "every snapshot field is rendered by some page",
+          "ok": false,
+          "detail": "54 of 155 not shown: chains.json :: counts; dag_graphs.json :: airflow_migration_automation; dag_graphs.json :: celery_smoke_test; dag_graphs.json :: example_migration_dag; dag_graphs.json :: expert_random_pipeline_v3; dag_graphs.json :: health_check",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "coverage"
+        },
+        {
+          "name": "every database table is read by some page",
+          "ok": false,
+          "detail": "program-dags.db :: run_step (17 rows); program-dags.db :: scan_edge (4258 rows)",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "coverage"
+        },
+        {
+          "name": "generated output sits only under snap/",
+          "ok": false,
+          "detail": "7 file(s) outside snap/: MANIFEST.md (6366 b); NOTES.md (5087 b); dagshow.js (16885 b); hosts.json (4176 b); pages.json (1320 b); portal-proxy80.service (2155 b); whatisthis_web.log (6306 b)",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "generated"
+        },
+        {
+          "name": "no generated file exists in two places",
+          "ok": false,
+          "detail": "dotfind.py is in this folder and in home; shifts.html is in this folder and in home",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "generated"
+        },
+        {
+          "name": "no page carries more than 2048 b of inline JS",
+          "ok": false,
+          "detail": "60 of 84 pages are over it, carrying 758 KB of the 767 KB of inline JS in this directory",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "pages"
+        },
+        {
+          "name": "a page holding inline JS has no sibling .js to have used",
+          "ok": false,
+          "detail": "3 page(s) could have been split into a file that already exists: airflow.html (airflow-client.js, airflow-nav.js); bot.html (botjoy.js); ide.html (ide-icons.js)",
+          "severity": "warn",
+          "kind": "defect",
+          "family": "pages"
+        }
+      ],
+      "count": 15
+    }
+  ],
+  "total": 27,
+  "by_response": {
+    "act": 0,
+    "look": 2,
+    "note": 0,
+    "quiet": 0
+  },
+  "stale_after": 1800
+}

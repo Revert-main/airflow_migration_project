@@ -137,4 +137,4 @@ Write-Output ('MISSING=' + $missing.Count)
 foreach ($m in $missing) { Write-Output ('MISSING_ENTRY=' + $m) }
 exit 0
 
-# time: real 2026-10-07T10:36:26.046Z  |  warped 2026-10-07T10:36:26.294Z (+00:00:00.160)  |  5.0x  |  saved 0.160s  |  real 00:00:00.081  |  modelled 00:00:00.241  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.015Z  |  warped 2026-10-23T16:21:45.435Z (+00:00:00.225)  |  5.0x  |  saved 0.225s  |  real 00:00:00.112  |  modelled 00:00:00.337  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -90,6 +90,24 @@ $Services = @(
         Dir     = $Project
         Note    = 'the "api" system of mode-chat'
     }
+    @{
+        Name    = 'control-panel'
+        Port    = 8000
+        Url     = 'http://127.0.0.1:8000/'
+        Exe     = $VenvPy
+        Args    = 'auto_runner_server.py'
+        Dir     = $Project
+        Note    = 'auto runner control panel, LAN bind since 2026-10-16'
+    }
+    @{
+        Name    = 'ngrok-tunnel'
+        Port    = 4040
+        Url     = 'http://127.0.0.1:4040/api/tunnels'
+        Exe     = $VenvPy
+        Args    = 'ngrok_tunnel.py'
+        Dir     = $Project
+        Note    = 'public tunnel + ftp 2121 keeper (ensures chocolate/ftp then ngrok http 80)'
+    }
 )
 
 function Test-Ready($svc) {
@@ -130,7 +148,37 @@ function Start-ServiceProcess($svc) {
     # Only the portal consumes this variable. Setting it unconditionally here would also
     # leak it into every later service started by the same launcher process.
     if ($svc.Name -eq 'chocolate') {
-        $env:OPENCODE_GATEWAY_PORT = '4097'
+        # Discover the gateway's real port from the running opencode process.
+        # `opencode serve --service` binds a DYNAMIC port (measured: 49374), not the
+        # 4096 the config suggests and not the 4097 this launcher used to guess.
+        # Probing a fixed 4096/4097 pointed the portal at a dead socket, so
+        # /api/servers reported opencode down and every gateway-backed page failed.
+        # Ask the OS which port the opencode serve process is actually listening on.
+        $env:OPENCODE_GATEWAY_PORT = '4096'
+        $gwPid = (Get-Process -Name 'opencode' -ErrorAction SilentlyContinue |
+                  Where-Object { $_.Path -and $_.Path -like '*@opencode*' }).Id |
+                 Select-Object -First 1
+        $realPort = $null
+        if ($gwPid) {
+            $listening = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+                         Where-Object { $_.OwningProcess -eq $gwPid -and $_.LocalAddress -eq '127.0.0.1' } |
+                         Select-Object -ExpandProperty LocalPort -First 1
+            if ($listening) { $realPort = $listening }
+        }
+        if (-not $realPort) {
+            # No live process port found -- fall back to probing the conventional ports.
+            foreach ($candidate in 4096, 4097, 4099) {
+                $probe = New-Object System.Net.Sockets.TcpClient
+                try {
+                    $iar = $probe.BeginConnect('127.0.0.1', $candidate, $null, $null)
+                    if (-not $iar.AsyncWaitHandle.WaitOne(700, $false)) { throw 'no listener' }
+                    $probe.EndConnect($iar)
+                    $realPort = $candidate
+                } catch { } finally { $probe.Close() }
+                if ($realPort) { break }
+            }
+        }
+        if ($realPort) { $env:OPENCODE_GATEWAY_PORT = [string]$realPort }
     }
 
     try {

@@ -65,4 +65,4 @@ const STALE = [
   console.log('GUIDE_AUDIT ' + (problems === 0 && bad === 0 ? 'CLEAN' : 'issues=' + (problems + bad)));
 })();
 
-// time: real 2026-10-07T10:36:26.069Z  |  warped 2026-10-07T10:36:26.365Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.104  |  modelled 00:00:00.312  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.091Z  |  warped 2026-10-23T16:21:45.661Z (+00:00:00.375)  |  5.0x  |  saved 0.375s  |  real 00:00:00.188  |  modelled 00:00:00.563  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

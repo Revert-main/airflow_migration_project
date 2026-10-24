@@ -55,3 +55,5 @@ const ASK = 'เขียนแผนงาน 4 ขั้นตอนสั้�
     say('done');
     await browser.close();
 })().catch(e => { say('FATAL ' + String(e.stack||e).slice(0,400)); process.exit(1); });
+
+// time: real 2026-10-23T16:21:45.212Z  |  warped 2026-10-23T16:21:46.026Z (+00:00:00.619)  |  5.0x  |  saved 0.619s  |  real 00:00:00.309  |  modelled 00:00:00.928  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

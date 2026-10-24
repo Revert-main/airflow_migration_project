@@ -14,8 +14,11 @@ const cors = require('cors');
 const https = require('https');
 
 const app = express();
-const PORT = 80;
+const PORT = process.env.PORT ? (parseInt(process.env.PORT, 10) || 80) : 80;
+// PORT is overridable so one payload runs on Windows (:80) and on
+// Mint without root (:8080 via PORT=8080). Default stays 80.
 const PROJECT_ROOT = 'C:\\Users\\User\\airflow_migration_project';
+const INFINITY_MEMORY_ROOT = 'E:\\airflow_migration_project\\infinity_memory';
 const PAGES_FOLDER = path.join(PROJECT_ROOT, 'pages');
 const WORKFLOW_FOLDER = path.join(PAGES_FOLDER, 'workflowder');
 const API_FOLDER = path.join(PROJECT_ROOT, 'infinity_api');
@@ -24,10 +27,10 @@ const WORKSPACE = path.join(BOT_FOLDER, 'workspace');
 const VENV_PY = path.join(PROJECT_ROOT, '.venv', 'Scripts', 'python.exe');
 const AI_ENGINE = path.join(BOT_FOLDER, 'ai_process.py');
 const FLOW_ENGINE = path.join(PROJECT_ROOT, 'message_flow.py');
-const LEDGER = path.join(PROJECT_ROOT, 'infinity_memory', 'choco_bridge_ledger.json');
+const LEDGER = path.join(INFINITY_MEMORY_ROOT, 'choco_bridge_ledger.json');
 const GUEST_ID = require('crypto').randomBytes(2).toString('hex'); // privacy: stable-per-run guest id (no IP)
 const MEM_ROOT_F = 'E:\\sara_memory';
-const MEM_ROOT_LOCAL = path.join(PROJECT_ROOT, 'infinity_memory');
+const MEM_ROOT_LOCAL = INFINITY_MEMORY_ROOT;
 function pickMemRoot() {
     try {
         fs.mkdirSync(MEM_ROOT_F, { recursive: true });
@@ -58,8 +61,8 @@ function migrateTokensOnce() {
     } catch (e) { }
 }
 migrateTokensOnce();
-const SQL_DB = path.join(PROJECT_ROOT, 'infinity_memory', 'sara_sql.db');
-const BUGS_DB = path.join(PROJECT_ROOT, 'infinity_memory', 'bugs.db');
+const SQL_DB = path.join(INFINITY_MEMORY_ROOT, 'sara_sql.db');
+const BUGS_DB = path.join(INFINITY_MEMORY_ROOT, 'bugs.db');
 /* memory review backup — E:\ drive (same volume as music DB) */
 const E_MEM_BACKUP_DIR = 'E:\\whoisthis_db\\memory_backup';
 const E_MEM_LATEST = path.join(E_MEM_BACKUP_DIR, 'latest.json');
@@ -100,22 +103,35 @@ const { registerOps } = require('./ops/index.cjs');
 const { registerTruth } = require('./truth/index.cjs');
 const { registerLocal } = require('./local/index.cjs');
 const { registerMint } = require('./mint/index.cjs');
+console.log('[server] loading thiscode...');
+const { registerThisCode } = require('./whatisthis/thiscode/server.cjs');
+console.log('[server] thiscode loaded');
 const SRC_FOLDERS = ['dags', 'infinity_api', 'infinity_core', 'chocolate_server', 'mep_proto'];
 
 function getLocalIP() {
+    /* Prefer the real Wi-Fi LAN, 192.168.1.x (192.168.1.10 on Kruaphinai5G).
+       Before 2026-10-16 this returned the first non-internal IPv4 — a stale
+       adapter. From 2026-10-16 it preferred 192.168.108.x, but that is the
+       VMware VMnet8 host adapter: only VMs can route to it, so LAN clients
+       hitting the health page saw an IP they cannot reach. The VMware range
+       stays as a fallback for VM-only operation. */
     const nets = os.networkInterfaces();
+    let fallback = '127.0.0.1';
+    let vmnet = '';
     for (const name of Object.keys(nets)) {
         for (const net of nets[name]) {
             if (net.family === 'IPv4' && !net.internal) {
-                return net.address;
+                if (net.address.indexOf('192.168.1.') === 0) return net.address;
+                if (net.address.indexOf('192.168.108.') === 0 && !vmnet) vmnet = net.address;
+                if (fallback === '127.0.0.1') fallback = net.address;
             }
         }
     }
-    return '127.0.0.1';
+    return vmnet || fallback;
 }
 
 [PAGES_FOLDER, WORKFLOW_FOLDER, WORKSPACE,
- path.join(PROJECT_ROOT, 'infinity_memory')].forEach(dir => {
+ INFINITY_MEMORY_ROOT].forEach(dir => {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 });
 
@@ -156,6 +172,21 @@ app.use(cors());
 app.use((req, res, next) => {
     const host = String((req.headers && req.headers.host) || '').toLowerCase();
     if (host === '127.0.0.1' || host.indexOf('127.0.0.1:') === 0) {
+        /* Only a browser is sent. The redirect is for one person's browser
+         * state: `localhost` and `127.0.0.1` are different origins to a
+         * browser, so the same person would otherwise get two guest cookies,
+         * two localStorage histories and two Joy conversations. An API client
+         * that asked for 127.0.0.1 wants an answer, not a redirect -- the
+         * project's own verifiers, the Airflow bridge and the DAG probes all
+         * address the portal that way, and a 308 they do not follow is a call
+         * that fails while the service looks healthy.
+         *
+         * A navigation is the one that matters: it is what sets the cookies
+         * and the storage, and it is what sends `Accept: text/html`. A fetch
+         * from that page is same-origin either way, because the page itself
+         * was moved to localhost. */
+        const accept = String((req.headers && req.headers.accept) || '').toLowerCase();
+        if (accept.indexOf('text/html') === -1) return next();
         const port = host.slice('127.0.0.1:'.length);
          const target = 'http://localhost' + ((port && port !== '80') ? ':' + port : '') + (req.originalUrl || '/');
          /* res.redirect(status, url) is still the supported form in express 5 — it is the
@@ -166,6 +197,22 @@ app.use((req, res, next) => {
     }
     next();
 });
+/* LAN only, for everything -- RETIRED 2026-10-22.
+ *
+ * This global gate was added when the owner asked for LAN only: one middleware
+ * before everything else, refusing any caller that is not on this machine's own
+ * networks. The token gate below still protects the private routes (fileAuth,
+ * sqlAuth, privateOnly) from the internet, so a public door without this gate
+ * is not an open door -- it is the door it was before 2026-10-07, with the
+ * token wall back in front of it.
+ *
+ * The owner asked for the public tunnel to work again ("like before"), so the
+ * global gate comes out. privateOnly stays on the four routes that were always
+ * LAN-only (/codex*, /lex, /binary, /create-token); those are enforced by
+ * name, not by this block. */
+// retired: app.use((req, res, next) => { if (isLanCaller(req)) return next(); ... });
+
+
 app.use(express.json({ limit: '1gb' }));
 app.use(express.urlencoded({ extended: true, limit: '1gb' }));
 
@@ -186,9 +233,9 @@ app.use((req, res, next) => {
         "style-src 'self' 'unsafe-inline' https:",
         "img-src 'self' data: https:",
         "font-src 'self' data: https:",
-        "connect-src 'self' https: wss:",
-        "frame-src 'self' https: http://localhost:8091 http://127.0.0.1:8091",
-        "child-src 'self' https: http://localhost:8091 http://127.0.0.1:8091",
+        "connect-src 'self' https: wss: http://192.168.1.10.nip.io:8091",
+        "frame-src 'self' https: http://192.168.1.10.nip.io:8091",
+        "child-src 'self' https: http://192.168.1.10.nip.io:8091",
         "media-src 'self' https: data: blob:",
         "object-src 'none'",
         "worker-src 'self' blob:",
@@ -438,21 +485,13 @@ function pageAllowedForCaller(req) {
                         ? html.replace(/<\/body>/i, '<script src="/thai-text.js"></script>\n</body>')
                         : html + '\n<script src="/thai-text.js"></script>';
                 }
-                const tokenBoot = '<script>(function(){try{' +
-                    'var keys=["saraWebToken","hubToken","toolsToken","gsToken","modeChatToken","dataSearchToken","botChatToken","chatToken","ftpToken","systemToken","memoryToken","ideToken","whoToken","photoToken","botflowToken","idChatToken","airflowToken"];' +
-                    'for(var i=0;i<keys.length;i++){localStorage.removeItem(keys[i]);localStorage.setItem(keys[i],"");}' +
-                    'window.__SARA_TOKEN__="";' +
-                    '}catch(e){}})();</script>\n';
-                /* marker is unique to this injected snippet — the old '__SARA_TOKEN__'
-                   test skipped every page that merely *reads* window.__SARA_TOKEN__,
-                   which left stale secrets in localStorage on exactly those pages */
-                if (html.indexOf('sara-token-boot') === -1) {
-                    const marker = '<!--sara-token-boot-->';
-                    const tagged = tokenBoot.replace('<script>', '<script data-sara-token-boot>');
-                    const block = marker + tagged;
-                    if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, block + '</head>');
-                    else html = block + html;
-                }
+                /* token-boot localStorage wipe CANCELLED by owner (2026-10-15): every
+                   page here *writes* these keys on entry (airflow_toolkit, apidb, binary,
+                   bot, chat, ...) then reads them back on the next visit - the injected
+                   boot script wiped them again on every load, so tokens never stuck and
+                   each page load looked like a fresh session. No test or consumer
+                   depended on the wipe (surveyed both machines). Normal token storage
+                   now: pages keep what they set. */
                 const iconBoot =
                     '<link rel="icon" type="image/svg+xml" href="/infinity.svg">' +
                     '<link rel="shortcut icon" href="/favicon.ico">' +
@@ -479,8 +518,16 @@ function pageAllowedForCaller(req) {
                 }
                 /* Last on purpose: responsive.css carries the layout and the
                    opt-in motion classes, so it has to win over the theme's
-                   own fixed declarations on the cascade order. */
+                   own fixed declarations on the cascade order.
+                   A page may keep its own theme. sara-theme.css is injected with
+                   !important on every page, so a page that has a palette of its
+                   own cannot keep it -- the report set under /pages/whatisthis is
+                   exactly that case: it has a light theme of its own and a toggle,
+                   and sara-theme.css overrode both. The marker is a flag in the
+                   page, the same way QUALITY_KIT opts out of the quality badge. */
+                const ownTheme = /WT_OWN_THEME\s*=\s*true/.test(html);
                 ['/pages/font-guard.css', '/pages/tool-layout.css', '/pages/sara-theme.css', '/responsive.css'].forEach(function (href) {
+                    if (ownTheme && href === '/pages/sara-theme.css') return;
                     if (html.indexOf(href) === -1) {
                         const tag = '<link rel="stylesheet" href="' + href + '">';
                         if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, tag + '\n</head>');
@@ -575,6 +622,20 @@ app.get('/bg/infinity-snake.svg', (req, res) => {
     res.type('image/svg+xml');
     if (fs.existsSync(BG_SNAKE_SVG)) return res.sendFile(BG_SNAKE_SVG);
     res.status(404).end();
+});
+/* /localhtml (Mint-served, reached through the portal) references these MCP
+   icons as absolute /icons/svg/*.svg, so the browser resolves them against the
+   portal origin -- which had no /icons route, turning all 15 into broken images
+   and a console full of 404s. Whitelisted to basename only so no path can climb
+   out of the folder. */
+app.get('/icons/svg/:name', (req, res) => {
+    const n = path.basename(String(req.params.name || ''));
+    if (!/^[a-z0-9-]+\.svg$/i.test(n)) return res.status(400).end();
+    const f = path.join(PAGES_FOLDER, 'icons', 'svg', n);
+    if (!fs.existsSync(f)) return res.status(404).end();
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.type('image/svg+xml');
+    res.sendFile(f);
 });
 
 let helpKbCache = null;
@@ -750,14 +811,82 @@ function tcpProbe(host, port, ms) {
     });
 }
 
+/* ---- /api/e2e and /api/tasks: the two surfaces the manual could not describe -----
+ * The manual carried a hand-written list of everything on this box and it was wrong
+ * within days: groups that no longer exist were still described, and the services
+ * that are not portal routes (the e2e gateway, the assistant, the tasks that start
+ * them) were not described at all. Both answers below are MEASURED at request time --
+ * a gateway that is down says down, a task that stopped says stopped -- because a
+ * document that cannot be wrong is cheaper than one that has to be corrected. */
+app.get('/api/e2e', fileAuth, async (req, res) => {
+    const t0 = Date.now();
+    const [st, models] = await Promise.all([
+        fetchJsonTimeout('http://127.0.0.1:4098/status', 3500),
+        fetchJsonTimeout('http://127.0.0.1:4099/v1/models', 3500)
+    ]);
+    const s = (st && st.data && typeof st.data === 'object') ? st.data : {};
+    const list = (models && models.data && Array.isArray(models.data.data)) ? models.data.data : [];
+    res.json({
+        ok: !!(st && st.status === 200),
+        ms: Date.now() - t0,
+        ports: { cross: 4097, merge: 4098, unified: 4099 },
+        stream: s.stream || 'unknown',
+        models: s.models || [],
+        model_ids: list.map(m => m.id),
+        pid: s.pid || null,
+        uptime_s: s.uptime_s || 0,
+        lan: s.lan || null,
+        mode: s.mode || null,
+        gateway: s.gateway || null,
+        child: s.oc_api || null,
+        error: (st && st.status && st.status !== 200) ? ('HTTP ' + st.status) : null
+    });
+});
+
+/* The tasks that decide whether any of this comes back after a reboot. Read through
+ * PowerShell because there is no other way to ask Task Scheduler for the state of one
+ * task without walking every task on the box; it is one spawn, on a page a human opens. */
+const WT_TASKS = ['whatisthis', 'opencode-serve', 'e2e-gateway'];
+const WT_TASK_PS = [
+    "$ErrorActionPreference='SilentlyContinue'",
+    '$want = @(' + WT_TASKS.map(t => "'" + t + "'").join(',') + ')',
+    '$out = @()',
+    'foreach ($t in Get-ScheduledTask | Where-Object { $want -contains $_.TaskName }) {',
+    '  $i = Get-ScheduledTaskInfo -TaskName $t.TaskName',
+    "  $out += [pscustomobject]@{ name=$t.TaskName; state=$t.State.ToString(); user=$t.Principal.UserId; last=$i.LastRunTime.ToString('o'); result=$i.LastTaskResult }",
+    '}',
+    '$out | ConvertTo-Json -Compress'
+].join('; ');
+app.get('/api/tasks', fileAuth, (req, res) => {
+    require('child_process').execFile('powershell.exe',
+        ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', WT_TASK_PS],
+        { timeout: 15000, windowsHide: true, maxBuffer: 1 << 20 },
+        (err, stdout) => {
+            let rows = [];
+            try { rows = JSON.parse(String(stdout || '[]').trim() || '[]'); } catch (e) { rows = []; }
+            if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+            res.json({ ok: !err, tasks: rows, wanted: WT_TASKS, error: err ? err.message : null });
+        });
+});
+
 app.get('/api/servers', fileAuth, async (req, res) => {
     try {
         const t0 = Date.now();
-        const [ms, oc, ftp] = await Promise.all([
+        const ocT0 = Date.now();
+        const [ms, ocRaw, ftp] = await Promise.all([
             fetchJsonTimeout('http://127.0.0.1:8022/api/status', 3500),
-            fetchJsonTimeout('http://127.0.0.1:' + OPENCODE_PORT + '/global/health', 3500),
+            ocFetch('GET', '/global/health', null, 3500),
             tcpProbe('127.0.0.1', 2121, 2500)
         ]);
+        /* ocFetch carries Basic auth + the v1->v2 path map. The raw fetch above got
+           the v2 SPA's index.html instead of JSON: nothing errored, the dashboard
+           just showed healthy:false forever (measured 2026-10-15). */
+        const oc = {
+            ok: ocRaw.status === 200 && !!ocRaw.json,
+            ms: Date.now() - ocT0,
+            data: ocRaw.json || null,
+            error: ocRaw.error || (ocRaw.status === 200 ? 'no json' : 'HTTP ' + ocRaw.status)
+        };
         let h = {};
         try { h = toolsHealth(); } catch (e) { h = { error: e.message }; }
         let mail = { ok: false };
@@ -786,8 +915,8 @@ app.get('/api/servers', fileAuth, async (req, res) => {
                     ? { ok: true, ms: ms.ms, modes: (((ms.data || {}).modes) || []).length, systems: (((ms.data || {}).systems) || []).length }
                     : { ok: false, error: ms.error || ('HTTP ' + ms.status), ms: ms.ms },
                 opencode: oc.ok
-                    ? { ok: true, ms: oc.ms, healthy: !!((oc.data || {}).healthy), version: (oc.data || {}).version || '' }
-                    : { ok: false, error: oc.error || ('HTTP ' + oc.status), ms: oc.ms },
+                    ? { ok: true, ms: oc.ms, healthy: true, version: (oc.data || {}).version || 'gateway (no json health endpoint)' }
+                    : { ok: false, error: oc.error || ('HTTP ' + oc.status), ms: oc.ms, healthy: false, version: '' },
                 ftp: ftp.ok ? { ok: true, port: 2121, ms: ftp.ms } : { ok: false, port: 2121, error: ftp.error, ms: ftp.ms },
                 mail
             },
@@ -960,7 +1089,7 @@ const PORTAL_USAGE_FILE = path.join(PORTAL_MEM_DIR, 'usage_history.json');
 const PORTAL_USER_SAVE_DIR = path.join(PORTAL_MEM_DIR, 'user_save');
 const PORTAL_PROFILE_DIR = path.join(PORTAL_MEM_DIR, 'profiles');
 const PORTAL_REGISTER_HISTORY_FILE = path.join(PORTAL_MEM_DIR, 'register_history.json');
-const OAUTH_CONFIG_FILE = path.join(PROJECT_ROOT, 'infinity_memory', 'oauth_config.json');
+const OAUTH_CONFIG_FILE = path.join(INFINITY_MEMORY_ROOT, 'oauth_config.json');
 
 function ensurePortalMemDir() {
     try { fs.mkdirSync(PORTAL_MEM_DIR, { recursive: true }); } catch (e) {}
@@ -1098,8 +1227,8 @@ function oauthConsentDefaults() {
         audience: 'Children, students, parents, and teachers who need free educational resources.',
         support_email: 'whatisthis@sara.com',
         privacy_policy_url: '',
-        homepage_url: 'http://localhost/',
-        authorized_domains: ['localhost', '127.0.0.1']
+        homepage_url: 'http://192.168.1.10.nip.io/',
+        authorized_domains: ['192.168.1.10.nip.io']
     };
 }
 function oauthReady(cfg) {
@@ -1386,16 +1515,48 @@ app.post('/api/portal/usage-history', (req, res) => {
 app.get('/visit', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'visit.html')));
 app.get('/', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'whatisthis.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(API_FOLDER, 'dashboard.html')));
-app.get('/whatisthis', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'console.html')));
+/* The whatisthis hub moved here from mint's localhost:80 (2026-10-14):
+   pages\whatisthis\ is the original now, served by express.static under
+   /pages/whatisthis/ too. w.html (the Big bunny front door) is untouched
+   and still reachable at /pages/w.html. */
+app.get('/whatisthis', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'whatisthis', 'index.html')));
+/* The mini page: the present banner + the doors worth opening. One file,
+   two names -- /whatisthismini and /opencodemini are the same page, because
+   the owner asked for either name and picking one would only lose the other. */
+app.get('/whatisthismini', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'whatisthismini.html')));
+app.get('/opencodemini', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'whatisthismini.html')));
 
 // Express 5 routes on path-to-regexp 8, where a bare `*` is a syntax error and
 // `/pages/*splat` is the replacement. The old `req.params[0]` is now `req.params.splat`.
 // A route that does not parse stops the whole app from starting, so this is a boot
 // dependency rather than a style change.
+/* /pages is the one place the pages of this system are found.
+ *
+ * The portal's own pages live in the project's pages folder, and the whatisthis
+ * module keeps the assistant, the wizard and the welcome page in its own. They
+ * are the same system, so they are found in the same place: a page that links
+ * to /pages/wt-assistant.html gets it, and /pages/whatisthis/index.html (the
+ * hub) keeps working exactly as before.
+ *
+ * The path is resolved inside a root and refused if it escapes it. A splat
+ * parameter is whatever the client sent, and `path.join` with a `..` in it
+ * walks straight out of the folder -- a request for /pages/../server.cjs would
+ * otherwise serve a file from the project root. */
+function pageFile(root, rel) {
+    /* The splat is an array of segments in path-to-regexp 8 (Express 5), and a
+     * string in the older spelling. Both are accepted, because the one thing
+     * that must not happen is a path that walks out of the folder. */
+    const parts = Array.isArray(rel) ? rel : String(rel || '').split('/');
+    const abs = path.resolve(root, parts.join('/'));
+    if (abs !== root && abs.indexOf(root + path.sep) !== 0) return null;
+    return abs;
+}
 app.get('/pages/*splat', (req, res) => {
-    const filePath = path.join(PAGES_FOLDER, req.params.splat);
-    if (fs.existsSync(filePath)) res.sendFile(filePath);
-    else res.status(404).sendFile(path.join(PAGES_FOLDER, '404.html'));
+    const filePath = pageFile(PAGES_FOLDER, req.params.splat);
+    if (filePath && fs.existsSync(filePath)) return res.sendFile(filePath);
+    const modulePage = pageFile(path.join(__dirname, 'whatisthis', 'pages'), req.params.splat);
+    if (modulePage && fs.existsSync(modulePage)) return res.sendFile(modulePage);
+    res.status(404).sendFile(path.join(PAGES_FOLDER, '404.html'));
 });
 
 app.get('/workflowder/*splat', (req, res) => {
@@ -1500,7 +1661,7 @@ async function whoWebSearch(type, q, limit) {
     return { ok: true, type: 'google', q, items: found.items, source: found.source };
 }
 
-const GITHUB_DB = path.join(PROJECT_ROOT, 'infinity_memory', 'github_repos.db');
+const GITHUB_DB = path.join(INFINITY_MEMORY_ROOT, 'github_repos.db');
 
 function whoGithubSearch(q, limit) {
     const items = [];
@@ -2277,7 +2438,7 @@ app.get('/api/whoisthis/web', fileAuth, async (req, res) => {
 const MUSIC_DB_DIR = 'E:\\whoisthis_db';
 const MUSIC_SKILLS_DB = path.join(MUSIC_DB_DIR, 'music_skills.db');
 const MUSIC_HISTORY_DB = path.join(MUSIC_DB_DIR, 'music_history.db');
-const MUSIC_SKILLS_DB_FALLBACK = path.join(PROJECT_ROOT, 'infinity_memory', 'music_skills.db');
+const MUSIC_SKILLS_DB_FALLBACK = path.join(INFINITY_MEMORY_ROOT, 'music_skills.db');
 
 // --- Sound Lab · full music-style catalog (server-owned; client renders from here) ---
 const SOUND_LAB_FILE = path.join('E:\\whoisthis_db\\portal', 'sound_lab.json');
@@ -2310,7 +2471,7 @@ const SOUND_STYLES = {
     workout: soundBase({ label: 'workout', th: 'ออกกำลัง', cat: 'party', eq: [7, 6, 3, 1, 0, 2, 3, 4, 4, 3], hp: 32, thr: -16, ratio: 7, makeup: 4, vol: 115, duck: false, rate: 105, desc: 'แรง ดัง เร่ง pace' }),
     nightcore: soundBase({ label: 'nightcore', th: 'nightcore', cat: 'speed', eq: [2, 2, 1, 0, 0, 1, 3, 4, 5, 6], hp: 60, lp: 18000, thr: -18, ratio: 5, atk: 5, rel: 120, makeup: 3, vol: 100, rate: 150, desc: 'เร็ว 1.5x แหลมขึ้น' }),
     halftime: soundBase({ label: 'halftime', th: 'ครึ่งความเร็ว', cat: 'speed', eq: [3, 3, 1, 0, 0, 0, 0, 1, 1, 1], hp: 40, thr: -24, ratio: 4, vol: 85, rate: 50, desc: '0.5x หนักช้า' }),
-    chill: soundBase({ label: 'chill', th: 'ชิล', cat: 'mood', eq: [3, 2, 1, 0, 0, 0, 1, 1, 0, -1], hp: 50, lp: 15000, thr: -28, ratio: 3, atk: 25, rel: 450, vol: 70, rate: 95, desc: 'ผ่อน นุ่ม ไม่尖' }),
+    chill: soundBase({ label: 'chill', th: 'ชิล', cat: 'mood', eq: [3, 2, 1, 0, 0, 0, 1, 1, 0, -1], hp: 50, lp: 15000, thr: -28, ratio: 3, atk: 25, rel: 450, vol: 70, rate: 95, desc: 'ผ่อน นุ่ม ไม่แหลม' }),
     lofi: soundBase({ label: 'lofi', th: 'lofi', cat: 'mood', eq: [4, 3, 1, 0, -1, -1, 0, 1, 0, -2], hp: 120, lp: 12000, thr: -28, ratio: 3, atk: 20, rel: 400, vol: 75, rate: 100, desc: 'แคบ อุ่น วินเทจ' }),
     sad: soundBase({ label: 'sad', th: 'เศร้า', cat: 'mood', eq: [2, 2, 1, 0, 1, 0, -1, -2, -3, -3], hp: 45, lp: 11000, thr: -30, ratio: 2, atk: 35, rel: 550, vol: 65, rate: 92, desc: 'ช้า ทึบ หม่น' }),
     focus: soundBase({ label: 'focus', th: 'โฟกัส', cat: 'mood', eq: [-2, -1, 0, 1, 2, 3, 2, 1, 0, -1], hp: 80, lp: 13000, thr: -27, ratio: 4, makeup: 1, vol: 60, rate: 100, duck: true, desc: 'รบกวนน้อย กลางชัด' }),
@@ -2321,7 +2482,7 @@ const SOUND_STYLES = {
     telephone: soundBase({ label: 'telephone', th: 'โทรศัพท์', cat: 'vintage', eq: [-12, -10, -4, 4, 6, 6, 3, -2, -8, -12], hp: 400, lp: 3400, thr: -22, ratio: 9, atk: 3, rel: 100, makeup: 5, mono: true, vol: 95, desc: '300–3400Hz phone' }),
     vinyl: soundBase({ label: 'vinyl', th: 'แผ่นเสียง', cat: 'vintage', eq: [3, 3, 2, 1, 0, 0, 1, 1, 0, -2], hp: 70, lp: 14000, thr: -27, ratio: 3, atk: 18, rel: 380, vol: 78, desc: 'warm crackle-era tone' }),
     cinema: soundBase({ label: 'cinema', th: 'โรงหนัง', cat: 'big', eq: [5, 4, 2, 0, -1, 0, 1, 3, 5, 6], hp: 28, lp: 18000, thr: -22, ratio: 4, atk: 15, rel: 350, makeup: 2, vol: 100, desc: 'wide dynamic film' }),
-    epic: soundBase({ label: 'epic', th: '史诗', cat: 'big', eq: [6, 5, 3, 1, 0, 1, 2, 4, 5, 5], hp: 30, thr: -20, ratio: 5, makeup: 3, vol: 110, duck: false, desc: ' trailer power' }),
+    epic: soundBase({ label: 'epic', th: 'เอพิก', cat: 'big', eq: [6, 5, 3, 1, 0, 1, 2, 4, 5, 5], hp: 30, thr: -20, ratio: 5, makeup: 3, vol: 110, duck: false, desc: ' trailer power' }),
     trailer: soundBase({ label: 'trailer', th: 'เทรลเลอร์', cat: 'big', eq: [7, 6, 3, 0, -1, 1, 3, 5, 6, 5], hp: 28, thr: -18, ratio: 6, makeup: 3, vol: 115, rate: 100, duck: false, desc: 'in-your-face trailer' }),
     classical: soundBase({ label: 'classical', th: 'คลาสสิก', cat: 'genre', eq: [1, 1, 0, 0, 0, 1, 2, 3, 3, 2], hp: 40, lp: 18000, thr: -28, ratio: 2, atk: 25, rel: 450, makeup: 1, vol: 80, desc: 'orchestra open' }),
     jazz: soundBase({ label: 'jazz', th: 'แจ๊ส', cat: 'genre', eq: [2, 2, 1, 0, 1, 2, 2, 1, 0, -1], hp: 50, lp: 15000, thr: -27, ratio: 3, atk: 20, rel: 400, vol: 78, desc: 'club warm mid' }),
@@ -3011,7 +3172,7 @@ app.get('/api/whoisthis/channels', fileAuth, (req, res) => {
 });
 
 // rolling state — persist across visits (idx, resolved ids, cycle)
-const ROLL_STATE_PATH = path.join(PROJECT_ROOT, 'infinity_memory', 'music_roll_state.json');
+const ROLL_STATE_PATH = path.join(INFINITY_MEMORY_ROOT, 'music_roll_state.json');
 
 function readJsonSafeFile(p, fallback) {
     try {
@@ -3550,7 +3711,7 @@ app.get('/bot-vscode/*splat', (req, res) => {
 
 // ================= SARAX-CODEX : MULTI-LANGUAGE EDITOR =================
 const CODEX_EXT = /\.(js|mjs|cjs|ts|jsx|tsx|vue|py|html|htm|css|scss|less|json|jsonc|md|sql|c|cpp|h|hpp|java|go|rs|sh|rb|php|yml|yaml|toml|txt|ini|cfg|xml|bat|ps1|env|dockerfile|gitignore)$/i;
-const CODEX_SKIP = /node_modules|[.]venv|[.]git|__pycache__|[.]next|[.]min[.]|infinity_memory/i;
+const CODEX_SKIP = /node_modules|[.]venv|[.]git|__pycache__|[.]next|[.]min[.]/i;
 const CODEX_CAP = 2 * 1024 * 1024;
 
 function codexTree(dir, result, depth) {
@@ -3874,7 +4035,7 @@ function flowTs() {
     };
 }
 function flowLedgerPath() {
-    return path.join(PROJECT_ROOT, 'infinity_memory', 'message_flow.jsonl');
+    return path.join(INFINITY_MEMORY_ROOT, 'message_flow.jsonl');
 }
 function appendFlow(direction, text, user) {
     const entry = {
@@ -4293,11 +4454,32 @@ function mintToken(name, owner) {
     ledger('WEB_TOKEN_CREATE', 'SUCCESS', (owner ? owner + ' · ' : '') + rec.name + ' -> ' + token.slice(0, 10) + '...');
     return rec;
 }
+/* Stable, non-reversible key for a token: lets the UI point at a token to
+   revoke it without the server ever handing the secret back out. sha256 of the
+   token, first 16 hex — you cannot recover the token from the id, but the same
+   token always yields the same id, so revoke-by-id is exact. */
+function tokenKeyId(t) {
+    return crypto.createHash('sha256').update(String(t || '')).digest('hex').slice(0, 16);
+}
+/* The list view is what /token/list and /api/user/token return, and it is
+   rendered by create-token.html, profile.html and sara-account.js. It must NOT
+   carry the full token: a phone on the same WiFi can load /create-token and
+   read every token, then reuse them from the internet. So the list carries a
+   stable id (to revoke by) and a hint (to recognise by) — never the secret.
+   The full value is shown exactly once, at /token/new. */
+/* A token value pasted into a *name* field is still a leaked secret: it rides
+   along in every list response and renders on the page. The name is the only
+   field a caller fully controls, so mask it whenever it looks like a token. */
+function maskIfSecret(s) {
+    const v = String(s || '');
+    return (/^sara-(lan-)?[0-9a-f]{20,}$/i.test(v)) ? v.slice(5, 11) + '...' + v.slice(-4) : v;
+}
 function tokenView(t) {
     return {
-        name: t.name, created: t.created, active: t.active === true,
-        owner: t.owner || null, token: t.token,
-        hint: t.token.slice(0, 12) + '...' + t.token.slice(-4)
+        id: tokenKeyId(t.token),
+        name: maskIfSecret(t.name), created: t.created, active: t.active === true,
+        owner: t.owner || null,
+        hint: t.token.slice(5, 11) + '...' + t.token.slice(-4)
     };
 }
 
@@ -4396,13 +4578,10 @@ function isLanCaller(req) {
     if (cameForwarded(req)) return false;
     return isPrivateAddr(clientIp(req));
 }
-function privateOnly(req, res, next) {
-    // LAN-only routes. This was an unconditional `return next()`, which made the
-    // name a lie: whatever these routes protected, they protected nothing.
-    const ip = clientIp(req);
-    if (isLanCaller(req)) return next();
-    ledger('WEB_TOKEN_PRIVATE', 'BLOCK', 'LAN-only route');
-    const dest = ((req.originalUrl || req.url || '/').split('?')[0] || '/').replace(/[<>&"]/g, '');
+/* The page that says "LAN only", and the JSON twin of it. One function, so the
+ * four private routes and the gate in front of everything cannot say different
+ * things. */
+function lanOnlyReply(req, res, dest) {
     const wantsHtml = String(req.headers.accept || '').includes('text/html');
     if (wantsHtml) {
         const html = '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">' +
@@ -4426,6 +4605,15 @@ function privateOnly(req, res, next) {
         return res.status(403).set('Cache-Control', 'no-store').type('html').send(html);
     }
     res.status(403).json({ error: 'only accessible from your own network', route: dest, hint: 'LAN only — token does not unlock this route' });
+}
+
+function privateOnly(req, res, next) {
+    // LAN-only routes. This was an unconditional `return next()`, which made the
+    // name a lie: whatever these routes protected, they protected nothing.
+    if (isLanCaller(req)) return next();
+    ledger('WEB_TOKEN_PRIVATE', 'BLOCK', 'LAN-only route');
+    const dest = ((req.originalUrl || req.url || '/').split('?')[0] || '/').replace(/[<>&"]/g, '');
+    return lanOnlyReply(req, res, dest);
 }
 
 function parseWebCookies(req) {
@@ -4677,7 +4865,8 @@ const OPENCODE_PREFIX = '/opencode-api';
    reaps that socket or the machine reboots, so the way out is to serve the gateway
    somewhere else and point this at it — not to keep hardcoding 4096 and keep failing.
    Default is unchanged, so a normal machine never sets anything. */
-const OPENCODE_PORT = Number(process.env.OPENCODE_GATEWAY_PORT || 4096) || 4096;
+const OPENCODE_MANAGED_BOOT = openCodeManagedPort();
+const OPENCODE_PORT = Number(process.env.OPENCODE_GATEWAY_PORT || OPENCODE_MANAGED_BOOT || 4096) || 4096;
 const OPENCODE_UPSTREAM = { host: '127.0.0.1', port: OPENCODE_PORT };
 const OPENCODE_DIR = String(PROJECT_ROOT).replace(/\\/g, '/');
 /* Default when a page does not pin a model.
@@ -4692,11 +4881,107 @@ const OPENCODE_PROVIDER = 'opencode';
    in 8-12s five times out of five on the same account, machine and provider. An
    older benchmark preferred nemotron; the provider's behaviour today overrides it.
    Revisit when nemotron serves again. */
-const OPENCODE_MODEL_ID = 'space-bunny-free';
+/* Switched 2026-10-16 to the configured default: opencode.json sets
+       model = e2e/e2e-merged (the unified e2e gateway, merged from the providers
+       that still answer). Measured same day: `opencode run -m e2e/e2e-merged` answers
+       in 13.8s exit 0; a bare `opencode run` still resolves into the dead thisgood
+       credential path ('Invalid credential'), and nemotron still hangs. */
+/* 2026-10-21: back off e2e-merged — its mimo leg times out at 90s real (gateway
+   log: cross#NN all_failed) and sessions land outcome=failed. The direct opencode
+   model answers: mimo pong 14.8s, stdin run 3.9s exit 0; it wins the merge anyway. */
+/* 2026-10-21 (later): mimo is gone too, and it is not the model's fault — the model
+   is still in the catalogue, but its free tier is spent, so every call answers
+   "Free usage limit reached". A model that is listed and out of quota is the same
+   failure as a model that is not listed at all: both surface only when a request
+   comes in. minimax-m3.1-flash-free answers (1.2-1.5s here) and costs nothing, so
+   it is the pinned default now. The resolver below still prefers this exact id when
+   the gateway serves it, and falls back to any free model when it does not. */
+const OPENCODE_MODEL_ID = 'minimax-m3.1-flash-free';
 const OPENCODE_OC = (() => {
     const p = path.join(process.env.APPDATA || '', 'npm', 'opencode.cmd');
     try { return fs.existsSync(p) ? p : 'opencode'; } catch (e) { return 'opencode'; }
 })();
+/* Where the MANAGED opencode service (`opencode serve --service`) actually listens.
+   It binds a dynamic port (measured: 49374), so asking the OS/config is the only
+   reliable source — `opencode service status` prints its URL. Returns 0 when the
+   managed service is not running. Never throws. */
+function openCodeManagedPort() {
+    try {
+        const out = require('child_process').execSync(
+            'cmd.exe /c ""' + OPENCODE_OC + '" service status"',
+            { timeout: 8000, windowsHide: true }).toString();
+        const m = out.match(/(?:127\.0\.0\.1|localhost):(\d+)/);
+        const p = Number((m && m[1]) || 0);
+        return p > 0 ? p : 0;
+    } catch (e) { return 0; }
+}
+
+/* ---- opencode v2 service registration + auth --------------------------------
+   opencode v2 (measured 2.0.28, 2026-10-14) puts its whole REST surface under
+   /api/ and requires HTTP Basic auth on it. `opencode serve --service` writes the
+   port and the generated password to its registration file, so this reads that file
+   instead of shelling out to `opencode service status` for the port. One cached
+   read per 15s: the file only changes when the service restarts, and a miss must
+   never throw — an unreadable registration file means "fall back to no auth",
+   which surfaces as a clean 401 from upstream rather than a portal crash. */
+const OPENCODE_SERVICE_REG = (() => {
+    const home = process.env.USERPROFILE || process.env.HOME || '';
+    const segs = ['.local', 'state', 'opencode', 'service.json'];
+    return home ? path.join(home, ...segs) : '';
+})();
+let openCodeCredCache = { at: 0, url: null, port: 0, auth: null };
+function openCodeServiceCreds(force) {
+    if (!OPENCODE_SERVICE_REG) return openCodeCredCache;
+    if (!force && Date.now() - openCodeCredCache.at < 15000) return openCodeCredCache;
+    let reg = null;
+    try { reg = JSON.parse(fs.readFileSync(OPENCODE_SERVICE_REG, 'utf8')); } catch (e) { reg = null; }
+    const port = Number(String((reg && reg.url) || '').match(/:(\d+)/)?.[1] || 0);
+    const pw = (reg && typeof reg.password === 'string') ? reg.password : '';
+    openCodeCredCache = {
+        at: Date.now(),
+        url: (reg && reg.url) || null,
+        port: port > 0 ? port : 0,
+        /* user is fixed by opencode; only the generated password varies. Verified
+           2026-10-14: Basic base64("opencode:"+password) is the only accepted form —
+           Bearer <password> and x-opencode-password both return 401. */
+        auth: pw ? 'Basic ' + Buffer.from('opencode:' + pw).toString('base64') : null
+    };
+    return openCodeCredCache;
+}
+
+/* ---- v1 -> v2 path map ------------------------------------------------------
+   Every page in this portal was written against opencode v1's flat routes
+   (/global/health, /config, /session/...). v2 serves all of that under /api/ and
+   otherwise answers with the SPA index.html — HTTP 200, text/html, 7k of markup.
+   That is the worst possible failure for a JSON caller: nothing logs an error, the
+   page just quietly shows nothing.
+
+   Rather than rewrite the ten pages that call /opencode-api, the translation lives
+   here, once. The public contract stays v1-shaped; only the wire format changes.
+   Anything the pages never used is not mapped and is refused by OPENCODE_RULES. */
+const OC_V2 = '/api';
+function openCodeV2Path(bare) {
+    if (bare.indexOf(OC_V2) === 0) return bare;              /* already native v2 */
+    if (bare === '/global/health') return '/api/info';
+    if (bare === '/config/providers') return '/api/provider';
+    if (bare === '/config') return '/api/config';
+    if (bare === '/agent') return '/api/agent';
+    if (bare === '/event') return '/api/event';
+    if (bare === '/session') return '/api/session';
+    if (bare.indexOf('/session/') === 0) {
+        const tail = bare.slice('/session'.length);
+        /* /todo has no v2 equivalent (measured: 404 on 2.0.28). Map it to /context
+           so callers get a 200 with real content instead of a 404 they cannot
+           explain. */
+        if (/\/todo$/.test(tail)) return '/api/session' + tail.replace(/\/todo$/, '/context');
+        if (/\/(abort|prompt_async)$/.test(tail)) {
+            if (/\/abort$/.test(tail)) return '/api/session' + tail.replace(/\/abort$/, '/interrupt');
+            return '/api/session' + tail.replace(/\/prompt_async$/, '/prompt');
+        }
+        return '/api/session' + tail;
+    }
+    return OC_V2 + bare;
+}
 const OPENCODE_RULES = [
     { m: 'GET', re: /^\/global\/health$/ },
     /* The event stream. Without it a chat can only poll: the answer arrives all at
@@ -4710,6 +4995,9 @@ const OPENCODE_RULES = [
        reaches for tools on a chatty message and stalls on this gateway's read tool. */
     { m: 'GET', re: /^\/agent$/ },
     { m: 'POST', re: /^\/api\/session\/ses_[A-Za-z0-9]+\/agent$/ },
+    { m: 'POST', re: /^\/api\/session\/ses_[A-Za-z0-9]+\/model$/ },
+    /* Same route in the v1 spelling, so a page that has not been updated still works. */
+    { m: 'POST', re: /^\/session\/ses_[A-Za-z0-9]+\/model$/ },
     { m: 'GET', re: /^\/session$/ },
     { m: 'POST', re: /^\/session$/ },
     { m: 'GET', re: /^\/session\/ses_[A-Za-z0-9]+$/ },
@@ -4719,34 +5007,88 @@ const OPENCODE_RULES = [
     { m: 'POST', re: /^\/session\/ses_[A-Za-z0-9]+\/message$/ },
     { m: 'GET', re: /^\/session\/ses_[A-Za-z0-9]+\/todo$/ },
     { m: 'POST', re: /^\/session\/ses_[A-Za-z0-9]+\/prompt_async$/ },
-    { m: 'POST', re: /^\/session\/ses_[A-Za-z0-9]+\/abort$/ }
+    { m: 'POST', re: /^\/session\/ses_[A-Za-z0-9]+\/abort$/ },
+
+    /* ---- native v2 reads, added 2026-10-14 for the /opencode tapbar -------------
+       These are the resources the toolbar menus show. They are read-only on
+       purpose: the menus are a live view of the gateway, not a control panel. Any
+       route that changes gateway state (connect/disconnect MCP, edit config,
+       delete a plugin) stays off this list on purpose — a page reachable from the
+       LAN should not be able to reconfigure the coding agent's environment. */
+    { m: 'GET', re: /^\/api\/info$/ },
+    { m: 'GET', re: /^\/api\/location$/ },
+    { m: 'GET', re: /^\/api\/agent$/ },
+    { m: 'GET', re: /^\/api\/model$/ },
+    { m: 'GET', re: /^\/api\/model\/default$/ },
+    { m: 'GET', re: /^\/api\/provider$/ },
+    { m: 'GET', re: /^\/api\/config$/ },
+    { m: 'GET', re: /^\/api\/config\/shell$/ },
+    { m: 'GET', re: /^\/api\/mcp$/ },
+    { m: 'GET', re: /^\/api\/mcp\/resource$/ },
+    { m: 'GET', re: /^\/api\/skill$/ },
+    { m: 'GET', re: /^\/api\/command$/ },
+    { m: 'GET', re: /^\/api\/plugin$/ },
+    { m: 'GET', re: /^\/api\/reference$/ },
+    { m: 'GET', re: /^\/api\/integration$/ },
+    { m: 'GET', re: /^\/api\/project$/ },
+    { m: 'GET', re: /^\/api\/credential$/ },
+    { m: 'GET', re: /^\/api\/permission\/saved$/ },
+    { m: 'GET', re: /^\/api\/permission\/request$/ },
+    { m: 'GET', re: /^\/api\/form$/ },
+    { m: 'GET', re: /^\/api\/debug\/location$/ },
+    { m: 'GET', re: /^\/api\/websearch\/provider$/ },
+    { m: 'GET', re: /^\/api\/session\/active$/ },
+    { m: 'GET', re: /^\/api\/fs\/list$/ },
+    { m: 'GET', re: /^\/api\/fs\/find$/ },
+    { m: 'GET', re: /^\/api\/fs\/read\// },
+    { m: 'GET', re: /^\/api\/session$/ },
+    { m: 'POST', re: /^\/api\/session$/ },
+    { m: 'GET', re: /^\/api\/session\/ses_[A-Za-z0-9]+$/ },
+    { m: 'GET', re: /^\/api\/session\/ses_[A-Za-z0-9]+\/message$/ },
+    { m: 'GET', re: /^\/api\/session\/ses_[A-Za-z0-9]+\/context$/ }
 ];
 let openCodeSpawnGuard = false;
 
 function ensureOpenCode() {
-    try {
-        const probe = http.get({
-            host: OPENCODE_UPSTREAM.host,
-            port: OPENCODE_UPSTREAM.port,
-            path: '/global/health',
-            timeout: 1500
-        }, (r) => { r.resume(); });
-        probe.on('error', () => {
-            if (openCodeSpawnGuard) return;
-            openCodeSpawnGuard = true;
-            setTimeout(() => { openCodeSpawnGuard = false; }, 45000);
-            try {
-                const child = require('child_process').spawn(process.env.ComSpec || 'cmd.exe',
-                    ['/c', OPENCODE_OC, 'serve', '--port', String(OPENCODE_UPSTREAM.port), '--hostname', OPENCODE_UPSTREAM.host],
-                    { cwd: PROJECT_ROOT, detached: true, stdio: 'ignore', windowsHide: true });
-                child.unref();
-                ledger('OPENCODE', 'SPAWN', 'opencode serve ' + OPENCODE_UPSTREAM.host + ':' + OPENCODE_UPSTREAM.port);
-            } catch (e) {
-                ledger('OPENCODE', 'SPAWN_FAIL', e.message);
-            }
-        });
-        probe.on('timeout', () => probe.destroy());
-    } catch (e) { /* ignore */ }
+    // Prefer the managed service over spawning: it may live on a dynamic port
+    // (e.g. 49374) while OPENCODE_UPSTREAM still points at 4096. Re-point first;
+    // only spawn when nothing answers anywhere. Spawning a second `serve` on
+    // the same DB is what produced the EADDRINUSE/black-screen incidents.
+    // The registration file is read first because it costs a stat instead of a
+    // cmd.exe spawn; `opencode service status` stays as the fallback for a service
+    // that is alive but has not written the file yet.
+    const reg = openCodeServiceCreds();
+    const managed = reg.port || openCodeManagedPort();
+    if (managed && managed !== OPENCODE_UPSTREAM.port) {
+        OPENCODE_UPSTREAM.port = managed;
+        ledger('OPENCODE', 'REPOINT', 'managed service on 127.0.0.1:' + managed);
+    }
+    // Use ocFetch with a short timeout and no retries for the health probe.
+    // If the circuit is open, we don't spawn — the gateway is already known down.
+    ocFetch('GET', '/api/info', null, 1500).then(res => {
+        if (res.status === 200) return;
+        /* A managed server exists but the 1.5s probe missed (a 7GB DB under
+           load answers slowly): trust the managed lifecycle and NEVER spawn a
+           second `serve` on the same DB — the duplicate only adds write
+           contention and dies with EADDRINUSE. Spawn solely when no managed
+           server exists at all. */
+        if (managed) {
+            ledger('OPENCODE', 'SKIP', 'managed 127.0.0.1:' + managed + ' alive, probe ' + res.status + ' — not spawning');
+            return;
+        }
+        if (openCodeSpawnGuard) return;
+        openCodeSpawnGuard = true;
+        setTimeout(() => { openCodeSpawnGuard = false; }, 45000);
+        try {
+            const child = require('child_process').spawn(process.env.ComSpec || 'cmd.exe',
+                ['/c', OPENCODE_OC, 'serve', '--port', String(OPENCODE_UPSTREAM.port), '--hostname', OPENCODE_UPSTREAM.host],
+                { cwd: PROJECT_ROOT, detached: true, stdio: 'ignore', windowsHide: true });
+            child.unref();
+            ledger('OPENCODE', 'SPAWN', 'opencode serve ' + OPENCODE_UPSTREAM.host + ':' + OPENCODE_UPSTREAM.port);
+        } catch (e) {
+            ledger('OPENCODE', 'SPAWN_FAIL', e.message);
+        }
+    }).catch(() => { /* ignore */ });
 }
 
 function openCodeTargetPath(originalUrl) {
@@ -4756,38 +5098,127 @@ function openCodeTargetPath(originalUrl) {
     const qs = new URLSearchParams(qi < 0 ? '' : up.slice(qi + 1));
     if (bare.indexOf('/session') === 0 && !qs.has('directory')) qs.set('directory', OPENCODE_DIR);
     const query = qs.toString();
-    return { bare: bare, path: query ? bare + '?' + query : bare };
+    return { bare: bare, v2: openCodeV2Path(bare), path: query ? bare + '?' + query : bare };
 }
 
 /* Small JSON helper for talking to the opencode gateway directly (the proxy above
-   streams instead, this one buffers and never throws). */
+   streams instead, this one buffers and never throws).
+   Includes rate-limit aware retry (429, 503, 504, 509) with exponential backoff
+   and a simple circuit breaker to avoid hammering a struggling gateway. */
+const OC_RATE_LIMIT_STATUS = new Set([429, 503, 504, 509]);
+const OC_MAX_RETRIES = 2;
+const OC_INITIAL_BACKOFF_MS = 500;
+const OC_MAX_BACKOFF_MS = 5000;
+const OC_CIRCUIT_THRESHOLD = 5;
+const OC_CIRCUIT_RESET_MS = 30000;
+let ocCbFailures = 0;
+let ocCbOpenAt = 0;
+let ocCbState = 'closed'; // 'closed' | 'open' | 'half-open'
+
+function ocCbRecordSuccess() {
+    ocCbFailures = 0;
+    ocCbState = 'closed';
+}
+
+function ocCbRecordFailure() {
+    ocCbFailures++;
+    if (ocCbFailures >= OC_CIRCUIT_THRESHOLD && ocCbState === 'closed') {
+        ocCbState = 'open';
+        ocCbOpenAt = Date.now();
+        console.log('[ocFetch] circuit OPEN after ' + ocCbFailures + ' consecutive failures');
+    }
+}
+
+function ocCbAllowRequest() {
+    if (ocCbState === 'closed') return true;
+    if (ocCbState === 'open' && Date.now() - ocCbOpenAt >= OC_CIRCUIT_RESET_MS) {
+        ocCbState = 'half-open';
+        console.log('[ocFetch] circuit HALF-OPEN (probe allowed)');
+        return true;
+    }
+    return false;
+}
+
+function ocSleep(ms) {
+    return new Promise(r => setTimeout(r, ms));
+}
+
 function ocFetch(method, p, body, timeoutMs) {
+    if (!ocCbAllowRequest()) {
+        return Promise.resolve({
+            status: 503, json: null, raw: '',
+            error: 'opencode gateway circuit open', circuitOpen: true
+        });
+    }
     return new Promise((resolve) => {
         const payload = body ? JSON.stringify(body) : null;
-        const headers = { host: OPENCODE_UPSTREAM.host + ':' + OPENCODE_UPSTREAM.port };
+        const headers = {
+            host: OPENCODE_UPSTREAM.host + ':' + OPENCODE_UPSTREAM.port,
+            connection: 'keep-alive',
+            accept: 'application/json'
+        };
+        /* v2 requires Basic auth on every /api/ route; without this the probe that
+           decides whether to spawn a server always sees 401 and concludes the
+           gateway is dead. */
+        const cred = openCodeServiceCreds();
+        if (cred.auth) headers['authorization'] = cred.auth;
         if (payload) {
             headers['Content-Type'] = 'application/json';
             headers['Content-Length'] = Buffer.byteLength(payload);
         }
         let done = false;
         const finish = (v) => { if (!done) { done = true; resolve(v); } };
-        const up = http.request({
-            host: OPENCODE_UPSTREAM.host, port: OPENCODE_UPSTREAM.port,
-            path: p, method: method, headers: headers, timeout: timeoutMs || 45000
-        }, (upRes) => {
-            const chunks = [];
-            upRes.on('data', d => chunks.push(d));
-            upRes.on('end', () => {
-                const raw = Buffer.concat(chunks).toString('utf8');
-                let json = null;
-                try { json = JSON.parse(raw); } catch (e) { /* not json */ }
-                finish({ status: upRes.statusCode || 0, json: json, raw: raw });
+        const attempt = (retries) => {
+            /* The v1->v2 path map lived only in the proxy (openCodeTargetPath), so
+               ocFetch sent v1 paths (/global/health, /session...) straight to the v2
+               gateway - which answers SPA index.html: HTTP 200, JSON.parse -> null,
+               nothing errors, every caller just sees "no data" (measured 2026-10-15:
+               botjoy health ok:false forever). Map here too; native /api paths pass
+               through untouched (openCodeV2Path returns them as-is). */
+            const qi = p.indexOf('?');
+            const mapped = openCodeV2Path(qi < 0 ? p : p.slice(0, qi)) + (qi < 0 ? '' : p.slice(qi));
+            const up = http.request({
+                host: OPENCODE_UPSTREAM.host, port: OPENCODE_UPSTREAM.port,
+                path: mapped, method: method, headers: headers, timeout: timeoutMs || 30000
+            }, (upRes) => {
+                const chunks = [];
+                upRes.on('data', d => chunks.push(d));
+                upRes.on('end', () => {
+                    const raw = Buffer.concat(chunks).toString('utf8');
+                    let json = null;
+                    try { json = JSON.parse(raw); } catch (e) { /* not json */ }
+                    const status = upRes.statusCode || 0;
+
+                    // Rate limited? Retry with backoff.
+                    if (OC_RATE_LIMIT_STATUS.has(status) && retries < OC_MAX_RETRIES) {
+                        const wait = Math.min(
+                            OC_INITIAL_BACKOFF_MS * Math.pow(2, retries) + Math.random() * 150,
+                            OC_MAX_BACKOFF_MS
+                        );
+                        console.log('[ocFetch] rate limited ' + status + ' on ' + method + ' ' + p
+                            + ' — retry ' + (retries + 1) + '/' + OC_MAX_RETRIES + ' after ' + Math.round(wait) + 'ms');
+                        ocCbRecordFailure();
+                        ocSleep(wait).then(() => attempt(retries + 1));
+                        return;
+                    }
+
+                    if (status >= 500) ocCbRecordFailure(); else ocCbRecordSuccess();
+                    finish({ status: status, json: json, raw: raw });
+                });
             });
-        });
-        up.on('error', (e) => finish({ status: 0, error: e.message }));
-        up.on('timeout', () => { up.destroy(); finish({ status: 0, error: 'opencode gateway timeout', timedOut: true }); });
-        if (payload) up.write(payload);
-        up.end();
+            up.on('error', (e) => {
+                ocCbRecordFailure();
+                finish({ status: 0, error: e.message });
+            });
+            up.on('timeout', () => {
+                ocCbRecordFailure();
+                up.destroy();
+                finish({ status: 0, error: 'opencode gateway timeout', timedOut: true });
+            });
+            if (payload) up.write(payload);
+            up.end();
+        };
+        attempt(0);
     });
 }
 
@@ -4803,22 +5234,13 @@ const OPENCODE_MODEL_PREF = ['opencode', 'anthropic'];
 let opencodeModelCache = { at: 0, id: null, providerID: null, note: '' };
 
 function opencodeGatewayModels(timeoutMs) {
-    return new Promise((resolve) => {
-        const req = http.request({
-            host: OPENCODE_UPSTREAM.host, port: OPENCODE_UPSTREAM.port,
-            path: '/config/providers', method: 'GET', timeout: timeoutMs
-        }, (res) => {
-            const cs = [];
-            res.on('data', d => cs.push(d));
-            res.on('end', () => {
-                try { resolve(JSON.parse(Buffer.concat(cs).toString('utf8')) || null); }
-                catch (e) { resolve(null); }
-            });
-        });
-        req.on('error', () => resolve(null));
-        req.on('timeout', () => { req.destroy(); resolve(null); });
-        req.end();
-    });
+    /* v2 route is /api/provider and the payload is {data:[…]}, not the v1
+       {providers:{id:{models:{}}}} this used to walk. Rewritten to the v2 shape;
+       callers only read the resulting list of ids. */
+    return ocFetch('GET', '/api/provider', null, timeoutMs).then(r => {
+        const arr = r && r.status === 200 && r.json && Array.isArray(r.json.data) ? r.json.data : null;
+        return arr;
+    }).catch(() => null);
 }
 
 async function opencodeResolveModel() {
@@ -4830,46 +5252,176 @@ async function opencodeResolveModel() {
        produce a model the backend refuses. Reading the gateway's own list is the only
        source that cannot disagree with it. */
     let picked = { id: OPENCODE_MODEL_ID, providerID: OPENCODE_PROVIDER, note: 'configured default' };
-    const cfg = await opencodeGatewayModels(4000).catch(() => null);
-    const providers = (cfg && cfg.providers) || [];
+    const providers = (await opencodeGatewayModels(4000).catch(() => null)) || [];
     const byId = {};
     providers.forEach(p => { byId[p.id] = p; });
+
+    /* v2's /api/provider entries carry no model list, so ask /api/model which providers
+       actually serve something, then keep the same preference order as before. */
+    const all = await ocFetch('GET', '/api/model', null, 5000).then(r => {
+        return (r && r.status === 200 && r.json && Array.isArray(r.json.data)) ? r.json.data : [];
+    }).catch(() => []);
+    const served = {};
+    all.forEach(m => { (served[m.providerID] = served[m.providerID] || []).push(m.modelID || m.id); });
 
     for (const want of OPENCODE_MODEL_PREF) {
         const p = byId[want];
         if (!p) continue;
-        const ids = Object.keys(p.models || {});
+        const ids = served[want] || [];
         if (!ids.length) continue;
         const pref = ids.find(i => i.toLowerCase() === OPENCODE_MODEL_ID.toLowerCase())
-            || ids.find(i => /space-bunny/i.test(i))
             || ids.find(i => /free/i.test(i))
             || ids[0];
         picked = { id: want + '/' + pref, providerID: want, note: 'gateway provider ' + want + ' → ' + pref };
         break;
+    }
+    if (picked.providerID === OPENCODE_PROVIDER && served[OPENCODE_PROVIDER]
+        && !served[OPENCODE_PROVIDER].some(i => i === OPENCODE_MODEL_ID)) {
+        /* The configured default is not actually served any more. Say so in the note
+           rather than silently sending a model the gateway will reject. */
+        picked.note = 'configured default ' + OPENCODE_MODEL_ID + ' is not in the gateway model list';
     }
     opencodeModelCache = { at: Date.now(), id: picked.id, providerID: picked.providerID, note: picked.note };
     return opencodeModelCache;
 }
 
 function openCodeShapeBody(bare, body) {
-    if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-    const b = Object.assign({}, body);
-    /* Pages may pin their own model (chat SARA → opencode/space-bunny-free);
-       only auto-resolve when the client did not send one. opencode takes
-       {id,providerID} at session create but {providerID,modelID} at prompt —
-       normalize whichever shape the client picked to the shape each route wants. */
+    const b = (body && typeof body === 'object' && !Array.isArray(body))
+        ? Object.assign({}, body) : {};
+
+    /* v2 scopes every location-scoped route to a directory. Without it a session is
+       created against C:\Users\User and then cannot be found again by a page asking
+       for the project — which is exactly the symptom that looks like "sessions
+       randomly disappear". Only fill it in when the caller did not send one. */
+    if (!b.location && typeof b.directory === 'string') b.location = { directory: b.directory };
+    delete b.directory;
+    if (!b.location) b.location = { directory: OPENCODE_DIR };
+
+    /* Pages may pin their own model (chat SARA → opencode/minimax-m3.1-flash-free);
+       only auto-resolve when the client did not send one. opencode v2 takes
+       {id,providerID} on the session routes and {providerID,modelID} on prompt —
+       normalize whichever shape the client picked to the shape each route wants.
+       v1's prompt_async carried the prompt as {parts:[{type,text}]}; v2's /prompt
+       takes {text:"…"} and rejects anything else with a 400 "Missing key at
+       [text]" (measured 2026-10-14), so flatten it here and every existing caller
+       keeps working unchanged. */
+    /* Model refs arrive in three spellings: {model:{providerID,id}} (v2 Model.Ref),
+     * {providerID,modelID} (the prompt_async habit) and "provider/id" as a string.
+     * v2 wants {id} and 400s with "Missing key at [id]" otherwise, so collapse all
+     * three here. Without this the model switch is unusable from every page: the route
+     * was allowed but every body it was given was wrong. */
+    if (/^\/(api\/)?session\/ses_[A-Za-z0-9]+\/model$/.test(bare)) {
+        const m = (b.model && typeof b.model === 'object') ? b.model : (typeof b.model === 'string' ? { id: b.model } : b);
+        const raw = String(m.id || m.modelID || '');
+        const parts = raw.split('/');
+        const id = (parts.length > 1 ? parts[parts.length - 1] : raw).trim();
+        const providerID = (m.providerID || (parts.length > 1 ? parts[0] : '') || opencodeModelCache.providerID || OPENCODE_PROVIDER).trim();
+        b.model = { id, providerID };
+    }
     if (b.model && typeof b.model === 'object') {
         const pid = b.model.providerID;
         const mid = String(b.model.modelID || b.model.id || '').split('/').pop();
         if (bare === '/session') b.model = { id: mid, providerID: pid };
         else if (/^\/session\/ses_[A-Za-z0-9]+\/(message|prompt_async)$/.test(bare)) b.model = { providerID: pid, modelID: mid };
+        if (/\/prompt_async$/.test(bare)) {
+            b.text = (b.parts || []).filter(p => p && p.type === 'text').map(p => p.text || '').join('\n');
+            delete b.parts;
+        }
         return b;
     }
     const id = String(opencodeModelCache.id || (OPENCODE_PROVIDER + '/' + OPENCODE_MODEL_ID)).split('/').pop();
     const pid = opencodeModelCache.providerID || OPENCODE_PROVIDER;
     if (bare === '/session') b.model = { id: id, providerID: pid };
     else if (/^\/session\/ses_[A-Za-z0-9]+\/(message|prompt_async)$/.test(bare)) b.model = { providerID: pid, modelID: id };
+    if (/\/prompt_async$/.test(bare)) {
+        b.text = (b.parts || []).filter(p => p && p.type === 'text').map(p => p.text || '').join('\n');
+        delete b.parts;
+    }
     return b;
+}
+
+/* ---- v2 -> v1 response shaping -----------------------------------------------
+   v2 wraps most payloads as {location?, data} and reshaped two objects the pages
+   read directly:
+
+     session   v1 {id,title,directory,model,agent,time:{created,updated}}
+              v2 {data:{id,title,location:{directory},projectID,tokens,outcome,time}}
+              -> copy location.directory up to .directory so every existing page
+                 keeps reading .directory, and keep .time as v2 already has it.
+
+     message   v1 [{info:{role,time},parts:[{type,text}]}]
+              v2 {data:[{id,time,type,agent,model,content:[{type,text}]}]}
+              -> fold into the v1 envelope, so countMessages() and opencode_chat's
+                 transcript renderer do not have to be rewritten in ten places.
+
+   Anything not listed passes through untouched, which is what lets the new tapbar
+   call /api/mcp, /api/skill, /api/plugin … natively and get v2 JSON. */
+function openCodeV1ify(bare, obj) {
+    if (obj == null || typeof obj !== 'object') return obj;
+
+    /* Session -> v1 envelope: {data:{…}} becomes {…} with .directory restored. */
+    if (/^\/session\/ses_[A-Za-z0-9]+$/.test(bare) && obj.data && typeof obj.data === 'object') {
+        return openCodeV1Session(obj.data);
+    }
+    /* Session list -> v1 bare array. POST /session also lands here: its response is
+       {data:{…}}, and pages read `s.id` straight off the created object
+       (opencode.html redirects to /opencode/chat?ses=s.id), so a create that stayed
+       wrapped would produce ?ses=undefined. */
+    if (bare === '/session') {
+        if (Array.isArray(obj.data)) return obj.data.map(openCodeV1Session);
+        if (obj.data && typeof obj.data === 'object') return openCodeV1Session(obj.data);
+        if (!('data' in obj)) return obj;
+        return obj.data;
+    }
+    /* Messages -> v1 {info,parts} records, OLDEST FIRST.
+     *
+     * The order is the whole difference, and it stays invisible until something reads
+     * the transcript. v2 serves /session/{id}/message NEWEST FIRST (measured
+     * 2026-10-18 on v2.0.32: limit=6 came back 14:57:39 idle, 14:57:36 assistant,
+     * 14:57:36 user, ... descending) and v1 served it chronologically, which is what
+     * every page in this portal was written against. Passing the order through leaves
+     * the transcript upside down and, worse, breaks how opencode_chat decides an answer
+     * arrived: it looks for messages AFTER the last user message, and in a reversed list
+     * there never are any, so the page sits on "generating..." forever while the model has
+     * in fact answered -- the worst shape a bug can take, because the answer arrives and
+     * the UI says nothing happened. Sorted rather than reversed: the guarantee being relied
+     * on is the order, not the direction the upstream happened to send this week. */
+    if (/\/message$/.test(bare) && Array.isArray(obj.data)) {
+        return obj.data.map(m => ({
+            info: {
+                id: m.id,
+                role: m.type === 'user' ? 'user' : (m.type === 'assistant' ? 'assistant' : m.type),
+                time: m.time || {},
+                agent: m.agent,
+                model: m.model ? { providerID: m.model.providerID, id: m.model.id } : undefined,
+                cost: m.cost, tokens: m.tokens, error: m.error,
+                finished: m.time && m.time.completed ? m.time.completed : undefined,
+                completed: m.time && m.time.completed ? m.time.completed : undefined
+            },
+            parts: openCodeV1Parts(m)
+        })).sort((a, b) => {
+            const ta = Number(a.info && a.info.time && a.info.time.created) || 0;
+            const tb = Number(b.info && b.info.time && b.info.time.created) || 0;
+            return ta - tb;
+        });
+    }
+    return obj;
+}
+function openCodeV1Session(s) {
+    if (!s || typeof s !== 'object') return s;
+    const o = Object.assign({}, s);
+    const dir = (s.location && s.location.directory) || s.directory || '';
+    if (dir) { o.directory = dir; delete o.location; }
+    return o;
+}
+function openCodeV1Parts(m) {
+    const parts = [];
+    if (m.text != null) parts.push({ type: 'text', text: m.text });
+    (m.content || []).forEach(c => {
+        if (c && c.type === 'text' && c.text != null) parts.push({ type: 'text', text: c.text });
+        else if (c && c.type) parts.push(c);
+    });
+    return parts;
 }
 
 function opencodeProxy(req, res) {
@@ -4880,6 +5432,17 @@ function opencodeProxy(req, res) {
     delete headers['content-length'];
     delete headers['content-encoding'];
     delete headers['connection'];
+    /* The buffered branch below re-encodes the body as UTF-8 JSON, so the upstream
+       must not compress it: forwarding the browser's accept-encoding made opencode
+       answer gzip, which then got concatenated as text and re-measured, producing a
+       Content-Length that did not match the bytes and a body of mojibake. Ask for
+       identity and do the framing ourselves. */
+    delete headers['accept-encoding'];
+    /* v2 auth. Without this every /api/ route answers 401 and the old root paths
+       answer 200 with the SPA shell, so the page looks alive and returns nothing. */
+    const cred = openCodeServiceCreds();
+    if (cred.auth) headers['authorization'] = cred.auth;
+    if (!headers['accept']) headers['accept'] = 'application/json';
     /* The event stream must not be buffered anywhere between opencode and the
        browser. Node's default is fine for a pipe, but an SSE response carries
        `Cache-Control: no-cache` and no Content-Length, and Express will happily hold
@@ -4892,7 +5455,7 @@ function opencodeProxy(req, res) {
     const up = http.request({
         host: OPENCODE_UPSTREAM.host,
         port: OPENCODE_UPSTREAM.port,
-        path: tgt.path,
+        path: tgt.path.replace(tgt.bare, tgt.v2),
         method: req.method,
         headers
     }, (upRes) => {
@@ -4900,6 +5463,8 @@ function opencodeProxy(req, res) {
         delete rh['transfer-encoding'];
         delete rh['connection'];
         delete rh['keep-alive'];
+        /* Same for the response: nothing downstream decodes it for us now. */
+        delete rh['content-encoding'];
         if (tgt.bare === '/event') {
             /* No content-length means "stream", so say so explicitly and turn off
                every layer that might buffer on top of that.
@@ -4920,8 +5485,46 @@ function opencodeProxy(req, res) {
             res.on('close', () => up.destroy());
             return;
         }
-        res.writeHead(upRes.statusCode || 502, rh);
-        upRes.pipe(res);
+        /* Non-stream: buffer first so the payload can be put back into the v1 shape
+           the pages were written against. These are session lists and message
+           histories — kilobytes, not megabytes — and the cost of piping them raw is
+           that every one of the ten callers keeps its own copy of this shim. */
+        const chunks = [];
+        upRes.on('data', (c) => chunks.push(c));
+        upRes.on('end', () => {
+            const raw = Buffer.concat(chunks).toString('utf8');
+            const ct = String(rh['content-type'] || '');
+
+            /* A 200 that is actually the SPA shell means the path is not an API
+               route on the running version — the failure mode that made every
+               opencode page look fine and render nothing. Turn it into an error the
+               page can print instead of handing it <!doctype html> as "data". */
+            if (/text\/html/i.test(ct) && raw.slice(0, 200).indexOf('<!doctype') >= 0) {
+                ledger('OPENCODE', 'HTML_FALLBACK', req.method + ' ' + tgt.v2 + ' returned the SPA shell');
+                delete rh['content-length'];
+                res.writeHead(502, rh);
+                res.end(JSON.stringify({
+                    error: 'opencode answered with the web UI, not the API',
+                    detail: 'gateway ' + OPENCODE_UPSTREAM.host + ':' + OPENCODE_UPSTREAM.port
+                        + ' does not expose ' + tgt.v2 + ' — the route moved between versions',
+                    path: tgt.v2
+                }));
+                return;
+            }
+
+            if (!/application\/json/i.test(ct) || !raw) {
+                delete rh['content-length'];
+                res.writeHead(upRes.statusCode || 502, rh);
+                res.end(raw);
+                return;
+            }
+            let obj = null;
+            try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+            const out = (obj === null) ? raw : JSON.stringify(openCodeV1ify(tgt.bare, obj));
+            rh['content-length'] = Buffer.byteLength(out);
+            res.writeHead(upRes.statusCode || 502, rh);
+            res.end(out);
+        });
     });
     up.on('error', (e) => {
         /* The stream branch tears the upstream socket down when the browser goes
@@ -5061,43 +5664,28 @@ app.post('/api/botjoy/upload', fileAuth, (req, res) => {
     }
 });
 
-/* Model ids only — never the providers object itself, which carries provider API keys.
- * The gateway's /config/providers is blocked at the proxy for exactly that reason, so
- * the modal asks here instead and gets ["opencode/nemotron-3-ultra-free", ...]. */
+/* Model ids only — never provider objects (those carry API keys). v1's
+ * /config/providers died with the v2 upgrade: it now answers the SPA's index.html,
+ * JSON.parse returns null, and the modal showed "bad gateway response" forever.
+ * The v2 catalogue that actually answers is /api/model: {data:[{providerID, modelID}]}
+ * (measured 2026-10-21: 43 entries, 41 KB, Basic auth from service.json). */
 let botjoyModelCache = { at: 0, ids: [] };
 app.get('/api/botjoy/models', fileAuth, (req, res) => {
     res.set('Cache-Control', 'no-store');
-    try {
+    (async () => {
         if (Date.now() - botjoyModelCache.at < 300000 && botjoyModelCache.ids.length) {
             return res.json({ ok: true, models: botjoyModelCache.ids, cached: true });
         }
-        const up = http.request({
-            host: OPENCODE_UPSTREAM.host, port: OPENCODE_UPSTREAM.port,
-            path: '/config/providers', method: 'GET', timeout: 8000, agent: false
-        }, (upRes) => {
-            const cs = [];
-            upRes.on('data', d => cs.push(d));
-            upRes.on('end', () => {
-                try {
-                    const j = JSON.parse(Buffer.concat(cs).toString('utf8'));
-                    const ids = [];
-                    for (const p of (j.providers || [])) {
-                        for (const k of Object.keys((p && p.models) || {})) ids.push(String(p.id) + '/' + k);
-                    }
-                    if (!ids.length) return res.json({ ok: false, error: 'no models listed' });
-                    botjoyModelCache = { at: Date.now(), ids };
-                    res.json({ ok: true, models: ids, cached: false });
-                } catch (e) {
-                    res.json({ ok: false, error: 'bad gateway response' });
-                }
-            });
-        });
-        up.on('error', (e) => res.json({ ok: false, error: e.message }));
-        up.on('timeout', () => { up.destroy(); res.json({ ok: false, error: 'gateway timeout' }); });
-        up.end();
-    } catch (e) {
-        res.json({ ok: false, error: e.message });
-    }
+        const r = await ocFetch('GET', '/api/model', null, 10000);
+        if (r.status !== 200 || !r.json) {
+            return res.json({ ok: false, error: 'opencode service HTTP ' + r.status + (r.error ? ' (' + r.error + ')' : '') });
+        }
+        const list = Array.isArray(r.json.data) ? r.json.data : [];
+        const ids = list.map((m) => m.providerID + '/' + m.modelID).filter(Boolean);
+        if (!ids.length) return res.json({ ok: false, error: 'no models listed' });
+        botjoyModelCache = { at: Date.now(), ids };
+        res.json({ ok: true, models: ids, cached: false });
+    })().catch((e) => res.json({ ok: false, error: e.message }));
 });
 app.post('/api/botjoy/history', fileAuth, (req, res) => {
     try {
@@ -5214,7 +5802,7 @@ registerWhatIsThis({
        %ProgramData%\whatisthis\wt_index — the *installed service's* location. Without
        this, running the dev portal quietly built a second index under C:\ProgramData
        and its memory landed in C:\ProgramData\memory, where nothing looks for it. */
-    dataDir: path.join(PROJECT_ROOT, 'infinity_memory', 'wt_index')
+    dataDir: path.join(INFINITY_MEMORY_ROOT, 'wt_index')
 });
 
 const DAGFILE_FOLDERS = { dags: 'dags', retired: 'dags_retired', plugins: 'plugins' };
@@ -5492,21 +6080,43 @@ function afGet(pathname, ms) {
     return new Promise((resolve) => {
         let done = false;
         const finish = (v) => { if (!done) { done = true; resolve(v); } };
-        const up = http.request({
-            host: AF_UPSTREAM.host, port: AF_UPSTREAM.port, path: pathname,
-            method: 'GET', headers: { accept: 'application/json' }, timeout: ms || 12000
-        }, (r) => {
-            const chunks = [];
-            r.on('data', d => chunks.push(d));
-            r.on('end', () => {
-                let j = null;
-                try { j = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { }
-                finish({ status: r.statusCode || 0, json: j });
+        // Two targets, tried in order per request: localhost first (WSL Airflow),
+        // then the mint box where the real api-server runs (same rationale as
+        // AIRFLOW_UPSTREAMS below). A dead localhost hops to mint instantly.
+        // Mint moved to the Hyper-V default switch (192.168.137.0/24) on
+        // 2026-10-21; the old VMware NAT address (192.168.108.128) answers
+        // nothing now, and a target that never answers is a 12s timeout per
+        // call, not a fast failure.
+        /* 192.168.108.128 (mint fallback) removed 2026-10-24: same dead-address
+           problem as AIRFLOW_UPSTREAMS below -- no route from Windows to the
+           Mint VM's subnet, every call ate the full 12s timeout before giving
+           up. The WSL relay (AF_UPSTREAM) is measured healthy; a second dead
+           target only ever turned a fast local answer into a 12s stall whenever
+           the local one hiccuped. */
+        const targets = [AF_UPSTREAM];
+        const one = (idx) => {
+            const t = targets[Math.min(idx, targets.length - 1)];
+            const up = http.request({
+                host: t.host, port: t.port, path: pathname,
+                method: 'GET', headers: { accept: 'application/json' }, timeout: ms || 12000
+            }, (r) => {
+                const chunks = [];
+                r.on('data', d => chunks.push(d));
+                r.on('end', () => {
+                    let j = null;
+                    try { j = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (e) { }
+                    finish({ status: r.statusCode || 0, json: j });
+                });
             });
-        });
-        up.on('error', e => finish({ status: 0, error: e.message }));
-        up.on('timeout', () => { up.destroy(); finish({ status: 0, error: 'timeout' }); });
-        up.end();
+            up.on('error', e => {
+                const nxt = idx + 1 < targets.length ? idx + 1 : idx;
+                if (nxt !== idx) { one(nxt); return; }
+                finish({ status: 0, error: e.message });
+            });
+            up.on('timeout', () => { up.destroy(); finish({ status: 0, error: 'timeout' }); });
+            up.end();
+        };
+        one(0);
     });
 }
 
@@ -5679,6 +6289,7 @@ app.get('/api/airflow/plugins/template', fileAuth, (req, res) => {
 });
 
 app.get('/hub', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'index.html')));
+app.get('/profile', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'profile.html')));
 app.get('/hub-old', fileAuth, (req, res) => res.redirect(302, '/hub'));
 /* One canonical Joy entry point with memorable aliases. These redirect rather than
    serving separate pages: Bot-Joy is the same global modal on every page, so aliases
@@ -5829,7 +6440,7 @@ app.post('/api/vpn/refresh-login', fileAuth, (req, res) => {
 });
 
 // ================= FULL BOT CHAT (/bot) + dark chat SQLite =================
-const BOT_CHAT_HISTORY = path.join(PROJECT_ROOT, 'infinity_memory', 'bot_chat_history.json');
+const BOT_CHAT_HISTORY = path.join(INFINITY_MEMORY_ROOT, 'bot_chat_history.json');
 const BOT_CHAT_BOT = 'sara';
 const BOT_CHAT_CAP = 500;
 
@@ -6265,10 +6876,15 @@ const BOT_PAGES = {
     estore: '/estore', storage: '/estore', e: '/estore', drivee: '/estore',
     timestamp: '/timestamp', tstamp: '/timestamp', ts: '/timestamp',
     'daily-timestamp': '/timestamp',
-    time: '/time', clock: '/time', เวลา: '/time',
+    time: '/time', clock: '/time',
     create: '/create-token', token: '/create-token',
     idchat: '/idchat', idChat: '/idchat', 'id-chat': '/idchat', chatid: '/idchat'
 };
+/* Non-ASCII aliases are data, not identifiers: a Thai-script key inside the
+   literal reads as a mixed-script identifier and breaks grep/diff. It lives
+   here as a quoted key in a merge instead - bare BOT_PAGES['เวลา'] still
+   resolves to /time (behaviour measured before/after, 2026-10-15). */
+Object.assign(BOT_PAGES, { 'เวลา': '/time' });
 
 function botSmartReply(text) {
     const lower = text.toLowerCase().trim();
@@ -6280,7 +6896,11 @@ function botSmartReply(text) {
     if (/^(thank|thanks|ขอบคุณ|ขอบคุณค่ะ|ขอบคุณครับ|ดีมาก|เยี่ยม)\b/.test(bare)) {
         return { reply: 'anytime 💖', meta: 'chat', cmd: 'free' };
     }
-    if (/^(who|who am i|who are you|คุณ是谁|你是誰|你是ใคร|คุณคือใคร|sara คือใคร|whoisthis|thisiswho)\b/.test(bare) || bare === 'who' || bare === 'whoami') {
+    /* Identity. JS \b counts only [A-Za-z0-9_], so a word-boundary can never
+       match after Thai or CJK - the non-ASCII phrases were dead inside a
+       \b-terminated regex. English keeps \b; the phrases are matched at the
+       start without it. Nothing removed, only widened. */
+    if (/^(who|who am i|who are you|whoisthis|thisiswho)\b|^(?:คุณ是谁|你是誰|你是ใคร|คุณคือใคร|sara คือใคร)/.test(bare) || bare === 'who' || bare === 'whoami') {
         return { reply: 'WhoisThis · token-free AI on Sara-Infinity\nengine: free AI (MiMo → Pollinations) + skills memory · no billing\nopen /whoisthis', meta: 'identity', cmd: 'who' };
     }
     if (/(กี่โมง|เวลาตอนนี้|เวลาเท่า|what time|time now|now time)/.test(bare)) {
@@ -6387,6 +7007,22 @@ async function botHandleCommand(raw) {
     const head = parts[0].toLowerCase();
     const rest = parts.slice(1);
     const t = text; /* alias used by tododata / review matchers */
+
+    /* longcat <คำถาม> — Joy's second opinion. The model is a free one that
+       answers from a script, so this is a real call, not a canned reply. */
+    if (head === 'longcat' || head === 'ลองแมว' || head === 'แมว') {
+        const q = rest.join(' ').trim();
+        if (!q) return { reply: 'longcat: ถามอะไรสักอย่าง เช่น `longcat ช่วยดู error นี้`', meta: '', cmd: 'longcat' };
+        const r = await longcatAsk(q);
+        ledger('LONGCAT_CMD', r.ok ? 'SUCCESS' : 'ERROR', r.ok ? 'len=' + r.reply.length : r.error);
+        return {
+            reply: r.ok ? r.reply : ('longcat ตอบไม่ได้: ' + (r.error || 'unknown')),
+            meta: 'longcat · ' + LONGCAT_MODEL,
+            cmd: 'longcat',
+            source: 'longcat',
+            engine: 'Longcat'
+        };
+    }
 
     /* memory review / backup E:\ — before recall <k> / free-form */
     try {
@@ -6758,6 +7394,24 @@ app.post('/bot/api/chat', fileAuth, async (req, res) => {
         });
     } catch (e) {
         ledger('BOT_CHAT', 'ERROR', e.message);
+        res.status(400).json({ error: e.message });
+    }
+});
+
+/* Longcat, called directly by a page or by anything on the LAN that holds
+   the file token. Same auth as /bot/api/chat on purpose. */
+app.post('/bot/api/longcat', fileAuth, async (req, res) => {
+    try {
+        const question = String((req.body && req.body.message) || (req.body && req.body.question) || '').slice(0, 4000);
+        if (!question.trim()) return res.status(400).json({ error: 'message required' });
+        const started = Date.now();
+        const out = await longcatAsk(question);
+        ledger('LONGCAT_API', out.ok ? 'SUCCESS' : 'ERROR', (Date.now() - started) + 'ms');
+        res.json({ ok: !!out.ok, reply: out.reply || '', error: out.error || null,
+                   model: LONGCAT_MODEL, ms: Date.now() - started,
+                   engine: 'Longcat', dual_time: dualNow() });
+    } catch (e) {
+        ledger('LONGCAT_API', 'ERROR', e.message);
         res.status(400).json({ error: e.message });
     }
 });
@@ -7171,7 +7825,7 @@ function mailSend(from, to, subject, body, attachments) {
    inbound  { enabled, host('0.0.0.0'), port(25), banner, max_bytes }
    note   : ISP blocks 25/587 out, 465 (SMTPS) is open -> outbound uses implicit TLS
    ---------------------------------------------------------------------------------------------- */
-const MAIL_GW_FILE = path.join(PROJECT_ROOT, 'infinity_memory', 'mail_gateway.json');
+const MAIL_GW_FILE = path.join(INFINITY_MEMORY_ROOT, 'mail_gateway.json');
 const MAIL_GW_DEFAULTS = {
     outbound: { enabled: false, host: 'smtp.gmail.com', port: 465, secure: true, user: '', pass: '', from: '', from_name: 'SARA Portal', timeout_ms: 25000, insecure_tls: false },
     inbound: { enabled: true, host: '0.0.0.0', port: 25, banner: 'sara-portal', max_bytes: 10485760 }
@@ -8671,7 +9325,11 @@ app.post('/files/rebuild', fileAuth, (req, res) => {
     try {
         const files = refreshDataIndex();
         const events = refreshChocoEvents();
-        res.json({ ok: true, files, events });
+        /* External roots (E:/WSL/mint) are merged a moment later, never inside
+           the request: the WSL walk and the mint pull are network-bound and a
+           caller waiting on them would be waiting on the whole rebuild. */
+        scheduleExternalIndex();
+        res.json({ ok: true, files, events, external: 'scheduled' });
     } catch (e) {
         res.status(400).json({ error: e.message });
     }
@@ -8684,7 +9342,7 @@ const TOOLS_PORT_CHECKS = [
     { port: 4040, service: 'ngrok inspector' },
     { port: 8022, service: 'mode_chat' },
     { port: 5000, service: 'api' },
-    { port: 8000, service: 'learner' }
+    { port: 8000, service: 'control panel' }
 ];
 const TOOLS_LOG_MAP = {
     gs: path.join(PROJECT_ROOT, 'data', 'gs_pipeline.log'),
@@ -8786,7 +9444,7 @@ function toolsHealth() {
     const memFreePct = Math.round((memFree / memTotal) * 100);
     let ngrokUrlOnDisk = '';
     try {
-        const raw = fs.readFileSync(path.join(PROJECT_ROOT, 'infinity_memory', 'ngrok_url.json'), 'utf8').replace(/^﻿/, '');
+        const raw = fs.readFileSync(path.join(INFINITY_MEMORY_ROOT, 'ngrok_url.json'), 'utf8').replace(/^﻿/, '');
         const j = JSON.parse(raw);
         ngrokUrlOnDisk = String(j.url || j.ngrok_url || j.public_url || '');
     } catch (e) { /* optional */ }
@@ -8964,7 +9622,7 @@ function systemInventory() {
 }
 
 function systemActivity(limit) {
-    const p = path.join(PROJECT_ROOT, 'infinity_memory', 'choco_bridge_ledger.json');
+    const p = path.join(INFINITY_MEMORY_ROOT, 'choco_bridge_ledger.json');
     const out = [];
     try {
         if (!fs.existsSync(p)) return out;
@@ -9153,7 +9811,7 @@ app.post('/api/bugs/auto-fix', fileAuth, (req, res) => {
 });
 
 // ---- AI HTML / local error check (home live board) + fix history on E: ----
-const HTML_CHECK_REPORT = path.join(PROJECT_ROOT, 'infinity_memory', 'html_check_report.json');
+const HTML_CHECK_REPORT = path.join(INFINITY_MEMORY_ROOT, 'html_check_report.json');
 const HTML_CHECK_SCRIPT = path.join(PROJECT_ROOT, 'data', 'ai_html_scan.js');
 const HTML_CHECK_E_DB = 'E:\\whoisthis_db\\ai_html_check.db';
 let htmlCheckRunning = false;
@@ -9249,8 +9907,76 @@ function spawnHtmlCheck(trigger) {
     return { started: true };
 }
 
+// ---- Longcat bot: a second-opinion model the portal can call, and Joy can ask
+// ---- Added 2026-10-14. Measured before wiring: `opencode run -m
+// ---- opencode/longcat-2.5-preview-free` answers from a script (5.3 s, returns
+// ---- a fenced python block), while thisgood/space-bunny-free refuses with
+// ---- "OpenCode's free tier can only be used from within OpenCode". So the
+// ---- model is fixed here rather than left to the picker, and the reason is
+// ---- written down where the next person will look.
+// ---- The CLI path is resolved the same way the page auto-fix resolves it,
+// ---- because a bare "opencode" is invisible to CreateProcess on Windows:
+// ---- it only appends .exe, and the npm shim is opencode.cmd.
+const LONGCAT_MODEL = process.env.LONGCAT_MODEL || 'opencode/longcat-2.5-preview-free';
+const LONGCAT_TIMEOUT_MS = 120000;
+const LONGCAT_OC = (() => {
+    const p = path.join(process.env.APPDATA || '', 'npm', 'opencode.cmd');
+    try { return fs.existsSync(p) ? p : 'opencode'; } catch (e) { return 'opencode'; }
+})();
+
+/* Ask Longcat one question. Never throws: a failure comes back as ok:false with
+   the reason, because a bot that throws takes the chat route down with it. */
+function longcatAsk(question) {
+    const q = String(question || '').trim();
+    if (!q) return Promise.resolve({ ok: false, error: 'question required' });
+    const cmd = '"' + LONGCAT_OC + '" run -m ' + LONGCAT_MODEL + ' "' +
+        q.replace(/"/g, '') + '"';
+    return new Promise((resolve) => {
+        let out = '';
+        let err = '';
+        let done = false;
+        // stdin must be closed. Measured 2026-10-14: with stdin inherited from
+        // the node process the CLI never answers and the route times out at
+        // 120 s; with stdin closed the same call answers in ~8 s. The child does
+        // not read stdin, it waits for it to close.
+        const child = spawn(cmd, { shell: true, cwd: PROJECT_ROOT, windowsHide: true,
+                                env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
+        const timer = setTimeout(() => {
+            if (done) return;
+            done = true;
+            try { if (child.pid) spawn('taskkill /PID ' + child.pid + ' /T /F', { shell: true, windowsHide: true, stdio: 'ignore' }); } catch (e) {}
+            try { child.kill(); } catch (e) {}
+            resolve({ ok: false, error: 'timeout ' + Math.round(LONGCAT_TIMEOUT_MS / 1000) + 's', model: LONGCAT_MODEL });
+        }, LONGCAT_TIMEOUT_MS);
+        child.stdout.on('data', (d) => { if (out.length < 200000) out += d; });
+        child.stderr.on('data', (d) => { if (err.length < 20000) err += d; });
+        child.on('error', (e) => {
+            if (done) return;
+            done = true; clearTimeout(timer);
+            resolve({ ok: false, error: e.message, model: LONGCAT_MODEL });
+        });
+        child.on('close', (code) => {
+            if (done) return;
+            done = true; clearTimeout(timer);
+            // opencode run prints a "> build . model" header first; drop it
+            const lines = out.split(/\r?\n/);
+            if (lines.length && /^\s*>/.test(lines[0])) lines.shift();
+            const reply = lines.join('\n').trim();
+            ledger('LONGCAT', code === 0 ? 'SUCCESS' : 'ERROR', 'code=' + code + ' len=' + reply.length);
+            if (!reply) {
+                resolve({ ok: false, error: err.trim().split(/\r?\n/).slice(-1)[0] || 'empty reply (code ' + code + ')', model: LONGCAT_MODEL });
+                return;
+            }
+            resolve({ ok: true, reply, code, model: LONGCAT_MODEL });
+        });
+    });
+}
+
 // ---- AI auto-fix: after each scan, spawn opencode (mimo free) to fix pages/*, then re-scan ----
-const AI_FIX_MODEL = 'opencode/mimo-v2.6-flash-free';
+/* 2026-10-21: mimo is out of free quota -- still in the catalogue, but every call
+   answers "Free usage limit reached", which is the same failure as a model that is
+   not listed at all. minimax-m3.1-flash-free answers and costs nothing. */
+const AI_FIX_MODEL = 'opencode/minimax-m3.1-flash-free';
 const AI_FIX_PROMPT = path.join(PROJECT_ROOT, 'data', 'tmp', 'aifix_prompt.txt');
 const AI_FIX_OC = (() => {
     const p = path.join(process.env.APPDATA || '', 'npm', 'opencode.cmd');
@@ -9331,7 +10057,9 @@ function spawnAiFix(trigger, metric, rep, hist) {
     };
     const msg = 'Do exactly what the attached file data/tmp/aifix_prompt.txt instructs. If you cannot see an attachment, read that file from the project root first. It lists the HTML issues to fix.';
     const fixTitle = 'AI HTML fix ' + new Date().toISOString().slice(0, 16).replace('T', ' ');
-    const cmd = '"' + AI_FIX_OC + '" run -m ' + AI_FIX_MODEL + ' --auto --title "' + fixTitle + '" --dir "' + PROJECT_ROOT + '" "' + msg + '" -f "' + AI_FIX_PROMPT + '"';
+    /* v2.0.32 dropped --dir (measured: CliError/ShowHelp on every AI_FIX start).
+       cwd below is the working directory; the flag is gone, the behavior is not. */
+    const cmd = '"' + AI_FIX_OC + '" run -m ' + AI_FIX_MODEL + ' --auto --title "' + fixTitle + '" "' + msg + '" -f "' + AI_FIX_PROMPT + '"';
     ledger('AI_FIX', 'START', (trigger || 'auto') + ' · issues=' + lines.length + ' · metric=' + metric);
     const child = spawn(cmd, { shell: true, cwd: PROJECT_ROOT, windowsHide: true, env: process.env });
     let out = '';
@@ -9628,9 +10356,9 @@ app.get('/api-db', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 
 app.get('/api/system/overview', fileAuth, (req, res) => {
     try {
         const who = readJsonSafe('whoiswho.json', true);
-        const learn = readJsonSafe(path.join('infinity_memory', 'sara_learning.json'));
+        const learn = readJsonSafe(path.join(INFINITY_MEMORY_ROOT, 'sara_learning.json'));
         const gs = readJsonSafe(path.join('data', 'gs_pipeline_state.json'));
-        const ngrok = readJsonSafe(path.join('infinity_memory', 'ngrok_endpoints.json'));
+        const ngrok = readJsonSafe(path.join(INFINITY_MEMORY_ROOT, 'ngrok_endpoints.json'));
         res.json({
             ok: true,
             dual_time: dualNow(),
@@ -9923,7 +10651,7 @@ app.get('/api/dev/pyc', fileAuth, (req, res) => {
 });
 
 // ================= OUR CHAT (persistent user↔sara) =================
-const OUR_CHAT_FILE = path.join(PROJECT_ROOT, 'infinity_memory', 'our_chat.jsonl');
+const OUR_CHAT_FILE = path.join(INFINITY_MEMORY_ROOT, 'our_chat.jsonl');
 const OUR_CHAT_CAP = 2000;
 
 function ourChatRead() {
@@ -9967,7 +10695,7 @@ app.get('/api/our-chat', fileAuth, (req, res) => {
         res.json({
             ok: true,
             count: messages.length,
-            file: 'infinity_memory/our_chat.jsonl',
+            file: path.join(INFINITY_MEMORY_ROOT, 'our_chat.jsonl'),
             messages,
             shell: PS_EXE,
             shell_version: PS_EXE.includes('pwsh') ? 'PowerShell 7+' : 'Windows PowerShell 5.1'
@@ -9988,7 +10716,7 @@ app.post('/api/our-chat', fileAuth, (req, res) => {
 });
 
 // ================= ID CHAT (search peer IDs · DM · image/voice) =================
-const IDCHAT_USERS_FILE = path.join(PROJECT_ROOT, 'infinity_memory', 'idchat_users.json');
+const IDCHAT_USERS_FILE = path.join(INFINITY_MEMORY_ROOT, 'idchat_users.json');
 function idchatUsersLoad() {
     try {
         const list = JSON.parse(fs.readFileSync(IDCHAT_USERS_FILE, 'utf8'));
@@ -10492,8 +11220,8 @@ function commandPresetResult(id) {
         case 'skills':
             return { ok: true, count: systemSkills().length, skills: systemSkills().slice(0, 40) };
         case 'ngrok': {
-            const j = readJsonSafe(path.join('infinity_memory', 'ngrok_endpoints.json')) || {};
-            const u = readJsonSafe(path.join('infinity_memory', 'ngrok_url.json')) || {};
+            const j = readJsonSafe(path.join(INFINITY_MEMORY_ROOT, 'ngrok_endpoints.json')) || {};
+            const u = readJsonSafe(path.join(INFINITY_MEMORY_ROOT, 'ngrok_url.json')) || {};
             return { ok: true, web: j.web || u.url || u.ngrok_url || '', ts: j.ts || null };
         }
         case 'who': {
@@ -10595,7 +11323,7 @@ app.post('/api/commands/run', fileAuth, (req, res) => {
 });
 
 // ================= TODOS (sidebar, persistent) =================
-const TODOS_FILE = path.join(PROJECT_ROOT, 'infinity_memory', 'todos.json');
+const TODOS_FILE = path.join(INFINITY_MEMORY_ROOT, 'todos.json');
 
 function todosRead() {
     try {
@@ -10736,7 +11464,7 @@ app.delete('/api/todos', fileAuth, (req, res) => {
 });
 
 // ================= TODODATA (daily +1% · PC check · ±% · ~2 months) =================
-const TODODATA_FILE = path.join(PROJECT_ROOT, 'infinity_memory', 'tododata.json');
+const TODODATA_FILE = path.join(INFINITY_MEMORY_ROOT, 'tododata.json');
 const TODODATA_E_FILE = 'E:\\whoisthis_db\\tododata.json';
 const TODODATA_DAILY_PCT = 1;
 const TODODATA_PLAN_DAYS = 60; /* ~2 เดือน */
@@ -12044,7 +12772,7 @@ app.post('/api/estore/data', fileAuth, (req, res) => {
 });
 
 // ================= DAILY TIMESTAMP (anchor 23:30 UTC+7 · every 24h) =================
-const TS_FILE = path.join(PROJECT_ROOT, 'infinity_memory', 'daily_timestamp.json');
+const TS_FILE = path.join(INFINITY_MEMORY_ROOT, 'daily_timestamp.json');
 const TS_E_FILE = 'E:\\whoisthis_db\\daily_timestamp.json';
 const TS_ANCHOR_H = 23;
 const TS_ANCHOR_MIN = 30;
@@ -12383,8 +13111,84 @@ function runGsPipeline(mode, force, target) {
 }
 
 app.get('/gs', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'gs.html')));
-app.get('/stack', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'stack.html')));
-app.get('/gsms', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'stack.html')));
+/* ---- /stack SSR: render the real file values (the projects table) on the
+   server instead of leaving the page blank until a client fetch returns.
+   It still goes through res.sendFile below so the sendFile monkey-patch
+   (favicon/helpbot/sara-kit/theme/botjoy) applies unchanged; res.send is
+   wrapped per-request only to splice the rendered table into the HTML. If
+   anything here throws, the raw page ships and the client fetch (loadProjects)
+   still fills it -- so a bug degrades to today's behaviour, never a blank page. */
+function buildStackProjects() {
+    const SKIP = /^(node_modules|__pycache__|\.git|deploy_out)$/i;
+    return fs.readdirSync(PROJECT_ROOT, { withFileTypes: true })
+        .filter(d => d.isDirectory() && !SKIP.test(d.name))
+        .map(d => {
+            const abs = path.join(PROJECT_ROOT, d.name);
+            const files = stackWalk(abs, 3000);
+            const has = (re) => files.some(f => re.test(f));
+            const tags = [];
+            if (files.some(f => /\.py$/i.test(f))) tags.push('python');
+            if (files.some(f => /\.ps1$/i.test(f))) tags.push('ps1');
+            if (files.some(f => /\.html?$/i.test(f))) tags.push('web');
+            if (has(/^package\.json$/i)) tags.push('node');
+            if (has(/^dags\//i) || has(/^airflow/i)) tags.push('airflow');
+            if (has(/README/i)) tags.push('docs');
+            const key = files.filter(f =>
+                /(^|\/)(README[^\/]*|package\.json|pyproject\.toml|requirements[^\/]*\.txt|Dockerfile|docker-compose[^\/]*\.ya?ml)$/i.test(f) ||
+                /\.ps1$/i.test(f)
+            ).slice(0, 4);
+            return {
+                name: d.name,
+                hidden: d.name[0] === '.',
+                files: files.length,
+                capped: files.length >= 3000,
+                tags,
+                key,
+                page: STACK_PAGE_OF[d.name] || null
+            };
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
+}
+function escHtml(s) { return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function renderProjectCards(list) {
+    return list.map(p => {
+        const tags = (p.tags || []).map(t => '<span class="pill g">' + escHtml(t) + '</span>').join(' ');
+        const keys = (p.key || []).slice(0, 3).map(k => '<code>' + escHtml(k) + '</code>').join(' ');
+        const link = p.page ? '<a class="btn green" href="' + escHtml(p.page) + '">open ' + escHtml(p.page) + '</a>' : '';
+        return '<div class="res" style="margin:0">' +
+          '<b style="font-size:13.5px">' + escHtml(p.name) + (p.hidden ? ' <span class="pill">hidden</span>' : '') + '</b>' +
+          '<div class="sn">' + escHtml(p.files) + ' files' + (p.capped ? '+ (capped)' : '') + ' · ' + tags + '</div>' +
+          (keys ? '<div class="sn">' + keys + '</div>' : '') +
+          '<div class="row" style="margin-top:7px">' + link +
+            '<a class="btn" href="/files">search</a>' +
+            '<a class="btn" href="/ftp">browse</a>' +
+          '</div></div>';
+    }).join('');
+}
+function serveStackSsr(req, res) {
+    let data = null;
+    try {
+        const projects = buildStackProjects();
+        data = { root: path.basename(PROJECT_ROOT), count: projects.length, projects, meta: projects.length + ' folders · ' + path.basename(PROJECT_ROOT), cards: renderProjectCards(projects) };
+    } catch (e) { data = null; /* fall through: raw page + client fetch */ }
+    const origSend = res.send.bind(res);
+    res.send = function (body) {
+        try {
+            if (data && typeof body === 'string' && body.indexOf('id="projList"') !== -1) {
+                body = body.replace('<span class="right" id="projMeta">…</span>',
+                    '<span class="right" id="projMeta">' + escHtml(data.meta) + '</span>');
+                body = body.replace('<div id="projList" class="grid" style="margin-top:12px"></div>',
+                    '<div id="projList" class="grid" style="margin-top:12px">' + data.cards + '</div>');
+                body = body.replace('<script src="/ide-icons.js"></script>',
+                    '<script>window.__STACK_SSR__ = ' + JSON.stringify({ root: data.root, count: data.count, projects: data.projects }).replace(/<\//g, '<\\/') + ';</script>\n<script src="/ide-icons.js"></script>');
+            }
+        } catch (e) { /* pass original body through */ }
+        return origSend(body);
+    };
+    res.sendFile(path.join(PAGES_FOLDER, 'stack.html'));
+}
+app.get('/stack', fileAuth, serveStackSsr);
+app.get('/gsms', fileAuth, serveStackSsr);
 app.get('/console', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'console.html')));
 app.get('/ops', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'ops.html')));
 
@@ -12417,42 +13221,14 @@ function stackWalk(root, cap) {
 }
 app.get('/stack/projects', fileAuth, (req, res) => {
     try {
-        const SKIP = /^(node_modules|__pycache__|\.git|deploy_out)$/i;
-        const projects = fs.readdirSync(PROJECT_ROOT, { withFileTypes: true })
-            .filter(d => d.isDirectory() && !SKIP.test(d.name))
-            .map(d => {
-                const abs = path.join(PROJECT_ROOT, d.name);
-                const files = stackWalk(abs, 3000);
-                const ext = (f) => (f.match(/\.([a-z0-9]+)$/i) || [,''])[1].toLowerCase();
-                const has = (re) => files.some(f => re.test(f));
-                const tags = [];
-                if (files.some(f => /\.py$/i.test(f))) tags.push('python');
-                if (files.some(f => /\.ps1$/i.test(f))) tags.push('ps1');
-                if (files.some(f => /\.html?$/i.test(f))) tags.push('web');
-                if (has(/^package\.json$/i)) tags.push('node');
-                if (has(/^dags\//i) || has(/^airflow/i)) tags.push('airflow');
-                if (has(/README/i)) tags.push('docs');
-                const key = files.filter(f =>
-                    /(^|\/)(README[^\/]*|package\.json|pyproject\.toml|requirements[^\/]*\.txt|Dockerfile|docker-compose[^\/]*\.ya?ml)$/i.test(f) ||
-                    /\.ps1$/i.test(f)
-                ).slice(0, 4);
-                return {
-                    name: d.name,
-                    hidden: d.name[0] === '.',
-                    files: files.length,
-                    capped: files.length >= 3000,
-                    tags,
-                    key,
-                    page: STACK_PAGE_OF[d.name] || null
-                };
-            })
-            .sort((a, b) => a.name.localeCompare(b.name));
+        const projects = buildStackProjects();
         res.json({ ok: true, root: path.basename(PROJECT_ROOT), count: projects.length, projects });
     } catch (e) { res.status(400).json({ error: e.message }); }
 });
 app.get('/ps1', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'ps1.html')));
 app.get('/gs-server', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'gs_server.html')));
 app.get('/ms', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'ms.html')));
+app.get('/stimming', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'unified', 'stimming.html')));
 
 app.get('/gs/status', fileAuth, (req, res) => {
     try {
@@ -12538,7 +13314,7 @@ app.post('/ftp/delete', fileAuth, (req, res) => {
 
 app.get('/ftp/info', fileAuth, (req, res) => {
     const creds = { user: 'sara', pass: '', created: '' };
-    try { Object.assign(creds, JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'infinity_memory', 'ftp_credentials.json'), 'utf8'))); } catch (e) {}
+    try { Object.assign(creds, JSON.parse(fs.readFileSync(path.join(INFINITY_MEMORY_ROOT, 'ftp_credentials.json'), 'utf8'))); } catch (e) {}
     let ngrokWeb = null, ngrokHttp = null;
     try {
         const u = JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT, 'infinity_memory', 'ngrok_url.json'), 'utf8'));
@@ -12703,7 +13479,7 @@ const SETTINGS_GROUPS = [
     { id: 'model', label: 'โมเดลและผู้ให้บริการ', owner_only: false,
       fields: [
           { k: 'default_model', t: 'text', label: 'โมเดลเริ่มต้น',
-            note: 'ชื่อโมเดลที่ gateway เสิร์ฟได้ เช่น opencode/space-bunny-free' },
+            note: 'ชื่อโมเดลที่ gateway เสิร์ฟได้ เช่น opencode/minimax-m3.1-flash-free' },
           { k: 'fallback_model', t: 'text', label: 'โมเดลสำรอง' },
           { k: 'max_tokens', t: 'number', label: 'จำนวน token สูงสุด' },
           { k: 'temperature', t: 'number', label: 'temperature',
@@ -13114,13 +13890,18 @@ app.post('/api/user/token/revoke', (req, res) => {
     const sess = sessionUser(req);
     if (!sess) return res.status(401).json({ ok: false, error: 'login first' });
     const t = String(req.body.token || '');
+    const id = String(req.body.id || '');
     const list = loadTokens();
-    const rec = list.find(r => r.token === t && r.owner === sess.user.email);
+    // The list view carries only a stable id, never the secret, so the UI
+    // revokes by id. A raw token is still accepted for older clients.
+    const rec = t
+        ? list.find(r => r.token === t && r.owner === sess.user.email)
+        : (id ? list.find(r => tokenKeyId(r.token) === id && r.owner === sess.user.email) : null);
     if (!rec) return res.status(404).json({ ok: false, error: 'token not found in your account' });
     rec.active = false;
     saveTokens(list);
-    ledger('WEB_TOKEN_REVOKE', 'SUCCESS', sess.user.email + ' · ' + t.slice(0, 10) + '...');
-    res.json({ ok: true, revoked: t.slice(0, 12) + '...' });
+    ledger('WEB_TOKEN_REVOKE', 'SUCCESS', sess.user.email + ' · ' + tokenKeyId(rec.token) + '...');
+    res.json({ ok: true, revoked: tokenKeyId(rec.token) });
 });
 
 app.post('/api/user/mem', (req, res) => {
@@ -13258,13 +14039,18 @@ app.get('/token/check', (req, res) => {
 
 app.post('/token/revoke', (req, res) => {
     const t = (req.body.token || '').toString();
+    const id = (req.body.id || '').toString();
     const sess = sessionUser(req);
     // Revoking from outside needs a token, and only the owner's own.
     if (!isLanCaller(req) && !req.webToken) {
         return sendTokenDenied(req, res, 'revoking from the internet needs an active web token');
     }
     const list = loadTokens();
-    const rec = list.find(r => r.token === t);
+    // The list view carries only a stable id, never the secret, so the UI
+    // revokes by id. A raw token is still accepted for older clients.
+    const rec = t
+        ? list.find(r => r.token === t)
+        : (id ? list.find(r => tokenKeyId(r.token) === id) : null);
     if (!rec) return res.status(404).json({ error: 'token not found' });
     // session may be absent now that the LAN gate is gone — only enforce ownership when logged in
     if (sess && rec.owner && rec.owner !== sess.user.email) {
@@ -13443,34 +14229,150 @@ function refreshDevops() {
     ];
     let db = null;
     try { db = new DatabaseSync(SQL_DB); db.exec('DELETE FROM devops_services'); }
-    catch (e) { return; }
+    catch (e) { if (db) { try { db.close(); } catch (_) { } } return; }
     let pending = checks.length;
     const ins = db.prepare('INSERT INTO devops_services(name,port,status,checked_at) VALUES(?,?,?,?)');
     const done = () => {
         pending--;
         if (pending <= 0) { try { db.close(); } catch (_) { } }
     };
+    /* Everything below runs inside a socket callback, which is asynchronous and
+       has no catcher above it. A throw here is an uncaughtException: node exits
+       and port 80 disappears, so every page the portal serves goes with it. That
+       is exactly how one transient "database is locked" took the whole box down
+       -- a status row is telemetry, never worth the process. */
+    const mark = (status) => {
+        try { ins.run(c0.name, c0.port, status, new Date().toISOString()); }
+        catch (e) { /* locked, read-only, or out of disk -- record nothing */ }
+        done();
+    };
     checks.forEach(c => {
+        const c0 = c;
         const sock = net.connect({ port: c.port, host: '127.0.0.1' });
         sock.setTimeout(1200, () => sock.destroy());
-        sock.on('connect', () => { sock.end(); ins.run(c.name, c.port, 'UP', new Date().toISOString()); done(); });
-        sock.on('error', () => { ins.run(c.name, c.port, 'DOWN', new Date().toISOString()); done(); });
+        sock.on('connect', () => { sock.end(); mark('UP'); });
+        sock.on('error', () => mark('DOWN'));
     });
 }
 
 const INDEX_SKIP_DIRS = new Set([
     '.git', 'node_modules', '__pycache__', '.venv', 'infinity_memory',
-    'data', 'blobs', '.agents', '.ai_memory', 'extra_storage', 'js-code-sandbox'
+    'data', 'blobs', '.agents', '.ai_memory', 'extra_storage', 'js-code-sandbox',
+    /* WSL's Airflow postgres dir: 1640 rows of database internals, measured
+       2026-10-23 -- none of it is a file anyone searches for. */
+    'pgdata'
 ]);
 
-function walkIndexed(dir, base, acc) {
+/* ---- cross-machine file index ------------------------------------------------
+   One search box has to answer for three machines, so the inventory comes from
+   three kinds of root:
+
+     portal  PROJECT_ROOT, walked synchronously exactly as it always was -- a
+             local disk, and the boot path already pays for it.
+     E:/     sibling copies of the work, walked async with a budget.
+     wsl     \\wsl.localhost\... into the WSL distro. A UNC walk is slow and a
+             synchronous one blocks the event loop for its whole duration, which
+             everything polling port 80 reads as a portal that is down, so it
+             only ever runs async and yields between directories.
+     mint    pulled over HTTP from mint's own /files.json, where mint walks its
+             own disk locally. There is no SMB route to walk from here: smbd
+             does not listen on this box (measured 2026-10-23 -- no 445/139),
+             and \\192.168.108.1\users from Windows is Windows' own VMnet8
+             share looping back, not mint.
+
+   External rows carry a root tag AND a tagged path (`wsl:`, `mint:`), so a hit
+   from the /files page's SQL or from Bot's `search` command never has to guess
+   which machine it came from. */
+const INDEX_EXTERNAL_ROOTS = [
+    /* Same spirit as workIndex's PRIORITY: the person's own work first. */
+    { root: 'E:', tag: '', dir: 'E:\\airflow_migration_project', budget: 2500 },
+    { root: 'E:', tag: '', dir: 'E:\\whatisthis', budget: 1500 },
+    { root: 'E:', tag: '', dir: 'E:\\whoisthis_db', budget: 1500 },
+    { root: 'E:', tag: '', dir: 'E:\\sara_memory', budget: 1200 },
+    { root: 'wsl', tag: 'wsl:', dir: '\\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project', budget: 5000 }
+];
+const INDEX_MAX_DEPTH = 12;
+const INV_INSERT = 'INSERT OR REPLACE INTO file_inventory(path,name,folder,ext,size,mtime_utc_minus_5,mtime_utc_plus_7,root) VALUES(?,?,?,?,?,?,?,?)';
+
+function walkIndexed(dir, base, acc, opts) {
+    /* opts is optional: refreshDataIndex() calls this with no options and must
+       behave as it did before multi-machine support existed -- apart from the
+       two filters below, which are deliberate changes and are applied to every
+       root including this one. */
     if (!fs.existsSync(dir)) return acc;
+    const o = opts || {};
+    const skip = o.skip || INDEX_SKIP_DIRS;
+    const budget = o.budget || Infinity;
+    const maxDepth = o.maxDepth || Infinity;
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (INDEX_SKIP_DIRS.has(entry.name)) continue;
+        if (acc.length >= budget) break;
+        if (skip.has(entry.name) || invSkipName(entry.name)) continue;
         const full = path.join(dir, entry.name);
         const rel = path.join(base, entry.name);
-        if (entry.isDirectory()) walkIndexed(full, rel, acc);
-        else acc.push({ full, rel });
+        if (entry.isDirectory()) {
+            if ((o.depth || 1) < maxDepth) {
+                walkIndexed(full, rel, acc, Object.assign({}, o, { depth: (o.depth || 1) + 1 }));
+            }
+        } else acc.push({ full: full, rel: rel });
+    }
+    return acc;
+}
+
+/* What the index must never carry.
+ *
+   Hidden first: `.secrets.local.json` and `.env` are exactly the names that
+   should not be sitting in a table the /files page and `search` both read, and
+   the hidden dirs are also where the noise lives (WSL's .playwright-mcp, the
+   caches). Then the stores: a file whose *name* says it holds tokens,
+   credentials or passwords, unless it is obviously code about them --
+   `web_tokens.json` and `exec_token.txt` are holdings, `token_manager.py`,
+   `create-token.html` and `verify_no_secrets.ps1` are code and pages that
+   merely mention them. Mint's own exporter already withholds the same set
+   (whatisthis_web.py, _FILES_SECRET); this keeps one machine from advertising
+   what the other declines to. */
+const INDEX_CODE_EXT = ['py', 'ps1', 'js', 'cjs', 'mjs', 'ts', 'sh', 'bash',
+                        'html', 'htm', 'css', 'md', 'xml', 'sql'];
+function invSkipName(name) {
+    if (!name) return true;
+    if (name[0] === '.') return true;
+    if (/^id_(rsa|dsa|ecdsa|ed25519)$/i.test(name)) return true;
+    if (/^(authorized_keys|known_hosts)$/i.test(name)) return true;
+    if (/(token|credential|secret|password|passwd)/i.test(name)) {
+        const ext = ((name.match(/\.([a-z0-9]+)$/i) || [])[1] || '').toLowerCase();
+        if (INDEX_CODE_EXT.indexOf(ext) < 0) return true;
+    }
+    return false;
+}
+
+/* Breadth-first with a yield every few directories: depth-first recursion over
+   a UNC tree blocks for as long as the whole walk takes, and this is the part
+   that talks to WSL. Budget is checked before the directory is opened, so a cap
+   really does cap the work rather than the memory. */
+async function walkIndexedAsync(dir, base, budget, skip, maxDepth) {
+    const acc = [];
+    const queue = [{ dir: dir, base: base, depth: 1 }];
+    let seen = 0;
+    while (queue.length && acc.length < budget) {
+        const cur = queue.shift();
+        let entries;
+        try { entries = await fs.promises.readdir(cur.dir, { withFileTypes: true }); }
+        catch (e) { continue; }
+        for (const entry of entries) {
+            if (acc.length >= budget) break;
+            if (skip.has(entry.name) || invSkipName(entry.name)) continue;
+            const full = path.join(cur.dir, entry.name);
+            const rel = path.join(cur.base, entry.name);
+            if (entry.isDirectory()) {
+                if (cur.depth < maxDepth) queue.push({ dir: full, base: rel, depth: cur.depth + 1 });
+            } else acc.push({ full: full, rel: rel });
+        }
+        /* Real time, not setImmediate: a cold pass over two network filesystems
+           saturated the box badly enough that the portal answered 000/22.9s/10.2s
+           for its first ~30s (measured 2026-10-23) and then recovered the moment
+           the walk finished. Yielding to the next tick lets queued request work
+           through between batches; a tick with no delay hands the CPU straight
+           back to this loop. */
+        if ((++seen & 3) === 0) await new Promise(r => setTimeout(r, 8));
     }
     return acc;
 }
@@ -13489,13 +14391,84 @@ function fmtTz(date, timeZone) {
     }
 }
 
+function openInventoryDb() {
+    const db = new DatabaseSync(SQL_DB);
+    /* Migration, not CREATE: the table already exists in the live database, and
+       CREATE IF NOT EXISTS would silently leave it without the root column, so
+       every INSERT below would fail on an unknown column. The only expected
+       failure is "duplicate column name", which means it is already migrated. */
+    try {
+        db.exec("ALTER TABLE file_inventory ADD COLUMN root TEXT NOT NULL DEFAULT 'portal'");
+    } catch (e) { /* already has root */ }
+    /* Three node processes can hold this file at once (measured: two duplicates
+       plus the one on port 80), and a writer that meets another writer's lock
+       fails immediately otherwise -- the boot refresh logged
+       `DATA_INDEX ERROR database is locked` five times and the index silently
+       stayed stale until a later pass won the race. Waiting is what the rest of
+       the box expects from a shared SQLite file. */
+    try { db.exec('PRAGMA busy_timeout = 2000'); } catch (e) { /* old pragma */ }
+    return db;
+}
+
+/* Stored path first, because name/folder/ext all derive from what is stored:
+   `mint:/home/mint/x.py` has to split on its own slashes, not on the ones the
+   filesystem would have given us. */
+function invValues(stored, size, mtime, rootTag) {
+    const slash = stored.lastIndexOf('/');
+    const name = slash >= 0 ? stored.slice(slash + 1) : stored;
+    const folder = slash > 0 ? stored.slice(0, slash) : '.';
+    const ext = (path.extname(name) || '').toLowerCase();
+    return [stored, name, folder, ext, size,
+            fmtTz(mtime, 'Etc/GMT+5'), fmtTz(mtime, 'Asia/Bangkok'), rootTag];
+}
+
+/* Duplicate instances are normal on this box, not an accident: ngrok_tunnel.py,
+   the process that keeps the tunnel up, relaunches server.cjs whenever it wants
+   a copy running (measured 2026-10-23/24: a new one appears ~11s after every
+   portal restart, and one instance from 20:26 was still alive at 00:17). Each
+   copy used to run the whole boot path, so every restart produced a second and
+   third writer against one SQLite file -- that is where `DATA_INDEX ERROR
+   database is locked` came from, and once writers waited instead of failing
+   (busy_timeout), it became real latency: 15.0s and 8.5s responses with two
+   timeouts during one rebuild window, against 0.07s steady state.
+
+   So the copy that does not own port 80 does no indexing at all. Exactly one
+   instance ends up primary -- whichever binds first -- and a check that throws
+   assumes primary, so indexing can never go dark on a netstat hiccup. */
+function portalOwnsPort80() {
+    try {
+        const out = require('child_process').execFileSync('netstat.exe',
+            ['-ano', '-p', 'TCP'], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+        for (const line of out.split(/\r?\n/)) {
+            const m = line.match(/^\s*TCP\s+(?:0\.0\.0\.0|\[::\]):80\s+\S+\s+LISTENING\s+(\d+)\s*$/);
+            if (m && Number(m[1]) !== process.pid) return false;
+        }
+    } catch (e) { /* netstat unavailable: better a duplicate pass than none */ }
+    return true;
+}
+const PORTAL_PRIMARY = portalOwnsPort80();
+
 function refreshDataIndex() {
     const files = walkIndexed(PROJECT_ROOT, '', []);
-    const db = new DatabaseSync(SQL_DB);
+    const db = openInventoryDb();
     try {
         db.exec('BEGIN');
-        db.exec('DELETE FROM file_inventory');
-        const ins = db.prepare('INSERT OR REPLACE INTO file_inventory(path,name,folder,ext,size,mtime_utc_minus_5,mtime_utc_plus_7) VALUES(?,?,?,?,?,?,?)');
+        /* Local roots only. External rows (wsl/mint/E:) are owned by
+           refreshExternalIndex() on its own schedule, so a local rebuild never
+           blanks the other machines out of the search box while it runs. */
+        /* This pass owns 'portal' and nothing else. It has to delete the portal
+           rows it is about to replace -- including the ones older builds left
+           behind, whose root reads 'portal' because that is what the migration
+           default set -- and leave wsl/mint/E: to refreshExternalIndex.
+
+           The first version of this line wrote NOT IN ('portal','wsl','mint','E:'),
+           which deleted only roots this pass does not own: the filtered set was
+           therefore only ever ADDED on top of the unfiltered one, and the hidden
+           dirs and token-store paths from previous builds stayed in the table
+           forever. Measured: `indexed 4449` in the log next to 7280 portal rows
+           and 2814 of them under a hidden directory. */
+        db.exec("DELETE FROM file_inventory WHERE root IS NULL OR root NOT IN ('wsl','mint','E:')");
+        const ins = db.prepare(INV_INSERT);
         for (const f of files) {
             let size = 0, mtime = new Date();
             try {
@@ -13505,11 +14478,7 @@ function refreshDataIndex() {
                 mtime = st.mtime;
             } catch (e) { continue; }
             const rel = f.rel.split(path.sep).join('/');
-            const name = path.basename(f.rel);
-            const folder = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '.';
-            const ext = (path.extname(name) || '').toLowerCase();
-            ins.run(rel, name, folder, ext, size,
-                fmtTz(mtime, 'Etc/GMT+5'), fmtTz(mtime, 'Asia/Bangkok'));
+            ins.run(...invValues(rel, size, mtime, 'portal'));
         }
         db.exec('COMMIT');
         ledger('FILE_INDEX', 'SUCCESS', `indexed ${files.length} files`);
@@ -13521,6 +14490,126 @@ function refreshDataIndex() {
     } finally {
         db.close();
     }
+}
+
+/* stat after the walk rather than during it: readdir over UNC is cheap and
+   stat is the expensive one, and only the stat loop needs to yield. Files that
+   vanish between the two are skipped, which is what the local pass does too. */
+async function invStatExternal(entries, def, rows) {
+    let n = 0;
+    for (const e of entries) {
+        let size = 0, mtime = new Date();
+        try {
+            const st = await fs.promises.stat(e.full);
+            if (!st.isFile()) continue;
+            size = st.size;
+            mtime = st.mtime;
+        } catch (err) { continue; }
+        rows.push({
+            stored: def.tag ? (def.tag + e.rel.split(path.sep).join('/')) : e.full.split(path.sep).join('/'),
+            size: size, mtime: mtime, root: def.root
+        });
+        /* stat is the expensive half of a remote walk (SMB and UNC latency), so
+           this is where the pacing matters most: without it a single burst of
+           thousands of remote stats is what the rest of the server waits behind. */
+        if ((++n % 40) === 0) await new Promise(r => setTimeout(r, 12));
+    }
+    return n;
+}
+
+async function invMintRows(rows) {
+    /* mint's address is DHCP (it was 192.168.137.106, now .108.128, renewing
+       every 15 min), so this follows the same override the rest of the portal
+       uses rather than inventing a second source of truth for it. */
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
+    const url = mint + '/files.json';
+    /* First pull of the day timed out at 9s (cold cache on mint's side) and cost
+       the index a whole cycle before it answered -- measured 2026-10-23:
+       MINT_ERROR aborted, then MINT_OK 505 files on the next pass. One retry
+       keeps that from costing a 15-minute gap in mint coverage. */
+    let res = null, lastErr = null;
+    for (let attempt = 0; attempt < 2 && !res; attempt++) {
+        try {
+            res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+            if (!res.ok) { lastErr = new Error('mint HTTP ' + res.status); res = null; }
+        } catch (e) { lastErr = e; res = null; }
+        if (!res) await new Promise(r => setTimeout(r, 1500));
+    }
+    if (!res) throw lastErr || new Error('mint unreachable');
+    const data = await res.json();
+    if (!data || !Array.isArray(data.files)) throw new Error('mint payload has no files[]');
+    let n = 0;
+    for (const f of data.files) {
+        const p = String(f.path || '');
+        /* Mint already withholds secrets; the traversal check is here because
+           this path is about to be written into a table other people read. */
+        if (!p || p.indexOf('..') >= 0 || p[0] !== '/') continue;
+        rows.push({
+            stored: 'mint:' + p,
+            size: Number(f.size) || 0,
+            mtime: new Date((Number(f.mtime) || 0) * 1000),
+            root: 'mint'
+        });
+        n++;
+    }
+    return n;
+}
+
+function invMerge(rows, roots) {
+    if (!rows.length) return 0;
+    const db = openInventoryDb();
+    try {
+        db.exec('BEGIN');
+        const del = db.prepare('DELETE FROM file_inventory WHERE root = ?');
+        for (const r of roots) del.run(r);
+        const ins = db.prepare(INV_INSERT);
+        for (const r of rows) ins.run(...invValues(r.stored, r.size, r.mtime, r.root));
+        db.exec('COMMIT');
+        return rows.length;
+    } catch (e) {
+        try { db.exec('ROLLBACK'); } catch (_) { }
+        ledger('FILE_INDEX', 'EXTERNAL_MERGE_ERROR', e.message);
+        throw e;
+    } finally {
+        db.close();
+    }
+}
+
+let externalIndexBusy = false;
+function scheduleExternalIndex() {
+    /* One at a time: several rebuilds in a row would otherwise start several
+       concurrent walks of the same UNC tree and the same mint pull. */
+    if (externalIndexBusy) return;
+    externalIndexBusy = true;
+    (async () => {
+        const rows = [];
+        const roots = [];
+        for (const def of INDEX_EXTERNAL_ROOTS) {
+            try {
+                const entries = await walkIndexedAsync(def.dir, '', def.budget, INDEX_SKIP_DIRS, INDEX_MAX_DEPTH);
+                const n = await invStatExternal(entries, def, rows);
+                if (roots.indexOf(def.root) < 0) roots.push(def.root);
+                ledger('FILE_INDEX', 'EXTERNAL_WALK', def.root + ' ' + n + ' files (' + def.dir + ')');
+            } catch (e) {
+                ledger('FILE_INDEX', 'EXTERNAL_ERROR', def.root + ' ' + def.dir + ': ' + e.message);
+            }
+            await new Promise(r => setImmediate(r));
+        }
+        try {
+            const n = await invMintRows(rows);
+            roots.push('mint');
+            ledger('FILE_INDEX', 'MINT_OK', n + ' files');
+        } catch (e) {
+            /* Expected when mint is down or its address moved. The rows already
+               there stay there, because mint is only in roots when it answered. */
+            ledger('FILE_INDEX', 'MINT_ERROR', e.message);
+        }
+        try {
+            const n = invMerge(rows, roots);
+            ledger('FILE_INDEX', 'EXTERNAL_SUCCESS', n + ' rows merged from ' + (roots.join('+') || 'nothing'));
+        } catch (e) { /* already ledged by invMerge */ }
+        externalIndexBusy = false;
+    })().catch(() => { externalIndexBusy = false; });
 }
 
 function refreshChocoEvents() {
@@ -13569,6 +14658,14 @@ function sqlAuth(req, res, next) {
     const remote = clientIp(req);
     if (isLanCaller(req)) return next();
     const t = (req.headers['x-web-token'] || req.query.token || '').toString();
+    /* An empty token must never reach the lookup below. web_tokens.json has carried a
+       record with token:"" and active:true (name "primary-open", root:true), so
+       `find(r => r.token === '' && r.active)` matched it and an internet caller with
+       no credential at all walked straight into /sql/exec. Measured: POST with
+       X-Forwarded-For set and no token returned 200 and ran the SQL. fileAuth never
+       had this hole because it refuses an empty token before looking anything up;
+       this gate is now the same shape. */
+    if (!t) return res.status(401).json({ error: 'public sql access requires an active web token (header x-web-token)' });
     const rec = loadTokens().find(r => r.token === t && r.active);
     if (rec && rec.owner === 'open' && OPEN_ACCESS === true) return next();
     if (rec && rec.name !== 'open') return next();
@@ -14199,19 +15296,28 @@ app.get('/api/data/usa-names', fileAuth, (req, res) => {
 app.get('/airflow', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow.html')));
 app.get('/airflow-toolkit', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_toolkit.html')));
 app.get('/airflow-board', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_board.html')));
+app.get('/airflow-showcase', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_showcase.html')));
 app.get('/mixed', fileAuth, (req, res) => res.redirect(302, '/hub'));
 app.get('/all', fileAuth, (req, res) => res.redirect(302, '/hub'));
 app.get('/quality-kit.js', (req, res) => res.type('application/javascript').sendFile(path.join(PAGES_FOLDER, 'quality-kit.js')));
 app.get('/airflow-client.js', (req, res) => res.type('application/javascript').sendFile(path.join(PAGES_FOLDER, 'airflow-client.js')));
 
-/* ---- Airflow API proxy: same-origin /airflow-api/* → 127.0.0.1:8081/api/v2/* ----
+/* ---- Airflow API proxy: same-origin /airflow-api/* → 127.0.0.1:8091/api/v2/* (WSL2 relay) ----
    Any page can call it without CORS. path is appended after /api/v2/.
-   Airflow runs with `simple_auth_manager_all_admins = True` (localhost-only service,
-   127.0.0.1:8081), so anonymous calls are admin calls and /dags is not filtered away.
+   Airflow runs with `simple_auth_manager_all_admins = True` on the canonical
+   hostname, so anonymous calls are admin calls and /dags is not filtered away.
    Any inbound Authorization header is dropped: SimpleAuthManager answers 401 for
    credentials it cannot verify, which would break the call. */
 const AIRFLOW_API_PREFIX = '/airflow-api';
-const AIRFLOW_UPSTREAM = { host: '127.0.0.1', port: 8091 };
+/* Single target: the WSL Airflow api-server on the Windows-side relay.
+   Measured 2026-10-16: 192.168.1.10.nip.io resolved to a foreign DHCP device (port 8091 closed, all 5 read retries hung); 127.0.0.1:8091 answers 200 in 20 ms from this host. The localhost/mint fallback chain stays removed. */
+const AIRFLOW_UPSTREAMS = [
+    { host: '127.0.0.1', port: 8091, label: 'wsl-relay' }
+    /* 192.168.108.128 (mint-airflow) removed 2026-10-24: no route from Windows
+       to the Mint VM's subnet (192.168.108.0/24) -- every retry hung the full
+       AIRFLOW_UPSTREAM_TIMEOUT_MS before falling through. The WSL relay is
+       measured healthy and is the only upstream left on purpose. */
+];
 /* Pooled keep-alive on purpose. Measured straight at the api-server 100x at 1/s:
    a fresh socket per request (Connection: close) resets 28% of the time, a pooled
    one 8%, and pooled + retry is clean. The WSL relay handles a reused connection
@@ -14224,9 +15330,22 @@ const AIRFLOW_AGENT = new http.Agent({
     maxFreeSockets: 64,
     scheduling: 'lifo'
 });
+/* How long an upstream answer may be silent before the attempt counts as dead.
+   The relay drops a pooled socket now and then, and a half-open socket is the
+   one failure a proxy cannot see: no error, no answer, no end. */
+const AIRFLOW_UPSTREAM_TIMEOUT_MS = 25000;
 function airflowProxy(req, res) {
     const raw = String(req.originalUrl || '/').slice(AIRFLOW_API_PREFIX.length) || '/';
-    const rest = raw.split('?')[0].replace(/^\//, '');
+    /* The query string has to survive this split. Dropping it turned every
+       ?limit=, ?offset= and ?order_by= into "no parameter": the api-server
+       then answered its default page -- the oldest 50 runs -- and every tool
+       reading that page called a healthy DAG failing (dagcheck, 2026-10-24).
+       qAt/qs only peel the query off to build the path; it is put straight
+       back on afterwards, so ?limit=3&order_by=-run_after reaches Airflow
+       exactly as the client sent it. */
+    const qAt = raw.indexOf('?');
+    const qs = qAt < 0 ? '' : raw.slice(qAt);
+    const rest = (qAt < 0 ? raw : raw.slice(0, qAt)).replace(/^\//, '');
     let upPath;
     if (/^api\//i.test(rest)) {
         upPath = '/' + rest;
@@ -14235,7 +15354,8 @@ function airflowProxy(req, res) {
     } else {
         upPath = '/api/v2/' + rest;
     }
-    const headers = { ...req.headers, host: AIRFLOW_UPSTREAM.host + ':' + AIRFLOW_UPSTREAM.port };
+    upPath += qs;
+    const headers = { ...req.headers, host: AIRFLOW_UPSTREAMS[0].host + ':' + AIRFLOW_UPSTREAMS[0].port };
     delete headers['authorization'];
     delete headers['cookie'];
     delete headers['content-length'];
@@ -14257,13 +15377,15 @@ function airflowProxy(req, res) {
     // mistaken for a second accepted request.
     const isRead = req.method === 'GET' || req.method === 'HEAD';
     const maxAttempts = isRead ? 5 : 2;
-    const send = (attempt) => {
+    const send = (attempt, upstreamIdx) => {
+        const target = AIRFLOW_UPSTREAMS[Math.min(upstreamIdx, AIRFLOW_UPSTREAMS.length - 1)];
+        const atHeaders = { ...headers, host: target.host + ':' + target.port };
         const up = http.request({
-            host: AIRFLOW_UPSTREAM.host,
-            port: AIRFLOW_UPSTREAM.port,
+            host: target.host,
+            port: target.port,
             path: upPath,
             method: req.method,
-            headers,
+            headers: atHeaders,
             agent: AIRFLOW_AGENT
         }, (upRes) => {
             /* Airflow answers 500 when SQLAlchemy finds no live connection — a
@@ -14272,22 +15394,43 @@ function airflowProxy(req, res) {
             const flaky = isRead && upRes.statusCode >= 500 && attempt < 2;
             if (flaky && !res.headersSent) {
                 upRes.resume();
-                setTimeout(() => send(attempt + 1), 300 * Math.pow(2, attempt));
+                setTimeout(() => send(attempt + 1, upstreamIdx), 300 * Math.pow(2, attempt));
                 return;
             }
             res.writeHead(upRes.statusCode || 502, upRes.headers);
             upRes.pipe(res);
         });
+        /* A socket the relay dropped without a FIN stays in the keep-alive pool:
+           the next request goes out on it and waits for an answer that never
+           comes. No error is raised, so the retry above never runs and the route
+           hangs for good. The timeout turns that silence into an error the retry
+           can use, and it is cleared once the headers arrive, so a slow body is
+           never cut off. */
+        up.setTimeout(AIRFLOW_UPSTREAM_TIMEOUT_MS, () => {
+            up.destroy(new Error('airflow upstream timeout'));
+        });
         up.on('error', () => {
+            /* A dead socket on one target means "try the other", not "the api-server
+               is gone". localhost (WSL) answers ECONNREFUSED when no Airflow runs
+               there; hop straight to mint on the very next attempt instead of
+               burning the whole read-retry budget on the dead one. */
+            const nextIdx = upstreamIdx + 1 < AIRFLOW_UPSTREAMS.length ? upstreamIdx + 1 : upstreamIdx;
             if (attempt < maxAttempts - 1 && !res.headersSent) {
-                setTimeout(() => send(attempt + 1), 300 * Math.pow(2, attempt));
+                setTimeout(() => send(attempt + 1, nextIdx), nextIdx !== upstreamIdx ? 0 : 300 * Math.pow(2, attempt));
                 return;
             }
-            if (!res.headersSent) res.status(502).json({ ok: false, error: 'Airflow api-server unreachable (127.0.0.1:8091)' });
+            if (!res.headersSent) {
+                const tried = AIRFLOW_UPSTREAMS.map(u => u.label + ':' + u.port).join(', ');
+                res.status(502).json({ ok: false, error: 'Airflow api-server unreachable (' + tried + ')' });
+            } else {
+                /* the answer started and then died: end the response, or the
+                   browser waits for a body that will never come */
+                res.destroy();
+            }
         });
         up.end(payload || undefined);
     };
-    send(0);
+    send(0, 0);
 }
 app.use(AIRFLOW_API_PREFIX, fileAuth, airflowProxy);
 
@@ -14309,7 +15452,8 @@ function cleanUpstreamHeaders(h) {
 }
 app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
     const rest = String(req.originalUrl || '/').slice(AIRFLOW_UI_PREFIX.length) || '/';
-    const headers = { ...req.headers, host: AIRFLOW_UPSTREAM.host + ':' + AIRFLOW_UPSTREAM.port, 'x-forwarded-prefix': AIRFLOW_UI_PREFIX };
+    const uiUp = AIRFLOW_UPSTREAMS[0];
+    const headers = { ...req.headers, host: uiUp.host + ':' + uiUp.port, 'x-forwarded-prefix': AIRFLOW_UI_PREFIX };
     delete headers['content-length'];
     delete headers['content-encoding'];
     delete headers['accept-encoding'];
@@ -14323,8 +15467,10 @@ app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
     /* The relay drops roughly one connection in eight, and a blank Airflow UI
        is the most visible symptom of that. GET/HEAD carry no request body, so
        replaying them is free — a dropped connect never reached Airflow. */
-    const sendUI = (attempt) => {
-    const up = http.request({ host: AIRFLOW_UPSTREAM.host, port: AIRFLOW_UPSTREAM.port, path: rest, method: req.method, headers, agent: AIRFLOW_AGENT }, (upRes) => {
+    const sendUI = (attempt, upstreamIdx) => {
+    const tg = AIRFLOW_UPSTREAMS[Math.min(upstreamIdx, AIRFLOW_UPSTREAMS.length - 1)];
+    const uiHeaders = { ...headers, host: tg.host + ':' + tg.port };
+    const up = http.request({ host: tg.host, port: tg.port, path: rest, method: req.method, headers: uiHeaders, agent: AIRFLOW_AGENT }, (upRes) => {
         const ct = String(upRes.headers['content-type'] || '');
         const loc = upRes.headers.location;
         if (loc && String(loc).startsWith('/')) {
@@ -14365,16 +15511,25 @@ app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
             res.end(html);
         });
     });
+    up.setTimeout(AIRFLOW_UPSTREAM_TIMEOUT_MS, () => {
+        up.destroy(new Error('airflow upstream timeout'));
+    });
     up.on('error', () => {
+        const nxt = upstreamIdx + 1 < AIRFLOW_UPSTREAMS.length ? upstreamIdx + 1 : upstreamIdx;
         if ((req.method === 'GET' || req.method === 'HEAD') && attempt < 3 && !res.headersSent) {
-            setTimeout(() => sendUI(attempt + 1), 300 * Math.pow(2, attempt));
+            setTimeout(() => sendUI(attempt + 1, nxt), nxt !== upstreamIdx ? 0 : 300 * Math.pow(2, attempt));
             return;
         }
-        if (!res.headersSent) res.status(502).json({ ok: false, error: 'Airflow unreachable (' + AIRFLOW_UPSTREAM.host + ':' + AIRFLOW_UPSTREAM.port + ')' });
+        if (!res.headersSent) {
+            const tried = AIRFLOW_UPSTREAMS.map(u => u.label + ':' + u.port).join(', ');
+            res.status(502).json({ ok: false, error: 'Airflow unreachable (' + tried + ')' });
+        } else {
+            res.destroy();
+        }
     });
     up.end();
     };
-    sendUI(0);
+    sendUI(0, 0);
 });
 
 app.get('/runjs', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'runjs.html')));
@@ -14412,7 +15567,12 @@ try {
 } catch (e) {
     ledger('MAIL_GW', 'BOOT_ERROR', e.message);
 }
-try { refreshDataIndex(); refreshChocoEvents(); } catch (e) { ledger('DATA_INDEX', 'ERROR', e.message); }
+if (PORTAL_PRIMARY) {
+    try { refreshDataIndex(); refreshChocoEvents(); } catch (e) { ledger('DATA_INDEX', 'ERROR', e.message); }
+    scheduleExternalIndex();
+} else {
+    ledger('DATA_INDEX', 'SECONDARY', 'duplicate instance pid ' + process.pid + ' owns no port 80, does no indexing');
+}
 
 /* daily timestamp · anchor 23:30 UTC+7 · check every 30s · run when due (every 24h) */
 try {
@@ -14515,7 +15675,32 @@ app.use((req, res, next) => {
 // ---- mint: routes only the ubuntu box has (GET/HEAD only, list from
 // http://192.168.108.128:80/forge/routes). Registered after every route above
 // so this portal's own pages keep winning, and before the 404 below.
+// /terminal is a mint-side page (thisgood/whatisthis-web/terminal.py): it loads
+// through the mint proxy as GET, but its JavaScript calls /terminal/state,
+// /terminal/jobs and /terminal/ask, which are POST endpoints that the proxy
+// never forwards (POST is never forwarded, by design, so the internet cannot
+// reach mint's POST_ONLY table). The page is therefore broken on the portal --
+// it loads and then every one of its calls answers 404. Redirect to mint's
+// front door, where the page and its endpoints live on the same origin.
+app.get('/terminal', fileAuth, (req, res) => {
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
+    return res.redirect(302, mint + '/terminal');
+});
+
 registerMint(app);
+
+// ---- thiscode: model discovery, keys, probe, binary, time, knowledge, references
+console.log('[thiscode] registering routes...');
+try {
+    registerThisCode({
+        pageGet: (route, auth, handler) => app.get(route, auth, handler),
+        pagePost: (route, auth, handler) => app.post(route, auth, handler),
+        fileAuth: (req, res, next) => next() // auth handled by portal
+    });
+    console.log('[thiscode] routes registered successfully');
+} catch (e) {
+    console.error('[thiscode] registration failed:', e.message, e.stack);
+}
 
 // ---- 404 handler for all other routes (HTML) ----
 app.use((req, res, next) => {
@@ -14547,6 +15732,16 @@ app.listen(PORT, () => {
         console.log(`[sync] ${f.portal.accounts} accounts / ${f.portal.tokens} tokens / ${f.airflow.dags} dags -> ${f.files.dir}`);
     }).catch((e) => console.log('[sync] ' + e.message));
     portalSync.startWatch();
+    setInterval(() => {
+        /* Re-checked every tick rather than read once at boot. The tunnel
+           keeper spawns its copy about two seconds before the portal binds
+           (measured: 00:22:51 vs 00:22:53), so that copy boots looking at an
+           empty port 80 and believes it is the primary. A boot-time constant
+           would leave it walking WSL and E: and writing the same table every
+           15 minutes for as long as both processes live. */
+        if (!portalOwnsPort80()) return;
+        try { scheduleExternalIndex(); } catch (e) { ledger('FILE_INDEX', 'TIMER_ERROR', e.message); }
+    }, 15 * 60 * 1000).unref();
 });
 
-// time: real 2026-10-07T10:36:26.191Z  |  warped 2026-10-07T10:36:26.730Z (+00:00:00.451)  |  5.0x  |  saved 0.451s  |  real 00:00:00.226  |  modelled 00:00:00.677  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.399Z  |  warped 2026-10-23T16:21:46.585Z (+00:00:00.991)  |  5.0x  |  saved 0.991s  |  real 00:00:00.496  |  modelled 00:00:01.487  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

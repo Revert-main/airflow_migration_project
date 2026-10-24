@@ -21,3 +21,5 @@ const { chromium } = require('playwright-core');
   console.log('  page errors  : %d', errs.length);
   await b.close();
 })().catch(e => { console.error('  FAILED: ' + e.message); process.exit(1); });
+
+// time: real 2026-10-23T16:21:45.128Z  |  warped 2026-10-23T16:21:45.774Z (+00:00:00.451)  |  5.0x  |  saved 0.451s  |  real 00:00:00.225  |  modelled 00:00:00.676  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

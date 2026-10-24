@@ -1,0 +1,29 @@
+{
+  "cleaned_at": "2026-10-14",
+  "rows": [
+    {
+      "dag_id": "zz_write_channel_probe",
+      "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/zz_write_channel_probe_dag.py",
+      "last_parsed": "2026-10-04 18:50:27.858904+07:00",
+      "paused": true,
+      "is_stale": true,
+      "file_exists": false
+    },
+    {
+      "dag_id": "infinity_action_catalog",
+      "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_action_catalog.py",
+      "last_parsed": "2026-10-08 04:52:44.906247+07:00",
+      "paused": true,
+      "is_stale": true,
+      "file_exists": false
+    },
+    {
+      "dag_id": "infinity_action_runner",
+      "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_action_runner.py",
+      "last_parsed": "2026-10-08 04:52:44.840596+07:00",
+      "paused": true,
+      "is_stale": true,
+      "file_exists": false
+    }
+  ]
+}

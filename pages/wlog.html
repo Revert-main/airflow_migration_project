@@ -111,5 +111,11 @@ fetch('/api/truth/summary', { credentials: 'same-origin' })
     .then(function (d) { if (d.ok) render(d); else $('err').textContent = d.error || 'failed'; })
     .catch(function (e) { $('err').textContent = 'cannot reach /api/truth/summary: ' + e.message; });
 </script>
+<style>
+.pagenav{display:flex;gap:8px;margin:30px auto 14px;max-width:1180px;font-size:12.5px}
+.pagenav a{border:1px solid currentColor;border-radius:999px;padding:4px 13px;text-decoration:none;opacity:.65}
+.pagenav a:hover{opacity:1}
+</style>
+<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
 </body>
 </html>

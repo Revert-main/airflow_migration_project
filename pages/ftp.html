@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#89d185;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--term:#1a1a1a}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;height:100vh;display:flex;flex-direction:column}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;height:100vh;display:flex;flex-direction:column}
 #toolbar{background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
 #toolbar .title{font-weight:700;letter-spacing:1px;margin-right:auto}
 #toolbar .title span{color:var(--accent2)}
@@ -43,7 +43,7 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe
 .kv .hint{color:var(--yellow);font-size:11px}
 #editorWrap{flex:1;display:flex;position:relative;overflow:hidden;border-top:1px solid var(--border)}
 #lineno{width:48px;background:#1a1a1a;color:var(--dim);font-size:13.5px;line-height:21px;text-align:right;padding:8px 8px 8px 0;overflow:hidden;user-select:none;border-right:1px solid var(--border);height:100%}
-#editor{flex:1;background:var(--bg);color:var(--text);border:none;outline:none;resize:none;padding:8px 12px;font-size:13.5px;line-height:21px;font-family:'JetBrains Mono', Consolas,'Kanit',monospace;white-space:pre;overflow:auto}
+#editor{flex:1;background:var(--bg);color:var(--text);border:none;outline:none;resize:none;padding:8px 12px;font-size:13.5px;line-height:21px;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;white-space:pre;overflow:auto}
 #drop{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(14,99,156,.25);border:2px dashed var(--accent2);color:#fff;font-size:16px;z-index:10}
 #drop.on{display:flex}
 #term{height:130px;background:var(--term);border-top:1px solid var(--border);display:flex;flex-direction:column}

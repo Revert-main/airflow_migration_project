@@ -68,4 +68,4 @@ async function once(path) {
     Object.keys(tally).forEach(k => console.log('   x' + tally[k] + ' ' + k));
 })();
 
-// time: real 2026-10-07T10:36:26.131Z  |  warped 2026-10-07T10:36:26.551Z (+00:00:00.332)  |  5.0x  |  saved 0.332s  |  real 00:00:00.166  |  modelled 00:00:00.498  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.244Z  |  warped 2026-10-23T16:21:46.120Z (+00:00:00.680)  |  5.0x  |  saved 0.680s  |  real 00:00:00.341  |  modelled 00:00:01.021  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

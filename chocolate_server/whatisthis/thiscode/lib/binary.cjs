@@ -221,4 +221,4 @@ module.exports = {
     DEFAULT_WIDTH, DEFAULT_ENCODING, DEFAULT_MAX_CHARS, DEFAULT_MAX_BYTES, ENCODINGS
 };
 
-// time: real 2026-10-07T10:36:26.060Z  |  warped 2026-10-07T10:36:26.336Z (+00:00:00.188)  |  5.0x  |  saved 0.188s  |  real 00:00:00.095  |  modelled 00:00:00.283  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.059Z  |  warped 2026-10-23T16:21:45.566Z (+00:00:00.312)  |  5.0x  |  saved 0.312s  |  real 00:00:00.156  |  modelled 00:00:00.468  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

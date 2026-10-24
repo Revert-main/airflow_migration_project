@@ -57,4 +57,4 @@ if ($fail -eq 0) {
   exit 1
 }
 
-# time: real 2026-10-07T10:36:26.139Z  |  warped 2026-10-07T10:36:26.574Z (+00:00:00.347)  |  5.0x  |  saved 0.347s  |  real 00:00:00.174  |  modelled 00:00:00.521  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.258Z  |  warped 2026-10-23T16:21:46.164Z (+00:00:00.711)  |  5.0x  |  saved 0.711s  |  real 00:00:00.355  |  modelled 00:00:01.066  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

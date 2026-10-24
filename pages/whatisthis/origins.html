@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Origins</title><script src="theme.js"></script>
+<link rel="stylesheet" href="style.css"><!-- This page keeps its own palette and its own light theme; the portal's global sara-theme.css is injected with !important and would override both. The marker is how the injector knows to skip it. --><script>window.WT_OWN_THEME = true;</script></head>
+<body>
+<nav class="crumb"><a class="here" href="index.html">whatisthis</a><a href="/guide">guide</a><a href="/hub">hub</a></nav>
+  <h1 class="no-flash">Origins</h1>
+<p class="sub">Every number on every other page: who wrote it, how long ago, and who
+reads it. A page that renders an hour-old file as though it were live is the failure this
+page exists to make visible.</p>
+
+<div class="card">
+  <h2 class="no-flash">Where the data comes from</h2>
+  <p class="sub" id="srcFrom">reading&hellip;</p>
+  <table><thead><tr><th>snapshot</th><th>written by</th><th>age</th><th>read by</th></tr></thead>
+  <tbody id="sources"><tr><td colspan="4">reading&hellip;</td></tr></tbody></table>
+</div>
+
+<div id="machines"></div>
+
+<div class="card">
+  <h2 class="no-flash">Per-machine page settings</h2>
+  <p class="sub">From <code>pages.json</code>. Machine first, then defaults &mdash; so the
+  machine on the slow link can be given a longer interval without slowing the rest.</p>
+  <div id="config"><p class="sub">reading&hellip;</p></div>
+</div>
+
+<p class="foot"><a href="index.html">&larr; all pages</a></p>
+<script>
+const $ = (id) => document.getElementById(id);
+
+// This page used to build itself from /api/origins, and that route answers 404
+// on both hosts (the portal never had it; mint's front door dropped it), so the
+// script threw at the first line and every table stayed on "reading...". The
+// folder already carries the same payload: origins.py writes snap/origins.json
+// with the same shape, stamped. Snapshot first, endpoint second, and if neither
+// answers the page names what failed instead of pretending to load.
+const SOURCES = ["snap/origins.json", "/api/origins"];
+
+function failed(msg) {
+  $("sources").innerHTML =
+    '<tr><td colspan="4" class="bad">not read &mdash; ' + msg + "</td></tr>";
+  $("machines").innerHTML =
+    '<div class="card"><p class="bad">not read &mdash; ' + msg + "</p></div>";
+  $("config").innerHTML = '<p class="bad">not read &mdash; ' + msg + "</p>";
+  $("srcFrom").textContent = "not read — " + msg;
+}
+
+async function load() {
+  let d = null, url = null;
+  const tried = [];
+  for (const u of SOURCES) {
+    try {
+      const r = await fetch(u, { cache: "no-store" });
+      if (!r.ok) { tried.push(u + " → HTTP " + r.status); continue; }
+      const j = await r.json();
+      if (j && j.sources && j.machines) { d = j; url = u; break; }
+      tried.push(u + " → payload has no sources/machines");
+    } catch (e) { tried.push(u + " → " + e); }
+  }
+  if (!d) { failed(tried.join(" · ")); return; }
+
+  try {
+  const tb = $("sources").querySelector("tbody") || $("sources");
+  tb.innerHTML = "";
+  for (const s of d.sources) {
+    const tr = document.createElement("tr");
+    const age = s.exists
+      ? (s.age_human + ' <span class="dim">(' + s.bytes + " b)</span>")
+      : '<span class="bad">never written</span>';
+    tr.innerHTML =
+      "<td><code>" + s.path + "</code><br><span class='dim'>" + s.what + "</span></td>" +
+      "<td><code>" + s.producer + "</code></td><td>" + age + "</td>" +
+      "<td>" + s.consumers.join(", ") + "</td>";
+    tb.appendChild(tr);
+  }
+
+  const box = $("machines");
+  box.innerHTML = "";
+  for (const [key, m] of Object.entries(d.machines)) {
+    const rows = m.endpoints.map(e =>
+      "<tr><td>" + e.name + "</td><td><code>" + e.url + "</code></td><td>" +
+      (e.ok ? '<span class="ok">answers</span>'
+            : '<span class="bad">' + (e.error || "no") + "</span>") +
+      "</td><td>" + (e.ms != null ? e.ms + " ms" : "-") +
+      (e.detail ? '<br><span class="dim">' + e.detail + "</span>" : "") +
+      "</td></tr>").join("");
+    const svc = m.services.length
+      ? "<p class='sub'>" + m.services.length + " of this box's own services are " +
+        "running: <code>" + m.services.map(s => s.unit).join("</code>, <code>") +
+        "</code></p>"
+      : "";
+    const c = document.createElement("div");
+    c.className = "card";
+    c.innerHTML = '<h2 class="no-flash">' + key + " &mdash; " + m.label + "</h2>" + svc +
+      "<table><thead><tr><th>what</th><th>address</th><th>state</th><th>how long</th>" +
+      "</tr></thead><tbody>" + rows + "</tbody></table>";
+    box.appendChild(c);
+  }
+
+  const cfg = $("config");
+  const m = d.config && d.config.machines;
+  if (!m || !Object.keys(m).length) {
+    cfg.innerHTML = '<p class="bad">' +
+      (d.config && d.config.note ? d.config.note : "no pages.json") + "</p>";
+  } else {
+    cfg.innerHTML = Object.entries(m).map(([mk, mv]) =>
+      '<h3 class="no-flash">' + mk + (mv.label ? " &mdash; " + mv.label : "") + "</h3><table><tbody>" +
+      Object.entries((mv.pages) || {}).map(([pk, pv]) =>
+        "<tr><td>" + pk + "</td><td>" +
+        (pv.enabled === false ? "off" : "on") + "</td><td>" +
+        Object.entries(pv).filter(([k]) => k !== "enabled")
+          .map(([k, v]) => k + ": " + (typeof v === "object" ? JSON.stringify(v) : v))
+          .join(", ") + "</td></tr>").join("") +
+      "</tbody></table>").join("");
+  }
+  // Say where the page actually read from, next to the ages it is showing.
+  $("srcFrom").textContent =
+    "read from " + url + " · generated " + (d.generated || "unknown") +
+    " · per-file ages below come from that snapshot";
+  } catch (e) { failed("render failed: " + e); }
+}
+load();
+</script>
+</body></html>

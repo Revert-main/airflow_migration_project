@@ -16,8 +16,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from airflow.decorators import dag, task
-from airflow.utils.trigger_rule import TriggerRule
+from airflow.sdk import dag, task
+from airflow.task.trigger_rule import TriggerRule
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 HARD_TIMEOUT_SEC = 900

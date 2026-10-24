@@ -1,0 +1,91 @@
+{
+  "run_at": "2026-10-15T02:10:24.403799+07:00",
+  "families": [
+    {
+      "name": "kb",
+      "what": "the knowledge base this assistant answers from",
+      "ok": false,
+      "checks": [
+        {
+          "name": "every note reads",
+          "ok": true,
+          "detail": "89 notes, 745604 bytes",
+          "severity": "error",
+          "kind": "defect"
+        },
+        {
+          "name": "every cited .md resolves",
+          "ok": false,
+          "detail": "1 not here and not in the Windows project: corrections-2026-10-14.md cites dags-README.md, which is not in the knowledge base or the Windows project",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "no citation points at a moved file",
+          "ok": true,
+          "detail": "clean",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "every .md#section resolves",
+          "ok": true,
+          "detail": "0 section refs resolve",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "no duplicate headings",
+          "ok": true,
+          "detail": "clean",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "no Thai script in identifiers",
+          "ok": true,
+          "detail": "clean",
+          "severity": "error",
+          "kind": "defect"
+        },
+        {
+          "name": "no leftover backup files",
+          "ok": true,
+          "detail": "clean",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "README lists every note",
+          "ok": true,
+          "detail": "all 1 listed",
+          "severity": "warn",
+          "kind": "defect"
+        }
+      ],
+      "read_at": "2026-10-15T02:10:24.546155+07:00",
+      "files": 89,
+      "bytes": 745604,
+      "why_not_semantic": "a citation that resolves is not a claim that is true, and a note that parses is not a note that is correct. This family checks the shape of the knowledge base: which files exist, which references point at a file that moved or is gone, which headings are ambiguous. What the notes assert is still only as good as the last time a human read them.",
+      "cited_references": 209,
+      "cited_into_windows_project": 15,
+      "citations_drifted": [],
+      "notes": [
+        "ubuntu-vm/portal-recovery-2026-10-14.md"
+      ],
+      "unlisted_in_readme": [],
+      "failed": 1,
+      "passed": 7,
+      "unverified": 0,
+      "warnings": 6,
+      "errors_failed": 0,
+      "warnings_failed": 1,
+      "state": "partial",
+      "seconds": 0.14
+    }
+  ],
+  "unverified_total": 0,
+  "errors": 0,
+  "warnings": 1,
+  "ok": true
+}

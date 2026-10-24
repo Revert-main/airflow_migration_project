@@ -40,8 +40,8 @@ ok('the preference is the model opencode is asked for',
     /askOpencode\(prefer\b/.test(src));
 ok('the answer says which source answered',
     /viaOpencode: true/.test(src), 'a silent substitution is the failure being guarded');
-ok('a model opencode does not serve is refused, not tried',
-    /opencode: unknown model/.test(src));
+ok('a model opencode does not serve is reported, not refused upfront',
+    /catalogueNote/.test(src));
 /* Both sources are checked, and either may be the one that answers: the gateway's list is
  * preferred because asking it costs an HTTP call, where `opencode models` spawns a process
  * and spent most of a minute on this box. Matching a single name meant only one of the two
@@ -106,4 +106,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-07T10:36:26.129Z  |  warped 2026-10-07T10:36:26.545Z (+00:00:00.328)  |  5.0x  |  saved 0.328s  |  real 00:00:00.164  |  modelled 00:00:00.492  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.239Z  |  warped 2026-10-23T16:21:46.105Z (+00:00:00.670)  |  5.0x  |  saved 0.670s  |  real 00:00:00.336  |  modelled 00:00:01.006  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

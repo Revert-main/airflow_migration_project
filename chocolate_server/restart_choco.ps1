@@ -53,7 +53,7 @@ foreach ($p in $ports) {
 
 $nodes = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue)
 $withCl = @($nodes | Where-Object { $_.CommandLine })
-$portalMatches = @($nodes | Where-Object { $_.CommandLine -like '*server.cjs*' -and $_.CommandLine -notlike '*Adobe*' })
+$portalMatches = @($nodes | Where-Object { $_.CommandLine -like '*server.cjs*' -and $_.CommandLine -notlike '*ftp_server.cjs*' -and $_.CommandLine -notlike '*Adobe*' })
 Diag ('node.exe count=' + $nodes.Count + ' cmdlineVisible=' + $withCl.Count + ' server.cjs matches=' + $portalMatches.Count)
 foreach ($n in $portalMatches) {
     Diag ('  match pid=' + $n.ProcessId + ' cl=' + $n.CommandLine)
@@ -133,7 +133,30 @@ if (-not (Test-Path $nodeExe)) {
 # Keep the portal pointed at the live gateway port. start_all.ps1 applies the same
 # value when the watchdog restarts the portal; a restart here must not silently use the
 # default while the working gateway is elsewhere.
-$env:OPENCODE_GATEWAY_PORT = '4097'
+$env:OPENCODE_GATEWAY_PORT = '4096'
+$gwProbe = New-Object System.Net.Sockets.TcpClient
+try {
+    $gwIar = $gwProbe.BeginConnect('127.0.0.1', 4096, $null, $null)
+    if (-not $gwIar.AsyncWaitHandle.WaitOne(700, $false)) { throw 'no listener' }
+    $gwProbe.EndConnect($gwIar)
+} catch {
+    # 4096 is dead here. Blind 4097 pointed the portal at a port nobody listens on
+    # and left /api/botjoy/health ok:false (measured 2026-10-15). Use the MANAGED
+    # opencode service port instead: it binds dynamic (measured 49374) and is the
+    # gateway server.cjs would find itself if OPENCODE_GATEWAY_PORT were unset
+    # (openCodeManagedPort). 4097 only survives when neither exists.
+    $svc = Get-CimInstance Win32_Process -Filter "Name='opencode.exe'" | Where-Object { $_.CommandLine -like '*serve*--service*' }
+    $mp = 0
+    if ($svc) {
+        $l = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.OwningProcess -eq $svc.ProcessId } | Select-Object -First 1
+        if ($l) { $mp = $l.LocalPort }
+    }
+    $env:OPENCODE_GATEWAY_PORT = if ($mp -gt 0) { "$mp" } else { '4097' }
+    Diag ('fallback gateway port = ' + $env:OPENCODE_GATEWAY_PORT + ' (managed=' + $mp + ')')
+} finally {
+    $gwProbe.Close()
+}
+Diag ('opencode gateway port = ' + $env:OPENCODE_GATEWAY_PORT)
 $proc = Start-Process -FilePath $nodeExe -ArgumentList ('"' + $serverJs + '"') `
                       -WorkingDirectory $here -WindowStyle Hidden `
                       -RedirectStandardOutput $outLog -RedirectStandardError $errLog -PassThru

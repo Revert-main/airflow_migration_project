@@ -110,4 +110,4 @@ function post(p, bodyObj) {
   console.log('CODEX_DEEP_OK');
 })().catch(e => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-10-07T10:36:26.079Z  |  warped 2026-10-07T10:36:26.394Z (+00:00:00.226)  |  5.0x  |  saved 0.226s  |  real 00:00:00.114  |  modelled 00:00:00.340  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.120Z  |  warped 2026-10-23T16:21:45.749Z (+00:00:00.433)  |  5.0x  |  saved 0.433s  |  real 00:00:00.217  |  modelled 00:00:00.650  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

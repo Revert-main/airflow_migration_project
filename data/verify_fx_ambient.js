@@ -74,4 +74,4 @@ function ok(n, c, d) {
   console.log('FX_AMBIENT_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-10-07T10:36:26.164Z  |  warped 2026-10-07T10:36:26.648Z (+00:00:00.395)  |  5.0x  |  saved 0.395s  |  real 00:00:00.199  |  modelled 00:00:00.594  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.326Z  |  warped 2026-10-23T16:21:46.366Z (+00:00:00.844)  |  5.0x  |  saved 0.844s  |  real 00:00:00.423  |  modelled 00:00:01.267  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

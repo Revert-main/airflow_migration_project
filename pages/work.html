@@ -137,5 +137,11 @@ fetch('/api/work', { credentials: 'same-origin' })
     .then(render)
     .catch(function (e) { $('stale').innerHTML = '<div class="stale">cannot reach /api/work: ' + esc(e.message) + '</div>'; });
 </script>
+<style>
+.pagenav{display:flex;gap:8px;margin:30px auto 14px;max-width:1180px;font-size:12.5px}
+.pagenav a{border:1px solid currentColor;border-radius:999px;padding:4px 13px;text-decoration:none;opacity:.65}
+.pagenav a:hover{opacity:1}
+</style>
+<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
 </body>
 </html>

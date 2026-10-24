@@ -13,4 +13,4 @@ console.log('MISSING guide (' + missG.length + '): ' + missG.join(' '));
 console.log('MISSING hub (' + missH.length + '): ' + missH.join(' '));
 console.log('total pages: ' + files.length);
 
-// time: real 2026-10-07T10:36:26.070Z  |  warped 2026-10-07T10:36:26.368Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.105  |  modelled 00:00:00.315  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.094Z  |  warped 2026-10-23T16:21:45.671Z (+00:00:00.382)  |  5.0x  |  saved 0.382s  |  real 00:00:00.191  |  modelled 00:00:00.573  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

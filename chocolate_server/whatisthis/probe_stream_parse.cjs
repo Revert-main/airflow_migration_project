@@ -49,4 +49,4 @@ const FRAME_DATA = /^data: (.+)$/m;
     await browser.close();
 })();
 
-// time: real 2026-10-07T10:36:26.055Z  |  warped 2026-10-07T10:36:26.321Z (+00:00:00.178)  |  5.0x  |  saved 0.178s  |  real 00:00:00.090  |  modelled 00:00:00.268  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.041Z  |  warped 2026-10-23T16:21:45.512Z (+00:00:00.275)  |  5.0x  |  saved 0.275s  |  real 00:00:00.138  |  modelled 00:00:00.413  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

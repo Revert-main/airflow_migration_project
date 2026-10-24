@@ -35,4 +35,4 @@ function post(p) {
   (h.open_issues || []).forEach(x => console.log('  ' + x.file + ' :: ' + x.sev + ' ' + x.msg));
 })();
 
-// time: real 2026-10-07T10:36:26.140Z  |  warped 2026-10-07T10:36:26.578Z (+00:00:00.350)  |  5.0x  |  saved 0.350s  |  real 00:00:00.175  |  modelled 00:00:00.525  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.263Z  |  warped 2026-10-23T16:21:46.178Z (+00:00:00.720)  |  5.0x  |  saved 0.720s  |  real 00:00:00.360  |  modelled 00:00:01.080  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -482,4 +482,4 @@ module.exports = {
     findInIndex, verifyFiles
 };
 
-// time: real 2026-10-07T10:36:26.057Z  |  warped 2026-10-07T10:36:26.329Z (+00:00:00.184)  |  5.0x  |  saved 0.184s  |  real 00:00:00.092  |  modelled 00:00:00.276  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.050Z  |  warped 2026-10-23T16:21:45.539Z (+00:00:00.293)  |  5.0x  |  saved 0.293s  |  real 00:00:00.147  |  modelled 00:00:00.440  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

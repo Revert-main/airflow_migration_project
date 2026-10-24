@@ -26,4 +26,4 @@ try {
   Write-Host ('tokenlistERR=' + $_.Exception.Message)
 }
 
-# time: real 2026-10-07T10:36:26.072Z  |  warped 2026-10-07T10:36:26.372Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.107  |  modelled 00:00:00.319  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.098Z  |  warped 2026-10-23T16:21:45.683Z (+00:00:00.390)  |  5.0x  |  saved 0.390s  |  real 00:00:00.195  |  modelled 00:00:00.585  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -19,7 +19,7 @@
  *    relevant. So selection is by term overlap and a hard budget, and when nothing scores
  *    the section is omitted rather than padded with the largest files.
  *
- * 05-machine.md is readable and is excluded on purpose: the installer overwrites it on
+ * machine.md is readable and is excluded on purpose: the installer overwrites it on
  * every run, so a fact quoted from it can be true when quoted and false tomorrow. It is
  * listed as a source so its absence is visible rather than silent.
  */
@@ -76,10 +76,18 @@ const KB_DIR = process.env.WT_KB_DIR || 'C:\\Users\\User\\whatisthis-knowledge';
 
 /* Files that are deliberately not quoted, and why — one reason each, because "skipped"
  * with no reason is indistinguishable from a file that could not be read. */
+const KB_SKIP_REASON = 'rewritten by the installer on every run';
+/* Matched by shape, not by name: the knowledge base numbers its files so they sort, so the
+ * file the installer rewrites here is 05-machine.md and on a box that never numbered them
+ * it is machine.md. Both are the same file with the same reason attached. */
+function kbSkipReason(name) {
+    if (/^\d*-machine\.md$/i.test(String(name || ''))) return KB_SKIP_REASON;
+    return KB_SKIP[name] || null;
+}
 const KB_SKIP = {
     /* The installer overwrites this on every run. A fact quoted from it can be true when
      * quoted and false tomorrow. */
-    '05-machine.md': 'rewritten by the installer on every run',
+    'machine.md': KB_SKIP_REASON,
     /* Rules for how the bot answers, not facts about this machine. Quoting it would fill
      * the knowledge section with instructions the prompt already carries. */
     'README.md': 'instructions for the bot, not facts about the machine'
@@ -133,7 +141,8 @@ function load() {
             }
             if (!/\.md$/i.test(ent.name)) continue;
             const rel = label + '/' + ent.name;
-            if (KB_SKIP[ent.name]) { sources.push({ file: rel, skipped: KB_SKIP[ent.name] }); continue; }
+            const skipReason = kbSkipReason(ent.name);
+            if (skipReason) { sources.push({ file: rel, skipped: skipReason }); continue; }
             let text;
             try { text = fs.readFileSync(full, 'utf8'); }
             catch (e) { errors.push(rel + ': ' + e.message); continue; }
@@ -222,4 +231,4 @@ function render(query, opts = {}) {
 
 module.exports = { load, search, render, splitSections, terms, KB_DIR, KB_SKIP, findUp };
 
-// time: real 2026-10-07T10:36:26.061Z  |  warped 2026-10-07T10:36:26.340Z (+00:00:00.191)  |  5.0x  |  saved 0.191s  |  real 00:00:00.096  |  modelled 00:00:00.287  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.062Z  |  warped 2026-10-23T16:21:45.575Z (+00:00:00.318)  |  5.0x  |  saved 0.318s  |  real 00:00:00.159  |  modelled 00:00:00.477  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

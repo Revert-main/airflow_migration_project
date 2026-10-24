@@ -42,4 +42,4 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   process.exit(1);
 })();
 
-// time: real 2026-10-07T10:36:26.141Z  |  warped 2026-10-07T10:36:26.580Z (+00:00:00.351)  |  5.0x  |  saved 0.351s  |  real 00:00:00.176  |  modelled 00:00:00.527  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.264Z  |  warped 2026-10-23T16:21:46.181Z (+00:00:00.722)  |  5.0x  |  saved 0.722s  |  real 00:00:00.361  |  modelled 00:00:01.083  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

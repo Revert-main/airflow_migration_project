@@ -128,4 +128,4 @@ console.log('  ' + pass + ' passed, ' + fail + ' failed');
 try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* best effort */ }
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-07T10:36:26.185Z  |  warped 2026-10-07T10:36:26.711Z (+00:00:00.438)  |  5.0x  |  saved 0.438s  |  real 00:00:00.220  |  modelled 00:00:00.658  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.381Z  |  warped 2026-10-23T16:21:46.533Z (+00:00:00.957)  |  5.0x  |  saved 0.957s  |  real 00:00:00.478  |  modelled 00:00:01.435  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -31,11 +31,38 @@
    gateway actually serves — a model that vanished falls back instead of failing
    every question silently.
 
-   space-bunny-free, because it is the one that answers. Measured 2026-10-04:
-   nemotron-3-ultra-free hangs on every call path while space-bunny-free answers in
-   8-12s five times out of five on the same account and provider. */
-var modelId = 'opencode/space-bunny-free';
-    try { modelId = localStorage.getItem(MKEY) || modelId; } catch (e) {}
+   2026-10-21: minimax-m3.1-flash-free, measured answering in 1.2-1.5 s here and
+   free of charge. mimo-v2.6-flash-free is still LISTED by the gateway but its free
+   tier is spent, so every call answers "Free usage limit reached" -- and a listed
+   model that cannot answer does not trip the fallback below, because that fallback
+   only notices a model that is missing from the list. Both are equally broken to a
+   caller; one of them just looks healthy. The old default, space-bunny-free, is
+   retired from the catalogue entirely.
+   */
+
+var modelId = 'opencode/minimax-m3.1-flash-free';
+    try {
+        /* One-time migration v2: re-pin picks the old default made, then pin the flag. */
+        if (!localStorage.getItem(MKEY + '.v2')) {
+            var prev = null;
+            try { prev = localStorage.getItem(MKEY); } catch (e2) {}
+            if (!prev || prev === 'opencode/space-bunny-free') prev = 'opencode/minimax-m3.1-flash-free';
+            localStorage.setItem(MKEY, prev);
+            localStorage.setItem(MKEY + '.v2', '1');
+        }
+        /* Migration v3: the two ids that are retired or out of quota. The check has
+           to be by id, not by "is it in the served list" -- mimo is still served and
+           still cannot answer, so the fallback below never trips for it. */
+        if (!localStorage.getItem(MKEY + '.v3')) {
+            var cur = null;
+            try { cur = localStorage.getItem(MKEY); } catch (e3) {}
+            if (!cur || cur === 'opencode/space-bunny-free' || cur === 'opencode/mimo-v2.6-flash-free') {
+                localStorage.setItem(MKEY, 'opencode/minimax-m3.1-flash-free');
+            }
+            localStorage.setItem(MKEY + '.v3', '1');
+        }
+        modelId = localStorage.getItem(MKEY) || modelId;
+    } catch (e) {}
 
     var shell = 'ps';
     try { shell = localStorage.getItem(TKEY) || 'ps'; } catch (e) { shell = 'ps'; }
@@ -753,12 +780,29 @@ var modelId = 'opencode/space-bunny-free';
      * be right during a boot that never creates a turn at all, and lending one element's
      * writer to another element's clock is the coupling this file keeps paying for. It runs
      * only while the badge is visible, so an idle modal costs nothing. */
-    var loadCount = 0, loadTimer = null;
+    var loadCount = 0, loadTimer = null, loadStaleTimer = null;
+
+    /* How long the badge may stay up before it is closed by force. The badge
+     * says "something is happening", and a hint that says it for ever is a
+     * lie the reader can see: the answer arrives, the chat keeps spinning,
+     * and the whole widget looks broken. A load whose end never comes (a
+     * request that hangs, a path that throws between the start and the end)
+     * is the case this covers. */
+    var LOAD_STALE_MS = 90000;
 
     function loadStart() {
         loadCount++;
         var b = $('bjLoad');
         if (b) b.classList.remove('hide');
+        if (loadStaleTimer) { clearTimeout(loadStaleTimer); loadStaleTimer = null; }
+        loadStaleTimer = setTimeout(function () {
+            loadStaleTimer = null;
+            if (!loadCount) return;
+            loadCount = 0;
+            if (loadTimer) { clearInterval(loadTimer); loadTimer = null; }
+            var bb = $('bjLoad');
+            if (bb) bb.classList.add('hide');
+        }, LOAD_STALE_MS);
         if (loadTimer) return;
         var t0 = Date.now();
         var step = function () {
@@ -777,6 +821,7 @@ var modelId = 'opencode/space-bunny-free';
         if (loadCount) return;
         if (loadTimer) clearInterval(loadTimer);
         loadTimer = null;
+        if (loadStaleTimer) { clearTimeout(loadStaleTimer); loadStaleTimer = null; }
         var b = $('bjLoad');
         if (b) b.classList.add('hide');
     }
@@ -1165,7 +1210,7 @@ function toBottom(smooth) {
             var j = await r.json();
             if (j && j.ok && Array.isArray(j.models)) ids = j.models;
         } catch (e) { /* gateway unreachable: keep fallback */ }
-        if (!ids.length) ids = ['opencode/space-bunny-free'];
+        if (!ids.length) ids = ['opencode/minimax-m3.1-flash-free'];
         if (ids.indexOf(modelId) === -1) { modelId = ids[0]; save(MKEY, modelId); }
         modelCache = { at: Date.now(), ids: ids };
         var sel = $('bjModel');
@@ -1845,20 +1890,59 @@ async function send(overrideText) {
          *
          * The raw gateway path stays only as a last resort, and even then only when the
          * managed route could not be reached at all. */
-        var sent = await fetch('/api/botjoy/chat', {
-            method: 'POST', credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                message: flat, context: ctx, model: modelId, hsid: histSid(),
-                page: String(location.pathname).slice(0, 120)
-            })
-        }).then(function (r) { return r.json().catch(function () { return null; }); })
-            .catch(function () { return null; });
+        /* A deadline, and one retry.
+         *
+         * The turn is a model call, and a model call on a busy machine can
+         * take a minute; the budget below is the server's own (it answers
+         * /api/botjoy/chat within askTimeoutSec), so the client gives up
+         * slightly later than the server does and says so, instead of the
+         * spinner turning for ever. A network error is worth one more try:
+         * the usual cause is the gateway restarting under the reader's feet,
+         * and the second attempt is the one that works. */
+        var CHAT_BUDGET_MS = 200000;
+        var sent = null;
+        var lastErr = null;
+        for (var attempt = 0; attempt < 2 && !sent; attempt++) {
+            if (attempt) {
+                status('ลองใหม่อีกครั้ง…');
+                await new Promise(function (r) { setTimeout(r, 1500); });
+            }
+            var ctrl = null;
+            var timer = null;
+            try {
+                if (typeof AbortController !== 'undefined') {
+                    ctrl = new AbortController();
+                    timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, CHAT_BUDGET_MS);
+                }
+                sent = await fetch('/api/botjoy/chat', {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    signal: ctrl ? ctrl.signal : undefined,
+                    body: JSON.stringify({
+                        message: flat, context: ctx, model: modelId, hsid: histSid(),
+                        page: String(location.pathname).slice(0, 120)
+                    })
+                }).then(function (r) { return r.json().catch(function () { return null; }); });
+            } catch (e) {
+                lastErr = e;
+                sent = null;
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+        if (!sent) {
+            var timeout = lastErr && (lastErr.name === 'AbortError' || lastErr.code === 20);
+            sent = { ok: false, error: timeout ? 'ตอบไม่ทัน (เกินเวลาที่ตั้งไว้)' : 'เน็ตมีปัญหา' };
+        }
 
         if (!sent || !sent.ok) {
             stopTimers(); setBusy(false);
             var err = (sent && (sent.error || 'HTTP error')) || 'gateway ไม่ตอบ';
-            status('ส่งไม่ผ่านจ้า: ' + err);
+            /* Put the question back. The input was cleared before the request
+             * went out, and a failed send must not take the person's words with
+             * it -- they would have to type the whole thing again. */
+            if (inp && text && !files.length) inp.value = text;
+            status('ส่งไม่ผ่านจ้า: ' + err + ' — ข้อความยังอยู่ในช่อง กดส่งอีกครั้งได้เลย');
             addOptimistic('assistant', 'error: ' + err);
             return;
         }
@@ -2417,7 +2501,7 @@ async function abortRun() {
            still working", not part of the answer, and at full strength a row of numbers
            reads as content. Monospace so the digits do not shuffle sideways as they
            count, which is the whole reason to bother. */
-        '#bjMsgs .took{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:#5c6a78;padding:2px 4px 0;letter-spacing:.3px}',
+        '#bjMsgs .took{font-family:"JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;font-size:10.5px;color:#5c6a78;padding:2px 4px 0;letter-spacing:.3px}',
             /* The badge is absolutely placed and the modal was not a positioning context of
                its own, so without this it anchored to the floating button and parked itself
                outside the panel. Declared next to the badge so the reason is where it bites. */
@@ -2432,7 +2516,7 @@ async function abortRun() {
         '#bjMsgs .txt h6{font-size:12.5px;color:#8fb8b2}',
         '#bjMsgs .txt ul,#bjMsgs .txt ol{margin:.3em 0 .3em 1.15em;padding:0}',
         '#bjMsgs .txt li{margin:.12em 0}',
-        '#bjMsgs .txt code{font-family:ui-monospace,Consolas,monospace;font-size:.92em;' +
+        '#bjMsgs .txt code{font-family:"JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;font-size:.92em;' +
             'background:#0f1520;border:1px solid #1e2634;border-radius:4px;padding:1px 4px}',
         '#bjMsgs .txt blockquote{margin:.4em 0;padding:.2em 0 .2em .7em;' +
             'border-left:2px solid #2f6f63;color:#8fb8b2}',
@@ -2445,7 +2529,7 @@ async function abortRun() {
         '#bjMsgs .txt tbody tr:nth-child(even) td{background:#0d141a}',
         '#bjMsgs .txt pre.code{position:relative;margin:.45em 0;padding:8px 10px;background:#0b1017;' +
             'border:1px solid #1e2634;border-radius:8px;overflow-x:auto;' +
-            'font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.5;color:#cfe8e2}',
+            'font-family:"JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;font-size:11.5px;line-height:1.5;color:#cfe8e2}',
         '#bjMsgs .txt pre.code code{background:none;border:none;padding:0;font-size:inherit}',
         '#bjMsgs .txt pre.code .copy{position:absolute;top:5px;right:5px;font:inherit;font-size:10px;' +
             'color:#7d9a95;background:#101a20;border:1px solid #23333a;border-radius:5px;' +
@@ -2477,7 +2561,7 @@ async function abortRun() {
             '#bjModal .load .spin{width:11px;height:11px;flex:0 0 auto;border-radius:50%;' +
             'border:2px solid rgba(94,234,212,.25);border-top-color:#5eead4;animation:bjsload .7s linear infinite}',
             '#bjModal .load .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-            '#bjModal .load .e{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:#7d9a95}',
+            '#bjModal .load .e{font-family:"JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace;font-size:10.5px;color:#7d9a95}',
             '@keyframes bjsload{to{transform:rotate(360deg)}}',
             '@media (prefers-reduced-motion:reduce){#bjModal .load .spin{animation:none}}',
             '#bjMsgs .msg.assistant.tall,#bjMsgs .msg.user.tall{max-width:100%}',

@@ -259,4 +259,4 @@ rl.on('line', (line) => {
 rl.on('close', () => process.exit(0));
 log('ready, ' + TOOLS.length + ' tools');
 
-// time: real 2026-10-07T10:36:26.063Z  |  warped 2026-10-07T10:36:26.345Z (+00:00:00.194)  |  5.0x  |  saved 0.194s  |  real 00:00:00.098  |  modelled 00:00:00.292  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.070Z  |  warped 2026-10-23T16:21:45.600Z (+00:00:00.335)  |  5.0x  |  saved 0.335s  |  real 00:00:00.167  |  modelled 00:00:00.502  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

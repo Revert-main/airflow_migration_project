@@ -43,4 +43,4 @@ if (!DRY) fs.writeFileSync(P, c);
 console.log('  (stage 1: require added; the descriptor and catalog wiring is a separate, ' +
     'deliberate edit because it touches the layout maths)');
 
-// time: real 2026-10-07T10:36:26.110Z  |  warped 2026-10-07T10:36:26.488Z (+00:00:00.290)  |  5.0x  |  saved 0.290s  |  real 00:00:00.145  |  modelled 00:00:00.435  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.202Z  |  warped 2026-10-23T16:21:45.994Z (+00:00:00.597)  |  5.0x  |  saved 0.597s  |  real 00:00:00.299  |  modelled 00:00:00.896  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

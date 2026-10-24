@@ -1,0 +1,587 @@
+{
+  "generated": "2026-10-08T14:44:56+07:00",
+  "files": [
+    {
+      "name": "NOTES.md",
+      "kind": "memory",
+      "what": "what this session learned and decided. Written by the agent, read by whoever is next",
+      "bytes": 5087,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "__pycache__/",
+      "kind": "dir",
+      "what": "",
+      "bytes": 0,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "airflow.html",
+      "kind": "page",
+      "what": "Airflow's runs, and the failures grouped by cause",
+      "bytes": 7957,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "airflow_snap.py",
+      "kind": "source",
+      "what": "aggregates the Windows host's per-run summaries and groups failures by cause",
+      "bytes": 13653,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "audit.py",
+      "kind": "source",
+      "what": "finds values written into files that ought to be read from somewhere",
+      "bytes": 10529,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "backup-kb-20261008/",
+      "kind": "dir",
+      "what": "",
+      "bytes": 0,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "chains.py",
+      "kind": "source",
+      "what": "(no description yet)",
+      "bytes": 24313,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "collect.py",
+      "kind": "source",
+      "what": "measures this box and writes machine/ops/windows/knowledge/tools.json",
+      "bytes": 13874,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "common.py",
+      "kind": "source",
+      "what": "the plumbing every tool imports: clock, SMB session, the check vocabulary, the report shape",
+      "bytes": 18040,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dag_mcp.py",
+      "kind": "source",
+      "what": "read-only access to the graph over MCP; needs an opencode restart to appear",
+      "bytes": 18938,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dagrun.py",
+      "kind": "source",
+      "what": "the executor before flow.py; kept because run_step rows still reference it",
+      "bytes": 11930,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dags/",
+      "kind": "dir",
+      "what": "",
+      "bytes": 0,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dags-draft/",
+      "kind": "dir",
+      "what": "",
+      "bytes": 0,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dags.html",
+      "kind": "page",
+      "what": "the program graph",
+      "bytes": 12942,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dagshow.css",
+      "kind": "other",
+      "what": "(no description yet)",
+      "bytes": 6443,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dagshow.html",
+      "kind": "page",
+      "what": "(no description yet)",
+      "bytes": 4357,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dagshow.js",
+      "kind": "other",
+      "what": "(no description yet)",
+      "bytes": 16885,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dagshow_data.py",
+      "kind": "source",
+      "what": "(no description yet)",
+      "bytes": 2469,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dagshow_markup.html",
+      "kind": "page",
+      "what": "(no description yet)",
+      "bytes": 3459,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dagstore.py",
+      "kind": "source",
+      "what": "keeps those edges in SQLite so a later run can say what changed",
+      "bytes": 16757,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "diagrams.html",
+      "kind": "page",
+      "what": "(no description yet)",
+      "bytes": 982,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "discover.py",
+      "kind": "source",
+      "what": "measures this machine's addresses and finds the peer by proving it answers",
+      "bytes": 13539,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dot_mcp.py",
+      "kind": "source",
+      "what": "MCP wrapper for dot-files",
+      "bytes": 7270,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "dotfind.py",
+      "kind": "source",
+      "what": "lists dot-directories, which glob cannot see",
+      "bytes": 7001,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "edges.json",
+      "kind": "decision",
+      "what": "the declared steps and their order. A person edits this; losing it changes what runs",
+      "bytes": 11350,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "flow.html",
+      "kind": "page",
+      "what": "the engine's state, with the run buttons",
+      "bytes": 14372,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "flow.py",
+      "kind": "source",
+      "what": "the DAG engine: trigger rules, retry classification, skip-if-unchanged, lineage",
+      "bytes": 32008,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "hosts.json",
+      "kind": "decision",
+      "what": "every address this box uses. A FALLBACK: the truth is snap/hosts.json, measured each cycle",
+      "bytes": 4176,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "hosts.py",
+      "kind": "source",
+      "what": "resolves an address: measured, then environment, then declared",
+      "bytes": 10230,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "images/",
+      "kind": "dir",
+      "what": "",
+      "bytes": 0,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "index.html",
+      "kind": "page",
+      "what": "the hub; every report page is linked here",
+      "bytes": 10128,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "joybridge.py",
+      "kind": "source",
+      "what": "the Joy page, bridged through the portal",
+      "bytes": 29790,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "knowledge/",
+      "kind": "dir",
+      "what": "",
+      "bytes": 0,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "knowledge.html",
+      "kind": "page",
+      "what": "the knowledge base, with a symptom index",
+      "bytes": 6230,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "lanapi.html",
+      "kind": "page",
+      "what": "mints the LAN token and lists the token files without printing their values",
+      "bytes": 3676,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "link.py",
+      "kind": "source",
+      "what": "finds edges between programs, six families, and records open questions",
+      "bytes": 41754,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "machine.html",
+      "kind": "page",
+      "what": "this box and what can be reached of the other one",
+      "bytes": 7236,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "manifest.py",
+      "kind": "source",
+      "what": "this file's job: describe the folder to itself",
+      "bytes": 12952,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "memory_mcp.py",
+      "kind": "source",
+      "what": "MCP wrapper for remembered facts",
+      "bytes": 6546,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "netscan.py",
+      "kind": "source",
+      "what": "every adapter with driver, IPv4 and IPv6, subnet and gateway, and what changed since the last scan",
+      "bytes": 14224,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "notifications.html",
+      "kind": "page",
+      "what": "what is wrong, grouped by cause, with the first step",
+      "bytes": 2616,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "oc_config.py",
+      "kind": "source",
+      "what": "reads the opencode config, including its {env:...} placeholders which are not valid JSON",
+      "bytes": 7629,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "origins.html",
+      "kind": "page",
+      "what": "who wrote each number, how long ago, and this box's profile",
+      "bytes": 3606,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "origins.py",
+      "kind": "source",
+      "what": "the profile of each machine, and the provenance of every number on every page",
+      "bytes": 15837,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "orphaned-20261008/",
+      "kind": "dir",
+      "what": "",
+      "bytes": 0,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "pages.json",
+      "kind": "decision",
+      "what": "per-machine page settings, read by origins.py",
+      "bytes": 1320,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "portal-proxy80.service",
+      "kind": "other",
+      "what": "(no description yet)",
+      "bytes": 2155,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "profsw.py",
+      "kind": "source",
+      "what": "software, drivers and runtime, written to ubuntu-machine.md. Generated, never hand-edited",
+      "bytes": 11583,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "sara_pages.py",
+      "kind": "source",
+      "what": "the Windows portal as this box reaches it. **Incomplete**: airflowview imports CSS and JS from it and whatisthis_web calls api(); none exist here yet",
+      "bytes": 16851,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "selftest.py",
+      "kind": "test",
+      "what": "twelve checks for defects that actually happened here. Runs first in the DAG",
+      "bytes": 15201,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "shifts.html",
+      "kind": "page",
+      "what": "shifts",
+      "bytes": 7428,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "snap/",
+      "kind": "dir",
+      "what": "see below",
+      "bytes": 0,
+      "files": 30,
+      "producer": "generated"
+    },
+    {
+      "name": "staged/",
+      "kind": "dir",
+      "what": "",
+      "bytes": 0,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "style.css",
+      "kind": "page",
+      "what": "the one stylesheet",
+      "bytes": 4922,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "tools.html",
+      "kind": "page",
+      "what": "what is configured, what is on",
+      "bytes": 5235,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "verify.html",
+      "kind": "page",
+      "what": "the check results",
+      "bytes": 5142,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "verify.py",
+      "kind": "source",
+      "what": "the checks, in seven families: dags, snap, cloud, kb, coverage, generated, pages",
+      "bytes": 63151,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "versions.py",
+      "kind": "source",
+      "what": "the version of every program here -- the content hash, since none of them carry one",
+      "bytes": 12597,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "web.py",
+      "kind": "source",
+      "what": "the report backend on :8099 \u2014 static files, two queries, one declared run",
+      "bytes": 25411,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "whatisthis_web.log",
+      "kind": "other",
+      "what": "(no description yet)",
+      "bytes": 6306,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "whatisthis_web.py",
+      "kind": "source",
+      "what": "the front door on :8080. Recovered, 118 KB, imports CSS/JS/api from sara_pages and does not get them: /airflow, /hub and /winfiles answer 500",
+      "bytes": 118673,
+      "files": 0,
+      "producer": "a person"
+    },
+    {
+      "name": "wt.py",
+      "kind": "source",
+      "what": "one front door: `python3 wt.py` lists every command in this folder",
+      "bytes": 13286,
+      "files": 0,
+      "producer": "a person"
+    }
+  ],
+  "pages": [
+    {
+      "name": "airflow.html",
+      "api": [],
+      "files": []
+    },
+    {
+      "name": "dags.html",
+      "api": [],
+      "files": []
+    },
+    {
+      "name": "dagshow.html",
+      "api": [],
+      "files": []
+    },
+    {
+      "name": "dagshow_markup.html",
+      "api": [],
+      "files": []
+    },
+    {
+      "name": "diagrams.html",
+      "api": [],
+      "files": []
+    },
+    {
+      "name": "flow.html",
+      "api": [
+        "/api/flow?t=",
+        "/api/run?token="
+      ],
+      "files": []
+    },
+    {
+      "name": "index.html",
+      "api": [],
+      "files": []
+    },
+    {
+      "name": "knowledge.html",
+      "api": [],
+      "files": []
+    },
+    {
+      "name": "lanapi.html",
+      "api": [
+        "/api/lan-token"
+      ],
+      "files": []
+    },
+    {
+      "name": "machine.html",
+      "api": [],
+      "files": []
+    },
+    {
+      "name": "notifications.html",
+      "api": [
+        "/api/notify"
+      ],
+      "files": []
+    },
+    {
+      "name": "origins.html",
+      "api": [
+        "/api/origins"
+      ],
+      "files": []
+    },
+    {
+      "name": "shifts.html",
+      "api": [],
+      "files": []
+    },
+    {
+      "name": "tools.html",
+      "api": [],
+      "files": []
+    },
+    {
+      "name": "verify.html",
+      "api": [],
+      "files": []
+    }
+  ]
+}

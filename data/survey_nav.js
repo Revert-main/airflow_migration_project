@@ -29,4 +29,4 @@ for (const f of files) {
   ].join(' | '));
 }
 
-// time: real 2026-10-07T10:36:26.149Z  |  warped 2026-10-07T10:36:26.603Z (+00:00:00.366)  |  5.0x  |  saved 0.366s  |  real 00:00:00.184  |  modelled 00:00:00.550  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.283Z  |  warped 2026-10-23T16:21:46.238Z (+00:00:00.760)  |  5.0x  |  saved 0.760s  |  real 00:00:00.380  |  modelled 00:00:01.140  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

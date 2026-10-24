@@ -37,7 +37,11 @@ const brain = require('../whatisthis/brain.cjs');
 
 const PROJECT = path.resolve(__dirname, '..', '..');
 const PAGES = path.join(PROJECT, 'pages');
-const PROBE_MODEL = 'opencode/space-bunny-free';
+/* 2026-10-21: space-bunny-free is retired from the catalogue -- the probe now fails
+ * with `Model unavailable` in about a second, which reads as "the model is down"
+ * rather than "the model does not exist any more". minimax-m3.1-flash-free answers
+ * (1.2-1.5 s here) and is free. */
+const PROBE_MODEL = 'opencode/minimax-m3.1-flash-free';
 const PROBE_PROMPT = 'Reply with exactly: ok';
 /* The probe has its own budget on purpose. brain.DEFAULT_ASK_MS measures 600000, ten
    minutes: right for a chat turn, absurd for a button whose job is to say whether the
@@ -73,17 +77,26 @@ function dualNow() {
     `{env:WT_MCP_VMFILES}` style placeholders that opencode substitutes at load time, so
     JSON.parse fails on it and always would. Measured, not assumed. */
 async function configuredModel(ocFetch) {
+    /* Measured 2026-10-16: the v1 path /config is UNMAPPED on the v2 gateway and
+       answers the SPA index.html (status 200, HTML body), so the parsed json has
+       no model field and the page showed "not reported". The v2 endpoint that
+       carries the configured default is /api/config: a documents array whose
+       info.model is {provider, model}. The legacy j.model stays as fallback. */
     try {
-        const r = await ocFetch('GET', '/config');
-        const j = r.json || {};
+        const r = await ocFetch('GET', '/api/config');
+        const j = r.json;
+        const doc = Array.isArray(j) ? (j.find(d => d && d.info && d.info.model) || null) : null;
+        const m = (doc && doc.info.model) || (j && j.model) || null;
+        const id = m && m.provider && m.model ? (m.provider + '/' + m.model)
+            : (m && (m.model || m.provider)) || (typeof m === 'string' ? m : null);
         return {
-            model: j.model || null,
-            source: 'gateway /config, resolved by the running opencode',
-            agents: Object.keys(j.agent || {}),
+            model: id || null,
+            source: 'gateway /api/config info.model, resolved by the running opencode',
+            agents: [],
             http_status: r.status
         };
     } catch (e) {
-        return { model: null, source: 'gateway /config', error: String(e.message || e).slice(0, 300) };
+        return { model: null, source: 'gateway /api/config', error: String(e.message || e).slice(0, 300) };
     }
 }
 

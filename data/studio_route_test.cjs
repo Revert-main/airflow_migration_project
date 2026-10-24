@@ -314,8 +314,21 @@ const call = async (key, body) => {
         ok('and passes that budget to the stage', /totalMs:\s*stageMs/.test(index));
         ok('studio.cjs has no 120000 of its own',
             !/totalMs: 1[0-9]{5}/.test(fs.readFileSync(path.join(MOD, 'studio.cjs'), 'utf8')));
-        ok('the route passes the model preference through',
-            /preferModel: root\.get\('modelId'\)/.test(index));
+        /* 2026-10-22: the route passes the RESOLVED preference, and that is the
+         * better shape. The stored preference can be a NAME -- an alias
+         * ("ThisAirflow/Thisaflow") or a set name ("ThisCode") -- and the studio
+         * hands the value straight to the model call, which wants a model id.
+         * Passed as typed, every studio stage asked for a model called
+         * "ThisAirflow/Thisaflow" and got nothing back. The old assertion
+         * demanded `root.get('modelId')`; what it was really asserting is that
+         * the preference reaches the stage at all, and the value it carries has
+         * to be a model. Both are asserted now, and the second one is the one
+         * that catches a name being passed through unresolved. */
+        ok('the route passes the model preference through, resolved to a model id',
+            /preferModel:\s*registry\.resolvePreference\(prefDir\)/.test(index));
+        ok('and the value it passes is a model id, not the name that was stored',
+            !/preferModel:\s*root\.get\('modelId'\)/.test(index),
+            'a name passed as typed is a model the gateway does not serve');
     }
 
     brain.ask = realAsk;
@@ -330,4 +343,4 @@ const call = async (key, body) => {
     process.exit(1);
 });
 
-// time: real 2026-10-07T10:36:26.147Z  |  warped 2026-10-07T10:36:26.599Z (+00:00:00.364)  |  5.0x  |  saved 0.364s  |  real 00:00:00.182  |  modelled 00:00:00.546  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.280Z  |  warped 2026-10-23T16:21:46.230Z (+00:00:00.755)  |  5.0x  |  saved 0.755s  |  real 00:00:00.377  |  modelled 00:00:01.132  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

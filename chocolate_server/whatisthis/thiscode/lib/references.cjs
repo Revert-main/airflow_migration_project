@@ -6,7 +6,7 @@
  * in an answer resolves to something real.
  *
  * The reason it is separate rather than part of the knowledge loader: a source can be
- * present, readable, quotable and still be the wrong thing to trust. 05-machine.md is the
+ * present, readable, quotable and still be the wrong thing to trust. machine.md is the
  * case in point — the installer rewrites it on every run, so a fact quoted from it can be
  * true when quoted and false tomorrow. That is a property of the source, not of the text,
  * and it belongs beside the list of sources where a reader will see it.
@@ -37,7 +37,7 @@ const TRUST = {
  * knowledge — the path is the same and the difference is everything. */
 function kindOf(file) {
     const base = path.basename(file || '');
-    if (base === '05-machine.md') return 'machine';
+    if (/^\d*-machine\.md$/i.test(base)) return 'machine';
     if (/^(AGENTS|RUNBOOK|ROOT_MAP)\.md$/i.test(base)) return 'docs';
     return 'knowledge';
 }
@@ -87,8 +87,8 @@ function resolve(citation) {
     const wantSection = hash === -1 ? null : Number(raw.slice(hash + 1));
     const c = knowledge.load();
 
-    /* Chunk ids carry the knowledge-base prefix (`knowledge/30-knowledge/x.md#3`) while a
-     * person writes `30-knowledge/x.md`, and so do the file paths thiscode quotes into
+    /* Chunk ids carry the knowledge-base prefix (`knowledge/knowledge/x.md#3`) while a
+     * person writes `knowledge/x.md`, and so do the file paths thiscode quotes into
      * memory. Matching exactly made the bare form look like a missing file — which is the
      * worst answer to give about a file that is sitting right there. So: exact first, then
      * by path ending, and a suffix must still match a whole path segment. */
@@ -155,4 +155,4 @@ function check(answer) {
 
 module.exports = { list, resolve, check, kindOf, TRUST };
 
-// time: real 2026-10-07T10:36:26.061Z  |  warped 2026-10-07T10:36:26.341Z (+00:00:00.192)  |  5.0x  |  saved 0.192s  |  real 00:00:00.096  |  modelled 00:00:00.288  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.064Z  |  warped 2026-10-23T16:21:45.582Z (+00:00:00.322)  |  5.0x  |  saved 0.322s  |  real 00:00:00.161  |  modelled 00:00:00.483  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

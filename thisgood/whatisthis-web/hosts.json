@@ -1,0 +1,115 @@
+{
+  "why_this_file": "Every address this box uses, in one place. Written 2026-10-08 because nineteen files had 192.168.1.37 written into them and thirteen had 192.168.108.1, which means changing an address meant finding them by hand and hoping the list was complete. Each key can be overridden by an environment variable of the same name, so a one-off change does not need this file edited at all.",
+  "addresses": {
+    "sara_host": {
+      "value": "192.168.108.1",
+      "env": "SARA_HOST",
+      "what": "The Windows portal on the network the portal and this box share.",
+      "used_by": [
+        "portal_proxy.py",
+        "whatisthis_web.py",
+        "sara_pages.py",
+        "winfiles.py",
+        "wincheck.py",
+        "joybridge.py",
+        "wtpanel.py",
+        "airflowview.py",
+        "localsync.py",
+        "dagcheck.py",
+        "toolsfix.py",
+        "airflow_local.py"
+      ],
+      "verify": "http"
+    },
+    "windows_lan": {
+      "value": "192.168.108.1",
+      "env": "WINDOWS_LAN",
+      "what": "The same Windows host, on this box's own network. Same machine, two addresses.",
+      "used_by": [
+        "collect.py",
+        "common.py",
+        "verify.py",
+        "link.py",
+        "dagstore.py",
+        "origins.py",
+        "portal_proxy.py",
+        "dagcmd.py",
+        "joybridge.py",
+        "joyfix.py",
+        "wtpanel.py",
+        "win_exec_mcp.py"
+      ],
+      "verify": "ports"
+    },
+    "windows_share": {
+      "value": "100.70.176.124",
+      "env": "SMB_HOST",
+      "what": "The name and address the SMB share answers on. 445 is open here; the two LAN addresses are not reachable for HTTP.",
+      "used_by": [
+        "link.py",
+        "win_code_mcp.py",
+        "win_exec_mcp.py",
+        "wincheck.py"
+      ],
+      "verify": "port"
+    },
+    "ubuntu_lan": {
+      "value": "192.168.108.128",
+      "env": "UBUNTU_LAN",
+      "what": "This box, as the other machine sees it. Used in the hostnames the portal pages tell a browser to open.",
+      "used_by": [
+        "portal_proxy.py",
+        "whatisthis_web.py",
+        "joyfix.py",
+        "dagcmd.py",
+        "joybridge.py",
+        "wtpanel.py"
+      ],
+      "verify": "self"
+    },
+    "ubuntu_own": {
+      "value": "172.25.222.248",
+      "env": "",
+      "what": "This box as the installer measured it. Measured, not configured: it changes with the network and nothing here should pretend otherwise.",
+      "used_by": [],
+      "verify": "self"
+    }
+  },
+  "ports": {
+    "front_door": 8080,
+    "report": 8099,
+    "proxy": 8081,
+    "proxy_gw": 4196,
+    "windows_portal": 80,
+    "windows_airflow": 8091
+  },
+  "hostnames": {
+    "sara": "this-pc.tail015abf.ts.net",
+    "note": "Resolves to windows_share. A name is worth more than an address here: the address behind it is the one that has port 445 open."
+  },
+  "candidates": {
+    "windows": [
+      {
+        "address": "192.168.1.10",
+        "why": "Second live NIC of This-Pc, found 2026-10-11 (user opened airflow on it). Portal + SMB answer; reached via gateway 192.168.108.2, not the local subnet. Primary stays 192.168.108.1 (direct, SMB-verified); this is the fallback when .108.x is down."
+      },
+      {
+        "address": "169.254.83.104",
+        "why": "Reported 2026-10-08 as a Tailscale tunnel address. It is not: 169.254.0.0/16 is link-local, which Windows assigns itself when DHCP fails. Tailscale uses 100.64.0.0/10, and 100.70.176.124 is the address that carried the tunnel earlier today. Kept because it appears when the tunnel is up on some paths, and a candidate that answers is accepted while one that does not is simply skipped."
+      },
+      {
+        "address": "100.70.176.124",
+        "why": "The Tailscale address. Answered earlier on 2026-10-08 and then stopped, which is what a tunnel going down looks like. Already declared as windows_share; listed here so it is probed even if that declaration is removed."
+      },
+      {
+        "address": "192.168.144.1",
+        "why": "From machine.md, which describes the Windows host. No longer answers, and appears in no other file here."
+      },
+      {
+        "address": "172.21.192.1",
+        "why": "Also from machine.md. Same: no longer answers."
+      }
+    ],
+    "rule": "A candidate is never a value. discover.py probes each one and accepts only a candidate that completes an authenticated SMB listing, because a TCP connect is not evidence -- the VMware gateway accepts every port and answers nothing."
+  }
+}

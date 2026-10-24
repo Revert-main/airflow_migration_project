@@ -22,7 +22,13 @@ const ok = (l, c, d) => {
 
     await page.goto(BASE + '/assistant', { waitUntil: 'domcontentloaded', timeout: 90000 });
     await page.waitForSelector('#layers .layer', { timeout: 60000 });
-    await page.waitForSelector('#model-pref', { timeout: 60000 });
+    /* The model preference lives in the registry panel, and a panel is hidden
+       until its tab is open. Waiting for the select to be VISIBLE before the
+       registry tab is open waits for ever -- the select is there, it is just
+       inside a panel that is display:none. Open the tab first, the way a person
+       would. */
+    await page.click('#rail-tabs button[data-tab="registry"]');
+    await page.waitForSelector('#model-pref', { state: 'visible', timeout: 60000 });
     await page.waitForTimeout(800);
 
     console.log('=== the handle ===');
@@ -53,10 +59,15 @@ const ok = (l, c, d) => {
     ok('clicking again opens it', await page.evaluate(() => document.querySelector('#wrap').className.indexOf('rail-open') !== -1));
 
     console.log('\n=== the four tabs ===');
+    /* Six tabs: terminal and studio joined layers, memory, registry and
+       samples. The number is written out because a set of tabs that quietly
+       changes is a set of tabs nobody is looking at. */
     const TABS = [
         ['layers', '#layers .layer', 'layer rows'],
         ['memory', '#memory .mini, #memory .chip', 'memory facts'],
         ['registry', '#registry .mini, #registry select', 'registry rows'],
+        ['studio', '#st-question', 'studio form'],
+        ['terminal', '#term-log', 'terminal log'],
         ['samples', '#samples button, #samples a', 'sample questions']
     ];
     for (const [name, sel, what] of TABS) {
@@ -119,4 +130,4 @@ const ok = (l, c, d) => {
     process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('failed: ' + e.message); process.exit(2); });
 
-// time: real 2026-10-07T10:36:26.174Z  |  warped 2026-10-07T10:36:26.679Z (+00:00:00.417)  |  5.0x  |  saved 0.417s  |  real 00:00:00.209  |  modelled 00:00:00.626  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.349Z  |  warped 2026-10-23T16:21:46.437Z (+00:00:00.893)  |  5.0x  |  saved 0.893s  |  real 00:00:00.446  |  modelled 00:00:01.339  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

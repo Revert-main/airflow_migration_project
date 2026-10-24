@@ -106,4 +106,4 @@ const ok = (l, c, d) => {
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-10-07T10:36:26.154Z  |  warped 2026-10-07T10:36:26.621Z (+00:00:00.378)  |  5.0x  |  saved 0.378s  |  real 00:00:00.189  |  modelled 00:00:00.567  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.301Z  |  warped 2026-10-23T16:21:46.293Z (+00:00:00.797)  |  5.0x  |  saved 0.797s  |  real 00:00:00.398  |  modelled 00:00:01.195  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

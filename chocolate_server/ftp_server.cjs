@@ -211,9 +211,27 @@ class Session {
             if (fin) return;
             fin = true;
             this.dataConn = null;
+            this.holdFinish = false;
+            if (this.holdTimer) { clearTimeout(this.holdTimer); this.holdTimer = null; }
             try { this.reply(226, 'Transfer complete'); } catch (e) {}
         };
-        wire.on('close', done);
+        /* A job with something left to finish (a write stream that is still
+         * flushing) holds the 226 until it says it is done. The data socket
+         * closing is not that: `ws.end()` is asynchronous, so the reply can go
+         * out before the bytes are on disk, and a client that stores a file
+         * and asks for it straight back is told "Not a regular file" because
+         * the stat ran a millisecond before the file existed.
+         *
+         * The hold is released by the job (see store()), and by this timer if
+         * the job never releases it -- a hung transfer is bad, but a client
+         * that waits forever is worse. */
+        this.finishTransfer = done;
+        this.holdFinish = false;
+        this.holdTimer = null;
+        wire.on('close', () => {
+            if (!this.holdFinish) { done(); return; }
+            this.holdTimer = setTimeout(() => { this.holdFinish = false; done(); }, 30000);
+        });
         job(wire, done);
     }
 beginTransfer() {
@@ -302,10 +320,18 @@ beginTransfer() {
         try { fs.mkdirSync(path.dirname(p), { recursive: true }); } catch (e) {}
         const ws = fs.createWriteStream(p, { flags: append ? 'a' : 'w' });
         ws.on('error', (e) => that.reply(550, e.message));
+        /* The transfer is not complete until the file is. The write stream's
+         * close is the fd closed, which is the bytes landed -- that is what
+         * releases the 226 the client is waiting for. */
+        this.holdFinish = true;
         this.job = (conn, done) => {
             conn.pipe(ws);
-            conn.on('end', () => { ws.end(); done(); });
-            conn.on('error', () => { ws.destroy(); done(); });
+            conn.on('end', () => { ws.end(); });
+            conn.on('error', () => { ws.destroy(); });
+            ws.on('close', () => {
+                this.holdFinish = false;
+                if (this.finishTransfer) this.finishTransfer();
+            });
         };
         log(append ? 'APPE' : 'STOR', a);
         this.beginTransfer();

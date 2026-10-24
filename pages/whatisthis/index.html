@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whatisthis</title>
+<!-- The theme script is deliberately not deferred: it sets data-theme on <html>
+     before the page paints, so there is no flash of the wrong palette. -->
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<!-- This page keeps its own palette and its own light theme; the
+     portal's global sara-theme.css is injected with !important and would
+     override both. The marker is how the injector knows to skip it. -->
+<script>window.WT_OWN_THEME = true;</script>
+</head>
+<body>
+<main>
+  <nav class="crumb"><a class="here" href="index.html">whatisthis</a><a href="/guide">guide</a><a href="/hub">hub</a></nav>
+
+  <header class="hero">
+    <div>
+      <p class="kicker"><span class="led"></span>not a repository<span class="sep">/</span><span id="heroStamp">measuring&hellip;</span></p>
+      <h1 class="no-flash">whatisthis</h1>
+    </div>
+    <div class="chips" id="heroChips"></div>
+  </header>
+
+<figure class="banner">
+<pre class="present" aria-label="WhatisThis ThisGood present">
+W H A T I S T H I S | T H I S G O O D P R E S E N T
+
+T h i s p r o j e c t ⟨━━━ PRESENT ━━━⟩⟨━━━ TNESERP ━━━⟩
+
+█░░░█ █░█ █▀▀█ ▀▀█▀▀   ┌─────────────┐ ┌─────────────┐
+█▄█▄█ █▀█ █▄▄█   █     │  \███████/  │ │  \░░░░░░░/  │
+░▀░▀░ ▀░▀ ▀░░▀   ▀     │   \█████/   │ │   \░░░░░/   │
+                       │    \███/    │ │    \░░░/    │
+       █ █▀▀           │     \█/     │ │     \░/     │
+       █ ▀▀█           │     /░\     │ │     /█\     │
+       ▀ ▀▀▀           │    /░░░\    │ │    /███\    │
+                       │   /░░░░░\   │ │   /█████\   │
+▀▀█▀▀ █░░█ █ █▀▀       │  /░░░░░░░\  │ │  /███████\  │
+░░█░░ █▀▀█ █ ▀▀█       └─────────────┘ └─────────────┘
+░░▀░░ ▀░░▀ ▀ ▀▀▀         FUTURE FLOWS   FLOWS FUTURE
+
+⬢ ⬡ BY E2E COME BACK TO ME █▓▒░ WHOISWHO ░▒▓█ thx for you ⬢ ⬡
+<span class="hg-fx hg-l" aria-hidden="true"><span class="hg-neck"></span><span class="hg-land"></span><span class="grain" style="--d:0s"></span><span class="grain" style="--d:-.4s"></span><span class="grain" style="--d:-.8s"></span><span class="grain" style="--d:-1.2s"></span><span class="grain" style="--d:-1.6s"></span><span class="grain" style="--d:-2s"></span></span><span class="hg-fx hg-r" aria-hidden="true"><span class="hg-neck"></span><span class="hg-land"></span><span class="grain" style="--d:0s"></span><span class="grain" style="--d:-.4s"></span><span class="grain" style="--d:-.8s"></span><span class="grain" style="--d:-1.2s"></span><span class="grain" style="--d:-1.6s"></span><span class="grain" style="--d:-2s"></span></span></pre>
+  <figcaption>
+    <span>WHAT IS THIS &middot; THISGOOD PRESENT</span>
+    <span class="dim">the whole report set &middot; every number below was measured</span>
+  </figcaption>
+</figure>
+
+  <p class="lead">Not a repository. Pages that are true at the moment they are looked at,
+     and one page that links the others. Everything below was measured; nothing is typed
+     by hand, and a number that could not be measured says so.</p>
+
+  <div class="cards" id="headline"></div>
+  <div id="flags"></div>
+
+  <h2 class="sec no-flash">Reports</h2>
+  <p class="sub" id="pagesAsOf" style="margin-bottom:10px"></p>
+  <div class="pages" id="pages">
+    <a class="page" href="diagrams.html"><b>Diagrams</b>
+      <span>The graph as pictures: hubs, chains, clashes</span></a>
+    <a class="page" href="notifications.html"><b>Notifications</b>
+      <span>What is wrong, grouped by cause, with the first step</span></a>
+    <a class="page" href="origins.html"><b>Origins</b>
+      <span>Who wrote each number, how long ago, and this box's profile</span></a>
+    <a class="page" href="lanapi.html"><b>LAN API token</b>
+      <span>Mint the LAN token, and see which token files exist</span></a>
+    <a class="page" href="airflow.html"><b>Airflow</b>
+      <span>Every DAG, its run history and its current verdict</span></a>
+    <a class="page" href="tools.html"><b>Tools and agents</b>
+      <span>What is configured, what is on, what cannot be removed</span></a>
+    <a class="page" href="machine.html"><b>Machines</b>
+      <span>This box, and what can be reached of the other one</span></a>
+    <a class="page" href="knowledge.html"><b>Knowledge</b>
+      <span>Notes, and a symptom index of fixes</span></a>
+    <a class="page" href="shifts.html"><b>Four shifts</b>
+      <span>The day in six-hour shifts. Takes no focus, asks nothing</span></a>
+    <a class="page" href="verify.html"><b>Verify</b>
+      <span>Checks the DAGs, the snapshots, GCP and the notes, and says what it could not check</span></a>
+    <a class="page" href="dags.html"><b>Program DAGs</b>
+      <span>Edges between programs across both machines, with the ones a person declared</span></a>
+    <a class="page" href="flow.html"><b>Flow</b>
+      <span>Which declared step would run, which is unchanged, and what each attempt did</span></a>
+  </div>
+
+  <h2 class="sec no-flash">What is true right now</h2>
+  <table>
+    <thead><tr><th>thing</th><th>state</th><th>detail</th></tr></thead>
+    <tbody id="now"><tr><td colspan="3" class="dim">measuring</td></tr></tbody>
+  </table>
+
+  <div class="src" id="src"></div>
+</main>
+
+<script>
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pill = (t,k) => `<span class="pill ${k||'mute'}">${esc(t)}</span>`;
+const gb = n => n==null ? '—' : (n>=1e9 ? (n/1e9).toFixed(1)+' GB' : n>=1e6 ? (n/1e6).toFixed(1)+' MB' : n>=1e3 ? (n/1e3).toFixed(1)+' KB' : n+' B');
+const pct = n => n==null ? '—' : n+'%';
+
+async function grab(f){
+  try {
+    const r = await fetch('snap/'+f+'?t='+Date.now(), {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
+  } catch(e){ return {ok:false, error:String(e.message||e)}; }
+}
+function ageOf(iso){
+  if(!iso) return 'never';
+  const m=(Date.now()-new Date(iso).getTime())/60000;
+  return m<1 ? 'just now' : m<60 ? Math.round(m)+' min ago' : m<1440 ? Math.round(m/60)+' h ago' : Math.round(m/1440)+' d ago';
+}
+
+(async function(){
+  const [mach, tools, reach, win, air, ver] = await Promise.all(
+    ['machine.json','tools.json','reach.json','windows.json'].map(grab)
+      .concat([fetch('snap/airflow_snapshot.json',{cache:'no-store'}).then(r=>r.json()).catch(e=>({error:String(e.message||e)}))])
+      .concat([fetch('snap/verify.json',{cache:'no-store'}).then(r=>r.json()).catch(e=>({error:String(e.message||e)}))]));
+
+  /* The stamp under Reports. It is the age of the oldest snapshot the list
+     leads to, not the time this page was opened. A page loaded now can be
+     showing numbers from twenty minutes ago, and stamping it "now" would hide
+     the one thing this folder exists to make visible. */
+  {
+    const asOf = document.getElementById('pagesAsOf');
+    const ages = [mach, tools, reach, win, air, ver]
+      .map(x => x && x.read_at ? Date.now() - new Date(x.read_at).getTime() : null)
+      .filter(x => x !== null && isFinite(x));
+    if (!ages.length) {
+      asOf.innerHTML = '<span class="stale">no snapshot behind this list carried a ' +
+        'read_at, so nothing here can be stamped</span>';
+    } else {
+      const mins = Math.round(Math.max(...ages) / 60000);
+      asOf.innerHTML = 'eight pages, one stamp: the oldest reading behind this list is ' +
+        (mins < 1 ? 'under a minute' : mins < 60 ? mins + ' min' : Math.round(mins/60) + ' h') +
+        ' old' + (mins > 30 ? ' &mdash; <span class="stale">past half an hour a page ' +
+        'here is history</span>' : '');
+    }
+  }
+
+  /* ---- headline numbers, only what was actually measured ---- */
+  const memPct = mach.mem_avail_pct, diskFree = mach.disk_free_bytes;
+  const memCls = memPct==null?'mute':memPct<10?'fail':memPct<20?'warn':'pass';
+  const diskPct = diskFree==null?null:Math.round(100*diskFree/disk_root_total(mach));
+  const winOpen = (reach.hosts||[]).reduce((a,h)=>a+(h.reachable_ports||0),0);
+  const serversOn = (tools.servers||[]).filter(s=>s.enabled===true).length;
+  const serversOff= (tools.servers||[]).filter(s=>s.enabled!==true).length;
+
+  document.getElementById('headline').innerHTML = [
+    ['pass', serversOn, 'of '+(tools.servers||[]).length+' tool servers on', serversOff? serversOff+' off':'none off'],
+    ['', (tools.agents||[]).length, 'agent'+(tools.agents||[]).length===1?'':'s', (tools.agents||[]).join(', ')||'none'],
+    [memCls, pct(memPct), 'memory free', gb(mach.mem_avail_bytes)+' of '+gb(mach.mem_total_bytes)],
+    [diskFree!=null&&diskFree<1.5e9?'warn':'', gb(diskFree), 'disk free on /', mach.disk_root||''],
+    [winOpen?'':'fail', winOpen, 'ports open on Windows', 'portal and ssh are not among them'],
+    ['', air.totals?Object.values(air.totals).reduce((a,b)=>a+b,0):'—', 'airflow runs read', air.totals?('FAIL '+air.totals.FAIL):''],
+  ].map(c=>`<div class="card ${c[0]}"><b>${esc(c[1])}</b><span>${esc(c[2])}</span>${c[3]?`<span class="hint">${esc(c[3])}</span>`:''}</div>`).join('');
+
+  /* ---- flags: things that are wrong, not things that are interesting ---- */
+  const flags=[];
+  if(winOpen && !portOpen(reach,80)) flags.push(['fail','The Windows portal is not listening.',
+    'Everything on this machine that runs work on Windows goes through it, so with it down there is no way to start anything there. See <a href="machine.html">Machines</a>.']);
+  if(tools.problems && tools.problems.length) flags.push(['warn','Tool configuration has problems: '+tools.problems.join(', '),'']);
+  if(mach.mem_avail_pct!=null && mach.mem_avail_pct<10) flags.push(['fail','Only '+pct(memPct)+' of memory is free on this box.',
+    gb(mach.mem_avail_bytes)+' of '+gb(mach.mem_total_bytes)+'. '+pct(memPct)+' is where allocation starts failing.']);
+  if(diskPct!=null && diskFree<1.5e9) flags.push(['warn','Root filesystem is '+pct(diskPct)+' full.', gb(diskFree)+' left.']);
+  if(win.credential_files_left_alone) flags.unshift(['pass','Four credential files on the Windows side were left unread.',
+    'They are listed by name only: '+(win.credential_files_left_alone.map(c=>esc(c.file)).join(', '))]);
+  document.getElementById('flags').innerHTML = flags.map(f=>
+    `<div class="note ${f[0]}"><b>${esc(f[1])}</b>${f[2]?' '+f[2]:''}</div>`).join('');
+
+  /* The masthead carries the same numbers as the page under it: how many
+     reports there are, who answered, and how old the reading is. Stamped
+     from the snapshots like everything else here -- never typed in. */
+  {
+    const chip = document.getElementById('heroChips');
+    const stamp = document.getElementById('heroStamp');
+    const answering = (reach.hosts||[]).filter(h=>(h.reachable_ports||0)>0).length;
+    const nPages = document.querySelectorAll('#pages .page').length;
+    if (stamp) stamp.innerHTML = 'measured ' + esc(ageOf(mach.read_at)) + ' &middot; ' + esc(mach.hostname || '?');
+    if (chip) chip.innerHTML = [
+      nPages + ' reports',
+      answering + ' hosts answering',
+      air.run_count ? air.run_count + ' airflow runs' : 'airflow not read'
+    ].map(t => '<span class="chip">' + esc(t) + '</span>').join('');
+  }
+
+  /* ---- what is true right now ---- */
+  const rows=[];
+  rows.push(['opencode config', tools.ok===false?'fail':'pass',
+    tools.error || (tools.agents||[]).join(', ')+' &middot; '+((tools.servers||[]).filter(s=>s.enabled===true).length)+' of '+(tools.servers||[]).length+' servers on']);
+  (tools.servers||[]).forEach(s=>rows.push(['&nbsp;&nbsp;'+s.name, s.enabled===true?'pass':'mute',
+    (s.enabled===true?'on':'off')+(s.problem?' &middot; '+esc(s.problem):'')]));
+  (reach.hosts||[]).forEach(h=>rows.push([esc(h.host), (h.reachable_ports||0)?'warn':'fail',
+    (h.ports||[]).filter(p=>p.open).map(p=>esc(p.what)).join(', ')||'nothing reachable']));
+  rows.push(['Windows project over SMB', win.ok?'pass':'fail',
+    win.ok ? esc(win.share_root_is)+' &middot; '+(win.entries||[]).filter(e=>e.kind==='dir').length+' dirs, '+
+             (win.entries||[]).filter(e=>e.kind==='file').length+' files &middot; '+esc(win.write_access||'')
+           : esc(win.error||'')]);
+  rows.push(['airflow history', air.run_count?'warn':'mute',
+    air.run_count ? esc(air.run_count)+' runs across '+(air.dags||[]).length+' DAGs &middot; '+
+      'FAIL '+(air.totals?air.totals.FAIL:0)+' &middot; no duration field in that data' : esc(air.error||'not read')]);
+  document.getElementById('now').innerHTML = rows.map(r=>
+    `<tr><td>${r[0]}</td><td>${pill(r[1]===''?'—':r[1]==='pass'?'yes':r[1]==='fail'?'no':r[1]==='warn'?'partial':r[1],r[1])}</td><td class="sm">${r[2]}</td></tr>`).join('');
+
+  document.getElementById('src').innerHTML =
+    '<b>measured at</b> '+esc(ageOf(mach.read_at))+' on '+esc(mach.hostname||'?')+
+    ' &middot; <code>python3 collect.py</code> refreshes everything under <code>snap/</code>'+
+    ' &middot; the windows half needs smb, so it reads over SMB at '+(win.ok?'once per run':'a failure')+
+    ' &middot; <span class="stale">anything older than a minute is history, not current state</span>';
+})();
+
+function disk_root_total(m){
+  // df -h reports 9.6G/8.2G/938M; take the size column out of that string
+  const p=(m.disk_root||'').trim().split(/\s+/);
+  const n=parseFloat(p[1]); const u=p[2]||'G';
+  const mult={K:1e3,M:1e6,G:1e9,T:1e12}[u[0]]||1;
+  return n*mult;
+}
+function portOpen(reach,port){
+  return (reach.hosts||[]).some(h=>(h.ports||[]).some(p=>p.port===port&&p.open));
+}
+</script>
+</body>
+</html>

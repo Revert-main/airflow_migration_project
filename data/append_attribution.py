@@ -8,14 +8,16 @@ text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "attributio
 
 before = kb.handle({"method": "tools/call", "id": 1,
                     "params": {"name": "kb_read",
-                               "arguments": {"path": "20-work.md", "start_line": 1, "max_lines": 1}}})
+                               "arguments": {"path": "work.md", "start_line": 1, "max_lines": 1}}})
 n_before = json.loads(json.dumps(before)).get("result", {}).get("content", [{}])[0].get("text", "")
-print("  20-work.md before: %d bytes" % len(json.dumps(before)))
+print("  work.md before: %d bytes" % len(json.dumps(before)))
 
 reply = kb.handle({"method": "tools/call", "id": 2,
                    "params": {"name": "kb_append",
-                              "arguments": {"path": "20-work.md",
+                              "arguments": {"path": "work.md",
                                             "heading": "File attribution: which machine holds what",
                                             "text": text}}})
 out = json.dumps(reply)
 print("  append reply:", out[:300])
+
+# time: real 2026-10-23T16:21:45.088Z  |  warped 2026-10-23T16:21:45.652Z (+00:00:00.369)  |  5.0x  |  saved 0.369s  |  real 00:00:00.185  |  modelled 00:00:00.554  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

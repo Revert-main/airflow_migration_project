@@ -1,0 +1,571 @@
+{
+  "read_at": "2026-10-22T04:58:10.085742+07:00",
+  "source": "\\\\192.168.1.10\\users\\User\\airflow_migration_project\\infinity_memory\\airflow_health\\summaries",
+  "producer": "python3 ~/whatisthis/airflow_snap.py",
+  "run_count": 5576,
+  "totals": {
+    "PASS": 2873,
+    "WARN": 2148,
+    "FAIL": 555
+  },
+  "dags": [
+    {
+      "dag_id": "local_change_watch",
+      "runs": 2502,
+      "PASS": 813,
+      "WARN": 1245,
+      "FAIL": 444,
+      "first": "2026-10-05T21:13:25.813891",
+      "last": "2026-10-18T19:27:09.422412",
+      "last_overall": "FAIL",
+      "last_headline": "change log entries: 53, repair: None",
+      "last_rows": {
+        "service reachable": "PASS",
+        "status ok": "[FAIL]",
+        "changes recorded": "53",
+        "work waiting": "yes",
+        "repair applied": "-",
+        "dag conflicts": "[WARN] 3"
+      },
+      "minutes_since_last": 4891
+    },
+    {
+      "dag_id": "health_check",
+      "runs": 1368,
+      "PASS": 1368,
+      "WARN": 0,
+      "FAIL": 0,
+      "first": "2026-10-11T04:22:58.979583",
+      "last": "2026-10-22T04:55:06.124858",
+      "minutes_since_last": 3
+    },
+    {
+      "dag_id": "windows_ubuntu_bridge",
+      "runs": 525,
+      "PASS": 249,
+      "WARN": 274,
+      "FAIL": 2,
+      "first": "2026-10-05T21:13:26.761618",
+      "last": "2026-10-22T04:32:45.373160",
+      "last_overall": "FAIL",
+      "last_headline": "deployed 6 file(s); 0 file(s) on the Windows side",
+      "last_rows": {
+        "repo files": "6",
+        "windows files": "0",
+        "identical": "0",
+        "waiting to push": "6",
+        "waiting to pull": "0",
+        "conflicts": "PASS",
+        "pushed this run": "infinity_summary.py, local_change_watch_dag.py, local_sync_all_dag.py, localsync_client.py, ubuntu_ps_schedule_dag.py, windows_ubuntu_bridge_dag.py",
+        "import errors": "[FAIL]"
+      },
+      "minutes_since_last": 25
+    },
+    {
+      "dag_id": "local_sync_all",
+      "runs": 460,
+      "PASS": 162,
+      "WARN": 215,
+      "FAIL": 83,
+      "first": "2026-10-05T21:13:26.880503",
+      "last": "2026-10-18T19:29:53.098355",
+      "last_overall": "FAIL",
+      "last_headline": "localsync status on 2026-10-18T07:30:03Z",
+      "last_rows": {
+        "service reachable": "PASS",
+        "all locals serving fixes": "[FAIL] see status",
+        "marker parity": "PASS",
+        "repair needed": "yes",
+        "repairs applied": "0",
+        "dag files pushed": "0",
+        "dag conflicts": "[WARN] 3",
+        "verified after repair": "[FAIL]"
+      },
+      "minutes_since_last": 4888
+    },
+    {
+      "dag_id": "infinity_wsl_health",
+      "runs": 313,
+      "PASS": 48,
+      "WARN": 265,
+      "FAIL": 0,
+      "first": "2026-09-30T18:37:39.137115",
+      "last": "2026-10-22T04:06:09.930593",
+      "minutes_since_last": 52
+    },
+    {
+      "dag_id": "auto_fix",
+      "runs": 129,
+      "PASS": 129,
+      "WARN": 0,
+      "FAIL": 0,
+      "first": "2026-10-19T06:32:45.354853",
+      "last": "2026-10-22T04:55:06.117024",
+      "minutes_since_last": 3
+    },
+    {
+      "dag_id": "dag_health_scanner",
+      "runs": 65,
+      "PASS": 0,
+      "WARN": 65,
+      "FAIL": 0,
+      "first": "2026-10-19T06:32:43.938724",
+      "last": "2026-10-22T04:50:35.322998",
+      "minutes_since_last": 7
+    },
+    {
+      "dag_id": "factory_pipeline",
+      "runs": 65,
+      "PASS": 43,
+      "WARN": 0,
+      "FAIL": 22,
+      "first": "2026-10-19T06:33:06.051721",
+      "last": "2026-10-22T04:50:36.847422",
+      "last_overall": "FAIL",
+      "last_headline": "pipeline run at 2026-10-22 04:50:36",
+      "last_rows": {
+        "state": "unknown",
+        "L1 QC": "PASS",
+        "L2 QC": "FAIL",
+        "L3 QC": "FAIL",
+        "L4 QC": "FAIL",
+        "L5 QC": "FAIL"
+      },
+      "minutes_since_last": 7
+    },
+    {
+      "dag_id": "master_orchestrator",
+      "runs": 63,
+      "PASS": 0,
+      "WARN": 63,
+      "FAIL": 0,
+      "first": "2026-10-19T06:46:38.743878",
+      "last": "2026-10-22T04:50:38.249457",
+      "minutes_since_last": 7
+    },
+    {
+      "dag_id": "airflow_migration_automation",
+      "runs": 23,
+      "PASS": 23,
+      "WARN": 0,
+      "FAIL": 0,
+      "first": "2026-09-30T18:37:37.876579",
+      "last": "2026-10-19T01:28:36.184240",
+      "minutes_since_last": 4529
+    },
+    {
+      "dag_id": "whatisthis_maintenance",
+      "runs": 21,
+      "PASS": 0,
+      "WARN": 21,
+      "FAIL": 0,
+      "first": "2026-10-19T06:33:07.056186",
+      "last": "2026-10-22T04:32:45.139290",
+      "minutes_since_last": 25
+    },
+    {
+      "dag_id": "infinity_pg_backup",
+      "runs": 20,
+      "PASS": 18,
+      "WARN": 0,
+      "FAIL": 2,
+      "first": "2026-09-30T18:37:41.501571",
+      "last": "2026-10-21T18:35:40.878528",
+      "last_overall": "FAIL",
+      "last_headline": "Verified dump of the live Airflow metadata database (PostgreSQL)",
+      "last_rows": {
+        "postgres reachable": "FAIL",
+        "dump path": "[FAIL] none",
+        "dump size": "0.0 MB",
+        "TOC entries": "0",
+        "core tables in dump": "0/5 ",
+        "restorable": "[FAIL] no",
+        "report file": "/mnt/c/Users/User/airflow_migration_project/infinity_memory/airflow_health/pg_backup_latest.json"
+      },
+      "minutes_since_last": 622
+    },
+    {
+      "dag_id": "infinity_dagbag_live",
+      "runs": 19,
+      "PASS": 17,
+      "WARN": 0,
+      "FAIL": 2,
+      "first": "2026-09-30T18:37:39.145113",
+      "last": "2026-10-18T11:00:30.571858",
+      "last_overall": "FAIL",
+      "last_headline": "In-process DagBag parse of 0 file(s) in /mnt/c/Users/User/airflow_migration_project/dags",
+      "last_rows": {
+        "python files scanned": "0",
+        "DAGs loaded": "[FAIL] 0",
+        "import errors": "PASS",
+        "guarded DAGs checked": "3",
+        "guarded DAGs with 0 tasks": "PASS",
+        "report file": "/mnt/c/Users/User/airflow_migration_project/infinity_memory/airflow_health/dagbag_live.json"
+      },
+      "minutes_since_last": 5397
+    },
+    {
+      "dag_id": "infinity_action_runner",
+      "runs": 3,
+      "PASS": 3,
+      "WARN": 0,
+      "FAIL": 0,
+      "first": "2026-10-07T14:59:14.149281",
+      "last": "2026-10-07T15:09:45.832032",
+      "minutes_since_last": 20988
+    }
+  ],
+  "recent_failures": [
+    {
+      "generated": "2026-10-21T22:32:33.310758",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-21 22:32:33",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    },
+    {
+      "generated": "2026-10-21T23:20:38.579428",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-21 23:20:38",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    },
+    {
+      "generated": "2026-10-22T00:01:52.128005",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-22 00:01:52",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    },
+    {
+      "generated": "2026-10-22T00:36:42.321946",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-22 00:36:42",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    },
+    {
+      "generated": "2026-10-22T00:40:34.827017",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-22 00:40:34",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    },
+    {
+      "generated": "2026-10-22T01:10:23.851192",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-22 01:10:23",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    },
+    {
+      "generated": "2026-10-22T01:41:44.003951",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-22 01:41:43",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    },
+    {
+      "generated": "2026-10-22T02:01:21.345665",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-22 02:01:21",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    },
+    {
+      "generated": "2026-10-22T02:50:31.760075",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-22 02:50:31",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    },
+    {
+      "generated": "2026-10-22T03:51:55.220038",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-22 03:51:55",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    },
+    {
+      "generated": "2026-10-22T04:20:31.614360",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-22 04:20:31",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    },
+    {
+      "generated": "2026-10-22T04:50:36.847422",
+      "dag_id": "factory_pipeline",
+      "overall": "FAIL",
+      "headline": "pipeline run at 2026-10-22 04:50:36",
+      "notes": [
+        "one or more QC gates failed - check logs"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "cause": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: ubuntu_airflow_bridge=up; dag files waiting to be pulled: ubuntu_ps_schedule_dag.py",
+      "occurrences": 240,
+      "dags": [
+        "local_change_watch"
+      ],
+      "first": "2026-10-17T16:43:05.875573",
+      "last": "2026-10-18T19:27:09.422412",
+      "minutes_since_last": 4891,
+      "holding_up": [],
+      "share_pct": 43.2
+    },
+    {
+      "cause": "locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+      "occurrences": 208,
+      "dags": [
+        "local_change_watch",
+        "local_sync_all"
+      ],
+      "first": "2026-10-08T05:00:13.335309",
+      "last": "2026-10-16T00:26:05.601588",
+      "minutes_since_last": 8912,
+      "holding_up": [
+        "health_check_dag.py",
+        "infinity_summary.py",
+        "local_change_watch_dag.py",
+        "local_sync_all_dag.py",
+        "localsync_client.py",
+        "ubuntu_ps_schedule_dag.py",
+        "windows_ubuntu_bridge_dag.py"
+      ],
+      "share_pct": 37.5
+    },
+    {
+      "cause": "locals not ok: ubuntu_airflow_bridge=up; dag files waiting to be pulled: ubuntu_ps_schedule_dag.py; dag conflicts need a human: health_check_dag.py, localsync_client.py, windows_ubuntu_bridge_dag.py || resolve on the Ubu",
+      "occurrences": 41,
+      "dags": [
+        "local_sync_all"
+      ],
+      "first": "2026-10-17T16:39:33.589636",
+      "last": "2026-10-18T19:29:53.098355",
+      "minutes_since_last": 4888,
+      "holding_up": [],
+      "share_pct": 7.4
+    },
+    {
+      "cause": "one or more QC gates failed - check logs",
+      "occurrences": 22,
+      "dags": [
+        "factory_pipeline"
+      ],
+      "first": "2026-10-19T06:33:06.051721",
+      "last": "2026-10-22T04:50:36.847422",
+      "minutes_since_last": 7,
+      "holding_up": [],
+      "share_pct": 4.0
+    },
+    {
+      "cause": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: windows_ubuntu_bridge_dag.py",
+      "occurrences": 11,
+      "dags": [
+        "local_change_watch"
+      ],
+      "first": "2026-10-10T14:43:03.872390",
+      "last": "2026-10-11T01:01:52.360552",
+      "minutes_since_last": 16076,
+      "holding_up": [],
+      "share_pct": 2.0
+    },
+    {
+      "cause": "locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, ubuntu_airflow_bridge=up, windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+      "occurrences": 10,
+      "dags": [
+        "local_change_watch",
+        "local_sync_all"
+      ],
+      "first": "2026-10-17T19:00:31.145502",
+      "last": "2026-10-17T19:36:22.517789",
+      "minutes_since_last": 6321,
+      "holding_up": [
+        "health_check_dag.py",
+        "infinity_summary.py",
+        "local_change_watch_dag.py",
+        "local_sync_all_dag.py",
+        "localsync_client.py",
+        "ubuntu_ps_schedule_dag.py",
+        "windows_ubuntu_bridge_dag.py"
+      ],
+      "share_pct": 1.8
+    },
+    {
+      "cause": "locals not ok: windows_portal=unreachable, ubuntu_proxy_8081=HTTP <n>, ubuntu_proxy_80=HTTP <n>, windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+      "occurrences": 6,
+      "dags": [
+        "local_change_watch",
+        "local_sync_all"
+      ],
+      "first": "2026-10-06T10:52:16.716889",
+      "last": "2026-10-07T21:49:43.930813",
+      "minutes_since_last": 20588,
+      "holding_up": [
+        "infinity_summary.py",
+        "local_change_watch_dag.py",
+        "local_sync_all_dag.py",
+        "localsync_client.py",
+        "ubuntu_ps_schedule_dag.py",
+        "windows_ubuntu_bridge_dag.py"
+      ],
+      "share_pct": 1.1
+    },
+    {
+      "cause": "locals not ok: windows_airflow=HTTP <n>",
+      "occurrences": 4,
+      "dags": [
+        "local_change_watch"
+      ],
+      "first": "2026-10-06T13:55:26.495779",
+      "last": "2026-10-11T01:40:11.410618",
+      "minutes_since_last": 16037,
+      "holding_up": [],
+      "share_pct": 0.7
+    },
+    {
+      "cause": "this parses with the same Airflow that schedules (<n>). The Toolkit's scan/dagbag buttons use E:\\airflow_venv on Windows, which is a different install.",
+      "occurrences": 2,
+      "dags": [
+        "infinity_dagbag_live"
+      ],
+      "first": "2026-10-05T07:27:21.836229",
+      "last": "2026-10-05T23:42:58.790161",
+      "minutes_since_last": 23355,
+      "holding_up": [],
+      "share_pct": 0.4
+    },
+    {
+      "cause": "import check produced no result -- see the task log of import_errors",
+      "occurrences": 2,
+      "dags": [
+        "windows_ubuntu_bridge"
+      ],
+      "first": "2026-10-06T17:09:55.173097",
+      "last": "2026-10-06T19:11:31.084811",
+      "minutes_since_last": 22186,
+      "holding_up": [],
+      "share_pct": 0.4
+    },
+    {
+      "cause": "locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: windows_ubuntu_bridge_dag.py || resolve on the Ubuntu box with python3 localsync.py dagdeploy --push|--pull <file>",
+      "occurrences": 2,
+      "dags": [
+        "local_sync_all"
+      ],
+      "first": "2026-10-10T13:02:04.423715",
+      "last": "2026-10-10T14:36:13.975806",
+      "minutes_since_last": 16701,
+      "holding_up": [],
+      "share_pct": 0.4
+    },
+    {
+      "cause": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: windows_airflow=HTTP <n>; dag conflicts need a human: local_change_watch_dag.py, wi",
+      "occurrences": 2,
+      "dags": [
+        "local_change_watch"
+      ],
+      "first": "2026-10-10T21:19:27.427680",
+      "last": "2026-10-11T01:12:08.166785",
+      "minutes_since_last": 16066,
+      "holding_up": [],
+      "share_pct": 0.4
+    },
+    {
+      "cause": "kept <n> dump(s), pruned <n> || restore with: pg_restore -h /tmp -p <n> -U airflow -d <scratch_db> -Fc '/home/this-project/pgbackup/airflow-pg-airflow-dag-<n>-<n>-<n>.dump'",
+      "occurrences": 1,
+      "dags": [
+        "infinity_pg_backup"
+      ],
+      "first": "2026-10-05T23:30:45.268194",
+      "last": "2026-10-05T23:30:45.268194",
+      "minutes_since_last": 23367,
+      "holding_up": [],
+      "share_pct": 0.2
+    },
+    {
+      "cause": "locals not ok: windows_airflow=unreachable; dag files waiting to be pushed: <list>",
+      "occurrences": 1,
+      "dags": [
+        "local_change_watch"
+      ],
+      "first": "2026-10-06T21:04:00.214269",
+      "last": "2026-10-06T21:04:00.214269",
+      "minutes_since_last": 22074,
+      "holding_up": [
+        "infinity_summary.py",
+        "local_change_watch_dag.py",
+        "local_sync_all_dag.py",
+        "localsync_client.py",
+        "ubuntu_ps_schedule_dag.py",
+        "windows_ubuntu_bridge_dag.py"
+      ],
+      "share_pct": 0.2
+    },
+    {
+      "cause": "dag conflicts need a human: windows_ubuntu_bridge_dag.py || resolve on the Ubuntu box with python3 localsync.py dagdeploy --push|--pull <file>",
+      "occurrences": 1,
+      "dags": [
+        "local_sync_all"
+      ],
+      "first": "2026-10-11T01:22:01.987940",
+      "last": "2026-10-11T01:22:01.987940",
+      "minutes_since_last": 16056,
+      "holding_up": [],
+      "share_pct": 0.2
+    },
+    {
+      "cause": "conflicts are never auto-picked -- resolve with python3 localsync.py dagdeploy --push|--pull <file> || localsync reports: locals not ok: windows_airflow=HTTP <n>; dag files waiting to be pulled: ubuntu_ps_schedule_dag.py",
+      "occurrences": 1,
+      "dags": [
+        "local_change_watch"
+      ],
+      "first": "2026-10-11T11:45:49.598490",
+      "last": "2026-10-11T11:45:49.598490",
+      "minutes_since_last": 15432,
+      "holding_up": [],
+      "share_pct": 0.2
+    },
+    {
+      "cause": "kept <n> dump(s), pruned <n> || restore with: pg_restore -h /tmp -p <n> -U airflow -d <scratch_db> -Fc ''",
+      "occurrences": 1,
+      "dags": [
+        "infinity_pg_backup"
+      ],
+      "first": "2026-10-21T18:35:40.878528",
+      "last": "2026-10-21T18:35:40.878528",
+      "minutes_since_last": 622,
+      "holding_up": [],
+      "share_pct": 0.2
+    }
+  ],
+  "finding_summary": "555 failure(s) across 17 distinct cause(s). The count is not the result; the cause list is.",
+  "durations_available": false,
+  "why_no_durations": "A DAG run's own duration lives in Airflow's metadata database (postgres on a unix socket inside WSL) and in the Airflow REST API. Neither is reachable from this box: port 5432 answered on neither address when measured, and the portal that would carry the exec channel refuses connections. So every number here is a count and a time, never an elapsed time.",
+  "skip_note": "latest.json is excluded because it is a copy of the newest timestamped file; counting it would double-count one run"
+}

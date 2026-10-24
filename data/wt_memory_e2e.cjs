@@ -96,4 +96,4 @@ const ok = (label, cond, detail) => {
     process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error('crashed: ' + e.message); process.exit(2); });
 
-// time: real 2026-10-07T10:36:26.186Z  |  warped 2026-10-07T10:36:26.714Z (+00:00:00.440)  |  5.0x  |  saved 0.440s  |  real 00:00:00.221  |  modelled 00:00:00.661  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.384Z  |  warped 2026-10-23T16:21:46.540Z (+00:00:00.961)  |  5.0x  |  saved 0.961s  |  real 00:00:00.481  |  modelled 00:00:01.442  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

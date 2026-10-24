@@ -91,4 +91,4 @@ const PROBES = ['zz_probe.py', 'zz_probe.json', 'zz_probe.sql', 'zz_probe.yaml',
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-10-07T10:36:26.161Z  |  warped 2026-10-07T10:36:26.641Z (+00:00:00.392)  |  5.0x  |  saved 0.392s  |  real 00:00:00.196  |  modelled 00:00:00.588  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.319Z  |  warped 2026-10-23T16:21:46.347Z (+00:00:00.833)  |  5.0x  |  saved 0.833s  |  real 00:00:00.416  |  modelled 00:00:01.249  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

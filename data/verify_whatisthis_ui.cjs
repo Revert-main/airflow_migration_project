@@ -62,6 +62,31 @@ await page.waitForTimeout(1500);
     step('registry panel lists counts', /source/.test(h.registry) && /skill/.test(h.registry),
         h.registry.trim().replace(/\s+/g, ' ').slice(0, 90));
     step('model picker offers the real models', h.modelOptions >= 2, h.modelOptions + ' options');
+        /* The project's own names have to be IN the picker, not only resolvable by the
+         * server. The long name is the one that survives a change of default -- it means
+         * "the model this project uses now" -- and a page that only lists raw ids cannot
+         * offer it at all, so the setting that is supposed to hold a name holds a name
+         * nobody can see. */
+        const names = await page.evaluate(() => {
+            const sel = document.querySelector('#chat-model');
+            const pref = document.querySelector('#model-pref');
+            const opts = sel ? Array.from(sel.querySelectorAll('option')).map(o => o.value) : [];
+            const groups = sel ? Array.from(sel.querySelectorAll('optgroup')).map(g => g.label || '') : [];
+            return {
+                opts,
+                groups,
+                prefValue: pref ? (pref.value || '') : '',
+                prefOffersLong: pref ? !!pref.querySelector('option[value="ThisAirflow/Thisaflow"]') : false
+            };
+        });
+        step('the composer offers the project long name',
+            names.opts.indexOf('ThisAirflow/Thisaflow') !== -1,
+            names.opts.filter(o => o.indexOf('/') !== -1 && o.indexOf('opencode/') !== 0).join(', ') || 'none');
+        step('and groups the project names apart from the raw ids',
+            names.groups.some(g => /ชื่อยาวของโปรเจกต์/.test(g)),
+            names.groups.join(' | ').slice(0, 120));
+        step('the registry picker offers the same name', names.prefOffersLong,
+            names.prefValue || 'no preference');
     step('samples listed', h.samples > 0, h.samples + ' samples');
         step('intro explains the scope', h.intro > 60, h.intro + ' chars');
 
@@ -154,4 +179,4 @@ await page.waitForTimeout(1500);
     process.exit(failed.length ? 1 : 0);
 })();
 
-// time: real 2026-10-07T10:36:26.179Z  |  warped 2026-10-07T10:36:26.694Z (+00:00:00.427)  |  5.0x  |  saved 0.427s  |  real 00:00:00.214  |  modelled 00:00:00.641  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.368Z  |  warped 2026-10-23T16:21:46.492Z (+00:00:00.928)  |  5.0x  |  saved 0.928s  |  real 00:00:00.465  |  modelled 00:00:01.393  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

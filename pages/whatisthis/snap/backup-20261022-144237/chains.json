@@ -1,0 +1,6606 @@
+{
+  "edges": 219,
+  "lines": [
+    {
+      "from": "opencode.json:airflow-api",
+      "to": "--mcp",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.airflow-api.command ends with it"
+    },
+    {
+      "from": "flow.html",
+      "to": "/api/flow",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/api/flow') in the page"
+    },
+    {
+      "from": "lanapi.html",
+      "to": "/api/lan-token",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/api/lan-token') in the page"
+    },
+    {
+      "from": "lanapi.html",
+      "to": "/api/lan-token",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/api/lan-token') in the page"
+    },
+    {
+      "from": "notifications.html",
+      "to": "/api/notify",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/api/notify') in the page"
+    },
+    {
+      "from": "origins.html",
+      "to": "/api/origins",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/api/origins') in the page"
+    },
+    {
+      "from": "flow.html",
+      "to": "/api/run",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/api/run') in the page"
+    },
+    {
+      "from": "profile.html",
+      "to": "/engine.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/engine.json') in the page"
+    },
+    {
+      "from": "forge.html",
+      "to": "/forge/gate",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/forge/gate') in the page"
+    },
+    {
+      "from": "forge.html",
+      "to": "/forge/pages",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/forge/pages') in the page"
+    },
+    {
+      "from": "profile.html",
+      "to": "/forge/pages",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/forge/pages') in the page"
+    },
+    {
+      "from": "opencode.json:thisgood",
+      "to": "/home/mint/.local/share/thisgood/mcp_thisgood.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.thisgood.command ends with it"
+    },
+    {
+      "from": "opencode.json:thiscode",
+      "to": "/home/mint/opencode-portable/thiscode/mcp.cjs",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.thiscode.command ends with it"
+    },
+    {
+      "from": "opencode.json:box-state",
+      "to": "/home/mint/ops_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.box-state.command ends with it"
+    },
+    {
+      "from": "opencode.json:peek",
+      "to": "/home/mint/peek_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.peek.command ends with it"
+    },
+    {
+      "from": "opencode.json:selfcheck",
+      "to": "/home/mint/selfcheck_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.selfcheck.command ends with it"
+    },
+    {
+      "from": "opencode.json:vm-files",
+      "to": "/home/mint/vm_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.vm-files.command ends with it"
+    },
+    {
+      "from": "opencode.json:dag",
+      "to": "/home/mint/whatisthis/dag_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.dag.command ends with it"
+    },
+    {
+      "from": "opencode.json:dot-files",
+      "to": "/home/mint/whatisthis/dot_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.dot-files.command ends with it"
+    },
+    {
+      "from": "opencode.json:memory",
+      "to": "/home/mint/whatisthis/memory_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.memory.command ends with it"
+    },
+    {
+      "from": "opencode.json:notify",
+      "to": "/home/mint/whatisthis/notify_wrapper.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.notify.command ends with it"
+    },
+    {
+      "from": "opencode.json:skills-plugins",
+      "to": "/home/mint/whatisthis/skills_plugins_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.skills-plugins.command ends with it"
+    },
+    {
+      "from": "opencode.json:win-code",
+      "to": "/home/mint/win_code_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.win-code.command ends with it"
+    },
+    {
+      "from": "opencode.json:win-exec",
+      "to": "/home/mint/win_exec_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.win-exec.command ends with it"
+    },
+    {
+      "from": "opencode.json:win-files",
+      "to": "/home/mint/win_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.win-files.command ends with it"
+    },
+    {
+      "from": "opencode.json:work-find",
+      "to": "/home/mint/workfind_mcp.py",
+      "kind": "runs",
+      "same_kind_family": "runs",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "mcp.work-find.command ends with it"
+    },
+    {
+      "from": "profile.html",
+      "to": "/localhost.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/localhost.json') in the page"
+    },
+    {
+      "from": "araikhonmung.html",
+      "to": "/maxtool/run",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/maxtool/run') in the page"
+    },
+    {
+      "from": "profile.html",
+      "to": "/ops.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/ops.json') in the page"
+    },
+    {
+      "from": "profile.html",
+      "to": "/profile.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/profile.json') in the page"
+    },
+    {
+      "from": "radar.html",
+      "to": "/radar.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/radar.json') in the page"
+    },
+    {
+      "from": "profile.html",
+      "to": "/ubuntu.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/ubuntu.json') in the page"
+    },
+    {
+      "from": "profile.html",
+      "to": "/whoami.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('/whoami.json') in the page"
+    },
+    {
+      "from": "dagsflow.py",
+      "to": "airflow_api.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import airflow_api` in dagsflow.py"
+    },
+    {
+      "from": "radar.py",
+      "to": "airflow_api.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import airflow_api` in radar.py"
+    },
+    {
+      "from": "infinity_code_quality_gate_dag.py",
+      "to": "airflow_migration_scanner.py",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"airflow_migration_scanner.py\" named in infinity_code_quality_gate_dag"
+    },
+    {
+      "from": "migration_automation_dag.py",
+      "to": "airflow_migration_scanner.py",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"airflow_migration_scanner.py\" named in migration_automation_dag.py"
+    },
+    {
+      "from": "dagmap.py",
+      "to": "airflowview.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import airflowview` in dagmap.py"
+    },
+    {
+      "from": "joybridge.py",
+      "to": "airflowview.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import airflowview` in joybridge.py"
+    },
+    {
+      "from": "topoview.py",
+      "to": "airflowview.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import airflowview` in topoview.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "airflowview.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import airflowview` in whatisthis_web.py"
+    },
+    {
+      "from": "winfiles.py",
+      "to": "airflowview.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import airflowview` in winfiles.py"
+    },
+    {
+      "from": "infinity_helpers.py",
+      "to": "auto_evolve.ps1",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"auto_evolve.ps1\" named in infinity_helpers.py"
+    },
+    {
+      "from": "infinity_sync_dag.py",
+      "to": "auto_evolve.ps1",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"auto_evolve.ps1\" named in infinity_sync_dag.py"
+    },
+    {
+      "from": "jobs.py",
+      "to": "blender_tool.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import blender_tool` in jobs.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "blender_tool.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import blender_tool` in whatisthis_web.py"
+    },
+    {
+      "from": "botjoy_ui.py",
+      "to": "brandart.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import brandart` in botjoy_ui.py"
+    },
+    {
+      "from": "portal_proxy.py",
+      "to": "carfix.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import carfix` in portal_proxy.py"
+    },
+    {
+      "from": "selftest.py",
+      "to": "chains.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import chains` in selftest.py"
+    },
+    {
+      "from": "airflow_snap.py",
+      "to": "common.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import common` in airflow_snap.py"
+    },
+    {
+      "from": "link.py",
+      "to": "common.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import common` in link.py"
+    },
+    {
+      "from": "verify.py",
+      "to": "common.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import common` in verify.py"
+    },
+    {
+      "from": "wt.py",
+      "to": "common.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import common` in wt.py"
+    },
+    {
+      "from": "dagsflow.py",
+      "to": "dagmap.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import dagmap` in dagsflow.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "dagmap.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import dagmap` in whatisthis_web.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "dagsflow.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import dagsflow` in whatisthis_web.py"
+    },
+    {
+      "from": "dagshow.html",
+      "to": "dagshow.js",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('dagshow.js') in the page"
+    },
+    {
+      "from": "dagshow.html",
+      "to": "dagshow_markup.html",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('dagshow_markup.html') in the page"
+    },
+    {
+      "from": "hosts_watch.py",
+      "to": "desktop_status.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import desktop_status` in hosts_watch.py"
+    },
+    {
+      "from": "radar_note.py",
+      "to": "desktop_status.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import desktop_status` in radar_note.py"
+    },
+    {
+      "from": "hosts_watch.py",
+      "to": "discover.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import discover` in hosts_watch.py"
+    },
+    {
+      "from": "selftest.py",
+      "to": "discover.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import discover` in selftest.py"
+    },
+    {
+      "from": "portal_proxy.py",
+      "to": "faders.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import faders` in portal_proxy.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "faders.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import faders` in whatisthis_web.py"
+    },
+    {
+      "from": "infinity_code_quality_gate_dag.py",
+      "to": "file_guard.py",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"file_guard.py\" named in infinity_code_quality_gate_dag.py"
+    },
+    {
+      "from": "infinity_file_inventory_dag.py",
+      "to": "file_inventory_checker.py",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"file_inventory_checker.py\" named in infinity_file_inventory_dag.py"
+    },
+    {
+      "from": "infinity_gcs_deploy_dag.py",
+      "to": "gs_pipeline.ps1",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"gs_pipeline.ps1\" named in infinity_gcs_deploy_dag.py"
+    },
+    {
+      "from": "airflow_api.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in airflow_api.py"
+    },
+    {
+      "from": "airflow_local.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in airflow_local.py"
+    },
+    {
+      "from": "airflowview.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in airflowview.py"
+    },
+    {
+      "from": "collect.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in collect.py"
+    },
+    {
+      "from": "common.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in common.py"
+    },
+    {
+      "from": "dagcheck.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in dagcheck.py"
+    },
+    {
+      "from": "desktop_status.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in desktop_status.py"
+    },
+    {
+      "from": "joybridge.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in joybridge.py"
+    },
+    {
+      "from": "localsync.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in localsync.py"
+    },
+    {
+      "from": "netinfo.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in netinfo.py"
+    },
+    {
+      "from": "notify_img.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in notify_img.py"
+    },
+    {
+      "from": "origins.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in origins.py"
+    },
+    {
+      "from": "portal_proxy.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in portal_proxy.py"
+    },
+    {
+      "from": "sara_pages.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in sara_pages.py"
+    },
+    {
+      "from": "self_fix.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in self_fix.py"
+    },
+    {
+      "from": "selftest.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in selftest.py"
+    },
+    {
+      "from": "topoview.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in topoview.py"
+    },
+    {
+      "from": "verify.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in verify.py"
+    },
+    {
+      "from": "win_code_mcp.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in win_code_mcp.py"
+    },
+    {
+      "from": "win_exec_mcp.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in win_exec_mcp.py"
+    },
+    {
+      "from": "win_memory.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in win_memory.py"
+    },
+    {
+      "from": "wincheck.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in wincheck.py"
+    },
+    {
+      "from": "winfiles.py",
+      "to": "hosts.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import hosts` in winfiles.py"
+    },
+    {
+      "from": "unified_knowledge_bridge_dag.py",
+      "to": "infinity_cache.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_cache` imported by unified_knowledge_bridge_dag.py"
+    },
+    {
+      "from": "auto_fix_dag.py",
+      "to": "infinity_helpers.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_helpers` imported by auto_fix_dag.py"
+    },
+    {
+      "from": "infinity_helper_runner.py",
+      "to": "infinity_helpers.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_helpers` imported by infinity_helper_runner.py"
+    },
+    {
+      "from": "whatisthis_maintenance_dag.py",
+      "to": "infinity_helpers.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_helpers` imported by whatisthis_maintenance_dag.py"
+    },
+    {
+      "from": "auto_fix_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by auto_fix_dag.py"
+    },
+    {
+      "from": "dag_health_scanner_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by dag_health_scanner_dag.py"
+    },
+    {
+      "from": "dl3ds_watch_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by dl3ds_watch_dag.py"
+    },
+    {
+      "from": "factory_pipeline_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by factory_pipeline_dag.py"
+    },
+    {
+      "from": "health_check_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by health_check_dag.py"
+    },
+    {
+      "from": "infinity_dagbag_live_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by infinity_dagbag_live_dag.py"
+    },
+    {
+      "from": "infinity_helper_runner.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by infinity_helper_runner.py"
+    },
+    {
+      "from": "infinity_pg_backup_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by infinity_pg_backup_dag.py"
+    },
+    {
+      "from": "infinity_wsl_health_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by infinity_wsl_health_dag.py"
+    },
+    {
+      "from": "local_change_watch_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by local_change_watch_dag.py"
+    },
+    {
+      "from": "local_sync_all_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by local_sync_all_dag.py"
+    },
+    {
+      "from": "master_orchestrator_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by master_orchestrator_dag.py"
+    },
+    {
+      "from": "migration_automation_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by migration_automation_dag.py"
+    },
+    {
+      "from": "whatisthis_maintenance_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by whatisthis_maintenance_dag.py"
+    },
+    {
+      "from": "windows_ubuntu_bridge_dag.py",
+      "to": "infinity_summary.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`infinity_summary` imported by windows_ubuntu_bridge_dag.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "jobs.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import jobs` in whatisthis_web.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "joybridge.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import joybridge` in whatisthis_web.py"
+    },
+    {
+      "from": "portal_proxy.py",
+      "to": "joyfix.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import joyfix` in portal_proxy.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "joyfix.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import joyfix` in whatisthis_web.py"
+    },
+    {
+      "from": "knowledge.html",
+      "to": "knowledge/fix-index.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('knowledge/fix-index.json') in the page"
+    },
+    {
+      "from": "knowledge.html",
+      "to": "knowledge/notes.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('knowledge/notes.json') in the page"
+    },
+    {
+      "from": "local_change_watch_dag.py",
+      "to": "localsync_client.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`localsync_client` imported by local_change_watch_dag.py"
+    },
+    {
+      "from": "local_sync_all_dag.py",
+      "to": "localsync_client.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`localsync_client` imported by local_sync_all_dag.py"
+    },
+    {
+      "from": "windows_ubuntu_bridge_dag.py",
+      "to": "localsync_client.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`localsync_client` imported by windows_ubuntu_bridge_dag.py"
+    },
+    {
+      "from": "jobs.py",
+      "to": "maxtool.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import maxtool` in jobs.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "maxtool.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import maxtool` in whatisthis_web.py"
+    },
+    {
+      "from": "infinity_system_health_dag.py",
+      "to": "mep_logic_engine.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`mep_logic_engine` imported by infinity_system_health_dag.py"
+    },
+    {
+      "from": "mep_maintenance_dag.py",
+      "to": "mep_logic_engine.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "`mep_logic_engine` imported by mep_maintenance_dag.py"
+    },
+    {
+      "from": "infinity_system_health_dag.py",
+      "to": "nexus_core",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "inferred",
+      "machine": "windows",
+      "evidence": "`nexus_core` imported by infinity_system_health_dag.py"
+    },
+    {
+      "from": "infinity_system_health_dag.py",
+      "to": "nexus_core.py",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"nexus_core.py\" named in infinity_system_health_dag.py"
+    },
+    {
+      "from": "hosts_watch.py",
+      "to": "notify_img.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import notify_img` in hosts_watch.py"
+    },
+    {
+      "from": "radar_note.py",
+      "to": "notify_img.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import notify_img` in radar_note.py"
+    },
+    {
+      "from": "self_fix.py",
+      "to": "notify_img.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import notify_img` in self_fix.py"
+    },
+    {
+      "from": "notify_wrapper.py",
+      "to": "notify_mcp.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import notify_mcp` in notify_wrapper.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "oc_config.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import oc_config` in whatisthis_web.py"
+    },
+    {
+      "from": "peek_mcp.py",
+      "to": "peek.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import peek` in peek_mcp.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "peek.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import peek` in whatisthis_web.py"
+    },
+    {
+      "from": "infinity_sync_dag.py",
+      "to": "post_restart_sync.ps1",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"post_restart_sync.ps1\" named in infinity_sync_dag.py"
+    },
+    {
+      "from": "infinity_ps_opencode_schedule_dag.py",
+      "to": "ps_probe.ps1",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"ps_probe.ps1\" named in infinity_ps_opencode_schedule_dag.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "radar.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import radar` in whatisthis_web.py"
+    },
+    {
+      "from": "infinity_chat_bridge_dag.py",
+      "to": "run_our_chat.ps1",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"run_our_chat.ps1\" named in infinity_chat_bridge_dag.py"
+    },
+    {
+      "from": "airflowview.py",
+      "to": "sara_pages.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import sara_pages` in airflowview.py"
+    },
+    {
+      "from": "selftest.py",
+      "to": "sara_pages.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import sara_pages` in selftest.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "sara_pages.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import sara_pages` in whatisthis_web.py"
+    },
+    {
+      "from": "infinity_system_health_dag.py",
+      "to": "sentry_monitor.py",
+      "kind": "calls",
+      "same_kind_family": "calls",
+      "certainty": "declared",
+      "machine": "windows",
+      "evidence": "\"sentry_monitor.py\" named in infinity_system_health_dag.py"
+    },
+    {
+      "from": "index.html",
+      "to": "snap/",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('snap/') in the page"
+    },
+    {
+      "from": "machine.html",
+      "to": "snap/",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('snap/') in the page"
+    },
+    {
+      "from": "airflow.html",
+      "to": "snap/airflow_snapshot.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('snap/airflow_snapshot.json') in the page"
+    },
+    {
+      "from": "index.html",
+      "to": "snap/airflow_snapshot.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('snap/airflow_snapshot.json') in the page"
+    },
+    {
+      "from": "dagshow.html",
+      "to": "snap/dagshow_data.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('snap/dagshow_data.json') in the page"
+    },
+    {
+      "from": "collect.py",
+      "to": "snap/fix-index.json",
+      "kind": "writes",
+      "same_kind_family": "writes",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "collect.py names it in its jobs table"
+    },
+    {
+      "from": "collect.py",
+      "to": "snap/knowledge.json",
+      "kind": "writes",
+      "same_kind_family": "writes",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "collect.py names it in its jobs table"
+    },
+    {
+      "from": "dags.html",
+      "to": "snap/link.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('snap/link.json') in the page"
+    },
+    {
+      "from": "collect.py",
+      "to": "snap/machine.json",
+      "kind": "writes",
+      "same_kind_family": "writes",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "collect.py names it in its jobs table"
+    },
+    {
+      "from": "collect.py",
+      "to": "snap/reach.json",
+      "kind": "writes",
+      "same_kind_family": "writes",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "collect.py names it in its jobs table"
+    },
+    {
+      "from": "collect.py",
+      "to": "snap/tools.json",
+      "kind": "writes",
+      "same_kind_family": "writes",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "collect.py names it in its jobs table"
+    },
+    {
+      "from": "tools.html",
+      "to": "snap/tools.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('snap/tools.json') in the page"
+    },
+    {
+      "from": "verify.py",
+      "to": "snap/verify-preview.html",
+      "kind": "writes",
+      "same_kind_family": "writes",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "the literal path appears in verify.py"
+    },
+    {
+      "from": "index.html",
+      "to": "snap/verify.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('snap/verify.json') in the page"
+    },
+    {
+      "from": "verify.html",
+      "to": "snap/verify.json",
+      "kind": "reads",
+      "same_kind_family": "reads",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "fetch('snap/verify.json') in the page"
+    },
+    {
+      "from": "verify.py",
+      "to": "snap/verify.json",
+      "kind": "writes",
+      "same_kind_family": "writes",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "the literal path appears in verify.py"
+    },
+    {
+      "from": "collect.py",
+      "to": "snap/windows.json",
+      "kind": "writes",
+      "same_kind_family": "writes",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "collect.py names it in its jobs table"
+    },
+    {
+      "from": "jobs.py",
+      "to": "terminal.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import terminal` in jobs.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "terminal.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import terminal` in whatisthis_web.py"
+    },
+    {
+      "from": "portal_proxy.py",
+      "to": "toolsfix.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import toolsfix` in portal_proxy.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "topoview.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import topoview` in whatisthis_web.py"
+    },
+    {
+      "from": "chains.py",
+      "to": "versions.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import versions` in chains.py"
+    },
+    {
+      "from": "selftest.py",
+      "to": "versions.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import versions` in selftest.py"
+    },
+    {
+      "from": "selftest.py",
+      "to": "web.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import web` in selftest.py"
+    },
+    {
+      "from": "collect.py",
+      "to": "whatisthis/airflow_snapshot.json",
+      "kind": "reads-from",
+      "same_kind_family": "reads-from",
+      "certainty": "human",
+      "machine": "ubuntu",
+      "evidence": "This one is inferred from the page rather than from collect.py, and it"
+    },
+    {
+      "from": "jobs.py",
+      "to": "win_code_mcp.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import win_code_mcp` in jobs.py"
+    },
+    {
+      "from": "jobs.py",
+      "to": "win_exec_mcp.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import win_exec_mcp` in jobs.py"
+    },
+    {
+      "from": "maxtool.py",
+      "to": "win_exec_mcp.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import win_exec_mcp` in maxtool.py"
+    },
+    {
+      "from": "max_fetch.py",
+      "to": "wincheck.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import wincheck` in max_fetch.py"
+    },
+    {
+      "from": "peek.py",
+      "to": "wincheck.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import wincheck` in peek.py"
+    },
+    {
+      "from": "radar.py",
+      "to": "wincheck.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import wincheck` in radar.py"
+    },
+    {
+      "from": "watch_fetch.py",
+      "to": "wincheck.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import wincheck` in watch_fetch.py"
+    },
+    {
+      "from": "win_mcp.py",
+      "to": "wincheck.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import wincheck` in win_mcp.py"
+    },
+    {
+      "from": "workfind_mcp.py",
+      "to": "wincheck.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import wincheck` in workfind_mcp.py"
+    },
+    {
+      "from": "win_exec_mcp.py",
+      "to": "windows host reachable (SMB over STATUS_ACCESS_DENIED)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "win_exec_mcp.py mentions STATUS_ACCESS_DENIED"
+    },
+    {
+      "from": "dagstore.py",
+      "to": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "dagstore.py mentions airflow_migration_project"
+    },
+    {
+      "from": "dagsync.py",
+      "to": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "dagsync.py mentions airflow_migration_project"
+    },
+    {
+      "from": "maxtool.py",
+      "to": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "maxtool.py mentions airflow_migration_project"
+    },
+    {
+      "from": "notify_mcp.py",
+      "to": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "notify_mcp.py mentions airflow_migration_project"
+    },
+    {
+      "from": "self_fix.py",
+      "to": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "self_fix.py mentions airflow_migration_project"
+    },
+    {
+      "from": "vm_mcp.py",
+      "to": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "vm_mcp.py mentions airflow_migration_project"
+    },
+    {
+      "from": "win_code_mcp.py",
+      "to": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "win_code_mcp.py mentions airflow_migration_project"
+    },
+    {
+      "from": "winfiles.py",
+      "to": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "winfiles.py mentions airflow_migration_project"
+    },
+    {
+      "from": "agentcheck.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "agentcheck.py mentions smbclient"
+    },
+    {
+      "from": "airflow_snap.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "airflow_snap.py mentions smbclient"
+    },
+    {
+      "from": "collect.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "collect.py mentions smbclient"
+    },
+    {
+      "from": "common.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "common.py mentions smbclient"
+    },
+    {
+      "from": "discover.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "discover.py mentions smbclient"
+    },
+    {
+      "from": "hosts_watch.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "hosts_watch.py mentions smbclient"
+    },
+    {
+      "from": "link.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "link.py mentions smbclient"
+    },
+    {
+      "from": "max_fetch.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "max_fetch.py mentions smbclient"
+    },
+    {
+      "from": "notify_img.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "notify_img.py mentions smbclient"
+    },
+    {
+      "from": "ops_mcp.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "ops_mcp.py mentions smbclient"
+    },
+    {
+      "from": "peek.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "peek.py mentions smbclient"
+    },
+    {
+      "from": "peek_mcp.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "peek_mcp.py mentions smbclient"
+    },
+    {
+      "from": "radar.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "radar.py mentions smbclient"
+    },
+    {
+      "from": "selftest.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "selftest.py mentions smbclient"
+    },
+    {
+      "from": "verify.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "verify.py mentions smbclient"
+    },
+    {
+      "from": "versions.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "versions.py mentions smbclient"
+    },
+    {
+      "from": "watch_fetch.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "watch_fetch.py mentions smbclient"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "whatisthis_web.py mentions smbclient"
+    },
+    {
+      "from": "win_mcp.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "win_mcp.py mentions smbclient"
+    },
+    {
+      "from": "win_memory.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "win_memory.py mentions smbclient"
+    },
+    {
+      "from": "wincheck.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "wincheck.py mentions smbclient"
+    },
+    {
+      "from": "workfind_mcp.py",
+      "to": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "workfind_mcp.py mentions smbclient"
+    },
+    {
+      "from": "airflowview.py",
+      "to": "windows host reachable (SMB over this-pc)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "airflowview.py mentions this-pc"
+    },
+    {
+      "from": "audit.py",
+      "to": "windows host reachable (SMB over this-pc)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "audit.py mentions this-pc"
+    },
+    {
+      "from": "dagcheck.py",
+      "to": "windows host reachable (SMB over this-pc)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "dagcheck.py mentions this-pc"
+    },
+    {
+      "from": "origins.py",
+      "to": "windows host reachable (SMB over this-pc)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "origins.py mentions this-pc"
+    },
+    {
+      "from": "portal_proxy.py",
+      "to": "windows host reachable (SMB over this-pc)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "portal_proxy.py mentions this-pc"
+    },
+    {
+      "from": "selfcheck_mcp.py",
+      "to": "windows host reachable (SMB over wincheck)",
+      "kind": "reads-over-smb",
+      "same_kind_family": "reads-over-smb",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "selfcheck_mcp.py mentions wincheck"
+    },
+    {
+      "from": "dagcmd.py",
+      "to": "winfiles.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import winfiles` in dagcmd.py"
+    },
+    {
+      "from": "dagmap.py",
+      "to": "winfiles.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import winfiles` in dagmap.py"
+    },
+    {
+      "from": "dagsync.py",
+      "to": "winfiles.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import winfiles` in dagsync.py"
+    },
+    {
+      "from": "localsync.py",
+      "to": "winfiles.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import winfiles` in localsync.py"
+    },
+    {
+      "from": "topoview.py",
+      "to": "winfiles.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import winfiles` in topoview.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "winfiles.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import winfiles` in whatisthis_web.py"
+    },
+    {
+      "from": "portal_proxy.py",
+      "to": "wtpanel.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import wtpanel` in portal_proxy.py"
+    },
+    {
+      "from": "portal_proxy.py",
+      "to": "ytfix.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import ytfix` in portal_proxy.py"
+    },
+    {
+      "from": "whatisthis_web.py",
+      "to": "ytfix.py",
+      "kind": "imports",
+      "same_kind_family": "import",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "evidence": "`import ytfix` in whatisthis_web.py"
+    }
+  ],
+  "clashes": [
+    {
+      "target": "winfiles.py",
+      "verdict": "sdp",
+      "why": "Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29",
+      "incoming": 6,
+      "sources": [
+        "dagcmd.py",
+        "dagmap.py",
+        "dagsync.py",
+        "localsync.py",
+        "topoview.py",
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 6
+      },
+      "ca": 6,
+      "ce": 2,
+      "I": 0.25,
+      "is_file": true
+    },
+    {
+      "target": "jobs.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 5,
+      "I": 0.833,
+      "is_file": true
+    },
+    {
+      "target": "topoview.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 3,
+      "I": 0.75,
+      "is_file": true
+    },
+    {
+      "target": "dagsflow.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 2,
+      "I": 0.667,
+      "is_file": true
+    },
+    {
+      "target": "joybridge.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 2,
+      "I": 0.667,
+      "is_file": true
+    },
+    {
+      "target": "radar.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 2,
+      "I": 0.667,
+      "is_file": true
+    },
+    {
+      "target": "dagmap.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "dagsflow.py",
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 2,
+      "I": 0.5,
+      "is_file": true
+    },
+    {
+      "target": "chains.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "selftest.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 1,
+      "I": 0.5,
+      "is_file": true
+    },
+    {
+      "target": "win_code_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "jobs.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 1,
+      "I": 0.5,
+      "is_file": true
+    },
+    {
+      "target": "airflow_api.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "dagsflow.py",
+        "radar.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 1,
+      "I": 0.333,
+      "is_file": true
+    },
+    {
+      "target": "desktop_status.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "hosts_watch.py",
+        "radar_note.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 1,
+      "I": 0.333,
+      "is_file": true
+    },
+    {
+      "target": "maxtool.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "jobs.py",
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 1,
+      "I": 0.333,
+      "is_file": true
+    },
+    {
+      "target": "peek.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "peek_mcp.py",
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 1,
+      "I": 0.333,
+      "is_file": true
+    },
+    {
+      "target": "win_exec_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "jobs.py",
+        "maxtool.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 1,
+      "I": 0.333,
+      "is_file": true
+    },
+    {
+      "target": "airflowview.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 5,
+      "sources": [
+        "dagmap.py",
+        "joybridge.py",
+        "topoview.py",
+        "whatisthis_web.py",
+        "winfiles.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 5
+      },
+      "ca": 5,
+      "ce": 2,
+      "I": 0.286,
+      "is_file": true
+    },
+    {
+      "target": "notify_img.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 3,
+      "sources": [
+        "hosts_watch.py",
+        "radar_note.py",
+        "self_fix.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 3
+      },
+      "ca": 3,
+      "ce": 1,
+      "I": 0.25,
+      "is_file": true
+    },
+    {
+      "target": "sara_pages.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 3,
+      "sources": [
+        "airflowview.py",
+        "selftest.py",
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 3
+      },
+      "ca": 3,
+      "ce": 1,
+      "I": 0.25,
+      "is_file": true
+    },
+    {
+      "target": "common.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 4,
+      "sources": [
+        "airflow_snap.py",
+        "link.py",
+        "verify.py",
+        "wt.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 4
+      },
+      "ca": 4,
+      "ce": 1,
+      "I": 0.2,
+      "is_file": true
+    },
+    {
+      "target": "wincheck.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 6,
+      "sources": [
+        "max_fetch.py",
+        "peek.py",
+        "radar.py",
+        "watch_fetch.py",
+        "win_mcp.py",
+        "workfind_mcp.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 6
+      },
+      "ca": 6,
+      "ce": 1,
+      "I": 0.143,
+      "is_file": true
+    },
+    {
+      "target": "hosts.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 23,
+      "sources": [
+        "airflow_api.py",
+        "airflow_local.py",
+        "airflowview.py",
+        "collect.py",
+        "common.py",
+        "dagcheck.py",
+        "desktop_status.py",
+        "joybridge.py",
+        "localsync.py",
+        "netinfo.py",
+        "notify_img.py",
+        "origins.py",
+        "portal_proxy.py",
+        "sara_pages.py",
+        "self_fix.py",
+        "selftest.py",
+        "topoview.py",
+        "verify.py",
+        "win_code_mcp.py",
+        "win_exec_mcp.py",
+        "win_memory.py",
+        "wincheck.py",
+        "winfiles.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 23
+      },
+      "ca": 23,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "windows host reachable (SMB over smbclient)",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 22,
+      "sources": [
+        "agentcheck.py",
+        "airflow_snap.py",
+        "collect.py",
+        "common.py",
+        "discover.py",
+        "hosts_watch.py",
+        "link.py",
+        "max_fetch.py",
+        "notify_img.py",
+        "ops_mcp.py",
+        "peek.py",
+        "peek_mcp.py",
+        "radar.py",
+        "selftest.py",
+        "verify.py",
+        "versions.py",
+        "watch_fetch.py",
+        "whatisthis_web.py",
+        "win_mcp.py",
+        "win_memory.py",
+        "wincheck.py",
+        "workfind_mcp.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads-over-smb": 22
+      },
+      "ca": 22,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "infinity_summary.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 15,
+      "sources": [
+        "auto_fix_dag.py",
+        "dag_health_scanner_dag.py",
+        "dl3ds_watch_dag.py",
+        "factory_pipeline_dag.py",
+        "health_check_dag.py",
+        "infinity_dagbag_live_dag.py",
+        "infinity_helper_runner.py",
+        "infinity_pg_backup_dag.py",
+        "infinity_wsl_health_dag.py",
+        "local_change_watch_dag.py",
+        "local_sync_all_dag.py",
+        "master_orchestrator_dag.py",
+        "migration_automation_dag.py",
+        "whatisthis_maintenance_dag.py",
+        "windows_ubuntu_bridge_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 15
+      },
+      "ca": 15,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "windows host reachable (SMB over airflow_migration_project)",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 8,
+      "sources": [
+        "dagstore.py",
+        "dagsync.py",
+        "maxtool.py",
+        "notify_mcp.py",
+        "self_fix.py",
+        "vm_mcp.py",
+        "win_code_mcp.py",
+        "winfiles.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads-over-smb": 8
+      },
+      "ca": 8,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "windows host reachable (SMB over this-pc)",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 5,
+      "sources": [
+        "airflowview.py",
+        "audit.py",
+        "dagcheck.py",
+        "origins.py",
+        "portal_proxy.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads-over-smb": 5
+      },
+      "ca": 5,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "infinity_helpers.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 3,
+      "sources": [
+        "auto_fix_dag.py",
+        "infinity_helper_runner.py",
+        "whatisthis_maintenance_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 3
+      },
+      "ca": 3,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "localsync_client.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 3,
+      "sources": [
+        "local_change_watch_dag.py",
+        "local_sync_all_dag.py",
+        "windows_ubuntu_bridge_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 3
+      },
+      "ca": 3,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/verify.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 3,
+      "sources": [
+        "index.html",
+        "verify.html",
+        "verify.py"
+      ],
+      "writers": [
+        "verify.py"
+      ],
+      "kinds": {
+        "writes": 1,
+        "reads": 2
+      },
+      "ca": 3,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/forge/pages",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "forge.html",
+        "profile.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "airflow_migration_scanner.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "infinity_code_quality_gate_dag.py",
+        "migration_automation_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "calls": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "auto_evolve.ps1",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "infinity_helpers.py",
+        "infinity_sync_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "calls": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "blender_tool.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "jobs.py",
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "discover.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "hosts_watch.py",
+        "selftest.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "faders.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "portal_proxy.py",
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "joyfix.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "portal_proxy.py",
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "mep_logic_engine.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "infinity_system_health_dag.py",
+        "mep_maintenance_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "index.html",
+        "machine.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/airflow_snapshot.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "airflow.html",
+        "index.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/tools.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "collect.py",
+        "tools.html"
+      ],
+      "writers": [
+        "collect.py"
+      ],
+      "kinds": {
+        "writes": 1,
+        "reads": 1
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "terminal.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "jobs.py",
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "versions.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "chains.py",
+        "selftest.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "ytfix.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "portal_proxy.py",
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 2
+      },
+      "ca": 2,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "--mcp",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:airflow-api"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/api/flow",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "flow.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/api/lan-token",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 2,
+      "sources": [
+        "lanapi.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 2
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/api/notify",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "notifications.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/api/origins",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "origins.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/api/run",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "flow.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/engine.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "profile.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/forge/gate",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "forge.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/.local/share/thisgood/mcp_thisgood.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:thisgood"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/opencode-portable/thiscode/mcp.cjs",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:thiscode"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/ops_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:box-state"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/peek_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:peek"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/selfcheck_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:selfcheck"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/vm_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:vm-files"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/whatisthis/dag_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:dag"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/whatisthis/dot_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:dot-files"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/whatisthis/memory_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:memory"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/whatisthis/notify_wrapper.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:notify"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/whatisthis/skills_plugins_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:skills-plugins"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/win_code_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:win-code"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/win_exec_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:win-exec"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/win_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:win-files"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/home/mint/workfind_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "opencode.json:work-find"
+      ],
+      "writers": [],
+      "kinds": {
+        "runs": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/localhost.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "profile.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/maxtool/run",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "araikhonmung.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/ops.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "profile.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/profile.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "profile.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/radar.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "radar.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/ubuntu.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "profile.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "/whoami.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "profile.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "brandart.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "botjoy_ui.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "carfix.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "portal_proxy.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "dagshow.js",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "dagshow.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "dagshow_markup.html",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "dagshow.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "file_guard.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "infinity_code_quality_gate_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "calls": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "file_inventory_checker.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "infinity_file_inventory_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "calls": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "gs_pipeline.ps1",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "infinity_gcs_deploy_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "calls": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "infinity_cache.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "unified_knowledge_bridge_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "knowledge/fix-index.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "knowledge.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "knowledge/notes.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "knowledge.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "nexus_core",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "infinity_system_health_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "nexus_core.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "infinity_system_health_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "calls": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "notify_mcp.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "notify_wrapper.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "oc_config.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "whatisthis_web.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "post_restart_sync.ps1",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "infinity_sync_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "calls": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "ps_probe.ps1",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "infinity_ps_opencode_schedule_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "calls": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "run_our_chat.ps1",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "infinity_chat_bridge_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "calls": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "sentry_monitor.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "infinity_system_health_dag.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "calls": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/dagshow_data.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "dagshow.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/fix-index.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "collect.py"
+      ],
+      "writers": [
+        "collect.py"
+      ],
+      "kinds": {
+        "writes": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/knowledge.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "collect.py"
+      ],
+      "writers": [
+        "collect.py"
+      ],
+      "kinds": {
+        "writes": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/link.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "dags.html"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/machine.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "collect.py"
+      ],
+      "writers": [
+        "collect.py"
+      ],
+      "kinds": {
+        "writes": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/reach.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "collect.py"
+      ],
+      "writers": [
+        "collect.py"
+      ],
+      "kinds": {
+        "writes": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/verify-preview.html",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "verify.py"
+      ],
+      "writers": [
+        "verify.py"
+      ],
+      "kinds": {
+        "writes": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "snap/windows.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "collect.py"
+      ],
+      "writers": [
+        "collect.py"
+      ],
+      "kinds": {
+        "writes": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "toolsfix.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "portal_proxy.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "web.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "selftest.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    },
+    {
+      "target": "whatisthis/airflow_snapshot.json",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "collect.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads-from": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "windows host reachable (SMB over STATUS_ACCESS_DENIED)",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "win_exec_mcp.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads-over-smb": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "windows host reachable (SMB over wincheck)",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "selfcheck_mcp.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "reads-over-smb": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": false
+    },
+    {
+      "target": "wtpanel.py",
+      "verdict": "hub",
+      "why": "",
+      "incoming": 1,
+      "sources": [
+        "portal_proxy.py"
+      ],
+      "writers": [],
+      "kinds": {
+        "imports": 1
+      },
+      "ca": 1,
+      "ce": 0,
+      "I": 0.0,
+      "is_file": true
+    }
+  ],
+  "ends": {
+    "chains": [
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagsflow.py",
+          "dagmap.py",
+          "winfiles.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 6,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "topoview.py",
+          "winfiles.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 5,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagsflow.py",
+          "dagmap.py",
+          "winfiles.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 5,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagsflow.py",
+          "dagmap.py",
+          "winfiles.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 5,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagsflow.py",
+          "dagmap.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 5,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagmap.py",
+          "winfiles.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 5,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagcmd.py",
+        "path": [
+          "dagcmd.py",
+          "winfiles.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagsync.py",
+        "path": [
+          "dagsync.py",
+          "winfiles.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "localsync.py",
+        "path": [
+          "localsync.py",
+          "winfiles.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "winfiles.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "topoview.py",
+          "winfiles.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 4,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "topoview.py",
+          "winfiles.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "topoview.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "joybridge.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "jobs.py",
+          "maxtool.py",
+          "win_exec_mcp.py",
+          "windows host reachable (SMB over STATUS_ACCESS_DENIED)"
+        ],
+        "steps": 4,
+        "ends_at": "windows host reachable (SMB over STATUS_ACCESS_DENIED)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "jobs.py",
+          "maxtool.py",
+          "win_exec_mcp.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagsflow.py",
+          "dagmap.py",
+          "winfiles.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 4,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagsflow.py",
+          "dagmap.py",
+          "winfiles.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagsflow.py",
+          "dagmap.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 4,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagsflow.py",
+          "dagmap.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagmap.py",
+          "winfiles.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 4,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagmap.py",
+          "winfiles.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagmap.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 4,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagcmd.py",
+        "path": [
+          "dagcmd.py",
+          "winfiles.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagcmd.py",
+        "path": [
+          "dagcmd.py",
+          "winfiles.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagsync.py",
+        "path": [
+          "dagsync.py",
+          "winfiles.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagsync.py",
+        "path": [
+          "dagsync.py",
+          "winfiles.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "localsync.py",
+        "path": [
+          "localsync.py",
+          "winfiles.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "localsync.py",
+        "path": [
+          "localsync.py",
+          "winfiles.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "peek_mcp.py",
+        "path": [
+          "peek_mcp.py",
+          "peek.py",
+          "wincheck.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "peek_mcp.py",
+        "path": [
+          "peek_mcp.py",
+          "peek.py",
+          "wincheck.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "selftest.py",
+        "path": [
+          "selftest.py",
+          "chains.py",
+          "versions.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "winfiles.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "winfiles.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "topoview.py",
+          "winfiles.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "topoview.py",
+          "winfiles.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "topoview.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "topoview.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "radar.py",
+          "wincheck.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "radar.py",
+          "wincheck.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "radar.py",
+          "airflow_api.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "peek.py",
+          "wincheck.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "peek.py",
+          "wincheck.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "maxtool.py",
+          "win_exec_mcp.py",
+          "windows host reachable (SMB over STATUS_ACCESS_DENIED)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over STATUS_ACCESS_DENIED)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "maxtool.py",
+          "win_exec_mcp.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "joybridge.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "joybridge.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "jobs.py",
+          "win_exec_mcp.py",
+          "windows host reachable (SMB over STATUS_ACCESS_DENIED)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over STATUS_ACCESS_DENIED)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "jobs.py",
+          "win_exec_mcp.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "jobs.py",
+          "win_code_mcp.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "jobs.py",
+          "win_code_mcp.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "jobs.py",
+          "maxtool.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagsflow.py",
+          "airflow_api.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagmap.py",
+          "winfiles.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagmap.py",
+          "winfiles.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagmap.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 3,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "dagmap.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "airflowview.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 3,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "airflow_snap.py",
+        "path": [
+          "airflow_snap.py",
+          "common.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "airflow_snap.py",
+        "path": [
+          "airflow_snap.py",
+          "common.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "auto_fix_dag.py",
+        "path": [
+          "auto_fix_dag.py",
+          "infinity_helpers.py",
+          "auto_evolve.ps1"
+        ],
+        "steps": 2,
+        "ends_at": "auto_evolve.ps1",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagcmd.py",
+        "path": [
+          "dagcmd.py",
+          "winfiles.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagcmd.py",
+        "path": [
+          "dagcmd.py",
+          "winfiles.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagsync.py",
+        "path": [
+          "dagsync.py",
+          "winfiles.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagsync.py",
+        "path": [
+          "dagsync.py",
+          "winfiles.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "hosts_watch.py",
+        "path": [
+          "hosts_watch.py",
+          "notify_img.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "hosts_watch.py",
+        "path": [
+          "hosts_watch.py",
+          "notify_img.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "hosts_watch.py",
+        "path": [
+          "hosts_watch.py",
+          "discover.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "hosts_watch.py",
+        "path": [
+          "hosts_watch.py",
+          "desktop_status.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_helper_runner.py",
+        "path": [
+          "infinity_helper_runner.py",
+          "infinity_helpers.py",
+          "auto_evolve.ps1"
+        ],
+        "steps": 2,
+        "ends_at": "auto_evolve.ps1",
+        "kind": "leaf"
+      },
+      {
+        "start": "link.py",
+        "path": [
+          "link.py",
+          "common.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "link.py",
+        "path": [
+          "link.py",
+          "common.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "localsync.py",
+        "path": [
+          "localsync.py",
+          "winfiles.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "localsync.py",
+        "path": [
+          "localsync.py",
+          "winfiles.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "max_fetch.py",
+        "path": [
+          "max_fetch.py",
+          "wincheck.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "max_fetch.py",
+        "path": [
+          "max_fetch.py",
+          "wincheck.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "notify_wrapper.py",
+        "path": [
+          "notify_wrapper.py",
+          "notify_mcp.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "peek_mcp.py",
+        "path": [
+          "peek_mcp.py",
+          "peek.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "radar_note.py",
+        "path": [
+          "radar_note.py",
+          "notify_img.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "radar_note.py",
+        "path": [
+          "radar_note.py",
+          "notify_img.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "radar_note.py",
+        "path": [
+          "radar_note.py",
+          "desktop_status.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "self_fix.py",
+        "path": [
+          "self_fix.py",
+          "notify_img.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "self_fix.py",
+        "path": [
+          "self_fix.py",
+          "notify_img.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "selftest.py",
+        "path": [
+          "selftest.py",
+          "versions.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "selftest.py",
+        "path": [
+          "selftest.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "selftest.py",
+        "path": [
+          "selftest.py",
+          "discover.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "verify.py",
+        "path": [
+          "verify.py",
+          "common.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "verify.py",
+        "path": [
+          "verify.py",
+          "common.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "watch_fetch.py",
+        "path": [
+          "watch_fetch.py",
+          "wincheck.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "watch_fetch.py",
+        "path": [
+          "watch_fetch.py",
+          "wincheck.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_maintenance_dag.py",
+        "path": [
+          "whatisthis_maintenance_dag.py",
+          "infinity_helpers.py",
+          "auto_evolve.ps1"
+        ],
+        "steps": 2,
+        "ends_at": "auto_evolve.ps1",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "winfiles.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "winfiles.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "topoview.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "sara_pages.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "radar.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "peek.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "maxtool.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "joybridge.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "jobs.py",
+          "terminal.py"
+        ],
+        "steps": 2,
+        "ends_at": "terminal.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "jobs.py",
+          "blender_tool.py"
+        ],
+        "steps": 2,
+        "ends_at": "blender_tool.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "airflowview.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "airflowview.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "win_mcp.py",
+        "path": [
+          "win_mcp.py",
+          "wincheck.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "win_mcp.py",
+        "path": [
+          "win_mcp.py",
+          "wincheck.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "workfind_mcp.py",
+        "path": [
+          "workfind_mcp.py",
+          "wincheck.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "workfind_mcp.py",
+        "path": [
+          "workfind_mcp.py",
+          "wincheck.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "wt.py",
+        "path": [
+          "wt.py",
+          "common.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 2,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "wt.py",
+        "path": [
+          "wt.py",
+          "common.py",
+          "hosts.py"
+        ],
+        "steps": 2,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "agentcheck.py",
+        "path": [
+          "agentcheck.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "airflow.html",
+        "path": [
+          "airflow.html",
+          "snap/airflow_snapshot.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/airflow_snapshot.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "airflow_local.py",
+        "path": [
+          "airflow_local.py",
+          "hosts.py"
+        ],
+        "steps": 1,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "airflow_snap.py",
+        "path": [
+          "airflow_snap.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "araikhonmung.html",
+        "path": [
+          "araikhonmung.html",
+          "/maxtool/run"
+        ],
+        "steps": 1,
+        "ends_at": "/maxtool/run",
+        "kind": "leaf"
+      },
+      {
+        "start": "audit.py",
+        "path": [
+          "audit.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "auto_fix_dag.py",
+        "path": [
+          "auto_fix_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "botjoy_ui.py",
+        "path": [
+          "botjoy_ui.py",
+          "brandart.py"
+        ],
+        "steps": 1,
+        "ends_at": "brandart.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "collect.py",
+        "path": [
+          "collect.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "collect.py",
+        "path": [
+          "collect.py",
+          "whatisthis/airflow_snapshot.json"
+        ],
+        "steps": 1,
+        "ends_at": "whatisthis/airflow_snapshot.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "collect.py",
+        "path": [
+          "collect.py",
+          "snap/windows.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/windows.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "collect.py",
+        "path": [
+          "collect.py",
+          "snap/tools.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/tools.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "collect.py",
+        "path": [
+          "collect.py",
+          "snap/reach.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/reach.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "collect.py",
+        "path": [
+          "collect.py",
+          "snap/machine.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/machine.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "collect.py",
+        "path": [
+          "collect.py",
+          "snap/knowledge.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/knowledge.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "collect.py",
+        "path": [
+          "collect.py",
+          "snap/fix-index.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/fix-index.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "collect.py",
+        "path": [
+          "collect.py",
+          "hosts.py"
+        ],
+        "steps": 1,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "dag_health_scanner_dag.py",
+        "path": [
+          "dag_health_scanner_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagcheck.py",
+        "path": [
+          "dagcheck.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagcheck.py",
+        "path": [
+          "dagcheck.py",
+          "hosts.py"
+        ],
+        "steps": 1,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "dags.html",
+        "path": [
+          "dags.html",
+          "snap/link.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/link.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagshow.html",
+        "path": [
+          "dagshow.html",
+          "snap/dagshow_data.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/dagshow_data.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagshow.html",
+        "path": [
+          "dagshow.html",
+          "dagshow_markup.html"
+        ],
+        "steps": 1,
+        "ends_at": "dagshow_markup.html",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagshow.html",
+        "path": [
+          "dagshow.html",
+          "dagshow.js"
+        ],
+        "steps": 1,
+        "ends_at": "dagshow.js",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagstore.py",
+        "path": [
+          "dagstore.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "dagsync.py",
+        "path": [
+          "dagsync.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "dl3ds_watch_dag.py",
+        "path": [
+          "dl3ds_watch_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "factory_pipeline_dag.py",
+        "path": [
+          "factory_pipeline_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "flow.html",
+        "path": [
+          "flow.html",
+          "/api/run"
+        ],
+        "steps": 1,
+        "ends_at": "/api/run",
+        "kind": "leaf"
+      },
+      {
+        "start": "flow.html",
+        "path": [
+          "flow.html",
+          "/api/flow"
+        ],
+        "steps": 1,
+        "ends_at": "/api/flow",
+        "kind": "leaf"
+      },
+      {
+        "start": "forge.html",
+        "path": [
+          "forge.html",
+          "/forge/pages"
+        ],
+        "steps": 1,
+        "ends_at": "/forge/pages",
+        "kind": "leaf"
+      },
+      {
+        "start": "forge.html",
+        "path": [
+          "forge.html",
+          "/forge/gate"
+        ],
+        "steps": 1,
+        "ends_at": "/forge/gate",
+        "kind": "leaf"
+      },
+      {
+        "start": "health_check_dag.py",
+        "path": [
+          "health_check_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "hosts_watch.py",
+        "path": [
+          "hosts_watch.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "index.html",
+        "path": [
+          "index.html",
+          "snap/verify.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/verify.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "index.html",
+        "path": [
+          "index.html",
+          "snap/airflow_snapshot.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/airflow_snapshot.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "index.html",
+        "path": [
+          "index.html",
+          "snap/"
+        ],
+        "steps": 1,
+        "ends_at": "snap/",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_chat_bridge_dag.py",
+        "path": [
+          "infinity_chat_bridge_dag.py",
+          "run_our_chat.ps1"
+        ],
+        "steps": 1,
+        "ends_at": "run_our_chat.ps1",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_code_quality_gate_dag.py",
+        "path": [
+          "infinity_code_quality_gate_dag.py",
+          "file_guard.py"
+        ],
+        "steps": 1,
+        "ends_at": "file_guard.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_code_quality_gate_dag.py",
+        "path": [
+          "infinity_code_quality_gate_dag.py",
+          "airflow_migration_scanner.py"
+        ],
+        "steps": 1,
+        "ends_at": "airflow_migration_scanner.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_dagbag_live_dag.py",
+        "path": [
+          "infinity_dagbag_live_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_file_inventory_dag.py",
+        "path": [
+          "infinity_file_inventory_dag.py",
+          "file_inventory_checker.py"
+        ],
+        "steps": 1,
+        "ends_at": "file_inventory_checker.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_gcs_deploy_dag.py",
+        "path": [
+          "infinity_gcs_deploy_dag.py",
+          "gs_pipeline.ps1"
+        ],
+        "steps": 1,
+        "ends_at": "gs_pipeline.ps1",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_helper_runner.py",
+        "path": [
+          "infinity_helper_runner.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_pg_backup_dag.py",
+        "path": [
+          "infinity_pg_backup_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_ps_opencode_schedule_dag.py",
+        "path": [
+          "infinity_ps_opencode_schedule_dag.py",
+          "ps_probe.ps1"
+        ],
+        "steps": 1,
+        "ends_at": "ps_probe.ps1",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_sync_dag.py",
+        "path": [
+          "infinity_sync_dag.py",
+          "post_restart_sync.ps1"
+        ],
+        "steps": 1,
+        "ends_at": "post_restart_sync.ps1",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_sync_dag.py",
+        "path": [
+          "infinity_sync_dag.py",
+          "auto_evolve.ps1"
+        ],
+        "steps": 1,
+        "ends_at": "auto_evolve.ps1",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_system_health_dag.py",
+        "path": [
+          "infinity_system_health_dag.py",
+          "sentry_monitor.py"
+        ],
+        "steps": 1,
+        "ends_at": "sentry_monitor.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_system_health_dag.py",
+        "path": [
+          "infinity_system_health_dag.py",
+          "nexus_core.py"
+        ],
+        "steps": 1,
+        "ends_at": "nexus_core.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_system_health_dag.py",
+        "path": [
+          "infinity_system_health_dag.py",
+          "nexus_core"
+        ],
+        "steps": 1,
+        "ends_at": "nexus_core",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_system_health_dag.py",
+        "path": [
+          "infinity_system_health_dag.py",
+          "mep_logic_engine.py"
+        ],
+        "steps": 1,
+        "ends_at": "mep_logic_engine.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "infinity_wsl_health_dag.py",
+        "path": [
+          "infinity_wsl_health_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "knowledge.html",
+        "path": [
+          "knowledge.html",
+          "knowledge/notes.json"
+        ],
+        "steps": 1,
+        "ends_at": "knowledge/notes.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "knowledge.html",
+        "path": [
+          "knowledge.html",
+          "knowledge/fix-index.json"
+        ],
+        "steps": 1,
+        "ends_at": "knowledge/fix-index.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "lanapi.html",
+        "path": [
+          "lanapi.html",
+          "/api/lan-token"
+        ],
+        "steps": 1,
+        "ends_at": "/api/lan-token",
+        "kind": "leaf"
+      },
+      {
+        "start": "link.py",
+        "path": [
+          "link.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "local_change_watch_dag.py",
+        "path": [
+          "local_change_watch_dag.py",
+          "localsync_client.py"
+        ],
+        "steps": 1,
+        "ends_at": "localsync_client.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "local_change_watch_dag.py",
+        "path": [
+          "local_change_watch_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "local_sync_all_dag.py",
+        "path": [
+          "local_sync_all_dag.py",
+          "localsync_client.py"
+        ],
+        "steps": 1,
+        "ends_at": "localsync_client.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "local_sync_all_dag.py",
+        "path": [
+          "local_sync_all_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "localsync.py",
+        "path": [
+          "localsync.py",
+          "hosts.py"
+        ],
+        "steps": 1,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "machine.html",
+        "path": [
+          "machine.html",
+          "snap/"
+        ],
+        "steps": 1,
+        "ends_at": "snap/",
+        "kind": "leaf"
+      },
+      {
+        "start": "master_orchestrator_dag.py",
+        "path": [
+          "master_orchestrator_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "max_fetch.py",
+        "path": [
+          "max_fetch.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "mep_maintenance_dag.py",
+        "path": [
+          "mep_maintenance_dag.py",
+          "mep_logic_engine.py"
+        ],
+        "steps": 1,
+        "ends_at": "mep_logic_engine.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "migration_automation_dag.py",
+        "path": [
+          "migration_automation_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "migration_automation_dag.py",
+        "path": [
+          "migration_automation_dag.py",
+          "airflow_migration_scanner.py"
+        ],
+        "steps": 1,
+        "ends_at": "airflow_migration_scanner.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "netinfo.py",
+        "path": [
+          "netinfo.py",
+          "hosts.py"
+        ],
+        "steps": 1,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "notifications.html",
+        "path": [
+          "notifications.html",
+          "/api/notify"
+        ],
+        "steps": 1,
+        "ends_at": "/api/notify",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:airflow-api",
+        "path": [
+          "opencode.json:airflow-api",
+          "--mcp"
+        ],
+        "steps": 1,
+        "ends_at": "--mcp",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:box-state",
+        "path": [
+          "opencode.json:box-state",
+          "/home/mint/ops_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/ops_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:dag",
+        "path": [
+          "opencode.json:dag",
+          "/home/mint/whatisthis/dag_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/whatisthis/dag_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:dot-files",
+        "path": [
+          "opencode.json:dot-files",
+          "/home/mint/whatisthis/dot_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/whatisthis/dot_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:memory",
+        "path": [
+          "opencode.json:memory",
+          "/home/mint/whatisthis/memory_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/whatisthis/memory_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:notify",
+        "path": [
+          "opencode.json:notify",
+          "/home/mint/whatisthis/notify_wrapper.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/whatisthis/notify_wrapper.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:peek",
+        "path": [
+          "opencode.json:peek",
+          "/home/mint/peek_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/peek_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:selfcheck",
+        "path": [
+          "opencode.json:selfcheck",
+          "/home/mint/selfcheck_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/selfcheck_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:skills-plugins",
+        "path": [
+          "opencode.json:skills-plugins",
+          "/home/mint/whatisthis/skills_plugins_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/whatisthis/skills_plugins_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:thiscode",
+        "path": [
+          "opencode.json:thiscode",
+          "/home/mint/opencode-portable/thiscode/mcp.cjs"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/opencode-portable/thiscode/mcp.cjs",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:thisgood",
+        "path": [
+          "opencode.json:thisgood",
+          "/home/mint/.local/share/thisgood/mcp_thisgood.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/.local/share/thisgood/mcp_thisgood.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:vm-files",
+        "path": [
+          "opencode.json:vm-files",
+          "/home/mint/vm_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/vm_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:win-code",
+        "path": [
+          "opencode.json:win-code",
+          "/home/mint/win_code_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/win_code_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:win-exec",
+        "path": [
+          "opencode.json:win-exec",
+          "/home/mint/win_exec_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/win_exec_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:win-files",
+        "path": [
+          "opencode.json:win-files",
+          "/home/mint/win_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/win_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "opencode.json:work-find",
+        "path": [
+          "opencode.json:work-find",
+          "/home/mint/workfind_mcp.py"
+        ],
+        "steps": 1,
+        "ends_at": "/home/mint/workfind_mcp.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "ops_mcp.py",
+        "path": [
+          "ops_mcp.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "origins.html",
+        "path": [
+          "origins.html",
+          "/api/origins"
+        ],
+        "steps": 1,
+        "ends_at": "/api/origins",
+        "kind": "leaf"
+      },
+      {
+        "start": "origins.py",
+        "path": [
+          "origins.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "origins.py",
+        "path": [
+          "origins.py",
+          "hosts.py"
+        ],
+        "steps": 1,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "peek_mcp.py",
+        "path": [
+          "peek_mcp.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "portal_proxy.py",
+        "path": [
+          "portal_proxy.py",
+          "ytfix.py"
+        ],
+        "steps": 1,
+        "ends_at": "ytfix.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "portal_proxy.py",
+        "path": [
+          "portal_proxy.py",
+          "wtpanel.py"
+        ],
+        "steps": 1,
+        "ends_at": "wtpanel.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "portal_proxy.py",
+        "path": [
+          "portal_proxy.py",
+          "windows host reachable (SMB over this-pc)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over this-pc)",
+        "kind": "leaf"
+      },
+      {
+        "start": "portal_proxy.py",
+        "path": [
+          "portal_proxy.py",
+          "toolsfix.py"
+        ],
+        "steps": 1,
+        "ends_at": "toolsfix.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "portal_proxy.py",
+        "path": [
+          "portal_proxy.py",
+          "joyfix.py"
+        ],
+        "steps": 1,
+        "ends_at": "joyfix.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "portal_proxy.py",
+        "path": [
+          "portal_proxy.py",
+          "hosts.py"
+        ],
+        "steps": 1,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "portal_proxy.py",
+        "path": [
+          "portal_proxy.py",
+          "faders.py"
+        ],
+        "steps": 1,
+        "ends_at": "faders.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "portal_proxy.py",
+        "path": [
+          "portal_proxy.py",
+          "carfix.py"
+        ],
+        "steps": 1,
+        "ends_at": "carfix.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "profile.html",
+        "path": [
+          "profile.html",
+          "/whoami.json"
+        ],
+        "steps": 1,
+        "ends_at": "/whoami.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "profile.html",
+        "path": [
+          "profile.html",
+          "/ubuntu.json"
+        ],
+        "steps": 1,
+        "ends_at": "/ubuntu.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "profile.html",
+        "path": [
+          "profile.html",
+          "/profile.json"
+        ],
+        "steps": 1,
+        "ends_at": "/profile.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "profile.html",
+        "path": [
+          "profile.html",
+          "/ops.json"
+        ],
+        "steps": 1,
+        "ends_at": "/ops.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "profile.html",
+        "path": [
+          "profile.html",
+          "/localhost.json"
+        ],
+        "steps": 1,
+        "ends_at": "/localhost.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "profile.html",
+        "path": [
+          "profile.html",
+          "/forge/pages"
+        ],
+        "steps": 1,
+        "ends_at": "/forge/pages",
+        "kind": "leaf"
+      },
+      {
+        "start": "profile.html",
+        "path": [
+          "profile.html",
+          "/engine.json"
+        ],
+        "steps": 1,
+        "ends_at": "/engine.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "radar.html",
+        "path": [
+          "radar.html",
+          "/radar.json"
+        ],
+        "steps": 1,
+        "ends_at": "/radar.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "self_fix.py",
+        "path": [
+          "self_fix.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "self_fix.py",
+        "path": [
+          "self_fix.py",
+          "hosts.py"
+        ],
+        "steps": 1,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "selfcheck_mcp.py",
+        "path": [
+          "selfcheck_mcp.py",
+          "windows host reachable (SMB over wincheck)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over wincheck)",
+        "kind": "leaf"
+      },
+      {
+        "start": "selftest.py",
+        "path": [
+          "selftest.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "selftest.py",
+        "path": [
+          "selftest.py",
+          "web.py"
+        ],
+        "steps": 1,
+        "ends_at": "web.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "selftest.py",
+        "path": [
+          "selftest.py",
+          "hosts.py"
+        ],
+        "steps": 1,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "tools.html",
+        "path": [
+          "tools.html",
+          "snap/tools.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/tools.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "unified_knowledge_bridge_dag.py",
+        "path": [
+          "unified_knowledge_bridge_dag.py",
+          "infinity_cache.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_cache.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "verify.html",
+        "path": [
+          "verify.html",
+          "snap/verify.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/verify.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "verify.py",
+        "path": [
+          "verify.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "verify.py",
+        "path": [
+          "verify.py",
+          "snap/verify.json"
+        ],
+        "steps": 1,
+        "ends_at": "snap/verify.json",
+        "kind": "leaf"
+      },
+      {
+        "start": "verify.py",
+        "path": [
+          "verify.py",
+          "snap/verify-preview.html"
+        ],
+        "steps": 1,
+        "ends_at": "snap/verify-preview.html",
+        "kind": "leaf"
+      },
+      {
+        "start": "verify.py",
+        "path": [
+          "verify.py",
+          "hosts.py"
+        ],
+        "steps": 1,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "vm_mcp.py",
+        "path": [
+          "vm_mcp.py",
+          "windows host reachable (SMB over airflow_migration_project)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over airflow_migration_project)",
+        "kind": "leaf"
+      },
+      {
+        "start": "watch_fetch.py",
+        "path": [
+          "watch_fetch.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_maintenance_dag.py",
+        "path": [
+          "whatisthis_maintenance_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "ytfix.py"
+        ],
+        "steps": 1,
+        "ends_at": "ytfix.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "terminal.py"
+        ],
+        "steps": 1,
+        "ends_at": "terminal.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "oc_config.py"
+        ],
+        "steps": 1,
+        "ends_at": "oc_config.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "joyfix.py"
+        ],
+        "steps": 1,
+        "ends_at": "joyfix.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "faders.py"
+        ],
+        "steps": 1,
+        "ends_at": "faders.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "whatisthis_web.py",
+        "path": [
+          "whatisthis_web.py",
+          "blender_tool.py"
+        ],
+        "steps": 1,
+        "ends_at": "blender_tool.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "win_mcp.py",
+        "path": [
+          "win_mcp.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "win_memory.py",
+        "path": [
+          "win_memory.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      },
+      {
+        "start": "win_memory.py",
+        "path": [
+          "win_memory.py",
+          "hosts.py"
+        ],
+        "steps": 1,
+        "ends_at": "hosts.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "windows_ubuntu_bridge_dag.py",
+        "path": [
+          "windows_ubuntu_bridge_dag.py",
+          "localsync_client.py"
+        ],
+        "steps": 1,
+        "ends_at": "localsync_client.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "windows_ubuntu_bridge_dag.py",
+        "path": [
+          "windows_ubuntu_bridge_dag.py",
+          "infinity_summary.py"
+        ],
+        "steps": 1,
+        "ends_at": "infinity_summary.py",
+        "kind": "leaf"
+      },
+      {
+        "start": "workfind_mcp.py",
+        "path": [
+          "workfind_mcp.py",
+          "windows host reachable (SMB over smbclient)"
+        ],
+        "steps": 1,
+        "ends_at": "windows host reachable (SMB over smbclient)",
+        "kind": "leaf"
+      }
+    ],
+    "leaf_count": 88,
+    "orphans": [
+      "--mcp",
+      "/api/flow",
+      "/api/lan-token",
+      "/api/notify",
+      "/api/origins",
+      "/api/run",
+      "/engine.json",
+      "/forge/gate",
+      "/forge/pages",
+      "/home/mint/.local/share/thisgood/mcp_thisgood.py",
+      "/home/mint/opencode-portable/thiscode/mcp.cjs",
+      "/home/mint/ops_mcp.py",
+      "/home/mint/peek_mcp.py",
+      "/home/mint/selfcheck_mcp.py",
+      "/home/mint/vm_mcp.py",
+      "/home/mint/whatisthis/dag_mcp.py",
+      "/home/mint/whatisthis/dot_mcp.py",
+      "/home/mint/whatisthis/memory_mcp.py",
+      "/home/mint/whatisthis/notify_wrapper.py",
+      "/home/mint/whatisthis/skills_plugins_mcp.py",
+      "/home/mint/win_code_mcp.py",
+      "/home/mint/win_exec_mcp.py",
+      "/home/mint/win_mcp.py",
+      "/home/mint/workfind_mcp.py",
+      "/localhost.json",
+      "/maxtool/run",
+      "/ops.json",
+      "/profile.json",
+      "/radar.json",
+      "/ubuntu.json",
+      "/whoami.json",
+      "airflow_migration_scanner.py",
+      "auto_evolve.ps1",
+      "blender_tool.py",
+      "brandart.py",
+      "carfix.py",
+      "dagshow.js",
+      "dagshow_markup.html",
+      "faders.py",
+      "file_guard.py",
+      "file_inventory_checker.py",
+      "gs_pipeline.ps1",
+      "hosts.py",
+      "infinity_cache.py",
+      "infinity_summary.py",
+      "joyfix.py",
+      "knowledge/fix-index.json",
+      "knowledge/notes.json",
+      "localsync_client.py",
+      "mep_logic_engine.py",
+      "nexus_core",
+      "nexus_core.py",
+      "oc_config.py",
+      "post_restart_sync.ps1",
+      "ps_probe.ps1",
+      "run_our_chat.ps1",
+      "sentry_monitor.py",
+      "snap/",
+      "snap/airflow_snapshot.json",
+      "snap/dagshow_data.json",
+      "snap/fix-index.json",
+      "snap/knowledge.json",
+      "snap/link.json",
+      "snap/machine.json",
+      "snap/reach.json",
+      "snap/tools.json",
+      "snap/verify-preview.html",
+      "snap/verify.json",
+      "snap/windows.json",
+      "terminal.py",
+      "toolsfix.py",
+      "web.py",
+      "whatisthis/airflow_snapshot.json",
+      "windows host reachable (SMB over STATUS_ACCESS_DENIED)",
+      "windows host reachable (SMB over airflow_migration_project)",
+      "windows host reachable (SMB over smbclient)",
+      "windows host reachable (SMB over this-pc)",
+      "windows host reachable (SMB over wincheck)",
+      "wtpanel.py",
+      "ytfix.py"
+    ]
+  },
+  "counts": {
+    "edges": 219,
+    "clashes": 103,
+    "sdp": 1,
+    "two_w": 0,
+    "hubs": 102,
+    "chains": 245,
+    "cycle_chains": 0,
+    "orphans": 80
+  }
+}

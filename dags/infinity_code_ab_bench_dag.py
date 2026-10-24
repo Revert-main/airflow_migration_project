@@ -34,7 +34,7 @@ import os
 import subprocess
 from datetime import datetime, timedelta
 
-from airflow.decorators import dag, task
+from airflow.sdk import dag, task
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NODE = os.environ.get("WT_NODE", "node")

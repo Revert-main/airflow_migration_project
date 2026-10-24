@@ -31,4 +31,4 @@ lines[si] = lines[si].replace(", loadCsv, paintCsv", "");
 fs.writeFileSync(p, lines.join("\n"), "utf8");
 console.log("written");
 
-// time: real 2026-10-07T10:36:26.088Z  |  warped 2026-10-07T10:36:26.422Z (+00:00:00.246)  |  5.0x  |  saved 0.246s  |  real 00:00:00.123  |  modelled 00:00:00.369  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.148Z  |  warped 2026-10-23T16:21:45.834Z (+00:00:00.491)  |  5.0x  |  saved 0.491s  |  real 00:00:00.245  |  modelled 00:00:00.736  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

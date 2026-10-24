@@ -1,0 +1,70 @@
+{ "_timesession": "real 2026-10-23T10:40:28.992Z  |  warped 2026-10-23T10:41:18.762Z (+00:00:49.769)  |  5.0x  |  saved 49.769s  |  real 00:00:24.886  |  modelled 00:01:14.655  |  timesession: saved by the session that wrote it",
+  "when": "2026-10-23T10:41:18.728Z",
+  "port": 4096,
+  "samples": 3,
+  "rows": [
+    {
+      "model": "flint-40b-free",
+      "ok": 3,
+      "total": 3,
+      "rate": "3/3",
+      "reasons": ""
+    },
+    {
+      "model": "nemotron-3.5-super-vl-free",
+      "ok": 3,
+      "total": 3,
+      "rate": "3/3",
+      "reasons": ""
+    },
+    {
+      "model": "beam-free",
+      "ok": 3,
+      "total": 3,
+      "rate": "3/3",
+      "reasons": ""
+    },
+    {
+      "model": "mimo-v2.6-flash-free",
+      "ok": 3,
+      "total": 3,
+      "rate": "3/3",
+      "reasons": ""
+    },
+    {
+      "model": "deepseek-v4.1-flash-free",
+      "ok": 3,
+      "total": 3,
+      "rate": "3/3",
+      "reasons": ""
+    },
+    {
+      "model": "glm-5.3-flash-free",
+      "ok": 3,
+      "total": 3,
+      "rate": "3/3",
+      "reasons": ""
+    },
+    {
+      "model": "nemotron-3.5-lightning-free",
+      "ok": 0,
+      "total": 3,
+      "rate": "0/3",
+      "reasons": "timeout(40000ms)"
+    },
+    {
+      "model": "nemotron-3-ultra-free",
+      "ok": 3,
+      "total": 3,
+      "rate": "3/3",
+      "reasons": ""
+    },
+    {
+      "model": "big-pickle",
+      "ok": 3,
+      "total": 3,
+      "rate": "3/3",
+      "reasons": ""
+    }
+  ]
+}

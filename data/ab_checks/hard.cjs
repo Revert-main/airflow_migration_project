@@ -19,3 +19,5 @@ for (const input of bad) {
 }
 assert.throws(() => parse('99999999999999999999d'), /safe|large|overflow/i, 'overflow throws');
 console.log('hard ok');
+
+// time: real 2026-10-23T16:21:45.080Z  |  warped 2026-10-23T16:21:45.630Z (+00:00:00.355)  |  5.0x  |  saved 0.355s  |  real 00:00:00.177  |  modelled 00:00:00.532  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

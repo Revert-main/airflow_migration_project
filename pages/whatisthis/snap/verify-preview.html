@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>verify &middot; preview</title>
+<style>/* One stylesheet for every report page, so a new page is mostly markup.
+   Colours carry meaning and are named for it: a red is never decoration here. */
+
+:root {
+  --bg: #0f1115;
+  --card: #171a21;
+  --card2: #141720;
+  --line: #242832;
+  --ink: #e6e8ec;
+  --dim: #8b93a3;
+  --muted: #3a4050;
+  --pass: #7dd3a0;
+  --warn: #e0a458;
+  --fail: #e06c75;
+  --info: #7aa2f7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main { max-width: 1240px; margin: 0 auto; padding: 26px 20px 70px; }
+
+h1 { font-size: 21px; margin: 0 0 3px; letter-spacing: -.01em; }
+h2 { font-size: 15px; margin: 0 0 9px; }
+h3 { font-size: 13.5px; margin: 16px 0 7px; color: var(--dim); font-weight: 600; }
+.sub { color: var(--dim); font-size: 13px; margin: 0 0 20px; }
+
+a { color: var(--info); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---- navigation, shared by every page so you can always get back ---- */
+nav.crumb {
+  display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  margin: 0 0 16px; font-size: 13px;
+}
+nav.crumb a { color: var(--dim); padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; }
+nav.crumb a:hover { color: var(--ink); border-color: #39404f; }
+nav.crumb a.here { color: var(--ink); background: var(--card); border-color: #39404f; }
+nav.crumb span.sep { color: var(--muted); }
+
+/* ---- cards ---- */
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 0 0 20px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 11px;
+  padding: 13px 15px;
+}
+.card b { display: block; font-size: 26px; line-height: 1.15; font-weight: 650; font-variant-numeric: tabular-nums; }
+.card span { color: var(--dim); font-size: 12.5px; }
+.card.pass b { color: var(--pass); }
+.card.warn b { color: var(--warn); }
+.card.fail b { color: var(--fail); }
+.card .hint { color: var(--dim); font-size: 11.5px; margin-top: 5px; display: block; }
+
+/* ---- tables ---- */
+table { width: 100%; border-collapse: collapse; background: var(--card);
+        border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+th, td { text-align: left; padding: 9px 12px; font-size: 13.5px;
+         border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--dim); font-weight: 600; font-size: 11.5px; text-transform: uppercase;
+     letter-spacing: .07em; background: var(--card2); }
+tr:last-child td { border-bottom: 0; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.dim, .dim { color: var(--dim); }
+td.sm { font-size: 12.5px; color: var(--dim); }
+
+/* ---- pills ---- */
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px;
+        font-size: 11.5px; font-weight: 650; white-space: nowrap; }
+.pill.pass { background: rgba(125,211,160,.14); color: var(--pass); }
+.pill.warn { background: rgba(224,164,88,.14); color: var(--warn); }
+.pill.fail { background: rgba(224,108,117,.14); color: var(--fail); }
+.pill.info { background: rgba(122,162,247,.14); color: var(--info); }
+.pill.mute { background: var(--muted); color: var(--dim); }
+
+/* ---- notes and callouts ---- */
+.note {
+  background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--info);
+  border-radius: 9px; padding: 12px 14px; font-size: 13.5px; margin: 0 0 10px;
+}
+.note.warn { border-left-color: var(--warn); }
+.note.fail { border-left-color: var(--fail); }
+.note.pass { border-left-color: var(--pass); }
+.note b { font-weight: 650; }
+.note code, code {
+  background: var(--muted); padding: 1px 5px; border-radius: 4px;
+  font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ---- page links ---- */
+.pages { display: grid; gap: 11px; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); }
+.page {
+  background: var(--card); border: 1px solid var(--line); border-radius: 11px;
+  padding: 14px 15px; display: block; color: inherit;
+}
+.page:hover { border-color: #39404f; text-decoration: none; }
+.page b { display: block; font-size: 14.5px; margin-bottom: 3px; color: var(--ink); }
+.page span { color: var(--dim); font-size: 12.5px; }
+.page .when { color: var(--muted); font-size: 11.5px; display: block; margin-top: 7px; }
+
+/* ---- bars ---- */
+.bar { height: 5px; border-radius: 3px; background: #20242e; overflow: hidden;
+       min-width: 90px; margin-top: 5px; display: flex; }
+.bar i { display: block; height: 100%; }
+
+/* ---- source footer every page carries ---- */
+.src {
+  margin-top: 24px; color: var(--dim); font-size: 12.5px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px;
+}
+.src b { color: var(--ink); font-weight: 600; }
+.stale { color: var(--warn); }
+
+.empty { color: var(--dim); font-style: italic; font-size: 13px; }</style>
+</head>
+<body>
+<main>
+  <nav class="crumb"><span class="sep">&rsaquo;</span><span class="here">verify preview</span></nav>
+
+  <h1>verify &mdash; preview</h1>
+  <p class="sub">One frozen run of <code>python3 ~/whatisthis/verify.py</code>, rendered
+     into this file. It reads nothing at open time and needs no server: what you are
+     looking at is what that run found, not what is on disk now. Re-run the command to
+     make a new one.</p>
+
+  <div class="cards"><div class="card pass"><b>11</b><span>dags checks passed</span><span class="hint">nothing to report</span></div><div class="card warn"><b>6</b><span>snap checks passed</span><span class="hint">1 warning(s)</span></div><div class="card warn"><b>0</b><span>cloud checks passed</span><span class="hint">5 warning(s), 1 not checked</span></div><div class="card warn"><b>5</b><span>kb checks passed</span><span class="hint">3 warning(s)</span></div><div class="card warn"><b>2</b><span>coverage checks passed</span><span class="hint">2 warning(s)</span></div><div class="card warn"><b>2</b><span>generated checks passed</span><span class="hint">1 warning(s)</span></div><div class="card warn"><b>3</b><span>pages checks passed</span><span class="hint">2 warning(s)</span></div></div>
+  <div id="flags"><div class="note warn"><b>snap: 1 warning(s), no errors</b> credential leak scan is meaningful</div><div class="note warn"><b>cloud: 5 warning(s), no errors</b> gcloud on PATH; bq on PATH; application default credentials; gcloud login database; a project is selected</div><div class="note warn"><b>kb: 3 warning(s), no errors</b> every cited .md resolves; no leftover backup files; README lists every note</div><div class="note warn"><b>coverage: 2 warning(s), no errors</b> every snapshot field is rendered by some page; every database table is read by some page</div><div class="note warn"><b>generated: 1 warning(s), no errors</b> no generated file exists in two places</div><div class="note warn"><b>pages: 2 warning(s), no errors</b> no page carries more than 2048 b of inline JS; a page holding inline JS has no sibling .js to have used</div></div>
+
+  <h2 style="margin-top:26px">What is true right now</h2>
+  <table>
+    <thead><tr><th style="width:120px">family</th><th style="width:90px">state</th>
+      <th>detail</th></tr></thead>
+    <tbody><tr><td>dags</td><td><span class="pill pass">yes</span></td><td class="sm">DAG files on the Windows project, read over SMB &middot; 23 dag_id, 6 helper module(s), 29 file(s) read</td></tr><tr><td>snap</td><td><span class="pill warn">partial</span></td><td class="sm">live-state snapshots in ./snap/ that the report pages render &middot; 5 snapshot(s), oldest 11 min</td></tr><tr><td>cloud</td><td><span class="pill warn">partial</span></td><td class="sm">whether GCP is authenticated on this box, read-only</td></tr><tr><td>kb</td><td><span class="pill warn">partial</span></td><td class="sm">the knowledge base this assistant answers from &middot; 52 citation(s), 8 into the Windows project; 29 note(s), 190 KB</td></tr><tr><td>coverage</td><td><span class="pill warn">partial</span></td><td class="sm">data this box produces, and which of it a page shows</td></tr><tr><td>generated</td><td><span class="pill warn">partial</span></td><td class="sm">output of this folder stays under snap/ and goes no further</td></tr><tr><td>pages</td><td><span class="pill warn">partial</span></td><td class="sm">the pages/ tree on the Windows project: one file per page</td></tr></tbody>
+  </table>
+
+  <h2 style="margin-top:26px">dags</h2><table><thead><tr><th style="width:96px">check</th><th style="width:240px">what</th><th>detail</th></tr></thead><tbody><tr><td><span class="pill pass">ok</span></td><td>every dags/*.py reads</td><td class="sm">all 29 read</td></tr><tr><td><span class="pill pass">ok</span></td><td>every dags/*.py parses as python</td><td class="sm">29 modules parsed</td></tr><tr><td><span class="pill pass">ok</span></td><td>no zero-byte DAG file</td><td class="sm">no empty file</td></tr><tr><td><span class="pill pass">ok</span></td><td>dag_id is unique</td><td class="sm">23 distinct dag_id, 6 helper module(s)</td></tr><tr><td><span class="pill pass">ok</span></td><td>every @dag declares a dag_id</td><td class="sm">clean</td></tr><tr><td><span class="pill pass">ok</span></td><td>DAGs that run on no schedule</td><td class="sm">4 do not: example_dag.py (example_migration_dag), infinity_botjoy_studio_dag.py (infinity_botjoy_studio), infinity_chat_bridge_dag.py (infinity_chat_bridge), infinity_gcs_deploy_dag.py (infinity_gcs_deploy). Airflow&#39;s schedule=None is legitimate for an event-triggered DAG, so this is a question for whoever owns them, not a defect</td></tr><tr><td><span class="pill pass">ok</span></td><td>every .ps1 a DAG names exists</td><td class="sm">no dangling reference</td></tr><tr><td><span class="pill pass">ok</span></td><td>no Thai script in identifiers</td><td class="sm">clean across 29 modules</td></tr><tr><td><span class="pill pass">ok</span></td><td>dags/requirements.txt is readable</td><td class="sm">0 bytes; nothing in the project reads it and Airflow treats an empty one as no extra dependencies</td></tr><tr><td><span class="pill pass">ok</span></td><td>dags/ps_plan.json parses</td><td class="sm">5 top-level keys</td></tr><tr><td><span class="pill pass">ok</span></td><td>dags/ps_schedule.json parses</td><td class="sm">4 top-level keys</td></tr></tbody></table><p class="sub" style="margin:9px 0 0"><span class="stale">what this cannot tell you:</span> these checks read the DAG source over SMB. They cannot see whether Airflow imported a file without error, whether a DAG is paused, or how its last run ended: that is the metadata database on a unix socket inside WSL and the REST API on the Windows host, neither of which this family opens. A green dags family is not a healthy Airflow.</p><h2 style="margin-top:26px">snap</h2><table><thead><tr><th style="width:96px">check</th><th style="width:240px">what</th><th>detail</th></tr></thead><tbody><tr><td><span class="pill pass">ok</span></td><td>every snapshot parses as json</td><td class="sm">5 files parsed</td></tr><tr><td><span class="pill pass">ok</span></td><td>every collector snapshot carries read_at</td><td class="sm">all stamped</td></tr><tr><td><span class="pill pass">ok</span></td><td>no snapshot older than 360 min</td><td class="sm">newest 689s, oldest 709s</td></tr><tr><td><span class="pill pass">ok</span></td><td>snapshot top-level keys intact</td><td class="sm">5 files match the schema</td></tr><tr><td><span class="pill pass">ok</span></td><td>knowledge/ matches snap/</td><td class="sm">knowledge/notes.json is a copy of snap/knowledge.json</td></tr><tr><td><span class="pill warn">warn</span></td><td>credential leak scan is meaningful</td><td class="sm">password is 1 char(s); a substring scan over it cannot distinguish a leak from ordinary text, so no verdict is reported. See knowledge/smb-quirks-this-box.md</td></tr><tr><td><span class="pill pass">ok</span></td><td>other json in snap/ is another tool&#39;s output, not a snapshot</td><td class="sm">airflow_snapshot.json, flow.json, link.json, verify.json</td></tr></tbody></table><p class="sub" style="margin:9px 0 0"><span class="stale">what this cannot tell you:</span> a snapshot is a reading taken at one moment, not a live probe. This family checks the record is intact and states its age; it does not re-measure anything, so a fresh stamp on stale numbers would pass here.</p><h2 style="margin-top:26px">cloud</h2><table><thead><tr><th style="width:96px">check</th><th style="width:240px">what</th><th>detail</th></tr></thead><tbody><tr><td><span class="pill warn">warn</span></td><td>gcloud on PATH</td><td class="sm">not installed</td></tr><tr><td><span class="pill warn">warn</span></td><td>bq on PATH</td><td class="sm">not installed</td></tr><tr><td><span class="pill warn">warn</span></td><td>application default credentials</td><td class="sm">absent at /home/ubuntu/.config/gcloud/application_default_credentials.json</td></tr><tr><td><span class="pill warn">warn</span></td><td>gcloud login database</td><td class="sm">absent at /home/ubuntu/.config/gcloud/credentials.db</td></tr><tr><td><span class="pill warn">warn</span></td><td>a project is selected</td><td class="sm">none in config_default</td></tr><tr><td><span class="pill info">not checked</span></td><td>BigQuery query possible</td><td class="sm">no credential and no project on this box, so a query cannot be run here at all</td></tr></tbody></table><p class="sub" style="margin:9px 0 0"><span class="stale">what this cannot tell you:</span> no BigQuery query is issued by this family, so it spends nothing and cannot report a row count, a freshness figure or a schema. It answers one question only: is there any way to run a query from this box.</p><h2 style="margin-top:26px">kb</h2><table><thead><tr><th style="width:96px">check</th><th style="width:240px">what</th><th>detail</th></tr></thead><tbody><tr><td><span class="pill pass">ok</span></td><td>every note reads</td><td class="sm">29 notes, 194691 bytes</td></tr><tr><td><span class="pill warn">warn</span></td><td>every cited .md resolves</td><td class="sm">1 not here and not in the Windows project: ubuntu-backup-location.md cites RESTORE.md, which is not in the knowledge base or the Windows project</td></tr><tr><td><span class="pill pass">ok</span></td><td>no citation points at a moved file</td><td class="sm">clean</td></tr><tr><td><span class="pill pass">ok</span></td><td>every .md#section resolves</td><td class="sm">0 section refs resolve</td></tr><tr><td><span class="pill pass">ok</span></td><td>no duplicate headings</td><td class="sm">clean</td></tr><tr><td><span class="pill pass">ok</span></td><td>no Thai script in identifiers</td><td class="sm">clean</td></tr><tr><td><span class="pill warn">warn</span></td><td>no leftover backup files</td><td class="sm">work.md.bak-windows-stub (486 b, first line: # Work and projects)</td></tr><tr><td><span class="pill warn">warn</span></td><td>README lists every note</td><td class="sm">README covers 24 of 25 notes</td></tr></tbody></table><p class="sub" style="margin:9px 0 0"><span class="stale">what this cannot tell you:</span> a citation that resolves is not a claim that is true, and a note that parses is not a note that is correct. This family checks the shape of the knowledge base: which files exist, which references point at a file that moved or is gone, which headings are ambiguous. What the notes assert is still only as good as the last time a human read them.</p><h2 style="margin-top:26px">coverage</h2><table><thead><tr><th style="width:96px">check</th><th style="width:240px">what</th><th>detail</th></tr></thead><tbody><tr><td><span class="pill warn">warn</span></td><td>every snapshot field is rendered by some page</td><td class="sm">2 of 63 not shown: flow.json :: exported_at; link.json :: provisional</td></tr><tr><td><span class="pill warn">warn</span></td><td>every database table is read by some page</td><td class="sm">program-dags.db :: run_step (17 rows); program-dags.db :: scan_edge (631 rows)</td></tr><tr><td><span class="pill pass">ok</span></td><td>every snapshot could be read to be checked</td><td class="sm">63 file(s) read</td></tr><tr><td><span class="pill pass">ok</span></td><td>a page exists to render the data</td><td class="sm">9 page(s): airflow.html, dags.html, flow.html, index.html, knowledge.html, machine.html, shifts.html, tools.html, verify.html</td></tr></tbody></table><h2 style="margin-top:26px">generated</h2><table><thead><tr><th style="width:96px">check</th><th style="width:240px">what</th><th>detail</th></tr></thead><tbody><tr><td><span class="pill pass">ok</span></td><td>generated output sits only under snap/</td><td class="sm">clean</td></tr><tr><td><span class="pill warn">warn</span></td><td>no generated file exists in two places</td><td class="sm">shifts.html is in this folder and in home</td></tr><tr><td><span class="pill pass">ok</span></td><td>snap/ is the only output directory</td><td class="sm">13 file(s) under snap/, read by the pages beside it</td></tr></tbody></table><h2 style="margin-top:26px">pages</h2><table><thead><tr><th style="width:96px">check</th><th style="width:240px">what</th><th>detail</th></tr></thead><tbody><tr><td><span class="pill pass">ok</span></td><td>every pages/*.html reads</td><td class="sm">83 pages read</td></tr><tr><td><span class="pill warn">warn</span></td><td>no page carries more than 2048 b of inline JS</td><td class="sm">59 of 83 pages are over it, carrying 749 KB of the 758 KB of inline JS in this directory</td></tr><tr><td><span class="pill warn">warn</span></td><td>a page holding inline JS has no sibling .js to have used</td><td class="sm">3 page(s) could have been split into a file that already exists: airflow.html (airflow-client.js, airflow-nav.js); bot.html (botjoy.js); ide.html (ide-icons.js)</td></tr><tr><td><span class="pill pass">ok</span></td><td>pages that already keep code in its own file</td><td class="sm">16 of them, e.g. guide-ai.html, guide-airflow.html, guide-choose.html, guide-csv.html</td></tr><tr><td><span class="pill pass">ok</span></td><td>every &lt;script src&gt; target exists in pages/</td><td class="sm">no missing target</td></tr></tbody></table><p class="sub" style="margin:9px 0 0"><span class="stale">what this cannot tell you:</span> this family measures how much code each page keeps inline and names the worst offenders. It does not split them: pages/ is read-only over SMB and the write path runs through the portal, so the split is a separate, deliberate edit that has to be confirmed in a browser afterwards.</p>
+
+  <div class="note" style="margin-top:24px">
+    <b>A question mark is not a pass.</b> A family that could not reach its data says so
+    rather than returning an empty list, and that is a different answer from clean.
+    Warnings are not failures &mdash; <code>--strict</code> is how you ask for the other
+    opinion. Exit code 1 means an error, 2 means nothing ran at all.
+  </div>
+
+  <div class="src"><b>run at</b> 2026-10-08T08:29:13.429179+07:00 &middot; <b>0 error(s)</b>, 14 warning(s),
+     1 check(s) not run, of 44 &middot; generated by
+     <code>python3 ~/whatisthis/verify.py --preview</code></div>
+</main>
+</body>
+</html>

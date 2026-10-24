@@ -124,4 +124,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-07T10:36:26.093Z  |  warped 2026-10-07T10:36:26.435Z (+00:00:00.254)  |  5.0x  |  saved 0.254s  |  real 00:00:00.128  |  modelled 00:00:00.382  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.167Z  |  warped 2026-10-23T16:21:45.888Z (+00:00:00.526)  |  5.0x  |  saved 0.526s  |  real 00:00:00.264  |  modelled 00:00:00.790  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

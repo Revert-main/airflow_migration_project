@@ -40,8 +40,16 @@ for (const f of fs.readdirSync(pagesDir).filter(x => x.endsWith('.html') || x ==
 }
 
 // check which page-call bases are missing routes (allow prefix params)
+/* Two of this portal's routes are prefix mounts, not paths: the proxy at
+ * /mode-chat-api and the proxy at /opencode-api. Every path under them is
+ * served by the service behind. The audit looked for app.get only, so it
+ * reported eight missing routes that are all there -- a check that cries wolf
+ * is a check nobody reads. */
+const PREFIX_ROUTES = ['/mode-chat-api', '/opencode-api'];
+
 function hasRoute(base) {
   if (routePaths.has(base)) return true;
+  if (PREFIX_ROUTES.some((pre) => base === pre || base.indexOf(pre + '/') === 0)) return true;
   // /playlists/:id style
   for (const r of routePaths) {
     if (r === base) return true;
@@ -109,12 +117,21 @@ function req(method, p, body) {
     ['GET', '/api/memory/status'], ['GET', '/tools/health'],
   ];
   let bad = 0;
+  /* Some routes answer a status on purpose, and that status IS the answer.
+   * /mail/api/oauth/status answers 410 because the Gmail and Outlook login was
+   * removed on purpose -- "create email @sara.com instead". A probe that calls
+   * that a dead link is a false alarm, and a false alarm in a check is a check
+   * people learn to ignore. */
+  const BY_DESIGN = {
+    '/mail/api/oauth/status': [410]
+  };
   for (const [method, p, body] of probes) {
     const r = await req(method, p, body);
     const miss = r.b.includes('Cannot GET') || r.b.includes('Cannot POST');
-    const flag = (r.s === 200 || r.s === 401 || (r.s === 400 && !miss)) ? 'OK  ' : 'BAD ';
+    const byDesign = (BY_DESIGN[p] || []).includes(r.s);
+    const flag = (r.s === 200 || r.s === 401 || (r.s === 400 && !miss) || byDesign) ? 'OK  ' : 'BAD ';
     if (flag === 'BAD ') bad++;
-    console.log(flag + r.s + ' ' + method + ' ' + p + (miss ? ' MISSING_ROUTE' : ''));
+    console.log(flag + r.s + ' ' + method + ' ' + p + (miss ? ' MISSING_ROUTE' : '') + (byDesign ? ' BY_DESIGN' : ''));
   }
   console.log('bad=' + bad + '/' + probes.length);
   console.log(failSummary(missing, bad));
@@ -127,4 +144,4 @@ function failSummary(missing, bad) {
   return lines.length ? lines.join('\n') : 'ALL_CLEAR';
 }
 
-// time: real 2026-10-07T10:36:26.071Z  |  warped 2026-10-07T10:36:26.369Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.106  |  modelled 00:00:00.316  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.095Z  |  warped 2026-10-23T16:21:45.673Z (+00:00:00.383)  |  5.0x  |  saved 0.383s  |  real 00:00:00.192  |  modelled 00:00:00.575  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

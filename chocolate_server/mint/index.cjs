@@ -31,27 +31,58 @@
  */
 
 const http = require('http');
+const { URL } = require('url');
 
-const MINT = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:80')
-    .replace(/\/+$/, '');
+/* Mint's address, as a list, not a single value.
+ *
+ * Mint's address has moved twice: onto the Hyper-V default switch
+ * (192.168.137.0/24) on 2026-10-21, and back onto the VMware NAT network
+ * (192.168.108.0/24) on 2026-10-22, when its NIC was found to have no
+ * connectionType at all and was therefore bridged into the Hyper-V switch --
+ * where a link flap left the guest with no route out of its own subnet. It is
+ * 192.168.108.128 now, the address the rest of the project already assumed.
+ *
+ * The list stays a list, because a DHCP address can move again on the next
+ * guest boot, and a portal that only knows one address then loses every mint
+ * route at once: the route list comes from mint, so an unreachable mint means an
+ * empty list, which means every proxied path answers 404 and the page looks
+ * broken rather than unreachable.
+ *
+ * So: try the candidates in order, remember the one that answered, and keep
+ * using it until it stops answering. MINT_ENDPOINT still wins when it is set,
+ * and MINT_ENDPOINTS can override the whole list.
+ */
+const MINT_CANDIDATES = (process.env.MINT_ENDPOINTS || [
+    process.env.MINT_ENDPOINT,
+    'http://192.168.108.128:80',
+    'http://mint:80',
+].filter(Boolean).join(',')).split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+const MINT = MINT_CANDIDATES[0];
 const LIST_PATH = '/forge/routes';
-const TTL_MS = 60000;            // mint's route list changes when a page does
+const TTL_MS = 60000;             // mint's route list changes when a page does
 const LIST_TIMEOUT_MS = 10000;
-const BACKOFF_MS = 15000;        // do not ask a mint that just failed again
-const PROXY_TIMEOUT_MS = 90000;  // mint's slowest JSON route measured ~32s
+const BACKOFF_MS = 15000;         // do not ask a mint that just failed again
+const PROXY_TIMEOUT_MS = 90000;   // mint's slowest JSON route measured ~32s
 
-// Request headers that must not cross the machine boundary. Credentials in
-// particular: mint has its own gate and does not need this box's session
-// cookie, and sending it would spread a portal login to a host that has not
-// asked for one.
+// --- Rate limit / circuit breaker config ---
+const RATE_LIMIT_STATUS = new Set([429, 503, 504, 509]);     // statuses that mean "slow down"
+const MAX_RETRIES = 2;                                         // retries on rate-limited responses
+const INITIAL_BACKOFF_MS = 800;                                // base backoff for retries (with jitter)
+const MAX_BACKOFF_MS = 8000;                                   // cap
+const CIRCUIT_THRESHOLD = 5;                                   // consecutive 5xx/429 before opening
+const CIRCUIT_RESET_MS = 30000;                                // half-open after this
+const MAX_CONCURRENT = 6;                                      // max in-flight proxied requests to mint
+
+// Request headers that must not cross the machine boundary.
 const DROP_REQ = new Set([
     'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
     'te', 'trailers', 'transfer-encoding', 'upgrade', 'host',
     'content-length', 'cookie', 'authorization', 'accept-encoding',
 ]);
 
-// Response headers that must not come back. content-length is kept: the body
-// is passed through untouched, so the count still holds.
+// Response headers that must not come back.
 const DROP_RES = new Set([
     'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
     'te', 'trailers', 'transfer-encoding', 'upgrade',
@@ -60,60 +91,148 @@ const DROP_RES = new Set([
 let cache = { at: 0, get: null, prefixes: [], error: 'not fetched yet' };
 let loading = null;
 let nextRetry = 0;
+/* The candidate that answered last. Kept so a working mint is not re-probed
+   once a minute for the sake of a stale first entry. */
+let activeMint = MINT_CANDIDATES[0];
 
-function fetchList() {
+// Circuit breaker state
+let cbFailures = 0;
+let cbOpenAt = 0;
+let cbState = 'closed';  // 'closed' | 'open' | 'half-open'
+
+// Concurrency semaphore
+let inflight = 0;
+const waitQueue = [];  // {resolve, reject, req, res, next, retries}
+
+function acquireSlot(fn) {
+    return new Promise((resolve, reject) => {
+        if (inflight < MAX_CONCURRENT) {
+            inflight++;
+            fn().then(resolve, reject).finally(() => { inflight++; releaseSlot(); });
+        } else {
+            waitQueue.push({ resolve, reject, fn });
+        }
+    });
+}
+
+function releaseSlot() {
+    inflight = Math.max(0, inflight - 1);
+    if (waitQueue.length > 0 && inflight < MAX_CONCURRENT) {
+        const next = waitQueue.shift();
+        inflight++;
+        next.fn().then(next.resolve, next.reject).finally(() => { inflight++; releaseSlot(); });
+    }
+}
+
+function cbRecordSuccess() {
+    cbFailures = 0;
+    cbState = 'closed';
+}
+
+function cbRecordFailure() {
+    cbFailures++;
+    // A failed probe in half-open must re-open the circuit with a fresh
+    // timer. Without this branch the state stayed 'half-open' forever,
+    // cbAllowRequest() returned false for every later request, and every
+    // mint route answered "mint circuit open" 503 until a portal restart
+    // (seen 2026-10-16 after the /api/config loop on mint ran 5 failures
+    // through it).
+    if (cbState === 'half-open') {
+        cbState = 'open';
+        cbOpenAt = Date.now();
+        console.log('[mint] probe failed -> circuit OPEN again (reset '
+            + CIRCUIT_RESET_MS + 'ms)');
+        return;
+    }
+    if (cbFailures >= CIRCUIT_THRESHOLD && cbState === 'closed') {
+        cbState = 'open';
+        cbOpenAt = Date.now();
+        console.log('[mint] circuit OPEN after ' + cbFailures + ' consecutive failures');
+    }
+}
+
+function cbAllowRequest() {
+    if (cbState === 'closed') return true;
+    if (cbState === 'open' && Date.now() - cbOpenAt >= CIRCUIT_RESET_MS) {
+        cbState = 'half-open';
+        console.log('[mint] circuit HALF-OPEN (probe allowed)');
+        return true;
+    }
+    return false;
+}
+
+function sleep(ms) {
+    return new Promise(r => setTimeout(r, ms));
+}
+
+function fetchListFrom(base) {
     return new Promise((resolve) => {
-        const finish = (err) => {
-            if (err) cache.error = String(err.message || err);
-            resolve(cache);
-        };
-        let settled = false;
-        const once = (err) => {
-            if (settled) return;
-            settled = true;
-            finish(err);
-        };
         let req;
         try {
-            req = http.get(MINT + LIST_PATH, { timeout: LIST_TIMEOUT_MS },
+            req = http.get(base + LIST_PATH, { timeout: LIST_TIMEOUT_MS },
                 (res) => {
                     let buf = '';
                     res.setEncoding('utf8');
                     res.on('data', (d) => { buf += d; });
                     res.on('end', () => {
                         if (res.statusCode !== 200) {
-                            return once(new Error('HTTP ' + res.statusCode));
+                            return resolve({ ok: false, error: 'HTTP ' + res.statusCode });
                         }
                         let body;
                         try {
                             body = JSON.parse(buf);
                         } catch (e) {
-                            return once(new Error('not JSON'));
+                            return resolve({ ok: false, error: 'not JSON' });
                         }
                         if (!Array.isArray(body.get)) {
-                            return once(new Error('no "get" list'));
+                            return resolve({ ok: false, error: 'no "get" list' });
                         }
-                        cache = {
-                            at: Date.now(),
+                        resolve({
+                            ok: true,
                             get: new Set(body.get),
-                            prefixes: Array.isArray(body.prefixes)
-                                ? body.prefixes : [],
-                            error: null,
-                        };
-                        console.log('[mint] route list: ' + body.get.length
-                            + ' routes + ' + cache.prefixes.length
-                            + ' prefixes from ' + MINT);
-                        once(null);
+                            prefixes: Array.isArray(body.prefixes) ? body.prefixes : [],
+                        });
                     });
-                    res.on('error', once);
+                    res.on('error', (e) => resolve({ ok: false, error: String(e.message || e) }));
                 });
         } catch (e) {
-            return once(e);
+            return resolve({ ok: false, error: String(e.message || e) });
         }
         req.on('timeout', () => req.destroy(new Error('timeout after '
             + LIST_TIMEOUT_MS + 'ms')));
-        req.on('error', once);
+        req.on('error', (e) => resolve({ ok: false, error: String(e.message || e) }));
     });
+}
+
+/* Ask each candidate in turn and take the first that answers with a real route
+   list. The winner becomes the active mint, so a portal that booted while mint
+   was rebooting recovers on the next tick instead of staying empty forever. */
+async function fetchList() {
+    const order = [activeMint].concat(MINT_CANDIDATES.filter((m) => m !== activeMint));
+    const errors = [];
+    for (const base of order) {
+        const r = await fetchListFrom(base);
+        if (r.ok) {
+            if (base !== activeMint) {
+                console.log('[mint] active endpoint moved to ' + base);
+                activeMint = base;
+            }
+            cache = {
+                at: Date.now(),
+                get: r.get,
+                prefixes: r.prefixes,
+                error: null,
+            };
+            console.log('[mint] route list: ' + r.get.length
+                + ' routes + ' + r.prefixes.length
+                + ' prefixes from ' + base);
+            return cache;
+        }
+        errors.push(base + ' (' + r.error + ')');
+    }
+    cache.error = 'no candidate answered: ' + errors.join('; ');
+    console.log('[mint] route list failed: ' + cache.error);
+    return cache;
 }
 
 function ensureFresh() {
@@ -135,55 +254,93 @@ async function ready() {
     return true;
 }
 
-function proxy(req, res) {
-    const target = MINT + req.originalUrl;
+async function proxyWithRetry(req, res, retries = 0) {
+    if (!cbAllowRequest()) {
+        return res.status(503).json({
+            ok: false, error: 'mint circuit open', retryAfterMs: CIRCUIT_RESET_MS
+        });
+    }
+
+    const target = activeMint + req.originalUrl;
     const outHeaders = {};
     for (const [name, value] of Object.entries(req.headers)) {
         if (DROP_REQ.has(name.toLowerCase())) continue;
         outHeaders[name] = value;
     }
-    outHeaders.host = new URL(MINT).host;
+    outHeaders.host = new URL(activeMint).host;
     outHeaders['x-from-portal'] = '1';
     outHeaders['accept-encoding'] = 'identity';
-    outHeaders.connection = 'close';
+    // Keep-alive for connection reuse (important for rate limit avoidance)
+    outHeaders.connection = 'keep-alive';
 
-    let upstream;
-    try {
-        upstream = http.request(target, {
-            method: req.method,
-            headers: outHeaders,
-        }, (up) => {
-            const back = {};
-            for (const [name, value] of Object.entries(up.headers)) {
-                if (DROP_RES.has(name.toLowerCase())) continue;
-                back[name] = value;
+    return new Promise((resolve) => {
+        let upstream;
+        try {
+            upstream = http.request(target, {
+                method: req.method,
+                headers: outHeaders,
+            }, (up) => {
+                const back = {};
+                for (const [name, value] of Object.entries(up.headers)) {
+                    if (DROP_RES.has(name.toLowerCase())) continue;
+                    back[name] = value;
+                }
+                const status = up.statusCode || 502;
+
+                // Rate limited? Retry with backoff.
+                if (RATE_LIMIT_STATUS.has(status) && retries < MAX_RETRIES) {
+                    const wait = Math.min(
+                        INITIAL_BACKOFF_MS * Math.pow(2, retries) + Math.random() * 200,
+                        MAX_BACKOFF_MS
+                    );
+                    console.log('[mint] rate limited ' + status + ' on ' + req.method + ' ' + req.originalUrl
+                        + ' — retry ' + (retries + 1) + '/' + MAX_RETRIES + ' after ' + Math.round(wait) + 'ms');
+                    up.resume(); // consume body
+                    setTimeout(() => {
+                        proxyWithRetry(req, res, retries + 1).then(resolve);
+                    }, wait);
+                    return;
+                }
+
+                // 5xx also counts for circuit breaker
+                if (status >= 500) cbRecordFailure(); else cbRecordSuccess();
+
+                res.writeHead(status, back);
+                if (req.method === 'HEAD') {
+                    up.resume();
+                    return res.end();
+                }
+                up.pipe(res);
+                up.on('end', resolve);
+                up.on('error', resolve);
+            });
+        } catch (e) {
+            cbRecordFailure();
+            if (!res.headersSent) {
+                res.status(502).json({ ok: false, error: 'mint unreachable',
+                                       detail: String(e.message || e), mint: MINT });
             }
-            res.writeHead(up.statusCode || 502, back);
-            if (req.method === 'HEAD') {
-                up.resume();
-                return res.end();
-            }
-            up.pipe(res);
+            return resolve();
+        }
+        upstream.setTimeout(PROXY_TIMEOUT_MS, () => {
+            upstream.destroy(new Error('mint timed out after '
+                + PROXY_TIMEOUT_MS + 'ms'));
         });
-    } catch (e) {
-        if (!res.headersSent) {
+        upstream.on('error', (e) => {
+            cbRecordFailure();
+            console.log('[mint] proxy failed ' + req.method + ' '
+                + req.originalUrl + ': ' + e.message);
+            if (res.headersSent) return res.end();
             res.status(502).json({ ok: false, error: 'mint unreachable',
                                    detail: String(e.message || e), mint: MINT });
-        }
-        return;
-    }
-    upstream.setTimeout(PROXY_TIMEOUT_MS, () => {
-        upstream.destroy(new Error('mint timed out after '
-            + PROXY_TIMEOUT_MS + 'ms'));
+            resolve();
+        });
+        req.pipe(upstream);
     });
-    upstream.on('error', (e) => {
-        console.log('[mint] proxy failed ' + req.method + ' '
-            + req.originalUrl + ': ' + e.message);
-        if (res.headersSent) return res.end();
-        res.status(502).json({ ok: false, error: 'mint unreachable',
-                               detail: String(e.message || e), mint: MINT });
-    });
-    req.pipe(upstream);
+}
+
+function proxy(req, res) {
+    proxyWithRetry(req, res).catch(() => {}); // errors handled inside
 }
 
 async function mintRoutes(req, res, next) {
@@ -196,7 +353,15 @@ async function mintRoutes(req, res, next) {
     const listed = cache.get.has(p)
         || cache.prefixes.some((pre) => p.startsWith(pre));
     if (!listed) return next();
-    proxy(req, res);
+
+    // Queue if at concurrency limit
+    if (inflight >= MAX_CONCURRENT) {
+        return new Promise((resolve, reject) => {
+            waitQueue.push({ resolve, reject, fn: () => proxy(req, res) });
+        });
+    }
+
+    await proxy(req, res);
 }
 
 function registerMint(app) {
@@ -207,8 +372,9 @@ function registerMint(app) {
     app.use((req, res, next) => {
         mintRoutes(req, res, next).catch(next);
     });
-    console.log('[mint] proxy to ' + MINT + ' (list ' + LIST_PATH
-        + ', GET only, ttl ' + TTL_MS + 'ms)');
+    console.log('[mint] proxy to ' + activeMint + ' (list ' + LIST_PATH
+        + ', GET only, ttl ' + TTL_MS + 'ms, concurrency=' + MAX_CONCURRENT
+        + ', candidates=' + MINT_CANDIDATES.join(' ') + ')');
 }
 
 module.exports = { registerMint };

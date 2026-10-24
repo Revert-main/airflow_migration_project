@@ -34,4 +34,4 @@ setTimeout(() => {
     console.log('  stopped: clock is real again');
 }, Number(IN));
 
-// time: real 2026-10-07T10:36:26.182Z  |  warped 2026-10-07T10:36:26.704Z (+00:00:00.434)  |  5.0x  |  saved 0.434s  |  real 00:00:00.217  |  modelled 00:00:00.651  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.376Z  |  warped 2026-10-23T16:21:46.517Z (+00:00:00.946)  |  5.0x  |  saved 0.946s  |  real 00:00:00.473  |  modelled 00:00:01.419  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Index — Sara Local</title>
+<style>
+:root{
+  --bg:#1e1e1e; --panel:#252526; --side:#181818;
+  --accent:#0e639c; --accent2:#1177bb; --text:#cccccc;
+  --dim:#858585; --green:#4ec9b0; --red:#f48771;
+  --yellow:#dcdcaa; --border:#3c3c3c; --user:#264f78;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono', 'Segoe UI',Consolas,'Kanit',monospace;min-height:100vh}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;font-size:13px;color:var(--dim);letter-spacing:.3px}
+#toolbar .title span{color:var(--green);font-weight:400}
+#toolbar .spacer{flex:1}
+.btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:5px 10px;font-size:12px;cursor:pointer;border-radius:4px;font-family:inherit;transition:color .12s,border-color .12s,background .12s}
+.btn:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+.btn.primary{color:var(--green);border-color:var(--green)}
+.btn.primary:hover{background:rgba(78,201,176,.1)}
+.btn.warn{color:var(--yellow);border-color:var(--yellow)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.muted{font-size:11px;color:var(--dim);opacity:.7}
+.container{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 42px);gap:0}
+.sidebar{background:var(--side);border-right:1px solid var(--border);overflow-y:auto;padding:12px 8px}
+.sidebar h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:8px;padding:0 8px}
+.sidebar ul{list-style:none}
+.sidebar li{margin:2px 0}
+.sidebar a{display:block;padding:7px 10px;font-size:12px;color:var(--dim);text-decoration:none;border-radius:4px;transition:color .1s,background .1s,border-color .1s;border:1px solid transparent}
+.sidebar a:hover{color:var(--text);background:var(--panel);border-color:var(--border)}
+.sidebar a.active{color:var(--green);border-color:var(--green);background:rgba(78,201,176,.08)}
+.sidebar .count{float:right;font-size:10px;color:var(--yellow);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:0 6px;line-height:1}
+.content{padding:20px;overflow-y:auto}
+.content h2{font-size:15px;font-weight:600;color:var(--green);margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.content h2 .total{font-size:11px;color:var(--dim);font-weight:400;background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.group{margin-bottom:24px;background:var(--panel);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.group summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--text);list-style:none;display:flex;align-items:center;gap:10px;background:var(--bg);border-bottom:1px solid var(--border);user-select:none}
+.group summary::-webkit-details-marker{display:none}
+.group summary::before{content:'▸';font-size:10px;color:var(--dim);transition:transform .15s}
+.group[open] summary::before{transform:rotate(90deg)}
+.group summary .gcount{font-size:11px;color:var(--yellow);background:var(--bg);border:1px solid var(--border);padding:1px 8px;border-radius:8px}
+.routes{padding:8px 16px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.route{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg);border:1px solid var(--border);border-radius:4px;font-size:12px;transition:border-color .1s}
+.route:hover{border-color:var(--accent)}
+.route .method{font-weight:600;padding:2px 6px;border-radius:3px;font-size:10px;white-space:nowrap}
+.route .method.GET{background:#1a3a5c;color:#7ab8f5}
+.route .method.POST{background:#1a4a2a;color:#7ad98a}
+.route .method.PUT{background:#4a3a1a;color:#f5d07a}
+.route .method.DELETE{background:#4a1a1a;color:#f58a8a}
+.route .path{font-family:'JetBrains Mono', Consolas,'Kanit',monospace;color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.route .group-badge{font-size:9px;color:var(--dim);background:var(--side);border:1px solid var(--border);padding:1px 6px;border-radius:3px;text-transform:uppercase}
+.route .actions{display:flex;gap:4px}
+.route .act-btn{background:transparent;border:1px solid var(--border);color:var(--dim);padding:2px 6px;border-radius:3px;font-size:10px;cursor:pointer;transition:all .1s}
+.route .act-btn:hover{color:var(--text);border-color:var(--accent);background:var(--panel)}
+.search{width:100%;padding:8px 10px;font-size:12px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;margin-bottom:12px;font-family:inherit;outline:none}
+.search:focus{border-color:var(--accent)}
+.empty{padding:24px;text-align:center;color:var(--dim);font-size:13px}
+.tester{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:16px;margin-bottom:16px;display:none}
+.tester.open{display:block}
+.tester h3{font-size:13px;color:var(--green);margin-bottom:12px}
+.tester-row{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.tester label{font-size:11px;color:var(--dim);min-width:90px}
+.tester select,.tester input,.tester textarea{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:4px;font-family:inherit;font-size:12px;outline:none}
+.tester select:focus,.tester input:focus,.tester textarea:focus{border-color:var(--accent)}
+.tester textarea{min-height:100px;width:100%;margin-top:8px}
+.tester pre{background:#0d1117;border:1px solid var(--border);border-radius:4px;padding:12px;max-height:300px;overflow:auto;font-size:11px;white-space:pre-wrap;word-break:break-word}
+.toast{position:fixed;bottom:16px;right:16px;padding:10px 14px;background:var(--panel);border:1px solid var(--border);border-radius:4px;font-size:12px;color:var(--text);opacity:0;transform:translateY(20px);transition:all .2s;z-index:1000}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{border-color:var(--green)}
+.toast.err{border-color:var(--red)}
+@media(max-width:900px){
+  .container{grid-template-columns:1fr}
+  .sidebar{display:none}
+}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" href="/thai-text.css">
+<link rel="icon" type="image/svg+xml" href="/infinity.svg"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/infinity.svg"><meta name="theme-color" content="#0b0e14">
+<link rel="stylesheet" href="/pages/font-guard.css">
+<link rel="stylesheet" href="/pages/tool-layout.css">
+<link rel="stylesheet" href="/pages/sara-theme.css">
+<link rel="stylesheet" href="/responsive.css">
+</head>
+<body>
+<div id="toolbar">
+  <div class="title">API <span>Index</span></div>
+  <a class="btn" href="/hub">hub</a>
+  <a class="btn" href="/guide">guide</a>
+  <div class="spacer"></div>
+  <span class="muted" id="stats"></span>
+  <button class="btn primary" id="refreshBtn">Refresh</button>
+</div>
+
+<div class="container">
+  <nav class="sidebar">
+    <h3>Groups</h3>
+    <ul id="sidebar"></ul>
+  </nav>
+
+  <main class="content">
+    <input type="search" class="search" id="search" placeholder="Filter routes (method, path, group)..." aria-label="Filter routes">
+    
+    <div class="tools">
+      <button class="btn" id="expandAll">Expand All</button>
+      <button class="btn" id="collapseAll">Collapse All</button>
+      <button class="btn" id="exportJson">Export JSON</button>
+      <button class="btn" id="exportMd">Export Markdown</button>
+      <button class="btn warn" id="showTester">Test Endpoint</button>
+    </div>
+
+    <h2>Linked pages <span class="total" id="pagesBadge">0</span></h2>
+    <div class="tools" id="pagesBar"></div>
+
+    <h2>Results <span class="total" id="resultsBadge">—</span></h2>
+    <div class="tools">
+      <button class="btn primary" id="runChecks">Run checks</button>
+      <span class="muted">GET routes without path parameters are probed from this
+        browser; POST and DELETE are listed but never called.</span>
+    </div>
+    <div class="group" id="resultsBox" style="display:none">
+      <div class="routes" id="resultsList"></div>
+    </div>
+
+    <h2>API Endpoints <span class="total" id="totalBadge">0</span></h2>
+
+    <div class="tester" id="tester">
+      <h3>Endpoint Tester</h3>
+      <div class="tester-row">
+        <label>Method</label>
+        <select id="tMethod">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+        <label>Path</label>
+        <input type="text" id="tPath" placeholder="/api/..." style="flex:1">
+      </div>
+      <div class="tester-row">
+        <label>Headers (JSON)</label>
+        <textarea id="tHeaders" placeholder='{"Content-Type": "application/json", "x-mail-session": "..."}'></textarea>
+      </div>
+      <div class="tester-row">
+        <label>Body (JSON)</label>
+        <textarea id="tBody" placeholder='{"key": "value"}'></textarea>
+      </div>
+      <div class="tester-row">
+        <button class="btn primary" id="tRun">Run Request</button>
+        <button class="btn" id="tClear">Clear</button>
+        <span class="muted" id="tStatus"></span>
+      </div>
+      <pre id="tResult"></pre>
+    </div>
+
+    <div id="groups"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let allGroups = [];
+
+async function load() {
+  try {
+    const res = await fetch('/api');
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    allGroups = data.apis;
+    renderPages(data.pages || []);
+    render();
+  } catch (e) {
+    document.getElementById('groups').innerHTML = '<div class="empty">Failed to load: ' + e.message + '</div>';
+  }
+}
+
+function render() {
+  const search = document.getElementById('search').value.toLowerCase();
+  let total = 0;
+
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = allGroups.map(g => {
+    const cnt = g.routes.length;
+    total += cnt;
+    return `<li><a href="#${g.group}" data-group="${g.group}">${escapeHtml(g.group)} <span class="count">${cnt}</span></a></li>`;
+  }).join('');
+
+  const cont = document.getElementById('groups');
+  cont.innerHTML = allGroups.map(g => {
+    const filtered = g.routes.filter(r => {
+      if (!search) return true;
+      const [method, path] = r.split(' ');
+      return method.toLowerCase().includes(search) || path.toLowerCase().includes(search) || g.group.toLowerCase().includes(search);
+    });
+    if (!filtered.length) return '';
+    return `
+      <details class="group" id="${g.group}" open>
+        <summary>${escapeHtml(g.group)} <span class="gcount">${filtered.length}/${g.routes.length}</span></summary>
+        <div class="routes">
+          ${filtered.map(r => {
+            const [method, path] = r.split(' ');
+            return `<div class="route" data-method="${method}" data-path="${escapeHtml(path)}" data-group="${escapeHtml(g.group)}">
+              <span class="method ${method}">${method}</span>
+              <span class="path" title="${escapeHtml(path)}">${escapeHtml(path)}</span>
+              <span class="group-badge">${escapeHtml(g.group)}</span>
+              <div class="actions">
+                <button class="act-btn" title="Copy path" onclick="copyToClipboard('${escapeJs(path)}', 'Path copied')">📋</button>
+                <button class="act-btn" title="Test this endpoint" onclick="openTester('${method}', '${escapeJs(path)}')">▶</button>
+                <button class="act-btn" title="Copy curl command" onclick="copyCurl('${method}', '${escapeJs(path)}')">📋</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </details>
+    `;
+  }).join('');
+
+  document.getElementById('totalBadge').textContent = total;
+  document.getElementById('stats').textContent =
+    `${allGroups.length} groups, ${total} endpoints, ${allPages.length} pages`;
+
+  sb.querySelectorAll('a').forEach(a => {
+    a.onclick = e => {
+      e.preventDefault();
+      const group = a.dataset.group;
+      const el = document.getElementById(group);
+      if (el) {
+        el.scrollIntoView({behavior:'smooth', block:'start'});
+        el.open = true;
+      }
+    };
+  });
+}
+
+let allPages = [];
+
+function renderPages(pages) {
+  allPages = pages;
+  document.getElementById('pagesBadge').textContent = pages.length;
+  const bar = document.getElementById('pagesBar');
+  if (!pages.length) {
+    bar.innerHTML = '<span class="muted">the server returned no pages</span>';
+    return;
+  }
+  bar.innerHTML = pages.map(p => {
+    const label = p === '/' ? '/ (home)' : p;
+    return `<a class="btn" href="${escapeHtml(p)}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
+  }).join(' ');
+}
+
+/* Probe the routes that cannot change anything: GET, and no {path} to fill in.
+   A result is a status code and a duration, which is the whole point -- the page
+   lists 49 endpoints and none of them says whether they answer. */
+async function runChecks() {
+  const btn = document.getElementById('runChecks');
+  const badge = document.getElementById('resultsBadge');
+  const box = document.getElementById('resultsBox');
+  const list = document.getElementById('resultsList');
+  btn.disabled = true; badge.textContent = 'running…';
+  box.style.display = 'block'; list.innerHTML = '';
+  const skip = /\/api\/dagfiles\/(download|zip|read)|\/uploads|\/token|\/sql\//;
+  const targets = [];
+  for (const g of allGroups) {
+    for (const r of g.routes) {
+      const [method, path] = r.split(' ');
+      if (method !== 'GET' || path.indexOf('{') >= 0 || skip.test(path)) continue;
+      targets.push({ group: g.group, path: path });
+    }
+  }
+  const seen = new Set();
+  const todo = targets.filter(t => !seen.has(t.path) && seen.add(t.path)).slice(0, 40);
+  let done = 0, ok = 0;
+  const row = t => `<div class="route"><span class="method GET">GET</span>
+      <span class="path" title="${escapeHtml(t.path)}">${escapeHtml(t.path)}</span>
+      <span class="group-badge">${escapeHtml(t.group)}</span>
+      <span class="method ${t.status && t.status < 400 ? 'GET' : 'DELETE'}"
+        title="${escapeHtml(t.note || '')}">${t.label}</span>
+      <span class="path" style="flex:0 0 auto">${t.ms == null ? '' : t.ms + ' ms'}</span></div>`;
+  list.innerHTML = todo.map(t => row({ path: t.path, group: t.group, label: '…', ms: null })).join('');
+  const cells = list.querySelectorAll('.route');
+  const worker = async (t, i) => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 5000);
+    const t0 = performance.now();
+    let res = { label: 'timeout', status: 0, ms: Math.round(performance.now() - t0),
+                note: 'no answer in 5s' };
+    try {
+      const r = await fetch(t.path, { method: 'GET', signal: ctl.signal });
+      res = { label: String(r.status), status: r.status,
+              ms: Math.round(performance.now() - t0),
+              note: r.ok ? 'ok' : r.statusText };
+      if (r.ok) ok++;
+      /* drain a small body so the connection closes cleanly */
+      try { await r.text(); } catch (e) { /* ignore */ }
+    } catch (e) {
+      res.note = String(e && e.message || e);
+    } finally {
+      clearTimeout(timer);
+    }
+    done++;
+    cells[i].outerHTML = row({ path: t.path, group: t.group, label: res.label,
+                               ms: res.ms, status: res.status, note: res.note });
+    badge.textContent = `${done}/${todo.length} · ${ok} ok`;
+  };
+  await Promise.all(Array.from({ length: 6 }, (_, w) =>
+    (async () => { for (let i = w; i < todo.length; i += 6) await worker(todo[i], i); })()));
+  badge.textContent = `${todo.length} probed · ${ok} ok`;
+  btn.disabled = false;
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
+}
+function escapeJs(s) {
+  return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,'\\n');
+}
+
+function copyToClipboard(text, msg) {
+  navigator.clipboard.writeText(text).then(() => showToast(msg, true)).catch(() => showToast('Copy failed', false));
+}
+
+function copyCurl(method, path) {
+  /* location.origin is always set in a browser, so the fallback was dead weight that
+     only served to hold a stale address. If it is somehow empty, say so rather than
+     silently copying a command for the wrong host. */
+  const base = location.origin;
+  if (!base) { copyToClipboard('', 'ไม่ทราบที่อยู่เซิร์ฟเวอร์ — เปิดหน้านี้ผ่าน http:// หรือ https:// แล้วลองใหม่'); return; }
+  let cmd = `curl -X ${method} "${base}${path}"`;
+  if (method !== 'GET') cmd += ` -H "Content-Type: application/json" -d '{}'`;
+  copyToClipboard(cmd, 'curl command copied');
+}
+
+function openTester(method, path) {
+  document.getElementById('tester').classList.add('open');
+  document.getElementById('tMethod').value = method;
+  document.getElementById('tPath').value = path;
+  document.getElementById('tHeaders').value = '{\n  "Content-Type": "application/json"\n}';
+  document.getElementById('tBody').value = '{}';
+  document.getElementById('tResult').textContent = '';
+  document.getElementById('tStatus').textContent = '';
+  window.scrollTo({top: document.getElementById('tester').offsetTop - 60, behavior: 'smooth'});
+}
+
+document.getElementById('tRun').addEventListener('click', async () => {
+  const method = document.getElementById('tMethod').value;
+  const path = document.getElementById('tPath').value;
+  let headers = {}, body = null;
+  try { headers = JSON.parse(document.getElementById('tHeaders').value || '{}'); } catch (e) { showToast('Invalid headers JSON', false); return; }
+  try { body = document.getElementById('tBody').value; if (body) body = JSON.parse(body); } catch (e) { showToast('Invalid body JSON', false); return; }
+  
+  document.getElementById('tStatus').textContent = 'Running...';
+  document.getElementById('tResult').textContent = '';
+  const start = Date.now();
+  try {
+    const res = await fetch(path, {
+      method,
+      headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+      body: body ? JSON.stringify(body) : null
+    });
+    const text = await res.text();
+    let json;
+    try { json = JSON.parse(text); } catch { json = null; }
+    const ms = Date.now() - start;
+    document.getElementById('tStatus').textContent = `Status: ${res.status} (${ms}ms)`;
+    document.getElementById('tResult').textContent = json ? JSON.stringify(json, null, 2) : text;
+    showToast(`Request completed: ${res.status}`, res.ok);
+  } catch (e) {
+    document.getElementById('tStatus').textContent = 'Error: ' + e.message;
+    showToast('Request failed: ' + e.message, false);
+  }
+});
+
+document.getElementById('tClear').addEventListener('click', () => {
+  document.getElementById('tResult').textContent = '';
+  document.getElementById('tStatus').textContent = '';
+});
+
+document.getElementById('showTester').addEventListener('click', () => {
+  document.getElementById('tester').classList.toggle('open');
+});
+
+document.getElementById('expandAll').addEventListener('click', () => {
+  document.querySelectorAll('.group').forEach(g => g.open = true);
+});
+document.getElementById('collapseAll').addEventListener('click', () => {
+  document.querySelectorAll('.group').forEach(g => g.open = false);
+});
+
+document.getElementById('exportJson').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({ ok: true, apis: allGroups }, null, 2)], { type: 'application/json' });
+  downloadBlob(blob, 'api-index.json');
+  showToast('Exported api-index.json');
+});
+
+document.getElementById('exportMd').addEventListener('click', () => {
+  let md = '# API Index\n\n';
+  allGroups.forEach(g => {
+    md += `## ${g.group} (${g.routes.length} endpoints)\n\n`;
+    md += '| Method | Path |\n|--------|------|\n';
+    g.routes.forEach(r => {
+      const [m, p] = r.split(' ');
+      md += `| \`${m}\` | \`${p}\` |\n`;
+    });
+    md += '\n';
+  });
+  const blob = new Blob([md], { type: 'text/markdown' });
+  downloadBlob(blob, 'api-index.md');
+  showToast('Exported api-index.md');
+});
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function showToast(msg, ok) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (ok ? 'ok' : 'err');
+  setTimeout(() => t.className = 'toast', 2500);
+}
+
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('runChecks').addEventListener('click', runChecks);
+document.getElementById('refreshBtn').addEventListener('click', load);
+
+load();
+</script>
+<script src="sara-side.js"></script>
+<script src="/thai-text.js"></script>
+<script src="/helpbot.js"></script>
+<script src="/sara-kit.js"></script>
+<script src="/i18n.js"></script>
+<script src="/pages/sara-account.js"></script>
+<script src="/pages/botjoy.js" defer></script>
+<script src="/pages/sara-feed.js" defer></script>
+<script src="/quality-kit.js" defer></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.701Z  |  warped 2026-10-05T15:03:22.021Z (+00:00:00.320)  |  5.0x  |  saved 0.320s  |  real 00:00:00.080  |  modelled 00:00:00.400  |  timesession: saved by the session that wrote it -->

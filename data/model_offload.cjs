@@ -71,7 +71,7 @@ function ps(script) {
         '"free {0:N1} GB of {1:N1} GB physical" -f ($os.FreePhysicalMemory/1MB), ' +
         '($os.TotalVisibleMemorySize/1MB)');
     console.log('  system       : ' + mem);
-    const dGPU = ps('Get-CimInstance Win32_VideoController | Where-Object { $_.Name -match "Radeon|NVIDIA|Arc" } | ' +
+    const dGPU = ps('Get-CimInstance Win32_VideoController | Where-Object { $_.Name -match "Radeon|Arc" } | ' +
         'ForEach-Object { "{0}  {1:N1} GB reported" -f $_.Name, ($_.AdapterRAM/1MB) }');
     console.log('  display     : ' + String(dGPU).split('\n')[0]);
 
@@ -123,4 +123,4 @@ function ps(script) {
     }
 })();
 
-// time: real 2026-10-07T10:36:26.118Z  |  warped 2026-10-07T10:36:26.511Z (+00:00:00.305)  |  5.0x  |  saved 0.305s  |  real 00:00:00.153  |  modelled 00:00:00.458  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.224Z  |  warped 2026-10-23T16:21:46.061Z (+00:00:00.642)  |  5.0x  |  saved 0.642s  |  real 00:00:00.321  |  modelled 00:00:00.963  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

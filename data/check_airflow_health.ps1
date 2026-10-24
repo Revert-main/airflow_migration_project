@@ -37,4 +37,4 @@ if (Test-Path $api) { Get-Content $api -Tail 30 } else { Write-Host 'no err log'
 $apiOut = 'C:\Users\User\airflow_migration_project\logs\airflow_api_server.log'
 if (Test-Path $apiOut) { Write-Host '--- out ---'; Get-Content $apiOut -Tail 20 }
 
-# time: real 2026-10-07T10:36:26.078Z  |  warped 2026-10-07T10:36:26.390Z (+00:00:00.224)  |  5.0x  |  saved 0.224s  |  real 00:00:00.113  |  modelled 00:00:00.337  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.117Z  |  warped 2026-10-23T16:21:45.739Z (+00:00:00.427)  |  5.0x  |  saved 0.427s  |  real 00:00:00.214  |  modelled 00:00:00.641  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

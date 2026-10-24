@@ -104,4 +104,4 @@ function tc.health {
 
 Write-Host 'thiscode loaded. Try: tc.health, tc.models, tc.ask "...", tc.chat, tc.refs' -ForegroundColor Cyan
 
-# time: real 2026-10-07T10:36:26.150Z  |  warped 2026-10-07T10:36:26.607Z (+00:00:00.369)  |  5.0x  |  saved 0.369s  |  real 00:00:00.185  |  modelled 00:00:00.554  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.288Z  |  warped 2026-10-23T16:21:46.254Z (+00:00:00.770)  |  5.0x  |  saved 0.770s  |  real 00:00:00.385  |  modelled 00:00:01.156  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

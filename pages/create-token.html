@@ -7,10 +7,10 @@
 <title>🌀 CREATE WEB TOKEN · SARA-INFINITY</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#0b0e14; color:#e6edf3; font-family:'JetBrains Mono', 'Segoe UI','Kanit',Tahoma,sans-serif; min-height:100vh; padding:24px; }
+  body { background:#0b0e14; color:#e6edf3; font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace; min-height:100vh; padding:24px; }
   .wrap { max-width:760px; margin:0 auto; }
   h1 { font-size:22px; margin-bottom:4px; letter-spacing:1px; }
-  .sub { color:#8b949e; font-size:12px; margin-bottom:20px; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; }
+  .sub { color:#8b949e; font-size:12px; margin-bottom:20px; font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace; }
   .card { background:#11161f; border:1px solid #1f2630; border-radius:10px; padding:18px; margin-bottom:16px; }
   .card h2 { font-size:14px; margin-bottom:12px; color:#58a6ff; }
   input { background:#0b0e14; color:#e6edf3; border:1px solid #2c3442; border-radius:6px; padding:9px 11px; font-size:13px; width:100%; }
@@ -21,11 +21,11 @@
   button.red { background:#b62324; }
   .row { display:flex; gap:8px; }
   .row input { flex:1; }
-  .token-box { background:#0b0e14; border:1px dashed #238636; color:#3fb950; border-radius:8px; padding:12px; font-family:'JetBrains Mono', Consolas,'Kanit',monospace; font-size:12px; word-break:break-all; margin-top:12px; display:none; }
+  .token-box { background:#0b0e14; border:1px dashed #238636; color:#3fb950; border-radius:8px; padding:12px; font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace; font-size:12px; word-break:break-all; margin-top:12px; display:none; }
   table { width:100%; border-collapse:collapse; font-size:12px; }
   th,td { text-align:left; padding:8px; border-bottom:1px solid #1f2630; }
   th { color:#8b949e; font-weight:600; }
-  td.tok { font-family:'JetBrains Mono', Consolas,'Kanit',monospace; color:#3fb950; }
+  td.tok { font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace; color:#3fb950; }
   .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; }
   .on { background:#1f3d26; color:#3fb950; }
   .off { background:#3d1f1f; color:#f85149; }
@@ -47,7 +47,7 @@
 
   <div class="card">
     <h2>HOW IT WORKS</h2>
-    <div style="font-size:12px;color:#8b949e;line-height:1.6;font-family:'JetBrains Mono', Consolas,'Kanit',monospace">
+    <div style="font-size:12px;color:#8b949e;line-height:1.6;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace">
       LAN / local IP → free (no token needed) · original free purpose<br>
       Internet / ngrok → open any page as <b style="color:#3fb950">/page?token=YOUR_TOKEN</b><br>
       Create token only from your own network · unlimited · free · not a test account
@@ -145,21 +145,22 @@ function loadList() {
       document.getElementById('cnt').textContent = j.count;
       (j.tokens || []).forEach(r => {
         const tr = document.createElement('tr');
-        tr.innerHTML = '<td class="tok">' + esc(r.token) + '</td>' +
+        tr.innerHTML = '<td class="tok">' + esc(r.hint) + '</td>' +
           '<td>' + esc(r.name) + '</td>' +
           '<td>' + esc(String(r.created).replace('T',' ').slice(0,19)) + '</td>' +
           '<td><span class="badge ' + (r.active ? 'on' : 'off') + '">' + (r.active ? 'ACTIVE' : 'REVOKED') + '</span></td>' +
           '<td>' + (r.active ? '<button class="red" onclick="revRow(this)">X</button>' : '') + '</td>';
-        if (r.active) tr.querySelector('button').dataset.token = r.token;
+        if (r.active) tr.querySelector('button').dataset.id = r.id;
         tb.appendChild(tr);
       });
     })
     .catch(() => {});
 }
 function revRow(btn) {
-  const t = btn.dataset.token;
-  if (!t || !confirm('Revoke ' + t.slice(0,12) + '...?')) return;
-  api('/token/revoke', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) })
+  const id = btn.dataset.id;
+  const hint = btn.closest('tr').querySelector('.tok').textContent;
+  if (!id || !confirm('Revoke ' + hint + '?')) return;
+  api('/token/revoke', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) })
     .then(() => loadList());
 }
 loadList();

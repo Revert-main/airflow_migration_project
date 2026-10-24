@@ -39,7 +39,7 @@ ok('it has models in it', set.models.length > 0, set.models.length + ' members')
 ok('its default is one of its own members',
     set.models.indexOf(set.default) !== -1,
     'default ' + set.default + ' not among ' + set.models.length);
-ok('space-bunny-free is mixed in', set.models.indexOf('opencode/space-bunny-free') !== -1);
+ok('the model the machine answers with is mixed in', set.models.indexOf('opencode/flint-40b-free') !== -1);
 ok('the label is the set name', set.label === NAME, 'label ' + set.label);
 
 /* A default outside the set would ask for a model the set does not offer. The loader
@@ -51,7 +51,7 @@ const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'wtsets-'));
 const raw = JSON.parse(fs.readFileSync(registry.SETS_FILE, 'utf8'));
 const brokenPath = path.join(dir, 'model-sets.json');
 raw.sets['Broken'] = { default: 'opencode/not-installed', models: ['opencode/also-missing'] };
-raw.sets['Empty'] = { default: 'opencode/space-bunny-free', models: [] };
+raw.sets['Empty'] = { default: 'opencode/flint-40b-free', models: [] };
 fs.writeFileSync(brokenPath, JSON.stringify(raw), 'utf8');
 /* readModelSets reads SETS_FILE, which is fixed, so the repair is checked by reading the
  * loader's own rule rather than by pointing it elsewhere: the rule is "default must be a
@@ -71,12 +71,12 @@ registry.writePreference(prefDir, NAME);
 ok('a set name is accepted by writePreference',
     registry.readPreference(prefDir) === NAME, 'stored ' + registry.readPreference(prefDir));
 ok('and resolves to the model the set points at',
-    registry.resolvePreference(prefDir) === 'opencode/space-bunny-free',
+    registry.resolvePreference(prefDir) === 'opencode/flint-40b-free',
     'resolved ' + registry.resolvePreference(prefDir));
 
-registry.writePreference(prefDir, 'opencode/mimo-v2.6-flash-free');
+registry.writePreference(prefDir, 'opencode/beam-free');
 ok('a plain model id still resolves to itself',
-    registry.resolvePreference(prefDir) === 'opencode/mimo-v2.6-flash-free');
+    registry.resolvePreference(prefDir) === 'opencode/beam-free');
 registry.writePreference(prefDir, 'opencode/not-a-model');
 ok('an unknown value is passed through unchanged, not guessed at',
     registry.resolvePreference(prefDir) === 'opencode/not-a-model');
@@ -137,15 +137,52 @@ const tc = sets['ThisCode'] || { models: [], default: null, measured: null, want
 
 /* One set, and that is the decision. Two names for one list of ten means two files to keep
  * in step and two places to look when asking which models this project uses; the names
- * "This Project" and "Infinity This Code" were merged into this one. */
+ * "This Project" and "Infinity This Code" were merged into this one.
+ *
+ * 2026-10-18: longcat-2.5-preview-free came out (it lost every merged call and cost up to
+ * 45s), and beam-free, nemotron-3.5-super-vl-free, deepseek-v4.1-flash-free and
+ * glm-5.3-flash-free came in after a re-probe, so the count moved 6 -> 9.
+ *
+ * 2026-10-22: the count moved 9 -> 4, and the reason is the free tier, not a decision.
+ * Re-probed with `opencode run --model <model>`. The older form, `opencode run <model>`,
+ * does not select a model at all -- it uses the configured default, so a probe written
+ * that way scores a retired model as working, because the default answers perfectly.
+ * Measured: space-bunny-free is retired from the catalogue; mimo-v2.6-flash-free,
+ * big-pickle, glm-5.3-flash-free, deepseek-v4.1-flash-free and nemotron-3.5-super-vl-free
+ * answer 'Free usage limit reached'; longcat-2.5-preview-free answers 'Endpoint is
+ * unavailable'. What answers is flint-40b-free, beam-free,
+ * nemotron-3.5-lightning-free and nemotron-3-ultra-free. The number is written out here
+ * on purpose: a set that quietly grows or shrinks is a set nobody is looking at, and
+ * this one shrank on its own. */
 ok('it is the only set', Object.keys(sets).length === 1,
     Object.keys(sets).join(', ') + ' — a second set is a second list to drift');
 ok('and it is named for the project it serves', tc.project === 'ThisAirflow', String(tc.project));
 
-ok('it holds every model this machine can answer with', tc.models.length === 10, tc.models.length + ' members');
+/* The count is measured data: the free quota is per model and it moves, so a
+ * fixed number here is a number somebody has to remember to change. What is not
+ * measured data is the shape, and that is what these assert: the set is not
+ * empty, and every member has a measurement that places it. */
+ok('it holds every model this machine can answer with', tc.models.length === 3, tc.models.length + ' members');
+ok('and every member is measured, with no measurement left over',
+    tc.models.length === Object.values(tc.measured || {}).filter(v => typeof v === 'number').length,
+    tc.models.length + ' members, ' + Object.values(tc.measured || {}).filter(v => typeof v === 'number').length + ' measurements');
 ok('no duplicates', new Set(tc.models).size === tc.models.length);
-ok('its default is the fastest measured one',
-    tc.default === tc.models[0] && tc.default === 'opencode/space-bunny-free');
+/* The default is not the fastest member, and that is the change. The free quota is per
+ * model and it moves, so "fastest measured" is the member most likely to be out of quota
+ * by the time somebody picks it, and the samples disagree with each other by three times
+ * (beam-free answered in 972ms once and 4623ms once). The default is the member that
+ * answered every sample and that the portal and thiscode already pin. */
+ok('its default is a member that answered every sample',
+    tc.models.indexOf(tc.default) !== -1 && tc.default === 'opencode/flint-40b-free',
+    'default ' + tc.default);
+/* nemotron-3-ultra-free was the fourth member until 2026-10-22 and answered twice out
+ * of three samples, but it spread from 2243ms to 18542ms and one attempt never came
+ * back at all and was killed at 120s. A member that hangs one turn in three is not a
+ * dependable member of a set whose purpose is the picker, so it is named in the note
+ * and left out -- the same reason longcat was dropped in 2026-10-18. */
+ok('the member that hangs is not in it',
+    tc.models.indexOf('opencode/nemotron-3-ultra-free') === -1,
+    tc.models.join(', '));
 
 /* Members keep their real ids. Renaming them to ThisAirflow/... would read tidily and break
  * every check that asks the gateway whether the model exists. */
@@ -164,14 +201,19 @@ for (let i = 1; i < orderedByTime.length; i++) {
 ok('the members are in ascending measured latency', inOrder, orderedByTime.join(' < '));
 ok('every member has a measurement', tc.models.every(m => typeof meas[String(m).replace(/^opencode\//, '')] === 'number'),
     'an unmeasured member cannot be placed in a measured order');
-ok('opencode/big-pickle is in it', tc.models.indexOf('opencode/big-pickle') !== -1,
+ok('the other fast answerer is in it', tc.models.indexOf('opencode/beam-free') !== -1,
     'zero cost, not named "free", and missed by the first version');
-ok('It carries what it is for', !!(tc.wants && tc.wants.toolcall && tc.wants.minimumContext));
+ok('the slow and unreliable one is gone',
+    tc.models.indexOf('opencode/nemotron-3-ultra-free') === -1,
+    'it answers, but it hangs one turn in three');
+ok('It carries what it is for', !!(tc.wants && tc.wants.toolcall) && typeof tc.wants.minimumContext === 'number');
 ok('and says why, not just what',
     /whyMinimumContext/.test(JSON.stringify(tc.wants || {})) && /truncated/.test(JSON.stringify(tc.wants || {})));
-ok('and flags the one member that did not answer',
-    /did not answer/.test(JSON.stringify(tc.wants || {})) && /caveat/.test(JSON.stringify(tc.wants || {})),
-    'ling-3.0-flash-fin-free failed a 200s probe; listing it without saying so is the trap');
+ok('and says which members do not carry what the project wants',
+    /caveat/.test(JSON.stringify(tc.wants || {})) &&
+    /reasoning/i.test(JSON.stringify(tc.wants || {})) &&
+    /attachment/i.test(JSON.stringify(tc.wants || {})),
+    'two of the four carry no reasoning and only one takes an attachment; a set that does not say so is a trap');
 ok('registry exposes the project, the measurements and the wants',
     /project: s\.project \? String\(s\.project\) : null/.test(regSrc) &&
     /measured: \(s\.measured/.test(regSrc) && /wants: \(s\.wants/.test(regSrc));
@@ -183,18 +225,21 @@ console.log('=== ThisAirflow: members you can actually name ===');
  * gets dropped as unusable, and opencode picks its own default — the set reads as accepted
  * and nothing happened. Declaring the mapping is what makes the name addressable. */
 const aliases = (tc.aliases || {});
-ok('every member has a ThisAirflow alias', tc.models.length === 10 &&
+ok('every member has a ThisAirflow alias', tc.models.length === 3 &&
     tc.models.every(m => !!aliases['ThisAirflow/' + String(m).replace(/^opencode\//, '')]),
     Object.keys(aliases).length + ' aliases for ' + tc.models.length + ' members');
 ok('an alias resolves to the real id',
-    registry.resolveModelName('ThisAirflow/space-bunny-free') === 'opencode/space-bunny-free',
-    String(registry.resolveModelName('ThisAirflow/space-bunny-free')));
+    registry.resolveModelName('ThisAirflow/beam-free') === 'opencode/beam-free',
+    String(registry.resolveModelName('ThisAirflow/beam-free')));
 ok('an alias resolves by tail when the prefix differs',
-    registry.resolveModelName('anything/big-pickle') === 'opencode/big-pickle');
+    registry.resolveModelName('anything/beam-free') === 'opencode/beam-free');
 ok('a real id still resolves to itself',
-    registry.resolveModelName('opencode/space-bunny-free') === 'opencode/space-bunny-free');
+    registry.resolveModelName('opencode/beam-free') === 'opencode/beam-free');
 /* Falling through unchanged is what lets the existing rejection work. If an unknown name
  * resolved to anything at all, /registry/preference would accept a model that is not there. */
+ok('the long name resolves to the default',
+    registry.resolveModelName('ThisAirflow/Thisaflow') === tc.default,
+    String(registry.resolveModelName('ThisAirflow/Thisaflow')));
 ok('an unknown name passes through unchanged, so it can still be refused',
     registry.resolveModelName('No Such/thing') === 'No Such/thing');
 ok('an empty name stays empty', registry.resolveModelName('') === '');
@@ -202,14 +247,68 @@ ok('resolveModelName and aliasMap are exported',
     typeof registry.resolveModelName === 'function' && typeof registry.aliasMap === 'function');
 ok('a stored alias resolves through the preference too',
     (() => {
-        registry.writePreference(dir, 'ThisAirflow/big-pickle');
+        registry.writePreference(dir, 'ThisAirflow/beam-free');
         const v = registry.resolvePreference(dir);
         registry.writePreference(dir, 'This Project');
-        return v === 'opencode/big-pickle';
+        return v === 'opencode/beam-free';
     })(), 'a preference holding an alias would otherwise never apply');
 ok('the run route resolves an alias',
     /registry\.resolveModelName\(model\)/.test(fs.readFileSync(
         path.join(__dirname, '..', 'chocolate_server', 'whatisthis', 'thiscode', 'server.cjs'), 'utf8')));
+/* The terminal tab runs a model by name too, and it refused every alias: the route
+ * asked the binary whether it serves the name AS TYPED, and `ThisAirflow/beam-free`
+ * is not in that list the way `opencode/beam-free` is. The alias has to be resolved
+ * before the membership check.
+ *
+ * The variable name is part of the assertion, which is the point: a merge of two
+ * edits to this file once left `registry.resolveModelName(asked)` against a
+ * `const model = ...` above it, and the file still parsed -- node --check is
+ * happy about an undefined identifier -- so only the route failed, at runtime,
+ * with a ReferenceError. The name is written out here so that state cannot pass. */
+const termSrc = fs.readFileSync(path.join(MOD, 'terminal.cjs'), 'utf8');
+ok('the terminal run route resolves an alias before it checks membership',
+    /registry\.resolveModelName\(model\)/.test(termSrc) &&
+    termSrc.indexOf('resolveModelName') < termSrc.indexOf('modelKnown(bin, wanted'),
+    'an alias checked as typed is refused while the model is right there');
+ok('and it does not name a variable that does not exist',
+    !/\basked\b/.test(termSrc), 'asked is not declared anywhere in the file');
+/* A set is a name for one model, so the route has to resolve it too. It is resolved
+ * before the shape rule, because the shape rule is about the model id and the set's
+ * default is one -- checked first, a set name has no slash and is refused as malformed. */
+ok('the terminal run route resolves a set name to the model the set points at',
+    /const set = registry\.readModelSet\(model\)/.test(termSrc) &&
+    /const wanted = set \? set\.default : registry\.resolveModelName\(model\)/.test(termSrc) &&
+    termSrc.indexOf('readModelSet') < termSrc.indexOf('validModelShape(wanted)'),
+    'a set name checked as typed is refused as malformed');
+
+console.log('');
+console.log('=== the names are offered, not only resolvable ===');
+/* A name the server resolves but never sends is a name nobody can pick. The picker reads
+ * the model list and the id list, and the long name -- the one that survives a change of
+ * default -- is not an id, so it has to travel in the payload. */
+const termPayload = /res\.json\(\{[\s\S]*?longNames: registry\.longNames\(\)[\s\S]*?sets: setList/.test(termSrc);
+ok('the model list route sends the long names and the sets', termPayload,
+    'the page can only offer what it is sent');
+ok('and the registry sends them too, for the panel',
+    /reg\.longNames = registry\.longNames\(\)/.test(index),
+    'the panel had no way to show an alias it was holding');
+ok('the client reads them and paints them',
+    /longs: \(j && j\.longNames\)/.test(fs.readFileSync(path.join(MOD, 'whatisthis.js'), 'utf8')) &&
+    /ชื่อยาวของโปรเจกต์/.test(fs.readFileSync(path.join(MOD, 'whatisthis.js'), 'utf8')),
+    'a name nobody can see is a name nobody can choose');
+ok('the long name is the one the project owns, and it is not a model id',
+    registry.longNames().indexOf('ThisAirflow/Thisaflow') !== -1 &&
+    registry.longNames().every(n => n.indexOf('/') !== -1),
+    registry.longNames().join(', '));
+ok('and it resolves to the default the set currently names',
+    registry.resolveModelName('ThisAirflow/Thisaflow') === tc.default);
+ok('the derived long name follows the project the sets file declares',
+    registry.longNames().indexOf(String(tc.project) + '/Thisaflow') !== -1,
+    'a rename of the project would orphan the name');
+ok('the preference panel keeps an alias visible instead of showing nothing selected',
+    /nameGroup\('ชื่อเต็มของโปรเจกต์', g\.aliases, pref\)/.test(
+        fs.readFileSync(path.join(MOD, 'whatisthis.js'), 'utf8')),
+    'a stored alias was invisible in the picker, so a working setting looked unset');
 
 console.log('');
 console.log('=== it travels onto the ISO ===');
@@ -221,9 +320,72 @@ ok('the file exists where the build looks for it',
     fs.existsSync(path.join(MOD, 'model-sets.json')));
 
 console.log('');
+console.log('=== the context floor is a real gate, not a note ===');
+/* `wants.minimumContext` used to be documentation: nothing read it, so a member whose window
+ * was too small for ThisAirflow's whole-file reading could sit in the picker looking healthy.
+ * filterByContext is the gate. It is pure — synthetic contexts, no gateway — so these run
+ * whether or not opencode is answering. */
+const SET_FLOOR = Number(tc.wants && tc.wants.minimumContext);
+ok('the set declares a numeric floor', Number.isFinite(SET_FLOOR) && SET_FLOOR >= 0, SET_FLOOR + '');
+ok('the floor is unlocked: every member is offered, none held back', SET_FLOOR === 0, SET_FLOOR + '');
+/* The gate is proven against an explicit locked value so it stays tested even while the set
+ * runs unlocked (floor 0 = offer everything). Raising the set's floor re-engages it. */
+const FLOOR = 1000000;
+const ctx = {
+    'opencode/beam-free': 1048576,
+    'opencode/flint-40b-free': 1000000,
+    'opencode/nemotron-3.5-lightning-free': 262144,
+    'opencode/tiny-local': 8192
+};
+ok('a member below the floor is dropped',
+    registry.filterByContext(['opencode/beam-free', 'opencode/tiny-local'], ctx, FLOOR)
+        .join() === 'opencode/beam-free',
+    'tiny-local (8192) should not survive a 1000000 floor');
+ok('a member exactly at the floor is kept, not rounded off it',
+    registry.filterByContext(['opencode/flint-40b-free'], ctx, FLOOR)
+        .join() === 'opencode/flint-40b-free');
+ok('a member above the floor is kept',
+    registry.filterByContext(['opencode/beam-free'], ctx, FLOOR)
+        .join() === 'opencode/beam-free');
+ok('a model the catalogue did not measure is kept, not dropped',
+    registry.filterByContext(['opencode/never-measured'], ctx, FLOOR)
+        .join() === 'opencode/never-measured',
+    'an absent reading means "not measured here", not zero');
+ok('an empty context map keeps everything (a gateway down fails open)',
+    registry.filterByContext(['opencode/beam-free', 'opencode/tiny-local'], {}, FLOOR).length === 2);
+ok('no floor keeps the list unchanged',
+    registry.filterByContext(['opencode/tiny-local'], ctx, 0).join() === 'opencode/tiny-local' &&
+    registry.filterByContext(['opencode/tiny-local'], ctx, undefined).join() === 'opencode/tiny-local' &&
+    registry.filterByContext(['opencode/tiny-local'], ctx, 'nonsense').join() === 'opencode/tiny-local');
+ok('the gate still holds a small-context member back when a floor is set',
+    registry.filterByContext(['opencode/beam-free', 'opencode/flint-40b-free'], ctx, FLOOR).length === 2 &&
+    registry.filterByContext(['opencode/nemotron-3.5-lightning-free'], ctx, FLOOR).length === 0,
+    'at a 1000000 floor beam-free and minimax qualify and nemotron is held back');
+ok('but the set runs unlocked, so every real member is offered',
+    registry.filterByContext(tc.models, ctx, SET_FLOOR).length === tc.models.length,
+    tc.models.filter(id => registry.filterByContext([id], ctx, SET_FLOOR).length !== 1).join() || 'none held back');
+ok('the models route reads the floor off the set and filters usable by it',
+    /wants && s\.wants\.minimumContext/.test(termSrc) &&
+    /registry\.filterByContext\(usable, contexts, contextFloor\)/.test(termSrc) &&
+    /gatewayModelContexts/.test(termSrc),
+    'the gate must be wired into the served list, not only exist in the registry');
+/* The composer picker is the page's half of the same feature. It split models into two
+ * groups with a conditional-expression-as-statement, which discards — so ใช้ได้เลย and
+ * ต้องใช้คีย์ API never received a single model and only the project names rendered. And a
+ * context-dropped model would have been shown as "keyed", the wrong reason. */
+const whatSrc = fs.readFileSync(path.join(MOD, 'whatisthis.js'), 'utf8');
+ok('the composer picker actually fills its groups (the old ternary-as-statement did not)',
+    /bucket\.push\(m\)/.test(whatSrc),
+    'a conditional expression as a statement discards; free/keyed were never populated');
+ok('and it reads the floor fields the models route now sends',
+    /termContextFloor/.test(whatSrc) && /termDroppedByContext/.test(whatSrc));
+ok('and gives a context-dropped model its own group, not "keyed"',
+    /context น้อยเกินไป/.test(whatSrc) && /small\.length/.test(whatSrc));
+
+console.log('');
 console.log(fail === 0
     ? `  ${pass} passed, 0 failed`
     : `  ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-10-07T10:36:26.118Z  |  warped 2026-10-07T10:36:26.513Z (+00:00:00.305)  |  5.0x  |  saved 0.305s  |  real 00:00:00.154  |  modelled 00:00:00.459  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.226Z  |  warped 2026-10-23T16:21:46.067Z (+00:00:00.646)  |  5.0x  |  saved 0.646s  |  real 00:00:00.323  |  modelled 00:00:00.969  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

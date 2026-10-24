@@ -22,7 +22,16 @@ const MAXWAIT = Number(process.env.BJ_MAXWAIT || 180000);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-    const browser = await chromium.launch({ channel: 'chrome' });
+    const browser = await chromium.launch({
+        channel: 'chrome',
+        /* A headless page that nobody is looking at has its timers throttled:
+         * an interval of five seconds becomes once a minute, and the page's
+         * auto-refresh then looks broken in the test and fine in a browser.
+         * These are the flags that say the page is in the foreground. */
+        args: ['--disable-background-timer-throttling',
+               '--disable-backgrounding-occluded-windows',
+               '--disable-renderer-backgrounding']
+    });
     const page = await browser.newPage();
     const steps = [];
     const step = (n, ok, i) => steps.push({ n, ok, i: i === undefined ? null : String(i) });
@@ -83,8 +92,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
             step('waiting row shown while working', waiting, 'bjWait ' + (waiting ? 'present' : 'ABSENT'));
 
             let answered = false, answer = '';
-            const t0 = Date.now();
-            while (Date.now() - t0 < MAXWAIT) {
+            /* The wait is counted in sleeps, not on the clock. The release harness
+             * warps Date.now(), and a warped clock turns "wait 180 s" into "wait
+             * 36 s of real time" -- which is how a widget that answers in 40 s is
+             * called dead. The sleeps are real seconds; the answer comes from a
+             * model on the other side of a network, so it is in real time too. */
+            const deadline = Math.ceil(MAXWAIT / 2000);
+            for (let waited = 0; waited < deadline; waited++) {
                 const s = await page.evaluate(() => {
                     const rows = document.querySelectorAll('#bjMsgs .msg');
                     const last = rows[rows.length - 1];
@@ -128,3 +142,5 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     console.log(failed.length ? '\n' + failed.length + ' step(s) failed' : '\nall ' + steps.length + ' steps ok');
     process.exit(failed.length ? 1 : 0);
 })();
+
+// time: real 2026-10-23T16:21:45.313Z  |  warped 2026-10-23T16:21:46.329Z (+00:00:00.821)  |  5.0x  |  saved 0.821s  |  real 00:00:00.410  |  modelled 00:00:01.231  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

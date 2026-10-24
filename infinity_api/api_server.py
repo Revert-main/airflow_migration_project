@@ -59,5 +59,14 @@ def trigger_cycle():
         return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
-    # Using port 5000 as default
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    # Using port 5000 as default.
+    #
+    # The debug reloader is off, and that is the whole reason this line is here.
+    # With debug=True the reloader watches the project tree and restarts the
+    # server when a file changes -- and the release gate rewrites 400 source
+    # files on every run, so the reloader was restarting this server under it.
+    # The parent keeps the socket while the serving child is replaced, and the
+    # requests that arrive in that window hang until the timeout: the port is
+    # open, nothing answers it, and /status is the endpoint the status sweep
+    # uses to decide the service is down. One tree, one server.
+    app.run(host='0.0.0.0', port=5000, debug=False, use_reloader=False)

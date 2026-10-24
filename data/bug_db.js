@@ -162,4 +162,4 @@ if (require.main === module) {
   db.close();
 }
 
-// time: real 2026-10-07T10:36:26.075Z  |  warped 2026-10-07T10:36:26.384Z (+00:00:00.220)  |  5.0x  |  saved 0.220s  |  real 00:00:00.110  |  modelled 00:00:00.330  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.111Z  |  warped 2026-10-23T16:21:45.722Z (+00:00:00.415)  |  5.0x  |  saved 0.415s  |  real 00:00:00.208  |  modelled 00:00:00.623  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

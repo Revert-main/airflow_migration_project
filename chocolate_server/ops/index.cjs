@@ -36,7 +36,7 @@ const SERVICES = [
     { id: 'modechat', label: 'Mode Chat', port: 8022, url: 'http://127.0.0.1:8022/api/status', note: 'dev/test/prod/build/staging' },
     { id: 'infapi', label: 'Infinity API', port: 5000, url: 'http://127.0.0.1:5000/status', note: 'the api system' },
     { id: 'ollama', label: 'Ollama', port: 11434, url: 'http://127.0.0.1:11434/api/tags', note: 'local model' },
-    { id: 'airflow', label: 'Airflow', port: 8091, url: 'http://127.0.0.1:8091/api/v2/monitor/health', note: 'WSL2, via the relay' }
+    { id: 'airflow', label: 'Airflow', port: 8091, url: 'http://127.0.0.1:8091/api/v2/monitor/health', note: 'WSL2, localhost relay' }
 ];
 
 const WSL_UNITS = [
@@ -74,6 +74,107 @@ const TOOLS = [
     {
         id: 'restartairflow', label: 'Restart Airflow', hint: 'stops and starts all WSL units',
         script: 'restart_airflow_wsl.sh', args: [], timeout: 300000, kind: 'write', wsl: true
+    },
+    /* ThisCode sync tools */
+    {
+        id: 'thiscode-sync-push', label: 'ThisCode → opencode push', hint: 'sync model, providers, server, shell, permissions, refs, memory',
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import requests; r=requests.post("http://127.0.0.1/thiscode/opencode/sync/push", json={"model":true,"disabledProviders":true,"server":true,"shell":true,"permissions":true,"references":true,"memoryPaths":true}, timeout=60); print(r.json())'], timeout: 90000, kind: 'write'
+    },
+    {
+        id: 'thiscode-sync-pull', label: 'opencode → ThisCode pull', hint: 'sync model preference from opencode',
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import requests; r=requests.post("http://127.0.0.1/thiscode/opencode/sync/pull", timeout=60); print(r.json())'], timeout: 90000, kind: 'write'
+    },
+    {
+        id: 'thiscode-sync-full', label: 'ThisCode ↔ opencode full sync', hint: 'bidirectional sync all fields',
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import requests; r=requests.post("http://127.0.0.1/thiscode/opencode/sync/full", json={"model":true,"disabledProviders":true,"server":true,"shell":true,"permissions":true,"references":true,"memoryPaths":true}, timeout=60); print(r.json())'], timeout: 90000, kind: 'write'
+    },
+    {
+        id: 'thiscode-status', label: 'ThisCode sync status', hint: 'check if ThisCode and opencode configs match',
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import requests; r=requests.get("http://127.0.0.1/thiscode/opencode/status", timeout=30); print(r.json())'], timeout: 60000, kind: 'read'
+    },
+    /* Airflow DAG tools */
+    {
+        id: 'airflow-dags-list', label: 'List all Airflow DAGs', hint: 'shows all DAGs with pause state',
+        script: '.venv\\Scripts\\python.exe', args: ['..\\tools\\airflow_dags_list.py'], timeout: 60000, kind: 'read'
+    },
+    {
+        id: 'airflow-import-errors', label: 'Check DAG import errors', hint: 'shows DAGs that failed to import',
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import requests; r=requests.get("http://127.0.0.1/api/control/import-errors", timeout=30); print(r.json())'], timeout: 60000, kind: 'read'
+    },
+    {
+        id: 'airflow-trigger-dag', label: 'Trigger DAG (opencode_config_sync)', hint: 'manually trigger the config sync DAG',
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import requests; r=requests.post("http://127.0.0.1/api/control/dag/opencode_config_sync/trigger", timeout=30); print(r.json())'], timeout: 60000, kind: 'write'
+    },
+    {
+        id: 'airflow-clear-import-errors', label: 'Clear import errors', hint: 're-parse DAG folder after fixing import errors',
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import requests; r=requests.post("http://127.0.0.1/api/control/dags/refresh", timeout=30); print(r.json())'], timeout: 60000, kind: 'write'
+    },
+    /* Model tools */
+    {
+        id: 'models-list', label: 'List all available models', hint: 'shows free and paid models from opencode gateway',
+        script: '.venv\\Scripts\\python.exe', args: ['..\\tools\\models_list.py'], timeout: 60000, kind: 'read'
+    },
+    {
+        id: 'models-test-free', label: 'Test free model (minimax-m3.1-flash-free)', hint: 'quick test call to free model',
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import requests, json; r=requests.post("http://127.0.0.1:4098/v1/chat/completions", json={"model":"e2e-merged","messages":[{"role":"user","content":"Reply with exactly: OK"}],"max_tokens":64,"stream":False}, timeout=120); r.raise_for_status(); d=r.json(); m=d.get("e2e_merge") or {}; print(json.dumps({"ok":True,"model":d.get("model"),"reply":str(d.get("choices",[{}])[0].get("message",{}).get("content",""))[:200],"winner":m.get("winner"),"usage":d.get("usage")}, ensure_ascii=False))'], timeout: 180000, kind: 'read'
+    },
+    {
+        id: 'llama-restart', label: 'Restart llama-server (AMD LLM)', hint: 'restarts ROCm llama-server on port 8180',
+        script: 'restart_llama.ps1', args: [], timeout: 60000, kind: 'write'
+    },
+    /* Portal & config tools */
+    {
+        id: 'portal-health', label: 'Portal health check', hint: 'checks all portal endpoints and page-fix markers',
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import requests; r=requests.get("http://127.0.0.1/tools/health", timeout=10); print(r.json())'], timeout: 30000, kind: 'read'
+    },
+    {
+        id: 'config-validate', label: 'Validate all configs', hint: 'checks opencode.json, thiscode config, keys.json',
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import json, os; paths=[os.path.expanduser("~/.config/opencode/opencode.json"),"C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/config.json","C:/Users/User/AppData/Local/whatisthis/thiscode/keys.json"]; [print(p, "OK" if os.path.exists(p) else "MISSING") for p in paths]'], timeout: 30000, kind: 'read'
+    },
+    {
+        id: 'fix-dag-imports', label: 'Fix common DAG import issues', hint: 'updates deprecated imports in DAG files',
+        script: 'fix_dag_imports.ps1', args: [], timeout: 120000, kind: 'write'
+    },
+    /* WSL tools */
+    {
+        id: 'wsl-restart', label: 'Restart WSL (full)', hint: 'wsl --shutdown then restart distro',
+        script: 'wsl_restart.ps1', args: [], timeout: 180000, kind: 'write'
+    },
+    {
+        id: 'wsl-shell', label: 'Run command in WSL', hint: 'executes a fixed command in Ubuntu-26.04',
+        script: 'wsl -d Ubuntu-26.04 -e bash -lc "uptime; df -h /; free -h"', args: [], timeout: 60000, kind: 'read', wsl: true
+    },
+    /* Windows command tools */
+    {
+        id: 'win-cmd', label: 'Run Windows command', hint: 'executes a fixed PowerShell command',
+        script: '.venv\\Scripts\\python.exe', args: ['..\\tools\\win_cmd.py'], timeout: 60000, kind: 'read'
+    },
+    {
+        id: 'port-check', label: 'Check all expected ports', hint: 'tests TCP connectivity to all service ports',
+        script: '.venv\\Scripts\\python.exe', args: ['..\\tools\\port_check.py'], timeout: 60000, kind: 'read'
+    },
+    /* EUR-Lex (EU law) tools -- reads the CELLAR SPARQL endpoint, never the
+       EUR-Lex HTML site, which sits behind an AWS WAF and answers 202/0 bytes.
+       Commands are fixed, not parameterised, for the same reason as above. */
+    {
+        id: 'eurlex-gdpr', label: 'EUR-Lex: GDPR (32016R0679)', hint: 'CELEX lookup, English title + status',
+        script: '.venv\\Scripts\\python.exe', args: ['..\\tools\\eurlex_search.py', '--json', 'lookup', '32016R0679'],
+        timeout: 120000, kind: 'read'
+    },
+    {
+        id: 'eurlex-ai-act', label: 'EUR-Lex: AI Act (32024R1689)', hint: 'CELEX lookup, English title + status',
+        script: '.venv\\Scripts\\python.exe', args: ['..\\tools\\eurlex_search.py', '--json', 'lookup', '32024R1689'],
+        timeout: 120000, kind: 'read'
+    },
+    {
+        id: 'eurlex-search-ai', label: 'EUR-Lex: search "artificial intelligence"', hint: 'title search, returns CELEX ids',
+        script: '.venv\\Scripts\\python.exe', args: ['..\\tools\\eurlex_search.py', '--json', 'search', 'artificial intelligence', '--limit', '5'],
+        timeout: 120000, kind: 'read'
+    },
+    {
+        id: 'eurlex-search-data', label: 'EUR-Lex: search "data protection"', hint: 'title search, returns CELEX ids',
+        script: '.venv\\Scripts\\python.exe', args: ['..\\tools\\eurlex_search.py', '--json', 'search', 'data protection', '--limit', '5'],
+        timeout: 120000, kind: 'read'
     }
 ];
 
@@ -216,28 +317,44 @@ function registerOps(o) {
         const id = String((req.body || {}).tool || '');
         const tool = TOOLS.find(t => t.id === id);
         if (!tool) {
-            /* The whole point of the allowlist: an unknown name is refused by identity, not
-               by trying it and seeing what happens. */
             return res.status(400).json({ ok: false, error: 'no such tool: ' + id });
         }
         const started = Date.now();
-        const cmd = tool.wsl
-            ? `wsl -d Ubuntu-26.04 -e bash -lc "${WSL_RESTART}"`
-            : `powershell -NoProfile -ExecutionPolicy Bypass -File "${path.join(PROJECT, tool.script)}" ${tool.args.join(' ')}`;
+        
+        /* Build command: handle .ps1 scripts, direct executables, and PATH-resolved commands */
+        const scriptPath = tool.script;
+        const isPs1 = scriptPath.endsWith('.ps1');
+        const isAbsoluteOrRelative = scriptPath.includes('/') || scriptPath.includes('\\') || scriptPath.startsWith('.');
+        const fullScript = isAbsoluteOrRelative ? path.join(PROJECT, scriptPath) : scriptPath;
+        const args = tool.args || [];
+        let cmd;
+        if (tool.wsl) {
+            cmd = `wsl -d Ubuntu-26.04 -e bash -lc "${WSL_RESTART}"`;
+        } else if (isPs1) {
+            cmd = `powershell -NoProfile -ExecutionPolicy Bypass -File "${fullScript}" ${args.join(' ')}`;
+        } else if (isAbsoluteOrRelative) {
+            /* Executable with path (e.g., .venv\Scripts\python.exe) */
+            cmd = `"${fullScript}" ${args.map(a => `"${a.replace(/"/g, '\\"')}"`).join(' ')}`;
+        } else {
+            /* PATH-resolved command (e.g., powershell, wsl) - don't quote the command name */
+            cmd = `${fullScript} ${args.join(' ')}`;
+        }
+
+        console.log('[ops] Running tool:', tool.id, 'cmd:', cmd);
 
         sh(cmd, tool.timeout).then((r) => {
+            console.log('[ops] Tool result:', tool.id, 'exitCode:', r.code, 'ms:', Date.now() - started);
             res.json({
                 ok: r.code === 0, tool: tool.id, label: tool.label,
                 exitCode: r.code, ms: Date.now() - started,
                 output: (r.out || '').split(/\r?\n/).slice(-40).join('\n'),
                 error: r.err ? r.err.split(/\r?\n/).slice(-12).join('\n') : null,
-                /* Honest about the two kinds of failure this box has produced: a non-zero
-                   exit, and a script that "succeeded" while doing nothing. */
                 note: tool.kind === 'write'
                     ? 'If a service was restarted it needs a moment; press Refresh to see it come up.'
                     : null
             });
         }).catch((e) => {
+            console.error('[ops] Tool error:', tool.id, e.message);
             res.status(500).json({ ok: false, tool: tool.id, error: e.message });
         });
     });

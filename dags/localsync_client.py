@@ -83,6 +83,20 @@ def call(path: str, method: str = "GET", body: dict | None = None,
     if data:
         req.add_header("Content-Type", "application/json")
     token = os.environ.get("LOCALSYNC_TOKEN")
+    if not token:
+        # Airflow tasks run in WSL with no LOCALSYNC_TOKEN in their
+        # environment, so every POST went out without the header and the
+        # server answered 403 "X-Localsync-Token required" (measured
+        # 2026-10-24, local_change_watch/apply try 4). The token belongs to
+        # localsync.service on the Ubuntu box; data/localsync.token is its
+        # copy, refreshed by refresh_local_token() below or by hand.
+        try:
+            _here = os.path.dirname(os.path.abspath(__file__))
+            with open(os.path.join(_here, "..", "data", "localsync.token"),
+                      encoding="utf-8") as _fh:
+                token = _fh.read().strip() or None
+        except OSError:
+            token = None
     if token:
         req.add_header("X-Localsync-Token", token)
     try:

@@ -16,7 +16,7 @@
 - [ ] **TASK-03**: Review `migration_report.md` and categorize issues (Critical/Warning/Info)
 
 ### Phase 2: Refactoring
-- [ ] **TASK-04**: Update Airflow imports to version 3.x standards
+- [x] **TASK-04**: Update Airflow imports to version 3.x standards (done 2026-10-15: 14 DAGs load clean in Airflow 3.3.1 - schedule=, no provide_context, cmd_timeout, providers.ssh 7, lazy SSH hooks)
 - [ ] **TASK-05**: Refactor deprecated operators to new Task SDK
 - [ ] **TASK-06**: Validate Google Cloud provider configurations
 

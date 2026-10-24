@@ -13,3 +13,5 @@ assert.throws(() => f(NaN, 1), TypeError, 'NaN throws TypeError');
 assert.throws(() => f(3), TypeError, 'one arg throws TypeError');
 assert.throws(() => f('1', 5), TypeError, 'string throws TypeError');
 console.log('easy ok');
+
+// time: real 2026-10-23T16:21:45.080Z  |  warped 2026-10-23T16:21:45.628Z (+00:00:00.353)  |  5.0x  |  saved 0.353s  |  real 00:00:00.177  |  modelled 00:00:00.530  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

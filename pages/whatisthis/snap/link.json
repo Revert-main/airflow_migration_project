@@ -1,0 +1,4646 @@
+{
+  "run_at": "2026-10-22T04:58:21.773284+07:00",
+  "families": [
+    {
+      "name": "local",
+      "what": "what on this box produces what another thing consumes",
+      "ok": false,
+      "checks": [
+        {
+          "name": "every artifact a page reads exists",
+          "ok": true,
+          "detail": "all 18 read targets are on disk",
+          "severity": "error",
+          "kind": "defect"
+        },
+        {
+          "name": "no file is duplicated between ~ and whatisthis/",
+          "ok": false,
+          "detail": "1 mirror pair(s): localhtml_report.py — serve.py publishes the copy inside whatisthis/, and nobody has said which to edit",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "a producer was found for every snapshot",
+          "ok": true,
+          "detail": "8 producer edge(s) declared in source",
+          "severity": "info",
+          "kind": "defect"
+        }
+      ],
+      "read_at": "2026-10-22T04:58:21.776970+07:00",
+      "edges": 27,
+      "edges_found": [
+        {
+          "src": "collect.py",
+          "dst": "snap/machine.json",
+          "kind": "writes",
+          "evidence": "collect.py names it in its jobs table",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "collect.py",
+          "dst": "snap/tools.json",
+          "kind": "writes",
+          "evidence": "collect.py names it in its jobs table",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "collect.py",
+          "dst": "snap/reach.json",
+          "kind": "writes",
+          "evidence": "collect.py names it in its jobs table",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "collect.py",
+          "dst": "snap/windows.json",
+          "kind": "writes",
+          "evidence": "collect.py names it in its jobs table",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "collect.py",
+          "dst": "snap/knowledge.json",
+          "kind": "writes",
+          "evidence": "collect.py names it in its jobs table",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "collect.py",
+          "dst": "snap/fix-index.json",
+          "kind": "writes",
+          "evidence": "collect.py names it in its jobs table",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "verify.py",
+          "dst": "snap/verify.json",
+          "kind": "writes",
+          "evidence": "the literal path appears in verify.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "verify.py",
+          "dst": "snap/verify-preview.html",
+          "kind": "writes",
+          "evidence": "the literal path appears in verify.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "e2e-dashboard.html",
+          "dst": "/api/e2e-app",
+          "kind": "reads",
+          "evidence": "fetch('/api/e2e-app') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "e2e-dashboard.html",
+          "dst": "/api/e2e-latest",
+          "kind": "reads",
+          "evidence": "fetch('/api/e2e-latest') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "profile.html",
+          "dst": "/engine.json",
+          "kind": "reads",
+          "evidence": "fetch('/engine.json') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "forge.html",
+          "dst": "/forge/gate",
+          "kind": "reads",
+          "evidence": "fetch('/forge/gate') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "forge.html",
+          "dst": "/forge/pages",
+          "kind": "reads",
+          "evidence": "fetch('/forge/pages') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "profile.html",
+          "dst": "/forge/pages",
+          "kind": "reads",
+          "evidence": "fetch('/forge/pages') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "profile.html",
+          "dst": "/localhost.json",
+          "kind": "reads",
+          "evidence": "fetch('/localhost.json') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "araikhonmung.html",
+          "dst": "/maxtool/run",
+          "kind": "reads",
+          "evidence": "fetch('/maxtool/run') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "profile.html",
+          "dst": "/ops.json",
+          "kind": "reads",
+          "evidence": "fetch('/ops.json') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "profile.html",
+          "dst": "/profile.json",
+          "kind": "reads",
+          "evidence": "fetch('/profile.json') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "radar.html",
+          "dst": "/radar.json",
+          "kind": "reads",
+          "evidence": "fetch('/radar.json') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "profile.html",
+          "dst": "/ubuntu.json",
+          "kind": "reads",
+          "evidence": "fetch('/ubuntu.json') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "profile.html",
+          "dst": "/whoami.json",
+          "kind": "reads",
+          "evidence": "fetch('/whoami.json') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "dagshow.html",
+          "dst": "dagshow.js",
+          "kind": "reads",
+          "evidence": "fetch('dagshow.js') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "dagshow.html",
+          "dst": "dagshow_markup.html",
+          "kind": "reads",
+          "evidence": "fetch('dagshow_markup.html') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "index.html",
+          "dst": "snap/",
+          "kind": "reads",
+          "evidence": "fetch('snap/') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "index.html",
+          "dst": "snap/airflow_snapshot.json",
+          "kind": "reads",
+          "evidence": "fetch('snap/airflow_snapshot.json') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "dagshow.html",
+          "dst": "snap/dagshow_data.json",
+          "kind": "reads",
+          "evidence": "fetch('snap/dagshow_data.json') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "index.html",
+          "dst": "snap/verify.json",
+          "kind": "reads",
+          "evidence": "fetch('snap/verify.json') in the page",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        }
+      ],
+      "consumers": {
+        "/maxtool/run": [
+          "araikhonmung.html"
+        ],
+        "snap/dagshow_data.json": [
+          "dagshow.html"
+        ],
+        "dagshow_markup.html": [
+          "dagshow.html"
+        ],
+        "dagshow.js": [
+          "dagshow.html"
+        ],
+        "/api/e2e-app": [
+          "e2e-dashboard.html"
+        ],
+        "/api/e2e-latest": [
+          "e2e-dashboard.html"
+        ],
+        "/forge/gate": [
+          "forge.html"
+        ],
+        "/forge/pages": [
+          "forge.html",
+          "profile.html"
+        ],
+        "snap/": [
+          "index.html"
+        ],
+        "snap/airflow_snapshot.json": [
+          "index.html"
+        ],
+        "snap/verify.json": [
+          "index.html"
+        ],
+        "/profile.json": [
+          "profile.html"
+        ],
+        "/whoami.json": [
+          "profile.html"
+        ],
+        "/ubuntu.json": [
+          "profile.html"
+        ],
+        "/ops.json": [
+          "profile.html"
+        ],
+        "/engine.json": [
+          "profile.html"
+        ],
+        "/localhost.json": [
+          "profile.html"
+        ],
+        "/radar.json": [
+          "radar.html"
+        ]
+      },
+      "mirrors": [
+        "localhtml_report.py"
+      ],
+      "why_not_runtime": "every edge here is a literal reference in a source file. Nothing in this family observes a process starting, a fetch returning, or an order, so the graph shows what could be connected, not what was.",
+      "failed": 1,
+      "passed": 2,
+      "unverified": 0,
+      "warnings": 1,
+      "errors_failed": 0,
+      "warnings_failed": 1,
+      "state": "partial",
+      "seconds": 0.0
+    },
+    {
+      "name": "imports",
+      "what": "python import edges between the scripts in this home folder",
+      "ok": true,
+      "checks": [
+        {
+          "name": "every script here parses",
+          "ok": true,
+          "detail": "105 modules parsed",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "an import edge was found",
+          "ok": true,
+          "detail": "92 edge(s): airflow_local.py -> hosts.py; dagcmd.py -> winfiles.py; dagsync.py -> winfiles.py; localsync.py -> hosts.py",
+          "severity": "info",
+          "kind": "defect"
+        }
+      ],
+      "read_at": "2026-10-22T04:58:22.001816+07:00",
+      "edges": 92,
+      "edges_found": [
+        {
+          "src": "airflow_local.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in airflow_local.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "dagcmd.py",
+          "dst": "winfiles.py",
+          "kind": "imports",
+          "evidence": "`import winfiles` in dagcmd.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "dagsync.py",
+          "dst": "winfiles.py",
+          "kind": "imports",
+          "evidence": "`import winfiles` in dagsync.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "localsync.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in localsync.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "localsync.py",
+          "dst": "winfiles.py",
+          "kind": "imports",
+          "evidence": "`import winfiles` in localsync.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "max_fetch.py",
+          "dst": "wincheck.py",
+          "kind": "imports",
+          "evidence": "`import wincheck` in max_fetch.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "netinfo.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in netinfo.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "peek.py",
+          "dst": "wincheck.py",
+          "kind": "imports",
+          "evidence": "`import wincheck` in peek.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "peek_mcp.py",
+          "dst": "peek.py",
+          "kind": "imports",
+          "evidence": "`import peek` in peek_mcp.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "portal_proxy.py",
+          "dst": "carfix.py",
+          "kind": "imports",
+          "evidence": "`import carfix` in portal_proxy.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "portal_proxy.py",
+          "dst": "faders.py",
+          "kind": "imports",
+          "evidence": "`import faders` in portal_proxy.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "portal_proxy.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in portal_proxy.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "portal_proxy.py",
+          "dst": "joyfix.py",
+          "kind": "imports",
+          "evidence": "`import joyfix` in portal_proxy.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "portal_proxy.py",
+          "dst": "toolsfix.py",
+          "kind": "imports",
+          "evidence": "`import toolsfix` in portal_proxy.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "portal_proxy.py",
+          "dst": "wtpanel.py",
+          "kind": "imports",
+          "evidence": "`import wtpanel` in portal_proxy.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "portal_proxy.py",
+          "dst": "ytfix.py",
+          "kind": "imports",
+          "evidence": "`import ytfix` in portal_proxy.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "win_code_mcp.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in win_code_mcp.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "win_exec_mcp.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in win_exec_mcp.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "win_mcp.py",
+          "dst": "wincheck.py",
+          "kind": "imports",
+          "evidence": "`import wincheck` in win_mcp.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "wincheck.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in wincheck.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "workfind_mcp.py",
+          "dst": "wincheck.py",
+          "kind": "imports",
+          "evidence": "`import wincheck` in workfind_mcp.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "airflow_api.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in airflow_api.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "airflow_snap.py",
+          "dst": "common.py",
+          "kind": "imports",
+          "evidence": "`import common` in airflow_snap.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "airflowview.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in airflowview.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "airflowview.py",
+          "dst": "sara_pages.py",
+          "kind": "imports",
+          "evidence": "`import sara_pages` in airflowview.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "botjoy_ui.py",
+          "dst": "brandart.py",
+          "kind": "imports",
+          "evidence": "`import brandart` in botjoy_ui.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "chains.py",
+          "dst": "versions.py",
+          "kind": "imports",
+          "evidence": "`import versions` in chains.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "code_warp.py",
+          "dst": "wincheck.py",
+          "kind": "imports",
+          "evidence": "`import wincheck` in code_warp.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "collect.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in collect.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "common.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in common.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "dagcheck.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in dagcheck.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "dagmap.py",
+          "dst": "airflowview.py",
+          "kind": "imports",
+          "evidence": "`import airflowview` in dagmap.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "dagmap.py",
+          "dst": "winfiles.py",
+          "kind": "imports",
+          "evidence": "`import winfiles` in dagmap.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "dagsflow.py",
+          "dst": "airflow_api.py",
+          "kind": "imports",
+          "evidence": "`import airflow_api` in dagsflow.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "dagsflow.py",
+          "dst": "dagmap.py",
+          "kind": "imports",
+          "evidence": "`import dagmap` in dagsflow.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "desktop_status.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in desktop_status.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "hosts_watch.py",
+          "dst": "desktop_status.py",
+          "kind": "imports",
+          "evidence": "`import desktop_status` in hosts_watch.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "hosts_watch.py",
+          "dst": "discover.py",
+          "kind": "imports",
+          "evidence": "`import discover` in hosts_watch.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "hosts_watch.py",
+          "dst": "notify_img.py",
+          "kind": "imports",
+          "evidence": "`import notify_img` in hosts_watch.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "jobs.py",
+          "dst": "blender_tool.py",
+          "kind": "imports",
+          "evidence": "`import blender_tool` in jobs.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "jobs.py",
+          "dst": "maxtool.py",
+          "kind": "imports",
+          "evidence": "`import maxtool` in jobs.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "jobs.py",
+          "dst": "terminal.py",
+          "kind": "imports",
+          "evidence": "`import terminal` in jobs.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "jobs.py",
+          "dst": "win_code_mcp.py",
+          "kind": "imports",
+          "evidence": "`import win_code_mcp` in jobs.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "jobs.py",
+          "dst": "win_exec_mcp.py",
+          "kind": "imports",
+          "evidence": "`import win_exec_mcp` in jobs.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "joybridge.py",
+          "dst": "airflowview.py",
+          "kind": "imports",
+          "evidence": "`import airflowview` in joybridge.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "joybridge.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in joybridge.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "link.py",
+          "dst": "common.py",
+          "kind": "imports",
+          "evidence": "`import common` in link.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "maxtool.py",
+          "dst": "win_exec_mcp.py",
+          "kind": "imports",
+          "evidence": "`import win_exec_mcp` in maxtool.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "notify_img.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in notify_img.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "notify_wrapper.py",
+          "dst": "notify_mcp.py",
+          "kind": "imports",
+          "evidence": "`import notify_mcp` in notify_wrapper.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "origins.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in origins.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "pin_work.py",
+          "dst": "notify_img.py",
+          "kind": "imports",
+          "evidence": "`import notify_img` in pin_work.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "radar.py",
+          "dst": "airflow_api.py",
+          "kind": "imports",
+          "evidence": "`import airflow_api` in radar.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "radar.py",
+          "dst": "wincheck.py",
+          "kind": "imports",
+          "evidence": "`import wincheck` in radar.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "radar_note.py",
+          "dst": "desktop_status.py",
+          "kind": "imports",
+          "evidence": "`import desktop_status` in radar_note.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "radar_note.py",
+          "dst": "notify_img.py",
+          "kind": "imports",
+          "evidence": "`import notify_img` in radar_note.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "sara_pages.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in sara_pages.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "self_fix.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in self_fix.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "self_fix.py",
+          "dst": "notify_img.py",
+          "kind": "imports",
+          "evidence": "`import notify_img` in self_fix.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "selftest.py",
+          "dst": "chains.py",
+          "kind": "imports",
+          "evidence": "`import chains` in selftest.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "selftest.py",
+          "dst": "discover.py",
+          "kind": "imports",
+          "evidence": "`import discover` in selftest.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "selftest.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in selftest.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "selftest.py",
+          "dst": "sara_pages.py",
+          "kind": "imports",
+          "evidence": "`import sara_pages` in selftest.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "selftest.py",
+          "dst": "versions.py",
+          "kind": "imports",
+          "evidence": "`import versions` in selftest.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "selftest.py",
+          "dst": "web.py",
+          "kind": "imports",
+          "evidence": "`import web` in selftest.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "topoview.py",
+          "dst": "airflowview.py",
+          "kind": "imports",
+          "evidence": "`import airflowview` in topoview.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "topoview.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in topoview.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "topoview.py",
+          "dst": "winfiles.py",
+          "kind": "imports",
+          "evidence": "`import winfiles` in topoview.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "verify.py",
+          "dst": "common.py",
+          "kind": "imports",
+          "evidence": "`import common` in verify.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "verify.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in verify.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "watch_fetch.py",
+          "dst": "wincheck.py",
+          "kind": "imports",
+          "evidence": "`import wincheck` in watch_fetch.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "airflowview.py",
+          "kind": "imports",
+          "evidence": "`import airflowview` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "blender_tool.py",
+          "kind": "imports",
+          "evidence": "`import blender_tool` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "dagmap.py",
+          "kind": "imports",
+          "evidence": "`import dagmap` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "dagsflow.py",
+          "kind": "imports",
+          "evidence": "`import dagsflow` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "faders.py",
+          "kind": "imports",
+          "evidence": "`import faders` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "jobs.py",
+          "kind": "imports",
+          "evidence": "`import jobs` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "joybridge.py",
+          "kind": "imports",
+          "evidence": "`import joybridge` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "joyfix.py",
+          "kind": "imports",
+          "evidence": "`import joyfix` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "maxtool.py",
+          "kind": "imports",
+          "evidence": "`import maxtool` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "oc_config.py",
+          "kind": "imports",
+          "evidence": "`import oc_config` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "peek.py",
+          "kind": "imports",
+          "evidence": "`import peek` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "radar.py",
+          "kind": "imports",
+          "evidence": "`import radar` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "sara_pages.py",
+          "kind": "imports",
+          "evidence": "`import sara_pages` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "terminal.py",
+          "kind": "imports",
+          "evidence": "`import terminal` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "topoview.py",
+          "kind": "imports",
+          "evidence": "`import topoview` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "winfiles.py",
+          "kind": "imports",
+          "evidence": "`import winfiles` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "ytfix.py",
+          "kind": "imports",
+          "evidence": "`import ytfix` in whatisthis_web.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "win_memory.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in win_memory.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "winfiles.py",
+          "dst": "airflowview.py",
+          "kind": "imports",
+          "evidence": "`import airflowview` in winfiles.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "winfiles.py",
+          "dst": "hosts.py",
+          "kind": "imports",
+          "evidence": "`import hosts` in winfiles.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "wt.py",
+          "dst": "common.py",
+          "kind": "imports",
+          "evidence": "`import common` in wt.py",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        }
+      ],
+      "modules": [
+        "agentcheck.py",
+        "airflow_actions_mcp.py",
+        "airflow_api.py",
+        "airflow_local.py",
+        "airflow_snap.py",
+        "airflowview.py",
+        "audit.py",
+        "blender_tool.py",
+        "bot_server.py",
+        "botjoy_ui.py",
+        "brandart.py",
+        "calc_hub.py",
+        "carfix.py",
+        "chains.py",
+        "code_warp.py",
+        "collect.py",
+        "common.py",
+        "crowdin_upload.py",
+        "dag_mcp.py",
+        "dag_watcher.py",
+        "dagcheck.py",
+        "dagcmd.py",
+        "dagmap.py",
+        "dagrun.py",
+        "dagsflow.py",
+        "dagshow_data.py",
+        "dagstore.py",
+        "dagsync.py",
+        "desktop_status.py",
+        "discover.py",
+        "dispcheck.py",
+        "dl3dsmax.py",
+        "dot_mcp.py",
+        "dotfind.py",
+        "e2e.py",
+        "eurlex_search_updated.py",
+        "faders.py",
+        "flow.py",
+        "freecheck.py",
+        "gate.py",
+        "hosts.py",
+        "hosts_watch.py",
+        "jobs.py",
+        "joybridge.py",
+        "joyfix.py",
+        "link.py",
+        "local_capture.py",
+        "localhtml_report.py",
+        "localsync.py",
+        "lookup_fix.py",
+        "manifest.py",
+        "max_fetch.py",
+        "maxtool.py",
+        "memory_mcp.py",
+        "model_supplement.py",
+        "ms_budget_calc.py",
+        "netinfo.py",
+        "netscan.py",
+        "notify_img.py",
+        "notify_mcp.py",
+        "notify_wrapper.py",
+        "oc_config.py",
+        "ops_mcp.py",
+        "origins.py",
+        "page_job.py",
+        "patch_mint_20261021.py",
+        "peek.py",
+        "peek_mcp.py",
+        "pin_work.py",
+        "portal_proxy.py",
+        "primes_below.py",
+        "primes_count.py",
+        "profsw.py",
+        "radar.py",
+        "radar_note.py",
+        "rules2usb.py",
+        "sara_pages.py",
+        "self_fix.py",
+        "selfcheck_mcp.py",
+        "selftest.py",
+        "serve3ds.py",
+        "skills_plugins_mcp.py",
+        "tchat.py",
+        "terminal.py",
+        "thiscode-guard.py",
+        "thiscode-keepalive.py",
+        "toolsfix.py",
+        "topoview.py",
+        "verify.py",
+        "versions.py",
+        "vm_mcp.py",
+        "watch_feed.py",
+        "watch_fetch.py",
+        "web.py",
+        "whatisthis_web.py",
+        "win_code_mcp.py",
+        "win_exec_mcp.py",
+        "win_mcp.py",
+        "win_memory.py",
+        "wincheck.py",
+        "winfiles.py",
+        "workfind_mcp.py",
+        "wt.py",
+        "wtpanel.py",
+        "ytfix.py"
+      ],
+      "why_not_runtime": "an import edge is not a call. A module can be imported and never used, and a script can be run by hand with nothing importing it at all, so this counts references rather than executions.",
+      "failed": 0,
+      "passed": 2,
+      "unverified": 0,
+      "warnings": 1,
+      "errors_failed": 0,
+      "warnings_failed": 0,
+      "state": "pass",
+      "seconds": 0.22
+    },
+    {
+      "name": "dags",
+      "what": "a DAG file on the Windows project and what it reaches for",
+      "ok": true,
+      "checks": [
+        {
+          "name": "every dags/*.py was read",
+          "ok": true,
+          "detail": "41 of 41 read, 37 edge(s) found",
+          "severity": "warn",
+          "kind": "defect"
+        }
+      ],
+      "read_at": "2026-10-22T04:58:22.289045+07:00",
+      "edges": 37,
+      "edges_found": [
+        {
+          "src": "auto_fix_dag.py",
+          "dst": "infinity_helpers.py",
+          "kind": "imports",
+          "evidence": "`infinity_helpers` imported by auto_fix_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "auto_fix_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by auto_fix_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "dag_health_scanner_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by dag_health_scanner_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "dl3ds_watch_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by dl3ds_watch_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "factory_pipeline_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by factory_pipeline_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "health_check_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by health_check_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_chat_bridge_dag.py",
+          "dst": "run_our_chat.ps1",
+          "kind": "calls",
+          "evidence": "\"run_our_chat.ps1\" named in infinity_chat_bridge_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_code_quality_gate_dag.py",
+          "dst": "airflow_migration_scanner.py",
+          "kind": "calls",
+          "evidence": "\"airflow_migration_scanner.py\" named in infinity_code_quality_gate_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_code_quality_gate_dag.py",
+          "dst": "file_guard.py",
+          "kind": "calls",
+          "evidence": "\"file_guard.py\" named in infinity_code_quality_gate_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_dagbag_live_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by infinity_dagbag_live_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_file_inventory_dag.py",
+          "dst": "file_inventory_checker.py",
+          "kind": "calls",
+          "evidence": "\"file_inventory_checker.py\" named in infinity_file_inventory_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_gcs_deploy_dag.py",
+          "dst": "gs_pipeline.ps1",
+          "kind": "calls",
+          "evidence": "\"gs_pipeline.ps1\" named in infinity_gcs_deploy_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_helper_runner.py",
+          "dst": "infinity_helpers.py",
+          "kind": "imports",
+          "evidence": "`infinity_helpers` imported by infinity_helper_runner.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_helper_runner.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by infinity_helper_runner.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_helpers.py",
+          "dst": "auto_evolve.ps1",
+          "kind": "calls",
+          "evidence": "\"auto_evolve.ps1\" named in infinity_helpers.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_pg_backup_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by infinity_pg_backup_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_ps_opencode_schedule_dag.py",
+          "dst": "ps_probe.ps1",
+          "kind": "calls",
+          "evidence": "\"ps_probe.ps1\" named in infinity_ps_opencode_schedule_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_sync_dag.py",
+          "dst": "auto_evolve.ps1",
+          "kind": "calls",
+          "evidence": "\"auto_evolve.ps1\" named in infinity_sync_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_sync_dag.py",
+          "dst": "post_restart_sync.ps1",
+          "kind": "calls",
+          "evidence": "\"post_restart_sync.ps1\" named in infinity_sync_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_system_health_dag.py",
+          "dst": "nexus_core",
+          "kind": "imports",
+          "evidence": "`nexus_core` imported by infinity_system_health_dag.py",
+          "certainty": "inferred",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_system_health_dag.py",
+          "dst": "mep_logic_engine.py",
+          "kind": "imports",
+          "evidence": "`mep_logic_engine` imported by infinity_system_health_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_system_health_dag.py",
+          "dst": "nexus_core.py",
+          "kind": "calls",
+          "evidence": "\"nexus_core.py\" named in infinity_system_health_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_system_health_dag.py",
+          "dst": "sentry_monitor.py",
+          "kind": "calls",
+          "evidence": "\"sentry_monitor.py\" named in infinity_system_health_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "infinity_wsl_health_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by infinity_wsl_health_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "local_change_watch_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by local_change_watch_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "local_change_watch_dag.py",
+          "dst": "localsync_client.py",
+          "kind": "imports",
+          "evidence": "`localsync_client` imported by local_change_watch_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "local_sync_all_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by local_sync_all_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "local_sync_all_dag.py",
+          "dst": "localsync_client.py",
+          "kind": "imports",
+          "evidence": "`localsync_client` imported by local_sync_all_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "master_orchestrator_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by master_orchestrator_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "mep_maintenance_dag.py",
+          "dst": "mep_logic_engine.py",
+          "kind": "imports",
+          "evidence": "`mep_logic_engine` imported by mep_maintenance_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "migration_automation_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by migration_automation_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "migration_automation_dag.py",
+          "dst": "airflow_migration_scanner.py",
+          "kind": "calls",
+          "evidence": "\"airflow_migration_scanner.py\" named in migration_automation_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "unified_knowledge_bridge_dag.py",
+          "dst": "infinity_cache.py",
+          "kind": "imports",
+          "evidence": "`infinity_cache` imported by unified_knowledge_bridge_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "whatisthis_maintenance_dag.py",
+          "dst": "infinity_helpers.py",
+          "kind": "imports",
+          "evidence": "`infinity_helpers` imported by whatisthis_maintenance_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "whatisthis_maintenance_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by whatisthis_maintenance_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "windows_ubuntu_bridge_dag.py",
+          "dst": "infinity_summary.py",
+          "kind": "imports",
+          "evidence": "`infinity_summary` imported by windows_ubuntu_bridge_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "windows_ubuntu_bridge_dag.py",
+          "dst": "localsync_client.py",
+          "kind": "imports",
+          "evidence": "`localsync_client` imported by windows_ubuntu_bridge_dag.py",
+          "certainty": "declared",
+          "machine": "windows",
+          "dst_machine": "windows"
+        }
+      ],
+      "dag_files": 41,
+      "why_not_runtime": "these edges come from import statements and strings inside the DAG files. Airflow decides what actually runs and in what order, and that lives in the metadata database, so this graph has no opinion about whether either end of an edge ever executed.",
+      "failed": 0,
+      "passed": 1,
+      "unverified": 0,
+      "warnings": 1,
+      "errors_failed": 0,
+      "warnings_failed": 0,
+      "state": "pass",
+      "seconds": 0.29
+    },
+    {
+      "name": "bridge",
+      "what": "programs here that depend on the Windows host",
+      "ok": true,
+      "checks": [
+        {
+          "name": "a cross-machine dependency was found",
+          "ok": true,
+          "detail": "42 program(s) here reach the Windows host: agentcheck.py, airflow_snap.py, airflowview.py, audit.py, bot_server.py",
+          "severity": "warn",
+          "kind": "defect"
+        }
+      ],
+      "read_at": "2026-10-22T04:58:22.293725+07:00",
+      "edges": 43,
+      "edges_found": [
+        {
+          "src": "agentcheck.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "agentcheck.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "dagsync.py",
+          "dst": "windows host reachable (SMB over airflow_migration_project)",
+          "kind": "reads-over-smb",
+          "evidence": "dagsync.py mentions airflow_migration_project",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "max_fetch.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "max_fetch.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "ops_mcp.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "ops_mcp.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "patch_mint_20261021.py",
+          "dst": "windows host reachable (SMB over this-pc)",
+          "kind": "reads-over-smb",
+          "evidence": "patch_mint_20261021.py mentions this-pc",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "peek.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "peek.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "peek_mcp.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "peek_mcp.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "portal_proxy.py",
+          "dst": "windows host reachable (SMB over this-pc)",
+          "kind": "reads-over-smb",
+          "evidence": "portal_proxy.py mentions this-pc",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "selfcheck_mcp.py",
+          "dst": "windows host reachable (SMB over wincheck)",
+          "kind": "reads-over-smb",
+          "evidence": "selfcheck_mcp.py mentions wincheck",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "vm_mcp.py",
+          "dst": "windows host reachable (SMB over airflow_migration_project)",
+          "kind": "reads-over-smb",
+          "evidence": "vm_mcp.py mentions airflow_migration_project",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "win_code_mcp.py",
+          "dst": "windows host reachable (SMB over airflow_migration_project)",
+          "kind": "reads-over-smb",
+          "evidence": "win_code_mcp.py mentions airflow_migration_project",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "win_exec_mcp.py",
+          "dst": "windows host reachable (SMB over STATUS_ACCESS_DENIED)",
+          "kind": "reads-over-smb",
+          "evidence": "win_exec_mcp.py mentions STATUS_ACCESS_DENIED",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "win_mcp.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "win_mcp.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "wincheck.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "wincheck.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "workfind_mcp.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "workfind_mcp.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "agentcheck.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "agentcheck.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "airflow_snap.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "airflow_snap.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "airflowview.py",
+          "dst": "windows host reachable (SMB over this-pc)",
+          "kind": "reads-over-smb",
+          "evidence": "airflowview.py mentions this-pc",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "audit.py",
+          "dst": "windows host reachable (SMB over this-pc)",
+          "kind": "reads-over-smb",
+          "evidence": "audit.py mentions this-pc",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "bot_server.py",
+          "dst": "windows host reachable (SMB over airflow_migration_project)",
+          "kind": "reads-over-smb",
+          "evidence": "bot_server.py mentions airflow_migration_project",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "code_warp.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "code_warp.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "collect.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "collect.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "common.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "common.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "dagcheck.py",
+          "dst": "windows host reachable (SMB over this-pc)",
+          "kind": "reads-over-smb",
+          "evidence": "dagcheck.py mentions this-pc",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "dagstore.py",
+          "dst": "windows host reachable (SMB over airflow_migration_project)",
+          "kind": "reads-over-smb",
+          "evidence": "dagstore.py mentions airflow_migration_project",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "discover.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "discover.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "e2e.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "e2e.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "hosts_watch.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "hosts_watch.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "link.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "link.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "maxtool.py",
+          "dst": "windows host reachable (SMB over airflow_migration_project)",
+          "kind": "reads-over-smb",
+          "evidence": "maxtool.py mentions airflow_migration_project",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "notify_img.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "notify_img.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "notify_mcp.py",
+          "dst": "windows host reachable (SMB over airflow_migration_project)",
+          "kind": "reads-over-smb",
+          "evidence": "notify_mcp.py mentions airflow_migration_project",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "origins.py",
+          "dst": "windows host reachable (SMB over this-pc)",
+          "kind": "reads-over-smb",
+          "evidence": "origins.py mentions this-pc",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "pin_work.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "pin_work.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "radar.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "radar.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "self_fix.py",
+          "dst": "windows host reachable (SMB over airflow_migration_project)",
+          "kind": "reads-over-smb",
+          "evidence": "self_fix.py mentions airflow_migration_project",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "selftest.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "selftest.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "verify.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "verify.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "versions.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "versions.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "watch_fetch.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "watch_fetch.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "whatisthis_web.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "whatisthis_web.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "win_memory.py",
+          "dst": "windows host reachable (SMB over smbclient)",
+          "kind": "reads-over-smb",
+          "evidence": "win_memory.py mentions smbclient",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        },
+        {
+          "src": "winfiles.py",
+          "dst": "windows host reachable (SMB over airflow_migration_project)",
+          "kind": "reads-over-smb",
+          "evidence": "winfiles.py mentions airflow_migration_project",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "windows"
+        }
+      ],
+      "scanned": [
+        "agentcheck.py",
+        "airflow_local.py",
+        "carfix.py",
+        "dagcmd.py",
+        "dagsync.py",
+        "dl3dsmax.py",
+        "eurlex_search_updated.py",
+        "faders.py",
+        "gate.py",
+        "joyfix.py",
+        "localhtml_report.py",
+        "localsync.py",
+        "max_fetch.py",
+        "netinfo.py",
+        "ops_mcp.py",
+        "patch_mint_20261021.py",
+        "peek.py",
+        "peek_mcp.py",
+        "portal_proxy.py",
+        "primes_below.py",
+        "primes_count.py",
+        "rules2usb.py",
+        "selfcheck_mcp.py",
+        "serve3ds.py",
+        "toolsfix.py",
+        "vm_mcp.py",
+        "win_code_mcp.py",
+        "win_exec_mcp.py",
+        "win_mcp.py",
+        "wincheck.py",
+        "workfind_mcp.py",
+        "wtpanel.py",
+        "ytfix.py",
+        "agentcheck.py",
+        "airflow_actions_mcp.py",
+        "airflow_api.py",
+        "airflow_snap.py",
+        "airflowview.py",
+        "audit.py",
+        "blender_tool.py",
+        "bot_server.py",
+        "botjoy_ui.py",
+        "brandart.py",
+        "calc_hub.py",
+        "chains.py",
+        "code_warp.py",
+        "collect.py",
+        "common.py",
+        "crowdin_upload.py",
+        "dag_mcp.py",
+        "dag_watcher.py",
+        "dagcheck.py",
+        "dagmap.py",
+        "dagrun.py",
+        "dagsflow.py",
+        "dagshow_data.py",
+        "dagstore.py",
+        "desktop_status.py",
+        "discover.py",
+        "dispcheck.py",
+        "dot_mcp.py",
+        "dotfind.py",
+        "e2e.py",
+        "flow.py",
+        "freecheck.py",
+        "hosts.py",
+        "hosts_watch.py",
+        "jobs.py",
+        "joybridge.py",
+        "link.py",
+        "local_capture.py",
+        "localhtml_report.py",
+        "lookup_fix.py",
+        "manifest.py",
+        "maxtool.py",
+        "memory_mcp.py",
+        "model_supplement.py",
+        "ms_budget_calc.py",
+        "netscan.py",
+        "notify_img.py",
+        "notify_mcp.py",
+        "notify_wrapper.py",
+        "oc_config.py",
+        "origins.py",
+        "page_job.py",
+        "pin_work.py",
+        "profsw.py",
+        "radar.py",
+        "radar_note.py",
+        "sara_pages.py",
+        "self_fix.py",
+        "selftest.py",
+        "skills_plugins_mcp.py",
+        "tchat.py",
+        "terminal.py",
+        "thiscode-guard.py",
+        "thiscode-keepalive.py",
+        "topoview.py",
+        "verify.py",
+        "versions.py",
+        "watch_feed.py",
+        "watch_fetch.py",
+        "web.py",
+        "whatisthis_web.py",
+        "win_memory.py",
+        "winfiles.py",
+        "wt.py"
+      ],
+      "why_not_runtime": "a mention of smbclient in a source file is not a successful read. This family says which programs depend on the other machine being reachable; whether it was reachable when they last ran is a different measurement, and verify.py's dags family is the one that records that.",
+      "failed": 0,
+      "passed": 1,
+      "unverified": 0,
+      "warnings": 1,
+      "errors_failed": 0,
+      "warnings_failed": 0,
+      "state": "pass",
+      "seconds": 0.0
+    },
+    {
+      "name": "declared",
+      "what": "edges and open questions that a person wrote down",
+      "ok": true,
+      "checks": [
+        {
+          "name": "no declared edge contradicts a discovered one",
+          "ok": true,
+          "detail": "none: every declared edge is either new or agrees",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "every declared edge names a node this run found",
+          "ok": true,
+          "detail": "1 of 1 resolve",
+          "severity": "error",
+          "kind": "defect"
+        },
+        {
+          "name": "a declared edge says why",
+          "ok": true,
+          "detail": "every edge carries a reason",
+          "severity": "warn",
+          "kind": "defect"
+        },
+        {
+          "name": "questions waiting on a person are recorded",
+          "ok": true,
+          "detail": "7 question(s), 6 answered, 1 still open",
+          "severity": "info",
+          "kind": "defect"
+        }
+      ],
+      "read_at": "2026-10-22T04:58:22.293904+07:00",
+      "edges": 1,
+      "edges_found": [
+        {
+          "src": "collect.py",
+          "dst": "whatisthis/airflow_snapshot.json",
+          "kind": "reads-from",
+          "evidence": "This one is inferred from the page rather than from collect.py, and it is on this list because it is wrong in a way worth recording. index.html and airflow.html both fetch airflow_snapshot.json, but collect.py does not write it; nothing on this box writes it. The file arrives from somewhere else and no tool here produces it.",
+          "certainty": "human",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        }
+      ],
+      "pending": [
+        {
+          "question": "Which edges are allowed to be inferred?",
+          "decided": "Inferred edges stay visible and stay counted separately, and nothing treats them as load-bearing. Today that is 1 of 69 edges. The rule is that a family whose edges are mostly inferred says so in its own check, rather than the graph quietly mixing the two.",
+          "closes_when": "a second inferred edge appears, and the check has fired at least once.",
+          "status": "answered"
+        },
+        {
+          "question": "Should a DAG-to-DAG edge exist at all?",
+          "decided": "No, not from a shared helper. Measured across the 29 DAG files: infinity_helper_runner.py, the quality gate, the summary writers and the rest all call infinity_helpers and infinity_summary, and none of them calls another DAG. A shared helper is a dependency on a module, not an ordering between two schedules, and drawing a line between two DAGs because they share a helper would be inventing an order nobody wrote down.",
+          "closes_when": "an ordering shows up somewhere real - a DAG that waits on another, a schedule that implies one, or a person writing it under edges above.",
+          "status": "answered"
+        },
+        {
+          "question": "Is airflow_snapshot.json one file or two?",
+          "decided": "Two copies of one file, and the served one is whatisthis/airflow_snapshot.json. serve.py publishes that path explicitly in its EXTRA map; the copy at ~/airflow_snapshot.json is served by nothing. Same 25274 bytes, same minute. Neither was deleted: the stray copy is outside what these tools own and removing a file nobody asked about is not this system's call.",
+          "closes_when": "someone confirms the stray copy can go, or it gets edited and the two start to differ - which is the moment the fork becomes a real bug rather than untidiness.",
+          "status": "answered"
+        },
+        {
+          "question": "Is the program's own database going to move off this box?",
+          "decided": "Not decided, and it cannot be from here. The shared store both machines can reach is Postgres inside WSL2 on the Windows host: port 5432 answered on neither address when measured, and the portal that would carry win_wsl refuses connections. So program-dags.db is a local SQLite file for now, with sql printing the identical schema and load script for the day it is reachable.",
+          "closes_when": "the portal answers again and 5432 opens.",
+          "status": "answered"
+        },
+        {
+          "question": "Where does airflow_snapshot.json come from?",
+          "status": "answered",
+          "decided": "It had no producer at all, and that is now measured rather than suspected. The orphan said source=.../infinity_memory/airflow_health/summaries and run_count=794; that directory holds 818 per-run .json files written continuously by the DAGs, and the distinctive keys (run_count, durations_available, recent_failures) matched nothing in the 245 .py files on the Windows project and nothing on this box but a reader. So it had been aggregated once by something that no longer exists, and never refreshed: at 06:21 it was 794 of 818 runs, and FAIL read 37 against a real 55. airflow_snap.py is that producer now, it runs first in the plan, and the two orphan copies are retired to whatisthis/orphaned-20261008/ rather than deleted.",
+          "closes_when": "n/a - answered."
+        },
+        {
+          "question": "Can this box answer at all? thiscode says 0 models.",
+          "status": "answered",
+          "decided": "It can, and the two answers were both true at once. Measured 2026-10-08: thiscode's only Thiscode source is an HTTP gateway on 127.0.0.1:4096 and that port is refused. Thiscode itself is a binary at /home/ubuntu/.opencode/bin/Thiscode (v1.18.35, 185 MB) running as a process - pid 5009 - and it is what is answering. A gateway on 4096 and the binary that does the work are not the same thing, so 'Thiscode=absent' is a true statement about a port and a misleading summary of the machine. wt.py models now measures both and says which was which; discovery itself is left alone because it is another program's contract and mcp.cjs was running when this was written.",
+          "closes_when": "n/a - answered."
+        },
+        {
+          "question": "Should thiscode treat the Thiscode binary as a source?",
+          "status": "open",
+          "decided": "",
+          "closes_when": "someone who owns thiscode/config.json decides whether a process and a binary count as a model source, or whether discovery should stay strictly HTTP."
+        }
+      ],
+      "known_nodes": 148,
+      "conflicts": [],
+      "why_not_runtime": "an edge written by a person is a claim about intent, not an observation. This family cannot tell whether the ordering it records is the one anything actually follows, so a human edge and a discovered edge are kept distinguishable in the graph rather than merged.",
+      "failed": 0,
+      "passed": 4,
+      "unverified": 0,
+      "warnings": 2,
+      "errors_failed": 0,
+      "warnings_failed": 0,
+      "state": "pass",
+      "seconds": 0.0
+    },
+    {
+      "name": "mcp",
+      "what": "each MCP server in opencode.json and the file it runs",
+      "ok": true,
+      "checks": [
+        {
+          "name": "every MCP command target exists on disk",
+          "ok": true,
+          "detail": "16 target(s) present",
+          "severity": "error",
+          "kind": "defect"
+        }
+      ],
+      "read_at": "2026-10-22T04:58:22.294464+07:00",
+      "edges": 16,
+      "edges_found": [
+        {
+          "src": "opencode.json:airflow-api",
+          "dst": "--mcp",
+          "kind": "runs",
+          "evidence": "mcp.airflow-api.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:box-state",
+          "dst": "/home/mint/ops_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.box-state.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:dag",
+          "dst": "/home/mint/whatisthis/dag_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.dag.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:dot-files",
+          "dst": "/home/mint/whatisthis/dot_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.dot-files.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:memory",
+          "dst": "/home/mint/whatisthis/memory_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.memory.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:notify",
+          "dst": "/home/mint/whatisthis/notify_wrapper.py",
+          "kind": "runs",
+          "evidence": "mcp.notify.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:peek",
+          "dst": "/home/mint/peek_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.peek.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:selfcheck",
+          "dst": "/home/mint/selfcheck_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.selfcheck.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:skills-plugins",
+          "dst": "/home/mint/whatisthis/skills_plugins_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.skills-plugins.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:thiscode",
+          "dst": "/home/mint/thiscode-portable/thiscode/mcp.cjs",
+          "kind": "runs",
+          "evidence": "mcp.thiscode.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:thisgood",
+          "dst": "/home/mint/.local/share/thisgood/mcp_thisgood.py",
+          "kind": "runs",
+          "evidence": "mcp.thisgood.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:vm-files",
+          "dst": "/home/mint/vm_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.vm-files.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:win-code",
+          "dst": "/home/mint/win_code_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.win-code.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:win-exec",
+          "dst": "/home/mint/win_exec_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.win-exec.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:win-files",
+          "dst": "/home/mint/win_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.win-files.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        },
+        {
+          "src": "opencode.json:work-find",
+          "dst": "/home/mint/workfind_mcp.py",
+          "kind": "runs",
+          "evidence": "mcp.work-find.command ends with it",
+          "certainty": "declared",
+          "machine": "ubuntu",
+          "dst_machine": "ubuntu"
+        }
+      ],
+      "servers": 16,
+      "why_not_runtime": "a configured command is not a running server. Whether the process starts, stays up, or answers is decided by Thiscode, and the box-state endpoint measures that; this family only reads the configuration.",
+      "failed": 0,
+      "passed": 1,
+      "unverified": 0,
+      "warnings": 0,
+      "errors_failed": 0,
+      "warnings_failed": 0,
+      "state": "pass",
+      "seconds": 0.0
+    }
+  ],
+  "provisional": true,
+  "what_this_is_not": "a provisional map of declared edges between programs. It is not an execution trace and it does not claim to be complete; the open questions below are what stands between this and a finished system.",
+  "edges": 216,
+  "edge_rows": [
+    {
+      "src": "collect.py",
+      "dst": "snap/machine.json",
+      "kind": "writes",
+      "evidence": "collect.py names it in its jobs table",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "collect.py",
+      "dst": "snap/tools.json",
+      "kind": "writes",
+      "evidence": "collect.py names it in its jobs table",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "collect.py",
+      "dst": "snap/reach.json",
+      "kind": "writes",
+      "evidence": "collect.py names it in its jobs table",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "collect.py",
+      "dst": "snap/windows.json",
+      "kind": "writes",
+      "evidence": "collect.py names it in its jobs table",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "collect.py",
+      "dst": "snap/knowledge.json",
+      "kind": "writes",
+      "evidence": "collect.py names it in its jobs table",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "collect.py",
+      "dst": "snap/fix-index.json",
+      "kind": "writes",
+      "evidence": "collect.py names it in its jobs table",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "verify.py",
+      "dst": "snap/verify.json",
+      "kind": "writes",
+      "evidence": "the literal path appears in verify.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "verify.py",
+      "dst": "snap/verify-preview.html",
+      "kind": "writes",
+      "evidence": "the literal path appears in verify.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "e2e-dashboard.html",
+      "dst": "/api/e2e-app",
+      "kind": "reads",
+      "evidence": "fetch('/api/e2e-app') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "e2e-dashboard.html",
+      "dst": "/api/e2e-latest",
+      "kind": "reads",
+      "evidence": "fetch('/api/e2e-latest') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "profile.html",
+      "dst": "/engine.json",
+      "kind": "reads",
+      "evidence": "fetch('/engine.json') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "forge.html",
+      "dst": "/forge/gate",
+      "kind": "reads",
+      "evidence": "fetch('/forge/gate') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "forge.html",
+      "dst": "/forge/pages",
+      "kind": "reads",
+      "evidence": "fetch('/forge/pages') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "profile.html",
+      "dst": "/forge/pages",
+      "kind": "reads",
+      "evidence": "fetch('/forge/pages') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "profile.html",
+      "dst": "/localhost.json",
+      "kind": "reads",
+      "evidence": "fetch('/localhost.json') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "araikhonmung.html",
+      "dst": "/maxtool/run",
+      "kind": "reads",
+      "evidence": "fetch('/maxtool/run') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "profile.html",
+      "dst": "/ops.json",
+      "kind": "reads",
+      "evidence": "fetch('/ops.json') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "profile.html",
+      "dst": "/profile.json",
+      "kind": "reads",
+      "evidence": "fetch('/profile.json') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "radar.html",
+      "dst": "/radar.json",
+      "kind": "reads",
+      "evidence": "fetch('/radar.json') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "profile.html",
+      "dst": "/ubuntu.json",
+      "kind": "reads",
+      "evidence": "fetch('/ubuntu.json') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "profile.html",
+      "dst": "/whoami.json",
+      "kind": "reads",
+      "evidence": "fetch('/whoami.json') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "dagshow.html",
+      "dst": "dagshow.js",
+      "kind": "reads",
+      "evidence": "fetch('dagshow.js') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "dagshow.html",
+      "dst": "dagshow_markup.html",
+      "kind": "reads",
+      "evidence": "fetch('dagshow_markup.html') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "index.html",
+      "dst": "snap/",
+      "kind": "reads",
+      "evidence": "fetch('snap/') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "index.html",
+      "dst": "snap/airflow_snapshot.json",
+      "kind": "reads",
+      "evidence": "fetch('snap/airflow_snapshot.json') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "dagshow.html",
+      "dst": "snap/dagshow_data.json",
+      "kind": "reads",
+      "evidence": "fetch('snap/dagshow_data.json') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "index.html",
+      "dst": "snap/verify.json",
+      "kind": "reads",
+      "evidence": "fetch('snap/verify.json') in the page",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "local"
+    },
+    {
+      "src": "airflow_local.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in airflow_local.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "dagcmd.py",
+      "dst": "winfiles.py",
+      "kind": "imports",
+      "evidence": "`import winfiles` in dagcmd.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "dagsync.py",
+      "dst": "winfiles.py",
+      "kind": "imports",
+      "evidence": "`import winfiles` in dagsync.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "localsync.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in localsync.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "localsync.py",
+      "dst": "winfiles.py",
+      "kind": "imports",
+      "evidence": "`import winfiles` in localsync.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "max_fetch.py",
+      "dst": "wincheck.py",
+      "kind": "imports",
+      "evidence": "`import wincheck` in max_fetch.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "netinfo.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in netinfo.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "peek.py",
+      "dst": "wincheck.py",
+      "kind": "imports",
+      "evidence": "`import wincheck` in peek.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "peek_mcp.py",
+      "dst": "peek.py",
+      "kind": "imports",
+      "evidence": "`import peek` in peek_mcp.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "portal_proxy.py",
+      "dst": "carfix.py",
+      "kind": "imports",
+      "evidence": "`import carfix` in portal_proxy.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "portal_proxy.py",
+      "dst": "faders.py",
+      "kind": "imports",
+      "evidence": "`import faders` in portal_proxy.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "portal_proxy.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in portal_proxy.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "portal_proxy.py",
+      "dst": "joyfix.py",
+      "kind": "imports",
+      "evidence": "`import joyfix` in portal_proxy.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "portal_proxy.py",
+      "dst": "toolsfix.py",
+      "kind": "imports",
+      "evidence": "`import toolsfix` in portal_proxy.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "portal_proxy.py",
+      "dst": "wtpanel.py",
+      "kind": "imports",
+      "evidence": "`import wtpanel` in portal_proxy.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "portal_proxy.py",
+      "dst": "ytfix.py",
+      "kind": "imports",
+      "evidence": "`import ytfix` in portal_proxy.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "win_code_mcp.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in win_code_mcp.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "win_exec_mcp.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in win_exec_mcp.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "win_mcp.py",
+      "dst": "wincheck.py",
+      "kind": "imports",
+      "evidence": "`import wincheck` in win_mcp.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "wincheck.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in wincheck.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "workfind_mcp.py",
+      "dst": "wincheck.py",
+      "kind": "imports",
+      "evidence": "`import wincheck` in workfind_mcp.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "airflow_api.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in airflow_api.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "airflow_snap.py",
+      "dst": "common.py",
+      "kind": "imports",
+      "evidence": "`import common` in airflow_snap.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "airflowview.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in airflowview.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "airflowview.py",
+      "dst": "sara_pages.py",
+      "kind": "imports",
+      "evidence": "`import sara_pages` in airflowview.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "botjoy_ui.py",
+      "dst": "brandart.py",
+      "kind": "imports",
+      "evidence": "`import brandart` in botjoy_ui.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "chains.py",
+      "dst": "versions.py",
+      "kind": "imports",
+      "evidence": "`import versions` in chains.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "code_warp.py",
+      "dst": "wincheck.py",
+      "kind": "imports",
+      "evidence": "`import wincheck` in code_warp.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "collect.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in collect.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "common.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in common.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "dagcheck.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in dagcheck.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "dagmap.py",
+      "dst": "airflowview.py",
+      "kind": "imports",
+      "evidence": "`import airflowview` in dagmap.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "dagmap.py",
+      "dst": "winfiles.py",
+      "kind": "imports",
+      "evidence": "`import winfiles` in dagmap.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "dagsflow.py",
+      "dst": "airflow_api.py",
+      "kind": "imports",
+      "evidence": "`import airflow_api` in dagsflow.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "dagsflow.py",
+      "dst": "dagmap.py",
+      "kind": "imports",
+      "evidence": "`import dagmap` in dagsflow.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "desktop_status.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in desktop_status.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "hosts_watch.py",
+      "dst": "desktop_status.py",
+      "kind": "imports",
+      "evidence": "`import desktop_status` in hosts_watch.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "hosts_watch.py",
+      "dst": "discover.py",
+      "kind": "imports",
+      "evidence": "`import discover` in hosts_watch.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "hosts_watch.py",
+      "dst": "notify_img.py",
+      "kind": "imports",
+      "evidence": "`import notify_img` in hosts_watch.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "jobs.py",
+      "dst": "blender_tool.py",
+      "kind": "imports",
+      "evidence": "`import blender_tool` in jobs.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "jobs.py",
+      "dst": "maxtool.py",
+      "kind": "imports",
+      "evidence": "`import maxtool` in jobs.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "jobs.py",
+      "dst": "terminal.py",
+      "kind": "imports",
+      "evidence": "`import terminal` in jobs.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "jobs.py",
+      "dst": "win_code_mcp.py",
+      "kind": "imports",
+      "evidence": "`import win_code_mcp` in jobs.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "jobs.py",
+      "dst": "win_exec_mcp.py",
+      "kind": "imports",
+      "evidence": "`import win_exec_mcp` in jobs.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "joybridge.py",
+      "dst": "airflowview.py",
+      "kind": "imports",
+      "evidence": "`import airflowview` in joybridge.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "joybridge.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in joybridge.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "link.py",
+      "dst": "common.py",
+      "kind": "imports",
+      "evidence": "`import common` in link.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "maxtool.py",
+      "dst": "win_exec_mcp.py",
+      "kind": "imports",
+      "evidence": "`import win_exec_mcp` in maxtool.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "notify_img.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in notify_img.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "notify_wrapper.py",
+      "dst": "notify_mcp.py",
+      "kind": "imports",
+      "evidence": "`import notify_mcp` in notify_wrapper.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "origins.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in origins.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "pin_work.py",
+      "dst": "notify_img.py",
+      "kind": "imports",
+      "evidence": "`import notify_img` in pin_work.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "radar.py",
+      "dst": "airflow_api.py",
+      "kind": "imports",
+      "evidence": "`import airflow_api` in radar.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "radar.py",
+      "dst": "wincheck.py",
+      "kind": "imports",
+      "evidence": "`import wincheck` in radar.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "radar_note.py",
+      "dst": "desktop_status.py",
+      "kind": "imports",
+      "evidence": "`import desktop_status` in radar_note.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "radar_note.py",
+      "dst": "notify_img.py",
+      "kind": "imports",
+      "evidence": "`import notify_img` in radar_note.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "sara_pages.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in sara_pages.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "self_fix.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in self_fix.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "self_fix.py",
+      "dst": "notify_img.py",
+      "kind": "imports",
+      "evidence": "`import notify_img` in self_fix.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "selftest.py",
+      "dst": "chains.py",
+      "kind": "imports",
+      "evidence": "`import chains` in selftest.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "selftest.py",
+      "dst": "discover.py",
+      "kind": "imports",
+      "evidence": "`import discover` in selftest.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "selftest.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in selftest.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "selftest.py",
+      "dst": "sara_pages.py",
+      "kind": "imports",
+      "evidence": "`import sara_pages` in selftest.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "selftest.py",
+      "dst": "versions.py",
+      "kind": "imports",
+      "evidence": "`import versions` in selftest.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "selftest.py",
+      "dst": "web.py",
+      "kind": "imports",
+      "evidence": "`import web` in selftest.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "topoview.py",
+      "dst": "airflowview.py",
+      "kind": "imports",
+      "evidence": "`import airflowview` in topoview.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "topoview.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in topoview.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "topoview.py",
+      "dst": "winfiles.py",
+      "kind": "imports",
+      "evidence": "`import winfiles` in topoview.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "verify.py",
+      "dst": "common.py",
+      "kind": "imports",
+      "evidence": "`import common` in verify.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "verify.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in verify.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "watch_fetch.py",
+      "dst": "wincheck.py",
+      "kind": "imports",
+      "evidence": "`import wincheck` in watch_fetch.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "airflowview.py",
+      "kind": "imports",
+      "evidence": "`import airflowview` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "blender_tool.py",
+      "kind": "imports",
+      "evidence": "`import blender_tool` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "dagmap.py",
+      "kind": "imports",
+      "evidence": "`import dagmap` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "dagsflow.py",
+      "kind": "imports",
+      "evidence": "`import dagsflow` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "faders.py",
+      "kind": "imports",
+      "evidence": "`import faders` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "jobs.py",
+      "kind": "imports",
+      "evidence": "`import jobs` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "joybridge.py",
+      "kind": "imports",
+      "evidence": "`import joybridge` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "joyfix.py",
+      "kind": "imports",
+      "evidence": "`import joyfix` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "maxtool.py",
+      "kind": "imports",
+      "evidence": "`import maxtool` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "oc_config.py",
+      "kind": "imports",
+      "evidence": "`import oc_config` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "peek.py",
+      "kind": "imports",
+      "evidence": "`import peek` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "radar.py",
+      "kind": "imports",
+      "evidence": "`import radar` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "sara_pages.py",
+      "kind": "imports",
+      "evidence": "`import sara_pages` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "terminal.py",
+      "kind": "imports",
+      "evidence": "`import terminal` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "topoview.py",
+      "kind": "imports",
+      "evidence": "`import topoview` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "winfiles.py",
+      "kind": "imports",
+      "evidence": "`import winfiles` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "ytfix.py",
+      "kind": "imports",
+      "evidence": "`import ytfix` in whatisthis_web.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "win_memory.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in win_memory.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "winfiles.py",
+      "dst": "airflowview.py",
+      "kind": "imports",
+      "evidence": "`import airflowview` in winfiles.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "winfiles.py",
+      "dst": "hosts.py",
+      "kind": "imports",
+      "evidence": "`import hosts` in winfiles.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "wt.py",
+      "dst": "common.py",
+      "kind": "imports",
+      "evidence": "`import common` in wt.py",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "imports"
+    },
+    {
+      "src": "auto_fix_dag.py",
+      "dst": "infinity_helpers.py",
+      "kind": "imports",
+      "evidence": "`infinity_helpers` imported by auto_fix_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "auto_fix_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by auto_fix_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "dag_health_scanner_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by dag_health_scanner_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "dl3ds_watch_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by dl3ds_watch_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "factory_pipeline_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by factory_pipeline_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "health_check_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by health_check_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_chat_bridge_dag.py",
+      "dst": "run_our_chat.ps1",
+      "kind": "calls",
+      "evidence": "\"run_our_chat.ps1\" named in infinity_chat_bridge_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_code_quality_gate_dag.py",
+      "dst": "airflow_migration_scanner.py",
+      "kind": "calls",
+      "evidence": "\"airflow_migration_scanner.py\" named in infinity_code_quality_gate_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_code_quality_gate_dag.py",
+      "dst": "file_guard.py",
+      "kind": "calls",
+      "evidence": "\"file_guard.py\" named in infinity_code_quality_gate_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_dagbag_live_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by infinity_dagbag_live_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_file_inventory_dag.py",
+      "dst": "file_inventory_checker.py",
+      "kind": "calls",
+      "evidence": "\"file_inventory_checker.py\" named in infinity_file_inventory_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_gcs_deploy_dag.py",
+      "dst": "gs_pipeline.ps1",
+      "kind": "calls",
+      "evidence": "\"gs_pipeline.ps1\" named in infinity_gcs_deploy_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_helper_runner.py",
+      "dst": "infinity_helpers.py",
+      "kind": "imports",
+      "evidence": "`infinity_helpers` imported by infinity_helper_runner.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_helper_runner.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by infinity_helper_runner.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_helpers.py",
+      "dst": "auto_evolve.ps1",
+      "kind": "calls",
+      "evidence": "\"auto_evolve.ps1\" named in infinity_helpers.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_pg_backup_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by infinity_pg_backup_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_ps_opencode_schedule_dag.py",
+      "dst": "ps_probe.ps1",
+      "kind": "calls",
+      "evidence": "\"ps_probe.ps1\" named in infinity_ps_opencode_schedule_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_sync_dag.py",
+      "dst": "auto_evolve.ps1",
+      "kind": "calls",
+      "evidence": "\"auto_evolve.ps1\" named in infinity_sync_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_sync_dag.py",
+      "dst": "post_restart_sync.ps1",
+      "kind": "calls",
+      "evidence": "\"post_restart_sync.ps1\" named in infinity_sync_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_system_health_dag.py",
+      "dst": "nexus_core",
+      "kind": "imports",
+      "evidence": "`nexus_core` imported by infinity_system_health_dag.py",
+      "certainty": "inferred",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_system_health_dag.py",
+      "dst": "mep_logic_engine.py",
+      "kind": "imports",
+      "evidence": "`mep_logic_engine` imported by infinity_system_health_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_system_health_dag.py",
+      "dst": "nexus_core.py",
+      "kind": "calls",
+      "evidence": "\"nexus_core.py\" named in infinity_system_health_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_system_health_dag.py",
+      "dst": "sentry_monitor.py",
+      "kind": "calls",
+      "evidence": "\"sentry_monitor.py\" named in infinity_system_health_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "infinity_wsl_health_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by infinity_wsl_health_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "local_change_watch_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by local_change_watch_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "local_change_watch_dag.py",
+      "dst": "localsync_client.py",
+      "kind": "imports",
+      "evidence": "`localsync_client` imported by local_change_watch_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "local_sync_all_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by local_sync_all_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "local_sync_all_dag.py",
+      "dst": "localsync_client.py",
+      "kind": "imports",
+      "evidence": "`localsync_client` imported by local_sync_all_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "master_orchestrator_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by master_orchestrator_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "mep_maintenance_dag.py",
+      "dst": "mep_logic_engine.py",
+      "kind": "imports",
+      "evidence": "`mep_logic_engine` imported by mep_maintenance_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "migration_automation_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by migration_automation_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "migration_automation_dag.py",
+      "dst": "airflow_migration_scanner.py",
+      "kind": "calls",
+      "evidence": "\"airflow_migration_scanner.py\" named in migration_automation_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "unified_knowledge_bridge_dag.py",
+      "dst": "infinity_cache.py",
+      "kind": "imports",
+      "evidence": "`infinity_cache` imported by unified_knowledge_bridge_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "whatisthis_maintenance_dag.py",
+      "dst": "infinity_helpers.py",
+      "kind": "imports",
+      "evidence": "`infinity_helpers` imported by whatisthis_maintenance_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "whatisthis_maintenance_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by whatisthis_maintenance_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "windows_ubuntu_bridge_dag.py",
+      "dst": "infinity_summary.py",
+      "kind": "imports",
+      "evidence": "`infinity_summary` imported by windows_ubuntu_bridge_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "windows_ubuntu_bridge_dag.py",
+      "dst": "localsync_client.py",
+      "kind": "imports",
+      "evidence": "`localsync_client` imported by windows_ubuntu_bridge_dag.py",
+      "certainty": "declared",
+      "machine": "windows",
+      "dst_machine": "windows",
+      "family": "dags"
+    },
+    {
+      "src": "agentcheck.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "agentcheck.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "dagsync.py",
+      "dst": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "evidence": "dagsync.py mentions airflow_migration_project",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "max_fetch.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "max_fetch.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "ops_mcp.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "ops_mcp.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "patch_mint_20261021.py",
+      "dst": "windows host reachable (SMB over this-pc)",
+      "kind": "reads-over-smb",
+      "evidence": "patch_mint_20261021.py mentions this-pc",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "peek.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "peek.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "peek_mcp.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "peek_mcp.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "portal_proxy.py",
+      "dst": "windows host reachable (SMB over this-pc)",
+      "kind": "reads-over-smb",
+      "evidence": "portal_proxy.py mentions this-pc",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "selfcheck_mcp.py",
+      "dst": "windows host reachable (SMB over wincheck)",
+      "kind": "reads-over-smb",
+      "evidence": "selfcheck_mcp.py mentions wincheck",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "vm_mcp.py",
+      "dst": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "evidence": "vm_mcp.py mentions airflow_migration_project",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "win_code_mcp.py",
+      "dst": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "evidence": "win_code_mcp.py mentions airflow_migration_project",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "win_exec_mcp.py",
+      "dst": "windows host reachable (SMB over STATUS_ACCESS_DENIED)",
+      "kind": "reads-over-smb",
+      "evidence": "win_exec_mcp.py mentions STATUS_ACCESS_DENIED",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "win_mcp.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "win_mcp.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "wincheck.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "wincheck.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "workfind_mcp.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "workfind_mcp.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "agentcheck.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "agentcheck.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "airflow_snap.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "airflow_snap.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "airflowview.py",
+      "dst": "windows host reachable (SMB over this-pc)",
+      "kind": "reads-over-smb",
+      "evidence": "airflowview.py mentions this-pc",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "audit.py",
+      "dst": "windows host reachable (SMB over this-pc)",
+      "kind": "reads-over-smb",
+      "evidence": "audit.py mentions this-pc",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "bot_server.py",
+      "dst": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "evidence": "bot_server.py mentions airflow_migration_project",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "code_warp.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "code_warp.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "collect.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "collect.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "common.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "common.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "dagcheck.py",
+      "dst": "windows host reachable (SMB over this-pc)",
+      "kind": "reads-over-smb",
+      "evidence": "dagcheck.py mentions this-pc",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "dagstore.py",
+      "dst": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "evidence": "dagstore.py mentions airflow_migration_project",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "discover.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "discover.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "e2e.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "e2e.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "hosts_watch.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "hosts_watch.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "link.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "link.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "maxtool.py",
+      "dst": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "evidence": "maxtool.py mentions airflow_migration_project",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "notify_img.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "notify_img.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "notify_mcp.py",
+      "dst": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "evidence": "notify_mcp.py mentions airflow_migration_project",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "origins.py",
+      "dst": "windows host reachable (SMB over this-pc)",
+      "kind": "reads-over-smb",
+      "evidence": "origins.py mentions this-pc",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "pin_work.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "pin_work.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "radar.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "radar.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "self_fix.py",
+      "dst": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "evidence": "self_fix.py mentions airflow_migration_project",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "selftest.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "selftest.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "verify.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "verify.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "versions.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "versions.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "watch_fetch.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "watch_fetch.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "whatisthis_web.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "whatisthis_web.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "win_memory.py",
+      "dst": "windows host reachable (SMB over smbclient)",
+      "kind": "reads-over-smb",
+      "evidence": "win_memory.py mentions smbclient",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "winfiles.py",
+      "dst": "windows host reachable (SMB over airflow_migration_project)",
+      "kind": "reads-over-smb",
+      "evidence": "winfiles.py mentions airflow_migration_project",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "windows",
+      "family": "bridge"
+    },
+    {
+      "src": "collect.py",
+      "dst": "whatisthis/airflow_snapshot.json",
+      "kind": "reads-from",
+      "evidence": "This one is inferred from the page rather than from collect.py, and it is on this list because it is wrong in a way worth recording. index.html and airflow.html both fetch airflow_snapshot.json, but collect.py does not write it; nothing on this box writes it. The file arrives from somewhere else and no tool here produces it.",
+      "certainty": "human",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "declared"
+    },
+    {
+      "src": "opencode.json:airflow-api",
+      "dst": "--mcp",
+      "kind": "runs",
+      "evidence": "mcp.airflow-api.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:box-state",
+      "dst": "/home/mint/ops_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.box-state.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:dag",
+      "dst": "/home/mint/whatisthis/dag_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.dag.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:dot-files",
+      "dst": "/home/mint/whatisthis/dot_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.dot-files.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:memory",
+      "dst": "/home/mint/whatisthis/memory_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.memory.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:notify",
+      "dst": "/home/mint/whatisthis/notify_wrapper.py",
+      "kind": "runs",
+      "evidence": "mcp.notify.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:peek",
+      "dst": "/home/mint/peek_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.peek.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:selfcheck",
+      "dst": "/home/mint/selfcheck_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.selfcheck.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:skills-plugins",
+      "dst": "/home/mint/whatisthis/skills_plugins_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.skills-plugins.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:thiscode",
+      "dst": "/home/mint/thiscode-portable/thiscode/mcp.cjs",
+      "kind": "runs",
+      "evidence": "mcp.thiscode.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:thisgood",
+      "dst": "/home/mint/.local/share/thisgood/mcp_thisgood.py",
+      "kind": "runs",
+      "evidence": "mcp.thisgood.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:vm-files",
+      "dst": "/home/mint/vm_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.vm-files.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:win-code",
+      "dst": "/home/mint/win_code_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.win-code.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:win-exec",
+      "dst": "/home/mint/win_exec_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.win-exec.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:win-files",
+      "dst": "/home/mint/win_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.win-files.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    },
+    {
+      "src": "opencode.json:work-find",
+      "dst": "/home/mint/workfind_mcp.py",
+      "kind": "runs",
+      "evidence": "mcp.work-find.command ends with it",
+      "certainty": "declared",
+      "machine": "ubuntu",
+      "dst_machine": "ubuntu",
+      "family": "mcp"
+    }
+  ],
+  "errors": 0,
+  "warnings": 1,
+  "ok": true,
+  "state": "partial"
+}

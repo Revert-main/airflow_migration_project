@@ -143,4 +143,4 @@ if (boot) {
 
 module.exports = { verify, SECTOR };
 
-// time: real 2026-10-07T10:36:26.114Z  |  warped 2026-10-07T10:36:26.499Z (+00:00:00.297)  |  5.0x  |  saved 0.297s  |  real 00:00:00.149  |  modelled 00:00:00.446  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.211Z  |  warped 2026-10-23T16:21:46.023Z (+00:00:00.617)  |  5.0x  |  saved 0.617s  |  real 00:00:00.308  |  modelled 00:00:00.925  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

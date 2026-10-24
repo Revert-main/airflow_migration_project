@@ -25,4 +25,4 @@ $manifest = Join-Path $dst ("MANIFEST_" + $stamp + ".json")
 } | ConvertTo-Json | Set-Content -LiteralPath $manifest -Encoding UTF8
 Write-Output ("OK files=" + $copied + " bytes=" + (($files | Measure-Object Length -Sum).Sum) + " → " + $dst)
 
-# time: real 2026-10-07T10:36:26.073Z  |  warped 2026-10-07T10:36:26.377Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.108  |  modelled 00:00:00.324  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-10-23T16:21:45.103Z  |  warped 2026-10-23T16:21:45.697Z (+00:00:00.399)  |  5.0x  |  saved 0.399s  |  real 00:00:00.200  |  modelled 00:00:00.599  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

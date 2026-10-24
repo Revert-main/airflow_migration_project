@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Airflow DAG Showcase — ข้อมูลจริง</title>
+<link rel="stylesheet" href="dagshow.css">
+<!-- The portal's fonts, mirrored locally: Kanit carries the Thai in this page,
+     and thai-text.js marks the elements that need the tracking reset. -->
+<link rel="stylesheet" href="/fonts/thai.css">
+<script src="/fonts/thai-text.js" defer></script>
+<style>
+  :root{--sara-bg:#0b0e14}
+  html,body{height:100%;margin:0;background:var(--sara-bg);color:#eaf4ff}
+  body{font-family:'JetBrains Mono','Segoe UI','Kanit','Leelawadee UI',Tahoma,Consolas,monospace}
+  .wtBar{display:flex;gap:10px;align-items:center;padding:8px 12px;flex-wrap:wrap;
+         border-bottom:1px solid #1e2a3a;font-size:9px;letter-spacing:.1em}
+  .wtBar b{color:#eaf4ff;font-size:11px;letter-spacing:0}
+  .wtBar a{color:#4d7fd0;text-decoration:none}
+  .wtBar .sp{flex:1}
+  .wtNote{margin:10px 12px;padding:8px 11px;border-left:2px solid #3ff5a7;
+          background:#0f1620;font-size:9px;line-height:1.7;color:#9fb3c8}
+  .wtNote b{color:#3ff5a7}
+  .wtNote .bad{color:#ff6b6b}
+  main{padding:4px 12px 30px}
+</style>
+</head>
+<body>
+<div class="wtBar">
+  <b>Airflow DAG Showcase — ข้อมูลจริง</b>
+  <span class="sp"></span>
+  <span id="wtSrc">กำลังอ่าน…</span>
+  <a href="/">หน้าแรก</a>
+  <a href="/airflow">airflow</a>
+  <a href="/diagrams">diagrams</a>
+</div>
+
+<p class="wtNote">
+  หน้านี้ใช้โครงและ CSS ชุดเดียวกับหน้า home ของ <code>:80</code> แต่ข้อมูลมาจาก
+  <b>Airflow API ตัวจริง</b> — รูปร่าง DAG คือ <code>downstream_task_ids</code> ที่ Airflow
+  รายงาน เวลาคือ <code>duration</code> ของ run ล่าสุด
+  ส่วนของ <code>:80</code> ใช้ <code>DS_SHAPES</code> ที่เขียนไว้ใน HTML และเวลามาจาก
+  <code>dsDur()</code> ซึ่งแฮชชื่อ task เป็นตัวเลข
+</p>
+
+<main id="mount"></main>
+
+<script>
+(async function(){
+  const mount = document.getElementById('mount');
+  const srcEl = document.getElementById('wtSrc');
+  let data;
+  try {
+    const r = await fetch('snap/dagshow_data.json', {cache:'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    data = await r.json();
+  } catch (e) {
+    srcEl.innerHTML = '<span class="bad">อ่านข้อมูลไม่ได้: ' + e.message + '</span>';
+    mount.innerHTML = '<p class="wtNote">ยังไม่มี snap/dagshow_data.json — '
+      + 'รัน <code>python3 dagshow_data.py</code> ก่อน</p>';
+    return;
+  }
+  const dags = data.dags || [];
+  srcEl.textContent = data.source + ' · ' + dags.length + ' dags';
+
+  // The markup and the renderer are the ones :80 uses, so this page and the
+  // home page are one design rather than two.
+  const m = await fetch('dagshow_markup.html', {cache:'no-store'});
+  if (!m.ok) { mount.innerHTML = '<p class="wtNote">ไม่พบ markup</p>'; return; }
+  mount.innerHTML = await m.text();
+
+  // Order matters. dagshow.js reads its tab list and its DOM ids the moment it
+  // runs (querySelectorAll('.dsTab'), getElementById('dsG')), so the markup and
+  // the tabs have to be in place before it is injected. A plain <script src> in
+  // the head ran before either existed and silently bound nothing.
+  const tabs = mount.querySelector('.dsTabs');
+  const hint = document.getElementById('dsHint');
+  if (tabs && !tabs.querySelector('.dsTab')) {
+    dags.forEach(function(d, i){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dsTab' + (i === 0 ? ' on' : '');
+      b.dataset.dag = String(i);
+      b.textContent = (d.run_state === 'failed' ? '✖ ' : '◆ ') + d.label;
+      tabs.insertBefore(b, hint);
+    });
+  }
+
+  // RM and FINE are media-query flags the renderer closes over. They are
+  // declared on :80 by an IIFE above this block, so reusing the file alone left
+  // both undefined and the reduced-motion and pointer checks would throw on the
+  // first click.
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FINE = matchMedia('(pointer: fine)').matches;
+  const code = await (await fetch('dagshow.js', {cache:'no-store'})).text();
+  new Function('DS_DAGS', 'RM', 'FINE', code)(dags, RM, FINE);
+})();
+</script>
+</body>
+</html>

@@ -15,4 +15,4 @@ const { chromium } = require('playwright');
   process.exit(bad ? 1 : 0);
 })();
 
-// time: real 2026-10-07T10:36:26.158Z  |  warped 2026-10-07T10:36:26.632Z (+00:00:00.386)  |  5.0x  |  saved 0.386s  |  real 00:00:00.193  |  modelled 00:00:00.579  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:45.313Z  |  warped 2026-10-23T16:21:46.327Z (+00:00:00.819)  |  5.0x  |  saved 0.819s  |  real 00:00:00.410  |  modelled 00:00:01.229  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
