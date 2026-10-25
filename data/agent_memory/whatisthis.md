@@ -330,3 +330,83 @@
 [2026-10-24 22:30:40] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
 [2026-10-24 23:00:45] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
 [2026-10-24 23:01:00] [WARN] windows: portal :80 dead
+[2026-10-24 23:30:32] [WARN] windows: portal :80 dead
+[2026-10-24 23:30:37] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-10-25 00:00:30] [WARN] windows: portal :80 dead
+[2026-10-25 00:00:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-10-25 00:30:19] [WARN] windows: portal :80 dead
+[2026-10-25 00:30:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 01:00:17] [WARN] windows: portal :80 dead
+[2026-10-25 01:00:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 01:30:20] [WARN] windows: portal :80 dead
+[2026-10-25 01:30:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 02:00:19] [WARN] windows: portal :80 dead
+[2026-10-25 02:00:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 02:30:25] [WARN] windows: portal :80 dead
+[2026-10-25 02:30:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 03:00:24] [WARN] windows: portal :80 dead
+[2026-10-25 03:00:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 03:30:25] [WARN] windows: portal :80 dead
+[2026-10-25 03:30:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 04:00:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 04:00:18] [WARN] windows: portal :80 dead
+[2026-10-25 04:30:21] [WARN] windows: portal :80 dead
+[2026-10-25 04:30:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': '<urlopen error timed out>'}
+[2026-10-25 05:00:19] [WARN] windows: portal :80 dead
+[2026-10-25 05:00:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 05:30:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 05:30:26] [WARN] windows: portal :80 dead
+[2026-10-25 06:00:21] [WARN] windows: portal :80 dead
+[2026-10-25 06:00:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 06:30:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 06:30:25] [WARN] windows: portal :80 dead
+[2026-10-25 07:00:21] [WARN] windows: portal :80 dead
+[2026-10-25 07:00:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 07:30:26] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 07:30:27] [WARN] windows: portal :80 dead
+[2026-10-25 08:00:28] [WARN] windows: portal :80 dead
+[2026-10-25 08:00:47] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 08:30:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 08:30:24] [WARN] windows: portal :80 dead
+[2026-10-25 09:00:24] [WARN] windows: portal :80 dead
+[2026-10-25 09:00:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 09:30:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 09:30:26] [WARN] windows: portal :80 dead
+[2026-10-25 10:00:26] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 10:00:29] [WARN] windows: portal :80 dead
+[2026-10-25 10:30:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 10:30:32] [WARN] windows: portal :80 dead
+[2026-10-25 11:00:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 11:00:21] [WARN] windows: portal :80 dead
+[2026-10-25 14:10:40] [WARN] windows: portal :80 dead
+[2026-10-25 14:10:48] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-10-25 14:11:10] [WARN] windows: portal :80 dead
+[2026-10-25 14:11:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-10-25 14:30:32] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-10-25 14:30:33] [WARN] windows: portal :80 dead
+[2026-10-25 15:00:27] [WARN] windows: portal :80 dead
+[2026-10-25 15:00:45] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 15:30:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 15:30:38] [WARN] windows: portal :80 dead
+[2026-10-25 16:00:29] [WARN] windows: portal :80 dead
+[2026-10-25 16:00:45] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 16:30:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 16:30:35] [WARN] windows: portal :80 dead
+[2026-10-25 17:00:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 17:00:33] [WARN] windows: portal :80 dead
+[2026-10-25 17:30:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 17:30:35] [WARN] windows: portal :80 dead
+[2026-10-25 18:00:29] [WARN] windows: portal :80 dead
+[2026-10-25 18:00:44] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 19:12:52] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 19:12:53] [WARN] windows: portal :80 dead
+[2026-10-25 19:30:30] [WARN] windows: portal :80 dead
+[2026-10-25 19:30:35] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 20:00:43] [WARN] windows: portal :80 dead
+[2026-10-25 20:00:53] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-10-25 20:31:07] [WARN] windows: portal :80 dead
+[2026-10-25 20:31:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-10-25 21:01:02] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-10-25 21:01:03] [WARN] windows: portal :80 dead
+[2026-10-25 21:30:30] [WARN] windows: portal :80 dead
+[2026-10-25 21:30:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}

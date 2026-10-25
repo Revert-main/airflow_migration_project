@@ -1,0 +1,748 @@
+/* ===========================================================================
+   hub-header.css — the header stack of /hub (toolbar · view tabs · page head
+   · hero · stats · search).
+
+   Why this file exists instead of the inline <style> in index.html: the portal
+   injector appends /pages/sara-theme.css *after* a page's own style block and
+   paints its surfaces with !important (server.cjs:520-539, sara-theme.css:46-57).
+   Every rule below that has to win over it therefore carries BOTH `body`
+   (which lifts specificity above the bare #id / .class it uses: (1,0,1) beats
+   (1,0,0)) and !important (same importance, higher specificity = this file wins
+   regardless of cascade order).
+
+   Rules the theme does not touch (tabs, page head, hero, search) only need to
+   come after the inline style block — a <link> is always later in document
+   order than an inline <style> above it.
+
+   Kept in mind while writing it:
+     - ids the inline JS depends on: toolbar, menuBtn, hubStatus, viewTabs,
+       tools, hero, stats, findRow, findBox, findCount, sideNav, scrim, groups,
+       afPill, devPill, times, tokMsg — none may be renamed or nested away.
+     - sara-kit.js forces h1/h2/h3 colour, wash and a neon pulse with
+       !important (sara-kit.js:42-52,105-138), so gradient text is only used on
+       divs. The hero <h2> keeps its solid colour and takes the pulse.
+     - responsive.css drops sticky headers under 820px only for
+       `header[style*=sticky]` and `.sticky`, and forces button min-height 42px
+       under 600px — the toolbar is a div, so it stays sticky on a phone.
+     - thai-text.js adds .has-thai (letter-spacing 0.02em !important,
+       text-transform none !important) to any element whose own text is Thai;
+       Thai headings are left to it on purpose.
+   =========================================================================== */
+
+:root{
+  --hh-line:rgba(126,160,210,.20);
+  --hh-line-soft:rgba(126,160,210,.13);
+  --hh-sky:#4dc3ff;
+  --hh-violet:#9b7bff;
+  --hh-mint:#4ec9b0;
+  --hh-ink:rgba(9,13,22,.88);
+}
+
+/* ---------------------------------------------------------------------------
+   1. Top bar — sticky, glass, brand tile on the left, status pill on the right
+   --------------------------------------------------------------------------- */
+body #toolbar{
+  position:sticky;
+  top:0;
+  z-index:60;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 16px;
+  overflow:visible;                     /* the sliding hairline lives on ::after */
+  background-image:linear-gradient(180deg,rgba(13,17,26,.96),rgba(13,17,26,.86)) !important;
+  background-color:rgba(13,17,26,.92) !important;
+  backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+  border-bottom:1px solid var(--hh-line) !important;
+  box-shadow:0 14px 34px rgba(0,0,0,.42), inset 0 -1px 0 rgba(255,255,255,.03);
+}
+body #toolbar::after{
+  content:'';
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:2px;
+  opacity:.85;
+  background:linear-gradient(90deg,transparent,var(--hh-sky),var(--hh-violet),var(--hh-mint),transparent);
+  background-size:220% 100%;
+  animation:hhLine 7s linear infinite;
+}
+@keyframes hhLine{0%{background-position:180% 0}100%{background-position:-80% 0}}
+
+#toolbar .brand{
+  flex:none;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:4px 10px 4px 5px;
+  border:1px solid transparent;
+  border-radius:11px;
+  text-decoration:none;
+  transition:.18s;
+}
+#toolbar .brand:hover{
+  background:rgba(255,255,255,.05);
+  border-color:var(--hh-line);
+  transform:translateY(-1px);
+}
+#toolbar .mark{
+  width:27px;height:27px;
+  display:grid;place-items:center;
+  border-radius:9px;
+  font-size:13.5px;font-weight:800;
+  color:#05131f;
+  background:linear-gradient(140deg,#a8ecff 0%,#4dc3ff 45%,#9b7bff 100%);
+  box-shadow:0 5px 16px rgba(77,195,255,.42), inset 0 1px 0 rgba(255,255,255,.75);
+  animation:hhMark 5s ease-in-out infinite;
+}
+@keyframes hhMark{
+  0%,100%{box-shadow:0 5px 16px rgba(77,195,255,.42), inset 0 1px 0 rgba(255,255,255,.75)}
+  50%{box-shadow:0 7px 22px rgba(155,123,255,.5), inset 0 1px 0 rgba(255,255,255,.75)}
+}
+#toolbar .wm{
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:2.2px;
+  text-transform:uppercase;
+  line-height:1;
+  white-space:nowrap;
+  background:linear-gradient(94deg,#f2f8ff 0%,#a9dcff 55%,#c8bcff 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(77,195,255,.35));
+}
+#toolbar .wm b{
+  font-weight:800;
+  letter-spacing:1.4px;
+  background:linear-gradient(94deg,#4ec9b0,#a8d84f);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+
+#toolbar .tnav{
+  flex:1;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:3px;
+  flex-wrap:wrap;
+}
+#toolbar .tb{
+  position:relative;
+  font-size:12px;
+  letter-spacing:.3px;
+  padding:6px 11px;
+  border:1px solid transparent;
+  border-radius:9px;
+  color:#93a0b8;
+  text-decoration:none;
+  transition:.16s;
+}
+#toolbar .tb:hover{
+  color:#eaf3ff;
+  background:rgba(255,255,255,.06);
+  border-color:var(--hh-line);
+  transform:translateY(-1px);
+}
+#toolbar .tb:active{transform:translateY(0)}
+#toolbar .tb:focus-visible,
+#toolbar .brand:focus-visible{outline:2px solid var(--hh-sky);outline-offset:2px}
+
+body #hubStatus{
+  flex:none;
+  margin-left:auto;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:10.5px;
+  letter-spacing:.6px;
+  color:#a7c7bd;
+  padding:5px 12px;
+  border:1px solid rgba(78,201,176,.32) !important;
+  border-radius:999px;
+  background:rgba(78,201,176,.09) !important;
+}
+body #hubStatus::before{
+  content:'';
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--hh-mint);
+  animation:hhPing 2.4s ease-out infinite;
+}
+@keyframes hhPing{
+  0%{box-shadow:0 0 0 0 rgba(78,201,176,.55)}
+  70%{box-shadow:0 0 0 7px rgba(78,201,176,0)}
+  100%{box-shadow:0 0 0 0 rgba(78,201,176,0)}
+}
+
+/* ---------------------------------------------------------------------------
+   2. The view switch — segmented control instead of three flat buttons
+   --------------------------------------------------------------------------- */
+.viewTabs{
+  gap:5px;
+  padding:5px;
+  border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)) !important;
+  border-color:var(--hh-line-soft) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 8px 22px rgba(0,0,0,.25);
+}
+.viewTabs .vt{
+  position:relative;
+  font-size:12.5px;
+  letter-spacing:.3px;
+  padding:8px 15px;
+  border:1px solid transparent;
+  border-radius:10px;
+  color:#8f9cb4;
+  transition:.18s;
+}
+.viewTabs .vt::after{
+  content:'';
+  position:absolute;left:14px;right:14px;bottom:5px;height:2px;
+  border-radius:2px;
+  background:linear-gradient(90deg,var(--hh-sky),var(--hh-violet));
+  transform:scaleX(0);
+  transform-origin:center;
+  transition:transform .22s ease;
+}
+.viewTabs .vt:hover{color:#dce8f8;background:rgba(255,255,255,.05)}
+.viewTabs .vt:hover::after{transform:scaleX(.6)}
+.viewTabs .vt.on{
+  color:#fff;
+  border-color:rgba(255,255,255,.18);
+  background:linear-gradient(180deg,#1277bd,#0b4a77) !important;
+  box-shadow:0 8px 18px rgba(14,99,156,.45), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.viewTabs .vt.on::after{transform:scaleX(1)}
+.viewTabs .vt:focus-visible{outline:2px solid var(--hh-sky);outline-offset:2px}
+.viewTabs .vthint{
+  min-width:0;
+  max-width:min(44%,520px);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:10.5px;
+  letter-spacing:.2px;
+  color:#8794ad;
+  padding:5px 11px;
+  border:1px dashed rgba(126,160,210,.24);
+  border-radius:999px;
+  background:rgba(255,255,255,.03);
+}
+
+/* ---------------------------------------------------------------------------
+   3. Page head — kicker, gradient title, subtitle, chips, status pill
+   --------------------------------------------------------------------------- */
+.viewHead{
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  gap:18px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+  padding:19px 21px 18px 23px;
+  border:1px solid var(--hh-line) !important;
+  border-radius:16px;
+  overflow:hidden;
+  background-image:
+    radial-gradient(520px 200px at 4% -30%,rgba(77,195,255,.20),transparent 70%),
+    radial-gradient(460px 220px at 96% 130%,rgba(155,123,255,.16),transparent 70%),
+    linear-gradient(150deg,rgba(28,36,54,.86),rgba(14,18,28,.9)) !important;
+  background-color:rgba(14,18,28,.9) !important;
+  box-shadow:0 16px 38px rgba(0,0,0,.34);
+  scroll-margin-top:84px;
+}
+/* left accent rail + a faint top hairline, both behind the content */
+.viewHead::before{
+  content:'';
+  position:absolute;
+  left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--hh-sky),var(--hh-violet) 55%,var(--hh-mint));
+  box-shadow:0 0 16px rgba(77,195,255,.5);
+}
+.viewHead::after{
+  content:'';
+  position:absolute;
+  left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,rgba(77,195,255,.65),rgba(155,123,255,.45) 45%,transparent);
+  opacity:.7;
+}
+.viewHead .vhkick{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:9.5px;
+  font-weight:700;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:#6fd0ff;
+}
+.viewHead .vhkick i{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--hh-sky);
+  box-shadow:0 0 9px var(--hh-sky);
+  animation:hhBlink 2.6s ease-in-out infinite;
+}
+@keyframes hhBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.viewHead .vtTitle{
+  margin-top:8px;
+  font-size:27px;
+  font-weight:800;
+  line-height:1.18;
+  letter-spacing:-.4px;
+  background:linear-gradient(94deg,#ffffff 0%,#bfe8ff 46%,#bcaaff 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 16px rgba(77,195,255,.32));
+  scroll-margin-top:84px;
+}
+.viewHead .vtSub{
+  margin-top:8px;
+  max-width:78ch;
+  font-size:12.5px;
+  line-height:1.75;
+  color:#98a5bb;
+}
+.viewHead .vtSub code{
+  font-size:11.5px;
+  color:#8ee0ff;
+  background:rgba(77,195,255,.10);
+  border:1px solid rgba(77,195,255,.24);
+  border-radius:5px;
+  padding:1px 6px;
+}
+.viewHead .vhchips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:12px;
+}
+.viewHead .vhchip{
+  font-size:10.5px;
+  letter-spacing:.3px;
+  color:#a3b0c6;
+  padding:4px 11px;
+  border:1px solid rgba(126,160,210,.24);
+  border-radius:999px;
+  background:rgba(255,255,255,.04);
+  transition:.16s;
+}
+.viewHead .vhchip:hover{color:#dbe8fa;border-color:rgba(77,195,255,.4);transform:translateY(-1px)}
+.viewHead .vhchip b{color:#e6f1ff;font-weight:600}
+.viewHead .pill{margin-left:auto;align-self:flex-start}
+.viewHead > div:first-child{min-width:0}
+
+/* ---------------------------------------------------------------------------
+   4. Hero carousel — designed backdrop, readable left side, progress hairline
+
+   The backdrop is CSS only. The previous one was hero-max.png pushed through
+   `cover` on a 208px-tall box: the source art is ~2:1, so the vertical crop
+   cut the subject in half and the left text sat on a raw photo. Layers, from
+   the bottom up:
+
+     .hero background  deep navy + two colour pools (the art base)
+     .heroFx           full-bleed art layer (z 0): horizon grid + drifting orbs
+     .hero::after      readability veil (z 1) — dark where the text is
+     .hero::before     scanlines (z 2, the inline rule)
+     .slide            content (z 3)
+     .heroTop          the moving hairline (z 5)
+   --------------------------------------------------------------------------- */
+.hero{
+  height:208px;
+  margin-bottom:18px;
+  border-radius:18px;
+  border-color:rgba(126,160,210,.22);
+  background:
+    radial-gradient(1100px 520px at 82% -34%, rgba(155,123,255,.30), transparent 62%),
+    radial-gradient(860px 460px at 4% 126%, rgba(77,195,255,.26), transparent 64%),
+    linear-gradient(142deg, #0b1220 0%, #0a0f1a 46%, #0e1729 100%);
+  box-shadow:
+    0 26px 56px rgba(0,0,0,.58),
+    -20px 10px 60px rgba(77,195,255,.10),
+    20px 10px 60px rgba(155,123,255,.10);
+}
+/* readability: dark on the left where the text sits, art still reads on the right */
+.hero::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:
+    linear-gradient(100deg,rgba(7,9,14,.96) 0%,rgba(7,9,14,.88) 34%,rgba(7,9,14,.5) 60%,rgba(7,9,14,.14) 100%),
+    radial-gradient(circle at 76% 24%,rgba(155,123,255,.14),transparent 55%);
+}
+/* the art layer: perspective horizon grid + two drifting colour orbs */
+.hero .heroFx{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+.hero .heroFx::before{
+  content:'';
+  position:absolute;
+  left:-25%;right:-25%;bottom:-58%;height:150%;
+  background-image:
+    linear-gradient(rgba(77,195,255,.17) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(155,123,255,.15) 1px,transparent 1px);
+  background-size:56px 56px;
+  transform:perspective(420px) rotateX(58deg);
+  transform-origin:bottom center;
+  -webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.55) 42%,transparent 78%);
+  mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.55) 42%,transparent 78%);
+  opacity:.7;
+}
+.hero .heroFx::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(260px 260px at 66% 30%,rgba(77,195,255,.26),transparent 70%),
+    radial-gradient(320px 230px at 92% 78%,rgba(255,61,138,.15),transparent 72%),
+    radial-gradient(200px 200px at 46% 88%,rgba(78,201,176,.14),transparent 72%);
+  animation:hhDrift 16s ease-in-out infinite alternate;
+}
+@keyframes hhDrift{
+  from{transform:translate3d(-2%,-1%,0) scale(1)}
+  to{transform:translate3d(3%,2%,0) scale(1.06)}
+}
+/* moving aurora hairline across the top of the frame */
+.hero .heroTop{
+  position:absolute;
+  left:0;right:0;top:0;
+  height:2px;
+  z-index:5;
+  pointer-events:none;
+  background:linear-gradient(90deg,var(--hh-sky),var(--hh-violet),var(--hh-mint),var(--hh-sky));
+  background-size:250% 100%;
+  animation:hhLine 6s linear infinite;
+  opacity:.9;
+}
+.slide{
+  position:absolute;                    /* inherited from the inline rule, stated
+                                           here for the z-index below */
+  z-index:3;                            /* above .hero::after (1, the readability
+                                           veil) and ::before (2, scanlines) —
+                                           both are generated as later siblings,
+                                           so an auto z-index loses to them */
+  padding:22px 30px;
+  gap:9px;
+  justify-content:center;
+}
+.slide .kick{
+  align-self:flex-start;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:9.5px;
+  font-weight:700;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  color:#9fe4ff;
+  padding:5px 12px;
+  border:1px solid rgba(77,195,255,.34);
+  border-radius:999px;
+  background:rgba(77,195,255,.10);
+  text-shadow:none;
+  box-shadow:0 6px 16px rgba(0,0,0,.38);
+}
+.slide .kick::before{
+  content:'';
+  width:5px;height:5px;
+  border-radius:50%;
+  background:currentColor;
+  box-shadow:0 0 8px currentColor;
+  animation:hhBlink 2s ease-in-out infinite;
+}
+.slide h2{
+  font-size:28px;
+  font-weight:800;
+  letter-spacing:-.6px;
+  line-height:1.1;
+}
+.slide p{
+  font-size:13.5px;
+  line-height:1.65;
+  color:#b6c4d9;
+  max-width:620px;
+  opacity:1;
+}
+.slide .go{
+  align-self:flex-start;
+  margin-top:12px;
+  position:relative;
+  overflow:hidden;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.4px;
+  padding:11px 22px;
+  border-radius:11px;
+  border:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(135deg,#4dc3ff,#0e639c 70%,#0b4d7a);
+  box-shadow:0 10px 24px rgba(14,99,156,.5), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.slide .go::after{
+  content:'';
+  position:absolute;
+  top:-60%;left:-40%;
+  width:40%;height:220%;
+  transform:rotate(20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+  animation:hhShine 3.4s ease-in-out infinite;
+}
+@keyframes hhShine{0%{left:-40%}55%,100%{left:130%}}
+.slide .go:hover{
+  filter:brightness(1.08);
+  transform:translateY(-3px);
+  box-shadow:0 16px 32px rgba(14,99,156,.6), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.dots{right:18px;bottom:16px;gap:7px}
+.dots i{
+  width:9px;height:9px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.20);
+  transition:width .25s ease, background .25s ease;
+}
+.dots i:hover{background:rgba(255,255,255,.45)}
+.dots i.on{
+  width:26px;
+  transform:none;                      /* the inline rule scales it by 1.25 */
+  border-radius:99px;
+  border-color:transparent;
+  background:linear-gradient(90deg,var(--hh-sky),var(--hh-violet));
+  box-shadow:0 0 14px rgba(77,195,255,.55);
+}
+/* autoplay bar — mirrors the 5200ms interval in the hero() loop of index.html */
+.slide .hprog{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:3px;
+  z-index:5;
+  background:rgba(255,255,255,.07);
+  opacity:0;
+  transition:opacity .3s;
+}
+.slide.on .hprog{opacity:1}
+.slide .hprog i{
+  display:block;
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--hh-sky),var(--hh-violet));
+  box-shadow:0 0 10px rgba(77,195,255,.6);
+}
+.slide.on .hprog i{animation:hhProg 5.2s linear forwards}
+.hero:hover .slide.on .hprog i{animation-play-state:paused}
+@keyframes hhProg{from{width:0}to{width:100%}}
+
+/* ---------------------------------------------------------------------------
+   5. Stat strip — glyph tile, gradient figure, hover lift
+   --------------------------------------------------------------------------- */
+.stats{gap:12px;margin-bottom:16px}
+body .stat{
+  position:relative;
+  overflow:hidden;
+  padding:13px 15px 12px;
+  border-radius:14px;
+  background-image:linear-gradient(160deg,rgba(32,40,60,.88),rgba(16,21,32,.92)) !important;
+  background-color:rgba(16,21,32,.88) !important;
+  border-color:var(--hh-line-soft) !important;
+  box-shadow:0 12px 26px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.04);
+  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+body .stat:hover{
+  transform:translateY(-3px);
+  border-color:rgba(77,195,255,.4) !important;
+  box-shadow:0 18px 34px rgba(0,0,0,.42);
+}
+body .stat::after{
+  width:3px;
+  opacity:.9;
+  background:linear-gradient(180deg,var(--hh-sky),rgba(77,195,255,.15));
+}
+body .stat:nth-child(2)::after{background:linear-gradient(180deg,var(--hh-violet),rgba(155,123,255,.15))}
+body .stat:nth-child(3)::after{background:linear-gradient(180deg,var(--hh-mint),rgba(78,201,176,.15))}
+body .stat:nth-child(4)::after{background:linear-gradient(180deg,var(--pink),rgba(255,61,138,.15))}
+body .stat::before{
+  content:'';
+  position:absolute;
+  right:-34px;top:-34px;
+  width:96px;height:96px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(77,195,255,.20),transparent 70%);
+  pointer-events:none;
+}
+.stat .si{
+  position:absolute;
+  right:12px;top:10px;
+  font-size:15px;
+  line-height:1;
+  color:rgba(77,195,255,.55);
+}
+body .stat .k{
+  font-size:9px;
+  letter-spacing:2px;
+  color:#7d8aa3;
+}
+body .stat .v{
+  margin-top:5px;
+  font-size:20px;
+  font-weight:800;
+  letter-spacing:-.3px;
+  background:linear-gradient(94deg,#f4faff,#a9dcff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+body .stat .v small{
+  font-size:10.5px;
+  font-weight:500;
+  letter-spacing:.2px;
+  background:none;
+  color:#8b90a0;
+  -webkit-text-fill-color:#8b90a0;
+}
+
+/* ---------------------------------------------------------------------------
+   6. Search bar — one pill with an icon, count and a key hint inside
+   --------------------------------------------------------------------------- */
+#findRow{display:block;margin-bottom:12px}
+.fwrap{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:5px 8px 5px 15px;
+  border:1px solid rgba(126,160,210,.24) !important;
+  border-radius:13px;
+  background:rgba(9,13,22,.86) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03), 0 10px 24px rgba(0,0,0,.26);
+  transition:border-color .18s ease, box-shadow .18s ease;
+}
+.fwrap:focus-within{
+  border-color:rgba(77,195,255,.65) !important;
+  box-shadow:0 0 0 3px rgba(77,195,255,.14), 0 12px 28px rgba(0,0,0,.3);
+}
+.fico{
+  flex:none;
+  font-size:15px;
+  line-height:1;
+  color:#5f6b83;
+  transition:color .18s ease;
+}
+.fwrap:focus-within .fico{color:var(--hh-sky)}
+.fwrap #findBox{
+  flex:1;
+  min-width:0;
+  padding:9px 0;
+  font-size:14px;
+  letter-spacing:.2px;
+  border:0 !important;
+  border-radius:0;
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+.fwrap #findBox:focus{
+  outline:none;
+  border:0 !important;
+  box-shadow:none !important;
+}
+#findCount{
+  flex:none;
+  font-size:10.5px;
+  letter-spacing:.4px;
+  color:#8794ad;
+  padding:4px 10px;
+  border:1px solid rgba(126,160,210,.2);
+  border-radius:999px;
+  background:rgba(255,255,255,.04);
+  white-space:nowrap;
+}
+.fwrap .kbd{
+  flex:none;
+  margin-right:4px;
+  font-size:10px;
+  padding:2px 7px;
+  border:1px solid rgba(126,160,210,.3);
+  border-bottom-width:2px;
+  border-radius:5px;
+  color:#9fb0c8;
+  background:rgba(255,255,255,.05);
+}
+
+/* ---------------------------------------------------------------------------
+   7. View container — one panel holding head · hero · stats · search · grid
+   --------------------------------------------------------------------------- */
+body .view{
+  padding:16px;
+  border:1px solid var(--hh-line-soft) !important;
+  border-radius:18px;
+  box-shadow:0 22px 54px rgba(0,0,0,.32);
+}
+body .view[hidden]{display:none}
+
+/* The toolbar now sticks, so an anchor jump has to clear it: the section ids in
+   the side nav (#g-…) and the #tools destination both land under a 45px bar
+   otherwise. The side nav drops by the same amount, desktop only — under 900px
+   it is a fixed drawer and the inline rule sets top:0 there. */
+section.group{scroll-margin-top:84px}
+@media (min-width:901px){
+  aside.nav{top:62px}
+}
+
+/* ---------------------------------------------------------------------------
+   8. Small screens
+   --------------------------------------------------------------------------- */
+@media (max-width:900px){
+  .viewHead{padding:16px 16px 15px 18px}
+  .viewHead .vtTitle{font-size:22px}
+  .viewHead .pill{margin-left:0}
+  .hero{height:190px}
+  .slide h2{font-size:21px}
+  .slide p{font-size:12.5px}
+  .slide{padding:18px 20px}
+  body .stat::before{display:none}
+}
+@media (max-width:640px){
+  body #toolbar{padding:7px 10px;gap:7px}
+  #toolbar .wm{font-size:12.5px;letter-spacing:1.6px}
+  #toolbar .tb{font-size:11.5px;padding:6px 9px}
+  body #hubStatus{font-size:9.5px;padding:4px 9px;letter-spacing:.3px}
+  .viewTabs .vt{padding:8px 12px;font-size:12px}
+  .slide .kick{font-size:9px;letter-spacing:2.2px;padding:4px 10px}
+  .slide .go{padding:10px 18px;font-size:12px}
+}
+@media (max-width:520px){
+  body .view{padding:11px}
+  .slide p{display:none}
+  .dots{right:12px;bottom:13px}
+}
+
+/* ---------------------------------------------------------------------------
+   9. Motion off when the visitor asked for it
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  body #toolbar::after,
+  #toolbar .mark,
+  .hero .heroTop,
+  .hero .heroFx::after,
+  .viewHead .vhkick i,
+  .slide .kick::before,
+  .slide .go::after,
+  body #hubStatus::before,
+  .slide.on .hprog i{animation:none !important}
+  .slide.on .hprog i{width:100%}
+  body .stat:hover,#toolbar .brand:hover,#toolbar .tb:hover,.slide .go:hover{transform:none}
+}

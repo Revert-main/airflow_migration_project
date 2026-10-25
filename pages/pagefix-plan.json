@@ -1,0 +1,66 @@
+{
+  "_comment": [
+    "Declared pagefix plan: which fix assets each portal path gets.",
+    "quality-kit.js carries the same table inline as PLAN -- a browser cannot",
+    "fetch a config before it applies the fixes, so the loader stays self-contained.",
+    "This file is the human-editable copy; pagefix-loader.test.cjs fails when the",
+    "two disagree (drift guard), the same arrangement localsync.py EXPECTED_MARKERS",
+    "uses against portal_proxy.",
+    "css/js entries are [url, elementId]; an empty id means the element is not",
+    "marker-greppable and is applied only through the fetch itself.",
+    "Edit this AND quality-kit.js together, then run: node pagefix-loader.test.cjs"
+  ],
+  "paths": {
+    "/whoisthis": {
+      "css": [
+        ["/pagefix-faders.css", "pagefix-faders"],
+        ["/pagefix-carfix.css", "pagefix-carfix"],
+        ["/pagefix-wtpanel.css", "pagefix-wtpanel"]
+      ],
+      "js": [
+        ["/pagefix-ytfix.js", ""],
+        ["/pagefix-faders.js", ""],
+        ["/pagefix-joyfix.js", ""],
+        ["/pagefix-carfix.js", "pagefix-carfix-js"],
+        ["/pagefix-wtpanel.js", ""]
+      ]
+    },
+    "/bot": {
+      "css": [
+        ["/pagefix-carfix.css", "pagefix-carfix"],
+        ["/pagefix-wtpanel.css", "pagefix-wtpanel"]
+      ],
+      "js": [
+        ["/pagefix-joyfix.js", ""],
+        ["/pagefix-carfix.js", "pagefix-carfix-js"],
+        ["/pagefix-wtpanel.js", ""]
+      ]
+    },
+    "/dashboard": {
+      "css": [
+        ["/pagefix-carfix.css", "pagefix-carfix"],
+        ["/pagefix-wtpanel.css", "pagefix-wtpanel"]
+      ],
+      "js": [
+        ["/pagefix-joyfix.js", ""],
+        ["/pagefix-carfix.js", "pagefix-carfix-js"],
+        ["/pagefix-wtpanel.js", ""]
+      ]
+    }
+  },
+  "catch_all": {
+    "_comment": "PLAN['*']: any path not named above gets the full set. Deliberate -- port 80 used to fix only the three named paths, so every other page kept the original carousel while :8081 got the fix and localsync saw 'markers: []'. quality-kit.js derives this from /whoisthis when PLAN has no '*'; this file states it outright.",
+    "css": [
+      ["/pagefix-faders.css", "pagefix-faders"],
+      ["/pagefix-carfix.css", "pagefix-carfix"],
+      ["/pagefix-wtpanel.css", "pagefix-wtpanel"]
+    ],
+    "js": [
+      ["/pagefix-ytfix.js", ""],
+      ["/pagefix-faders.js", ""],
+      ["/pagefix-joyfix.js", ""],
+      ["/pagefix-carfix.js", "pagefix-carfix-js"],
+      ["/pagefix-wtpanel.js", ""]
+    ]
+  }
+}

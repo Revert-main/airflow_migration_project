@@ -1,0 +1,19 @@
+{
+  "system": "learner",
+  "mode": "experiment",
+  "mode_description": "Cross-machine-experiments-probe-created-2026-10-25",
+  "entry": "sara_learner.py",
+  "runner": "python",
+  "port": null,
+  "debug": false,
+  "log_level": "INFO",
+  "log_file": "data/svc_learner.experiment.log",
+  "restart": "on-failure",
+  "tunnel": false,
+  "health_interval_sec": 30,
+  "generated_at": {
+    "utc_minus_5": "2026-10-25 07:43:41 UTC-5",
+    "utc_minus_4": "2026-10-25 08:43:41 UTC-4",
+    "utc_plus_7": "2026-10-25 19:43:41 UTC+7"
+  }
+}

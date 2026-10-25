@@ -1,0 +1,20 @@
+{
+  "machine": "windows",
+  "host": "This-Pc",
+  "captured": "2026-10-25",
+  "os": "Microsoft Windows 11 Pro Insider Preview 10.0.29695 (10.0.29695)",
+  "tools": {
+    "node": "v26.10.0",
+    "python": "3.14.7 (project venv: C:\\Users\\User\\airflow_migration_project\\.venv)",
+    "python_system": "3.14.7",
+    "powershell": "7.6.8",
+    "opencode": "v2.1.4",
+    "git": "2.54.0.windows.1"
+  },
+  "services": {
+    "portal": "chocolate_server/server.cjs on port 80",
+    "mode_chat": "mode_chat_server.py on port 8022, supervised by the portal",
+    "airflow": "3.3.2 in WSL, api-server on 8091"
+  },
+  "note": "Per machine on purpose: this file is NOT shared. Mint keeps its own copy with its own numbers."
+}

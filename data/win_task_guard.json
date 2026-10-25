@@ -1,0 +1,207 @@
+{
+ "ok": true,
+ "failing": [
+  {
+   "task": "amd-llm",
+   "path": "\\",
+   "state": "Ready",
+   "result": 1,
+   "ran": "2026-10-25T14:06:10",
+   "next": {}
+  },
+  {
+   "task": "OllamaStart",
+   "path": "\\",
+   "state": "Ready",
+   "result": 2147942402,
+   "ran": "2026-10-16T23:56:00",
+   "next": {}
+  },
+  {
+   "task": "OneDrive Standalone Update Task-S-1-5-21-420929422-2569896004-3728267905-1001",
+   "path": "\\",
+   "state": "Ready",
+   "result": 2147806724,
+   "ran": "2026-10-25T14:12:56",
+   "next": "2026-10-26T15:48:57"
+  },
+  {
+   "task": "SaraInfinity-Ngrok",
+   "path": "\\",
+   "state": "Disabled",
+   "result": 3221225786,
+   "ran": "2026-10-07T19:09:54",
+   "next": {}
+  },
+  {
+   "task": "SaraInfinity-StartAll",
+   "path": "\\",
+   "state": "Ready",
+   "result": 1,
+   "ran": "2026-10-25T14:06:10",
+   "next": {}
+  },
+  {
+   "task": "SaraInfinity-Watchdog",
+   "path": "\\",
+   "state": "Disabled",
+   "result": 267014,
+   "ran": "2026-10-07T22:19:02",
+   "next": "2026-10-25T17:24:01"
+  },
+  {
+   "task": "SARA_TUNNEL_LOGON",
+   "path": "\\",
+   "state": "Disabled",
+   "result": 1,
+   "ran": "2026-10-21T18:14:28",
+   "next": {}
+  },
+  {
+   "task": "StartCN",
+   "path": "\\",
+   "state": "Ready",
+   "result": 1,
+   "ran": "2026-10-25T14:06:10",
+   "next": {}
+  },
+  {
+   "task": "StartCNBM",
+   "path": "\\",
+   "state": "Ready",
+   "result": 2147946720,
+   "ran": "2026-09-15T14:19:22",
+   "next": {}
+  },
+  {
+   "task": "StartDVR",
+   "path": "\\",
+   "state": "Ready",
+   "result": 1,
+   "ran": "2026-10-25T14:06:10",
+   "next": {}
+  },
+  {
+   "task": "ThisGoodModel",
+   "path": "\\",
+   "state": "Running",
+   "result": 267009,
+   "ran": "2026-10-25T14:06:41",
+   "next": {}
+  },
+  {
+   "task": "ToolsNgrokTunnel",
+   "path": "\\",
+   "state": "Disabled",
+   "result": 1,
+   "ran": "2026-10-16T23:59:00",
+   "next": {}
+  },
+  {
+   "task": "ToolsPanel8000",
+   "path": "\\",
+   "state": "Ready",
+   "result": 1073807364,
+   "ran": "2026-10-16T23:59:00",
+   "next": {}
+  },
+  {
+   "task": "whatisthis-opencode-reset",
+   "path": "\\",
+   "state": "Ready",
+   "result": 3221225786,
+   "ran": "2026-10-18T20:47:09",
+   "next": {}
+  },
+  {
+   "task": "WifiPowerFix",
+   "path": "\\",
+   "state": "Ready",
+   "result": 2148734214,
+   "ran": "2026-10-16T23:55:00",
+   "next": {}
+  },
+  {
+   "task": "RecoverabilityToastTask",
+   "path": "\\Microsoft\\Windows\\AccountHealth\\",
+   "state": "Ready",
+   "result": 2147746132,
+   "ran": "2026-10-24T23:50:56",
+   "next": {}
+  },
+  {
+   "task": "SilentCleanup",
+   "path": "\\Microsoft\\Windows\\DiskCleanup\\",
+   "state": "Ready",
+   "result": 2147946720,
+   "ran": "2026-10-25T14:56:54",
+   "next": {}
+  },
+  {
+   "task": "RefreshCache",
+   "path": "\\Microsoft\\Windows\\Flighting\\OneSettings\\",
+   "state": "Ready",
+   "result": 2147954407,
+   "ran": "2026-10-25T16:58:41",
+   "next": "2026-10-26T00:31:05"
+  },
+  {
+   "task": "Notifications",
+   "path": "\\Microsoft\\Windows\\Location\\",
+   "state": "Ready",
+   "result": 2147942402,
+   "ran": "2026-10-25T17:22:35",
+   "next": {}
+  },
+  {
+   "task": "AutomaticOfflineMemoryDiagnostic",
+   "path": "\\Microsoft\\Windows\\MemoryDiagnostic\\",
+   "state": "Ready",
+   "result": 2147746065,
+   "ran": "2026-10-25T14:06:10",
+   "next": {}
+  },
+  {
+   "task": "ProcessMemoryDiagnosticEvents",
+   "path": "\\Microsoft\\Windows\\MemoryDiagnostic\\",
+   "state": "Ready",
+   "result": 2147946720,
+   "ran": "2026-10-25T14:56:54",
+   "next": {}
+  },
+  {
+   "task": "SystemSoundsService",
+   "path": "\\Microsoft\\Windows\\Multimedia\\",
+   "state": "Running",
+   "result": 267009,
+   "ran": "2026-10-25T14:06:10",
+   "next": {}
+  },
+  {
+   "task": "PowerGridForecastTask",
+   "path": "\\Microsoft\\Windows\\Sustainability\\",
+   "state": "Ready",
+   "result": 268435456,
+   "ran": "2026-10-25T14:06:01",
+   "next": "2026-10-26T12:05:07"
+  },
+  {
+   "task": "CacheTask",
+   "path": "\\Microsoft\\Windows\\Wininet\\",
+   "state": "Running",
+   "result": 267009,
+   "ran": "2026-10-25T14:06:10",
+   "next": {}
+  },
+  {
+   "task": "OobeDiscovery",
+   "path": "\\Microsoft\\Windows\\WwanSvc\\",
+   "state": "Ready",
+   "result": 2147943462,
+   "ran": "2026-10-25T14:06:01",
+   "next": {}
+  }
+ ],
+ "count": 25,
+ "at": "2026-10-25T10:23:05.970087Z"
+}

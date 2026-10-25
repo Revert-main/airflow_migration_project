@@ -1,5 +1,5 @@
 {
- "at": "2026-10-24T16:00:01.568718Z",
+ "at": "2026-10-24T16:31:53.850381Z",
  "host": "mint",
  "failed_units": [
   "casper-md5check.service",
@@ -9,15 +9,15 @@
  ],
  "mem": {
   "total_mb": 5998,
-  "used_mb": 4859,
-  "avail_mb": 1139
+  "used_mb": 4800,
+  "avail_mb": 1197
  },
  "usb": {
   "mounted": true,
   "size_mb": 60397,
   "used_mb": 386,
   "avail_mb": 60012,
-  "newest_file_utc": "2026-10-23T22:52:50.300000+00:00",
-  "newest_age_h": 17.1
+  "newest_file_utc": "2026-10-24T16:24:27.560000+00:00",
+  "newest_age_h": 0.1
  }
 }

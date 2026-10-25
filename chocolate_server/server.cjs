@@ -103,6 +103,7 @@ const { registerOps } = require('./ops/index.cjs');
 const { registerTruth } = require('./truth/index.cjs');
 const { registerLocal } = require('./local/index.cjs');
 const { registerMint } = require('./mint/index.cjs');
+const { validateGroup } = require('./settings_validate.cjs');
 console.log('[server] loading thiscode...');
 const { registerThisCode } = require('./whatisthis/thiscode/server.cjs');
 console.log('[server] thiscode loaded');
@@ -4896,7 +4897,15 @@ const OPENCODE_PROVIDER = 'opencode';
    comes in. minimax-m3.1-flash-free answers (1.2-1.5s here) and costs nothing, so
    it is the pinned default now. The resolver below still prefers this exact id when
    the gateway serves it, and falls back to any free model when it does not. */
-const OPENCODE_MODEL_ID = 'minimax-m3.1-flash-free';
+/* 2026-10-25: minimax-m3.1-flash-free has now dropped off the gateway's own
+   /api/model list too, so the pin never matched and the resolver silently fell
+   back to the first free model — botjoy health reported
+   "configured default … is not in the gateway model list" while actually talking
+   to opencode/flint-40b-free. Pin what is served: no behaviour changes (it is the
+   model in use since 2026-10-21), but the configured default and the served one
+   now agree and the note goes back to "configured default". AI_FIX_MODEL below
+   still names minimax — it is a separate feature, not botjoy's. */
+const OPENCODE_MODEL_ID = 'flint-40b-free';
 const OPENCODE_OC = (() => {
     const p = path.join(process.env.APPDATA || '', 'npm', 'opencode.cmd');
     try { return fs.existsSync(p) ? p : 'opencode'; } catch (e) { return 'opencode'; }
@@ -13461,10 +13470,10 @@ app.post('/api/user/logout', (req, res) => {
 const SETTINGS_GROUPS = [
     { id: 'profile', label: 'บัญชีและโปรไฟล์', owner_only: false,
       fields: [
-          { k: 'display_name', t: 'text', label: 'ชื่อที่แสดง' },
-          { k: 'organisation', t: 'text', label: 'องค์กร' },
-          { k: 'role_note', t: 'text', label: 'บันทึกย่อยองค์กร' },
-          { k: 'bio', t: 'textarea', label: 'แนะนำตัวสั้น ๆ' }
+          { k: 'display_name', t: 'text', label: 'ชื่อที่แสดง', maxLen: 80 },
+          { k: 'organisation', t: 'text', label: 'องค์กร', maxLen: 120 },
+          { k: 'role_note', t: 'text', label: 'บันทึกย่อยองค์กร', maxLen: 200 },
+          { k: 'bio', t: 'textarea', label: 'แนะนำตัวสั้น ๆ', maxLen: 2000 }
       ] },
     { id: 'language', label: 'ภาษาและเวลา', owner_only: false,
       fields: [
@@ -13478,17 +13487,20 @@ const SETTINGS_GROUPS = [
       ] },
     { id: 'model', label: 'โมเดลและผู้ให้บริการ', owner_only: false,
       fields: [
-          { k: 'default_model', t: 'text', label: 'โมเดลเริ่มต้น',
+          { k: 'default_model', t: 'text', label: 'โมเดลเริ่มต้น', maxLen: 120,
             note: 'ชื่อโมเดลที่ gateway เสิร์ฟได้ เช่น opencode/minimax-m3.1-flash-free' },
-          { k: 'fallback_model', t: 'text', label: 'โมเดลสำรอง' },
-          { k: 'max_tokens', t: 'number', label: 'จำนวน token สูงสุด' },
+          { k: 'fallback_model', t: 'text', label: 'โมเดลสำรอง', maxLen: 120 },
+          { k: 'max_tokens', t: 'number', label: 'จำนวน token สูงสุด',
+            min: 1, max: 1000000, int: true },
           { k: 'temperature', t: 'number', label: 'temperature',
-            note: 'ต่ำคือเจาะจง สูงคือยืดหยุ่น' }
+            min: 0, max: 2,
+            note: 'ต่ำคือเจาะจง สูงคือยืดหยุ่น (0 - 2)' }
       ] },
     { id: 'appearance', label: 'หน้าตาการแสดงผล', owner_only: false,
       fields: [
           { k: 'theme', t: 'select', label: 'ธีม', options: ['system', 'dark', 'light'] },
-          { k: 'accent', t: 'text', label: 'สีเน้น (hex)' },
+          { k: 'accent', t: 'text', label: 'สีเน้น (hex)',
+            re: '^#[0-9a-fA-F]{3,8}$', reMsg: 'ต้องเป็นสี hex เช่น #fafafa' },
           { k: 'density', t: 'select', label: 'ความหนาแน่น',
             options: ['comfortable', 'compact'] },
           { k: 'show_ids', t: 'toggle', label: 'แสดง id ทางเทคนิค' }
@@ -13498,21 +13510,21 @@ const SETTINGS_GROUPS = [
           { k: 'notify_airflow_fail', t: 'toggle', label: 'แจ้งเมื่อ DAG ล้ม' },
           { k: 'notify_services', t: 'toggle', label: 'แจ้งเมื่อ service ตาย' },
           { k: 'notify_memory', t: 'toggle', label: 'แจ้งเมื่อ RAM เกิน 85%' },
-          { k: 'notify_interval_min', t: 'number', label: 'ระยะห่าง (นาที)' }
+          { k: 'notify_interval_min', t: 'number', min: 1, max: 1440, int: true, label: 'ระยะห่าง (นาที)' }
       ] },
     { id: 'tools', label: 'เครื่องมือและ MCP', owner_only: false,
       fields: [
           { k: 'allow_write', t: 'toggle', label: 'อนุญาตให้ผู้ช่วยเขียนไฟล์' },
           { k: 'allow_exec', t: 'toggle', label: 'อนุญาตให้รันคำสั่ง' },
           { k: 'confirm_before_exec', t: 'toggle', label: 'ถามก่อนรันคำสั่งที่เปลี่ยนระบบ' },
-          { k: 'exec_token_ttl_hours', t: 'number', label: 'อายุ token (ชั่วโมง)' }
+          { k: 'exec_token_ttl_hours', t: 'number', min: 1, max: 8760, int: true, label: 'อายุ token (ชั่วโมง)' }
       ] },
     { id: 'airflow', label: 'Airflow และ DAG', owner_only: true,
       note: 'กลุ่มนี้บันทึกค่าที่ผู้ใช้ทั่วไปใช้ได้ แต่การแก้จริงต้องเป็นเจ้าของ เพราะผลกระทบ server ทั้งเครื่อง',
       fields: [
-          { k: 'dags_folder', t: 'text', label: 'โฟลเดอร์ DAG' },
-          { k: 'default_owner', t: 'text', label: 'เจ้าของ DAG เริ่มต้น' },
-          { k: 'max_active_runs', t: 'number', label: 'จำนวน run สูงสุด' },
+          { k: 'dags_folder', t: 'text', maxLen: 260, dir: true, label: 'โฟลเดอร์ DAG' },
+          { k: 'default_owner', t: 'text', maxLen: 80, label: 'เจ้าของ DAG เริ่มต้น' },
+          { k: 'max_active_runs', t: 'number', min: 1, max: 1000, int: true, label: 'จำนวน run สูงสุด' },
           { k: 'scheduler_watch', t: 'toggle', label: 'เฝ้าดู scheduler' },
           { k: 'db_backend', t: 'select', label: 'ฐานข้อมูล metadata',
             options: ['unix-socket', 'tcp-loopback'],
@@ -13521,10 +13533,10 @@ const SETTINGS_GROUPS = [
     { id: 'network', label: 'เครือข่ายและการเข้าถึง', owner_only: true,
       note: 'เจ้าของเท่านั้น เพราะการเปิดทางเข้ากระทบทุกคนในเครือข่าย',
       fields: [
-          { k: 'public_url', t: 'text', label: 'URL สาธารณะ' },
+          { k: 'public_url', t: 'text', url: true, maxLen: 500, label: 'URL สาธารณะ' },
           { k: 'require_token', t: 'toggle', label: 'บังคับใช้ token จากอินเทอร์เน็ต' },
           { k: 'allow_ngrok', t: 'toggle', label: 'เปิด ngrok tunnel' },
-          { k: 'trusted_lan', t: 'text', label: 'เครือข่ายที่เชื่อถือได้' }
+          { k: 'trusted_lan', t: 'text', maxLen: 200, label: 'เครือข่ายที่เชื่อถือได้' }
       ] }
 ];
 const SETTINGS_GROUPS_BY_ID = new Map(SETTINGS_GROUPS.map(g => [g.id, g]));
@@ -13560,6 +13572,10 @@ function readSettings(email) {
 function writeSettingsGroup(email, groupId, values, who) {
     const g = SETTINGS_GROUPS_BY_ID.get(groupId);
     if (!g) return { err: 'unknown settings group' };
+    /* Reject before touching the file: a bad value must never reach disk, and
+       the caller needs the per-field map to point at the input that is wrong. */
+    const v = validateGroup(g, values);
+    if (!v.ok) return { err: v.error, errors: v.errors };
     /* Only keep keys the group actually declares. A client cannot invent a new
        key and have it stored, which keeps this file readable and stops a stray
        field from quietly becoming configuration somewhere else later. */
@@ -13646,7 +13662,10 @@ app.put('/api/settings/:group', (req, res) => {
     }
     const values = (req.body && typeof req.body.values === 'object' && req.body.values) || {};
     const out = writeSettingsGroup(sess.user.email, g.id, values, sess.user.email);
-    if (out.err) return res.status(400).json({ ok: false, error: out.err });
+    if (out.err) {
+        ledger('SETTINGS_SAVE', 'DENY', sess.user.email + ' ' + g.id + ' ' + out.err);
+        return res.status(400).json({ ok: false, error: out.err, errors: out.errors || {} });
+    }
     res.json({ ok: true, owner: sess.user.email, role, group: g.id, saved: out.file });
 });
 

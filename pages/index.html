@@ -198,14 +198,24 @@ section.group.hide{display:none}
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
+<!-- header redesign (toolbar · view tabs · page head · hero · stats · search).
+     Absolute /pages/ path: the flat relative paths this file still carries for
+     font-guard/tool-layout have no root route, only /pages does (server.cjs:298). -->
+<link rel="stylesheet" href="/pages/hub-header.css">
 <style>.pghead{font-size:10px;color:var(--dim);opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style></head>
 <body>
 <div id="toolbar">
-  <button class="tb onlySmall" id="menuBtn" type="button">groups</button>
-  <a class="title" href="/hub" style="text-decoration:none">SARA <span class="brandpulse">hub</span></a>
-  <a class="tb" href="/">home</a>
-  <a class="tb" href="/guide">วิธีใช้งาน</a>
-  <a class="tb" href="/ops">ops</a>
+  <a class="brand" href="/hub" title="SARA hub">
+    <span class="mark" aria-hidden="true">S</span>
+    <span class="wm">SARA <b>hub</b></span>
+  </a>
+  <nav class="tnav" aria-label="hub">
+    <button class="tb onlySmall" id="menuBtn" type="button">groups</button>
+    <a class="tb" href="/">home</a>
+    <a class="tb" href="/guide">วิธีใช้งาน</a>
+    <a class="tb" href="/ops">ops</a>
+    <a class="tb" href="/console">console</a>
+  </nav>
   <div id="hubStatus">— ready</div>
 </div>
 
@@ -221,8 +231,14 @@ section.group.hide{display:none}
   <div class="view" id="viewTools">
   <div class="viewHead">
     <div>
+      <div class="vhkick"><i></i>sara portal · index</div>
       <div class="vtTitle" id="tools">เครื่องมือทั้งหมด</div>
       <div class="vtSub">ทุกหน้าและทุกเครื่องมือของระบบในที่เดียว — ค้นหาได้ด้านล่าง · คลิกการ์ดเพื่อเปิด · หัวข้อนี้คือปลายทางของ <code>/hub#tools</code></div>
+      <div class="vhchips">
+        <span class="vhchip"><b>3</b> มุมมอง</span>
+        <span class="vhchip">กด <b>/</b> เพื่อค้นหา</span>
+        <span class="vhchip">เปิดจาก LAN ได้ทันที · ไม่ต้องใช้ token</span>
+      </div>
     </div>
   </div>
   <div class="hero" id="hero"></div>
@@ -230,8 +246,12 @@ section.group.hide{display:none}
   <div class="stats" id="stats"></div>
 
   <div id="findRow">
-    <input id="findBox" type="text" placeholder="ค้นหาหน้า / search pages — name · path · description" autocomplete="off">
-    <span id="findCount"></span>
+    <div class="fwrap">
+      <span class="fico" aria-hidden="true">⌕</span>
+      <input id="findBox" type="text" placeholder="ค้นหาหน้า / search pages — name · path · description" autocomplete="off">
+      <span id="findCount"></span>
+      <span class="kbd">/</span>
+    </div>
   </div>
 
   <div class="shell">
@@ -253,6 +273,7 @@ section.group.hide{display:none}
   <div class="view" id="viewAirflow" hidden>
     <div class="viewHead">
       <div>
+        <div class="vhkick"><i></i>wsl · airflow-api</div>
         <div class="vtTitle">Airflow</div>
         <div class="vtSub">portal<span data-host></span> เชื่อม Airflow ผ่าน <code>/airflow-api/*</code> → <code>127.0.0.1:8091</code> (WSL)</div>
       </div>
@@ -285,6 +306,7 @@ section.group.hide{display:none}
   <div class="view" id="viewDev" hidden>
     <div class="viewHead">
       <div>
+        <div class="vhkick"><i></i>server control</div>
         <div class="vtTitle">Dev · servers</div>
         <div class="vtSub">คำสั่งและสถานะเซิร์ฟเวอร์ทั้งชุด — เปิดจาก LAN ได้เลย</div>
       </div>
@@ -502,10 +524,10 @@ const GROUPS = [
   const openCount = GROUPS.reduce((n, g) => n + g.cards.filter(c => c.indexOf('badge open') >= 0).length, 0);
 
   $('stats').innerHTML =
-    '<div class="stat"><div class="k">pages</div><div class="v">' + total + ' <small>linked</small></div></div>' +
-    '<div class="stat"><div class="k">groups</div><div class="v">' + GROUPS.length + ' <small>sections</small></div></div>' +
-    '<div class="stat"><div class="k">open access</div><div class="v">' + openCount + ' <small>no token</small></div></div>' +
-    '<div class="stat"><div class="k">server</div><div class="v">:80 <small>online</small></div></div>';
+    '<div class="stat"><span class="si" aria-hidden="true">▦</span><div class="k">pages</div><div class="v">' + total + ' <small>linked</small></div></div>' +
+    '<div class="stat"><span class="si" aria-hidden="true">⧉</span><div class="k">groups</div><div class="v">' + GROUPS.length + ' <small>sections</small></div></div>' +
+    '<div class="stat"><span class="si" aria-hidden="true">◎</span><div class="k">open access</div><div class="v">' + openCount + ' <small>no token</small></div></div>' +
+    '<div class="stat"><span class="si" aria-hidden="true">◈</span><div class="k">server</div><div class="v">:80 <small>online</small></div></div>';
 
   let n = 0;
   $('groups').innerHTML = GROUPS.map(g => {
@@ -520,12 +542,14 @@ const GROUPS = [
     '<a href="#g-' + g.id + '" data-g="' + g.id + '"><span class="bul" style="color:' + g.color + '"></span>' +
     g.title + '<span class="n">' + g.cards.length + '</span></a>').join('');
 
-  $('hero').innerHTML = SLIDES.map((s, i) =>
+  $('hero').innerHTML = '<div class="heroFx"></div><div class="heroTop"></div>' +
+    SLIDES.map((s, i) =>
     '<div class="slide' + (i === 0 ? ' on' : '') + '">' +
       '<div class="kick">' + s.kick + '</div>' +
       '<h2>' + s.h + '</h2>' +
       '<p>' + s.p + '</p>' +
       '<a class="go" href="' + href(s.href) + '">' + s.go + ' →</a>' +
+      '<div class="hprog"><i></i></div>' +
     '</div>').join('') +
     '<div class="dots">' + SLIDES.map((s, i) => '<i data-i="' + i + '"' + (i === 0 ? ' class="on"' : '') + '></i>').join('') + '</div>';
 })();

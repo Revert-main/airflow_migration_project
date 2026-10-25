@@ -664,3 +664,331 @@
 [2026-10-24 23:00:45] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
 [2026-10-24 23:00:46] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
 [2026-10-24 23:01:00] [WARN] windows: portal :80 dead
+[2026-10-24 23:06:19] [WARN] gs_inventory_audit: 7 dotless paths never match any extension rule (makefile/dockerfile/Jenkinsfile): ; done, chocolate_server/6}, manifests/registry.ollama.ai/library/gemma4/26b, manifests/registry.ollama.ai/library/gemma4/31b-cloud
+[2026-10-24 23:06:19] [WARN] gs_inventory_audit: binary extension rules would be counted as text: .jpg, .png, .zip
+[2026-10-24 23:06:21] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-24 23:06:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, thiscode-selfbackup.service, whatisthis-verify.service
+[2026-10-24 23:06:24] [WARN] win_task_guard: 24 scheduled task(s) failing: amd-llm(1), OllamaStart(2147942402), SaraInfinity-Ngrok(3221225786), SaraInfinity-StartAll(3221225786), SaraInfinity-Watchdog(267014), SARA_TUNNEL_LOGON(1), StartCN(1), StartCNBM(2147946720)
+[2026-10-24 23:07:20] [WARN] win_task_guard: 24 scheduled task(s) failing: amd-llm(1), OllamaStart(2147942402), SaraInfinity-Ngrok(3221225786), SaraInfinity-StartAll(3221225786), SaraInfinity-Watchdog(267014), SARA_TUNNEL_LOGON(1), StartCN(1), StartCNBM(2147946720)
+[2026-10-24 23:10:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, thiscode-selfbackup.service, whatisthis-verify.service
+[2026-10-24 23:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-24 23:20:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, thiscode-selfbackup.service, whatisthis-verify.service
+[2026-10-24 23:23:05] [WARN] win_task_guard: 24 scheduled task(s) failing: amd-llm(1), OllamaStart(2147942402), SaraInfinity-Ngrok(3221225786), SaraInfinity-StartAll(3221225786), SaraInfinity-Watchdog(267014), SARA_TUNNEL_LOGON(1), StartCN(1), StartCNBM(2147946720)
+[2026-10-24 23:30:32] [WARN] windows: portal :80 dead
+[2026-10-24 23:30:37] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-10-24 23:30:38] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-24 23:30:56] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-24 23:31:10] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, thiscode-selfbackup.service, whatisthis-verify.service
+[2026-10-24 23:40:21] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, thiscode-selfbackup.service, whatisthis-verify.service
+[2026-10-24 23:45:08] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-24 23:53:45] [WARN] mint_unit_guard: status is stale (age=1311.768046s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 00:00:29] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 00:00:30] [WARN] windows: portal :80 dead
+[2026-10-25 00:00:32] [WARN] mint_unit_guard: status is stale (age=1718.824233s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 00:00:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-10-25 00:00:45] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 00:10:09] [WARN] mint_unit_guard: status is stale (age=2295.399263s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 00:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 00:20:09] [WARN] mint_unit_guard: status is stale (age=2895.54501s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 00:30:19] [WARN] windows: portal :80 dead
+[2026-10-25 00:30:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 00:30:22] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 00:30:23] [WARN] mint_unit_guard: status is stale (age=3510.102524s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 00:30:29] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 00:40:08] [WARN] mint_unit_guard: status is stale (age=4095.077372s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 00:45:04] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 00:50:09] [WARN] mint_unit_guard: status is stale (age=4695.534693s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 01:00:17] [WARN] windows: portal :80 dead
+[2026-10-25 01:00:18] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 01:00:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 01:00:22] [WARN] mint_unit_guard: status is stale (age=5308.561968s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 01:00:31] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 01:10:09] [WARN] mint_unit_guard: status is stale (age=5895.340621s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 01:15:04] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 01:20:08] [WARN] mint_unit_guard: status is stale (age=6494.853827s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 01:30:20] [WARN] windows: portal :80 dead
+[2026-10-25 01:30:20] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 01:30:22] [WARN] mint_unit_guard: status is stale (age=7108.652606s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 01:30:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 01:30:28] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 01:40:10] [WARN] mint_unit_guard: status is stale (age=7697.148468s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 01:45:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 01:50:11] [WARN] mint_unit_guard: status is stale (age=8297.292559s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 02:00:16] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 02:00:19] [WARN] windows: portal :80 dead
+[2026-10-25 02:00:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 02:00:22] [WARN] mint_unit_guard: status is stale (age=8908.208477s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 02:00:34] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 02:10:11] [WARN] mint_unit_guard: status is stale (age=9497.321706s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 02:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 02:20:10] [WARN] mint_unit_guard: status is stale (age=10096.261402s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 02:30:25] [WARN] windows: portal :80 dead
+[2026-10-25 02:30:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 02:30:26] [WARN] mint_unit_guard: status is stale (age=10712.891341s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 02:30:29] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 02:30:33] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 02:40:15] [WARN] mint_unit_guard: status is stale (age=11301.574916s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 02:45:03] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 02:50:10] [WARN] mint_unit_guard: status is stale (age=11896.315851s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 03:00:24] [WARN] windows: portal :80 dead
+[2026-10-25 03:00:25] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 03:00:26] [WARN] mint_unit_guard: status is stale (age=12512.737243s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 03:00:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 03:00:39] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 03:10:10] [WARN] mint_unit_guard: status is stale (age=13096.355468s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 03:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 03:20:09] [WARN] mint_unit_guard: status is stale (age=13696.049932s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 03:30:25] [WARN] windows: portal :80 dead
+[2026-10-25 03:30:25] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 03:30:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 03:30:27] [WARN] mint_unit_guard: status is stale (age=14313.955861s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 03:30:35] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 03:44:29] [WARN] mint_unit_guard: status is stale (age=15155.397437s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 03:45:04] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 03:50:12] [WARN] mint_unit_guard: status is stale (age=15498.214238s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 04:00:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 04:00:18] [WARN] windows: portal :80 dead
+[2026-10-25 04:00:18] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 04:00:19] [WARN] mint_unit_guard: status is stale (age=16105.4847s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 04:00:26] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 04:10:12] [WARN] mint_unit_guard: status is stale (age=16698.290745s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 04:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 04:21:58] [WARN] mint_unit_guard: status is stale (age=17404.261415s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 04:30:21] [WARN] windows: portal :80 dead
+[2026-10-25 04:30:22] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 04:30:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': '<urlopen error timed out>'}
+[2026-10-25 04:30:23] [WARN] mint_unit_guard: status is stale (age=17909.947818s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 04:30:29] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 04:40:12] [WARN] mint_unit_guard: status is stale (age=18498.300322s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 04:45:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 04:50:10] [WARN] mint_unit_guard: status is stale (age=19097.034653s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 05:00:19] [WARN] windows: portal :80 dead
+[2026-10-25 05:00:22] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 05:00:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 05:00:24] [WARN] mint_unit_guard: status is stale (age=19710.23885s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 05:00:35] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 05:10:08] [WARN] mint_unit_guard: status is stale (age=20295.034449s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 05:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 05:20:08] [WARN] mint_unit_guard: status is stale (age=20894.618043s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 05:23:06] [WARN] win_task_guard: 25 scheduled task(s) failing: amd-llm(1), OllamaStart(2147942402), SaraInfinity-Ngrok(3221225786), SaraInfinity-StartAll(1), SaraInfinity-Watchdog(267014), SARA_TUNNEL_LOGON(1), StartCN(1), StartCNBM(2147946720)
+[2026-10-25 05:30:20] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 05:30:22] [WARN] mint_unit_guard: status is stale (age=21508.275618s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 05:30:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 05:30:26] [WARN] windows: portal :80 dead
+[2026-10-25 05:30:29] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 05:40:09] [WARN] mint_unit_guard: status is stale (age=22095.862163s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 05:45:04] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 05:50:08] [WARN] mint_unit_guard: status is stale (age=22695.129874s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 06:00:21] [WARN] windows: portal :80 dead
+[2026-10-25 06:00:21] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 06:00:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 06:00:25] [WARN] mint_unit_guard: status is stale (age=23311.434065s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 06:00:34] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 06:10:09] [WARN] mint_unit_guard: status is stale (age=23895.926829s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 06:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 06:20:11] [WARN] mint_unit_guard: status is stale (age=24497.685112s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 06:30:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 06:30:25] [WARN] windows: portal :80 dead
+[2026-10-25 06:30:29] [WARN] mint_unit_guard: status is stale (age=25115.757686s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 06:30:37] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 06:30:43] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 06:40:09] [WARN] mint_unit_guard: status is stale (age=25695.89726s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 06:45:04] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 06:54:48] [WARN] mint_unit_guard: status is stale (age=26574.172435s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 07:00:20] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 07:00:21] [WARN] windows: portal :80 dead
+[2026-10-25 07:00:24] [WARN] mint_unit_guard: status is stale (age=26910.825477s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 07:00:38] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 07:00:48] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 07:10:07] [WARN] mint_unit_guard: status is stale (age=27493.265635s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 07:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 07:20:10] [WARN] mint_unit_guard: status is stale (age=28096.199642s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 07:30:22] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 07:30:26] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 07:30:27] [WARN] windows: portal :80 dead
+[2026-10-25 07:30:30] [WARN] mint_unit_guard: status is stale (age=28717.080066s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 07:30:41] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 07:40:11] [WARN] mint_unit_guard: status is stale (age=29298.058714s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 07:45:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 07:50:09] [WARN] mint_unit_guard: status is stale (age=29896.091624s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 08:00:28] [WARN] windows: portal :80 dead
+[2026-10-25 08:00:29] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 08:00:33] [WARN] mint_unit_guard: status is stale (age=30519.573608s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 08:00:47] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 08:00:49] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 08:10:08] [WARN] mint_unit_guard: status is stale (age=31094.848577s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 08:15:04] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 08:20:08] [WARN] mint_unit_guard: status is stale (age=31694.951801s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 08:30:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 08:30:24] [WARN] windows: portal :80 dead
+[2026-10-25 08:30:25] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 08:30:31] [WARN] mint_unit_guard: status is stale (age=32317.944091s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 08:30:37] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 08:40:09] [WARN] mint_unit_guard: status is stale (age=32895.700355s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 08:45:04] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 08:50:09] [WARN] mint_unit_guard: status is stale (age=33495.810445s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 09:00:24] [WARN] windows: portal :80 dead
+[2026-10-25 09:00:25] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 09:00:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 09:00:30] [WARN] mint_unit_guard: status is stale (age=34116.448203s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 09:00:39] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 09:10:08] [WARN] mint_unit_guard: status is stale (age=34694.751492s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 09:15:04] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 09:20:08] [WARN] mint_unit_guard: status is stale (age=35294.40553s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 09:30:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 09:30:26] [WARN] windows: portal :80 dead
+[2026-10-25 09:30:28] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 09:30:31] [WARN] mint_unit_guard: status is stale (age=35917.845666s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 09:30:45] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 09:40:09] [WARN] mint_unit_guard: status is stale (age=36495.25042s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 09:45:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 09:50:09] [WARN] mint_unit_guard: status is stale (age=37095.56727s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 10:00:26] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 10:00:27] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 10:00:29] [WARN] windows: portal :80 dead
+[2026-10-25 10:00:30] [WARN] mint_unit_guard: status is stale (age=37716.750948s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 10:00:49] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 10:10:11] [WARN] mint_unit_guard: status is stale (age=38297.635967s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 10:15:04] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 10:20:08] [WARN] mint_unit_guard: status is stale (age=38894.942945s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 10:30:22] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 10:30:25] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 10:30:28] [WARN] mint_unit_guard: status is stale (age=39514.33011s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 10:30:32] [WARN] windows: portal :80 dead
+[2026-10-25 10:30:36] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 10:40:09] [WARN] mint_unit_guard: status is stale (age=40095.771506s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 10:45:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 10:50:11] [WARN] mint_unit_guard: status is stale (age=40697.985803s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 11:00:16] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 11:00:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 11:00:21] [WARN] windows: portal :80 dead
+[2026-10-25 11:00:27] [WARN] mint_unit_guard: status is stale (age=41313.164163s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 11:01:06] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 14:10:38] [WARN] mint_unit_guard: status is stale (age=52724.257995s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 14:10:40] [WARN] windows: portal :80 dead
+[2026-10-25 14:10:41] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 14:10:48] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-10-25 14:11:10] [WARN] windows: portal :80 dead
+[2026-10-25 14:11:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-10-25 14:11:16] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 14:11:21] [WARN] mint_unit_guard: status is stale (age=52767.885552s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 14:11:40] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 14:11:46] [WARN] win_task_guard: 26 scheduled task(s) failing: amd-llm(1), OllamaStart(2147942402), OneDrive Reporting Task-S-1-5-21-420929422-2569896004-3728267905-1001(267009), SaraInfinity-Ngrok(3221225786), SaraInfinity-StartAll(1), SaraInfinity-Watchdog(267014), SARA_TUNNEL_LOGON(1), StartCN(1)
+[2026-10-25 14:12:14] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 14:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 14:20:10] [WARN] mint_unit_guard: status is stale (age=53296.898437s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 14:30:32] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-10-25 14:30:33] [WARN] windows: portal :80 dead
+[2026-10-25 14:30:35] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 14:30:38] [WARN] mint_unit_guard: status is stale (age=53924.307006s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 14:30:47] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 14:40:13] [WARN] mint_unit_guard: status is stale (age=54499.878286s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 14:45:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 14:50:09] [WARN] mint_unit_guard: status is stale (age=55095.603169s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 15:00:27] [WARN] windows: portal :80 dead
+[2026-10-25 15:00:28] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 15:00:32] [WARN] mint_unit_guard: status is stale (age=55718.358755s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 15:00:45] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 15:00:49] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 15:10:09] [WARN] mint_unit_guard: status is stale (age=56295.258546s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 15:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 15:20:10] [WARN] mint_unit_guard: status is stale (age=56896.803405s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 15:30:25] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 15:30:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 15:30:31] [WARN] mint_unit_guard: status is stale (age=57517.775883s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 15:30:38] [WARN] windows: portal :80 dead
+[2026-10-25 15:30:43] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 15:40:09] [WARN] mint_unit_guard: status is stale (age=58095.700581s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 15:45:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 15:50:12] [WARN] mint_unit_guard: status is stale (age=58698.288042s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 16:00:29] [WARN] windows: portal :80 dead
+[2026-10-25 16:00:30] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 16:00:34] [WARN] mint_unit_guard: status is stale (age=59320.311218s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 16:00:45] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 16:00:52] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 16:10:09] [WARN] mint_unit_guard: status is stale (age=59895.971921s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 16:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 16:17:00] [WARN] gs_inventory_audit: 7 dotless paths never match any extension rule (makefile/dockerfile/Jenkinsfile): ; done, chocolate_server/6}, manifests/registry.ollama.ai/library/gemma4/26b, manifests/registry.ollama.ai/library/gemma4/31b-cloud
+[2026-10-25 16:17:00] [WARN] gs_inventory_audit: binary extension rules would be counted as text: .jpg, .png, .zip
+[2026-10-25 16:20:09] [WARN] mint_unit_guard: status is stale (age=60495.760215s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 16:30:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 16:30:25] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 16:30:29] [WARN] mint_unit_guard: status is stale (age=61115.723612s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 16:30:35] [WARN] windows: portal :80 dead
+[2026-10-25 16:30:40] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 16:40:07] [WARN] mint_unit_guard: status is stale (age=61694.088556s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 16:45:04] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 16:50:09] [WARN] mint_unit_guard: status is stale (age=62295.368309s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 17:00:31] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 17:00:33] [WARN] windows: portal :80 dead
+[2026-10-25 17:00:34] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 17:00:37] [WARN] mint_unit_guard: status is stale (age=62923.18249s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 17:00:49] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 17:10:09] [WARN] mint_unit_guard: status is stale (age=63495.431402s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 17:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 17:20:11] [WARN] mint_unit_guard: status is stale (age=64098.02487s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 17:23:05] [WARN] win_task_guard: 25 scheduled task(s) failing: amd-llm(1), OllamaStart(2147942402), OneDrive Standalone Update Task-S-1-5-21-420929422-2569896004-3728267905-1001(2147806724), SaraInfinity-Ngrok(3221225786), SaraInfinity-StartAll(1), SaraInfinity-Watchdog(267014), SARA_TUNNEL_LOGON(1), StartCN(1)
+[2026-10-25 17:30:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 17:30:24] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 17:30:31] [WARN] mint_unit_guard: status is stale (age=64717.799789s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 17:30:35] [WARN] windows: portal :80 dead
+[2026-10-25 17:30:41] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 17:40:11] [WARN] mint_unit_guard: status is stale (age=65297.659516s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 17:45:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 17:50:09] [WARN] mint_unit_guard: status is stale (age=65895.628493s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 18:00:29] [WARN] windows: portal :80 dead
+[2026-10-25 18:00:31] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 18:00:34] [WARN] mint_unit_guard: status is stale (age=66521.015136s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 18:00:44] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 18:00:50] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 18:10:09] [WARN] mint_unit_guard: status is stale (age=67095.757515s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 18:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 18:20:10] [WARN] mint_unit_guard: status is stale (age=67696.682409s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 19:12:45] [WARN] mint_unit_guard: status is stale (age=70851.766526s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 19:12:49] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 19:12:52] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 19:12:53] [WARN] windows: portal :80 dead
+[2026-10-25 19:13:18] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 19:13:22] [WARN] mint_unit_guard: status is stale (age=70888.513801s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 19:13:35] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 19:15:14] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 19:20:10] [WARN] mint_unit_guard: status is stale (age=71297.037866s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 19:30:30] [WARN] windows: portal :80 dead
+[2026-10-25 19:30:31] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 19:30:35] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error timed out>'}
+[2026-10-25 19:30:45] [WARN] mint_unit_guard: status is stale (age=71931.548936s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 19:31:13] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 19:40:13] [WARN] mint_unit_guard: status is stale (age=72499.87376s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 19:45:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 19:50:12] [WARN] mint_unit_guard: status is stale (age=73098.587528s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 20:00:41] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 20:00:43] [WARN] windows: portal :80 dead
+[2026-10-25 20:00:53] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-10-25 20:00:53] [WARN] mint_unit_guard: status is stale (age=73739.696925s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 20:18:43] [WARN] mint_unit_guard: status is stale (age=74809.168126s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 20:19:02] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 20:20:14] [WARN] mint_unit_guard: status is stale (age=74901.132865s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 20:31:07] [WARN] windows: portal :80 dead
+[2026-10-25 20:31:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-10-25 20:31:15] [WARN] mint_unit_guard: status is stale (age=75561.933081s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 20:31:26] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 20:31:30] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 20:40:37] [WARN] mint_unit_guard: status is stale (age=76124.033837s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 20:48:08] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 20:50:19] [WARN] mint_unit_guard: status is stale (age=76706.096877s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 21:01:02] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-10-25 21:01:03] [WARN] windows: portal :80 dead
+[2026-10-25 21:01:06] [WARN] mint_unit_guard: status is stale (age=77352.269876s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 21:01:20] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 21:01:31] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 21:10:09] [WARN] mint_unit_guard: status is stale (age=77895.562274s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 21:15:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 21:20:11] [WARN] mint_unit_guard: status is stale (age=78498.082551s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 21:30:30] [WARN] windows: portal :80 dead
+[2026-10-25 21:30:31] [WARN] airflow: 4 dag row(s) have no file in dags/: zz_write_channel_probe, infinity_action_runner, infinity_action_catalog, dl3ds_watch -- their files were deleted or renamed (last parsed 2026-10-04/08). The rows cannot be deleted without taking their run history with them (task_instance -> dag_version), so this is a decision: restore the file, or accept losing that history. The guard will not delete it for you.
+[2026-10-25 21:30:35] [WARN] mint_unit_guard: status is stale (age=79121.59657s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 21:30:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-10-25 21:30:49] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 21:40:13] [WARN] mint_unit_guard: status is stale (age=79699.89759s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-10-25 21:45:05] [WARN] botjoy_relay_probe: relay 127.0.0.1:4197 is refused -- infinity_botjoy_studio/do_brief will fail its next run
+[2026-10-25 21:50:12] [WARN] mint_unit_guard: status is stale (age=80298.989759s > 900s): mint_status_push timer is dead or the SMB push fails

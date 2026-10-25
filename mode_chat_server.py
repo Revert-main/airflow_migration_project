@@ -12,7 +12,13 @@ from flask import Flask, jsonify, request, Response, send_file
 
 app = Flask(__name__)
 
-BASE_DIR = r"C:\Users\User\airflow_migration_project"
+# Windows root, hardcoded so the copy here behaves the same whatever directory
+# it is launched from. On the Mint copy (experiments/mode-chat/) that path can
+# never exist, so fall back to this file's own folder; MODE_CHAT_HOME wins over
+# both. Adding this 2026-10-25 so one file can run on either machine.
+BASE_DIR = os.environ.get("MODE_CHAT_HOME", r"C:\Users\User\airflow_migration_project")
+if not os.path.isdir(BASE_DIR):
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE_DIR, "generated_modes")
 MEMORY_DIR = os.path.join(BASE_DIR, "infinity_memory")
 HISTORY_FILE = os.path.join(MEMORY_DIR, "mode_chat_history.json")
@@ -1048,7 +1054,16 @@ def api_chat():
     data = request.get_json(silent=True) or {}
     message = str(data.get("message", ""))
     try:
-        reply = handle_message(message)
+        try:
+            reply = handle_message(message)
+        except ValueError as e:
+            # Input error, not a server fault: handle_message() splits the
+            # command on whitespace, so a key=value value containing spaces
+            # turns into bare tokens ("Expected key=value, got: experiments").
+            # Answer the user instead of returning HTTP 500. Seen 2026-10-25.
+            reply = (f"Bad command: {e}\n"
+                     "Values are split on whitespace, so they cannot contain "
+                     "spaces - use dashes instead. Try: help")
         append_history("user", message)
         append_history("assistant", reply)
         stamps = now_stamps()

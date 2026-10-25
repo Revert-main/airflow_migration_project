@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-24T16:01:27.120185+00:00",
+  "at": "2026-10-25T14:30:57.684375+00:00",
   "airflow": {
     "ok": true,
     "fixed": false,
@@ -52,9 +52,9 @@
   "mint": {
     "ok": false,
     "probes": {
-      "/w": "<urlopen error timed out>",
-      "/ops.json": "<urlopen error timed out>",
-      "/airflow.json": "<urlopen error timed out>"
+      "/w": 200,
+      "/ops.json": 200,
+      "/airflow.json": "timed out"
     }
   },
   "ok": false,

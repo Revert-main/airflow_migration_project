@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "created": "2026-10-25",
+  "purpose": "Shared facts both machines need to reach this stack, and the endpoints each side owns. Byte-identical on Windows and Mint - see MANIFEST.sha256.",
+  "machines": {
+    "windows": {
+      "host": "This-Pc",
+      "addresses": ["192.168.1.10", "192.168.108.1"],
+      "os": "Microsoft Windows 11 Pro Insider Preview 10.0.29695",
+      "project_root": "C:\\Users\\User\\airflow_migration_project",
+      "experiments": "C:\\Users\\User\\airflow_migration_project\\experiments"
+    },
+    "mint": {
+      "host": "mint-virtual-machine",
+      "ssh_alias": "ubuntu-vm",
+      "user": "mint",
+      "home": "/home/mint",
+      "os": "Linux Mint 22.3",
+      "kernel": "7.0.0-38-generic",
+      "experiments": "/home/mint/experiments",
+      "memory_mb": 5998
+    }
+  },
+  "ports": {
+    "windows": {
+      "portal": 80,
+      "portal_proxy": 8081,
+      "portal_lan_door": 8088,
+      "airflow_api": 8091,
+      "localsync": 8092,
+      "mode_chat": 8022,
+      "opencode_gateway": 4096
+    },
+    "mint": {
+      "mode_chat": 8022,
+      "opencode": 4096,
+      "airflow_vm_apiserver": 8080,
+      "airflow_vm_bridge": 8092
+    }
+  },
+  "mode_chat": {
+    "windows": {
+      "file": "C:\\Users\\User\\airflow_migration_project\\mode_chat_server.py",
+      "supervisor": "chocolate_server/server.cjs starts it on demand",
+      "base_url": "http://127.0.0.1:8022",
+      "modes": ["dev", "test", "prod", "build", "staging", "experiment"],
+      "systems": {
+        "absolute_core": "infinity_core/absolute_core.py",
+        "guardian": "infinity_core/infinity_guardian.py",
+        "api": "infinity_api/api_server.py port 5000",
+        "learner": "sara_learner.py",
+        "chocolate": "chocolate_server/server.cjs port 80",
+        "ftp": "chocolate_server/ftp_server.cjs port 2121",
+        "ngrok": "ngrok_tunnel.py"
+      }
+    },
+    "mint": {
+      "file": "/home/mint/experiments/mode-chat/mode_chat_server.py",
+      "base_url": "http://127.0.0.1:8022",
+      "python": "system python3 (flask 3.1.3, psutil 5.9.8 already installed)",
+      "service": "systemd user unit mode-chat.service (enabled, linger on) - ~/.config/systemd/user/mode-chat.service, logs in mode_chat.log",
+      "note": "same file as Windows; BASE_DIR falls back to the script folder because the hardcoded Windows root cannot exist here, and MODE_CHAT_HOME overrides both"
+    },
+    "endpoints": {
+      "POST /api/chat": "{\"message\": \"...\"} - the whole command vocabulary (see `help`)",
+      "GET /api/status": "modes, systems, runtime, time",
+      "GET /api/history": "last 300 chat turns",
+      "GET /api/file?path=": "read one file under BASE_DIR",
+      "GET /api/logs/<system>?lines=": "tail a system log",
+      "GET /api/download": "zip of generated_modes",
+      "POST /api/run/<system>": "start a real system process (state changing)",
+      "POST /api/stop/<system>": "stop processes this tool started (state changing)"
+    },
+    "command_rules": {
+      "state_changing": "delete, clear, stop, start, zip, generate, set, create - all need confirm=true via ms_cmd",
+      "no_spaces_in_values": "handle_message() splits on whitespace, so key=value values cannot contain spaces - use dashes. A ValueError is now answered as text instead of HTTP 500."
+    }
+  },
+  "airflow": {
+    "install": "WSL .venvs/airflow-migration-331, Airflow 3.3.2, CeleryExecutor",
+    "dags_folder": "/mnt/c/Users/User/airflow_migration_project/dags",
+    "metadata_db": "PostgreSQL 16 in WSL at 127.0.0.1:5433, cluster ~/pgdata",
+    "restart": "restart_airflow.sh from WSL",
+    "live_dags": 32
+  },
+  "tooling": {
+    "tests": "node pagefix-loader.test.cjs (WSL node) - the one executable check",
+    "git": "read-only in this workspace: never add/commit/stash/clean",
+    "portal_restart": "schtasks /End TN choco-restart then schtasks /Run TN choco-restart"
+  },
+  "sync": {
+    "shared_files": ["README.md", "VERSION", "settings.json", "MANIFEST.sha256"],
+    "per_machine_files": ["tool-versions.json"],
+    "verify": "cd experiments && sha256sum -c MANIFEST.sha256",
+    "push": "scp experiments\\README.md experiments\\VERSION experiments\\settings.json experiments\\MANIFEST.sha256 ubuntu-vm:/home/mint/experiments/"
+  }
+}

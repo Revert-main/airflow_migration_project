@@ -6,6 +6,7 @@ Runs every 5 minutes and records:
 - Airflow component heartbeats (via the portal API)
 - Windows portal reachability and gate status
 - SMB read-only status on the Windows project folder
+- Mint state via the 5-minute push file (no WSL->Mint HTTP route)
 
 The output is written to `~/whatisthis-knowledge/airflow_health/summaries/`
 as both Markdown and JSON, so trending data is preserved across runs.
@@ -100,31 +101,73 @@ def _read_airflow_health() -> dict:
     summarise function can still render a useful table without crashing.
     """
     result = {"reachable": False, "error": "not reached", "components": {}}
-    try:
-        import urllib.request
-        import urllib.error
-        api = "http://127.0.0.1:8080/airflow-api/api/v2/monitor/health"
-        req = urllib.request.Request(api, headers={"Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=5) as r:
-            result = json.loads(r.read() or b"{}")
-    except Exception:
-        pass
+    import urllib.request
+    urls = [
+        "http://127.0.0.1:8091/api/v2/monitor/health",             # local WSL Airflow
+        "http://192.168.144.1/airflow-api/api/v2/monitor/health",  # Mint bridge (live IP)
+        "http://192.168.108.128/airflow-api/api/v2/monitor/health",  # old Mint IP fallback
+        "http://127.0.0.1:8080/airflow-api/api/v2/monitor/health",  # legacy proxy path
+    ]
+    for api in urls:
+        try:
+            req = urllib.request.Request(api, headers={"Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=5) as r:
+                parsed = json.loads(r.read() or b"{}")
+            result.update(parsed)
+            result["reachable"] = True
+            result["via"] = api
+            break
+        except Exception:
+            continue
     return result
 
 
 def _read_windows_gate() -> dict:
     """Read the exec-gate status from the portal's /tools/health endpoint."""
     result = {"portal_up": False, "exec_gate": "unknown", "readable": "unknown"}
+    import urllib.request
+    urls = [
+        "http://192.168.144.1:8081/tools/health",   # Mint portal proxy -> Windows portal
+        "http://192.168.108.128:8081/tools/health",  # old Mint IP fallback
+        "http://127.0.0.1:8080/tools/health",       # legacy local proxy path
+    ]
+    for api in urls:
+        try:
+            req = urllib.request.Request(api, headers={"Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=5) as r:
+                parsed = json.loads(r.read() or b"{}")
+            result.update(parsed)
+            result["portal_up"] = bool(parsed.get("ok"))
+            result["via"] = api
+            break
+        except Exception:
+            continue
+    return result
+
+
+
+
+def _read_mint_health() -> dict:
+    """Mint state via its 5-minute push file; no WSL->Mint HTTP route exists.
+
+    Measured 2026-10-24: WSL cannot reach Mint by HTTP at all (no route), and
+    192.168.144.1 is the Windows LAN NIC, not Mint. The working direction is
+    Mint -> Windows: a user timer on Mint writes data/mint_status.json every
+    5 minutes. Read the file and its age; stale means the push timer is dead.
+    """
+    import time
+    out = {"mint_status_age_s": None, "mint_failed_units": None,
+           "mint_push": "missing"}
+    status = PROJECT_ROOT / "data" / "mint_status.json"
     try:
-        import urllib.request
-        import urllib.error
-        api = "http://127.0.0.1:8080/tools/health"
-        req = urllib.request.Request(api, headers={"Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=5) as r:
-            result = json.loads(r.read() or b"{}")
+        out["mint_status_age_s"] = round(time.time() - status.stat().st_mtime, 1)
+        data = json.loads(status.read_text(encoding="utf-8") or "{}")
+        failed = data.get("failed_units") or data.get("failed") or []
+        out["mint_failed_units"] = list(failed)
+        out["mint_push"] = "fresh" if out["mint_status_age_s"] <= 900 else "stale"
     except Exception:
         pass
-    return result
+    return out
 
 
 # ------------------------------------------------------------------- DAG
@@ -170,11 +213,18 @@ def health_check():
         """Windows portal gate and exec-token status."""
         return _read_windows_gate()
 
+
+    @task
+    def capture_mint() -> dict:
+        """Mint-side health, reached directly from WSL."""
+        return _read_mint_health()
+
     @task(trigger_rule=TriggerRule.ALL_DONE)
     def summarise_snapshot(
         ubuntu: dict,
         airflow: dict,
         windows: dict,
+        mint: dict,
     ) -> dict:
         """Render the verdict block, write Markdown + JSON, and return the payload.
 
@@ -190,6 +240,9 @@ def health_check():
             "windows portal up": "yes" if windows.get("portal_up") else "no",
             "windows exec gate": windows.get("exec_gate", "?"),
             "windows readable": windows.get("readable", "?"),
+            "mint push": mint.get("mint_push", "?"),
+            "mint status age s": str(mint.get("mint_status_age_s", "?")),
+            "mint failed units": ", ".join(mint.get("mint_failed_units") or []) or "none",
         }
 
         # Collected at request time; the installer overwrites 05-machine.md on every run.
@@ -209,8 +262,9 @@ def health_check():
 
     ubuntu = capture_ubuntu()
     airflow = capture_airflow()
+    mint = capture_mint()
     windows = capture_windows_gate()
-    summarise_snapshot(ubuntu, airflow, windows)
+    summarise_snapshot(ubuntu, airflow, windows, mint)
 
 
 health_check()

@@ -8,7 +8,7 @@ portal goes down, model engine hangs), the only signal is a silent log line
 or a red card on /tools. There was no "ping the human" path.
 
 This gives every agent a `notify` tool that can:
-  - Write to the shared memory (D:\agent_memory\shared.md) — all agents read it
+  - Write to the shared memory (data/agent_memory/shared.md) — all agents read it
   - POST to the portal's /api/tododata — shows on Joy's dashboard
   - Log to web.log — appears in /console
   - Print to stdout — caught by systemd journal
@@ -28,12 +28,31 @@ PROTOCOL = "2024-11-05"
 NAME = "notify"
 VERSION = "1.0.0"
 
-# Shared memory location (Windows side, accessible via SMB)
-SHARED_MEMORY_PATH = "/mnt/c/Users/User/airflow_migration_project/data/agent_memory/shared.md"
-SHARED_MEMORY_WIN = "E:\\agent_memory\\shared.md"  # fallback if D: not mounted
+# Shared memory location. This file runs on three machines (WSL, Windows, Mint),
+# so the primary path is picked for the platform actually running it and the
+# other stays as the fallback inside write_shared_memory(). 2026-10-25: the old
+# hard-coded WSL path, resolved on Windows, meant <drive>:\mnt\c\... and mkdir()
+# happily built that bogus tree, while the declared Windows fallback
+# (E:\agent_memory\shared.md) does not exist — the real file is
+# data\agent_memory\shared.md inside the project (190 KB, read by every agent).
+_SHARED_PRIMARY = {
+    "nt": r"C:\Users\User\airflow_migration_project\data\agent_memory\shared.md",
+    "nix": "/mnt/c/Users/User/airflow_migration_project/data/agent_memory/shared.md",
+}
+_SHARED_FALLBACK = {
+    "nt": r"E:\agent_memory\shared.md",
+    "nix": "/mnt/e/agent_memory/shared.md",
+}
+_PLATFORM = "nt" if os.name == "nt" else "nix"
+SHARED_MEMORY_PATH = _SHARED_PRIMARY[_PLATFORM]
+SHARED_MEMORY_WIN = _SHARED_FALLBACK[_PLATFORM]
 
-# Portal notification endpoint (same origin from this box)
-PORTAL_BASE = os.environ.get("SARA_BASE", "http://192.168.108.1:80")
+# Portal notification endpoint. SARA_BASE always wins. The old default
+# (192.168.108.1) was a this-host adapter address, not an address of this host's
+# portal: it happens to answer 200 today because port 80 is bound on every
+# adapter, but on Windows the portal is simply loopback.
+PORTAL_BASE = os.environ.get("SARA_BASE") or (
+    "http://127.0.0.1" if os.name == "nt" else "http://192.168.108.1:80")
 
 def text(s):
     return {"content": [{"type": "text", "text": "" if s is None else str(s)}]}
@@ -110,7 +129,7 @@ def notify(args):
 TOOLS = [
     {
         "name": "notify",
-        "description": "Send a system notification/alert to multiple targets: shared memory (D:\\agent_memory\\shared.md), web.log, portal dashboard, stdout. Use for Airflow failures, portal down, model engine issues, or any event the human should see.",
+        "description": "Send a system notification/alert to multiple targets: shared memory (data\\agent_memory\\shared.md), web.log, portal dashboard, stdout. Use for Airflow failures, portal down, model engine issues, or any event the human should see.",
         "inputSchema": {
             "type": "object",
             "properties": {

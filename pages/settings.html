@@ -206,8 +206,15 @@ function field(f, value, enabled) {
       + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + '</div>';
   }
   if (f.t === 'number') {
+    // min/max/step come straight from the schema, so the browser refuses an
+    // out-of-range value before the request is even made -- the server
+    // validates the same bounds again, because the page is not the only client.
+    let num = '';
+    if (typeof f.min === 'number') num += ' min="' + f.min + '"';
+    if (typeof f.max === 'number') num += ' max="' + f.max + '"';
+    num += f.int ? ' step="1"' : ' step="any"';
     return '<div class="f"><label>' + esc(f.label) + '</label>'
-      + '<input type="number" data-k="' + esc(f.k) + '" value="' + esc(v) + '"' + dis + '>'
+      + '<input type="number" data-k="' + esc(f.k) + '" value="' + esc(v) + '"' + num + dis + '>'
       + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + '</div>';
   }
   return '<div class="f"><label>' + esc(f.label) + '</label>'

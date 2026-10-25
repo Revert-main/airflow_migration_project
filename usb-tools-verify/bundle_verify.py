@@ -120,6 +120,7 @@ DEFAULT_ROOT, DEFAULT_INDEX = USB, WIN_INDEX
 
 
 def main():
+    global USB, WIN_INDEX
     ap = argparse.ArgumentParser(description="verify a tree by content hash")
     ap.add_argument("--root", default=DEFAULT_ROOT, help="tree to verify (default: this bundle)")
     ap.add_argument("--index", default=DEFAULT_INDEX, help="sha256  path listing of the other machine")
