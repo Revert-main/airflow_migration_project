@@ -71,7 +71,7 @@ function buildCatalog(entries) {
      * them rejects the catalog before reading a single boot entry. */
     buf[0] = 0x01;                       /* header ID */
     buf[1] = 0x00;                       /* platform: 80x86 */
-    buf.write('Bot-Joy', 4, 'ascii');    /* ID string, bytes 0x04-0x1B, zero padded */
+    buf.write('Bot-Photal', 4, 'ascii');    /* ID string, bytes 0x04-0x1B, zero padded */
     buf[0x1E] = 0x55;                    /* key bytes, written before the checksum */
     buf[0x1F] = 0xAA;
     /* Checksum over the whole entry must sum to zero. Computed last, so that the key
@@ -132,20 +132,20 @@ function buildFloppyImage(files) {
     b.writeUInt32LE(0, 32);                              /* total sectors 32 */
     b[36] = 0;                                           /* drive number */
     b[38] = 0;                                           /* boot signature 0x29 */
-    /* The volume id is an 11-byte field at offset 39 — 8 bytes of label and 3 of version.
-       It was being written at 43, which put "BOTJOY" in the middle of the version and
-       left the label as "BOTJ" + "1.0"; and the label was also written as 8 bytes
-       *without* padding, so it ran into the version field. Both are silent: the image
+    /* The volume label is 11 bytes at offset 39, space-padded, and the version follows
+       it at 50. It used to be 8 bytes of label plus 3 of version at 47 — a split that
+       held "BOTJOY" (6 chars) but not "BOTPHOTAL" (9): the version ate the ninth
+       character and the field read "BOTPHOTA1.0". Both failures are silent: the image
        still boots, and the volume simply shows a nonsense name in Explorer. */
-    b.write('BOTJOY   ', 39, 'ascii');
-    b.write('1.0', 47, 'ascii');
+    b.write('BOTPHOTAL  ', 39, 'ascii');
+    b.write('1.0', 50, 'ascii');
     b[54] = 0x00;
     b.write('FAT12   ', 54, 'ascii');
 
     /* the boot code itself: print a line and stop. A floppy that boots to a prompt
        teaches nothing and looks broken; printing what it is and halting is honest. */
-    const msg = 'Bot-Joy installer image. Open this drive in Windows to install.';
-    b.write('\r\nBot-Joy\r\n', 62, 'ascii');
+    const msg = 'Bot-Photal installer image. Open this drive in Windows to install.';
+    b.write('\r\nBot-Photal\r\n', 62, 'ascii');
     b[62 + 13] = 0x0e;                                   /* push cs */
     b[62 + 14] = 0x1f;                                   /* pop ds */
     b[62 + 15] = 0xbe;                                   /* mov si, offset */
@@ -192,8 +192,8 @@ function buildFloppyImage(files) {
         const stem = (dot > 0 ? name.slice(0, dot) : name);
         const ext = (dot > 0 ? name.slice(dot + 1) : '');
         /* 8.3 padding, and the fields are written separately so a 9-character name cannot
-           spill into the extension — "BOTJOY    INF" parsed by splitting on every dot gave
-           "BOTJOY" and "" because the label was passed with its own padding. */
+           spill into the extension — "BOTPHOTAL    INF" parsed by splitting on every dot gave
+           "BOTPHOTAL" and "" because the label was passed with its own padding. */
         e.write(stem.toUpperCase().padEnd(8, ' ').slice(0, 8), 0, 'ascii');
         e.write(ext.toUpperCase().padEnd(3, ' ').slice(0, 3), 8, 'ascii');
         e[11] = attr;
@@ -202,8 +202,14 @@ function buildFloppyImage(files) {
         return true;
     };
 
-    /* the volume label first, as FAT expects */
-    addEntry('BOTJOY.INF', 0x08, 0, 0);
+    /* The volume label first, as FAT expects: an attribute-0x08 entry whose name field
+       is the label itself — 11 bytes, space-padded — not an 8.3 file name. Routing it
+       through addEntry truncated the 9-character "BOTPHOTAL" to 8, so the drive showed
+       up as BOTPHOTAINF instead of BOTPHOTAL. */
+    const volEntry = root.subarray(0, 32);
+    volEntry.fill(0);
+    volEntry.write('BOTPHOTAL  ', 0, 'ascii');
+    volEntry[11] = 0x08;
     entries++;
 
     let cursor = dataStart;
@@ -265,4 +271,4 @@ module.exports = {
     buildCatalog, buildFloppyImage
 };
 
-// time: real 2026-10-23T16:21:45.166Z  |  warped 2026-10-23T16:21:45.886Z (+00:00:00.525)  |  5.0x  |  saved 0.525s  |  real 00:00:00.263  |  modelled 00:00:00.788  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.634Z  |  warped 2026-11-05T02:42:43.454Z (+00:00:00.604)  |  5.0x  |  saved 0.604s  |  real 00:00:00.302  |  modelled 00:00:00.906  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

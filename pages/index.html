@@ -225,7 +225,8 @@ section.group.hide{display:none}
     <button class="vt" data-view="airflow" role="tab">Airflow · 8091</button>
     <button class="vt" data-view="dev" role="tab">Dev · servers</button>
     <span class="sp"></span>
-    <span class="vthint">หน้าเดียวครบ · เดิมที่ /mixed และ /hub-old ยังเปิดได้</span>
+    <button class="vt" onclick="location.href='/pages/mixed.html'" title="เปิดหน้ารวมทั้งหมด (Hub + Airflow Board + Airflow UI + Tools + Dev) ในหน้าเดียว">🧩 all-in-one</button>
+    <span class="vthint">หน้าเดียวครบ · /mixed redirect มาที่นี่ · all-in-one ที่ /pages/mixed.html</span>
   </div>
 
   <div class="view" id="viewTools">
@@ -281,16 +282,12 @@ section.group.hide{display:none}
     </div>
     <div class="panelRow">
       <a class="panel" href="/airflow">
-        <span class="pt">Airflow UI</span>
-        <span class="pd">หน้า UI เต็ม ฝังใน iframe · ออกแบบใหม่ มีโลโก้ SARA</span>
+        <span class="pt">Airflow</span>
+        <span class="pd">UI · board · toolkit · control · showcase รวมใน tab เดียว</span>
       </a>
-      <a class="panel" href="/airflow-board">
-        <span class="pt">Board</span>
-        <span class="pd">status · DAGs · pools · import errors · auto-refresh 30s</span>
-      </a>
-      <a class="panel" href="/airflow-toolkit">
-        <span class="pt">Toolkit</span>
-        <span class="pd">version · migration scan · DagBag load</span>
+      <a class="panel" href="/airflow-showcase">
+        <span class="pt">DAG Showcase</span>
+        <span class="pd">DAG จริงจาก dags/ · จำลองการรัน · มี Tools ซ่อม/รัน</span>
       </a>
       <a class="panel" href="/airflow-ui/" target="_blank" rel="noopener">
         <span class="pt">เปิดตรง 8091</span>
@@ -379,6 +376,12 @@ const HEADINGS = {
   "/ftp":"SARAX-FTP — Remote File Control",
   "/ide":"SARA IDE — Code Studio",
   "/codex":"SARAX-CODEX — Multi-Language Editor",
+  "/vscode":"VS Code — วัดจริง + GitKraken · extensions · workspace · API panel",
+  "/opencodemini":"whatisthismini — every tool, one screen (alias of /whatisthismini)",
+  "/vpn":"VPN (Tailscale) — SARA Portal",
+  "/stimming":"Stimming Display — Bot Output Streams",
+  "/providers":"Provider tokens — SARA-INFINITY",
+  "/api-docs":"API Index — Sara Local",
   "/binary":"BINARY VIEWER — EUR-Lex Snapshot",
   "/lex":"SARAX-LEX — EU Law Registry",
   "/estore":"E: STORAGE — local drive update",
@@ -457,6 +460,7 @@ const GROUPS = [
     card('folderPlus','FTP Manager','/ftp','browse · edit · upload · download','token'),
     card('code','SARA IDE','/ide','full code studio · icons + motion','token'),
     card('code','Codex Editor','/codex','code editor + AI helpers','token'),
+    card('code','VS Code + GitKraken','/vscode','extensions 271 · workspace 30 · GitKraken 6 · API panel 9/9','token'),
     card('file','Binary Extract','/binary','extract code blobs','token'),
     card('file','Lex Parser','/lex','lexical utilities','token'),
     card('folderPlus','E: Storage','/estore','E:\\whoisthis_db\\storage · files + JSON','token'),
@@ -471,11 +475,8 @@ const GROUPS = [
     card('debug','Dev Console','/dev','scan · certify · multi-dim · GS+PS1 rebuild','token'),
     card('layers','Bot Memory','/memory','bot key-value store','token'),
     card('layers','TodoData','/tododata','+1%/day progress · ~2 months · PC check','token'),
-    card('flow','Airflow UI','/airflow','portal <span data-host></span> · embedded api-server · 127.0.0.1:8091','token'),
-    card('flow','Airflow Control','/control','run pause clear pools logs source'),
- card('flow','Airflow Board','/airflow-board','status · DAGs · pools · import errors','token'),
-    card('flow','Airflow Toolkit','/airflow-toolkit','version · migration scan · DagBag load','token'),
-    card('code','DAG Source \u00b7 skill','/control','view source of any DAG \u00b7 opencode dag-source skill','open')
+    card('flow','Airflow','/airflow','UI · board · toolkit · control · showcase รวมใน tab เดียว · 127.0.0.1:8091','open'),
+    card('flow','DAG Showcase','/airflow-showcase','DAG จริงจาก dags/ · จำลองการรัน','token')
   ]},
   { id: 'media', title: 'Mail & media', icon: 'mail', color: 'var(--pink)', cards: [
     card('mail','Mail','/mail','inbox · outbox · local accounts · gateway','token'),
@@ -516,6 +517,35 @@ const GROUPS = [
     card('msg','MS Server','/ms','Mode Chat :8022','token'),
     card('terminal','PS1 Server','/ps1','PowerShell automation','token'),
     card('rocket','GS Server','/gs-server','GCS deploy pipeline','token')
+  ]},
+  /* Every page on this portal's port 80 that had no card anywhere above.
+     Measured 2026-11-05: 77 single-segment GET routes answer on :80 — 72 with
+     2xx and 5 with a 302 to a working target, 0 dead. This group is what makes
+     that reachable from /hub#tools instead of only from the route table. */
+  { id: 'local80', title: 'Localhost:80 — หน้าที่เหลือบน portal', icon: 'globe', color: 'var(--green)', cards: [
+    card('spark','opencodemini','/opencodemini','whatisthismini อีกชื่อ · probe 6/6 measured','token'),
+    card('flow','Airflow Board','/airflow-board','status · DAGs · pools · import errors','token'),
+    card('flow','Airflow Toolkit','/airflow-toolkit','version · migration scan · DagBag load','token'),
+    card('book','API Docs','/api-docs','API index · Sara Local','open'),
+    card('db','API DB (new)','/api-db','api-db route · db browser','token'),
+    card('key','Providers','/providers','provider tokens · SARA-INFINITY','token'),
+    card('globe','VPN Tailscale','/vpn','VPN status · SARA Portal','token'),
+    card('msg','Stimming','/stimming','bot output streams display','token'),
+    card('clock','Clock','/clock','time page alias · triple TZ','token'),
+    card('clock','Daily Timestamp','/daily-timestamp','anchor 23:30 UTC+7 alias','token'),
+    card('chat','ID Chat (alt)','/chat-id','idchat alias · search · talk','token'),
+    card('term','Terminal','/terminal','302 → console','token'),
+    card('book','Help','/help','guide alias · how to use','token'),
+    card('book','Howto','/howto','guide alias · how to use','token'),
+    card('check','HTML Check (alt)','/html-check','htmlcheck alias · auto-fix','token'),
+    card('bolt','JS Runner (alt)','/run-js','runjs alias · 5s timeout','token'),
+    card('stack','GSMS','/gsms','stack alias · GS + MS + PS1','token'),
+    card('folderPlus','E: (alt)','/e','estore alias · local drive','token'),
+    card('hub','Hub (self)','/hub','this page · SARA hub','open'),
+    card('hub','All-in-one','/mixed','302 → /hub · combined view','open'),
+    card('hub','All (alt)','/all','302 → /hub','open'),
+    card('hub','Docs (alt)','/docs','302 → /guide','open'),
+    card('hub','Hub Old','/hub-old','302 → /hub · retired','open')
   ]}
 ];
 

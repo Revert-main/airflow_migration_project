@@ -29,7 +29,7 @@ console.log('=== the boot catalog ===');
        asserting 'MSWIN5.0' here asserted a Microsoft convention that El Torito does not
        define, and it pushed the key bytes out of position. */
     ok('the ID string starts at 4 and does not reach the checksum',
-        cat[4] !== 0 && cat.toString('ascii', 4, 4 + 7) === 'Bot-Joy',
+        cat[4] !== 0 && cat.toString('ascii', 4, 4 + 10) === 'Bot-Photal',
         JSON.stringify(cat.toString('ascii', 4, 16)));
     ok('the ID string leaves room for the checksum',
         cat.subarray(4, 0x1C).includes(0) || cat[0x1B] !== 0,
@@ -56,11 +56,11 @@ console.log('=== the boot catalog ===');
 console.log('');
 console.log('=== the floppy image ===');
 {
-    const autorun = '[autorun]\r\nopen=install.cmd\r\nicon=install.cmd,0\r\naction=install Bot-Joy\r\nlabel=Bot-Joy installer\r\n';
+    const autorun = '[autorun]\r\nopen=install.cmd\r\nicon=install.cmd,0\r\naction=install Bot-Photal\r\nlabel=Bot-Photal installer\r\n';
     const files = [
         { name: 'AUTORUN.INF', data: Buffer.from(autorun, 'ascii') },
         { name: 'INSTALL.CMD', data: Buffer.from('@echo off\r\necho installing\r\n', 'ascii') },
-        { name: 'README.TXT', data: Buffer.from('Bot-Joy\r\n', 'ascii') }
+        { name: 'README.TXT', data: Buffer.from('Bot-Photal\r\n', 'ascii') }
     ];
     const img = e.buildFloppyImage(files);
 
@@ -73,8 +73,11 @@ console.log('=== the floppy image ===');
     ok('224 root entries', img.readUInt16LE(17) === 224);
     ok('the total sectors is 2879', img.readUInt16LE(19) === 2879, String(img.readUInt16LE(19)));
     ok('the media byte says 1.44M', img[21] === 0xf0, '0x' + img[21].toString(16));
-    ok('the volume id is BOTJOY 1.0', img.toString('ascii', 39, 50).trim() === 'BOTJOY  1.0',
-        JSON.stringify(img.toString('ascii', 39, 50)));
+    /* 11 bytes of label at 39, then the version at 50 — the whole field is 14 bytes.
+       Reading only to 50 stops inside the label, and a 14-character expectation can
+       never come back from an 11-byte read. */
+    ok('the volume id is BOTPHOTAL 1.0', img.toString('ascii', 39, 53).trim() === 'BOTPHOTAL  1.0',
+        JSON.stringify(img.toString('ascii', 39, 53)));
     ok('the filesystem is FAT12', img.toString('ascii', 54, 61) === 'FAT12  ');
     ok('the first FAT byte is the media descriptor', img[512] === 0xf8, '0x' + img[512].toString(16));
 
@@ -83,7 +86,7 @@ console.log('=== the floppy image ===');
     const root = img.subarray(rootStart, rootStart + 224 * 32);
     const name = (i) => root.toString('ascii', i * 32, i * 32 + 8).trim() +
         '  ' + root.toString('ascii', i * 32 + 8, i * 32 + 11).trim();
-    ok('entry 0 is the volume label', root.toString('ascii', 0, 11) === 'BOTJOY  INF',
+    ok('entry 0 is the volume label', root.toString('ascii', 0, 11) === 'BOTPHOTAL  ',
         JSON.stringify(root.toString('ascii', 0, 11)));
     ok('the label entry has the volume attribute', root[0 * 32 + 11] === 0x08,
         '0x' + root[11].toString(16));
@@ -124,4 +127,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.167Z  |  warped 2026-10-23T16:21:45.888Z (+00:00:00.526)  |  5.0x  |  saved 0.526s  |  real 00:00:00.264  |  modelled 00:00:00.790  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.634Z  |  warped 2026-11-05T02:42:43.456Z (+00:00:00.606)  |  5.0x  |  saved 0.606s  |  real 00:00:00.302  |  modelled 00:00:00.908  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

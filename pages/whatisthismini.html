@@ -135,7 +135,7 @@ T h i s p r o j e c t ⟨━━━ PRESENT ━━━⟩⟨━━━ TNESERP ━�
   <div class="grid">
     <span class="t static">whatisthis <span class="n">win · thisgood/bunny · engineer</span></span>
     <span class="t static">longcat <span class="n">win · coordinator</span></span>
-    <span class="t static">joy <span class="n">mint · thisgood/mimo · Bot-Joy</span></span>
+    <span class="t static">what <span class="n">mint · thisgood/mimo · What</span></span>
     <span class="t static">songchang <span class="n">mint · thisgood/mimo · ช่างรับงาน</span></span>
     <span class="t static">tglocal <span class="n">mint · muse-spark · Thai chat</span></span>
     <span class="t static">thisgood/space-bunny-free <span class="n">Bunny · 2M ctx</span></span>
@@ -184,7 +184,7 @@ T h i s p r o j e c t ⟨━━━ PRESENT ━━━⟩⟨━━━ TNESERP ━�
   <div class="foot">one file, no build, no framework. probe chips call
     <code>/tools/health</code> <code>/airflow.json</code> <code>/ops.json</code>
     <code>/topology.json</code> <code>/ubuntu.json</code> <code>/sara/status.json</code>
-    with an 8s leash — slow turns dim, never red.</div>
+    with a 20s leash — slow turns dim, never red.</div>
 </div>
 <script>
 (function () {
@@ -198,7 +198,7 @@ T h i s p r o j e c t ⟨━━━ PRESENT ━━━⟩⟨━━━ TNESERP ━�
     el.innerHTML = '<b>&hellip;</b> ' + p;
     box.appendChild(el);
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
     var t0 = performance.now();
     fetch(p, ctrl ? { signal: ctrl.signal } : {})
       .then(function (r) {
@@ -208,10 +208,15 @@ T h i s p r o j e c t ⟨━━━ PRESENT ━━━⟩⟨━━━ TNESERP ━�
         el.className = 'p ' + (ok ? 'ok' : 'bad');
         el.innerHTML = '<b>' + r.status + '</b> ' + p + ' · ' + ms + 'ms';
       })
-      .catch(function () {
+      .catch(function (e) {
         clearTimeout(timer);
-        el.className = 'p bad';
-        el.innerHTML = '<b>down</b> ' + p;
+        /* A leash abort means "not answered yet", not "dead": /airflow.json
+           measures 4-8s and /topology.json up to 20s, so a timeout used to be
+           painted red and contradicted the footer's "never red". Only a real
+           network failure earns the bad class. */
+        var slow = e && e.name === 'AbortError';
+        el.className = slow ? 'p' : 'p bad';
+        el.innerHTML = slow ? '<b>slow</b> ' + p : '<b>down</b> ' + p;
       });
   });
 })();
@@ -219,3 +224,5 @@ T h i s p r o j e c t ⟨━━━ PRESENT ━━━⟩⟨━━━ TNESERP ━�
 <script src="/pages/dot-toolbar.js"></script>
 </body>
 </html>
+
+<!-- time: real 2026-10-26T15:11:22.684Z  |  warped 2026-10-26T15:13:13.300Z (+00:01:50.617)  |  5.0x  |  saved 110.617s  |  real 00:00:55.308  |  modelled 00:02:45.925  |  timesession: saved by the session that wrote it -->

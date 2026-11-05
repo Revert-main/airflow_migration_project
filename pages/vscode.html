@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VS Code — หน้า div ละเอียด</title>
+<style>
+:root{
+  --bg:#0b0d16; --panel:#121527; --panel2:#171b30; --line:#262c48;
+  --text:#e7e9f3; --dim:#8b93b8; --mint:#39f0c8; --lav:#9b7bff; --pink:#ff5a7a; --amber:#ffd166;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Kanit',system-ui,'Segoe UI',sans-serif}
+header{
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:calc(var(--saraCarH, 35px) + 28px) 14px 10px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#141830,#0d1020);position:sticky;top:0;z-index:5;
+}
+h1{font-size:15px;margin:0;letter-spacing:.5px}
+h1 small{color:var(--dim);font-weight:400;font-size:11px;margin-left:8px}
+#logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;flex:0 0 auto}
+#logo img{width:26px;height:26px;display:block;flex:none}
+#logo .wm{color:var(--mint);font-size:10px;letter-spacing:2.2px;text-transform:uppercase;display:block;line-height:1.1}
+#logo .nm{font-size:14px;font-weight:700;letter-spacing:.4px;display:block;line-height:1.2}
+#logo .nm em{font-style:normal;color:var(--lav)}
+main{padding:16px 14px 60px;max-width:1180px;margin:0 auto}
+h2{
+  font-size:14px;margin:26px 0 10px;color:var(--mint);letter-spacing:.6px;
+  text-transform:uppercase;display:flex;align-items:center;gap:8px;
+}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+h3{font-size:13px;margin:16px 0 8px;color:var(--lav);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 13px;
+}
+.card .k{color:var(--dim);font-size:11px;letter-spacing:.5px;text-transform:uppercase}
+.card .v{font-size:23px;font-weight:700;margin-top:4px;line-height:1.15}
+.card .s{color:var(--dim);font-size:11px;margin-top:3px}
+.card.mint .v{color:var(--mint)} .card.lav .v{color:var(--lav)}
+.card.pink .v{color:var(--pink)} .card.amber .v{color:var(--amber)}
+table{width:100%;border-collapse:collapse;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2);color:var(--dim);font-weight:600;font-size:11px;letter-spacing:.4px;text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#1a1e36}
+.mono{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:11.5px}
+.dim{color:var(--dim)}
+.mintc{color:var(--mint)} .lavc{color:var(--lav)} .pinkc{color:var(--pink)} .amberc{color:var(--amber)}
+.pill{
+  display:inline-block;padding:1px 7px;border-radius:20px;font-size:10.5px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--dim);margin-right:4px;
+}
+.pill.on{border-color:var(--mint);color:var(--mint)}
+.pill.off{border-color:var(--line);color:var(--dim)}
+.pill.hot{border-color:var(--pink);color:var(--pink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.panel h3{margin-top:0}
+.bar{display:flex;align-items:center;gap:9px;margin:5px 0;font-size:12px}
+.bar .lbl{width:190px;flex:none;color:var(--dim);font-size:11.5px}
+.bar .track{flex:1;height:9px;background:#0a0c18;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.bar .fill{height:100%;border-radius:4px}
+.bar .num{width:44px;text-align:right;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px}
+.kv .k{color:var(--dim);white-space:nowrap}
+.kv .v{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;word-break:break-all}
+ul.tight{margin:6px 0;padding-left:18px;font-size:12px;line-height:1.65}
+ul.tight li{margin:2px 0}
+.scroll{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.scroll::-webkit-scrollbar{width:9px;height:9px}
+.scroll::-webkit-scrollbar-thumb{background:#2b3358;border-radius:5px}
+.note{
+  background:#141830;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;
+  padding:9px 12px;font-size:12px;color:var(--dim);margin:10px 0;line-height:1.6;
+}
+.note b{color:var(--amber)}
+footer{color:var(--dim);font-size:11px;text-align:center;padding:20px 14px;border-top:1px solid var(--line);margin-top:30px}
+.tag{font-size:10px;color:var(--dim);letter-spacing:.4px}
+/* --- interactive tools (file manager + API panel) --- */
+input[type=text],input[type=search],textarea,select{
+  background:#0a0c18;border:1px solid var(--line);border-radius:7px;color:var(--text);
+  font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:12px;padding:6px 9px;
+}
+input[type=text]:focus,input[type=search]:focus,textarea:focus{outline:none;border-color:var(--mint)}
+textarea{width:100%;min-height:180px;resize:vertical;line-height:1.5}
+button{
+  background:linear-gradient(180deg,#1b2140,#141830);border:1px solid var(--line);border-radius:7px;
+  color:var(--text);font-family:inherit;font-size:12px;padding:6px 13px;cursor:pointer;
+}
+button:hover{border-color:var(--mint);color:var(--mint)}
+button:active{transform:translateY(1px)}
+button.primary{border-color:var(--mint);color:var(--mint)}
+button.danger:hover{border-color:var(--pink);color:var(--pink)}
+button:disabled{opacity:.45;cursor:wait}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.toolbar .grow{flex:1;min-width:180px}
+#apiLog,#ftStatus{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+#apiLog{max-height:220px;overflow:auto;padding:8px 10px}
+.api-ok{color:var(--mint)} .api-bad{color:var(--pink)}
+.treeList{max-height:300px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+.treeList div{padding:2px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.treeList div:hover{background:#1a1e36;color:var(--mint)}
+.treeList div.dir{color:var(--lav)}
+tr.apiRow td{vertical-align:middle}
+tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--dim)}
+#apiPreview{max-height:160px;overflow:auto}
+</style>
+</head>
+<body>
+
+<header>
+  <a id="logo" href="/" title="SARA home">
+    <img src="sara-logo.svg" alt="" width="26" height="26">
+    <span>
+      <span class="wm">SARA</span>
+      <span class="nm">VS <em>Code</em></span>
+    </span>
+  </a>
+  <h1>VS Code บนเครื่องนี้<small>วัดจริง + GitKraken · 2026-11-03</small></h1>
+</header>
+
+<main>
+
+<!-- ═══════════ ภาพรวม ═══════════ -->
+<h2>ภาพรวม</h2>
+<div class="cards">
+  <div class="card mint">
+    <div class="k">VS Code</div><div class="v">1.144.0</div>
+    <div class="s mono">2c33b50b · x64</div>
+  </div>
+  <div class="card lav">
+    <div class="k">Extensions</div><div class="v">271</div>
+    <div class="s">ติดตั้งใน user profile</div>
+  </div>
+  <div class="card amber">
+    <div class="k">Workspace เคยเปิด</div><div class="v">30</div>
+    <div class="s">workspaceStorage</div>
+  </div>
+  <div class="card">
+    <div class="k">GitKraken workspace</div><div class="v">6</div>
+    <div class="s">repo ผูกจริง 0</div>
+  </div>
+  <div class="card pink">
+    <div class="k">Remote target</div><div class="v">4</div>
+    <div class="s">WSL · SSH ×2 · Container</div>
+  </div>
+</div>
+
+<div class="note">
+  <b>ที่มาของข้อมูล</b> — VS Code: <span class="mono">code --version</span> / <span class="mono">--list-extensions</span>,
+  <span class="mono">%APPDATA%\Code\User\settings.json</span>, <span class="mono">workspaceStorage\*\workspace.json</span>.
+  GitKraken: MCP <span class="mono">gitkraken_workspace_list</span> + <span class="mono">git_branch</span> /
+  <span class="mono">git_log_or_diff</span> / <span class="mono">git_status</span> รันบน
+  <span class="mono">C:\Users\User\airflow_migration_project</span>. ทุกตัวเลขวัดเมื่อ 2026-11-03 ไม่ใช่ค่าคงที่จากเอกสาร.
+</div>
+
+<!-- ═══════════ การติดตั้ง ═══════════ -->
+<h2>การติดตั้ง</h2>
+<div class="grid2">
+  <div class="panel">
+    <h3>Windows (user install)</h3>
+    <div class="kv">
+      <div class="k">Executable</div><div class="v">C:\Users\User\AppData\Local\Programs\Microsoft VS Code\Code.exe</div>
+      <div class="k">CLI</div><div class="v">…\Microsoft VS Code\bin\code.cmd</div>
+      <div class="k">Product version</div><div class="v">1.144.0</div>
+      <div class="k">Commit</div><div class="v">2c33b50b16c472efe58357d1d2a8a5414bc23fbf</div>
+      <div class="k">Binary mtime</div><div class="v">2026-10-27 20:53</div>
+      <div class="k">Insiders</div><div class="v">ไม่ได้ติดตั้ง (ไม่มีใน PATH)</div>
+      <div class="k">Process</div><div class="v">ไม่ได้รันอยู่ ณ ตอนวัด</div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>VS Code Server ฝั่ง WSL (Ubuntu-26.04)</h3>
+    <div class="kv">
+      <div class="k">Server bins</div><div class="v">3 build — 2c33b50b (ตรงกับ Windows), 7debcd0e, e646868</div>
+      <div class="k">Remote ext (WSL)</div><div class="v">15 ตัว</div>
+      <div class="k">Path</div><div class="v">~/.vscode-server/bin/ · /extensions</div>
+    </div>
+    <div class="note" style="margin-bottom:0">
+      build <span class="mono">2c33b50b</span> ตรงกับ commit ของ Windows client — server/client ตรงรุ่นกัน
+      ส่วนอีก 2 build คือของรุ่นก่อนหน้าที่ยังไม่ถูกล้าง
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ Extensions ═══════════ -->
+<h2>Extensions — 271 ตัว แยกตามประเภท</h2>
+
+<div class="cards">
+  <div class="card"><div class="k">Languages / tooling</div><div class="v">42</div><div class="s">java go rust kotlin dart php scala …</div></div>
+  <div class="card"><div class="k">AI / chat</div><div class="v">31</div><div class="s">copilot cody gemini lmstudio</div></div>
+  <div class="card"><div class="k">Themes / icons</div><div class="v">31</div><div class="s">color themes + icon packs</div></div>
+  <div class="card"><div class="k">Python / Jupyter</div><div class="v">20</div><div class="s">ms-python + pylance + jupyter</div></div>
+  <div class="card"><div class="k">Remote</div><div class="v">9</div><div class="s">wsl ssh containers explorer</div></div>
+</div>
+
+<h3>กลุ่มที่ใช้งานจริงบนงานนี้</h3>
+<div class="panel">
+  <table>
+    <thead><tr><th style="width:270px">Extension</th><th style="width:120px">Version</th><th>ทำไมมันอยู่ตรงนี้</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">ms-python.python</td><td class="mono">2026.11.2026102901</td><td class="DAG Python ของ Airflow ทั้ง 101 ตัว</td></tr>
+      <tr><td class="mono">ms-python.vscode-pylance</td><td class="mono">2026.4.101</td><td>type checking — settings ตั้ง <span class="mono">typeCheckingMode=standard</span></td></tr>
+      <tr><td class="mono">ms-python.debugpy</td><td class="mono">2026.6.0</td><td>ดีบัก task/DAG</td></tr>
+      <tr><td class="mono">ms-vscode-remote.remote-wsl</td><td class="mono">1.104.7</td><td>ประตูเข้า Ubuntu-26.04 (Airflow ฝั่ง WSL)</td></tr>
+      <tr><td class="mono">ms-vscode-remote.remote-ssh</td><td class="mono">0.129.2026100915</td><td>ต่อมินต์ — <span class="mono">remote.SSH.remotePlatform</span> = mint, ubuntu-vm</td></tr>
+      <tr><td class="mono">ms-vscode-remote.remote-containers</td><td class="mono">0.469.0</td><td>dev container (ยังไม่มี config ใช้งาน)</td></tr>
+      <tr><td class="mono">eamodio.gitlens</td><td class="mono">2026.9.170516</td><td>คู่กับ GitKraken — globalStorage มี <span class="mono">eamodio.gitlens</span></td></tr>
+      <tr><td class="mono">sara.sara-whatisthis-chat</td><td class="mono">0.2.0</td><td><b class="mintc">ของ自制</b> — extension ส่วนตัวของ assistant บนเครื่องนี้</td></tr>
+      <tr><td class="mono">cgaspard.lmstudio-code</td><td class="mono">0.30.1</td><td>ชี้ไป <span class="mono">http://localhost:1234</span></td></tr>
+      <tr><td class="mono">google.geminicodeassist</td><td class="mono">2.100.0</td><td>project = <span class="mono">gen-lang-client-0774241769</span></td></tr>
+      <tr><td class="mono">googlecloudtools.datacloud</td><td class="mono">1.2.0</td><td>BigQuery/Databricks จาก settings</td></tr>
+      <tr><td class="mono">ms-vscode.powershell</td><td class="mono">2026.1.2</td><td>สคริปต์ .ps1 ของ portal ทั้งชุด</td></tr>
+      <tr><td class="mono">redhat.vscode-yaml</td><td class="mono">1.24.0</td><td>CI / K8s YAML</td></tr>
+      <tr><td class="mono">hashicorp.terraform</td><td class="mono">2.40.0</td><td>IaC</td></tr>
+      <tr><td class="mono">docker.docker</td><td class="mono">0.18.0</td><td>compose language server เปิดใน settings</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>กลุ่มภาษา (42 ตัว — ดูได้ว่าเครื่องนี้เคยถูกใช้เขียนอะไร)</h3>
+<div class="panel">
+  <div class="scroll">
+    <table>
+      <tbody>
+        <tr><td class="mono" style="width:250px">Python</td><td class="dim">ms-python.python · pylance · debugpy · python-envs · magicpython · python-snippets ×4 · docstring-highlighter · reactive-jupyter</td></tr>
+        <tr><td class="mono">JavaScript / TypeScript / React</td><td class="dim">xabikos.javascriptsnippets · reactsnippets · dsznajder.es7-react-js-snippets · infeng.vscode-react-typescript · vue.volar · hollowtree.vue-snippets · johnpapa.angular2 · mikael.angular-beastcode</td></tr>
+        <tr><td class="mono">Java / JVM</td><td class="dim">redhat.java · vscjava.* (pack, debug, test, maven, gradle, dependency) · oracle.oracle-java · mathiasfrohlich.kotlin · fwcd.kotlin · scala-lang.scala</td></tr>
+        <tr><td class="mono">Go / Rust</td><td class="dim">golang.go · italypaleale.go-playground · rust-lang.rust-analyzer · nyxiative.rust-and-friends · dustypomerleau.rust-syntax</td></tr>
+        <tr><td class="mono">PHP / Laravel</td><td class="dim">devsense.phptools-vscode (+ composer, intelli-php, profiler) · xdebug.php-debug · onecentlin.laravel-extension-pack · laravel5-snippets · php-docblocker</td></tr>
+        <tr><td class="mono">Dart / Flutter</td><td class="dim">dart-code.dart-code · dart-code.flutter · alexisvt.flutter-snippets · nash.awesome-flutter-snippets · equimper.react-native-react-redux</td></tr>
+        <tr><td class="mono">.NET / C#</td><td class="dim">ms-dotnettools.csdevkit · csharp · dotnet-pack · dotnet-runtime · dotnet-interactive · ionide.ionide-fsharp</td></tr>
+        <tr><td class="mono">Infra / Data</td><td class="dim">ms-azuretools.vscode-docker · containers · kennylong.kubernetes-yaml-formatter · opentofu.vscode-opentofu · paiqo.databricks-vscode · mechatroner.rainbow-csv · randomfractalsinc.vscode-data-table</td></tr>
+        <tr><td class="mono">อื่น ๆ</td><td class="dim">rocketsoftware.rocket-cobol · gvekony.systemverilog · dan-c-underwood.arm · 13xforever.language-x86-64-assembly · blindtiger.masm · myriad-dreamin.tinymist (Typst) · alanizpalomeramiguelangel.prolog · atikinverse.* (elixir, haskell, rust, typescript snippets)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h3>Themes &amp; icons (31)</h3>
+<div class="panel">
+  <div class="scroll">
+    <table><tbody>
+      <tr><td style="width:150px"><span class="pill on">ใช้อยู่</span></td><td class="mono">pkief.material-icon-theme@5.40.0</td><td class="dim">workbench.iconTheme</td></tr>
+      <tr><td><span class="pill on">dark</span></td><td class="mono">workbench.preferredDarkColorTheme = "Visual Studio Dark"</td><td class="dim">autoDetectColorScheme = true</td></tr>
+      <tr><td class="dim" colspan="3">Color themes: shades-of-purple · nord · dracula · tokyo-night · gruvbox · night-owl · one-dark/one-light · monokai-pro · material-palenight · palenight · cobalt2 · ayu · noctis · andromeda · city-lights · darcula-pycharm · winteriscoming · panda · omni · attempt · eva-theme · linux-themes · macos-modern-theme · shadow-of-neotea · petrichor · dark-gopher · beardedtheme · darkxplmon</td></tr>
+      <tr><td class="dim" colspan="3">Icon packs: vscode-icons · file-icons · great-icons · fluent-icons · nomo-dark · just-enough-git</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ═══════════ Settings ═══════════ -->
+<h2>settings.json — ค่าที่ตั้งไว้จริง</h2>
+<div class="grid2">
+  <div class="panel">
+    <h3>ไฟล์</h3>
+    <div class="kv">
+      <div class="k">Path</div><div class="v">%APPDATA%\Code\User\settings.json</div>
+      <div class="k">Size</div><div class="v">10,721 bytes</div>
+      <div class="k">mtime</div><div class="v">2026-11-02 13:51</div>
+      <div class="k">Top-level keys</div><div class="v">~130 (รวม block [css] [typst] [typst-code])</div>
+      <div class="k">argv.json</div><div class="v">ไม่มี (ยังไม่เคยแก้)</div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>ค่าเด่นที่สะท้อนว่าใช้ทำอะไร</h3>
+    <div class="kv">
+      <div class="k">iconTheme</div><div class="v">material-icon-theme</div>
+      <div class="k">typeCheckingMode</div><div class="v">standard</div>
+      <div class="k">git.autofetch</div><div class="v">true</div>
+      <div class="k">lmStudioCopilot.serverUrl</div><div class="v">http://localhost:1234</div>
+      <div class="k">jdk.jdkhome</div><div class="v">c:\Program Files (x86)\oracleJdk-26</div>
+      <div class="k">google.cloud.project</div><div class="v">gen-lang-client-0774241769</div>
+      <div class="k">remote.SSH.remotePlatform</div><div class="v">{"ubuntu-vm":"linux","mint":"linux"}</div>
+      <div class="k">containers.containerClient</div><div class="v">(ตั้งค่าแล้ว — docker/podman)</div>
+      <div class="k">window.menuBarVisibility</div><div class="v">classic</div>
+      <div class="k">workbench.startupEditor</div><div class="v">none</div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>หมวดที่หนักผิดปกติ</b> — settings มี key กลุ่ม <span class="mono">chat.*</span> กว่า 30 ตัว
+  (agent sandbox, MCP discovery/gallery/sampling, checkpoints, unifiedAgentsBar, utilityModel)
+  และกลุ่ม <span class="mono">lmStudioCopilot.*</span> อีก 20 ตัว แปลว่า VS Code บนเครื่องนี้ถูกใช้เป็น
+  <b>host ของ AI agent</b> ไม่ใช่แค่ editor — สอดคล้องกับ extension
+  <span class="mono">sara.sara-whatisthis-chat</span> และ <span class="mono">lmstudio-code</span> ที่ติดอยู่
+</div>
+
+<h3>globalStorage — 20 extension ที่เคย persist state</h3>
+<div class="panel">
+  <div class="scroll">
+    <table><tbody>
+      <tr><td class="mono" style="width:280px">eamodio.gitlens</td><td class="dim">ประวัติ commit / blame</td></tr>
+      <tr><td class="mono">github.copilot-chat · github.codespaces</td><td class="dim">Copilot session</td></tr>
+      <tr><td class="mono">ms-python.python · vscode-python-envs</td><td class="dim">interpreter selection</td></tr>
+      <tr><td class="mono">ms-toolsai.jupyter</td><td class="dim">notebook state</td></tr>
+      <tr><td class="mono">ms-vscode-remote.remote-containers</td><td class="dim">container history</td></tr>
+      <tr><td class="mono">ms-dotnettools.* · oracle.oracle-java · redhat.java</td><td class="dim">JDK/runtime resolution</td></tr>
+      <tr><td class="mono">googlecloudtools.datacloud</td><td class="dim">GCP auth + project</td></tr>
+      <tr><td class="mono">vscode.git · redhat.vscode-yaml · tamasfe.even-better-toml</td><td class="dim">language services</td></tr>
+      <tr><td class="mono">zjffun.snippetsmanager · ms-vscode.powershell</td><td class="dim">snippet / session state</td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- ═══════════ Workspace history ═══════════ -->
+<h2>Workspace ที่เคยเปิด — 30 รายการ (เรียงล่าสุด)</h2>
+<div class="scroll">
+  <table>
+    <thead><tr><th style="width:110px">วันที่ใช้ล่าสุด</th><th>Folder / Remote</th><th style="width:170px">ชนิด</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">2026-11-02</td><td class="mono">C:/Users/User/OneDrive/Desktop</td><td><span class="pill">local</span></td></tr>
+      <tr><td class="mono">2026-11-02</td><td class="dim">(ไม่มี folder — window ว่าง / user data)</td><td><span class="pill">empty</span></td></tr>
+      <tr><td class="mono">2026-11-01</td><td class="mono">vscode-remote://wsl+ubuntu-26.04/home/this-project</td><td><span class="pill on">WSL</span></td></tr>
+      <tr><td class="mono">2026-11-01</td><td class="mono">vscode-remote://ssh-remote+mint/home/mint/airflow_migration_project-1</td><td><span class="pill on">SSH</span></td></tr>
+      <tr><td class="mono">2026-11-01</td><td class="mono">C:/Users/User/airflow_migration_project</td><td><span class="pill on">local · git</span></td></tr>
+      <tr><td class="mono">2026-10-28</td><td class="mono">vscode-userdata:/c:/Users/User/AppData</td><td><span class="pill">user data</span></td></tr>
+      <tr><td class="mono">2026-10-28 / 10-15</td><td class="mono">file://this-pc/extensions</td><td><span class="pill">ext folder</span></td></tr>
+      <tr><td class="mono">2026-10-12</td><td class="mono">I:/</td><td><span class="pill hot">USB</span></td></tr>
+      <tr><td class="mono">2026-10-08</td><td class="mono">C:/Users/User/OneDrive/Photo/components</td><td><span class="pill">local</span></td></tr>
+      <tr><td class="mono">2026-10-06</td><td class="mono">vscode-remote://ssh-remote+ubuntu-vm/home/ubuntu</td><td><span class="pill on">SSH</span></td></tr>
+      <tr><td class="mono">2026-10-06</td><td class="mono">C:/Users/User/airflow_migration_project/.agents/skills</td><td><span class="pill">local</span></td></tr>
+      <tr><td class="mono">2026-09-21</td><td class="mono">file://wsl.localhost/Ubuntu-26.04/home/this-project</td><td><span class="pill on">WSL (UNC)</span></td></tr>
+      <tr><td class="mono">2026-09-21</td><td class="mono">C:/Users/User/gen-lang-client-project</td><td><span class="pill">local</span></td></tr>
+      <tr><td class="mono">2026-09-21</td><td class="mono">C:/Users/User</td><td><span class="pill">local</span></td></tr>
+      <tr><td class="mono">2026-09-20</td><td class="mono">…/GitHub/T-R0052/CLI-TR</td><td><span class="pill">local · git</span></td></tr>
+      <tr><td class="mono">2026-09-20</td><td class="mono">C:/Users/User/.lmstudio</td><td><span class="pill">config</span></td></tr>
+      <tr><td class="mono">2026-09-20</td><td class="mono">C:/Users/User/.gemini</td><td><span class="pill">config</span></td></tr>
+      <tr><td class="mono">2026-09-18</td><td class="mono">C:/Users/ADMIN_User/.vscode/extensions</td><td><span class="pill hot">user อื่น</span></td></tr>
+      <tr><td class="mono">2026-09-18</td><td class="mono">C:/Users/ADMIN_User</td><td><span class="pill hot">user อื่น</span></td></tr>
+      <tr><td class="mono">2026-09-17</td><td class="mono">…/GitHub/javascript</td><td><span class="pill">local · git</span></td></tr>
+      <tr><td class="mono">2026-09-15</td><td class="mono">F:/OneDrive/Desktop · F:/OneDrive/…/GitHub/T-R0052</td><td><span class="pill hot">ไดรฟ์ F</span></td></tr>
+      <tr><td class="mono">2026-09-15</td><td class="mono">C:/Users/User/.local/bin</td><td><span class="pill">local</span></td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="note">
+  อ่านจาก <span class="mono">workspaceStorage\&lt;hash&gt;\workspace.json</span> + <span class="mono">state.vscdb</span> mtime —
+  แสดงว่าเครื่องนี้ใช้ VS Code ต่อผ่าน <b>4 ทางเข้า</b>: local, WSL, SSH (mint + ubuntu-vm), และ USB (I:\)
+</div>
+
+<!-- ═══════════ GitKraken ═══════════ -->
+<h2>GitKraken — workspaces และ repo จริง</h2>
+
+<div class="cards">
+  <div class="card lav"><div class="k">Workspaces</div><div class="v">6</div><div class="s">GK_PROJECT ทั้งหมด</div></div>
+  <div class="card"><div class="k">Provider</div><div class="v">GitHub ×5</div><div class="s">GitLab ×1</div></div>
+  <div class="card pink"><div class="k">repoCount รวม</div><div class="v">0</div><div class="s">ยังไม่มี workspace ผูก repo</div></div>
+  <div class="card mint"><div class="k">repo บนดิสก์</div><div class="v">2</div><div class="s">airflow_migration_project · this-project</div></div>
+</div>
+
+<h3>Workspaces ทั้ง 6</h3>
+<div class="panel">
+  <table>
+    <thead><tr><th>ชื่อ</th><th>คำอธิบาย</th><th style="width:90px">Provider</th><th style="width:70px">Repo</th><th style="width:130px">Member</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">งานไม่ตรง</td><td class="dim">—</td><td><span class="pill">github</span></td><td class="mono">0</td><td class="mono">tr4200812</td></tr>
+      <tr><td class="mono">N00i1kat</td><td class="dim">Tr4200812</td><td><span class="pill">github</span></td><td class="mono">0</td><td class="mono">tr4200812</td></tr>
+      <tr><td class="mono">N00i1kat</td><td class="dim">Tr4200812</td><td><span class="pill">github</span></td><td class="mono">0</td><td class="mono">tr4200812</td></tr>
+      <tr><td class="mono">u</td><td class="dim">—</td><td><span class="pill">gitlab</span></td><td class="mono">0</td><td class="mono">tr4200812</td></tr>
+      <tr><td class="mono">nnn</td><td class="dim">mmm</td><td><span class="pill">github</span></td><td class="mono">0</td><td class="mono">tr4200812</td></tr>
+      <tr><td class="mono">i3lacksugra55</td><td class="dim">um</td><td><span class="pill">github</span></td><td class="mono">0</td><td class="mono">tr4200812</td></tr>
+    </tbody>
+  </table>
+  <div class="note" style="margin-bottom:0">
+    <b>ข้อสังเกต</b> — <span class="mono">N00i1kat</span> ซ้ำ 2 อัน (คนละ id),
+    และทุก workspace มี <span class="mono">repoCount = 0</span> / <span class="mono">repositories = null</span>
+    แปลว่า GitKraken ยังไม่ได้ผูก repo ใด ๆ เข้า workspace — ข้อมูล repo ด้านล่างมาจากการเรียก
+    git tools กับ path บนดิสก์โดยตรง ไม่ได้มาจาก workspace record
+  </div>
+</div>
+
+<h3>repo จริงบนดิสก์</h3>
+<div class="panel">
+  <table>
+    <thead><tr><th style="width:330px">Path</th><th style="width:80px">.git</th><th>รายละเอียด</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">C:\Users\User\airflow_migration_project</td>
+        <td><span class="pill on">มี</span></td>
+        <td class="dim">branch <b class="mintc">main</b> · up to date with origin/main · remote github T-R0052</td>
+      </tr>
+      <tr>
+        <td class="mono">\\wsl.localhost\Ubuntu-26.04\home\this-project</td>
+        <td><span class="pill on">มี</span></td>
+        <td class="dim">repo ฝั่ง WSL (AGENTS.md ระบุ: main ยังไม่มี commit, index 17,956 ไฟล์)</td>
+      </tr>
+      <tr><td class="mono">C:\Users\User\whatisthis-knowledge</td><td><span class="pill off">ไม่มี</span></td><td class="dim">knowledge base — plain folder</td></tr>
+      <tr><td class="mono">C:\Users\User\gen-lang-client-project</td><td><span class="pill off">ไม่มี</span></td><td class="dim">Gemini sample — plain folder</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>airflow_migration_project — ผ่าน GitKraken MCP</h3>
+<div class="grid2">
+  <div class="panel">
+    <h3>Branches</h3>
+    <div class="scroll" style="max-height:none">
+      <table><tbody>
+        <tr><td style="width:60px" class="mono dim">Group</td><td class="dim">—</td></tr>
+        <tr><td class="mono">+ WhoisWho</td><td class="dim">branch อื่นในกลุ่ม</td></tr>
+        <tr><td class="mono mintc">* main</td><td class="dim">branch ปัจจุบัน</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>สถานะ working tree</h3>
+    <ul class="tight">
+      <li><span class="mintc">On branch main</span> · up to date with <span class="mono">origin/main</span></li>
+      <li><b class="pinkc">Staged delete 41 ไฟล์</b> — ทั้งหมดอยู่ใน
+        <span class="mono">generated_modes/build/*</span> และ <span class="mono">generated_modes/experiment/*</span>
+        (configs, scripts, manifest, BUILD_INFO)</li>
+      <li><b class="amberc">Modified จำนวนมาก</b> — <span class="mono">AGENTS.md</span>,
+        <span class="mono">RUNBOOK.md</span>, <span class="mono">CHANGELOG.md</span>, <span class="mono">.gitignore</span>,
+        ทั้งชุด <span class="mono">chocolate_server/**</span> (server.cjs, whatisthis/*, ops, runner, control)</li>
+      <li><b class="pinkc">Deleted</b> <span class="mono">chocolate_server/botjoy/{index,prompt}.cjs</span>
+        — สอดคล้องกับการ rename joy → photal ปี 2026-10-26</li>
+    </ul>
+  </div>
+</div>
+
+<h3>Commit ล่าสุด 9 รายการ</h3>
+<div class="panel">
+  <div class="scroll">
+    <table>
+      <thead><tr><th style="width:90px">SHA</th><th>Subject</th></tr></thead>
+      <tbody>
+        <tr><td class="mono mintc">a6df8bd</td><td>fix bundle_verify.py --index ignored; sync session state (Mint VM reachable, VMnet8 rebuilt, USB bundle verified from Windows)</td></tr>
+        <tr><td class="mono">a8b914b</td><td>Merge branch 'main' of https://github.com/T-R0052/airflow_migration_project</td></tr>
+        <tr><td class="mono">d4e7657</td><td>win_task_guard: call powershell by absolute path through WSL interop</td></tr>
+        <tr><td class="mono">b8792b8</td><td>Sync the working tree: portal, whatisthis, DAGs, tools and docs</td></tr>
+        <tr><td class="mono">4bfc14c</td><td>Update LOCALHOST_MAP.md</td></tr>
+        <tr><td class="mono">49c7b09</td><td>Update LOCALHOST_MAP.md</td></tr>
+        <tr><td class="mono">fa8495f</td><td>This-Good</td></tr>
+        <tr><td class="mono">3050f94</td><td>Ignore the scratch commit-message file</td></tr>
+        <tr><td class="mono">5816e22</td><td>Initial commit: project under version control, no credentials in history</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════ 交叉 ═══════════ -->
+<h2>GitKraken × VS Code — จุดที่ต่อกัน</h2>
+<div class="grid2">
+  <div class="panel">
+    <h3>ตรงกัน</h3>
+    <ul class="tight">
+      <li><b>GitKraken git tools</b> ชี้ไป repo เดียวกับที่ VS Code เปิดเป็น workspace:
+        <span class="mono">C:\Users\User\airflow_migration_project</span> (ใช้ล่าสุด 2026-11-01)</li>
+      <li><b>GitLens + GitKraken</b> อยู่คู่กัน — GitLens มี globalStorage ของตัวเอง ส่วน GitKraken
+        ทำงานผ่าน MCP (ไม่ได้ลงเป็น VS Code extension ใน 271 ตัวนี้)</li>
+      <li><b>Branch <span class="mono">main</span></b> ตรงกับที่ VS Code source control จะ show</li>
+      <li><b>remote target ตรงกัน</b> — SSH ทั้งคู่ชี้ <span class="mono">mint</span> /
+        <span class="mono">ubuntu-vm</span> ตาม <span class="mono">remote.SSH.remotePlatform</span></li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h3>ต่างกัน / ยังไม่เชื่อม</h3>
+    <ul class="tight">
+      <li><b class="pinkc">GitKraken workspace ทั้ง 6 มี repoCount = 0</b> —
+        ยังไม่มี workspace ไหนผูก repo บนเครื่องนี้ ข้อมูล repo จึงต้องยิง git tools กับ path เอง</li>
+      <li><b class="amberc">GitKraken ไม่เห็น repo ฝั่ง WSL</b> (<span class="mono">this-project</span>)
+        เพราะอยู่คนละ OS — ต้องอ่านผ่าน <span class="mono">\\wsl.localhost\…</span></li>
+      <li><b class="amberc">สัญญาณค้างจาก working tree</b> — staged delete 41 ไฟล์ +
+        modified อีกมาก ยังไม่ commit ใครเปิด repo นี้ใน VS Code จะเห็น changes เต็ม panel</li>
+      <li><b class="dim">ไม่มี GitKraken workspace ชื่อตรงกับโฟลเดอร์บนดิสก์เลย</b>
+        (ชื่อ workspaces เป็น งานไม่ตรง / N00i1kat / u / nnn / i3lacksugra55)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════ AI host ═══════════ -->
+<h2>VS Code ในฐานะ AI host</h2>
+<div class="panel">
+  <table>
+    <thead><tr><th style="width:250px">ตัวเชื่อม</th><th style="width:210px">ค่า</th><th>หลักฐาน</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">LM Studio</td><td class="mono">http://localhost:1234</td>
+        <td class="dim"><span class="mono">lmStudioCopilot.serverUrl</span> + extension <span class="mono">cgaspard.lmstudio-code</span> — model ยังว่าง</td></tr>
+      <tr><td class="mono">Copilot custom provider</td><td class="mono">providers + apiKeys</td>
+        <td class="dim">key <span class="mono">copilot-custom-provider.providers</span> / <span class="mono">apiKeys</span> มีใน settings</td></tr>
+      <tr><td class="mono">Gemini Code Assist</td><td class="mono">gen-lang-client-0774241769</td>
+        <td class="dim"><span class="mono">geminicodeassist.project</span> + <span class="mono">google.cloud.project</span></td></tr>
+      <tr><td class="mono">Cody (Sourcegraph)</td><td class="mono">cody-ai 1.155.0</td>
+        <td class="dim"><span class="mono">cody.debug.verbose</span> + sourcegraph 2.6.3</td></tr>
+      <tr><td class="mono">whatisthis chat</td><td class="mono">sara.sara-whatisthis-chat 0.2.0</td>
+        <td class="dim">extension ส่วนตัว — เชื่อม assistant ของเครื่องนี้เข้ามาใน editor</td></tr>
+      <tr><td class="mono">Agent framework</td><td class="mono">chat.* ≈ 30 keys</td>
+        <td class="dim">sandbox, MCP discovery/gallery/sampling, checkpoints, unifiedAgentsBar, utilityModel, skillAdherencePrompt</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════ เครื่องมือไฟล์ ═══════════ -->
+<h2>เครื่องมือไฟล์ — ทำงานจริงผ่าน <span class="mono">/ftp/*</span></h2>
+<div class="note">
+  <b>ทุกปุ่มยิงของจริง</b> — route ทั้งหมดอยู่ใน <span class="mono">server.cjs:13999-14117</span>
+  ผ่าน <span class="mono">fileAuth</span> (LAN ฟรี) · root = <span class="mono">airflow_migration_project</span>
+  · upload รับ raw สูงสุด 256MB · อ่านไฟล์ตัดที่ 1.5MB (มี flag <span class="mono">truncated</span>)
+</div>
+
+<div class="panel">
+  <h3>เรียกดูไฟล์ (browse · read · save · new · rename · delete · mkdir · upload · download)</h3>
+  <div class="toolbar">
+    <button class="primary" id="ftLoad">⟳ โหลด tree</button>
+    <span class="dim" id="ftStatus">ยังไม่ได้โหลด</span>
+  </div>
+  <div class="toolbar">
+    <input type="text" class="grow" id="ftPath" placeholder="path เช่น README.md หรือ dags/factory_pipeline_dag.py" style="min-width:340px">
+    <button id="ftRead">อ่าน</button>
+    <button id="ftSave" class="primary">บันทึก</button>
+    <button id="ftDownload">⬇ Download</button>
+    <button id="ftNew">+ ไฟล์ใหม่</button>
+    <button id="ftMkdir">+ mkdir</button>
+    <button id="ftRename">Rename</button>
+    <button id="ftDelete" class="danger">ลบ</button>
+    <label style="font-size:12px;color:var(--dim)">⬆ Upload <input type="file" id="ftFile" style="display:none"></label>
+  </div>
+  <div class="grid2" style="margin-top:8px">
+    <div>
+      <div class="k dim" style="font-size:11px;margin-bottom:4px">TREE (คลิกบรรทัดเพื่อใส่ path)</div>
+      <div class="treeList scroll" id="ftTree"><div class="dim">กด "โหลด tree" เพื่อเริ่ม</div></div>
+    </div>
+    <div>
+      <div class="k dim" style="font-size:11px;margin-bottom:4px">CONTENT (แก้ไขได้ — ปุ่มบันทึกจะเขียนกลับ)</div>
+      <textarea id="ftContent" spellcheck="false" placeholder="เนื้อหาไฟล์จะปรากฏที่นี่"></textarea>
+      <div class="dim" style="font-size:11px;margin-top:4px" id="ftMeta"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ API panel ═══════════ -->
+<h2>API panel — ปุ่ม Test ยิง endpoint จริงทุกตัว</h2>
+<div class="note">
+  <b>same-origin ทั้งหมด</b> — หน้านี้เปิดจาก portal (port 80) จึงยิง
+  <span class="mono">/airflow-api/*</span> (proxy → 8091) และ <span class="mono">/opencode-api/*</span>
+  (proxy → gateway) ได้ตรง ๆ โดยไม่ติด CORS · endpoint ที่ 8022/4096/8788 ยิงตรงจาก browser
+  จะถูกบล็อก (ไม่มี ACAO) จึงไม่อยู่ในตารางนี้ — ทุกบรรทัดวัด HTTP 200 แล้วเมื่อ 2026-11-03
+</div>
+
+<div class="panel">
+  <div class="toolbar">
+    <button class="primary" id="apiAll">▶ Test ทั้งหมด</button>
+    <span class="dim" id="apiSummary">ยังไม่ได้ทดสอบ</span>
+  </div>
+  <table id="apiTable">
+    <thead><tr>
+      <th style="width:44px">Method</th><th style="width:330px">Endpoint</th>
+      <th style="width:170px">อะไรอยู่ข้างหลัง</th><th style="width:74px"></th>
+      <th style="width:86px">Result</th><th>ตัวอย่าง body</th>
+    </tr></thead>
+    <tbody>
+      <tr class="apiRow"><td>GET</td><td class="u">/tools/health</td><td class="dim">portal self-check</td><td><button data-get="/tools/health">Test</button></td><td class="st">—</td><td class="pv dim">—</td></tr>
+      <tr class="apiRow"><td>GET</td><td class="u">/ftp/info</td><td class="dim">FTP/manager info (fileAuth)</td><td><button data-get="/ftp/info">Test</button></td><td class="st">—</td><td class="pv dim">—</td></tr>
+      <tr class="apiRow"><td>GET</td><td class="u">/ftp/tree</td><td class="dim">file tree ของ PROJECT_ROOT</td><td><button data-get="/ftp/tree">Test</button></td><td class="st">—</td><td class="pv dim">—</td></tr>
+      <tr class="apiRow"><td>GET</td><td class="u">/api/botphotal/health</td><td class="dim">botphotal health → gateway</td><td><button data-get="/api/botphotal/health">Test</button></td><td class="st">—</td><td class="pv dim">—</td></tr>
+      <tr class="apiRow"><td>GET</td><td class="u">/api/wt/health</td><td class="dim">knowledge index health</td><td><button data-get="/api/wt/health">Test</button></td><td class="st">—</td><td class="pv dim">—</td></tr>
+      <tr class="apiRow"><td>GET</td><td class="u">/api/wt/registry</td><td class="dim">sources/skills registry</td><td><button data-get="/api/wt/registry">Test</button></td><td class="st">—</td><td class="pv dim">—</td></tr>
+      <tr class="apiRow"><td>GET</td><td class="u">/airflow-api/api/v2/version</td><td class="dim">proxy → WSL Airflow :8091</td><td><button data-get="/airflow-api/api/v2/version">Test</button></td><td class="st">—</td><td class="pv dim">—</td></tr>
+      <tr class="apiRow"><td>GET</td><td class="u">/airflow-api/api/v2/dags?limit=1</td><td class="dim">proxy → Airflow DAG list</td><td><button data-get="/airflow-api/api/v2/dags?limit=1">Test</button></td><td class="st">—</td><td class="pv dim">—</td></tr>
+      <tr class="apiRow"><td>GET</td><td class="u">/opencode-api/global/health</td><td class="dim">proxy → opencode gateway</td><td><button data-get="/opencode-api/global/health">Test</button></td><td class="st">—</td><td class="pv dim">—</td></tr>
+    </tbody>
+  </table>
+  <div class="scroll" style="margin-top:10px;max-height:220px"><div id="apiLog" class="dim">log ของคำขอจะปรากฏที่นี่</div></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------------- file tools ---------------- */
+  function ftSay(msg){ $('ftStatus').textContent = msg; }
+
+  function treeRender(nodes, depth){
+    var out = [];
+    (nodes || []).forEach(function(n){
+      var isDir = n.type === 'dir';
+      var pad = '  '.repeat(depth);
+      var label = pad + (isDir ? '▸ ' : '· ') + n.name;
+      var cls = isDir ? 'dir' : '';
+      out.push('<div class="' + cls + '" data-path="' + String(n.path || n.name).replace(/"/g,'&quot;') + '">' +
+        label.replace(/</g,'&lt;') + '</div>');
+      if (n.children && n.children.length) out.push(treeRender(n.children, depth + 1));
+    });
+    return out.join('');
+  }
+
+  $('ftLoad').addEventListener('click', function(){
+    var b = this; b.disabled = true; ftSay('กำลังโหลด /ftp/tree …');
+    fetch('/ftp/tree').then(function(r){ return r.json(); }).then(function(j){
+      if (!j.ok) throw new Error(j.error || 'not ok');
+      $('ftTree').innerHTML = treeRender(j.tree, 0) || '<div class="dim">(ว่าง)</div>';
+      ftSay('tree ของ ' + j.root + ' โหลดแล้ว — ' + $('ftTree').querySelectorAll('div[data-path]').length + ' รายการ');
+    }).catch(function(e){ ftSay('tree FAIL: ' + e.message); })
+      .finally(function(){ b.disabled = false; });
+  });
+
+  $('ftTree').addEventListener('click', function(e){
+    var el = e.target.closest('div[data-path]');
+    if (el) $('ftPath').value = el.getAttribute('data-path');
+  });
+
+  $('ftRead').addEventListener('click', function(){
+    var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path ก่อน');
+    ftSay('อ่าน ' + p + ' …');
+    fetch('/ftp/read?path=' + encodeURIComponent(p)).then(function(r){
+      return r.json().then(function(j){ return { s: r.status, j: j }; });
+    }).then(function(x){
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      $('ftContent').value = x.j.content;
+      $('ftMeta').textContent = x.j.path + ' · ' + x.j.lines + ' lines · ' + x.j.size + ' B' + (x.j.truncated ? ' · TRUNCATED >1.5MB' : '');
+      ftSay('อ่านสำเร็จ ' + p);
+    }).catch(function(e){ ftSay('อ่าน FAIL: ' + e.message); });
+  });
+
+  $('ftSave').addEventListener('click', function(){
+    var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path ก่อน');
+    ftSay('บันทึก ' + p + ' …');
+    fetch('/ftp/save', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ path: p, content: $('ftContent').value })
+    }).then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
+    .then(function(x){
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      $('ftMeta').textContent = x.j.path + ' · saved ' + x.j.size + ' B · ' + x.j.lines + ' lines';
+      ftSay('บันทึกสำเร็จ ' + p);
+    }).catch(function(e){ ftSay('บันทึก FAIL: ' + e.message); });
+  });
+
+  $('ftDownload').addEventListener('click', function(){
+    var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path ก่อน');
+    window.location.href = '/ftp/download?path=' + encodeURIComponent(p);
+    ftSay('สั่ง download ' + p);
+  });
+
+  $('ftNew').addEventListener('click', function(){
+    var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path ของไฟล์ใหม่ เช่น notes/new.txt');
+    var parts = p.split('/'); var name = parts.pop(); var dir = parts.join('/');
+    fetch('/ftp/new', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ dir: dir || '', name: name })
+    }).then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
+    .then(function(x){
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      ftSay('สร้างไฟล์ใหม่ ' + x.j.path); $('ftPath').value = x.j.path;
+    }).catch(function(e){ ftSay('new FAIL: ' + e.message); });
+  });
+
+  $('ftMkdir').addEventListener('click', function(){
+    var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path โฟลเดอร์ก่อน');
+    fetch('/ftp/mkdir', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ dir: p })
+    }).then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
+    .then(function(x){ if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s)); ftSay('mkdir ' + p + ' แล้ว'); })
+    .catch(function(e){ ftSay('mkdir FAIL: ' + e.message); });
+  });
+
+  $('ftRename').addEventListener('click', function(){
+    var from = $('ftPath').value.trim(); if (!from) return ftSay('ใส่ path เดิมก่อน');
+    var to = prompt(' newName / path ใหม่:', from);
+    if (!to || to === from) return;
+    fetch('/ftp/rename', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ from: from, to: to })
+    }).then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
+    .then(function(x){
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      $('ftPath').value = to; ftSay('rename ' + from + ' → ' + to);
+    }).catch(function(e){ ftSay('rename FAIL: ' + e.message); });
+  });
+
+  $('ftDelete').addEventListener('click', function(){
+    var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path ก่อน');
+    if (!confirm('ลบ ' + p + ' ? (ทำจริง ไม่ใช่จำลอง)')) return;
+    fetch('/ftp/delete', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ path: p })
+    }).then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
+    .then(function(x){
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      ftSay('ลบแล้ว ' + x.j.deleted);
+    }).catch(function(e){ ftSay('ลบ FAIL: ' + e.message); });
+  });
+
+  $('ftFile').addEventListener('change', function(){
+    var f = this.files && this.files[0]; if (!f) return;
+    var p = $('ftPath').value.trim() || ('uploads/' + f.name);
+    ftSay('อัปโหลด ' + f.name + ' (' + f.size + ' B) → ' + p + ' …');
+    fetch('/ftp/upload?path=' + encodeURIComponent(p), { method:'POST', body: f })
+      .then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
+      .then(function(x){
+        if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+        ftSay('อัปโหลดสำเร็จ ' + x.j.path + ' · ' + x.j.bytes + ' B');
+      }).catch(function(e){ ftSay('upload FAIL: ' + e.message); })
+      .finally(function(){ this.value = ''; }.bind(this));
+  });
+
+  /* ---------------- API panel ---------------- */
+  function apiLog(html){
+    var el = $('apiLog'); el.classList.remove('dim');
+    var d = document.createElement('div'); d.innerHTML = html; el.appendChild(d); el.scrollTop = el.scrollHeight;
+  }
+
+  function testOne(url, row){
+    var t0 = performance.now();
+    var stCell = row.querySelector('.st'), pvCell = row.querySelector('.pv');
+    stCell.textContent = '…'; stCell.className = 'st';
+    return fetch(url).then(function(r){
+      return r.text().then(function(txt){
+        var ms = Math.round(performance.now() - t0);
+        var ok = r.ok;
+        stCell.textContent = r.status + (ok ? ' ✓' : ' ✗');
+        stCell.className = 'st ' + (ok ? 'api-ok' : 'api-bad');
+        // /ftp/info answers with the manager's own credentials; a status page
+        // must not render them. Mask secret-shaped values before display.
+        var masked = txt.replace(/("pass"\s*:\s*")[^"]*(")/gi, '$1***$2')
+                         .replace(/("(?:token|secret|password|apiKey|key)"\s*:\s*")[^"]*(")/gi, '$1***$2');
+        var one = masked.replace(/\s+/g, ' ');
+        pvCell.textContent = one.length > 150 ? one.slice(0,150) + '…' : one;
+        pvCell.className = 'pv';
+        apiLog('<span class="' + (ok?'api-ok':'api-bad') + '">' + r.status + '</span> ' +
+               '<span class="mono">' + url + '</span> · ' + ms + 'ms · ' + txt.length + 'B');
+        return ok;
+      });
+    }).catch(function(e){
+      stCell.textContent = 'ERR'; stCell.className = 'st api-bad';
+      pvCell.textContent = e.message; pvCell.className = 'pv';
+      apiLog('<span class="api-bad">ERR</span> <span class="mono">' + url + '</span> · ' + e.message);
+      return false;
+    });
+  }
+
+  document.querySelectorAll('#apiTable button[data-get]').forEach(function(b){
+    b.addEventListener('click', function(){
+      b.disabled = true;
+      testOne(b.getAttribute('data-get'), b.closest('tr')).finally(function(){ b.disabled = false; });
+    });
+  });
+
+  $('apiAll').addEventListener('click', function(){
+    var b = this; b.disabled = true; $('apiSummary').textContent = 'กำลังทดสอบ…';
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#apiTable tr.apiRow'));
+    var pass = 0, done = 0;
+    rows.reduce(function(chain, row){
+      return chain.then(function(){
+        var url = row.querySelector('button[data-get]').getAttribute('data-get');
+        return testOne(url, row).then(function(ok){ if (ok) pass++; done++; });
+      });
+    }, Promise.resolve()).finally(function(){
+      b.disabled = false;
+      $('apiSummary').textContent = pass + '/' + rows.length + ' ผ่าน · วัดจริง ' + new Date().toLocaleTimeString();
+    });
+  });
+})();
+</script>
+
+<footer>
+  วัดจากเครื่อง THIS-PC · 2026-11-03 · VS Code 1.144.0 · GitKraken MCP · หน้า div ละเอียด
+</footer>
+
+</main>
+</body>
+</html>

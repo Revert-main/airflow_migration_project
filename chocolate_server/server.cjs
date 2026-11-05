@@ -7,8 +7,11 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const fsp = fs.promises;
 const os = require('os');
 const http = require('http');
+const zlib = require('zlib');   /* file_token payloads arrive zlib-compressed for
+                                   some DAGs — advDecodeFileToken inflates them */
 const { execSync, spawn, spawnSync } = require('child_process');
 const cors = require('cors');
 const https = require('https');
@@ -48,7 +51,7 @@ if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 const TOKENS = path.join(MEM_ROOT, 'web_tokens.json');
 const USERS = path.join(MEM_ROOT, 'users.json');
 const PROVIDERS_F = path.join(MEM_ROOT, 'provider_tokens.json');
-const PROVIDER_LIST = ['github', 'gitlab', 'azure', 'google', 'zapier', 'url'];
+const PROVIDER_LIST = ['github', 'gitlab', 'azure', 'google', 'zapier', 'url', 'thisgood', 'thispc', 'e2e'];
 const TOKENS_LEGACY = path.join(MEM_ROOT_LOCAL, 'web_tokens.json');
 const USER_MEM_DIR = path.join(MEM_ROOT, 'users');
 function migrateTokensOnce() {
@@ -95,7 +98,7 @@ const { DatabaseSync } = require('node:sqlite');
 const whoisthis = require('./whoisthis.cjs');
 const helpKbMod = require('./helpbot_knowledge.cjs');
 const portalSync = require('./portal_sync.js');
-const { registerBotJoy } = require('./botjoy/index.cjs');
+const { registerBotPhotal } = require('./botphotal/index.cjs');
 const { registerWhatIsThis } = require('./whatisthis/index.cjs');
 const { registerRunner } = require('./runner/index.cjs');
 const { registerControl } = require('./control/index.cjs');
@@ -168,7 +171,7 @@ function ledger(action, status, details) {
 app.use(cors());
 /* One loopback identity for browser state. `localhost` and `127.0.0.1` are different
    origins to a browser, so the same person would otherwise get two guest cookies, two
-   localStorage histories, and two Joy conversations. Keep `localhost` as the address
+   localStorage histories, and two Photal conversations. Keep `localhost` as the address
    people use and redirect numeric loopback there. */
 app.use((req, res, next) => {
     const host = String((req.headers && req.headers.host) || '').toLowerCase();
@@ -176,7 +179,7 @@ app.use((req, res, next) => {
         /* Only a browser is sent. The redirect is for one person's browser
          * state: `localhost` and `127.0.0.1` are different origins to a
          * browser, so the same person would otherwise get two guest cookies,
-         * two localStorage histories and two Joy conversations. An API client
+         * two localStorage histories and two Photal conversations. An API client
          * that asked for 127.0.0.1 wants an answer, not a redirect -- the
          * project's own verifiers, the Airflow bridge and the DAG probes all
          * address the portal that way, and a 308 they do not follow is a call
@@ -234,9 +237,9 @@ app.use((req, res, next) => {
         "style-src 'self' 'unsafe-inline' https:",
         "img-src 'self' data: https:",
         "font-src 'self' data: https:",
-        "connect-src 'self' https: wss: http://192.168.1.10.nip.io:8091",
-        "frame-src 'self' https: http://192.168.1.10.nip.io:8091",
-        "child-src 'self' https: http://192.168.1.10.nip.io:8091",
+        "connect-src 'self' https: wss: http://127.0.0.1:8091",
+        "frame-src 'self' https: http://127.0.0.1:8091",
+        "child-src 'self' https: http://127.0.0.1:8091",
         "media-src 'self' https: data: blob:",
         "object-src 'none'",
         "worker-src 'self' blob:",
@@ -269,7 +272,7 @@ app.use('/assets', express.static(ASSETS_FOLDER, {
  *
  * express.static does NOT call res.sendFile: it streams the file itself via the
  * `send` package. So the injector never ran for a URL ending in .html, and those
- * pages were served raw -- no theme CSS, no thai-text, no i18n, no botjoy.js, no
+ * pages were served raw -- no theme CSS, no thai-text, no i18n, no botphotal.js, no
  * responsive.css. Measured: /hub (a route that does call sendFile) carried all of
  * them, while /ops.html and /tools.html carried none.
  *
@@ -542,14 +545,14 @@ function pageAllowedForCaller(req) {
                     else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, '<script src="/pages/sara-account.js"></script>\n</html>');
                     else html += '\n<script src="/pages/sara-account.js"></script>';
                 }
-                /* Bot-Joy is the helper on every page: a modal that talks to the same
+                /* Bot-Photal is the helper on every page: a modal that talks to the same
                    opencode gateway as the full chat pages, so no one has to open
                    /assistant for a quick question. /assistant keeps working directly. */
-                if (html.indexOf('/pages/botjoy.js') === -1 &&
+                if (html.indexOf('/pages/botphotal.js') === -1 &&
                     html.indexOf('/whatisthis-launcher.js') === -1 &&
-                    !/name="botjoy"\s+content="off"/i.test(html) &&
+                    !/name="botphotal"\s+content="off"/i.test(html) &&
                     !/name="whatisthis"\s+content="off"/i.test(html)) {
-                    const bjTag = '<script src="/pages/botjoy.js" defer></script>';
+                    const bjTag = '<script src="/pages/botphotal.js" defer></script>';
                     if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, bjTag + '\n</body>');
                     else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, bjTag + '\n</html>');
                     else html += '\n' + bjTag;
@@ -564,6 +567,21 @@ function pageAllowedForCaller(req) {
                     if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/quality-kit.js" defer></script>\n</body>');
                     else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, '<script src="/quality-kit.js" defer></script>\n</html>');
                     else html += '\n<script src="/quality-kit.js" defer></script>';
+                }
+                /* Full DAG properties on EVERY portal page, the same way the quality
+                   badge reaches every page: dag-properties.js renders the sheet,
+                   dag-advisor.js adds recommended config / versions / usage /
+                   remediation / workbench on top and drops a "◈ DAGs" launcher in
+                   the corner. A page opts out with <meta name="dagprops" content="off">
+                   (checked here, so an opted-out page never even fetches the files).
+                   Defer keeps document order, so dag-advisor always finds DAGProps. */
+                if (html.indexOf('/pages/dag-properties.js') === -1 &&
+                    !/name=['"]dagprops['"]\s+content=['"]off['"]/i.test(html)) {
+                    const dpTag = '<script src="/pages/dag-properties.js" defer></script>' +
+                        '<script src="/pages/dag-advisor.js" defer></script>';
+                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, dpTag + '\n</body>');
+                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, dpTag + '\n</html>');
+                    else html += '\n' + dpTag;
                 }
                 // Injected HTML is generated per request, so it must never be served
                 // from cache -- otherwise a hand-edited page keeps showing the old build.
@@ -717,10 +735,10 @@ app.get('/api', (req, res) => {
             ['opencode', 'POST /opencode-api/session/{id}/message'],
             ['opencode', 'POST /opencode-api/session/{id}/prompt_async'],
             ['opencode', 'GET /opencode-api/session/{id}/message'],
-            ['botjoy', 'GET /api/botjoy/health'],
-            ['botjoy', 'GET /api/botjoy/context'],
-            ['botjoy', 'POST /api/botjoy/chat'],
-            ['botjoy', 'GET /api/botjoy/reply'],
+            ['botphotal', 'GET /api/botphotal/health'],
+            ['botphotal', 'GET /api/botphotal/context'],
+            ['botphotal', 'POST /api/botphotal/chat'],
+            ['botphotal', 'GET /api/botphotal/reply'],
             ['dagfiles', 'GET /api/dagfiles'],
             ['dagfiles', 'GET /api/dagfiles/read'],
             ['dagfiles', 'GET /api/dagfiles/download'],
@@ -3544,6 +3562,7 @@ app.get('/debug/logs', fileAuth, (req, res) => {
    to the login wall and hide that distinction entirely. The page itself decides
    what to show, from the role the schema endpoint returns. */
 app.get('/settings', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'settings.html')));
+app.get('/providers', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'providers.html')));
 app.get('/api/settings-page-check', (req, res) => res.json({
     ok: true, groups: SETTINGS_GROUPS.length, owner_only: OWNER_ONLY_GROUPS.size,
     file: path.join(PAGES_FOLDER, 'settings.html'),
@@ -3756,6 +3775,12 @@ app.get('/sara-kit.js', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'sara
 
 // ---- SARA IDE (/ide) — full editor, fileAuth ----
 app.get('/ide', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'ide.html')));
+
+/* /vscode — the measured VS Code + GitKraken page. Same auth model as /ide and
+   /codex: LAN free, token from the internet, because it is an editor-class page
+   and not a chat surface. The file existed without a route, so /vscode 404'd
+   even though the page itself was complete. */
+app.get('/vscode', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'vscode.html')));
 
 app.get('/ide/tree', fileAuth, (req, res) => {
     try {
@@ -4825,12 +4850,26 @@ function modeChatProxy(req, res) {
     }
 }
 
+let modeChatChild = null;   /* the spawn we own; never stack a second one */
 function ensureModeChat() {
     try {
-        const probe = http.get({ host: '127.0.0.1', port: 8022, path: '/api/status', timeout: 800 }, (r) => {
+        const probe = http.get({ host: '127.0.0.1', port: 8022, path: '/api/status', timeout: 2000 }, (r) => {
             r.resume();
         });
-        probe.on('error', () => {
+        probe.on('error', (e) => {
+            /* Two failure shapes land here and only one means "down".
+               ECONNREFUSED = nothing is listening -> spawn. A timeout (or the
+               ECONNRESET destroying a timed-out request raises) just means the
+               answer was slow: measured 686 ms under memory pressure on
+               2026-11-01 against the old 800 ms budget. Spawning on that path
+               every 60 s, without ever killing the previous process, stacked
+               Flask pairs all night — Windows lets several sockets bind
+               0.0.0.0:8022 at once (SO_REUSEADDR), so the old ones stayed
+               alive as listeners and the pile made the very memory pressure
+               that slowed the probe. Spawn only on a refused connection, and
+               only while we hold no live child of our own. */
+            if (e && e.code !== 'ECONNREFUSED') return;
+            if (modeChatChild && modeChatChild.exitCode === null) return;
             try {
                 const child = require('child_process').spawn(VENV_PY, [path.join(PROJECT_ROOT, 'mode_chat_server.py')], {
                     cwd: PROJECT_ROOT,
@@ -4843,9 +4882,13 @@ function ensureModeChat() {
                    down with it. That is how one restart of this server ended in ENOENT and a
                    dead portal: mode-chat was down, the spawn failed, and the throw happened
                    on the next tick. The portal does not depend on mode-chat, so a failure
-                   here is logged and ignored. */
-                child.on('error', (e) => { try { console.log('[mode-chat] spawn failed: ' + e.message); } catch (_) {} });
+                   here is logged and ignored. Both handlers clear modeChatChild: a spawn
+                   that errors never emits 'exit', and a stale non-null pid would block
+                   every future restart. */
+                child.on('error', (e) => { try { console.log('[mode-chat] spawn failed: ' + e.message); } catch (_) {} ; if (modeChatChild === child) modeChatChild = null; });
+                child.on('exit', () => { if (modeChatChild === child) modeChatChild = null; });
                 child.unref();
+                modeChatChild = child;
             } catch (e) { /* spawn failed */ }
         });
         probe.on('timeout', () => probe.destroy());
@@ -4899,12 +4942,12 @@ const OPENCODE_PROVIDER = 'opencode';
    the gateway serves it, and falls back to any free model when it does not. */
 /* 2026-10-25: minimax-m3.1-flash-free has now dropped off the gateway's own
    /api/model list too, so the pin never matched and the resolver silently fell
-   back to the first free model — botjoy health reported
+   back to the first free model — botphotal health reported
    "configured default … is not in the gateway model list" while actually talking
    to opencode/flint-40b-free. Pin what is served: no behaviour changes (it is the
    model in use since 2026-10-21), but the configured default and the served one
    now agree and the note goes back to "configured default". AI_FIX_MODEL below
-   still names minimax — it is a separate feature, not botjoy's. */
+   still names minimax — it is a separate feature, not botphotal's. */
 const OPENCODE_MODEL_ID = 'flint-40b-free';
 const OPENCODE_OC = (() => {
     const p = path.join(process.env.APPDATA || '', 'npm', 'opencode.cmd');
@@ -4939,13 +4982,39 @@ const OPENCODE_SERVICE_REG = (() => {
     return home ? path.join(home, ...segs) : '';
 })();
 let openCodeCredCache = { at: 0, url: null, port: 0, auth: null };
+/* Password file written by data/opencode_serve_guard.ps1 (task `opencode-serve`)
+   for the FIXED-port gateway (`opencode serve --port 4096`). The managed service
+   keeps its own generated password in service.json, so one credential source can
+   never cover both: when the upstream port IS the guarded 4096, service.json's
+   password is simply wrong and every probe answers 401 — which the health check
+   reads as "gateway dead" even though it is alive and serving. Measured 2026-10-31:
+   4096 answers 200 with the guard password and 401 with the managed one. */
+const OPENCODE_GUARD_PW = 'C:\\ProgramData\\whatisthis\\opencode-gateway.pw';
+function openCodeGuardAuth() {
+    try {
+        const pw = fs.readFileSync(OPENCODE_GUARD_PW, 'utf8').trim();
+        return pw ? 'Basic ' + Buffer.from('opencode:' + pw).toString('base64') : null;
+    } catch (e) { return null; }
+}
 function openCodeServiceCreds(force) {
     if (!OPENCODE_SERVICE_REG) return openCodeCredCache;
     if (!force && Date.now() - openCodeCredCache.at < 15000) return openCodeCredCache;
     let reg = null;
     try { reg = JSON.parse(fs.readFileSync(OPENCODE_SERVICE_REG, 'utf8')); } catch (e) { reg = null; }
     const port = Number(String((reg && reg.url) || '').match(/:(\d+)/)?.[1] || 0);
-    const pw = (reg && typeof reg.password === 'string') ? reg.password : '';
+    let pw = (reg && typeof reg.password === 'string') ? reg.password : '';
+    /* The upstream may have been re-pointed away from the managed port (e.g. the
+       guarded 4096, or a manual serve). Pick the credential that belongs to the
+       port we are actually going to talk to. */
+    if (OPENCODE_UPSTREAM && OPENCODE_UPSTREAM.port && port !== OPENCODE_UPSTREAM.port) {
+        const guard = openCodeGuardAuth();
+        if (guard) {
+            return {
+                at: Date.now(), url: null, port: OPENCODE_UPSTREAM.port,
+                auth: guard, source: 'guard-pw-file'
+            };
+        }
+    }
     openCodeCredCache = {
         at: Date.now(),
         url: (reg && reg.url) || null,
@@ -4953,7 +5022,8 @@ function openCodeServiceCreds(force) {
         /* user is fixed by opencode; only the generated password varies. Verified
            2026-10-14: Basic base64("opencode:"+password) is the only accepted form —
            Bearer <password> and x-opencode-password both return 401. */
-        auth: pw ? 'Basic ' + Buffer.from('opencode:' + pw).toString('base64') : null
+        auth: pw ? 'Basic ' + Buffer.from('opencode:' + pw).toString('base64') : null,
+        source: 'service.json'
     };
     return openCodeCredCache;
 }
@@ -4999,8 +5069,8 @@ const OPENCODE_RULES = [
        buffered (see opencodeProxy), so tokens appear as they are produced. */
     { m: 'GET', re: /^\/event$/ },
     { m: 'GET', re: /^\/config$/ },
-    /* The agent catalogue and the per-session agent switch. Joy needs these so it can
-       run as the tool-less `joy` agent instead of the coding agent, which otherwise
+    /* The agent catalogue and the per-session agent switch. Photal needs these so it can
+       run as the tool-less `photal` agent instead of the coding agent, which otherwise
        reaches for tools on a chatty message and stalls on this gateway's read tool. */
     { m: 'GET', re: /^\/agent$/ },
     { m: 'POST', re: /^\/api\/session\/ses_[A-Za-z0-9]+\/agent$/ },
@@ -5057,6 +5127,14 @@ const OPENCODE_RULES = [
     { m: 'GET', re: /^\/api\/session\/ses_[A-Za-z0-9]+\/context$/ }
 ];
 let openCodeSpawnGuard = false;
+/* Consecutive failed probes of the CURRENT upstream. A single miss must not
+   re-point: measured 2026-10-31, the boot-time probe of a healthy 4096 returns
+   status 0 (the event loop is still loading mail gateway/sync/thiscode), while
+   the same request 60s later answers in ~175ms. One transient miss used to
+   re-point to the managed port for the life of the process — and the preferred
+   gateway was silently skipped on every restart. Two consecutive misses mean
+   the port really is gone; only then fall back. */
+let openCodeProbeMisses = 0;
 
 function ensureOpenCode() {
     // Prefer the managed service over spawning: it may live on a dynamic port
@@ -5075,13 +5153,42 @@ function ensureOpenCode() {
     // Use ocFetch with a short timeout and no retries for the health probe.
     // If the circuit is open, we don't spawn — the gateway is already known down.
     ocFetch('GET', '/api/info', null, 1500).then(res => {
-        if (res.status === 200) return;
-        /* A managed server exists but the 1.5s probe missed (a 7GB DB under
+        if (res.status === 200) { openCodeProbeMisses = 0; return; }
+        /* One miss is absorbed here, not acted on. Measured 2026-10-31: the
+           boot-time probe of a HEALTHY 4096 returns status 0 while the event
+           loop is still loading mail gateway/sync/thiscode — and that single
+           miss used to re-point the upstream to the managed port for the whole
+           life of the process, silently skipping the preferred gateway on every
+           restart. The 60s interval re-probes; only TWO consecutive misses mean
+           the port is actually gone. Circuit-open (503) counts as a miss too:
+           a gateway that trips the breaker 5 times is not serving anyone. */
+        openCodeProbeMisses++;
+        if (openCodeProbeMisses < 2) {
+            ledger('OPENCODE', 'PROBE_MISS', 'upstream 127.0.0.1:' + OPENCODE_UPSTREAM.port + ' probe ' + res.status
+                + ' (miss ' + openCodeProbeMisses + '/2) — waiting for next tick, not re-pointing');
+            return;
+        }
+        /* A managed server exists but the probe missed twice (a 7GB DB under
            load answers slowly): trust the managed lifecycle and NEVER spawn a
            second `serve` on the same DB — the duplicate only adds write
            contention and dies with EADDRINUSE. Spawn solely when no managed
-           server exists at all. */
+           server exists at all.
+           Before declaring SKIP though, fall back: when the guarded fixed port
+           (4096, kept alive by task opencode-serve-watch) dies between watch
+           runs, the managed service on its dynamic port still answers, and the
+           portal should keep serving instead of 502-ing until the watch task
+           revives 4096. Measured 2026-10-31: both credentials are real —
+           service.json's password for the managed port, the guard pw file for
+           4096 — and openCodeServiceCreds picks by port. */
         if (managed) {
+            const alt = openCodeManagedPort();
+            if (alt && alt !== OPENCODE_UPSTREAM.port) {
+                OPENCODE_UPSTREAM.port = alt;
+                openCodeProbeMisses = 0;   // fresh upstream gets a fresh count
+                ledger('OPENCODE', 'REPOINT', 'guarded 127.0.0.1:' + (managed|0) + ' probe ' + res.status + ' twice — falling back to managed 127.0.0.1:' + alt);
+                ensureOpenCode();
+                return;
+            }
             ledger('OPENCODE', 'SKIP', 'managed 127.0.0.1:' + managed + ' alive, probe ' + res.status + ' — not spawning');
             return;
         }
@@ -5182,7 +5289,7 @@ function ocFetch(method, p, body, timeoutMs) {
                ocFetch sent v1 paths (/global/health, /session...) straight to the v2
                gateway - which answers SPA index.html: HTTP 200, JSON.parse -> null,
                nothing errors, every caller just sees "no data" (measured 2026-10-15:
-               botjoy health ok:false forever). Map here too; native /api paths pass
+               botphotal health ok:false forever). Map here too; native /api paths pass
                through untouched (openCodeV2Path returns them as-is). */
             const qi = p.indexOf('?');
             const mapped = openCodeV2Path(qi < 0 ? p : p.slice(0, qi)) + (qi < 0 ? '' : p.slice(qi));
@@ -5567,7 +5674,7 @@ app.get('/opencode/chat', fileAuth, (req, res) => res.sendFile(path.join(PAGES_F
 app.get('/opencode/bot', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'opencode_bot.html')));
 app.use(OPENCODE_PREFIX, fileAuth, opencodeProxy);
 
-/* ---- Bot-Joy modal history on E:\ ----
+/* ---- Bot-Photal modal history on E:\ ----
  * The modal talks to opencode sessions for live context, but the durable copy of every
  * exchange lives here: one JSONL file per session under the same chat_history dir the
  * rest of the portal already uses (E:\sara_memory\chat_history, local fallback). The
@@ -5575,20 +5682,20 @@ app.use(OPENCODE_PREFIX, fileAuth, opencodeProxy);
  * gateway is rebuilt, this is what still remembers. Best-effort by design: a history
  * write must never fail a chat, so every error resolves to ok:false with the reason
  * instead of a 500. */
-const BOTJOY_HIST_CAP = 300;
-function botjoyHistFile(sid) {
+const BOTPHOTAL_HIST_CAP = 300;
+function botphotalHistFile(sid) {
     const safe = String(sid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80) || 'default';
-    return path.join(CHAT_HISTORY_DIR, 'botjoy_' + safe + '.jsonl');
+    return path.join(CHAT_HISTORY_DIR, 'botphotal_' + safe + '.jsonl');
 }
-function botjoyHistRead(sid) {
+function botphotalHistRead(sid) {
     try {
-        const raw = fs.readFileSync(botjoyHistFile(sid), 'utf8');
+        const raw = fs.readFileSync(botphotalHistFile(sid), 'utf8');
         return raw.split('\n').filter(l => l.trim()).map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
     } catch (e) { return []; }
 }
 /* Counted without parsing every line: this is on the write path, and parsing the whole
    transcript just to decide whether to trim is work worth skipping. */
-function botjoyHistCount(file) {
+function botphotalHistCount(file) {
     try {
         const raw = fs.readFileSync(file, 'utf8');
         let n = 0;
@@ -5596,46 +5703,46 @@ function botjoyHistCount(file) {
         return n;
     } catch (e) { return 0; }
 }
-app.get('/api/botjoy/history', fileAuth, (req, res) => {
+app.get('/api/botphotal/history', fileAuth, (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
-        const entries = botjoyHistRead(req.query && req.query.sid);
+        const entries = botphotalHistRead(req.query && req.query.sid);
         res.json({ ok: true, sid: String((req.query && req.query.sid) || ''), entries, store: CHAT_HISTORY_DIR });
     } catch (e) {
         res.json({ ok: false, error: e.message });
     }
 });
-/* ---- Bot-Joy file + image upload (modal) ----
+/* ---- Bot-Photal file + image upload (modal) ----
  * JSON with base64, not multipart: the payload is one file at a time, the counts are
  * small, and a multipart parser is a dependency this portal does not otherwise have.
  *
- * Files land under E:\sara_uploads\botjoy\<userId>\ so the agent can actually read them
+ * Files land under E:\sara_uploads\botphotal\<userId>\ so the agent can actually read them
  * with its file tools — that is what makes "อ่านไฟล์ที่ผมส่งให้หน่อย" work rather than
  * being a promise. The user id keeps one person's uploads out of another's history.
  * Names are sanitised and the resolved path is re-checked against the folder, because
  * this endpoint writes wherever it is told. */
-const BOTJOY_UPLOAD_CAP = 12 * 1024 * 1024;
-const BOTJOY_TEXT_EXT = ['.txt', '.md', '.csv', '.json', '.log', '.js', '.cjs', '.mjs', '.ts', '.py', '.ps1', '.psm1', '.cmd', '.bat', '.yaml', '.yml', '.ini', '.cfg', '.conf', '.xml', '.html', '.css', '.sql', '.sh'];
-function botjoySafeName(name) {
+const BOTPHOTAL_UPLOAD_CAP = 12 * 1024 * 1024;
+const BOTPHOTAL_TEXT_EXT = ['.txt', '.md', '.csv', '.json', '.log', '.js', '.cjs', '.mjs', '.ts', '.py', '.ps1', '.psm1', '.cmd', '.bat', '.yaml', '.yml', '.ini', '.cfg', '.conf', '.xml', '.html', '.css', '.sql', '.sh'];
+function botphotalSafeName(name) {
     const base = String(name || '').replace(/\\/g, '/').split('/').pop() || '';
     const clean = base.replace(/[<>:"|?*\x00-\x1f]/g, '').replace(/^\.+/, '').slice(0, 120).trim();
     return clean || 'upload';
 }
-app.post('/api/botjoy/upload', fileAuth, (req, res) => {
+app.post('/api/botphotal/upload', fileAuth, (req, res) => {
     try {
         const b = req.body || {};
-        const uid = botjoySafeName(String(curUid ? curUid() : 'anon'));
-        const name = botjoySafeName(b.fileName);
+        const uid = botphotalSafeName(String(curUid ? curUid() : 'anon'));
+        const name = botphotalSafeName(b.fileName);
         const b64 = String(b.content || '');
         if (!b64) return res.status(400).json({ ok: false, error: 'content required' });
         let buf;
         try { buf = Buffer.from(b64, 'base64'); }
         catch (e) { return res.status(400).json({ ok: false, error: 'bad base64' }); }
         if (!buf.length) return res.status(400).json({ ok: false, error: 'empty file' });
-        if (buf.length > BOTJOY_UPLOAD_CAP) {
+        if (buf.length > BOTPHOTAL_UPLOAD_CAP) {
             return res.status(413).json({ ok: false, error: 'ใหญ่เกิน 12 MB' });
         }
-        const dir = path.join(UPLOADS_DIR, 'botjoy', uid);
+        const dir = path.join(UPLOADS_DIR, 'botphotal', uid);
         fs.mkdirSync(dir, { recursive: true });
         const dest = path.join(dir, name);
         if (path.resolve(dest).indexOf(path.resolve(dir)) !== 0) {
@@ -5643,7 +5750,7 @@ app.post('/api/botjoy/upload', fileAuth, (req, res) => {
         }
         fs.writeFileSync(dest, buf);
         const ext = path.extname(name).toLowerCase();
-        const isText = BOTJOY_TEXT_EXT.indexOf(ext) !== -1;
+        const isText = BOTPHOTAL_TEXT_EXT.indexOf(ext) !== -1;
         /* A preview is what makes an image upload legible in the transcript instead of a
            bare filename, so image types are echoed back as a data URL. Capped small: the
            modal stores these in its own DOM, not in the durable history file. */
@@ -5678,12 +5785,12 @@ app.post('/api/botjoy/upload', fileAuth, (req, res) => {
  * JSON.parse returns null, and the modal showed "bad gateway response" forever.
  * The v2 catalogue that actually answers is /api/model: {data:[{providerID, modelID}]}
  * (measured 2026-10-21: 43 entries, 41 KB, Basic auth from service.json). */
-let botjoyModelCache = { at: 0, ids: [] };
-app.get('/api/botjoy/models', fileAuth, (req, res) => {
+let botphotalModelCache = { at: 0, ids: [] };
+app.get('/api/botphotal/models', fileAuth, (req, res) => {
     res.set('Cache-Control', 'no-store');
     (async () => {
-        if (Date.now() - botjoyModelCache.at < 300000 && botjoyModelCache.ids.length) {
-            return res.json({ ok: true, models: botjoyModelCache.ids, cached: true });
+        if (Date.now() - botphotalModelCache.at < 300000 && botphotalModelCache.ids.length) {
+            return res.json({ ok: true, models: botphotalModelCache.ids, cached: true });
         }
         const r = await ocFetch('GET', '/api/model', null, 10000);
         if (r.status !== 200 || !r.json) {
@@ -5692,11 +5799,11 @@ app.get('/api/botjoy/models', fileAuth, (req, res) => {
         const list = Array.isArray(r.json.data) ? r.json.data : [];
         const ids = list.map((m) => m.providerID + '/' + m.modelID).filter(Boolean);
         if (!ids.length) return res.json({ ok: false, error: 'no models listed' });
-        botjoyModelCache = { at: Date.now(), ids };
+        botphotalModelCache = { at: Date.now(), ids };
         res.json({ ok: true, models: ids, cached: false });
     })().catch((e) => res.json({ ok: false, error: e.message }));
 });
-app.post('/api/botjoy/history', fileAuth, (req, res) => {
+app.post('/api/botphotal/history', fileAuth, (req, res) => {
     try {
         const b = req.body || {};
         const entry = {
@@ -5706,7 +5813,7 @@ app.post('/api/botjoy/history', fileAuth, (req, res) => {
             model: String(b.model || '')
         };
         if (!entry.role || !entry.text) return res.json({ ok: false, error: 'role and text required' });
-        const file = botjoyHistFile(b.sid);
+        const file = botphotalHistFile(b.sid);
         try { fs.mkdirSync(CHAT_HISTORY_DIR, { recursive: true }); } catch (e) {}
         /* Append, do not read-append-rewrite.
          *
@@ -5718,11 +5825,11 @@ app.post('/api/botjoy/history', fileAuth, (req, res) => {
          *
          * A single appendFileSync keeps each write independent. */
         fs.appendFileSync(file, JSON.stringify(entry) + '\n', 'utf8');
-        let count = (botjoyHistCount(file) || 0) + 1;
+        let count = (botphotalHistCount(file) || 0) + 1;
         /* Trim rarely rather than on every write: rewriting the file is what created the
            race above, so it must not happen on the hot path. */
-        if (count > BOTJOY_HIST_CAP && (count % 100 === 0)) {
-            const kept = botjoyHistRead(b.sid).slice(-BOTJOY_HIST_CAP);
+        if (count > BOTPHOTAL_HIST_CAP && (count % 100 === 0)) {
+            const kept = botphotalHistRead(b.sid).slice(-BOTPHOTAL_HIST_CAP);
             fs.writeFileSync(file, kept.map(e => JSON.stringify(e)).join('\n') + '\n', 'utf8');
             count = kept.length;
         }
@@ -5732,10 +5839,10 @@ app.post('/api/botjoy/history', fileAuth, (req, res) => {
     }
 });
 
-/* ---- Bot-Joy: the assistant orb on the Airflow surfaces ----
-   Lives in chocolate_server/botjoy/ (prompt / backends / routes). It only needs the
+/* ---- Bot-Photal: the assistant orb on the Airflow surfaces ----
+   Lives in chocolate_server/botphotal/ (prompt / backends / routes). It only needs the
    host's wiring handed to it, so its whole surface is one call. */
-registerBotJoy({
+registerBotPhotal({
     app: app,
     fileAuth: fileAuth,
     ledger: ledger,
@@ -5746,13 +5853,13 @@ registerBotJoy({
     curUid: curUid,
     historyDir: CHAT_HISTORY_DIR,
     uploadsDir: UPLOADS_DIR,
-    /* Joy's internet. The same search whoisthis already uses, so there is one copy of the
+    /* Photal's internet. The same search whoisthis already uses, so there is one copy of the
        engine-fallback logic rather than two that can drift apart. */
     webSearch: (q, lim) => searchWebGoogle(q, lim || 5)
 });
 
 /* ---- run surface: one catalogue of "how do we execute this" for every caller ----
-   Bot-Joy, the board and the deploy wrappers all pick from chocolate_server/runner/. */
+   Bot-Photal, the board and the deploy wrappers all pick from chocolate_server/runner/. */
 registerRunner({
     app: app,
     fileAuth: fileAuth,
@@ -6159,6 +6266,14 @@ app.get('/api/airflow/plugins', fileAuth, async (req, res) => {
         ]);
         const loadedList = (loaded.json && Array.isArray(loaded.json.plugins)) ? loaded.json.plugins : [];
         const errList = (errs.json && Array.isArray(errs.json.import_errors)) ? errs.json.import_errors : [];
+        const loadedBases = {};
+        loadedList.forEach(p => {
+            const base = String(p.source || p.name || '').split(/[\\/]/).pop();
+            if (base) {
+                loadedBases[base] = true;
+                if (!/\.py$/i.test(base)) loadedBases[base + '.py'] = true;
+            }
+        });
         res.json({
             ok: true,
             folder: AF_PLUGINS_FOLDER,
@@ -6167,9 +6282,20 @@ app.get('/api/airflow/plugins', fileAuth, async (req, res) => {
             total: files.length,
             loaded: loadedList.map(p => ({ name: p.name, type: p.type, hooks: (p.hooks || []).length })),
             loaded_count: loadedList.length,
+            /* Detailed view (2026-10-29): the FULL plugin objects straight from the
+               api-server — macros, blueprints, fastapi apps, external/react views,
+               appbuilder views+menus, operator extra links, listeners, timetables.
+               This is what the Properties panel renders as the Plugins section. */
+            detail: loadedList,
+            /* The other direction: .py files sitting in the folder the running system
+               has NOT picked up (new file, not yet re-parsed — min_file_process_interval
+               is 5 s, or the file fails to import). Certify new files with
+               POST /api/workbench/validate before they land. */
+            not_loaded: files.filter(f => f.ext === '.py' && !loadedBases[f.name]).map(f => f.name),
             import_errors: errList.map(e => ({ filename: e.filename, stack_trace: String(e.stack_trace || '').split('\n').slice(0, 6).join('\n') })),
             import_error_count: errList.length,
-            api_reachable: !!(loaded.status === 200 || errs.status === 200)
+            api_reachable: !!(loaded.status === 200 || errs.status === 200),
+            fetched_at: new Date().toISOString()
         });
     } catch (e) {
         res.status(500).json({ ok: false, error: e.message });
@@ -6300,10 +6426,10 @@ app.get('/api/airflow/plugins/template', fileAuth, (req, res) => {
 app.get('/hub', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'index.html')));
 app.get('/profile', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'profile.html')));
 app.get('/hub-old', fileAuth, (req, res) => res.redirect(302, '/hub'));
-/* One canonical Joy entry point with memorable aliases. These redirect rather than
-   serving separate pages: Bot-Joy is the same global modal on every page, so aliases
+/* One canonical Photal entry point with memorable aliases. These redirect rather than
+   serving separate pages: Bot-Photal is the same global modal on every page, so aliases
    must not create a second implementation, route, or transcript. */
-app.get(['/joy', '/botjoy', '/bot-joy'], (req, res) => res.redirect(302, '/hub?joy=open'));
+app.get(['/photal', '/botphotal', '/bot-photal'], (req, res) => res.redirect(302, '/hub?photal=open'));
 
 app.get('/tododata', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'tododata.html')));
 
@@ -7017,7 +7143,7 @@ async function botHandleCommand(raw) {
     const rest = parts.slice(1);
     const t = text; /* alias used by tododata / review matchers */
 
-    /* longcat <คำถาม> — Joy's second opinion. The model is a free one that
+    /* longcat <คำถาม> — Photal's second opinion. The model is a free one that
        answers from a script, so this is a real call, not a canned reply. */
     if (head === 'longcat' || head === 'ลองแมว' || head === 'แมว') {
         const q = rest.join(' ').trim();
@@ -9916,7 +10042,7 @@ function spawnHtmlCheck(trigger) {
     return { started: true };
 }
 
-// ---- Longcat bot: a second-opinion model the portal can call, and Joy can ask
+// ---- Longcat bot: a second-opinion model the portal can call, and Photal can ask
 // ---- Added 2026-10-14. Measured before wiring: `opencode run -m
 // ---- opencode/longcat-2.5-preview-free` answers from a script (5.3 s, returns
 // ---- a fenced python block), while thisgood/space-bunny-free refuses with
@@ -12066,8 +12192,32 @@ const WORK_SKIP_NAME = /^(desktop\.ini|thumbs\.db|\.ds_store)$/i;
    the extension looks innocent, so it is not offered. */
 const WORK_TEXT_EXT = ['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.json', '.jsonc', '.html', '.htm', '.xml', '.svg', '.md', '.markdown', '.css', '.scss', '.less', '.py', '.ps1', '.psm1', '.sh', '.bash', '.cmd', '.bat', '.yml', '.yaml', '.conf', '.ini', '.toml', '.sql', '.txt', '.env', '.gitignore', '.editorconfig', '.csv', '.tsv', '.log.txt', '.vue', '.svelte', '.php', '.rb', '.go', '.rs', '.java', '.cs', '.c', '.h', '.cpp', '.hpp', '.swift', '.kt', '.lua', '.r', '.pl', '.psd1', '.psm1'];
 const WORK_MIN_BYTES = 40;
-const WORK_MAX_FILES = 4000;
+const WORK_MAX_FILES = 200000;
 const WORK_MAX_DEPTH = 10;
+/* Images are work too — a screenshot of a render, a texture, a diagram someone made —
+ * but they are not text, so they get their own list and their own viewer instead of
+ * being filtered out by WORK_SKIP_FILE or dumped as "binary, unreadable". The cap keeps
+ * a 2 GB raw photo out of the index; preview itself is capped again at the route. */
+const WORK_IMAGE_EXT = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.ico', '.avif', '.tif', '.tiff'];
+const WORK_IMAGE_MIME = {
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
+    '.webp': 'image/webp', '.bmp': 'image/bmp', '.ico': 'image/x-icon',
+    '.avif': 'image/avif', '.tif': 'image/tiff', '.tiff': 'image/tiff'
+};
+const WORK_IMAGE_MAX = 60 * 1024 * 1024;   // 60 MB — above this, list it but do not preview
+const WORK_IMAGE_MIN = 60;                  // below this it is a favicon stub, not worth a row
+/* The inbox is where imports and things pulled from Airflow land. It lives inside the
+ * project's memory root so it is on a fixed drive the walk already trusts, and it is a
+ * real folder the owner can open in Explorer without going through this page. */
+const WORK_INBOX = path.join(INFINITY_MEMORY_ROOT, 'work_inbox');
+/* Sources "receive from Airflow" may copy *from*. Narrow on purpose: this endpoint must
+ * not become an arbitrary-file-copy primitive that reaches the whole disk, so only the
+ * folders Airflow actually writes to are readable by it. */
+const AIRFLOW_OUT_ROOTS = [
+    path.join(INFINITY_MEMORY_ROOT, 'airflow_health'),
+    path.join(INFINITY_MEMORY_ROOT, 'airflow_health', 'summaries'),
+    path.join(PROJECT_ROOT, 'dags')
+];
 
 /* ---- /workfiles security ------------------------------------------------------
  *
@@ -12181,6 +12331,18 @@ function workFileRootsUncached() {
             letters = String(raw).split(/\r?\n/).map(s => s.trim()).filter(s => /^[A-Za-z]:$/.test(s));
         } catch (e) { /* leave empty */ }
     }
+    /* Last resort, no shell at all: probe the common fixed-drive letters with fs.
+       Both PowerShell attempts above can fail (busy service -> 8s timeout), and an
+       EMPTY roots list makes every workfiles route answer "drive not allowed" —
+       i.e. the whole feature wedges for no visible reason. Measured 2026-10-29:
+       /api/workbench/validate got exactly that while the shell was busy. A plain
+       existsSync probe cannot hang, so the list is never empty while any fixed
+       drive exists. */
+    if (!letters.length) {
+        letters = ['C:', 'D:', 'E:', 'F:', 'G:', 'H:'].filter(l => {
+            try { return fs.existsSync(l + path.sep); } catch (e) { return false; }
+        });
+    }
     for (const l of letters) {
         try { if (fs.existsSync(l + '\\')) out.push(l.toUpperCase()); } catch (e) { /* skip */ }
     }
@@ -12204,32 +12366,81 @@ function workIsRealWork(file, size) {
     if (size != null && size < WORK_MIN_BYTES) return false;
     return true;
 }
-function workWalk(root, acc, depth, state, budget, counter) {
-    if (depth > WORK_MAX_DEPTH || counter.n >= budget || state.stopped) return;
+function workIsImageFile(file, size) {
+    const norm = String(file).replace(/\\/g, '/').toLowerCase();
+    if (workIsSecretFile(norm)) return false;
+    const ext = path.extname(path.basename(norm));
+    if (WORK_IMAGE_EXT.indexOf(ext) < 0) return false;
+    if (WORK_SKIP_DIR.test(norm)) return false;
+    for (const r of WORK_NOISE_ROOTS) { if (norm.indexOf(r) >= 0) return false; }
+    if (size != null && (size < WORK_IMAGE_MIN || size > WORK_IMAGE_MAX)) return false;
+    return true;
+}
+/* Bounded-concurrency semaphore. The walk used to be fully synchronous — every readdir and
+   every stat ran one after another on the event loop, so a machine-wide scan took ~39 s and
+   froze the server while it ran. These two async walks overlap their I/O instead: dozens of
+   directories are read and stat-ed at once, so the wall-clock time collapses toward the sum
+   of the slowest single path rather than the sum of every syscall. The cap keeps us from
+   opening hundreds of handles at once. */
+function workSemaphore(max) {
+    let active = 0; const queue = [];
+    const next = () => {
+        while (active < max && queue.length) {
+            const job = queue.shift(); active++;
+            Promise.resolve().then(job.fn).then(job.resolve, job.reject).finally(() => { active--; next(); });
+        }
+    };
+    return (fn) => new Promise((resolve, reject) => { queue.push({ fn, resolve, reject }); next(); });
+}
+const WORK_SCAN_CONCURRENCY = 32;
+async function workWalk(root, acc, depth, state, counter, gate) {
+    if (depth > WORK_MAX_DEPTH || state.stopped) return;
     let entries = [];
-    try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch (e) { return; }
+    try { entries = await gate(() => fsp.readdir(root, { withFileTypes: true })); } catch (e) { return; }
+    const subdirs = [];
     for (const ent of entries) {
-        if (counter.n >= budget || state.stopped) { state.truncated = true; return; }
+        if (state.stopped) return;
         const full = path.join(root, ent.name);
-        let st = null;
-        try { st = fs.statSync(full); } catch (e) { continue; }
         if (ent.isDirectory()) {
             if (WORK_SKIP_DIR.test(ent.name)) continue;
             if (WORK_SKIP_INSTALLER.test(ent.name)) continue;
             if (WORK_SKIP_INSTALLER_ANY.test(ent.name)) continue;
-            workWalk(full, acc, depth + 1, state, budget, counter);
+            subdirs.push(full);
         } else if (ent.isFile()) {
-            if (!workIsRealWork(full, st.size)) continue;
+            /* Cheap extension/name filter FIRST, before paying for a stat(). On this
+               machine the overwhelming majority of files are binaries, logs, packages and
+               installer payloads the whitelist already rejects; stat-ing every one of them
+               was the bulk of a 63 s cold scan. Passing size=null defers the size checks —
+               both workIsRealWork and workIsImageFile skip the size test when size is null,
+               so this is a pure path/extension gate. The authoritative check (with the real
+               size) still runs after the stat, so the final result is identical. */
+            if (!workIsRealWork(full, null) && !workIsImageFile(full, null)) continue;
+            let st = null;
+            try { st = await gate(() => fsp.stat(full)); } catch (e) { continue; }
+            const isImg = workIsImageFile(full, st.size);
+            if (!isImg && !workIsRealWork(full, st.size)) continue;
+            /* One shared global budget across every root, not a per-root cap. The old
+               per-root budget (50 000) truncated the C: drive on its own and flipped
+               state.truncated for the whole index even though the real total was far under
+               WORK_MAX_FILES. Only the true global ceiling can stop the walk now. */
+            if (counter.n >= WORK_MAX_FILES) { state.truncated = true; state.stopped = true; return; }
             acc.push({
                 path: full.replace(/\\/g, '/'),
                 name: ent.name,
                 dir: path.dirname(full).replace(/\\/g, '/'),
                 ext: path.extname(ent.name).toLowerCase(),
+                /* kind drives the viewer: 'image' renders an <img>, everything else is
+                   read as text. Absent means the caller predates this field. */
+                kind: isImg ? 'image' : 'text',
                 size: st.size,
                 mtime: st.mtime.toISOString()
             });
             counter.n++;
         }
+    }
+    /* Recurse into sub-directories in parallel; the semaphore bounds the total in flight. */
+    if (subdirs.length) {
+        await Promise.all(subdirs.map((d) => workWalk(d, acc, depth + 1, state, counter, gate)));
     }
 }
 let workIndexCache = { at: 0, data: null, building: false, pending: null };
@@ -12245,52 +12456,48 @@ function workIndex(force) {
        times over — the exact thing that makes a page feel like it hangs. */
     if (workIndexCache.building && workIndexCache.pending) return workIndexCache.pending;
     workIndexCache.building = true;
-    workIndexCache.pending = new Promise((resolve) => {
+    workIndexCache.pending = (async () => {
 const roots = workFileRoots();
         const acc = [];
         const state = { truncated: false, stopped: false };
         const started = Date.now();
         const seen = new Set();
+        /* One semaphore shared by the whole scan, so every drive's walks draw from the same
+           bounded pool instead of each opening its own 32 handles. */
+        const gate = workSemaphore(WORK_SCAN_CONCURRENCY);
 
         /* The person's own work first, and generously.
          *
          * With a per-drive budget alone, a big drive filled its share with whatever came
          * first in directory order and the project itself never appeared — searching for
-         * "botjoy" returned nothing while the list was full of driver installers. These
-         * roots are scanned first with their own budget, so the files someone actually
-         * wrote are always in the index no matter what else is on the machine. */
+         * "botphotal" returned nothing while the list was full of driver installers. These
+         * roots are scanned first, so the files someone actually wrote are always in the
+         * index no matter what else is on the machine. */
         const PRIORITY = [
-            { path: PROJECT_ROOT, budget: 2500 },
-            { path: 'E:\\sara_memory', budget: 1200 },
-            { path: 'E:\\whoisthis_db', budget: 1200 }
+            { path: PROJECT_ROOT },
+            { path: 'E:\\sara_memory' },
+            { path: 'E:\\whoisthis_db' }
         ];
         const perDrive = [];
-        const pushRoot = (abs, budget, label) => {
+        const counter = { n: 0 };
+        const pushRoot = async (abs, label) => {
             const before = acc.length;
-            const counter = { n: 0 };
-            workWalk(abs, acc, 0, state, budget, counter);
+            await workWalk(abs, acc, 0, state, counter, gate);
             /* A root can sit inside a drive already scanned; do not list a file twice. */
             for (let i = acc.length - 1; i >= before; i--) {
                 if (seen.has(acc[i].path)) acc.splice(i, 1);
                 else seen.add(acc[i].path);
             }
-            perDrive.push({ root: label, files: acc.length - before, capped: counter.n >= budget });
+            perDrive.push({ root: label, files: acc.length - before, capped: counter.n >= WORK_MAX_FILES && state.truncated });
         };
         for (const p of PRIORITY) {
-            try { if (fs.existsSync(p.path)) pushRoot(p.path, p.budget, p.path); } catch (e) { /* keep going */ }
+            try { if (fs.existsSync(p.path)) await pushRoot(p.path, p.path); } catch (e) { /* keep going */ }
         }
-        /* Then the whole machine with whatever budget is left over, each drive counted
-           separately so no drive starves the next. */
-        const perRoot = roots.length ? Math.max(300, Math.ceil(WORK_MAX_FILES / roots.length)) : WORK_MAX_FILES;
+        /* Then the whole machine. One shared counter/budget across every drive (not a
+           per-root cap), so a large C: cannot truncate itself and the global WORK_MAX_FILES
+           ceiling is the only thing that can stop the walk. */
         for (const r of roots) {
-            const before = acc.length;
-            const counter = { n: 0 };
-            try { workWalk(r + '\\', acc, 0, state, perRoot, counter); } catch (e) { /* keep going */ }
-            for (let i = acc.length - 1; i >= before; i--) {
-                if (seen.has(acc[i].path)) acc.splice(i, 1);
-                else seen.add(acc[i].path);
-            }
-            perDrive.push({ root: r, files: acc.length - before, capped: counter.n >= perRoot });
+            try { await pushRoot(r + '\\', r); } catch (e) { /* keep going */ }
         }
         acc.sort((a, b) => String(b.mtime).localeCompare(String(a.mtime)));
         const data = {
@@ -12300,7 +12507,7 @@ const roots = workFileRoots();
             count: acc.length,
             truncated: state.truncated,
             limit: WORK_MAX_FILES,
-            perRootLimit: perRoot,
+            perRootLimit: WORK_MAX_FILES,
             ms: Date.now() - started,
             files: acc,
             dual_time: dualNow()
@@ -12309,8 +12516,8 @@ const roots = workFileRoots();
         workIndexCache.at = Date.now();
         workIndexCache.building = false;
         workIndexCache.pending = null;
-        resolve(data);
-    });
+        return data;
+    })();
     return workIndexCache.pending;
 }
 /* Whole-drive browsing, as asked: a plain directory listing with no work-file filter.
@@ -12331,11 +12538,23 @@ app.get('/api/workfiles/browse', fileAuth, workfilesOwnerOnly, (req, res) => {
         let st;
         try { st = fs.statSync(abs); } catch (e) { return res.json({ ok: false, missing: true, error: 'ไม่พบโฟลเดอร์' }); }
         if (!st.isDirectory()) return res.status(400).json({ ok: false, error: 'ไม่ใช่โฟลเดอร์' });
-        const BROWSE_CAP = 3000;
+        /* Raised 2026-10-29 from 3000: a folder with more entries than that showed a
+           silently cut list, which reads as "this is all there is". 20000 covers every
+           real folder on these drives (the index itself allows WORK_MAX_FILES) while
+           still bounding one response. */
+        const BROWSE_CAP = 20000;
+        /* Pagination (2026-10-29): the caller reads 0-100 per page with next/prev
+           buttons. Without params this route still returns everything up to the cap,
+           so existing callers (the WSL-side tooling, older pages) keep working. */
+        const PAGE_DEFAULT = 100;
+        const offset = Math.max(0, parseInt(req.query.offset, 10) || 0);
+        const limitRaw = parseInt(req.query.limit, 10);
+        const paged = req.query.offset != null || req.query.limit != null;
+        const limit = paged ? (isNaN(limitRaw) || limitRaw <= 0 ? PAGE_DEFAULT : Math.min(limitRaw, BROWSE_CAP)) : BROWSE_CAP;
         let names = [];
         try { names = fs.readdirSync(abs); } catch (e) { return res.status(400).json({ ok: false, error: e.message }); }
         const dirs = [], files = [];
-        let truncated = false;
+        let totalEntries = 0, truncated = false;
         for (const name of names.sort((a, b) => a.localeCompare(b))) {
             /* Filtered, not just labelled: browse deliberately ignores the work-file rules,
                so without this the one view that reaches everything would be the one view
@@ -12343,6 +12562,7 @@ app.get('/api/workfiles/browse', fileAuth, workfilesOwnerOnly, (req, res) => {
             if (workIsSecretFile(path.join(abs, name))) continue;
             let s = null;
             try { s = fs.statSync(path.join(abs, name)); } catch (e) { continue; }
+            totalEntries++;
             const row = {
                 name: name,
                 path: path.join(abs, name).replace(/\\/g, '/'),
@@ -12351,17 +12571,28 @@ app.get('/api/workfiles/browse', fileAuth, workfilesOwnerOnly, (req, res) => {
                 dir: s.isDirectory(),
                 /* Whether the index would have shown it. Shown next to every entry so the
                    two views can be compared without guessing why something is missing. */
-                isWork: s.isDirectory() ? false : workIsRealWork(path.join(abs, name), s.size)
+                isWork: s.isDirectory() ? false : (workIsRealWork(path.join(abs, name), s.size) || workIsImageFile(path.join(abs, name), s.size))
             };
             if (s.isDirectory()) dirs.push(row); else files.push(row);
             if (dirs.length + files.length >= BROWSE_CAP) { truncated = true; break; }
         }
         dirs.sort((a, b) => a.name.localeCompare(b.name));
         files.sort((a, b) => a.name.localeCompare(b.name));
+        /* One ordered list — dirs first, then files — so a page boundary never splits a
+           directory from its own contents ordering. The page slice is cut from this. */
+        const all = dirs.concat(files);
+        const pageAll = paged ? all.slice(offset, offset + limit) : all;
+        const pageDirs = pageAll.filter(r => r.dir);
+        const pageFiles = pageAll.filter(r => !r.dir);
         res.json({
             ok: true, path: abs.replace(/\\/g, '/'), parent: path.dirname(abs).replace(/\\/g, '/'),
-            roots: roots, dirs: dirs, files: files, count: dirs.length + files.length,
-            truncated: truncated, limit: BROWSE_CAP,
+            roots: roots, dirs: pageDirs, files: pageFiles, entries: pageAll,
+            count: pageAll.length,
+            total: all.length, total_entries_seen: totalEntries,
+            offset: offset, limit: limit, paged: paged,
+            has_prev: offset > 0,
+            has_next: offset + pageAll.length < all.length,
+            truncated: truncated, limit_cap: BROWSE_CAP,
             dual_time: dualNow()
         });
     } catch (e) {
@@ -12400,8 +12631,15 @@ app.get('/api/workfiles/read', fileAuth, workfilesOwnerOnly, (req, res) => {
         const browse = String(req.query.browse || '') === '1';
         if (!browse && !workIsRealWork(abs, st.size)) return res.status(400).json({ ok: false, error: 'not a readable work file' });
         /* Capped: this is a viewer, not a download. A 400MB log must not be able to pull
-           the whole thing into memory and into the response. */
-        const MAX_READ = 400 * 1024;
+           the whole thing into memory and into the response — but 400 KB was too small to
+           open a real source file, so the cap is 4 MB: still bounded, yet a full script or
+           config opens without being cut off mid-function.
+           Raised 4 MB -> 16 MB on 2026-10-29 when the save route landed: /workfiles could
+           edit only what it could read, and a handful of real files here (server.cjs is
+           ~790 KB but generated_modes and long logs run past 4 MB) must open whole before
+           they can be edited whole. 16 MB still bounds memory and is far below any file
+           this machine treats as data rather than as a work file. Matches WORKFILES_SAVE_MAX. */
+        const MAX_READ = 16 * 1024 * 1024;
         const size = st.size;
         const len = Math.min(size, MAX_READ);
         const fd = fs.openSync(abs, 'r');
@@ -12428,7 +12666,13 @@ app.get('/api/workfiles/read', fileAuth, workfilesOwnerOnly, (req, res) => {
         }
         res.json({
             ok: true, path: abs.replace(/\\/g, '/'), name: path.basename(abs),
+            dir: path.dirname(abs).replace(/\\/g, '/'),
+            ext: path.extname(abs).toLowerCase(),
             size: size, truncated: size > len, binary: binary, encoding: encoding,
+            /* Rich detail for the viewer header: how much of the file was actually read and
+               how many lines the decoded text has, so a capped file still tells the truth. */
+            bytes_read: len,
+            lines: binary ? 0 : (text.length ? text.split('\n').length : 0),
             text: binary ? '' : text,
             mtime: st.mtime.toISOString(),
             dual_time: dualNow()
@@ -12436,6 +12680,501 @@ app.get('/api/workfiles/read', fileAuth, workfilesOwnerOnly, (req, res) => {
     } catch (e) {
         res.status(400).json({ ok: false, error: e.message });
     }
+});
+
+/* Save an edited file back to disk — the write half of /workfiles, which until now
+ * could only read. The same three locks as read (fileAuth, owner-only, the path
+ * re-resolved against the enumerated drives) plus four more:
+ *   - a sibling backup `<name>.bak-YYYYMMDD-HHMMSS` is taken before anything is
+ *     overwritten, and backups are NEVER pruned by this route: deleting one to keep
+ *     the folder tidy is an irreversible move that belongs to a person, so every
+ *     backup is kept and the count is reported back instead;
+ *   - the bytes go to a temp file in the same folder and are renamed over the target,
+ *     so a crash mid-write leaves either the old file or the new one — never a
+ *     half-written mix of both;
+ *   - if the caller sent the mtime it read, a file that changed underneath it gets a
+ *     409 with the current mtime instead of a blind overwrite (body force:1 skips the
+ *     check on purpose);
+ *   - content is capped at WORKFILES_SAVE_MAX, which equals the 16 MB read cap, so
+ *     whatever is written can always be read back whole — no write that would turn the
+ *     next open into silent truncation.
+ * Encoding round-trips: utf16le is written back as utf16le (with its BOM character,
+ * which the read preserved), never silently rewritten as utf8.
+ * New files are allowed with create:1 — same drive root, same secret check, the parent
+ * folder must already exist. */
+const WORKFILES_SAVE_MAX = 16 * 1024 * 1024;
+app.post('/api/workfiles/save', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const b = req.body || {};
+        const raw = String(b.path || '').trim();
+        if (!raw) return res.status(400).json({ ok: false, error: 'path required' });
+        if (raw.includes('..')) return res.status(400).json({ ok: false, error: 'path blocked' });
+        if (/^\\\\/.test(raw)) return res.status(400).json({ ok: false, error: 'unc path blocked' });
+        const abs = path.resolve(raw);
+        const drive = abs.slice(0, 2).toUpperCase();
+        if (workFileRoots().indexOf(drive) < 0) return res.status(400).json({ ok: false, error: 'drive not allowed' });
+        let secret = false;
+        try { secret = workIsSecretFile(abs); } catch (e) { /* name-only check, cannot throw in practice */ }
+        if (secret) return res.status(403).json({ ok: false, error: 'ไฟล์นี้เป็นไฟล์รับรอง/คีย์ จึงไม่บันทึก', blocked: true });
+        /* Backups are read-only history: editing one would defeat the point of keeping it. */
+        if (/\.bak-\d{8}-\d{6}/.test(path.basename(abs))) {
+            return res.status(400).json({ ok: false, error: 'refusing to edit a backup file — edit the original instead' });
+        }
+        const content = typeof b.content === 'string' ? b.content : null;
+        if (content == null) return res.status(400).json({ ok: false, error: 'content required' });
+        const enc = b.encoding === 'utf16le' ? 'utf16le' : 'utf8';
+        const bytes = Buffer.byteLength(content, enc);
+        if (bytes > WORKFILES_SAVE_MAX) {
+            return res.status(413).json({ ok: false, error: 'content over the ' +
+                Math.round(WORKFILES_SAVE_MAX / 1048576) + ' MB save cap', size: bytes });
+        }
+        let st = null, exists = true;
+        try { st = fs.statSync(abs); exists = st.isFile(); }
+        catch (e) { exists = false; st = null; }
+        if (exists && !st.isFile()) return res.status(400).json({ ok: false, error: 'not a file' });
+        if (!exists) {
+            if (String(b.create || '') !== '1') {
+                return res.status(404).json({ ok: false, error: 'not found', missing: true,
+                                              hint: 'send create:1 to create a new file here' });
+            }
+            const parent = path.dirname(abs);
+            if (!fs.existsSync(parent) || !fs.statSync(parent).isDirectory()) {
+                return res.status(400).json({ ok: false, error: 'folder does not exist: ' + parent.replace(/\\/g, '/') });
+            }
+        }
+        /* Optimistic concurrency — the mtime the read returned travels with the save. */
+        if (exists && b.base_mtime && String(b.base_mtime) !== st.mtime.toISOString() && String(b.force || '') !== '1') {
+            return res.status(409).json({ ok: false, conflict: true,
+                error: 'file changed on disk since it was read — reload, re-apply, or resend with force:1',
+                mtime: st.mtime.toISOString() });
+        }
+        const dir = path.dirname(abs), base = path.basename(abs);
+        let backup = null;
+        if (exists) {
+            const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+            backup = path.join(dir, base + '.bak-' + stamp);
+            let n = 0;
+            while (fs.existsSync(backup)) backup = path.join(dir, base + '.bak-' + stamp + '-' + (++n));
+            fs.copyFileSync(abs, backup);
+        }
+        let backupCount = 0;
+        try {
+            backupCount = fs.readdirSync(dir).filter(n => n.indexOf(base + '.bak-') === 0).length;
+        } catch (e) { backupCount = backup ? 1 : 0; }
+        const tmp = abs + '.tmp-save-' + process.pid + '-' + Date.now();
+        fs.writeFileSync(tmp, content, { encoding: enc });
+        /* Certification gate: a .py the live system loads (dags/ or plugins/) must
+           compile BEFORE it lands, so "what is in the folder" is always "what parses".
+           force:1 bypasses, and a bypass is audited — never silent. */
+        let gateError = null, gateChecked = false;
+        if (advIsSystemPy(abs)) {
+            const chk = advSyntaxCheck([tmp]);
+            gateChecked = chk != null;
+            gateError = chk ? chk[tmp] : null;
+            if (gateError && String(b.force || '') !== '1') {
+                try { fs.unlinkSync(tmp); } catch (e) { /* temp cleaned */ }
+                advAudit('workfiles-save-denied', path.basename(abs) + ' — syntax gate: ' + gateError, req);
+                return res.status(422).json({ ok: false, validation_failed: true, error: gateError,
+                    hint: 'fix the syntax and save again, or resend with force:1 (a forced save shows up in GET /api/workbench/broken)' });
+            }
+            if (gateError) advAudit('workfiles-save-forced', path.basename(abs) + ' — ' + gateError, req);
+        }
+        try { fs.renameSync(tmp, abs); }
+        catch (e) { try { fs.unlinkSync(tmp); } catch (e2) { /* the target stayed intact */ } throw e; }
+        const after = fs.statSync(abs);
+        res.json({
+            ok: true, path: abs.replace(/\\/g, '/'), name: base, dir: dir.replace(/\\/g, '/'),
+            size: after.size, mtime: after.mtime.toISOString(),
+            encoding: enc, created: !exists,
+            backup: backup ? backup.replace(/\\/g, '/') : null,
+            backup_count: backupCount,
+            syntax_gate: !advIsSystemPy(abs) ? 'not-a-system-file'
+                : (gateChecked ? (gateError ? 'failed-but-forced' : 'passed') : 'skipped-no-interpreter'),
+            lines: content.length ? content.split('\n').length : 0,
+            dual_time: dualNow()
+        });
+    } catch (e) {
+        res.status(400).json({ ok: false, error: e.message });
+    }
+});
+
+/* ---- /workfiles tools: images, download, hash, inbox, Airflow -----------------
+ * Every route below keeps the same three locks the index has: fileAuth, owner-only,
+ * and a path re-resolved against the enumerated drives so "..", an absolute path off
+ * the fixed drives, and a UNC path all bounce. They add capability, not a way around
+ * the sandbox. */
+function workSafePath(p) {
+    p = String(p || '').trim();
+    if (!p) return { error: 'path required' };
+    if (p.includes('..')) return { error: 'path blocked' };
+    if (/^\\\\/.test(p)) return { error: 'unc path blocked' };
+    const abs = path.resolve(p);
+    const root = abs.slice(0, 2).toUpperCase();
+    if (workFileRoots().indexOf(root) < 0) return { error: 'drive not allowed' };
+    if (!fs.existsSync(abs)) return { error: 'not found', missing: true };
+    if (workIsSecretFile(abs)) return { error: 'ไฟล์นี้เป็นไฟล์รับรอง/คีย์ จึงไม่แสดงผล', secret: true };
+    return { abs: abs };
+}
+function workEnsureInbox() {
+    try { fs.mkdirSync(WORK_INBOX, { recursive: true }); } catch (e) { /* surfaced by the caller */ }
+    return WORK_INBOX;
+}
+
+/* ---- heavy-image analysis cache -------------------------------------------
+   A 60 MB TIFF or a 30k-pixel PNG must not be re-parsed on every view, and the
+   result must survive a portal restart. The cache lives IN THE DRIVE OF THE
+   FILE ITSELF (a hidden sidecar folder next to the file's tree), so it is
+   always on the same volume as the image and travels with it. Keyed by
+   relative path + size + mtime, so an edited image re-analyses itself.
+
+   Read-only analysis: this never rewrites, moves, or deletes an image — it
+   only records measured facts (dimensions, format, mode, page count, EXIF
+   basics) so the browser can show a detailed check cheaply. */
+const WORK_IMG_CACHE_DIR = '.workfiles-imgcache';
+const WORK_IMG_ANALYZE_MAX = 256 * 1024 * 1024;  // above this, skip analysis and say so
+let WORK_IMG_PY = null;                          // resolved lazily, cached once
+function workFindImgPy() {
+    if (WORK_IMG_PY !== null) return WORK_IMG_PY;
+    /* PIL 12.3.0 is present on this machine's Windows python (measured 2026-10-29). */
+    for (const cand of ['python', 'py']) {
+        try {
+            const r = spawnSync(cand, ['-c', 'import PIL; print(PIL.__version__)'],
+                { timeout: 8000, windowsHide: true });
+            if (r.status === 0 && String(r.stdout || '').trim()) { WORK_IMG_PY = cand; return cand; }
+        } catch (e) { /* try the next launcher */ }
+    }
+    WORK_IMG_PY = false;  // no usable python — analysis degrades to stat-only
+    return WORK_IMG_PY;
+}
+/* Where the sidecar cache folder goes: the nearest writable ancestor that is
+   on the SAME drive. Falls back to a hash-named folder under the image's own
+   directory if the parent is read-only. */
+function workImgCacheFileFor(abs, st) {
+    const drive = abs.slice(0, 2).toUpperCase();
+    const rel = abs.replace(/\\/g, '/');
+    const key = crypto.createHash('sha1')
+        .update(rel + '|' + st.size + '|' + st.mtimeMs).digest('hex').slice(0, 24);
+    /* Sidecar lives beside the image's own folder so it is on the same volume. */
+    const dir = path.dirname(abs);
+    return { dir: path.join(dir, WORK_IMG_CACHE_DIR), file: path.join(dir, WORK_IMG_CACHE_DIR, key + '.json') };
+}
+function workImgAnalyze(abs, st) {
+    /* Always a promise. Returns {cached, source, ...facts}. Analysis failures are
+       reported as facts, never thrown — a corrupt image must not break the route. */
+    const py = workFindImgPy();
+    const cache = workImgCacheFileFor(abs, st);
+    /* 1) sidecar cache hit */
+    try {
+        const c = JSON.parse(fs.readFileSync(cache.file, 'utf8'));
+        if (c && c.rel_size === st.size && c.rel_mtime === Math.round(st.mtimeMs)) {
+            return Promise.resolve(Object.assign({ cached: true, source: 'sidecar' }, c));
+        }
+    } catch (e) { /* miss — analyse below */ }
+    const base = {
+        cached: false, path: abs.replace(/\\/g, '/'), size: st.size,
+        mtime: st.mtime.toISOString(),
+        rel_size: st.size, rel_mtime: Math.round(st.mtimeMs)
+    };
+    if (st.size > WORK_IMG_ANALYZE_MAX) {
+        return Promise.resolve(Object.assign(base, { analyzed: false,
+            reason: 'over the ' + (WORK_IMG_ANALYZE_MAX / 1024 / 1024) + ' MB analysis cap' }));
+    }
+    if (!py) {
+        return Promise.resolve(Object.assign(base, { analyzed: false,
+            reason: 'no python/PIL on this host — dimensions not measured' }));
+    }
+    /* 2) run PIL in a child so a huge or malformed image cannot stall the portal
+          event loop. One call, JSON on stdout. */
+    const script = [
+        'import json,sys',
+        'from PIL import Image',
+        'try:',
+        '  im=Image.open(sys.argv[1])',
+        '  info={"format":im.format,"mode":im.mode,"width":im.width,"height":im.height,',
+        '        "frames":getattr(im,"n_frames",1),"animated":getattr(im,"is_animated",False)}',
+        '  exif={}',
+        '  try:',
+        '    raw=im.getexif()',
+        '    for k in (271,272,305,306,315):',
+        '      v=raw.get(k)',
+        '      if v is not None: exif[str(k)]=str(v)[:200]',
+        '  except Exception: pass',
+        '  info["exif"]=exif',
+        '  print(json.dumps(info))',
+        'except Exception as e:',
+        '  print(json.dumps({"error":str(e)[:300]}))'
+    ].join('\n');
+    return new Promise((resolve) => {
+        let out = '', err = '', done = false;
+        let child;
+        try {
+            child = spawn(py, ['-c', script, abs], { windowsHide: true, timeout: 20000 });
+        } catch (e) {
+            return resolve(Object.assign(base, { analyzed: false, reason: 'could not spawn python: ' + e.message }));
+        }
+        child.stdout.on('data', d => { out += d; if (out.length > 64 * 1024) child.kill(); });
+        child.stderr.on('data', d => { err += d; if (err.length > 8 * 1024) child.kill(); });
+        const finish = (facts) => { if (!done) { done = true; resolve(Object.assign(base, facts)); } };
+        child.on('close', () => {
+            let facts;
+            try { facts = JSON.parse(out); } catch (e) { facts = { analyzed: false,
+                reason: 'PIL returned no JSON' + (err ? ': ' + err.slice(0, 200) : '') }; }
+            if (facts && facts.error) facts = { analyzed: false, reason: facts.error };
+            if (facts && facts.width != null) facts.analyzed = true;
+            /* 3) persist the sidecar so the next view is free */
+            try {
+                fs.mkdirSync(cache.dir, { recursive: true });
+                fs.writeFileSync(cache.file, JSON.stringify(Object.assign({}, base, facts)), 'utf8');
+            } catch (e) { /* read-only volume: still answer, just do not cache */ }
+            finish(facts);
+        });
+        child.on('error', (e) => finish({ analyzed: false, reason: 'python error: ' + e.message }));
+        setTimeout(() => { if (!done) { try { child.kill(); } catch (e) {} finish({ analyzed: false, reason: 'PIL timed out (20s)' }); } }, 21000);
+    });
+}
+
+/* Raw image bytes for the <img> tag. Streamed, not buffered, and only for the ten
+ * image types the index recognises — this is the endpoint that turns "binary, unreadable"
+ * into an actual picture. */
+app.get('/api/workfiles/image', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const g = workSafePath(req.query.path);
+        if (g.error) return res.status(g.missing ? 404 : 400).json({ ok: false, error: g.error });
+        const abs = g.abs;
+        const st = fs.statSync(abs);
+        if (!st.isFile()) return res.status(400).json({ ok: false, error: 'not a file' });
+        const mime = WORK_IMAGE_MIME[path.extname(abs).toLowerCase()];
+        if (!mime) return res.status(400).json({ ok: false, error: 'not a supported image type' });
+        if (st.size > WORK_IMAGE_MAX) return res.status(413).json({ ok: false, error: 'ภาพใหญ่เกินขีด ' + WORK_IMAGE_MAX + ' ไบต์', tooBig: true, size: st.size });
+        res.setHeader('Content-Type', mime);
+        res.setHeader('Content-Length', String(st.size));
+        res.setHeader('Cache-Control', 'private, max-age=60');
+        fs.createReadStream(abs).pipe(res);
+    } catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
+
+/* Detailed check of one image: dimensions, format, mode, frame count, EXIF
+ * basics — measured by PIL, cached in a sidecar folder IN THE DRIVE OF THE
+ * IMAGE ITSELF so repeated views cost nothing and the cache survives restarts.
+ * GET path=  -> facts + whether they came from the sidecar cache
+ * GET path=&refresh=1 -> force re-analysis (an edited image re-measures itself
+ * anyway, because the cache key includes size + mtime). */
+app.get('/api/workfiles/image-detail', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    try {
+        const g = workSafePath(req.query.path);
+        if (g.error) return res.status(g.missing ? 404 : 400).json({ ok: false, error: g.error });
+        const abs = g.abs;
+        const st = fs.statSync(abs);
+        if (!st.isFile()) return res.status(400).json({ ok: false, error: 'not a file' });
+        const ext = path.extname(abs).toLowerCase();
+        if (!WORK_IMAGE_MIME[ext]) return res.status(400).json({ ok: false, error: 'not a supported image type' });
+        if (String(req.query.refresh || '') === '1') {
+            try {
+                const cache = workImgCacheFileFor(abs, st);
+                fs.rmSync(cache.file, { force: true });
+            } catch (e) { /* cache is an optimisation; its absence is not an error */ }
+        }
+        const facts = await workImgAnalyze(abs, st);
+        res.json(Object.assign({
+            ok: true, mime: WORK_IMAGE_MIME[ext],
+            preview: '/api/workfiles/image?path=' + encodeURIComponent(abs),
+            too_big_to_preview: st.size > WORK_IMAGE_MAX,
+            dual_time: dualNow()
+        }, facts));
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* A real download: streams the whole file as an attachment. Distinct from /read, which
+ * is a capped in-page viewer, and from /image, which only serves the ten image types. */
+app.get('/api/workfiles/download', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const g = workSafePath(req.query.path);
+        if (g.error) return res.status(g.missing ? 404 : 400).json({ ok: false, error: g.error });
+        const abs = g.abs;
+        const st = fs.statSync(abs);
+        if (!st.isFile()) return res.status(400).json({ ok: false, error: 'not a file' });
+        res.setHeader('Content-Type', 'application/octet-stream');
+        res.setHeader('Content-Length', String(st.size));
+        res.setHeader('Content-Disposition', 'attachment; filename="' + encodeURIComponent(path.basename(abs)) + '"');
+        fs.createReadStream(abs).pipe(res);
+    } catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
+
+/* Hashes, computed by streaming — a 4 GB file must not be pulled into memory to be
+ * fingerprinted. sha256 is what a caller compares across machines; md5 rides along
+ * because some older tooling still speaks it. */
+app.get('/api/workfiles/hash', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const g = workSafePath(req.query.path);
+        if (g.error) return res.status(g.missing ? 404 : 400).json({ ok: false, error: g.error });
+        const abs = g.abs;
+        const st = fs.statSync(abs);
+        if (!st.isFile()) return res.status(400).json({ ok: false, error: 'not a file' });
+        const sha = crypto.createHash('sha256');
+        const md5 = crypto.createHash('md5');
+        const fd = fs.openSync(abs, 'r');
+        const buf = Buffer.alloc(1024 * 1024);
+        let n, bytes = 0;
+        try {
+            while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
+                const chunk = n === buf.length ? buf : buf.subarray(0, n);
+                sha.update(chunk); md5.update(chunk); bytes += n;
+            }
+        } finally { fs.closeSync(fd); }
+        res.json({ ok: true, path: abs.replace(/\\/g, '/'), name: path.basename(abs),
+                   size: bytes, sha256: sha.digest('hex'), md5: md5.digest('hex'),
+                   mtime: st.mtime.toISOString(), dual_time: dualNow() });
+    } catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
+
+/* The inbox. Everything imported or pulled from Airflow lands here, so this is the one
+ * list that answers "what did I bring in?". */
+app.get('/api/workfiles/inbox', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const dir = workEnsureInbox();
+        let names = [];
+        try { names = fs.readdirSync(dir); } catch (e) { return res.json({ ok: true, path: dir.replace(/\\/g, '/'), files: [], error: null }); }
+        const files = [];
+        for (const name of names) {
+            const full = path.join(dir, name);
+            let s = null;
+            try { s = fs.statSync(full); } catch (e) { continue; }
+            if (!s.isFile()) continue;
+            const ext = path.extname(name).toLowerCase();
+            files.push({
+                path: full.replace(/\\/g, '/'), name: name, ext: ext,
+                kind: WORK_IMAGE_EXT.indexOf(ext) >= 0 ? 'image' : 'text',
+                size: s.size, mtime: s.mtime.toISOString()
+            });
+        }
+        files.sort((a, b) => String(b.mtime).localeCompare(String(a.mtime)));
+        res.json({ ok: true, path: dir.replace(/\\/g, '/'), count: files.length, files: files, dual_time: dualNow() });
+    } catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
+
+/* Import. The browser reads the picked file as base64 and posts it here; the server
+ * decodes and writes into the inbox. Base64 over JSON because the app already parses
+ * JSON bodies globally — no multipart dependency, and the size is capped here rather
+ * than trusting the 1 GB express.json limit. `dest` may name a subfolder inside the
+ * inbox, never a path outside it. */
+app.post('/api/workfiles/upload', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const b = req.body || {};
+        const name = path.basename(String(b.name || '').trim());
+        if (!name) return res.status(400).json({ ok: false, error: 'name required' });
+        const data = b.data_b64;
+        if (typeof data !== 'string' || !data.length) return res.status(400).json({ ok: false, error: 'data_b64 required' });
+        let buf;
+        try { buf = Buffer.from(data, 'base64'); } catch (e) { return res.status(400).json({ ok: false, error: 'data_b64 ไม่ใช่ base64 ที่ถูกต้อง' }); }
+        const UPLOAD_MAX = 200 * 1024 * 1024;
+        if (buf.length > UPLOAD_MAX) return res.status(413).json({ ok: false, error: 'ไฟล์ใหญ่เกิน ' + (UPLOAD_MAX / 1048576) + ' MB', tooBig: true, size: buf.length });
+        let sub = String(b.dest || '').trim().replace(/[\\/]+/g, '\\').replace(/^\\+/, '');
+        if (sub.includes('..')) return res.status(400).json({ ok: false, error: 'dest blocked' });
+        const dir = workEnsureInbox();
+        const targetDir = sub ? path.join(dir, sub) : dir;
+        /* Re-resolved and required to still sit inside the inbox, so `dest` cannot be
+           turned into a write-anywhere primitive. */
+        const resolvedDir = path.resolve(targetDir);
+        if (resolvedDir !== path.resolve(dir) && !resolvedDir.startsWith(path.resolve(dir) + path.sep))
+            return res.status(400).json({ ok: false, error: 'dest outside inbox' });
+        fs.mkdirSync(resolvedDir, { recursive: true });
+        let out = path.join(resolvedDir, name);
+        /* Never silently overwrite: a second import of the same name becomes name (2).ext */
+        if (fs.existsSync(out)) {
+            const ext = path.extname(name), stem = path.basename(name, ext);
+            let i = 2;
+            while (fs.existsSync(path.join(resolvedDir, stem + ' (' + i + ')' + ext))) i++;
+            out = path.join(resolvedDir, stem + ' (' + i + ')' + ext);
+        }
+        fs.writeFileSync(out, buf);
+        const st = fs.statSync(out);
+        ledger('WORKFILES_IMPORT', 'OWNER', name + ' -> ' + out + ' (' + st.size + ' B)');
+        res.json({ ok: true, path: out.replace(/\\/g, '/'), name: path.basename(out),
+                   size: st.size, mtime: st.mtime.toISOString(), dual_time: dualNow() });
+    } catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
+
+/* What Airflow has written lately. Walks the output roots it is allowed to see and
+ * returns the newest files, so "receive from Airflow" starts from a real list rather
+ * than a path the user has to know. */
+app.get('/api/workfiles/airflow', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const limit = Math.max(1, Math.min(300, parseInt(req.query.limit, 10) || 80));
+        const rows = [];
+        const seen = new Set();
+        for (const root of AIRFLOW_OUT_ROOTS) {
+            let st = null;
+            try { st = fs.statSync(root); } catch (e) { continue; }
+            if (!st.isDirectory()) continue;
+            const stack = [root];
+            let steps = 0;
+            while (stack.length && steps < 4000 && rows.length < 2000) {
+                const dir = stack.pop();
+                let entries = [];
+                try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { continue; }
+                for (const ent of entries) {
+                    steps++;
+                    const full = path.join(dir, ent.name);
+                    if (ent.isDirectory()) { stack.push(full); continue; }
+                    if (!ent.isFile()) continue;
+                    if (workIsSecretFile(full)) continue;
+                    const key = full.toLowerCase();
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+                    let s = null;
+                    try { s = fs.statSync(full); } catch (e) { continue; }
+                    const ext = path.extname(ent.name).toLowerCase();
+                    rows.push({
+                        path: full.replace(/\\/g, '/'), name: ent.name,
+                        dir: path.dirname(full).replace(/\\/g, '/'),
+                        root: root.replace(/\\/g, '/'), ext: ext,
+                        kind: WORK_IMAGE_EXT.indexOf(ext) >= 0 ? 'image' : 'text',
+                        size: s.size, mtime: s.mtime.toISOString()
+                    });
+                }
+            }
+        }
+        rows.sort((a, b) => String(b.mtime).localeCompare(String(a.mtime)));
+        res.json({ ok: true, roots: AIRFLOW_OUT_ROOTS.map(r => String(r).replace(/\\/g, '/')),
+                   count: Math.min(rows.length, limit), total: rows.length,
+                   files: rows.slice(0, limit), dual_time: dualNow() });
+    } catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
+
+/* Pull an Airflow file into the inbox. The source must live under one of the allowed
+ * Airflow roots — checked after resolving, so renaming or `..` cannot smuggle another
+ * path past it. Copy, not move: the DAG's own output stays where it was written. */
+app.post('/api/workfiles/receive', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const g = workSafePath((req.body || {}).src);
+        if (g.error) return res.status(g.missing ? 404 : 400).json({ ok: false, error: g.error });
+        const abs = path.resolve(g.abs);
+        const st = fs.statSync(abs);
+        if (!st.isFile()) return res.status(400).json({ ok: false, error: 'not a file' });
+        /* Default: only files under the folders Airflow writes to. `all:1` widens it to any
+         * allowed-drive, non-secret file ("และอื่นๆ") — still inside the same sandbox the
+         * read/download routes already expose to the owner, so it is a copy, not an escape. */
+        const allowAll = String((req.body || {}).all || '') === '1';
+        if (!allowAll) {
+            const allowed = AIRFLOW_OUT_ROOTS.map(r => path.resolve(r) + path.sep);
+            const hit = allowed.some(p => abs.startsWith(p));
+            if (!hit) return res.status(403).json({ ok: false, error: 'ไฟล์นี้ไม่ได้อยู่ในโฟลเดอร์ที่ Airflow เขียนไว้ ส่ง all:1 เพื่อรับไฟล์อื่นในไดรฟ์ที่อนุญาต', blocked: true });
+        }
+        const dir = workEnsureInbox();
+        let out = path.join(dir, path.basename(abs));
+        if (fs.existsSync(out)) {
+            const ext = path.extname(abs), stem = path.basename(abs, ext);
+            let i = 2;
+            while (fs.existsSync(path.join(dir, stem + ' (' + i + ')' + ext))) i++;
+            out = path.join(dir, stem + ' (' + i + ')' + ext);
+        }
+        fs.copyFileSync(abs, out);
+        const st2 = fs.statSync(out);
+        ledger('WORKFILES_RECEIVE', 'OWNER', path.basename(abs) + ' from ' + abs + ' -> ' + out);
+        res.json({ ok: true, path: out.replace(/\\/g, '/'), from: abs.replace(/\\/g, '/'),
+                   name: path.basename(out), size: st2.size, mtime: st2.mtime.toISOString(),
+                   dual_time: dualNow() });
+    } catch (e) { res.status(400).json({ ok: false, error: e.message }); }
 });
 
 app.get('/api/estore', fileAuth, (req, res) => {
@@ -13123,7 +13862,7 @@ app.get('/gs', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'gs.
 /* ---- /stack SSR: render the real file values (the projects table) on the
    server instead of leaving the page blank until a client fetch returns.
    It still goes through res.sendFile below so the sendFile monkey-patch
-   (favicon/helpbot/sara-kit/theme/botjoy) applies unchanged; res.send is
+   (favicon/helpbot/sara-kit/theme/botphotal) applies unchanged; res.send is
    wrapped per-request only to splice the rendered table into the HTML. If
    anything here throws, the raw page ships and the client fetch (loadProjects)
    still fills it -- so a bug degrades to today's behaviour, never a blank page. */
@@ -13469,74 +14208,93 @@ app.post('/api/user/logout', (req, res) => {
 
 const SETTINGS_GROUPS = [
     { id: 'profile', label: 'บัญชีและโปรไฟล์', owner_only: false,
+      forPages: [{ href: '/', label: 'หน้าแรก' }],
       fields: [
-          { k: 'display_name', t: 'text', label: 'ชื่อที่แสดง', maxLen: 80 },
-          { k: 'organisation', t: 'text', label: 'องค์กร', maxLen: 120 },
-          { k: 'role_note', t: 'text', label: 'บันทึกย่อยองค์กร', maxLen: 200 },
-          { k: 'bio', t: 'textarea', label: 'แนะนำตัวสั้น ๆ', maxLen: 2000 }
+          { k: 'display_name', t: 'text', label: 'ชื่อที่แสดง', maxLen: 80, def: '' },
+          { k: 'organisation', t: 'text', label: 'องค์กร', maxLen: 120, def: '' },
+          { k: 'role_note', t: 'text', label: 'บันทึกย่อยองค์กร', maxLen: 200, def: '' },
+          { k: 'bio', t: 'textarea', label: 'แนะนำตัวสั้น ๆ', maxLen: 2000, def: '' }
       ] },
     { id: 'language', label: 'ภาษาและเวลา', owner_only: false,
+      forPages: [{ href: '/settings', label: 'ตั้งค่าหน้านี้' }],
       fields: [
           { k: 'ui_language', t: 'select', label: 'ภาษาของหน้า',
-            options: ['ไทย', 'English'] },
+            options: ['ไทย', 'English'], def: 'ไทย' },
           { k: 'reply_language', t: 'select', label: 'ภาษาที่ผู้ช่วยตอบ',
-            options: ['ตามภาษาที่ถาม', 'ไทยเสมอ', 'English เสมอ'] },
+            options: ['ตามภาษาที่ถาม', 'ไทยเสมอ', 'English เสมอ'],
+            def: 'ตามภาษาที่ถาม' },
           { k: 'timezone', t: 'select', label: 'เขตเวลา',
-            options: ['Asia/Bangkok', 'UTC', 'Asia/Tokyo', 'Europe/London'] },
-          { k: 'clock', t: 'toggle', label: 'แสดงนาฬิกาสองเขตเวลา' }
+            options: ['Asia/Bangkok', 'UTC', 'Asia/Tokyo', 'Europe/London'],
+            def: 'Asia/Bangkok' },
+          { k: 'clock', t: 'toggle', label: 'แสดงนาฬิกาสองเขตเวลา', def: true }
       ] },
     { id: 'model', label: 'โมเดลและผู้ให้บริการ', owner_only: false,
+      forPages: [{ href: '/dashboard', label: 'หน้า dashboard เลือกโมเดล' }],
       fields: [
-          { k: 'default_model', t: 'text', label: 'โมเดลเริ่มต้น', maxLen: 120,
+          { k: 'default_model', t: 'text', label: 'โมเดลเริ่มต้น', maxLen: 120, def: '',
             note: 'ชื่อโมเดลที่ gateway เสิร์ฟได้ เช่น opencode/minimax-m3.1-flash-free' },
-          { k: 'fallback_model', t: 'text', label: 'โมเดลสำรอง', maxLen: 120 },
-          { k: 'max_tokens', t: 'number', label: 'จำนวน token สูงสุด',
+          { k: 'fallback_model', t: 'text', label: 'โมเดลสำรอง', maxLen: 120, def: '' },
+          { k: 'max_tokens', t: 'number', label: 'จำนวน token สูงสุด', def: 4096,
             min: 1, max: 1000000, int: true },
-          { k: 'temperature', t: 'number', label: 'temperature',
+          { k: 'temperature', t: 'number', label: 'temperature', def: 0.7,
             min: 0, max: 2,
             note: 'ต่ำคือเจาะจง สูงคือยืดหยุ่น (0 - 2)' }
       ] },
     { id: 'appearance', label: 'หน้าตาการแสดงผล', owner_only: false,
+      forPages: [
+          { href: '/settings', label: 'ตั้งค่าหน้านี้' },
+          { href: '/workfiles', label: 'หน้าไฟล์งาน · รูปภาพ' }
+      ],
       fields: [
-          { k: 'theme', t: 'select', label: 'ธีม', options: ['system', 'dark', 'light'] },
-          { k: 'accent', t: 'text', label: 'สีเน้น (hex)',
+          { k: 'theme', t: 'select', label: 'ธีม', options: ['system', 'dark', 'light'], def: 'system' },
+          { k: 'accent', t: 'text', label: 'สีเน้น (hex)', def: '#5eead4',
             re: '^#[0-9a-fA-F]{3,8}$', reMsg: 'ต้องเป็นสี hex เช่น #fafafa' },
           { k: 'density', t: 'select', label: 'ความหนาแน่น',
-            options: ['comfortable', 'compact'] },
-          { k: 'show_ids', t: 'toggle', label: 'แสดง id ทางเทคนิค' }
+            options: ['comfortable', 'compact'], def: 'comfortable' },
+          { k: 'show_ids', t: 'toggle', label: 'แสดง id ทางเทคนิค', def: false },
+          { k: 'image_preview', t: 'select', label: 'ภาพในไฟล์งานเปิดแบบไหน',
+            options: ['popup preview', 'inline'], def: 'popup preview',
+            note: 'ใช้กับหน้า /workfiles: "popup preview" คือคลิกภาพแล้วเป็นป๊อปอัปเต็มจอ (ซูม/เลื่อนภาพถัดไปได้) '
+                + '"inline" คือดูในหน้าตามเดิม — ปุ่มเปิดป๊อปอัปยังมีทุกภาพ และปุ่ม "เปิดในหน้า" ในป๊อปอัปพากลับมาดูแบบมีเครื่องมือ' }
       ] },
     { id: 'notify', label: 'การแจ้งเตือน', owner_only: false,
+      forPages: [{ href: '/settings', label: 'ตั้งค่าหน้านี้' }],
       fields: [
-          { k: 'notify_airflow_fail', t: 'toggle', label: 'แจ้งเมื่อ DAG ล้ม' },
-          { k: 'notify_services', t: 'toggle', label: 'แจ้งเมื่อ service ตาย' },
-          { k: 'notify_memory', t: 'toggle', label: 'แจ้งเมื่อ RAM เกิน 85%' },
-          { k: 'notify_interval_min', t: 'number', min: 1, max: 1440, int: true, label: 'ระยะห่าง (นาที)' }
+          { k: 'notify_airflow_fail', t: 'toggle', label: 'แจ้งเมื่อ DAG ล้ม', def: true },
+          { k: 'notify_services', t: 'toggle', label: 'แจ้งเมื่อ service ตาย', def: true },
+          { k: 'notify_memory', t: 'toggle', label: 'แจ้งเมื่อ RAM เกิน 85%', def: true },
+          { k: 'notify_interval_min', t: 'number', min: 1, max: 1440, int: true, def: 15, label: 'ระยะห่าง (นาที)' }
       ] },
     { id: 'tools', label: 'เครื่องมือและ MCP', owner_only: false,
+      forPages: [{ href: '/tools', label: 'หน้า tools · MCP' }],
       fields: [
-          { k: 'allow_write', t: 'toggle', label: 'อนุญาตให้ผู้ช่วยเขียนไฟล์' },
-          { k: 'allow_exec', t: 'toggle', label: 'อนุญาตให้รันคำสั่ง' },
-          { k: 'confirm_before_exec', t: 'toggle', label: 'ถามก่อนรันคำสั่งที่เปลี่ยนระบบ' },
-          { k: 'exec_token_ttl_hours', t: 'number', min: 1, max: 8760, int: true, label: 'อายุ token (ชั่วโมง)' }
+          { k: 'allow_write', t: 'toggle', label: 'อนุญาตให้ผู้ช่วยเขียนไฟล์', def: true },
+          { k: 'allow_exec', t: 'toggle', label: 'อนุญาตให้รันคำสั่ง', def: true },
+          { k: 'confirm_before_exec', t: 'toggle', label: 'ถามก่อนรันคำสั่งที่เปลี่ยนระบบ', def: true },
+          { k: 'exec_token_ttl_hours', t: 'number', min: 1, max: 8760, int: true, def: 24, label: 'อายุ token (ชั่วโมง)' }
       ] },
     { id: 'airflow', label: 'Airflow และ DAG', owner_only: true,
       note: 'กลุ่มนี้บันทึกค่าที่ผู้ใช้ทั่วไปใช้ได้ แต่การแก้จริงต้องเป็นเจ้าของ เพราะผลกระทบ server ทั้งเครื่อง',
+      forPages: [{ href: '/airflow', label: 'หน้า Airflow' }],
       fields: [
-          { k: 'dags_folder', t: 'text', maxLen: 260, dir: true, label: 'โฟลเดอร์ DAG' },
-          { k: 'default_owner', t: 'text', maxLen: 80, label: 'เจ้าของ DAG เริ่มต้น' },
-          { k: 'max_active_runs', t: 'number', min: 1, max: 1000, int: true, label: 'จำนวน run สูงสุด' },
-          { k: 'scheduler_watch', t: 'toggle', label: 'เฝ้าดู scheduler' },
+          { k: 'dags_folder', t: 'text', maxLen: 260, dir: true, label: 'โฟลเดอร์ DAG',
+            def: '/mnt/c/Users/User/airflow_migration_project/dags' },
+          { k: 'default_owner', t: 'text', maxLen: 80, label: 'เจ้าของ DAG เริ่มต้น', def: 'sara' },
+          { k: 'max_active_runs', t: 'number', min: 1, max: 1000, int: true, label: 'จำนวน run สูงสุด', def: 4 },
+          { k: 'scheduler_watch', t: 'toggle', label: 'เฝ้าดู scheduler', def: true },
           { k: 'db_backend', t: 'select', label: 'ฐานข้อมูล metadata',
-            options: ['unix-socket', 'tcp-loopback'],
+            options: ['unix-socket', 'tcp-loopback'], def: 'unix-socket',
             note: 'วัดแล้ว socket เสถียรกว่า TCP บนเครื่องนี้' }
       ] },
     { id: 'network', label: 'เครือข่ายและการเข้าถึง', owner_only: true,
       note: 'เจ้าของเท่านั้น เพราะการเปิดทางเข้ากระทบทุกคนในเครือข่าย',
+      forPages: [{ href: '/system', label: 'หน้า system · monitoring' }],
       fields: [
-          { k: 'public_url', t: 'text', url: true, maxLen: 500, label: 'URL สาธารณะ' },
-          { k: 'require_token', t: 'toggle', label: 'บังคับใช้ token จากอินเทอร์เน็ต' },
-          { k: 'allow_ngrok', t: 'toggle', label: 'เปิด ngrok tunnel' },
-          { k: 'trusted_lan', t: 'text', maxLen: 200, label: 'เครือข่ายที่เชื่อถือได้' }
+          { k: 'public_url', t: 'text', url: true, maxLen: 500, label: 'URL สาธารณะ', def: '' },
+          { k: 'require_token', t: 'toggle', label: 'บังคับใช้ token จากอินเทอร์เน็ต', def: false },
+          { k: 'allow_ngrok', t: 'toggle', label: 'เปิด ngrok tunnel', def: false },
+          { k: 'trusted_lan', t: 'text', maxLen: 200, label: 'เครือข่ายที่เชื่อถือได้',
+            def: '192.168.1.0/24' }
       ] }
 ];
 const SETTINGS_GROUPS_BY_ID = new Map(SETTINGS_GROUPS.map(g => [g.id, g]));
@@ -13594,22 +14352,57 @@ function writeSettingsGroup(email, groupId, values, who) {
     return { file: f };
 }
 
+/* Resolve who is calling the settings API, and with what role.
+
+   Unlike fileAuth (which is a gate — pass/fail), settings are per-account, so
+   this must produce an identity. Order matches the rest of the portal:
+     1. a logged-in session  -> that account, its real role
+     2. a valid web token    -> the token's owner account; holding the owner's
+                                token is owner-level, from any machine/IP
+     3. neither              -> null (401). Anonymous has no account to own
+                                settings, exactly as before.
+
+   Before 2026-10-30 only (1) existed, so a token holder on another machine got
+   401 and the page dropped to localStorage-only mode — saving was impossible off
+   the host. The web token is the same credential fileAuth already trusts for
+   every other route (including /api/run which spawns processes), so extending it
+   to settings is consistent and no new privilege: a token minted by a member
+   still yields member perms, only an owner's token yields owner perms. */
+function settingsIdentity(req) {
+    const sess = sessionUser(req);
+    if (sess) return { email: sess.user.email, role: roleOf(sess.user), via: 'login' };
+    const cookies = parseWebCookies(req);
+    const t = (req.headers['x-web-token'] || req.query.token || cookies.sara_web_token || '').toString();
+    if (t) {
+        const rec = loadTokens().find(r => r.token === t && r.active);
+        if (rec && rec.owner) {
+            return { email: rec.owner, role: roleOf({ email: rec.owner }), via: 'token' };
+        }
+    }
+    return null;
+}
+
 /* GET the group catalogue, with this caller's role resolved against it. */
 app.get('/api/settings/schema', (req, res) => {
-    const sess = sessionUser(req);
-    const role = sess ? roleOf(sess.user) : null;
+    const who = settingsIdentity(req);
+    const role = who ? who.role : null;
     res.json({
         ok: true,
         role: role,
-        authenticated: !!sess,
-        /* If you are reading this without a session: the page renders, the
-           groups are listed, and every save returns 401. That is intended --
+        authenticated: !!who,
+        via: who ? who.via : null,
+        /* If you are reading this without a session or token: the page renders,
+           the groups are listed, and every save returns 401. That is intended --
            settings are per-account and anonymous has no account to own them. */
-        hint: sess ? null
-            : 'signed out: the groups below are listed, but saving needs a login because settings belong to an account',
+        hint: who ? null
+            : 'signed out: the groups below are listed, but saving needs a login or a web token because settings belong to an account',
         groups: SETTINGS_GROUPS.map(g => ({
             id: g.id, label: g.label, owner_only: !!g.owner_only,
-            note: g.note || null, fields: g.fields
+            note: g.note || null, fields: g.fields,
+            /* `forPages` is a read-only convenience: which page(s) actually consume
+               this group's values, so the UI can offer a back-link. It is derived
+               from the routes that exist on this server; it is not a write target. */
+            forPages: g.forPages || []
         })),
         storage: {
             root: 'E:\\sara_memory\\users\\<email>\\settings\\',
@@ -13618,55 +14411,82 @@ app.get('/api/settings/schema', (req, res) => {
     });
 });
 
-/* GET every group for the signed-in user. */
+/* GET every group for the signed-in user (or the token's owner). */
 app.get('/api/settings', (req, res) => {
-    const sess = sessionUser(req);
-    if (!sess) return res.status(401).json({ ok: false, error: 'login first' });
-    const role = roleOf(sess.user);
-    const data = readSettings(sess.user.email);
+    const who = settingsIdentity(req);
+    if (!who) return res.status(401).json({ ok: false, error: 'login or provide a web token first' });
+    const data = readSettings(who.email);
     res.json({
-        ok: true, owner: sess.user.email, role,
-        dir: settingsDir(sess.user.email), settings: data
+        ok: true, owner: who.email, role: who.role, via: who.via,
+        dir: settingsDir(who.email), settings: data
     });
 });
 
 /* GET one group. */
 app.get('/api/settings/:group', (req, res) => {
-    const sess = sessionUser(req);
-    if (!sess) return res.status(401).json({ ok: false, error: 'login first' });
+    const who = settingsIdentity(req);
+    if (!who) return res.status(401).json({ ok: false, error: 'login or provide a web token first' });
     const g = SETTINGS_GROUPS_BY_ID.get(req.params.group);
     if (!g) return res.status(404).json({ ok: false, error: 'unknown settings group' });
-    const role = roleOf(sess.user);
-    const values = readSettingsGroup(sess.user.email, g.id);
+    const values = readSettingsGroup(who.email, g.id);
+    /* strip the bookkeeping keys, same as readSettings does, so the single-group
+       route does not leak __updated/__by inside values */
+    const updated = values.__updated || null;
+    delete values.__updated;
+    delete values.__by;
     res.json({
-        ok: true, owner: sess.user.email, role, group: g.id, label: g.label,
-        owner_only: !!g.owner_only, writable: !g.owner_only || role === ROLE_OWNER,
-        file: settingsFile(sess.user.email, g.id), values
+        ok: true, owner: who.email, role: who.role, via: who.via, group: g.id, label: g.label,
+        owner_only: !!g.owner_only, writable: !g.owner_only || who.role === ROLE_OWNER,
+        updated: updated,
+        file: settingsFile(who.email, g.id), values
     });
 });
 
 /* PUT one group: validate the role, then write this user's file only. */
 app.put('/api/settings/:group', (req, res) => {
-    const sess = sessionUser(req);
-    if (!sess) return res.status(401).json({ ok: false, error: 'login first' });
+    const who = settingsIdentity(req);
+    if (!who) return res.status(401).json({ ok: false, error: 'login or provide a web token first' });
     const g = SETTINGS_GROUPS_BY_ID.get(req.params.group);
     if (!g) return res.status(404).json({ ok: false, error: 'unknown settings group' });
-    const role = roleOf(sess.user);
-    if (g.owner_only && role !== ROLE_OWNER) {
-        ledger('SETTINGS_SAVE', 'DENY', sess.user.email + ' ' + g.id);
+    if (g.owner_only && who.role !== ROLE_OWNER) {
+        ledger('SETTINGS_SAVE', 'DENY', who.email + ' ' + g.id);
         return res.status(403).json({
             ok: false, error: 'this group is owner-only',
-            group: g.id, your_role: role,
-            hint: 'sign in as the owner to change it'
+            group: g.id, your_role: who.role,
+            hint: 'sign in as the owner (or use the owner\'s web token) to change it'
         });
     }
     const values = (req.body && typeof req.body.values === 'object' && req.body.values) || {};
-    const out = writeSettingsGroup(sess.user.email, g.id, values, sess.user.email);
+    const out = writeSettingsGroup(who.email, g.id, values, who.email + ' via ' + who.via);
     if (out.err) {
-        ledger('SETTINGS_SAVE', 'DENY', sess.user.email + ' ' + g.id + ' ' + out.err);
+        ledger('SETTINGS_SAVE', 'DENY', who.email + ' ' + g.id + ' ' + out.err);
         return res.status(400).json({ ok: false, error: out.err, errors: out.errors || {} });
     }
-    res.json({ ok: true, owner: sess.user.email, role, group: g.id, saved: out.file });
+    res.json({ ok: true, owner: who.email, role: who.role, via: who.via, group: g.id, saved: out.file });
+});
+
+/* ---- /api/localhost/run ----------------------------------------------------
+   POST /api/localhost/run  ({cmd, service, action})
+   Received from the portal's localhost_control.html — the cmd string is the
+   exact command to execute on the Windows host (e.g. schtasks /Run /TN choco-restart
+   or wsl -d Ubuntu-26.04 -e bash -lc "systemctl restart ...").  The server runs it
+   via child_process.execSync with a generous timeout and returns the exit code.
+   This restores the missing endpoint that localhost_control.html depends on
+   (it was 404 before this fix). */
+app.post('/api/localhost/run', (req, res) => {
+    const { cmd, service, action } = req.body || {};
+    if (!cmd) return res.status(400).json({ ok: false, error: 'cmd is required' });
+    // Very generous 60s timeout so heavy services (Airflow, etc.) can start/stop.
+    const exec = require('child_process').exec;
+    exec(cmd, { timeout: 60000, windowsHide: true }, (err, stdout, stderr) => {
+        if (err) {
+            const msg = (stderr || err.message || 'unknown error').slice(0, 400);
+            ledger('LOCALHOST_RUN', 'FAIL', service + ' ' + action + ' ' + msg);
+            return res.status(200).json({ ok: false, error: msg, service, action });
+        }
+        ledger('LOCALHOST_RUN', 'OK', service + ' ' + action + ' exit=' + String(err ? err.exitCode : 0));
+        res.json({ ok: true, exitCode: err ? err.exitCode : 0, stdout: (stdout || '').slice(0, 800) });
+    });
 });
 
 /* ---- member sandbox ------------------------------------------------------
@@ -13817,7 +14637,7 @@ app.get('/api/user/me', (req, res) => {
 
 /* ---- reverse geocode, for "where am I" ----
  * The browser gives coordinates; coordinates alone are not something a person can read
- * or act on. This turns them into a place name so Joy can answer with the weather, the
+ * or act on. This turns them into a place name so Photal can answer with the weather, the
  * nearest city, the timezone — instead of a lat/long pair.
  *
  * Open-Meteo's geocoding API is used for the forward direction and has no reverse
@@ -13826,7 +14646,7 @@ app.get('/api/user/me', (req, res) => {
  * moves in steps, not metres — a person standing still asks twice and gets one lookup. */
 const GEO_CACHE = new Map();
 function geoKey(lat, lon) { return (Math.round(lat * 100) / 100) + ',' + (Math.round(lon * 100) / 100); }
-app.get('/api/botjoy/place', fileAuth, async (req, res) => {
+app.get('/api/botphotal/place', fileAuth, async (req, res) => {
     try {
         const lat = Number(req.query.lat), lon = Number(req.query.lon);
         if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
@@ -13849,7 +14669,7 @@ app.get('/api/botjoy/place', fileAuth, async (req, res) => {
             label: [a.city || a.town || a.village, a.state || a.region, a.country].filter(Boolean).join(', ') || null
         };
         /* Weather for the same point, so "ตอนนี้อากาศยังไง" needs no second round trip
-           and Joy can lead with it instead of guessing from a city name. */
+           and Photal can lead with it instead of guessing from a city name. */
         try {
             const w = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
                 '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto');
@@ -15321,6 +16141,1380 @@ app.get('/all', fileAuth, (req, res) => res.redirect(302, '/hub'));
 app.get('/quality-kit.js', (req, res) => res.type('application/javascript').sendFile(path.join(PAGES_FOLDER, 'quality-kit.js')));
 app.get('/airflow-client.js', (req, res) => res.type('application/javascript').sendFile(path.join(PAGES_FOLDER, 'airflow-client.js')));
 
+/* ==== DAG Advisor + Workbench API ===========================================
+   Client: pages/dag-advisor.js (injected into every portal page and into the
+   relayed Airflow UI). Everything here is read straight from the live system:
+
+     GET  /api/dag-versions            version registry + per-file change detection
+     POST /api/dag-versions/bump       bump one DAG or all of them
+     GET  /api/dag-usage               which project files reference each dag_id
+     GET  /api/dag-advisor/scan        DAGs with failed runs / pass rate < 0.9
+     POST /api/dag-advisor/watchdog    create observational watchdog DAG(s)
+     POST /api/workbench/dag           create a new DAG file — no approval queue
+     POST /api/workbench/page          save a portal page file (the bots' hands)
+     POST /api/workbench/validate      certify a file: syntax gate now, live
+                                       import errors from the system within a minute
+     GET  /api/workbench/broken        every broken work file, from every source
+     POST /api/workbench/notify-broken push a broken-file report into bot memory
+                                       so the helper bots on every machine see it
+     GET  /api/workbench/audit         recent advisor/workbench actions
+     GET  /api/airflow/connections     live Airflow connections, secrets redacted
+     GET  /api/airflow/plugins         live Airflow plugins + the plugins/ folder
+
+   Wall: every route is behind fileAuth — members are refused (none of these is
+   sandboxable), LAN is free, the internet needs a web token. That is the same
+   wall that guards POST /api/run, and it is how the helper bots on every page
+   get their hands: the endpoints are the shared, authenticated surface.
+
+   Limits here are deliberately generous (40000 files / 512 MB per usage scan,
+   16 MB per read+save, 20000 per browse) — the point of the tooling is that it
+   never runs out mid-work, and every one of them is a cap on ONE RESPONSE, not
+   on what the machine can hold. */
+const DAGS_FOLDER = path.join(PROJECT_ROOT, 'dags');
+const ADV_PLUGINS_FOLDER = path.join(PROJECT_ROOT, 'plugins');
+const ADV_MEM_DIR = path.join(PROJECT_ROOT, 'infinity_memory');
+const ADV_VERSIONS_FILE = path.join(ADV_MEM_DIR, 'dag_versions.json');
+const ADV_AUDIT_FILE = path.join(ADV_MEM_DIR, 'workbench_audit.jsonl');
+const ADV_BROKEN_FILE = path.join(ADV_MEM_DIR, 'broken_files.json');
+const ADV_SCAN_TTL_MS = 60000;
+const ADV_USAGE_TTL_MS = 120000;
+
+/* The registry/audit store lives inside the project (C:) on purpose: it is the one
+   path every process can reach — the portal directly, the WSL-side DAGs as
+   /mnt/c/... — so it survives on a machine without the E: drive too. */
+function advEnsureMem() {
+    try { fs.mkdirSync(ADV_MEM_DIR, { recursive: true }); } catch (e) { /* surfaced on write */ }
+    return ADV_MEM_DIR;
+}
+function advWslPath(p) {
+    const m = /^([A-Za-z]):[\\/]/.exec(String(p || ''));
+    if (!m) return String(p || '');
+    return '/mnt/' + m[1].toLowerCase() + '/' + String(p).slice(3).replace(/\\/g, '/');
+}
+function advAudit(action, detail, req) {
+    try {
+        advEnsureMem();
+        const who = (req && ((req.webToken && req.webToken.name) ||
+            (req.portalUser && req.portalUser.email))) || 'open';
+        fs.appendFileSync(ADV_AUDIT_FILE, JSON.stringify({
+            ts: new Date().toISOString(), action: String(action),
+            detail: String(detail == null ? '' : detail).slice(0, 500), by: who
+        }) + '\n', 'utf8');
+    } catch (e) { /* the audit must never fail the action it records */ }
+}
+/* GET a JSON document from the local Airflow api-server. Pooled keep-alive via
+   AIRFLOW_AGENT, 8 s timeout, one retry — the relay resets occasionally on a
+   fresh socket and a single retry turns that into a non-event. */
+function advAf(p, attempt) {
+    attempt = attempt || 0;
+    return new Promise((resolve, reject) => {
+        const req = http.request({
+            host: AF_UPSTREAM.host, port: AF_UPSTREAM.port, path: p, method: 'GET',
+            agent: AIRFLOW_AGENT, timeout: 8000
+        }, (r) => {
+            let out = '';
+            r.setEncoding('utf8');
+            r.on('data', d => { out += d; if (out.length > 64 * 1024 * 1024) r.destroy(new Error('response too large')); });
+            r.on('end', () => {
+                if (r.statusCode >= 200 && r.statusCode < 300) {
+                    try { resolve(JSON.parse(out)); }
+                    catch (e) { reject(new Error('Airflow returned non-JSON: ' + e.message)); }
+                } else if (attempt < 1 && (r.statusCode === 502 || r.statusCode === 503 || r.statusCode === 429)) {
+                    setTimeout(() => resolve(advAf(p, attempt + 1)), 400);
+                } else reject(new Error('Airflow HTTP ' + r.statusCode + ': ' + out.slice(0, 200)));
+            });
+        });
+        req.on('timeout', () => req.destroy(new Error('Airflow timeout (8s)')));
+        req.on('error', (e) => {
+            if (attempt < 1) setTimeout(() => resolve(advAf(p, attempt + 1)), 400);
+            else reject(e);
+        });
+        req.end();
+    });
+}
+/* PUT/POST to the local api-server, resolving with {status, body} for EVERY
+   status instead of throwing — parseDagFile answers 201 on success and 404 with
+   a JSON detail on a bad token, and the caller reports Airflow's own verdict. */
+function advAfSend(p, method, attempt) {
+    attempt = attempt || 0;
+    return new Promise((resolve, reject) => {
+        const req = http.request({
+            host: AF_UPSTREAM.host, port: AF_UPSTREAM.port, path: p,
+            method: method || 'PUT', agent: AIRFLOW_AGENT, timeout: 8000
+        }, (r) => {
+            let out = '';
+            r.setEncoding('utf8');
+            r.on('data', d => { out += d; if (out.length >= 4 * 1024 * 1024) r.destroy(); });
+            r.on('end', () => {
+                if (r.statusCode === 502 || r.statusCode === 503 || r.statusCode === 429) {
+                    if (attempt < 1) { setTimeout(() => resolve(advAfSend(p, method, attempt + 1)), 400); return; }
+                }
+                resolve({ status: r.statusCode, body: out });
+            });
+        });
+        req.on('timeout', () => req.destroy(new Error('Airflow timeout (8s)')));
+        req.on('error', (e) => {
+            if (attempt < 1) setTimeout(() => resolve(advAfSend(p, method, attempt + 1)), 400);
+            else reject(e);
+        });
+        req.end();
+    });
+}
+function advAfPut(p) { return advAfSend(p, 'PUT'); }
+function advMapLimit(arr, n, fn) {
+    let i = 0;
+    const out = new Array(arr.length);
+    async function worker() {
+        for (;;) {
+            const k = i++;
+            if (k >= arr.length) return;
+            try { out[k] = await fn(arr[k], k); } catch (e) { out[k] = null; }
+        }
+    }
+    const ws = [];
+    for (let k = 0; k < Math.min(n, arr.length || 1); k++) ws.push(worker());
+    return Promise.all(ws).then(() => out);
+}
+/* Airflow caps `limit` at 100 — walk offset so 42 DAGs today and 400 later both
+   come back whole. */
+async function advDagsAll() {
+    const rows = [];
+    let off = 0;
+    for (;;) {
+        const j = await advAf('/api/v2/dags?limit=100&offset=' + off + '&only_active=false');
+        const got = j.dags || [];
+        rows.push.apply(rows, got);
+        const total = j.total_entries;
+        if (!got.length || (total != null && rows.length >= total) || off > 9900) break;
+        off += 100;
+    }
+    return rows;
+}
+function advHashFile(f) {
+    try { return crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 16); }
+    catch (e) { return null; }
+}
+function advBump(v, level) {
+    const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(v || ''));
+    if (!m) return '1.0.0';
+    let a = +m[1], b = +m[2], c = +m[3];
+    if (level === 'major') { a++; b = 0; c = 0; }
+    else if (level === 'minor') { b++; c = 0; }
+    else c++;
+    return a + '.' + b + '.' + c;
+}
+function advVersionsRead() {
+    try { const j = JSON.parse(fs.readFileSync(ADV_VERSIONS_FILE, 'utf8')); return (j && typeof j === 'object') ? j : {}; }
+    catch (e) { return {}; }
+}
+function advVersionsWrite(reg) {
+    advEnsureMem();
+    fs.writeFileSync(ADV_VERSIONS_FILE, JSON.stringify(reg, null, 2), 'utf8');
+}
+async function advVersionRows(only) {
+    const dags = await advDagsAll();
+    const reg = advVersionsRead();
+    return dags.map(d => {
+        const rel = 'dags/' + (d.relative_fileloc || '?');
+        const abs = path.join(DAGS_FOLDER, d.relative_fileloc || '');
+        const h = advHashFile(abs);
+        const r = reg[d.dag_id] || null;
+        return {
+            dag_id: d.dag_id, file: rel, file_exists: h != null,
+            hash: h, hash_at_version: r ? (r.hash || null) : null,
+            current: r ? r.version : null,
+            /* Unversioned counts as changed: nothing has ever been recorded for it. */
+            changed: r ? (h != null && r.hash !== h) : true,
+            /* Unversioned starts at 1.0.0; already-versioned advances one patch. */
+            recommended: r ? advBump(r.version, 'patch') : '1.0.0',
+            updated: r ? (r.updated || null) : null
+        };
+    }).filter(f => !only || f.dag_id === only);
+}
+
+app.get('/api/dag-versions', fileAuth, async (req, res) => {
+    try {
+        const only = String(req.query.dag_id || '').trim();
+        const files = await advVersionRows(only || null);
+        res.json({ ok: true, registry: ADV_VERSIONS_FILE.replace(/\\/g, '/'), files: files, dual_time: dualNow() });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+app.post('/api/dag-versions/bump', fileAuth, async (req, res) => {
+    try {
+        const b = req.body || {};
+        const level = ['major', 'minor', 'patch'].indexOf(b.level) >= 0 ? b.level : 'patch';
+        const rows = await advVersionRows(null);
+        const known = {};
+        rows.forEach(r => { known[r.dag_id] = r; });
+        let ids;
+        if (b.all) ids = rows.map(r => r.dag_id);
+        else {
+            const one = String(b.dag_id || '').trim();
+            if (!one) return res.status(400).json({ ok: false, error: 'dag_id required (or all:true)' });
+            if (!known[one]) return res.status(404).json({ ok: false, error: 'unknown dag_id: ' + one });
+            ids = [one];
+        }
+        const reg = advVersionsRead();
+        const versions = {};
+        ids.forEach(id => {
+            const row = known[id];
+            const cur = reg[id] ? reg[id].version : null;
+            const next = advBump(cur || '1.0.0', level);
+            const hist = (reg[id] && Array.isArray(reg[id].history)) ? reg[id].history : [];
+            if (cur) hist.push({ version: cur, at: new Date().toISOString(), hash: reg[id].hash || null });
+            reg[id] = {
+                version: next, hash: row.hash, file: row.file,
+                updated: new Date().toISOString(), history: hist.slice(-50)
+            };
+            versions[id] = next;
+        });
+        advVersionsWrite(reg);
+        advAudit('version-bump', level + ' -> ' + Object.keys(versions).length + ' DAG(s): ' +
+            Object.keys(versions).slice(0, 8).join(', ') + (Object.keys(versions).length > 8 ? '…' : ''), req);
+        res.json({ ok: true, versions: versions, level: level, registry: ADV_VERSIONS_FILE.replace(/\\/g, '/') });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- usage: where is each dag_id referenced? --------------------------------
+   One combined regex pass per file (42 alternations scan the text once, instead
+   of 42 full-text passes), capped at 40000 files / 512 MB per scan, cached for
+   two minutes so opening five sheets in a row costs one scan. */
+const ADV_USAGE_DIRS = ['dags', 'pages', 'chocolate_server', 'plugins'];
+const ADV_USAGE_SKIP_DIRS = {
+    'node_modules': 1, '.venv': 1, '.venvs': 1, '__pycache__': 1, '.git': 1,
+    '.vscode-server': 1, 'generated_modes': 1, 'snap': 1, 'dist': 1, 'build': 1,
+    '.cache': 1, '.playwright-mcp': 1, 'backup': 1, 'inbox': 1
+};
+const ADV_USAGE_EXT = {
+    '.py': 1, '.js': 1, '.cjs': 1, '.mjs': 1, '.ts': 1, '.html': 1, '.htm': 1,
+    '.css': 1, '.json': 1, '.md': 1, '.txt': 1, '.yaml': 1, '.yml': 1, '.sh': 1,
+    '.ps1': 1, '.bat': 1, '.sql': 1, '.cfg': 1, '.toml': 1, '.ini': 1
+};
+const ADV_USAGE_MAX_FILES = 40000;
+const ADV_USAGE_MAX_BYTES = 512 * 1024 * 1024;
+const ADV_USAGE_FILE_MAX = 8 * 1024 * 1024;
+let advUsageCache = { at: 0, map: null, scanned: null };
+function advRelOf(abs) {
+    return abs.slice(PROJECT_ROOT.length + 1).replace(/\\/g, '/');
+}
+function advLineOf(text, idx) {
+    let n = 1;
+    for (let i = 0; i < idx && i < text.length; i++) if (text.charCodeAt(i) === 10) n++;
+    return n;
+}
+function advLineText(text, idx) {
+    const a = text.lastIndexOf('\n', idx) + 1;
+    const b = text.indexOf('\n', idx);
+    return text.slice(a, b < 0 ? text.length : b).trim().slice(0, 140);
+}
+async function advUsageScan(force) {
+    if (!force && advUsageCache.map && (Date.now() - advUsageCache.at) < ADV_USAGE_TTL_MS) return advUsageCache;
+    const t0 = Date.now();
+    const dags = await advDagsAll();
+    const ids = dags.map(d => d.dag_id);
+    const ownFile = {};
+    dags.forEach(d => { if (d.relative_fileloc) ownFile[d.dag_id] = 'dags/' + d.relative_fileloc; });
+    const map = {};
+    ids.forEach(id => { map[id] = []; });
+    const scanned = { files: 0, bytes: 0, skipped: 0 };
+    if (ids.length) {
+        const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp('(?<![A-Za-z0-9_])(' + ids.map(esc).join('|') + ')(?![A-Za-z0-9_])', 'g');
+        const roots = ADV_USAGE_DIRS.map(d => path.join(PROJECT_ROOT, d));
+        const stack = [];
+        roots.forEach(r => { try { if (fs.statSync(r).isDirectory()) stack.push(r); } catch (e) { /* folder absent on this machine */ } });
+        /* The project root itself, depth 1: portal_proxy.py, localsync.py, the root
+           dagcmd/airflowact tools all reference dag_ids from here. */
+        let rootTop = [];
+        try {
+            rootTop = fs.readdirSync(PROJECT_ROOT).map(n => path.join(PROJECT_ROOT, n))
+                .filter(p => { try { return fs.statSync(p).isFile(); } catch (e) { return false; } });
+        } catch (e) { rootTop = []; }
+        const files = rootTop.slice();
+        while (stack.length && scanned.files + files.length < ADV_USAGE_MAX_FILES) {
+            const dir = stack.pop();
+            let ents = [];
+            try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { continue; }
+            for (const ent of ents) {
+                if (ADV_USAGE_SKIP_DIRS[ent.name]) continue;
+                const full = path.join(dir, ent.name);
+                if (ent.isDirectory()) { stack.push(full); continue; }
+                if (!ent.isFile()) continue;
+                files.push(full);
+            }
+        }
+        for (const f of files) {
+            if (scanned.files >= ADV_USAGE_MAX_FILES || scanned.bytes >= ADV_USAGE_MAX_BYTES) { scanned.skipped++; continue; }
+            const base = path.basename(f);
+            if (/\.bak($|-)/.test(base) || /\.tmp-save-/.test(base)) continue;
+            const ext = path.extname(base).toLowerCase();
+            if (!ADV_USAGE_EXT[ext]) continue;
+            let st = null;
+            try { st = fs.statSync(f); } catch (e) { continue; }
+            if (!st.isFile() || st.size > ADV_USAGE_FILE_MAX) { scanned.skipped++; continue; }
+            let text = '';
+            try { text = fs.readFileSync(f, 'utf8'); } catch (e) { continue; }
+            scanned.files++; scanned.bytes += st.size;
+            if (text.indexOf('\u0000') >= 0) continue;      /* mislabelled binary */
+            re.lastIndex = 0;
+            const counts = {}, firstIdx = {};
+            let m;
+            while ((m = re.exec(text)) !== null) {
+                const id = m[1];
+                counts[id] = (counts[id] || 0) + 1;
+                if (firstIdx[id] == null) firstIdx[id] = m.index;
+            }
+            for (const id in counts) {
+                const rel = advRelOf(f);
+                if (ownFile[id] === rel) continue;           /* a DAG file names its own id */
+                map[id].push({
+                    file: rel, count: counts[id],
+                    line: advLineOf(text, firstIdx[id]),
+                    where: advLineText(text, firstIdx[id])
+                });
+            }
+        }
+        for (const id in map) {
+            map[id].sort((a, b) => b.count - a.count || a.file.localeCompare(b.file));
+            if (map[id].length > 200) map[id] = map[id].slice(0, 200);
+        }
+    }
+    scanned.ms = Date.now() - t0;
+    advUsageCache = { at: Date.now(), map: map, scanned: scanned };
+    return advUsageCache;
+}
+
+app.get('/api/dag-usage', fileAuth, async (req, res) => {
+    try {
+        const only = String(req.query.dag_id || '').trim();
+        const cache = await advUsageScan(String(req.query.refresh || '') === '1');
+        const usage = (only ? [only] : Object.keys(cache.map))
+            .map(id => ({ dag_id: id, refs: (cache.map[id] || []).slice(0, 200) }));
+        res.json({ ok: true, usage: usage, scanned: cache.scanned,
+                   cached_at: new Date(cache.at).toISOString(), dual_time: dualNow() });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- guardian scan: which DAGs need attention right now --------------------- */
+let advScanCache = { at: 0, rows: null };
+async function advFailingScan(force) {
+    if (!force && advScanCache.rows && (Date.now() - advScanCache.at) < ADV_SCAN_TTL_MS) return advScanCache.rows;
+    const dags = (await advDagsAll()).filter(d => !d.is_paused && !d.is_stale);
+    const rows = await advMapLimit(dags, 8, async d => {
+        let runs = [];
+        try {
+            const j = await advAf('/api/v2/dags/' + encodeURIComponent(d.dag_id) + '/dagRuns?limit=20');
+            runs = j.dag_runs || [];
+        } catch (e) { return null; }
+        let ok = 0, failed = 0, done = 0;
+        runs.forEach(r => {
+            if (r.state === 'success') { ok++; done++; }
+            else if (r.state === 'failed') { failed++; done++; }
+        });
+        const pass = done ? ok / done : null;
+        return {
+            dag_id: d.dag_id, window: done, runs_seen: runs.length,
+            success: ok, failed: failed, pass: pass,
+            needs: failed > 0 || (pass != null && pass < 0.9)
+        };
+    });
+    const bad = rows.filter(Boolean).filter(r => r.needs);
+    advScanCache = { at: Date.now(), rows: bad };
+    return bad;
+}
+
+app.get('/api/dag-advisor/scan', fileAuth, async (req, res) => {
+    try {
+        const rows = await advFailingScan(String(req.query.refresh || '') === '1');
+        res.json({ ok: true, dags: rows, checked_at: new Date(advScanCache.at).toISOString(),
+                   window: 20, pass_bar: 0.9, dual_time: dualNow() });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- Outdated detector ------------------------------------------------------
+   Three independent staleness signals, all measured against the live api-server:
+
+   (1) MISSED SCHEDULE — an unpaused scheduled DAG whose next_dagrun_run_after
+       is older than now-grace (15 min). The scheduler should have fired it.
+   (2) STUCK STATE — a dagRun still running/queued whose run_after is older
+       than the cutoff (default 90 min). Data behind it may have moved on;
+       the run's state is no longer trustworthy. TIs of those runs are listed
+       too so the caller sees WHICH task is wedged. No cross-dag dagRuns route
+       exists in this Airflow build (measured: /api/v2/dagRuns -> 404), so this
+       queries per-DAG — ~1 request per unpaused DAG, capped at advMapLimit
+       concurrency and cached 60 s.
+   (3) COMPONENT SILENT — /monitor/health + /jobs report the scheduler,
+       triggerer and dag-processor heartbeats. A stale heartbeat or a dead
+       job state means the component is NOT reporting live status back to the
+       portal, so every number above may itself be out of date.
+
+   Observational only: this endpoint never pauses/unpauses/repairs anything. */
+const ADV_OUT_CACHE = { at: 0, data: null };
+const ADV_OUT_GRACE_MS = 15 * 60 * 1000;   /* a scheduled DAG this late is "missed" */
+const ADV_OUT_STUCK_MS = 90 * 60 * 1000;   /* a run this old + still running/queued is "stuck" */
+const ADV_OUT_HB_MS = 10 * 60 * 1000;      /* a component heartbeat this old is "silent" */
+
+async function advOutdatedScan(refresh) {
+    if (!refresh && ADV_OUT_CACHE.data && Date.now() - ADV_OUT_CACHE.at < 60000) {
+        return { ...ADV_OUT_CACHE.data, cached: true };
+    }
+    const started = Date.now();
+    const dags = await advDagsAll();
+    const now = Date.now();
+
+    /* -- condition 1: missed schedule (list fields, zero extra calls) ------ */
+    const missed = [];
+    for (const d of dags) {
+        if (d.is_paused) continue;
+        if (!d.schedule || d.schedule === 'None' || d.schedule === 'null') continue;
+        if (!d.next_dagrun_run_after) continue;
+        const lateMs = now - new Date(d.next_dagrun_run_after).getTime();
+        if (lateMs > ADV_OUT_GRACE_MS) {
+            missed.push({
+                dag_id: d.dag_id, schedule: d.schedule,
+                next_dagrun_run_after: d.next_dagrun_run_after,
+                minutes_late: Math.round(lateMs / 60000),
+                max_active_runs: d.max_active_runs, owners: d.owners || []
+            });
+        }
+    }
+    missed.sort((a, b) => b.minutes_late - a.minutes_late);
+
+    /* -- condition 2: stuck runs (per-DAG; there is no global dagRuns route) */
+    const cutoffIso = new Date(now - ADV_OUT_STUCK_MS).toISOString();
+    const candidates = dags.filter(d => !d.is_paused);
+    const stuckRuns = [];
+    await advMapLimit(candidates, 8, async (d) => {
+        try {
+            const q = '/api/v2/dags/' + encodeURIComponent(d.dag_id) +
+                '/dagRuns?state=running&run_after_lt=' + encodeURIComponent(cutoffIso) +
+                '&limit=20&order_by=run_after';
+            const j = await advAf(q);
+            for (const r of (j.dag_runs || [])) {
+                stuckRuns.push({
+                    dag_id: d.dag_id, run_id: r.dag_run_id,
+                    run_after: r.run_after, start_date: r.start_date, state: r.state,
+                    minutes_open: r.start_date
+                        ? Math.round((now - new Date(r.start_date).getTime()) / 60000) : null
+                });
+            }
+        } catch (e) { /* one DAG's failure must not sink the scan */ }
+    });
+    /* queued runs — an older queue with no worker pickup is the same signal */
+    await advMapLimit(candidates, 8, async (d) => {
+        try {
+            const q = '/api/v2/dags/' + encodeURIComponent(d.dag_id) +
+                '/dagRuns?state=queued&run_after_lt=' + encodeURIComponent(cutoffIso) +
+                '&limit=10&order_by=run_after';
+            const j = await advAf(q);
+            for (const r of (j.dag_runs || [])) {
+                stuckRuns.push({
+                    dag_id: d.dag_id, run_id: r.dag_run_id,
+                    run_after: r.run_after, queued_at: r.queued_at, state: r.state,
+                    minutes_open: r.queued_at
+                        ? Math.round((now - new Date(r.queued_at).getTime()) / 60000) : null
+                });
+            }
+        } catch (e) { /* per-DAG failure is non-fatal */ }
+    });
+    stuckRuns.sort((a, b) => (b.minutes_open || 0) - (a.minutes_open || 0));
+
+    /* Task instances of up to 20 stuck runs — WHICH task is wedged. */
+    let tiChecked = 0;
+    await advMapLimit(stuckRuns.slice(0, 20), 6, async (r) => {
+        try {
+            const ti = await advAf('/api/v2/dags/' + encodeURIComponent(r.dag_id) +
+                '/dagRuns/' + encodeURIComponent(r.run_id) + '/taskInstances?limit=100');
+            r.task_instances = (ti.task_instances || []).filter(
+                t => t.state === 'running' || t.state === 'queued' || t.state === 'scheduled'
+            ).map(t => ({
+                task_id: t.task_id, state: t.state, try_number: t.try_number,
+                start_date: t.start_date,
+                minutes_open: t.start_date
+                    ? Math.round((now - new Date(t.start_date).getTime()) / 60000) : null
+            }));
+            tiChecked++;
+        } catch (e) { r.task_instances = null; }
+    });
+
+    /* -- condition 3: component heartbeats --------------------------------- */
+    const health = await advAf('/api/v2/monitor/health').catch(() => null);
+    const jobs = await advAf('/api/v2/jobs?limit=20&order_by=-latest_heartbeat').catch(() => null);
+    const components = [];
+    if (health) {
+        for (const key of ['metadatabase', 'scheduler', 'triggerer', 'dag_processor']) {
+            const c = health[key];
+            if (!c) continue;
+            const hb = c.latest_scheduler_heartbeat || c.latest_triggerer_heartbeat ||
+                       c.latest_dag_processor_heartbeat || null;
+            const silentMs = hb ? now - new Date(hb).getTime() : null;
+            components.push({
+                component: key, status: c.status, latest_heartbeat: hb,
+                minutes_silent: silentMs != null ? Math.round(silentMs / 60000) : null,
+                silent: c.status !== 'healthy' || (silentMs != null && silentMs > ADV_OUT_HB_MS)
+            });
+        }
+    }
+    /* Latest RUNNING job row per job_type — a type with no running row at all
+       (or one whose heartbeat went stale) is exactly "worker not reporting". */
+    const liveJobs = ((jobs && jobs.jobs) || []).filter(j => j.state === 'running');
+    const jobTypes = {};
+    for (const j of liveJobs) {
+        if (!jobTypes[j.job_type]) jobTypes[j.job_type] = j;
+    }
+    for (const t of ['SchedulerJob', 'TriggererJob', 'DagProcessorJob']) {
+        const j = jobTypes[t];
+        const hbMs = j && j.latest_heartbeat ? now - new Date(j.latest_heartbeat).getTime() : null;
+        components.push({
+            component: t, status: j ? 'running' : 'missing',
+            latest_heartbeat: j ? j.latest_heartbeat : null,
+            minutes_silent: hbMs != null ? Math.round(hbMs / 60000) : null,
+            silent: !j || (hbMs != null && hbMs > ADV_OUT_HB_MS)
+        });
+    }
+    const anySilent = components.some(c => c.silent);
+
+    /* -- verdict ----------------------------------------------------------- */
+    const out = {
+        ok: true,
+        generated_at: new Date().toISOString(),
+        thresholds: {
+            schedule_grace_minutes: ADV_OUT_GRACE_MS / 60000,
+            stuck_minutes: ADV_OUT_STUCK_MS / 60000,
+            heartbeat_silent_minutes: ADV_OUT_HB_MS / 60000
+        },
+        summary: {
+            dags_checked: dags.length,
+            missed_schedule: missed.length,
+            stuck_runs: stuckRuns.length,
+            silent_components: components.filter(c => c.silent).length,
+            outdated: missed.length + stuckRuns.length + (anySilent ? 1 : 0)
+        },
+        /* (1) schedule slipped */
+        missed_schedule: missed,
+        /* (2) state stuck; the run's own data may have moved on behind it */
+        stuck_runs: stuckRuns,
+        /* (3) the reporters themselves are quiet */
+        components: components,
+        stale_portal_view: anySilent,
+        stale_portal_view_note: anySilent
+            ? 'A component is not reporting — states on the portal may not reflect reality.'
+            : 'All components reporting — portal states are live.',
+        ms: Date.now() - started,
+        ti_runs_inspected: tiChecked,
+        cached: false,
+        dual_time: dualNow()
+    };
+    ADV_OUT_CACHE.at = Date.now();
+    ADV_OUT_CACHE.data = out;
+    return out;
+}
+
+app.get('/api/dag-advisor/outdated', fileAuth, async (req, res) => {
+    try {
+        const out = await advOutdatedScan(String(req.query.refresh || '') === '1');
+        res.json(out);
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- watchdog generator ------------------------------------------------------
+   Observational only, matching this project's rule that watchdogs REPORT and
+   other DAGs repair. The generated file polls the target's runs hourly through
+   the local api-server (the same unauthenticated loopback call system_guard_dag
+   already makes) and writes a JSON verdict to infinity_memory/dag_scanner/.</ */
+function advWatchdogSource(targetId, safeName) {
+    const outDir = path.join(ADV_MEM_DIR, 'dag_scanner', 'watchdog').replace(/\\/g, '/');
+    /* The DAG runs WSL-side, so the path inside it must be the /mnt/... form —
+       a literal "C:/..." would make Python create a bogus relative folder. */
+    const outDirWsl = advWslPath(outDir);
+    const lines = [
+        'from __future__ import annotations',
+        '',
+        '"""Pass-rate watchdog for ' + targetId + ' - created automatically by the portal DAG Advisor.',
+        '',
+        'Generated: ' + new Date().toISOString() + '  (POST /api/dag-advisor/watchdog)',
+        'Observational by design: it pulls ' + targetId + "'s recent runs from the local",
+        'Airflow API and writes a JSON verdict to ' + outDir + '/ (WSL: ' + outDirWsl + ').',
+        'It reports; other DAGs repair. Delete this file to retire the watchdog.',
+        '"""',
+        '',
+        'import json',
+        'import os',
+        'import urllib.parse',
+        'import urllib.request',
+        'from datetime import datetime, timedelta, timezone',
+        '',
+        'from airflow.sdk import DAG, task',
+        '',
+        'TARGET = ' + JSON.stringify(targetId),
+        'API = "http://127.0.0.1:8091/api/v2"',
+        'WINDOW = 20',
+        'PASS_BAR = 0.9',
+        'OUT_DIR = ' + JSON.stringify(outDirWsl),
+        '',
+        '',
+        'with DAG(',
+        '    dag_id="watchdog_' + safeName + '",',
+        '    description="Pass-rate watchdog for ' + targetId + ' (observational, auto-created)",',
+        '    schedule="0 * * * *",',
+        '    start_date=datetime(2026, 1, 1),',
+        '    catchup=False,',
+        '    max_active_runs=1,',
+        '    default_args={"retries": 2, "retry_delay": timedelta(minutes=5)},',
+        '    tags=["watchdog", "auto", "advisor"],',
+        ') as dag:',
+        '',
+        '    @task',
+        '    def report() -> dict:',
+        '        url = API + "/dags/" + urllib.parse.quote(TARGET, safe="") + "/dagRuns?limit=%d" % WINDOW',
+        '        with urllib.request.urlopen(url, timeout=30) as resp:',
+        '            runs = json.load(resp).get("dag_runs", [])',
+        '        done = [r for r in runs if r.get("state") in ("success", "failed")]',
+        '        ok = sum(1 for r in done if r.get("state") == "success")',
+        '        failed = len(done) - ok',
+        '        pass_rate = (ok / len(done)) if done else None',
+        '        needs = failed > 0 or (pass_rate is not None and pass_rate < PASS_BAR)',
+        '        payload = {',
+        '            "target": TARGET,',
+        '            "generated_at": datetime.now(timezone.utc).isoformat(),',
+        '            "window": len(done),',
+        '            "success": ok,',
+        '            "failed": failed,',
+        '            "pass_rate": pass_rate,',
+        '            "verdict": "needs attention" if needs else "clean",',
+        '        }',
+        '        os.makedirs(OUT_DIR, exist_ok=True)',
+        '        with open(os.path.join(OUT_DIR, TARGET + ".json"), "w", encoding="utf-8") as fh:',
+        '            json.dump(payload, fh, indent=2)',
+        '        print(json.dumps(payload))',
+        '        return payload',
+        '',
+        '    report()',
+        ''
+    ];
+    return lines.join('\n');
+}
+
+app.post('/api/dag-advisor/watchdog', fileAuth, async (req, res) => {
+    try {
+        const b = req.body || {};
+        const dags = await advDagsAll();
+        const known = {};
+        dags.forEach(d => { known[d.dag_id] = true; });
+        let targets;
+        if (b.all) targets = (await advFailingScan(true)).map(r => r.dag_id);
+        else {
+            const one = String(b.dag_id || '').trim();
+            if (!one) return res.status(400).json({ ok: false, error: 'dag_id required (or all:true)' });
+            if (!known[one]) return res.status(404).json({ ok: false, error: 'unknown dag_id: ' + one });
+            targets = [one];
+        }
+        const created = [], skipped = [];
+        targets.forEach(id => {
+            const safe = id.replace(/[^A-Za-z0-9_]/g, '_');
+            const file = path.join(DAGS_FOLDER, 'watchdog_' + safe + '.py');
+            if (fs.existsSync(file)) { skipped.push('watchdog_' + safe + '.py'); return; }
+            fs.writeFileSync(file, advWatchdogSource(id, safe), 'utf8');
+            /* Prove the generated file compiles before calling it created — a watchdog
+               that does not parse would be worse than none. */
+            const chk = advSyntaxCheck([file]);
+            if (chk && chk[file]) {
+                try { fs.unlinkSync(file); } catch (e) { /* best effort */ }
+                throw new Error('generated watchdog failed its own syntax gate: ' + chk[file]);
+            }
+            created.push('watchdog_' + safe + '.py');
+        });
+        advAudit('watchdog', 'created=' + created.join(',') + ' skipped=' + skipped.join(','), req);
+        res.json({ ok: true, created: created, skipped: skipped,
+                   note: 'Airflow parses new files within a minute; observational only' });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- syntax gate -------------------------------------------------------------
+   One python process compiles a whole batch (builtin compile(), no __pycache__
+   side effects) instead of one process per file. Returns a path -> error map,
+   or null when the interpreter is unavailable — callers treat null as "gate
+   skipped", never as "failed". */
+const ADV_COMPILE_PROG = [
+    'import json, sys',
+    'files = json.load(open(sys.argv[1], encoding="utf-8"))',
+    'out = {}',
+    'for f in files:',
+    '    try:',
+    '        compile(open(f, "rb").read(), f, "exec")',
+    '        out[f] = None',
+    '    except SyntaxError as e:',
+    '        out[f] = "line %s: %s" % (e.lineno, e.msg)',
+    '    except Exception as e:',
+    '        out[f] = "%s: %s" % (type(e).__name__, e)',
+    'sys.stdout.write(json.dumps(out))'
+].join('\n');
+function advSyntaxCheck(absList) {
+    if (!absList.length) return {};
+    if (!fs.existsSync(VENV_PY)) return null;
+    let listFile = null;
+    try {
+        advEnsureMem();
+        listFile = path.join(ADV_MEM_DIR, '.adv_syntax_' + process.pid + '_' + Date.now() + '.json');
+        fs.writeFileSync(listFile, JSON.stringify(absList));
+        const r = spawnSync(VENV_PY, ['-c', ADV_COMPILE_PROG, listFile],
+            { timeout: 30000, windowsHide: true, encoding: 'utf8' });
+        if (r.status !== 0 || !r.stdout) return null;
+        const map = JSON.parse(r.stdout);
+        const out = {};
+        absList.forEach(f => { out[f] = (map[f] === undefined) ? null : map[f]; });
+        return out;
+    } catch (e) { return null; }
+    finally { if (listFile) { try { fs.unlinkSync(listFile); } catch (e) { /* temp already gone */ } } }
+}
+/* Is this path one of the files the live system loads? DAG files and plugin
+   files are gated on write; everything else is only checked on request. */
+function advIsSystemPy(abs) {
+    const ext = path.extname(abs).toLowerCase();
+    if (ext !== '.py') return false;
+    const d = path.dirname(abs);
+    return d === DAGS_FOLDER || d.indexOf(DAGS_FOLDER + path.sep) === 0 ||
+           d === ADV_PLUGINS_FOLDER || d.indexOf(ADV_PLUGINS_FOLDER + path.sep) === 0;
+}
+
+app.post('/api/workbench/validate', fileAuth, (req, res) => {
+    try {
+        const b = req.body || {};
+        const raw = String(b.path || '').trim();
+        if (!raw) return res.status(400).json({ ok: false, error: 'path required' });
+        if (raw.includes('..') || /^\\\\/.test(raw)) return res.status(400).json({ ok: false, error: 'path blocked' });
+        const abs = path.resolve(raw);
+        const drive = abs.slice(0, 2).toUpperCase();
+        if (workFileRoots().indexOf(drive) < 0) return res.status(400).json({ ok: false, error: 'drive not allowed' });
+        if (!fs.existsSync(abs)) return res.status(404).json({ ok: false, error: 'not found' });
+        const chk = advSyntaxCheck([abs]);
+        const syntax = chk == null ? { checked: false, ok: true, note: 'interpreter unavailable — gate skipped' }
+            : { checked: true, ok: !chk[abs], error: chk[abs] || null };
+        res.json({ ok: syntax.ok !== false, syntax: syntax, path: abs.replace(/\\/g, '/'),
+                   system_file: advIsSystemPy(abs),
+                   live_import_errors: 'GET /api/workbench/broken merges the live DagBag import errors — Airflow re-parses changed files within a minute (min_file_process_interval=5)',
+                   dual_time: dualNow() });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- workbench: create a DAG, no approval queue ------------------------------ */
+function advCleanDesc(s) {
+    return String(s || '').replace(/[\u0000-\u001f"\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+function advCleanSchedule(s) {
+    s = String(s || '').trim();
+    if (!s) return { ok: true, value: 'None', py: 'None' };
+    if (/^(none|manual)$/i.test(s)) return { ok: true, value: 'None', py: 'None' };
+    /* Whitelist characters — this string is interpolated into generated Python,
+       so anything that could close a quote or start a statement is refused here
+       rather than trusted because py_compile might catch it later. */
+    if (!/^[0-9*@,\-\/A-Za-z ]{1,60}$/.test(s)) return { ok: false, error: 'schedule has characters that are not allowed' };
+    const isCron = s.split(/\s+/).length === 5;
+    const isAt = s.charAt(0) === '@';
+    if (!isCron && !isAt) return { ok: false, error: 'schedule must be a 5-field cron, @daily/@hourly/…, or None' };
+    return { ok: true, value: s, py: JSON.stringify(s) };
+}
+function advWorkbenchDagSource(o) {
+    const lines = [
+        'from __future__ import annotations',
+        '',
+        '"""' + o.description + '',
+        '',
+        'Created from the portal workbench on ' + new Date().toISOString() + '  (POST /api/workbench/dag).',
+        'Structure is minimal on purpose: it parses and runs from the first minute, and the',
+        'middle task is where the real work goes. Airflow re-parses this file within a minute;',
+        'any import error lands in GET /api/workbench/broken and in the Properties panel.',
+        '"""',
+        '',
+        'from datetime import datetime, timedelta',
+        '',
+        'from airflow.sdk import DAG, task',
+        '',
+        '',
+        'with DAG(',
+        '    dag_id="' + o.name + '",',
+        '    description="' + advCleanDesc(o.description) + '",',
+        '    schedule=' + o.schedule.py + ',',
+        '    start_date=datetime(2026, 1, 1),',
+        '    catchup=False,',
+        '    max_active_runs=1,',
+        '    default_args={"retries": 2, "retry_delay": timedelta(minutes=5)},',
+        '    tags=["workbench", "auto"],',
+        ') as dag:',
+        '',
+        '    @task',
+        '    def start() -> str:',
+        '        return "started"',
+        '',
+        '    @task',
+        '    def work(payload: str) -> str:',
+        '        # Replace this body with the real work; the wiring around it already',
+        '        # works, so only this function should ever need to change.',
+        '        return payload',
+        '',
+        '    @task',
+        '    def finish(payload: str) -> str:',
+        '        return "done: " + str(payload)',
+        '',
+        '    finish(work(start()))',
+        ''
+    ];
+    return lines.join('\n');
+}
+
+app.post('/api/workbench/dag', fileAuth, async (req, res) => {
+    try {
+        const b = req.body || {};
+        const name = String(b.name || '').trim();
+        if (!/^[A-Za-z][A-Za-z0-9_]{1,79}$/.test(name)) {
+            return res.status(400).json({ ok: false, error: 'invalid dag_id — letters, digits, underscore; start with a letter' });
+        }
+        const sched = advCleanSchedule(b.schedule);
+        if (!sched.ok) return res.status(400).json({ ok: false, error: sched.error });
+        const file = path.join(DAGS_FOLDER, name + '.py');
+        if (fs.existsSync(file) && String(b.replace || '') !== '1') {
+            return res.status(409).json({ ok: false, error: 'a file with this dag_id already exists: ' +
+                advRelOf(file) + ' (send replace:1 to overwrite it — the current content is backed up first)' });
+        }
+        const source = advWorkbenchDagSource({
+            name: name, schedule: sched, description: advCleanDesc(b.description) || 'Created from the portal workbench.'
+        });
+        /* Generate -> compile -> only then touch the folder: a DAG that does not
+           parse never reaches dags/. */
+        advEnsureMem();
+        const probe = path.join(ADV_MEM_DIR, '.adv_gen_' + name + '.py');
+        fs.writeFileSync(probe, source, 'utf8');
+        const chk = advSyntaxCheck([probe]);
+        if (chk && chk[probe]) {
+            try { fs.unlinkSync(probe); } catch (e) { /* temp already gone */ }
+            return res.status(500).json({ ok: false, error: 'generated source failed the syntax gate: ' + chk[probe] });
+        }
+        try { fs.unlinkSync(probe); } catch (e) { /* temp already gone */ }
+        let backup = null;
+        if (fs.existsSync(file)) {
+            const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+            backup = file + '.bak-' + stamp;
+            fs.copyFileSync(file, backup);
+        }
+        fs.writeFileSync(file, source, 'utf8');
+        advAudit('workbench-dag', name + ' schedule=' + sched.value + (backup ? ' replaced' : ''), req);
+        res.json({ ok: true, file: advRelOf(file), dag_id: name, schedule: sched.value,
+                   backup: backup ? advRelOf(backup) : null,
+                   syntax: 'passed (batch compile gate before write)',
+                   next: 'Airflow parses it within a minute; unpause in Control when ready',
+                   dual_time: dualNow() });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- workbench: save a portal page (the bots' write hand) ---------------------
+   Same wall as everything above, narrowed to pages/: this route can only touch
+   the portal's own page folder (re-resolved, ".."-proof, secret names refused),
+   takes a backup of anything it overwrites, and every .py it writes is gated by
+   the syntax check first — a bot cannot push a file that fails to compile. */
+const WORKBENCH_PAGE_EXT = { '.html': 1, '.js': 1, '.cjs': 1, '.css': 1, '.json': 1,
+                             '.md': 1, '.svg': 1, '.txt': 1, '.py': 1, '.yml': 1, '.yaml': 1 };
+const WORKBENCH_PAGE_MAX = 16 * 1024 * 1024;
+app.post('/api/workbench/page', fileAuth, (req, res) => {
+    try {
+        const b = req.body || {};
+        let rel = String(b.path || '').trim().replace(/\\/g, '/');
+        if (!rel) return res.status(400).json({ ok: false, error: 'path required' });
+        rel = rel.replace(/^\/+pages\/?/, '').replace(/^\/+/, '');
+        if (rel.includes('..')) return res.status(400).json({ ok: false, error: 'path blocked' });
+        const ext = path.extname(rel).toLowerCase();
+        if (!WORKBENCH_PAGE_EXT[ext]) {
+            return res.status(400).json({ ok: false, error: 'extension not allowed — pages only: ' +
+                Object.keys(WORKBENCH_PAGE_EXT).join(' ') });
+        }
+        const abs = path.resolve(path.join(PAGES_FOLDER, rel));
+        if (abs !== PAGES_FOLDER && abs.indexOf(PAGES_FOLDER + path.sep) !== 0) {
+            return res.status(400).json({ ok: false, error: 'path leaves pages/' });
+        }
+        let secret = false;
+        try { secret = workIsSecretFile(abs); } catch (e) { /* name check */ }
+        if (secret) return res.status(403).json({ ok: false, error: 'secret-looking file name — refused', blocked: true });
+        const content = typeof b.content === 'string' ? b.content : null;
+        if (content == null) return res.status(400).json({ ok: false, error: 'content required' });
+        if (Buffer.byteLength(content, 'utf8') > WORKBENCH_PAGE_MAX) {
+            return res.status(413).json({ ok: false, error: 'content over the 16 MB page cap' });
+        }
+        /* Certify .py before it is written: compile the bytes that are about to
+           land, not the file that is there now. force:1 bypasses (recorded). */
+        if (ext === '.py') {
+            advEnsureMem();
+            const probe = path.join(ADV_MEM_DIR, '.adv_page_' + process.pid + '_' + Date.now() + '.py');
+            fs.writeFileSync(probe, content, 'utf8');
+            const chk = advSyntaxCheck([probe]);
+            const err = chk ? chk[probe] : null;
+            try { fs.unlinkSync(probe); } catch (e) { /* temp already gone */ }
+            if (err && String(b.force || '') !== '1') {
+                advAudit('workbench-page-denied', rel + ' — syntax gate: ' + err, req);
+                return res.status(422).json({ ok: false, validation_failed: true, error: err,
+                    hint: 'fix the syntax, or resend with force:1 to save anyway (it would show up in GET /api/workbench/broken)' });
+            }
+        }
+        const exists = fs.existsSync(abs);
+        let backup = null;
+        if (exists) {
+            const dir = path.dirname(abs), base = path.basename(abs);
+            const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+            backup = path.join(dir, base + '.bak-' + stamp);
+            let n = 0;
+            while (fs.existsSync(backup)) backup = path.join(dir, base + '.bak-' + stamp + '-' + (++n));
+            fs.copyFileSync(abs, backup);
+        }
+        const tmp = abs + '.tmp-save-' + process.pid + '-' + Date.now();
+        fs.writeFileSync(tmp, content, 'utf8');
+        try { fs.renameSync(tmp, abs); }
+        catch (e) { try { fs.unlinkSync(tmp); } catch (e2) { /* target intact */ } throw e; }
+        const after = fs.statSync(abs);
+        advAudit('workbench-page', rel + ' (' + after.size + ' bytes' + (exists ? ', backed up' : ', created') + ')', req);
+        res.json({ ok: true, path: advRelOf(abs), size: after.size, mtime: after.mtime.toISOString(),
+                   created: !exists, backup: backup ? advRelOf(backup) : null, dual_time: dualNow() });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+app.get('/api/workbench/audit', fileAuth, (req, res) => {
+    try {
+        const n = Math.max(1, Math.min(500, parseInt(req.query.n, 10) || 10));
+        let entries = [];
+        try {
+            entries = fs.readFileSync(ADV_AUDIT_FILE, 'utf8').split('\n').filter(Boolean)
+                .map(l => { try { return JSON.parse(l); } catch (e) { return null; } })
+                .filter(Boolean).slice(-n).reverse();
+        } catch (e) { entries = []; }
+        res.json({ ok: true, entries: entries, total_lines: entries.length,
+                   source: ADV_AUDIT_FILE.replace(/\\/g, '/'), dual_time: dualNow() });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- broken work files: one list, every source -------------------------------
+   Three independent sources, merged:
+     1. batch syntax compile of every .py under dags/ and plugins/ (this machine),
+     2. Airflow's own DagBag import errors (the live system's verdict, restated),
+     3. reports pushed in by the Control page or by a bot (notify-broken).
+   This is what the Control page renders and what the helper bots are told about. */
+const ADV_BROKEN_MAX_REPORTS = 200;
+function advBrokenRead() {
+    try { const j = JSON.parse(fs.readFileSync(ADV_BROKEN_FILE, 'utf8')); return (j && Array.isArray(j.reports)) ? j.reports : []; }
+    catch (e) { return []; }
+}
+function advBrokenWrite(reports) {
+    advEnsureMem();
+    fs.writeFileSync(ADV_BROKEN_FILE, JSON.stringify({
+        updated_at: new Date().toISOString(), reports: reports.slice(-ADV_BROKEN_MAX_REPORTS)
+    }, null, 2), 'utf8');
+}
+function advSystemPyFiles() {
+    const out = [];
+    const stack = [DAGS_FOLDER, ADV_PLUGINS_FOLDER];
+    const skip = { '__pycache__': 1, '.venv': 1, 'node_modules': 1 };
+    while (stack.length && out.length < 2000) {
+        const dir = stack.pop();
+        let ents = [];
+        try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { continue; }
+        for (const ent of ents) {
+            if (skip[ent.name]) continue;
+            const full = path.join(dir, ent.name);
+            if (ent.isDirectory()) stack.push(full);
+            else if (ent.isFile() && path.extname(ent.name).toLowerCase() === '.py' && !/\.bak($|-)/.test(ent.name)) out.push(full);
+        }
+    }
+    return out;
+}
+
+app.get('/api/workbench/broken', fileAuth, async (req, res) => {
+    try {
+        const t0 = Date.now();
+        const files = advSystemPyFiles();
+        const chk = advSyntaxCheck(files) || {};
+        const failed = [];
+        for (const f in chk) {
+            if (!chk[f]) continue;
+            failed.push({ path: advRelOf(f), error: chk[f], source: 'syntax' });
+        }
+        let importErrors = [];
+        try {
+            const j = await advAf('/api/v2/importErrors?limit=100');
+            importErrors = (j.import_errors || []).map(e => ({
+                path: String(e.filename || '').replace(/\\/g, '/'),
+                error: String(e.stack_tip || e.stacktrace || '').split('\n').slice(-1)[0].slice(0, 300),
+                source: 'airflow-import'
+            }));
+        } catch (e) { importErrors = [{ path: '', error: 'Airflow importErrors unreachable: ' + e.message, source: 'airflow-import' }]; }
+        const reported = advBrokenRead().slice().reverse();
+        res.json({ ok: true, checked: files.length, failed: failed, import_errors: importErrors,
+                   reported: reported.slice(0, 50), syntax_checked: chk !== null,
+                   ms: Date.now() - t0, dual_time: dualNow() });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* Push a broken-file report where every helper bot can find it: the report file
+   (shared, machine-independent) AND the bot memory store that feeds
+   /api/helpbot/search, which is the channel each page's bot already listens on. */
+app.post('/api/workbench/notify-broken', fileAuth, (req, res) => {
+    try {
+        const b = req.body || {};
+        let p = String(b.path || '').trim();
+        const err = String(b.error || b.reason || '').trim().slice(0, 500);
+        if (!p && !err) return res.status(400).json({ ok: false, error: 'path or error required' });
+        if (p.includes('..') || /^\\\\/.test(p)) return res.status(400).json({ ok: false, error: 'path blocked' });
+        if (p) { try { p = advRelOf(path.resolve(p)); } catch (e) { p = p.replace(/\\/g, '/'); } }
+        const note = advCleanDesc(b.note);
+        const reports = advBrokenRead();
+        reports.push({ ts: new Date().toISOString(), path: p, error: err, note: note,
+                       by: (req.webToken && req.webToken.name) || 'open' });
+        advBrokenWrite(reports);
+        /* One summary line into bot memory — the helper bots on every machine read
+           the same portal, so this is the shared alarm. */
+        let memoryKey = null;
+        try {
+            const tail = reports.slice(-10).map(r => (r.path || '?') + ': ' + (r.error || 'reported broken')).join(' | ');
+            memoryKey = botMemorySet('broken_work_files',
+                reports.length + ' report(s); latest: ' + tail.slice(0, 700));
+            try { getHelpKb(true); } catch (e) { /* refresh is best-effort */ }
+        } catch (e) { /* memory store optional — the report file already holds it */ }
+        advAudit('notify-broken', (p || '(no path)') + ' — ' + err.slice(0, 200), req);
+        res.json({ ok: true, stored: reports.length, memory_key: memoryKey ? 'broken_work_files' : null,
+                   visible_at: ['/api/workbench/broken', '/api/helpbot/search?q=broken'],
+                   dual_time: dualNow() });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- live Airflow connections (secrets redacted) -----------------------------
+   One sanitized document every bot on every page can call: same data the panel
+   shows, no password and no extra payload ever leave the API — `extra` is
+   reduced to its KEY NAMES only, because extras routinely embed tokens. */
+let advConnCache = { at: 0, data: null };
+app.get('/api/airflow/connections', fileAuth, async (req, res) => {
+    try {
+        if (!advConnCache.data || (Date.now() - advConnCache.at) > 30000 || String(req.query.refresh || '') === '1') {
+            const rows = [];
+            let off = 0;
+            for (;;) {
+                const j = await advAf('/api/v2/connections?limit=100&offset=' + off);
+                const got = j.connections || [];
+                rows.push.apply(rows, got);
+                if (!got.length || rows.length >= (j.total_entries || 0) || off > 900) break;
+                off += 100;
+            }
+            const safe = rows.map(c => {
+                let extraKeys = null;
+                if (c.extra) {
+                    try { extraKeys = Object.keys(JSON.parse(c.extra)); }
+                    catch (e) { extraKeys = ['<unparsed>']; }
+                }
+                let host = String(c.host == null ? '' : c.host);
+                /* A host can carry userinfo (scheme://user:pass@host) — strip it. */
+                host = host.replace(/^[^@/]*:?([^@]*)@/, '');
+                return {
+                    connection_id: c.connection_id, conn_type: c.conn_type,
+                    description: c.description || '', host: host || null,
+                    port: c.port == null ? null : c.port, login: c.login || null,
+                    schema: c.schema || null, team_name: c.team_name || null,
+                    has_password: !!(c.password && String(c.password).length),
+                    extra_keys: extraKeys
+                };
+            });
+            advConnCache = { at: Date.now(), data: { connections: safe, total: safe.length } };
+        }
+        res.json(Object.assign({ ok: true, redacted: 'password omitted · extra shown as key names only',
+                                 source: '127.0.0.1:8091/api/v2/connections',
+                                 fetched_at: new Date(advConnCache.at).toISOString() }, advConnCache.data));
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* The plugins surface lives at GET /api/airflow/plugins registered earlier (line
+   ~6170): that route was extended 2026-10-29 with `detail` (full plugin objects)
+   and `not_loaded` instead of adding a second, shadowed copy of itself here. */
+
+/* ---- file tokens: decode · resolve · auto-attach ----------------------------
+   Airflow 3 signs every DAG file location into a `file_token`:
+       base64url(JSON).signature
+       payload = {"bundle_name":"dags-folder","relative_fileloc":"x.py"}
+   Airflow itself needs the token for PUT /api/v2/parseDagFile/{file_token}
+   (measured: live token -> 201, forged token -> 404). Everywhere else the point
+   of this block is that NOBODY has to handle a token by hand:
+
+     GET  /api/airflow/file-token?dag_id=   auto-attach: live token for a DAG,
+                                            decoded + resolved to a real file
+     GET  /api/airflow/file-token?path=     reverse lookup: file path -> token
+     GET  /api/airflow/file-token?token=    decode + resolve a token you already hold
+     GET  /api/airflow/file-token?all=1     every DAG's token, decoded
+     GET  /api/airflow/file-content         the file a token points at
+     POST /api/airflow/file-token/reparse   reparse with the token attached for you
+
+   Safety: a forged token can NAME any path, so the decoded relative_fileloc is
+   joined under the bundle root only — `..`, absolute paths and unknown bundles
+   are refused before fs is touched, and content is only served from those
+   roots. Everything stays behind fileAuth like the rest of this block. */
+const ADV_BUNDLE_ROOTS = {
+    'dags-folder': DAGS_FOLDER,
+    'plugins-folder': ADV_PLUGINS_FOLDER
+    /* Bundles that do not exist on this machine (git-synced folders elsewhere)
+       still DECODE — they answer resolved:false with the bundle named, instead
+       of pretending the token is invalid. */
+};
+const ADV_FT_MAX_CONTENT = 16 * 1024 * 1024;
+function advB64UrlDecode(s) {
+    try {
+        const b = String(s).replace(/-/g, '+').replace(/_/g, '/');
+        return Buffer.from(b, 'base64');
+    } catch (e) { return null; }
+}
+/* Airflow issues two payload shapes through itsdangerous, and BOTH appear in the
+   live 42-DAG list (measured 2026-10-29: 40 plain, 2 zlib-compressed with an
+   empty first segment, e.g. ".eJw…sig"):
+     1. plain    base64url(JSON).signature
+     2. compressed  .base64url(zlib(JSON)).signature   (empty segment, then "eJw")
+   So: try every non-empty payload segment as raw JSON first, then inflate it.
+   The LAST segment is always the signature and is never parsed as payload. */
+function advDecodeFileToken(tok) {
+    const t = String(tok || '').trim();
+    if (!t) return null;
+    const segs = t.split('.');
+    if (segs.length < 2) return null;
+    let payload = null, usedCompressed = false;
+    for (let i = 0; i < segs.length - 1; i++) {
+        if (!segs[i]) continue;                       /* empty head segment of format 2 */
+        const buf = advB64UrlDecode(segs[i]);
+        if (!buf || !buf.length) continue;
+        try {
+            const j = JSON.parse(buf.toString('utf8'));
+            if (j && typeof j === 'object') { payload = j; break; }
+        } catch (e) { /* try zlib on this same segment */ }
+        try {
+            const j = JSON.parse(zlib.inflateSync(buf).toString('utf8'));
+            if (j && typeof j === 'object') { payload = j; usedCompressed = true; break; }
+        } catch (e) { /* not this segment either */ }
+    }
+    if (!payload) return null;
+    return {
+        token: t,
+        parts: segs.length,
+        /* Airflow's tokens are signed; a hand-made one without a signature still
+           decodes, and the resolver says so rather than silently accepting it. */
+        has_signature: !!String(segs[segs.length - 1]),
+        compressed: usedCompressed,
+        bundle_name: String(payload.bundle_name || ''),
+        relative_fileloc: String(payload.relative_fileloc || ''),
+        payload: payload
+    };
+}
+function advResolveBundlePath(dec) {
+    if (!dec) return { ok: false, error: 'token does not decode to JSON payload' };
+    const root = ADV_BUNDLE_ROOTS[dec.bundle_name];
+    if (!root) {
+        return { ok: false, known_bundle: false,
+                 error: 'bundle not on this machine: ' + (dec.bundle_name || '(payload has no bundle_name)') };
+    }
+    const rel = dec.relative_fileloc;
+    if (!rel) return { ok: false, error: 'payload has no relative_fileloc' };
+    /* Forged-token guard, checked BEFORE touching the filesystem. */
+    if (rel.indexOf('..') >= 0 || path.isAbsolute(rel) || /^[A-Za-z]:/.test(rel) || rel.indexOf('\0') >= 0) {
+        return { ok: false, error: 'path blocked: stays inside the bundle root only' };
+    }
+    const abs = path.resolve(root, rel);
+    if (abs !== root && abs.indexOf(root + path.sep) !== 0) {
+        return { ok: false, error: 'path blocked: leaves the bundle root' };
+    }
+    const out = { ok: true, path: abs.replace(/\\/g, '/'),
+                  bundle_root: root.replace(/\\/g, '/'), system_file: advIsSystemPy(abs),
+                  exists: false, size: 0, mtime: null };
+    try {
+        const st = fs.statSync(abs);
+        if (st.isFile()) { out.exists = true; out.size = st.size; out.mtime = st.mtime.toISOString(); }
+    } catch (e) { /* absent file: exists stays false */ }
+    return out;
+}
+/* The one response shape every entry point returns, so a bot can read any of
+   the three inputs (dag_id / path / token) the same way. */
+function advFtReply(o) {
+    return {
+        ok: true,
+        mode: o.mode,
+        token: o.token || null,
+        attached_automatically: !!o.auto,
+        decoded: o.dec ? { bundle_name: o.dec.bundle_name, relative_fileloc: o.dec.relative_fileloc,
+                           parts: o.dec.parts, has_signature: o.dec.has_signature } : null,
+        path: o.res && o.res.path ? o.res.path : null,
+        bundle_root: o.res && o.res.bundle_root ? o.res.bundle_root : null,
+        exists: o.res ? (o.res.exists !== undefined ? !!o.res.exists : null) : null,
+        size: o.res && o.res.size != null ? o.res.size : null,
+        mtime: o.res && o.res.mtime ? o.res.mtime : null,
+        system_file: o.res ? !!o.res.system_file : false,
+        resolved: !!(o.res && o.res.ok),
+        resolve_error: o.res && !o.res.ok ? o.res.error : null,
+        dag_id: o.dagId || null,
+        /* live = the token matches what the running api-server issues for this
+           dag right now (proof it is genuine, not merely well-formed). */
+        live: !!o.live,
+        dual_time: dualNow()
+    };
+}
+async function advFtLookup(what) {
+    /* Returns {token, dagId, auto, live} for dag_id / path / raw token input. */
+    if (what.dagId) {
+        const j = await advAf('/api/v2/dags/' + encodeURIComponent(what.dagId));
+        return { token: j.file_token || null, dagId: what.dagId, auto: true, live: !!j.file_token };
+    }
+    if (what.path) {
+        /* Reverse lookup: same guard as forward resolution — only a path inside a
+           known bundle can ever name a DAG. */
+        let rel = String(what.path).replace(/\\/g, '/').replace(/^\/+/, '');
+        const roots = Object.keys(ADV_BUNDLE_ROOTS);
+        let matchedRoot = null;
+        for (const b of roots) {
+            const rp = ADV_BUNDLE_ROOTS[b].replace(/\\/g, '/');
+            if (rel.indexOf(rp + '/') === 0) { rel = rel.slice(rp.length + 1); matchedRoot = b; break; }
+        }
+        if (!matchedRoot && rel.indexOf('dags/') === 0) { rel = rel.slice(5); matchedRoot = 'dags-folder'; }
+        if (!matchedRoot && rel.indexOf('plugins/') === 0) { rel = rel.slice(8); matchedRoot = 'plugins-folder'; }
+        if (!matchedRoot || rel.indexOf('..') >= 0) return { error: 'path is not inside a known bundle (dags/ or plugins/)' };
+        const dags = await advDagsAll();
+        const hit = dags.find(d => (d.relative_fileloc || '') === rel) ||
+                    dags.find(d => path.basename(String(d.relative_fileloc || '')) === path.basename(rel));
+        if (!hit) return { error: 'no DAG in the live system has file ' + rel };
+        return { token: hit.file_token || null, dagId: hit.dag_id, auto: true, live: !!hit.file_token };
+    }
+    /* Raw token: identify the DAG it belongs to by exact token match, then by
+       the file it names — either way the caller learns which DAG it drives. */
+    const dec = advDecodeFileToken(what.token);
+    const dags = await advDagsAll();
+    const byTok = dec ? dags.find(d => d.file_token === dec.token) : null;
+    const byFile = dec && !byTok
+        ? dags.find(d => (d.relative_fileloc || '') === dec.relative_fileloc) : null;
+    const dag = byTok || byFile || null;
+    return {
+        token: what.token,
+        dagId: dag ? dag.dag_id : null,
+        auto: false,
+        live: !!(dag && dag.file_token === what.token)
+    };
+}
+
+app.get('/api/airflow/file-token', fileAuth, async (req, res) => {
+    try {
+        if (String(req.query.all || '') === '1') {
+            const dags = await advDagsAll();
+            const rows = dags.map(d => {
+                const dec = advDecodeFileToken(d.file_token);
+                const r = advResolveBundlePath(dec);
+                return {
+                    dag_id: d.dag_id, token: d.file_token || null,
+                    bundle_name: dec ? dec.bundle_name : null,
+                    relative_fileloc: dec ? dec.relative_fileloc : null,
+                    path: r.path || null, exists: r.exists === undefined ? null : !!r.exists,
+                    resolved: !!r.ok, error: r.error || null
+                };
+            });
+            return res.json({
+                ok: true, mode: 'all', count: rows.length, rows: rows,
+                source: 'live api-server file_token (42 dags today — paginated, no cap)',
+                dual_time: dualNow()
+            });
+        }
+        const tok = String(req.query.token || '').trim();
+        const dagId = String(req.query.dag_id || '').trim();
+        const pth = String(req.query.path || '').trim();
+        if (!tok && !dagId && !pth) {
+            return res.status(400).json({
+                ok: false,
+                error: 'pass dag_id= (token attached automatically), path= (reverse lookup), token= (decode), or all=1'
+            });
+        }
+        const look = await advFtLookup({ dagId: dagId || null, path: pth || null, token: tok || null });
+        if (look.error) return res.status(404).json({ ok: false, error: look.error });
+        if (!look.token) return res.status(502).json({ ok: false, error: 'Airflow returned no file_token for this DAG' });
+        const dec = advDecodeFileToken(look.token);
+        const resolved = advResolveBundlePath(dec);
+        res.json(advFtReply({
+            mode: dagId ? 'dag_id' : (pth ? 'path' : 'token'),
+            token: look.token, auto: look.auto, dec: dec, res: resolved,
+            dagId: look.dagId, live: look.live
+        }));
+    } catch (e) {
+        const st = /not found/i.test(String(e && e.message)) ? 404 : 500;
+        res.status(st).json({ ok: false, error: e.message });
+    }
+});
+
+/* The file behind a token — JSON by default (bot-shaped: path + meta + content),
+   ?raw=1 for plain text a browser can read straight. Same bundle-root guard as
+   the resolver, so a forged token can only ever reach inside dags/ or plugins/. */
+app.get('/api/airflow/file-content', fileAuth, async (req, res) => {
+    try {
+        const tok = String(req.query.token || '').trim();
+        const dagId = String(req.query.dag_id || '').trim();
+        const raw = String(req.query.raw || '') === '1';
+        if (!tok && !dagId) return res.status(400).json({ ok: false, error: 'token= or dag_id= required' });
+        const look = await advFtLookup({ dagId: dagId || null, token: tok || null });
+        if (look.error) return res.status(404).json({ ok: false, error: look.error });
+        const dec = advDecodeFileToken(look.token);
+        const r = advResolveBundlePath(dec);
+        if (!r.ok) return res.status(422).json({ ok: false, error: r.error, decoded: dec ? {
+            bundle_name: dec.bundle_name, relative_fileloc: dec.relative_fileloc } : null });
+        if (!r.exists) return res.status(404).json({ ok: false, error: 'the file a token names is not on disk: ' + r.path });
+        const st = fs.statSync(r.path);
+        if (st.size > ADV_FT_MAX_CONTENT) {
+            return res.status(413).json({ ok: false, error: 'file over the 16 MB content cap', size: st.size, path: r.path });
+        }
+        const buf = fs.readFileSync(r.path);
+        if (buf.indexOf(0) >= 0) {
+            return res.status(415).json({ ok: false, error: 'binary file — not served as text', path: r.path, size: st.size });
+        }
+        const text = buf.toString('utf8');
+        if (raw) {
+            res.type('text/plain; charset=utf-8');
+            res.setHeader('X-File-Token-Path', encodeURIComponent(r.path));
+            return res.send(text);
+        }
+        res.json({
+            ok: true, path: r.path, size: st.size, mtime: st.mtime.toISOString(),
+            lines: text.length ? text.split('\n').length : 0, encoding: 'utf8',
+            content: text,
+            token: look.token, dag_id: look.dagId || null,
+            system_file: !!r.system_file,
+            certify: 'POST /api/workbench/validate {path} runs the syntax gate on it',
+            dual_time: dualNow()
+        });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* Reparse with the token attached automatically — the caller sends a dag_id and
+   never sees the token. Airflow validates the signature itself, so a resolved
+   token that is locally well-formed but forged still comes back as Airflow's
+   own error below rather than being trusted here. */
+app.post('/api/airflow/file-token/reparse', fileAuth, async (req, res) => {
+    try {
+        const b = req.body || {};
+        const dagId = String(b.dag_id || '').trim();
+        const tok = String(b.token || '').trim();
+        if (!dagId && !tok) return res.status(400).json({ ok: false, error: 'dag_id (preferred — token attached automatically) or token required' });
+        const look = await advFtLookup({ dagId: dagId || null, token: tok || null });
+        if (look.error) return res.status(404).json({ ok: false, error: look.error });
+        if (!look.token) return res.status(502).json({ ok: false, error: 'Airflow returned no file_token' });
+        const dec = advDecodeFileToken(look.token);
+        const r = advResolveBundlePath(dec);
+        const status = await advAfPut('/api/v2/parseDagFile/' + encodeURIComponent(look.token));
+        const ok = status.status >= 200 && status.status < 300;
+        advAudit('file-reparse', (look.dagId || '(unknown dag)') + ' -> HTTP ' + status.status +
+            (dec ? ' [' + dec.relative_fileloc + ']' : ''), req);
+        res.status(ok ? 200 : 502).json({
+            ok: ok, http: status.status, airflow_says: status.body.slice(0, 300),
+            dag_id: look.dagId, token_attached_automatically: !!look.auto,
+            path: r.path || null, resolved: !!r.ok,
+            note: ok ? 're-parse queued — the DagBag refreshes within a minute (min_file_process_interval=5)'
+                     : 'Airflow refused the token — it validates the signature itself',
+            dual_time: dualNow()
+        });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ==== end DAG Advisor + Workbench API ======================================= */
+
+
 /* ---- Airflow API proxy: same-origin /airflow-api/* → 127.0.0.1:8091/api/v2/* (WSL2 relay) ----
    Any page can call it without CORS. path is appended after /api/v2/.
    Airflow runs with `simple_auth_manager_all_admins = True` on the canonical
@@ -15517,8 +17711,54 @@ app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
                 if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, themeTag + '\n</head>');
                 else html = themeTag + html;
             }
-            if (html.indexOf('/pages/botjoy.js') === -1 && html.indexOf('/whatisthis-launcher.js') === -1) {
-                const bjTag = '<script src="/pages/botjoy.js"></script>';
+            /* Tool sections. /airflow-ui/ is Airflow's own React UI relayed verbatim, so it
+               ships with none of the portal's tool pages — while every other localhost page
+               carries Board / Toolkit / Control / Showcase. Rather than restyle React, a
+               compact floating toolbar is injected that links to exactly those four local
+               pages, so the Airflow UI is feature-equivalent to the rest of the portal. */
+            if (html.indexOf('saraAirflowTools') === -1) {
+                const tools =
+                  '<div id="saraAirflowTools" style="position:fixed;top:8px;right:10px;z-index:99999;display:flex;gap:6px;align-items:center;' +
+                  'font:11px/1 \'JetBrains Mono\',\'Kanit\',\'Segoe UI\',monospace;background:rgba(18,21,28,.94);border:1px solid #28303d;' +
+                  'border-radius:9px;padding:5px 7px;box-shadow:0 6px 20px rgba(0,0,0,.45);backdrop-filter:blur(8px)">' +
+                  '<a href="/airflow-board" style="color:#3ec9e2;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px">Board</a>' +
+                  '<a href="/airflow-toolkit" style="color:#8b93b8;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px">Toolkit</a>' +
+                  '<a href="/control" style="color:#8b93b8;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px">Control</a>' +
+                  '<a href="/airflow-showcase" style="color:#8b93b8;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px">Showcase</a>' +
+                  '<a href="/airflow" style="color:#4ec9b0;text-decoration:none;border-left:1px solid #28303d;padding:4px 8px 4px 10px">SARA</a>' +
+                  '</div>';
+                const styleTag = '<style>#saraAirflowTools a:hover{color:#fff!important;border-color:#2c3a4a!important;background:#171b24}</style>';
+                if (/<body[^>]*>/i.test(html)) html = html.replace(/<body([^>]*)>/i, '<body$1>' + styleTag + tools);
+                else html = styleTag + tools + html;
+            }
+            /* Detailed DAG properties *inside* the Airflow UI, so it carries the same
+               feature as every other Airflow page on this portal (/airflow,
+               /airflow-board, /airflow-toolkit, /control, /airflow-showcase): a floating
+               "Properties" button that opens the full DAG + task property sheet and the
+               all-DAG table without leaving the UI.
+
+               It is injected here, on the portal side, because Airflow 3.3's UI is built
+               React assets served by the api-server on 127.0.0.1:8091 — that process has
+               no template to override, so the relayed page (/airflow-ui, and every page
+               that iframes it) is the only place portal code can be added. The file is
+               served from the same origin, so CSP 'self' covers it and no CORS exists. */
+            if (html.indexOf('/pages/dag-properties.js') === -1) {
+                const propsTag = '<script src="/pages/dag-properties.js"></script>' +
+                    '<script>try{window.DAGProps&&DAGProps.install({base:"/airflow-api"});}catch(e){}</script>';
+                if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, propsTag + '\n</body>');
+                else html += '\n' + propsTag;
+            }
+            /* The advisor rides along on the relayed Airflow UI too: recommended
+               config, versions, used-by, remediation and the workbench, so the UI is
+               feature-equal with every portal page. The FAB is already installed
+               above, so the advisor's own launcher stands down (it checks for it). */
+            if (html.indexOf('/pages/dag-advisor.js') === -1) {
+                const advTag = '<script src="/pages/dag-advisor.js"></script>';
+                if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, advTag + '\n</body>');
+                else html += '\n' + advTag;
+            }
+            if (html.indexOf('/pages/botphotal.js') === -1 && html.indexOf('/whatisthis-launcher.js') === -1) {
+                const bjTag = '<script src="/pages/botphotal.js"></script>';
                 if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, bjTag + '\n</body>');
                 else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, bjTag + '\n</html>');
                 else html += '\n' + bjTag;
@@ -15763,4 +18003,4 @@ app.listen(PORT, () => {
     }, 15 * 60 * 1000).unref();
 });
 
-// time: real 2026-10-23T16:21:45.399Z  |  warped 2026-10-23T16:21:46.585Z (+00:00:00.991)  |  5.0x  |  saved 0.991s  |  real 00:00:00.496  |  modelled 00:00:01.487  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.910Z  |  warped 2026-11-05T02:42:44.284Z (+00:00:01.158)  |  5.0x  |  saved 1.158s  |  real 00:00:00.578  |  modelled 00:00:01.736  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

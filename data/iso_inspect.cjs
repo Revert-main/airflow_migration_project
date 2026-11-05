@@ -102,7 +102,7 @@ ok('the boot image is inside the volume', imgInRange,
  * "the catalog points at nothing". One flag, and the rest of the block is skipped. */
 if (!imgInRange) {
     for (const label of ['the boot image has the 0xAA55 signature',
-        'the boot sector starts with a short jump', 'the volume id reads BOTJOY 1.0',
+        'the boot sector starts with a short jump', 'the volume id reads BOTPHOTAL 1.0',
         'the FAT media descriptor is 0xF8', 'the second FAT matches the first',
         'the boot image has a root directory', 'the boot image carries AUTORUN.INF',
         'the boot image carries INSTALL.CMD', 'the volume label is an attribute, not a file']) {
@@ -115,9 +115,9 @@ ok('the boot image has the 0xAA55 signature', floppy.readUInt16LE(0x1fe) === 0xa
 ok('the boot sector starts with a short jump',
     floppy[0] === 0xeb && floppy[1] === 0x3c && floppy[2] === 0x90,
     [0, 1, 2].map(i => '0x' + floppy[i].toString(16)).join(' '));
-ok('the volume id reads BOTJOY 1.0',
-    floppy.toString('ascii', 39, 50).trim() === 'BOTJOY  1.0',
-    JSON.stringify(floppy.toString('ascii', 39, 50)));
+ok('the volume id reads BOTPHOTAL 1.0',
+    floppy.toString('ascii', 39, 53).trim() === 'BOTPHOTAL  1.0',
+    JSON.stringify(floppy.toString('ascii', 39, 53)));
 ok('the FAT media descriptor is 0xF8', floppy[512] === 0xf8, '0x' + floppy[512].toString(16));
 ok('the second FAT matches the first', floppy.subarray(5120, 5120 + 9 * 512).equals(floppy.subarray(512, 512 + 9 * 512)));
 
@@ -127,7 +127,7 @@ ok('the root directory record points somewhere plausible',
     rootLba >= 20 && rootLba < b.length / S, rootLba);
 
 /* The floppy image in the ISO is built from the staged AUTORUN.INF and install.cmd, so it
-   is not expected to equal the standalone botjoy_boot.img: that one carries its own
+   is not expected to equal the standalone botphotal_boot.img: that one carries its own
    README.TXT and a different .inf, and is a demonstration of the format. Comparing them
    would fail for a reason that has nothing to do with the ISO being correct. What matters
    is that the files the installer needs are in the image at all, which is checked below
@@ -208,7 +208,7 @@ if (infEntry) {
     const infData = infEntry.data.toString('ascii');
     ok('the autorun inf opens install.cmd', /open\s*=\s*install\.cmd/i.test(infData),
         JSON.stringify(infData.slice(0, 60)));
-    ok('the autorun inf is labelled Bot-Joy', /label\s*=\s*Bot-Joy/i.test(infData),
+    ok('the autorun inf is labelled Bot-Photal', /label\s*=\s*Bot-Photal/i.test(infData),
         JSON.stringify(infData.slice(0, 60)));
 }
 const cmdEntry = entriesOn.find(e => e.name === 'INSTALL.CMD');
@@ -234,4 +234,4 @@ function finish() {
     process.exit(fail ? 1 : 0);
 }
 
-// time: real 2026-10-23T16:21:45.207Z  |  warped 2026-10-23T16:21:46.011Z (+00:00:00.608)  |  5.0x  |  saved 0.608s  |  real 00:00:00.304  |  modelled 00:00:00.912  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.698Z  |  warped 2026-11-05T02:42:43.647Z (+00:00:00.733)  |  5.0x  |  saved 0.733s  |  real 00:00:00.366  |  modelled 00:00:01.099  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
