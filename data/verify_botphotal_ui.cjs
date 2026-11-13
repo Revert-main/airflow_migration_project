@@ -1,6 +1,6 @@
 'use strict';
 
-/* Drives the Joy widget the way a person does: open a page, type into the box, press
+/* Drives the Photal widget the way a person does: open a page, type into the box, press
    send, wait for an answer to actually appear in the DOM. The API can be perfectly
    healthy while the widget is dead -- it did not get injected, the send button is
    covered, the reply went into a node that was replaced -- so the only honest check is
@@ -8,14 +8,14 @@
 
    Ported 2026-10-08. The previous version waited for #bj-orb, filled #bj-text and
    clicked #bj-send: none of those exist any more. The widget is now a modal opened with
-   ?joy=open, and its ids are #bjModal, #bjMsgs, #bjIn, #bjSend. The old drawer section
+   ?photal=open, and its ids are #bjModal, #bjMsgs, #bjIn, #bjSend. The old drawer section
    (#bj-file, #bj-method, #bj-go) was deleted rather than remapped -- those elements are
    gone, and inventing ids for them would make this file lie about what it tested. */
 
 const { chromium } = require('playwright');
 
 const BASE = process.env.CONTROL_BASE || 'http://127.0.0.1';
-const PAGE = process.env.BJ_PAGE || '/?joy=open';
+const PAGE = process.env.BJ_PAGE || '/?photal=open';
 const ASK = process.env.BJ_ASK || 'Reply with exactly: PONG';
 const MAXWAIT = Number(process.env.BJ_MAXWAIT || 180000);
 
@@ -42,7 +42,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200)); });
     page.on('pageerror', e => pageErrors.push(String(e.message || e).slice(0, 200)));
     page.on('response', r => {
-        if (r.url().indexOf('/api/botjoy/') !== -1) {
+        if (r.url().indexOf('/api/botphotal/') !== -1) {
             apiCalls.push(r.request().method() + ' ' + r.url().replace(BASE, '') + ' -> ' + r.status());
         }
     });
@@ -69,7 +69,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
             };
         });
         step('widget injected (ids found)', w.modalPresent, JSON.stringify(w));
-        step('modal opened from ?joy=open', w.modalOpen, 'class open=' + w.modalOpen);
+        step('modal opened from ?photal=open', w.modalOpen, 'class open=' + w.modalOpen);
         step('message area has a size', /^\d+x\d+$/.test(w.msgs), w.msgs);
         step('input present', /^\d+x\d+$/.test(w.input), w.input);
         step('send button present', /^\d+x\d+$/.test(w.send), w.send);
@@ -143,4 +143,4 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     process.exit(failed.length ? 1 : 0);
 })();
 
-// time: real 2026-10-23T16:21:45.313Z  |  warped 2026-10-23T16:21:46.329Z (+00:00:00.821)  |  5.0x  |  saved 0.821s  |  real 00:00:00.410  |  modelled 00:00:01.231  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.816Z  |  warped 2026-11-05T02:42:44.001Z (+00:00:00.968)  |  5.0x  |  saved 0.968s  |  real 00:00:00.484  |  modelled 00:00:01.452  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

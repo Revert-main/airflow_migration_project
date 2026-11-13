@@ -1,6 +1,6 @@
 'use strict';
 
-/* Bot-Joy runs `opencode run` as a child process, and every way that can go wrong is
+/* Bot-Photal runs `opencode run` as a child process, and every way that can go wrong is
  * silent: a wrong binary path, a model nobody passes, a timeout that fires while the
  * child keeps writing. None of them throws where anybody sees it — the promise resolves
  * with a message and the page shows a spinner turning into an apology.
@@ -22,12 +22,12 @@
  * comes from the shared resolver, the model is passed and is the one reported, the
  * budget is one number, and the kill reaches the tree.
  *
- * Run: node data/cd_airflow.cjs -t 120 botjoy_run_test.cjs */
+ * Run: node data/cd_airflow.cjs -t 120 botphotal_run_test.cjs */
 
 const fs = require('fs');
 const path = require('path');
 
-const MOD = path.join(__dirname, '..', 'chocolate_server', 'botjoy');
+const MOD = path.join(__dirname, '..', 'chocolate_server', 'botphotal');
 const SRC = fs.readFileSync(path.join(MOD, 'index.cjs'), 'utf8');
 const TERM = fs.readFileSync(
     path.join(__dirname, '..', 'chocolate_server', 'whatisthis', 'terminal.cjs'), 'utf8');
@@ -76,7 +76,7 @@ ok('the budget comes from brain.DEFAULT_ASK_MS',
  * someone can legitimately raise should not need a code edit to be raised.
  *
  * What still matters, and what is checked instead: one definition, imported by both the
- * assistant and Bot-Joy, no second literal anywhere, and long enough to be worth having. */
+ * assistant and Bot-Photal, no second literal anywhere, and long enough to be worth having. */
 ok('which is one number, not two disagreeing ones',
     Math.round(brain.DEFAULT_ASK_MS / 1000) >= 60,
     Math.round(brain.DEFAULT_ASK_MS / 1000) + 's — long enough to be worth waiting for');
@@ -107,4 +107,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.108Z  |  warped 2026-10-23T16:21:45.713Z (+00:00:00.410)  |  5.0x  |  saved 0.410s  |  real 00:00:00.205  |  modelled 00:00:00.615  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.556Z  |  warped 2026-11-05T02:42:43.221Z (+00:00:00.449)  |  5.0x  |  saved 0.449s  |  real 00:00:00.224  |  modelled 00:00:00.673  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

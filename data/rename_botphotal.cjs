@@ -1,11 +1,11 @@
 'use strict';
 
-/* Renames the assistant from "whatisthis" to "Bot-Joy" across the module, the page, the
+/* Renames the assistant from "whatisthis" to "Bot-Photal" across the module, the page, the
    client and the docs — but NOT the file paths, the service name, the data directories or
    the route prefix.
 
    That split is the whole point and it is why this is a script rather than a find-replace.
-   The user asked for the bot to be called Bot-Joy. The things that must keep their names
+   The user asked for the bot to be called Bot-Photal. The things that must keep their names
    are the things the machine depends on:
 
      /api/wt/*            an API prefix other code calls
@@ -17,7 +17,7 @@
    Renaming any of those would break an installed copy for no benefit. So only user-facing
    text changes: titles, labels, what the bot calls itself, and the identity block.
 
-   Run: node data/rename_botjoy.cjs [--dry] */
+   Run: node data/rename_botphotal.cjs [--dry] */
 
 const fs = require('fs');
 const path = require('path');
@@ -28,11 +28,11 @@ const DRY = process.argv.includes('--dry');
 
 /* Ordered, and the first match wins, so the longer forms are replaced before the plain
    word. "whatisthis" on its own would otherwise turn "whatisthis.config.json" into
-   "botjoy.config.json" and the installer would stop finding the file it just wrote. */
+   "botphotal.config.json" and the installer would stop finding the file it just wrote. */
 const RULES = [
     /* the long form used in prompts and UI copy first */
-    { from: 'You are whatisthis, the assistant for this machine.', to: 'You are Bot-Joy, the assistant for this machine.' },
-    { from: 'You are whatisthis,', to: 'You are Bot-Joy,' },
+    { from: 'You are whatisthis, the assistant for this machine.', to: 'You are Bot-Photal, the assistant for this machine.' },
+    { from: 'You are whatisthis,', to: 'You are Bot-Photal,' },
     { from: 'whatisthis.js', to: 'whatisthis.js' },              /* a file name: never touched */
     { from: 'whatisthis-launcher.js', to: 'whatisthis-launcher.js' },
     { from: 'wt-assistant.html', to: 'wt-assistant.html' },
@@ -40,18 +40,18 @@ const RULES = [
     { from: 'whatisthis.iso', to: 'whatisthis.iso' },
 
     /* user-facing prose */
-    { from: 'name: \'whatisthis\'', to: 'name: \'Bot-Joy\'' },
-    { from: 'WHATISTHIS', to: 'BOTJOY' },                          /* the ledger tag */
-    { from: 'whatisthis — the machine\'s own assistant', to: 'Bot-Joy — this machine\'s own assistant' },
-    { from: '> whatisthis', to: '> Bot-Joy' },
-    { from: '===\n> Bot-Joy', to: '===\n> Bot-Joy' },
-    { from: 'name: "whatisthis"', to: 'name: "Bot-Joy"' },
-    { from: "name: 'whatisthis'", to: "name: 'Bot-Joy'" },
-    { from: '<span class="who">whatisthis</span>', to: '<span class="who">Bot-Joy</span>' },
-    { from: '>whatisthis<', to: '>Bot-Joy<' },
-    { from: '> whatisthis<', to: '> Bot-Joy<' },
-    { from: '`whatisthis`', to: '`Bot-Joy`' },
-    { from: '"whatisthis"', to: '"Bot-Joy"' }
+    { from: 'name: \'whatisthis\'', to: 'name: \'Bot-Photal\'' },
+    { from: 'WHATISTHIS', to: 'BOTPHOTAL' },                          /* the ledger tag */
+    { from: 'whatisthis — the machine\'s own assistant', to: 'Bot-Photal — this machine\'s own assistant' },
+    { from: '> whatisthis', to: '> Bot-Photal' },
+    { from: '===\n> Bot-Photal', to: '===\n> Bot-Photal' },
+    { from: 'name: "whatisthis"', to: 'name: "Bot-Photal"' },
+    { from: "name: 'whatisthis'", to: "name: 'Bot-Photal'" },
+    { from: '<span class="who">whatisthis</span>', to: '<span class="who">Bot-Photal</span>' },
+    { from: '>whatisthis<', to: '>Bot-Photal<' },
+    { from: '> whatisthis<', to: '> Bot-Photal<' },
+    { from: '`whatisthis`', to: '`Bot-Photal`' },
+    { from: '"whatisthis"', to: '"Bot-Photal"' }
 ];
 
 /* The identity block in registry.cjs is the one place the name is a *value* rather than
@@ -60,10 +60,10 @@ function patchIdentity(file) {
     const p = path.join(MOD, file);
     let c = fs.readFileSync(p, 'utf8');
     const before = c;
-    c = c.replace("name: 'whatisthis',", "name: 'Bot-Joy',");
-    c = c.replace("kind: 'local assistant for this machine',", "kind: 'local assistant for this machine (Bot-Joy)',");
+    c = c.replace("name: 'whatisthis',", "name: 'Bot-Photal',");
+    c = c.replace("kind: 'local assistant for this machine',", "kind: 'local assistant for this machine (Bot-Photal)',");
     c = c.replace("superseded: { name: 'whoisthis', note: 'the previous assistant, still on disk, still indexed' }",
-        "superseded: { name: 'whoisthis', note: 'the assistant before Bot-Joy; still on disk, still indexed' }");
+        "superseded: { name: 'whoisthis', note: 'the assistant before Bot-Photal; still on disk, still indexed' }");
     if (c === before) return { file, changed: false, hits: 0 };
     if (!DRY) fs.writeFileSync(p, c);
     return { file, changed: true, hits: 1 };
@@ -128,4 +128,4 @@ console.log('');
 console.log('  the launcher file is still called whatisthis-launcher.js and the page');
 console.log('  wt-assistant.html: the bot has a new name, its files keep theirs.');
 
-// time: real 2026-10-23T16:21:45.254Z  |  warped 2026-10-23T16:21:46.150Z (+00:00:00.700)  |  5.0x  |  saved 0.700s  |  real 00:00:00.351  |  modelled 00:00:01.051  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.756Z  |  warped 2026-11-05T02:42:43.821Z (+00:00:00.849)  |  5.0x  |  saved 0.849s  |  real 00:00:00.424  |  modelled 00:00:01.273  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

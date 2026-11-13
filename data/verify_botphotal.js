@@ -18,17 +18,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const MARK = 'BJ_PONG_' + Date.now().toString(36).toUpperCase();
 
 (async () => {
-  let r = await req('GET', '/api/botjoy/health');
+  let r = await req('GET', '/api/botphotal/health');
   let h = j(r);
   add(r.status === 200 && h && h.ok === true, 'B1 gateway health', 'v=' + (h && h.version));
 
-  r = await req('GET', '/api/botjoy/context');
+  r = await req('GET', '/api/botphotal/context');
   add(r.status === 200 && j(r) && j(r).live, 'B2 live context', JSON.stringify((j(r) || {}).live));
 
-  r = await req('POST', '/api/botjoy/chat', { message: '', page: '/x' });
+  r = await req('POST', '/api/botphotal/chat', { message: '', page: '/x' });
   add(r.status === 400, 'B3 empty message rejected', 'status=' + r.status);
 
-  r = await req('POST', '/api/botjoy/chat', { message: 'Reply with exactly: ' + MARK, page: '/airflow-board' });
+  r = await req('POST', '/api/botphotal/chat', { message: 'Reply with exactly: ' + MARK, page: '/airflow-board' });
   const c = j(r);
   /* Two valid shapes: the fast path answers inline (no session id), the agent path
      returns a session id to poll. Accept either, or the test fails the moment the
@@ -46,7 +46,7 @@ const MARK = 'BJ_PONG_' + Date.now().toString(36).toUpperCase();
   } else {
     for (let i = 0; i < 90; i++) {
       await sleep(1000); waited = i + 1;
-      const rr = await req('GET', '/api/botjoy/reply?id=' + encodeURIComponent(c.id));
+      const rr = await req('GET', '/api/botphotal/reply?id=' + encodeURIComponent(c.id));
       const p = j(rr);
       if (p && p.ok && p.done && p.text) { reply = p.text; break; }
     }
@@ -54,19 +54,19 @@ const MARK = 'BJ_PONG_' + Date.now().toString(36).toUpperCase();
   add(!!reply, 'B5 reply completed', waited + 's');
   add(!!reply && reply.indexOf(MARK) >= 0, 'B6 reply contains marker', String(reply).slice(0, 80));
 
-  r = await req('POST', '/api/botjoy/abort', {});
+  r = await req('POST', '/api/botphotal/abort', {});
   add(r.status === 200, 'B7 abort endpoint', 'status=' + r.status);
 
   r = await req('GET', '/airflow-ui/');
-  add(r.status === 200 && /botjoy\.js/.test(r.body), 'B8 /airflow-ui injects botjoy.js', 'status=' + r.status + ' len=' + r.body.length);
+  add(r.status === 200 && /botphotal\.js/.test(r.body), 'B8 /airflow-ui injects botphotal.js', 'status=' + r.status + ' len=' + r.body.length);
 
   r = await req('GET', '/airflow-board');
-  add(r.status === 200 && /botjoy\.js/.test(r.body), 'B9 portal injects botjoy.js', 'status=' + r.status);
+  add(r.status === 200 && /botphotal\.js/.test(r.body), 'B9 portal injects botphotal.js', 'status=' + r.status);
 
-  r = await req('GET', '/pages/botjoy.js');
-  /* The boot guard is `window.__botjoy` now; `botJoyBoot` was the name of
+  r = await req('GET', '/pages/botphotal.js');
+  /* The boot guard is `window.__botphotal` now; `botPhotalBoot` was the name of
      * the function that used to hold it, and the function is gone. */
-  add(r.status === 200 && /Bot-Joy/.test(r.body) && /__botjoy/.test(r.body), 'B10 botjoy.js served', 'len=' + r.body.length);
+  add(r.status === 200 && /Bot-Photal/.test(r.body) && /__botphotal/.test(r.body), 'B10 botphotal.js served', 'len=' + r.body.length);
 
   r = await req('GET', '/infinity.svg');
   add(r.status === 200, 'B11 infinity.svg 200', 'status=' + r.status);
@@ -75,7 +75,7 @@ const MARK = 'BJ_PONG_' + Date.now().toString(36).toUpperCase();
   const css = await req('GET', '/pages/airflow-ui-theme.css');
   add(css.status === 200 && /infinity\.svg/.test(css.body), 'B12 theme has infinity home', 'len=' + css.body.length);
 
-  const h2 = j(await req('GET', '/api/botjoy/health'));
+  const h2 = j(await req('GET', '/api/botphotal/health'));
   const backends = (h2 && h2.backends) || [];
   /* The direct backends (LM Studio, Ollama) were removed on request on
      * 2026-10-07: the gateway is the only backend, and the health says so in
@@ -90,4 +90,4 @@ const MARK = 'BJ_PONG_' + Date.now().toString(36).toUpperCase();
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-10-23T16:21:45.312Z  |  warped 2026-10-23T16:21:46.324Z (+00:00:00.817)  |  5.0x  |  saved 0.817s  |  real 00:00:00.409  |  modelled 00:00:01.226  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.814Z  |  warped 2026-11-05T02:42:43.996Z (+00:00:00.966)  |  5.0x  |  saved 0.966s  |  real 00:00:00.482  |  modelled 00:00:01.448  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

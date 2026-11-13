@@ -1,11 +1,11 @@
-/* joyfix: retry the turn the gateway will never answer */
+/* photalfix: retry the turn the gateway will never answer */
 (function () {
   'use strict';
   var MAX = 3;
   /* Shown in the tab title while a retry is in flight. See note() below. */
   var LABEL = 'retrying';
   var real = window.fetch;
-  if (!real || real.__joyfix) return;
+  if (!real || real.__photalfix) return;
 
   function deadShape(j) {
     /* No text, not the fast path, and a session id to abandon: the gateway
@@ -29,7 +29,7 @@
 
   window.fetch = function (input, init) {
     var url = (typeof input === 'string') ? input : (input && input.url) || '';
-    if (url.indexOf('/api/botjoy/chat') === -1) {
+    if (url.indexOf('/api/botphotal/chat') === -1) {
       return real.apply(window, arguments);
     }
     function attempt(n) {
@@ -37,7 +37,7 @@
         return res.clone().json().then(function (j) {
           if (!deadShape(j) || n >= MAX) return res;
           note(n + 1);
-          return real.call(window, '/api/botjoy/abort', {
+          return real.call(window, '/api/botphotal/abort', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: j.id }),
@@ -50,5 +50,5 @@
     }
     return attempt(1);
   };
-  window.fetch.__joyfix = true;
+  window.fetch.__photalfix = true;
 })();

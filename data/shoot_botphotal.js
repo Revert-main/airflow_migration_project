@@ -1,23 +1,23 @@
 'use strict';
 
-/* Visual + console check for the Joy panel.
+/* Visual + console check for the Photal panel.
    Captures browser console errors, because the previous build shipped a ReferenceError
    (a loadHistory() call with no definition) that no API test could ever see.
 
-   Ported 2026-10-08 from the old Bot-Joy panel script. The old build had an orb
+   Ported 2026-10-08 from the old Bot-Photal panel script. The old build had an orb
    (#bj-orb) and a run drawer with a method dropdown (#bj-file, #bj-method, #bj-go).
-   Neither shape exists now: the widget is a modal opened with ?joy=open, and the drawer
+   Neither shape exists now: the widget is a modal opened with ?photal=open, and the drawer
    became a terminal tab -- #bjTabTerm, #bjShell, #bjTermIn, #bjTermOut, #bjRun. The old
    section was carried over rather than dropped, retargeted at the element that does that
    job now, because losing the coverage would be losing the check, not fixing it.
 
    The chat turn is given a short budget on purpose: whether the model answers is
-   measured by data/verify_botjoy_ui.cjs, and this script's job is the panel's shape. */
+   measured by data/verify_botphotal_ui.cjs, and this script's job is the panel's shape. */
 
 const { chromium } = require('playwright');
 
 const BASE = process.env.BJ_BASE || 'http://127.0.0.1';
-const URL = BASE + '/?joy=open';
+const URL = BASE + '/?photal=open';
 const CHAT_WAIT = Number(process.env.BJ_CHATWAIT || 45000);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sizeOf = 'id => { const e = document.getElementById(id); if (!e) return "MISSING";' +
@@ -47,7 +47,7 @@ const sizeOf = 'id => { const e = document.getElementById(id); if (!e) return "M
         };
     }, sizeOf);
     console.log('modal    ' + JSON.stringify(modal));
-    await page.screenshot({ path: 'data/joy_shots/shot_joy_open.png' });
+    await page.screenshot({ path: 'data/photal_shots/shot_photal_open.png' });
 
     /* the tab that replaced the orb's job */
     const tab = await page.evaluate(() => {
@@ -64,7 +64,7 @@ const sizeOf = 'id => { const e = document.getElementById(id); if (!e) return "M
         return v ? getComputedStyle(v).display !== 'none' : false;
     });
     console.log('terminal visible=' + termVisible);
-    await page.screenshot({ path: 'data/joy_shots/shot_joy_term.png' });
+    await page.screenshot({ path: 'data/photal_shots/shot_photal_term.png' });
 
     if (termVisible) {
         const shell = await page.evaluate(() => (document.getElementById('bjShell') || {}).value);
@@ -91,7 +91,7 @@ const sizeOf = 'id => { const e = document.getElementById(id); if (!e) return "M
         console.log('terminal got_output=' + got + '  lines=' + out.lines);
         console.log('         ' + JSON.stringify(out.text.replace(/\s+/g, ' ').slice(0, 140)));
         console.log('         separate lines: ' + (out.lines >= 3));
-        await page.screenshot({ path: 'data/joy_shots/shot_joy_term_out.png' });
+        await page.screenshot({ path: 'data/photal_shots/shot_photal_term_out.png' });
     }
 
     /* back to chat and start a real turn, so the panel is captured mid-life */
@@ -107,7 +107,7 @@ const sizeOf = 'id => { const e = document.getElementById(id); if (!e) return "M
                  clock: w ? ((w.querySelector('.t') || {}).textContent || '') : '' };
     });
     console.log('thinking ' + JSON.stringify(waiting));
-    await page.screenshot({ path: 'data/joy_shots/shot_joy_thinking.png' });
+    await page.screenshot({ path: 'data/photal_shots/shot_photal_thinking.png' });
 
     /* the answer may or may not arrive tonight; the shape check does not depend on it */
     await sleep(Math.min(CHAT_WAIT, 20000));
@@ -118,7 +118,7 @@ const sizeOf = 'id => { const e = document.getElementById(id); if (!e) return "M
         status: (document.getElementById('bjStatus') || {}).textContent
     }));
     console.log('after    ' + JSON.stringify(after));
-    await page.screenshot({ path: 'data/joy_shots/shot_joy_chat.png' });
+    await page.screenshot({ path: 'data/photal_shots/shot_photal_chat.png' });
 
     /* narrow viewport: the panel must still fit */
     await page.setViewportSize({ width: 420, height: 780 });
@@ -128,7 +128,7 @@ const sizeOf = 'id => { const e = document.getElementById(id); if (!e) return "M
         return { w: Math.round(r.width), fits: r.left >= -1 && r.right <= window.innerWidth + 1 };
     });
     console.log('mobile   ' + JSON.stringify(mobile));
-    await page.screenshot({ path: 'data/joy_shots/shot_joy_mobile.png' });
+    await page.screenshot({ path: 'data/photal_shots/shot_photal_mobile.png' });
 
     await browser.close();
 
@@ -140,4 +140,4 @@ const sizeOf = 'id => { const e = document.getElementById(id); if (!e) return "M
     console.log('\nNO_BROWSER_ERRORS');
 })();
 
-// time: real 2026-10-23T16:21:45.271Z  |  warped 2026-10-23T16:21:46.202Z (+00:00:00.736)  |  5.0x  |  saved 0.736s  |  real 00:00:00.368  |  modelled 00:00:01.104  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.773Z  |  warped 2026-11-05T02:42:43.872Z (+00:00:00.883)  |  5.0x  |  saved 0.883s  |  real 00:00:00.441  |  modelled 00:00:01.324  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

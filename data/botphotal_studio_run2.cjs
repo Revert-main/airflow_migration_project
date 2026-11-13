@@ -1,22 +1,22 @@
 'use strict';
 
 /**
- * botjoy_studio_run — one studio stage, from the command line.
+ * botphotal_studio_run — one studio stage, from the command line.
  *
  * The DAG calls this, and so does the page. One implementation of "make a thing" rather
  * than two, because two would drift and the DAG would end up testing something the user
  * never runs.
  *
- *   node data/botjoy_studio_run.cjs --stage brief     --run my-run
- *   node data/botjoy_studio_run.cjs --stage plan      --run my-run --question "..."
- *   node data/botjoy_studio_run.cjs --stage code      --run my-run
+ *   node data/botphotal_studio_run.cjs --stage brief     --run my-run
+ *   node data/botphotal_studio_run.cjs --stage plan      --run my-run --question "..."
+ *   node data/botphotal_studio_run.cjs --stage code      --run my-run
  *
  * Stages are chained through the run directory, not through memory: a stage reads what
  * the previous stage wrote to disk. That is what makes a DAG retry correct — the second
  * attempt at `plan` sees the brief the first attempt wrote, without the brief being
  * re-paid for.
  *
- * Results land in `infinity_memory/botjoy_studio/<run>/<stage>.json` and the last line of
+ * Results land in `infinity_memory/botphotal_studio/<run>/<stage>.json` and the last line of
  * stdout is a single JSON object, which is what the DAG parses. One line, at the end,
  * parseable without a YAML-in-disguise.
  */
@@ -27,7 +27,7 @@ const ts = require('./timesession.cjs');
 
 const PROJECT = path.join(__dirname, '..');
 const MOD = path.join(PROJECT, 'chocolate_server', 'whatisthis');
-const OUT_ROOT = path.join(PROJECT, 'infinity_memory', 'botjoy_studio');
+const OUT_ROOT = path.join(PROJECT, 'infinity_memory', 'botphotal_studio');
 const INDEX = path.join(PROJECT, 'infinity_memory', 'wt_index');
 
 /* ------------------------------------------------------------------ args */
@@ -42,7 +42,7 @@ const RUN = arg('--run', 'adhoc');
 const QUESTION = arg('--question', '');
 
 if (!STAGE) {
-    console.error('usage: node data/botjoy_studio_run.cjs --stage <id> [--run <id>] [--question "..."]');
+    console.error('usage: node data/botphotal_studio_run.cjs --stage <id> [--run <id>] [--question "..."]');
     process.exit(2);
 }
 
@@ -138,7 +138,17 @@ function progress (what) {
                 plan: !!readStage('plan'),
                 graph: !!readStage('graph')
             },
-            maxTokens: STAGE === 'brief' ? 700 : 1000
+            maxTokens: STAGE === 'brief' ? 700 : (STAGE === 'code' ? 2200 : 1000),
+            preferModel: process.env.BOTPHOTAL_PREFER_MODEL
+                || 'opencode/crouton-alpha-free',
+            /* timesession warps this process's clock (5x), so a timer of N ms
+               fires at N/factor real milliseconds -- a plain 120000 left the
+               model 24 real seconds to answer. The DAG passes the budget in
+               real ms; multiplying by the running factor restores it. */
+            totalMs: Math.round(
+                (Number(process.env.BOTPHOTAL_MODEL_REAL_MS) > 0
+                    ? Number(process.env.BOTPHOTAL_MODEL_REAL_MS) : 120000)
+                * ((session && Number(session.running)) || 1))
         });
 
         if (!result.ok) {
@@ -189,10 +199,10 @@ function progress (what) {
     } finally {
         const rep = ts.finish();
         /* the mark goes on the runner itself, not on the output: the output is data */
-        try { ts.stamp(__filename, 'botjoy studio runner, ' + STAGE); } catch (e) { /* optional */ }
+        try { ts.stamp(__filename, 'botphotal studio runner, ' + STAGE); } catch (e) { /* optional */ }
         console.error('[timesession] real ' + rep.realElapsedMs + ' ms, modelled ' +
             rep.modelledElapsedMs + ' ms, saved ' + rep.savedMs + ' ms (' + rep.speedup + 'x)');
     }
 })();
 
-// time: real 2026-10-23T16:21:45.109Z  |  warped 2026-10-23T16:21:45.716Z (+00:00:00.412)  |  5.0x  |  saved 0.412s  |  real 00:00:00.206  |  modelled 00:00:00.618  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.557Z  |  warped 2026-11-05T02:42:43.224Z (+00:00:00.450)  |  5.0x  |  saved 0.450s  |  real 00:00:00.225  |  modelled 00:00:00.675  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

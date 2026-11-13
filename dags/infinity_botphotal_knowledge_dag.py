@@ -1,5 +1,5 @@
 """
-infinity_botjoy_knowledge — keeps the assistant's knowledge honest on a schedule.
+infinity_botphotal_knowledge — keeps the assistant's knowledge honest on a schedule.
 
 The index is a rebuildable cache of files on disk, so the thing that can go quietly wrong
 is not the index but the *sources*: a folder that was renamed, a project that moved, a
@@ -17,7 +17,9 @@ is not here on purpose: this DAG changes what the assistant *knows*, and anythin
 spends model time belongs behind a manual trigger, where a person is watching.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import json
 import os
@@ -28,7 +30,7 @@ from airflow.sdk import dag, task
 
 PROJECT = "/mnt/c/Users/User/airflow_migration_project"
 PORTAL = "http://localhost:80"
-OUT = os.path.join(PROJECT, "infinity_memory", "botjoy_knowledge")
+OUT = os.path.join(PROJECT, "infinity_memory", "botphotal_knowledge")
 
 
 def _get(path: str, timeout: int = 30) -> dict:
@@ -39,7 +41,7 @@ def _get(path: str, timeout: int = 30) -> dict:
 
 
 DEFAULT_ARGS = {
-    "owner": "botjoy",
+    "owner": "botphotal",
     "retries": 2,
     "retry_delay": timedelta(seconds=30),
     "execution_timeout": timedelta(minutes=10),
@@ -47,16 +49,16 @@ DEFAULT_ARGS = {
 
 
 @dag(
-    dag_id="infinity_botjoy_knowledge",
+    dag_id="infinity_botphotal_knowledge",
     schedule="@daily",
     catchup=False,
     start_date=datetime(2026, 9, 1),
     max_active_runs=1,
     default_args=DEFAULT_ARGS,
-    tags=["botjoy", "knowledge", "health"],
+    tags=["botphotal", "knowledge", "health"],
     doc_md=__doc__,
 )
-def infinity_botjoy_knowledge():
+def infinity_botphotal_knowledge():
     @task
     def check_portal() -> str:
         """Fails loudly if the assistant is not answering.
@@ -69,15 +71,15 @@ def infinity_botjoy_knowledge():
             h = _get("/api/wt/health")
         except Exception as exc:  # noqa: BLE001 — the message is the point
             raise RuntimeError(
-                f"Bot-Joy is not answering on {PORTAL} ({exc}). "
+                f"Bot-Photal is not answering on {PORTAL} ({exc}). "
                 f"Start it before running this DAG, or the knowledge check has nothing to check."
             ) from exc
         if not h.get("ok"):
-            raise RuntimeError(f"Bot-Joy answered but not ok: {h}")
+            raise RuntimeError(f"Bot-Photal answered but not ok: {h}")
         idx = h.get("index")
         if not isinstance(idx, dict):
             raise RuntimeError(
-                f"Bot-Joy answered but has no index yet ({h}). "
+                f"Bot-Photal answered but has no index yet ({h}). "
                 f"reindex builds it; this check runs after reindex for that reason."
             )
         print(
@@ -184,6 +186,6 @@ def infinity_botjoy_knowledge():
     check_memory(missing, changed).set_upstream(portal)
 
 
-infinity_botjoy_knowledge()
+infinity_botphotal_knowledge()
 
-# time: real 2026-10-23T16:21:45.407Z  |  warped 2026-10-23T16:21:46.610Z (+00:00:01.008)  |  5.0x  |  saved 1.008s  |  real 00:00:00.504  |  modelled 00:00:01.512  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-05T02:42:42.917Z  |  warped 2026-11-05T02:42:44.303Z (+00:00:01.170)  |  5.0x  |  saved 1.170s  |  real 00:00:00.585  |  modelled 00:00:01.755  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -18,14 +18,14 @@ const terminal = require('../whatisthis/terminal.cjs');
  * passes it; otherwise this is the same constant brain.ask applies. */
 const brain = require('../whatisthis/brain.cjs');
 
-const PREFIX = '/api/botjoy';
+const PREFIX = '/api/botphotal';
 
 /* A memory ceiling for this process's session map, not a limit on what the user may keep.
    Sessions above it are dropped from the map (so they get re-created if revisited) but are
    never deleted. */
 const MAX_SESSIONS = 64;
 
-/* Joy hands every new visitor a fresh gateway session, which is what keeps unrelated
+/* Photal hands every new visitor a fresh gateway session, which is what keeps unrelated
    conversations apart. The cost is that the 6.4KB personality prompt is re-sent at the
    start of each one, and an abandoned session is never revisited — so a page opened and
    closed all afternoon leaves a long tail of one-turn sessions, each holding its context in
@@ -33,7 +33,7 @@ const MAX_SESSIONS = 64;
    one is waiting for, which shows up as every chat feeling slow.
 
    Only sessions that are *finished* and that this route created are dropped: still-pinned
-   ones are kept, anything not titled Bot-Joy is left alone, and the map entry is removed
+   ones are kept, anything not titled Bot-Photal is left alone, and the map entry is removed
    so the next message simply opens a new conversation. */
 const IDLE_SESSION_CAP = 40;
 const IDLE_SESSION_MS = 30 * 60 * 1000;
@@ -59,7 +59,7 @@ async function pruneIdleSessions() {
         }
         n++;
     }
-    if (n) ledger('BOTJOY', 'PRUNE_IDLE', n + ' session(s)');
+    if (n) ledger('BOTPHOTAL', 'PRUNE_IDLE', n + ' session(s)');
     return n;
 }
 const SNAPSHOT_TTL_MS = 45000;
@@ -67,9 +67,9 @@ const AIRFLOW_BASE = { host: '127.0.0.1', port: 8091 };
 const READABLE_EXT = ['.txt', '.js', '.html', '.css', '.json', '.py', '.md', '.csv', '.xml', '.yml', '.yaml'];
 
 /**
- * Register every /api/botjoy route.
+ * Register every /api/botphotal route.
  * Everything the module needs from the host server is injected, so this file owns
- * Bot-Joy end to end and server.cjs only has to hand over the wiring.
+ * Bot-Photal end to end and server.cjs only has to hand over the wiring.
  *
  * @param {object} o
  * @param {object} o.app          express app
@@ -83,7 +83,7 @@ const READABLE_EXT = ['.txt', '.js', '.html', '.css', '.json', '.py', '.md', '.c
  * @param {string} o.historyDir
  * @param {string} o.uploadsDir
  */
-function registerBotJoy(o) {
+function registerBotPhotal(o) {
     const app = o.app;
     const fileAuth = o.fileAuth;
     const ledger = o.ledger || function () {};
@@ -94,11 +94,11 @@ function registerBotJoy(o) {
     const curUid = o.curUid || (() => 'anon');
     const historyDir = o.historyDir;
     const uploadsDir = o.uploadsDir;
-    /* Joy's internet access.
+    /* Photal's internet access.
      *
      * Passed in rather than reimplemented here: server.cjs already owns a working web
      * search that deals with the fact that one engine now serves a bot challenge, and a
-     * second copy of it would be a second thing to keep working. Sharing it means Joy's
+     * second copy of it would be a second thing to keep working. Sharing it means Photal's
      * results come from the same code path whoisthis already uses successfully.
      *
      * It is deliberately *not* one of the gateway agent's tools. A tool call on this
@@ -164,17 +164,17 @@ function registerBotJoy(o) {
 
     /* ---------- opencode agent sessions (the slow path, still used for file tools) ---------- */
 
-    /* Joy runs on the gateway's default agent.
+    /* Photal runs on the gateway's default agent.
 
-     * An `agent: 'joy'` session would be the stronger fix — a tool-less agent cannot stall
+     * An `agent: 'photal'` session would be the stronger fix — a tool-less agent cannot stall
      * on a tool that never returns. It is deliberately not set. The gateway accepted the
-     * field and reported `agent: joy`, but that agent never produced a single message part
-     * in testing, while the default agent answered every time. Switching Joy onto it would
+     * field and reported `agent: photal`, but that agent never produced a single message part
+     * in testing, while the default agent answered every time. Switching Photal onto it would
      * trade a slow answer for no answer at all.
 
      * It cannot be validated safely, either: a second gateway instance on this machine
      * cannot run the model at all — the default agent fails there too — so the only way to
-     * prove the `joy` agent works is to restart the one gateway Joy depends on, with no
+     * prove the `photal` agent works is to restart the one gateway Photal depends on, with no
      * service or scheduled task to bring it back if it fails. The prompt instruction plus
      * guardToolRun below remain the mitigation, and both are known to work. */
 
@@ -186,7 +186,7 @@ function registerBotJoy(o) {
         const cached = sessions.get(key);
         if (cached) {
             /* The probe exists to notice a session the gateway has since dropped. Doing it
-               on every message meant a round trip to the gateway before Joy could even
+               on every message meant a round trip to the gateway before Photal could even
              * start thinking. A session we used in the last minute has not vanished. */
             if (Date.now() - cached.at < 60000) { sessions.delete(key); sessions.set(key, cached); return cached; }
             const probe = await ocFetch('GET', '/session/' + cached.id);
@@ -204,7 +204,7 @@ function registerBotJoy(o) {
             want = { id: pick, providerID: bits[0], modelID: bits.slice(1).join('/') };
         }
         const mid = String(want.modelID || want.id || '').split('/').pop();
-        const body = { title: 'Bot-Joy ' + new Date().toISOString().slice(0, 16).replace('T', ' ') };
+        const body = { title: 'What · ' + new Date().toISOString().slice(0, 16).replace('T', ' ') };
         if (mid && want.providerID) body.model = { id: mid, providerID: want.providerID };
         let created = await ocFetch('POST', '/session', body);
         if (created.status !== 200 && body.model) {
@@ -305,8 +305,12 @@ function registerBotJoy(o) {
             /* v1 /global/health answered {healthy:true}; the v1->v2 path map sends
                this probe to /api/info, which answers {version,pid,urls,...} with no
                healthy field (measured 2026-10-15). A 200 carrying a version IS the
-               healthy answer now - keep reading the v1 field for a v1 gateway. */
+               healthy answer now - keep reading the v1 field for a v1 gateway.
+               2026-11-03: the unified gateway answers /global/health with
+               {ok:true,gateway,port,mode,...} - no healthy, no version - so a
+               version-only test reports ok:false against a healthy backend. */
             const ok = !!(gw.json && (gw.json.healthy === true ||
+                gw.json.ok === true ||
                 (gw.status === 200 && gw.json.version)));
             const model = await resolveModel();
             res.json({
@@ -328,7 +332,7 @@ function registerBotJoy(o) {
         catch (e) { res.json({ ok: false, error: e.message }); }
     });
 
-    /* Joy's web access. Returns a small, prompt-shaped result set rather than a raw engine
+    /* Photal's web access. Returns a small, prompt-shaped result set rather than a raw engine
    dump: the model only needs titles and snippets, and a page of raw HTML results would
    cost more tokens than the answer is worth. */
 app.get(PREFIX + '/web', fileAuth, async (req, res) => {
@@ -345,7 +349,7 @@ app.get(PREFIX + '/web', fileAuth, async (req, res) => {
             snippet: String(it.snippet || '').replace(/\s+/g, ' ').trim().slice(0, 320)
         })).filter(it => it.title || it.snippet);
         /* A block that goes straight into the prompt. Numbered so the model can refer to
-           a source, and it says where the facts came from — Joy should be able to say
+           a source, and it says where the facts came from — Photal should be able to say
            where she knows something from rather than presenting it as memory. */
         const context = items.length
             ? '[ค้นเว็บแล้ว — ใช้ข้อมูลนี้ตอบ ถ้าข้อมูลไม่พอก็บอกว่าไม่รู้อย่าเดา]\n' +
@@ -368,7 +372,7 @@ app.get(PREFIX + '/web', fileAuth, async (req, res) => {
      * answers in 8-12s five times out of five, while the gateway's prompt_async turns
      * never produce a single token on any model (space-bunny, nemotron, big-pickle,
      * anthropic, google). Network, auth and quota are therefore fine — the serve path
-     * itself is what stalls. So Joy asks here first, as a subprocess, and the gateway
+     * itself is what stalls. So Photal asks here first, as a subprocess, and the gateway
      * stays only as the fallback for the day it serves again.
      *
      * One at a time: a fresh process per turn cannot share the gateway's single
@@ -384,9 +388,9 @@ app.get(PREFIX + '/web', fileAuth, async (req, res) => {
  * 2026-10-21: mimo is out of free quota -- it is still in the catalogue, but every
  * call answers "Free usage limit reached", which is the same failure as a model
  * that is not there. minimax-m3.1-flash-free answers and costs nothing. */
-const RUN_MODEL = process.env.BOTJOY_RUN_MODEL || 'e2e/e2e-merged';
-const E2E_GATEWAY_URL = process.env.BOTJOY_E2E_URL || 'http://127.0.0.1:4098/v1/chat/completions';
-const E2E_TIMEOUT_MS = parseInt(process.env.BOTJOY_E2E_TIMEOUT_MS || '35000', 10);
+const RUN_MODEL = process.env.BOTPHOTAL_RUN_MODEL || 'e2e/e2e-merged';
+const E2E_GATEWAY_URL = process.env.BOTPHOTAL_E2E_URL || 'http://127.0.0.1:4098/v1/chat/completions';
+const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000', 10);
     const runBudgetMs = () => {
         const fromHost = Number(o.askTimeoutSec && o.askTimeoutSec());
         const sec = Number.isFinite(fromHost) && fromHost > 0 ? fromHost
@@ -409,13 +413,13 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTJOY_E2E_TIMEOUT_MS || '35000', 10
         try {
             const safe = String(hsid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
             if (!safe) return '';
-            const file = path.join(historyDir, 'botjoy_' + safe + '.jsonl');
+            const file = path.join(historyDir, 'botphotal_' + safe + '.jsonl');
             if (!fs.existsSync(file)) return '';
             const lines = fs.readFileSync(file, 'utf8').split('\n').filter(l => l.trim());
             const tail = lines.slice(-8).map(l => { try { return JSON.parse(l); } catch (e) { return null; } })
                 .filter(e => e && (e.role === 'user' || e.role === 'assistant') && e.text);
             if (!tail.length) return '';
-            let ctx = tail.map(e => (e.role === 'user' ? 'User: ' : 'Joy: ') +
+            let ctx = tail.map(e => (e.role === 'user' ? 'User: ' : 'Photal: ') +
                 String(e.text).replace(/\s+/g, ' ').trim().slice(0, 500)).join('\n');
             if (ctx.length > RUN_HISTORY_CHARS) ctx = ctx.slice(-RUN_HISTORY_CHARS);
             return '[earlier in this conversation]\n' + ctx;
@@ -453,7 +457,7 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTJOY_E2E_TIMEOUT_MS || '35000', 10
                e2e/ollama models, but the merge gateway answers on loopback with no
                quota. Tried before the CLI because it is the same model, faster, and
                does not spend free-tier. On any failure, fall through to opencode run. */
-            if (!process.env.BOTJOY_SKIP_E2E) {
+            if (!process.env.BOTPHOTAL_SKIP_E2E) {
               try {
                 const eres = await fetch(E2E_GATEWAY_URL, {
                   method: 'POST',
@@ -477,7 +481,7 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTJOY_E2E_TIMEOUT_MS || '35000', 10
                     /* -m is passed, because RUN_MODEL used to be declared and never used:
                        the answer came from whatever the opencode config happened to name
                        while the API told the page "opencode/space-bunny-free". When that
-                       config pointed at a CPU-only model, Joy timed out on a turn it had
+                       config pointed at a CPU-only model, Photal timed out on a turn it had
                        already decided was a 7-second one — and reported a model it had not
                        asked. The declared model is now the model that runs. */
                     ['run', promptText, '-m', RUN_MODEL],
@@ -559,13 +563,13 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTJOY_E2E_TIMEOUT_MS || '35000', 10
                 'User: ' + text;
             const direct = await runDirect(runPrompt);
             if (direct.ok) {
-                ledger('BOTJOY', 'RUN_DIRECT', RUN_MODEL + ' ' + direct.ms + 'ms');
+                ledger('BOTPHOTAL', 'RUN_DIRECT', RUN_MODEL + ' ' + direct.ms + 'ms');
                 return res.json({
                     ok: true, fast: true, text: direct.text,
                     model: RUN_MODEL, mode: 'run', ms: Date.now() - t0
                 });
             }
-            ledger('BOTJOY', 'RUN_DIRECT_FAIL', direct.error || 'unknown');
+            ledger('BOTPHOTAL', 'RUN_DIRECT_FAIL', direct.error || 'unknown');
             /* A SECOND DIRECT ATTEMPT BEFORE THE GATEWAY (patched 2026-10-04).
                The gateway fallback below has never produced a token on any model
                -- the file's own comment above says so -- so falling into it turns a
@@ -575,24 +579,24 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTJOY_E2E_TIMEOUT_MS || '35000', 10
                occasionally too slow for its own deadline, and a fresh process gets
                a fresh draw: the same question answered 5 times out of 6 on the
                first attempt.
-               Set BOTJOY_USE_GATEWAY=1 to restore the old behaviour on the day the
+               Set BOTPHOTAL_USE_GATEWAY=1 to restore the old behaviour on the day the
                gateway serves again. Until then the failure is reported instead of
                hidden, which is the whole point: a 503 with a reason can be acted on,
                and a spinner that never resolves cannot. */
-            if (process.env.BOTJOY_USE_GATEWAY !== '1') {
+            if (process.env.BOTPHOTAL_USE_GATEWAY !== '1') {
                 /* One more attempt, but only when the first failed FAST. A timeout
                    means the model is slow and working, and sending the same long
                    question again just doubles the wait for the same answer. */
                 const retry = direct.ms < 20000 ? await runDirect(runPrompt) : null;
                 const final = retry || direct;
                 if (final.ok) {
-                    ledger('BOTJOY', 'RUN_DIRECT_RETRY', RUN_MODEL + ' ' + final.ms + 'ms');
+                    ledger('BOTPHOTAL', 'RUN_DIRECT_RETRY', RUN_MODEL + ' ' + final.ms + 'ms');
                     return res.json({
                         ok: true, fast: true, text: final.text, model: RUN_MODEL,
                         mode: 'run', retried: !!retry, ms: Date.now() - t0
                     });
                 }
-                ledger('BOTJOY', 'RUN_DIRECT_FAIL2', final.error || 'unknown');
+                ledger('BOTPHOTAL', 'RUN_DIRECT_FAIL2', final.error || 'unknown');
                 return res.status(503).json({
                     ok: false, fast: false, mode: 'run', retried: !!retry,
                     error: 'the model did not answer: ' + (final.error || 'unknown'),
@@ -617,7 +621,7 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTJOY_E2E_TIMEOUT_MS || '35000', 10
             if (sent.status !== 200 && sent.status !== 204) {
                 return res.status(502).json({ ok: false, error: 'prompt rejected (HTTP ' + sent.status + ')' });
             }
-            /* Joy is a companion, but she answers through a coding agent, and the agent
+            /* Photal is a companion, but she answers through a coding agent, and the agent
                sometimes decides a friendly message is a job to do. It then calls a tool,
                and this gateway's tools do not return — so the turn sits pending for the
                full client timeout with no words at all, and the run emits patch parts at
@@ -651,7 +655,7 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTJOY_E2E_TIMEOUT_MS || '35000', 10
             const toolRisk = engTurn || /\[ไฟล์ที่แนบ|\[แนบไฟล์\]|\bread\b|\bwrite\b|\bedit\b|\bdelete\b|\brun\b|\bexecute\b|\binstall\b|\bfix\b|\bcode\b|\bscript\b|\bfile\b|ไฟล์|โฟลเดอร์|โค้ด|สคริปต์|รัน|ลบ|แก้ไข|ติดตั้ง/i.test(text);
             if (toolRisk) {
                 guardToolRun(rec.id, payload).then(function (outcome) {
-                    if (outcome === 'aborted') ledger('BOTJOY', 'TOOL_RUN_ABORTED', rec.id);
+                    if (outcome === 'aborted') ledger('BOTPHOTAL', 'TOOL_RUN_ABORTED', rec.id);
                 }).catch(function () {});
             }
             res.json({
@@ -718,16 +722,18 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTJOY_E2E_TIMEOUT_MS || '35000', 10
     /* Set the very first message's title from what the person actually said, so the session
  * list is readable later. Capped and stripped of newlines — a title is one line, and a
  * pasted paragraph as a title is worse than a truncated one. */
-const OUR_TITLE_PREFIX = 'Bot-Joy ';
+const OUR_TITLE_PREFIX = 'What · ';
 
-/* Matches the current prefix and the older lowercase one the first version of the modal
-   wrote. Those sessions are real conversations the person may still want, so leaving them
-   out of the list would hide work they had done — and would make them undeletable through
-   the only tool offered. Anything without either prefix is somebody else's and is not
-   ours to touch. */
+/* A session is ours if its title carries the current prefix or either legacy one
+   ('Bot-Photal ' from the original modal, and the lowercase 'bot-photal ' the first
+   version wrote). Those older sessions are real conversations the person may still want,
+   so leaving them out of the list would hide work they had done — and would make them
+   undeletable through the only tool offered. Anything without any of these prefixes is
+   somebody else's and is not ours to touch. */
 function isOurs(title) {
     const t = String(title || '').trim().toLowerCase();
-    return t.indexOf('bot-joy ') === 0;
+    return t.indexOf('what · ') === 0 ||
+           t.indexOf('bot-photal ') === 0;
 }
 
 function titleFrom(text, page) {
@@ -745,7 +751,7 @@ app.post(PREFIX + '/sessions/title', fileAuth, async (req, res) => {
         if (!id) return res.json({ ok: false, error: 'no session' });
         const title = titleFrom(req.body && req.body.text, req.body && req.body.page);
         const probe = await ocFetch('GET', '/session/' + id);
-        if (!isOurs((probe.json || {}).title)) return res.json({ ok: false, error: 'not a Bot-Joy session' });
+        if (!isOurs((probe.json || {}).title)) return res.json({ ok: false, error: 'not a What session' });
         const r = await ocFetch('PATCH', '/session/' + id, { title: title });
         const okNow = r.status === 200 || r.status === 204;
         if (okNow) for (const x of sessions.values()) if (x.id === id) x.title = title;
@@ -764,7 +770,7 @@ app.post(PREFIX + '/sessions/title', fileAuth, async (req, res) => {
  *
  * Only sessions this route created are ever touched: the gateway's own sessions (the ones
  * that belong to opencode itself) are filtered out of the list, so a delete cannot reach
- * outside Joy. */
+ * outside Photal. */
 app.get(PREFIX + '/sessions', fileAuth, async (req, res) => {
         res.set('Cache-Control', 'no-store');
         ensureGuestId(req, res);
@@ -788,7 +794,7 @@ app.post(PREFIX + '/sessions/rename', fileAuth, async (req, res) => {
         if (!id || !wanted) return res.json({ ok: false, error: 'id and title required' });
         const probe = await ocFetch('GET', '/session/' + id);
         const cur = probe.json || {};
-        if (!isOurs(cur.title)) return res.status(403).json({ ok: false, error: 'not a Bot-Joy session' });
+        if (!isOurs(cur.title)) return res.status(403).json({ ok: false, error: 'not a What session' });
         /* The prefix is what marks a session as ours, so it is re-applied rather than
            trusted from the caller. Writing the bare name made the session fail its own
            isOurs() check a moment later: it dropped out of the list and could then
@@ -817,8 +823,8 @@ app.post(PREFIX + '/sessions/delete', fileAuth, async (req, res) => {
         const probe = await ocFetch('GET', '/session/' + id);
         const cur = probe.json || {};
         /* Refusing anything not ours is the point of this check: without it a crafted id
-           would delete an opencode session that has nothing to do with Joy. */
-        if (!isOurs(cur.title)) return res.status(403).json({ ok: false, error: 'not a Bot-Joy session' });
+           would delete an opencode session that has nothing to do with Photal. */
+        if (!isOurs(cur.title)) return res.status(403).json({ ok: false, error: 'not a What session' });
         const r = await ocFetch('DELETE', '/session/' + id);
         const okNow = r.status === 200 || r.status === 204 || r.status === 404;
         for (const [k, rec] of sessions) if (rec.id === id) sessions.delete(k);
@@ -964,7 +970,7 @@ app.post(PREFIX + '/reset', fileAuth, async (req, res) => {
         const rec = sessions.get(key);
         sessions.delete(key);
         if (rec && rec.id === liveId) liveId = null;
-        /* Only Joy's own session is removed, and only when it still exists. Anything else
+        /* Only Photal's own session is removed, and only when it still exists. Anything else
            on the gateway is not ours to delete. */
         if (rec) {
             const probe = await ocFetch('GET', '/session/' + rec.id);
@@ -1063,6 +1069,6 @@ app.post(PREFIX + '/reset', fileAuth, async (req, res) => {
     return { sessions: sessions, snapshotNow: snapshotNow };
 }
 
-module.exports = { registerBotJoy, PREFIX };
+module.exports = { registerBotPhotal, PREFIX };
 
 // time: real 2026-10-04T15:21:52.119Z  |  warped 2026-10-04T15:21:52.411Z (+00:00:00.292)  |  5.0x  |  saved 0.292s  |  real 00:00:00.073  |  modelled 00:00:00.365  |  timesession: saved by the session that wrote it

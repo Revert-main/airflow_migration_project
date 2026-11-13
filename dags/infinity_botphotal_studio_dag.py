@@ -1,5 +1,5 @@
 """
-infinity_botjoy_studio — the assistant's making-things pipeline, as a DAG.
+infinity_botphotal_studio — the assistant's making-things pipeline, as a DAG.
 
 The assistant can write code, draw a program graph, lay out a storyboard and plan the
 work before producing anything real. Those steps are ordered, and the order is the whole
@@ -8,7 +8,7 @@ the plan exists. Running that as a DAG rather than as five separate calls buys t
 things that a chat interface cannot give.
 
   1. **A record.** Every run leaves the brief, the plan, the storyboard, the graph and
-     the proposed code in `infinity_memory/botjoy_studio/<run>/`. A proposal that
+     the proposed code in `infinity_memory/botphotal_studio/<run>/`. A proposal that
      nobody looked at is invisible; a proposal that was written down can be compared
      against the next one.
   2. **Retries that mean something.** A model call that times out is retried with a
@@ -21,7 +21,7 @@ things that a chat interface cannot give.
 
 Everything runs on `node`, because the studio is a Node module and the box has no Python
 equivalent of it. The DAG is the orchestration, not the logic: the work is done by
-`data/botjoy_studio_run.cjs`, which is the same file the page calls, so there is one
+`data/botphotal_studio_run.cjs`, which is the same file the page calls, so there is one
 implementation of "make a thing" rather than two.
 
 The model on this machine decodes at about 3 tokens per second, so a full run is minutes,
@@ -29,7 +29,9 @@ not seconds. `retries=1` with a generous `timeout` is the honest configuration; 
 3.4 token/s model three times produces three slow failures.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import json
 import os
@@ -43,14 +45,14 @@ from airflow.sdk import dag, task
 
 PROJECT = "/mnt/c/Users/User/airflow_migration_project"
 NODE = "node"
-RUNNER = os.path.join(PROJECT, "data", "botjoy_studio_run.cjs")
+RUNNER = os.path.join(PROJECT, "data", "botphotal_studio_run.cjs")
 # brain.ask() with no preference asks served[0], and on this gateway that is
 # anthropic/claude-haiku-4-5, which answers 200 with an empty message -- every
 # stage then failed with "the model did not answer". The pinned copy below
 # passes preferModel so the stages ask for the model that does answer. The
 # original stays untouched: it is the file the portal page calls too.
-RUNNER_PINNED = os.path.join(PROJECT, "data", "botjoy_studio_run2.cjs")
-OUT_ROOT = os.path.join(PROJECT, "infinity_memory", "botjoy_studio")
+RUNNER_PINNED = os.path.join(PROJECT, "data", "botphotal_studio_run2.cjs")
+OUT_ROOT = os.path.join(PROJECT, "infinity_memory", "botphotal_studio")
 
 # The stages, in the order studio.cjs enforces. A DAG task per stage, so the dependency
 # edges below are the real ordering and not a comment about one.
@@ -70,7 +72,7 @@ STAGES = ["brief", "storyboard", "plan", "graph", "code"]
 #
 # brief carries the same headroom as the rest: 700 tokens at a few tokens per second is
 # minutes, and the 300 it had was measured wrong twice over -- once against a local model
-# that no longer answers, and once against a warped clock (see _run: BOTJOY_MODEL_REAL_MS).
+# that no longer answers, and once against a warped clock (see _run: BOTPHOTAL_MODEL_REAL_MS).
 STAGE_TIMEOUT = {
     "brief": 420,
     "storyboard": 600,
@@ -80,7 +82,7 @@ STAGE_TIMEOUT = {
 }
 
 DEFAULT_ARGS = {
-    "owner": "botjoy",
+    "owner": "botphotal",
     "retries": 1,
     "retry_delay": timedelta(seconds=20),
     # The ceiling across all five stages plus retrieval, with headroom. Each task carries
@@ -350,7 +352,7 @@ def _probe_flow() -> None:
         print("[flow] no session id -- brain stops here", flush=True)
         return
 
-    model = "opencode/space-bunny-free"
+    model = "opencode/crouton-alpha-free"
     dirm = "directory=%2Fmnt%2Fc%2FUsers%2FUser%2Fairflow_migration_project"
     # brain.cjs sends model as {providerID, modelID} (gwModel), never a bare
     # string -- a string is rejected with 400 "Expected object". The id comes
@@ -400,7 +402,7 @@ def _ensure_gw_relay() -> None:
 
     # Both diagnostic probes answer "which model, whose gateway", and they are answered:
     # the foreign gateway is the Windows opencode on 4096, and the budget was being eaten
-    # by a warped clock (see BOTJOY_MODEL_REAL_MS in _run). They cost real seconds and
+    # by a warped clock (see BOTPHOTAL_MODEL_REAL_MS in _run). They cost real seconds and
     # _probe_flow costs three model calls per attempt, so they now run only when asked.
     if os.environ.get("WT_STUDIO_PROBE"):
         _who_listens_4096()
@@ -501,8 +503,8 @@ def _this_run_id() -> str:
 def _pinned_runner() -> str:
     """Path to a runner copy that pins the model, creating it if needed.
 
-    The original data/botjoy_studio_run.cjs is shared with the portal page, so
-    it is never edited. This makes data/botjoy_studio_run2.cjs from it instead:
+    The original data/botphotal_studio_run.cjs is shared with the portal page, so
+    it is never edited. This makes data/botphotal_studio_run2.cjs from it instead:
     same file, plus the preferModel option studio.runStage already accepts. A
     copy that already exists is reused as long as it still carries the pin --
     rewriting every run would only create a window where node reads a
@@ -517,22 +519,22 @@ def _pinned_runner() -> str:
 
     anchor = "maxTokens: STAGE === 'brief' ? 700 : 1000\n        });"
     pin = ("maxTokens: STAGE === 'brief' ? 700 : (STAGE === 'code' ? 2200 : 1000),\n"
-           "            preferModel: process.env.BOTJOY_PREFER_MODEL\n"
-           "                || 'opencode/space-bunny-free',\n"
+           "            preferModel: process.env.BOTPHOTAL_PREFER_MODEL\n"
+           "                || 'opencode/crouton-alpha-free',\n"
            "            /* timesession warps this process's clock (5x), so a timer of N ms\n"
            "               fires at N/factor real milliseconds -- a plain 120000 left the\n"
            "               model 24 real seconds to answer. The DAG passes the budget in\n"
            "               real ms; multiplying by the running factor restores it. */\n"
            "            totalMs: Math.round(\n"
-           "                (Number(process.env.BOTJOY_MODEL_REAL_MS) > 0\n"
-           "                    ? Number(process.env.BOTJOY_MODEL_REAL_MS) : 120000)\n"
+           "                (Number(process.env.BOTPHOTAL_MODEL_REAL_MS) > 0\n"
+           "                    ? Number(process.env.BOTPHOTAL_MODEL_REAL_MS) : 120000)\n"
            "                * ((session && Number(session.running)) || 1))\n"
            "        });")
     try:
         with open(RUNNER_PINNED, "r", encoding="utf-8") as f:
             have = f.read()
         # Both pins, or it is an older copy that would silently keep the 24-second budget.
-        if "preferModel" in have and "BOTJOY_MODEL_REAL_MS" in have:
+        if "preferModel" in have and "BOTPHOTAL_MODEL_REAL_MS" in have:
             return RUNNER_PINNED
     except OSError:
         pass  # no copy yet
@@ -589,13 +591,13 @@ def _run(stage: str, run_id: str) -> dict:
     """
     budget = STAGE_TIMEOUT.get(stage, 600)
     env = dict(os.environ)
-    env["BOTJOY_STUDIO_RUN"] = run_id
+    env["BOTPHOTAL_STUDIO_RUN"] = run_id
     # The model's budget in *real* milliseconds, minus what the task spends before the
     # call (index load, one health probe, node startup). The runner multiplies this by
     # the warp factor, because its own timers run that many times fast: without the
     # multiplication the model got budget/5 of a second and every stage reported
     # "answered too late" while the task still had minutes on its own clock.
-    env["BOTJOY_MODEL_REAL_MS"] = str(max(60, budget - 60) * 1000)
+    env["BOTPHOTAL_MODEL_REAL_MS"] = str(max(60, budget - 60) * 1000)
     _ensure_gw_relay()
     # terminal.cjs resolveBin() refuses to talk to the gateway unless an opencode
     # binary exists somewhere on PATH, and this machine has none -- every stage
@@ -699,16 +701,16 @@ def _run(stage: str, run_id: str) -> dict:
 
 
 @dag(
-    dag_id="infinity_botjoy_studio",
+    dag_id="infinity_botphotal_studio",
     schedule=None,          # on demand: a plan that runs itself at 3am is a plan nobody asked for
     catchup=False,
     start_date=datetime(2026, 9, 1),
     max_active_runs=1,      # two runs would put two model calls on a machine doing 3.4 tok/s
     default_args=DEFAULT_ARGS,
-    tags=["botjoy", "studio", "making"],
+    tags=["botphotal", "studio", "making"],
     doc_md=__doc__,
 )
-def infinity_botjoy_studio():
+def infinity_botphotal_studio():
 
     @task
     def prepare() -> str:
@@ -842,6 +844,6 @@ def infinity_botjoy_studio():
     summarise(run_dir, brief, storyboard, plan, graph, code)
 
 
-infinity_botjoy_studio()
+infinity_botphotal_studio()
 
-# time: real 2026-10-23T16:21:45.406Z  |  warped 2026-10-23T16:21:46.607Z (+00:00:01.005)  |  5.0x  |  saved 1.005s  |  real 00:00:00.503  |  modelled 00:00:01.508  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-05T02:42:42.915Z  |  warped 2026-11-05T02:42:44.300Z (+00:00:01.169)  |  5.0x  |  saved 1.169s  |  real 00:00:00.583  |  modelled 00:00:01.752  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

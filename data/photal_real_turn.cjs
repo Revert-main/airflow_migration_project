@@ -4,7 +4,7 @@ try { ({ chromium } = require('playwright')); }
 catch (e) { ({ chromium } = require('C:/Users/User/airflow_migration_project/node_modules/playwright')); }
 const path=require('path'), fs=require('fs');
 const ROOT = path.join(process.env.USERPROFILE,'airflow_migration_project');
-const OUT = path.join(ROOT,'data','joy_shots');
+const OUT = path.join(ROOT,'data','photal_shots');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const say = (...a) => console.log(new Date().toISOString().slice(11,19), ...a);
 const ASK = 'เขียนแผนงาน 4 ขั้นตอนสั้นๆ ในบล็อก ```mermaid flowchart TD แล้วสรุปเป็นตาราง 2 คอลัมน์';
@@ -13,7 +13,7 @@ const ASK = 'เขียนแผนงาน 4 ขั้นตอนสั้�
     const browser = await chromium.launch({ channel: 'chrome' });
     const page = await browser.newPage({ viewport: { width: 1500, height: 1300 }, deviceScaleFactor: 2 });
     const errs = []; page.on('pageerror', e => errs.push(String(e.message||e).slice(0,150)));
-    await page.goto('http://localhost/?joy=open', { waitUntil:'domcontentloaded', timeout:40000 });
+    await page.goto('http://localhost/?photal=open', { waitUntil:'domcontentloaded', timeout:40000 });
     await sleep(7000);
     await page.fill('#bjIn', ASK);
     await page.click('#bjSend');
@@ -56,4 +56,4 @@ const ASK = 'เขียนแผนงาน 4 ขั้นตอนสั้�
     await browser.close();
 })().catch(e => { say('FATAL ' + String(e.stack||e).slice(0,400)); process.exit(1); });
 
-// time: real 2026-10-23T16:21:45.212Z  |  warped 2026-10-23T16:21:46.026Z (+00:00:00.619)  |  5.0x  |  saved 0.619s  |  real 00:00:00.309  |  modelled 00:00:00.928  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.729Z  |  warped 2026-11-05T02:42:43.740Z (+00:00:00.795)  |  5.0x  |  saved 0.795s  |  real 00:00:00.397  |  modelled 00:00:01.192  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

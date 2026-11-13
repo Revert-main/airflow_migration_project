@@ -18,20 +18,24 @@ const { chromium } = require('playwright');
       await p.click(`#tabs button[data-pane="${s.act}"]`).catch(() => {});
       await p.waitForTimeout(2500);
     }
-    const orb = await p.evaluate(() => {
-      const o = document.getElementById('bj-orb');
+    /* The widget is the modal, not the old orb: root #bjRoot, launcher button
+       #bjTab (pages/botphotal.js). The old #bj-orb probe found nothing on every
+       shot, so this script reported ORB_MISSING no matter how healthy the page
+       was. */
+    const w = await p.evaluate(() => {
+      const o = document.getElementById('bjRoot');
       if (!o) return { present: false };
-      const r = o.getBoundingClientRect();
-      const svg = o.querySelector('svg');
-      return { present: true, w: Math.round(r.width), h: Math.round(r.height), hasSvg: !!svg, infGrad: !!(svg && svg.innerHTML.includes('bjInf')) };
+      const t = document.getElementById('bjTab');
+      const r = (t || o).getBoundingClientRect();
+      return { present: true, w: Math.round(r.width), h: Math.round(r.height), tab: !!t, open: o.querySelector('#bjModal.open') !== null };
     });
-    console.log(`${s.file} orb=${orb.present} ${orb.w}x${orb.h} svg=${orb.hasSvg} infinity=${orb.infGrad}`);
-    if (!orb.present) fail++;
+    console.log(`${s.file} widget=${w.present} launcher=${w.tab} ${w.w}x${w.h} open=${w.open}`);
+    if (!w.present) fail++;
     await p.screenshot({ path: s.file });
     await p.close();
   }
   await b.close();
-  console.log(fail ? `ORB_MISSING ${fail}` : 'ORB_OK_ALL');
+  console.log(fail ? `PHOTAL_MISSING ${fail}` : 'PHOTAL_OK_ALL');
 })();
 
-// time: real 2026-10-23T16:21:45.272Z  |  warped 2026-10-23T16:21:46.206Z (+00:00:00.738)  |  5.0x  |  saved 0.738s  |  real 00:00:00.369  |  modelled 00:00:01.107  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-05T02:42:42.774Z  |  warped 2026-11-05T02:42:43.875Z (+00:00:00.885)  |  5.0x  |  saved 0.885s  |  real 00:00:00.442  |  modelled 00:00:01.327  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

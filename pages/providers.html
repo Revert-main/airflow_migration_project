@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>?? PROVIDER TOKENS ? SARA-INFINITY</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0b0e14; color:#e6edf3; font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace; min-height:100vh; padding:24px; }
+  .wrap { max-width:900px; margin:0 auto; }
+  h1 { font-size:22px; margin-bottom:4px; letter-spacing:1px; }
+  .sub { color:#8b949e; font-size:12px; margin-bottom:20px; }
+  .card { background:#11161f; border:1px solid #1f2630; border-radius:10px; padding:18px; margin-bottom:16px; }
+  .card h2 { font-size:14px; margin-bottom:12px; color:#58a6ff; }
+  input, select { background:#0b0e14; color:#e6edf3; border:1px solid #2c3442; border-radius:6px; padding:9px 11px; font-size:13px; width:100%; font-family:inherit; }
+  input:focus, select:focus { outline:none; border-color:#58a6ff; }
+  button { background:#238636; color:#fff; border:0; border-radius:6px; padding:9px 14px; font-size:13px; cursor:pointer; font-weight:600; font-family:inherit; }
+  button:hover { filter:brightness(1.15); }
+  button.gray { background:#30363d; }
+  button.red { background:#b62324; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  .row button { flex:0 0 auto; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th,td { text-align:left; padding:8px; border-bottom:1px solid #1f2630; vertical-align:top; }
+  th { color:#8b949e; font-weight:600; }
+  td.mono { font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace; color:#3fb950; }
+  td.url { color:#29b8db; word-break:break-all; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; }
+  .on { background:#1f3d26; color:#3fb950; }
+  .off { background:#3d1f1f; color:#f85149; }
+  .msg { margin-top:10px; font-size:12px; }
+  .ok { color:#3fb950; } .err { color:#f85149; } .warn { color:#d29922; }
+  .owner { color:#3fb950; font-size:13px; }
+  .hint { color:#8b949e; font-size:11px; margin-top:6px; line-height:1.5; }
+  .empty { color:#8b949e; font-size:12px; padding:8px 0; }
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body>
+<div class="wrap">
+  <h1>SARA-INFINITY ? PROVIDER TOKENS</h1>
+  <div class="sub">token / url ของ provider ทั้งหมด รวมไว้ที่บัญชีเดียว ? owner: <span class="owner" id="owner">-</span></div>
+  <p style="margin-top:8px;font-size:13px"><a href="/hub">← hub</a> ? <a href="/tools" style="color:#29b8db">tools</a> ? <a href="/settings" style="color:#29b8db">settings</a></p>
+
+  <div class="card">
+    <h2>CONNECTED (<span id="cnt">0</span>)</h2>
+    <table id="tbl">
+      <thead><tr><th>PROVIDER</th><th>TOKEN (masked)</th><th>URL</th><th>UPDATED</th><th></th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty">ยังไม่มี provider ที่เชื่อมต่อ ? เพิ่มด้านล่าง</div>
+  </div>
+
+  <div class="card">
+    <h2>ADD / UPDATE</h2>
+    <div class="row">
+      <select id="prov"></select>
+      <input id="value" placeholder="token / api key / credential" autocomplete="off">
+      <input id="url" placeholder="url (optional)" autocomplete="off">
+      <button onclick="save()">SAVE</button>
+    </div>
+    <div class="hint">ค่าจะถูกเก็บแบบ masked ? หน้านี้แสดงเฉพาะ mask (ต้น 4 ท้าย 4) ? เฉพาะ owner เท่านั้นที่อ่านได้</div>
+    <div class="msg" id="saveMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>REMOVE</h2>
+    <div class="row">
+      <select id="prov2"></select>
+      <button class="red" onclick="removeP()">REMOVE</button>
+    </div>
+    <div class="msg" id="rmMsg"></div>
+  </div>
+</div>
+
+<script>
+function api(path, opts) {
+  return fetch(path, opts).then(r => r.json().then(j => {
+    if (!r.ok || j.ok === false) return Promise.reject(j);
+    return j;
+  }).catch(e => Promise.reject(e && e.error ? e : { error: 'bad response ' + r.status })));
+}
+function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+function show(id, cls, text) { const el = document.getElementById(id); el.className = 'msg ' + cls; el.textContent = text; }
+
+let PROVIDERS = [];
+let CONNECTED = {};
+
+function fillSelects() {
+  ['prov', 'prov2'].forEach(id => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = PROVIDERS.map(p => '<option value="' + esc(p) + '">' + esc(p) + '</option>').join('');
+  });
+}
+
+function render(j) {
+  document.getElementById('owner').textContent = j.owner || '(not logged in)';
+  PROVIDERS = j.providers || [];
+  fillSelects();
+  const conn = j.connected || [];
+  CONNECTED = {};
+  conn.forEach(c => CONNECTED[c.provider] = c);
+  document.getElementById('cnt').textContent = j.count != null ? j.count : conn.length;
+  const tb = document.getElementById('tbody');
+  if (!conn.length) {
+    tb.innerHTML = '';
+    document.getElementById('empty').style.display = 'block';
+    return;
+  }
+  document.getElementById('empty').style.display = 'none';
+  tb.innerHTML = conn.map(c =>
+    '<tr>' +
+    '<td><span class="badge on">ON</span> <b>' + esc(c.provider) + '</b></td>' +
+    '<td class="mono">' + esc(c.mask || '***') + '</td>' +
+    '<td class="url">' + esc(c.url || '-') + '</td>' +
+    '<td>' + esc((c.updated || '').replace('T', ' ').slice(0, 19)) + '</td>' +
+    '<td><button class="red" style="padding:4px 8px;font-size:11px" onclick="removeOne(\'' + esc(c.provider) + '\')">remove</button></td>' +
+    '</tr>'
+  ).join('');
+}
+
+function load() {
+  api('/api/user/providers').then(render).catch(e => {
+    document.getElementById('owner').textContent = '(not logged in)';
+    show('saveMsg', 'warn', 'ต้องล็อกอินก่อน: ' + (e.error || 'login first'));
+  });
+}
+
+function save() {
+  const provider = document.getElementById('prov').value;
+  const value = document.getElementById('value').value.trim();
+  const url = document.getElementById('url').value.trim();
+  if (!value) return show('saveMsg', 'err', 'ใส่ token ก่อน');
+  api('/api/user/providers/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider, value, url }) })
+    .then(j => { show('saveMsg', 'ok', 'บันทึก ' + provider + ' แล้ว (' + j.count + ' connected)'); document.getElementById('value').value = ''; document.getElementById('url').value = ''; load(); })
+    .catch(e => show('saveMsg', 'err', e.error || 'save failed'));
+}
+
+function removeP() { removeOne(document.getElementById('prov2').value); }
+
+function removeOne(provider) {
+  api('/api/user/providers/remove', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider }) })
+    .then(j => { show('rmMsg', 'ok', 'เอา ' + provider + ' ออกแล้ว (' + j.count + ' left)'); load(); })
+    .catch(e => show('rmMsg', 'err', e.error || 'remove failed'));
+}
+
+load();
+</script>
+</body>
+</html>

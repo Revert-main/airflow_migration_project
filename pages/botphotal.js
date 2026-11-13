@@ -1,4 +1,4 @@
-/* Bot-Joy — the helper on every page.
+/* Bot-Photal — the helper on every page.
  *
  * One floating button, bottom-right. Clicking it opens a compact modal that talks to
  * the same opencode gateway the full pages use, so there is one history rather than a
@@ -11,8 +11,8 @@
 
 (function () {
     'use strict';
-    if (window.__botjoy) return;
-    window.__botjoy = true;
+    if (window.__botphotal) return;
+    window.__botphotal = true;
 
     function metaOff(name) {
         try {
@@ -20,13 +20,13 @@
             return !!(m && m.getAttribute('content') === 'off');
         } catch (e) { return false; }
     }
-    if (metaOff('Bot-Joy') || metaOff('whatisthis')) return;
+    if (metaOff('Bot-Photal') || metaOff('whatisthis')) return;
 
     var API = '/opencode-api';
-    var OKEY = 'botjoy.open';
-    var TKEY = 'botjoy.shell';
-    var MKEY = 'botjoy.model';
-    var HKEY = 'botjoy.histsid';
+    var OKEY = 'botphotal.open';
+    var TKEY = 'botphotal.shell';
+    var MKEY = 'botphotal.model';
+    var HKEY = 'botphotal.histsid';
 /* Which opencode model answers. Stored per browser, validated against what the
    gateway actually serves — a model that vanished falls back instead of failing
    every question silently.
@@ -80,7 +80,7 @@ var modelId = 'opencode/minimax-m3.1-flash-free';
     var pendingFiles = [];
     /* Where the person is, last known. Set once, only from a deliberate press of the
        location button — never on load, and never sent anywhere unless it is already
-       known. Cached for the tab so Joy is not re-asking every message. */
+       known. Cached for the tab so Photal is not re-asking every message. */
     var place = null, locBusy = false, locState = '', locRun = null;
     var hsid = '';
 
@@ -93,7 +93,7 @@ var modelId = 'opencode/minimax-m3.1-flash-free';
 
     /* ---- answers as markdown, and plans as pictures ----
      *
-     * Joy writes markdown. Every bubble used to show it as literal text, so ``` fences,
+     * Photal writes markdown. Every bubble used to show it as literal text, so ``` fences,
      * | tables | and ### headings appeared as the characters that spell them, and a plan
      * written as a diagram was a wall of source the reader had to hold in their head and
      * draw themselves. The ask was to see an answer as a flow, to get tables out of code,
@@ -178,7 +178,7 @@ var modelId = 'opencode/minimax-m3.1-flash-free';
      * subgraph, a class or a theme line is skipped rather than half-drawn, and anything
      * that is not a flowchart at all falls through to the source view. */
     /* The kinds this does not draw. Named rather than "anything that is not flowchart",
-       because Joy writes a bare "A --> B" without a header more often than it writes a
+       because Photal writes a bare "A --> B" without a header more often than it writes a
        gantt, and refusing that would turn a drawable plan into a wall of source. Only a
        recognised non-flowchart kind is refused. */
     var MD_OTHER_DIAGRAMS = new RegExp('^(?:' + [
@@ -475,7 +475,7 @@ var modelId = 'opencode/minimax-m3.1-flash-free';
         var kind = (/^\s*([A-Za-z]+)/.exec(String(code)) || [, 'diagram'])[1].toLowerCase();
         return '<pre class="code" data-lang="mermaid"><code>' + esc(code) + '</code></pre>' +
             '<div class="dgnote">วาดเป็นรูปได้เฉพาะ flowchart — ด้านบนคือ ' + esc(kind) +
-            ' ที่ Joy เขียน อ่านจากซอร์สได้</div>';
+            ' ที่ What เขียน อ่านจากซอร์สได้</div>';
     }
 
     function mdRender(text) {
@@ -655,12 +655,12 @@ var modelId = 'opencode/minimax-m3.1-flash-free';
     }
 
     /* Names, not roles. "assistant"/"user" in the transcript is machine talk; the person
-       reading the chat should see who is speaking. Joy is the bot; the user's own id
+       reading the chat should see who is speaking. What is the bot; the user's own id
        comes from the server so two people in the same room are not both "user". */
-    var JOY_NAME = 'Joy';
+    var PHOTAL_NAME = 'What';
     function label(role) {
         if (role === 'user') return userLabel();
-        return JOY_NAME;
+        return PHOTAL_NAME;
     }
     /* The person's email, because "user_8f2c" tells them nothing and two browsers on the
        same machine look identical. Falls back through what the page already knows, then
@@ -709,7 +709,7 @@ var modelId = 'opencode/minimax-m3.1-flash-free';
     /* `stick` false is for live re-renders: opening a session should land at the newest
        message, but a poll arriving while you are reading further up must not move you. */
     /* The greeting, in both languages, shown at the top of an empty chat. Bilingual on purpose
-       * because Joy answers in whichever language she is written to: showing only one of
+       * because Photal answers in whichever language she is written to: showing only one of
        * them made the other feel like the wrong door. */
     var GREETING_TH = 'ถามอะไรก็ได้ รู้ทุกเรื่อง — ไม่รู้อย่างเดียวเรื่องตัวเองค่ะ';
     var GREETING_EN = 'Ask me anything. I know everything — I just don\'t know myself.';
@@ -957,7 +957,7 @@ var modelId = 'opencode/minimax-m3.1-flash-free';
      *   - never called on load. A chat window must not light up a location prompt.
      *   - low accuracy is requested, the right trade for "which city am I in" — it is a
      *     cell/Wi-Fi fix rather than a GPS ping, so it is faster and less precise.
-     *   - a refusal is a normal answer, not an error. Joy is told "location unknown" and
+     *   - a refusal is a normal answer, not an error. Photal is told "location unknown" and
      *     carries on; she must not claim to know where the person is.
      * Only the resolved place name and weather are kept in the prompt — the raw lat/long
      * stays in the browser, because a rounded city name is what helps pick a suggestion. */
@@ -988,7 +988,7 @@ var modelId = 'opencode/minimax-m3.1-flash-free';
             });
             locState = 'got';
             var lat = pos.coords.latitude, lon = pos.coords.longitude;
-            var r = await fetch('/api/botjoy/place?lat=' + lat + '&lon=' + lon, { credentials: 'same-origin' });
+            var r = await fetch('/api/botphotal/place?lat=' + lat + '&lon=' + lon, { credentials: 'same-origin' });
             var j = await r.json();
             if (!j || !j.ok) throw new Error((j && j.error) || 'HTTP ' + r.status);
             place = j;
@@ -1029,7 +1029,7 @@ var modelId = 'opencode/minimax-m3.1-flash-free';
         }
     }
 
-    /* The one line Joy gets about place. Deliberately small: it is context, not the
+    /* The one line Photal gets about place. Deliberately small: it is context, not the
        question. Being explicit that the location is unknown is the part that matters —
        it stops her quietly assuming somewhere and giving confident advice about a city
        the person is not in. That failure mode is worse than saying "I don't know". */
@@ -1055,7 +1055,7 @@ var modelId = 'opencode/minimax-m3.1-flash-free';
                 fr.onerror = function () { rej(new Error('อ่านไฟล์ไม่ได้')); };
                 fr.readAsDataURL(file);
             });
-            var r = await fetch('/api/botjoy/upload', {
+            var r = await fetch('/api/botphotal/upload', {
                 method: 'POST', credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ fileName: file.name, mime: file.type, content: b64 })
@@ -1206,7 +1206,7 @@ function toBottom(smooth) {
         if (Date.now() - modelCache.at < 300000 && modelCache.ids.length) return modelCache.ids;
         var ids = [];
         try {
-            var r = await fetch('/api/botjoy/models', { credentials: 'same-origin' });
+            var r = await fetch('/api/botphotal/models', { credentials: 'same-origin' });
             var j = await r.json();
             if (j && j.ok && Array.isArray(j.models)) ids = j.models;
         } catch (e) { /* gateway unreachable: keep fallback */ }
@@ -1233,7 +1233,7 @@ function toBottom(smooth) {
         if (!hsid) {
             hsid = load(HKEY) || '';
             if (!hsid) {
-                hsid = 'joy-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '').replace(/-/g, '');
+                hsid = 'photal-' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '').replace(/-/g, '');
                 save(HKEY, hsid);
             }
         }
@@ -1262,7 +1262,7 @@ function toBottom(smooth) {
         savedKeys[key] = stamp;
         if (Object.keys(savedKeys).length > 600) savedKeys = {};
         try {
-            await fetch('/api/botjoy/history', {
+            await fetch('/api/botphotal/history', {
                 method: 'POST', credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ sid: k, role: role, text: String(text).slice(0, 20000), model: modelOverride || modelId })
@@ -1273,7 +1273,7 @@ function toBottom(smooth) {
         var k = histSid();
         if (!k) return [];
         try {
-            var r = await fetch('/api/botjoy/history?sid=' + encodeURIComponent(k), { credentials: 'same-origin' });
+            var r = await fetch('/api/botphotal/history?sid=' + encodeURIComponent(k), { credentials: 'same-origin' });
             var j = await r.json();
             var entries = (j && j.entries) || [];
             /* Replay what is on disk so the next turn's counter continues from here.
@@ -1364,7 +1364,7 @@ function toBottom(smooth) {
         var w = document.createElement('div');
         w.id = 'bjWait';
         w.className = 'msg assistant';
-        w.innerHTML = '<div class="who">' + esc(JOY_NAME) + '</div>' +
+        w.innerHTML = '<div class="who">' + esc(PHOTAL_NAME) + '</div>' +
             '<div class="wait"><span class="t">กำลังคิดอยู่นะ… 0s</span></div>';
         box.appendChild(w);
         /* An answer landed: both arms up for a moment. Fired before the busy dot
@@ -1390,9 +1390,9 @@ function toBottom(smooth) {
     /* First words have arrived: the shimmer bar has done its job.
      *
      * The waiting row is *converted into* the answer row rather than left behind and a new
-     * one added. It used to be removed and replaced, which left the old row's "Joy" label
+     * one added. It used to be removed and replaced, which left the old row's "Photal" label
      * in the list with an empty body: one answer rendered as a bare name followed by the
-     * real bubble, and it looked like Joy had answered several times. Reusing the node
+     * real bubble, and it looked like Photal had answered several times. Reusing the node
      * means the name is written once and there is exactly one row per turn. */
     /* `turn` marks the row as belonging to the question now in flight. Without it there was no
        way to tell this turn's answer from the previous turn's finished row, and a stale
@@ -1406,7 +1406,7 @@ function toBottom(smooth) {
             /* No waiting row (a stream event beat the placeholder): make the row here. */
             w = document.createElement('div');
             w.className = 'msg assistant';
-            w.innerHTML = '<div class="who">' + esc(JOY_NAME) + '</div>';
+            w.innerHTML = '<div class="who">' + esc(PHOTAL_NAME) + '</div>';
             $('bjMsgs').appendChild(w);
         }
         var sp = w.querySelector('.wait');
@@ -1615,7 +1615,7 @@ function toBottom(smooth) {
     /* ---- sessions: list, rename, delete ----
      * Three things that did not exist: sessions you can name, sessions you can delete, and
      * no ceiling on how many you keep. The list comes from the gateway, filtered
-     * server-side to Joy's own sessions so a delete can never reach anything else on this
+     * server-side to Photal's own sessions so a delete can never reach anything else on this
      * machine.
      *
      * The history key (hsid) and the gateway session id are different things, and they are
@@ -1627,7 +1627,7 @@ function toBottom(smooth) {
 
     async function loadSessionList() {
         try {
-            var r = await fetch('/api/botjoy/sessions', { credentials: 'same-origin' });
+            var r = await fetch('/api/botphotal/sessions', { credentials: 'same-origin' });
             var j = await r.json();
             if (!j || !j.ok) return;
             sessList = j.sessions || [];
@@ -1661,7 +1661,7 @@ function toBottom(smooth) {
         if (!id) { status('ยังไม่มีห้องให้ตั้งชื่อจ้า — พิมพ์อะไรสักอย่างก่อน หรือเลือกห้องในลิสต์'); return; }
         var t = String(title || '').trim().slice(0, 80);
         if (!t) { status('ชื่อว่างอยู่จ้า'); return; }
-        var r = await fetch('/api/botjoy/sessions/rename', {
+        var r = await fetch('/api/botphotal/sessions/rename', {
             method: 'POST', credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: id, title: t })
@@ -1679,7 +1679,7 @@ function toBottom(smooth) {
         /* Confirmed, because the gateway has no undo for a delete and this list holds
            every conversation. The E:\ copy survives, and the dialog says so. */
         if (!window.confirm('ลบห้อง "' + label + '" เลยไหมจ้า?\n\nประวัติที่บันทึกไว้ใน E: ยังอยู่ค่ะ')) return;
-        var r = await fetch('/api/botjoy/sessions/delete', {
+        var r = await fetch('/api/botphotal/sessions/delete', {
             method: 'POST', credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: id })
@@ -1692,7 +1692,7 @@ function toBottom(smooth) {
     }
 
     /* ---- streaming ----
-     * Polling asked the same question every 600ms and Joy stayed silent until the run
+     * Polling asked the same question every 600ms and Photal stayed silent until the run
      * finished — on this box that is 10 to 30 seconds of nothing, which is what made the
      * chat feel slow even though the server overhead is now ~20ms. The gateway publishes
      * `message.part.updated` over its event stream, and the text arrives on it as it is
@@ -1742,7 +1742,7 @@ function toBottom(smooth) {
                in the row that run already used. */
             revealLive(turnSeq);
             /* Written into the row's own .txt, not its textContent — the row also holds the
-               "Joy" label, and overwriting the whole node would erase it. */
+               "Photal" label, and overwriting the whole node would erase it. */
             var box = $('bjLive');
             var slot = box && box.querySelector('.txt');
             if (slot) { slot.textContent = sseText; follow(); }
@@ -1752,7 +1752,7 @@ function toBottom(smooth) {
     /* A message with files attached carries their paths in the prompt, because the
        agent has to be told to go and read them. Sending an empty question with only
        files is allowed — "อ่านไฟล์นี้" with no words is a real thing to say. */
-    /* ---------- Joy's internet access ----------
+    /* ---------- Photal's internet access ----------
        A latch plus a heuristic. The latch is the honest control — press it and every
        message goes out with a search behind it. The heuristic catches the common case
        without a click, but only for questions where being out of date would actually
@@ -1791,13 +1791,13 @@ async function webLookup(text) {
             ctrl = new AbortController();
             timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 4000);
         }
-        var r = await fetch('/api/botjoy/web?q=' + encodeURIComponent(String(text).slice(0, 200)) + '&limit=5',
+        var r = await fetch('/api/botphotal/web?q=' + encodeURIComponent(String(text).slice(0, 200)) + '&limit=5',
             { credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined });
         var j = await r.json();
         if (!j || !j.context) return '';
         return j.context + (wasLatched ? '' : '');
     } catch (e) {
-        /* No internet, or the search is down: the question still goes out. Joy is a
+        /* No internet, or the search is down: the question still goes out. Photal is a
            companion first and a search engine second. */
         return '';
     } finally {
@@ -1832,7 +1832,7 @@ async function send(overrideText) {
            permission prompt. */
         if (locRun) await locate().catch(function () {});
 
-        /* Joy's internet access.
+        /* Photal's internet access.
          *
          * The search runs here, on our own server, and the results arrive as text in the
          * prompt. It is deliberately not a tool call for the model to make: tool calls on
@@ -1884,7 +1884,7 @@ async function send(overrideText) {
          * The modal used to drive a gateway session itself. That session runs the coding
          * agent: on a chatty message it reaches for tools, this gateway's tools do not
          * return, and the turn stalls — and mid-stall the model emits patch parts at the
-         * project. /api/botjoy/chat is the maintained route for exactly this, it builds
+         * project. /api/botphotal/chat is the maintained route for exactly this, it builds
          * the persona prompt, and it returns partial text while the answer is still being
          * written. Driving the gateway from here bypassed all of that.
          *
@@ -1894,7 +1894,7 @@ async function send(overrideText) {
          *
          * The turn is a model call, and a model call on a busy machine can
          * take a minute; the budget below is the server's own (it answers
-         * /api/botjoy/chat within askTimeoutSec), so the client gives up
+         * /api/botphotal/chat within askTimeoutSec), so the client gives up
          * slightly later than the server does and says so, instead of the
          * spinner turning for ever. A network error is worth one more try:
          * the usual cause is the gateway restarting under the reader's feet,
@@ -1914,7 +1914,7 @@ async function send(overrideText) {
                     ctrl = new AbortController();
                     timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, CHAT_BUDGET_MS);
                 }
-                sent = await fetch('/api/botjoy/chat', {
+                sent = await fetch('/api/botphotal/chat', {
                     method: 'POST', credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
                     signal: ctrl ? ctrl.signal : undefined,
@@ -1966,7 +1966,7 @@ async function send(overrideText) {
                arrives under a different id, so anything still queued from an earlier turn is
                filtered out instead of being painted as if it were this reply. */
             lastSent = text || '';
-            fetch('/api/botjoy/last-message-id?id=' + encodeURIComponent(id), {
+            fetch('/api/botphotal/last-message-id?id=' + encodeURIComponent(id), {
                 credentials: 'same-origin',
                 headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
             })
@@ -1978,7 +1978,7 @@ async function send(overrideText) {
                when the gateway has no title yet, so an existing name is never overwritten
                by whatever happened to be typed later. */
             if (sent.first) {
-                fetch('/api/botjoy/sessions/title', {
+                fetch('/api/botphotal/sessions/title', {
                     method: 'POST', credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ id: id, text: text, page: String(location.pathname).slice(0, 60) })
@@ -2018,7 +2018,7 @@ async function send(overrideText) {
                    *
                    * Ordered newest-first and cut to a small window, so the turn being
                    * answered is always in view regardless of how long the chat has been. */
-                var q = await fetch('/api/botjoy/reply?id=' + encodeURIComponent(id), {
+                var q = await fetch('/api/botphotal/reply?id=' + encodeURIComponent(id), {
                     credentials: 'same-origin',
                     headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
                 })
@@ -2078,7 +2078,7 @@ async function send(overrideText) {
                     var row = $('bjLive');
                     if (!row) {
                         /* Reuse the waiting row rather than appending: appending left the
-                           "Joy" label of the waiting row above the answer, so a single
+                           "Photal" label of the waiting row above the answer, so a single
                            reply looked like two. */
                         revealLive(turn);
                         row = $('bjLive');
@@ -2142,7 +2142,7 @@ async function send(overrideText) {
                  * already in flight whenever the turn ended: the `done` branch cleared the
                  * timer, but that callback still ran and armed another one, so the turn
                  * kept polling for tens of seconds after the answer had already arrived —
-                 * until the give-up limit. That is what looked like Joy having stopped: the
+                 * until the give-up limit. That is what looked like Photal having stopped: the
                  * reply was there and finished while the button stayed dead. */
                 if (Date.now() - t0 > 600000) {
                     ended = true; pollTimer = null; stopTimers(); setBusy(false);
@@ -2166,7 +2166,7 @@ async function send(overrideText) {
             } catch (e) {
                 /* A failed read is not a failed turn. The gateway queues reads behind the
                    model run, so one may simply have timed out while the answer was still
-                   being written — abandoning the turn there is what left Joy looking like
+                   being written — abandoning the turn there is what left Photal looking like
                    it had stopped answering, with the run still going on the gateway.
                    So keep going, but only for a while: a read that keeps failing means the
                    endpoint itself is unreachable, and retrying that forever leaves the
@@ -2200,7 +2200,7 @@ async function send(overrideText) {
                the turn ended: `stopTimers()` cleared a handle that had already fired, so
                the stale callback resumed, re-armed, and the turn polled on for tens of
                seconds past the answer — the button stayed dead while the reply sat
-               finished on screen. That is what read as Joy having stopped.
+               finished on screen. That is what read as Photal having stopped.
 
                * The guard must be `!ended` alone. Adding `pollTimer == null` looked safer
                but broke it the other way: the first poll never re-armed, because its own
@@ -2219,7 +2219,7 @@ async function abortRun() {
        the server", so pressing stop could cancel a different person's answer instead of
        your own. */
     try {
-        await fetch('/api/botjoy/abort', {
+        await fetch('/api/botphotal/abort', {
             method: 'POST', credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: lastSessId })
@@ -2335,12 +2335,12 @@ async function abortRun() {
     }
 
     function autoOpenFromUrl() {
-        /* The /joy, /botjoy and /bot-joy routes all redirect to this page with one of
+        /* The /photal, /botphotal and /bot-photal routes all redirect to this page with one of
            these query flags. Open the existing modal rather than building a separate
            chat page: a second page would need a second transcript and would recreate
            the duplicate-message problems the aliases are meant to avoid. */
         try {
-            if (/(?:^|[?&])(?:joy|botjoy)=open(?:$|&)/.test(String(location.search || ''))) setOpen(true);
+            if (/(?:^|[?&])(?:photal|botphotal)=open(?:$|&)/.test(String(location.search || ''))) setOpen(true);
         } catch (e) {}
     }
 
@@ -2351,7 +2351,7 @@ async function abortRun() {
        browser's own chrome — which is what "cannot see it when I shrink the window" was.
        Lifted clear of both, and the modal gets the remaining space above it. */
             '#bjRoot{position:fixed;right:16px;bottom:56px;z-index:2147483001;font:13px/1.5 "Segoe UI",system-ui,sans-serif;color:#e6e9f2;max-height:calc(100vh - 72px);display:flex;flex-direction:column;justify-content:flex-end}',
-            /* ---- the Joy tab: a flash FX you can actually see ----
+            /* ---- the Photal tab: a flash FX you can actually see ----
                Four things were wrong with the old button. It was a flat pill; its glow
                only appeared on hover, so at rest it looked like every other tab on the
                portal; the busy dot was the same teal as the idle dot, so "thinking" and
@@ -2618,8 +2618,8 @@ async function abortRun() {
         var root = document.createElement('div');
         root.id = 'bjRoot';
         root.innerHTML =
-            '<div id="bjModal" role="dialog" aria-label="Joy">' +
-            '<div id="bjHead"><span class="t">Joy</span>' +
+            '<div id="bjModal" role="dialog" aria-label="What">' +
+            '<div id="bjHead"><span class="t">What</span>' +
             '<button id="bjTabChat" class="on" type="button">chat</button>' +
             '<button id="bjTabTerm" type="button">term</button>' +
             '<button id="bjNew" type="button" title="session ใหม่">new</button>' +
@@ -2648,7 +2648,7 @@ async function abortRun() {
             '<div id="bjFoot"><button id="bjAttach" type="button" title="แนบไฟล์หรือรูป">📎</button>' +
             '<button id="bjLoc" type="button" title="ให้หนูรู้ว่าตอนนี้คุณอยู่ที่ไหน จะได้แนะนำใกล้ตัว">📍 ตำแหน่ง</button>' +
             '<button id="bjWeb" type="button" aria-pressed="false" title="ให้หนูค้นเว็บก่อนตอบ — เปิดค้างไว้ หรือกดครั้งเดียวเพื่อค้นรอบนี้">🔍 เว็บ</button>' +
-            '<textarea id="bjIn" placeholder="ถาม Joy… (Enter = ส่ง, Shift+Enter = ขึ้นบรรทัดใหม่)"></textarea>' +
+            '<textarea id="bjIn" placeholder="ถาม What… (Enter = ส่ง, Shift+Enter = ขึ้นบรรทัดใหม่)"></textarea>' +
             '<button id="bjSend" type="button">send</button></div></div>' +
             '<div id="bjLoad" class="load hide"><span class="spin"></span>' +
             '<span class="l">กำลังโหลดงานอยู่</span><span class="e"></span></div>' +
@@ -2677,7 +2677,7 @@ async function abortRun() {
             '<span class="mx-arm r"><span class="mx-forearm"></span></span>' +
             '</span>' +
             '<button id="bjTab" type="button">' +
-            '<span id="bjDot" class="dot"></span>Joy<span id="bjBadge" class="badge"></span></button>' +
+            '<span id="bjDot" class="dot"></span>What<span id="bjBadge" class="badge"></span></button>' +
             '</span>';
         (document.body || document.documentElement).appendChild(root);
 

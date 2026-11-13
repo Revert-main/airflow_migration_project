@@ -1,19 +1,19 @@
-"""Joy, wired to this machine, with the broken path worked around.
+"""Photal, wired to this machine, with the broken path worked around.
 
 What this is
 ------------
-Bot-Joy runs on the Windows host and answers through its own portal. Asked to
+Bot-Photal runs on the Windows host and answers through its own portal. Asked to
 make it an engineer bot, the measurements said two separate things were wrong,
 and only one of them can be fixed from here.
 
-1. It is configured to not be an engineer. The `joy` agent's prompt says "NEVER
+1. It is configured to not be an engineer. The `photal` agent's prompt says "NEVER
    TOUCH THE MACHINE -- You have no tools and you do not want any", with
    "tools": {"*": false} and "permission": {"*": "deny"}. That lives in the
-   gateway's config on Windows, and botjoy-engineer.ps1 fixes it there.
+   gateway's config on Windows, and botphotal-engineer.ps1 fixes it there.
 
 2. Two turns in three never answer. The portal tries a direct `opencode run`
    first and falls back to the gateway's prompt_async, which produces no token at
-   all -- the server's own comment in chocolate_server/botjoy/index.cjs admits
+   all -- the server's own comment in chocolate_server/botphotal/index.cjs admits
    it, for every model. Measured here: answers arrive in 34-63s or not at all,
    and the fallback always begins between 74s and 77s, so the direct attempt has
    a deadline of about a minute. That file is not writable from this box; only
@@ -25,20 +25,20 @@ So this module does the half that can be done from here, and does it properly:
   Measured 5/6 answers that way, and a retry costs nothing when the first attempt
   was going to fail anyway -- it was going to sit there forever.
 
-- It hands Joy the facts. The reason the engineer prompt matters is that a
+- It hands Photal the facts. The reason the engineer prompt matters is that a
   model with no tools cannot know what this machine is doing, and guessing is the
   one thing an engineer must not do. Every question goes out with a short block
   of measured state -- the Airflow component heartbeats, the scheduler's age, the
   DAG tally, the model engine's response time, memory and swap, the pool. That
   block is read from this box's own /airflow.json, /engine.json and /proc, so it
-  cannot be stale, and Joy is told to use it and to say when something is not in
+  cannot be stale, and Photal is told to use it and to say when something is not in
   it. This is the tool the prompt says does not exist.
 
 - It replaces the local-model backends. There are none: no Ollama on either box,
   no LM Studio, nothing listening on :11434, and the only Ollama artefact left is
   an empty `~\\.ollama\\models\\blobs` on Windows (0 files, measured). The
   knowledge index on Windows still carries notes about both. The only assistant
-  configured is Joy, answered by the Thiscode gateway, and this page says so
+  configured is Photal, answered by the opencode gateway, and this page says so
   rather than implying a model server that does not exist.
 
 - It no longer claims the Windows host is unreachable for execution. That was
@@ -46,7 +46,7 @@ So this module does the half that can be done from here, and does it properly:
   processes, and `POST /bot-vscode/save`, which writes the script first. Both are
   behind an exec gate, so this module now measures that gate rather than
   pretending no route exists -- see `backend.localModels` and
-  `~/whatisthis-knowledge/blueprint.md` (section ## FILE: knowledge/windows-command-channel.md).
+  `~/whatisthis-knowledge/knowledge/windows-command-channel.md`.
 
 The model is not pinned here. Measured on this account, space-bunny-free is the
 only model that answers reliably -- nemotron-3.5-lightning-free and
@@ -55,10 +55,10 @@ choice the same way the portal does.
 
 Usage
 -----
-from the stack:   http://127.0.0.1:8080/joy   and   /joy.json
-from a terminal:  python3 joybridge.py --ask "what is the airflow scheduler state"
+from the stack:   http://127.0.0.1:8080/photal   and   /photal.json
+from a terminal:  python3 photalbridge.py --ask "what is the airflow scheduler state"
 
-The `--ask` argument and everything this module prints are Thai, because Joy and
+The `--ask` argument and everything this module prints are Thai, because Photal and
 its users are Thai. That is user-facing text, not source documentation, and it
 does not cost the model anything: it is never part of the code it reasons about.
 """
@@ -75,7 +75,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 # The recovered tool set is in two directories: ~/whatisthis/ holds what was
 # written for this box, ~/ holds the nineteen that came back from the restore.
-# joybridge needs one from each, so it puts both on the path rather than
+# photalbridge needs one from each, so it puts both on the path rather than
 # assuming it was launched from a directory where the import happens to resolve.
 sys.path.insert(0, os.path.expanduser("~"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -93,7 +93,7 @@ def portal():
         _measured = _hosts.get("sara_host")
     except Exception:  # noqa: BLE001 - a missing module must not cost the page
         _measured = None
-    return (os.environ.get("JOY_PORTAL")
+    return (os.environ.get("PHOTAL_PORTAL")
             or "http://%s" % (_measured if _measured else "localhost")).rstrip("/")
 
 # Measured on this account, same gateway, same question. The faster models that
@@ -106,7 +106,7 @@ DEFAULT_MODEL = "thisgood/space-bunny-free"
 # enough: measured 5 of 6 first attempts answered, and the ones that did not
 # would otherwise never answer at all.
 ATTEMPTS = 3
-CHAT_TIMEOUT = 300
+CHAT_TIMEOUT = 150
 POLL_TIMEOUT = 10
 
 # The grounding block is rebuilt at most this often. It is six upstream reads and
@@ -117,7 +117,7 @@ _stats = {"turns": 0, "answered": 0, "retries": 0, "last_ms": None,
           "last_error": None, "last_at": None, "times": []}
 _ground = {"at": 0, "text": "", "facts": {}}
 # Six upstream reads behind a twenty second cache, and this page is opened by a
-# browser that fires /joy and then /joy.json within a second of each other.
+# browser that fires /photal and then /photal.json within a second of each other.
 # Without the lock both miss the cache at once, both read /airflow.json -- which
 # is the slowest read on the box -- and the page stops answering inside its own
 # timeout. One refresh, the other waits for it.
@@ -250,7 +250,7 @@ def _grounding_read():
         # running, the model said port 4096 was not listening while this line
         # said the gateway answered in 2 ms. The block has to be unambiguous
         # about what it is describing, not just correct.
-        lines.append("model engine on this box, the Thiscode gateway on "
+        lines.append("model engine on this box, the opencode gateway on "
                      "127.0.0.1:4096: %s, %s ms"
                      % ("answering" if eng.get("ok") else "NOT answering",
                         eng.get("ms")))
@@ -292,9 +292,9 @@ def _grounding_read():
 def _one_attempt(message, model):
     """One turn, following the contract the portal's own page follows.
 
-    POST /api/botjoy/chat either answers inline (`fast: true` with the text) or
+    POST /api/botphotal/chat either answers inline (`fast: true` with the text) or
     hands back an id and nothing, in which case the answer only appears by
-    polling /api/botjoy/reply until `done`. Measuring the POST alone is how eight
+    polling /api/botphotal/reply until `done`. Measuring the POST alone is how eight
     of twelve model runs looked like failures when the POST was simply handing
     back a ticket.
     """
@@ -302,7 +302,7 @@ def _one_attempt(message, model):
     if model:
         body["model"] = model
     started = time.time()
-    d = _post("/api/botjoy/chat", body, timeout=CHAT_TIMEOUT)
+    d = _post("/api/botphotal/chat", body, timeout=CHAT_TIMEOUT)
     text = d.get("text") or ""
     if text:
         return {"text": text, "ms": round(time.time() - started, 2),
@@ -318,7 +318,7 @@ def _one_attempt(message, model):
     deadline = time.time() + POLL_TIMEOUT
     while time.time() < deadline:
         time.sleep(1.0)
-        q = _get("/api/botjoy/reply?id=" + urllib.parse.quote(sid), timeout=15)
+        q = _get("/api/botphotal/reply?id=" + urllib.parse.quote(sid), timeout=15)
         if q.get("text"):
             return {"text": q["text"], "ms": round(time.time() - started, 2),
                     "mode": "run(polled)", "fast": False, "dead": False}
@@ -327,13 +327,13 @@ def _one_attempt(message, model):
                     "ms": round(time.time() - started, 2), "mode": "run(polled)",
                     "fast": False, "dead": False,
                     "error": q.get("error")}
-    _post("/api/botjoy/abort", {"id": sid}, timeout=20)
+    _post("/api/botphotal/abort", {"id": sid}, timeout=20)
     return {"text": "", "ms": round(time.time() - started, 2),
             "mode": d.get("mode") or "agent", "fast": False, "dead": True}
 
 
 def ask(message, model=None, attempts=ATTEMPTS, ground=True):
-    """Ask Joy, retrying only the turns that landed on the dead path."""
+    """Ask Photal, retrying only the turns that landed on the dead path."""
     g, _facts = grounding() if ground else ("", {})
     payload = message + (("\n\n" + g) if g else "")
     last = {}
@@ -370,7 +370,7 @@ def _portal_activity():
     sessions the portal keeps are not per-process, so the count and the last
     activity come from there instead.
     """
-    d = _get("/api/botjoy/sessions", 25)
+    d = _get("/api/botphotal/sessions", 25)
     sessions = d.get("sessions") if isinstance(d, dict) else None
     if not sessions:
         return {"sessions": None, "lastActivityAgeSec": None,
@@ -388,7 +388,7 @@ def status():
     # 9s from here: 0.4 + 1 + 9 added up to a page that sat just past a 20s
     # client timeout and looked dead. Worst case is now the slowest one.
     with ThreadPoolExecutor(max_workers=3) as pool:
-        f_health = pool.submit(_get, "/api/botjoy/health", 15)
+        f_health = pool.submit(_get, "/api/botphotal/health", 15)
         f_wt = pool.submit(_get, "/api/wt/health", 20)
         f_reg = pool.submit(_get, "/api/wt/registry", 30)
         health, wt, reg = f_health.result(), f_wt.result(), f_reg.result()
@@ -400,7 +400,7 @@ def status():
         "ok": bool(health.get("ok")),
         "generated": int(time.time() * 1000),
         "backend": {
-            "assistant": health.get("version") and "Bot-Joy",
+            "assistant": health.get("version") and "Bot-Photal",
             "provider": health.get("provider"),
             "model": health.get("model"),
             "modelNote": health.get("modelNote"),
@@ -408,7 +408,7 @@ def status():
             # Stated because the Windows index still advertises two backends
             # that do not exist on either machine.
             "localModels": "none: no Ollama on either box, nothing on :11434, "
-                           "no LM Studio. Joy is the only assistant configured.",
+                           "no LM Studio. Photal is the only assistant configured.",
         },
         "knowledge": {
             "documents": idx.get("documents"),
@@ -442,9 +442,9 @@ def status():
         },
         "known": [
             "the agent prompt on the windows host forbids touching the machine; "
-            "botjoy-engineer.ps1 changes that, and this page supplies the "
+            "botphotal-engineer.ps1 changes that, and this page supplies the "
             "measurements it needs in the meantime",
-            "chocolate_server/botjoy/index.cjs falls back to a gateway path "
+            "chocolate_server/botphotal/index.cjs falls back to a gateway path "
             "that never answers; not writable from here, only the dags folder is",
         ],
         "grounding": facts,
@@ -454,34 +454,34 @@ def status():
 
 # -------------------------------------------------------------------- render ---
 BODY = """
-<p class=k>ทางที่ใช้ได้: <code>/joy</code> หรือ <code>/bot</code> บนเครื่องนี้
-(หน้านี้ retry เอง) · หน้า Joy ของ portal ที่
-<a href="http://192.168.137.106.nip.io:8081/bot">nip.io:8081/bot</a> ก็ retry แล้ว
+<p class=k>ทางที่ใช้ได้: <code>/photal</code> หรือ <code>/bot</code> บนเครื่องนี้
+(หน้านี้ retry เอง) · หน้า Photal ของ portal ที่
+<a href="http://192.168.108.128.nip.io:8081/bot">nip.io:8081/bot</a> ก็ retry แล้ว
 แต่เปิด IP ตรง ๆ ของ portal ไม่ได้</b> เพราะไฟล์บน Windows แก้จากที่นี่ไม่ได้</p>
 
-<h2>Joy, with this machine's numbers in the prompt</h2>
-<p class=k>Joy runs on the Windows host and is configured there not to touch the
+<h2>Photal, with this machine's numbers in the prompt</h2>
+<p class=k>Photal runs on the Windows host and is configured there not to touch the
 machine. This page cannot change that from here &mdash; it can stop it guessing.
-Every question goes out with the block below, read live from this box, and Joy is
+Every question goes out with the block below, read live from this box, and Photal is
 told to use it and to say when the answer is not in it.</p>
-<div class=card><pre id="joyGround" style="white-space:pre-wrap;margin:0"></pre></div>
-<div class=card><table><tbody id="joyFacts"></tbody></table></div>
+<div class=card><pre id="photalGround" style="white-space:pre-wrap;margin:0"></pre></div>
+<div class=card><table><tbody id="photalFacts"></tbody></table></div>
 
 <h2>ask</h2>
 <div class=card>
-  <textarea id="joyIn" rows="3" style="width:100%" placeholder="airflow scheduler เป็นอะไรสถานะ แล้วแก้ยังไง"></textarea>
+  <textarea id="photalIn" rows="3" style="width:100%" placeholder="airflow scheduler เป็นอะไรสถานะ แล้วแก้ยังไง"></textarea>
   <div class=bar style="border:0;padding:8px 0">
     <label>model
-      <select id="joyModel"></select>
+      <select id="photalModel"></select>
     </label>
-    <button id="joyGo">ส่ง</button>
-    <span id="joyStat" class=k></span>
+    <button id="photalGo">ส่ง</button>
+    <span id="photalStat" class=k></span>
   </div>
 </div>
-<div class=card><pre id="joyOut" style="white-space:pre-wrap;margin:0">ยังไม่ได้ถาม</pre></div>
+<div class=card><pre id="photalOut" style="white-space:pre-wrap;margin:0">ยังไม่ได้ถาม</pre></div>
 
 <h2>สถานะ</h2>
-<div class=card><table><tbody id="joyState"></tbody></table></div>
+<div class=card><table><tbody id="photalState"></tbody></table></div>
 """
 
 JS = r"""
@@ -493,74 +493,74 @@ function esc(s){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
   });
 }
-function joyRow(k, v){ return '<tr><td class=k>' + esc(k) + '</td><td>' + v + '</td></tr>'; }
-function joyMs(x){ return x == null ? '-' : Math.round(x) + ' ms'; }
+function photalRow(k, v){ return '<tr><td class=k>' + esc(k) + '</td><td>' + v + '</td></tr>'; }
+function photalMs(x){ return x == null ? '-' : Math.round(x) + ' ms'; }
 
-async function joyInit(){
-  var s = await fetch('/joy.json', {cache:'no-store'}).then(function(r){return r.json();});
+async function photalInit(){
+  var s = await fetch('/photal.json', {cache:'no-store'}).then(function(r){return r.json();});
   var b = s.backend || {}, k = s.knowledge || {}, l = s.latency || {},
       p = s.portal || {};
   var pill = (ok) => '<span class="pill ' + (ok ? 'ok' : 'warn') + '">' + (ok ? 'ตอบอยู่' : 'ไม่ตอบ') + '</span>';
-  document.getElementById('joyState').innerHTML = [
-    joyRow('ตอบได้ไหม', pill(s.ok) + ' <span class=k>' + joyMs(l.lastMs)
+  document.getElementById('photalState').innerHTML = [
+    photalRow('ตอบได้ไหม', pill(s.ok) + ' <span class=k>' + photalMs(l.lastMs)
       + ' ล่าสุด · ถามไป ' + (l.turns || 0) + ' ครั้งบนหน้านี้</span>'),
-    joyRow('โมเดล', '<code>' + esc(b.model || '?') + '</code> <span class=k>' + esc(b.provider || '') + '</span>'),
-    joyRow('local model', esc(b.localModels || '')),
-    joyRow('knowledge index', (k.documents || 0) + ' เอกสาร · ' + (k.layers || 0) + ' ชั้น · ' + (k.textMB || 0) + ' MB · อายุ ' + (k.ageSeconds != null ? Math.round(k.ageSeconds/60) + ' นาที' : '?')),
-    joyRow('sources / skills', esc(k.sources || '?') + ' · ' + (k.skills || 0) + ' skills'),
-    joyRow('ปัญหา', (k.problems && k.problems.length) ? esc(JSON.stringify(k.problems)) : '<span class=ok>ไม่มี</span>'),
-    joyRow('ผ่านหน้านี้', (l.turns || 0) + ' คำถาม · retry ' + (l.retries || 0)
-      + ' · median ' + joyMs(l.medianMs) + ' · worst ' + joyMs(l.worstMs)
+    photalRow('โมเดล', '<code>' + esc(b.model || '?') + '</code> <span class=k>' + esc(b.provider || '') + '</span>'),
+    photalRow('local model', esc(b.localModels || '')),
+    photalRow('knowledge index', (k.documents || 0) + ' เอกสาร · ' + (k.layers || 0) + ' ชั้น · ' + (k.textMB || 0) + ' MB · อายุ ' + (k.ageSeconds != null ? Math.round(k.ageSeconds/60) + ' นาที' : '?')),
+    photalRow('sources / skills', esc(k.sources || '?') + ' · ' + (k.skills || 0) + ' skills'),
+    photalRow('ปัญหา', (k.problems && k.problems.length) ? esc(JSON.stringify(k.problems)) : '<span class=ok>ไม่มี</span>'),
+    photalRow('ผ่านหน้านี้', (l.turns || 0) + ' คำถาม · retry ' + (l.retries || 0)
+      + ' · median ' + photalMs(l.medianMs) + ' · worst ' + photalMs(l.worstMs)
       + ' <span class=k>นับใหม่เมื่อ service restart</span>'),
-    joyRow('บน portal ทั้งหมด', (p.sessions != null ? p.sessions + ' session' : '?')
+    photalRow('บน portal ทั้งหมด', (p.sessions != null ? p.sessions + ' session' : '?')
       + ' · ครั้งล่าสุด ' + (p.lastActivityAgeSec != null
         ? (p.lastActivityAgeSec < 90 ? Math.round(p.lastActivityAgeSec) + ' วิที่แล้ว'
           : Math.round(p.lastActivityAgeSec/60) + ' นาทีที่แล้ว') : '?')),
-    joyRow('error ล่าสุด', l.lastError ? '<span class=bad>' + esc(l.lastError) + '</span>' : '<span class=ok>ไม่มี</span>')
+    photalRow('error ล่าสุด', l.lastError ? '<span class=bad>' + esc(l.lastError) + '</span>' : '<span class=ok>ไม่มี</span>')
   ].join('');
 
-  var sel = document.getElementById('joyModel');
-  fetch('/api/botjoy/models').catch(function(){});
+  var sel = document.getElementById('photalModel');
+  fetch('/api/botphotal/models').catch(function(){});
   sel.innerHTML = '<option value="">(ค่าเริ่มต้นของ portal)</option>' +
     '<option value="thisgood/space-bunny-free">thisgood/space-bunny-free (This-Good)</option>' +
     '<option value="opencode/muse-spark-1.3-contributor-free">Whatcode Spark (ครู V.Tc 4.5.7)</option>';
   sel.value = '';
-  document.getElementById('joyGround').textContent =
-    s.groundingText || window.__JOYGROUND__ || '(อ่านไม่ได้)';
+  document.getElementById('photalGround').textContent =
+    s.groundingText || window.__PHOTALGROUND__ || '(อ่านไม่ได้)';
   var f = s.grounding || {};
-  document.getElementById('joyFacts').innerHTML = Object.keys(f).map(function(k2){
-    return joyRow(esc(k2), '<code class=k>' + esc(JSON.stringify(f[k2])).slice(0,160) + '</code>');
+  document.getElementById('photalFacts').innerHTML = Object.keys(f).map(function(k2){
+    return photalRow(esc(k2), '<code class=k>' + esc(JSON.stringify(f[k2])).slice(0,160) + '</code>');
   }).join('');
-  /* /joy.json carries the measurements, and a cold one takes six upstream reads
+  /* /photal.json carries the measurements, and a cold one takes six upstream reads
      with /airflow.json the slowest of them -- seconds, not milliseconds. The HTML
      is served instantly with a placeholder instead, so the page has to come back
      for the numbers rather than sit empty looking broken. */
   if (!s.groundingText || s.groundingText.indexOf('กำลังอ่าน') === 0) {
-    setTimeout(joyInit, 3000);
+    setTimeout(photalInit, 3000);
   }
 }
 
-document.getElementById('joyGo').addEventListener('click', async function(){
-  var text = document.getElementById('joyIn').value.trim();
+document.getElementById('photalGo').addEventListener('click', async function(){
+  var text = document.getElementById('photalIn').value.trim();
   if (!text) return;
-  var out = document.getElementById('joyOut');
-  var stat = document.getElementById('joyStat');
+  var out = document.getElementById('photalOut');
+  var stat = document.getElementById('photalStat');
   out.textContent = '...กำลังคิด';
   stat.textContent = '';
   var t0 = Date.now();
   try {
-    var r = await fetch('/joy/chat', {
+    var r = await fetch('/photal/chat', {
       method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({message: text, model: document.getElementById('joyModel').value})
+      body: JSON.stringify({message: text, model: document.getElementById('photalModel').value})
     }).then(function(x){ return x.json(); });
     if (r.error && !r.text) { out.innerHTML = '<span class=bad>' + esc(r.error) + '</span>'; }
     else out.textContent = r.text || '(ไม่มีคำตอบ)';
     stat.textContent = Math.round((Date.now()-t0)/1000) + 's · ' + (r.ms || 0) + ' ms · '
       + 'ครั้งที่ ' + (r.attempt || 1) + (r.grounded ? ' · มีข้อมูลกำกับ' : '');
   } catch (e) { out.innerHTML = '<span class=bad>' + esc(String(e)) + '</span>'; }
-  joyInit();
+  photalInit();
 });
-joyInit();
+photalInit();
 """
 
 
@@ -570,13 +570,13 @@ def render():
     # upstream reads and the slowest of them is /airflow.json, which is seconds
     # not milliseconds; blocking the HTML on that made the page time out in the
     # watchdog while the same data was milliseconds old in the cache. The block
-    # is inlined when it is warm and filled in by the script from /joy.json when
+    # is inlined when it is warm and filled in by the script from /photal.json when
     # it is not, and it is shown either way: a prompt nobody can see is a prompt
     # nobody can check.
-    _g = _ground["text"] or "(กำลังอ่านค่าจริงของเครื่อง — ดูค่าเต็มที่ /joy.json)"
+    _g = _ground["text"] or "(กำลังอ่านค่าจริงของเครื่อง — ดูค่าเต็มที่ /photal.json)"
     body = BODY
-    return page("joy", body
-                + "<script>window.__JOYGROUND__ = %s;</script>" % json.dumps(_g)
+    return page("photal", body
+                + "<script>window.__PHOTALGROUND__ = %s;</script>" % json.dumps(_g)
                 + "<script>%s</script>" % JS,
                 "the assistant on the windows host, answering with this "
                 "machine's measured state")
@@ -584,19 +584,19 @@ def render():
 
 def chat():
     """POST handler body: read the request, answer it, return the json."""
-    n = int(os.environ.get("JOY_BODY_BYTES", "0") or 0)
+    n = int(os.environ.get("PHOTAL_BODY_BYTES", "0") or 0)
     return n
 
 
 def register(routes, json_routes):
-    routes["/joy"] = render
+    routes["/photal"] = render
     # /bot is the name the portal's own assistant answers to, and typing it here
     # used to fall through to the portal and serve that page -- which is the one
     # without the retry, reached through a port the retry is not injected on. So
     # the name now lands on the page that does retry, and says so.
     routes["/bot"] = render
-    routes["/botjoy"] = render
-    json_routes["/joy.json"] = status
+    routes["/botphotal"] = render
+    json_routes["/photal.json"] = status
     json_routes["/bot.json"] = status
 
 
