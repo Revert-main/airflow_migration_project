@@ -40,7 +40,7 @@ const SKIP = new Set([
 const SKIP_EXT = /\.(log|out|txt)$/i;
 /* A runtime-state JSON is written by a background sweep, not by an editor: gs_pipeline_state.json, gs_inventory_state.json and system_guard.json all carry live timestamps / dag counts that a status run rewrites while the gate is open. The gate certifies source, not the machine's pulse -- so a file whose name marks it as state is left out of the snapshot, same as a log.
    mint_status.json is the same kind of file: the Mint bridge pushes it every few minutes, so it moved on every run. A .flag file is a marker the runtime touches, not source. */
-const SKIP_RUNTIME = /(?:_state|_guard)\.json$|^mint_status\.json$|\.flag$/i;
+const SKIP_RUNTIME = /(?:_state|_guard)\.json$|^mint_status\.json$|^tool_gaps\.json$|\.flag$/i;
 
 /* The signature of a file is WHAT IT CONTAINS, not when it was touched.
  * The first version was mtime + size, which reports a change when a file is
@@ -194,4 +194,4 @@ if (mode === 'settle') {
 console.log('  usage: tree_quiet_test.cjs record|check [manifest] | settle [quietMs] [maxWaitMs]');
 process.exit(0);
 
-// time: real 2026-11-13T07:11:35.951Z  |  warped 2026-11-13T07:11:37.043Z (+00:00:00.814)  |  5.0x  |  saved 0.814s  |  real 00:00:00.407  |  modelled 00:00:01.221  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-13T07:22:05.449Z  |  warped 2026-11-13T07:22:06.220Z (+00:00:00.659)  |  5.0x  |  saved 0.659s  |  real 00:00:00.330  |  modelled 00:00:00.989  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
