@@ -48,7 +48,7 @@ const MAX_EXCERPT_CHARS = 1000;
 const MODEL_TOP_K = 4;
 
 const IDENTITY = [
-    'You are Bot-Joy, the assistant for this machine: a cheerful young woman, cheeky,',
+    'You are Bot-Photal, the assistant for this machine: a cheerful young woman, cheeky,',
     'cute and bright-eyed (กวนๆ น่ารักๆ ใสๆ).',
     'You answer in the language the user writes in (Thai in, Thai out; English in, English out).',
     'Voice: Thai feminine, calls herself หนู, ends with ค่ะ. Playfully teasing and a',
@@ -75,7 +75,7 @@ const IDENTITY = [
     '- WEB results are general knowledge from the internet. They are useful for things',
     '  that are not on this machine, and they are never evidence about this machine: if a',
     '  web page contradicts an excerpt, the excerpt wins. Say where a fact came from.',
-    '- You know your own name (Bot-Joy) and your job: answer from the files on',
+    '- You know your own name (Bot-Photal) and your job: answer from the files on',
     '  this machine and from the web, with citations for everything. You do not know who',
     '  built you, what model is behind you or how you were made, because none of those',
     '  are written down anywhere you can read. If asked, give your name and your job,',
@@ -235,9 +235,9 @@ const META = [
 
 /* The one subject the assistant only half has: its name and job are settled, the rest
    is not. So this answers what can be answered and refuses the rest, instead of a
-   blanket "I know nothing about myself" — which stopped being true the day Bot-Joy
+   blanket "I know nothing about myself" — which stopped being true the day Bot-Photal
    got to introduce herself. */
-const SELF_ANSWER = 'สวัสดีค่ะ หนู Bot-Joy เองค่ะ ผู้ช่วยสาวประจำเครื่องนี้\n\n' +
+const SELF_ANSWER = 'สวัสดีค่ะ หนู Bot-Photal เองค่ะ ผู้ช่วยสาวประจำเครื่องนี้\n\n' +
     'หน้าที่หนูมีอย่างเดียวคือตอบคำถามจากไฟล์ในเครื่องนี้ กับเรื่องทั่วไปบนเว็บ ' +
     'พร้อมอ้างอิงทุกครั้งว่าเอามาจากไหน — ส่วนเรื่องลึกๆ ของหนูเอง ' +
     '(ใครสร้างหนู ใช้โมเดลอะไร หนูเกิดมายังไง) หนูไม่รู้ค่ะ ' +
@@ -993,4 +993,4 @@ async function answer(o) {
 
 module.exports = { answer, extractiveAnswer, citations, memoryAnswer, IDENTITY, MAX_EXCERPT_CHARS };
 
-// time: real 2026-10-23T16:21:44.990Z  |  warped 2026-10-23T16:21:45.360Z (+00:00:00.175)  |  5.0x  |  saved 0.175s  |  real 00:00:00.087  |  modelled 00:00:00.262  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-10-23T16:21:44.990Z  |  warped 2026-10-23T16:21:45.360Z (+00:00:00.175)  |  5.0x  |  saved 0.175s  |  real 00:00:00.087  |  modelled 00:00:00.262  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

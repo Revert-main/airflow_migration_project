@@ -28,6 +28,9 @@ const { spawn } = require('child_process');
 const os = require('os');
 const fs = require('fs');
 const path = require('path');
+const http = require('http');
+const https = require('https');
+const { URL } = require('url');
 const terminal = require('../whatisthis/terminal.cjs');
 /* The probe has to be judged by the same deadline the product uses, or a model that is
    slow but working gets reported as dead. brain owns that number; 90s was a guess here
@@ -233,7 +236,21 @@ function logDays() {
     } catch (e) { return []; }
 }
 
-function appendNote(date, shift, kind, text) {
+function cleanMeta(v, depth) {
+    depth = depth == null ? 0 : depth;
+    if (v == null) return undefined;
+    if (typeof v === 'string') return v.slice(0, 500);
+    if (typeof v === 'number' || typeof v === 'boolean') return v;
+    if (Array.isArray(v)) return depth > 2 ? undefined : v.slice(0, 20).map(function (x) { return cleanMeta(x, depth + 1); }).filter(function (x) { return x !== undefined; });
+    if (typeof v === 'object') {
+        if (depth > 2) return undefined;
+        var o = {}, n = 0, k;
+        for (k in v) { if (!Object.prototype.hasOwnProperty.call(v, k) || n >= 20) break; var cv = cleanMeta(v[k], depth + 1); if (cv !== undefined) { o[String(k).slice(0, 40)] = cv; n++; } }
+        return n ? o : undefined;
+    }
+    return undefined;
+}
+function appendNote(date, shift, kind, text, extra) {
     fs.mkdirSync(LOG_DIR, { recursive: true });
     const entry = {
         t: new Date().toISOString(),
@@ -241,8 +258,246 @@ function appendNote(date, shift, kind, text) {
         kind: kind || 'note',
         text: String(text).slice(0, 4000)
     };
+    extra = extra && typeof extra === 'object' ? extra : {};
+    if (extra.source) entry.source = String(extra.source).slice(0, 120);
+    if (extra.actor) entry.actor = String(extra.actor).slice(0, 120);
+    if (extra.agent) entry.agent = String(extra.agent).slice(0, 120);
+    if (extra.run_id) entry.run_id = String(extra.run_id).slice(0, 120);
+    if (extra.host) entry.host = String(extra.host).slice(0, 120);
+    var meta = cleanMeta(extra.meta, 0);
+    if (meta && typeof meta === 'object') entry.meta = meta;
     fs.appendFileSync(logPath(date), JSON.stringify(entry) + '\n', 'utf8');
     return entry;
+}
+
+/* ---- shift notifications (Windows + mint/web) ---------------------------------
+   Best-effort only: a notification failure must never break the log write.
+   - Windows: native toast via PowerShell WinRT (no extra modules required).
+   - Mint: outbound POST to configured mint endpoint(s) with short timeout.
+   - Web (Windows and mint browsers): recent events exposed via API + UI polling. */
+const SHIFT_NOTIFY_RECENT = [];
+const SHIFT_NOTIFY_MAX = 80;
+const SHIFT_NOTIFY_STATE = path.join(LOG_DIR, '.shift-notify-state.json');
+
+function portalBase() {
+    const raw = String(process.env.PORTAL_PUBLIC_BASE || process.env.SHIFTS_PORTAL_BASE || process.env.WT_HOST || '192.168.1.10').trim();
+    if (/^https?:\/\//i.test(raw)) return raw.replace(/\/+$/, '');
+    return 'http://' + raw.replace(/\/+$/, '');
+}
+
+function shiftBrowserUrl(date, shift, extra) {
+    const base = portalBase();
+    const d = encodeURIComponent(String(date || ''));
+    const s = encodeURIComponent(String(shift || ''));
+    let url = base + '/shifts?date=' + d + '&shift=' + s;
+    if (extra && extra.kind) url += '&kind=' + encodeURIComponent(String(extra.kind));
+    return url;
+}
+
+function withShiftUrls(evt) {
+    const e = Object.assign({}, evt || {});
+    const date = e.date || (e.bucket && e.bucket.date) || null;
+    const shift = e.shift || (e.bucket && e.bucket.shift) || null;
+    if (date && shift) {
+        e.url = shiftBrowserUrl(date, shift, e);
+        e.url_today = portalBase() + '/shifts';
+        e.url_api = portalBase() + '/api/truth/shifts';
+        e.url_anchor = e.url + '#shift-' + date + '-' + String(shift).replace(':', '');
+    } else {
+        e.url = portalBase() + '/shifts';
+    }
+    e.portal_base = portalBase();
+    return e;
+}
+
+function pushShiftNotification(evt) {
+    const item = Object.assign({
+        id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8),
+        at: new Date().toISOString(),
+    }, withShiftUrls(evt));
+    SHIFT_NOTIFY_RECENT.unshift(item);
+    if (SHIFT_NOTIFY_RECENT.length > SHIFT_NOTIFY_MAX) SHIFT_NOTIFY_RECENT.length = SHIFT_NOTIFY_MAX;
+    return item;
+}
+
+function readNotifyState() {
+    try { return JSON.parse(fs.readFileSync(SHIFT_NOTIFY_STATE, 'utf8')); }
+    catch (e) { return {}; }
+}
+
+function writeNotifyState(patch) {
+    try {
+        fs.mkdirSync(LOG_DIR, { recursive: true });
+        const cur = readNotifyState();
+        fs.writeFileSync(SHIFT_NOTIFY_STATE, JSON.stringify(Object.assign(cur, patch || {}), null, 2), 'utf8');
+    } catch (e) { /* best-effort */ }
+}
+
+function psQuote(s) {
+    return "'" + String(s == null ? '' : s).replace(/'/g, "''") + "'";
+}
+
+function notifyWindows(title, body, url) {
+    try {
+        const t = String(title || 'whatisthis shifts').slice(0, 120);
+        const link = url ? String(url).slice(0, 240) : '';
+        const b = String((body || '') + (link ? ' | เปิด: ' + link : '')).slice(0, 320).replace(/\r?\n/g, ' ');
+        const script = [
+            "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] > $null;",
+            "$template = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);",
+            "try { $template.DocumentElement.SetAttribute('launch'," + psQuote(link || portalBase() + '/shifts') + ") } catch {}",
+            "$texts = $template.GetElementsByTagName('text');",
+            "$texts.Item(0).AppendChild($template.CreateTextNode(" + psQuote(t) + ")) > $null;",
+            "$texts.Item(1).AppendChild($template.CreateTextNode(" + psQuote(b) + ")) > $null;",
+            "$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('whatisthis');",
+            "$toast = [Windows.UI.Notifications.ToastNotification]::new($template);",
+            "try { $toast.Tag = 'shifts'; $toast.Group = 'whatisthis' } catch {}",
+            "$notifier.Show($toast);"
+        ].join(' ');
+        const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], {
+            windowsHide: true,
+            stdio: 'ignore',
+        });
+        child.on('error', () => { });
+        if (child.unref) child.unref();
+        return { ok: true, channel: 'windows-toast', url: link || null, note: 'toast includes browser URL text; launch activation depends on Windows handler/app registration' };
+    } catch (e) {
+        return { ok: false, channel: 'windows-toast', error: String(e && e.message || e).slice(0, 180) };
+    }
+}
+
+const SHIFT_MINT_SINK = [];
+function mintCandidates() {
+    const raw = [process.env.MINT_NOTIFY_URL, process.env.SHIFTS_MINT_NOTIFY_URL, process.env.MINT_ENDPOINT, process.env.MINT_ENDPOINTS]
+        .filter(Boolean).join(',');
+    const list = raw.split(',').map(s => s.trim()).filter(Boolean);
+    if (!list.length) list.push('http://192.168.108.128:80');
+    return list.map(s => s.replace(/\/+$/, ''));
+}
+
+function postJsonShort(baseUrl, pathname, payload, timeoutMs) {
+    return new Promise((resolve) => {
+        let u;
+        try { u = new URL((baseUrl.replace(/\/+$/, '')) + pathname); }
+        catch (e) { return resolve({ ok: false, error: 'bad url' }); }
+        const body = Buffer.from(JSON.stringify(payload || {}), 'utf8');
+        const mod = u.protocol === 'https:' ? https : http;
+        const req = mod.request({
+            protocol: u.protocol, hostname: u.hostname, port: u.port || (u.protocol === 'https:' ? 443 : 80),
+            path: u.pathname + u.search, method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Content-Length': body.length, 'Accept': 'application/json' },
+            timeout: timeoutMs || 2500,
+        }, (res) => {
+            let buf = '';
+            res.setEncoding('utf8');
+            res.on('data', d => { buf += d; });
+            res.on('end', () => resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, body: buf.slice(0, 300) }));
+        });
+        req.on('timeout', () => { try { req.destroy(); } catch (e) {} resolve({ ok: false, error: 'timeout' }); });
+        req.on('error', (e) => resolve({ ok: false, error: String(e && e.message || e).slice(0, 140) }));
+        req.write(body);
+        req.end();
+    });
+}
+
+async function notifyMint(evt, candidatesOverride) {
+    const candidates = Array.isArray(candidatesOverride) && candidatesOverride.length ? candidatesOverride : mintCandidates();
+    const results = [];
+    for (const base of candidates.map(s => String(s).replace(/\/+$/, '')).filter(Boolean)) {
+        const r = await postJsonShort(base, '/api/shifts/notify', evt, 2500);
+        results.push(Object.assign({ endpoint: base + '/api/shifts/notify' }, r));
+        if (r.ok) return { ok: true, endpoint: base, url: base + '/api/shifts/notify', results };
+    }
+    return { ok: false, results, note: 'no mint receiver accepted /api/shifts/notify; web clients can still poll /api/truth/notifications' };
+}
+
+/* Shift notifications are OFF by default, and that is the operator's call.
+   The ledger is the channel the bots read: POST /api/truth/note writes the
+   JSONL line, /api/truth/shifts hands it back, and a bot that asks gets it.
+   A note is not an event that needs to interrupt a human, and the page asked
+   not to be told about new notes at all. So the Windows toast, the Mint POST
+   and the web event stream are not dispatched unless SHIFTS_NOTIFY says so --
+   the log write and the API answer are unaffected either way. */
+function shiftNotifyEnabled() {
+    const v = String(process.env.SHIFTS_NOTIFY || '').trim().toLowerCase();
+    return v === '1' || v === 'true' || v === 'on' || v === 'yes';
+}
+
+function dispatchShiftNotification(evt, opts) {
+    if (!shiftNotifyEnabled()) {
+        return {
+            id: null,
+            type: (evt && evt.type) || 'event',
+            dispatched: false,
+            mode: 'bot-only',
+            note: 'notifications are off (SHIFTS_NOTIFY); the record is in the ledger for the bot'
+        };
+    }
+    const item = pushShiftNotification(evt);
+    const windows = notifyWindows('whatisthis shifts — ' + (evt && evt.title || evt && evt.type || 'event'), evt && evt.body || '', item && item.url);
+    const mintCandidates = opts && Array.isArray(opts.mintCandidates) ? opts.mintCandidates : null;
+    Promise.resolve(notifyMint(item, mintCandidates)).then((mint) => {
+        item.delivery = { windows, mint };
+    }).catch((e) => {
+        item.delivery = { windows, mint: { ok: false, error: String(e && e.message || e).slice(0, 140) } };
+    });
+    return item;
+}
+
+function startShiftTransitionMonitor() {
+    try {
+        const state = readNotifyState();
+        let lastKey = state.lastShiftKey || (shiftOf(Date.now()).date + '|' + shiftOf(Date.now()).shift);
+        setInterval(() => {
+            try {
+                const now = shiftOf(Date.now());
+                const key = now.date + '|' + now.shift;
+                if (key !== lastKey) {
+                    const prev = lastKey;
+                    lastKey = key;
+                    writeNotifyState({ lastShiftKey: key, lastShiftChangeAt: new Date().toISOString(), prevShiftKey: prev });
+                    dispatchShiftNotification({
+                        type: 'shift_change',
+                        title: 'Shift changed',
+                        body: now.date + ' ' + now.shift + ' (' + now.window + ', UTC+7) — previous ' + prev,
+                        date: now.date,
+                        shift: now.shift,
+                        window: now.window,
+                        previous: prev,
+                    });
+                }
+            } catch (e) { /* never crash monitor */ }
+        }, 30000).unref();
+    } catch (e) { /* best-effort */ }
+}
+
+/** One hour, one bucket (UTC+7). The page draws its chart from this and a bot
+    gets the same numbers from the API, instead of every reader re-parsing the
+    day's JSONL and inventing its own rounding. One bucket per hour, 24 of
+    them, empty ones included so the shape of the day stays comparable. */
+function hourlyBuckets(entries) {
+    const p = (n) => String(n).padStart(2, '0');
+    const buckets = [];
+    for (let h = 0; h < 24; h++) {
+        buckets.push({ hour: p(h), total: 0, kinds: {}, sources: [], first: null, last: null, items: [] });
+    }
+    for (const e of (entries || [])) {
+        const ms = Date.parse(e && e.t || '');
+        if (!Number.isFinite(ms)) continue;
+        const d = new Date(ms + 7 * 3600e3);
+        const b = buckets[d.getUTCHours()];
+        if (!b) continue;
+        const kind = String(e.kind || 'note');
+        b.total += 1;
+        b.kinds[kind] = (b.kinds[kind] || 0) + 1;
+        const src = e.source || e.actor || e.agent || '';
+        if (src && b.sources.indexOf(src) === -1 && b.sources.length < 8) b.sources.push(src);
+        const hhmm = p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
+        if (!b.first || hhmm < b.first) b.first = hhmm;
+        if (!b.last || hhmm > b.last) b.last = hhmm;
+        b.items.push({ t: e.t, kind: kind, source: src, text: String(e.text || '').slice(0, 200) });
+    }
+    return buckets;
 }
 
 /** The grid the page renders: each day, each of its four shifts, newest note first. */
@@ -257,9 +512,21 @@ function shiftGrid() {
             current: date === now.date && name === now.shift,
             entries: entries.filter(e => e.shift === name).slice().reverse()
         }));
-        return { date: date, is_today: date === now.date, entries: entries.length, shifts: shifts };
+        return {
+            date: date,
+            is_today: date === now.date,
+            entries: entries.length,
+            shifts: shifts,
+            hourly: hourlyBuckets(entries)
+        };
     });
-    return { log_dir: LOG_DIR, now: now, shifts: SHIFT_NAMES, days: out };
+    return {
+        log_dir: LOG_DIR,
+        now: now,
+        shifts: SHIFT_NAMES,
+        days: out,
+        hourly_note: 'one bucket per clock hour, UTC+7; kinds counted per bucket, items carry the text'
+    };
 }
 /* ---- what the machine actually did -------------------------------------------
    data/analyse_work.js turns the 11.5 MB bridge ledger into a small summary. This route
@@ -377,32 +644,137 @@ function registerTruth(o) {
         }
     });
 
+    function shiftsUiMode() {
+        var m = String(process.env.SHIFTS_UI_MODE || process.env.SHIFTS_MODE || '').trim().toLowerCase();
+        if (m === 'readonly' || m === 'read-only' || m === 'bot-only' || m === 'botonly') return 'readonly';
+        if (m === 'normal' || m === 'rw' || m === 'readwrite') return 'normal';
+        return 'normal';
+    }
     app.get('/api/truth/shifts', fileAuth, (req, res) => {
         try {
-            res.json(Object.assign({ ok: true, dual_time: dualNow() }, shiftGrid()));
+            res.json(Object.assign({ ok: true, dual_time: dualNow(), ui_mode: shiftsUiMode(), bot_api: { note: 'POST /api/truth/note', schema: ['text','kind','source','actor','agent','run_id','host','meta'] } }, shiftGrid()));
         } catch (e) {
             res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
         }
+    });
+
+    /* GET on a POST-only route must be 405, not 404: 404 says "no such
+       endpoint", which is false -- the endpoint exists and this method is
+       wrong. Mint's selftest ("every page can reach the data it reads")
+       treats 403/405 as a working guard and 404 as a dead page, so the
+       404 made a healthy portal look like a missing route and failed
+       flow.py step 1 on the Mint box. */
+    app.get('/api/truth/note', (req, res) => {
+        res.status(405).json({ ok: false, error: 'use POST /api/truth/note', allow: 'POST' });
     });
 
     app.post('/api/truth/note', fileAuth, (req, res) => {
         try {
             const b = req.body || {};
             const text = String(b.text || '').trim();
-            if (!text) return res.status(400).json({ ok: false, error: 'text required' });
-            /* The bucket is decided by the clock, not by the caller. A client that can
-               choose its own date and shift can write into yesterday, and then the log
-               stops meaning when anything happened. */
+            if (!text) return res.status(400).json({ ok: false, error: 'text required', schema: { text: 'string required <=4000', kind: 'note|work|fix|decision', source: 'bot/system?', actor: 'string?', agent: 'string?', run_id: 'string?', host: 'string?', meta: 'object?' } });
+            /* Bucket is decided by server clock (UTC+7). 'at' accepted for compatibility but bucket still derived from it; bots should omit it. */
             const at = b.at ? Date.parse(b.at) : Date.now();
             const when = shiftOf(Number.isFinite(at) ? at : Date.now());
-            const entry = appendNote(when.date, when.shift, b.kind, text);
-            res.json({ ok: true, written: entry, bucket: when, grid: shiftGrid() });
+            const allowedKinds = new Set(['note', 'work', 'fix', 'decision']);
+            const kind = allowedKinds.has(String(b.kind || '').trim().toLowerCase()) ? String(b.kind).trim().toLowerCase() : 'note';
+            const extra = { source: b.source, actor: b.actor, agent: b.agent, run_id: b.run_id, host: b.host, meta: b.meta };
+            const entry = appendNote(when.date, when.shift, kind, text, extra);
+            const actor = entry.source || entry.actor || entry.agent || '';
+            const preview = text.replace(/\s+/g, ' ').slice(0, 160);
+            const notification = dispatchShiftNotification({
+                type: 'shift_note',
+                title: 'Shift note recorded',
+                body: (actor ? '[' + actor + '] ' : '') + when.date + ' ' + when.shift + ' [' + kind + '] ' + preview,
+                date: when.date,
+                shift: when.shift,
+                kind,
+                preview,
+                entry_t: entry.t,
+                source: entry.source, actor: entry.actor, agent: entry.agent, run_id: entry.run_id,
+            });
+            res.json({ ok: true, written: entry, bucket: when, grid: shiftGrid(), notification: { id: notification.id || null, type: notification.type, dispatched: !!notification.dispatched, mode: notification.mode || 'dispatch' }, schema: { accepted: ['text','kind','source','actor','agent','run_id','host','meta','at?'], bucketed_by: 'server UTC+7 clock', storage: 'append-only JSONL per day', notify: shiftNotifyEnabled() ? 'dispatched (Windows/Mint/Web)' : 'off — bot-only, the ledger is the channel (SHIFTS_NOTIFY=1 to turn it on)' } });
         } catch (e) {
             res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
         }
     });
 
-    app.get('/shifts', fileAuth, (req, res) => res.sendFile(path.join(PAGES, 'shifts.html')));
+    app.get('/api/truth/notifications', fileAuth, (req, res) => {
+        try {
+            const limit = Math.max(1, Math.min(100, parseInt(req.query && req.query.limit, 10) || 30));
+            res.json({
+                ok: true,
+                dual_time: dualNow(),
+                now: shiftOf(Date.now()),
+                ui_mode: shiftsUiMode(),
+                portal_base: portalBase(),
+                notify_enabled: shiftNotifyEnabled(),
+                channels: {
+                    windows: shiftNotifyEnabled() ? 'native toast via powershell WinRT (best-effort, on this host) — includes browser URL in toast text' : 'off — no toast is raised; the ledger is the channel the bot reads',
+                    mint: shiftNotifyEnabled() ? 'outbound POST to configured mint endpoint(s) /api/shifts/notify (best-effort, HTTP result measured per event) — payload includes url' : 'off — no outbound notify; the ledger is the channel the bot reads',
+                    web: shiftNotifyEnabled() ? 'poll GET /api/truth/notifications from Windows or mint browsers — UI renders clickable URL' : 'off — the page does not poll and does not raise a toast',
+                    mint_sink: 'optional test receiver on portal: POST /api/truth/mint-notify-sink (fileAuth)',
+                },
+                mint_candidates: mintCandidates(),
+                mint_receiver_spec: { method: 'POST', path: '/api/shifts/notify', body: 'shift notification event JSON including url/portal_base/date/shift' },
+                sink_recent: SHIFT_MINT_SINK.slice(0, 10),
+                recent: SHIFT_NOTIFY_RECENT.slice(0, limit),
+            });
+        } catch (e) {
+            res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
+        }
+    });
+
+    /* Local receiver implementing the mint dispatch contract (POST /api/shifts/notify).
+       On the real mint VM, implement this same path to receive Windows->mint notifications.
+       On the portal, it acts as a verifiable sink and supports end-to-end dispatch tests. */
+    app.post('/api/shifts/notify', fileAuth, (req, res) => {
+        try {
+            const evt = Object.assign({ received_at: new Date().toISOString(), receiver: 'portal-sink', source: req.ip || req.socket && req.socket.remoteAddress || null }, req.body || {});
+            SHIFT_MINT_SINK.unshift(evt);
+            if (SHIFT_MINT_SINK.length > 50) SHIFT_MINT_SINK.length = 50;
+            res.json({ ok: true, accepted: true, receiver: 'portal-sink', path: '/api/shifts/notify', received_at: evt.received_at });
+        } catch (e) {
+            res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
+        }
+    });
+
+    /* Test receiver/sink for mint dispatch verification (portal-side). */
+    app.post('/api/truth/mint-notify-sink', fileAuth, (req, res) => {
+        try {
+            const evt = Object.assign({ received_at: new Date().toISOString(), source: req.ip || req.socket && req.socket.remoteAddress || null }, req.body || {});
+            SHIFT_MINT_SINK.unshift(evt);
+            if (SHIFT_MINT_SINK.length > 50) SHIFT_MINT_SINK.length = 50;
+            res.json({ ok: true, accepted: true, path: '/api/truth/mint-notify-sink', received_at: evt.received_at });
+        } catch (e) {
+            res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
+        }
+    });
+
+    /* Manual notification test (writes no shift log entry). Optional mint_base/mint_candidates for end-to-end verification. */
+    app.post('/api/truth/notify-test', fileAuth, async (req, res) => {
+        try {
+            const b = req.body || {};
+            const now = shiftOf(Date.now());
+            const override = [];
+            if (b.mint_base) override.push(String(b.mint_base));
+            if (Array.isArray(b.mint_candidates)) b.mint_candidates.forEach(x => override.push(String(x)));
+            const evt = dispatchShiftNotification({
+                type: String(b.type || 'test'),
+                title: String(b.title || 'Notification test'),
+                body: String(b.body || ('Manual test at ' + now.date + ' ' + now.shift + ' (' + now.window + ' UTC+7)')).slice(0, 500),
+                date: now.date, shift: now.shift, window: now.window, manual: true,
+            }, override.length ? { mintCandidates: override } : undefined);
+            // give async mint dispatch a moment to populate delivery
+            await new Promise(r => setTimeout(r, 1400));
+            res.json({ ok: true, now, notification: evt, recent: SHIFT_NOTIFY_RECENT.slice(0, 5), sink_recent: SHIFT_MINT_SINK.slice(0, 5) });
+        } catch (e) {
+            res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
+        }
+    });
+
+    app.get('/shifts', fileAuth, (req, res) => res.sendFile(path.join(PAGES, 'whatisthis', 'shifts.html')));
+    startShiftTransitionMonitor();
 
     app.get('/api/truth/summary', fileAuth, async (req, res) => {
         try {
@@ -565,3 +937,5 @@ async function airflowTimings() {
 }
 
 module.exports = { registerTruth };
+
+// time: real 2026-11-08T18:31:44.605Z  |  warped 2026-11-08T18:31:44.645Z (+00:00:00.039)  |  5.0x  |  saved 0.039s  |  real 00:00:00.019  |  modelled 00:00:00.058  |  timesession: saved by the session that wrote it

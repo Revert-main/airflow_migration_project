@@ -1,175 +1,2709 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="both">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Four shifts</title>
-<script src="theme.js"></script>
+<meta name="theme-color" content="#0b0e14">
+<title>Daily log · whatisthis</title>
+<script>
+/* Ruffle config (Flash emulator) — same pattern as home; sara-kit injects Ruffle */
+window.RufflePlayer = window.RufflePlayer || {};
+window.RufflePlayer.config = Object.assign({ autoplay: "on", unmuteOverlay: "hidden", letterbox: "transparent", splashScreen: false, warnOnUnsupportedContent: false }, window.RufflePlayer.config || {});
+</script>
+<!-- theme.js lives in this folder: /pages/whatiswhat/theme.js. The
+     reference used to be relative ("theme.js"), which resolved to
+     /theme.js -- a path the portal does not serve -- so the browser
+     got a 404 whose HTML body it then refused to run as a script.
+     Measured 2026-11-10 with a headless browser. -->
+<script src="/pages/whatisthis/theme.js"></script>
 <link rel="stylesheet" href="/pages/font-guard.css">
+<link rel="stylesheet" href="/pages/thai-text.css">
+<link rel="icon" type="image/svg+xml" href="/infinity.svg">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/infinity.svg">
+<link rel="stylesheet" href="/pages/tool-layout.css">
+<link rel="stylesheet" href="/responsive.css">
+</head>
 <style>
-  :root{
-    --bg:#0f1115; --card:#171a21; --line:#242832; --ink:#e6e8ec; --dim:#8b93a3;
-    --here:#7dd3a0; --empty:#3a4050; --warn:#e0a458; --bad:#e06c75; --card2:#141720; --muted:#3a4050;
-    }
-    /* The light palette, same names as the shared stylesheet. */
-    html[data-theme="light"]{
-      --bg:#f4f6fa; --card:#ffffff; --line:#dde2ec; --ink:#141821; --dim:#5a6377;
-      --here:#16794f; --empty:#dfe3ec; --warn:#a55a0b; --bad:#b3261e; --card2:#f2f4f9; --muted:#dfe3ec;
-    }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
-       font:15px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif}
-  main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
-  h1{font-size:20px;margin:0 0 4px}
-  .sub{color:var(--dim);font-size:13px;margin:0 0 22px}
+/* ============================================================
+   Daily log — design system v3 "calm" (2026-11-09; reworked from Four shifts 2026-11-11)
+   Same theme/array contract as v2, but flatter: one accent,
+   hairline borders, generous whitespace, no glow/gradient noise.
+   JS + DOM untouched — this file only changes how it looks.
+   ============================================================ */
+:root {
+  --bg:#04060d; --bg2:#070d1c;
+  --card:#0a1120; --card2:#0d1526;
+  --line:rgba(126,160,210,.16); --line2:#27375c;
+  --ink:#dce8ff; --dim:#8fa3c4;
+  --accent:#35a8ff;
+  --here:#3ff5a7; --warn:#ffd23f; --bad:#ff5f6d; --cyan:#3ef2e2;
+  --muted:#27375c; --input:rgba(9,13,22,.92); --ok:#3ff5a7;
+  --font-ui:'Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI','Tahoma',sans-serif;
+  --font-display:'Kanit','JetBrains Mono','Noto Sans Thai','Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono','Fira Code','Consolas','Cascadia Mono','Kanit',monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --dur:180ms;
+  --pad:clamp(18px, 3vw, 56px);
+}
+html[data-theme="light"] {
+  --bg:#f4f7fc; --bg2:#eef3fb;
+  --card:#ffffff; --card2:#f7faff;
+  --line:rgba(39,55,92,.14); --line2:#c3cde0;
+  --ink:#12203a; --dim:#5a6b86;
+  --accent:#0b57d0;
+  --here:#0f8a5f; --warn:#9a6700; --bad:#c62828; --cyan:#007a7a;
+  --muted:#d7e0ee; --input:#ffffff; --ok:#0f8a5f;
+}
 
-  /* The date field is intentionally empty and never focused, never submitted.
-     It is a label for the page, not an input that asks anything of you. */
-  .when{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
-        background:var(--card);border:1px solid var(--line);border-radius:10px;
-        padding:12px 14px;margin:0 0 18px}
-  .when label{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-  .when input{background:var(--empty);border:1px solid var(--line);border-radius:7px;
-              color:transparent;caret-color:transparent;padding:7px 11px;width:150px;
-              font:inherit;font-size:14px;pointer-events:none}
-  .when input::placeholder{color:var(--dim);opacity:.75}
-  .when .fill{color:var(--dim);font-size:13px}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  margin:0; min-height:100vh;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.65 var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+}
+::selection { background:rgba(53,168,255,.25); }
 
-  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(258px,1fr))}
-  .sh{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px;
-      display:flex;flex-direction:column;gap:9px;min-height:190px}
-  .sh.now{border-color:var(--here);box-shadow:inset 0 0 0 1px rgba(125,211,160,.22)}
-  .sh .win{font-size:16px;font-weight:600;letter-spacing:.02em}
-  .sh .meta{color:var(--dim);font-size:12.5px;display:flex;gap:9px;flex-wrap:wrap}
-  .sh .n{font-size:31px;font-weight:650;line-height:1}
-  .sh .n small{font-size:12px;font-weight:400;color:var(--dim);margin-left:5px}
-  .sh ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
-  .sh li{font-size:13px;color:var(--ink);opacity:.92;border-left:2px solid var(--line);
-         padding-left:9px;white-space:pre-wrap;word-break:break-word}
-  .sh li time{color:var(--dim);font-size:11px;margin-right:6px}
-  .empty{color:var(--dim);font-style:italic;font-size:13px}
-  .src{margin-top:22px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
-       background:var(--card);color:var(--dim);font-size:13px}
-  .src b{color:var(--ink);font-weight:600}
-  .src.bad{border-color:var(--bad)}
-  code{background:var(--empty);padding:1px 5px;border-radius:4px;font-size:12.5px}
-  .note{color:var(--warn);font-size:12.5px;margin-top:9px}
+/* ---------- layout: full width, no dead margins ---------- */
+main { position:relative; padding:24px var(--pad) 72px; }
+nav.crumb {
+  position:sticky; top:12px; z-index:40;
+  display:flex; align-items:center; gap:4px; flex-wrap:wrap;
+  margin:0 0 28px; padding:10px 16px;
+  background:var(--card2);
+  border:1px solid var(--line); border-radius:999px;
+  font-size:13px;
+}
+nav.crumb a { color:var(--dim); text-decoration:none; padding:5px 11px; border-radius:999px; }
+nav.crumb a:hover { color:var(--ink); }
+nav.crumb a.here { color:var(--accent); font-weight:500; }
+nav.crumb .spacer { flex:1; }
+
+/* ---------- hero: flat, quiet ---------- */
+.hero { padding:8px 4px 20px; margin-bottom:24px; border-bottom:1px solid var(--line); }
+.hero .row { display:flex; gap:18px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
+h1 { font:600 clamp(26px,3vw,38px)/1.15 var(--font-display); margin:0; letter-spacing:.01em; }
+.fx-badge {
+  font:400 11px var(--font-mono); color:var(--dim);
+  border:1px solid var(--line); border-radius:999px;
+  padding:3px 9px; vertical-align:middle; white-space:nowrap;
+}
+.hero .sub { margin:12px 0 0; color:var(--dim); font-size:14.5px; max-width:1050px; }
+.hero code { color:var(--cyan); }
+
+/* jump nav: plain text links */
+.jumpnav { display:flex; gap:20px; flex-wrap:wrap; margin-top:18px; }
+.jumpnav a { font-size:13.5px; color:var(--dim); text-decoration:none; }
+.jumpnav a:hover { color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
+
+/* control bar: quiet ghosts */
+.lang-ctrl { display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:0 0 auto; }
+.lang-ctrl .lang-btn, #themeToggle {
+  appearance:none; border:1px solid transparent; background:transparent;
+  color:var(--dim); font:500 12px var(--font-mono);
+  padding:6px 10px; border-radius:8px; cursor:pointer;
+}
+.lang-ctrl .lang-btn:hover, #themeToggle:hover { color:var(--ink); background:rgba(255,255,255,.05); }
+.lang-ctrl .lang-btn.active { color:var(--accent); background:rgba(53,168,255,.10); }
+.lang-pill { font:11px var(--font-mono); color:var(--dim); opacity:.8; }
+
+/* ---------- tips: pale, left-rule only ---------- */
+.tip {
+  margin:16px 0 0; padding:10px 14px 10px 16px;
+  font-size:13.5px; line-height:1.7; color:var(--dim);
+  border-left:2px solid var(--line2);
+  background:transparent;
+}
+.tip b { color:var(--ink); font-weight:500; }
+.tip.warn { border-left-color:var(--warn); }
+.tip code { color:var(--cyan); }
+
+/* ---------- panels: flat surfaces, hairline ---------- */
+.panel {
+  position:relative; background:rgba(10,17,32,.62); backdrop-filter:blur(8px);
+  border:1px solid var(--line); border-radius:14px;
+  padding:20px 24px; margin:0 0 22px;
+}
+h2 { font:600 20px/1.25 var(--font-display); margin:0; letter-spacing:.01em; }
+h3 { font:600 15px/1.35 var(--font-display); margin:0 0 6px; }
+
+/* section block */
+.sec { margin:44px 0 0; scroll-margin-top:76px; }
+.sec-head { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin:0 0 14px; }
+.sec-tag { font:400 11px var(--font-mono); color:var(--dim); opacity:.75; }
+
+/* ---------- KPI strip ---------- */
+.kpi-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 6px; }
+.kpi { border:1px solid var(--line); border-radius:12px; padding:14px 18px; background:var(--card2); }
+.kpi .k { font:400 12px var(--font-ui); color:var(--dim); }
+.kpi .v { font:600 20px/1.3 var(--font-display); margin:4px 0 2px; }
+.kpi .s { font-size:12px; color:var(--dim); }
+
+/* ---------- now clock ---------- */
+.nowbox {
+  font:13.5px/1.7 var(--font-mono); color:var(--ink);
+  border:1px solid var(--line); border-radius:12px;
+  background:var(--card2);
+  padding:14px 16px; flex:1 1 280px; min-width:0;
+}
+.nowbox b { color:var(--ink); font-weight:600; }
+
+/* ---------- record form ---------- */
+#recordPanel { border-color:var(--line); }
+#recordPanel label { display:block; font:600 14px var(--font-display); margin-bottom:6px; }
+textarea, select, input[type=text] {
+  width:100%; background:var(--input); color:var(--ink);
+  border:1px solid var(--line); border-radius:10px;
+  padding:11px 13px; font:14px var(--font-ui);
+}
+textarea { min-height:104px; resize:vertical; }
+textarea:focus, select:focus, input:focus { outline:none; border-color:var(--accent); }
+select { width:auto; min-width:150px; max-width:100%; }
+button {
+  font:500 13.5px var(--font-ui);
+  background:var(--accent); color:#fff; border:none; border-radius:10px;
+  padding:10px 22px; cursor:pointer;
+}
+button:hover:not(:disabled) { filter:brightness(1.07); }
+button:disabled { opacity:.55; cursor:not-allowed; }
+button.secondary { background:transparent; color:var(--accent); border:1px solid var(--line2); }
+button.secondary:hover { background:rgba(53,168,255,.08); border-color:var(--accent); }
+.msg { margin-top:12px; font-size:13.5px; min-height:1.2em; }
+.msg.ok { color:var(--ok); }
+.msg.err { color:var(--bad); }
+.msg:empty { margin:0; }
+.row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.grow { flex:1; }
+.legend { color:var(--dim); font-size:12.5px; }
+.muted { color:var(--dim); }
+
+.live-dot {
+  display:inline-block; width:7px; height:7px; border-radius:50%;
+  background:var(--here); margin-right:7px; vertical-align:1px;
+  animation:livePulse 2.2s ease-in-out infinite;
+}
+@keyframes livePulse { 0%,100% { opacity:1; } 50% { opacity:.35; } }
+
+/* ---------- usage slides ---------- */
+.usage-panel { overflow:hidden; }
+.usage-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+.usage-title { font:600 15px var(--font-display); }
+.usage-viewport { overflow:hidden; border-radius:10px; }
+.usage-track { display:flex; transition:transform .45s var(--ease); }
+.usage-slide { min-width:100%; padding:8px 4px 4px; }
+.usage-slide h3 { margin:6px 0 12px; font-size:17px; }
+.usage-kicker { font-size:12px; color:var(--dim); }
+.usage-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.usage-label { font-size:12px; color:var(--dim); margin-bottom:6px; }
+.usage-code {
+  margin:0; padding:13px 15px; border-radius:10px;
+  background:rgba(4,6,13,.68); border:1px solid var(--line);
+  font:12.5px/1.65 var(--font-mono); color:#cfe2ff;
+  overflow:auto; white-space:pre-wrap; word-break:break-word;
+  max-height:380px;
+}
+html[data-theme="light"] .usage-code { background:#0d1526; color:#e2edff; }
+.usage-dots { display:flex; gap:6px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+.usage-dot { width:7px; height:7px; border-radius:999px; border:1px solid var(--line2); background:transparent; padding:0; cursor:pointer; box-shadow:none; }
+.usage-dot:hover { border-color:var(--accent); }
+.usage-dot.active { background:var(--accent); border-color:var(--accent); width:24px; }
+.usage-nav { padding:7px 16px !important; font-size:12.5px !important; }
+
+/* ---------- shift cards ---------- */
+.grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.shift {
+  position:relative; background:rgba(10,17,32,.62); backdrop-filter:blur(8px);
+  border:1px solid var(--line); border-radius:14px;
+  padding:18px; display:flex; flex-direction:column; gap:11px;
+}
+.shift.now { border-color:rgba(63,245,167,.45); }
+.shift.now::after {
+  content:"กำลังดำเนิน"; position:absolute; top:14px; right:14px;
+  font-size:11px; color:var(--here);
+}
+.shift h3 { font-size:16px; margin:0; }
+.shift .meta { display:flex; flex-wrap:wrap; gap:4px 12px; font:11.5px var(--font-mono); color:var(--dim); }
+.shift .count { font:600 34px/1 var(--font-display); color:var(--ink); }
+.shift .count small { display:block; font:400 11px var(--font-ui); color:var(--dim); margin-top:4px; }
+.shift .entries { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; flex:1; }
+.shift .entries li { font-size:13.5px; line-height:1.65; border-left:2px solid var(--line); padding-left:10px; }
+.shift .entries time { color:var(--dim); font:11px var(--font-mono); margin-right:6px; }
+.shift .shift-action { margin-top:auto; }
+.shift .shift-action button { width:100%; padding:10px 12px; font-size:13px; }
+.empty { color:var(--dim); font-size:13px; }
+.kind {
+  display:inline-block; font:400 10.5px var(--font-mono);
+  color:var(--cyan); border:1px solid var(--line); border-radius:6px;
+  padding:1px 7px; margin-right:5px; vertical-align:1px;
+}
+
+/* ---------- history ---------- */
+table.history { width:100%; border-collapse:collapse; font-size:13.5px; }
+table.history th, table.history td { border:1px solid var(--line); padding:9px 11px; vertical-align:top; text-align:left; }
+table.history thead th {
+  position:sticky; top:0; z-index:2;
+  background:var(--card2); font:500 11.5px var(--font-ui); color:var(--dim);
+}
+table.history td.day { font:500 12.5px var(--font-mono); white-space:nowrap; }
+table.history td.day.today { color:var(--here); }
+table.history td.cell.cur { background:rgba(63,245,167,.05); }
+table.history .mini .n { padding:6px 0 6px 8px; border-left:2px solid var(--line); margin-bottom:6px; }
+table.history .mini .m { font:11px var(--font-mono); color:var(--dim); margin-bottom:2px; }
+/* hourly summary (sec-hourly) */
+.hourly-legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--dim); margin-top:8px; }
+.hourly-legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+table.history td.hour { font:500 12.5px var(--font-mono); white-space:nowrap; }
+table.history td.num { font:12.5px var(--font-mono); text-align:right; white-space:nowrap; }
+#hourlyTable { max-height:620px; overflow:auto; }
+table.history td.hcell { max-width:560px; word-break:break-word; }
+#historyWrap { overflow:auto; max-height:70vh; }
+
+/* notifications */
+#notifyWrap, #src { word-break:break-word; }
+.panel.src { font-size:13px; color:var(--dim); }
+.panel.src.bad { color:var(--bad); border-color:rgba(255,95,109,.4); }
+.panel.src code { color:var(--cyan); }
+
+.chrome-bar { display:none; }
+
+details { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--card2); }
+summary { cursor:pointer; font-size:12.5px; color:var(--dim); }
+summary:hover { color:var(--ink); }
+
+/* language visibility (contract with i18n.js / data-lang) */
+[data-lang="en"] .lang-th { display:none !important; }
+html[data-lang="th"] .lang-en { display:none !important; }
+[data-lang="both"] .lang-en, [data-lang="both"] .lang-th { opacity:1; }
+.bi { display:inline; }
+.bi.lang-th::before { content:" / "; color:var(--dim); }
+
+/* Ruffle Flash layer (decorative) */
+#flashFxLayer { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.18; mix-blend-mode:screen; overflow:hidden; display:none; }
+
+/* focus + motion */
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  #flashFxLayer { display:none !important; }
+}
+
+/* responsive */
+@media (max-width: 1180px) {
+  .grid { grid-template-columns:repeat(2,1fr); }
+  .kpi-strip { grid-template-columns:repeat(2,1fr); }
+}
+@media (max-width: 760px) {
+  main { padding:16px 14px 48px; }
+  .hero { padding:4px 2px 16px; }
+  .grid { grid-template-columns:1fr; }
+  .usage-grid { grid-template-columns:1fr; }
+  table.history { display:block; overflow:auto; }
+  h1 { font-size:26px; }
+  .shift .count { font-size:30px; }
+}
+
+/* ============================================================
+   v4 additions: sidebar + popups (-slide deck-). Calm base kept.
+   ============================================================ */
+
+/* ---------- sidebar (desktop: fixed rail; mobile: top band) ---------- */
+.sidebar {
+  position:fixed; left:0; top:0; bottom:0; z-index:30;
+  width:264px; padding:22px 18px;
+  background:var(--card2); border-right:1px solid var(--line);
+  display:flex; flex-direction:column; gap:18px;
+  overflow-y:auto;
+}
+.sb-brand { border-bottom:1px solid var(--line); padding-bottom:16px; }
+.sb-title { font:600 19px var(--font-display); letter-spacing:.01em; }
+.sb-clock { font:600 26px/1.2 var(--font-mono); margin-top:10px; }
+.sb-sub { font:11px var(--font-mono); color:var(--dim); margin-top:2px; }
+.sb-shift {
+  display:inline-block; margin-top:10px;
+  font-size:12.5px; color:var(--here);
+  border:1px solid rgba(63,245,167,.35); border-radius:999px; padding:3px 11px;
+}
+.sb-nav { display:flex; flex-direction:column; gap:2px; }
+.sb-nav a {
+  color:var(--dim); text-decoration:none; font-size:14px;
+  padding:9px 12px; border-radius:10px;
+  display:flex; align-items:center; gap:10px;
+}
+.sb-nav a .ico { width:18px; text-align:center; opacity:.85; }
+.sb-nav a:hover { color:var(--ink); background:rgba(255,255,255,.045); }
+.sb-nav a.active { color:var(--accent); background:rgba(53,168,255,.08); }
+.sb-actions { margin-top:auto; display:flex; flex-direction:column; gap:8px; }
+.sb-actions button { width:100%; text-align:left; }
+.sb-note { font-size:11.5px; color:var(--dim); line-height:1.6; }
+
+@media (min-width:1101px) {
+  main { margin-left:264px; }
+}
+@media (max-width:1100px) {
+  .sidebar {
+    position:static; width:auto; flex-direction:row; align-items:center; gap:14px;
+    padding:12px 16px; overflow-x:auto; overflow-y:visible;
+  }
+  .sb-brand { border-bottom:none; padding-bottom:0; display:flex; align-items:baseline; gap:12px; flex:0 0 auto; }
+  .sb-clock { font-size:16px; margin-top:0; }
+  .sb-sub, .sb-shift { margin-top:0; }
+  /* The badge is the current day now, which is short and worth showing on a
+     small screen too -- the old value was a 11-character shift window. */
+  .sb-shift { display:inline-block; font-size:11px; padding:2px 9px; }
+  .sb-nav { flex-direction:row; flex-wrap:nowrap; overflow-x:auto; }
+  .sb-nav a { white-space:nowrap; }
+  .sb-actions { margin-top:0; flex-direction:row; }
+  .sb-actions button { width:auto; }
+  .sb-note { display:none; }
+}
+
+/* ---------- popups (modals) ---------- */
+.modal-backdrop {
+  position:fixed; inset:0; z-index:100;
+  background:rgba(3,5,10,.62); backdrop-filter:blur(6px);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+  animation:fadeIn .18s ease;
+}
+html[data-theme="light"] .modal-backdrop { background:rgba(16,24,40,.45); }
+.modal-backdrop[hidden] { display:none; }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+.modal {
+  width:min(860px, 100%); max-height:88vh;
+  background:var(--card); border:1px solid var(--line); border-radius:18px;
+  display:flex; flex-direction:column; overflow:hidden;
+  animation:slideUp .24s var(--ease);
+}
+@keyframes slideUp { from { opacity:0; transform:translateY(14px) scale(.985); } to { opacity:1; transform:none; } }
+.modal-head {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  padding:16px 20px; border-bottom:1px solid var(--line);
+}
+.modal-head h2 { font-size:18px; }
+.modal-head .count { margin-left:auto; font:11.5px var(--font-mono); color:var(--dim); }
+.modal-x {
+  background:transparent; border:1px solid var(--line); color:var(--dim);
+  width:34px; height:34px; padding:0; border-radius:10px;
+  display:inline-flex; align-items:center; justify-content:center;
+  box-shadow:none; font-size:15px;
+}
+.modal-x:hover { color:var(--ink); border-color:var(--accent); }
+.modal-body { padding:22px; overflow-y:auto; }
+.modal-foot {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:14px 20px; border-top:1px solid var(--line);
+}
+.modal-foot .dots { display:flex; gap:6px; margin:0 auto; flex-wrap:wrap; }
+.modal-foot .dots button {
+  width:7px; height:7px; border-radius:999px; border:1px solid var(--line2);
+  background:transparent; padding:0; box-shadow:none;
+}
+.modal-foot .dots button.active { background:var(--accent); border-color:var(--accent); width:22px; }
+.modal-foot .navbtn { padding:7px 16px; }
+
+/* slide deck */
+.deck { position:relative; overflow:hidden; min-height:300px; }
+.deck-track { display:flex; transition:transform .42s var(--ease); }
+.deck-slide {
+  min-width:100%; padding:6px 26px 10px; box-sizing:border-box;
+  display:flex; flex-direction:column; gap:12px; justify-content:center;
+}
+.deck-slide .kicker { font-size:12.5px; color:var(--dim); }
+.deck-slide h3 { font-size:26px; margin:0; }
+.deck-slide .big { font:800 56px/1 var(--font-display); }
+.deck-slide .big small { display:block; font:400 13px var(--font-ui); color:var(--dim); margin-top:6px; }
+.deck-slide ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.deck-slide li { font-size:14.5px; line-height:1.65; border-left:2px solid var(--accent); padding-left:12px; }
+.deck-slide li time { color:var(--dim); font:11px var(--font-mono); margin-right:7px; }
+.deck-slide .empty { font-size:14px; }
+.autoplay { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--dim); cursor:pointer; }
+.autoplay input { accent-color:var(--accent); }
+
+/* shift detail popup */
+.shift-detail .meta-rows { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+.shift-detail .meta-rows div { border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+.shift-detail .meta-rows b { display:block; font-size:16px; }
+.shift-detail .meta-rows span { font-size:11.5px; color:var(--dim); }
+.shift-detail ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.shift-detail li { font-size:14px; line-height:1.65; border-left:2px solid var(--line2); padding-left:12px; }
+.shift-detail li time { color:var(--dim); font:11px var(--font-mono); margin-right:7px; }
+
+/* welcome popup */
+.welcome .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+.welcome .opt {
+  border:1px solid var(--line); border-radius:14px; padding:16px; text-align:left;
+  background:transparent; color:var(--ink); box-shadow:none; width:100%;
+}
+.welcome .opt:hover { border-color:var(--accent); background:rgba(53,168,255,.05); }
+.welcome .opt b { display:block; font-size:15px; margin-bottom:4px; }
+.welcome .opt span { font-size:13px; color:var(--dim); }
+@media (max-width:760px) { .welcome .grid2 { grid-template-columns:1fr; } .deck-slide .big { font-size:40px; } }
+
+/* shift cards are clickable for details */
+.shift { cursor:pointer; }
+.shift:hover { border-color:rgba(53,168,255,.5); }
+
+/* ---- daily layout: one full-width card instead of 4 shift columns ---- */
+.grid.daily { grid-template-columns:1fr; }
+.grid.daily .shift { max-width:none; }
+
+/* ---- repair / fault table (sec-repair) ---- */
+.repair-tools { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; margin-bottom:10px; }
+.repair-tools .ft { flex:1 1 220px; min-width:180px; }
+.repair-tools label { display:block; font:11.5px var(--font-ui); color:var(--dim); margin-bottom:4px; text-transform:uppercase; letter-spacing:.05em; }
+.repair-tools input, .repair-tools select { width:100%; }
+/* Eight columns need room. Without an explicit layout the browser
+   squeezes them and the headers collapse into one letter per line --
+   measured at 1440px with the old rules. table-layout:fixed plus
+   per-column widths makes the browser respect the plan, and the wide
+   text columns (method, cause) get the space they need. */
+table.repair { width:100%; border-collapse:collapse; font-size:13px; table-layout:fixed; }
+table.repair th, table.repair td { border:1px solid var(--line); padding:8px 10px; vertical-align:top; text-align:left; }
+table.repair th:nth-child(1), table.repair td:nth-child(1) { width:14%; }
+table.repair th:nth-child(2), table.repair td:nth-child(2) { width:7%; }
+table.repair th:nth-child(3), table.repair td:nth-child(3) { width:8%; }
+table.repair th:nth-child(4), table.repair td:nth-child(4) { width:18%; }
+table.repair th:nth-child(5), table.repair td:nth-child(5) { width:12%; }
+table.repair th:nth-child(6), table.repair td:nth-child(6) { width:9%; }
+table.repair th:nth-child(7), table.repair td:nth-child(7) { width:16%; }
+table.repair th:nth-child(8), table.repair td:nth-child(8) { width:16%; }
+table.repair thead th {
+  position:sticky; top:0; z-index:2;
+  background:var(--card2); font:500 11.5px var(--font-ui); color:var(--dim);
+  text-transform:uppercase; letter-spacing:.04em;
+  /* A header that cannot wrap turns into a column of single letters. */
+  white-space:normal; overflow-wrap:anywhere; line-height:1.35;
+}
+table.repair thead th:first-child { border-top-left-radius:8px; }
+table.repair thead th:last-child { border-top-right-radius:8px; }
+table.repair td.cmp { font:600 13px var(--font-mono); overflow-wrap:anywhere; }
+table.repair td.cmp .n { display:block; font:10.5px var(--font-ui); color:var(--dim); font-weight:400; text-transform:none; }
+table.repair td.when { font:11.5px var(--font-mono); color:var(--dim); white-space:nowrap; }
+table.repair td.rc { white-space:pre-wrap; word-break:break-word; font-size:12.5px; }
+table.repair tr.recur td.cmp::before { content:"🔁 "; }
+table.repair tr.recur { background:rgba(255,70,90,.07); }
+.recur-flag {
+  display:block; padding:4px 8px; border-radius:8px;
+  background:rgba(255,70,90,.16); border:1px solid rgba(255,70,90,.5);
+  color:#ff8a9a; font:700 11.5px/1.4 var(--font-ui);
+  /* The flag text is long and the column is not: it wraps inside its own
+     box instead of spilling over the next column. */
+  overflow-wrap:anywhere;
+}
+.ok-flag {
+  display:inline-block; padding:3px 8px; border-radius:8px;
+  background:rgba(63,245,167,.10); border:1px solid rgba(63,245,167,.35);
+  color:var(--here); font:600 11.5px var(--font-ui);
+}
+table.repair .bot { display:inline-block; margin:0 4px 4px 0; overflow-wrap:anywhere; }
+table.repair td .kind { overflow-wrap:anywhere; }
+
+/* Nothing may push the page sideways. A horizontal scrollbar on a
+   phone is the classic broken-site tell, and it hides the fact that
+   some content is cut off. Long unbroken strings (paths, URLs,
+   model ids) are broken instead of overflowing. */
+html { max-width:100%; }
+/* clip, not hidden: hidden would turn the body into a scroll container and
+   break the sticky table headers. clip just cuts the overflow. */
+body { max-width:100%; overflow-x:clip; }
+@supports not (overflow-x:clip) { body { overflow-x:hidden; } }
+img, video, canvas, svg, iframe { max-width:100%; }
+/* Long unbroken strings (paths, URLs, model ids) break instead of
+   pushing the layout sideways.
+   `anywhere` on every paragraph would split Thai mid-word, because Thai
+   has no spaces between words -- so prose gets `break-word` (the browser
+   breaks Thai at its own dictionary points first) and only technical
+   strings get the hard break. */
+p, li, dd, dt { overflow-wrap:break-word; }
+code, pre, td, th { overflow-wrap:anywhere; }
+
+/* ============================================================
+   Responsive: phones, tablets, and every width in between.
+   The page is read on a phone as often as on a desk, so the
+   rules below are not a nicety -- the repair table alone has
+   eight columns, which no phone can show side by side.
+
+   Three jobs, in order of how much they matter:
+     1. the repair table becomes one card per row on a phone,
+        with the field name printed on the card (no header to
+        scroll away, so nothing is lost);
+     2. nothing overflows sideways -- no page-level scrollbar
+        on a phone is the classic "broken site" tell;
+     3. touch targets stay big enough to hit with a thumb.
+   ============================================================ */
+
+/* The card layout for the repair table. Each cell carries its own
+   label, so the header row is not needed on a small screen. */
+@media (max-width: 860px) {
+  table.repair, table.repair tbody, table.repair tr, table.repair td { display:block; width:auto; }
+  table.repair thead { display:none; }
+  table.repair tr {
+    border:1px solid var(--line); border-radius:12px;
+    margin:0 0 12px; padding:12px 14px; background:rgba(10,17,32,.45);
+    box-sizing:border-box;
+  }
+  table.repair tr.recur { border-color:rgba(255,70,90,.45); }
+  table.repair td { border:none; padding:6px 0; min-width:0 !important; white-space:normal !important; }
+  table.repair td + td { border-top:1px dashed var(--line); }
+  table.repair td::before {
+    content:attr(data-label);
+    display:block; font:500 10.5px var(--font-ui); color:var(--dim);
+    text-transform:uppercase; letter-spacing:.05em; margin-bottom:3px;
+  }
+  /* The component name is the card's title: no label, bigger type. */
+  table.repair td.cmp { font:700 15px var(--font-mono); white-space:normal !important; margin-bottom:2px; }
+  table.repair td.cmp::before { content:none; }
+  table.repair td.cmp .n { font-size:11px; margin-top:2px; }
+  table.repair td.when { white-space:normal !important; font-size:12px; }
+  table.repair td.rc { font-size:13px; }
+  /* The 🔁 marker is on the title line, not before the name. */
+  table.repair tr.recur td.cmp::before { content:none; }
+  table.repair tr.recur td.cmp { color:#ff8a9a; }
+}
+
+/* Tablets and phones: the sidebar is already a top band at 1100px.
+   Below that the content needs the full width and less padding. */
+@media (max-width: 860px) {
+  main { padding:16px 14px 56px; }
+  .hero { padding:2px 2px 14px; margin-bottom:18px; }
+  .hero .row { gap:12px; }
+  .hero h1 { font-size:24px; }
+  .hero .sub { font-size:13.5px; }
+  .jumpnav { gap:10px 16px; margin-top:14px; }
+  .jumpnav a { font-size:13px; }
+  .kpi-strip { grid-template-columns:repeat(2,1fr); gap:8px; margin:14px 0 4px; }
+  .kpi { padding:11px 13px; }
+  .kpi .v { font-size:17px; }
+  .sec { margin-top:32px; scroll-margin-top:64px; }
+  .sec-head { margin-bottom:11px; }
+  .sec-head h2 { font-size:19px; }
+  .panel { padding:13px; }
+  #sec-repair .panel { overflow:visible; }
+  .grid.daily { grid-template-columns:1fr; }
+  .shift { padding:14px; }
+  .shift .count { font-size:28px; }
+  .shift .entries li { font-size:13px; line-height:1.6; }
+  .usage-grid { grid-template-columns:1fr; gap:14px; }
+  .usage-code { font-size:11.5px; max-height:300px; }
+  .repair-tools { gap:8px; }
+  .repair-tools .ft { flex:1 1 calc(50% - 4px); min-width:0; }
+  .repair-tools label { font-size:10.5px; }
+  /* No inner scroll on a phone: the page itself scrolls, and a box that
+     scrolls inside a page that scrolls is a trap for a thumb.
+     !important because the elements carry an inline max-height, which a
+     media-query rule cannot outrank. */
+  #repairWrap { max-height:none !important; overflow:visible !important; }
+  #historyWrap { max-height:none !important; overflow:visible !important; }
+  table.history { display:block; overflow:auto; }
+  table.history td.day { white-space:normal; }
+  .modal { max-height:92vh; width:100%; border-radius:14px; }
+  .modal-head, .modal-foot { padding:12px 14px; }
+  .modal-body { padding:14px; }
+  .welcome .grid2 { grid-template-columns:1fr; }
+  .deck-slide .big { font-size:38px; }
+  .sec-tag { font-size:10px; }
+  .tip { font-size:12.5px; }
+}
+
+/* Narrow phones: the filter row goes one per line, because a
+   half-width select is too small to pick with a thumb. */
+@media (max-width: 560px) {
+  main { padding:12px 10px 48px; }
+  /* The top band was a single row: brand, clock and date side by side.
+     On a phone they collided -- the clock sat on top of the date and the
+     title broke mid-word. Stacked, each gets its own line. */
+  .sb-brand { flex-direction:column; align-items:flex-start; gap:2px; }
+  .sb-title { font-size:16px; line-height:1.4; }
+  .sb-title .lang-en, .sb-title .lang-th { display:block; }
+  .sb-clock { font-size:15px; margin-top:2px; }
+  .sb-shift { margin-top:4px !important; }
+  .sb-sub { font-size:10px; line-height:1.55; }
+  /* The top band is a horizontal scroller, so the nav links were being
+     squeezed into one character per line. They keep their natural width
+     and the band scrolls sideways instead -- a link you can read beats a
+     link you can guess. */
+  .sb-nav { flex:0 0 auto; gap:4px; }
+  .sb-nav a { flex:0 0 auto; white-space:nowrap; padding:9px 10px; }
+  .sb-actions { flex:0 0 auto; }
+  .hero h1 { font-size:21px; }
+  .kpi-strip { grid-template-columns:1fr 1fr; }
+  .repair-tools .ft { flex:1 1 100%; }
+  .repair-tools input, .repair-tools select { font-size:16px; } /* no iOS zoom */
+  textarea, select, input[type=text] { font-size:16px; }
+  .row { gap:8px; }
+  .row > div[style*="width:180px"] { width:100% !important; }
+  .shift .entries li { font-size:12.5px; }
+  .jumpnav { gap:8px 14px; }
+  .modal { border-radius:0; }
+  .modal-backdrop { padding:0; align-items:flex-end; }
+  .modal { max-height:94vh; }
+  .usage-code { font-size:11px; }
+  .kind { font-size:10px; padding:1px 6px; }
+}
+
+/* Short and wide (a phone turned sideways, a small laptop in a
+   split window): keep the table readable but stop the page from
+   becoming one long column. */
+@media (max-height: 520px) and (min-width: 861px) {
+  .modal { max-height:94vh; }
+  .deck { min-height:220px; }
+  .sb-clock { font-size:20px; }
+}
+
+/* Wide screens: the daily card and the repair table stop growing
+   past the point where a line of text is unreadable, and the
+   content gets a comfortable maximum width. */
+@media (min-width: 1400px) {
+  main { padding:28px 40px 80px; }
+  .grid.daily .shift { padding:22px 26px; }
+  table.repair { font-size:13.5px; }
+  table.repair th, table.repair td { padding:10px 12px; }
+}
+@media (min-width: 1900px) {
+  /* The sidebar is a fixed rail, so main keeps its left offset and only
+     the right side is centred. Setting margin-left:auto would slide the
+     content under the rail. */
+  main { max-width:1800px; margin-right:auto; }
+}
 </style>
-<!-- This page keeps its own palette and its own light theme; the
-     portal's global sara-theme.css is injected with !important and would
-     override both. The marker is how the injector knows to skip it. -->
+<style id="lineart">
+/* Line art (lineglyph): computed wave field, infinity ribbon, drafting
+   frame -- one spectral gradient shared across the whole width. */
+.lineart-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.lineart-bg svg{width:100%;height:100%;display:block}
+.lineart-bg .la-waves{stroke:url(#laGrad);stroke-width:.8;opacity:.34;mix-blend-mode:screen}
+.lineart-bg .la-cross{stroke:#7dd3d8;stroke-width:.6;opacity:.15;mix-blend-mode:screen}
+.lineart-bg .la-ribbon{stroke:url(#laGrad);stroke-width:2.2;opacity:.55;mix-blend-mode:screen}
+.lineart-bg .la-frame{stroke:url(#laGrad);stroke-width:.9;opacity:.6}
+html[data-theme="light"] .lineart-bg .la-waves{stroke:url(#laGrad);opacity:.30;mix-blend-mode:normal}
+html[data-theme="light"] .lineart-bg .la-cross{stroke:#2f7f8f;opacity:.16;mix-blend-mode:normal}
+html[data-theme="light"] .lineart-bg .la-ribbon{opacity:.5}
+html[data-theme="light"] .lineart-bg .la-frame{opacity:.55}
+body>*{position:relative;z-index:1}
+body>.lineart-bg{z-index:0}
+@media (prefers-reduced-motion:reduce){.lineart-bg{opacity:.85}}
+
+/* Classic infinity mark beside the site name (lineglyph). */
+.inf-logo{display:inline-flex;vertical-align:-.12em;margin-right:.35em}
+.inf-logo svg{display:block;width:1.6em;height:1.1em}
+</style>
 <script>window.WT_OWN_THEME = true;</script>
 </head>
-<body>
+<body data-no-i18n="1" data-page-lang="managed">
+<div class="lineart-bg" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="laGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="0"><stop offset="0" stop-color="#3ef2e2"/><stop offset=".42" stop-color="#35a8ff"/><stop offset=".70" stop-color="#a78bfa"/><stop offset="1" stop-color="#ff2d95"/></linearGradient></defs><g class="la-waves" fill="none"><path d="M-40,74 -27,77 -14,80 -1,84 12,88 25,93 38,97 51,101 64,105 77,109 90,113 103,116 116,118 129,120 142,122 155,123 168,123 181,123 194,122 207,120 220,118 233,115 246,112 259,109 272,105 285,102 298,98 311,94 324,90 337,86 350,83 363,80 376,77 389,75 402,74 415,73 428,72 441,72 454,73 467,74 480,75 493,77 506,80 519,82 532,85 545,88 558,92 571,95 584,98 597,102 610,105 623,108 636,110 649,112 662,114 675,115 688,116 701,117 714,117 727,116 740,115 753,114 766,112 779,110 792,108 805,106 818,103 831,100 844,97 857,94 870,92 883,89 896,87 909,84 922,83 935,81 948,80 961,79 974,78 987,78 1000,78 1013,79 1026,80 1039,81 1052,83 1065,85 1078,87 1091,89 1104,91 1117,93 1130,96 1143,98 1156,100 1169,102 1182,104 1195,106 1208,108 1221,109 1234,110 1247,111 1260,111 1273,112 1286,111 1299,111 1312,110 1325,109 1338,108 1351,107 1364,105 1377,103 1390,101 1403,99 1416,97 1429,95 1442,93 1455,91 1468,89 1481,87 1494,85 1507,84 1520,83 1533,82 1546,81 1559,81 1572,81 1585,81 1598,82 1611,82 1624,83 1637,85"/><path d="M-40,139 -27,137 -14,135 -1,133 12,132 25,130 38,129 51,127 64,125 77,124 90,122 103,120 116,118 129,116 142,114 155,112 168,109 181,107 194,105 207,102 220,100 233,98 246,96 259,94 272,93 285,92 298,91 311,91 324,91 337,92 350,93 363,95 376,98 389,101 402,105 415,109 428,113 441,118 454,123 467,129 480,134 493,140 506,145 519,150 532,154 545,159 558,162 571,165 584,167 597,169 610,170 623,170 636,169 649,167 662,164 675,161 688,157 701,153 714,148 727,142 740,136 753,130 766,124 779,118 792,112 805,107 818,102 831,97 844,93 857,89 870,87 883,84 896,83 909,82 922,83 935,83 948,85 961,87 974,89 987,92 1000,96 1013,99 1026,103 1039,107 1052,111 1065,115 1078,119 1091,123 1104,126 1117,130 1130,132 1143,135 1156,137 1169,139 1182,141 1195,142 1208,143 1221,144 1234,145 1247,145 1260,145 1273,145 1286,145 1299,145 1312,145 1325,145 1338,145 1351,144 1364,144 1377,144 1390,143 1403,142 1416,142 1429,141 1442,140 1455,138 1468,137 1481,135 1494,132 1507,130 1520,127 1533,124 1546,121 1559,118 1572,114 1585,110 1598,107 1611,103 1624,100 1637,96"/><path d="M-40,185 -27,182 -14,180 -1,179 12,178 25,178 38,179 51,181 64,183 77,186 90,190 103,193 116,196 129,199 142,202 155,203 168,204 181,204 194,202 207,200 220,196 233,192 246,187 259,181 272,175 285,169 298,163 311,158 324,153 337,149 350,146 363,144 376,143 389,143 402,143 415,144 428,146 441,147 454,149 467,150 480,150 493,150 506,149 519,147 532,145 545,141 558,137 571,132 584,126 597,121 610,115 623,110 636,105 649,101 662,98 675,95 688,94 701,94 714,95 727,97 740,100 753,104 766,107 779,111 792,115 805,119 818,122 831,124 844,126 857,127 870,126 883,126 896,124 909,122 922,120 935,117 948,115 961,113 974,112 987,112 1000,112 1013,114 1026,116 1039,120 1052,124 1065,130 1078,136 1091,142 1104,148 1117,154 1130,160 1143,166 1156,170 1169,174 1182,177 1195,179 1208,180 1221,179 1234,179 1247,177 1260,175 1273,173 1286,172 1299,170 1312,169 1325,169 1338,169 1351,171 1364,173 1377,176 1390,180 1403,184 1416,188 1429,193 1442,198 1455,202 1468,205 1481,208 1494,210 1507,210 1520,210 1533,208 1546,206 1559,202 1572,198 1585,193 1598,188 1611,183 1624,178 1637,174"/><path d="M-40,176 -27,186 -14,196 -1,203 12,207 25,209 38,209 51,207 64,203 77,200 90,197 103,196 116,196 129,200 142,205 155,212 168,221 181,230 194,238 207,244 220,248 233,249 246,248 259,243 272,237 285,230 298,222 311,215 324,209 337,205 350,203 363,204 376,207 389,211 402,215 415,218 428,220 441,220 454,217 467,212 480,204 493,194 506,183 519,172 532,162 545,154 558,148 571,145 584,145 597,146 610,149 623,153 636,156 649,159 662,159 675,157 688,153 701,147 714,139 727,130 740,122 753,115 766,110 779,108 792,108 805,112 818,117 831,125 844,133 857,140 870,147 883,152 896,155 909,155 922,154 935,151 948,147 961,143 974,140 987,140 1000,141 1013,146 1026,153 1039,162 1052,172 1065,183 1078,194 1091,203 1104,210 1117,214 1130,216 1143,215 1156,212 1169,209 1182,205 1195,202 1208,200 1221,201 1234,204 1247,209 1260,216 1273,224 1286,232 1299,240 1312,245 1325,249 1338,249 1351,247 1364,242 1377,235 1390,227 1403,219 1416,211 1429,205 1442,201 1455,200 1468,200 1481,203 1494,206 1507,210 1520,213 1533,215 1546,214 1559,211 1572,205 1585,197 1598,187 1611,176 1624,165 1637,155"/><path d="M-40,205 -27,200 -14,196 -1,193 12,190 25,187 38,184 51,179 64,173 77,166 90,159 103,153 116,147 129,144 142,144 155,147 168,153 181,164 194,178 207,194 220,212 233,230 246,247 259,262 272,273 285,281 298,284 311,282 324,277 337,268 350,257 363,244 376,232 389,219 402,209 415,200 428,193 441,189 454,185 467,183 480,181 493,179 506,176 519,172 532,168 545,163 558,157 571,153 584,150 597,149 610,151 623,157 636,166 649,179 662,194 675,211 688,228 701,245 714,261 727,273 740,281 753,285 766,285 779,280 792,271 805,260 818,246 831,232 844,219 857,206 870,196 883,188 896,182 909,178 922,176 935,175 948,174 961,173 974,171 987,169 1000,165 1013,162 1026,158 1039,156 1052,155 1065,157 1078,161 1091,169 1104,180 1117,194 1130,210 1143,227 1156,244 1169,259 1182,272 1195,281 1208,286 1221,287 1234,282 1247,274 1260,263 1273,249 1286,234 1299,219 1312,205 1325,193 1338,183 1351,176 1364,171 1377,169 1390,168 1403,169 1416,169 1429,169 1442,169 1455,167 1468,166 1481,163 1494,162 1507,161 1520,163 1533,166 1546,173 1559,183 1572,195 1585,210 1598,226 1611,242 1624,257 1637,270"/><path d="M-40,308 -27,300 -14,292 -1,284 12,275 25,266 38,258 51,251 64,245 77,239 90,235 103,232 116,229 129,228 142,227 155,227 168,227 181,227 194,227 207,226 220,225 233,222 246,219 259,214 272,209 285,203 298,196 311,188 324,181 337,173 350,166 363,159 376,153 389,149 402,146 415,145 428,145 441,147 454,151 467,156 480,163 493,171 506,180 519,190 532,200 545,209 558,219 571,227 584,235 597,242 610,248 623,252 636,255 649,258 662,259 675,259 688,259 701,258 714,258 727,258 740,258 753,259 766,260 779,263 792,266 805,271 818,276 831,282 844,288 857,294 870,300 883,306 896,310 909,314 922,316 935,317 948,317 961,314 974,310 987,304 1000,297 1013,289 1026,279 1039,269 1052,258 1065,248 1078,237 1091,228 1104,219 1117,211 1130,204 1143,199 1156,195 1169,192 1182,191 1195,190 1208,191 1221,192 1234,193 1247,195 1260,196 1273,197 1286,197 1299,196 1312,195 1325,193 1338,189 1351,186 1364,181 1377,177 1390,172 1403,168 1416,164 1429,161 1442,159 1455,159 1468,160 1481,163 1494,167 1507,172 1520,180 1533,188 1546,198 1559,209 1572,220 1585,231 1598,242 1611,252 1624,262 1637,270"/><path d="M-40,227 -27,229 -14,230 -1,230 12,230 25,230 38,229 51,228 64,227 77,226 90,225 103,225 116,224 129,224 142,225 155,226 168,228 181,231 194,235 207,239 220,244 233,250 246,257 259,264 272,271 285,279 298,287 311,295 324,303 337,311 350,318 363,325 376,332 389,337 402,342 415,346 428,348 441,350 454,351 467,351 480,350 493,348 506,346 519,343 532,339 545,335 558,330 571,326 584,321 597,317 610,313 623,309 636,305 649,302 662,300 675,298 688,297 701,297 714,296 727,297 740,298 753,299 766,300 779,301 792,302 805,304 818,304 831,305 844,305 857,304 870,302 883,300 896,297 909,293 922,288 935,283 948,277 961,270 974,263 987,255 1000,247 1013,239 1026,230 1039,222 1052,214 1065,207 1078,200 1091,194 1104,188 1117,184 1130,180 1143,177 1156,175 1169,174 1182,174 1195,175 1208,177 1221,179 1234,182 1247,186 1260,190 1273,194 1286,198 1299,202 1312,206 1325,210 1338,213 1351,216 1364,218 1377,220 1390,221 1403,222 1416,222 1429,222 1442,221 1455,220 1468,218 1481,217 1494,215 1507,214 1520,212 1533,211 1546,211 1559,211 1572,212 1585,214 1598,216 1611,220 1624,224 1637,229"/><path d="M-40,206 -27,202 -14,200 -1,199 12,199 25,200 38,202 51,206 64,210 77,215 90,221 103,228 116,234 129,241 142,249 155,256 168,262 181,269 194,275 207,281 220,287 233,292 246,296 259,300 272,304 285,307 298,310 311,312 324,315 337,317 350,319 363,321 376,323 389,326 402,328 415,330 428,333 441,335 454,338 467,341 480,343 493,346 506,348 519,350 532,352 545,353 558,353 571,353 584,352 597,350 610,347 623,344 636,339 649,333 662,327 675,319 688,311 701,302 714,292 727,282 740,271 753,261 766,250 779,240 792,229 805,220 818,211 831,204 844,197 857,192 870,188 883,185 896,184 909,184 922,187 935,190 948,195 961,202 974,209 987,218 1000,228 1013,239 1026,250 1039,262 1052,274 1065,286 1078,298 1091,309 1104,320 1117,330 1130,339 1143,348 1156,355 1169,361 1182,365 1195,369 1208,371 1221,372 1234,372 1247,371 1260,368 1273,365 1286,361 1299,357 1312,352 1325,346 1338,341 1351,335 1364,329 1377,323 1390,318 1403,313 1416,308 1429,303 1442,299 1455,295 1468,291 1481,287 1494,284 1507,281 1520,278 1533,276 1546,273 1559,270 1572,267 1585,264 1598,261 1611,257 1624,254 1637,250"/><path d="M-40,359 -27,362 -14,365 -1,367 12,368 25,368 38,367 51,366 64,363 77,360 90,356 103,351 116,346 129,340 142,333 155,325 168,317 181,308 194,300 207,291 220,282 233,273 246,265 259,258 272,253 285,248 298,245 311,244 324,245 337,249 350,254 363,261 376,271 389,282 402,295 415,309 428,323 441,339 454,354 467,368 480,381 493,393 506,402 519,409 532,413 545,414 558,412 571,407 584,398 597,387 610,373 623,357 636,340 649,321 662,302 675,283 688,265 701,248 714,234 727,222 740,213 753,207 766,205 779,207 792,213 805,221 818,233 831,248 844,265 857,284 870,304 883,324 896,343 909,362 922,379 935,394 948,406 961,415 974,420 987,422 1000,421 1013,416 1026,408 1039,397 1052,384 1065,369 1078,353 1091,336 1104,318 1117,301 1130,285 1143,271 1156,258 1169,247 1182,239 1195,234 1208,231 1221,231 1234,234 1247,239 1260,246 1273,254 1286,264 1299,275 1312,287 1325,299 1338,311 1351,322 1364,333 1377,343 1390,351 1403,358 1416,364 1429,368 1442,371 1455,373 1468,373 1481,372 1494,370 1507,367 1520,364 1533,359 1546,354 1559,349 1572,343 1585,336 1598,330 1611,323 1624,316 1637,308"/><path d="M-40,331 -27,346 -14,360 -1,372 12,380 25,385 38,386 51,384 64,380 77,375 90,370 103,366 116,364 129,365 142,370 155,377 168,387 181,399 194,413 207,426 220,438 233,448 246,454 259,457 272,456 285,452 298,444 311,434 324,424 337,413 350,403 363,396 376,392 389,391 402,392 415,397 428,403 441,410 454,416 467,421 480,423 493,422 506,418 519,410 532,398 545,384 558,369 571,353 584,338 597,324 610,314 623,307 636,303 649,303 662,306 675,310 688,315 701,320 714,323 727,324 740,322 753,317 766,308 779,297 792,285 805,271 818,258 831,246 844,238 857,232 870,230 883,233 896,238 909,246 922,257 935,267 948,278 961,286 974,292 987,296 1000,296 1013,293 1026,288 1039,281 1052,274 1065,268 1078,264 1091,263 1104,265 1117,271 1130,280 1143,292 1156,307 1169,323 1182,338 1195,353 1208,365 1221,375 1234,380 1247,383 1260,382 1273,379 1286,374 1299,369 1312,365 1325,362 1338,362 1351,365 1364,372 1377,381 1390,393 1403,406 1416,420 1429,433 1442,444 1455,452 1468,456 1481,456 1494,453 1507,446 1520,438 1533,427 1546,417 1559,407 1572,399 1585,394 1598,392 1611,393 1624,397 1637,403"/><path d="M-40,345 -27,346 -14,351 -1,357 12,364 25,370 38,372 51,371 64,365 77,355 90,342 103,326 116,310 129,295 142,282 155,274 168,271 181,272 194,277 207,286 220,296 233,305 246,313 259,317 272,317 285,313 298,305 311,295 324,283 337,271 350,262 363,257 376,256 389,260 402,268 415,280 428,295 441,310 454,323 467,334 480,341 493,344 506,342 519,337 532,330 545,322 558,316 571,312 584,313 597,318 610,328 623,341 636,358 649,375 662,392 675,406 688,417 701,423 714,424 727,421 740,416 753,408 766,401 779,396 792,394 805,396 818,402 831,413 844,426 857,441 870,456 883,469 896,479 909,484 922,484 935,480 948,472 961,461 974,450 987,439 1000,431 1013,427 1026,426 1039,430 1052,438 1065,447 1078,458 1091,467 1104,473 1117,476 1130,473 1143,466 1156,455 1169,441 1182,425 1195,409 1208,395 1221,384 1234,378 1247,376 1260,378 1273,383 1286,390 1299,397 1312,402 1325,404 1338,401 1351,394 1364,383 1377,368 1390,352 1403,335 1416,319 1429,306 1442,298 1455,294 1468,295 1481,299 1494,307 1507,315 1520,323 1533,328 1546,330 1559,328 1572,321 1585,311 1598,298 1611,284 1624,271 1637,261"/><path d="M-40,459 -27,454 -14,450 -1,447 12,444 25,441 38,439 51,437 64,435 77,432 90,428 103,422 116,415 129,406 142,396 155,384 168,370 181,356 194,342 207,327 220,314 233,303 246,293 259,287 272,283 285,283 298,287 311,295 324,306 337,320 350,337 363,356 376,376 389,396 402,416 415,435 428,452 441,467 454,479 467,487 480,493 493,495 506,495 519,491 532,486 545,479 558,471 571,462 584,454 597,445 610,438 623,431 636,425 649,420 662,416 675,412 688,409 701,405 714,401 727,396 740,389 753,382 766,373 779,363 792,353 805,342 818,330 831,319 844,310 857,302 870,296 883,293 896,293 909,296 922,303 935,313 948,327 961,343 974,362 987,381 1000,402 1013,423 1026,442 1039,460 1052,476 1065,489 1078,499 1091,505 1104,508 1117,507 1130,503 1143,496 1156,487 1169,477 1182,465 1195,453 1208,441 1221,429 1234,419 1247,410 1260,402 1273,395 1286,390 1299,385 1312,382 1325,378 1338,375 1351,371 1364,367 1377,362 1390,356 1403,349 1416,342 1429,334 1442,326 1455,319 1468,313 1481,309 1494,306 1507,306 1520,309 1533,316 1546,325 1559,337 1572,352 1585,369 1598,388 1611,408 1624,428 1637,447"/><path d="M-40,497 -27,508 -14,516 -1,522 12,526 25,528 38,528 51,527 64,523 77,518 90,511 103,503 116,494 129,484 142,474 155,463 168,452 181,442 194,431 207,422 220,412 233,404 246,396 259,390 272,384 285,379 298,375 311,372 324,370 337,368 350,367 363,367 376,367 389,368 402,369 415,370 428,372 441,374 454,376 467,378 480,381 493,384 506,388 519,392 532,396 545,401 558,407 571,413 584,420 597,427 610,434 623,442 636,451 649,459 662,468 675,476 688,484 701,492 714,499 727,505 740,510 753,514 766,517 779,518 792,517 805,515 818,510 831,504 844,496 857,487 870,476 883,464 896,450 909,436 922,421 935,406 948,390 961,375 974,361 987,348 1000,336 1013,326 1026,317 1039,311 1052,307 1065,306 1078,306 1091,310 1104,315 1117,323 1130,334 1143,346 1156,359 1169,375 1182,391 1195,408 1208,425 1221,442 1234,459 1247,475 1260,489 1273,503 1286,514 1299,524 1312,532 1325,537 1338,540 1351,541 1364,539 1377,536 1390,530 1403,522 1416,513 1429,502 1442,490 1455,477 1468,464 1481,450 1494,437 1507,424 1520,411 1533,399 1546,389 1559,379 1572,371 1585,364 1598,358 1611,354 1624,351 1637,350"/><path d="M-40,399 -27,401 -14,402 -1,403 12,404 25,404 38,404 51,403 64,401 77,399 90,397 103,393 116,390 129,386 142,381 155,377 168,372 181,368 194,363 207,360 220,356 233,354 246,352 259,351 272,351 285,352 298,354 311,357 324,362 337,367 350,374 363,381 376,390 389,399 402,408 415,418 428,429 441,439 454,450 467,460 480,470 493,480 506,488 519,496 532,504 545,510 558,515 571,520 584,523 597,525 610,527 623,527 636,527 649,526 662,525 675,523 688,521 701,519 714,517 727,514 740,512 753,511 766,510 779,509 792,509 805,510 818,511 831,513 844,515 857,518 870,521 883,524 896,528 909,532 922,535 935,539 948,541 961,544 974,546 987,547 1000,547 1013,546 1026,545 1039,542 1052,538 1065,533 1078,527 1091,520 1104,512 1117,504 1130,494 1143,484 1156,474 1169,464 1182,453 1195,442 1208,432 1221,422 1234,413 1247,404 1260,396 1273,389 1286,383 1299,378 1312,374 1325,371 1338,369 1351,368 1364,368 1377,369 1390,370 1403,372 1416,375 1429,378 1442,381 1455,384 1468,387 1481,390 1494,392 1507,394 1520,396 1533,396 1546,397 1559,397 1572,396 1585,395 1598,393 1611,390 1624,388 1637,385"/><path d="M-40,512 -27,500 -14,489 -1,479 12,469 25,461 38,453 51,447 64,442 77,439 90,436 103,435 116,435 129,435 142,436 155,437 168,438 181,439 194,440 207,440 220,439 233,438 246,435 259,432 272,428 285,423 298,418 311,412 324,405 337,399 350,393 363,387 376,382 389,378 402,375 415,373 428,373 441,374 454,377 467,382 480,388 493,396 506,405 519,415 532,427 545,438 558,451 571,463 584,475 597,487 610,498 623,508 636,517 649,525 662,532 675,537 688,541 701,543 714,544 727,545 740,544 753,542 766,541 779,539 792,537 805,535 818,534 831,533 844,533 857,534 870,535 883,538 896,541 909,545 922,550 935,555 948,560 961,565 974,569 987,573 1000,577 1013,579 1026,580 1039,580 1052,578 1065,574 1078,569 1091,563 1104,555 1117,546 1130,535 1143,524 1156,511 1169,499 1182,486 1195,474 1208,462 1221,450 1234,440 1247,430 1260,422 1273,415 1286,410 1299,406 1312,404 1325,403 1338,403 1351,404 1364,406 1377,409 1390,412 1403,415 1416,418 1429,420 1442,423 1455,424 1468,425 1481,425 1494,424 1507,422 1520,420 1533,417 1546,414 1559,410 1572,406 1585,402 1598,399 1611,397 1624,395 1637,395"/><path d="M-40,485 -27,494 -14,501 -1,507 12,513 25,519 38,525 51,531 64,538 77,546 90,555 103,564 116,573 129,581 142,588 155,593 168,595 181,594 194,588 207,579 220,566 233,549 246,529 259,507 272,484 285,461 298,440 311,421 324,406 337,395 350,390 363,390 376,396 389,407 402,422 415,440 428,462 441,484 454,506 467,527 480,547 493,563 506,575 519,584 532,589 545,590 558,589 571,585 584,579 597,571 610,564 623,556 636,549 649,542 662,536 675,531 688,525 701,520 714,514 727,507 740,498 753,489 766,478 779,467 792,455 805,443 818,432 831,423 844,416 857,413 870,414 883,419 896,428 909,442 922,460 935,481 948,504 961,528 974,551 987,574 1000,593 1013,609 1026,620 1039,626 1052,626 1065,621 1078,611 1091,597 1104,580 1117,560 1130,539 1143,518 1156,499 1169,481 1182,466 1195,454 1208,446 1221,441 1234,438 1247,439 1260,441 1273,444 1286,449 1299,453 1312,458 1325,462 1338,466 1351,470 1364,473 1377,478 1390,483 1403,489 1416,497 1429,507 1442,519 1455,532 1468,546 1481,561 1494,575 1507,588 1520,600 1533,608 1546,612 1559,612 1572,608 1585,598 1598,584 1611,566 1624,544 1637,521"/><path d="M-40,421 -27,426 -14,435 -1,448 12,462 25,476 38,488 51,496 64,501 77,501 90,498 103,493 116,487 129,483 142,482 155,485 168,492 181,505 194,521 207,540 220,560 233,578 246,594 259,606 272,613 285,614 298,612 311,606 324,599 337,592 350,587 363,585 376,588 389,594 402,604 415,615 428,627 441,637 454,644 467,646 480,643 493,634 506,621 519,605 532,587 545,570 558,555 571,544 584,537 597,534 610,535 623,539 636,543 649,547 662,547 675,544 688,537 701,525 714,510 727,492 740,474 753,457 766,444 779,434 792,431 805,432 818,438 831,447 844,458 857,469 870,478 883,483 896,485 909,482 922,477 935,469 948,461 961,455 974,451 987,453 1000,459 1013,470 1026,486 1039,504 1052,524 1065,543 1078,559 1091,571 1104,579 1117,582 1130,581 1143,577 1156,572 1169,567 1182,565 1195,566 1208,571 1221,580 1234,593 1247,608 1260,623 1273,636 1286,646 1299,652 1312,652 1325,646 1338,636 1351,623 1364,608 1377,594 1390,581 1403,572 1416,567 1429,566 1442,568 1455,573 1468,578 1481,582 1494,583 1507,580 1520,572 1533,560 1546,544 1559,525 1572,505 1585,487 1598,471 1611,460 1624,453 1637,452"/><path d="M-40,622 -27,616 -14,612 -1,611 12,612 25,615 38,619 51,625 64,631 77,637 90,642 103,645 116,645 129,643 142,639 155,631 168,621 181,610 194,597 207,584 220,571 233,560 246,550 259,543 272,538 285,536 298,536 311,538 324,541 337,546 350,550 363,554 376,556 389,556 402,554 415,549 428,542 441,533 454,522 467,511 480,499 493,487 506,477 519,469 532,464 545,461 558,461 571,463 584,468 597,475 610,483 623,491 636,498 649,505 662,510 675,513 688,513 701,511 714,507 727,501 740,494 753,487 766,481 779,475 792,472 805,471 818,472 831,477 844,484 857,493 870,505 883,517 896,529 909,542 922,553 935,562 948,569 961,574 974,576 987,575 1000,573 1013,569 1026,565 1039,561 1052,558 1065,556 1078,556 1091,559 1104,564 1117,572 1130,581 1143,593 1156,605 1169,617 1182,629 1195,640 1208,649 1221,655 1234,658 1247,659 1260,657 1273,653 1286,647 1299,640 1312,633 1325,626 1338,621 1351,617 1364,615 1377,616 1390,619 1403,624 1416,631 1429,638 1442,646 1455,654 1468,660 1481,664 1494,666 1507,665 1520,661 1533,654 1546,645 1559,635 1572,623 1585,611 1598,599 1611,589 1624,580 1637,573"/><path d="M-40,651 -27,658 -14,664 -1,668 12,671 25,673 38,673 51,672 64,670 77,667 90,663 103,659 116,655 129,650 142,645 155,641 168,637 181,634 194,631 207,629 220,627 233,625 246,624 259,624 272,623 285,622 298,621 311,620 324,618 337,616 350,612 363,608 376,603 389,597 402,590 415,582 428,574 441,565 454,555 467,545 480,536 493,526 506,517 519,509 532,502 545,496 558,491 571,488 584,487 597,487 610,489 623,493 636,498 649,505 662,513 675,523 688,533 701,544 714,555 727,567 740,578 753,589 766,599 779,609 792,618 805,625 818,632 831,637 844,641 857,644 870,646 883,647 896,647 909,647 922,646 935,645 948,643 961,642 974,641 987,640 1000,640 1013,640 1026,641 1039,642 1052,643 1065,645 1078,647 1091,649 1104,650 1117,652 1130,653 1143,653 1156,652 1169,650 1182,647 1195,643 1208,638 1221,631 1234,623 1247,615 1260,605 1273,594 1286,583 1299,571 1312,559 1325,548 1338,536 1351,526 1364,516 1377,508 1390,500 1403,495 1416,491 1429,488 1442,488 1455,489 1468,492 1481,496 1494,502 1507,508 1520,516 1533,525 1546,534 1559,543 1572,552 1585,561 1598,570 1611,578 1624,585 1637,591"/><path d="M-40,601 -27,594 -14,587 -1,582 12,577 25,574 38,572 51,572 64,574 77,577 90,581 103,587 116,593 129,601 142,609 155,618 168,626 181,635 194,643 207,650 220,656 233,661 246,665 259,667 272,668 285,667 298,664 311,660 324,655 337,649 350,641 363,633 376,624 389,615 402,606 415,597 428,589 441,582 454,576 467,571 480,568 493,567 506,567 519,569 532,572 545,577 558,583 571,591 584,599 597,609 610,618 623,628 636,637 649,646 662,655 675,662 688,667 701,672 714,674 727,675 740,675 753,672 766,668 779,662 792,654 805,646 818,636 831,626 844,616 857,605 870,595 883,586 896,578 909,570 922,565 935,560 948,558 961,558 974,559 987,563 1000,568 1013,575 1026,583 1039,592 1052,603 1065,614 1078,625 1091,636 1104,647 1117,657 1130,665 1143,673 1156,679 1169,683 1182,685 1195,685 1208,683 1221,679 1234,673 1247,665 1260,656 1273,646 1286,635 1299,623 1312,611 1325,599 1338,587 1351,577 1364,568 1377,560 1390,554 1403,550 1416,548 1429,548 1442,550 1455,555 1468,561 1481,570 1494,580 1507,591 1520,603 1533,616 1546,629 1559,641 1572,653 1585,664 1598,674 1611,683 1624,689 1637,693"/><path d="M-40,662 -27,660 -14,659 -1,658 12,657 25,657 38,657 51,657 64,656 77,656 90,655 103,653 116,651 129,648 142,645 155,641 168,636 181,631 194,625 207,618 220,611 233,605 246,597 259,591 272,584 285,578 298,572 311,567 324,563 337,559 350,557 363,556 376,556 389,557 402,560 415,563 428,568 441,573 454,579 467,586 480,593 493,600 506,608 519,616 532,623 545,630 558,637 571,643 584,649 597,654 610,658 623,661 636,664 649,666 662,667 675,668 688,668 701,668 714,668 727,668 740,668 753,669 766,669 779,670 792,671 805,673 818,676 831,679 844,682 857,686 870,691 883,695 896,700 909,705 922,710 935,714 948,719 961,722 974,725 987,727 1000,729 1013,729 1026,728 1039,726 1052,723 1065,719 1078,714 1091,708 1104,701 1117,694 1130,686 1143,677 1156,668 1169,659 1182,651 1195,642 1208,634 1221,626 1234,619 1247,613 1260,608 1273,604 1286,600 1299,598 1312,596 1325,595 1338,595 1351,595 1364,596 1377,597 1390,599 1403,600 1416,602 1429,603 1442,604 1455,605 1468,605 1481,605 1494,605 1507,604 1520,602 1533,600 1546,598 1559,595 1572,593 1585,590 1598,588 1611,586 1624,584 1637,583"/><path d="M-40,753 -27,751 -14,747 -1,743 12,737 25,731 38,725 51,720 64,715 77,711 90,708 103,706 116,706 129,707 142,709 155,712 168,715 181,719 194,722 207,724 220,726 233,726 246,724 259,721 272,717 285,711 298,703 311,695 324,686 337,677 350,668 363,659 376,652 389,646 402,641 415,637 428,636 441,635 454,636 467,638 480,641 493,644 506,646 519,649 532,650 545,650 558,649 571,647 584,644 597,639 610,633 623,627 636,620 649,613 662,607 675,601 688,597 701,594 714,593 727,593 740,595 753,599 766,604 779,610 792,617 805,624 818,631 831,637 844,643 857,648 870,651 883,653 896,653 909,653 922,651 935,649 948,646 961,644 974,641 987,640 1000,639 1013,640 1026,643 1039,647 1052,652 1065,659 1078,667 1091,675 1104,684 1117,694 1130,702 1143,710 1156,717 1169,722 1182,726 1195,729 1208,729 1221,729 1234,727 1247,724 1260,720 1273,717 1286,713 1299,710 1312,709 1325,708 1338,708 1351,710 1364,713 1377,717 1390,722 1403,728 1416,734 1429,739 1442,744 1455,748 1468,751 1481,752 1494,751 1507,749 1520,745 1533,740 1546,734 1559,726 1572,718 1585,710 1598,703 1611,696 1624,690 1637,685"/><path d="M-40,658 -27,663 -14,666 -1,669 12,669 25,668 38,665 51,661 64,658 77,656 90,656 103,659 116,665 129,674 142,685 155,699 168,712 181,726 194,737 207,746 220,752 233,755 246,754 259,752 272,747 285,743 298,738 311,735 324,734 337,735 350,737 363,741 376,745 389,748 402,750 415,749 428,745 441,738 454,728 467,716 480,702 493,689 506,676 519,665 532,657 545,652 558,650 571,651 584,654 597,659 610,663 623,666 636,668 649,668 662,667 675,663 688,659 701,655 714,652 727,651 740,653 753,657 766,665 779,676 792,689 805,703 818,716 831,728 844,738 857,745 870,749 883,750 896,749 909,745 922,741 935,738 948,735 961,734 974,735 987,738 1000,742 1013,747 1026,751 1039,754 1052,754 1065,752 1078,746 1091,737 1104,725 1117,712 1130,698 1143,685 1156,674 1169,665 1182,659 1195,656 1208,655 1221,657 1234,661 1247,664 1260,667 1273,669 1286,669 1299,667 1312,663 1325,658 1338,653 1351,649 1364,647 1377,647 1390,651 1403,657 1416,667 1429,679 1442,693 1455,706 1468,719 1481,730 1494,738 1507,743 1520,745 1533,744 1546,742 1559,739 1572,736 1585,734 1598,733 1611,734 1624,738 1637,742"/><path d="M-40,719 -27,709 -14,701 -1,694 12,690 25,688 38,688 51,689 64,692 77,695 90,698 103,700 116,702 129,702 142,702 155,701 168,700 181,699 194,698 207,698 220,700 233,704 246,709 259,717 272,726 285,736 298,747 311,757 324,767 337,775 350,781 363,785 376,786 389,785 402,781 415,776 428,770 441,762 454,755 467,748 480,743 493,738 506,735 519,732 532,731 545,731 558,730 571,729 584,727 597,724 610,719 623,714 636,707 649,699 662,692 675,685 688,678 701,674 714,671 727,671 740,674 753,679 766,686 779,695 792,705 805,716 818,726 831,735 844,743 857,750 870,754 883,757 896,758 909,757 922,757 935,755 948,755 961,754 974,755 987,757 1000,760 1013,763 1026,766 1039,769 1052,771 1065,772 1078,771 1091,768 1104,762 1117,755 1130,746 1143,735 1156,724 1169,713 1182,702 1195,693 1208,686 1221,681 1234,679 1247,678 1260,680 1273,684 1286,688 1299,693 1312,698 1325,703 1338,707 1351,709 1364,711 1377,712 1390,712 1403,712 1416,712 1429,714 1442,716 1455,720 1468,726 1481,733 1494,741 1507,750 1520,760 1533,769 1546,777 1559,783 1572,787 1585,788 1598,787 1611,784 1624,778 1637,771"/><path d="M-40,773 -27,772 -14,771 -1,771 12,770 25,769 38,769 51,769 64,770 77,772 90,773 103,776 116,778 129,781 142,784 155,788 168,791 181,794 194,797 207,799 220,801 233,802 246,803 259,803 272,802 285,800 298,798 311,795 324,792 337,788 350,784 363,780 376,776 389,772 402,769 415,765 428,763 441,761 454,759 467,758 480,757 493,757 506,757 519,758 532,759 545,759 558,760 571,760 584,761 597,760 610,759 623,758 636,756 649,754 662,751 675,748 688,744 701,740 714,735 727,731 740,727 753,723 766,720 779,717 792,714 805,713 818,712 831,711 844,712 857,713 870,714 883,717 896,719 909,722 922,725 935,728 948,731 961,733 974,736 987,738 1000,739 1013,740 1026,740 1039,740 1052,740 1065,739 1078,738 1091,737 1104,736 1117,735 1130,734 1143,734 1156,734 1169,735 1182,736 1195,738 1208,740 1221,743 1234,747 1247,751 1260,755 1273,760 1286,765 1299,770 1312,774 1325,778 1338,782 1351,785 1364,788 1377,790 1390,792 1403,792 1416,792 1429,792 1442,791 1455,789 1468,788 1481,786 1494,784 1507,782 1520,780 1533,779 1546,778 1559,778 1572,778 1585,779 1598,780 1611,781 1624,783 1637,784"/><path d="M-40,766 -27,769 -14,772 -1,774 12,777 25,779 38,782 51,784 64,786 77,787 90,789 103,790 116,791 129,792 142,792 155,793 168,793 181,793 194,793 207,793 220,793 233,793 246,793 259,793 272,793 285,794 298,794 311,795 324,796 337,797 350,798 363,799 376,800 389,802 402,803 415,805 428,806 441,808 454,809 467,810 480,811 493,812 506,813 519,813 532,813 545,813 558,812 571,811 584,809 597,808 610,806 623,803 636,801 649,798 662,795 675,792 688,789 701,786 714,783 727,780 740,777 753,775 766,772 779,770 792,768 805,767 818,765 831,764 844,763 857,763 870,763 883,763 896,763 909,763 922,764 935,765 948,765 961,766 974,767 987,767 1000,768 1013,768 1026,769 1039,769 1052,769 1065,769 1078,769 1091,768 1104,768 1117,767 1130,767 1143,766 1156,765 1169,765 1182,764 1195,764 1208,764 1221,764 1234,764 1247,764 1260,765 1273,766 1286,768 1299,769 1312,771 1325,773 1338,776 1351,778 1364,781 1377,784 1390,787 1403,790 1416,793 1429,796 1442,799 1455,802 1468,804 1481,806 1494,808 1507,810 1520,812 1533,813 1546,813 1559,814 1572,814 1585,813 1598,813 1611,812 1624,811 1637,810"/></g><g class="la-cross" fill="none"><path d="M118,-40 118,-24 117,-8 117,8 115,24 114,40 111,56 108,72 104,88 100,104 96,120 92,136 88,152 84,168 82,184 81,200 81,216 82,232 85,248 88,264 93,280 98,296 103,312 109,328 114,344 119,360 123,376 127,392 129,408 131,424 132,440 132,456 132,472 132,488 132,504 133,520 134,536 135,552 137,568 140,584 143,600 146,616 150,632 152,648 155,664 156,680 156,696 155,712 153,728 150,744 146,760 141,776 135,792 129,808 123,824 117,840 112,856 107,872 104,888 101,904 100,920 99,936"/><path d="M430,-40 420,-24 408,-8 395,8 383,24 371,40 360,56 346,72 330,88 311,104 291,120 274,136 262,152 257,168 260,184 270,200 286,216 304,232 321,248 336,264 349,280 362,296 374,312 388,328 403,344 418,360 429,376 435,392 433,408 424,424 407,440 387,456 365,472 346,488 329,504 316,520 306,536 297,552 287,568 278,584 269,600 264,616 265,632 273,648 288,664 309,680 333,696 356,712 376,728 391,744 401,760 407,776 412,792 416,808 419,824 421,840 419,856 413,872 400,888 380,904 357,920 332,936"/><path d="M467,-40 472,-24 479,-8 490,8 504,24 521,40 539,56 559,72 578,88 597,104 614,120 629,136 641,152 652,168 659,184 665,200 669,216 671,232 673,248 673,264 673,280 672,296 670,312 666,328 660,344 652,360 641,376 627,392 611,408 593,424 574,440 554,456 535,472 517,488 502,504 489,520 479,536 472,552 468,568 467,584 468,600 471,616 475,632 479,648 484,664 490,680 497,696 505,712 514,728 525,744 538,760 553,776 570,792 588,808 606,824 625,840 642,856 657,872 670,888 679,904 685,920 688,936"/><path d="M721,-40 712,-24 704,-8 696,8 689,24 683,40 679,56 676,72 675,88 676,104 679,120 685,136 693,152 703,168 714,184 728,200 742,216 757,232 772,248 788,264 802,280 816,296 829,312 841,328 852,344 861,360 870,376 877,392 884,408 890,424 896,440 901,456 905,472 909,488 913,504 915,520 917,536 917,552 915,568 912,584 907,600 899,616 890,632 879,648 866,664 852,680 836,696 820,712 804,728 788,744 772,760 758,776 744,792 733,808 722,824 714,840 707,856 701,872 697,888 694,904 692,920 691,936"/><path d="M1103,-40 1123,-24 1135,-8 1138,8 1133,24 1124,40 1113,56 1100,72 1086,88 1069,104 1049,120 1025,136 998,152 970,168 944,184 923,200 911,216 909,232 916,248 929,264 947,280 966,296 985,312 1004,328 1023,344 1044,360 1067,376 1091,392 1114,408 1132,424 1144,440 1146,456 1139,472 1123,488 1101,504 1076,520 1052,536 1030,552 1010,568 991,584 973,600 954,616 937,632 922,648 912,664 910,680 918,696 934,712 958,728 986,744 1015,760 1041,776 1063,792 1081,808 1096,824 1109,840 1120,856 1129,872 1135,888 1135,904 1128,920 1112,936"/><path d="M1220,-40 1234,-24 1249,-8 1264,8 1279,24 1292,40 1304,56 1313,72 1320,88 1324,104 1327,120 1327,136 1326,152 1325,168 1323,184 1321,200 1319,216 1316,232 1313,248 1309,264 1304,280 1297,296 1288,312 1277,328 1264,344 1250,360 1236,376 1221,392 1207,408 1195,424 1185,440 1177,456 1173,472 1171,488 1171,504 1174,520 1178,536 1184,552 1189,568 1195,584 1201,600 1206,616 1212,632 1218,648 1225,664 1233,680 1242,696 1253,712 1265,728 1278,744 1291,760 1304,776 1316,792 1327,808 1335,824 1340,840 1342,856 1341,872 1337,888 1331,904 1323,920 1315,936"/><path d="M1479,-40 1479,-24 1478,-8 1478,8 1477,24 1476,40 1474,56 1471,72 1468,88 1464,104 1460,120 1455,136 1451,152 1447,168 1444,184 1442,200 1441,216 1441,232 1442,248 1445,264 1449,280 1454,296 1459,312 1464,328 1470,344 1475,360 1480,376 1484,392 1487,408 1489,424 1490,440 1491,456 1491,472 1491,488 1492,504 1492,520 1493,536 1494,552 1496,568 1498,584 1501,600 1504,616 1508,632 1511,648 1514,664 1516,680 1517,696 1516,712 1515,728 1513,744 1509,760 1504,776 1499,792 1493,808 1486,824 1480,840 1475,856 1470,872 1466,888 1463,904 1461,920 1460,936"/></g><g class="la-ribbon" fill="none"><path d="M821,368 820,381 818,393 814,405 808,416 802,427 794,436 786,445 776,452 766,459 756,464 745,468 734,471 723,473 712,474 701,474 690,474 680,472 670,470 660,468 650,464 641,461 632,457 623,452 615,448 606,443 599,437 591,432 584,426 576,420 569,415 563,409 556,403 549,396 543,390 536,384 530,378 524,371 518,365 511,359 505,353 499,346 492,340 486,334 479,328 472,322 465,316 458,310 450,305 443,299 435,294 427,289 418,284 410,280 401,276 391,272 382,269 372,266 362,264 351,263 340,262 329,262 318,263 307,265 296,269 286,273 275,278 265,284 256,292 247,300 239,310 233,320 228,332 224,343 221,356 221,368 221,381 224,393 228,405 233,416 239,427 247,436 256,445 265,452 275,459 286,464 296,468 307,471 318,473 329,474 340,474 351,474 362,472 372,470 382,468 391,464 401,461 410,457 418,452 427,448 435,443 443,437 450,432 458,426 465,420 472,415 479,409 486,403 492,396 499,390 505,384 511,378 518,371 524,365 530,359 536,353 543,346 549,340 556,334 563,328 569,322 576,316 584,310 591,305 599,299 606,294 615,289 623,284 632,280 641,276 650,272 660,269 670,266 680,264 690,263 701,262 712,262 723,263 734,265 745,269 756,273 766,278 776,284 786,292 794,300 802,310 808,320 814,332 818,343 820,356 821,368"/><path d="M761,380 759,390 755,400 751,410 745,419 739,427 732,435 724,442 716,448 707,453 698,457 689,460 680,463 671,464 662,465 653,465 644,465 636,463 628,462 621,460 613,457 606,454 599,451 593,447 587,444 581,440 575,435 570,431 564,427 559,422 554,417 550,413 545,408 540,403 536,398 532,393 527,388 523,383 519,378 514,373 510,368 505,363 501,358 496,353 492,348 487,343 482,339 477,334 472,329 466,325 461,321 455,317 448,313 442,310 435,306 428,303 421,301 413,299 405,297 397,296 388,295 380,296 371,296 362,298 352,300 343,304 334,308 326,313 317,319 309,326 302,333 296,342 290,351 286,360 283,370 281,380 280,390 280,400 282,410 285,419 289,427 294,435 300,442 307,448 314,453 322,457 330,460 338,463 347,464 356,465 364,465 373,465 382,463 390,462 398,460 406,457 414,454 422,451 429,447 437,444 444,440 451,435 457,431 464,427 470,422 476,417 483,413 489,408 495,403 500,398 506,393 512,388 518,383 524,378 529,373 535,368 541,363 547,358 553,353 559,348 565,343 571,339 578,334 584,329 591,325 598,321 605,317 612,313 619,310 627,306 635,303 643,301 651,299 660,297 668,296 677,295 686,296 694,296 703,298 711,300 720,304 727,308 735,313 741,319 747,326 752,333 756,342 759,351 761,360 761,370 761,380"/></g><g class="la-frame" fill="none"><rect x="14" y="14" width="1572" height="872" fill="none"/><path d="M14,14 h34 M14,14 v34"/><path d="M1586,14 h-34 M1586,14 v34"/><path d="M14,886 h34 M14,886 v-34"/><path d="M1586,886 h-34 M1586,886 v-34"/><path d="M800,7 l7,7 L0,14 l-7,7 Z"/><path d="M800,893 l7,7 L0,-14 l-7,7 Z"/><path d="M14,443 l7,7 L0,14 l-7,7 Z"/><path d="M1586,457 l7,7 L0,-14 l-7,7 Z"/></g></svg></div>
+<!-- Flash FX via Ruffle (SWF). Decorative; toggleable for performance. -->
+<div id="flashFxLayer" aria-hidden="true"><object id="flashFxObj" type="application/x-shockwave-flash" data="/pages/flash/matrix.swf" width="100%" height="100%" style="position:absolute;inset:0;width:100%;height:100%;"></object></div>
+<aside class="sidebar" aria-label="แถบนำทางด้านข้าง">
+  <div class="sb-brand">
+    <div class="sb-title"><span class="inf-logo"><svg viewBox="0 0 64 44" aria-hidden="true"><defs><linearGradient id="infMarkGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ef2e2"/><stop offset=".45" stop-color="#35a8ff"/><stop offset=".75" stop-color="#a78bfa"/><stop offset="1" stop-color="#ff2d95"/></linearGradient></defs><path d="M32 22 C 23 9, 6 9, 6 22 C 6 35, 23 35, 32 22 C 41 9, 58 9, 58 22 C 58 35, 41 35, 32 22" fill="none" stroke="url(#infMarkGrad)" stroke-width="3.2" stroke-linecap="round"/></svg></span><span class="lang-en">Daily log</span><span class="lang-th">บันทึกประจำวัน</span></div>
+    <div class="sb-clock" id="sbClock">--:--:--</div>
+    <div class="sb-sub" id="sbDate">UTC+7 · —</div>
+    <div class="sb-shift" id="sbShift">—</div>
+  </div>
+  <nav class="sb-nav" aria-label="sections">
+    <a href="#sec-record"><span class="ico">✎</span><span class="lang-en">Record</span><span class="lang-th">บันทึก</span></a>
+    <a href="#sec-today"><span class="ico">◷</span><span class="lang-en">Today</span><span class="lang-th">วันนี้</span></a>
+    <a href="#sec-hourly"><span class="ico">⏱</span><span class="lang-en">Hourly</span><span class="lang-th">รายชั่วโมง</span></a>
+    <a href="#sec-repair"><span class="ico">🩹</span><span class="lang-en">Repair &amp; faults</span><span class="lang-th">ซ่อม/ขัดข้อง</span></a>
+    <a href="#sec-bydate"><span class="ico">📅</span><span class="lang-en">By date</span><span class="lang-th">ดูตามวัน</span></a>
+    <a href="#sec-history"><span class="ico">≣</span><span class="lang-en">History</span><span class="lang-th">ประวัติ</span></a>
+    <a href="#sec-notify"><span class="ico">🔔</span><span class="lang-en">Notifications</span><span class="lang-th">แจ้งเตือน</span></a>
+    <a href="#sec-system"><span class="ico">⚙</span><span class="lang-en">System</span><span class="lang-th">ระบบ</span></a>
+    <a href="#sec-guide"><span class="ico">📖</span><span class="lang-en">Guide</span><span class="lang-th">วิธีใช้</span></a><a href="http://192.168.108.128:8080/dags"><span class="ico">📊</span><span class="lang-en">DAG fleet</span><span class="lang-th">กองทัพ DAG</span></a>
+  </nav>
+  <div class="sb-actions">
+    <button type="button" class="secondary" id="wOpenBtn">? <span class="lang-en">How to use</span><span class="lang-th">วิธีใช้</span></button>
+    <button type="button" class="secondary" id="sumBtn">▶ <span class="lang-en">Today as slides</span><span class="lang-th">สรุปวันนี้เป็นสไลด์</span></button>
+    <p class="sb-note"><span class="lang-en">Every bot &amp; AI logs work here. Server stamps the time (UTC+7).</span><span class="lang-th">ทุกบอททุก AI ลงงานที่นี่ เวลาโดย server (UTC+7)</span></p>
+  </div>
+</aside>
 <main>
-  <nav class="crumb"><a class="here" href="index.html">whatisthis</a><a href="/guide">guide</a><a href="/hub">hub</a></nav>
-  <h1 class="no-flash">Four shifts</h1>
-  <p class="sub">The day in six-hour shifts, UTC+7. Read only: nothing on this page asks
-     anything of you, and it never takes focus.</p>
-
-  <div class="when">
-    <label for="day">date</label>
-    <input id="day" type="date" placeholder="empty on purpose" tabindex="-1">
-    <span class="fill" id="dayfill">left empty deliberately &mdash; fill it only if you want to look at a day other than the one being kept.</span>
+<nav class="crumb"><a class="here" href="index.html">whatisthis</a><a href="/guide">guide</a><a href="/hub">hub</a><a href="/shifts">/shifts</a></nav>
+<header class="hero">
+<div class="row" style="justify-content:space-between; align-items:flex-start;">
+  <h1 class="no-flash" style="margin:0;"><span class="bi lang-en">Daily log</span><span class="bi lang-th">บันทึกประจำวัน</span> <span class="fx-badge">Flash FX · Ruffle</span></h1>
+  <div class="lang-ctrl" role="group" aria-label="Language and FX">
+    <button type="button" class="lang-btn" data-lang-set="en">EN</button>
+    <button type="button" class="lang-btn" data-lang-set="th">TH</button>
+    <button type="button" class="lang-btn" data-lang-set="both">EN-TH</button>
+    <span class="lang-pill" id="langModePill" title="Main language system: en, th, en-th (global saraLang/data-lang)">lang: -</span>
+    <button type="button" class="lang-btn" id="fxLiteBtn" title="Lite FX (faster)">FX: Lite</button>
+    <button type="button" class="lang-btn" id="fxFlashBtn" title="Toggle Ruffle Flash/SWF layer">Flash: Off</button>
+    <button type="button" class="lang-btn" id="modeToggleBtn" title="Toggle bot-only/read-only UI mode">Mode: RW</button>
   </div>
-
-  <div class="grid" id="grid">
-    <div class="sh"><div class="win">00:00&ndash;06:00</div><div class="empty">loading</div></div>
-    <div class="sh"><div class="win">06:00&ndash;12:00</div><div class="empty">loading</div></div>
-    <div class="sh"><div class="win">12:00&ndash;18:00</div><div class="empty">loading</div></div>
-    <div class="sh"><div class="win">18:00&ndash;24:00</div><div class="empty">loading</div></div>
+</div>
+<p class="sub" style="margin:0;">
+      <span class="lang-en">Work record viewed by day (UTC+7). Each day is appended in <code>E:\sara_memory\memory\log\YYYY-MM-DD.jsonl</code>; the server stamps every entry from its clock. A repair/fault table below flags components that fail on repeated days. (FX: Ruffle Flash/SWF + modern CSS/JS)</span>
+      <span class="lang-th">บันทึกงานดูเป็นรายวัน (UTC+7) เก็บแบบ append ต่อวันใน <code>E:\sara_memory\memory\log\YYYY-MM-DD.jsonl</code> โดย server clock ประทับเวลาทุกบรรทัด พร้อมตารางซ่อม/จุดบกพร่องด้านล่างที่จะธงแดงเมื่อ component เดิมดับซ้ำหลายวัน (FX: รองรับ Flash/SWF ผ่าน Ruffle + CSS/JS ทันสมัย)</span>
+    </p>
+    <div class="tip"><b>ดีอย่างไร (Flash/Ruffle + ประสิทธิภาพ):</b> มีระบบ <b>Flash/SWF ผ่าน Ruffle</b> (เช่น <code>/pages/flash/matrix.swf</code>) แต่ค่าเริ่มต้นเป็น <b>Lite/Flash Off</b> เพื่อลดอาการลก (Ruffle/WASM และเอฟเฟกต์หนักใช้ CPU/GPU). กด <b>FX</b>/<b>Flash</b> เพื่อเปิดเมื่อเครื่องไหว; รองรับ <code>prefers-reduced-motion</code>.</div>
+    <div class="tip warn" style="margin-top:10px;"><b>ทิปภาษา / Language (ระบบหลัก 3 โหมด):</b> <b>EN</b> = English, <b>TH</b> = ไทย, <b>EN-TH</b> = สองภาษา (<code>both</code>) — ใช้ค่ากลาง <code>localStorage.saraLang</code> / <code>data-lang</code> (เหมือน portal). สลับได้จากปุ่ม EN/TH/EN-TH บนหน้านี้หรือแถบภาษาของ portal; ถ้าเพี้ยนให้รีโหลด. ข้อความ dynamic/เทคนิคบางส่วนแสดงตามข้อมูลจริงเพื่อความถูกต้อง.</div>
+<div class="jumpnav" aria-label="ข้ามไปส่วนต่างๆ">
+  <a href="#sec-record"><span class="lang-en">✎ Record</span><span class="lang-th">✎ บันทึก</span></a><a href="#sec-today"><span class="lang-en">◷ Today</span><span class="lang-th">◷ วันนี้</span></a><a href="#sec-hourly"><span class="lang-en">⏱ Hourly</span><span class="lang-th">⏱ รายชั่วโมง</span></a><a href="#sec-repair"><span class="lang-en">🩹 Repair</span><span class="lang-th">🩹 ซ่อม/ขัดข้อง</span></a><a href="#sec-bydate"><span class="lang-en">📅 By date</span><span class="lang-th">📅 ดูตามวัน</span></a><a href="#sec-history"><span class="lang-en">≣ History</span><span class="lang-th">≣ ประวัติ</span></a><a href="#sec-notify"><span class="lang-en">🔔 Notifications</span><span class="lang-th">🔔 แจ้งเตือน</span></a><a href="#sec-system"><span class="lang-en">⚙ System</span><span class="lang-th">⚙ ระบบ</span></a><a href="#sec-guide"><span class="lang-en">📖 Guide</span><span class="lang-th">📖 วิธีใช้</span></a><a href="http://192.168.108.128:8080/dags"><span class="lang-en">📊 DAG fleet</span><span class="lang-th">📊 กองทัพ DAG</span></a>
+</div>
+</header>
+<div class="panel" id="whyPanel" style="border-color:rgba(53,168,255,.28);">
+<div class="row" style="justify-content:space-between; align-items:flex-start;">
+  <div><h2 style="margin:0 0 6px;">ระบบนี้มีไว้ทำอะไร / ทำไมต้องมี (แนะนำแบบละเอียด)</h2>
+  <div class="muted" style="font-size:13.5px; max-width:1100px;">สรุปประโยชน์ของ <b>Daily log</b> (UTC+7 รายวัน) — ออกแบบให้เป็น “บันทึกหลักฐานการทำงาน” ที่ตรวจสอบย้อนหลังได้ ชัดเรื่องเวลา และแจ้งเตือนนำทางไปจุดที่เกี่ยวข้องได้จริง พร้อมตารางซ่อม/จุดบกพร่องที่ธงแดงเมื่อ component เดิมดับซ้ำหลายวัน</div></div>
+  <button type="button" class="secondary" id="whyToggle" aria-expanded="true" style="white-space:nowrap;">ซ่อน/แสดงรายละเอียด</button>
+</div>
+<div id="whyBody" style="margin-top:12px;">
+<div class="usage-grid">
+        <div>
+          <div class="usage-label">1) เป้าหมายหลัก (มีไว้ทำอะไร)</div>
+          <pre class="usage-code">- บันทึก “สิ่งที่ทำ/ตัดสินใจ/แก้ไข/สังเกต” เป็นหลักฐานรายวัน (evidence log) แยกตามวัน UTC+7
+  • log ต่อวัน: E:\sara_memory\memory\log\YYYY-MM-DD.jsonl (append-only)
+- ให้ทีม/ผู้ดูแลเห็นภาพรวมว่า “วันนี้วันที่อะไร มีอะไรเกิดขึ้นแล้วบ้าง” แบบเรียลไทม์จาก server clock
+- เชื่อมการทำงานเข้ากับการแจ้งเตือน: เมื่อมีบันทึกใหม่ ระบบแจ้งเตือนพร้อม URL ที่กดแล้วเปิดไปยัง วันที่เกี่ยวข้องในเบราว์เซอร์ได้
+- ตารางซ่อม/จุดบกพร่อง (Repair &amp; faults) รวมว่า component ไหนดับ ใครซ่อม root cause อะไร และธงแดงเมื่อซ้ำหลายวัน</pre>
+        </div>
+        <div>
+          <div class="usage-label">2) ประโยชน์ที่ได้ (ดีอย่างไร)</div>
+          <pre class="usage-code">- ลดความสับสนเรื่องเวลา: ทุกวันโชว์ “วันที่ + จำนวนรายการ + kind” ชัดเจน และการบันทึกใหม่ระบุปลายทาง (วันที่ปัจจุบัน) ก่อนเขียน
+- ตรวจสอบย้อนหลังได้ (auditability): log เป็น JSONL append-only ต่อวัน (E:\sara_memory\memory\log\YYYY-MM-DD.jsonl) ดู History ตามวันที่ และเปิดลิงก์วันเฉพาะได้
+- ตอบสนองเร็วเมื่อมีเหตุการณ์: แจ้งเตือน shift_note/shift_change นำทางตรงไปจุดข้อมูล (deep link ?date=) ไม่ต้องค้นหาเอง
+- เห็นรูปแบบความขัดข้องซ้ำ: ตาราง Repair &amp; faults นับวันที่ดับซ้ำของแต่ละ component และธงแดง “เปลี่ยนวิธีซ่อม” เมื่อซ้ำ ≥2 วัน
+- ทำงานสม่ำเสมอ: server clock (UTC+7) ตัดสิน “วัน” เดียวกันทุก client; มี UI refresh + auto-start portal (ตามที่ตั้งค่า)
+- ใช้งานได้หลายฝั่ง: Windows toast (host), Mint รับผ่าน POST /api/shifts/notify (เมื่อมี receiver), Web polling /api/truth/notifications</pre>
+        </div>
+        <div>
+          <div class="usage-label">3) ทำไมต้องมีระบบนี้ (เหตุผลเชิงปฏิบัติ)</div>
+          <pre class="usage-code">- งานที่ต้องการ “หลักฐานเวลาที่ชัด” ต้องมีขอบเขตวันที่เป็นมาตรฐาน ถ้าไม่มี บันทึกจะกระจาย อ่านย้อนหลังยาก และโต้แย้งว่าเกิดวันไหนได้
+- การให้ client เลือกเวลาเองเสี่ยงผิดพลาด/ไม่ตรงกัน ระบบนี้ให้ server ตัดสินจากเวลา UTC+7 (ความน่าเชื่อถือของหลักฐานสูงขึ้น)
+- การแจ้งเตือนที่มีแต่ข้อความไม่พอ ต้องมี “ลิงก์ไปจุดจริง” เพื่อให้ตรวจ/ตอบกลับได้ทันที (Windows/Mint/Web ใช้ URL เดียวกัน)
+- ความขัดข้องที่ซ้ำทุกวันต้องถูกจับได้ก่อนกลายเป็น “ปกติ” — ตาราง Repair &amp; faults นับวันซ้ำและบังคับเปลี่ยนวิธีซ่อม
+- การรันอัตโนมัติช่วยให้หน้า/API/monitor/notification ทำงานต่อเนื่องหลัง logon/restart ลดกรณีลืมเปิดระบบ</pre>
+        </div>
+        <div>
+          <div class="usage-label">4) ใช้อย่างไรให้ได้ประโยชน์สูงสุด</div>
+          <pre class="usage-code">- บันทึกสั้น ชัด เจาะจงผล/การตัดสินใจ/สิ่งที่แก้ (เลือก kind: note/work/fix/decision ให้ตรง)
+- ใช้ลิงก์วัน (?date=YYYY-MM-DD) เมื่อส่งต่อให้คนอื่นตรวจ
+- ตรวจสถานะจาก API/แผง Notifications เมื่อสงสัยว่า toast/Mint ส่งถึงหรือไม่ (ดู delivery จริง)
+- ห้ามใส่ secrets (token/password/key) ในข้อความ log
+- หากต้องหลักฐานย้อนหลัง: ใช้ “ดูตามวันที่” + History; อย่าคาดหวังให้บันทึกใหม่ลงย้อนหลัง (ระบบตั้งใจล็อกตาม server clock)
+- ดูตาราง Repair &amp; faults ทุกครั้งที่มี outage ซ้ำ — ถ้าธงแดง “เปลี่ยนวิธีซ่อม” ให้แก้ที่ต้นเหตุ ไม่ใช่ซ้ำวิธีเดิม</pre>
+        </div>
+      </div>
+      <div class="muted" style="margin-top:10px; font:12px var(--font-mono); border-top:1px solid var(--line); padding-top:10px;">
+        อ้างอิงการทำงานจริง: <code>/api/truth/shifts</code> · <code>POST /api/truth/note</code> · <code>/api/truth/notifications</code> · log <code>E:\sara_memory\memory\log\YYYY-MM-DD.jsonl</code> · URL นำทาง <code>http://192.168.1.10/shifts?date=YYYY-MM-DD</code> (ตั้ง <code>PORTAL_PUBLIC_BASE</code> ได้)
+      </div>
+    </div>
   </div>
+<div class="panel" style="border-color:rgba(125,211,160,.35);">
+<div style="font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;">สถานะระบบ (วัดจริง/ทำงานจริง)</div>
+<div id="changeSummary" style="font-size:13px;white-space:pre-wrap;word-break:break-word;">กำลังตรวจสอบสถานะระบบ...</div>
+<div class="kpi-strip" id="kpiStrip" aria-label="live metrics">
+      <div class="kpi"><div class="k">API</div><div class="v" id="kpiApi">checking…</div><div class="s">/api/truth/shifts</div></div>
+      <div class="kpi"><div class="k">Current (UTC+7 / -5 / -4)</div><div class="v" id="kpiNow">-</div><div class="s">same instant; shift bucket = UTC+7</div></div>
+      <div class="kpi"><div class="k">Today entries</div><div class="v" id="kpiToday">-</div><div class="s">per day (UTC+7)</div></div>
+      <div class="kpi"><div class="k">Auto-refresh</div><div class="v">60s</div><div class="s">shifts grid (no notifications)</div></div>
+    </div>
+    <div class="tip"><b>ดีอย่างไร:</b> แผงนี้สรุปสถานะจากข้อมูลจริง (server clock + API + log) ทำให้รู้ทันทีว่าระบบ “อ่านได้/วันไหน/มีหลักฐานกี่รายการ” ก่อนตัดสินใจบันทึกหรือส่งต่องาน — ลดการเชื่อ clock ฝั่ง client หรือคาดเดา. <b>เรื่องเวลา:</b> ระบบแสดง <b>UTC+7, UTC-5, UTC-4</b> จาก instant เดียวกัน (<code>dual_time</code>) แต่ <b>การตัดวันของ log ใช้ UTC+7 (authoritative, fixed offset)</b> ตามที่ออกแบบใน <code>truth/index.cjs</code> — เพื่อให้ขอบวันสม่ำเสมอ (ไม่สลับตาม DST); หากต้องเทียบเวลาท้องถิ่น -5/-4 แบบ DST ให้ดูบริบทเพิ่มเติมนอกวันนั้น.</div>
+</div>
+<div class="panel">
+    <div class="row">
+      <div class="nowbox grow" id="nowbox">Loading current day...</div>
+      <div class="row">
+        <button class="secondary" id="reloadBtn" type="button">Reload</button>
+      </div>
+    </div>
+  </div>
+<div class="panel" id="readonlyBanner" hidden style="border-color:rgba(63,245,167,.45); background:linear-gradient(90deg,rgba(63,245,167,.10),rgba(53,168,255,.05));">
+<div style="font:700 13px var(--font-mono); color:var(--here); margin-bottom:6px;">BOT-ONLY / READ-ONLY MODE</div>
+<div class="muted" style="font-size:13px;">UI นี้เป็นโหมดดูอย่างเดียว (ป้องกันการเขียนด้วยมือ). <b>บอท/ระบบ</b> ยังคงบันทึกได้ผ่าน <code>POST /api/truth/note</code> (server UTC+7 เลือกกะอัตโนมัติ, append-only). ใช้ <code>?mode=readonly</code> หรือ <code>?mode=normal</code> (local override) / ตั้ง server <code>SHIFTS_UI_MODE=readonly</code>.</div>
+<div class="usage-code" style="min-height:auto;margin-top:8px;">curl -s -X POST http://192.168.1.10/api/truth/note -H "Content-Type: application/json" -d '{"text":"[bot] result","kind":"work","source":"my-bot","run_id":"...","host":"..."}'</div>
+</div>
+<section class="sec" id="sec-record">
+<div class="sec-head"><h2><span class="lang-en">Record</span><span class="lang-th">บันทึก</span></h2><span class="sec-tag">WRITE · UTC+7</span></div>
+<div class="panel" id="recordPanel" style="border-color:rgba(53,168,255,.35);">
 
-  <div class="src" id="src">checking the shift log &hellip;</div>
+    <label for="kind">Record — ใช้งานได้ (เขียนลงวันปัจจุบันอัตโนมัติ) <span id="recordModeNote" class="muted" style="font-weight:400;text-transform:none;letter-spacing:0;"></span></label>
+    <div class="muted" style="font-size:12.5px; margin:6px 0 8px;">พิมพ์ข้อความแล้วกด <b>Write to log</b> หรือกดปุ่ม “เขียนบันทึกวันนี้” จากการ์ดวันนี้ด้านล่าง ระบบจะบันทึกลงวันปัจจุบันตาม server clock (UTC+7) เท่านั้น</div>
+    <div id="fileInto" class="msg ok fx-target" style="margin:0 0 10px; font:12px var(--font-mono);"><span class="live-dot" aria-hidden="true"></span>จะบันทึกเข้า (server clock): กำลังโหลดวันที่ปัจจุบัน...</div>
+    <div class="row" style="margin:0 0 8px; align-items:flex-end;">
+      <div style="width:180px; max-width:100%;">
+        <select id="kind" aria-label="kind">
+          <option value="note">note</option>
+          <option value="work">work</option>
+          <option value="fix">fix</option>
+          <option value="decision">decision</option>
+        </select>
+      </div>
+      <div class="legend">Filed into the current UTC+7 day by the server clock.</div>
+    </div>
+    <textarea id="txt" placeholder="What was done, decided, fixed, or observed? (ผลลัพธ์/การตัดสินใจ/สิ่งที่เปลี่ยน/หลักฐานอ้างอิง)"></textarea>
+    <details style="margin-top:10px; border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:rgba(255,255,255,.02);">
+      <summary style="cursor:pointer; font:12px var(--font-mono); color:var(--dim);">Bot/system metadata (optional) — สำหรับบอท/ทดสอบ</summary>
+      <div class="usage-grid" style="margin-top:8px;">
+        <div><label for="metaSource">source / actor / agent</label><input type="text" id="metaSource" placeholder="e.g. airflow-dag / mint-bot / opencode" /></div>
+        <div><label for="metaRunId">run_id</label><input type="text" id="metaRunId" placeholder="e.g. scheduled__2026... / trace id" /></div>
+        <div><label for="metaHost">host</label><input type="text" id="metaHost" placeholder="e.g. THIS-PC / mint-vm" /></div>
+      </div>
+      <div class="muted" style="font-size:11.5px;margin-top:6px;">บอทควรส่งผ่าน <code>POST /api/truth/note</code> โดยตรง (server clock เลือกกะอัตโนมัติ). ฟิลด์: <code>text, kind, source, actor, agent, run_id, host, meta</code>. ห้ามใส่ secrets.</div>
+    </details>
+    <div class="row" style="margin-top:10px;">
+      <button id="saveBtn" type="button">Write to log</button>
+      <button id="usageToggle" type="button" class="secondary">วิธีใช้งาน / คำสั่ง</button>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="tip"><b>ดีอย่างไร:</b> การบันทึกถูก “ประทับเวลา” ด้วย server clock (UTC+7) และ append ลง JSONL ต่อวัน ทำให้หลักฐานสม่ำเสมอทุกคน/ทุกเครื่อง, ตรวจย้อนหลังได้, และ trigger แจ้งเตือนพร้อม URL ไปจุดเดิมได้ทันที. <b>ทิป:</b> เขียนให้ระบุ <i>สิ่งที่เปลี่ยน + ผลที่วัดได้/ผลลัพธ์ + ไฟล์/คำสั่งที่เกี่ยวข้อง</i> และเลือก <code>kind</code> ให้ตรง (work/fix/decision/note) เพื่อค้นหา/ส่งต่องานเร็วขึ้น. ห้ามใส่ secrets.</div>
+</div></section>
+<section class="sec" id="sec-guide">
+<div class="sec-head"><h2><span class="lang-en">Usage guide</span><span class="lang-th">วิธีใช้งาน</span></h2><span class="sec-tag">COMMANDS · 11 SLIDES</span></div>
+<div class="panel" id="usagePanel" hidden>
+  <div class="usage-head">
+    <div class="usage-title">วิธีใช้งาน / คำสั่งที่จำเป็น + ผลลัพธ์ที่จะออกมา <span class="muted" style="font-weight:400;font-size:12px;">(11 แผ่น เลื่อนด้วยปุ่มหรือจุดด้านล่าง)</span></div>
+    <div class="row" style="gap:8px;">
+      <button type="button" class="secondary usage-nav" id="usagePrev">ก่อนหน้า</button>
+      <button type="button" class="secondary usage-nav" id="usageNext">ถัดไป</button>
+    </div>
+  </div>
+  <div class="usage-viewport">
+    <div class="usage-track" id="usageTrack">
+      <section class="usage-slide">
+        <div class="usage-kicker">สไลด์ 1/8 · บันทึกผ่านหน้าเว็บ</div>
+        <h3>เขียน Record จาก UI (วิธีหลัก)</h3>
+        <div class="usage-grid">
+          <div>
+            <div class="usage-label">คำสั่ง/การใช้งาน</div>
+            <pre class="usage-code">1) เลือก kind: note | work | fix | decision
+2) พิมพ์ข้อความในช่อง Record
+3) กด "Write to log"
+(ระบบส่ง POST /api/truth/note ให้อัตโนมัติ)
+
+URL ที่ใช้ได้จริง:
+- http://127.0.0.1/shifts
+- http://192.168.1.10/shifts
+- http://127.0.0.1/whatisthis/shifts.html
+- http://192.168.1.10/whatisthis/shifts.html</pre>
+          </div>
+          <div>
+            <div class="usage-label">ผลลัพธ์ที่จะออกมา</div>
+            <pre class="usage-code">- เขียน append-only ลง:
+  E:\sara_memory\memory\log\YYYY-MM-DD.jsonl
+- server clock (UTC+7) เลือกวัน/กะอัตโนมัติ (client เลือก bucket เองไม่ได้)
+- UI แสดง: "Filed into YYYY-MM-DD shift HH:00 (HH:00-HH:00)"
+- Today/History/Notifications รีเฟรช
+- trigger แจ้งเตือน: shift_note
+  - Windows toast (host)
+  - Mint POST /api/shifts/notify (best-effort)
+  - Web poll /api/truth/notifications</pre>
+          </div>
+        </div>
+      </section>
+      <section class="usage-slide">
+        <div class="usage-kicker">สไลด์ 2/8 · API เขียนบันทึก</div>
+        <h3>POST /api/truth/note</h3>
+        <div class="usage-grid">
+          <div>
+            <div class="usage-label">คำสั่งจริง (PowerShell)</div>
+            <pre class="usage-code">Invoke-RestMethod -Method Post `
+  -Uri 'http://127.0.0.1/api/truth/note' `
+  -ContentType 'application/json' `
+  -Body (@{
+    text='อธิบายงานที่ทำ/ตัดสินใจ/แก้ไข';
+    kind='work'  # note|work|fix|decision
+  } | ConvertTo-Json)
+
+# curl
+curl -s -X POST http://127.0.0.1/api/truth/note \
+  -H "Content-Type: application/json" \
+  -d '{"text":"...","kind":"note"}'</pre>
+          </div>
+          <div>
+            <div class="usage-label">ผลลัพธ์ที่จะออกมา (ตัวอย่างจริง)</div>
+            <pre class="usage-code">{
+  "ok": true,
+  "written": {"t":"2026-..Z","shift":"00:00","kind":"work","text":"..."},
+  "bucket": {"date":"YYYY-MM-DD","shift":"00:00","shift_index":0,"hour_utc7":"00","window":"00:00-06:00"},
+  "grid": { ...days/shifts... },
+  "notification": {"id":"...","type":"shift_note"}
+}
+ข้อผิดพลาด: text ว่าง -&gt; {"ok":false,"error":"text required"}</pre>
+          </div>
+        </div>
+      </section>
+      <section class="usage-slide">
+        <div class="usage-kicker">BOT / SYSTEM INTEGRATION · สำหรับบอทลงงานอัตโนมัติ</div>
+        <h3>บอท/ระบบเขียนบันทึก (หลัก) — server clock ประทับวัน/เวลาให้</h3>
+        <div class="usage-grid">
+          <div>
+            <div class="usage-label">API schema (ที่รองรับจริง)</div>
+            <pre class="usage-code">POST /api/truth/note (fileAuth)
+{
+  "text": "สิ่งที่ทำ/ผลลัพธ์/ref (required)",
+  "kind": "note|work|fix|decision",
+  "source": "airflow-dag|mint-bot|opencode|cron",
+  "actor": "optional",
+  "agent": "optional",
+  "run_id": "run/trace id",
+  "host": "THIS-PC|mint-vm",
+  "meta": {"any":"json-safe"}
+}
+- server ตัดสิน date/shift จาก UTC+7 อัตโนมัติ (append-only)
+- ห้ามใส่ secrets</pre>
+          </div>
+          <div>
+            <div class="usage-label">ตัวอย่าง (PowerShell / Airflow / cron / MCP/tool)</div>
+            <pre class="usage-code"># PowerShell bot
+Invoke-RestMethod -Method Post http://127.0.0.1/api/truth/note -ContentType application/json -Body (@{text='job ok';kind='work';source='windows-bot';run_id=$env:RUN_ID;host=$env:COMPUTERNAME}|ConvertTo-Json -Depth 4)
+
+# curl (Linux/Mint/cron)
+curl -s -X POST http://192.168.1.10/api/truth/note -H "Content-Type: application/json" -d '{"text":"task done","kind":"work","source":"mint-cron","run_id":"..."}'
+
+# Airflow/MCP/tool: เรียก HTTP endpoint เดียวกันหลัง task สำเร็จ/ล้มเหลว พร้อม source/run_id
+# ผลลัพธ์: {"ok":true,"written":{...source,run_id...},"bucket":{date,shift,window},"notification":{...},"schema":{...}}</pre>
+          </div>
+        </div>
+      
+        <div class="tip" style="margin-top:10px;"><b>ดีอย่างไร:</b> บอทบันทึกตรงเวลาตาม server clock, มี <code>source/run_id</code> ตามรอยได้, แจ้งเตือนมี URL ไปวันที่ถูกต้อง. ถ้า 4xx ดู <code>schema/error</code>; ถ้าเขียนสำเร็จแต่ไม่แจ้ง ดู <code>delivery</code> ใน <code>/api/truth/notifications</code>.</div>
+      </section>
+      <section class="usage-slide">
+        <div class="usage-kicker">สไลด์ 3/8 · อ่านข้อมูลรายวัน</div>
+        <h3>GET /api/truth/shifts</h3>
+        <div class="usage-grid">
+          <div>
+            <div class="usage-label">คำสั่งจริง</div>
+            <pre class="usage-code">Invoke-RestMethod `
+  -Uri 'http://127.0.0.1/api/truth/shifts' `
+  -TimeoutSec 20
+
+curl -s http://127.0.0.1/api/truth/shifts</pre>
+          </div>
+          <div>
+            <div class="usage-label">ผลลัพธ์ที่จะออกมา</div>
+            <pre class="usage-code">{
+  "ok": true,
+  "log_dir": "E:\\sara_memory\\memory\\log",
+  "now": {"date":"YYYY-MM-DD","shift":"00:00|06:00|12:00|18:00","shift_index":0..3,"hour_utc7":"HH","window":"..."},
+  "shifts": ["00:00","06:00","12:00","18:00"],
+  "days": [
+    {"date":"YYYY-MM-DD","is_today":true|false,"entries":N,
+     "shifts":[{"shift":"00:00","window":"00:00-06:00","current":bool,"entries":[{"t","shift","kind","text"}]}]}
+  ]
+}
+days เรียงใหม่สุดก่อน; entries ในกะเรียงใหม่สุดก่อน (แสดงผล)</pre>
+          </div>
+        </div>
+      </section>
+      <section class="usage-slide">
+        <div class="usage-kicker">สไลด์ 4/8 · แจ้งเตือน/ทดสอบ</div>
+        <h3>GET /api/truth/notifications + POST /api/truth/notify-test</h3>
+        <div class="usage-grid">
+          <div>
+            <div class="usage-label">คำสั่งจริง</div>
+            <pre class="usage-code"># ดูผล dispatch ล่าสุด
+Invoke-RestMethod 'http://127.0.0.1/api/truth/notifications?limit=10'
+
+# ทดสอบ dispatch (ไม่เขียน shift log)
+Invoke-RestMethod -Method Post `
+  -Uri 'http://127.0.0.1/api/truth/notify-test' `
+  -ContentType 'application/json' `
+  -Body (@{
+    type='test'; title='Test'; body='hello';
+    mint_base='http://127.0.0.1' # optional: ทดสอบ mint path ผ่าน portal sink
+  } | ConvertTo-Json)</pre>
+          </div>
+          <div>
+            <div class="usage-label">ผลลัพธ์ที่จะออกมา (วัดจริงได้)</div>
+            <pre class="usage-code">notification มี URL นำทางเบราว์เซอร์จริง:
+  "url":"http://192.168.1.10/shifts?date=YYYY-MM-DD&amp;shift=HH:00"
+  "portal_base":"http://192.168.1.10" (ตั้ง PORTAL_PUBLIC_BASE ได้)
+
+delivery.windows: {"ok":true,"channel":"windows-toast","url":"..."}
+  (toast มี URL ในข้อความ; การกด toast แล้วเปิด URL ขึ้นกับ Windows handler)
+delivery.mint: {"ok":true|false,"url":".../api/shifts/notify",
+  "results":[{"endpoint":"...","status":200|404|timeout}]}
+  payload POST ไป Mint มี url เดียวกัน
+Web UI แสดงลิงก์ "เปิดในเบราว์เซอร์" และรองรับ deep link/highlight</pre>
+          </div>
+        </div>
+      </section>
+      <section class="usage-slide">
+        <div class="usage-kicker">สไลด์ 5/8 · รูปแบบข้อมูล (schema)</div>
+        <h3>JSONL log schema + กฎวัน</h3>
+        <div class="usage-grid">
+          <div>
+            <div class="usage-label">ไฟล์/รูปแบบจริง</div>
+            <pre class="usage-code">Path: E:\sara_memory\memory\log\YYYY-MM-DD.jsonl
+UTF-8, 1 JSON object ต่อบรรทัด, append-only
+
+ตัวอย่างบรรทัด:
+{"t":"2026-11-08T17:23:56.465Z","shift":"00:00","kind":"note","text":"..."}
+
+fields:
+- t: เวลา UTC ISO8601 (ตอนเขียน)
+- shift: 00:00|06:00|12:00|18:00 (UTC+7 bucket)
+- kind: note|work|fix|decision
+- text: string (สูงสุด ~4000 chars), อาจเป็น null ในข้อมูลเก่า</pre>
+          </div>
+          <div>
+            <div class="usage-label">กฎสำคัญ</div>
+            <pre class="usage-code">- กะตัดสินจาก UTC+7 wall clock ฝั่ง server (คงที่ ไม่ใช้ DST DB)
+- 00:00-05:59 =&gt; 00:00, 06:00-11:59 =&gt; 06:00,
+  12:00-17:59 =&gt; 12:00, 18:00-23:59 =&gt; 18:00
+- ชื่อไฟล์ = วันที่ UTC+7 ของ bucket
+- log เป็นหลักฐาน: append ก่อน; แก้ไข/ลบได้เฉพาะกรณีจำเป็นและต้องโปร่งใส
+- ถ้าบรรทัด JSON พัง/ตัดท้าย: read ข้ามบรรทัดนั้น (best-effort)</pre>
+          </div>
+        </div>
+      </section>
+      <section class="usage-slide">
+        <div class="usage-kicker">สไลด์ 6/8 · Mint receiver</div>
+        <h3>สเปกฝั่ง Mint + การทดสอบจริง</h3>
+        <div class="usage-grid">
+          <div>
+            <div class="usage-label">สิ่งที่ Mint VM ต้อง implement</div>
+            <pre class="usage-code">POST /api/shifts/notify
+Content-Type: application/json
+Body: notification event JSON
+  { id, at, type: shift_note|shift_change|test,
+    title, body, date, shift, kind?, preview?,
+    url, portal_base, url_today, url_api, ... }
+
+ตอบกลับ 2xx JSON เช่น:
+{"ok":true,"accepted":true}
+
+Portal มี sink อ้างอิง/ทดสอบที่:
+POST /api/shifts/notify (portal-sink, fileAuth)
+POST /api/truth/mint-notify-sink</pre>
+          </div>
+          <div>
+            <div class="usage-label">ตั้งค่า/ทดสอบ</div>
+            <pre class="usage-code">ตั้ง env ก่อน start server (ถ้าจำเป็น):
+MINT_NOTIFY_URL=http://&lt;mint-host&gt;:80
+หรือ SHIFTS_MINT_NOTIFY_URL=...
+
+ทดสอบ E2E แบบควบคุมได้:
+POST /api/truth/notify-test {"mint_base":"http://127.0.0.1"}
+=&gt; mint dispatch ไป portal sink ควรได้ status 200
+
+สถานะ Mint VM ที่วัดได้: host 192.168.108.128:80 ตอบ 200 แต่
+/api/shifts/notify ตอบ 404 (ยังไม่มี receiver บน Mint)</pre>
+          </div>
+        </div>
+      </section>
+      <section class="usage-slide">
+        <div class="usage-kicker">สไลด์ 7/8 · แก้ปัญหา</div>
+        <h3>Troubleshooting (ตรวจตามความจริง)</h3>
+        <div class="usage-grid">
+          <div>
+            <div class="usage-label">อาการ → ตรวจ</div>
+            <pre class="usage-code">1) เปิดหน้าไม่ได้/portal down
+   - Invoke-WebRequest http://127.0.0.1/tools/health -UseBasicParsing
+   - port 80 listener: Get-NetTCPConnection -LocalPort 80 -State Listen
+   - restart: schtasks /End /TN choco-restart; schtasks /Run /TN choco-restart
+
+2) บันทึกไม่เข้า
+   - ตรวจ POST /api/truth/note response (ok/bucket/error)
+   - ตรวจสิทธิ์เขียน E:\sara_memory\memory\log
+   - ดูไฟล์ YYYY-MM-DD.jsonl เพิ่มบรรทัดไหม
+
+3) ไม่มีแจ้งเตือน Windows
+   - ดู delivery.windows ใน /api/truth/notifications
+   - Windows toast ขึ้นกับ host session/policy; dispatch เป็น best-effort</pre>
+          </div>
+          <div>
+            <div class="usage-label">Mint/Web</div>
+            <pre class="usage-code">4) Mint ok=false
+   - ดู delivery.mint.results[].status (404=ไม่มี receiver, timeout=เครือข่าย)
+   - ทดสอบ path: POST http://&lt;mint&gt;/api/shifts/notify
+   - ใช้ notify-test + mint_base เพื่อแยกปัญหา portal vs mint
+
+5) Web ไม่เห็น notification
+   - ตรวจ /api/truth/notifications ตอบ ok
+   - หน้า poll ทุก 15s; กด Reload
+   - browser ต้องเข้าถึง portal เดียวกัน (same-origin/credentials)
+
+6) เวลา/กะเพี้ยน
+   - เชื่อ now จาก API (server clock UTC+7) ไม่ใช่ clock ฝั่ง client</pre>
+          </div>
+        </div>
+      </section>
+      <section class="usage-slide">
+        <div class="usage-kicker">สไลด์ 8/8 · ดูแล/หลักฐาน</div>
+        <h3>การดูแล log และหลักฐาน</h3>
+        <div class="usage-grid">
+          <div>
+            <div class="usage-label">คำสั่งตรวจ log</div>
+            <pre class="usage-code">Get-ChildItem E:\sara_memory\memory\log |
+  Sort LastWriteTime -Desc | Select -First 10 Name,Length,LastWriteTime
+
+Get-Content E:\sara_memory\memory\log\2026-11-09.jsonl -Tail 20
+
+# ตรวจผ่าน API (แนะนำ: เห็น bucket/parse แบบเดียวกับระบบ)
+Invoke-RestMethod http://127.0.0.1/api/truth/shifts</pre>
+          </div>
+          <div>
+            <div class="usage-label">แนวทาง</div>
+            <pre class="usage-code">- ปกติ log เป็น append-only หลักฐาน
+- แก้/ลบได้เมื่อมีเหตุผลชัด (เช่น ข้อมูลทดสอบ/ข้อมูลผิดที่ได้รับอนุญาต) และควรบันทึกสิ่งที่ทำ
+- ห้ามใส่ secrets ใน shift log (token/password/key)
+- หลังแก้ backend truth: ตรวจ node --check แล้ว restart choco-restart
+- ตรวจระบบครบ: /tools/health, /api/truth/shifts, /api/truth/notifications, POST /api/truth/notify-test</pre>
+          </div>
+        </div>
+      </section>
+      <section class="usage-slide">
+        <div class="usage-kicker">สไลด์ 9 · บอท/ระบบ (หลัก)</div>
+        <h3>Bot/System API — วิธีที่แนะนำสำหรับบอทลงงาน</h3>
+        <div class="usage-grid">
+          <div>
+            <div class="usage-label">Schema (POST /api/truth/note)</div>
+            <pre class="usage-code">{"text":"... (required, &lt;=4000)","kind":"note|work|fix|decision","source":"bot/system","actor":"optional","agent":"optional","run_id":"trace/scheduled id","host":"THIS-PC/mint-vm","meta":{"any":"json-safe"}}
+- server clock UTC+7 เลือกวัน/กะอัตโนมัติ (บอทไม่ต้องส่ง bucket)
+- ห้ามใส่ secrets</pre>
+          </div>
+          <div>
+            <div class="usage-label">PowerShell bot example</div>
+            <pre class="usage-code">$body = @{ text="[deploy] ok"; kind="work"; source="my-bot"; run_id=(Get-Date -Format yyyyMMdd-HHmmss); host=$env:COMPUTERNAME; meta=@{ok=$true} } | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Method Post -Uri "http://127.0.0.1/api/truth/note" -ContentType "application/json" -Body $body
+# =&gt; ok, written(metadata), bucket, notification, schema</pre>
+          </div>
+        </div>
+      
+        <div class="tip" style="margin-top:10px;"><b>ดีอย่างไร:</b> บอทลงตรงเวลา (server UTC+7), มีหลักฐาน append-only, trace ด้วย <code>source/run_id</code>, แจ้งเตือนมี URL ไปวันที่ถูกต้อง.</div>
+      </section>
+      <section class="usage-slide">
+        <div class="usage-kicker">สไลด์ 10 · Airflow/cron/Mint/MCP</div>
+        <h3>Integration examples</h3>
+        <div class="usage-grid">
+          <div>
+            <div class="usage-label">curl / Airflow / cron</div>
+            <pre class="usage-code">curl -s -X POST http://192.168.1.10/api/truth/note -H "Content-Type: application/json" -d "{\"text\":\"[dag] task ok\",\"kind\":\"work\",\"source\":\"airflow\",\"run_id\":\"$RUN_ID\",\"host\":\"wsl\"}"
+
+# Airflow Python task:
+# requests.post("http://192.168.1.10/api/truth/note", json={
+#   "text":"...", "kind":"work", "source":"airflow",
+#   "run_id": context["run_id"], "agent": context["task"].task_id
+# })
+# Mint VM: POST same endpoint to 192.168.1.10</pre>
+          </div>
+          <div>
+            <div class="usage-label">ทิป</div>
+            <pre class="usage-code">- บอทเป็นผู้เขียนหลัก: เรียก API หลัง task สำเร็จ/ล้มเหลว
+- fileAuth อาจบังคับตามเส้นทาง/นโยบาย; อย่าใส่ secrets
+- ใช้ /api/truth/notify-test ทดสอบ notification โดยไม่เขียน log
+- ตรวจ delivery จริงที่ /api/truth/notifications</pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="usage-dots" id="usageDots" role="tablist" aria-label="usage slides"></div>
+</div>
+</section>
+<section class="sec" id="sec-today">
+<div class="sec-head"><h2><span class="lang-en">Today</span><span class="lang-th">วันนี้</span></h2><span class="sec-tag">UTC+7 · 1 DAY</span></div>
+    <div class="grid daily" id="todayGrid">
+      <div class="shift"><h3 id="todayCardTitle">Today · loading…</h3><div class="empty">Loading...</div></div>
+    </div>
+    <div class="tip"><b>ดีอย่างไร:</b> เห็นภาระงาน/หลักฐานทั้ง “วันนี้ (UTC+7)” การ์ดเดียว เรียงตามเวลา — เหมาะกับ handover และเช็กว่าวันนี้มีบันทึกอะไรไปแล้วบ้าง. การ์ดมีกรอบ/พัลส์คือวันปัจจุบันตาม server clock; ทุกรายการมีเวลา (HH:MM) กำกับ.</div>
+  </section>
+
+  <section class="sec" id="sec-hourly">
+    <div class="sec-head"><h2><span class="lang-en">Hourly summary</span><span class="lang-th">สรุปรายชั่วโมง</span></h2><span class="sec-tag">1 HOUR BUCKETS · UTC+7</span></div>
+    <div class="panel" style="margin:0;">
+      <div class="row" style="justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+        <div class="legend" id="hourlyHead">—</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <label for="hourlyDay" class="muted" style="margin:0;">Day</label>
+          <select id="hourlyDay" aria-label="hourly day"></select>
+        </div>
+      </div>
+      <div id="hourlyChart" style="margin-top:12px;"><div class="empty">Loading…</div></div>
+      <div class="hourly-legend" id="hourlyLegend"></div>
+      <div id="hourlyTable" style="margin-top:12px;"><div class="empty">Loading…</div></div>
+      <div class="tip" style="margin-top:10px;"><b>อ่านอย่างไร:</b> หนึ่งชั่วโมง = หนึ่งช่อง (bucket) ตามนาฬิกา server (UTC+7) — แท่งในกราฟคือจำนวนบันทึกของชั่วโมงนั้น แบ่งสีตาม kind และตารางล่างคือสรุปทีละชั่วโมงพร้อมบอทที่เขียนและช่วงเวลาที่เกิดขึ้น. <span class="muted">เลขชั่วโมงมาจาก server ใน <code>/api/truth/shifts</code> (day.hourly) — บอทอ่านชุดตัวเลขเดียวกันนี้ได้</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-repair">
+    <div class="sec-head"><h2><span class="lang-en">Repair &amp; faults</span><span class="lang-th">ตารางซ่อม/จุดบกพร่อง</span></h2><span class="sec-tag">ROOT CAUSE · RECURRENCE</span></div>
+    <div class="panel" style="margin:0;">
+      <div class="repair-tools">
+        <div class="ft"><label for="rpComp"><span class="lang-en">Component</span><span class="lang-th">Component</span></label><select id="rpComp"><option value="">All components</option></select></div>
+        <div class="ft"><label for="rpStatus"><span class="lang-en">Status</span><span class="lang-th">สถานะ</span></label><select id="rpStatus"><option value="">All</option></select></div>
+        <div class="ft"><label for="rpKind"><span class="lang-en">kind</span><span class="lang-th">kind</span></label><select id="rpKind"><option value="">All</option></select></div>
+        <div class="ft"><label for="rpBot"><span class="lang-en">Bot / source</span><span class="lang-th">บอท / source</span></label><select id="rpBot"><option value="">All</option></select></div>
+        <div class="ft"><label for="rpSearch"><span class="lang-en">Search</span><span class="lang-th">ค้น</span></label><input id="rpSearch" type="search" placeholder="root cause / method…"></div>
+        <div class="ft" style="flex:0 0 auto; display:flex; align-items:center; padding-bottom:2px;"><label for="rpReuse" style="margin:0; display:flex; align-items:center; gap:6px; cursor:pointer; text-transform:none; letter-spacing:0; font-size:12.5px; color:var(--text);"><input id="rpReuse" type="checkbox" style="width:auto;"> <span class="lang-en">same method reused</span><span class="lang-th">วิธีเดิมใช้ซ้ำ</span></label></div>
+        <div class="ft" style="flex:0 0 auto;"><button id="rpReset" type="button" class="ghost" style="padding:7px 12px;"><span class="lang-en">Reset</span><span class="lang-th">ล้างตัวกรอง</span></button></div>
+      </div>
+      <div id="repairWrap" style="max-height:560px; overflow:auto;"><div class="empty">Loading…</div></div>
+      <div class="tip" style="margin-top:10px;"><b>อ่านอย่างไร:</b> หนึ่งแถว = หนึ่ง component ที่มีการดับ/ขัดข้อง/ซ่อมในช่วง 4 วันล่าสุด — ดูว่า <b>ใครซ่อม</b> (bot/source), <b>การแจ้งเตือนไหนเด้ง</b>, <b>วิธีที่ใช้</b> (ขั้นตอน) และ <b>สาเหตุที่ทำให้เสีย</b> (สาเหตุ) แล้ว <b>ซ้ำกี่วัน</b>. ธงแดง “🔁 ดับซ้ำ N วัน — เปลี่ยนวิธีซ่อม” คือ failure ที่กลับมาทุกวัน และธง “🛠 วิธีเดิมใช้ซ้ำ N วัน — ต้องเปลี่ยนวิธี” คือเคสที่แก้ด้วยขั้นตอนเดิมซ้ำแล้วไม่หาย — อันนี้คือแถวที่ต้อง<strong>เปลี่ยนวิธีซ่อม</strong> (แก้ที่ต้นเหตุ) ไม่ใช่ทำวิธีเดิมซ้ำอีก. แถว “✅” คือซ่อมแล้วไม่ซ้ำในรอบ 4 วัน.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-bydate">
+    <div class="sec-head"><h2><span class="lang-en">View by date</span><span class="lang-th">ดูตามวันที่</span></h2><span class="sec-tag">HISTORY VIEW</span></div>
+    <div class="panel" style="margin:0;">
+      <div class="row" style="align-items:flex-end;">
+        <div style="min-width:220px; width:100%;">
+          <label for="viewDate">เลือกวันที่ (UTC+7 log date)</label>
+          <select id="viewDate" aria-label="view date"></select>
+        </div>
+        <button type="button" class="secondary" id="viewTodayBtn">กลับไปวันนี้</button>
+        <div class="legend">แสดงบันทึกทั้งวันของวันที่เลือก การ์ดเดียว เรียงตามเวลา (อ่านย้อนหลังได้). การบันทึกใหม่ยังคงลง “วันปัจจุบันตาม server clock” เท่านั้น</div>
+      </div>
+      <div class="grid daily" id="viewDateGrid" style="margin-top:12px;"></div>
+      <div class="tip"><b>ดีอย่างไร:</b> เลือกวันย้อนหลังแล้วอ่านทั้งวันในการ์ดเดียว ทุกรายการมีเวลา (HH:MM) กำกับ ลดการสับสนข้ามเที่ยงคืน. <span class="muted">หมายเหตุ:</span> การ “บันทึกใหม่” ยังลงวันปัจจุบันตาม server clock เท่านั้น (เพื่อรักษาความถูกต้องของหลักฐานเวลา) — ถ้าต้องอ้างอิงเหตุการณ์ย้อนหลัง ให้ระบุวัน/เวลาจริงในข้อความ.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-history">
+    <div class="sec-head"><h2><span class="lang-en">History</span><span class="lang-th">ประวัติ</span></h2><span class="sec-tag">AUDIT TRAIL</span></div>
+    <div class="panel" style="padding:0; overflow:hidden; margin:0;">
+      <div id="historyWrap" style="padding:12px;" class="muted">Loading...</div>
+      <div style="padding:0 12px 12px;"><div class="tip" style="margin-top:0;"><b>ดีอย่างไร:</b> ตารางรวมทุกวันช่วยมองแนวโน้มและตามรอยหลักฐานได้เร็ว (audit trail). ใช้ลิงก์ “เปิดลิงก์วันนี้” เพื่อส่งต่อบริบทเดียวกันให้ทีม — deep link จะไฮไลต์วันเป้าหมาย.</div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-notify">
+    <div class="sec-head"><h2><span class="lang-en">Notifications</span><span class="lang-th">การแจ้งเตือน</span></h2><span class="sec-tag">OFF · BOT-ONLY</span></div>
+    <div class="panel" style="margin:0;">
+      <div class="muted" style="font-size:12.5px; margin-bottom:8px;">Notifications are off. A note is written to the ledger and the bot reads it from there; nothing is pushed to this page, to Windows, or to Mint. The old dispatch comes back with <code>SHIFTS_NOTIFY=1</code> on the portal.</div>
+      <div id="notifyWrap" class="muted">Loading...</div>
+      <div class="tip"><b>ดีอย่างไร:</b> ทุก event มี <b>URL นำทาง</b> ไปวันที่ถูกต้อง (ลดเวลาไล่หา) และแสดงผล dispatch จริงต่อช่องทาง (<code>windows/mint</code>) เพื่อแยกปัญหา “ระบบไม่แจ้ง” vs “ปลายทางรับไม่ได้”. <b>ทิป:</b> ใช้ <code>POST /api/truth/notify-test</code> เพื่อทดสอบโดยไม่เขียน log; Mint ต้องมี receiver <code>POST /api/shifts/notify</code> ถึงจะได้ HTTP 2xx จริง.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-system">
+    <div class="sec-head"><h2><span class="lang-en">System details (in-depth)</span><span class="lang-th">รายละเอียดระบบ (ละเอียด)</span></h2><span class="sec-tag">OPS REFERENCE</span></div>
+    <div class="panel" style="margin:0;">
+    <div class="usage-grid">
+      <div>
+        <div class="usage-label">สถาปัตยกรรม/ไฟล์จริง</div>
+        <pre class="usage-code">UI: C:\Users\User\airflow_migration_project\pages\whatisthis\shifts.html
+Route /shifts: chocolate_server\truth\index.cjs -> pages\whatisthis\shifts.html
+API/Auth: GET/POST /api/truth/* (fileAuth) ใน chocolate_server\truth\index.cjs
+Log: E:\sara_memory\memory\log\YYYY-MM-DD.jsonl (append-only, UTF-8)
+State: E:\sara_memory\memory\log\.shift-notify-state.json (shift change monitor)
+Server: chocolate_server (port 80), restart: schtasks /End /TN choco-restart; schtasks /Run /TN choco-restart</pre>
+      </div>
+      <div>
+        <div class="usage-label">Flow แจ้งเตือน</div>
+        <pre class="usage-code">Trigger:
+- shift_note: หลัง POST /api/truth/note เขียน log สำเร็จ
+- shift_change: monitor ทุก 30s เมื่อ server clock UTC+7 เปลี่ยนกะ
+- test: POST /api/truth/notify-test (ไม่เขียน log)
+
+Dispatch (best-effort, ไม่ block การเขียน log):
+1) Windows: PowerShell WinRT toast (host นี้)
+2) Mint: POST {candidate}/api/shifts/notify (HTTP วัดจริงต่อ event)
+3) Web: เก็บ recent -> GET /api/truth/notifications ให้ UI poll</pre>
+      </div>
+      <div>
+        <div class="usage-label">คำสั่งตรวจระบบแบบละเอียด</div>
+        <pre class="usage-code"># สุขภาพ portal
+Invoke-WebRequest http://127.0.0.1/tools/health -UseBasicParsing -TimeoutSec 15
+
+# อ่านวันปัจจุบัน/ประวัติ
+Invoke-RestMethod http://127.0.0.1/api/truth/shifts
+
+# ทดสอบแจ้งเตือนครบ path (Windows + mint sink + web) ไม่เขียน log
+Invoke-RestMethod -Method Post http://127.0.0.1/api/truth/notify-test -ContentType application/json -Body (@{mint_base='http://127.0.0.1';body='e2e'}|ConvertTo-Json)
+
+# ดูผล dispatch จริง
+Invoke-RestMethod 'http://127.0.0.1/api/truth/notifications?limit=5'</pre>
+      </div>
+      <div>
+        <div class="usage-label">ความหมายสถานะ Mint</div>
+        <pre class="usage-code">delivery.mint.ok=true, status=200: Mint receiver รับแล้ว
+status=404: ถึง host ได้ แต่ Mint ยังไม่มี POST /api/shifts/notify
+timeout/connection error: เครือข่าย/endpoint ไม่ถึง
+
+วัดล่าสุด (mint VM 192.168.108.128): host / ตอบ 200, /api/shifts/notify ตอบ 404
+=> ต้อง implement receiver บน Mint VM ตามสเปกเดียวกัน
+Web notification ยังทำงานผ่าน polling ถ้า browser เข้าถึง portal ได้</pre>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <div class="panel src" id="src">Checking log...</div>
+  <div class="chrome-bar" style="margin-top:10px;"></div>
 </main>
+<div class="modal-backdrop" id="sumModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="summary slides">
+    <div class="modal-head">
+      <h2><span class="lang-en">Today as slides</span><span class="lang-th">สรุปวันนี้เป็นสไลด์</span></h2>
+      <span class="count" id="sumCount">1 / 6</span>
+      <button type="button" class="modal-x" data-close aria-label="close">✕</button>
+    </div>
+    <div class="modal-body"><div class="deck"><div class="deck-track" id="sumTrack"></div></div></div>
+    <div class="modal-foot">
+      <button type="button" class="secondary navbtn" id="sumPrev">‹ <span class="lang-en">Back</span><span class="lang-th">ก่อนหน้า</span></button>
+      <div class="dots" id="sumDots"></div>
+      <button type="button" class="secondary navbtn" id="sumNext"><span class="lang-en">Next</span><span class="lang-th">ถัดไป</span> ›</button>
+      <label class="autoplay"><input type="checkbox" id="sumAuto"> <span class="lang-en">play</span><span class="lang-th">เล่นอัตโนมัติ</span></label>
+    </div>
+  </div>
+</div>
 
+<div class="modal-backdrop" id="shiftModal" hidden>
+  <div class="modal shift-detail" role="dialog" aria-modal="true" aria-label="shift details">
+    <div class="modal-head">
+      <h2 id="shiftTitle">—</h2>
+      <button type="button" class="modal-x" data-close aria-label="close">✕</button>
+    </div>
+    <div class="modal-body" id="shiftBody"></div>
+    <div class="modal-foot">
+      <a id="shiftLink" href="#" style="color:var(--accent);font-size:13px;">→ <span class="lang-en">Open this day</span><span class="lang-th">เปิดลิงก์วันนี้</span></a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="welcomeModal" hidden>
+  <div class="modal welcome" role="dialog" aria-modal="true" aria-label="welcome">
+    <div class="modal-head">
+      <h2><span class="lang-en">Welcome to Daily log</span><span class="lang-th">ยินดีต้อนรับสู่บันทึกประจำวัน</span></h2>
+      <button type="button" class="modal-x" data-close aria-label="close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--dim);font-size:14px;margin:0;">
+        <span class="lang-en">One shared work record for every bot and AI on this stack. The server stamps the time (UTC+7) and files each entry into the current day — so the record is trustworthy. A repair table flags components failing on repeated days.</span>
+        <span class="lang-th">บันทึกงานกลางตัวเดียวของทุกบอททุก AI ในระบบนี้ server ประทับเวลา (UTC+7) และจัดลงวันปัจจุบันเอง — บันทึกจึงเชื่อถือได้ พร้อมตารางซ่อมที่ธงแดง component ที่ดับซ้ำหลายวัน</span>
+      </p>
+      <div class="grid2">
+        <button type="button" class="opt" id="wGuide"><b>📖 <span class="lang-en">How to use</span><span class="lang-th">วิธีใช้งาน</span></b><span><span class="lang-en">11 command slides</span><span class="lang-th">สไลด์คำสั่ง 11 แผ่น</span></span></button>
+        <button type="button" class="opt" id="wSlides"><b>▶ <span class="lang-en">Today as slides</span><span class="lang-th">สรุปวันนี้เป็นสไลด์</span></b><span><span class="lang-en">live data, auto-built</span><span class="lang-th">ข้อมูลสด สร้างอัตโนมัติ</span></span></button>
+        <button type="button" class="opt" id="wRule"><b>✎ <span class="lang-en">The logging rule</span><span class="lang-th">กฎการลงงาน</span></b><span><span class="lang-en">every bot &amp; AI, every task</span><span class="lang-th">ทุกบอททุก AI ทุกงาน</span></span></button>
+        <button type="button" class="opt" id="wClose"><b>✓ <span class="lang-en">Got it</span><span class="lang-th">เข้าใจแล้ว</span></b><span><span class="lang-en">start exploring</span><span class="lang-th">เริ่มใช้งาน</span></span></button>
+      </div>
+      <p class="muted" style="font-size:12px;margin:0;"><span class="lang-en">Standard: every bot/AI logs via <code>python3 ~/whatisthis/shiftlog.py "…" --kind work --source NAME</code> (Mint) or <code>POST /api/truth/note</code> (Windows).</span><span class="lang-th">มาตรฐาน: ทุกบอท/AI ลงงานด้วย <code>python3 ~/whatisthis/shiftlog.py "…" --kind work --source ชื่อบอท</code> (Mint) หรือ <code>POST /api/truth/note</code> (Windows)</span></p>
+    </div>
+  </div>
+</div>
+<script src="/thai-text.js"></script>
+<script src="/helpbot.js"></script>
+<script src="/sara-kit.js"></script>
+<script src="/i18n.js"></script>
+<script src="/pages/sara-account.js"></script>
+<script src="/pages/botphotal.js" defer></script>
+<script src="/pages/sara-feed.js" defer></script>
+<script src="/quality-kit.js" defer></script>
+<script src="/pages/dag-properties.js" defer></script>
+<script src="/pages/dag-advisor.js" defer></script>
 <script>
-/* Shifts are UTC+7, four of them, six hours each. Fixed offsets, no timezone
-   database: the rest of this project's clocks are fixed-offset too, and a
-   daylight-saving rule would make two of them disagree for an hour twice a year. */
-var SHIFTS = ['00:00', '06:00', '12:00', '18:00'];
-/* Two-machine convention (2026-10-10): localhost:80 answers with both machines'
-   values on both machines, so this is the only form to write -- never
-   127.0.0.1:80 and never a bare LAN IP. Only needed from the :8099 report
-   backend, whose own port is not 80. */
-var PORTAL = location.port === '8099' ? 'http://localhost:80' : '';
-var PORTAL_PATHS = ['/api/truth/shifts'];
+(function () {
+  'use strict';
+  var SHIFTS = ['00:00', '06:00', '12:00', '18:00'];
+  var WINDOWS = { '00:00':'00:00-06:00', '06:00':'06:00-12:00', '12:00':'12:00-18:00', '18:00':'18:00-24:00' };
+  var _readonlyMode = false;
+  var _serverUiMode = 'normal';
+  function detectReadonlyMode(apiMode) {
+    var p = new URLSearchParams(location.search || '');
+    var q = (p.get('mode') || p.get('ui') || '').toLowerCase();
+    var ro = p.get('readonly') || p.get('bot') || p.get('botonly') || '';
+    var local = '';
+    try { local = (localStorage.getItem('shiftsUiModeOverride') || '').toLowerCase(); } catch (e) {}
+    var explicit = q || (ro === '1' || ro === 'true' ? 'readonly' : '') || local;
+    var server = String(apiMode || _serverUiMode || '').toLowerCase();
+    var pick = explicit || server || 'normal';
+    return pick === 'readonly' || pick === 'read-only' || pick === 'bot-only' || pick === 'botonly' || pick === 'bot' || pick === 'ro';
+  }
+  function applyReadonlyMode(readonly) {
+    _readonlyMode = !!readonly;
+    document.documentElement.setAttribute('data-ui-mode', _readonlyMode ? 'readonly' : 'normal');
+    var rp = document.getElementById('recordPanel');
+    var banner = document.getElementById('readonlyBanner');
+    if (rp) {
+      var controls = rp.querySelectorAll('textarea,select,input,button');
+      for (var i=0;i<controls.length;i++) {
+        var c = controls[i];
+        if (c.id === 'usageToggle' || c.id === 'usagePrev' || c.id === 'usageNext' || c.classList.contains('usage-dot') || c.getAttribute('data-allow-readonly') === '1') continue;
+        c.disabled = _readonlyMode;
+        if (_readonlyMode && c.tagName !== 'BUTTON') c.setAttribute('aria-readonly','true');
+      }
+      rp.style.opacity = _readonlyMode ? '0.82' : '';
+    }
+    if (banner) banner.hidden = !_readonlyMode;
+    var btn = document.getElementById('modeToggleBtn');
+    if (btn) { btn.textContent = _readonlyMode ? 'Mode: Bot-only/RO' : 'Mode: RW'; btn.classList.toggle('active', _readonlyMode); btn.title = _readonlyMode ? 'UI read-only (bots write via API). Click to request RW view (local override; server may still enforce).' : 'UI read/write. Click for bot-only/read-only view.'; }
+  }
 
-function esc(s) {
-  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  // UI strings kept in data (not scattered in logic) to avoid encoding bugs; Thai content is user-facing by necessity.
+  var STR = {
+    fileInto: {
+      en: 'Will file into (server clock, UTC+7 authoritative): date {date} — click Write to log to append to {path}',
+      th: 'จะบันทึกเข้า (server clock, UTC+7 authoritative): วันที่ {date} — กด Write to log เพื่อ append ลง {path}'
+    },
+    msgFiled: { en: 'Filed into {date}.', th: 'บันทึกเข้าวันที่ {date} แล้ว' },
+    msgNeedText: { en: 'Enter text to record.', th: 'กรุณากรอกข้อความที่จะบันทึก' },
+    msgWriting: { en: 'Writing...', th: 'กำลังบันทึก...' }
+  };
+  function normalizeLang(v) { v = String(v || '').toLowerCase(); return (v === 'en' || v === 'th' || v === 'both' || v === 'en-th') ? (v === 'en-th' ? 'both' : v) : 'both'; }
+  function currentLang() { try { return normalizeLang(localStorage.getItem('saraLang') || document.documentElement.getAttribute('data-lang') || 'both'); } catch (e) { return normalizeLang(document.documentElement.getAttribute('data-lang') || 'both'); } }
+  function fillTpl(s, vars) { vars = vars || {}; Object.keys(vars).forEach(function (k) { s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k])); }); return s; }
+  function t(key, vars) {
+    var m = currentLang(), pack = STR[key] || {};
+    var en = fillTpl(pack.en || pack.th || '', vars), th = fillTpl(pack.th || pack.en || '', vars);
+    if (m === 'th') return th;
+    if (m === 'en') return en;
+    return en && th && en !== th ? (en + ' / ' + th) : (en || th);
+  }
+  function syncPageLang() {
+    var m = currentLang();
+    document.documentElement.setAttribute('data-lang', m);
+    document.documentElement.lang = (m === 'th') ? 'th' : 'en';
+    var p = $('langModePill'); if (p) p.textContent = 'lang: ' + (m === 'both' ? 'en-th' : m);
+    try { Array.prototype.forEach.call(document.querySelectorAll('[data-lang-set]'), function (b) { b.classList.toggle('active', b.getAttribute('data-lang-set') === m); }); } catch (e) {}
+  }
+  function setGlobalLang(m) {
+    m = normalizeLang(m);
+    try { localStorage.setItem('saraLang', m); } catch (e) {}
+    syncPageLang();
+    if (_lastPayload) { try { renderNow(_lastPayload); renderSource(_lastPayload, null); } catch (e) {} }
+  }
+  window.addEventListener('storage', function (e) { if (!e || e.key === 'saraLang') { syncPageLang(); if (_lastPayload) { renderNow(_lastPayload); renderSource(_lastPayload, null); } } });
+  var _lastLang = currentLang();
+  try { new MutationObserver(function(){ var m=currentLang(); if(document.documentElement.getAttribute('data-lang')!==m) document.documentElement.setAttribute('data-lang',m); document.documentElement.lang=(m==='th')?'th':'en'; var p=$('langModePill'); if(p) p.textContent='lang: '+(m==='both'?'en-th':m); if (m !== _lastLang) { _lastLang = m; if (_lastPayload) { try { renderNow(_lastPayload); renderSource(_lastPayload, null); } catch (e) {} } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); } catch (e) {}
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function clock(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    var u = new Date(d.getTime() + 7 * 3600000);
+    return p(u.getUTCHours()) + ':' + p(u.getUTCMinutes());
+  }
+  function entryActor(e) { if (!e) return ''; return e.source || e.actor || e.agent || ''; }
+  function entryText(e) {
+    var t = e && e.text;
+    if (t == null || String(t).trim() === '') return '(no text)';
+    return String(t);
+  }
+  function entryHtml(e) {
+    var actor = entryActor(e);
+    var metaBits = [];
+    if (e && e.run_id) metaBits.push('run:' + e.run_id);
+    if (e && e.host) metaBits.push('host:' + e.host);
+    var out = '';
+    if (actor) out += '<span class="kind" style="border-color:rgba(63,245,167,.28);color:var(--here);background:rgba(63,245,167,.06);" title="bot/system source">bot:' + esc(actor) + '</span>';
+    out += '<span class="kind">' + esc((e && e.kind) || 'note') + '</span><time>' + esc(clock(e && e.t)) + ' UTC+7</time>' + esc(entryText(e));
+    if (metaBits.length) out += '<div class="muted" style="font:10.5px var(--font-mono);margin-top:3px;">' + esc(metaBits.join(' · ')) + '</div>';
+    return out;
+  }
+
+  function setKpi(id, val) { var el = $(id); if (el) el.textContent = val; }
+  function renderNow(payload) {
+    var now = payload.now || {};
+    var dt = payload.dual_time || {};
+    var utc7 = dt.utc7 || (now.hour_utc7 ? now.hour_utc7 + ':--:--' : '-');
+    var zones = 'UTC+7: <b>' + esc(dt.utc7_date || now.date || '-') + ' ' + esc(utc7) + '</b>' +
+      ' · UTC-5: <b>' + esc(dt.utc_minus5_date || '-') + ' ' + esc(dt.utc_minus5 || '-') + '</b>' +
+      ' · UTC-4: <b>' + esc(dt.utc_minus4_date || '-') + ' ' + esc(dt.utc_minus4 || '-') + '</b>';
+    $('nowbox').innerHTML =
+      '<span class="live-dot" aria-hidden="true"></span><b>Same instant</b> (server, from <code>/api/truth/shifts</code>) — ' + zones +
+      ' · <b>shift bucket (authoritative)</b>: <b>' + esc(now.shift || '-') + '</b> (' + esc(now.window || '-') + ', UTC+7)';
+    var fi = $('fileInto');
+    if (fi) fi.innerHTML = '<span class="live-dot" aria-hidden="true"></span>' + esc(t('fileInto', {date: now.date||'-', shift: now.shift||'-', window: now.window||'-', path: 'E:\\sara_memory\\memory\\log\\' + (now.date||'YYYY-MM-DD') + '.jsonl'})).replace(/UTC\+7 authoritative/g,'<b>UTC+7 authoritative</b>').replace(/Write to log/g,'<b>Write to log</b>') +
+      '<div style="margin-top:6px;color:var(--dim);font-size:11.5px;">อ้างอิงเวลาเดียวกัน / same instant: UTC+7 ' + esc(dt.utc7_date||now.date||'-') + ' ' + esc(utc7) + ' · UTC-5 ' + esc(dt.utc_minus5_date||'-') + ' ' + esc(dt.utc_minus5||'-') + ' · UTC-4 ' + esc(dt.utc_minus4_date||'-') + ' ' + esc(dt.utc_minus4||'-') + '</div>';
+    setKpi('kpiNow', 'UTC+7 ' + (now.date || '-') + ' ' + (now.shift || '-') + ' | -5 ' + (dt.utc_minus5 || '-') + ' | -4 ' + (dt.utc_minus4 || '-'));
+  }
+
+  function shiftId(date, shift) { return 'shift-' + String(date||'').replace(/[^0-9-]/g,'') + '-' + String(shift||'').replace(':',''); }
+
+  function dayEntries(day) {
+    var out = [];
+    ((day && day.shifts) || []).forEach(function (s) {
+      (s.entries || []).forEach(function (e) { out.push(e); });
+    });
+    out.sort(function (a, b) { return String(a && a.t || '') < String(b && b.t || '') ? -1 : 1; });
+    return out;
+  }
+
+  function dayCardHtml(date, entries, opts) {
+    opts = opts || {};
+    var isToday = !!opts.isToday;
+    var items = entries.length ? entries.map(function (e) {
+      return '<li>' + entryHtml(e) + '</li>';
+    }).join('') : '<li class="empty">' + (isToday ? 'ยังไม่มีบันทึกวันนี้ — บอท/ระบบควร POST /api/truth/note (server ลงวันปัจจุบัน UTC+7 ให้อัตโนมัติ)' + (_readonlyMode ? '' : ' หรือใช้ฟอร์ม Record ด้านบน') : 'ไม่มีบันทึกในวันนี้ (ระบบบันทึกลงวันปัจจุบันตาม server clock เท่านั้น)') + '</li>';
+    var action = isToday ? '<div class="shift-action"><button type="button" data-focus-record="1">เขียนบันทึกวันนี้</button></div>' : '';
+    var link = '?date=' + encodeURIComponent(date || '');
+    var cid = (opts.idPrefix || 'daycard-') + (date || 'today');
+    return '<section class="shift' + (isToday ? ' now' : '') + '" id="' + esc(cid) + '" data-date="' + esc(date || '') + '">' +
+      '<h3>' + esc(date || 'today') + ' <span style="font:11px var(--font-mono);color:var(--dim);">(UTC+7 day)</span></h3>' +
+      '<div class="meta">' + (isToday ? '<span style="color:var(--here)">current day</span>' : '') +
+      '<span>' + entries.length + ' entr' + (entries.length === 1 ? 'y' : 'ies') + '</span>' +
+      '<a href="' + esc(link) + '" style="color:var(--accent);">ลิงก์วันนี้</a></div>' +
+      '<div class="count">' + entries.length + '<small>recorded</small></div>' +
+      '<ul class="entries">' + items + '</ul>' +
+      action +
+    '</section>';
+  }
+
+  function bindFocusRecord(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll('[data-focus-record]'), function (btn) {
+      if (btn.__bound) return;
+      btn.__bound = true;
+      btn.addEventListener('click', function () {
+        var ta = $('txt');
+        if (ta) { ta.focus(); ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      });
+    });
+  }
+
+  function renderToday(payload) {
+    var days = payload.days || [];
+    var day = null;
+    for (var i = 0; i < days.length; i++) {
+      if (days[i].is_today || (payload.now && days[i].date === payload.now.date)) { day = days[i]; break; }
+    }
+    var dayDate = day ? day.date : ((payload.now && payload.now.date) || '');
+    var entries = dayEntries(day);
+    $('todayGrid').innerHTML = dayCardHtml(dayDate, entries, { isToday: !!day });
+    bindFocusRecord($('todayGrid'));
+    applyDeepLink();
+  }
+
+  /* ---------- hourly summary (sec-hourly) ----------
+     One bucket per clock hour, UTC+7. The buckets arrive with the grid
+     (day.hourly), so the chart, the table and a bot reading /api/truth/shifts
+     all read the same numbers -- the page never re-parses the day's JSONL to
+     count on its own. */
+  var HOUR_KIND_ORDER = ['note', 'work', 'fix', 'decision'];
+  var HOUR_KIND_COLOR = { note: '#35a8ff', work: '#3ff5a7', fix: '#ffd23f', decision: '#a78bfa' };
+  var _hourlyDate = '';
+
+  function hourlyBucketsFor(day) {
+    if (!day) return [];
+    if (day.hourly && day.hourly.length === 24) return day.hourly;
+    /* An older payload without day.hourly: bucket it here, the same way. */
+    var out = [];
+    for (var h = 0; h < 24; h++) out.push({ hour: (h < 10 ? '0' : '') + h, total: 0, kinds: {}, sources: [], first: null, last: null, items: [] });
+    dayEntries(day).forEach(function (e) {
+      var ms = Date.parse(e && e.t || '');
+      if (!isFinite(ms)) return;
+      var d = new Date(ms + 7 * 3600000);
+      var b = out[d.getUTCHours()];
+      if (!b) return;
+      var kind = String(e.kind || 'note');
+      b.total += 1;
+      b.kinds[kind] = (b.kinds[kind] || 0) + 1;
+      var src = e.source || e.actor || e.agent || '';
+      if (src && b.sources.indexOf(src) === -1 && b.sources.length < 8) b.sources.push(src);
+      var hh = d.getUTCHours(), mm = d.getUTCMinutes();
+      var hhmm = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+      if (!b.first || hhmm < b.first) b.first = hhmm;
+      if (!b.last || hhmm > b.last) b.last = hhmm;
+      b.items.push({ t: e.t, kind: kind, source: src, text: String(e.text || '') });
+    });
+    return out;
+  }
+
+  function renderHourlyPicker(payload) {
+    var sel = $('hourlyDay');
+    if (!sel) return;
+    var days = (payload && payload.days) || [];
+    var now = (payload && payload.now) || {};
+    if (!_hourlyDate) _hourlyDate = now.date || (days[0] && days[0].date) || '';
+    sel.innerHTML = days.length ? days.map(function (d) {
+      return '<option value="' + esc(d.date) + '"' + (d.date === _hourlyDate ? ' selected' : '') + '>' + esc(d.date) + (d.is_today ? ' (today)' : '') + ' — ' + esc(d.entries) + ' entries</option>';
+    }).join('') : '<option value="">no days on file</option>';
+  }
+
+  function renderHourlyChart(buckets, max, nowHour) {
+    var W = 960, H = 190, padL = 30, padR = 8, padT = 12, padB = 24;
+    var innerW = W - padL - padR, colW = innerW / 24, barW = Math.max(5, colW - 5);
+    var innerH = H - padT - padB;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="entries per hour" style="width:100%;height:auto;display:block;overflow:visible">';
+    [0, Math.ceil(max / 2), max].forEach(function (v) {
+      if (v > max) return;
+      var y = padT + innerH - (max ? (v / max) * innerH : 0);
+      s += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(126,160,210,.16)" stroke-width="1"/>';
+      s += '<text x="' + (padL - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-size="9" fill="var(--dim)">' + v + '</text>';
+    });
+    buckets.forEach(function (b, h) {
+      var x = padL + h * colW + (colW - barW) / 2;
+      var y = padT + innerH;
+      if (!b.total) {
+        s += '<rect x="' + x.toFixed(1) + '" y="' + (padT + innerH - 2) + '" width="' + barW.toFixed(1) + '" height="2" fill="rgba(126,160,210,.18)"><title>' + esc(b.hour + ':00 — no entries') + '</title></rect>';
+      } else {
+        var parts = [];
+        HOUR_KIND_ORDER.forEach(function (k) { if (b.kinds[k]) parts.push([k, b.kinds[k]]); });
+        Object.keys(b.kinds || {}).forEach(function (k) { if (HOUR_KIND_ORDER.indexOf(k) === -1) parts.push([k, b.kinds[k]]); });
+        parts.forEach(function (p) {
+          var hgt = max ? (p[1] / max) * innerH : 0;
+          if (hgt < 2) hgt = 2;
+          y -= hgt;
+          s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hgt.toFixed(1) + '" fill="' + (HOUR_KIND_COLOR[p[0]] || '#8fa3c4') + '"><title>' + esc(b.hour + ':00 · ' + p[0] + ' ' + p[1]) + '</title></rect>';
+        });
+      }
+      if (h % 2 === 0) s += '<text x="' + (padL + h * colW + colW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9" fill="var(--dim)">' + esc(b.hour) + '</text>';
+    });
+    if (nowHour !== null && nowHour !== undefined) {
+      var nx = padL + Number(nowHour) * colW + colW / 2;
+      s += '<line x1="' + nx.toFixed(1) + '" y1="' + padT + '" x2="' + nx.toFixed(1) + '" y2="' + (padT + innerH) + '" stroke="var(--here)" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  function renderHourlyTable(buckets) {
+    var rows = buckets.filter(function (b) { return b.total > 0; });
+    if (!rows.length) return '<div class="empty">No entries in this day.</div>';
+    var html = '<table class="history"><thead><tr><th>Hour</th><th>Total</th><th>note</th><th>work</th><th>fix</th><th>decision</th><th>Bots</th><th>Span</th><th>What happened</th></tr></thead><tbody>';
+    rows.forEach(function (b) {
+      var items = (b.items || []).map(function (it) {
+        return '<div class="n"><div class="m">' + esc(clock(it.t)) + ' · ' + esc(it.kind || 'note') + (it.source ? ' · bot:' + esc(it.source) : '') + '</div><div>' + esc(String(it.text || '').slice(0, 240)) + '</div></div>';
+      }).join('');
+      html += '<tr><td class="hour">' + esc(b.hour) + ':00</td>' +
+        '<td class="num">' + b.total + '</td>' +
+        '<td class="num">' + (b.kinds.note || 0) + '</td>' +
+        '<td class="num">' + (b.kinds.work || 0) + '</td>' +
+        '<td class="num">' + (b.kinds.fix || 0) + '</td>' +
+        '<td class="num">' + (b.kinds.decision || 0) + '</td>' +
+        '<td>' + esc((b.sources || []).join(', ') || '-') + '</td>' +
+        '<td class="num">' + esc((b.first || '-') + '–' + (b.last || '-')) + '</td>' +
+        '<td class="cell hcell"><div class="mini">' + (items || '<span class="empty">-</span>') + '</div></td></tr>';
+    });
+    html += '</tbody></table>';
+    return html;
+  }
+
+  function renderHourly(payload, date) {
+    var host = $('hourlyChart');
+    if (!host) return;
+    var head = $('hourlyHead'), legend = $('hourlyLegend'), table = $('hourlyTable');
+    var day = date ? findDay(payload, date) : null;
+    if (!day) {
+      var days = (payload && payload.days) || [];
+      for (var i = 0; i < days.length; i++) {
+        if (days[i].is_today || (payload.now && days[i].date === payload.now.date)) { day = days[i]; break; }
+      }
+    }
+    if (!day) {
+      host.innerHTML = '<div class="empty">No log day yet.</div>';
+      if (table) table.innerHTML = '';
+      if (head) head.textContent = '—';
+      return;
+    }
+    var buckets = hourlyBucketsFor(day);
+    var max = 0, total = 0, kinds = {};
+    buckets.forEach(function (b) {
+      if (b.total > max) max = b.total;
+      total += b.total;
+      Object.keys(b.kinds || {}).forEach(function (k) { kinds[k] = (kinds[k] || 0) + b.kinds[k]; });
+    });
+    var kindKeys = Object.keys(kinds).sort(function (a, b) { return kinds[b] - kinds[a]; });
+    var kindLine = kindKeys.map(function (k) { return k + ' ' + kinds[k]; }).join(' · ');
+    if (head) {
+      head.innerHTML = '<b>' + esc(day.date) + '</b> · ' + total + ' entr' + (total === 1 ? 'y' : 'ies') +
+        ' · peak ' + max + '/h' + (kindLine ? ' · ' + esc(kindLine) : '') +
+        ' <span class="muted">(UTC+7 · one bucket per hour)</span>';
+    }
+    var nowHour = (day.is_today && payload.now && payload.now.hour_utc7) ? Number(payload.now.hour_utc7) : null;
+    host.innerHTML = renderHourlyChart(buckets, max, nowHour);
+    if (legend) {
+      legend.innerHTML = kindKeys.map(function (k) {
+        return '<span><i style="background:' + (HOUR_KIND_COLOR[k] || '#8fa3c4') + '"></i>' + esc(k) + ' ' + kinds[k] + '</span>';
+      }).join('');
+    }
+    if (table) table.innerHTML = renderHourlyTable(buckets);
+  }
+
+  var _lastPayload = null;
+  function findDay(payload, date) {
+    var days = (payload && payload.days) || [];
+    for (var i = 0; i < days.length; i++) if (days[i].date === date) return days[i];
+    return null;
+  }
+  function renderDateView(payload, date) {
+    var target = $('viewDateGrid');
+    if (!target) return;
+    var day = findDay(payload, date);
+    if (!date) { target.innerHTML = '<div class="muted">เลือกวันที่เพื่อดูบันทึกทั้งวันนั้น</div>'; return; }
+    var now = payload.now || {};
+    var isToday = !!(day && day.is_today) || (!!(payload.now && date === now.date));
+    var entries = dayEntries(day);
+    target.innerHTML = dayCardHtml(date, entries, { isToday: isToday, idPrefix: 'dayview-' });
+    bindFocusRecord(target);
+    applyDeepLink();
+  }
+  function renderDatePicker(payload) {
+    var sel = $('viewDate');
+    if (!sel) return;
+    var days = (payload && payload.days) || [];
+    var now = payload.now || {};
+    var current = sel.value || now.date || (days[0] && days[0].date) || '';
+    sel.innerHTML = days.length ? days.map(function (d) {
+      return '<option value="' + esc(d.date) + '"' + (d.date === current ? ' selected' : '') + '>' + esc(d.date) + (d.is_today ? ' (today)' : '') + ' — ' + esc(d.entries) + ' entries</option>';
+    }).join('') : '<option value="">ไม่มี log</option>';
+    if (!sel.value && now.date) {
+      for (var i=0;i<sel.options.length;i++) if (sel.options[i].value === now.date) { sel.value = now.date; break; }
+    }
+    if (!sel.value && sel.options.length) sel.selectedIndex = 0;
+    renderDateView(payload, sel.value);
+  }
+
+  function renderHistory(payload) {
+    _lastPayload = payload;
+    renderDatePicker(payload);
+    var days = payload.days || [];
+    if (!days.length) {
+      $('historyWrap').innerHTML = '<div class="empty">No log files found yet.</div>';
+      return;
+    }
+    var html = '<table class="history"><thead><tr><th>Date</th><th>Entries (UTC+7, chronological)</th></tr></thead><tbody>';
+    days.forEach(function (day) {
+      var entries = dayEntries(day);
+      html += '<tr id="day-' + esc(day.date) + '"><td class="day' + (day.is_today ? ' today' : '') + '">' + esc(day.date) +
+        '<div class="muted" style="font-weight:400;font-size:11px;">' + esc(day.entries) + ' entr' + (day.entries === 1 ? 'y' : 'ies') + '</div>' +
+        '<div style="margin-top:6px;"><a href="?date=' + encodeURIComponent(day.date) + '" style="color:var(--accent);font-size:11px;">เปิดลิงก์วันนี้</a></div></td>' +
+        '<td class="cell' + (day.is_today ? ' cur' : '') + '" data-date="' + esc(day.date) + '"><div class="mini">';
+      if (!entries.length) html += '<span class="empty">-</span>';
+      entries.forEach(function (e) {
+        var _a = entryActor(e); html += '<div class="n"><div class="m">' + esc(clock(e.t)) + ' · ' + esc(e.kind || 'note') + (_a ? ' · bot:' + esc(_a) : '') + (e.run_id ? ' · run:' + esc(e.run_id) : '') + '</div><div>' + esc(entryText(e)) + '</div></div>';
+      });
+      html += '</div></td></tr>';
+    });
+    html += '</tbody></table>';
+    $('historyWrap').innerHTML = html;
+    applyDeepLink();
+  }
+
+  /* ---------- Repair & faults table (sec-repair) ---------- */
+  var _repairRows = [];
+  /* Parses the same log entries into per-component incidents:
+     watchdog:   "Watchdog: {comp} ดับ|กลับมาแล้ว|ซ่อมสำเร็จ|ยังดับอยู่|รอ portal"
+     watchdog:   "Watchdog: งานล้มเหลวใหม่ N DAG -- ใหม่: a, b"   -> DAG {name}
+     auto:       "auto-supervisor: still down a,b after ..."          -> down
+     auto:       "auto-supervisor: restarted a -> up ..."             -> fixed
+     auto:       "auto-supervisor: freed {target} by ..."             -> fixed
+     auto:       "auto-supervisor: ended ..."                         -> ignored
+     other sources: only kind=fix, attributed to a known component by
+     alias match; unmatched entries are skipped.
+     Recurrence = distinct down-dates >= 2 -> red "change the repair method".
+
+     The watchdog writes two labelled parts into one line, and they are the
+     whole point of the table:
+       "ขั้นตอน: <method>"  what the repair actually did
+       "สาเหตุ: <cause>"    why it broke
+     They are pulled apart here, so a row can say what was tried and why it
+     failed -- and so the same method can be recognised when it is used
+     again on another day (see methodReuse). */
+  var WD_RE = /^Watchdog:\s*(.+?)\s+(ยังดับอยู่|ซ่อมสำเร็จ|กลับมาแล้ว|รอ portal|ดับ)/;
+  var FAIL_RE = /^Watchdog:\s*งานล้มเหลวใหม่\s+(\d+)\s+DAG\s*--\s*ใหม่:\s*(.+)$/;
+  var STILL_RE = /^auto-supervisor:\s*still down\s+(.+?)\s+after\s*(.*)$/;
+  var RESTART_RE = /^auto-supervisor:\s*restarted\s+(.+?)\s*->\s*up\s*(.*)$/;
+  var FREED_RE = /^auto-supervisor:\s*freed\s+(.+?)\s+by\s*(.*)$/;
+  var STEP_RE = /ขั้นตอน:\s*(.+?)(?:\s+--\s+ตรวจซ้ำแล้ว|\s+--\s|$)/;
+  var CAUSE_RE = /สาเหตุ:\s*(.+?)(?:\s+--\s|$)/;
+  /* A method signature is the method text reduced to its head words, so
+     "bounce the Airflow units inside WSL" and "bounce the Airflow units
+     inside WSL (again)" count as the same method, while a different verb does
+     not. Numbers and units are dropped for the same reason: they differ every
+     run and would hide the repetition. */
+  function methodSignature(text) {
+    if (!text) return '';
+    var s = String(text).toLowerCase();
+    /* A "freed by ..." line lists the processes it trimmed, and that list
+       changes every run. Drop the parenthetical part so the signature is the
+       method ("trimming idle desktop working sets"), not the process list. */
+    s = s.replace(/\(.*?\)/g, ' ');
+    s = s.replace(/[^a-z0-9ก-๙ ]+/g, ' ');
+    s = s.replace(/\b\d+(\.\d+)?\b/g, ' ');
+    s = s.replace(/\b(gb|mb|ms|sec|secs|seconds|min|mins|minutes)\b/g, ' ');
+    s = s.replace(/\s+/g, ' ').trim();
+    var words = s.split(' ');
+    if (!words.length) return '';
+    return words.slice(0, 4).join(' ');
+  }
+  function splitDetail(text) {
+    var out = { method: '', cause: '' };
+    if (!text) return out;
+    var m = String(text).match(STEP_RE);
+    if (m) out.method = m[1].trim();
+    var c = String(text).match(CAUSE_RE);
+    if (c) out.cause = c[1].trim();
+    return out;
+  }
+  var COMP_ALIAS = {
+    'windows host memory': ['windows memory', 'memory pressure', 'winram', 'freegb'],
+    'airflow api + dags': ['airflow api', 'airflow'],
+    'shift-notification delivery to mint': ['shift-notification', 'notify mint', 'mint sink'],
+    'portal proxy (8081)': ['portal proxy', ':8081'],
+    'front door (8080)': ['front door', ':8080'],
+    'localhost /shifts': ['/shifts'],
+    'windows portal (this-pc :80)': ['windows portal', 'this-pc :80', 'this-pc:80'],
+    'airflow bridge (:80)': ['airflow bridge'],
+    'wsl interop (windows -> wsl exec)': ['wsl interop', 'wsl.exe'],
+    'smb share (windows files)': ['smb share', 'smb'],
+    'airflow copy on this box (:8091)': ['airflow copy', ':8091'],
+    'mint disk (/)': ['mint disk']
+  };
+  function normComp(name) {
+    var n = String(name || '').trim().replace(/\s+/g, ' ');
+    if (!n) return '';
+    if (n.toLowerCase() === 'windows memory') return 'Windows host memory';
+    if (/^DAG\s+/.test(n) === false && n.indexOf(' ') === -1 && /^[a-z0-9._-]+$/.test(n)) {
+      /* bare auto-supervisor service name (chocolate, whatisthis, ...) */
+      return n;
+    }
+    return n;
+  }
+  function compBase(comp) { return String(comp || '').replace(/^DAG\s+/, ''); }
+
+  function buildRepairRows(payload, notifPayload) {
+    var rows = {};
+    var fixPass = [];
+    function row(comp) {
+      var k = comp.toLowerCase();
+      if (!rows[k]) rows[k] = { comp: comp, status: '-', down: {}, fix: {}, bots: {}, kinds: {}, events: 0, lastT: '', fixText: '', failText: '', method: '', cause: '', methodDates: {}, methodT: '', causeT: '' };
+      return rows[k];
+    }
+    /* Entries arrive newest-first (days and entries both). Only the newest
+       event may set status/text, so the row shows the latest state. */
+    function newer(e, r) { return !r.lastT || !e.t || String(e.t) >= String(r.lastT); }
+    function markDown(r, date, e, text, status) {
+      var first = newer(e, r);
+      r.down[date] = 1; r.events++;
+      if (first) {
+        r.status = status || 'ดับ';
+        if (text) { r.failText = text; r.newText = text; }
+      }
+      /* The cause is tracked on its own clock. A newer "back up" line must not
+         erase the reason the thing went down in the first place, and the reason
+         is only readable on the "ดับ" line that carries "สาเหตุ:". */
+      var dc = splitDetail(text || '');
+      if (dc.cause && (!r.causeT || String(e.t || '') >= String(r.causeT))) {
+        r.cause = dc.cause; r.causeT = e.t || '';
+      }
+      if (e.t && e.t > r.lastT) r.lastT = e.t;
+      if (e.kind && e.kind !== 'note') r.kinds[e.kind] = 1;
+    }
+    function markFix(r, date, e, text, status, methodOverride) {
+      var first = newer(e, r);
+      r.fix[date] = 1; r.events++;
+      var src = e.source || '';
+      if (src) r.bots[src] = 1;
+      var df = splitDetail(text || '');
+      if (first) {
+        r.status = status || 'กลับมาแล้ว';
+        if (text) { r.fixText = text; r.newText = text; }
+      }
+      /* The method is tracked on its own clock too: the newest fix line may
+         carry no "ขั้นตอน:" (a restart report, for instance) and must not
+         wipe the method that was actually used. */
+      var mtext = methodOverride || df.method;
+      if (mtext && (!r.methodT || String(e.t || '') >= String(r.methodT))) {
+        r.method = mtext; r.methodT = e.t || '';
+      }
+      if (df.cause && (!r.causeT || String(e.t || '') >= String(r.causeT))) {
+        r.cause = df.cause; r.causeT = e.t || '';
+      }
+      if (e.t && e.t > r.lastT) r.lastT = e.t;
+      if (e.kind && e.kind !== 'note') r.kinds[e.kind] = 1;
+      /* The method is counted per day even when it is not the newest line, so
+         "the same method, on three different days" is visible. */
+      var sig = methodSignature(mtext);
+      if (sig) { r.methodDates[date + '|' + sig] = 1; }
+    }
+    ((payload && payload.days) || []).forEach(function (day) {
+      ((day && day.shifts) || []).forEach(function (sh) {
+        ((sh && sh.entries) || []).forEach(function (e) {
+          var text = String(e && e.text || '').trim();
+          var src = e && e.source || '';
+          var date = day.date || '';
+          var m;
+          if (src === 'watchdog') {
+            if ((m = text.match(FAIL_RE))) {
+              if (parseInt(m[1], 10) > 0) {
+                String(m[2]).split(',').forEach(function (n) {
+                  n = normComp(n);
+                  if (n) markDown(row('DAG ' + n), date, e, text, 'ดับ');
+                });
+              }
+            } else if ((m = text.match(WD_RE))) {
+              var comp = normComp(m[1]), st = m[2];
+              var r = row(comp);
+              if (st === 'ดับ' || st === 'ยังดับอยู่') markDown(r, date, e, text, st);
+              else if (st === 'ซ่อมสำเร็จ' || st === 'กลับมาแล้ว') markFix(r, date, e, text, st);
+              else {
+                var first = newer(e, r);
+                r.events++;
+                if (first) { r.status = st; if (text) r.newText = text; }
+                if (e.t && e.t > r.lastT) r.lastT = e.t;
+              }
+              if (e.kind && e.kind !== 'note') r.kinds[e.kind] = 1;
+            }
+          } else if (src === 'auto-supervisor') {
+            if ((m = text.match(STILL_RE))) {
+              var reason = (m[2] || '').trim();
+              String(m[1]).split(',').forEach(function (n) {
+                n = normComp(n);
+                if (!n) return;
+                markDown(row(n), date, e, reason ? 'still down after ' + reason : text, 'ดับ');
+              });
+            } else if ((m = text.match(RESTART_RE))) {
+              /* "restarted X -> up (start_all exit=0)" -- the method is the
+                 restart, and the exit code is the evidence it worked. */
+              String(m[1]).split(',').forEach(function (n) {
+                n = normComp(n);
+                if (!n) return;
+                var detail = (m[2] || '').trim();
+                markFix(row(n), date, e, detail ? 'restart: ' + detail : text,
+                        'กลับมาแล้ว', 'restart the service');
+              });
+            } else if ((m = text.match(FREED_RE))) {
+              var target = normComp(m[1]);
+              if (target) {
+                var how = (m[2] || '').trim();
+                markFix(row(target), date, e, how ? 'freed by ' + how : text,
+                        'ซ่อมสำเร็จ', how ? how : 'free the resource');
+              }
+            }
+            /* "ended" is ignored: an orphaned copy with no listener, no incident */
+          } else if (e.kind === 'fix') {
+            fixPass.push({ date: date, e: e, text: text });
+          }
+        });
+      });
+    });
+    /* pass 2: attribute kind=fix entries to a known component (longest alias wins) */
+    var aliases = [];
+    Object.keys(rows).forEach(function (k) {
+      var r = rows[k];
+      var list = [r.comp.toLowerCase(), compBase(r.comp).toLowerCase()].concat(COMP_ALIAS[r.comp.toLowerCase()] || []);
+      list.forEach(function (a) { if (a && a.length > 3) aliases.push({ a: a, r: r }); });
+    });
+    aliases.sort(function (x, y) { return y.a.length - x.a.length; });
+    fixPass.forEach(function (f) {
+      var low = f.text.toLowerCase();
+      for (var i = 0; i < aliases.length; i++) {
+        if (low.indexOf(aliases[i].a) !== -1) { markFix(aliases[i].r, f.date, f.e, f.text, 'ซ่อมสำเร็จ'); return; }
+      }
+      /* no known component matched -> skipped (by design) */
+    });
+    /* notification match: body includes component (case-insensitive, "DAG " optional) */
+    var notifs = (notifPayload && notifPayload.recent) || [];
+    Object.keys(rows).forEach(function (k) {
+      var r = rows[k];
+      var c = r.comp.toLowerCase(), b = compBase(r.comp).toLowerCase();
+      r.notifs = notifs.filter(function (n) {
+        var body = String(n.body || n.title || '').toLowerCase();
+        return body.indexOf(c) !== -1 || (b !== c && body.indexOf(b) !== -1);
+      }).slice(0, 2);
+      /* How often the same repair method was used for this component, on how
+         many distinct days. A method that comes back on several days is the
+         one that is not working: that is the row to change, not to repeat. */
+      var perSig = {};
+      Object.keys(r.methodDates || {}).forEach(function (key) {
+        var parts = key.split('|');
+        var date = parts[0], sig = parts.slice(1).join('|');
+        if (!perSig[sig]) perSig[sig] = {};
+        perSig[sig][date] = 1;
+      });
+      var best = null;
+      Object.keys(perSig).forEach(function (sig) {
+        var days = Object.keys(perSig[sig]).length;
+        if (!best || days > best.days) best = { sig: sig, days: days };
+      });
+      r.methodReuse = best && best.days >= 2 ? best : null;
+    });
+    return Object.keys(rows).map(function (k) { return rows[k]; });
+  }
+
+  function repairRowHtml(r) {
+    var downDates = Object.keys(r.down).sort();
+    var fixDates = Object.keys(r.fix);
+    var recur = downDates.length >= 2;
+    /* Two different "same again" signals. A component that is down on several
+       days is recurring. A component that was repaired on several days with
+       the SAME method is the worse case: the method is what has to change. */
+    var reuse = r.methodReuse;
+    var flag = recur
+      ? '<span class="recur-flag">🔁 ดับซ้ำ ' + downDates.length + ' วัน — เปลี่ยนวิธีซ่อม</span>'
+      : (fixDates.length ? '<span class="ok-flag">✅</span>' : '<span class="muted">—</span>');
+    var reuseHtml = reuse
+      ? '<div class="recur-flag" style="margin-top:5px;">🛠 วิธีเดิมใช้ซ้ำ ' + reuse.days + ' วัน — ต้องเปลี่ยนวิธี</div>'
+      : '';
+    var stCls = (r.status === 'ดับ' || r.status === 'ยังดับอยู่' || r.status === 'รอ portal') ? 'color:#ff8a9a;font-weight:700;' : 'color:var(--here);font-weight:700;';
+    var when = downDates.length ? downDates.join('<br>') : '<span class="muted">—</span>';
+    var bots = Object.keys(r.bots);
+    var botsHtml = bots.length ? bots.map(function (b) { return '<span class="kind bot">' + esc(b) + '</span>'; }).join('') : '<span class="muted">—</span>';
+    var kinds = Object.keys(r.kinds);
+    var kindsHtml = kinds.length ? kinds.map(function (k) { return '<span class="kind">' + esc(k) + '</span>'; }).join(' ') : '<span class="muted">note</span>';
+    var nf = (r.notifs || []).map(function (n) {
+      var href = n.url || ('?date=' + encodeURIComponent(n.date || ''));
+      return '<div><a href="' + esc(href) + '" style="color:var(--accent);font:11.5px var(--font-mono);">' + esc(n.type || 'event') + ' · ' + esc(clock(n.at)) + '</a></div>';
+    }).join('');
+    if (!nf) nf = '<span class="muted">—</span>';
+    /* The method and the cause come from the labelled parts of the watchdog
+       line ("ขั้นตอน:" / "สาเหตุ:"). Without them the table could say a
+       component broke but not what was tried or why. */
+    var method = (r.method || '').replace(/\s+/g, ' ');
+    var methodFull = method;
+    if (method.length > 160) method = method.slice(0, 160) + '…';
+    var methodHtml = method
+      ? '<div title="' + esc(methodFull) + '">' + esc(method) + '</div>'
+      : '<span class="muted">ไม่ระบุขั้นตอน</span>';
+    var cause = (r.cause || '').replace(/\s+/g, ' ');
+    var causeFull = cause;
+    if (cause.length > 220) cause = cause.slice(0, 220) + '…';
+    var causeHtml = cause
+      ? '<div title="' + esc(causeFull) + '">' + esc(cause) + '</div>'
+      : '<span class="muted">—</span>';
+    var rc = (r.newText || r.fixText || r.failText || '').replace(/\s+/g, ' ');
+    /* data-label: on a phone the table turns into one card per row and the
+       header row is gone, so each cell has to carry its own field name. */
+    return '<tr class="' + (recur ? 'recur' : '') + '">' +
+      '<td class="cmp" data-label="Component">' + esc(r.comp) + '<span class="n">' + r.events + ' events · last ' + esc(clock(r.lastT)) + '</span></td>' +
+      '<td data-label="Status"><span style="' + stCls + '">' + esc(r.status) + '</span></td>' +
+      '<td class="when" data-label="Down days (UTC+7)">' + when + '</td>' +
+      '<td data-label="Recurrence">' + flag + reuseHtml + '</td>' +
+      '<td data-label="Repaired by / kind">' + botsHtml + '<div style="margin-top:4px;">' + kindsHtml + '</div></td>' +
+      '<td data-label="Notification">' + nf + '</td>' +
+      '<td class="rc" data-label="Repair method (ขั้นตอน)">' + methodHtml + '</td>' +
+      '<td class="rc" data-label="Root cause (สาเหตุ)">' + causeHtml + '</td>' +
+    '</tr>';
+  }
+
+  function fillSelect(sel, values, allLabel) {
+    if (!sel) return;
+    var cur = sel.value;
+    sel.innerHTML = '<option value="">' + esc(allLabel) + '</option>' + values.map(function (v) {
+      return '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+    }).join('');
+    if (cur && values.indexOf(cur) !== -1) sel.value = cur;
+  }
+
+  function renderRepair(payload, notifPayload) {
+    var wrap = $('repairWrap');
+    if (!wrap) return;
+    try {
+      _repairRows = buildRepairRows(payload, notifPayload);
+      if (!_repairRows.length) {
+        wrap.innerHTML = '<div class="empty">No incidents in the loaded window.</div>';
+        return;
+      }
+      _repairRows.sort(function (x, y) {
+        /* The rows that need a human to change the method come first: a method
+           reused on several days, then a component that keeps going down. */
+        var rx = x.methodReuse ? x.methodReuse.days : 0;
+        var ry = y.methodReuse ? y.methodReuse.days : 0;
+        if (rx !== ry) return ry - rx;
+        var dx = Object.keys(x.down).length, dy = Object.keys(y.down).length;
+        if (dy !== dx) return dy - dx;
+        return String(y.lastT) < String(x.lastT) ? -1 : 1;
+      });
+      var comps = [], statuses = [], kinds = [], bots = [];
+      _repairRows.forEach(function (r) {
+        if (comps.indexOf(r.comp) === -1) comps.push(r.comp);
+        if (r.status !== '-' && statuses.indexOf(r.status) === -1) statuses.push(r.status);
+        Object.keys(r.kinds).forEach(function (k) { if (kinds.indexOf(k) === -1) kinds.push(k); });
+        Object.keys(r.bots).forEach(function (b) { if (bots.indexOf(b) === -1) bots.push(b); });
+      });
+      fillSelect($('rpComp'), comps, 'All components');
+      fillSelect($('rpStatus'), statuses, 'All statuses');
+      fillSelect($('rpKind'), kinds, 'All kinds');
+      fillSelect($('rpBot'), bots, 'All bots');
+      applyRepairFilter();
+    } catch (err) {
+      wrap.innerHTML = '<div class="empty">Repair table error: ' + esc(String(err && err.message || err)) + '</div>';
+    }
+  }
+
+  function applyRepairFilter() {
+    var wrap = $('repairWrap');
+    if (!wrap || !_repairRows) return;
+    var fComp = ($('rpComp') || {}).value || '';
+    var fSt = ($('rpStatus') || {}).value || '';
+    var fKind = ($('rpKind') || {}).value || '';
+    var fBot = ($('rpBot') || {}).value || '';
+    var q = (($('rpSearch') || {}).value || '').trim().toLowerCase();
+    var onlyReuse = !!($('rpReuse') || {}).checked;
+    var list = _repairRows.filter(function (r) {
+      if (fComp && r.comp !== fComp) return false;
+      if (fSt && r.status !== fSt) return false;
+      if (fKind && !r.kinds[fKind]) return false;
+      if (fBot && !r.bots[fBot]) return false;
+      if (onlyReuse && !r.methodReuse) return false;
+      if (q) {
+        var hay = (r.comp + ' ' + r.status + ' ' + (r.method || '') + ' ' + (r.cause || '') + ' ' + (r.fixText || '') + ' ' + (r.failText || '')).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    if (!list.length) {
+      wrap.innerHTML = '<div class="empty">ไม่มีแถวที่ตรงตัวกรอง.</div>';
+      return;
+    }
+    wrap.innerHTML = '<table class="repair"><thead><tr>' +
+      '<th>Component</th><th>Status</th><th>Down days (UTC+7)</th><th>Recurrence</th><th>Repaired by / kind</th><th>Notification</th><th>Repair method (ขั้นตอน)</th><th>Root cause (สาเหตุ)</th>' +
+      '</tr></thead><tbody>' + list.map(repairRowHtml).join('') + '</tbody></table>';
+  }
+
+  function initRepairTools() {
+    ['rpComp', 'rpStatus', 'rpKind', 'rpBot'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.addEventListener('change', applyRepairFilter);
+    });
+    var s = $('rpSearch');
+    if (s) s.addEventListener('input', applyRepairFilter);
+    var re = $('rpReuse');
+    if (re) re.addEventListener('change', applyRepairFilter);
+    var rb = $('rpReset');
+    if (rb) rb.addEventListener('click', function () {
+      ['rpComp', 'rpStatus', 'rpKind', 'rpBot'].forEach(function (id) { var el = $(id); if (el) el.value = ''; });
+      if (s) s.value = '';
+      if (re) re.checked = false;
+      applyRepairFilter();
+    });
+  }
+
+  function renderSource(payload, err) {
+    var src = $('src');
+    if (err) {
+      src.className = 'panel src bad';
+      src.textContent = 'Shift log unavailable: ' + err;
+      var cs = document.getElementById('changeSummary');
+      if (cs) cs.textContent = 'ตรวจสอบระบบไม่สำเร็จ: ' + String(err);
+      setKpi('kpiApi', 'error');
+      setKpi('kpiToday', '-');
+      return;
+    }
+    src.className = 'panel src';
+    var days = (payload.days || []).length;
+    var total = 0;
+    var todayEntries = 0;
+    (payload.days || []).forEach(function (d) { total += (d.entries || 0); if (d.is_today) todayEntries = d.entries || 0; });
+    var now = payload.now || {};
+    src.innerHTML = '<b>Source</b> ' + esc(payload.log_dir || 'E:\\sara_memory\\memory\\log') +
+      ' · days on file: ' + days + ' · entries loaded: ' + total +
+      ' · API: <code>/api/truth/shifts</code>, <code>POST /api/truth/note</code>, <code>GET /api/truth/notifications</code>';
+    var cs = document.getElementById('changeSummary');
+    if (cs) {
+      cs.textContent =
+        'Live (วัดจาก API): ' + (now.date || '-') + ' ' + (now.shift || '-') + ' (' + (now.window || '-') + ') UTC+7 · log days=' + days + ' · entries=' + total + ' · today=' + todayEntries + '\n' +
+        'ระบบ: บันทึกรายวัน (server clock ตัดสินวัน UTC+7, append-only JSONL ต่อวัน), UI+API ใช้งานจริง, แจ้งเตือนมี URL นำทาง (Windows/Mint/Web), ตารางซ่อมธงแดงเมื่อซ้ำหลายวัน, auto-refresh 60s/15s\n' +
+        'Log dir: ' + (payload.log_dir || 'E:\\sara_memory\\memory\\log') + ' · Portal URL base แนะนำ: http://192.168.1.10 (PORTAL_PUBLIC_BASE)';
+    }
+    setKpi('kpiApi', 'OK');
+    setKpi('kpiToday', String(todayEntries));
+  }
+
+  var _lastNotifyId = null;
+  function notificationLink(n) {
+    if (n && n.url) return n.url;
+    if (n && n.date && n.shift) return '?date=' + encodeURIComponent(n.date) + '&shift=' + encodeURIComponent(n.shift);
+    return '/shifts';
+  }
+
+  function renderNotifications(payload) {
+    /* Notifications are off by default: the ledger is the channel the bot reads,
+       and the page is not meant to interrupt anyone about a note. This panel
+       says so, and reports the server's channel state when it can. */
+    var host = $('notifyWrap');
+    if (!host) return;
+    var enabled = !!(payload && payload.notify_enabled);
+    host.innerHTML = '<div class="empty">Notifications are off — a note goes into the ledger and the bot reads it from there. Nothing is pushed to this page, to Windows, or to Mint.</div>' +
+      '<div class="muted" style="margin-top:8px;font-size:12px;">Server reports <code>notify_enabled: ' + (enabled ? 'true' : 'false') + '</code>. ' +
+      (enabled ? 'A toast can still appear for a new note; recent events are in <code>/api/truth/notifications</code>.'
+               : 'Set <code>SHIFTS_NOTIFY=1</code> on the portal to bring the toast / Mint / web event stream back.') + '</div>';
+  }
+
+  var _lastNotifPayload = null;
+  function loadNotifications() {
+    return fetch('/api/truth/notifications?limit=100', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (payload) {
+        if (payload && payload.ok !== false) {
+          _lastNotifPayload = payload;
+          renderNotifications(payload);
+          if (_lastPayload) renderRepair(_lastPayload, payload);
+        }
+      })
+      .catch(function (e) { $('notifyWrap').innerHTML = '<div class="empty">Notifications unavailable: ' + esc(String(e && e.message || e)) + '</div>'; });
+  }
+
+  function load() {
+    return fetch('/api/truth/shifts', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (payload) {
+        if (!payload || payload.ok === false) throw new Error(payload && payload.error || 'bad response');
+        if (payload.ui_mode) _serverUiMode = payload.ui_mode;
+        applyReadonlyMode(detectReadonlyMode(payload.ui_mode));
+        renderNow(payload);
+        renderToday(payload);
+        renderHourlyPicker(payload);
+        renderHourly(payload, _hourlyDate);
+        renderHistory(payload);
+        renderSource(payload, null);
+        renderRepair(payload, _lastNotifPayload);
+        return payload;
+      })
+      .catch(function (e) {
+        $('todayGrid').innerHTML = '<section class="shift"><h3>today</h3><div class="empty">No data</div></section>';
+        $('historyWrap').innerHTML = '<div class="empty">Could not load history.</div>';
+        renderSource({}, String(e && e.message || e));
+      });
+  }
+
+  function setMsg(text, kind) {
+    var msg = $('msg');
+    msg.className = 'msg' + (kind ? ' ' + kind : '');
+    msg.textContent = text || '';
+  }
+
+  $('saveBtn').addEventListener('click', function () {
+    if (_readonlyMode) { setMsg('Read-only/bot-only mode: UI write disabled. Use POST /api/truth/note (bot).', 'err'); return; }
+    var text = $('txt').value.replace(/\s+$/, '');
+    if (!text.trim()) { setMsg(t('msgNeedText'), 'err'); return; }
+    $('saveBtn').disabled = true;
+    setMsg(t('msgWriting'), '');
+    var payload = { text: text, kind: $('kind').value || 'note' };
+    var ms = $('metaSource'), mr = $('metaRunId'), mh = $('metaHost');
+    if (ms && ms.value.trim()) { payload.source = ms.value.trim(); payload.actor = ms.value.trim(); }
+    if (mr && mr.value.trim()) payload.run_id = mr.value.trim();
+    if (mh && mh.value.trim()) payload.host = mh.value.trim();
+    fetch('/api/truth/note', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(function (r) { return r.json().then(function (j) { return { okHttp: r.ok, j: j }; }); })
+      .then(function (res) {
+        var j = res.j || {};
+        if (!res.okHttp || j.ok === false) throw new Error(j.error || 'write failed');
+        $('txt').value = '';
+        var b = j.bucket || {};
+        setMsg(t('msgFiled', {date: b.date||'?', shift: b.shift||'?', window: b.window||''}), 'ok');
+        if (j.grid) {
+          var payload = Object.assign({ ok: true, dual_time: null }, j.grid);
+          renderNow(Object.assign({ dual_time: payload.dual_time || {} }, payload));
+          renderToday(payload);
+          renderHistory(payload);
+          renderSource(payload, null);
+        } else {
+          load();
+        }
+      })
+      .catch(function (e) { setMsg(String(e && e.message || e), 'err'); })
+      .then(function () { $('saveBtn').disabled = false; });
   });
-}
 
-function clock(iso) {
-  if (!iso) return '';
-  var d = new Date(iso);
-  if (isNaN(d)) return '';
-  var p = function (n) { return String(n).padStart(2, '0'); };
-  var u = new Date(d.getTime() + 7 * 3600e3);
-  return p(u.getUTCHours()) + ':' + p(u.getUTCMinutes());
-}
+  function initUsageSlides() {
+    var panel = $('usagePanel'), track = $('usageTrack'), dots = $('usageDots');
+    if (!panel || !track || !dots) return;
+    var slides = Array.prototype.slice.call(track.querySelectorAll('.usage-slide'));
+    var idx = 0;
+    function render() {
+      track.style.transform = 'translateX(' + (-idx * 100) + '%)';
+      Array.prototype.forEach.call(dots.children, function (d, i) {
+        d.className = 'usage-dot' + (i === idx ? ' active' : '');
+        d.setAttribute('aria-label', 'slide ' + (i + 1));
+      });
+    }
+    dots.innerHTML = '';
+    slides.forEach(function (_, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'usage-dot' + (i === 0 ? ' active' : '');
+      b.addEventListener('click', function () { idx = i; render(); });
+      dots.appendChild(b);
+    });
+    $('usagePrev').addEventListener('click', function () { idx = (idx - 1 + slides.length) % slides.length; render(); });
+    $('usageNext').addEventListener('click', function () { idx = (idx + 1) % slides.length; render(); });
+    $('usageToggle').addEventListener('click', function () {
+      var open = panel.hasAttribute('hidden');
+      if (open) panel.removeAttribute('hidden'); else panel.setAttribute('hidden', '');
+      $('usageToggle').textContent = open ? 'ซ่อนวิธีใช้งาน / คำสั่ง' : 'วิธีใช้งาน / คำสั่ง';
+      if (open) render();
+    });
+    render();
+  }
 
-function render(payload) {
-  var days = payload.days || [];
-  var day = days[0] || null;
-  var byShift = {};
-  (day && day.shifts || []).forEach(function (s) { byShift[s.shift] = s; });
-  var nowShift = (payload.now && payload.now.shift) || null;
+  var _deepLinkApplied = false;
+  function applyDeepLink() {
+    if (_deepLinkApplied) return;
+    var params = new URLSearchParams(location.search || '');
+    var date = params.get('date');
+    var shift = params.get('shift');
+    if (!date) return;
+    /* Daily layout: the target is the day. The legacy ?shift= param is still
+       accepted (notifications carry it) and marks the position inside the day,
+       but it no longer selects a separate card. */
+    var sel = $('viewDate');
+    if (sel && sel.value !== date) {
+      for (var oi = 0; oi < sel.options.length; oi++) {
+        if (sel.options[oi].value === date) {
+          sel.value = date;
+          if (_lastPayload) { try { renderDateView(_lastPayload, date); } catch (e) {} }
+          try { _hourlyDate = date; renderHourlyPicker(_lastPayload); renderHourly(_lastPayload, date); } catch (e) {}
+          break;
+        }
+      }
+    }
+    var el = document.getElementById('daycard-' + date) ||
+      document.getElementById('dayview-' + date) ||
+      document.getElementById('day-' + date) ||
+      document.querySelector('[data-date="' + date + '"]');
+    if (el) {
+      _deepLinkApplied = true;
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      el.style.outline = '2px solid var(--accent)';
+      el.style.outlineOffset = '2px';
+      var msg = $('msg');
+      if (msg && !msg.textContent) { msg.className = 'msg ok'; msg.textContent = 'เปิดลิงก์แจ้งเตือน: ' + date + (shift ? ' · ' + shift + ' (legacy shift link)' : '') + ' (UTC+7)'; }
+    }
+  }
 
-  var grid = document.getElementById('grid');
-  grid.innerHTML = SHIFTS.map(function (name) {
-    var s = byShift[name] || {};
-    var entries = s.entries || [];
-    var items = entries.length
-      ? entries.slice().reverse().map(function (e) {
-          return '<li><time>' + esc(clock(e.t)) + '</time>' + esc(e.text || '') + '</li>';
-        }).join('')
-      : '<li class="empty">nothing written in this shift</li>';
-    return '<div class="sh' + (name === nowShift ? ' now' : '') + '">' +
-             '<div class="win">' + esc(name) + '&ndash;' +
-               esc(SHIFTS[(SHIFTS.indexOf(name) + 1) % 4] === '00:00' ? '24:00' : SHIFTS[SHIFTS.indexOf(name) + 1]) + '</div>' +
-             '<div class="meta">' +
-               (name === nowShift ? '<span style="color:var(--here)">now</span>' : '') +
-               '<span>' + entries.length + ' entr' + (entries.length === 1 ? 'y' : 'ies') + '</span>' +
-               (day ? '<span>' + esc(day.date) + '</span>' : '') +
-             '</div>' +
-             '<div class="n">' + entries.length + '<small>written</small></div>' +
-             '<ul>' + items + '</ul>' +
-           '</div>';
-  }).join('');
+  $('reloadBtn').addEventListener('click', function () { setMsg(''); load(); loadNotifications(); });
+  var whyToggle = $('whyToggle'), whyBody = $('whyBody');
+  if (whyToggle && whyBody) whyToggle.addEventListener('click', function () {
+    var open = whyBody.style.display !== 'none';
+    whyBody.style.display = open ? 'none' : '';
+    whyToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+    whyToggle.textContent = open ? 'แสดงรายละเอียด' : 'ซ่อน/แสดงรายละเอียด';
+  });
+  var viewDate = $('viewDate');
+  if (viewDate) viewDate.addEventListener('change', function () { if (_lastPayload) renderDateView(_lastPayload, viewDate.value); _hourlyDate = viewDate.value; renderHourlyPicker(_lastPayload); renderHourly(_lastPayload, _hourlyDate); applyDeepLink(); });
+  var hourlyDay = $('hourlyDay');
+  if (hourlyDay) hourlyDay.addEventListener('change', function () {
+    _hourlyDate = hourlyDay.value;
+    if (_lastPayload) renderHourly(_lastPayload, _hourlyDate);
+    if (viewDate && viewDate.value !== _hourlyDate) { viewDate.value = _hourlyDate; renderDateView(_lastPayload, _hourlyDate); }
+  });
+  var viewTodayBtn = $('viewTodayBtn');
+  if (viewTodayBtn) viewTodayBtn.addEventListener('click', function () { if (_lastPayload && _lastPayload.now && viewDate) { viewDate.value = _lastPayload.now.date; renderDateView(_lastPayload, viewDate.value); } });
+  function syncFx() {
+    var fx; try { fx = localStorage.getItem('shiftsFx') || 'lite'; } catch (e) { fx = 'lite'; }
+    if (fx !== 'full') fx = 'lite';
+    document.documentElement.setAttribute('data-fx', fx);
+    var b = $('fxLiteBtn'); if (b) { b.textContent = 'FX: ' + (fx === 'full' ? 'Full' : 'Lite'); b.classList.toggle('active', fx === 'full'); }
+    var flashOn = false; try { flashOn = localStorage.getItem('shiftsFlash') === 'on'; } catch (e) {}
+    var fl = $('flashFxLayer'); if (fl) fl.style.display = flashOn ? '' : 'none';
+    var fb = $('fxFlashBtn'); if (fb) { fb.textContent = 'Flash: ' + (flashOn ? 'On' : 'Off'); fb.classList.toggle('active', flashOn); }
+  }
+  try { Array.prototype.forEach.call(document.querySelectorAll('[data-lang-set]'), function (b) { b.addEventListener('click', function () { setGlobalLang(b.getAttribute('data-lang-set')); }); }); } catch (e) {}
+  var fxLiteBtn = $('fxLiteBtn'); if (fxLiteBtn) fxLiteBtn.addEventListener('click', function () { try { localStorage.setItem('shiftsFx', (localStorage.getItem('shiftsFx') === 'full') ? 'lite' : 'full'); } catch (e) {} syncFx(); });
+  var fxFlashBtn = $('fxFlashBtn'); if (fxFlashBtn) fxFlashBtn.addEventListener('click', function () { try { localStorage.setItem('shiftsFlash', (localStorage.getItem('shiftsFlash') === 'on') ? 'off' : 'on'); } catch (e) {} syncFx(); });
+  var modeToggleBtn = $('modeToggleBtn'); if (modeToggleBtn) modeToggleBtn.addEventListener('click', function () {
+    var next = _readonlyMode ? 'normal' : 'readonly';
+    try { localStorage.setItem('shiftsUiModeOverride', next); } catch (e) {}
+    applyReadonlyMode(detectReadonlyMode(_serverUiMode));
+    if (_lastPayload) { renderToday(_lastPayload); renderHistory(_lastPayload); }
+  });
+  applyReadonlyMode(detectReadonlyMode(null));
+  syncFx();
+  syncPageLang();
+  initUsageSlides();
+  initRepairTools();
+  load();
+  loadNotifications();
+  setInterval(load, 60000);
+  loadNotifications();  /* one read: the panel states the channel mode. There is no event to wait for. */
+})();
+</script>
+<script>
+/* Daily-log extras: sidebar clock, summary slides, day detail popup,
+   welcome popup. Self-contained — fetches the same /api/truth/shifts data
+   the main report uses; never touches the main IIFE. */
+(function () {
+  'use strict';
 
-  var src = document.getElementById('src');
-  src.className = 'src';
-  src.innerHTML = '<b>source</b> ' + esc(payload.source || 'portal /api/truth/shifts') +
-    ' &middot; log ' + esc(payload.log_dir || '?') +
-    ' &middot; ' + ((payload.total_entries != null)
-      ? esc(payload.total_entries) + ' days on file'
-      : esc((days.length) + ' day(s) returned'));
-}
+  /* ---------- bilingual strings ---------- */
+  var STR = {
+    loading:    { en: 'Loading live data…', th: 'กำลังโหลดข้อมูลสด…' },
+    noData:     { en: 'No live data yet — the API did not answer.', th: 'ยังไม่มีข้อมูลสด — API ไม่ตอบ' },
+    total:      { en: 'records today', th: 'รายการวันนี้' },
+    recorded:   { en: 'recorded', th: 'บันทึกแล้ว' },
+    noneYet:    { en: 'Nothing recorded yet.', th: 'ยังไม่มีบันทึก' },
+    entries:    { en: 'entries', th: 'รายการ' },
+    written:    { en: 'written', th: 'เขียนที่' },
+    open:       { en: 'Open', th: 'เปิด' },
+    shiftNow:   { en: 'current day', th: 'วันปัจจุบัน' },
+    of:         { en: 'of', th: 'จาก' },
+    todaySum:   { en: 'Today · {date}', th: 'วันนี้ · {date}' },
+    introBody:  { en: 'Auto-built from /api/truth/shifts — {n} records for the day. Server time (UTC+7) decides the day.', th: 'สร้างอัตโนมัติจาก /api/truth/shifts — {n} รายการของวันนี้ เวลา server (UTC+7) เป็นตัวตัดสินวัน' },
+    outroBody:  { en: 'All of it is in the log file for the day. Record your own work at the top of the page — every bot and AI should.', th: 'ทั้งหมดอยู่ในไฟล์ log ของวันนี้ ลงงานของคุณที่ด้านบนของหน้า — ทุกบอททุก AI ควรลง' },
+    shiftSlide: { en: '{win}', th: '{win}' },
+    writeHere:  { en: 'Write to this day', th: 'เขียนลงวันนี้' },
+    detail:     { en: '{date}', th: '{date}' }
+  };
+  function lang() {
+    var v = '';
+    try { v = localStorage.getItem('saraLang') || ''; } catch (e) {}
+    v = (v || document.documentElement.getAttribute('data-lang') || 'both').toLowerCase();
+    return (v === 'en' || v === 'th') ? v : 'both';
+  }
+  function t(key, vars) {
+    var m = lang(), pack = STR[key] || {};
+    var en = pack.en || pack.th || '', th = pack.th || pack.en || '';
+    if (vars) Object.keys(vars).forEach(function (k) {
+      en = en.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+      th = th.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k]));
+    });
+    if (m === 'th') return th;
+    if (m === 'en') return en;
+    return en && th && en !== th ? (en + ' / ' + th) : (en || th);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function clock(iso) {
+    if (!iso) return '-';
+    var d = new Date(iso);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds());
+  }
 
-function failed(why) {
-  document.getElementById('grid').innerHTML = SHIFTS.map(function (n) {
-    return '<div class="sh"><div class="win">' + esc(n) + '</div>' +
-           '<div class="empty">no data</div></div>';
-  }).join('');
-  var src = document.getElementById('src');
-  src.className = 'src bad';
-  src.innerHTML = '<b>no shift data</b> &mdash; ' + esc(why) +
-    '<div class="note">The shift log lives on the Windows drive and is read through the ' +
-    'portal. While the portal is down this page cannot fill itself, and it shows nothing ' +
-    'rather than inventing four empty-looking shifts that would read like a real report.</div>';
-}
+  /* ---------- data (shared cache) ---------- */
+  var _payload = null, _payloadAt = 0;
+  function ensureData(cb) {
+    var now = Date.now();
+    if (_payload && now - _payloadAt < 30000) { cb(_payload); return; }
+    fetch('/api/truth/shifts', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { _payload = j; _payloadAt = Date.now(); anchorClock(j); cb(j); })
+      .catch(function (e) { cb(_payload || { error: String(e) }); });
+  }
 
-function tryPortal(i) {
-  if (i >= PORTAL_PATHS.length) return failed('the portal did not answer');
-  fetch(PORTAL + PORTAL_PATHS[i], { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(render)
-    .catch(function () { tryPortal(i + 1); });
-}
+  /* ---------- sidebar clock (anchored to server time) ---------- */
+  var _anchorMs = 0, _anchorLocal = 0, _lastNow = null;
+  function anchorClock(j) {
+    var dt = j && j.dual_time;
+    if (dt && dt.iso) {
+      _anchorMs = new Date(dt.iso).getTime();
+      _anchorLocal = Date.now();
+      _lastNow = j.now || null;
+      tickClock();
+    }
+  }
+  function fmtZone(ms, offH) {
+    var d = new Date(ms + offH * 3600000);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds());
+  }
+  /* The badge used to name the current shift window (00:00-06:00 and so on).
+     The page is daily now, so it names the day being written to instead --
+     the same day the server files a note into. */
+  function dayOf(ms) {
+    var d = new Date(ms + 7 * 3600000);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate());
+  }
+  function tickClock() {
+    var c = document.getElementById('sbClock');
+    if (!_anchorMs) return;
+    var ms = _anchorMs + (Date.now() - _anchorLocal);
+    var d = new Date(ms + 7 * 3600000);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    if (c) c.textContent = fmtZone(ms, 7);
+    var dt = document.getElementById('sbDate');
+    if (dt) dt.textContent = 'UTC+7 ' + d.getUTCFullYear() + '-' + p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) +
+      ' · −5 ' + fmtZone(ms, -5) + ' · −4 ' + fmtZone(ms, -4);
+    var sf = document.getElementById('sbShift');
+    if (sf) sf.textContent = 'day ' + dayOf(ms);
+  }
+  setInterval(tickClock, 1000);
+  ensureData(function () {}); // warm the clock anchor
 
-tryPortal(0);
+  /* ---------- generic modal helpers ---------- */
+  var openModal = null;
+  function show(m) {
+    if (openModal) openModal.hidden = true;
+    m.hidden = false; openModal = m;
+    document.body.style.overflow = 'hidden';
+  }
+  function hide() {
+    if (openModal) openModal.hidden = true;
+    openModal = null;
+    document.body.style.overflow = '';
+    stopAuto();
+  }
+  document.querySelectorAll('[data-close]').forEach(function (b) {
+    b.addEventListener('click', hide);
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+    bd.addEventListener('click', function (e) { if (e.target === bd) hide(); });
+  });
+
+  /* ---------- summary slides modal ---------- */
+  var sumIdx = 0, sumSlides = [], autoTimer = null;
+  function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
+  function buildSlides(payload) {
+    var days = (payload && payload.days) || [];
+    var day = null;
+    for (var i = 0; i < days.length; i++) {
+      if (days[i].is_today || (payload.now && days[i].date === payload.now.date)) { day = days[i]; break; }
+    }
+    var es = [];
+    if (day && day.shifts) day.shifts.forEach(function (s) { (s.entries || []).forEach(function (e) { es.push(e); }); });
+    es.sort(function (a, b) { return String(a && a.t || '') < String(b && b.t || '') ? -1 : 1; });
+    var total = es.length;
+    var date = day ? day.date : ((payload.now && payload.now.date) || '');
+    var slides = [];
+    slides.push(
+      '<div class="deck-slide"><div class="kicker">' + esc(t('todaySum', { date: date || '—' })) + '</div>' +
+      '<h3>' + esc(t('introBody', { n: total })) + '</h3></div>');
+    /* one slide per kind (work / fix / decision / note), latest 8 each */
+    var byKind = {};
+    es.forEach(function (e) { var k = e.kind || 'note'; (byKind[k] = byKind[k] || []).push(e); });
+    var order = ['fix', 'work', 'decision', 'note'].filter(function (k) { return byKind[k]; })
+      .concat(Object.keys(byKind).filter(function (k) { return ['fix', 'work', 'decision', 'note'].indexOf(k) === -1; }));
+    order.forEach(function (k) {
+      var list = byKind[k];
+      var items = list.slice(-8).reverse().map(function (e) {
+        return '<li><time>' + esc(clock(e.t)) + '</time><span class="kind">' + esc(k) + '</span>' + esc(e.text || '') + '</li>';
+      }).join('');
+      slides.push(
+        '<div class="deck-slide"><div class="kicker">' + esc(k) + (k === 'fix' ? ' · ซ่อม/แก้' : '') + (day && day.is_today ? ' · ' + esc(t('shiftNow')) : '') + '</div>' +
+        '<div class="big">' + list.length + '<small>' + esc(t('entries')) + '</small></div>' +
+        '<ul>' + items + '</ul></div>');
+    });
+    if (!total) {
+      slides.splice(1, 0, '<div class="deck-slide"><div class="kicker">' + esc(t('recorded')) + '</div><ul><li class="empty">' + esc(t('noneYet')) + '</li></ul></div>');
+    }
+    slides.push(
+      '<div class="deck-slide"><div class="kicker">' + esc(t('total')) + '</div>' +
+      '<div class="big">' + total + '<small>' + esc(t('total')) + '</small></div>' +
+      '<h3>' + esc(t('outroBody')) + '</h3></div>');
+    return slides;
+  }
+  function renderSum() {
+    var track = document.getElementById('sumTrack');
+    var dots = document.getElementById('sumDots');
+    if (!track || !dots) return;
+    track.style.transform = 'translateX(' + (-sumIdx * 100) + '%)';
+    document.getElementById('sumCount').textContent = (sumIdx + 1) + ' / ' + sumSlides.length;
+    Array.prototype.forEach.call(dots.children, function (d, i) {
+      d.className = i === sumIdx ? 'active' : '';
+      d.setAttribute('aria-label', 'slide ' + (i + 1));
+    });
+  }
+  function openSummary() {
+    ensureData(function (payload) {
+      var track = document.getElementById('sumTrack');
+      var dots = document.getElementById('sumDots');
+      if (payload.error) {
+        track.innerHTML = '<div class="deck-slide"><div class="kicker">' + esc(t('noData')) + '</div></div>';
+        sumSlides = [track.firstChild]; sumIdx = 0;
+        dots.innerHTML = '';
+      } else {
+        sumSlides = buildSlides(payload);
+        sumIdx = 0;
+        track.innerHTML = sumSlides.join('');
+        dots.innerHTML = '';
+        sumSlides.forEach(function (_, i) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = i === 0 ? 'active' : '';
+          b.addEventListener('click', function () { sumIdx = i; renderSum(); });
+          dots.appendChild(b);
+        });
+        renderSum();
+      }
+      show(document.getElementById('sumModal'));
+    });
+  }
+  document.getElementById('sumBtn').addEventListener('click', openSummary);
+  document.getElementById('sumPrev').addEventListener('click', function () {
+    sumIdx = (sumIdx - 1 + sumSlides.length) % sumSlides.length; renderSum();
+  });
+  document.getElementById('sumNext').addEventListener('click', function () {
+    sumIdx = (sumIdx + 1) % sumSlides.length; renderSum();
+  });
+  document.getElementById('sumAuto').addEventListener('change', function () {
+    stopAuto();
+    if (this.checked) {
+      autoTimer = setInterval(function () {
+        if (sumIdx >= sumSlides.length - 1) { stopAuto(); document.getElementById('sumAuto').checked = false; return; }
+        sumIdx++; renderSum();
+      }, 4000);
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { hide(); return; }
+    var m = document.getElementById('sumModal');
+    if (m && !m.hidden) {
+      if (e.key === 'ArrowRight') { sumIdx = (sumIdx + 1) % sumSlides.length; renderSum(); }
+      if (e.key === 'ArrowLeft') { sumIdx = (sumIdx - 1 + sumSlides.length) % sumSlides.length; renderSum(); }
+    }
+  });
+
+  /* ---------- day detail popup (click a card) ---------- */
+  function entryActor(e) {
+    return e && (e.source || e.actor || e.agent) ? (e.source || e.actor || e.agent) : '';
+  }
+  function openShift(card) {
+    var date = card.getAttribute('data-date') || '';
+    if (!date) return;
+    ensureData(function (payload) {
+      var d = null;
+      var days = (payload && payload.days) || [];
+      for (var i = 0; i < days.length && !d; i++) {
+        if (days[i].date === date) d = days[i];
+      }
+      var es = [];
+      if (d && d.shifts) d.shifts.forEach(function (x) { (x.entries || []).forEach(function (e) { es.push(e); }); });
+      es.sort(function (a, b) { return String(a && a.t || '') < String(b && b.t || '') ? -1 : 1; });
+      document.getElementById('shiftTitle').textContent = t('detail', { date: date });
+      var items = es.length
+        ? es.map(function (e) {
+            var bits = [];
+            if (e.run_id) bits.push('run:' + e.run_id);
+            if (e.host) bits.push('host:' + e.host);
+            return '<li><time>' + esc(clock(e.t)) + ' UTC+7</time>' +
+              '<span class="kind">' + esc(e.kind || 'note') + '</span>' +
+              (entryActor(e) ? '<span class="kind">bot:' + esc(entryActor(e)) + '</span>' : '') +
+              esc(e.text || '') +
+              (bits.length ? '<div class="muted" style="font:10.5px var(--font-mono);margin-top:3px;">' + esc(bits.join(' · ')) + '</div>' : '') +
+              '</li>';
+          }).join('')
+        : '<li class="empty">' + esc(t('noneYet')) + '</li>';
+      document.getElementById('shiftBody').innerHTML =
+        '<div class="meta-rows">' +
+        '<div><b>' + esc(date || '—') + '</b><span>date (UTC+7)</span></div>' +
+        '<div><b>' + es.length + '</b><span>' + esc(t('entries')) + '</span></div>' +
+        '</div><ul>' + items + '</ul>';
+      document.getElementById('shiftLink').href = '?date=' + encodeURIComponent(date);
+      show(document.getElementById('shiftModal'));
+    });
+  }
+  ['todayGrid', 'viewDateGrid'].forEach(function (id) {
+    var grid = document.getElementById(id);
+    if (!grid) return;
+    grid.addEventListener('click', function (e) {
+      if (e.target.closest('button, a')) return;
+      var card = e.target.closest('.shift');
+      if (card) openShift(card);
+    });
+  });
+
+  /* ---------- welcome popup (on request, never on load) ----------
+     The page does not interrupt anyone: no toast on a new note, no modal that
+     opens by itself. A note is a line in the ledger and the bot reads it from
+     there; the guide is one click away when it is wanted. */
+  var wOpen = document.getElementById('wOpenBtn');
+  if (wOpen) wOpen.addEventListener('click', function () { show(document.getElementById('welcomeModal')); });
+  document.getElementById('wClose').addEventListener('click', hide);
+  document.getElementById('wGuide').addEventListener('click', function () {
+    hide();
+    var g = document.getElementById('sec-guide');
+    if (g) g.scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('wSlides').addEventListener('click', function () { hide(); openSummary(); });
+  document.getElementById('wRule').addEventListener('click', function () {
+    hide();
+    var r = document.getElementById('sec-record');
+    if (r) r.scrollIntoView({ behavior: 'smooth' });
+  });
+})();
 </script>
 </body>
 </html>
