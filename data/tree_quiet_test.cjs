@@ -23,6 +23,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
 const MANIFEST_DEFAULT = path.join(os.tmpdir(), 'opencode', 'tree_manifest.json');
@@ -37,8 +38,30 @@ const SKIP = new Set([
  * that includes it reports a file that moved every single time -- and a guard
  * that always fires is a guard that is always ignored. */
 const SKIP_EXT = /\.(log|out|txt)$/i;
-/* A runtime-state JSON is written by a background sweep, not by an editor: gs_pipeline_state.json, gs_inventory_state.json and system_guard.json all carry live timestamps / dag counts that a status run rewrites while the gate is open. The gate certifies source, not the machine's pulse -- so a file whose name marks it as state is left out of the snapshot, same as a log. */
-const SKIP_RUNTIME = /(?:_state|_guard)\.json$/i;
+/* A runtime-state JSON is written by a background sweep, not by an editor: gs_pipeline_state.json, gs_inventory_state.json and system_guard.json all carry live timestamps / dag counts that a status run rewrites while the gate is open. The gate certifies source, not the machine's pulse -- so a file whose name marks it as state is left out of the snapshot, same as a log.
+   mint_status.json is the same kind of file: the Mint bridge pushes it every few minutes, so it moved on every run. A .flag file is a marker the runtime touches, not source. */
+const SKIP_RUNTIME = /(?:_state|_guard)\.json$|^mint_status\.json$|\.flag$/i;
+
+/* The signature of a file is WHAT IT CONTAINS, not when it was touched.
+ * The first version was mtime + size, which reports a change when a file is
+ * rewritten with the same bytes -- and this box does that to itself: the
+ * localsync DAG copies the DAG files between WSL and Windows, so the tree is
+ * rewritten with identical content every few minutes and the gate could never
+ * certify anything, no matter how quiet the window was. Hashing the bytes
+ * makes the guard say what it means: the content changed. The size stays in
+ * the signature, so a file that is being written while we read it is still
+ * reported as moved. */
+function fileSignature(p, st) {
+    const size = String(st.size);
+    try {
+        const hash = crypto.createHash('sha1').update(fs.readFileSync(p)).digest('hex').slice(0, 16);
+        return hash + ':' + size;
+    } catch (e) {
+        /* Unreadable right now (being written, locked): fall back to the
+           timestamp, which still moves for that file. */
+        return st.mtimeNs.toString() + ':' + size;
+    }
+}
 
 function snapshot() {
     const out = {};
@@ -61,9 +84,9 @@ function snapshot() {
                            undefined, `st.mtimeNs.toString()` throws, and the catch
                            below swallows every file -- which is what a manifest of
                            zero files looks like. Nanosecond resolution, because two
-                           writes inside one millisecond are two writes. */
+                           writes inside one millisecond are two writes -- except when the bytes are the same; see fileSignature() above. */
                         const st = fs.statSync(p, { bigint: true });
-                        out[path.relative(ROOT, p)] = st.mtimeNs.toString() + ':' + st.size.toString();
+                        out[path.relative(ROOT, p)] = fileSignature(p, st);
                     } catch (e) { /* the file moved while we walked; the compare will say so */ }
                 }
             }
@@ -171,4 +194,4 @@ if (mode === 'settle') {
 console.log('  usage: tree_quiet_test.cjs record|check [manifest] | settle [quietMs] [maxWaitMs]');
 process.exit(0);
 
-// time: real 2026-10-23T16:21:45.299Z  |  warped 2026-10-23T16:21:46.286Z (+00:00:00.792)  |  5.0x  |  saved 0.792s  |  real 00:00:00.396  |  modelled 00:00:01.188  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-13T07:11:35.951Z  |  warped 2026-11-13T07:11:37.043Z (+00:00:00.814)  |  5.0x  |  saved 0.814s  |  real 00:00:00.407  |  modelled 00:00:01.221  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
