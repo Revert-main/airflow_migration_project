@@ -69,7 +69,7 @@ h1::before{content:'🖥️';font-size:2rem}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:1.4rem}}
 </style>
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <h1>Localhost Control Panel</h1>
 <p class="subtitle">Unified management for all localhost services — start, stop, restart, and test with one click</p>
@@ -192,16 +192,27 @@ async function refreshAll(){
   showToast('All services checked','success');
 }
 
+/* The server owns the approved command table (LOCALHOST_COMMANDS in
+   chocolate_server/server.cjs); this page only asks for service + action and
+   the server refuses anything it does not know. A token is sent when the page
+   was opened with ?token=... so the owner can drive the panel from outside. */
+const SARA_TOKEN=(function(){try{var u=new URLSearchParams(location.search).get('token');return u||window.__SARA_TOKEN__||'';}catch(e){return (window.__SARA_TOKEN__||'');}})();
+
 function runCommand(cmd,svc,action){
   if(!cmd){showToast('No command configured for '+action,'warning');return Promise.resolve(false);}
+  var headers={'Content-Type':'application/json'};
+  if(SARA_TOKEN)headers['x-web-token']=SARA_TOKEN;
   return fetch('/api/localhost/run',{
     method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({cmd,service:svc.id,action})
-  }).then(r=>r.json()).then(d=>{
-    if(d.ok){showToast(svc.name+' '+action+' triggered','success');return true;}
-    else{showToast(svc.name+' '+action+' failed: '+(d.error||'unknown'),'error');return false;}
-  }).catch(e=>{showToast('Request failed: '+e.message,'error');return false;});
+    headers:headers,
+    body:JSON.stringify({cmd:cmd,service:svc.id,action:action})
+  }).then(function(r){
+    return r.json().catch(function(){return {ok:false,error:'HTTP '+r.status};})
+      .then(function(d){
+        if(r.ok&&d.ok){showToast(svc.name+' '+action+' triggered','success');return true;}
+        showToast(svc.name+' '+action+' refused: '+(d.error||('HTTP '+r.status)),'error');return false;
+      });
+  }).catch(function(e){showToast('Request failed: '+e.message,'error');return false;});
 }
 
 async function startService(svc){

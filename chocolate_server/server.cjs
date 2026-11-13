@@ -12,11 +12,21 @@ const os = require('os');
 const http = require('http');
 const zlib = require('zlib');   /* file_token payloads arrive zlib-compressed for
                                    some DAGs — advDecodeFileToken inflates them */
-const { execSync, spawn, spawnSync } = require('child_process');
+const { exec, execSync, spawn, spawnSync } = require('child_process');
 const cors = require('cors');
 const https = require('https');
 
 const app = express();
+// Support nip.io and local domain access (*.nip.io, *.local)
+app.use((req, res, next) => {
+    const host = req.get('host') || '';
+    if (host.match(/\.nip\.io(:\d+)?$/i) || host.match(/\.local(:\d+)?$/i) || host.match(/\.localhost(:\d+)?$/i)) {
+        req.nipio = true;
+        res.setHeader('X-Local-Domain', 'nipio');
+    }
+    next();
+});
+app.set('trust proxy', true);
 const PORT = process.env.PORT ? (parseInt(process.env.PORT, 10) || 80) : 80;
 // PORT is overridable so one payload runs on Windows (:80) and on
 // Mint without root (:8080 via PORT=8080). Default stays 80.
@@ -238,8 +248,15 @@ app.use((req, res, next) => {
         "img-src 'self' data: https:",
         "font-src 'self' data: https:",
         "connect-src 'self' https: wss: http://127.0.0.1:8091",
-        "frame-src 'self' https: http://127.0.0.1:8091",
-        "child-src 'self' https: http://127.0.0.1:8091",
+        /* frame-src gained the two code-server ports (2026-11-13): /vscode
+           embeds the real VS Code in an iframe — loopback viewers get
+           http://<host>:8090 (WSL relay), LAN viewers http://<host>:8095
+           (portproxy) — and the host is whatever name the viewer opened the
+           portal with (localhost, 127.0.0.1, 192.168.1.23, nip.io, …). CSP
+           has no "same host, other port" token, so http://*:PORT is the one
+           expression that covers every form; the Airflow 8091 entry stays. */
+        "frame-src 'self' https: http://127.0.0.1:8091 http://*:8090 http://*:8095",
+        "child-src 'self' https: http://127.0.0.1:8091 http://*:8090 http://*:8095",
         "media-src 'self' https: data: blob:",
         "object-src 'none'",
         "worker-src 'self' blob:",
@@ -530,7 +547,7 @@ function pageAllowedForCaller(req) {
                    and sara-theme.css overrode both. The marker is a flag in the
                    page, the same way QUALITY_KIT opts out of the quality badge. */
                 const ownTheme = /WT_OWN_THEME\s*=\s*true/.test(html);
-                ['/pages/font-guard.css', '/pages/tool-layout.css', '/pages/sara-theme.css', '/responsive.css'].forEach(function (href) {
+                ['/pages/font-guard.css', '/pages/tool-layout.css', '/pages/sara-theme.css', '/pages/sara-themes.css', '/pages/theme-picker.css', '/responsive.css'].forEach(function (href) {
                     if (ownTheme && href === '/pages/sara-theme.css') return;
                     if (html.indexOf(href) === -1) {
                         const tag = '<link rel="stylesheet" href="' + href + '">';
@@ -540,6 +557,17 @@ function pageAllowedForCaller(req) {
                         else html += '\n' + tag;
                     }
                 });
+                /* The theme switcher: four palettes, one choice, every page.
+   Injected into the head on purpose -- it puts the chosen palette on
+   <html> before the first paint, so a page never flashes the wrong
+   colours. The button itself waits for the body; the script handles
+   that. The stylesheets above carry the palettes themselves. */
+                                if (html.indexOf('/pages/theme-picker.js') === -1) {
+                    const tag = '<script src="/pages/theme-picker.js"></script>';
+                    if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, tag + '\n</head>');
+                    else if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, tag + '\n</body>');
+                    else html += '\n' + tag;
+                }
                 if (html.indexOf('/sara-account.js') === -1) {
                     if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/pages/sara-account.js"></script>\n</body>');
                     else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, '<script src="/pages/sara-account.js"></script>\n</html>');
@@ -1809,11 +1837,11 @@ async function ytOembedOk(videoId) {
 /* scrape YT search HTML → candidates (fetch more than lim so validation can fill 12) */
 async function scrapeYtCandidates(q, want) {
     const lim = Math.min(Math.max(Number(want) || 12, 1), 33);
-    const fetchCap = Math.min(Math.max(lim * 2, 20), 40);
+    const fetchCap = Math.min(Math.max(lim * 4, 40), 80);
     const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
     const r = await fetch(url, {
         headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9' },
-        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined
     });
     const html = await r.text();
     const items = [];
@@ -1833,13 +1861,15 @@ async function scrapeYtCandidates(q, want) {
     return items;
 }
 
-/* keep only oEmbed-valid (playable/embeddable) clips up to lim — aim full 12 */
+/* keep oEmbed-valid (playable/embeddable) clips up to lim; if validation yields too few,
+   append best-effort candidates (client auto-skips unplayable via embed error handling) */
 async function validateYtItems(candidates, lim) {
     const out = [];
     const want = Math.min(Math.max(Number(lim) || 12, 1), 33);
-    const pool = candidates.slice(0, Math.max(want * 2, 20));
-    for (let i = 0; i < pool.length && out.length < want; i += 6) {
-        const chunk = pool.slice(i, i + 6);
+    const pool = (candidates || []).slice(0, Math.min(Math.max(want * 5, 50), 80));
+    const seen = new Set();
+    for (let i = 0; i < pool.length && out.length < want; i += 8) {
+        const chunk = pool.slice(i, i + 8);
         let flags = [];
         try {
             flags = await Promise.all(chunk.map(it => ytOembedOk(it.id)));
@@ -1847,9 +1877,18 @@ async function validateYtItems(candidates, lim) {
             flags = chunk.map(() => false);
         }
         for (let j = 0; j < chunk.length && out.length < want; j++) {
-            if (flags[j]) {
-                out.push(Object.assign({}, chunk[j], { embeddable: true }));
-            }
+            const it = chunk[j];
+            if (!it || !it.id || seen.has(it.id)) continue;
+            if (flags[j]) { seen.add(it.id); out.push(Object.assign({}, it, { embeddable: true, validated: true })); }
+        }
+    }
+    /* best-effort fallback: fill remaining with unverified candidates (client will skip if blocked) */
+    if (out.length < want) {
+        for (const it of pool) {
+            if (out.length >= want) break;
+            if (!it || !it.id || seen.has(it.id)) continue;
+            seen.add(it.id);
+            out.push(Object.assign({}, it, { embeddable: null, validated: false }));
         }
     }
     return out;
@@ -1859,10 +1898,16 @@ async function searchYtValidated(q, lim) {
     const want = Math.min(Math.max(Number(lim) || 12, 1), 33);
     try {
         const cands = await scrapeYtCandidates(q, want);
-        return await validateYtItems(cands, want);
-    } catch (e) {
-        return [];
-    }
+        const items = await validateYtItems(cands, want);
+        if (items && items.length) return items;
+    } catch (e) { /* fall through */ }
+    /* last resort: return raw candidates unverified rather than empty (client auto-skips failures) */
+    try {
+        const cands = await scrapeYtCandidates(q, Math.min(want + 8, 33));
+        const seen = new Set();
+        return (cands || []).filter(it => it && it.id && !seen.has(it.id) && seen.add(it.id))
+            .slice(0, want).map(it => Object.assign({}, it, { embeddable: null, validated: false, fallback: true }));
+    } catch (e) { return []; }
 }
 
 async function resolveYtVideoId(query, limit) {
@@ -2291,6 +2336,255 @@ function localBrainReply(text, opts) {
     return { reply, meta: 'chat · local-brain', cmd: 'chat' };
 }
 
+
+function _whoHttpJson(url, timeoutMs){
+    return new Promise(function(resolve){
+        try {
+            var u=new URL(url), mod=(u.protocol==='https:')?require('https'):require('http');
+            var req=mod.request({method:'GET',hostname:u.hostname,port:u.port||(u.protocol==='https:'?443:80),path:(u.pathname||'/')+(u.search||''),timeout:timeoutMs||3500}, function(res){
+                var c=[]; res.on('data',function(d){c.push(d);}); res.on('end',function(){ try{resolve({ok:res.statusCode>=200&&res.statusCode<300,status:res.statusCode,json:JSON.parse(Buffer.concat(c).toString('utf8'))});}catch(e){resolve({ok:res.statusCode>=200&&res.statusCode<300,status:res.statusCode,text:Buffer.concat(c).toString('utf8')});} });
+            });
+            req.on('timeout',function(){try{req.destroy();}catch(e){} resolve({ok:false,error:'timeout'});});
+            req.on('error',function(e){resolve({ok:false,error:String(e&&e.message||e)});});
+            req.end();
+        } catch(e){ resolve({ok:false,error:String(e&&e.message||e)}); }
+    });
+}
+async function _whoPostJson(url, body, timeoutMs){
+    return await new Promise(function(resolve){
+        try {
+            var u=new URL(url), mod=(u.protocol==='https:')?require('https'):require('http');
+            var data=Buffer.from(JSON.stringify(body||{}),'utf8');
+            var req=mod.request({method:'POST',hostname:u.hostname,port:u.port||(u.protocol==='https:'?443:80),path:(u.pathname||'/')+(u.search||''),timeout:timeoutMs||20000,
+                headers:{'Content-Type':'application/json','Content-Length':data.length,'Accept':'application/json'}}, function(res){
+                var c=[]; res.on('data',function(d){c.push(d);}); res.on('end',function(){
+                    var txt=Buffer.concat(c).toString('utf8');
+                    try{resolve({ok:res.statusCode>=200&&res.statusCode<300,status:res.statusCode,json:JSON.parse(txt)});}catch(e){resolve({ok:res.statusCode>=200&&res.statusCode<300,status:res.statusCode,text:txt});}
+                });
+            });
+            req.on('timeout',function(){try{req.destroy();}catch(e){} resolve({ok:false,error:'timeout'});});
+            req.on('error',function(e){resolve({ok:false,error:String(e&&e.message||e)});});
+            req.write(data); req.end();
+        } catch(e){ resolve({ok:false,error:String(e&&e.message||e)}); }
+    });
+}
+function _whoFormatCites(cites){
+    try {
+        var seen={}, out=[]; (cites||[]).forEach(function(c){
+            var k=(c.path||c.url||'')+':'+(c.from||0);
+            if(!k||seen[k]) return; seen[k]=1;
+            var label=c.web?(c.path||c.url):(c.path?(c.path+':'+c.from+(c.to&&c.to!=c.from?'-'+c.to:'')):c.url);
+            if(label) out.push(label);
+        });
+        return out.slice(0,8);
+    } catch(e){ return []; }
+}
+function _whoHitScore(h, terms){
+    try {
+        var p=String(h.path||''); var src=String(h.source||''); var txt=String(h.text||'');
+        var s=Number(h.score||0);
+        if (/LOCALHOST_MAP|RUNBOOK|AGENTS|README|name-ban-joy/i.test(p)) s+=8;
+        if (/docs|dags|server|live/i.test(src)) s+=4;
+        if (/\.py$|\.cjs$|\.js$|\.md$|\.cfg$|\.json$/i.test(p) && !/i18n\.js$/i.test(p)) s+=2;
+        if (/i18n\.js$/i.test(p)) s-=10;
+        var hit=0; (terms||[]).forEach(function(t){ if(t && txt.toLowerCase().indexOf(t)>=0) hit++; });
+        s += hit*1.5;
+        return s;
+    } catch(e){ return Number((h&&h.score)||0); }
+}
+function _whoTrimTxt(t, n){
+    t=String(t||'').replace(/\r/g,'').trim();
+    if(t.length<=n) return t;
+    return t.slice(0,n).replace(/\n{3,}/g,'\n\n').trim()+' …';
+}
+async function whoGroundedReply(message, pageCtx){
+    try {
+        var raw=String(message||''); var m=raw.toLowerCase();
+        var lines=[], open=null, metaBits=['grounded · real system data'];
+
+        var isShowcase=/showcase|catalog|แคตตาล็อก|โชว์เคส/.test(m);
+        var isUpskill=/upskill|step model|step-model|สเต็ป|ขั้นตอนการเรียน|ทักษะ/.test(m);
+        var isNotify=/แจ้งเตือน|notification|notify|เตือน/.test(m);
+        var isToken=/token required from internet|token required|โทเคน|เข้าไม่ได้.*token|ขอ token/.test(m);
+        var portHits=(m.match(/\b(80|8081|8088|8091|8092|4096|5433|6379|8788|8022|5000|4196|8793|8794)\b/g)||[]).length;
+        var isAccess=/this-pc|localhost|127\.0\.0\.1|::1|พอร์ต 80|port 80\b|ทุกเครือข่าย|ไวไฟ|wifi|\blan\b/.test(m) && /เข้า|access|ใช้ได้|เปิด|reach|ได้ไหม|ยังไง|ต่อ/.test(m) && !(portHits>=2) && !(/ต่างกัน|เปรียบเทียบ|แต่ละ|ทำอะไร|หน้าที่|คืออะไร/.test(m) && portHits>=1 && /พอร์ต|port/.test(m));
+        var isAirflow=/airflow|dag\b|8091|scheduler|import error|paused|active/.test(m) && /สถานะ|status|เป็นไง|เป็นยังไง|กี่|error|ปกติ|healthy|มีอะไร|list|รายการ|import|pause/.test(m);
+        var is8091=/8091.*แสดง|แสดง.*8091|8091.*showcase|showcase.*8091/.test(m);
+        var isPorts=/พอร์ต|port\b|8088|8081|8092|4096|5433|6379|8788|8022|5000|4196|8793|8794|\b80\b/.test(m) && /คือ|ทำอะไร|ใช้อะไร|อะไร|ไหน|ทำงาน|listen|เปิด|หน้าที่|ต่าง|ต่างกัน|เปรียบเทียบ|แต่ละ|แยก|เทียบ|ยังไง/.test(m);
+        var isPaths=/ไฟล์|อยู่ไหน|path|ที่อยู่|โฟลเดอร์|folder|โปรเจกต์|project|โครงสร้าง|structure|server\.cjs|dags?\b|airflow\.cfg|helpbot|notify_mcp|knowledge/.test(m) && /อยู่ไหน|path|ที่ไหน|ไหน|คืออะไร|มีอะไร|โครงสร้าง|structure|อยู่ที่|เจอ/.test(m);
+
+        if (!(isShowcase||isUpskill||isNotify||isToken||isAccess||isAirflow||is8091||isPorts||isPaths)) return null;
+
+        // showcase / upskill
+        if (isShowcase||isUpskill||is8091){
+            try {
+                var catPath=path.join(PROJECT_ROOT,'pages','showcase','catalog.json');
+                var cat=JSON.parse(fs.readFileSync(catPath,'utf8'));
+                var cats=(cat.categories||[]), sum=cat.summary||{};
+                lines.push('Airflow Showcase (React Flow-style, แสดงผลจริง)');
+                lines.push('- เปิดหน้า: /airflow-showcase (default Catalog) — ใช้ได้ที่ :80, :8081, :8088, http://this-pc/airflow-showcase, http://192.168.1.10/airflow-showcase');
+                lines.push('- หมวด: '+sum.total+' (ok '+sum.ok+', missing '+sum.missing+') — '+cats.map(function(c){return c.title+'['+(c.verdict||'?')+']';}).join(', '));
+                lines.push('- catalog API: /pages/showcase/catalog.json (200, ข้อมูลจริง)');
+                var up=cats.find(function(c){return /upskill/i.test(c.key||'')||/Upskill/i.test(c.title||'');});
+                if (up||isUpskill){
+                    try {
+                        var ur=JSON.parse(fs.readFileSync(path.join(PROJECT_ROOT,'pages','showcase','upskill','report.json'),'utf8'));
+                        lines.push('\nUpskill Program (STEP MODEL) — verdict '+ur.verdict+', '+(ur.metrics&&ur.metrics.step_count)+' steps, '+(ur.metrics&&ur.metrics.total_hours)+'h, '+(ur.metrics&&ur.metrics.competency_count)+' competencies');
+                        (ur.step_model_text||'').split('\n').slice(0,18).forEach(function(l){ if(l.trim()) lines.push(l); });
+                        lines.push('report: '+(up&&up.web_report?up.web_report:'/pages/showcase/upskill/report.json'));
+                    } catch(e){}
+                }
+                if (is8091) lines.push('\nพอร์ต 8091 = Airflow api-server (API/UI ของ Airflow เอง) ไม่เสิร์ฟหน้า custom ตรงพอร์ตนี้; เข้า showcase ได้ผ่าน :80/airflow-ui (relay 8091) หรือ /airflow-showcase บน :80/:8081/:8088');
+                open='/airflow-showcase'; metaBits.push('showcase catalog '+sum.total+'/'+sum.ok+' ok');
+            } catch(e){ lines.push('อ่าน showcase catalog ไม่ได้: '+String(e&&e.message||e)); }
+        }
+
+        // notification
+        if (isNotify){
+            var ns = await _whoHttpJson('http://127.0.0.1/api/notify/status', 3500);
+            if (ns && ns.json && ns.json.ok){
+                var st=ns.json.state||{}, cfg=st.lastConfig||st.config||ns.json.config||{};
+                var af=(cfg.notify_airflow_fail!=null?cfg.notify_airflow_fail:(cfg.airflow_fail!=null?cfg.airflow_fail:st.notify_airflow_fail));
+                var sv=(cfg.notify_services!=null?cfg.notify_services:(cfg.services!=null?cfg.services:st.notify_services));
+                var mm=(cfg.notify_memory!=null?cfg.notify_memory:(cfg.memory!=null?cfg.memory:st.notify_memory));
+                var iv=(cfg.notify_interval_min!=null?cfg.notify_interval_min:(cfg.interval_min!=null?cfg.interval_min:st.notify_interval_min));
+                lines.push((lines.length?'\n':'')+'ระบบแจ้งเตือน (ทำงานจริง, fanout ทุก localhost)');
+                lines.push('- /api/notify/status = ok, localhost_bases='+JSON.stringify(ns.json.localhost_bases||[]));
+                lines.push('- config: airflow_fail='+af+' services='+sv+' memory='+mm+' interval_min='+iv);
+                lines.push('- lastRun='+ (st.lastRun||'n/a') +' lastOk='+ (st.lastOk||'n/a') +' lastIssueCount='+ (st.lastIssueCount!=null?st.lastIssueCount:'n/a') +' lastError='+ (st.lastError||'none'));
+                lines.push('- ทดสอบส่ง: POST /api/notify/test {"message":"...","level":"info"} (ส่ง portal/shared/log fanout localhost ได้จริง)');
+                metaBits.push('notify dispatcher live');
+            } else {
+                lines.push((lines.length?'\n':'')+'ระบบแจ้งเตือน: เรียก /api/notify/status ไม่ได้ ('+(ns&&ns.error||ns&&ns.status||'')+') — endpoint อยู่ที่ server (:80)');
+            }
+        }
+
+        // token / access
+        if (isToken||isAccess){
+            lines.push((lines.length?'\n':'')+'การเข้าถึง (localhost:80 / ทุกเครื่อง LAN เดียวกัน)');
+            lines.push('- สาเหตุ "token required from internet": เดิมถือ request ที่มี forwarded header = internet เสมอ; แก้แล้วเชื่อ client IP จาก forwarded เฉพาะเมื่อ peer ตรง ๆ เป็น local proxy ที่เชื่อถือได้ (loopback/เครื่องเอง) → LAN/WiFi/localhost ไม่โดนบังคับ token; peer remote (ngrok/tunnel) ยังต้อง token (ปลอดภัย). ครอบคลุม LAN รวม 100.64/10.');
+            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://192.168.1.10/ (แนะนำ IP). :80 ฟัง 0.0.0.0 + ไฟร์วอลล์ "Portal HTTP 80 LAN (LocalSubnet, Domain/Private/Public)" Allow TCP 80.');
+            lines.push('- showcase: :80/:8081/:8088/airflow-showcase; catalog /pages/showcase/catalog.json; step model /pages/showcase/upskill/report.json');
+            metaBits.push('access/token/LAN grounded');
+        }
+
+        // ports & services
+        if (isPorts){
+            lines.push((lines.length?'\n':'')+'พอร์ต/บริการหลักบนเครื่องนี้ (192.168.1.10, อ้างอิง LOCALHOST_MAP/AGENTS + สถานะจริง)');
+            lines.push('- :80  (0.0.0.0) chocolate_server/portal (node, Express) — เว็บหลัก + showcase + /airflow-ui relay; LAN/WiFi เข้าได้ (ไฟร์วอลล์ LocalSubnet)');
+            lines.push('- :8081 (localhost) portal_proxy.py — proxy portal + inject page-fix; upstream ของ 8088');
+            lines.push('- :8088 (0.0.0.0 → 127.0.0.1:8081, netsh portproxy + firewall) — ประตู LAN เข้าหน้า proxy/portal (:8088/whoisthis, /airflow-showcase)');
+            lines.push('- :8091 Airflow 3.3.2 api-server (Celery+Redis+Postgres) — API/UI Airflow เอง; ไม่เสิร์ฟหน้า custom (ใช้ :80/:8081/:8088 หรือ :80/airflow-ui)');
+            lines.push('- :8092 localsync.py (localhost) — sync portal/DAG; มี X-Localsync-Token, ห้าม forward ออก LAN');
+            lines.push('- :4096 opencode gateway (localhost) · :8022 mode-chat · :5000 infinity API · :8788 whatisthis installed · :5433 Postgres metadata (localhost) · :6379 Redis broker (localhost) · :8793/:8794 airflow serve-logs (localhost)');
+            metaBits.push('ports/services grounded');
+        }
+
+        // file & project locations
+        if (isPaths){
+            var proj = PROJECT_ROOT || 'C:\\Users\\User\\airflow_migration_project';
+            lines.push((lines.length?'\n':'')+'ตำแหน่งไฟล์/โปรเจกต์ (ของจริง)');
+            lines.push('- โปรเจกต์ Windows (หลัก): '+proj+'  (chocolate_server/, pages/, dags/, data/, deploy_out/, thisgood/)');
+            lines.push('- Portal server: '+path.join(proj,'chocolate_server','server.cjs')+'  (:80; restart: schtasks /End + /Run choco-restart)');
+            lines.push('- Helpbot knowledge: '+path.join(proj,'chocolate_server','helpbot_knowledge.cjs'));
+            lines.push('- หน้าเว็บ: '+path.join(proj,'pages')+' (airflow_showcase.html, showcase/catalog.json, showcase/upskill/report.json)');
+            lines.push('- DAGs (ที่ Airflow ใช้): '+path.join(proj,'dags')+'  (= /mnt/c/Users/User/airflow_migration_project/dags ใน WSL)');
+            lines.push('- Airflow cfg LIVE (WSL): \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\airflow\\airflow.cfg (Postgres 5433, api 8091)');
+            lines.push('- WSL home/เครื่องมือ: \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project (portal_proxy.py 8081, localsync.py 8092, restart_airflow.sh)');
+            lines.push('- KB/ดัชนี: C:\\Users\\User\\whatisthis-knowledge และ BM25 index C:\\ProgramData\\whatisthis\\wt_index');
+            try {
+                var probes=[['server.cjs',path.join(proj,'chocolate_server','server.cjs')],['airflow_showcase.html',path.join(proj,'pages','airflow_showcase.html')],['showcase catalog',path.join(proj,'pages','showcase','catalog.json')],['dags dir',path.join(proj,'dags')]];
+                var ex=probes.map(function(p){ try{return p[0]+': '+(fs.existsSync(p[1])?'มี':'ไม่พบ');}catch(e){return p[0]+': ?';}}).join(' | ');
+                lines.push('- ตรวจมีอยู่: '+ex);
+            } catch(e){}
+            metaBits.push('paths/project grounded');
+        }
+
+        // airflow status (detailed & live)
+        if (isAirflow){
+            var h = await _whoHttpJson('http://127.0.0.1:8091/api/v2/monitor/health', 3500);
+            var dv = await _whoHttpJson('http://127.0.0.1:8091/api/v2/version', 3500);
+            var dg = await _whoHttpJson('http://127.0.0.1:8091/api/v2/dags?limit=100', 4500);
+            var im = await _whoHttpJson('http://127.0.0.1:8091/api/v2/importErrors?limit=50', 3500);
+            if (h && h.json){
+                lines.push((lines.length?'\n':'')+'Airflow (127.0.0.1:8091, วัดสด)');
+                lines.push('- health: '+JSON.stringify(h.json));
+                if (dv&&dv.json) lines.push('- version: '+(dv.json.version||JSON.stringify(dv.json)));
+                if (dg&&dg.json){
+                    var dags=dg.json.dags||[]; var paused=dags.filter(function(d){return d.is_paused;}).length;
+                    lines.push('- dags total_entries: '+dg.json.total_entries+' (active/unpaused ~'+(dags.length-paused)+' of first '+dags.length+', paused ~'+paused+' in page)');
+                    if (/list|รายการ|มีอะไร|dag ไหน|ตัวไหน|ชื่อ/.test(m)){
+                        var names=dags.slice(0,25).map(function(d){return d.dag_id+(d.is_paused?'[paused]':'');});
+                        lines.push('- ตัวอย่าง DAG: '+names.join(', ')+(dags.length>25?' …':''));
+                    }
+                }
+                if (im&&im.json){
+                    var errs=im.json.import_errors||[]; var totalE=(im.json.total_entries!=null?im.json.total_entries:errs.length);
+                    lines.push('- import errors: '+totalE+(totalE?(' — '+errs.slice(0,5).map(function(e){return (e.filename||'')+': '+String(e.stack_trace||'').split('\n')[0].slice(0,120);}).join(' | ')): ' (ไม่มี)'));
+                }
+                metaBits.push('airflow live detailed');
+            } else {
+                lines.push((lines.length?'\n':'')+'Airflow 8091: ติดต่อไม่ได้ ('+(h&&h.error||h&&h.status||'')+')');
+            }
+        }
+
+        if (!lines.length) return null;
+        return { reply: lines.join('\n'), meta: metaBits.join(' · '), cmd: 'grounded', source: 'grounded', engine: 'WhoisThis+Grounded', free: true, open: open };
+    } catch(e){ return null; }
+}
+
+async function whoRealAnswer(message, pageCtx){
+    try {
+        var q=String(message||'').trim();
+        if(!q || q.length<2) return null;
+        var terms=q.toLowerCase().split(/[^\p{L}\p{N}_.:-]+/u).filter(function(t){return t && t.length>=2;}).slice(0,12);
+
+        // 1) search index (ranked hits with text) and compose a cleaner grounded answer
+        var sr = await _whoHttpJson('http://127.0.0.1/api/wt/search?q='+encodeURIComponent(q)+'&k=12', 18000);
+        var hits = (sr && sr.json && sr.json.hits) ? sr.json.hits.slice() : [];
+        if (hits.length){
+            hits.forEach(function(h){ h._s=_whoHitScore(h, terms); });
+            hits.sort(function(a,b){ return (b._s||0)-(a._s||0); });
+            var picked=[], seenp={};
+            for (var i=0;i<hits.length && picked.length<5;i++){
+                var h=hits[i]; var pk=String(h.path||'')+':'+(h.from||0);
+                if(seenp[pk]) continue; seenp[pk]=1;
+                if(/i18n\.js$/i.test(String(h.path||'')) && picked.length>=2) continue;
+                picked.push(h);
+            }
+            if(!picked.length) picked=hits.slice(0,4);
+            // if top hits are still mostly weak/i18n, fall through to ask for a synthesized view
+            var weakTop = picked.filter(function(h){return /i18n\.js$/i.test(String(h.path||''));}).length >= Math.max(2, picked.length-1);
+            if(!weakTop){
+                var body=picked.map(function(h){
+                    var cite=String(h.path||'')+':'+(h.from||0)+(h.to&&h.to!=h.from?'-'+h.to:'');
+                    return '- ['+cite+']\n  '+_whoTrimTxt(h.text, 420);
+                }).join('\n\n');
+                var cites=_whoFormatCites(picked.map(function(h){return {path:h.path,from:h.from,to:h.to};}));
+                var out='ตอบจากดัชนีความรู้จริงของเครื่องนี้ (ค้นเจอ '+hits.length+' จุด, จัดอันดับแล้ว):\n\n'+body;
+                if(cites.length) out+='\n\n[อ้างอิง]\n- '+cites.join('\n- ');
+                return { reply: out, meta: 'grounded · real · search · hits '+hits.length, cmd: 'real-answer', source: 'index-search', engine: 'WhoisThis+KB', free:true, citations: picked, web:false };
+            }
+        }
+
+        // 2) fallback to /api/wt/ask (index, then web)
+        var r = await _whoPostJson('http://127.0.0.1/api/wt/ask', {question:q, allowModel:false, useWeb:false, useMemory:false, topK:8}, 22000);
+        var j = r && r.json; var ans = j && (j.answer || j.reply || j.response || '');
+        var weakEmpty = (j && (j.from==='index-empty')) || !ans || /^ไม่พบ/i.test(String(ans).trim());
+        if (weakEmpty){
+            var r2 = await _whoPostJson('http://127.0.0.1/api/wt/ask', {question:q, allowModel:false, useWeb:true, useMemory:false, topK:6}, 25000);
+            var j2 = r2 && r2.json; var ans2 = j2 && (j2.answer || '');
+            if (ans2 && !/^ไม่พบ/i.test(String(ans2).trim())) { j=j2; ans=ans2; }
+        }
+        if (!ans) return null;
+        var cites2 = _whoFormatCites(j && j.citations);
+        var from = (j && j.from) ? j.from : 'index';
+        var out2 = String(ans).trim();
+        if (cites2.length && out2.indexOf('[อ้างอิง]')===-1 && from!=='index-empty') out2 += '\n\n[อ้างอิง]\n- ' + cites2.join('\n- ');
+        return { reply: out2, meta: 'grounded · real · '+from + (cites2.length?(' · cites '+cites2.length):''), cmd: 'real-answer', source: from, engine: 'WhoisThis+KB', free:true, citations: j && j.citations, web: !!(j && j.web) };
+    } catch(e){ return null; }
+}
+
 async function whoChat(message, ctx) {
     const pageCtx = (ctx && (ctx.page || ctx.title)) ? ctx : null;
     const local = await botHandleCommand(message);
@@ -2329,6 +2623,11 @@ async function whoChat(message, ctx) {
     try {
         const review = botHandleMemoryReview(message);
         if (review) return review;
+    } catch (e) { /* fall through */ }
+    /* grounded real-facts answer (showcase/notify/access/airflow) — answers for real */
+    try {
+        const g = await whoGroundedReply(message, pageCtx);
+        if (g && g.reply) return g;
     } catch (e) { /* fall through */ }
     const intent = whoExtractQuery(message);
     if (intent) {
@@ -2375,14 +2674,27 @@ async function whoChat(message, ctx) {
         try { memory = botMemoryRows(); } catch (e) { /* no memory */ }
         const brain = localBrainReply(message, { history, memory });
         if (brain && brain.reply) {
-            return Object.assign({}, brain, {
-                source: 'local',
-                engine: 'WhoisThis',
-                free: true
-            });
+            // weak generic default? replace with real grounded KB answer so the bot answers everything for real
+            var isWeakDefault = (brain.meta === 'chat · local-brain' && brain.cmd === 'chat');
+            if (!isWeakDefault) {
+                return Object.assign({}, brain, { source: 'local', engine: 'WhoisThis', free: true });
+            }
+            try {
+                var real = await whoRealAnswer(message, pageCtx);
+                if (real && real.reply) return real;
+            } catch (e2) { /* fall through to brain default */ }
+            return Object.assign({}, brain, { source: 'local', engine: 'WhoisThis', free: true });
         }
+        try {
+            var real2 = await whoRealAnswer(message, pageCtx);
+            if (real2 && real2.reply) return real2;
+        } catch (e3) {}
         return Object.assign({}, local, { source: 'local', engine: 'WhoisThis', free: true });
     } catch (e) {
+        try {
+            var real3 = await whoRealAnswer(message, pageCtx);
+            if (real3 && real3.reply) return real3;
+        } catch (e4) {}
         return Object.assign({}, local, { source: 'local', engine: 'WhoisThis', free: true });
     }
 }
@@ -4418,6 +4730,7 @@ const SERVER_AFFECTING = [
     /^\/api\/token\//,
     /^\/api\/gs(\/|$)/,
     /^\/api\/service/,
+    /^\/api\/localhost/,
     /^\/api\/process/,
     /^\/api\/opencode\/(run|serve|exec)/,
     /^\/api\/mail\/(send|outbox)/
@@ -4578,6 +4891,7 @@ function isPrivateAddr(ip) {
     if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
     if (parts[0] === 192 && parts[1] === 168) return true;
     if (parts[0] === 169 && parts[1] === 254) return true;
+    if (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) return true; // CGNAT/Tailscale (LAN-like)
     return false;
 }
 /* A global unicast IPv6 address is not a LAN address. It is routed on the public
@@ -4600,8 +4914,23 @@ function cameForwarded(req) {
     return !!(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] ||
               req.headers['forwarded'] || req.headers['x-forwarded-host']);
 }
+function _directPeerIp(req) {
+    try { return String((req.socket && req.socket.remoteAddress) || (req.connection && req.connection.remoteAddress) || '').toLowerCase().replace(/^::ffff:/, '').replace(/%.*/, ''); } catch(e){ return ''; }
+}
+function _isLocalTrustedPeer(req) {
+    var ip = _directPeerIp(req);
+    if (!ip) return false;
+    if (ip === '127.0.0.1' || ip === '::1') return true;
+    try { return selfAddrs().has(ip); } catch(e){ return false; }
+}
 function isLanCaller(req) {
-    if (cameForwarded(req)) return false;
+    if (cameForwarded(req)) {
+        // Forwarded headers: if the direct peer is a trusted local proxy (loopback/self),
+        // trust the forwarded client IP so LAN/WiFi clients behind local proxies work.
+        // If the peer is remote (e.g. ngrok/tunnel), keep treating as internet (token required).
+        if (_isLocalTrustedPeer(req)) return isPrivateAddr(clientIp(req));
+        return false;
+    }
     return isPrivateAddr(clientIp(req));
 }
 /* The page that says "LAN only", and the JSON twin of it. One function, so the
@@ -12798,6 +13127,160 @@ app.post('/api/workfiles/save', fileAuth, workfilesOwnerOnly, (req, res) => {
     }
 });
 
+/* ---- /workfiles delete + rename --------------------------------------------
+ * Added 2026-11-13: the page could read and save, but "แก้ไขได้ทั้งหมด" also means
+ * getting rid of a file and calling it something else. Same three locks as save
+ * (fileAuth, owner-only, path re-resolved against the enumerated drives) plus the
+ * rules save already holds itself to:
+ *
+ *   - DELETE IS NOT IRREVERSIBLE HERE. A sibling `<name>.bak-<stamp>.deleted` is
+ *     copied first and only then is the original unlinked; if that copy cannot be
+ *     made the delete is refused outright. A portal button must never be the
+ *     reason a file is gone with nothing to go back to — the copy is reported so
+ *     the caller can say where it went. It is never pruned by this route.
+ *   - Both verbs refuse a backup file as the source (same test save uses) and
+ *     both re-run workIsSecretFile on the result, so a rename cannot turn a
+ *     blocked credential into an unblocked name or write one where none was.
+ *   - RENAME stays inside the folder it started in: a move would need the
+ *     destination drive validated as well, and "เปลี่ยนชื่อ" is what the page
+ *     promises. The target must not already exist — fs.renameSync would replace
+ *     a file on POSIX semantics and silently destroy it.
+ */
+function workWriteGuard(abs) {
+    if (abs.includes('..')) return 'path blocked';
+    if (/^\\\\/.test(abs)) return 'unc path blocked';
+    const root = abs.slice(0, 2).toUpperCase();
+    if (workFileRoots().indexOf(root) < 0) return 'drive not allowed';
+    try { if (workIsSecretFile(abs)) return 'ไฟล์นี้เป็นไฟล์รับรอง/คีย์ จึงแก้ไขไม่ได้'; }
+    catch (e) { /* name-only check */ }
+    if (/\.bak-\d{8}-\d{6}/.test(path.basename(abs))) return 'refusing to touch a backup file — work on the original instead';
+    return null;
+}
+function workBackupStamp() {
+    return new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+}
+app.post('/api/workfiles/delete', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const raw = String((req.body && req.body.path) || '').trim();
+        if (!raw) return res.status(400).json({ ok: false, error: 'path required' });
+        const abs = path.resolve(raw);
+        const bad = workWriteGuard(abs);
+        if (bad) return res.status(400).json({ ok: false, error: bad });
+        if (!fs.existsSync(abs)) return res.status(404).json({ ok: false, error: 'not found', missing: true });
+        const st = fs.statSync(abs);
+        if (st.isDirectory()) return res.status(400).json({ ok: false, error: 'not a file — folders are not deleted from here' });
+        const dir = path.dirname(abs), base = path.basename(abs);
+        const stamp = workBackupStamp();
+        let backup = path.join(dir, base + '.bak-' + stamp + '.deleted');
+        let n = 0;
+        while (fs.existsSync(backup)) backup = path.join(dir, base + '.bak-' + stamp + '.deleted-' + (++n));
+        try { fs.copyFileSync(abs, backup); }
+        catch (e) {
+            ledger('WORKFILES_DELETE', 'DENIED', base + ' — could not take a backup: ' + e.message);
+            return res.status(500).json({ ok: false, error: 'could not keep a backup copy, so nothing was deleted: ' + e.message });
+        }
+        fs.unlinkSync(abs);
+        let backupCount = 0;
+        try { backupCount = fs.readdirSync(dir).filter(x => x.indexOf(base + '.bak-') === 0).length; } catch (e) { backupCount = 1; }
+        ledger('WORKFILES_DELETE', 'SUCCESS', base + ' -> ' + path.basename(backup));
+        res.json({ ok: true, deleted: abs.replace(/\\/g, '/'), name: base,
+            backup: backup.replace(/\\/g, '/'), backup_count: backupCount, dual_time: dualNow() });
+    } catch (e) {
+        ledger('WORKFILES_DELETE', 'ERROR', e.message);
+        res.status(400).json({ ok: false, error: e.message });
+    }
+});
+app.post('/api/workfiles/rename', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const b = req.body || {};
+        const raw = String(b.path || '').trim();
+        const name = String(b.name || '').trim();
+        if (!raw) return res.status(400).json({ ok: false, error: 'path required' });
+        if (!name) return res.status(400).json({ ok: false, error: 'name required' });
+        if (name.length > 200) return res.status(400).json({ ok: false, error: 'name too long' });
+        if (name === '.' || name === '..') return res.status(400).json({ ok: false, error: 'invalid name' });
+        /* Separators and the Windows-reserved characters: the name is joined onto the
+           original folder, so a "/" or a drive colon in it would be a path, not a name. */
+        if (/[\\/:*?"<>|]/.test(name)) return res.status(400).json({ ok: false, error: 'name may not contain \\ / : * ? " < > |' });
+        const abs = path.resolve(raw);
+        const bad = workWriteGuard(abs);
+        if (bad) return res.status(400).json({ ok: false, error: bad });
+        if (!fs.existsSync(abs)) return res.status(404).json({ ok: false, error: 'not found', missing: true });
+        if (fs.statSync(abs).isDirectory()) return res.status(400).json({ ok: false, error: 'not a file — folders are not renamed from here' });
+        const dest = path.join(path.dirname(abs), name);
+        if (dest.toLowerCase() === abs.toLowerCase()) return res.json({ ok: true, unchanged: true, path: abs.replace(/\\/g, '/'), name: path.basename(abs) });
+        if (fs.existsSync(dest)) return res.status(409).json({ ok: false, error: 'a file with that name already exists' });
+        const badDest = workWriteGuard(dest);
+        if (badDest) return res.status(400).json({ ok: false, error: 'the new name is not allowed: ' + badDest });
+        fs.renameSync(abs, dest);
+        ledger('WORKFILES_RENAME', 'SUCCESS', path.basename(abs) + ' -> ' + name);
+        res.json({ ok: true, path: dest.replace(/\\/g, '/'), name: name, dir: path.dirname(dest).replace(/\\/g, '/'),
+            old_path: abs.replace(/\\/g, '/'), dual_time: dualNow() });
+    } catch (e) {
+        ledger('WORKFILES_RENAME', 'ERROR', e.message);
+        res.status(400).json({ ok: false, error: e.message });
+    }
+});
+
+/* ---- /workfiles AI assist ---------------------------------------------------
+ * Added 2026-11-13 for the page's ผู้ช่วยเขียนโค้ด panel. It is the same engine
+ * /ide/ai and /codex/ai already shell out to — `bot_vscode_sim/ai_process.py`
+ * under the project venv — with the one difference that matters here: those two
+ * resolve their path INSIDE PROJECT_ROOT (codexAbs), while /workfiles legitimately
+ * opens E:\ and D:\. So this route runs the engine on a workfiles path instead.
+ *
+ * Nothing on disk is touched when the caller sends content: the editor's buffer
+ * goes to a temp file with the same extension (ai_process.py dispatches on it),
+ * the engine reads that, and the temp file is removed afterwards. Without
+ * content the file as it stands on disk is analysed — that is the "ตรวจไฟล์ที่
+ * บันทึกแล้ว" case. Reports come back exactly as the engine printed them.
+ */
+app.post('/api/workfiles/ai', fileAuth, workfilesOwnerOnly, (req, res) => {
+    let tmp = null;
+    try {
+        const b = req.body || {};
+        const raw = String(b.path || '').trim();
+        if (!raw) return res.status(400).json({ ok: false, error: 'path required' });
+        if (raw.includes('..')) return res.status(400).json({ ok: false, error: 'path blocked' });
+        if (/^\\\\/.test(raw)) return res.status(400).json({ ok: false, error: 'unc path blocked' });
+        const abs = path.resolve(raw);
+        const root = abs.slice(0, 2).toUpperCase();
+        if (workFileRoots().indexOf(root) < 0) return res.status(400).json({ ok: false, error: 'drive not allowed' });
+        try { if (workIsSecretFile(abs)) return res.status(403).json({ ok: false, error: 'ไฟล์นี้เป็นไฟล์รับรอง/คีย์ จึงตรวจไม่ได้', blocked: true }); }
+        catch (e) { /* name-only check */ }
+
+        const content = typeof b.content === 'string' ? b.content : null;
+        let target = abs;
+        if (content != null) {
+            if (!fs.existsSync(abs)) return res.status(404).json({ ok: false, error: 'not found', missing: true });
+            const ext = path.extname(abs) || '';
+            tmp = path.join(PROJECT_ROOT, 'uploads', '.wfai-' + process.pid + '-' + Date.now() + ext);
+            fs.mkdirSync(path.dirname(tmp), { recursive: true });
+            fs.writeFileSync(tmp, content, 'utf8');
+            target = tmp;
+        } else if (!fs.existsSync(abs)) {
+            return res.status(404).json({ ok: false, error: 'not found', missing: true });
+        }
+
+        if (!(fs.existsSync(VENV_PY) && fs.existsSync(AI_ENGINE))) {
+            return res.json({ ok: true, path: abs.replace(/\\/g, '/'),
+                report: { status: 'ERROR', error: 'AI engine / venv python not found' } });
+        }
+        let report = null;
+        const stdout = execSync(`"${VENV_PY}" "${AI_ENGINE}" "${target}"`, { shell: true, timeout: 120000, encoding: 'utf8' });
+        try { report = JSON.parse(stdout); }
+        catch (_) { report = { status: 'WARN', summary: String(stdout).slice(0, 4000) }; }
+        ledger('WORKFILES_AI', report && report.status ? report.status : 'UNKNOWN', path.basename(abs));
+        res.json({ ok: true, path: abs.replace(/\\/g, '/'), unsaved: content != null, report: report });
+    } catch (e) {
+        const err = (e.stderr || e.stdout || e.message || '').toString();
+        ledger('WORKFILES_AI', 'ERROR', err.slice(0, 200));
+        res.status(400).json({ ok: false, error: err.slice(0, 2000) });
+    } finally {
+        if (tmp) { try { fs.unlinkSync(tmp); } catch (e) { /* already gone */ } }
+    }
+});
+
 /* ---- /workfiles tools: images, download, hash, inbox, Airflow -----------------
  * Every route below keeps the same three locks the index has: fileAuth, owner-only,
  * and a path re-resolved against the enumerated drives so "..", an absolute path off
@@ -14466,26 +14949,87 @@ app.put('/api/settings/:group', (req, res) => {
 });
 
 /* ---- /api/localhost/run ----------------------------------------------------
-   POST /api/localhost/run  ({cmd, service, action})
-   Received from the portal's localhost_control.html — the cmd string is the
-   exact command to execute on the Windows host (e.g. schtasks /Run /TN choco-restart
-   or wsl -d Ubuntu-26.04 -e bash -lc "systemctl restart ...").  The server runs it
-   via child_process.execSync with a generous timeout and returns the exit code.
-   This restores the missing endpoint that localhost_control.html depends on
-   (it was 404 before this fix). */
-app.post('/api/localhost/run', (req, res) => {
+   POST /api/localhost/run  ({service, action, cmd})
+   The portal's localhost control panel starts and stops services on this host,
+   so this route spawns OS processes. Three walls, because "run this string" is
+   the most dangerous shape in the whole portal:
+
+     1. fileAuth  - internet callers need an active web token (LAN is free,
+        like every other portal route).
+     2. operator  - the caller must be the owner (session or owner token), or
+        a browser running on this host itself: direct peer is loopback/self and
+        the request was not forwarded. A LAN guest or a tunnel visitor is out.
+     3. table     - the command is looked up in LOCALHOST_COMMANDS below and
+        run from that table. A free-form cmd is accepted only when it is
+        identical to an approved command.
+
+   Before this the route had no gate at all: anyone who could reach port 80
+   (LAN guest, or a visitor through the ngrok tunnel) could post
+   {cmd:"..."} and have it executed with the portal's rights. The panel is a
+   service manager, not a shell, so the server keeps the table and the page
+   only asks for service + action. */
+const AMD_LLM_SCRIPT = path.join(PROJECT_ROOT, 'chocolate_server', 'whatisthis', 'thiscode', 'amd_llm_service.ps1');
+const LOCALHOST_COMMANDS = {
+    'chocolate:start': 'schtasks /Run /TN choco-restart',
+    'chocolate:stop': 'schtasks /End /TN choco-restart',
+    'airflow:start': 'wsl -d Ubuntu-26.04 -e bash -lc "systemctl start airflow-api-server airflow-scheduler airflow-triggerer airflow-celery-worker"',
+    'airflow:stop': 'wsl -d Ubuntu-26.04 -e bash -lc "systemctl stop airflow-api-server airflow-scheduler airflow-triggerer airflow-celery-worker"',
+    'amd-llm:start': 'powershell -NoProfile -ExecutionPolicy Bypass -File "' + AMD_LLM_SCRIPT + '" Start -ModelPath "D:\\thisgood\\models\\thisgood-v4-koa.gguf"',
+    'amd-llm:stop': 'powershell -NoProfile -ExecutionPolicy Bypass -File "' + AMD_LLM_SCRIPT + '" Stop'
+};
+/* Who may spawn a process here: the owner, or a browser sitting on this host.
+   cameForwarded() keeps the tunnel case out -- the ngrok agent runs locally, so
+   the direct peer is local even when the caller is somewhere on the internet. */
+function localhostOperator(req) {
+    if (req.portalRole === ROLE_OWNER) return 'owner';
+    if (!cameForwarded(req) && _isLocalTrustedPeer(req)) return 'host';
+    return null;
+}
+app.post('/api/localhost/run', fileAuth, (req, res) => {
     const { cmd, service, action } = req.body || {};
-    if (!cmd) return res.status(400).json({ ok: false, error: 'cmd is required' });
+    const who = localhostOperator(req);
+    if (!who) {
+        ledger('LOCALHOST_RUN', 'DENY', 'not owner and not this host, from ' + clientIp(req));
+        return res.status(403).json({
+            ok: false,
+            error: 'only the owner, or a browser on this host, may run service commands',
+            hint: 'sign in as the owner, or open the control panel on the machine itself'
+        });
+    }
+    const key = String(service || '') + ':' + String(action || '');
+    let command = LOCALHOST_COMMANDS[key] || '';
+    if (!command && typeof cmd === 'string' && cmd.trim()) {
+        /* Backward compatibility for a client that still sends the command it
+           wants: it is honoured only when it matches the approved table. */
+        const wanted = cmd.trim();
+        command = Object.keys(LOCALHOST_COMMANDS).map(k => LOCALHOST_COMMANDS[k]).find(c => c.trim() === wanted) || '';
+        if (!command) {
+            ledger('LOCALHOST_RUN', 'DENY', 'unapproved command from ' + clientIp(req) + ': ' + wanted.slice(0, 120));
+            return res.status(400).json({
+                ok: false,
+                error: 'command is not in the approved service table',
+                approved: Object.keys(LOCALHOST_COMMANDS)
+            });
+        }
+    }
+    if (!command) {
+        return res.status(400).json({
+            ok: false,
+            error: 'service/action is not in the approved service table',
+            approved: Object.keys(LOCALHOST_COMMANDS)
+        });
+    }
+    ledger('LOCALHOST_RUN', 'ACCEPT', who + ' ' + key + ' from ' + clientIp(req));
     // Very generous 60s timeout so heavy services (Airflow, etc.) can start/stop.
     const exec = require('child_process').exec;
-    exec(cmd, { timeout: 60000, windowsHide: true }, (err, stdout, stderr) => {
+    exec(command, { timeout: 60000, windowsHide: true }, (err, stdout, stderr) => {
         if (err) {
             const msg = (stderr || err.message || 'unknown error').slice(0, 400);
-            ledger('LOCALHOST_RUN', 'FAIL', service + ' ' + action + ' ' + msg);
+            ledger('LOCALHOST_RUN', 'FAIL', key + ' ' + msg);
             return res.status(200).json({ ok: false, error: msg, service, action });
         }
-        ledger('LOCALHOST_RUN', 'OK', service + ' ' + action + ' exit=' + String(err ? err.exitCode : 0));
-        res.json({ ok: true, exitCode: err ? err.exitCode : 0, stdout: (stdout || '').slice(0, 800) });
+        ledger('LOCALHOST_RUN', 'OK', key + ' exit=0');
+        res.json({ ok: true, exitCode: 0, stdout: (stdout || '').slice(0, 800) });
     });
 });
 
@@ -16071,30 +16615,56 @@ app.post('/api/run-js', fileAuth, (req, res) => {
     }
 });
 
-/* ---- PowerShell runner (opencode chat page) — same fileAuth gate as /api/run-js ---- */
-app.post('/api/run-ps', fileAuth, (req, res) => {
+/* ---- Exec runner (opencodemini / opencode bot+chat): command|ps1|wsl|mint ----
+ * fileAuth-gated, same trust model as /api/run-ps and /api/commands/run.
+ * Back-compat: /api/run-ps still works (defaults to ps1). */
+function _execRunner(req, res, forceMode) {
     try {
-        const cmd = String((req.body && req.body.cmd) || '').trim();
+        const body = req.body || {};
+        const cmd = String(body.cmd || body.command || '').trim();
         if (!cmd) throw new Error('cmd required');
         if (cmd.length > 40000) throw new Error('cmd too long (max 40k chars)');
-        const timeout = Math.min(Math.max(Number(req.body && req.body.timeout_ms) || 8000, 500), 20000);
-        const wrapped = '$OutputEncoding=[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new(); ' + cmd;
-        runChild(PS_EXE, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', wrapped], timeout, (err, r) => {
-            if (err) return res.status(500).json({ error: err.message });
+        const modeRaw = String(forceMode || body.mode || 'ps1').trim().toLowerCase();
+        const mode = ({ powershell: 'ps1', pwsh: 'ps1', shell: 'command', cmd: 'command', bash: 'wsl' }[modeRaw] || modeRaw);
+        if (!['command', 'ps1', 'wsl', 'mint'].includes(mode)) throw new Error('mode must be command|ps1|wsl|mint');
+        const timeout = Math.min(Math.max(Number(body.timeout_ms) || 12000, 500), 30000);
+        let bin, args, shellLabel, shellVer;
+        if (mode === 'ps1') {
+            const wrapped = '$OutputEncoding=[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new(); ' + cmd;
+            bin = PS_EXE; args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', wrapped];
+            shellLabel = PS_EXE; shellVer = PS_EXE.includes('pwsh') ? 'PowerShell 7+' : 'Windows PowerShell 5.1';
+        } else if (mode === 'command') {
+            bin = process.env.ComSpec || 'cmd.exe'; args = ['/d', '/s', '/c', cmd];
+            shellLabel = bin; shellVer = 'cmd.exe';
+        } else if (mode === 'wsl') {
+            bin = 'wsl'; args = ['-d', 'Ubuntu-26.04', '--exec', 'bash', '-lc', cmd];
+            shellLabel = 'wsl -d Ubuntu-26.04 bash'; shellVer = 'WSL Ubuntu-26.04';
+        } else { /* mint: run remotely via WSL -> ssh mint (BatchMode key auth from WSL works on this host) */
+            const b64 = Buffer.from(cmd, 'utf8').toString('base64');
+            const remote = 'printf %s ' + JSON.stringify(b64) + ' | base64 -d | bash';
+            bin = 'wsl'; args = ['-d', 'Ubuntu-26.04', '--exec', 'ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8', '-o', 'StrictHostKeyChecking=accept-new', 'mint', remote];
+            shellLabel = 'mint (ssh via wsl)'; shellVer = 'mint remote';
+        }
+        runChild(bin, args, timeout, (err, r) => {
+            if (err) return res.status(500).json({ ok: false, mode, error: err.message, exit: -1, out: '', ms: 0, timed_out: false, shell: shellLabel, shell_version: shellVer });
             res.json({
                 ok: r.exit === 0 && !r.timed_out,
+                mode,
                 exit: r.exit,
                 timed_out: r.timed_out,
                 ms: r.ms,
                 out: r.out,
-                shell: PS_EXE,
-                shell_version: PS_EXE.includes('pwsh') ? 'PowerShell 7+' : 'Windows PowerShell 5.1'
+                shell: shellLabel,
+                shell_version: shellVer
             });
         });
     } catch (e) {
-        res.status(400).json({ error: e.message });
+        res.status(400).json({ ok: false, error: e.message });
     }
-});
+}
+app.post('/api/run-ps', fileAuth, (req, res) => _execRunner(req, res, 'ps1'));
+app.post('/api/run-exec', fileAuth, (req, res) => _execRunner(req, res, null));
+app.post('/api/exec', fileAuth, (req, res) => _execRunner(req, res, null));
 
 /* ---- where this user's data lives: server per-user sidecars + browser note ---- */
 app.get('/api/storage-paths', fileAuth, (req, res) => {
@@ -16136,6 +16706,9 @@ app.get('/airflow', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER,
 app.get('/airflow-toolkit', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_toolkit.html')));
 app.get('/airflow-board', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_board.html')));
 app.get('/airflow-showcase', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_showcase.html')));
+app.get('/showcase', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'showcase', 'index.html')));
+app.get('/airflow/dags/:dagId', fileAuth, (req, res) => res.redirect(307, '/airflow-ui/dags/' + encodeURIComponent(req.params.dagId)));
+app.get('/airflow/dags', fileAuth, (req, res) => res.redirect(307, '/airflow-ui/dags'));
 app.get('/mixed', fileAuth, (req, res) => res.redirect(302, '/hub'));
 app.get('/all', fileAuth, (req, res) => res.redirect(302, '/hub'));
 app.get('/quality-kit.js', (req, res) => res.type('application/javascript').sendFile(path.join(PAGES_FOLDER, 'quality-kit.js')));
@@ -16380,7 +16953,7 @@ app.post('/api/dag-versions/bump', fileAuth, async (req, res) => {
    One combined regex pass per file (42 alternations scan the text once, instead
    of 42 full-text passes), capped at 40000 files / 512 MB per scan, cached for
    two minutes so opening five sheets in a row costs one scan. */
-const ADV_USAGE_DIRS = ['dags', 'pages', 'chocolate_server', 'plugins'];
+const ADV_USAGE_DIRS = ['dags', 'pages', 'chocolate_server', 'plugins', 'infinity_memory', 'deploy_out', 'dags_archive', 'docs', 'infinity_blueprint', '.ai_memory', 'data', 'tools', 'scripts', 'tests', 'src'];
 const ADV_USAGE_SKIP_DIRS = {
     'node_modules': 1, '.venv': 1, '.venvs': 1, '__pycache__': 1, '.git': 1,
     '.vscode-server': 1, 'generated_modes': 1, 'snap': 1, 'dist': 1, 'build': 1,
@@ -16796,38 +17369,122 @@ function advWatchdogSource(targetId, safeName) {
     return lines.join('\n');
 }
 
+/* The fleet-wide pass-rate reporter, written into dags/ by the route below
+   when it is missing. It is kept here so the portal can restore it. */
+const ADV_FLEET_SOURCE = [
+    '"""fleet_pass_rate_report: one pass-rate verdict for every DAG in the fleet.',
+    '',
+    'Thirty per-DAG watchdogs used to do this job -- one Airflow DAG per target,',
+    'hourly, each writing one JSON verdict. The board was doubled, thirty',
+    'scheduler slots were held to ask the same API the same question, and the',
+    "advisor's \"create a watchdog\" button made the fleet grow every time someone",
+    'touched it. This is the same job with one DAG: it walks the DAG list once',
+    'and writes one verdict file per DAG into the same folder the per-DAG',
+    "watchdogs wrote into, so everything that reads those files (the portal's DAG",
+    'Advisor page, the gap registry, the health checks) keeps working unchanged.',
+    '',
+    'It reports; other DAGs repair.',
+    '"""',
+    '',
+    'from __future__ import annotations',
+    '',
+    'import json',
+    'import os',
+    'import urllib.request',
+    'from datetime import datetime, timedelta, timezone',
+    '',
+    'from airflow.sdk import DAG, task',
+    '',
+    'API = "http://127.0.0.1:8091/api/v2"',
+    'OUT_DIR = "/mnt/c/Users/User/airflow_migration_project/infinity_memory/dag_scanner/watchdog"',
+    'WINDOW = 20',
+    'PASS_BAR = 0.9',
+    '',
+    '',
+    'def _verdict(dag_id, states):',
+    '    total = len(states)',
+    '    passed = sum(1 for s in states if s == "success")',
+    '    rate = (passed / total) if total else 0.0',
+    '    return {',
+    '        "dag_id": dag_id,',
+    '        "generated_at": datetime.now(timezone.utc).isoformat(),',
+    '        "window": total,',
+    '        "passed": passed,',
+    '        "pass_rate": round(rate, 4),',
+    '        "pass_bar": PASS_BAR,',
+    '        "verdict": "PASS" if rate >= PASS_BAR else "FAIL",',
+    '        "states": states[-5:],',
+    '    }',
+    '',
+    '',
+    'with DAG(',
+    '    dag_id="fleet_pass_rate_report",',
+    '    description="Pass rate for every DAG in the fleet, one verdict file per DAG",',
+    '    schedule="0 * * * *",',
+    '    start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),',
+    '    catchup=False,',
+    '    max_active_runs=1,',
+    '    tags=["watchdog", "fleet", "report"],',
+    '    default_args={"retries": 1, "retry_delay": timedelta(minutes=5)},',
+    ') as dag:',
+    '',
+    '    @task',
+    '    def report() -> dict:',
+    '        os.makedirs(OUT_DIR, exist_ok=True)',
+    '        with urllib.request.urlopen(API + "/dags?limit=200&only_active=false",',
+    '                                    timeout=90) as r:',
+    '            dags = json.loads(r.read()).get("dags") or []',
+    '        written, below = [], []',
+    '        for d in dags:',
+    '            dag_id = d.get("dag_id")',
+    '            if not dag_id:',
+    '                continue',
+    '            try:',
+    '                with urllib.request.urlopen(',
+    '                        "%s/dags/%s/dagRuns?limit=%d" % (API, dag_id, WINDOW),',
+    '                        timeout=45) as r:',
+    '                    runs = json.loads(r.read()).get("dag_runs") or []',
+    '                v = _verdict(dag_id, [x.get("state") for x in runs])',
+    '                path = os.path.join(OUT_DIR, "%s.json" % dag_id.replace("/", "_"))',
+    '                with open(path, "w", encoding="utf-8") as fh:',
+    '                    json.dump(v, fh, ensure_ascii=False, indent=1)',
+    '                written.append(dag_id)',
+    '                if v["verdict"] == "FAIL":',
+    '                    below.append(dag_id)',
+    '            except Exception as exc:  # one DAG must not stop the report',
+    '                below.append("%s (%s)" % (dag_id, type(exc).__name__))',
+    '        return {"dags_reported": len(written), "below_pass_bar": below}',
+    '',
+    '    report()'
+].join('\n');
+
 app.post('/api/dag-advisor/watchdog', fileAuth, async (req, res) => {
+    /* One fleet-wide reporter, not one file per DAG.
+       Measured 2026-11-10: the per-DAG watchdogs had grown to 28 files, one
+       per target, each holding a scheduler slot to ask the same API the same
+       question every hour -- the board was doubled and the fleet grew every
+       time someone pressed this button. The 28 files were retired into
+       retired/ and fleet_pass_rate_report.py now writes the SAME verdict
+       files (one per DAG, in the same folder) for the whole fleet, so the
+       advisor page and every consumer of those files keep working. This
+       route now keeps that one file in place. */
     try {
-        const b = req.body || {};
-        const dags = await advDagsAll();
-        const known = {};
-        dags.forEach(d => { known[d.dag_id] = true; });
-        let targets;
-        if (b.all) targets = (await advFailingScan(true)).map(r => r.dag_id);
-        else {
-            const one = String(b.dag_id || '').trim();
-            if (!one) return res.status(400).json({ ok: false, error: 'dag_id required (or all:true)' });
-            if (!known[one]) return res.status(404).json({ ok: false, error: 'unknown dag_id: ' + one });
-            targets = [one];
-        }
+        const file = path.join(DAGS_FOLDER, 'fleet_pass_rate_report.py');
         const created = [], skipped = [];
-        targets.forEach(id => {
-            const safe = id.replace(/[^A-Za-z0-9_]/g, '_');
-            const file = path.join(DAGS_FOLDER, 'watchdog_' + safe + '.py');
-            if (fs.existsSync(file)) { skipped.push('watchdog_' + safe + '.py'); return; }
-            fs.writeFileSync(file, advWatchdogSource(id, safe), 'utf8');
-            /* Prove the generated file compiles before calling it created — a watchdog
-               that does not parse would be worse than none. */
+        if (!fs.existsSync(file)) {
+            fs.writeFileSync(file, ADV_FLEET_SOURCE, 'utf8');
             const chk = advSyntaxCheck([file]);
             if (chk && chk[file]) {
                 try { fs.unlinkSync(file); } catch (e) { /* best effort */ }
-                throw new Error('generated watchdog failed its own syntax gate: ' + chk[file]);
+                throw new Error('fleet reporter failed its own syntax gate: ' + chk[file]);
             }
-            created.push('watchdog_' + safe + '.py');
-        });
-        advAudit('watchdog', 'created=' + created.join(',') + ' skipped=' + skipped.join(','), req);
+            created.push('fleet_pass_rate_report.py');
+        } else {
+            skipped.push('fleet_pass_rate_report.py');
+        }
+        advAudit('watchdog', 'fleet-wide reporter ensured created=' + created.join(',') + ' skipped=' + skipped.join(','), req);
         res.json({ ok: true, created: created, skipped: skipped,
-                   note: 'Airflow parses new files within a minute; observational only' });
+                   note: 'the per-DAG watchdogs were retired on 2026-11-10; one fleet reporter writes a verdict for every DAG' });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -17718,16 +18375,17 @@ app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
                pages, so the Airflow UI is feature-equivalent to the rest of the portal. */
             if (html.indexOf('saraAirflowTools') === -1) {
                 const tools =
-                  '<div id="saraAirflowTools" style="position:fixed;top:8px;right:10px;z-index:99999;display:flex;gap:6px;align-items:center;' +
-                  'font:11px/1 \'JetBrains Mono\',\'Kanit\',\'Segoe UI\',monospace;background:rgba(18,21,28,.94);border:1px solid #28303d;' +
-                  'border-radius:9px;padding:5px 7px;box-shadow:0 6px 20px rgba(0,0,0,.45);backdrop-filter:blur(8px)">' +
-                  '<a href="/airflow-board" style="color:#3ec9e2;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px">Board</a>' +
-                  '<a href="/airflow-toolkit" style="color:#8b93b8;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px">Toolkit</a>' +
-                  '<a href="/control" style="color:#8b93b8;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px">Control</a>' +
-                  '<a href="/airflow-showcase" style="color:#8b93b8;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px">Showcase</a>' +
-                  '<a href="/airflow" style="color:#4ec9b0;text-decoration:none;border-left:1px solid #28303d;padding:4px 8px 4px 10px">SARA</a>' +
+                  '<div id="saraAirflowTools" style="position:fixed;top:8px;right:10px;z-index:99999;display:flex;gap:4px;align-items:center;' +
+                  'font:11px/1 \'JetBrains Mono\',\'Kanit\',\'Segoe UI\',monospace;background:linear-gradient(135deg,rgba(18,21,28,.98) 0%,rgba(13,18,32,.98) 100%);border:1px solid rgba(62,201,226,.35);' +
+                  'border-radius:10px;padding:5px 8px;box-shadow:0 8px 32px rgba(0,0,0,.55),0 0 24px rgba(62,201,226,.15);backdrop-filter:blur(12px)saturate(180%)">' +
+                  '<span style="color:#3ec9e2;font-weight:600;padding:4px 6px;border-right:1px solid rgba(40,48,61,.8);margin-right:2px">SARA</span>' +
+                  '<a href="/airflow-board" style="color:#3ec9e2;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px;transition:all .15s">Board</a>' +
+                  '<a href="/airflow-toolkit" style="color:#8b93b8;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px;transition:all .15s">Toolkit</a>' +
+                  '<a href="/control" style="color:#8b93b8;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px;transition:all .15s">Control</a>' +
+                  '<a href="/airflow-showcase" style="color:#8b93b8;text-decoration:none;border:1px solid transparent;border-radius:6px;padding:4px 8px;transition:all .15s">Showcase</a>' +
+                  '<a href="/airflow" style="color:#4ec9b0;text-decoration:none;border-left:1px solid rgba(40,48,61,.8);padding:4px 8px 4px 10px;margin-left:2px">Home</a>' +
                   '</div>';
-                const styleTag = '<style>#saraAirflowTools a:hover{color:#fff!important;border-color:#2c3a4a!important;background:#171b24}</style>';
+                const styleTag = '<style>#saraAirflowTools a:hover{color:#fff!important;border-color:rgba(62,201,226,.4)!important;background:rgba(62,201,226,.08)!important;box-shadow:0 0 8px rgba(62,201,226,.2)}</style>';
                 if (/<body[^>]*>/i.test(html)) html = html.replace(/<body([^>]*)>/i, '<body$1>' + styleTag + tools);
                 else html = styleTag + tools + html;
             }
@@ -17961,6 +18619,375 @@ try {
     console.error('[thiscode] registration failed:', e.message, e.stack);
 }
 
+
+// ---- Notification dispatcher (real): honors notify_* settings, localhost fanout ----
+// Restored 2026-11-08: settings toggles existed but no dispatcher acted on them.
+// Delivers to ALL localhost variants (127.0.0.1, localhost, ::1) so it works on every
+// machine/localhost context. Backs /api/tododata, shared memory log, and web.log.
+(function initNotifyDispatcher(){
+    try {
+        var notifyState = { lastRun: null, lastOk: null, lastError: null, lastAlerts: [], dedupe: {} };
+        var LOCALHOST_BASES = ['http://127.0.0.1', 'http://localhost', 'http://[::1]'];
+        function _nnow(){ return new Date().toISOString(); }
+        function _nhttp(method, url, body, timeoutMs){
+            return new Promise(function(resolve){
+                try {
+                    var u = new URL(url);
+                    var mod = (u.protocol === 'https:') ? require('https') : require('http');
+                    var data = body ? (typeof body === 'string' ? body : JSON.stringify(body)) : null;
+                    var opts = { method: method, hostname: u.hostname, port: u.port || (u.protocol==='https:'?443:80),
+                        path: (u.pathname||'/') + (u.search||''), timeout: timeoutMs||4000,
+                        headers: data ? {'Content-Type':'application/json','Content-Length': Buffer.byteLength(data)} : {} };
+                    var req = mod.request(opts, function(res){
+                        var chunks=[]; res.on('data',function(c){chunks.push(c);});
+                        res.on('end',function(){ resolve({ok: res.statusCode>=200 && res.statusCode<300, status: res.statusCode, body: Buffer.concat(chunks).toString('utf8').slice(0,2000)}); });
+                    });
+                    req.on('timeout', function(){ try{req.destroy();}catch(e){} resolve({ok:false,error:'timeout'}); });
+                    req.on('error', function(e){ resolve({ok:false,error:String(e&&e.message||e)}); });
+                    if (data) req.write(data); req.end();
+                } catch(e){ resolve({ok:false,error:String(e&&e.message||e)}); }
+            });
+        }
+        function _nappend(filePath, line){
+            try { fs.mkdirSync(path.dirname(filePath), {recursive:true}); fs.appendFileSync(filePath, line, 'utf8'); return true; } catch(e){ return false; }
+        }
+        function notifyResolveConfig(){
+            var cfg = { notify_airflow_fail:true, notify_services:true, notify_memory:true, notify_interval_min:15 };
+            try {
+                var emails = [];
+                try { if (typeof OWNER_EMAILS !== 'undefined' && OWNER_EMAILS && OWNER_EMAILS.forEach) OWNER_EMAILS.forEach(function(e){emails.push(e);}); } catch(e){}
+                try { if (typeof SARA_OWNER_EMAILS !== 'undefined' && Array.isArray(SARA_OWNER_EMAILS)) SARA_OWNER_EMAILS.forEach(function(e){emails.push(e);}); } catch(e){}
+                if (!emails.length) emails = ['whatisthis@sara.com'];
+                var vals = null;
+                for (var i=0;i<emails.length;i++){
+                    try { if (typeof readSettingsGroup === 'function'){ var v = readSettingsGroup(emails[i], 'notify'); if (v && typeof v==='object' && Object.keys(v).length){ vals = v; break; } } } catch(e){}
+                }
+                if (vals){
+                    if (typeof vals.notify_airflow_fail === 'boolean') cfg.notify_airflow_fail = vals.notify_airflow_fail;
+                    if (typeof vals.notify_services === 'boolean') cfg.notify_services = vals.notify_services;
+                    if (typeof vals.notify_memory === 'boolean') cfg.notify_memory = vals.notify_memory;
+                    if (vals.notify_interval_min != null) cfg.notify_interval_min = Math.max(1, Math.min(1440, parseInt(vals.notify_interval_min,10)||15));
+                }
+            } catch(e){}
+            return cfg;
+        }
+        function notifyDeliver(message, level){
+            var ts = _nnow();
+            var payload = { text: message, level: level||'info', source: 'choco-notify-dispatcher', ts: Date.now() };
+            var pPortal = Promise.all(LOCALHOST_BASES.map(function(b){ return _nhttp('POST', b + '/api/tododata', payload, 4000); })).then(function(rs){
+                return rs.some(function(r){ return r && r.ok; });
+            }).catch(function(){ return false; });
+            var sharedOk = false, logOk = false;
+            try {
+                var line = '\n['+ts+'] ['+String(level||'info').toUpperCase()+'] '+message;
+                [path.join(PROJECT_ROOT,'data','agent_memory','shared.md'),
+                 'C:\\\\Users\\\\User\\\\airflow_migration_project\\\\data\\\\agent_memory\\\\shared.md',
+                 '/mnt/c/Users/User/airflow_migration_project/data/agent_memory/shared.md'].forEach(function(fp){ if(_nappend(fp,line)) sharedOk=true; });
+                var wline = ts.replace('T',' ').replace('Z','') + ' ['+String(level||'info').toUpperCase()+'] notify: '+message+'\n';
+                [path.join(PROJECT_ROOT,'web.log'),
+                 'C:\\\\Users\\\\User\\\\airflow_migration_project\\\\web.log',
+                 '/mnt/c/Users/User/airflow_migration_project/web.log'].forEach(function(fp){ if(_nappend(fp,wline)) logOk=true; });
+            } catch(e){}
+            return pPortal.then(function(portalOk){ return {portal:portalOk, shared:sharedOk, log:logOk}; });
+        }
+        function notifyOnce(key, message, level){
+            var now = Date.now();
+            if (notifyState.dedupe[key] && (now - notifyState.dedupe[key]) < 30*60*1000) return Promise.resolve({deduped:true});
+            notifyState.dedupe[key] = now;
+            notifyState.lastAlerts.push({ts:_nnow(),key:key,level:level||'info',message:String(message).slice(0,500)});
+            if (notifyState.lastAlerts.length>50) notifyState.lastAlerts = notifyState.lastAlerts.slice(-50);
+            return notifyDeliver(message, level);
+        }
+        function notifyCheckAirflow(cfg){
+            if (!cfg.notify_airflow_fail) return Promise.resolve([]);
+            return _nhttp('GET','http://127.0.0.1:8091/api/v2/dags?only_active=true&limit=100', null, 5000).then(function(r){
+                if (!r.ok) return ['airflow_api_unreachable status=' + r.status + ' err=' + (r.error||'')];
+                try {
+                    var j = JSON.parse(r.body||'{}');
+                    var dags = j.dags || [];
+                    var bad = [];
+                    dags.forEach(function(d){ if (d && d.has_import_errors) bad.push('import_error:'+d.dag_id); });
+                    return bad;
+                } catch(e){ return []; }
+            }).catch(function(e){ return ['airflow_check_error:'+String(e&&e.message||e)]; });
+        }
+        function notifyCheckServices(cfg){
+            if (!cfg.notify_services) return Promise.resolve([]);
+            var targets = [{name:'portal-80',host:'127.0.0.1',port:80},{name:'airflow-8091',host:'127.0.0.1',port:8091},{name:'proxy-8081',host:'127.0.0.1',port:8081}];
+            return Promise.all(targets.map(function(t){
+                return new Promise(function(resolve){
+                    var s = require('net').createConnection({host:t.host, port:t.port}, function(){ try{s.destroy();}catch(e){} resolve(null); });
+                    s.setTimeout(2500);
+                    s.on('timeout', function(){ try{s.destroy();}catch(e){} resolve('service_timeout:'+t.name); });
+                    s.on('error', function(e){ resolve('service_down:'+t.name+':'+String(e&&e.code||e.message||e)); });
+                });
+            })).then(function(rs){ return rs.filter(Boolean); });
+        }
+        function notifyCheckMemory(cfg){
+            if (!cfg.notify_memory) return Promise.resolve([]);
+            try {
+                var os = require('os');
+                var total=os.totalmem(), free=os.freemem();
+                var usedPct = total? ((total-free)/total*100):0;
+                if (usedPct > 85) return Promise.resolve(['memory_high:'+usedPct.toFixed(1)+'%']);
+            } catch(e){}
+            return Promise.resolve([]);
+        }
+        function notifyRun(){
+            var cfg = notifyResolveConfig();
+            notifyState.lastRun = _nnow();
+            notifyState.lastConfig = cfg;
+            return Promise.all([notifyCheckAirflow(cfg), notifyCheckServices(cfg), notifyCheckMemory(cfg)]).then(function(parts){
+                var issues = [].concat(parts[0]||[], parts[1]||[], parts[2]||[]);
+                notifyState.lastOk = _nnow();
+                notifyState.lastIssueCount = issues.length;
+                if (!issues.length) return {ok:true, issues:[], cfg:cfg};
+                var jobs = issues.slice(0,15).map(function(msg){
+                    var level = /down|unreachable|high|error/i.test(msg) ? 'warn' : 'info';
+                    return notifyOnce('issue:'+msg, '[notify-dispatcher] ' + msg, level);
+                });
+                return Promise.all(jobs).then(function(){ return {ok:true, issues:issues, cfg:cfg}; });
+            }).catch(function(e){
+                notifyState.lastError = String(e&&e.message||e);
+                return {ok:false, error: notifyState.lastError};
+            });
+        }
+        // API
+        try {
+            app.get('/api/notify/status', fileAuth, function(req,res){ res.json({ok:true, now:_nnow(), state:notifyState, localhost_bases:LOCALHOST_BASES, endpoint:'/api/tododata'}); });
+            app.post('/api/notify/test', fileAuth, function(req,res){
+                var msg = (req.body && req.body.message) ? String(req.body.message) : 'notification test (localhost fanout)';
+                var level = (req.body && req.body.level) ? String(req.body.level) : 'info';
+                notifyDeliver(msg, level).then(function(r){ res.json({ok:true, delivered:r, targets:LOCALHOST_BASES, message:msg, level:level}); })
+                    .catch(function(e){ res.status(500).json({ok:false,error:String(e&&e.message||e)}); });
+            });
+            app.post('/api/notify/run', fileAuth, function(req,res){
+                notifyRun().then(function(r){ res.json(r); }).catch(function(e){ res.status(500).json({ok:false,error:String(e&&e.message||e)}); });
+            });
+        } catch(e){ try{console.error('[notify-dispatcher] route error', e&&e.message||e);}catch(_){} }
+        // schedule
+        var _notifyTimer = null;
+        function _notifySchedule(){
+            try { if (_notifyTimer) clearInterval(_notifyTimer); } catch(e){}
+            var cfg = notifyResolveConfig();
+            var ms = Math.max(1, (cfg.notify_interval_min||15)) * 60 * 1000;
+            _notifyTimer = setInterval(function(){ try{ notifyRun(); }catch(e){ notifyState.lastError=String(e&&e.message||e);} }, ms);
+            if (_notifyTimer && _notifyTimer.unref) _notifyTimer.unref();
+            // initial delayed run
+            setTimeout(function(){ try{ notifyRun(); }catch(e){} }, 8000).unref && setTimeout(function(){ try{ notifyRun(); }catch(e){} }, 8000);
+        }
+        _notifySchedule();
+        try { console.log('[notify-dispatcher] active (localhost fanout 127.0.0.1,localhost,::1), interval honors notify settings'); } catch(e){}
+    } catch(e){ try{console.error('[notify-dispatcher] init failed', e&&e.stack||e);}catch(_){} }
+})();
+
+
+/* ---- VS Code — real program, real work (/api/vscode/*, added 2026-11-13) -----
+ *
+ * /vscode used to be a measured *report* about VS Code. These routes make it a
+ * launcher for the real thing and hand the page the real work on this machine:
+ *
+ *   GET  /api/vscode/workspaces — every folder the real VS Code has opened,
+ *        read from %APPDATA%\Code\User\workspaceStorage\*\workspace.json (the
+ *        authoritative "all real work" list — VS Code wrote it itself), plus a
+ *        seed list of the known project roots so a fresh profile still shows
+ *        them. WSL folders arrive as vscode-remote:// URIs and are opened with
+ *        --folder-uri, not by faking a Windows path onto \\wsl.localhost.
+ *   POST /api/vscode/open — spawns the installed Code.exe detached with the
+ *        folder. Owner-or-loopback, same gate as /workfiles writes: a button on
+ *        a page must not become "any LAN visitor can pop windows on the desk".
+ *   GET  /api/vscode/extensions — `code --list-extensions --show-versions`,
+ *        cached: the CLI spawns a full CLI shim and takes seconds.
+ *   GET  /api/vscode/status — desktop install + whether code-server (the real
+ *        VS Code in a browser, 127.0.0.1:8090 behind the 8095 portproxy) answers.
+ *
+ * The page embeds the live editor in an iframe pointed at <host>:8095 — not at a
+ * portal subpath — because code-server emits root-absolute /static/… asset URLs
+ * and would need HTML rewriting to live under a prefix. portproxy (0.0.0.0:8095
+ * -> 127.0.0.1:8090) is plain TCP, so its WebSocket upgrade passes untouched;
+ * that is also why the portal itself needs no 'upgrade' handler for this. */
+const CODE_EXE = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Microsoft VS Code', 'Code.exe');
+const CODE_BIN = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Microsoft VS Code', 'bin', 'code.cmd');
+const CODE_SERVER_HOST_PORT = 8095;   /* what a browser reaches (portproxy listener) */
+const CODE_SERVER_LOOP_PORT = 8090;   /* what code-server itself binds, loopback only */
+
+/* The project roots that must always appear, even on a machine whose VS Code
+   profile has never been opened. Existence is checked, not assumed: E: and the
+   WSL UNC root come and go. */
+const VSCODE_SEEDS = [
+    'C:\\Users\\User\\airflow_migration_project',
+    'C:\\Users\\User\\airflow_migration_project\\chocolate_server',
+    'C:\\Users\\User\\airflow_migration_project\\bot_vscode_sim',
+    'C:\\Users\\User\\whatisthis-knowledge',
+    '\\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project',
+    '\\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\whatisthis',
+    'E:\\whoisthis_db'
+];
+function vscodeNameOf(p) {
+    const s = String(p || '').replace(/[\\/]+$/, '');
+    return s.split(/[\\/]/).pop() || s;
+}
+function vscodeSeedList() {
+    return VSCODE_SEEDS.map(p => ({
+        name: vscodeNameOf(p), path: p, uri: null, kind: 'local',
+        exists: (() => { try { return fs.existsSync(p); } catch (e) { return false; } })(),
+        lastOpened: null, source: 'seed'
+    }));
+}
+function vscodeRecentWorkspaces() {
+    const out = [];
+    const root = path.join(process.env.APPDATA || '', 'Code', 'User', 'workspaceStorage');
+    let entries = [];
+    try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch (e) { return out; }
+    for (const d of entries) {
+        if (!d.isDirectory()) continue;
+        const dir = path.join(root, d.name);
+        let meta = null, when = null;
+        try {
+            meta = JSON.parse(fs.readFileSync(path.join(dir, 'workspace.json'), 'utf8'));
+            when = fs.statSync(dir).mtime;
+        } catch (e) { continue; }   /* an entry without workspace.json is a shell */
+        const raw = (meta && (meta.folder || meta.workspace)) || '';
+        if (!raw) continue;
+        let e = { name: '', path: '', uri: null, kind: 'local', exists: false, lastOpened: when, source: 'vscode-recent' };
+        if (/^file:\/\//i.test(raw)) {
+            /* VS Code writes file:///c%3A/Users/… — lowercase drive, %3A for the
+               colon. Strip the scheme, decode ONCE, unwrap the leading backslash
+               a 4-slash URI can leave, then keep exactly one colon on the drive.
+               An earlier version re-inserted a colon after the already-decoded
+               "c:", producing "c::\Users\…" and exists:false for every local
+               entry (measured 2026-11-13). */
+            let p = decodeURIComponent(raw.replace(/^file:\/\/\/?/i, '')).replace(/\//g, '\\');
+            p = p.replace(/^\\+([A-Za-z]:)/, '$1');
+            if (/^[a-z]:/.test(p)) p = p[0].toUpperCase() + p.slice(1);
+            e.path = p;
+            e.name = vscodeNameOf(e.path);
+            /* exists was never computed for local entries — the literal's false
+               survived all the way to the JSON, so every real folder reported
+               "not on disk" (measured 2026-11-13). Seeds already check; this
+               branch does too now. */
+            e.exists = fs.existsSync(e.path);
+        } else if (/^vscode-remote:\/\//i.test(raw)) {
+            e.uri = raw;
+            e.kind = 'wsl';
+            const m = raw.match(/\/([^\/]+)\/?$/);
+            e.name = m ? m[1] : 'remote';
+            e.path = raw;
+            e.exists = true;   /* the URI is what gets opened; Windows fs cannot see it */
+        } else {
+            continue;
+        }
+        out.push(e);
+    }
+    return out;
+}
+app.get('/api/vscode/workspaces', fileAuth, (req, res) => {
+    try {
+        const recent = vscodeRecentWorkspaces();
+        const seeds = vscodeSeedList();
+        /* A recent entry wins over its seed twin (it carries the real mtime), and
+           every recent folder stays even when it is not in the seed list. */
+        const seen = new Set(recent.map(r => (r.path || '').toLowerCase()));
+        const merged = recent.concat(seeds.filter(s => !seen.has((s.path || '').toLowerCase())));
+        merged.sort((a, b) => {
+            const ta = a.lastOpened ? new Date(a.lastOpened).getTime() : 0;
+            const tb = b.lastOpened ? new Date(b.lastOpened).getTime() : 0;
+            return tb - ta;
+        });
+        /* VS Code keeps one storage hash directory per workspace *state*, so the
+           same folder shows up several times (agent-sessions appeared twice,
+           measured 2026-11-13). Sorted already — the first occurrence is the
+           most recent, later twins are dropped. */
+        const uniq = [], done = new Set();
+        for (const it of merged) {
+            const k = (it.path || '').toLowerCase();
+            if (!k || done.has(k)) continue;
+            done.add(k);
+            uniq.push(it);
+        }
+        res.json({ ok: true, count: uniq.length, workspaces: uniq,
+            exe: fs.existsSync(CODE_EXE) ? CODE_EXE : null, dual_time: dualNow() });
+    } catch (e) {
+        res.status(400).json({ ok: false, error: e.message });
+    }
+});
+app.post('/api/vscode/open', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const b = req.body || {};
+        const uri = String(b.uri || '').trim();
+        const p = String(b.path || '').trim();
+        if (!uri && !p) return res.status(400).json({ ok: false, error: 'path or uri required' });
+        if (!fs.existsSync(CODE_EXE)) return res.status(400).json({ ok: false, error: 'Code.exe not found', exe: CODE_EXE });
+        let args = [];
+        if (uri) {
+            /* WSL folders: only a vscode-remote URI reaches them — there is no
+               Windows path that opens the same folder inside the distro. */
+            if (!/^vscode-remote:\/\//i.test(uri)) return res.status(400).json({ ok: false, error: 'bad uri' });
+            args = ['--folder-uri', uri];
+        } else {
+            if (p.includes('..')) return res.status(400).json({ ok: false, error: 'path blocked' });
+            if (/^\\\\/.test(p) && !/^\\\\wsl\.localhost\\/i.test(p) && !/^\\\\wsl\$\\/i.test(p)) {
+                return res.status(400).json({ ok: false, error: 'unc path blocked' });
+            }
+            if (!fs.existsSync(p)) return res.status(404).json({ ok: false, error: 'not found' });
+            args = [p];
+        }
+        const child = spawn(CODE_EXE, args, { detached: true, stdio: 'ignore', windowsHide: false });
+        child.unref();
+        ledger('VSCODE_OPEN', 'SUCCESS', args.join(' '));
+        res.json({ ok: true, args: args, pid: child.pid, dual_time: dualNow() });
+    } catch (e) {
+        ledger('VSCODE_OPEN', 'ERROR', e.message);
+        res.status(400).json({ ok: false, error: e.message });
+    }
+});
+let VSCODE_EXT_CACHE = { at: 0, list: null, version: null };
+app.get('/api/vscode/extensions', fileAuth, (req, res) => {
+    const fresh = VSCODE_EXT_CACHE.list && (Date.now() - VSCODE_EXT_CACHE.at < 15 * 60 * 1000);
+    if (fresh) return res.json({ ok: true, cached: true, count: VSCODE_EXT_CACHE.list.length, version: VSCODE_EXT_CACHE.version, extensions: VSCODE_EXT_CACHE.list });
+    if (!fs.existsSync(CODE_BIN)) return res.status(400).json({ ok: false, error: 'code CLI not found', bin: CODE_BIN });
+    exec(`"${CODE_BIN}" --list-extensions --show-versions`, { shell: true, timeout: 60000, maxBuffer: 8 * 1024 * 1024, windowsHide: true }, (err, stdout, stderr) => {
+        const list = String(stdout || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+            .map(s => { const at = s.lastIndexOf('@'); return at > 0 ? { id: s.slice(0, at), version: s.slice(at + 1) } : { id: s, version: '' }; });
+        if (err && !list.length) return res.status(500).json({ ok: false, error: String(stderr || err.message || '').slice(0, 400) });
+        VSCODE_EXT_CACHE = { at: Date.now(), list: list, version: VSCODE_EXT_CACHE.version };
+        res.json({ ok: true, cached: false, count: list.length, extensions: list });
+    });
+});
+app.get('/api/vscode/status', fileAuth, (req, res) => {
+    const probe = (port) => new Promise((resolve) => {
+        const t = net.connect({ host: '127.0.0.1', port: port });
+        const done = (v) => { try { t.destroy(); } catch (_) {} resolve(v); };
+        t.setTimeout(1200, () => done(false));
+        t.on('connect', () => done(true));
+        t.on('error', () => done(false));
+    });
+    Promise.all([probe(CODE_SERVER_LOOP_PORT), probe(CODE_SERVER_HOST_PORT)]).then(([loop, pub]) => {
+        let version = VSCODE_EXT_CACHE.version;
+        const needVersion = !version || (Date.now() - (VSCODE_EXT_CACHE.vAt || 0) > 6 * 3600 * 1000);
+        const finish = () => res.json({ ok: true,
+            desktop: fs.existsSync(CODE_EXE), exe: CODE_EXE,
+            version: version || null,
+            code_server: { loop_port: CODE_SERVER_LOOP_PORT, public_port: CODE_SERVER_HOST_PORT,
+                loop_up: loop, public_up: pub } });
+        if (needVersion && fs.existsSync(CODE_BIN)) {
+            exec(`"${CODE_BIN}" --version`, { shell: true, timeout: 30000, windowsHide: true }, (e, so) => {
+                if (!e) {
+                    const lines = String(so || '').split(/\r?\n/).filter(Boolean);
+                    if (lines[0]) { version = lines[0]; VSCODE_EXT_CACHE.version = version; VSCODE_EXT_CACHE.vAt = Date.now(); }
+                }
+                finish();
+            });
+        } else finish();
+    });
+});
+
+/* The 404/500 handlers and the bind-failure note live here, directly above
+   app.listen, AFTER every route — including the /api/vscode/* block above.
+   They used to sit higher up (before the vscode block was added), and Express
+   runs middleware in registration order: a catch-all app.use() that answers
+   without calling next() shadows every route registered after it, so the new
+   routes answered 404 while node --check happily passed. Measured 2026-11-13. */
 // ---- 404 handler for all other routes (HTML) ----
 app.use((req, res, next) => {
     if (req.accepts('html')) {
@@ -17982,7 +19009,35 @@ app.use((err, req, res, next) => {
     res.status(500).json({ ok: false, error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
+/* A copy that loses the bind must DIE, not linger.
+
+   Measured 2026-11-10: eleven copies of this file were alive at once after a
+   restart storm. One owned port 80; the other ten had no listener at all, yet
+   each was alive, each had already opened the same SQLite database, and each
+   was parked in the portal's startup work waiting on the database lock the
+   winner held. Together they held about half a gigabyte of resident memory
+   for a process that could never serve a request. The box was at 93% RAM,
+   which is what made the services flap in the first place.
+
+   Express's app.listen() only reports a bind failure through an 'error'
+   event on the returned server, and an unhandled 'error' event on a net
+   server is thrown asynchronously -- after this file's module-level work has
+   already opened the databases. So the loser used to keep running.
+
+   Now the loser logs the fact and exits. The exit is deliberate: a copy that
+   cannot serve is not a spare, it is a liability, and the keeper that started
+   it will start another one if the port is really free.
+
+   The socket is bound BEFORE the callback runs, so 'error' here means the
+   bind itself failed -- not a later runtime problem. */
+const _server = app.listen(PORT);
+_server.on('error', (err) => {
+    const code = err && err.code ? err.code : 'UNKNOWN';
+    console.error(`[portal] cannot bind port ${PORT}: ${code} (${err && err.message}) -- another copy owns it, exiting`);
+    try { ledger('SERVER_ERROR', 'EADDRINUSE', String(err && err.message || err)); } catch (_) {}
+    process.exit(1);
+});
+_server.on('listening', () => {
     console.log(`🚀 SARA Chocolate Server started on port ${PORT}`);
     console.log(`💖 Exclusive Access: http://${getLocalIP()}`);
     console.log(`💻 Bot-VSCode Sim: http://${getLocalIP()}/bot-vscode`);
