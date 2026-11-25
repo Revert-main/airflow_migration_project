@@ -1,0 +1,1244 @@
+- generic [active] [ref=f15e1]:
+  - dialog "กำลังเตรียม VS Code" [ref=f15e2]:
+    - generic [ref=f15e4]:
+      - generic [aria-hidden]: “
+      - heading [level=1] [ref=f15e5]:
+        - text: หน้า
+        - emphasis [ref=f15e7]: VS Code
+        - text: ของเครื่องนี้
+      - paragraph [ref=f15e8]: code-server ในเบราว์เซอร์ · บัญชีที่ล็อกอินจริง · Airflow ฝังสั่งได้จากหน้าเดียว · Inkscape · 271 ส่วนขยาย · GitKraken · workspace 30 รายการ — ทุกค่าอ่านจากของจริงระหว่างรอคลิปโหลด
+      - list [ref=f15e9]:
+        - listitem [ref=f15e10]:
+          - generic [ref=f15e12]: สถานะ VS Code / code-server · code-server ตอบแล้ว · 2782 ms
+        - listitem [ref=f15e13]:
+          - generic [ref=f15e15]: อีเมลบัญชี VS Code · tr4200812@outlook.com.au · 2761 ms
+        - listitem [ref=f15e16]:
+          - generic [ref=f15e18]: รายการ DAG จาก Airflow · DAG 1 · 2782 ms
+      - generic [ref=f15e21]:
+        - generic [ref=f15e22]: 0.2 / 18.4 วิ
+        - generic [ref=f15e23]: กด Esc หรือปุ่มขวาเพื่อข้าม
+        - button "ข้าม ⏭" [ref=f15e24] [cursor=pointer]
+  - banner [ref=f15e25]:
+    - link "SARA VS Code" [ref=f15e26] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f15e27]:
+        - generic [ref=f15e28]: SARA
+        - generic [ref=f15e29]:
+          - text: VS
+          - emphasis [ref=f15e30]: Code
+    - heading "VS Code บนเครื่องนี้วัดจริง + GitKraken · 2026-11-03" [level=1] [ref=f15e31]
+  - main [ref=f15e32]:
+    - heading "VS Code จริง — ใช้งานจากหน้านี้" [level=2] [ref=f15e33]
+    - generic [ref=f15e34]:
+      - generic [ref=f15e35]:
+        - generic [ref=f15e36]: VS Code desktop
+        - generic [ref=f15e37]: …
+        - generic [ref=f15e38]: กำลังตรวจ
+      - generic [ref=f15e39]:
+        - generic [ref=f15e40]: code-server (เบราว์เซอร์)
+        - generic [ref=f15e41]: …
+        - generic [ref=f15e42]: กำลังตรวจ
+      - generic [ref=f15e43]:
+        - generic [ref=f15e44]: งานทั้งหมด
+        - generic [ref=f15e45]: "13"
+        - generic [ref=f15e46]: workspaceStorage + seeds
+      - generic [ref=f15e47]:
+        - generic [ref=f15e48]: Extensions
+        - generic [ref=f15e49]: …
+        - generic [ref=f15e50]: อ่านจาก CLI ด้านล่าง
+    - generic [ref=f15e51]:
+      - button "▶ เปิด VS Code จริงในหน้านี้" [ref=f15e52] [cursor=pointer]
+      - button "↗ เปิด VS Code desktop" [ref=f15e53] [cursor=pointer]
+      - button "⏻ ปิด code-server (server)" [ref=f15e54] [cursor=pointer]
+      - combobox [ref=f15e55]:
+        - option "— เลือก workspace —" [selected]
+        - option "agent-sessions.code-workspace"
+        - option "airflow_migration_project"
+        - option "airflow_migration_project"
+        - option "WsiAccount"
+        - option "D:"
+        - option "This-Project"
+        - option "This-Project"
+        - option "chocolate_server"
+        - option "bot_vscode_sim"
+        - option "whatisthis-knowledge"
+        - option "this-project"
+        - option "whatisthis"
+        - option "whoisthis_db"
+      - generic [ref=f15e56]: กำลังตรวจสถานะ…
+    - heading "งานจริงทั้งหมดบนเครื่อง — อ่านจาก VS Code เอง (workspaceStorage\\*\\workspace.json + โปรเจกต์หลัก)" [level=3] [ref=f15e57]
+    - generic [ref=f15e58]:
+      - searchbox "กรอง workspace / path" [ref=f15e59]
+      - button "⟳ อ่านใหม่" [ref=f15e60] [cursor=pointer]
+      - generic [ref=f15e61]: 13 / 13 workspaces
+    - generic [ref=f15e62]:
+      - textbox "เปิด path เองใน VS Code เช่น F:\\Users\\User\\airflow_migration_project\\chocolate_server" [ref=f15e63]
+      - button "↗ เปิดใน VS Code" [ref=f15e64] [cursor=pointer]
+    - generic [ref=f15e65]:
+      - generic [ref=f15e66]:
+        - generic [ref=f15e67]:
+          - text: agent-sessions.code-workspace
+          - generic [ref=f15e68]: local
+        - generic [ref=f15e69]: C:\Users\This-Project\AppData\Roaming\Code\User\agent-sessions.code-workspace
+        - generic [ref=f15e70]: เปิดล่าสุด · 11/20/2026, 7:18:25 AM
+        - generic [ref=f15e71]:
+          - button "↗ เปิดใน VS Code" [ref=f15e72] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [disabled] [ref=f15e73]
+      - generic [ref=f15e74]:
+        - generic [ref=f15e75]:
+          - text: airflow_migration_project
+          - generic [ref=f15e76]: local
+        - generic [ref=f15e77]: F:\Users\User\airflow_migration_project
+        - generic [ref=f15e78]: เปิดล่าสุด · 11/20/2026, 7:14:02 AM
+        - generic [ref=f15e79]:
+          - button "↗ เปิดใน VS Code" [ref=f15e80] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e81] [cursor=pointer]
+      - generic [ref=f15e82]:
+        - generic [ref=f15e83]:
+          - text: airflow_migration_project
+          - generic [ref=f15e84]: local
+        - generic [ref=f15e85]: D:\airflow_migration_project
+        - generic [ref=f15e86]: เปิดล่าสุด · 11/20/2026, 7:13:40 AM
+        - generic [ref=f15e87]:
+          - button "↗ เปิดใน VS Code" [ref=f15e88] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e89] [cursor=pointer]
+      - generic [ref=f15e90]:
+        - generic [ref=f15e91]:
+          - text: WsiAccount
+          - generic [ref=f15e92]: local
+        - generic [ref=f15e93]: F:\Users\WsiAccount
+        - generic [ref=f15e94]: เปิดล่าสุด · 11/20/2026, 7:09:52 AM
+        - generic [ref=f15e95]:
+          - button "↗ เปิดใน VS Code" [ref=f15e96] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e97] [cursor=pointer]
+      - generic [ref=f15e98]:
+        - generic [ref=f15e99]:
+          - text: "D:"
+          - generic [ref=f15e100]: local
+        - generic [ref=f15e101]: D:\
+        - generic [ref=f15e102]: เปิดล่าสุด · 11/19/2026, 5:45:37 PM
+        - generic [ref=f15e103]:
+          - button "↗ เปิดใน VS Code" [ref=f15e104] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e105] [cursor=pointer]
+      - generic [ref=f15e106]:
+        - generic [ref=f15e107]:
+          - text: This-Project
+          - generic [ref=f15e108]: local
+        - generic [ref=f15e109]: D:\airflow_migration_project\This-Project
+        - generic [ref=f15e110]: เปิดล่าสุด · 11/19/2026, 5:45:37 PM
+        - generic [ref=f15e111]:
+          - button "↗ เปิดใน VS Code" [ref=f15e112] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e113] [cursor=pointer]
+      - generic [ref=f15e114]:
+        - generic [ref=f15e115]:
+          - text: This-Project
+          - generic [ref=f15e116]: local
+        - generic [ref=f15e117]: C:\Users\This-Project
+        - generic [ref=f15e118]: เปิดล่าสุด · 11/19/2026, 2:35:20 PM
+        - generic [ref=f15e119]:
+          - button "↗ เปิดใน VS Code" [ref=f15e120] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e121] [cursor=pointer]
+      - generic [ref=f15e122]:
+        - generic [ref=f15e123]:
+          - text: chocolate_server
+          - generic [ref=f15e124]: local
+        - generic [ref=f15e125]: F:\Users\User\airflow_migration_project\chocolate_server
+        - generic [ref=f15e126]: seed · —
+        - generic [ref=f15e127]:
+          - button "↗ เปิดใน VS Code" [ref=f15e128] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e129] [cursor=pointer]
+      - generic [ref=f15e130]:
+        - generic [ref=f15e131]:
+          - text: bot_vscode_sim
+          - generic [ref=f15e132]: local
+        - generic [ref=f15e133]: F:\Users\User\airflow_migration_project\bot_vscode_sim
+        - generic [ref=f15e134]: seed · —
+        - generic [ref=f15e135]:
+          - button "↗ เปิดใน VS Code" [ref=f15e136] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e137] [cursor=pointer]
+      - generic [ref=f15e138]:
+        - generic [ref=f15e139]:
+          - text: whatisthis-knowledge
+          - generic [ref=f15e140]: local
+        - generic [ref=f15e141]: F:\Users\User\whatisthis-knowledge
+        - generic [ref=f15e142]: seed · —
+        - generic [ref=f15e143]:
+          - button "↗ เปิดใน VS Code" [ref=f15e144] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e145] [cursor=pointer]
+      - generic [ref=f15e146]:
+        - generic [ref=f15e147]:
+          - text: this-project
+          - generic [ref=f15e148]: local
+        - generic [ref=f15e149]: \\wsl.localhost\Ubuntu-26.04\home\this-project
+        - generic [ref=f15e150]: seed · —
+        - generic [ref=f15e151]:
+          - button "↗ เปิดใน VS Code" [ref=f15e152] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e153] [cursor=pointer]
+      - generic [ref=f15e154]:
+        - generic [ref=f15e155]:
+          - text: whatisthis
+          - generic [ref=f15e156]: local
+        - generic [ref=f15e157]: \\wsl.localhost\Ubuntu-26.04\home\this-project\whatisthis
+        - generic [ref=f15e158]: seed · —
+        - generic [ref=f15e159]:
+          - button "↗ เปิดใน VS Code" [ref=f15e160] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e161] [cursor=pointer]
+      - generic [ref=f15e162]:
+        - generic [ref=f15e163]:
+          - text: whoisthis_db
+          - generic [ref=f15e164]: local
+        - generic [ref=f15e165]: E:\whoisthis_db
+        - generic [ref=f15e166]: seed · —
+        - generic [ref=f15e167]:
+          - button "↗ เปิดใน VS Code" [ref=f15e168] [cursor=pointer]
+          - button "▶ ฝังในหน้านี้" [ref=f15e169] [cursor=pointer]
+    - heading "Extensions จริงบนเครื่อง — สั่ง code --list-extensions ตอนกด" [level=3] [ref=f15e170]
+    - generic [ref=f15e171]:
+      - button "⟳ อ่าน extensions จาก code" [ref=f15e172] [cursor=pointer]
+      - searchbox "กรองชื่อ extension" [ref=f15e173]
+    - generic [ref=f15e174]:
+      - textbox "ติดตั้ง/ถอน extension จริง เช่น ms-python.python" [ref=f15e175]
+      - button "⬇ ติดตั้ง" [ref=f15e176] [cursor=pointer]
+      - button "✕ ถอนการติดตั้ง" [ref=f15e177] [cursor=pointer]
+    - generic [ref=f15e178]: ยังไม่ได้อ่าน — ปุ่มข้างบนใช้เวลาไม่กี่วินาที
+    - heading "บัญชี VS Code — อีเมลที่ล็อกอินอยู่ (อ่านจาก VS Code เอง)" [level=2] [ref=f15e180]
+    - generic [ref=f15e181]:
+      - generic [ref=f15e182]:
+        - generic [ref=f15e183]: อีเมลหลัก
+        - generic [ref=f15e184]: …
+        - generic [ref=f15e185]: sign-in ของ VS Code จริง
+      - generic [ref=f15e186]:
+        - generic [ref=f15e187]: บัญชีทั้งหมด
+        - generic [ref=f15e188]: …
+        - generic [ref=f15e189]: microsoft / github / sync
+      - generic [ref=f15e190]:
+        - generic [ref=f15e191]: Settings Sync
+        - generic [ref=f15e192]: …
+        - generic [ref=f15e193]: ผู้ให้บริการ + account id
+      - generic [ref=f15e194]:
+        - generic [ref=f15e195]: state.vscdb
+        - generic [ref=f15e196]: …
+        - generic [ref=f15e197]: เวลาที่ไฟล์ถูกเขียนล่าสุด
+    - generic [ref=f15e198]:
+      - button "⟳ อ่านอีเมลจาก VS Code" [ref=f15e199] [cursor=pointer]
+      - button "⚙ เปิด settings.json" [ref=f15e200] [cursor=pointer]
+      - button "⌨ เปิด keybindings.json" [ref=f15e201] [cursor=pointer]
+      - button "✎ เปิดโฟลเดอร์ snippets" [ref=f15e202] [cursor=pointer]
+      - link "▶ เปิด code-server" [ref=f15e203] [cursor=pointer]:
+        - /url: "#"
+      - generic [ref=f15e204]: กำลังอ่าน state.vscdb …
+    - table [ref=f15e206]:
+      - rowgroup [ref=f15e207]:
+        - row [ref=f15e208]:
+          - columnheader "ผู้ให้บริการ" [ref=f15e209]
+          - columnheader "อีเมลล็อกอิน" [ref=f15e210]
+          - columnheader "อ่านจากคีย์ไหนใน ItemTable ของ VS Code" [ref=f15e211]
+      - rowgroup [ref=f15e212]:
+        - row [ref=f15e213]:
+          - cell "ยังไม่ได้อ่าน" [ref=f15e214]
+    - generic [ref=f15e215]: ที่มา — เชื่อมกับแอปจริง ไม่ใช่ค่าที่พิมพ์ไว้ — ไม่มีคำสั่ง code ตัวไหนพิมพ์ว่าล็อกอินด้วยอะไร และ settings.json ก็ไม่เก็บค่านี้ อีเมลล็อกอินอยู่ในฐานข้อมูลสถานะของ VS Code เอง %APPDATA%\Code\User\globalStorage\state.vscdb (ตาราง ItemTable) — route GET /api/vscode/account เปิดไฟล์นั้นแบบ read-only แล้วคืนเฉพาะสตริงที่หน้าตาเป็นอีเมล คีย์ที่ไม่เกี่ยวกับบัญชี (เช่น mcpToolCache ที่เต็มไปด้วยตัวอย่างอีเมล) ถูกกันออก และ token/รหัสผ่านไม่มีทางหลุดมาเพราะ ดึงด้วย regex อีเมลตั้งแต่ต้นทาง · วัดจริง 2026-11-14
+    - heading "Airflow ตัวเต็ม — ฝัง UI จริง + สั่งงานได้จากหน้านี้" [level=2] [ref=f15e216]
+    - generic [ref=f15e217]:
+      - generic [ref=f15e218]:
+        - generic [ref=f15e219]: Airflow
+        - generic [ref=f15e220]: …
+        - generic [ref=f15e221]: GET /airflow-api/api/v2/version
+      - generic [ref=f15e222]:
+        - generic [ref=f15e223]: DAG ทั้งหมด
+        - generic [ref=f15e224]: …
+        - generic [ref=f15e225]: รายการที่ API คืนมาจริง
+      - generic [ref=f15e226]:
+        - generic [ref=f15e227]: Paused
+        - generic [ref=f15e228]: …
+        - generic [ref=f15e229]: สลับได้จากปุ่มในตาราง
+      - generic [ref=f15e230]:
+        - generic [ref=f15e231]: Scheduler
+        - generic [ref=f15e232]: …
+        - generic [ref=f15e233]: monitor/health
+    - generic [ref=f15e234]:
+      - button "▶ ฝัง Airflow UI จริงในหน้านี้" [ref=f15e235] [cursor=pointer]
+      - link "↗ เปิด Airflow UI เต็มหน้า" [ref=f15e236] [cursor=pointer]:
+        - /url: /airflow-ui/
+      - link "หน้าแรก" [ref=f15e237] [cursor=pointer]:
+        - /url: /airflow
+      - link "Board" [ref=f15e238] [cursor=pointer]:
+        - /url: /airflow-board
+      - link "Toolkit" [ref=f15e239] [cursor=pointer]:
+        - /url: /airflow-toolkit
+      - link "Showcase" [ref=f15e240] [cursor=pointer]:
+        - /url: /airflow-showcase
+      - generic [ref=f15e241]: กำลังอ่าน DAG จาก api-server …
+    - generic [ref=f15e242]:
+      - searchbox "กรอง dag_id" [ref=f15e243]
+      - button "⟳ อ่าน DAG ใหม่" [disabled] [ref=f15e244]
+    - table [ref=f15e246]:
+      - rowgroup [ref=f15e247]:
+        - row [ref=f15e248]:
+          - columnheader "DAG" [ref=f15e249]
+          - columnheader "สถานะ" [ref=f15e250]
+          - columnheader "parsed ล่าสุด" [ref=f15e251]
+          - columnheader "สั่งงาน" [ref=f15e252]
+      - rowgroup [ref=f15e253]:
+        - row [ref=f15e254]:
+          - cell "ยังไม่ได้อ่าน — กด \"อ่าน DAG ใหม่\"" [ref=f15e255]
+    - generic [ref=f15e256]: "วิธีเชื่อม — ทุกปุ่มยิงของจริง — ตารางอ่านจาก /airflow-api/api/v2/dags (proxy ตัวเดียวกับที่ Board/Toolkit ใช้, forward ไป 127.0.0.1:8091), ปุ่ม Trigger ยิง POST /dags/{id}/dagRuns และปุ่ม Pause ยิง PATCH /dags/{id} ส่วน iframe ฝัง /airflow-ui/ ซึ่งเป็น React UI ของ Airflow เองที่ relay มาแบบไม่ดัดแปลง (มี frame-ancestors 'self' + X-Frame-Options SAMEORIGIN จึงฝังในหน้า portal ได้เพราะเป็น origin เดียวกัน) · วัดจริง 2026-11-14"
+    - heading "Inkscape — ติดตั้งแล้ว และใช้คู่กับ VS Code ได้" [level=2] [ref=f15e257]
+    - generic [ref=f15e258]:
+      - generic [ref=f15e259]:
+        - generic [ref=f15e260]: Inkscape
+        - generic [ref=f15e261]: …
+        - generic [ref=f15e262]: GET /api/vscode/inkscape
+      - generic [ref=f15e263]:
+        - generic [ref=f15e264]: ที่อยู่
+        - generic [ref=f15e265]: …
+        - generic [ref=f15e266]: ตรวจจากดิสก์จริง
+      - generic [ref=f15e267]:
+        - generic [ref=f15e268]: SVG ext ใน VS Code
+        - generic [ref=f15e269]: …
+        - generic [ref=f15e270]: jock.svg
+      - generic [ref=f15e271]:
+        - generic [ref=f15e272]: คู่กัน
+        - generic [ref=f15e273]: …
+        - generic [ref=f15e274]: แก้ SVG ใน VS Code → เปิดใน Inkscape
+    - generic [ref=f15e275]:
+      - button "↗ เปิด Inkscape" [ref=f15e276] [cursor=pointer]
+      - button "⬇ ติดตั้ง jock.svg ให้ VS Code" [ref=f15e277] [cursor=pointer]
+      - button "⟳ อ่านสถานะใหม่" [ref=f15e278] [cursor=pointer]
+      - link "↗ inkscape.org" [ref=f15e279] [cursor=pointer]:
+        - /url: https://inkscape.org/
+      - generic [ref=f15e280]: กำลังตรวจ inkscape.exe บนดิสก์ …
+    - generic [ref=f15e281]:
+      - heading "ผูก SVG ระหว่าง VS Code กับ Inkscape" [level=3] [ref=f15e282]
+      - generic [ref=f15e283]:
+        - generic [ref=f15e284]: ขั้นที่ 1
+        - generic [ref=f15e285]: ติดตั้ง jock.svg — syntax highlighting + preview ของ SVG ภายใน VS Code (ปุ่มด้านบนยิง code --install-extension จริง)
+        - generic [ref=f15e286]: ขั้นที่ 2
+        - generic [ref=f15e287]: แก้ไฟล์ .svg ใน VS Code ได้ทันที — ไฮไลต์และ preview ไม่ต้องสลับหน้าต่าง
+        - generic [ref=f15e288]: ขั้นที่ 3
+        - generic [ref=f15e289]: กดเปิดไฟล์เดียวกันใน Inkscape เพื่อแก้แบบเวกเตอร์จริง — เส้น เหลี่ยม การเติมสี ตัด path แล้วบันทึกกลับ VS Code
+        - generic [ref=f15e290]: ไฟล์design
+        - generic [ref=f15e291]: SVG ที่บอท export ไว้ที่ J:\design_bot เปิดจากส่วน Design ด้านล่างได้เลย
+    - generic [ref=f15e292]: ที่มา — ตรวจของจริงทั้งหมด — สถานะอ่านจาก GET /api/vscode/inkscape ที่ตรวจว่า inkscape.exe มีอยู่จริงบนดิสก์แล้วรัน inkscape --version เอง (ไม่ได้เชื่อ winget อย่างเดียว) ส่วนคำตอบเรื่อง extension มาจาก cache ตัวเดียวกับแถบ extensions ด้านบน จึงขัดกันไม่ได้ · ติดตั้งจริง 2026-11-14 ผ่าน winget install Inkscape.Inkscape
+    - heading "Design — บอท design ที่ J:\\design_bot" [level=2] [ref=f15e293]
+    - generic [ref=f15e294]:
+      - generic [ref=f15e295]:
+        - generic [ref=f15e296]: ไฟล์ต้นฉบับ
+        - generic [ref=f15e297]: …
+        - generic [ref=f15e298]: J:\design_bot
+      - generic [ref=f15e299]:
+        - generic [ref=f15e300]: สำเนาที่ portal เสิร์ฟ
+        - generic [ref=f15e301]: …
+        - generic [ref=f15e302]: pages/creative
+      - generic [ref=f15e303]:
+        - generic [ref=f15e304]: ตรงกัน
+        - generic [ref=f15e305]: …
+        - generic [ref=f15e306]: เทียบขนาดไฟล์ทีละไฟล์
+      - generic [ref=f15e307]:
+        - generic [ref=f15e308]: "Adobe บน J:"
+        - generic [ref=f15e309]: …
+        - generic [ref=f15e310]: ไม่ผูกกับปุ่ม — เหตุผลด้านล่าง
+    - generic [ref=f15e311]:
+      - button "↗ เปิด J:\\design_bot ใน VS Code" [ref=f15e312] [cursor=pointer]
+      - button "▤ เปิดโฟลเดอร์ใน Explorer" [ref=f15e313] [cursor=pointer]
+      - link "เปิด Studio" [ref=f15e314] [cursor=pointer]:
+        - /url: /creative/studio.html
+      - button "⟳ อ่านไฟล์ใหม่" [ref=f15e315] [cursor=pointer]
+      - generic [ref=f15e316]: กำลังอ่าน J:\design_bot …
+    - generic [ref=f15e317]:
+      - generic [ref=f15e318]:
+        - generic [ref=f15e319]: Studio
+        - generic [ref=f15e320]: "หน้ารวมเครื่องมือออกแบบของบอท — สำเนาที่ portal เสิร์ฟ กับต้นฉบับบน J: เทียบให้ในตารางด้านล่าง"
+        - generic [ref=f15e321]:
+          - link "เปิดหน้า" [ref=f15e322] [cursor=pointer]:
+            - /url: /creative/studio.html
+          - button "เปิดต้นฉบับ" [ref=f15e323] [cursor=pointer]
+      - generic [ref=f15e324]:
+        - generic [ref=f15e325]: Paint Studio
+        - generic [ref=f15e326]: วาด/ระบาย เลเยอร์ แปรง รูปทรง ข้อความ export PNG · JPEG · WebP · SVG — รันบนเครื่องนี้ ไม่แตะเน็ต
+        - generic [ref=f15e327]:
+          - link "เปิดหน้า" [ref=f15e328] [cursor=pointer]:
+            - /url: /creative/paint.html
+          - button "เปิดต้นฉบับ" [ref=f15e329] [cursor=pointer]
+      - generic [ref=f15e330]:
+        - generic [ref=f15e331]: รูปภาพ
+        - generic [ref=f15e332]: ปรับรูป ครอป หมุน ปรับแสง/สี ตัดขอบ เทียบกับ Photopea ได้ในหน้าเดียว
+        - generic [ref=f15e333]:
+          - link "เปิดหน้า" [ref=f15e334] [cursor=pointer]:
+            - /url: /creative/photo.html
+          - button "เปิดต้นฉบับ" [ref=f15e335] [cursor=pointer]
+      - generic [ref=f15e336]:
+        - generic [ref=f15e337]: Vector
+        - generic [ref=f15e338]: วาดเวกเตอร์ เส้น รูปทรง การเติมสี export SVG
+        - generic [ref=f15e339]:
+          - link "เปิดหน้า" [ref=f15e340] [cursor=pointer]:
+            - /url: /creative/vector.html
+          - button "เปิดต้นฉบับ" [ref=f15e341] [cursor=pointer]
+      - generic [ref=f15e342]:
+        - generic [ref=f15e343]: Photoshop + Adobe AI — ของฟรีที่ถูกลิขสิทธิ์
+        - generic [ref=f15e344]: Photopea เปิด/บันทึก PSD ได้จริง · Adobe Photoshop on the web และ Adobe AI (Firefly) เป็นของ Adobe เองแบบฟรี ไม่ต้องลงอะไรเพิ่ม ใช้ได้ทั้งสองจากเบราว์เซอร์เครื่องนี้
+        - generic [ref=f15e345]:
+          - link "Photopea จาก portal" [ref=f15e346] [cursor=pointer]:
+            - /url: /creative/photoshop.html
+          - link "Adobe Photoshop on the web" [ref=f15e347] [cursor=pointer]:
+            - /url: https://photoshop.adobe.com/
+          - link "Adobe AI (Firefly)" [ref=f15e348] [cursor=pointer]:
+            - /url: https://firefly.adobe.com/
+    - generic [ref=f15e349]:
+      - heading "Adobe บน J:\\ — ตรวจของจริง และทำไมปุ่มไม่ผูกกับมัน" [level=3] [ref=f15e350]
+      - generic [ref=f15e351]:
+        - generic [ref=f15e352]: โฟลเดอร์
+        - generic [ref=f15e353]: J:\Adobe Photoshop 2022
+        - generic [ref=f15e354]: Photoshop.exe
+        - generic [ref=f15e355]: …
+        - generic [ref=f15e356]: Photoshop.exe.bak
+        - generic [ref=f15e357]: …
+        - generic [ref=f15e358]: ลายเซ็นของ exe ที่รันอยู่
+        - generic [ref=f15e359]: ยังไม่ได้ตรวจ — กดปุ่มด้านล่าง
+        - generic [ref=f15e360]: สถานะในหน้านี้
+        - generic [ref=f15e361]: wired = false (ไม่มีปุ่มไหนสั่งเปิดตัวนี้)
+      - button "ตรวจลายเซ็นจริงทั้งสองไฟล์" [ref=f15e363] [cursor=pointer]
+      - generic [ref=f15e364]: "เหตุผล — กฎที่บันทึกไว้เองใน knowledge base (20-work.md ข้อ 5 และ 9) ระบุว่า creative tooling ต้องฟรีและถูกลิขสิทธิ์ แล้วก็ Portable/cracked Adobe builds are NOT acceptable / no pirated software และการวัดจริงวันนี้ยืนยันว่าโฟลเดอร์นี้เข้าข่าย: ตัว Photoshop.exe ที่รันอยู่ไม่มีลายเซ็นดิจิทัลเลย ขณะที่ Photoshop.exe.bak ข้าง ๆ กันเซ็นโดย Adobe Inc. แปลว่าไบนารีที่รันไม่ใช่ตัวที่ Adobe ส่งมา ผมต่อปุ่มให้เปิด/อำพรางตัวนี้ไม่ได้ — จึงชี้ไปที่ Adobe เวอร์ชันฟรีของแท้แทน (ด้านบน) ถ้ามี Creative Cloud licence ที่ถูกต้อง ลง Photoshop ผ่าน CC แล้วปุ่มพวกนี้ต่อให้ได้ทันที"
+    - generic [ref=f15e365]:
+      - heading "ไฟล์ทั้งหมด — ต้นฉบับ (J:) เทียบกับสำเนาที่เสิร์ฟ (portal)" [level=3] [ref=f15e366]
+      - table [ref=f15e368]:
+        - rowgroup [ref=f15e369]:
+          - row [ref=f15e370]:
+            - columnheader "ไฟล์" [ref=f15e371]
+            - columnheader "ต้นฉบับ J:" [ref=f15e372]
+            - columnheader "สำเนา portal" [ref=f15e373]
+            - columnheader "สถานะ" [ref=f15e374]
+            - columnheader "mtime ต้นฉบับ" [ref=f15e375]
+        - rowgroup [ref=f15e376]:
+          - row [ref=f15e377]:
+            - cell "ยังไม่ได้อ่าน" [ref=f15e378]
+    - generic [ref=f15e379]: ที่มา — GET /api/design/bot ไล่ J:\design_bot กับ pages/creative ตรง ๆ จากดิสก์ (ไม่ได้จำลอง) แล้วเทียบขนาดรายไฟล์ ปุ่ม "เปิดต้นฉบับ" ใช้ POST /api/vscode/open ตัวเดียวกับปุ่ม workspace ด้านบน ส่วน "ตรวจลายเซ็น" เรียก GET /api/design/signature ซึ่งรัน Get-AuthenticodeSignature แล้ว cache ไว้ 1 ชม. · วัดจริง 2026-11-14
+    - heading "OpenCode — ใช้ร่วมกับ VS Code ได้จากหน้านี้" [level=2] [ref=f15e380]
+    - generic [ref=f15e381]:
+      - generic [ref=f15e382]:
+        - generic [ref=f15e383]: OpenCode
+        - generic [ref=f15e384]: …
+        - generic [ref=f15e385]: gateway /api/info
+      - generic [ref=f15e386]:
+        - generic [ref=f15e387]: CLI
+        - generic [ref=f15e388]: …
+        - generic [ref=f15e389]: opencode --version
+      - generic [ref=f15e390]:
+        - generic [ref=f15e391]: Sessions
+        - generic [ref=f15e392]: …
+        - generic [ref=f15e393]: ใน workspace นี้
+      - generic [ref=f15e394]:
+        - generic [ref=f15e395]: Gateway
+        - generic [ref=f15e396]: …
+        - generic [ref=f15e397]: 127.0.0.1
+    - generic [ref=f15e398]:
+      - button "+ สร้าง session ใหม่" [ref=f15e399] [cursor=pointer]
+      - button "⟳ อ่านใหม่" [ref=f15e400] [cursor=pointer]
+      - link "↗ เปิด /opencode" [ref=f15e401] [cursor=pointer]:
+        - /url: /opencode
+      - link "↗ เปิด /opencode_chat" [ref=f15e402] [cursor=pointer]:
+        - /url: /opencode_chat
+      - link "↗ gateway" [ref=f15e403] [cursor=pointer]:
+        - /url: "#"
+    - generic [ref=f15e404]:
+      - textbox "โฟลเดอร์ที่ให้ OpenCode ทำงาน" [ref=f15e405]: F:\Users\User\airflow_migration_project
+      - combobox [ref=f15e406]:
+        - option "…" [selected]
+      - textbox "พิมพ์คำสั่งให้ OpenCode ทำจริงในโฟลเดอร์นั้น เช่น สร้างไฟล์ hello.txt แล้วบอกผล" [ref=f15e407]
+      - button "▶ ส่งให้ OpenCode" [ref=f15e408] [cursor=pointer]
+    - generic [ref=f15e410]:
+      - generic [ref=f15e411]: ผลตอบกลับ
+      - generic [ref=f15e412]: ยังไม่ได้สั่ง — ปุ่มส่งจะสร้าง session ใหม่ในโฟลเดอร์ที่ระบุ แล้วพิมพ์คำตอบของ OpenCode ตรงนี้
+    - generic [ref=f15e413]: "ที่มา — ไม่ได้จำลอง — สถานะอ่านจาก GET /api/vscode/opencode ที่ยิง gateway /api/info ผ่าน proxy ตัวเดียวกับหน้า /opencode ส่วนปุ่มส่งสร้าง session จริงด้วย POST /opencode-api/session แล้ว POST /session/{id}/prompt_async แล้ว อ่านคำตอบทีละข้อความจาก GET /session/{id}/message จนกว่า role จะเป็น ว่าง · วัดจริง 2026-11-14"
+    - heading "ภาพรวม" [level=2] [ref=f15e414]
+    - generic [ref=f15e415]:
+      - generic [ref=f15e416]:
+        - generic [ref=f15e417]: VS Code
+        - generic [ref=f15e418]: 1.144.0
+        - generic [ref=f15e419]: 2c33b50b · x64
+      - generic [ref=f15e420]:
+        - generic [ref=f15e421]: Extensions
+        - generic [ref=f15e422]: "271"
+        - generic [ref=f15e423]: ติดตั้งใน user profile
+      - generic [ref=f15e424]:
+        - generic [ref=f15e425]: Workspace เคยเปิด
+        - generic [ref=f15e426]: "30"
+        - generic [ref=f15e427]: workspaceStorage
+      - generic [ref=f15e428]:
+        - generic [ref=f15e429]: GitKraken workspace
+        - generic [ref=f15e430]: "6"
+        - generic [ref=f15e431]: repo ผูกจริง 0
+      - generic [ref=f15e432]:
+        - generic [ref=f15e433]: Remote target
+        - generic [ref=f15e434]: "4"
+        - generic [ref=f15e435]: WSL · SSH ×2 · Container
+    - generic [ref=f15e436]: "ที่มาของข้อมูล — VS Code: code --version / --list-extensions, %APPDATA%\\Code\\User\\settings.json, workspaceStorage\\*\\workspace.json. GitKraken: MCP gitkraken_workspace_list + git_branch / git_log_or_diff / git_status รันบน F:\\Users\\User\\airflow_migration_project. ทุกตัวเลขวัดเมื่อ 2026-11-03 ไม่ใช่ค่าคงที่จากเอกสาร."
+    - heading "การติดตั้ง" [level=2] [ref=f15e437]
+    - generic [ref=f15e438]:
+      - generic [ref=f15e439]:
+        - heading "Windows (user install)" [level=3] [ref=f15e440]
+        - generic [ref=f15e441]:
+          - generic [ref=f15e442]: Executable
+          - generic [ref=f15e443]: F:\Users\User\AppData\Local\Programs\Microsoft VS Code\Code.exe
+          - generic [ref=f15e444]: CLI
+          - generic [ref=f15e445]: …\Microsoft VS Code\bin\code.cmd
+          - generic [ref=f15e446]: Product version
+          - generic [ref=f15e447]: 1.144.0
+          - generic [ref=f15e448]: Commit
+          - generic [ref=f15e449]: 2c33b50b16c472efe58357d1d2a8a5414bc23fbf
+          - generic [ref=f15e450]: Binary mtime
+          - generic [ref=f15e451]: 2026-10-27 20:53
+          - generic [ref=f15e452]: Insiders
+          - generic [ref=f15e453]: ไม่ได้ติดตั้ง (ไม่มีใน PATH)
+          - generic [ref=f15e454]: Process
+          - generic [ref=f15e455]: ไม่ได้รันอยู่ ณ ตอนวัด
+      - generic [ref=f15e456]:
+        - heading "VS Code Server ฝั่ง WSL (Ubuntu-26.04)" [level=3] [ref=f15e457]
+        - generic [ref=f15e458]:
+          - generic [ref=f15e459]: Server bins
+          - generic [ref=f15e460]: 3 build — 2c33b50b (ตรงกับ Windows), 7debcd0e, e646868
+          - generic [ref=f15e461]: Remote ext (WSL)
+          - generic [ref=f15e462]: 15 ตัว
+          - generic [ref=f15e463]: พาธ
+          - generic [ref=f15e464]: ~/.vscode-server/bin/ · /extensions
+        - generic [ref=f15e465]: สร้าง 2c33b50b ตรงกับ commit ของ Windows client — server/client ตรงรุ่นกัน ส่วนอีก 2 build คือของรุ่นก่อนหน้าที่ยังไม่ถูกล้าง
+    - heading "Extensions — 271 ตัว แยกตามประเภท" [level=2] [ref=f15e466]
+    - generic [ref=f15e467]:
+      - generic [ref=f15e468]:
+        - generic [ref=f15e469]: Languages / tooling
+        - generic [ref=f15e470]: "42"
+        - generic [ref=f15e471]: java go rust kotlin dart php scala …
+      - generic [ref=f15e472]:
+        - generic [ref=f15e473]: AI / chat
+        - generic [ref=f15e474]: "31"
+        - generic [ref=f15e475]: copilot cody gemini lmstudio
+      - generic [ref=f15e476]:
+        - generic [ref=f15e477]: Themes / icons
+        - generic [ref=f15e478]: "31"
+        - generic [ref=f15e479]: color themes + icon packs
+      - generic [ref=f15e480]:
+        - generic [ref=f15e481]: Python / Jupyter
+        - generic [ref=f15e482]: "20"
+        - generic [ref=f15e483]: ms-python + pylance + jupyter
+      - generic [ref=f15e484]:
+        - generic [ref=f15e485]: Remote
+        - generic [ref=f15e486]: "9"
+        - generic [ref=f15e487]: wsl ssh containers explorer
+    - heading "กลุ่มที่ใช้งานจริงบนงานนี้" [level=3] [ref=f15e488]
+    - table [ref=f15e490]:
+      - rowgroup [ref=f15e491]:
+        - row [ref=f15e492]:
+          - columnheader "Extension" [ref=f15e493]
+          - columnheader "เวอร์ชัน" [ref=f15e494]
+          - columnheader "ทำไมมันอยู่ตรงนี้" [ref=f15e495]
+      - rowgroup [ref=f15e496]:
+        - row [ref=f15e497]:
+          - cell "ms-python.python" [ref=f15e498]
+          - cell "2026.11.2026102901" [ref=f15e499]
+          - cell "DAG Python ของ Airflow ทั้ง 101 ตัว" [ref=f15e500]
+        - row [ref=f15e501]:
+          - cell "ms-python.vscode-pylance" [ref=f15e502]
+          - cell "2026.4.101" [ref=f15e503]
+          - cell "type checking — settings ตั้ง typeCheckingMode=standard" [ref=f15e504]
+        - row [ref=f15e505]:
+          - cell "ms-python.debugpy" [ref=f15e506]
+          - cell "2026.6.0" [ref=f15e507]
+          - cell "ดีบัก task/DAG" [ref=f15e508]
+        - row [ref=f15e509]:
+          - cell "ms-vscode-remote.remote-wsl" [ref=f15e510]
+          - cell "1.104.7" [ref=f15e511]
+          - cell "ประตูเข้า Ubuntu-26.04 (Airflow ฝั่ง WSL)" [ref=f15e512]
+        - row [ref=f15e513]:
+          - cell "ms-vscode-remote.remote-ssh" [ref=f15e514]
+          - cell "0.129.2026100915" [ref=f15e515]
+          - cell "ต่อมินต์ — remote.SSH.remotePlatform = mint, ubuntu-vm" [ref=f15e516]
+        - row [ref=f15e517]:
+          - cell "ms-vscode-remote.remote-containers" [ref=f15e518]
+          - cell "0.469.0" [ref=f15e519]
+          - cell "dev container (ยังไม่มี config ใช้งาน)" [ref=f15e520]
+        - row [ref=f15e521]:
+          - cell "eamodio.gitlens" [ref=f15e522]
+          - cell "2026.9.170516" [ref=f15e523]
+          - cell "คู่กับ GitKraken — globalStorage มี eamodio.gitlens" [ref=f15e524]
+        - row [ref=f15e525]:
+          - cell "sara.sara-whatisthis-chat" [ref=f15e526]
+          - cell "0.2.0" [ref=f15e527]
+          - cell "ของ自制 — extension ส่วนตัวของ assistant บนเครื่องนี้" [ref=f15e528]
+        - row [ref=f15e529]:
+          - cell "cgaspard.lmstudio-code" [ref=f15e530]
+          - cell "0.30.1" [ref=f15e531]
+          - cell "ชี้ไป http://localhost:1234" [ref=f15e532]
+        - row [ref=f15e533]:
+          - cell "google.geminicodeassist" [ref=f15e534]
+          - cell "2.100.0" [ref=f15e535]
+          - cell "project = gen-lang-client-0774241769" [ref=f15e536]
+        - row [ref=f15e537]:
+          - cell "googlecloudtools.datacloud" [ref=f15e538]
+          - cell "1.2.0" [ref=f15e539]
+          - cell "BigQuery/Databricks จาก settings" [ref=f15e540]
+        - row [ref=f15e541]:
+          - cell "ms-vscode.powershell" [ref=f15e542]
+          - cell "2026.1.2" [ref=f15e543]
+          - cell "สคริปต์ .ps1 ของ portal ทั้งชุด" [ref=f15e544]
+        - row [ref=f15e545]:
+          - cell "redhat.vscode-yaml" [ref=f15e546]
+          - cell "1.24.0" [ref=f15e547]
+          - cell "CI / K8s YAML" [ref=f15e548]
+        - row [ref=f15e549]:
+          - cell "hashicorp.terraform" [ref=f15e550]
+          - cell "2.40.0" [ref=f15e551]
+          - cell "IaC" [ref=f15e552]
+        - row [ref=f15e553]:
+          - cell "docker.docker" [ref=f15e554]
+          - cell "0.18.0" [ref=f15e555]
+          - cell "compose language server เปิดใน settings" [ref=f15e556]
+    - heading "กลุ่มภาษา (42 ตัว — ดูได้ว่าเครื่องนี้เคยถูกใช้เขียนอะไร)" [level=3] [ref=f15e557]
+    - table [ref=f15e560]:
+      - rowgroup [ref=f15e561]:
+        - row [ref=f15e562]:
+          - cell "Python" [ref=f15e563]
+          - cell "ms-python.python · pylance · debugpy · python-envs · magicpython · python-snippets ×4 · docstring-highlighter · reactive-jupyter" [ref=f15e564]
+        - row [ref=f15e565]:
+          - cell "JavaScript / TypeScript / React" [ref=f15e566]
+          - cell "xabikos.javascriptsnippets · reactsnippets · dsznajder.es7-react-js-snippets · infeng.vscode-react-typescript · vue.volar · hollowtree.vue-snippets · johnpapa.angular2 · mikael.angular-beastcode" [ref=f15e567]
+        - row [ref=f15e568]:
+          - cell "Java / JVM" [ref=f15e569]
+          - cell "redhat.java · vscjava.* (pack, debug, test, maven, gradle, dependency) · oracle.oracle-java · mathiasfrohlich.kotlin · fwcd.kotlin · scala-lang.scala" [ref=f15e570]
+        - row [ref=f15e571]:
+          - cell "Go / Rust" [ref=f15e572]
+          - cell "golang.go · italypaleale.go-playground · rust-lang.rust-analyzer · nyxiative.rust-and-friends · dustypomerleau.rust-syntax" [ref=f15e573]
+        - row [ref=f15e574]:
+          - cell "PHP / Laravel" [ref=f15e575]
+          - cell "devsense.phptools-vscode (+ composer, intelli-php, profiler) · xdebug.php-debug · onecentlin.laravel-extension-pack · laravel5-snippets · php-docblocker" [ref=f15e576]
+        - row [ref=f15e577]:
+          - cell "Dart / Flutter" [ref=f15e578]
+          - cell "dart-code.dart-code · dart-code.flutter · alexisvt.flutter-snippets · nash.awesome-flutter-snippets · equimper.react-native-react-redux" [ref=f15e579]
+        - row [ref=f15e580]:
+          - cell ".NET / C#" [ref=f15e581]
+          - cell "ms-dotnettools.csdevkit · csharp · dotnet-pack · dotnet-runtime · dotnet-interactive · ionide.ionide-fsharp" [ref=f15e582]
+        - row [ref=f15e583]:
+          - cell "Infra / Data" [ref=f15e584]
+          - cell "ms-azuretools.vscode-docker · containers · kennylong.kubernetes-yaml-formatter · opentofu.vscode-opentofu · paiqo.databricks-vscode · mechatroner.rainbow-csv · randomfractalsinc.vscode-data-table" [ref=f15e585]
+        - row [ref=f15e586]:
+          - cell "อื่น ๆ" [ref=f15e587]
+          - cell "rocketsoftware.rocket-cobol · gvekony.systemverilog · dan-c-underwood.arm · 13xforever.language-x86-64-assembly · blindtiger.masm · myriad-dreamin.tinymist (Typst) · alanizpalomeramiguelangel.prolog · atikinverse.* (elixir, haskell, rust, typescript snippets)" [ref=f15e588]
+    - heading "Themes & icons (31)" [level=3] [ref=f15e589]
+    - table [ref=f15e592]:
+      - rowgroup [ref=f15e593]:
+        - row [ref=f15e594]:
+          - cell "ใช้อยู่" [ref=f15e595]
+          - cell "pkief.material-icon-theme@5.40.0" [ref=f15e597]
+          - cell "workbench.iconTheme" [ref=f15e598]
+        - row [ref=f15e599]:
+          - cell "dark" [ref=f15e600]
+          - cell "workbench.preferredDarkColorTheme = \"Visual Studio Dark\"" [ref=f15e602]
+          - cell "autoDetectColorScheme = true" [ref=f15e603]
+        - row [ref=f15e604]:
+          - 'cell "Color themes: shades-of-purple · nord · dracula · tokyo-night · gruvbox · night-owl · one-dark/one-light · monokai-pro · material-palenight · palenight · cobalt2 · ayu · noctis · andromeda · city-lights · darcula-pycharm · winteriscoming · panda · omni · attempt · eva-theme · linux-themes · macos-modern-theme · shadow-of-neotea · petrichor · dark-gopher · beardedtheme · darkxplmon" [ref=f15e605]'
+        - row [ref=f15e606]:
+          - 'cell "Icon packs: vscode-icons · file-icons · great-icons · fluent-icons · nomo-dark · just-enough-git" [ref=f15e607]'
+    - heading "settings.json — ค่าที่ตั้งไว้จริง" [level=2] [ref=f15e608]
+    - generic [ref=f15e609]:
+      - generic [ref=f15e610]:
+        - heading "ไฟล์" [level=3] [ref=f15e611]
+        - generic [ref=f15e612]:
+          - generic [ref=f15e613]: พาธ
+          - generic [ref=f15e614]: "%APPDATA%\\Code\\User\\settings.json"
+          - generic [ref=f15e615]: ขนาด
+          - generic [ref=f15e616]: 10,721 bytes
+          - generic [ref=f15e617]: mtime
+          - generic [ref=f15e618]: 2026-11-02 13:51
+          - generic [ref=f15e619]: Top-level keys
+          - generic [ref=f15e620]: ~130 (รวม block [css] [typst] [typst-code])
+          - generic [ref=f15e621]: argv.json
+          - generic [ref=f15e622]: ไม่มี (ยังไม่เคยแก้)
+      - generic [ref=f15e623]:
+        - heading "ค่าเด่นที่สะท้อนว่าใช้ทำอะไร" [level=3] [ref=f15e624]
+        - generic [ref=f15e625]:
+          - generic [ref=f15e626]: iconTheme
+          - generic [ref=f15e627]: material-icon-theme
+          - generic [ref=f15e628]: typeCheckingMode
+          - generic [ref=f15e629]: standard
+          - generic [ref=f15e630]: git.autofetch
+          - generic [ref=f15e631]: "true"
+          - generic [ref=f15e632]: lmStudioCopilot.serverUrl
+          - generic [ref=f15e633]: http://localhost:1234
+          - generic [ref=f15e634]: jdk.jdkhome
+          - generic [ref=f15e635]: c:\Program Files (x86)\oracleJdk-26
+          - generic [ref=f15e636]: google.cloud.project
+          - generic [ref=f15e637]: gen-lang-client-0774241769
+          - generic [ref=f15e638]: remote.SSH.remotePlatform
+          - generic [ref=f15e639]: "{\"ubuntu-vm\":\"linux\",\"mint\":\"linux\"}"
+          - generic [ref=f15e640]: containers.containerClient
+          - generic [ref=f15e641]: (ตั้งค่าแล้ว — docker/podman)
+          - generic [ref=f15e642]: window.menuBarVisibility
+          - generic [ref=f15e643]: classic
+          - generic [ref=f15e644]: workbench.startupEditor
+          - generic [ref=f15e645]: ไม่มี
+    - generic [ref=f15e646]: หมวดที่หนักผิดปกติ — settings มี key กลุ่ม chat.* กว่า 30 ตัว (agent sandbox, MCP discovery/gallery/sampling, checkpoints, unifiedAgentsBar, utilityModel) และกลุ่ม lmStudioCopilot.* อีก 20 ตัว แปลว่า VS Code บนเครื่องนี้ถูกใช้เป็น host ของ AI agent ไม่ใช่แค่ editor — สอดคล้องกับ extension sara.sara-whatisthis-chat และ lmstudio-code ที่ติดอยู่
+    - heading "globalStorage — 20 extension ที่เคย persist state" [level=3] [ref=f15e647]
+    - table [ref=f15e650]:
+      - rowgroup [ref=f15e651]:
+        - row [ref=f15e652]:
+          - cell "eamodio.gitlens" [ref=f15e653]
+          - cell "ประวัติ commit / blame" [ref=f15e654]
+        - row [ref=f15e655]:
+          - cell "github.copilot-chat · github.codespaces" [ref=f15e656]
+          - cell "Copilot session" [ref=f15e657]
+        - row [ref=f15e658]:
+          - cell "ms-python.python · vscode-python-envs" [ref=f15e659]
+          - cell "interpreter selection" [ref=f15e660]
+        - row [ref=f15e661]:
+          - cell "ms-toolsai.jupyter" [ref=f15e662]
+          - cell "notebook state" [ref=f15e663]
+        - row [ref=f15e664]:
+          - cell "ms-vscode-remote.remote-containers" [ref=f15e665]
+          - cell "container history" [ref=f15e666]
+        - row [ref=f15e667]:
+          - cell "ms-dotnettools.* · oracle.oracle-java · redhat.java" [ref=f15e668]
+          - cell "JDK/runtime resolution" [ref=f15e669]
+        - row [ref=f15e670]:
+          - cell "googlecloudtools.datacloud" [ref=f15e671]
+          - cell "GCP auth + project" [ref=f15e672]
+        - row [ref=f15e673]:
+          - cell "vscode.git · redhat.vscode-yaml · tamasfe.even-better-toml" [ref=f15e674]
+          - cell "language services" [ref=f15e675]
+        - row [ref=f15e676]:
+          - cell "zjffun.snippetsmanager · ms-vscode.powershell" [ref=f15e677]
+          - cell "snippet / session state" [ref=f15e678]
+    - heading "Workspace ที่เคยเปิด — 30 รายการ (เรียงล่าสุด)" [level=2] [ref=f15e679]
+    - table [ref=f15e681]:
+      - rowgroup [ref=f15e682]:
+        - row [ref=f15e683]:
+          - columnheader "วันที่ใช้ล่าสุด" [ref=f15e684]
+          - columnheader "Folder / Remote" [ref=f15e685]
+          - columnheader "ชนิด" [ref=f15e686]
+      - rowgroup [ref=f15e687]:
+        - row [ref=f15e688]:
+          - cell "2026-11-02" [ref=f15e689]
+          - cell "F:/Users/User/OneDrive/Desktop" [ref=f15e690]
+          - cell "local" [ref=f15e691]
+        - row [ref=f15e693]:
+          - cell "2026-11-02" [ref=f15e694]
+          - cell "(ไม่มี folder — window ว่าง / user data)" [ref=f15e695]
+          - cell "empty" [ref=f15e696]
+        - row [ref=f15e698]:
+          - cell "2026-11-01" [ref=f15e699]
+          - cell "vscode-remote://wsl+ubuntu-26.04/home/this-project" [ref=f15e700]
+          - cell "WSL" [ref=f15e701]
+        - row [ref=f15e703]:
+          - cell "2026-11-01" [ref=f15e704]
+          - cell "vscode-remote://ssh-remote+mint/home/mint/airflow_migration_project-1" [ref=f15e705]
+          - cell "SSH" [ref=f15e706]
+        - row [ref=f15e708]:
+          - cell "2026-11-01" [ref=f15e709]
+          - cell "F:/Users/User/airflow_migration_project" [ref=f15e710]
+          - cell "local · git" [ref=f15e711]
+        - row [ref=f15e713]:
+          - cell "2026-10-28" [ref=f15e714]
+          - cell "vscode-userdata:/F:/Users/User/AppData" [ref=f15e715]
+          - cell "user data" [ref=f15e716]
+        - row [ref=f15e718]:
+          - cell "2026-10-28 / 10-15" [ref=f15e719]
+          - cell "file://this-pc/extensions" [ref=f15e720]
+          - cell "ext folder" [ref=f15e721]
+        - row [ref=f15e723]:
+          - cell "2026-10-12" [ref=f15e724]
+          - cell "I:/" [ref=f15e725]
+          - cell "USB" [ref=f15e726]
+        - row [ref=f15e728]:
+          - cell "2026-10-08" [ref=f15e729]
+          - cell "F:/Users/User/OneDrive/Photo/components" [ref=f15e730]
+          - cell "local" [ref=f15e731]
+        - row [ref=f15e733]:
+          - cell "2026-10-06" [ref=f15e734]
+          - cell "vscode-remote://ssh-remote+ubuntu-vm/home/ubuntu" [ref=f15e735]
+          - cell "SSH" [ref=f15e736]
+        - row [ref=f15e738]:
+          - cell "2026-10-06" [ref=f15e739]
+          - cell "F:/Users/User/airflow_migration_project/.agents/skills" [ref=f15e740]
+          - cell "local" [ref=f15e741]
+        - row [ref=f15e743]:
+          - cell "2026-09-21" [ref=f15e744]
+          - cell "file://wsl.localhost/Ubuntu-26.04/home/this-project" [ref=f15e745]
+          - cell "WSL (UNC)" [ref=f15e746]
+        - row [ref=f15e748]:
+          - cell "2026-09-21" [ref=f15e749]
+          - cell "F:/Users/User/gen-lang-client-project" [ref=f15e750]
+          - cell "local" [ref=f15e751]
+        - row [ref=f15e753]:
+          - cell "2026-09-21" [ref=f15e754]
+          - cell "F:/Users/User" [ref=f15e755]
+          - cell "local" [ref=f15e756]
+        - row [ref=f15e758]:
+          - cell "2026-09-20" [ref=f15e759]
+          - cell "…/GitHub/T-R0052/CLI-TR" [ref=f15e760]
+          - cell "local · git" [ref=f15e761]
+        - row [ref=f15e763]:
+          - cell "2026-09-20" [ref=f15e764]
+          - cell "F:/Users/User/.lmstudio" [ref=f15e765]
+          - cell "config" [ref=f15e766]
+        - row [ref=f15e768]:
+          - cell "2026-09-20" [ref=f15e769]
+          - cell "F:/Users/User/.gemini" [ref=f15e770]
+          - cell "config" [ref=f15e771]
+        - row [ref=f15e773]:
+          - cell "2026-09-18" [ref=f15e774]
+          - cell "C:/Users/ADMIN_User/.vscode/extensions" [ref=f15e775]
+          - cell "user อื่น" [ref=f15e776]
+        - row [ref=f15e778]:
+          - cell "2026-09-18" [ref=f15e779]
+          - cell "C:/Users/ADMIN_User" [ref=f15e780]
+          - cell "user อื่น" [ref=f15e781]
+        - row [ref=f15e783]:
+          - cell "2026-09-17" [ref=f15e784]
+          - cell "…/GitHub/javascript" [ref=f15e785]
+          - cell "local · git" [ref=f15e786]
+        - row [ref=f15e788]:
+          - cell "2026-09-15" [ref=f15e789]
+          - cell "F:/OneDrive/Desktop · F:/OneDrive/…/GitHub/T-R0052" [ref=f15e790]
+          - cell "ไดรฟ์ F" [ref=f15e791]
+        - row [ref=f15e793]:
+          - cell "2026-09-15" [ref=f15e794]
+          - cell "F:/Users/User/.local/bin" [ref=f15e795]
+          - cell "local" [ref=f15e796]
+    - generic [ref=f15e798]: "อ่านจาก workspaceStorage\\<hash>\\workspace.json + state.vscdb mtime — แสดงว่าเครื่องนี้ใช้ VS Code ต่อผ่าน 4 ทางเข้า: local, WSL, SSH (mint + ubuntu-vm), และ USB (I:\\)"
+    - heading "GitKraken — workspaces และ repo จริง" [level=2] [ref=f15e799]
+    - generic [ref=f15e800]:
+      - generic [ref=f15e801]:
+        - generic [ref=f15e802]: Workspaces
+        - generic [ref=f15e803]: "6"
+        - generic [ref=f15e804]: GK_PROJECT ทั้งหมด
+      - generic [ref=f15e805]:
+        - generic [ref=f15e806]: Provider
+        - generic [ref=f15e807]: GitHub ×5
+        - generic [ref=f15e808]: GitLab ×1
+      - generic [ref=f15e809]:
+        - generic [ref=f15e810]: repoCount รวม
+        - generic [ref=f15e811]: "0"
+        - generic [ref=f15e812]: ยังไม่มี workspace ผูก repo
+      - generic [ref=f15e813]:
+        - generic [ref=f15e814]: repo บนดิสก์
+        - generic [ref=f15e815]: "2"
+        - generic [ref=f15e816]: airflow_migration_project · this-project
+    - heading "Workspaces ทั้ง 6" [level=3] [ref=f15e817]
+    - generic [ref=f15e818]:
+      - table [ref=f15e819]:
+        - rowgroup [ref=f15e820]:
+          - row [ref=f15e821]:
+            - columnheader "ชื่อ" [ref=f15e822]
+            - columnheader "คำอธิบาย" [ref=f15e823]
+            - columnheader "Provider" [ref=f15e824]
+            - columnheader "Repo" [ref=f15e825]
+            - columnheader "Member" [ref=f15e826]
+        - rowgroup [ref=f15e827]:
+          - row [ref=f15e828]:
+            - cell "งานไม่ตรง" [ref=f15e829]
+            - cell "—" [ref=f15e830]
+            - cell "github" [ref=f15e831]
+            - cell "0" [ref=f15e833]
+            - cell "tr4200812" [ref=f15e834]
+          - row [ref=f15e835]:
+            - cell "N00i1kat" [ref=f15e836]
+            - cell "Tr4200812" [ref=f15e837]
+            - cell "github" [ref=f15e838]
+            - cell "0" [ref=f15e840]
+            - cell "tr4200812" [ref=f15e841]
+          - row [ref=f15e842]:
+            - cell "N00i1kat" [ref=f15e843]
+            - cell "Tr4200812" [ref=f15e844]
+            - cell "github" [ref=f15e845]
+            - cell "0" [ref=f15e847]
+            - cell "tr4200812" [ref=f15e848]
+          - row [ref=f15e849]:
+            - cell "u" [ref=f15e850]
+            - cell "—" [ref=f15e851]
+            - cell "gitlab" [ref=f15e852]
+            - cell "0" [ref=f15e854]
+            - cell "tr4200812" [ref=f15e855]
+          - row [ref=f15e856]:
+            - cell "nnn" [ref=f15e857]
+            - cell "mmm" [ref=f15e858]
+            - cell "github" [ref=f15e859]
+            - cell "0" [ref=f15e861]
+            - cell "tr4200812" [ref=f15e862]
+          - row [ref=f15e863]:
+            - cell "i3lacksugra55" [ref=f15e864]
+            - cell "um" [ref=f15e865]
+            - cell "github" [ref=f15e866]
+            - cell "0" [ref=f15e868]
+            - cell "tr4200812" [ref=f15e869]
+      - generic [ref=f15e870]: ข้อสังเกต — N00i1kat ซ้ำ 2 อัน (คนละ id), และทุก workspace มี repoCount = 0 / repositories = null แปลว่า GitKraken ยังไม่ได้ผูก repo ใด ๆ เข้า workspace — ข้อมูล repo ด้านล่างมาจากการเรียก git tools กับ path บนดิสก์โดยตรง ไม่ได้มาจาก workspace record
+    - heading "repo จริงบนดิสก์" [level=3] [ref=f15e871]
+    - table [ref=f15e873]:
+      - rowgroup [ref=f15e874]:
+        - row [ref=f15e875]:
+          - columnheader "พาธ" [ref=f15e876]
+          - columnheader ".git" [ref=f15e877]
+          - columnheader "รายละเอียด" [ref=f15e878]
+      - rowgroup [ref=f15e879]:
+        - row [ref=f15e880]:
+          - cell "F:\\Users\\User\\airflow_migration_project" [ref=f15e881]
+          - cell "มี" [ref=f15e882]
+          - cell "branch main · up to date with origin/main · remote github T-R0052" [ref=f15e884]
+        - row [ref=f15e885]:
+          - cell "\\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project" [ref=f15e886]
+          - cell "มี" [ref=f15e887]
+          - 'cell "repo ฝั่ง WSL (AGENTS.md ระบุ: main ยังไม่มี commit, index 17,956 ไฟล์)" [ref=f15e889]'
+        - row [ref=f15e890]:
+          - cell "F:\\Users\\User\\whatisthis-knowledge" [ref=f15e891]
+          - cell "ไม่มี" [ref=f15e892]
+          - cell "knowledge base — plain folder" [ref=f15e894]
+        - row [ref=f15e895]:
+          - cell "F:\\Users\\User\\gen-lang-client-project" [ref=f15e896]
+          - cell "ไม่มี" [ref=f15e897]
+          - cell "Gemini sample — plain folder" [ref=f15e899]
+    - heading "airflow_migration_project — ผ่าน GitKraken MCP" [level=3] [ref=f15e900]
+    - generic [ref=f15e901]:
+      - generic [ref=f15e902]:
+        - heading "Branches" [level=3] [ref=f15e903]
+        - table [ref=f15e905]:
+          - rowgroup [ref=f15e906]:
+            - row [ref=f15e907]:
+              - cell "กลุ่ม" [ref=f15e908]
+              - cell "—" [ref=f15e909]
+            - row [ref=f15e910]:
+              - cell "+ WhoisWho" [ref=f15e911]
+              - cell "branch อื่นในกลุ่ม" [ref=f15e912]
+            - row [ref=f15e913]:
+              - cell "* main" [ref=f15e914]
+              - cell "branch ปัจจุบัน" [ref=f15e915]
+      - generic [ref=f15e916]:
+        - heading "สถานะ working tree" [level=3] [ref=f15e917]
+        - list [ref=f15e918]:
+          - listitem [ref=f15e919]: On branch main · up to date with origin/main
+          - listitem [ref=f15e920]: Staged delete 41 ไฟล์ — ทั้งหมดอยู่ใน generated_modes/build/* และ generated_modes/experiment/* (configs, scripts, manifest, BUILD_INFO)
+          - listitem [ref=f15e921]: Modified จำนวนมาก — AGENTS.md, RUNBOOK.md, CHANGELOG.md, .gitignore, ทั้งชุด chocolate_server/** (server.cjs, whatisthis/*, ops, runner, control)
+          - listitem [ref=f15e922]: "Deleted chocolate_server/<ชื่อเดิม>/{index,prompt}.cjs — ชื่อเดิมถูก rename เป็น botphotal ปี 2026-10-26"
+    - heading "Commit ล่าสุด 9 รายการ" [level=3] [ref=f15e923]
+    - table [ref=f15e926]:
+      - rowgroup [ref=f15e927]:
+        - row [ref=f15e928]:
+          - columnheader "SHA" [ref=f15e929]
+          - columnheader "Subject" [ref=f15e930]
+      - rowgroup [ref=f15e931]:
+        - row [ref=f15e932]:
+          - cell "a6df8bd" [ref=f15e933]
+          - cell "fix bundle_verify.py --index ignored; sync session state (Mint VM reachable, VMnet8 rebuilt, USB bundle verified from Windows)" [ref=f15e934]
+        - row [ref=f15e935]:
+          - cell "a8b914b" [ref=f15e936]
+          - cell "Merge branch 'main' of https://github.com/T-R0052/airflow_migration_project" [ref=f15e937]
+        - row [ref=f15e938]:
+          - cell "d4e7657" [ref=f15e939]
+          - 'cell "win_task_guard: call powershell by absolute path through WSL interop" [ref=f15e940]'
+        - row [ref=f15e941]:
+          - cell "b8792b8" [ref=f15e942]
+          - 'cell "Sync the working tree: portal, whatisthis, DAGs, tools and docs" [ref=f15e943]'
+        - row [ref=f15e944]:
+          - cell "4bfc14c" [ref=f15e945]
+          - cell "Update LOCALHOST_MAP.md" [ref=f15e946]
+        - row [ref=f15e947]:
+          - cell "49c7b09" [ref=f15e948]
+          - cell "Update LOCALHOST_MAP.md" [ref=f15e949]
+        - row [ref=f15e950]:
+          - cell "fa8495f" [ref=f15e951]
+          - cell "This-Good" [ref=f15e952]
+        - row [ref=f15e953]:
+          - cell "3050f94" [ref=f15e954]
+          - cell "Ignore the scratch commit-message file" [ref=f15e955]
+        - row [ref=f15e956]:
+          - cell "5816e22" [ref=f15e957]
+          - 'cell "Initial commit: project under version control, no credentials in history" [ref=f15e958]'
+    - heading "GitKraken × VS Code — จุดที่ต่อกัน" [level=2] [ref=f15e959]
+    - generic [ref=f15e960]:
+      - generic [ref=f15e961]:
+        - heading "ตรงกัน" [level=3] [ref=f15e962]
+        - list [ref=f15e963]:
+          - listitem [ref=f15e964]: "GitKraken git tools ชี้ไป repo เดียวกับที่ VS Code เปิดเป็น workspace: F:\\Users\\User\\airflow_migration_project (ใช้ล่าสุด 2026-11-01)"
+          - listitem [ref=f15e965]: GitLens + GitKraken อยู่คู่กัน — GitLens มี globalStorage ของตัวเอง ส่วน GitKraken ทำงานผ่าน MCP (ไม่ได้ลงเป็น VS Code extension ใน 271 ตัวนี้)
+          - listitem [ref=f15e966]:
+            - generic [ref=f15e967]: Branch main
+            - text: ตรงกับที่ VS Code source control จะ show
+          - listitem [ref=f15e968]: remote target ตรงกัน — SSH ทั้งคู่ชี้ mint / ubuntu-vm ตาม remote.SSH.remotePlatform
+      - generic [ref=f15e969]:
+        - heading "ต่างกัน / ยังไม่เชื่อม" [level=3] [ref=f15e970]
+        - list [ref=f15e971]:
+          - listitem [ref=f15e972]: GitKraken workspace ทั้ง 6 มี repoCount = 0 — ยังไม่มี workspace ไหนผูก repo บนเครื่องนี้ ข้อมูล repo จึงต้องยิง git tools กับ path เอง
+          - listitem [ref=f15e973]: GitKraken ไม่เห็น repo ฝั่ง WSL (this-project) เพราะอยู่คนละ OS — ต้องอ่านผ่าน \\wsl.localhost\…
+          - listitem [ref=f15e974]: สัญญาณค้างจาก working tree — staged delete 41 ไฟล์ + modified อีกมาก ยังไม่ commit ใครเปิด repo นี้ใน VS Code จะเห็น changes เต็ม panel
+          - listitem [ref=f15e975]: ไม่มี GitKraken workspace ชื่อตรงกับโฟลเดอร์บนดิสก์เลย (ชื่อ workspaces เป็น งานไม่ตรง / N00i1kat / u / nnn / i3lacksugra55)
+    - heading "VS Code ในฐานะ AI host" [level=2] [ref=f15e976]
+    - table [ref=f15e978]:
+      - rowgroup [ref=f15e979]:
+        - row [ref=f15e980]:
+          - columnheader "ตัวเชื่อม" [ref=f15e981]
+          - columnheader "ค่า" [ref=f15e982]
+          - columnheader "หลักฐาน" [ref=f15e983]
+      - rowgroup [ref=f15e984]:
+        - row [ref=f15e985]:
+          - cell "LM Studio" [ref=f15e986]
+          - cell "http://localhost:1234" [ref=f15e987]
+          - cell "lmStudioCopilot.serverUrl + extension cgaspard.lmstudio-code — model ยังว่าง" [ref=f15e988]
+        - row [ref=f15e989]:
+          - cell "Copilot custom provider" [ref=f15e990]
+          - cell "providers + apiKeys" [ref=f15e991]
+          - cell "key copilot-custom-provider.providers / apiKeys มีใน settings" [ref=f15e992]
+        - row [ref=f15e993]:
+          - cell "Gemini Code Assist" [ref=f15e994]
+          - cell "gen-lang-client-0774241769" [ref=f15e995]
+          - cell "geminicodeassist.project + google.cloud.project" [ref=f15e996]
+        - row [ref=f15e997]:
+          - cell "Cody (Sourcegraph)" [ref=f15e998]
+          - cell "cody-ai 1.155.0" [ref=f15e999]
+          - cell "cody.debug.verbose + sourcegraph 2.6.3" [ref=f15e1000]
+        - row [ref=f15e1001]:
+          - cell "whatisthis chat" [ref=f15e1002]
+          - cell "sara.sara-whatisthis-chat 0.2.0" [ref=f15e1003]
+          - cell "extension ส่วนตัว — เชื่อม assistant ของเครื่องนี้เข้ามาใน editor" [ref=f15e1004]
+        - row [ref=f15e1005]:
+          - cell "Agent framework" [ref=f15e1006]
+          - cell "chat.* ≈ 30 keys" [ref=f15e1007]
+          - cell "sandbox, MCP discovery/gallery/sampling, checkpoints, unifiedAgentsBar, utilityModel, skillAdherencePrompt" [ref=f15e1008]
+    - heading "เครื่องมือไฟล์ — ทำงานจริงผ่าน /ftp/*" [level=2] [ref=f15e1009]
+    - generic [ref=f15e1010]: ทุกปุ่มยิงของจริง — route ทั้งหมดอยู่ใน server.cjs:13999-14117 ผ่าน fileAuth (LAN ฟรี) · root = airflow_migration_project · upload รับ raw สูงสุด 256MB · อ่านไฟล์ตัดที่ 1.5MB (มี flag truncated)
+    - generic [ref=f15e1011]:
+      - heading "เรียกดูไฟล์ (browse · read · save · new · rename · delete · mkdir · upload · download)" [level=3] [ref=f15e1012]
+      - generic [ref=f15e1013]:
+        - button "⟳ โหลด tree" [ref=f15e1014] [cursor=pointer]
+        - generic [ref=f15e1015]: ยังไม่ได้โหลด
+      - generic [ref=f15e1016]:
+        - textbox "path เช่น README.md หรือ dags/factory_pipeline_dag.py" [ref=f15e1017]
+        - button "อ่าน" [ref=f15e1018] [cursor=pointer]
+        - button "บันทึก" [ref=f15e1019] [cursor=pointer]
+        - button "⬇ Download" [ref=f15e1020] [cursor=pointer]
+        - button "+ ไฟล์ใหม่" [ref=f15e1021] [cursor=pointer]
+        - button "+ mkdir" [ref=f15e1022] [cursor=pointer]
+        - button "เปลี่ยนชื่อ" [ref=f15e1023] [cursor=pointer]
+        - button "ลบ" [ref=f15e1024] [cursor=pointer]
+        - generic [ref=f15e1025]: ⬆ Upload
+      - generic [ref=f15e1026]:
+        - generic [ref=f15e1027]:
+          - generic [ref=f15e1028]: TREE (คลิกบรรทัดเพื่อใส่ path)
+          - generic [ref=f15e1029]: กด "โหลด tree" เพื่อเริ่ม
+        - generic [ref=f15e1031]:
+          - generic [ref=f15e1032]: CONTENT (แก้ไขได้ — ปุ่มบันทึกจะเขียนกลับ)
+          - textbox "เนื้อหาไฟล์จะปรากฏที่นี่" [ref=f15e1033]
+    - heading "API panel — ปุ่ม Test ยิง endpoint จริงทุกตัว" [level=2] [ref=f15e1034]
+    - generic [ref=f15e1035]: same-origin ทั้งหมด — หน้านี้เปิดจาก portal (port 80) จึงยิง /airflow-api/* (proxy → 8091) และ /opencode-api/* (proxy → gateway) ได้ตรง ๆ โดยไม่ติด CORS · endpoint ที่ 8022/4096/8788 ยิงตรงจาก browser จะถูกบล็อก (ไม่มี ACAO) จึงไม่อยู่ในตารางนี้ — ทุกบรรทัดวัด HTTP 200 แล้วเมื่อ 2026-11-03
+    - generic [ref=f15e1036]:
+      - generic [ref=f15e1037]:
+        - button "▶ Test ทั้งหมด" [ref=f15e1038] [cursor=pointer]
+        - generic [ref=f15e1039]: ยังไม่ได้ทดสอบ
+      - table [ref=f15e1040]:
+        - rowgroup [ref=f15e1041]:
+          - row [ref=f15e1042]:
+            - columnheader "Method" [ref=f15e1043]
+            - columnheader "Endpoint" [ref=f15e1044]
+            - columnheader "อะไรอยู่ข้างหลัง" [ref=f15e1045]
+            - columnheader [ref=f15e1046]
+            - columnheader "Result" [ref=f15e1047]
+            - columnheader "ตัวอย่าง body" [ref=f15e1048]
+        - rowgroup [ref=f15e1049]:
+          - row [ref=f15e1050]:
+            - cell "GET" [ref=f15e1051]
+            - cell "/tools/health" [ref=f15e1052]
+            - cell "portal self-check" [ref=f15e1053]
+            - cell [ref=f15e1054]:
+              - button "ทดสอบ" [ref=f15e1055] [cursor=pointer]
+            - cell "—" [ref=f15e1056]
+            - cell "—" [ref=f15e1057]
+          - row [ref=f15e1058]:
+            - cell "GET" [ref=f15e1059]
+            - cell "/ftp/info" [ref=f15e1060]
+            - cell "FTP/manager info (fileAuth)" [ref=f15e1061]
+            - cell [ref=f15e1062]:
+              - button "ทดสอบ" [ref=f15e1063] [cursor=pointer]
+            - cell "—" [ref=f15e1064]
+            - cell "—" [ref=f15e1065]
+          - row [ref=f15e1066]:
+            - cell "GET" [ref=f15e1067]
+            - cell "/ftp/tree" [ref=f15e1068]
+            - cell "file tree ของ PROJECT_ROOT" [ref=f15e1069]
+            - cell [ref=f15e1070]:
+              - button "ทดสอบ" [ref=f15e1071] [cursor=pointer]
+            - cell "—" [ref=f15e1072]
+            - cell "—" [ref=f15e1073]
+          - row [ref=f15e1074]:
+            - cell "GET" [ref=f15e1075]
+            - cell "/api/botphotal/health" [ref=f15e1076]
+            - cell "botphotal health → gateway" [ref=f15e1077]
+            - cell [ref=f15e1078]:
+              - button "ทดสอบ" [ref=f15e1079] [cursor=pointer]
+            - cell "—" [ref=f15e1080]
+            - cell "—" [ref=f15e1081]
+          - row [ref=f15e1082]:
+            - cell "GET" [ref=f15e1083]
+            - cell "/api/wt/health" [ref=f15e1084]
+            - cell "knowledge index health" [ref=f15e1085]
+            - cell [ref=f15e1086]:
+              - button "ทดสอบ" [ref=f15e1087] [cursor=pointer]
+            - cell "—" [ref=f15e1088]
+            - cell "—" [ref=f15e1089]
+          - row [ref=f15e1090]:
+            - cell "GET" [ref=f15e1091]
+            - cell "/api/wt/registry" [ref=f15e1092]
+            - cell "sources/skills registry" [ref=f15e1093]
+            - cell [ref=f15e1094]:
+              - button "ทดสอบ" [ref=f15e1095] [cursor=pointer]
+            - cell "—" [ref=f15e1096]
+            - cell "—" [ref=f15e1097]
+          - row [ref=f15e1098]:
+            - cell "GET" [ref=f15e1099]
+            - cell "/airflow-api/api/v2/version" [ref=f15e1100]
+            - cell "proxy → WSL Airflow :8091" [ref=f15e1101]
+            - cell [ref=f15e1102]:
+              - button "ทดสอบ" [ref=f15e1103] [cursor=pointer]
+            - cell "—" [ref=f15e1104]
+            - cell "—" [ref=f15e1105]
+          - row [ref=f15e1106]:
+            - cell "GET" [ref=f15e1107]
+            - cell "/airflow-api/api/v2/dags?limit=1" [ref=f15e1108]
+            - cell "proxy → Airflow DAG list" [ref=f15e1109]
+            - cell [ref=f15e1110]:
+              - button "ทดสอบ" [ref=f15e1111] [cursor=pointer]
+            - cell "—" [ref=f15e1112]
+            - cell "—" [ref=f15e1113]
+          - row [ref=f15e1114]:
+            - cell "GET" [ref=f15e1115]
+            - cell "/opencode-api/global/health" [ref=f15e1116]
+            - cell "proxy → opencode gateway" [ref=f15e1117]
+            - cell [ref=f15e1118]:
+              - button "ทดสอบ" [ref=f15e1119] [cursor=pointer]
+            - cell "—" [ref=f15e1120]
+            - cell "—" [ref=f15e1121]
+      - generic [ref=f15e1122]: log ของคำขอจะปรากฏที่นี่
+    - heading "โหมดแสดงผล — วิดีโอ · ภาพเคลื่อนไหว · Flash · Java" [level=2] [ref=f15e1124]
+    - generic [ref=f15e1125]:
+      - button "🎬 วิดีโอ" [ref=f15e1126] [cursor=pointer]
+      - button "🎞 ภาพเคลื่อนไหว" [ref=f15e1127] [cursor=pointer]
+      - button "⚡ Flash / SWF" [ref=f15e1128] [cursor=pointer]
+      - button "☕ Java" [ref=f15e1129] [cursor=pointer]
+      - generic [ref=f15e1130]: 4 โหมด · ทุกโหมดผูกกับไฟล์/โปรแกรมจริงบนเครื่องนี้
+    - generic [ref=f15e1132]:
+      - heading "โหมดวิดีโอ — เล่น mp4 จริงที่อยู่บนดิสก์เครื่องนี้" [level=3] [ref=f15e1133]
+      - generic [ref=f15e1134]:
+        - generic [ref=f15e1135]: ไฟล์ต้นฉบับบนเครื่อง
+        - combobox [ref=f15e1136]:
+          - option "unknown_2026.09.21-10.12.mp4 — 0.43 MB" [selected]
+          - option "unknown_2026.10.08-23.49.mp4 — 5.36 MB"
+        - button "ตรวจน้ำหนัก + Range" [ref=f15e1137] [cursor=pointer]
+        - button "↗ เปิดต้นฉบับใน VS Code" [ref=f15e1138] [cursor=pointer]
+      - generic [ref=f15e1140]:
+        - generic [ref=f15e1141]: คุมการเล่น
+        - button "0.5×" [ref=f15e1142] [cursor=pointer]
+        - button "1×" [ref=f15e1143] [cursor=pointer]
+        - button "1.5×" [ref=f15e1144] [cursor=pointer]
+        - button "2×" [ref=f15e1145] [cursor=pointer]
+        - button "⏪ ถอย 10 วิ" [ref=f15e1146] [cursor=pointer]
+        - button "⏩ ไปข้างหน้า 10 วิ" [ref=f15e1147] [cursor=pointer]
+        - button "🔊 ปิด/เปิดเสียง" [ref=f15e1148] [cursor=pointer]
+        - button "⟲ เริ่มใหม่" [ref=f15e1149] [cursor=pointer]
+      - generic [ref=f15e1150]:
+        - generic [ref=f15e1151]: url ที่เสิร์ฟจริง
+        - generic [ref=f15e1152]: /pages/media/relive-20260921-1012.mp4
+        - generic [ref=f15e1153]: ไฟล์ต้นฉบับบนดิสก์
+        - generic [ref=f15e1154]: F:\Users\User\Videos\Radeon ReLive\unknown\unknown_2026.09.21-10.12.mp4
+        - generic [ref=f15e1155]: ขนาดไฟล์ (วัดแล้ว 2026-11-15)
+        - generic [ref=f15e1156]: 450181 B (0.43 MB)
+        - generic [ref=f15e1157]: ความละเอียด
+        - generic [ref=f15e1158]: ยังไม่รู้ — ยังไม่มี metadata
+        - generic [ref=f15e1159]: ความยาว
+        - generic [ref=f15e1160]: ยังไม่รู้ — รอ metadata
+        - generic [ref=f15e1161]: เวลาปัจจุบัน
+        - generic [ref=f15e1162]: 0.00 s
+        - generic [ref=f15e1163]: สถานะตัวโหลด
+        - generic [ref=f15e1164]: EMPTY
+        - generic [ref=f15e1165]: กำลังเล่น
+        - generic [ref=f15e1166]: หยุดอยู่
+    - generic [ref=f15e1167]: "ที่มาของทั้ง 4 โหมด — ไม่มีโหมดไหนเป็นภาพจำลอง · วิดีโอ — ไฟล์จริง F:\\Users\\User\\Videos\\Radeon ReLive\\unknown\\*.mp4 ถูกคัดลอกแบบตัวต่อตัวมาไว้ที่ pages\\media\\ แล้วเสิร์ฟผ่าน express.static(PAGES_FOLDER) ที่ mount ใต้ /pages (ตัว static รองรับ HTTP Range จึง seek/กรอได้จริง) · ปุ่ม “ตรวจน้ำหนัก + Range” ยิง HEAD ให้เห็นขนาดและ accept-ranges จริง · วัดจริง 2026-11-15 · ภาพเคลื่อนไหว — canvas 2D 4 ฉาก เขียนและรันจริงในหน้านี้ พร้อมตัววัด FPS จาก requestAnimationFrame และกล่องดูซอร์สของฟังก์ชันที่กำลัง execute อยู่จริง · หยุดเองเมื่อสลับแท็บหรือหน้าต่างไม่ได้แสดงผล · Flash — Ruffle (ตัว emulator ยุค Flash ตัวเดียวกับที่ sara-kit.js ใช้ โหลดจาก unpkg) เล่น /pages/flash/matrix.swf, stars.swf, globe.swf, clock3d.swf ซึ่งเป็นไฟล์ SWF จริงที่มีบนดิสก์ · เลือก .swf จากเครื่องผ่าน <input type=file> ได้ด้วย (blob: อนุญาตใน CSP ของ portal) · Java — JDK จริง C:\\Program Files (x86)\\oracleJdk-26\\bin\\javac.exe (ตรวจพบบนดิสก์ 2026-11-15) คอมไพล์ลง %TEMP%\\dm_java แล้วรันทันที ผ่าน POST /api/run-ps — endpoint เดียวกับที่หน้าอื่นใช้ (กันด้วย fileAuth: ใน LAN ผ่านฟรี, จากอินเทอร์เน็ตต้องมี web token) · ผลรวม stdout+stderr, exit code, เวลาจริงทุกครั้ง"
+    - generic [ref=f15e1168]: วัดจากเครื่อง THIS-PC · 2026-11-03 · VS Code 1.144.0 · GitKraken MCP · หน้า div ละเอียด
+    - heading "Image Generation — ผลภาพ AI + Animation / Video" [level=2] [ref=f15e1169]
+    - generic [ref=f15e1170]:
+      - generic [ref=f15e1171]:
+        - generic [ref=f15e1172]: OpenCode AI host
+        - generic [ref=f15e1173]: …
+        - generic [ref=f15e1174]: GET /api/vscode/opencode
+      - generic [ref=f15e1175]:
+        - generic [ref=f15e1176]: Image generation
+        - generic [ref=f15e1177]: …
+        - generic [ref=f15e1178]: experimental_image_generate
+      - generic [ref=f15e1179]:
+        - generic [ref=f15e1180]: Animation
+        - generic [ref=f15e1181]: …
+        - generic [ref=f15e1182]: dm canvas + rAF
+      - generic [ref=f15e1183]:
+        - generic [ref=f15e1184]: Video
+        - generic [ref=f15e1185]: …
+        - generic [ref=f15e1186]: dm video
+    - generic [ref=f15e1187]:
+      - generic [ref=f15e1188]: ผลลัพธ์
+      - generic [ref=f15e1189]: กดปุ่มด้านล่างเพื่อเริ่ม
+    - generic [ref=f15e1190]:
+      - button "⟳ อ่านสถานะใหม่" [disabled] [ref=f15e1191]
+      - button "▶ สร้างภาพด้วย OpenCode" [ref=f15e1192] [cursor=pointer]
+      - button "▶ เปิด Animation / Video (display mode)" [ref=f15e1193] [cursor=pointer]
+    - text: กำลังเตรียม…
+    - 'heading "VSCODE0_LOCALHOST_UI — Storage H: + Explorer + Animation Pipeline + VS Code Win/Mint" [level=2] [ref=f15e1194]'
+    - generic [ref=f15e1195]:
+      - generic [ref=f15e1196]:
+        - generic [ref=f15e1197]: Program
+        - generic [ref=f15e1198]: VSCODE0_LOCALHOST_UI
+        - generic [ref=f15e1199]: /vscode0 · /VSCODE0_LOCALHOST_UI
+      - generic [ref=f15e1200]:
+        - generic [ref=f15e1201]: Storage (H:)
+        - generic [ref=f15e1202]: H:\VSCODE0_LOCALHOST_UI\storage
+        - generic [ref=f15e1203]: images · frames · videos · projects · inbox · .trash
+      - generic [ref=f15e1204]:
+        - generic [ref=f15e1205]: เซิร์ฟเวอร์
+        - generic [ref=f15e1206]: 127.0.0.1:8096
+        - generic [ref=f15e1207]: loopback only — portal relay เป็นประตู LAN/Mint
+      - generic [ref=f15e1208]:
+        - generic [ref=f15e1209]: Pipeline
+        - generic [ref=f15e1210]: image → frames → canvas → mp4
+        - generic [ref=f15e1211]: ffmpeg 9.0.2 · libx264 · yuv420p
+    - generic [ref=f15e1212]: "โปรแกรมมาตรฐานใหม่ในชื่อ VSCODE0_LOCALHOST_UI — ดัดแปลงจากหลายแหล่งแล้วรวมเป็นชื่อเดียว: endpoint /ftp/* ของ portal → storage explorer API · canvas + rAF จากหน้านี้ → animation preview · ffmpeg frame pipeline → render mp4 · code-server embed → ประตู VS Code ทั้ง Windows และ Mint · ภาพจาก image-gen ลง storage/images อัตโนมัติ ทุก path ถูกกักใน storage root · ลบ = ย้ายไป .trash (ย้อนกลับได้) · ทุกอย่าง local/offline ไม่มี cloud ไม่มี billing"
+    - generic [ref=f15e1213]:
+      - button "เปิด VSCODE0_LOCALHOST_UI (/vscode0)" [ref=f15e1214] [cursor=pointer]
+      - button "ดู VS Code doors (Windows + Mint)" [ref=f15e1215] [cursor=pointer]
+    - text: กำลังตรวจสถานะ program…
+  - generic [ref=f15e1216]:
+    - heading "Monitoring" [level=3] [ref=f15e1217]
+    - generic [ref=f15e1218]: System & service health
+    - generic [ref=f15e1219]: กำลังโหลด...
+    - generic [ref=f15e1220]:
+      - generic [ref=f15e1221]: ซีพียู
+      - generic [ref=f15e1223]: ความจำ
+      - generic [ref=f15e1225]: Disk C
+      - generic [ref=f15e1227]: Portal
+      - generic [ref=f15e1229]: Mode-Chat
+      - generic [ref=f15e1231]: GS พิปไลน์
+      - generic [ref=f15e1233]: PS Probe
+  - generic:
+    - button "Open portal" [ref=f15e1235] [cursor=pointer]: ◈
+    - iframe [ref=f15e1236]:
+      - generic [ref=f18e1]:
+        - generic "YouTube Video Player" [ref=f18e3]
+        - generic [ref=f18e5]:
+          - generic:
+            - generic:
+              - generic [ref=f18e6] [cursor=pointer]
+              - button "Play video" [ref=f18e10] [cursor=pointer]
+              - button "Hide player controls" [ref=f18e12] [cursor=pointer]
+  - generic [ref=f15e1237]:
+    - text: UTC-5 20:03:30
+    - generic [ref=f15e1238]: UTC-4 21:03:30
+    - text: UTC+7 08:03:30
+  - group "announcements" [ref=f15e1239]: ◀
+  - button "What" [ref=f15e1246] [cursor=pointer]
+  - generic "page quality — click for details" [ref=f15e1248] [cursor=pointer]:
+    - generic [ref=f15e1250]: Q 92
+    - generic [ref=f15e1251]: 1 issue
+  - button "◈ DAGs" [ref=f15e1252] [cursor=pointer]
+  - text: ✓
+  - button "Theme / ธีม" [ref=f15e1253] [cursor=pointer]:
+    - generic [ref=f15e1255]: ธีม
+  - text: thai-text.js did not run

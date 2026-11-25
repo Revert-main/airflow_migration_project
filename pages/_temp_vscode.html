@@ -1,0 +1,104 @@
+<!-- Copyright (C) Microsoft Corporation. All rights reserved. -->
+<!DOCTYPE html>
+<html>
+	<head>
+		<script nonce="HF-KC1h6NTDh3m1fV1ziCw">
+			performance.mark('code/didStartRenderer');
+		</script>
+		<meta charset="utf-8" />
+
+		<!-- Mobile tweaks -->
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="Code">
+		<link rel="apple-touch-icon" sizes="192x192" href="./_static/src/browser/media/pwa-icon-192.png" />
+		<link rel="apple-touch-icon" sizes="512x512" href="./_static/src/browser/media/pwa-icon-512.png" />
+
+		<!-- Disable pinch zooming -->
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+
+		<!-- Workbench Configuration -->
+		<meta id="vscode-workbench-web-configuration" data-settings="{&quot;remoteAuthority&quot;:&quot;remote&quot;,&quot;serverBasePath&quot;:&quot;.&quot;,&quot;webviewEndpoint&quot;:&quot;stable-302bc77436721f5a474e06d1fe34cf8f86195d5e/static/out/vs/workbench/contrib/webview/browser/pre&quot;,&quot;userDataPath&quot;:&quot;/home/this-project/.local/share/code-server&quot;,&quot;isEnabledFileDownloads&quot;:true,&quot;isEnabledFileUploads&quot;:true,&quot;isEnabledFileCache&quot;:true,&quot;isEnabledCoderGettingStarted&quot;:true,&quot;developmentOptions&quot;:{&quot;logLevel&quot;:3},&quot;enableWorkspaceTrust&quot;:true,&quot;productConfiguration&quot;:{&quot;codeServerVersion&quot;:&quot;4.145.2&quot;,&quot;nameShort&quot;:&quot;code-server&quot;,&quot;nameLong&quot;:&quot;code-server&quot;,&quot;rootEndpoint&quot;:&quot;.&quot;,&quot;updateEndpoint&quot;:&quot;./update/check&quot;,&quot;proxyEndpointTemplate&quot;:&quot;./proxy/{{port}}/&quot;,&quot;serviceWorker&quot;:{&quot;scope&quot;:&quot;./&quot;,&quot;path&quot;:&quot;./_static/out/browser/serviceWorker.js&quot;},&quot;enableTelemetry&quot;:true,&quot;telemetryEndpoint&quot;:&quot;https://v1.telemetry.coder.com/track&quot;,&quot;embedderIdentifier&quot;:&quot;server-distro&quot;,&quot;voiceWsUrl&quot;:&quot;wss://falcon-caas.mai.microsoft.com/voice-code/api/v1/realtime/voice&quot;,&quot;extensionsGallery&quot;:{&quot;serviceUrl&quot;:&quot;https://open-vsx.org/vscode/gallery&quot;,&quot;itemUrl&quot;:&quot;https://open-vsx.org/vscode/item&quot;,&quot;extensionUrlTemplate&quot;:&quot;https://open-vsx.org/vscode/gallery/{publisher}/{name}/latest&quot;,&quot;resourceUrlTemplate&quot;:&quot;https://open-vsx.org/vscode/asset/{publisher}/{name}/{version}/Microsoft.VisualStudio.Code.WebResources/{path}&quot;,&quot;controlUrl&quot;:&quot;&quot;,&quot;recommendationsUrl&quot;:&quot;&quot;},&quot;linkProtectionTrustedDomains&quot;:[&quot;https://open-vsx.org&quot;]},&quot;callbackRoute&quot;:&quot;stable-302bc77436721f5a474e06d1fe34cf8f86195d5e/callback&quot;}">
+		<meta id="vscode-workbench-web-base-url" data-settings="stable-302bc77436721f5a474e06d1fe34cf8f86195d5e/static">
+
+		<!-- Workbench Auth Session -->
+		<meta id="vscode-workbench-auth-session" data-settings="">
+
+		<!-- Workbench Icon/Manifest/CSS -->
+		<link rel="icon" href="./_static/src/browser/media/favicon-dark-support.svg" />
+		<link rel="alternate icon" href="./_static/src/browser/media/favicon.ico" type="image/x-icon" />
+		<link rel="manifest" href="./manifest.json" crossorigin="use-credentials" />
+		<link rel="stylesheet" href="stable-302bc77436721f5a474e06d1fe34cf8f86195d5e/static/out/vs/code/browser/workbench/workbench.css">
+
+		<!-- Startup fallback: shown only if the scripts below never run, e.g. because a proxy,
+			extension or content filter blocked or rewrote them. Styles are inlined and hardcoded
+			because no theme or workbench CSS has loaded at that point. -->
+		<style>
+			#vscode-startup-fallback {
+				visibility: hidden;
+				animation: vscode-startup-fallback-reveal 0s linear 10s forwards;
+				position: fixed;
+				inset: 0;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: safe center;
+				margin: 0;
+				overflow: auto;
+				padding: 0 24px;
+				text-align: center;
+				font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+				color: #3b3b3b;
+				background-color: #f8f8f8;
+			}
+
+			@keyframes vscode-startup-fallback-reveal {
+				to { visibility: visible; }
+			}
+
+			#vscode-startup-fallback h1 {
+				margin: 0 0 8px;
+				font-size: 16px;
+				font-weight: 600;
+			}
+
+			#vscode-startup-fallback p {
+				margin: 0;
+				max-width: 52ch;
+				font-size: 13px;
+				line-height: 1.5;
+			}
+
+			@media (prefers-color-scheme: dark) {
+				#vscode-startup-fallback {
+					color: #cccccc;
+					background-color: #1f1f1f;
+				}
+			}
+		</style>
+
+	<link rel="stylesheet" href="font-guard.css">
+</head>
+
+	<body aria-label="">
+		<div id="vscode-startup-fallback">
+			<h1>The editor failed to load</h1>
+			<p>A proxy, browser extension or content filter may be blocking or modifying this page's scripts. Check the browser developer tools console for Content Security Policy errors.</p>
+		</div>
+	</body>
+
+	<!-- Startup (do not modify order of script tags!) -->
+	<script nonce="HF-KC1h6NTDh3m1fV1ziCw">
+		const baseUrl = new URL(document.getElementById('vscode-workbench-web-base-url').getAttribute('data-settings'), window.location).toString();
+		globalThis._VSCODE_FILE_ROOT = baseUrl + '/out/';
+	</script>
+	<script nonce="HF-KC1h6NTDh3m1fV1ziCw">
+		performance.mark('code/willLoadWorkbenchMain');
+	</script>
+	<!-- always ensure built in english NLS messages -->
+	<script type="module" src="stable-302bc77436721f5a474e06d1fe34cf8f86195d5e/static/out/nls.messages.js"></script>
+	<!-- attempt to load NLS messages in case non-english -->
+	<script type="module" src=""></script>
+	<script type="module" src="stable-302bc77436721f5a474e06d1fe34cf8f86195d5e/static/out/vs/code/browser/workbench/workbench.js"></script>
+</html>
+

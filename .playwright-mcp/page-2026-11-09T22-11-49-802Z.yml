@@ -1,0 +1,104 @@
+- generic [active] [ref=f6e1]:
+  - generic [ref=f6e2]:
+    - heading [level=1] [ref=f6e3]:
+      - text: Airflow
+      - emphasis [ref=f6e5]: DAG Showcase
+    - generic [ref=f6e6]: กำลังดึง DAG…
+    - generic "รูปแบบการแสดงผล" [ref=f6e9]:
+      - button "Catalog" [ref=f6e10] [cursor=pointer]
+      - button "Examples" [ref=f6e11] [cursor=pointer]
+      - button "Gallery" [ref=f6e12] [cursor=pointer]
+      - button "Lab" [ref=f6e13] [cursor=pointer]
+      - button "Graph" [ref=f6e14] [cursor=pointer]
+      - button "Mermaid" [ref=f6e15] [cursor=pointer]
+      - button "Raw JSON" [ref=f6e16] [cursor=pointer]
+      - button "Properties" [ref=f6e17] [cursor=pointer]
+    - generic [ref=f6e18]:
+      - searchbox "ค้นหา DAG…" [ref=f6e19]
+      - combobox "Sort by · เรียงตาม" [ref=f6e20]:
+        - option "โอกาสผ่าน ↓" [selected]
+        - option "ชื่อ A→Z"
+        - option "เวลาเฉลี่ย ↓"
+        - option "ล่าสุด ↓"
+      - generic [ref=f6e21] [cursor=pointer]:
+        - checkbox "paused" [ref=f6e22]
+        - text: paused
+      - button "▶ auto" [ref=f6e23] [cursor=pointer]
+      - button "↻" [ref=f6e24] [cursor=pointer]
+      - button "🛠 เครื่องมือ" [ref=f6e25] [cursor=pointer]
+  - generic [ref=f6e26]:
+    - generic [ref=f6e27]:
+      - generic [ref=f6e28]: –
+      - generic [ref=f6e29]: DAGs · DAG
+    - generic [ref=f6e30]:
+      - generic [ref=f6e31]: –
+      - generic [ref=f6e32]: ผ่าน ≥90%
+    - generic [ref=f6e33]:
+      - generic [ref=f6e34]: –
+      - generic [ref=f6e35]: เสี่ยง <90%
+    - generic [ref=f6e36]:
+      - generic [ref=f6e37]: –
+      - generic [ref=f6e38]: พังล่าสุด
+    - generic [ref=f6e39]:
+      - generic [ref=f6e40]: –
+      - generic [ref=f6e41]: โอกาสผ่านเฉลี่ย
+    - generic [ref=f6e42]:
+      - generic [ref=f6e43]: –
+      - generic [ref=f6e44]: running · กำลังรัน
+  - generic [ref=f6e46]:
+    - generic [ref=f6e47]:
+      - generic [ref=f6e48]:
+        - generic [ref=f6e49]: –
+        - link "เปิดใน Airflow UI ↗" [ref=f6e50] [cursor=pointer]:
+          - /url: /airflow
+      - generic [ref=f6e51]: กำลังดึงข้อมูล DAG…
+    - generic [ref=f6e54]:
+      - generic [ref=f6e55]:
+        - heading "โอกาสผ่าน (run ที่จบแล้ว)" [level=2] [ref=f6e56]
+        - generic [ref=f6e57]:
+          - img [ref=f6e58]:
+            - generic [ref=f6e61]: –
+          - generic [ref=f6e62]: –
+        - generic [ref=f6e64]:
+          - generic [ref=f6e65]: Success · สำเร็จ
+          - generic [ref=f6e67]: Failed · ล้มเหลว
+          - generic [ref=f6e69]: running · กำลังรัน
+          - generic [ref=f6e71]: เข้าคิว
+      - heading "ประวัติ run (ใหม่→เก่า)" [level=2] [ref=f6e74]
+      - heading "Details · รายละเอียด" [level=2] [ref=f6e77]
+  - generic [ref=f6e78]:
+    - generic [ref=f6e79]:
+      - text: ข้อมูลสดจาก Airflow 3.3.2 ผ่าน
+      - code [ref=f6e80]: /airflow-api/*
+      - text: · โอกาสผ่าน = สำเร็จ ÷ (สำเร็จ+ล้มเหลว) จากประวัติ run จริง
+    - generic [ref=f6e81]: –
+  - generic:
+    - button "Open portal" [ref=f6e82] [cursor=pointer]: ◈
+    - iframe [ref=f6e83]:
+      - generic [ref=f7e1]:
+        - generic "YouTube Video Player" [ref=f7e3]:
+          - alert [ref=f7e4]:
+            - generic [ref=f7e5]: This video has been removed for violating YouTube's Terms of Service
+            - link "Visit YouTube to search for more videos" [ref=f7e8] [cursor=pointer]:
+              - /url: https://www.youtube.com
+        - dialog "Video unavailable" [ref=f7e10]:
+          - generic [ref=f7e13]:
+            - img "YouTube Logo" [ref=f7e14]
+            - generic [ref=f7e15]: Video unavailable
+            - generic [ref=f7e16]: This video has been removed for violating YouTube's Terms of Service
+            - generic [ref=f7e17]:
+              - link "Learn more" [ref=f7e19] [cursor=pointer]:
+                - /url: /t/terms
+              - button "Skip video" [ref=f7e24] [cursor=pointer]
+  - generic [ref=f6e84]:
+    - text: UTC-5 15:40:51
+    - generic [ref=f6e85]: UTC-4 16:40:51
+    - text: UTC+7 03:40:51
+    - link "192.168.1.10" [ref=f6e86] [cursor=pointer]:
+      - /url: http://192.168.1.10:80
+  - group "announcements" [ref=f6e87]: ◀
+  - button "What" [ref=f6e94] [cursor=pointer]
+  - generic "page quality — click for details" [ref=f6e96] [cursor=pointer]:
+    - generic [ref=f6e98]: Q 100
+    - generic [ref=f6e99]: clean
+  - button "◈ DAGs" [ref=f6e100] [cursor=pointer]

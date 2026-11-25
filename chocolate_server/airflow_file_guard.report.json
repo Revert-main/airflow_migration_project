@@ -1,0 +1,173 @@
+{
+  "at": "2026-11-22T13:11:14.872Z",
+  "trigger": "error",
+  "host": "windows",
+  "summary": {
+    "healthy": true,
+    "found": 5,
+    "expected": 5,
+    "moved": 5,
+    "missing": 0,
+    "drifted": 2,
+    "bad_code": 0
+  },
+  "files": {
+    "venv_python": {
+      "legacy": "E:\\airflow_venv\\Scripts\\python.exe",
+      "status": "moved",
+      "chosen": {
+        "path": "D:\\airflow_venv\\Scripts\\python.exe",
+        "size": 255200,
+        "mtime": "2026-08-05T04:55:12.000Z",
+        "mtime_ms": 1785905712000,
+        "sha256": "9b7bffc26240463c965a2a2a5fada1d8e741c21c25cd2e977728c339b82d9977"
+      },
+      "candidates": [
+        {
+          "path": "D:\\airflow_venv\\Scripts\\python.exe",
+          "size": 255200,
+          "mtime": "2026-08-05T04:55:12.000Z"
+        }
+      ],
+      "compare": {
+        "baseline": "D:\\airflow_venv\\Scripts\\python.exe",
+        "size_match": true,
+        "mtime_match": true,
+        "hash_match": true
+      },
+      "code": {
+        "usable": true,
+        "engine": "D:\\airflow_venv\\Scripts\\python.exe",
+        "detail": "Python 3.14.7"
+      }
+    },
+    "airflow_exe": {
+      "legacy": "E:\\airflow_venv\\Scripts\\airflow.exe",
+      "status": "moved",
+      "chosen": {
+        "path": "D:\\airflow_venv\\Scripts\\airflow.exe",
+        "size": 108333,
+        "mtime": "2026-09-25T02:05:40.939Z",
+        "mtime_ms": 1790301940939.042,
+        "sha256": "1f9e39863c2f8a9b984157dc95b82e985bd1e39a9d01f156f592fc386fc8cfd5"
+      },
+      "candidates": [
+        {
+          "path": "D:\\airflow_venv\\Scripts\\airflow.exe",
+          "size": 108333,
+          "mtime": "2026-09-25T02:05:40.939Z"
+        }
+      ],
+      "compare": {
+        "baseline": "D:\\airflow_venv\\Scripts\\airflow.exe",
+        "size_match": true,
+        "mtime_match": true,
+        "hash_match": true
+      },
+      "code": {
+        "usable": true,
+        "engine": "D:\\airflow_venv\\Scripts\\airflow.exe",
+        "detail": "exit 1",
+        "module_engine": "D:\\airflow_venv\\Scripts\\python.exe",
+        "module_usable": true,
+        "module_detail": "  warnings.warn("
+      }
+    },
+    "scanner": {
+      "legacy": "E:\\github_extract\\airflow_migration_project\\airflow_migration_scanner.py",
+      "status": "moved",
+      "chosen": {
+        "path": "D:\\github_extract\\airflow_migration_project\\airflow_migration_scanner.py",
+        "size": 4848,
+        "mtime": "2026-09-21T23:37:53.575Z",
+        "mtime_ms": 1790033873574.8127,
+        "sha256": "d2e319cca68f3dbaf9139bd32a8988f62dff5b362255acbe5d1db9eb1a48e98b"
+      },
+      "candidates": [
+        {
+          "path": "D:\\github_extract\\airflow_migration_project\\airflow_migration_scanner.py",
+          "size": 4848,
+          "mtime": "2026-09-21T23:37:53.575Z"
+        },
+        {
+          "path": "F:\\Users\\User\\airflow_migration_project\\airflow_migration_scanner.py",
+          "size": 7602,
+          "mtime": "2026-09-30T10:58:49.908Z"
+        }
+      ],
+      "compare": {
+        "baseline": "F:\\Users\\User\\airflow_migration_project\\airflow_migration_scanner.py",
+        "size_match": false,
+        "mtime_match": false,
+        "hash_match": false
+      },
+      "code": {
+        "usable": true,
+        "engine": "D:\\airflow_venv\\Scripts\\python.exe",
+        "detail": "python AST parse OK"
+      }
+    },
+    "dagbag": {
+      "legacy": "E:\\github_extract\\check_dagbag.py",
+      "status": "moved",
+      "chosen": {
+        "path": "D:\\github_extract\\check_dagbag.py",
+        "size": 818,
+        "mtime": "2026-09-25T01:57:00.852Z",
+        "mtime_ms": 1790301420852.3408,
+        "sha256": "79ea509336a21624366df4b55b47ed1f773e82cfd90589782f8c866fe0039446"
+      },
+      "candidates": [
+        {
+          "path": "D:\\github_extract\\check_dagbag.py",
+          "size": 818,
+          "mtime": "2026-09-25T01:57:00.852Z"
+        }
+      ],
+      "compare": {
+        "baseline": "D:\\github_extract\\check_dagbag.py",
+        "size_match": true,
+        "mtime_match": true,
+        "hash_match": true
+      },
+      "code": {
+        "usable": true,
+        "engine": "D:\\airflow_venv\\Scripts\\python.exe",
+        "detail": "python AST parse OK"
+      }
+    },
+    "sample_csv": {
+      "legacy": "E:\\github_extract\\airflow_migration_project\\data\\usa_names.csv",
+      "status": "moved",
+      "chosen": {
+        "path": "D:\\github_extract\\airflow_migration_project\\data\\usa_names.csv",
+        "size": 21197,
+        "mtime": "2026-09-21T23:37:53.577Z",
+        "mtime_ms": 1790033873577.009,
+        "sha256": "56d2d32bd06461d03f2ee4786988721965bf6e017c09d823a90bb9060fae4af1"
+      },
+      "candidates": [
+        {
+          "path": "D:\\github_extract\\airflow_migration_project\\data\\usa_names.csv",
+          "size": 21197,
+          "mtime": "2026-09-21T23:37:53.577Z"
+        },
+        {
+          "path": "F:\\Users\\User\\airflow_migration_project\\data\\usa_names.csv",
+          "size": 21419,
+          "mtime": "2026-10-26T15:11:21.568Z"
+        }
+      ],
+      "compare": {
+        "baseline": "F:\\Users\\User\\airflow_migration_project\\data\\usa_names.csv",
+        "size_match": false,
+        "mtime_match": false,
+        "hash_match": false
+      },
+      "code": {
+        "usable": true,
+        "detail": "data file, no syntax check"
+      }
+    }
+  }
+}

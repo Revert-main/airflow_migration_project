@@ -1,0 +1,414 @@
+{
+ "$comment": "Master tool registry for the self-extending tool system. Single source of truth in Windows project data/. Every machine's MCP servers, scripts, endpoints and units are declared here; toolscan.py measures the real state against it; tool_gap_dag.py reports drift; toolscaffold.py builds a missing tool from a template and registers it here. Machines: windows, wsl, vm.",
+ "version": 1,
+ "updated": "2026-10-27",
+ "machines": {
+  "windows": {
+   "label": "Windows 11 host (192.168.1.10)",
+   "opencode_json": "F:/Users/User/.config/opencode/opencode.json",
+   "mcp_path": "mcp.servers",
+   "python": "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+   "node": "C:/Program Files/nodejs/node.exe"
+  },
+  "wsl": {
+   "label": "WSL Ubuntu-26.04",
+   "opencode_json": "/home/this-project/.config/opencode/opencode.json",
+   "mcp_path": "mcp.servers",
+   "python": "/usr/bin/python3",
+   "node": "/usr/bin/node",
+   "reach": "wsl -d Ubuntu-26.04 -e bash -lc"
+  },
+  "vm": {
+   "label": "Mint VM (ssh mint)",
+   "opencode_json": "/home/mint/.config/opencode/opencode.json",
+   "mcp_path": "mcp",
+   "python": "python3",
+   "node": "node",
+   "reach": "ssh -o BatchMode=yes mint"
+  }
+ },
+ "tools": {
+  "thiscode": {
+   "kind": "mcp",
+   "description": "Knowledge/reference/model-discovery over stdio. Tools: knowledge_search, reference_resolve, reference_list, session_history, model_discover, time_now, binary_read.",
+   "machines": {
+    "windows": {
+     "command": [
+      "C:/Program Files/nodejs/node.exe",
+      "F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs"
+     ]
+    },
+    "wsl": {
+     "command": [
+      "/usr/bin/node",
+      "/mnt/c/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs"
+     ]
+    },
+    "vm": {
+     "command": [
+      "{env:WT_NODE}",
+      "{env:WT_THISCODE}"
+     ]
+    }
+   },
+   "probe": "mcp",
+   "expected_tools": [
+    "knowledge_search",
+    "reference_resolve",
+    "reference_list",
+    "session_history",
+    "model_discover",
+    "time_now",
+    "binary_read"
+   ]
+  },
+  "win-code": {
+   "kind": "mcp",
+   "description": "Real code surfaces on the Windows host: ps1_write, ps1_run, ps1_run_file, gs_run, gs_activate, ms_cmd, ms_status, ms_help, ssh_status. Reaches the portal + exec token.",
+   "machines": {
+    "windows": {
+     "command": [
+      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "F:/Users/User/win_code_mcp.py"
+     ],
+     "env": {
+      "WIN_PORTAL": "http://127.0.0.1"
+     }
+    },
+    "wsl": {
+     "command": [
+      "/usr/bin/python3",
+      "/mnt/c/Users/User/win_code_mcp.py"
+     ],
+     "env": {
+      "WIN_PORTAL": "http://127.0.0.1",
+      "WIN_EXEC_TOKEN_FILE": "/mnt/e/sara_memory/exec_token.txt"
+     }
+    },
+    "vm": {
+     "command": [
+      "{env:WT_PY_SYS}",
+      "{env:WT_WINCODE}"
+     ]
+    }
+   },
+   "probe": "mcp",
+   "expected_tools": [
+    "ps1_write",
+    "ps1_run",
+    "ps1_run_file",
+    "gs_run",
+    "gs_activate",
+    "ms_cmd",
+    "ms_status",
+    "ms_help",
+    "ssh_status"
+   ]
+  },
+  "win-exec": {
+   "kind": "mcp",
+   "description": "Run commands on the Windows host through the exec gate.",
+   "machines": {
+    "windows": {
+     "command": [
+      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "F:/Users/User/win_exec_mcp.py"
+     ],
+     "env": {
+      "WIN_PORTAL": "http://127.0.0.1"
+     }
+    },
+    "vm": {
+     "command": [
+      "{env:WT_PY_SYS}",
+      "{env:WT_WINEXEC}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "win-files": {
+   "kind": "mcp",
+   "description": "Read the Windows file tree over SMB.",
+   "machines": {
+    "windows": {
+     "command": [
+      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "F:/Users/User/win_mcp.py"
+     ]
+    },
+    "vm": {
+     "command": [
+      "{env:WT_PY_SMB}",
+      "{env:WT_WINFILES}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "work-find": {
+   "kind": "mcp",
+   "description": "Locate the root original of a mirrored path; prior-art search.",
+   "machines": {
+    "windows": {
+     "command": [
+      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "F:/Users/User/workfind_mcp.py"
+     ]
+    },
+    "vm": {
+     "command": [
+      "{env:WT_PY_SMB}",
+      "{env:WT_WORKFIND}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "vm-files": {
+   "kind": "mcp",
+   "description": "List/read files on the Ubuntu VM.",
+   "machines": {
+    "windows": {
+     "command": [
+      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "F:/Users/User/vm_mcp.py"
+     ]
+    },
+    "vm": {
+     "command": [
+      "{env:WT_PY}",
+      "{env:WT_VM_MCP}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "box-state": {
+   "kind": "mcp",
+   "description": "Model engine health, portal status, Windows file counts.",
+   "machines": {
+    "windows": {
+     "command": [
+      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "F:/Users/User/ops_mcp.py"
+     ]
+    },
+    "vm": {
+     "command": [
+      "{env:WT_PY}",
+      "{env:WT_BOXSTATE}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "airflow": {
+   "kind": "mcp",
+   "description": "Airflow API surface (DAGs, import errors, version). Windows-side; on the VM the equivalent surface is registered as 'airflow-api'.",
+   "machines": {
+    "windows": {
+     "command": [
+      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "F:/Users/User/airflow_mcp.py"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "dot-files": {
+   "kind": "mcp",
+   "description": "Dot-prefixed file/dir listing.",
+   "machines": {
+    "windows": {
+     "command": [
+      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "F:/Users/User/whatisthis/dot_mcp.py"
+     ]
+    },
+    "vm": {
+     "command": [
+      "{env:WT_PY}",
+      "{env:WT_DOTFILES}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "thisgood": {
+   "kind": "mcp",
+   "description": "This-good DAG access (dag_node, dag_runs).",
+   "machines": {
+    "windows": {
+     "command": [
+      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "F:/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py"
+     ]
+    },
+    "wsl": {
+     "command": [
+      "python3",
+      "/mnt/c/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py"
+     ]
+    },
+    "vm": {
+     "command": [
+      "python3",
+      "/home/mint/.local/share/thisgood/mcp_thisgood.py"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "thisgood-notify": {
+   "kind": "mcp",
+   "description": "Notify helpers (model engine, portal down).",
+   "machines": {
+    "windows": {
+     "command": [
+      "F:/Users/User/airflow_migration_project/.venv/Scripts/python.exe",
+      "F:/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py"
+     ]
+    },
+    "wsl": {
+     "command": [
+      "python3",
+      "/mnt/c/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "browser": {
+   "kind": "mcp",
+   "description": "Desktop browser automation (Windows only).",
+   "machines": {
+    "windows": {
+     "command": []
+    }
+   },
+   "probe": "registered"
+  },
+  "selfcheck": {
+   "kind": "mcp",
+   "description": "Agent self-check on the VM (tools_check).",
+   "machines": {
+    "vm": {
+     "command": [
+      "{env:WT_PY}",
+      "{env:WT_SELFCHECK}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "memory": {
+   "kind": "mcp",
+   "description": "Cross-turn memory on the VM.",
+   "machines": {
+    "vm": {
+     "command": [
+      "{env:WT_PY}",
+      "{env:WT_MEMORY}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "peek": {
+   "kind": "mcp",
+   "description": "Peek at VM state.",
+   "machines": {
+    "vm": {
+     "command": [
+      "{env:WT_PY}",
+      "{env:WT_PEEK}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "dag": {
+   "kind": "mcp",
+   "description": "DAG graph access on the VM.",
+   "machines": {
+    "vm": {
+     "command": [
+      "{env:WT_PY_SYS}",
+      "{env:WT_DAGFILES}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "airflow-api": {
+   "kind": "mcp",
+   "description": "Airflow API on the VM.",
+   "machines": {
+    "vm": {
+     "command": [
+      "{env:WT_PY_SYS}",
+      "{env:WT_AIRFLOWAPI}",
+      "--mcp"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "notify": {
+   "kind": "mcp",
+   "description": "Notify surface on the VM.",
+   "machines": {
+    "vm": {
+     "command": [
+      "{env:WT_PY}",
+      "{env:WT_NOTIFY}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "skills-plugins": {
+   "kind": "mcp",
+   "description": "Skills/plugins surface on the VM.",
+   "machines": {
+    "vm": {
+     "command": [
+      "{env:WT_PY}",
+      "{env:WT_SKILLS_PLUGINS}"
+     ]
+    }
+   },
+   "probe": "mcp"
+  },
+  "disk-health": {
+   "kind": "mcp",
+   "description": "Filesystem free/used space on this machine. Reports every mounted volume with size, used, available and use%%.",
+   "machines": {
+    "windows": {
+     "command": [
+      "F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe",
+      "F:\\Users\\User\\airflow_migration_project\\data\\disk_health_mcp.py"
+     ]
+    },
+    "wsl": {
+     "command": [
+      "/usr/bin/python3",
+      "/mnt/c/Users/User/airflow_migration_project/data/disk_health_mcp.py"
+     ]
+    },
+    "vm": {
+     "command": [
+      "{env:WT_PY}",
+      "/home/mint/.local/share/mcp/disk_health_mcp.py"
+     ]
+    }
+   },
+   "probe": "mcp",
+   "expected_tools": [
+    "ping",
+    "df"
+   ]
+  }
+ }
+}

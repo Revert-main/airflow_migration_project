@@ -1,0 +1,235 @@
+- generic [ref=f2e1]:
+  - banner [ref=f2e2]:
+    - generic [ref=f2e3]:
+      - img "WhatisThis logo" [ref=f2e4]
+      - generic [ref=f2e5]:
+        - heading "SaraInfinity / Infinity AI — an open-minded agent v?" [level=1] [ref=f2e6]:
+          - text: SaraInfinity
+          - generic [ref=f2e7]: / Infinity AI — an open-minded agent
+          - generic [ref=f2e8]: v?
+        - generic [ref=f2e9]: SARA คือผู้ช่วย AI ประจำระบบ เชื่อม memory, assistant, ide, botflow, botcode เข้าด้วยกันเป็นวงจร Infinity คิดต่อเนื่องได้ไม่รู้จบ เรียนรู้จากบริบทของคุณ และขยายขีดความสามารถได้เองทุกวัน
+        - generic [ref=f2e10]: "SARA is the system AI: memory, assistant, IDE and botflow, botcode fused into one Infinity loop — continuous thought, context-aware replies, and capacity that keeps growing."
+      - generic [ref=f2e11]:
+        - generic "Active server - PID updates with the selected machine" [ref=f2e12]:
+          - text: SERVER
+          - button "Windows" [ref=f2e13]
+          - button "Ubuntu" [ref=f2e14]
+          - generic [ref=f2e15]: pid …
+        - generic [ref=f2e16]: offline
+        - button "Options ▾" [ref=f2e18] [cursor=pointer]
+    - generic [ref=f2e20]:
+      - button "←" [disabled] [ref=f2e21]
+      - button "→" [disabled] [ref=f2e22]
+      - button "↻ Refresh offline" [ref=f2e213] [cursor=pointer]:
+        - generic [ref=f2e25]: ↻
+        - text: Refresh
+        - generic "offline" [ref=f2e214]
+      - button "+ New chat" [ref=f2e27] [cursor=pointer]:
+        - generic [ref=f2e28]: +
+        - text: New chat
+      - button "◆ DAGs airflow degraded" [ref=f2e206] [cursor=pointer]:
+        - generic [ref=f2e30]: ◆
+        - text: DAGs
+        - generic "airflow degraded" [ref=f2e207]
+      - button "◉ Localhost" [ref=f2e32] [cursor=pointer]:
+        - generic [ref=f2e33]: ◉
+        - text: Localhost
+      - button "↗ LocalHTML" [ref=f2e35] [cursor=pointer]:
+        - generic [ref=f2e36]: ↗
+        - text: LocalHTML
+      - button "〉 Run" [ref=f2e37] [cursor=pointer]:
+        - generic [ref=f2e38]: 〉
+        - text: Run
+      - button "⇩ Files" [ref=f2e39] [cursor=pointer]:
+        - generic [ref=f2e40]: ⇩
+        - text: Files
+      - button "◫ Plan" [ref=f2e41] [cursor=pointer]:
+        - generic [ref=f2e42]: ◫
+        - text: Plan
+      - button "⚙ Setup" [ref=f2e43] [cursor=pointer]:
+        - generic [ref=f2e44]: ⚙
+        - text: Setup
+  - main [ref=f2e222]:
+    - navigation [ref=f2e45]:
+      - button "Toggle navigation" [ref=f2e46] [cursor=pointer]: ☰
+      - generic [ref=f2e47] [cursor=pointer]: ▾ Panels
+      - generic [ref=f2e48]:
+        - button "Chat" [ref=f2e49] [cursor=pointer]
+        - button "Runtime" [ref=f2e50] [cursor=pointer]
+        - button "Models" [ref=f2e51] [cursor=pointer]
+        - button "Studio" [ref=f2e52] [cursor=pointer]
+        - button "Airflow" [ref=f2e53] [cursor=pointer]
+        - button "Case" [ref=f2e54] [cursor=pointer]
+        - button "Airflow UI" [ref=f2e55] [cursor=pointer]
+        - button "Plan" [ref=f2e56] [cursor=pointer]
+        - button "Plan Guide" [ref=f2e57] [cursor=pointer]
+        - button "Tools" [ref=f2e58] [cursor=pointer]
+        - button "Skills" [ref=f2e59] [cursor=pointer]
+        - button "Plugins" [ref=f2e60] [cursor=pointer]
+        - button "Extensions" [ref=f2e61] [cursor=pointer]
+        - button "Calc" [ref=f2e62] [cursor=pointer]
+        - button "Resources" [ref=f2e63] [cursor=pointer]
+        - button "Files" [ref=f2e64] [cursor=pointer]
+        - button "Settings" [ref=f2e65] [cursor=pointer]
+        - button "Shifts" [ref=f2e66] [cursor=pointer]
+        - button "Bot" [ref=f2e67] [cursor=pointer]
+      - generic [ref=f2e68] [cursor=pointer]: ▾ Model
+      - combobox [ref=f2e70]:
+        - option "Tidepool Alpha Free - opencode/tidepool-alpha-free" [selected]
+        - option "Gemini 4 Neon - opencode/gemini-4-neon"
+        - option "Gpt 6 2 Astra - opencode/gpt-6.2-astra"
+        - option "Gpt 6 2 Sol - opencode/gpt-6.2-sol"
+        - option "Hy4 Flash Free - opencode/hy4-flash-free"
+        - option "Iceman Free - opencode/iceman-free"
+        - option "Kimi K3 1 Pro - opencode/kimi-k3.1-pro"
+        - option "Flint 40B Free - opencode/flint-40b-free"
+        - option "Deepseek V4 1 Flash Free - opencode/deepseek-v4.1-flash-free"
+        - option "Nemotron 3 5 Super Vl Free - opencode/nemotron-3.5-super-vl-free"
+        - option "Beam Free - opencode/beam-free"
+        - option "Muse Spark 1 3 - opencode/muse-spark-1.3"
+        - option "Nemotron 3 5 Lightning Free - opencode/nemotron-3.5-lightning-free"
+        - option "Big Pickle - opencode/big-pickle"
+        - option "Mimo v2.6 Flash - opencode/mimo-v2.6-flash-free"
+        - option "E2E Qwen3.5 2B (local) - llama_cpp/e2e-qwen"
+        - option "ThisGood v4 Koa - llama_cpp/thisgood-v4-koa"
+      - generic [ref=f2e71] [cursor=pointer]: ▾ Channels
+      - generic [ref=f2e72]:
+        - button "MCP up" [ref=f2e215] [cursor=pointer]:
+          - text: MCP
+          - generic [ref=f2e74]: up
+        - button "WSL ?" [ref=f2e216] [cursor=pointer]:
+          - text: WSL
+          - generic [ref=f2e77]: "?"
+        - button "SMB up" [ref=f2e217] [cursor=pointer]:
+          - text: SMB
+          - generic [ref=f2e80]: up
+        - button "Airflow up" [ref=f2e218] [cursor=pointer]:
+          - text: Airflow
+          - generic [ref=f2e83]: up
+      - generic [ref=f2e85] [cursor=pointer]: ▾ Airflow / Case
+      - generic [ref=f2e86]:
+        - generic [ref=f2e87]:
+          - generic [ref=f2e209]: dagnone
+          - generic [ref=f2e210]: casenone
+          - generic [ref=f2e211]: airflowv3.4.0 / 7 failing
+          - generic [ref=f2e212]: catalog9 cases
+        - generic [ref=f2e92]:
+          - link "/airflow" [ref=f2e93] [cursor=pointer]:
+            - /url: /airflow
+          - link "/airflow-ui" [ref=f2e94] [cursor=pointer]:
+            - /url: /airflow-ui/dags
+          - link "/case" [ref=f2e95] [cursor=pointer]:
+            - /url: /airflow-showcase
+      - generic [ref=f2e96] [cursor=pointer]: ▾ Agents
+      - generic [ref=f2e97]:
+        - combobox [ref=f2e98]
+        - generic [ref=f2e219]: build
+      - generic [ref=f2e99] [cursor=pointer]: ▾ Modes
+      - generic [ref=f2e220]: gs / ms / ps1
+      - generic [ref=f2e100] [cursor=pointer]: ▾ Explorer
+      - generic [ref=f2e101]:
+        - generic [ref=f2e102]: nothing reported
+        - group [ref=f2e103]:
+          - generic "▾ Memory ▾" [ref=f2e104] [cursor=pointer]
+    - generic [ref=f2e223]:
+      - generic [ref=f2e105]:
+        - button "tools" [ref=f2e106] [cursor=pointer]
+        - button "upper" [ref=f2e107] [cursor=pointer]
+        - button "▾ สถานะ" [expanded] [ref=f2e108] [cursor=pointer]
+        - generic [ref=f2e109]: Enter sends - Shift+Enter new line
+        - generic "The values every reply uses" [ref=f2e110]: runtime Windows / mcp / build / all
+        - button "Save reply to memory" [ref=f2e111] [cursor=pointer]
+        - button "Clear" [ref=f2e112] [cursor=pointer]
+      - generic [ref=f2e113]:
+        - generic "Active chat session" [ref=f2e114]:
+          - generic [ref=f2e115]: session
+          - combobox "session" [ref=f2e116]:
+            - option "Session 1 [all]" [selected]
+        - button "+ New" [ref=f2e117] [cursor=pointer]
+        - button "Rename" [ref=f2e118] [cursor=pointer]
+        - button "Delete" [ref=f2e119] [cursor=pointer]
+        - generic "Mode this session runs in" [ref=f2e120]:
+          - generic [ref=f2e121]: session mode
+          - combobox "session mode" [ref=f2e122]:
+            - option "dev"
+            - option "test"
+            - option "prod"
+            - option "build"
+        - button "modes" [ref=f2e123] [cursor=pointer]
+        - button "status" [ref=f2e124] [cursor=pointer]
+        - button "generate" [ref=f2e125] [cursor=pointer]
+        - button "Run mode command" [ref=f2e126] [cursor=pointer]
+      - button "Session 1" [ref=f2e225] [cursor=pointer]
+      - generic [ref=f2e227]:
+        - text: WhatisTHis is thinking
+        - generic [ref=f2e228]:
+          - generic [ref=f2e229]: .
+          - generic [ref=f2e230]: .
+          - generic [ref=f2e231]: .
+      - generic [ref=f2e130]:
+        - generic [ref=f2e131]:
+          - generic [ref=f2e132]: you
+          - text: 1+1 เท่ากับอะไร
+        - generic [ref=f2e232]:
+          - generic [ref=f2e233]: you
+          - text: 1+1 เท่ากับอะไร ตอบแค่ตัวเลข
+      - generic [ref=f2e133]:
+        - textbox "WhatisTHis Massage owner" [active] [ref=f2e134]
+        - button "Send" [disabled] [ref=f2e135]
+    - text: ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾
+    - complementary [ref=f2e224]:
+      - generic [ref=f2e136]:
+        - generic [ref=f2e137]: Command
+        - generic [ref=f2e138]: do things
+        - button "Toggle command panel" [ref=f2e139] [cursor=pointer]: ❯
+      - generic [ref=f2e140]:
+        - button "Actions" [ref=f2e141] [cursor=pointer]
+        - button "Modify" [ref=f2e142] [cursor=pointer]
+        - button "Run" [ref=f2e143] [cursor=pointer]
+        - button "Inspect" [ref=f2e144] [cursor=pointer]
+        - button "Display" [ref=f2e145] [cursor=pointer]
+        - button "Utils" [ref=f2e146] [cursor=pointer]
+      - generic [ref=f2e147]:
+        - group [ref=f2e148]:
+          - generic "▸ Session" [ref=f2e149] [cursor=pointer]:
+            - generic [ref=f2e150]: ▸
+            - text: Session
+          - generic [ref=f2e151]:
+            - button "New chat" [ref=f2e153] [cursor=pointer]
+            - button "Refresh status" [ref=f2e155] [cursor=pointer]
+            - button "Recall memory" [ref=f2e157] [cursor=pointer]
+        - group [ref=f2e158]:
+          - generic "▸ Code workbench" [ref=f2e159] [cursor=pointer]:
+            - generic [ref=f2e160]: ▸
+            - text: Code workbench
+          - generic [ref=f2e161]:
+            - generic [ref=f2e162]: Real commands on this machine through POST /exec. Nothing here is simulated.
+            - button "Git status" [ref=f2e164] [cursor=pointer]
+            - button "Git diff (stat)" [ref=f2e166] [cursor=pointer]
+            - button "Recent commits" [ref=f2e168] [cursor=pointer]
+            - button "Run tests" [ref=f2e170] [cursor=pointer]
+            - button "Type-check" [ref=f2e172] [cursor=pointer]
+            - generic [ref=f2e173]:
+              - generic [ref=f2e174]: Command
+              - textbox "git status --short" [ref=f2e175]
+            - button "Run typed command" [ref=f2e177] [cursor=pointer]
+        - group [ref=f2e178]:
+          - generic "▸ Files" [ref=f2e179] [cursor=pointer]:
+            - generic [ref=f2e180]: ▸
+            - text: Files
+  - generic [ref=f2e181]:
+    - generic [ref=f2e183]: Type and press Enter. Shift+Enter starts a new line. Code runner below executes on the active server.
+    - generic [ref=f2e184]: chat
+  - contentinfo [ref=f2e185]:
+    - button "WhatisThis" [ref=f2e186] [cursor=pointer]
+    - generic [ref=f2e187]:
+      - button "Editor" [ref=f2e188] [cursor=pointer]
+      - button "Terminal" [ref=f2e189] [cursor=pointer]
+      - button "Git" [ref=f2e190] [cursor=pointer]
+      - button "Diff" [ref=f2e191] [cursor=pointer]
+      - button "Test" [ref=f2e192] [cursor=pointer]
+      - button "Build" [ref=f2e193] [cursor=pointer]
+      - button "Search" [ref=f2e194] [cursor=pointer]
+    - generic "Workspace"
+    - generic [ref=f2e195] [cursor=pointer]: offline
+    - generic [ref=f2e196]: 08:29

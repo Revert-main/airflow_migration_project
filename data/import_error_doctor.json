@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-17T23:00:48.957499+00:00",
+  "dry_run": {
+    "ok": true,
+    "exit": 0,
+    "apply": false,
+    "bases": [
+      {
+        "base": "http://127.0.0.1:8091",
+        "errors": 0
+      }
+    ],
+    "files": [],
+    "refresh": [],
+    "dags_dir": "/mnt/c/Users/User/airflow_migration_project/dags",
+    "remaining": {
+      "http://127.0.0.1:8091": 0
+    },
+    "unreachable": []
+  },
+  "decision": {
+    "action": "nothing-to-fix",
+    "applied": false,
+    "remaining": {
+      "http://127.0.0.1:8091": 0
+    }
+  },
+  "open_source": "chocolate_server/server.cjs advWatchdogSource/advWorkbenchSource were patched 2026-10-29 to emit default_args={'retries':..} and from airflow.sdk import DAG, task, but the running portal process is the OLD code until 'schtasks /End /TN choco-restart; schtasks /Run /TN choco-restart' is executed. Until then any NEW watchdog generated will still be born broken and this DAG will keep repairing the same file."
+}

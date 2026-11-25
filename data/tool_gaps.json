@@ -1,0 +1,365 @@
+{
+  "generated": "2026-11-25T19:49:31.654938",
+  "machines": [
+    "vm",
+    "wsl",
+    "windows"
+  ],
+  "counts": {
+    "DEAD": 5,
+    "DRIFT": 0,
+    "UNREGISTERED": 35,
+    "CONFIG_UNREADABLE": 1
+  },
+  "gaps": [
+    {
+      "kind": "CONFIG_UNREADABLE",
+      "tool": null,
+      "actual": null,
+      "detail": "ssh: Could not resolve hostname ubuntu-vm: No such host is known.",
+      "machine": "vm",
+      "expected": null
+    },
+    {
+      "kind": "DEAD",
+      "tool": "disk-health",
+      "actual": null,
+      "detail": "no tools/list reply",
+      "machine": "wsl",
+      "expected": [
+        "ping",
+        "df"
+      ]
+    },
+    {
+      "kind": "DEAD",
+      "tool": "thiscode",
+      "actual": null,
+      "detail": "Traceback (most recent call last):\n  File \"/tmp/_toolscan.py\", line 5, in <module>\n    p=subprocess.Popen(['/usr/bin/node', '/mnt/c/Users/User/airflow_migration_project/chocolate_server/whatisthis/thi",
+      "machine": "wsl",
+      "expected": [
+        "knowledge_search",
+        "reference_resolve",
+        "reference_list",
+        "session_history",
+        "model_discover",
+        "time_now",
+        "binary_read"
+      ]
+    },
+    {
+      "kind": "DEAD",
+      "tool": "thisgood",
+      "actual": null,
+      "detail": "Traceback (most recent call last):\n  File \"/tmp/_toolscan.py\", line 5, in <module>\n    p=subprocess.Popen(['python3', '/mnt/c/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py'],stdin=s",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "DEAD",
+      "tool": "thisgood-notify",
+      "actual": null,
+      "detail": "Traceback (most recent call last):\n  File \"/tmp/_toolscan.py\", line 5, in <module>\n    p=subprocess.Popen(['python3', '/mnt/c/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "DEAD",
+      "tool": "win-code",
+      "actual": null,
+      "detail": "no tools/list reply",
+      "machine": "wsl",
+      "expected": [
+        "ps1_write",
+        "ps1_run",
+        "ps1_run_file",
+        "gs_run",
+        "gs_activate",
+        "ms_cmd",
+        "ms_status",
+        "ms_help",
+        "ssh_status"
+      ]
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-alloydb",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-bigquery",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-bigtable",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-bigtable-data",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-cloudsql",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-composer",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-data-agent-kit",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-dataflow",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-dataform",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-firestore",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-gcs",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-kc",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-notebook",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-spanner",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-spark",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "duo",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "workfiles",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "wsl",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "browse",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-alloydb",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-bigquery",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-bigtable",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-bigtable-data",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-cloudsql",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-composer",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-data-agent-kit",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-dataflow",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-dataform",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-firestore",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-gcs",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-kc",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-notebook",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-spanner",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "dak-spark",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "duo",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "workfiles",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    }
+  ]
+}

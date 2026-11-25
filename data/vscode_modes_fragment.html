@@ -1,0 +1,676 @@
+<!-- ═══════════ โหมดแสดงผล 4 โหมด — วิดีโอ · ภาพเคลื่อนไหว · Flash · Java (added 2026-11-15) ═══════════ -->
+<style>
+/* --- display modes (dm): video · animation · flash · java --- */
+#dmTabs button{font-size:12px}
+#dmTabs button.on{border-color:var(--mint);color:var(--mint);background:linear-gradient(180deg,#123b34,#0e2a26)}
+.dm-pane{display:none}
+.dm-pane.on{display:block;animation:dmIn .32s ease}
+@keyframes dmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dmRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.dmRow .lbl{color:var(--dim);font-size:11.5px;min-width:136px;flex:none}
+#dmVid{width:100%;max-height:54vh;background:#000;border:1px solid var(--line);border-radius:9px;display:block}
+#dmAnCv{width:100%;height:340px;display:block;background:#070912;border:1px solid var(--line);border-radius:9px}
+#dmFlBox{min-height:430px;background:#070912;border:1px solid var(--line);border-radius:9px;padding:8px;overflow:hidden}
+#dmFlBox ruffle-player{width:100%;height:410px;display:block}
+#dmJaCode{width:100%;min-height:250px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:12px;line-height:1.55;tab-size:4;resize:vertical}
+#dmJaOut{margin-top:8px;padding:9px 11px;min-height:64px;max-height:300px;overflow:auto}
+#dmAnSrc{margin-top:8px;padding:9px 11px;max-height:250px;overflow:auto;white-space:pre}
+#dmJaOut,#dmAnSrc{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.55;word-break:break-word}
+#dmJaOut{white-space:pre-wrap}
+.dm-ok{color:var(--mint)} .dm-bad{color:var(--pink)} .dm-ms{color:var(--dim)}
+input[type=range]{accent-color:var(--mint);flex:1;min-width:130px}
+.dmSel{max-width:100%}
+.dmGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:9px}
+.dmChip{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11.5px;color:var(--dim);line-height:1.5}
+.dmChip b{color:var(--text);font-weight:600}
+@media (prefers-reduced-motion: reduce){.dm-pane.on{animation:none}}
+</style>
+
+<h2>โหมดแสดงผล — วิดีโอ · ภาพเคลื่อนไหว · Flash · Java</h2>
+<div class="toolbar" id="dmTabs">
+  <button class="primary on" data-dm="video">🎬 วิดีโอ</button>
+  <button data-dm="anim">🎞 ภาพเคลื่อนไหว</button>
+  <button data-dm="flash">⚡ Flash / SWF</button>
+  <button data-dm="java">☕ Java</button>
+  <span class="dim" id="dmStat" style="font-size:11.5px">4 โหมด · ทุกโหมดผูกกับไฟล์/โปรแกรมจริงบนเครื่องนี้</span>
+</div>
+
+<div class="panel" id="dmBox">
+
+  <!-- ───────── 1 · โหมดวิดีโอ ───────── -->
+  <div class="dm-pane on" id="dm-pane-video">
+    <h3>โหมดวิดีโอ — เล่น mp4 จริงที่อยู่บนดิสก์เครื่องนี้</h3>
+    <div class="dmRow">
+      <span class="lbl">ไฟล์ต้นฉบับบนเครื่อง</span>
+      <select id="dmVidSel" class="dmSel" style="flex:1;min-width:280px"></select>
+      <button id="dmVidHead">ตรวจน้ำหนัก + Range</button>
+      <button id="dmVidOpen">↗ เปิดต้นฉบับใน VS Code</button>
+      <span class="dim" id="dmVidStat" style="font-size:11.5px"></span>
+    </div>
+    <video id="dmVid" controls preload="metadata" playsinline></video>
+    <div class="dmRow">
+      <span class="lbl">คุมการเล่น</span>
+      <button data-dv="0.5">0.5×</button>
+      <button data-dv="1">1×</button>
+      <button data-dv="1.5">1.5×</button>
+      <button data-dv="2">2×</button>
+      <button id="dmVidBack">⏪ ถอย 10 วิ</button>
+      <button id="dmVidFwd">⏩ ไปข้างหน้า 10 วิ</button>
+      <button id="dmVidMute">🔊 ปิด/เปิดเสียง</button>
+      <button id="dmVidRestart">⟲ เริ่มใหม่</button>
+    </div>
+    <div class="kv" id="dmVidFacts" style="margin-top:6px"></div>
+  </div>
+
+  <!-- ───────── 2 · โหมดภาพเคลื่อนไหว ───────── -->
+  <div class="dm-pane" id="dm-pane-anim">
+    <h3>โหมดภาพเคลื่อนไหว — canvas 2D รันจริงในเบราว์เซอร์ วัด FPS จริง ดูซอร์สที่กำลังรันได้</h3>
+    <div class="dmRow">
+      <span class="lbl">ฉาก</span>
+      <select id="dmAnSel" class="dmSel" style="flex:1;min-width:240px"></select>
+      <button class="primary" id="dmAnPlay">⏸ หยุด</button>
+      <label class="dmRow" style="margin:0;gap:6px"><span class="lbl" style="min-width:66px">ความเร็ว</span><input type="range" id="dmAnSpeed" min="0.25" max="3" step="0.25" value="1"></label>
+      <button id="dmAnReset">⟲ จับเวลาใหม่</button>
+      <span class="dim" id="dmAnStat" style="font-size:11.5px"></span>
+    </div>
+    <canvas id="dmAnCv" width="900" height="340"></canvas>
+    <div class="dmGrid">
+      <div class="dmChip">FPS วัดได้<br><b id="dmAnFps">—</b></div>
+      <div class="dmChip">เวลาที่วิ่ง<br><b id="dmAnT">—</b></div>
+      <div class="dmChip">ความเร็ว<br><b id="dmAnSp">1×</b></div>
+      <div class="dmChip">จุดที่วาดต่อเฟรม<br><b id="dmAnN">—</b></div>
+    </div>
+    <details style="margin-top:9px"><summary style="cursor:pointer;font-size:12px;color:var(--lav)">ดูโค้ดของฉากที่กำลังรัน (ฟังก์ชันจริงที่เพิ่ง execute)</summary>
+      <pre id="dmAnSrc" class="scroll"></pre>
+    </details>
+  </div>
+
+  <!-- ───────── 3 · โหมด Flash ───────── -->
+  <div class="dm-pane" id="dm-pane-flash">
+    <h3>โหมด Flash — Ruffle เล่นไฟล์ .swf จริง 4 ไฟล์ที่ portal เสิร์ฟอยู่</h3>
+    <div class="dmRow">
+      <span class="lbl">ไฟล์ SWF จริง</span>
+      <select id="dmFlSel" class="dmSel" style="flex:1;min-width:280px"></select>
+      <button class="primary" id="dmFlPlay">▶ เล่น</button>
+      <button id="dmFlStop">■ หยุด</button>
+      <label class="dmRow" style="margin:0;gap:6px"><span class="lbl" style="min-width:auto">เลือก .swf จากเครื่อง</span><input type="file" id="dmFlFile" accept=".swf,application/x-shockwave-flash" style="font-size:11px;color:var(--dim)"></label>
+      <span class="dim" id="dmFlStat" style="font-size:11.5px"></span>
+    </div>
+    <div id="dmFlBox"><div class="dim" style="padding:16px;font-size:12px">ยังไม่ได้โหลด — กด “เล่น” แล้ว Ruffle จะหยิบไฟล์ .swf จริงจาก <span class="mono">/pages/flash/</span> มาแสดง</div></div>
+    <div class="kv" id="dmFlFacts" style="margin-top:6px"></div>
+  </div>
+
+  <!-- ───────── 4 · โหมด Java ───────── -->
+  <div class="dm-pane" id="dm-pane-java">
+    <h3>โหมด Java — คอมไพล์ + รันด้วย JDK จริงบนเครื่องนี้ (javac.exe ตรวจบนดิสก์แล้ว)</h3>
+    <div class="dmRow">
+      <span class="lbl">ตัวอย่างโปรแกรม</span>
+      <select id="dmJaPreset" class="dmSel" style="flex:1;min-width:260px"></select>
+      <button class="primary" id="dmJaRun">▶ คอมไพล์ + รัน</button>
+      <button id="dmJaVer">☕ เช็ค javac / java -version</button>
+      <span class="dim" id="dmJaStat" style="font-size:11.5px"></span>
+    </div>
+    <textarea id="dmJaCode" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div class="dmGrid">
+      <div class="dmChip">JDK ที่ใช้<br><b>C:\Program Files (x86)\oracleJdk-26\bin</b></div>
+      <div class="dmChip">ชื่อคลาสที่ตรวจพบ<br><b id="dmJaCls">—</b></div>
+      <div class="dmChip">รอบก่อนหน้า<br><b id="dmJaLast">—</b></div>
+      <div class="dmChip">ช่องทางรัน<br><b>POST /api/run-ps</b></div>
+    </div>
+    <div id="dmJaOut" class="scroll" style="background:#070912;border:1px solid var(--line);border-radius:9px"><span class="dm-ms">ยังไม่ได้รัน — กด “คอมไพล์ + รัน” แล้วผลจริงจะขึ้นที่นี่ (stdout + stderr รวมกันเหมือนที่ portal อ่านเอง)</span></div>
+  </div>
+
+</div>
+
+<div class="note">
+  <b>ที่มาของทั้ง 4 โหมด — ไม่มีโหมดไหนเป็นภาพจำลอง</b><br>
+  · <b>วิดีโอ</b> — ไฟล์จริง <span class="mono">F:\Users\User\Videos\Radeon ReLive\unknown\*.mp4</span> ถูกคัดลอกแบบตัวต่อตัวมาไว้ที่
+  <span class="mono">pages\media\</span> แล้วเสิร์ฟผ่าน <span class="mono">express.static(PAGES_FOLDER)</span> ที่ mount ใต้ <span class="mono">/pages</span>
+  (ตัว static รองรับ HTTP Range จึง seek/กรอได้จริง) · ปุ่ม “ตรวจน้ำหนัก + Range” ยิง HEAD ให้เห็นขนาดและ accept-ranges จริง · วัดจริง 2026-11-15<br>
+  · <b>ภาพเคลื่อนไหว</b> — canvas 2D 4 ฉาก เขียนและรันจริงในหน้านี้ พร้อมตัววัด FPS จาก <span class="mono">requestAnimationFrame</span>
+  และกล่องดูซอร์สของฟังก์ชันที่กำลัง execute อยู่จริง · หยุดเองเมื่อสลับแท็บหรือหน้าต่างไม่ได้แสดงผล<br>
+  · <b>Flash</b> — Ruffle (ตัว emulator ยุค Flash ตัวเดียวกับที่ <span class="mono">sara-kit.js</span> ใช้ โหลดจาก unpkg) เล่น
+  <span class="mono">/pages/flash/matrix.swf, stars.swf, globe.swf, clock3d.swf</span> ซึ่งเป็นไฟล์ SWF จริงที่มีบนดิสก์ · เลือก .swf จากเครื่องผ่าน
+  <span class="mono">&lt;input type=file&gt;</span> ได้ด้วย (blob: อนุญาตใน CSP ของ portal)<br>
+  · <b>Java</b> — JDK จริง <span class="mono">C:\Program Files (x86)\oracleJdk-26\bin\javac.exe</span> (ตรวจพบบนดิสก์ 2026-11-15) คอมไพล์ลง
+  <span class="mono">%TEMP%\dm_java</span> แล้วรันทันที ผ่าน <span class="mono">POST /api/run-ps</span> — endpoint เดียวกับที่หน้าอื่นใช้
+  (กันด้วย <span class="mono">fileAuth</span>: ใน LAN ผ่านฟรี, จากอินเทอร์เน็ตต้องมี web token) · ผลรวม stdout+stderr, exit code, เวลาจริงทุกครั้ง
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ESC[c]; }); }
+  function say(id, msg, bad) { var el = $(id); if (!el) return; el.textContent = msg; el.style.color = bad ? 'var(--pink)' : 'var(--dim)'; }
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var j = null;
+          try { j = JSON.parse(t); } catch (e) { j = { error: t.slice(0, 300) }; }
+          return { s: r.status, j: j };
+        });
+      });
+  }
+  function kv(id, rows) {
+    var el = $(id); if (!el) return;
+    el.innerHTML = rows.map(function (r) {
+      return '<div class="k">' + esc(r[0]) + '</div><div class="v">' + (r[2] ? r[1] : esc(r[1])) + '</div>';
+    }).join('');
+  }
+
+  /* ══════════ tabs ══════════ */
+  var panes = document.querySelectorAll('.dm-pane');
+  var tabs = $('dmTabs');
+  if (tabs) tabs.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-dm]') : null;
+    if (!b) return;
+    var name = b.getAttribute('data-dm');
+    Array.prototype.forEach.call(tabs.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    Array.prototype.forEach.call(panes, function (p) { p.classList.toggle('on', p.id === 'dm-pane-' + name); });
+    if (name === 'anim') anStart(); else anStop();
+    if (name === 'flash' && !FL.ready) flInit(null);
+    if (name === 'video') vidFacts();
+    say('dmStat', 'โหมด ' + name + ' · ' + new Date().toLocaleTimeString());
+  });
+
+  /* ══════════ 1 · video ══════════ */
+  var VID = [
+    { u: '/pages/media/relive-20260921-1012.mp4', bytes: 450181,
+      p: 'F:\\Users\\User\\Videos\\Radeon ReLive\\unknown\\unknown_2026.09.21-10.12.mp4' },
+    { u: '/pages/media/relive-20261008-2349.mp4', bytes: 5625541,
+      p: 'F:\\Users\\User\\Videos\\Radeon ReLive\\unknown\\unknown_2026.10.08-23.49.mp4' }
+  ];
+  var vid = $('dmVid');
+  var RREADY = ['EMPTY', 'HAVE_NOTHING', 'HAVE_METADATA', 'HAVE_CURRENT_DATA', 'HAVE_FUTURE_DATA', 'HAVE_ENOUGH_DATA'];
+  function vidRec() {
+    var cur = (vid && (vid.currentSrc || vid.src)) || '';
+    cur = cur.replace(location.origin, '');
+    for (var i = 0; i < VID.length; i++) if (VID[i].u === cur) return VID[i];
+    return VID[0];
+  }
+  function vidFacts() {
+    if (!vid) return;
+    var rec = vidRec();
+    var dur = (vid.duration && isFinite(vid.duration)) ? vid.duration.toFixed(2) + ' วินาที' : 'ยังไม่รู้ — รอ metadata';
+    kv('dmVidFacts', [
+      ['url ที่เสิร์ฟจริง', (vid.currentSrc || vid.src || '(ยังไม่ได้โหลด)').replace(location.origin, '')],
+      ['ไฟล์ต้นฉบับบนดิสก์', rec.p],
+      ['ขนาดไฟล์ (วัดแล้ว 2026-11-15)', rec.bytes + ' B (' + (rec.bytes / 1048576).toFixed(2) + ' MB)'],
+      ['ความละเอียด', vid.videoWidth ? (vid.videoWidth + ' × ' + vid.videoHeight + ' px') : 'ยังไม่รู้ — ยังไม่มี metadata'],
+      ['ความยาว', dur],
+      ['เวลาปัจจุบัน', (vid.currentTime || 0).toFixed(2) + ' s'],
+      ['สถานะตัวโหลด', RREADY[vid.readyState] || vid.readyState],
+      ['กำลังเล่น', vid.paused ? 'หยุดอยู่' : ('เล่นอยู่ · ' + vid.playbackRate + '× · ' + (vid.muted ? 'ปิดเสียง' : 'มีเสียง'))]
+    ]);
+  }
+  function vidInit() {
+    if (!vid) return;
+    var sel = $('dmVidSel');
+    if (sel) {
+      sel.innerHTML = VID.map(function (v, i) {
+        var name = v.p.split('\\').pop();
+        return '<option value="' + i + '">' + esc(name) + ' — ' + (v.bytes / 1048576).toFixed(2) + ' MB</option>';
+      }).join('');
+      sel.addEventListener('change', function () {
+        var v = VID[Number(sel.value) || 0];
+        vid.src = v.u; vid.load();
+        say('dmVidStat', 'โหลด ' + v.u);
+        vidFacts();
+      });
+    }
+    vid.src = VID[0].u;
+    ['loadedmetadata', 'timeupdate', 'play', 'pause', 'ratechange', 'seeked', 'loadeddata'].forEach(function (ev) {
+      vid.addEventListener(ev, vidFacts);
+    });
+    vid.addEventListener('error', function () {
+      say('dmVidStat', 'โหลดวิดีโอไม่ได้: ' + (vid.error ? ('code ' + vid.error.code) : 'ไม่ทราบสาเหตุ'), true);
+    });
+    vidFacts();
+
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-dv]'), function (b) {
+      b.addEventListener('click', function () {
+        var r = Number(b.getAttribute('data-dv')) || 1;
+        vid.playbackRate = r;
+        say('dmVidStat', 'ความเร็ว ' + r + '×');
+        vidFacts();
+      });
+    });
+    var g = function (id, fn) { var el = $(id); if (el) el.addEventListener('click', fn); };
+    g('dmVidBack', function () { vid.currentTime = Math.max(0, vid.currentTime - 10); vidFacts(); });
+    g('dmVidFwd', function () { vid.currentTime = Math.min(vid.duration || 1e9, vid.currentTime + 10); vidFacts(); });
+    g('dmVidMute', function () { vid.muted = !vid.muted; vidFacts(); });
+    g('dmVidRestart', function () { vid.currentTime = 0; vid.play().catch(function () {}); vidFacts(); });
+    g('dmVidHead', function () {
+      var src = (vid.currentSrc || vid.src || '').replace(location.origin, '');
+      if (!src) return;
+      say('dmVidStat', 'กำลัง HEAD ' + src + ' …');
+      fetch(src, { method: 'HEAD' }).then(function (r) {
+        var len = r.headers.get('content-length');
+        var ar = r.headers.get('accept-ranges');
+        var ct = r.headers.get('content-type');
+        say('dmVidStat', 'HTTP ' + r.status + ' · ' + (len ? (Number(len) / 1048576).toFixed(2) + ' MB' : 'ไม่ระบุขนาด') +
+          ' · accept-ranges=' + (ar || 'ไม่ระบุ') + ' · ' + (ct || '?'), r.status !== 200);
+      }).catch(function (e) { say('dmVidStat', 'HEAD ไม่ได้: ' + e.message, true); });
+    });
+    g('dmVidOpen', function () {
+      var rec = vidRec();
+      say('dmVidStat', 'กำลังสั่งเปิด ' + rec.p + ' …');
+      post('/api/vscode/open', { path: rec.p }).then(function (x) {
+        if (!x.j || !x.j.ok) throw new Error((x.j && x.j.error) || ('HTTP ' + x.s));
+        say('dmVidStat', 'เปิดไฟล์ต้นฉบับใน VS Code แล้ว');
+      }).catch(function (e) { say('dmVidStat', 'เปิดไม่ได้: ' + e.message, true); });
+    });
+  }
+
+  /* ══════════ 2 · animation ══════════ */
+  function sceneParticles(c, w, h, t, s) {
+    var n = 72, i, j, pts = [];
+    for (i = 0; i < n; i++) {
+      var a = i * 2.399963;
+      pts.push([
+        (Math.sin(a * 1.7 + t * 0.35 * s) * 0.5 + 0.5) * w,
+        (Math.cos(a * 2.3 + t * 0.28 * s) * 0.5 + 0.5) * h
+      ]);
+    }
+    c.lineWidth = 1;
+    for (i = 0; i < n; i++) {
+      for (j = i + 1; j < n; j++) {
+        var dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1], d2 = dx * dx + dy * dy;
+        if (d2 < 11000) {
+          c.strokeStyle = 'rgba(57,240,200,' + (0.3 * (1 - d2 / 11000)).toFixed(3) + ')';
+          c.beginPath(); c.moveTo(pts[i][0], pts[i][1]); c.lineTo(pts[j][0], pts[j][1]); c.stroke();
+        }
+      }
+    }
+    for (i = 0; i < n; i++) {
+      c.fillStyle = (i % 3) ? '#9b7bff' : '#39f0c8';
+      c.beginPath(); c.arc(pts[i][0], pts[i][1], 1.9, 0, 6.2832); c.fill();
+    }
+    return n + ' จุด · ' + Math.round(n * (n - 1) / 2) + ' คู่ที่ตรวจระยะ';
+  }
+  function sceneWaves(c, w, h, t, s) {
+    var cols = ['#39f0c8', '#9b7bff', '#ff5a7a', '#ffd166'], k, x;
+    c.lineWidth = 1.7;
+    for (k = 0; k < cols.length; k++) {
+      c.strokeStyle = cols[k];
+      c.beginPath();
+      for (x = 0; x <= w; x += 4) {
+        var u = x / w;
+        var y = h / 2 +
+          Math.sin(u * (6 + k * 3) + t * (0.9 + k * 0.35) * s) * (h * 0.17) +
+          Math.sin(u * 17 - t * (0.6 + k * 0.2) * s) * (h * 0.07) * (k % 2 ? 1 : -1);
+        if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.stroke();
+    }
+    return '4 คลื่นซ้อน · เส้น 4 px ต่อจุด';
+  }
+  function sceneOrbit(c, w, h, t, s) {
+    var cx = w / 2, cy = h / 2, i, k;
+    var g = c.createRadialGradient(cx, cy, 2, cx, cy, 48);
+    g.addColorStop(0, '#ffd166'); g.addColorStop(1, 'rgba(255,209,102,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(cx, cy, 48, 0, 6.2832); c.fill();
+    for (i = 0; i < 6; i++) {
+      var r = 42 + i * 26, a = t * (0.7 - i * 0.08) * s + i;
+      c.strokeStyle = 'rgba(155,123,255,0.25)'; c.lineWidth = 1;
+      c.beginPath(); c.ellipse(cx, cy, r, r * 0.62, 0, 0, 6.2832); c.stroke();
+      c.fillStyle = (i % 2) ? '#39f0c8' : '#ff5a7a';
+      for (k = 6; k >= 1; k--) {
+        var aa = a - k * 0.07;
+        c.globalAlpha = 0.15 * (1 - k / 7);
+        c.beginPath(); c.arc(cx + Math.cos(aa) * r, cy + Math.sin(aa) * r * 0.62, 3.4, 0, 6.2832); c.fill();
+      }
+      c.globalAlpha = 1;
+      c.beginPath(); c.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.62, 4.5 + (i % 3), 0, 6.2832); c.fill();
+    }
+    return '6 วงโคจร · หาง 6 เฟรม/วง';
+  }
+  function sceneBars(c, w, h, t, s) {
+    var n = 46, bw = w / n, i;
+    for (i = 0; i < n; i++) {
+      var u = i / n;
+      var v = Math.abs(Math.sin(u * 9 + t * 1.6 * s)) * 0.55 + Math.abs(Math.sin(u * 3.1 - t * 0.9 * s)) * 0.4;
+      var bh = 12 + v * (h - 34);
+      var g = c.createLinearGradient(0, h - bh, 0, h);
+      g.addColorStop(0, '#39f0c8'); g.addColorStop(1, 'rgba(155,123,255,0.75)');
+      c.fillStyle = g;
+      c.fillRect(i * bw + 1.5, h - bh, bw - 3, bh);
+      c.fillStyle = 'rgba(255,255,255,0.55)';
+      c.fillRect(i * bw + 1.5, h - bh, bw - 3, 2);
+    }
+    return '46 แท่ง · คำนวณจาก sin 2 ชั้น';
+  }
+  var SCENES = [
+    { k: 'particles', n: 'อนุภาคเชื่อมเส้น (particles)', fn: sceneParticles },
+    { k: 'waves', n: 'คลื่นซ้อน 4 ชั้น (sine stack)', fn: sceneWaves },
+    { k: 'orbit', n: 'วงโคจร + หางดาว (orbit trail)', fn: sceneOrbit },
+    { k: 'bars', n: 'แถบเสียงเทียม (spectrum bars)', fn: sceneBars }
+  ];
+  var cv = $('dmAnCv'), ctx = cv && cv.getContext('2d');
+  var anRun = false, anRaf = 0, anT0 = 0, anSpeed = 1, anIdx = 0, anFrames = 0, anFpsT = 0;
+  function anFit() {
+    if (!cv || !ctx) return;
+    var r = cv.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(320, Math.round(r.width || 900)), h = 340;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function anFrame(now) {
+    if (!anRun) return;
+    if (!anT0) anT0 = now;
+    var t = (now - anT0) / 1000;
+    var r = cv.getBoundingClientRect();
+    var w = Math.max(320, Math.round(r.width || 900)), h = 340;
+    ctx.fillStyle = '#070912';
+    ctx.fillRect(0, 0, w, h);
+    var sc = SCENES[anIdx];
+    var detail = '';
+    try { detail = sc.fn(ctx, w, h, t, anSpeed) || ''; } catch (e) { anStop(); say('dmAnStat', 'ฉากพัง: ' + e.message, true); return; }
+    anFrames++;
+    if (now - anFpsT > 500) {
+      var fps = anFrames * 1000 / (now - anFpsT);
+      var f = $('dmAnFps'); if (f) f.textContent = fps.toFixed(0) + ' fps';
+      var tt = $('dmAnT'); if (tt) tt.textContent = t.toFixed(1) + ' s';
+      var sp = $('dmAnSp'); if (sp) sp.textContent = anSpeed + '×';
+      var nn = $('dmAnN'); if (nn) nn.textContent = detail;
+      anFrames = 0; anFpsT = now;
+    }
+    anRaf = requestAnimationFrame(anFrame);
+  }
+  function anStart() {
+    if (!cv || !ctx || anRun) return;
+    anFit(); anT0 = 0; anFpsT = performance.now(); anFrames = 0;
+    anRun = true;
+    anRaf = requestAnimationFrame(anFrame);
+    say('dmAnStat', 'กำลังรัน · ฉาก ' + SCENES[anIdx].k);
+  }
+  function anStop() {
+    anRun = false;
+    if (anRaf) cancelAnimationFrame(anRaf);
+    anRaf = 0;
+  }
+  function anShowSrc() {
+    var sc = SCENES[anIdx], pre = $('dmAnSrc');
+    if (pre) pre.textContent = '// ฉาก ' + sc.k + ' — ฟังก์ชันจริงที่เพิ่งถูกเรียกทุกเฟรม\n' + sc.fn.toString();
+  }
+  function animInit() {
+    if (!cv) return;
+    var sel = $('dmAnSel');
+    if (sel) {
+      sel.innerHTML = SCENES.map(function (s, i) { return '<option value="' + i + '">' + esc(s.n) + '</option>'; }).join('');
+      sel.addEventListener('change', function () {
+        anIdx = Number(sel.value) || 0;
+        anShowSrc();
+        if (anRun) say('dmAnStat', 'สลับฉาก · ' + SCENES[anIdx].k);
+      });
+    }
+    var p = $('dmAnPlay');
+    if (p) p.addEventListener('click', function () {
+      if (anRun) { anStop(); p.textContent = '▶ เล่นต่อ'; say('dmAnStat', 'หยุดชั่วคราว'); }
+      else { anStart(); p.textContent = '⏸ หยุด'; }
+    });
+    var sp = $('dmAnSpeed');
+    if (sp) sp.addEventListener('input', function () { anSpeed = Number(sp.value) || 1; });
+    var rs = $('dmAnReset');
+    if (rs) rs.addEventListener('click', function () { anT0 = 0; anFpsT = performance.now(); anFrames = 0; say('dmAnStat', 'จับเวลาใหม่แล้ว'); });
+    window.addEventListener('resize', function () { if (anRun) anFit(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { anStop(); }
+      else if ($('dm-pane-anim') && $('dm-pane-anim').classList.contains('on')) { anStart(); }
+    });
+    anShowSrc();
+    say('dmAnStat', 'พร้อม — กดเล่นได้เลย');
+  }
+
+  /* ══════════ 3 · flash (Ruffle) ══════════ */
+  var SWF = [
+    { u: '/pages/flash/matrix.swf', n: 'matrix.swf', bytes: 4512, d: 'ฝนตัวอักษรเมทริกซ์' },
+    { u: '/pages/flash/stars.swf', n: 'stars.swf', bytes: 19251, d: 'ผืนดาวส่องฟ้า' },
+    { u: '/pages/flash/globe.swf', n: 'globe.swf', bytes: 1843, d: 'ลูกโลกหมุน' },
+    { u: '/pages/flash/clock3d.swf', n: 'clock3d.swf', bytes: 6246, d: 'นาฬิกา 3 มิติ' }
+  ];
+  var FL = { ready: false, loading: false, q: [], player: null, url: '', name: '' };
+  function flInit(cb) {
+    if (cb) FL.q.push(cb);
+    if (window.RufflePlayer && typeof window.RufflePlayer.newest === 'function') { flFlush(); return; }
+    if (FL.loading) return;
+    FL.loading = true;
+    window.RufflePlayer = window.RufflePlayer || {};
+    window.RufflePlayer.config = Object.assign({
+      autoplay: 'on', unmuteOverlay: 'hidden', letterbox: 'transparent',
+      splashScreen: false, warnOnUnsupportedContent: false
+    }, window.RufflePlayer.config || {});
+    var s = document.createElement('script');
+    s.src = 'https://unpkg.com/@ruffle-rs/ruffle';
+    s.async = true;
+    s.onload = function () { FL.loading = false; FL.ready = true; say('dmFlStat', 'Ruffle โหลดจาก unpkg แล้ว'); flFlush(); };
+    s.onerror = function () { FL.loading = false; say('dmFlStat', 'โหลด Ruffle จาก unpkg ไม่ได้ (เครื่องนี้ไปไม่ถึง CDN) — โหมดอื่นไม่กระทบ', true); FL.q = []; };
+    document.head.appendChild(s);
+  }
+  function flFlush() { var q = FL.q; FL.q = []; q.forEach(function (fn) { try { fn(); } catch (e) { say('dmFlStat', 'เล่นไม่ได้: ' + e.message, true); } }); }
+  function flFacts() {
+    kv('dmFlFacts', [
+      ['ไฟล์ที่เล่น', FL.name || '(ยังไม่ได้เล่น)'],
+      ['url เสมือนจริง', FL.url || '—'],
+      ['ขนาด (วัดบนดิสก์ 2026-11-15)', FL.size || '—'],
+      ['ตัวเล่น Flash', FL.ready ? 'Ruffle (unpkg) — emulator ที่ sara-kit.js ใช้เหมือนกัน' : 'ยังไม่ได้โหลด'],
+      ['บนดิสก์ต้นทาง', 'F:\\Users\\User\\airflow_migration_project\\pages\\flash\\' + (FL.name || '—')]
+    ]);
+  }
+  function flShow(url, label, sizeText, diskPath) {
+    var box = $('dmFlBox');
+    FL.url = url; FL.name = label; FL.size = sizeText + (diskPath ? ' · ' + diskPath : '');
+    if (!box) return;
+    flInit(function () {
+      try {
+        var r = window.RufflePlayer.newest();
+        var p = r.createPlayer();
+        p.style.width = '100%'; p.style.height = '410px';
+        box.innerHTML = ''; box.appendChild(p);
+        var done = false;
+        try { p.load({ url: url, autoplay: 'on', unmuteOverlay: 'hidden' }); done = true; }
+        catch (e1) { try { p.load(url); done = true; } catch (e2) { throw e2; } }
+        FL.player = p;
+        say('dmFlStat', done ? ('กำลังเล่น ' + label) : ('เล่น ' + label + ' ไม่ได้'), !done);
+        flFacts();
+      } catch (e) {
+        box.innerHTML = '<div class="dim" style="padding:16px;font-size:12px">เปิด SWF ไม่ได้: ' + esc(e.message) + '</div>';
+        say('dmFlStat', 'เปิดไม่ได้: ' + e.message, true);
+      }
+    });
+  }
+  function flashInit() {
+    var sel = $('dmFlSel');
+    if (sel) {
+      sel.innerHTML = SWF.map(function (s, i) {
+        return '<option value="' + i + '">' + esc(s.n) + ' — ' + (s.bytes / 1024).toFixed(1) + ' KiB · ' + esc(s.d) + '</option>';
+      }).join('');
+      sel.addEventListener('change', function () { /* เลือกอย่างเดียว กดเล่นค่อยโหลด */ });
+    }
+    var pb = $('dmFlPlay');
+    if (pb) pb.addEventListener('click', function () {
+      var i = Number((sel && sel.value) || 0);
+      var s = SWF[i] || SWF[0];
+      flShow(s.u, s.n, s.bytes + ' B', 'pages\\flash\\' + s.n);
+    });
+    var sb = $('dmFlStop');
+    if (sb) sb.addEventListener('click', function () {
+      var box = $('dmFlBox');
+      if (box) box.innerHTML = '<div class="dim" style="padding:16px;font-size:12px">หยุดแล้ว — ไม่มี SWF ค้างในหน้า</div>';
+      FL.player = null; FL.name = ''; FL.url = '';
+      say('dmFlStat', 'หยุดแล้ว');
+      flFacts();
+    });
+    var fi = $('dmFlFile');
+    if (fi) fi.addEventListener('change', function () {
+      var f = fi.files && fi.files[0];
+      if (!f) return;
+      var url = URL.createObjectURL(f);
+      flShow(url, f.name, f.size + ' B', 'ไฟล์ที่เลือกจากเครื่อง (ไม่ได้อยู่บนเซิร์ฟเวอร์)');
+    });
+    flInit(function () { say('dmFlStat', 'Ruffle พร้อม — กดเล่นได้'); });
+    flFacts();
+  }
+
+  /* ══════════ 4 · java ══════════ */
+  var JAVAC = 'C:\\Program Files (x86)\\oracleJdk-26\\bin\\javac.exe';
+  var JAVAR = 'C:\\Program Files (x86)\\oracleJdk-26\\bin\\java.exe';
+  var JA_PRESETS = [
+    { n: 'Hello + ภาษาไทย + ลูป', code: [
+      'public class Main {',
+      '  public static void main(String[] a) {',
+      '    System.out.println("สวัสดีจาก Java บน THIS-PC");',
+      '    int sum = 0;',
+      '    for (int i = 1; i <= 100; i++) sum += i;',
+      '    System.out.println("ผลรวม 1..100 = " + sum);',
+      '    System.out.println("JVM = " + System.getProperty("java.version"));',
+      '    System.out.println("os = " + System.getProperty("os.name"));',
+      '  }',
+      '}'
+    ].join('\n') },
+    { n: 'Fibonacci 20 ตัว', code: [
+      'public class Main {',
+      '  public static void main(String[] a) {',
+      '    long x = 0, y = 1;',
+      '    StringBuilder sb = new StringBuilder();',
+      '    for (int i = 0; i < 20; i++) {',
+      '      sb.append(x).append(i == 19 ? "" : ", ");',
+      '      long z = x + y; x = y; y = z;',
+      '    }',
+      '    System.out.println(sb);',
+      '  }',
+      '}'
+    ].join('\n') },
+    { n: 'อ่านไฟล์จริงในโฟลเดอร์ pages', code: [
+      'import java.io.File;',
+      'import java.util.Arrays;',
+      'public class Main {',
+      '  public static void main(String[] a) {',
+      '    File dir = new File("F:/Users/User/airflow_migration_project/pages");',
+      '    String[] list = dir.list();',
+      '    if (list == null) { System.out.println("เปิดโฟลเดอร์ไม่ได้"); return; }',
+      '    Arrays.sort(list);',
+      '    System.out.println("pages มี " + list.length + " รายการ — แสดง 15 แรก:");',
+      '    for (int i = 0; i < Math.min(15, list.length); i++) System.out.println("  " + list[i]);',
+      '  }',
+      '}'
+    ].join('\n') },
+    { n: 'เวลา + โซนเวลา + หน่วยความจำ', code: [
+      'import java.time.*;',
+      'public class Main {',
+      '  public static void main(String[] a) {',
+      '    System.out.println("UTC+7 = " + LocalDateTime.now(ZoneId.of("Asia/Bangkok")));',
+      '    System.out.println("UTC   = " + LocalDateTime.now(ZoneOffset.UTC));',
+      '    Runtime r = Runtime.getRuntime();',
+      '    System.out.printf("heap ใช้ไป %.1f MB / %.1f MB%n",',
+      '        (r.totalMemory() - r.freeMemory()) / 1048576.0, r.maxMemory() / 1048576.0);',
+      '  }',
+      '}'
+    ].join('\n') }
+  ];
+  function javaCmd(src, cls) {
+    return "$d = Join-Path $env:TEMP 'dm_java'; New-Item -ItemType Directory -Force -Path $d | Out-Null; " +
+      "$s = Join-Path $d '" + cls + ".java'; " +
+      "$code = @'\n" + src + "\n'@; Set-Content -LiteralPath $s -Value $code -Encoding UTF8; " +
+      "& '" + JAVAC + "' -encoding UTF-8 -d $d $s; " +
+      "if ($LASTEXITCODE -eq 0) { & '" + JAVAR + "' -cp $d " + cls + " } else { 'javac exit ' + $LASTEXITCODE }";
+  }
+  function jaClass(src) {
+    var m = /class\s+([A-Za-z_$][A-Za-z0-9_$]*)/.exec(src || '');
+    return m ? m[1] : 'Main';
+  }
+  function jaShow(out, meta) {
+    var el = $('dmJaOut');
+    if (el) el.innerHTML = meta + '\n' + esc(out || '(ไม่มี output)');
+  }
+  function jaRun() {
+    var ta = $('dmJaCode');
+    var src = ta ? ta.value : '';
+    if (!src.trim()) { say('dmJaStat', 'ใส่โค้ด Java ก่อน', true); return; }
+    if (/(^|\n)\s*'@/.test(src)) {
+      say('dmJaStat', 'มีบรรทัดขึ้นต้นด้วย \'@ — ชนกับ here-string ของ PowerShell แก้สักบรรทัดหนึ่ง', true);
+      return;
+    }
+    var cls = jaClass(src);
+    var c = $('dmJaCls'); if (c) c.textContent = cls;
+    var b = $('dmJaRun'); if (b) b.disabled = true;
+    say('dmJaStat', 'กำลังคอมไพล์ด้วย javac จริงแล้วรัน …');
+    jaShow('กำลังส่งไปที่ POST /api/run-ps แล้วรอ javac + java …', '<span class="dm-ms">โปรดรอ</span>');
+    var t0 = Date.now();
+    post('/api/run-ps', { cmd: javaCmd(src, cls), timeout_ms: 20000 }).then(function (x) {
+      if (b) b.disabled = false;
+      var j = x.j || {};
+      var wall = (Date.now() - t0) + ' ms (หน้าเว็บ)';
+      if (x.s >= 400 || j.error) {
+        say('dmJaStat', 'รันไม่สำเร็จ: ' + (j.error || ('HTTP ' + x.s)), true);
+        jaShow(String(j.out || j.error || ''), '<span class="dm-bad">HTTP ' + x.s + '</span>');
+        return;
+      }
+      var tag = j.ok ? '<span class="dm-ok">สำเร็จ (exit ' + j.exit + ')</span>'
+                     : '<span class="dm-bad">ล้มเหลว (exit ' + j.exit + (j.timed_out ? ' · timeout' : '') + ')</span>';
+      var head = tag + ' <span class="dm-ms">· javac+java ' + j.ms + ' ms · รวม ' + wall +
+        ' · ' + esc(j.shell_version || '') + '</span>';
+      jaShow(String(j.out || ''), head);
+      say('dmJaStat', (j.ok ? 'รันจบ' : 'มีข้อผิดพลาด') + ' · exit ' + j.exit + ' · ' + j.ms + ' ms', !j.ok);
+      var last = $('dmJaLast'); if (last) last.textContent = 'exit ' + j.exit + ' · ' + j.ms + ' ms · ' + new Date().toLocaleTimeString();
+    }).catch(function (e) {
+      if (b) b.disabled = false;
+      say('dmJaStat', 'ยิง /api/run-ps ไม่ได้: ' + e.message, true);
+      jaShow(String(e.message), '<span class="dm-bad">เครือข่าย</span>');
+    });
+  }
+  function jaVer() {
+    var b = $('dmJaVer'); if (b) b.disabled = true;
+    say('dmJaStat', 'กำลังถาม javac/java -version บนเครื่องจริง …');
+    var cmd = "& '" + JAVAC + "' -version; & '" + JAVAR + "' -version; " +
+      "'javac.exe = ' + (Get-Item '" + JAVAC + "').Length + ' B · ' + (Get-Item '" + JAVAC + "').LastWriteTime";
+    post('/api/run-ps', { cmd: cmd, timeout_ms: 20000 }).then(function (x) {
+      if (b) b.disabled = false;
+      var j = x.j || {};
+      var tag = j.ok ? '<span class="dm-ok">พบ JDK จริง</span>' : '<span class="dm-bad">สอบไม่ผ่าน</span>';
+      jaShow(String(j.out || j.error || ''), tag + ' <span class="dm-ms">· ' + j.ms + ' ms</span>');
+      say('dmJaStat', j.ok ? 'อ่านเวอร์ชันจาก JDK จริงแล้ว' : 'อ่านไม่ได้', !j.ok);
+    }).catch(function (e) {
+      if (b) b.disabled = false;
+      say('dmJaStat', 'ยิงไม่ได้: ' + e.message, true);
+    });
+  }
+  function javaInit() {
+    var sel = $('dmJaPreset');
+    if (sel) {
+      sel.innerHTML = JA_PRESETS.map(function (p, i) { return '<option value="' + i + '">' + esc(p.n) + '</option>'; }).join('');
+      var load = function () {
+        var p = JA_PRESETS[Number(sel.value) || 0];
+        var ta = $('dmJaCode');
+        if (ta) ta.value = p.code + '\n';
+        var c = $('dmJaCls'); if (c) c.textContent = jaClass(p.code);
+        say('dmJaStat', 'โหลดตัวอย่าง: ' + p.n);
+      };
+      sel.addEventListener('change', load);
+      load();
+    }
+    var ta = $('dmJaCode');
+    if (ta) ta.addEventListener('input', function () {
+      var c = $('dmJaCls'); if (c) c.textContent = jaClass(ta.value);
+    });
+    var r = $('dmJaRun'); if (r) r.addEventListener('click', jaRun);
+    var v = $('dmJaVer'); if (v) v.addEventListener('click', jaVer);
+  }
+
+  /* ══════════ boot ══════════ */
+  try { vidInit(); } catch (e) { say('dmVidStat', 'โหมดวิดีโอเปิดไม่ได้: ' + e.message, true); }
+  try { animInit(); } catch (e) { say('dmAnStat', 'โหมดภาพเคลื่อนไหวเปิดไม่ได้: ' + e.message, true); }
+  try { flashInit(); } catch (e) { say('dmFlStat', 'โหมด Flash เปิดไม่ได้: ' + e.message, true); }
+  try { javaInit(); } catch (e) { say('dmJaStat', 'โหมด Java เปิดไม่ได้: ' + e.message, true); }
+})();
+</script>
+
+<!-- time: real 2026-11-23T04:00:49.301Z  |  warped 2026-11-23T04:00:51.251Z (+00:00:01.548)  |  5.0x  |  saved 1.548s  |  real 00:00:00.774  |  modelled 00:00:02.322  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-25T08:23:37.877Z  |  warped 2026-11-25T08:26:35.947Z (+00:00:37.997)  |  5.0x  |  saved 37.997s  |  real 00:00:18.997  |  modelled 00:00:56.995  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-25T08:34:07.765Z  |  warped 2026-11-25T08:34:56.079Z (+00:00:07.032)  |  5.0x  |  saved 7.032s  |  real 00:00:03.517  |  modelled 00:00:10.549  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

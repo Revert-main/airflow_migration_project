@@ -1,0 +1,25 @@
+- generic [ref=f20e2]:
+  - banner [ref=f20e4]:
+    - generic [ref=f20e6]:
+      - generic [ref=f20e7]:
+        - button "Guide" [ref=f20e9] [cursor=pointer]
+        - generic [ref=f20e13]:
+          - link:
+            - /url: /
+      - search [ref=f20e15]:
+        - generic [ref=f20e17]:
+          - combobox [ref=f20e20]
+          - button "Search" [ref=f20e21] [cursor=pointer]
+  - navigation [ref=f20e30]:
+    - generic [ref=f20e31]:
+      - link "Home" [ref=f20e33] [cursor=pointer]:
+        - /url: /
+      - link "Shorts" [ref=f20e39] [cursor=pointer]:
+        - /url: /shorts/
+      - link "Subscriptions" [ref=f20e45] [cursor=pointer]:
+        - /url: /feed/subscriptions
+      - link "You" [ref=f20e51] [cursor=pointer]:
+        - /url: /feed/you
+  - generic [ref=f20e56]:
+    - main [ref=f20e57]
+    - text: •

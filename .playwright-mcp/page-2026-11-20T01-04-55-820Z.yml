@@ -1,0 +1,417 @@
+- generic [ref=f24e2]:
+  - banner [ref=f24e4]:
+    - generic [ref=f24e6]:
+      - generic [ref=f24e7]:
+        - button "Guide" [ref=f24e9] [cursor=pointer]
+        - generic [ref=f24e11]:
+          - link:
+            - /url: /
+      - search [ref=f24e13]:
+        - generic [ref=f24e15]:
+          - combobox [ref=f24e18]
+          - button "Search" [ref=f24e19] [cursor=pointer]
+  - navigation [ref=f24e26]
+  - main [ref=f24e28]:
+    - generic [ref=f24e35]:
+      - generic [ref=f24e52]:
+        - heading "Limpajeerawong Sarut" [level=1] [ref=f24e54]
+        - generic [ref=f24e55]:
+          - group [ref=f24e56]:
+            - generic [ref=f24e57]: "@sarut0052"
+          - generic [aria-hidden] [ref=f24e58]: •
+          - group [ref=f24e59]:
+            - generic [ref=f24e60]: 3 videos
+        - generic [ref=f24e62] [cursor=pointer]:
+          - generic [ref=f24e63]: More about this channel
+          - button "Description. More about this channel...tap for more." [ref=f24e65]:
+            - generic [ref=f24e66]: ...more
+        - generic [ref=f24e67]:
+          - button "Subscribe" [ref=f24e70] [cursor=pointer]
+          - link "Community" [ref=f24e76] [cursor=pointer]:
+            - /url: /@sarut0052/community
+      - tablist [ref=f24e83]:
+        - button [ref=f24e84] [cursor=pointer]
+        - tablist [ref=f24e89]:
+          - tab "Shorts" [ref=f24e90] [cursor=pointer]
+          - tab "Playlists" [selected] [ref=f24e92] [cursor=pointer]
+          - tab "Posts" [ref=f24e94] [cursor=pointer]
+          - button "Search" [ref=f24e99] [cursor=pointer]
+        - button [ref=f24e102] [cursor=pointer]
+    - generic [ref=f24e106]:
+      - group [ref=f24e113]:
+        - button "Sort by" [ref=f24e115] [cursor=pointer]
+      - generic [ref=f24e122]:
+        - generic [ref=f24e124] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e125]:
+            - /url: /watch?v=FrlYz7MIRAo&list=PLKqBsUsfByz0&pp=8AUB
+            - generic [ref=f24e127]: 36 videos
+          - generic [ref=f24e139]:
+            - generic [ref=f24e140]:
+              - heading [level=3] [ref=f24e141]:
+                - link "private" [ref=f24e142]:
+                  - /url: /watch?v=FrlYz7MIRAo&list=PLKqBsUsfByz0&pp=8AUB
+              - generic [ref=f24e144]:
+                - group [ref=f24e145]:
+                  - link "Playlist" [ref=f24e148]:
+                    - /url: /@sarut0052
+                - group [ref=f24e149]:
+                  - link "View full playlist" [ref=f24e152]:
+                    - /url: /playlist?list=PLKqBsUsfByz0
+            - button "More actions" [ref=f24e155]
+        - generic [ref=f24e160] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e161]:
+            - /url: /watch?v=lzMiblpfk2A&list=PLA7pEfMN_RZcSQ6OnH8a8NVsG4A0Oyzuc&pp=8AUB
+            - generic [ref=f24e163]: 28 videos
+          - generic [ref=f24e175]:
+            - generic [ref=f24e176]:
+              - heading [level=3] [ref=f24e177]:
+                - link "สุดท้าย" [ref=f24e178]:
+                  - /url: /watch?v=lzMiblpfk2A&list=PLA7pEfMN_RZcSQ6OnH8a8NVsG4A0Oyzuc&pp=8AUB
+              - generic [ref=f24e180]:
+                - group [ref=f24e181]:
+                  - link "Playlist" [ref=f24e184]:
+                    - /url: /@sarut0052
+                - group [ref=f24e185]:
+                  - link "View full playlist" [ref=f24e188]:
+                    - /url: /playlist?list=PLA7pEfMN_RZcSQ6OnH8a8NVsG4A0Oyzuc
+            - button "More actions" [ref=f24e191]
+        - generic [ref=f24e196] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e197]:
+            - /url: /watch?v=Igdf8Gr3DmE&list=PLA7pEfMN_RZcJm5qTSryIBBh0K_H-uXQb&pp=8AUB
+            - generic [ref=f24e199]: 81 videos
+          - generic [ref=f24e211]:
+            - generic [ref=f24e212]:
+              - heading [level=3] [ref=f24e213]:
+                - link "|ToR_;'" [ref=f24e214]:
+                  - /url: /watch?v=Igdf8Gr3DmE&list=PLA7pEfMN_RZcJm5qTSryIBBh0K_H-uXQb&pp=8AUB
+              - generic [ref=f24e216]:
+                - group [ref=f24e217]:
+                  - link "Playlist" [ref=f24e220]:
+                    - /url: /@sarut0052
+                - group [ref=f24e221]:
+                  - link "View full playlist" [ref=f24e224]:
+                    - /url: /playlist?list=PLA7pEfMN_RZcJm5qTSryIBBh0K_H-uXQb
+            - button "More actions" [ref=f24e227]
+        - generic [ref=f24e232] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e233]:
+            - /url: /watch?v=siWDNLnheek&list=PLA7pEfMN_RZe7enLVYjS74Z8fBGkvNc_C&pp=8AUB
+            - generic [ref=f24e235]: 66 videos
+          - generic [ref=f24e247]:
+            - generic [ref=f24e248]:
+              - heading [level=3] [ref=f24e249]:
+                - link "." [ref=f24e250]:
+                  - /url: /watch?v=siWDNLnheek&list=PLA7pEfMN_RZe7enLVYjS74Z8fBGkvNc_C&pp=8AUB
+              - generic [ref=f24e252]:
+                - group [ref=f24e253]:
+                  - link "Playlist" [ref=f24e256]:
+                    - /url: /@sarut0052
+                - group [ref=f24e257]:
+                  - link "View full playlist" [ref=f24e260]:
+                    - /url: /playlist?list=PLA7pEfMN_RZe7enLVYjS74Z8fBGkvNc_C
+            - button "More actions" [ref=f24e263]
+        - generic [ref=f24e268] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e269]:
+            - /url: /watch?v=H5cfhMe3SuY&list=PLA7pEfMN_RZfsIJi-VqUQVHv8YF_Zripr&pp=8AUB
+            - generic [ref=f24e271]: 141 videos
+          - generic [ref=f24e283]:
+            - generic [ref=f24e284]:
+              - heading [level=3] [ref=f24e285]:
+                - link "---" [ref=f24e286]:
+                  - /url: /watch?v=H5cfhMe3SuY&list=PLA7pEfMN_RZfsIJi-VqUQVHv8YF_Zripr&pp=8AUB
+              - generic [ref=f24e288]:
+                - group [ref=f24e289]:
+                  - link "Playlist" [ref=f24e292]:
+                    - /url: /@sarut0052
+                - group [ref=f24e293]:
+                  - link "View full playlist" [ref=f24e296]:
+                    - /url: /playlist?list=PLA7pEfMN_RZfsIJi-VqUQVHv8YF_Zripr
+            - button "More actions" [ref=f24e299]
+        - generic [ref=f24e304] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e305]:
+            - /url: /watch?v=hgjLq90vVbs&list=PLA7pEfMN_RZeMGnDXpp4yXaKCT2tulnJ_&pp=8AUB
+            - generic [ref=f24e307]: 133 videos
+          - generic [ref=f24e319]:
+            - generic [ref=f24e320]:
+              - heading [level=3] [ref=f24e321]:
+                - link "N00i1kat" [ref=f24e322]:
+                  - /url: /watch?v=hgjLq90vVbs&list=PLA7pEfMN_RZeMGnDXpp4yXaKCT2tulnJ_&pp=8AUB
+              - generic [ref=f24e324]:
+                - group [ref=f24e325]:
+                  - link "Playlist" [ref=f24e328]:
+                    - /url: /@sarut0052
+                - group [ref=f24e329]:
+                  - link "View full playlist" [ref=f24e332]:
+                    - /url: /playlist?list=PLA7pEfMN_RZeMGnDXpp4yXaKCT2tulnJ_
+            - button "More actions" [ref=f24e335]
+        - generic [ref=f24e340] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e341]:
+            - /url: /watch?v=gQYeJH4wZEI&list=PLA7pEfMN_RZcmD1hORiH2188rYfx__rtD&pp=8AUB
+            - generic [ref=f24e343]: 1 video
+          - generic [ref=f24e355]:
+            - generic [ref=f24e356]:
+              - heading [level=3] [ref=f24e357]:
+                - link "-\":№" [ref=f24e358]:
+                  - /url: /watch?v=gQYeJH4wZEI&list=PLA7pEfMN_RZcmD1hORiH2188rYfx__rtD&pp=8AUB
+              - generic [ref=f24e360]:
+                - group [ref=f24e361]:
+                  - link "Playlist" [ref=f24e364]:
+                    - /url: /@sarut0052
+                - group [ref=f24e365]:
+                  - link "View full playlist" [ref=f24e368]:
+                    - /url: /playlist?list=PLA7pEfMN_RZcmD1hORiH2188rYfx__rtD
+            - button "More actions" [ref=f24e371]
+        - generic [ref=f24e376] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e377]:
+            - /url: /watch?v=fEFkUk_3p9M&list=PLA7pEfMN_RZdFQ2AeZotEKs-HhLmE3v2H&pp=8AUB0gcJCX0DOCosWNin
+            - generic [ref=f24e379]: 3 videos
+          - generic [ref=f24e391]:
+            - generic [ref=f24e392]:
+              - heading [level=3] [ref=f24e393]:
+                - link "เพราะดี" [ref=f24e394]:
+                  - /url: /watch?v=fEFkUk_3p9M&list=PLA7pEfMN_RZdFQ2AeZotEKs-HhLmE3v2H&pp=8AUB0gcJCX0DOCosWNin
+              - generic [ref=f24e396]:
+                - group [ref=f24e397]:
+                  - link "Playlist" [ref=f24e400]:
+                    - /url: /@sarut0052
+                - group [ref=f24e401]:
+                  - link "View full playlist" [ref=f24e404]:
+                    - /url: /playlist?list=PLA7pEfMN_RZdFQ2AeZotEKs-HhLmE3v2H
+            - button "More actions" [ref=f24e407]
+        - generic [ref=f24e412] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e413]:
+            - /url: /watch?v=wlUYKaLE180&list=PLA7pEfMN_RZc9fb0cP3fEv_gmEPA-uPUG&pp=8AUB
+            - generic [ref=f24e415]: 100 videos
+          - generic [ref=f24e427]:
+            - generic [ref=f24e428]:
+              - heading [level=3] [ref=f24e429]:
+                - link "WHAT▪︎¤?||" [ref=f24e430]:
+                  - /url: /watch?v=wlUYKaLE180&list=PLA7pEfMN_RZc9fb0cP3fEv_gmEPA-uPUG&pp=8AUB
+              - generic [ref=f24e432]:
+                - group [ref=f24e433]:
+                  - link "Playlist" [ref=f24e436]:
+                    - /url: /@sarut0052
+                - group [ref=f24e437]:
+                  - link "View full playlist" [ref=f24e440]:
+                    - /url: /playlist?list=PLA7pEfMN_RZc9fb0cP3fEv_gmEPA-uPUG
+            - button "More actions" [ref=f24e443]
+        - generic [ref=f24e448] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e449]:
+            - /url: /watch?v=6LvaVRF6il0&list=PLA7pEfMN_RZcvreMhDnOZmJGbqsj3J0DU&pp=8AUB
+            - generic [ref=f24e451]: 152 videos
+          - generic [ref=f24e463]:
+            - generic [ref=f24e464]:
+              - heading [level=3] [ref=f24e465]:
+                - link "?" [ref=f24e466]:
+                  - /url: /watch?v=6LvaVRF6il0&list=PLA7pEfMN_RZcvreMhDnOZmJGbqsj3J0DU&pp=8AUB
+              - generic [ref=f24e468]:
+                - group [ref=f24e469]:
+                  - link "Playlist" [ref=f24e472]:
+                    - /url: /@sarut0052
+                - group [ref=f24e473]:
+                  - link "View full playlist" [ref=f24e476]:
+                    - /url: /playlist?list=PLA7pEfMN_RZcvreMhDnOZmJGbqsj3J0DU
+            - button "More actions" [ref=f24e479]
+        - generic [ref=f24e484] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e485]:
+            - /url: /watch?v=cg80M6mA5jk&list=PLA7pEfMN_RZdNZfq1_OuOYXCZLif22nr1&pp=8AUB
+            - generic [ref=f24e487]: 92 videos
+          - generic [ref=f24e499]:
+            - generic [ref=f24e500]:
+              - heading [level=3] [ref=f24e501]:
+                - link "um" [ref=f24e502]:
+                  - /url: /watch?v=cg80M6mA5jk&list=PLA7pEfMN_RZdNZfq1_OuOYXCZLif22nr1&pp=8AUB
+              - generic [ref=f24e504]:
+                - group [ref=f24e505]:
+                  - link "Playlist" [ref=f24e508]:
+                    - /url: /@sarut0052
+                - group [ref=f24e509]:
+                  - link "View full playlist" [ref=f24e512]:
+                    - /url: /playlist?list=PLA7pEfMN_RZdNZfq1_OuOYXCZLif22nr1
+            - button "More actions" [ref=f24e515]
+        - generic [ref=f24e520] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e521]:
+            - /url: /watch?v=iYukabbnqSQ&list=PLA7pEfMN_RZe3k2i-7ukPR8nUoy1zDFMJ&pp=8AUB0gcJCZAGa94AFGB0
+            - generic [ref=f24e523]: 100 videos
+          - generic [ref=f24e535]:
+            - generic [ref=f24e536]:
+              - heading [level=3] [ref=f24e537]:
+                - link "..." [ref=f24e538]:
+                  - /url: /watch?v=iYukabbnqSQ&list=PLA7pEfMN_RZe3k2i-7ukPR8nUoy1zDFMJ&pp=8AUB0gcJCZAGa94AFGB0
+              - generic [ref=f24e540]:
+                - group [ref=f24e541]:
+                  - link "Playlist" [ref=f24e544]:
+                    - /url: /@sarut0052
+                - group [ref=f24e545]:
+                  - link "View full playlist" [ref=f24e548]:
+                    - /url: /playlist?list=PLA7pEfMN_RZe3k2i-7ukPR8nUoy1zDFMJ
+            - button "More actions" [ref=f24e551]
+        - generic [ref=f24e556] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e557]:
+            - /url: /watch?v=QuucDBdFO_Y&list=PLA7pEfMN_RZc4a6bJGp80EjogOFZ7krRZ&pp=8AUB0gcJCX0DOCosWNin
+            - generic [ref=f24e559]: 104 videos
+          - generic [ref=f24e571]:
+            - generic [ref=f24e572]:
+              - heading [level=3] [ref=f24e573]:
+                - link ".." [ref=f24e574]:
+                  - /url: /watch?v=QuucDBdFO_Y&list=PLA7pEfMN_RZc4a6bJGp80EjogOFZ7krRZ&pp=8AUB0gcJCX0DOCosWNin
+              - generic [ref=f24e576]:
+                - group [ref=f24e577]:
+                  - link "Playlist" [ref=f24e580]:
+                    - /url: /@sarut0052
+                - group [ref=f24e581]:
+                  - link "View full playlist" [ref=f24e584]:
+                    - /url: /playlist?list=PLA7pEfMN_RZc4a6bJGp80EjogOFZ7krRZ
+            - button "More actions" [ref=f24e587]
+        - generic [ref=f24e592] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e593]:
+            - /url: /watch?v=HcOPH34ABeY&list=PLA7pEfMN_RZeFypE5rO7gGbHNX1tlpWuP&pp=8AUB
+            - generic [ref=f24e595]: 140 videos
+          - generic [ref=f24e607]:
+            - generic [ref=f24e608]:
+              - heading [level=3] [ref=f24e609]:
+                - link "...." [ref=f24e610]:
+                  - /url: /watch?v=HcOPH34ABeY&list=PLA7pEfMN_RZeFypE5rO7gGbHNX1tlpWuP&pp=8AUB
+              - generic [ref=f24e612]:
+                - group [ref=f24e613]:
+                  - link "Playlist" [ref=f24e616]:
+                    - /url: /@sarut0052
+                - group [ref=f24e617]:
+                  - link "View full playlist" [ref=f24e620]:
+                    - /url: /playlist?list=PLA7pEfMN_RZeFypE5rO7gGbHNX1tlpWuP
+            - button "More actions" [ref=f24e623]
+        - generic [ref=f24e628] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e629]:
+            - /url: /watch?v=DerYkqjawoM&list=PLA7pEfMN_RZfwsPeRIrarbbfhAib847kI&pp=8AUB
+            - generic [ref=f24e631]: 136 videos
+          - generic [ref=f24e643]:
+            - generic [ref=f24e644]:
+              - heading [level=3] [ref=f24e645]:
+                - link "โทรหาใคร?" [ref=f24e646]:
+                  - /url: /watch?v=DerYkqjawoM&list=PLA7pEfMN_RZfwsPeRIrarbbfhAib847kI&pp=8AUB
+              - generic [ref=f24e648]:
+                - group [ref=f24e649]:
+                  - link "Playlist" [ref=f24e652]:
+                    - /url: /@sarut0052
+                - group [ref=f24e653]:
+                  - link "View full playlist" [ref=f24e656]:
+                    - /url: /playlist?list=PLA7pEfMN_RZfwsPeRIrarbbfhAib847kI
+            - button "More actions" [ref=f24e659]
+        - generic [ref=f24e664] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e665]:
+            - /url: /watch?v=hOSdVk2Z_lY&list=PLA7pEfMN_RZemnDbfyAfUw_xBvq9XKErU&pp=8AUB0gcJCX0DOCosWNin
+            - generic [ref=f24e667]: 68 videos
+          - generic [ref=f24e679]:
+            - generic [ref=f24e680]:
+              - heading [level=3] [ref=f24e681]:
+                - link "LoVE" [ref=f24e682]:
+                  - /url: /watch?v=hOSdVk2Z_lY&list=PLA7pEfMN_RZemnDbfyAfUw_xBvq9XKErU&pp=8AUB0gcJCX0DOCosWNin
+              - generic [ref=f24e684]:
+                - group [ref=f24e685]:
+                  - link "Playlist" [ref=f24e688]:
+                    - /url: /@sarut0052
+                - group [ref=f24e689]:
+                  - link "View full playlist" [ref=f24e692]:
+                    - /url: /playlist?list=PLA7pEfMN_RZemnDbfyAfUw_xBvq9XKErU
+            - button "More actions" [ref=f24e695]
+        - generic [ref=f24e700] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e701]:
+            - /url: /watch?v=TVHtnQRLyKM&list=PLA7pEfMN_RZfDPjSwBZtscNC-FPyCd9Ii&pp=8AUB
+            - generic [ref=f24e703]: 202 videos
+          - generic [ref=f24e715]:
+            - generic [ref=f24e716]:
+              - heading [level=3] [ref=f24e717]:
+                - link "น่าลั๊ก.มีครบ" [ref=f24e718]:
+                  - /url: /watch?v=TVHtnQRLyKM&list=PLA7pEfMN_RZfDPjSwBZtscNC-FPyCd9Ii&pp=8AUB
+              - generic [ref=f24e720]:
+                - group [ref=f24e721]:
+                  - link "Playlist" [ref=f24e724]:
+                    - /url: /@sarut0052
+                - group [ref=f24e725]:
+                  - link "View full playlist" [ref=f24e728]:
+                    - /url: /playlist?list=PLA7pEfMN_RZfDPjSwBZtscNC-FPyCd9Ii
+            - button "More actions" [ref=f24e731]
+        - generic [ref=f24e736] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e737]:
+            - /url: /watch?v=ARO82lUakMw&list=PLA7pEfMN_RZc6O4Ciw31IOhK4s8EEcmuT&pp=8AUB
+            - generic [ref=f24e739]: 141 videos
+          - generic [ref=f24e751]:
+            - generic [ref=f24e752]:
+              - heading [level=3] [ref=f24e753]:
+                - link "listen" [ref=f24e754]:
+                  - /url: /watch?v=ARO82lUakMw&list=PLA7pEfMN_RZc6O4Ciw31IOhK4s8EEcmuT&pp=8AUB
+              - generic [ref=f24e756]:
+                - group [ref=f24e757]:
+                  - link "Playlist" [ref=f24e760]:
+                    - /url: /@sarut0052
+                - group [ref=f24e761]:
+                  - link "View full playlist" [ref=f24e764]:
+                    - /url: /playlist?list=PLA7pEfMN_RZc6O4Ciw31IOhK4s8EEcmuT
+            - button "More actions" [ref=f24e767]
+        - generic [ref=f24e772] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e773]:
+            - /url: /watch?v=9QSFNVWjojA&list=PLA7pEfMN_RZfADEkNSfmMOPPZ1YGn0KOu&pp=8AUB
+            - generic [ref=f24e775]: 89 videos
+          - generic [ref=f24e787]:
+            - generic [ref=f24e788]:
+              - heading [level=3] [ref=f24e789]:
+                - link "B..ฟังเพลินๆจะ..y" [ref=f24e790]:
+                  - /url: /watch?v=9QSFNVWjojA&list=PLA7pEfMN_RZfADEkNSfmMOPPZ1YGn0KOu&pp=8AUB
+              - generic [ref=f24e792]:
+                - group [ref=f24e793]:
+                  - link "Playlist" [ref=f24e796]:
+                    - /url: /@sarut0052
+                - group [ref=f24e797]:
+                  - link "View full playlist" [ref=f24e800]:
+                    - /url: /playlist?list=PLA7pEfMN_RZfADEkNSfmMOPPZ1YGn0KOu
+            - button "More actions" [ref=f24e803]
+        - generic [ref=f24e808] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e809]:
+            - /url: /watch?v=GB245kqU9yg&list=PLA7pEfMN_RZfIBuKLT25REjIDsFiWG1dc&pp=8AUB0gcJCX0DOCosWNin
+            - generic [ref=f24e811]: 20 videos
+          - generic [ref=f24e823]:
+            - generic [ref=f24e824]:
+              - heading [level=3] [ref=f24e825]:
+                - link "••••" [ref=f24e826]:
+                  - /url: /watch?v=GB245kqU9yg&list=PLA7pEfMN_RZfIBuKLT25REjIDsFiWG1dc&pp=8AUB0gcJCX0DOCosWNin
+              - generic [ref=f24e828]:
+                - group [ref=f24e829]:
+                  - link "Playlist" [ref=f24e832]:
+                    - /url: /@sarut0052
+                - group [ref=f24e833]:
+                  - link "View full playlist" [ref=f24e836]:
+                    - /url: /playlist?list=PLA7pEfMN_RZfIBuKLT25REjIDsFiWG1dc
+            - button "More actions" [ref=f24e839]
+        - generic [ref=f24e844] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e845]:
+            - /url: /watch?v=kTHNpusq654&list=PLA7pEfMN_RZdZxOQAZ4iWD5GGoX7yhp0L&pp=8AUB0gcJCZAGa94AFGB0
+            - generic [ref=f24e847]: 78 videos
+          - generic [ref=f24e859]:
+            - generic [ref=f24e860]:
+              - heading [level=3] [ref=f24e861]:
+                - link "She's Her !*FUNMENDWAT" [ref=f24e862]:
+                  - /url: /watch?v=kTHNpusq654&list=PLA7pEfMN_RZdZxOQAZ4iWD5GGoX7yhp0L&pp=8AUB0gcJCZAGa94AFGB0
+              - generic [ref=f24e864]:
+                - group [ref=f24e865]:
+                  - link "Playlist" [ref=f24e868]:
+                    - /url: /@sarut0052
+                - group [ref=f24e869]:
+                  - link "View full playlist" [ref=f24e872]:
+                    - /url: /playlist?list=PLA7pEfMN_RZdZxOQAZ4iWD5GGoX7yhp0L
+            - button "More actions" [ref=f24e875]
+        - generic [ref=f24e880] [cursor=pointer]:
+          - link [aria-hidden] [ref=f24e881]:
+            - /url: /watch?v=UHKS37Inpdc&list=PLA7pEfMN_RZcPA9gAnq7sYmhH36sT7a27&pp=8AUB
+            - generic [ref=f24e883]: 134 videos
+          - generic [ref=f24e895]:
+            - generic [ref=f24e896]:
+              - heading [level=3] [ref=f24e897]:
+                - link "By" [ref=f24e898]:
+                  - /url: /watch?v=UHKS37Inpdc&list=PLA7pEfMN_RZcPA9gAnq7sYmhH36sT7a27&pp=8AUB
+              - generic [ref=f24e900]:
+                - group [ref=f24e901]:
+                  - link "Playlist" [ref=f24e904]:
+                    - /url: /@sarut0052
+                - group [ref=f24e905]:
+                  - link "View full playlist" [ref=f24e908]:
+                    - /url: /playlist?list=PLA7pEfMN_RZcPA9gAnq7sYmhH36sT7a27
+            - button "More actions" [ref=f24e911]

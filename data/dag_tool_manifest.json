@@ -1,0 +1,2706 @@
+{
+  "schema_version": "1.0",
+  "toolkit": {
+    "name": "dag-tool-lifecycle",
+    "version": "1.0.0"
+  },
+  "generated_at": "2026-11-25T05:02:38Z",
+  "measured_on": {
+    "host": "192.168.1.10",
+    "airflow_version": "3.3.2",
+    "dag_root_py_count": 111,
+    "note": "Complete baseline seeded 2026-11-08 from dags/*.py (real files). current_version=tracked baseline unless file defines __version__ (checker reports observed_file_version). available_version set only when an upgrade is staged. Updated 2026-11-08: added ctl + io_contract support modules; complete."
+  },
+  "policies": {
+    "default_upgrade_policy": "manual-review",
+    "check_mode": "continuous",
+    "apply_mode": "plan-only",
+    "supported_input_modes": [
+      "params",
+      "json_file",
+      "stdin_json",
+      "manifest"
+    ],
+    "supported_output_modes": [
+      "json_file",
+      "stdout_json",
+      "artifact_dir"
+    ],
+    "supported_display_modes": [
+      "json",
+      "text",
+      "markdown"
+    ]
+  },
+  "tools": [
+    {
+      "name": "auto_fix",
+      "type": "dag",
+      "file": "dags/auto_fix_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "json_file"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Auto-fix DAG — reads the knowledge bridge and repairs what is down. Runs every 5 minutes. Reads infinity_memory/knowledge_bridge/latest.json, identifies..."
+    },
+    {
+      "name": "botphotal_relay_probe_dag",
+      "type": "dag",
+      "file": "dags/botphotal_relay_probe_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "admin",
+      "description": "botphotal_relay_probe - โปรบ relay ก่อน do_brief จะได้ไม่ตายลูก Why this DAG exists (measured 2026-10-24): * infinity_botphotal_studio/do_brief ตายด้วย \"the..."
+    },
+    {
+      "name": "celery_smoke_test",
+      "type": "dag",
+      "file": "dags/celery_smoke_test.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "admin",
+      "description": "Temporary end-to-end proof that a task actually executes on the Celery pool. If this DAG run reaches SUCCESS, the CeleryExecutor path is fully working:..."
+    },
+    {
+      "name": "dag_health_scanner",
+      "type": "dag",
+      "file": "dags/dag_health_scanner_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "json_file"
+      ],
+      "display_modes": [
+        "json",
+        "markdown",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Scans DAG files for syntax/deprecated imports/TODO/missing docstrings; writes latest.json/md."
+    },
+    {
+      "name": "eurlex_ai_act",
+      "type": "dag",
+      "file": "dags/eurlex_ai_act_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "legal_watch",
+      "description": "EUR-Lex AI Act (32024R1689) daily monitor. Checks the AI Act regulation status daily. CELEX: 32024R1689 - Regulation (EU) 2024/1689 (AI Act)"
+    },
+    {
+      "name": "eurlex_gdpr",
+      "type": "dag",
+      "file": "dags/eurlex_gdpr_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "legal_watch",
+      "description": "EUR-Lex GDPR (32016R0679) daily monitor. Checks the GDPR regulation status daily and logs any changes. CELEX: 32016R0679 - Regulation (EU) 2016/679 (GDPR)"
+    },
+    {
+      "name": "eurlex_search_ai",
+      "type": "dag",
+      "file": "dags/eurlex_search_ai_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "legal_watch",
+      "description": "EUR-Lex AI-related search monitor. Searches for AI/artificial intelligence related legal acts weekly."
+    },
+    {
+      "name": "eurlex_search_data",
+      "type": "dag",
+      "file": "dags/eurlex_search_data_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "legal_watch",
+      "description": "EUR-Lex data protection / privacy search monitor. Searches for data protection, privacy, GDPR-related legal acts weekly."
+    },
+    {
+      "name": "example_migration_dag",
+      "type": "dag",
+      "file": "dags/example_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "admin",
+      "description": "Example migration DAG -- TaskFlow refactor of the original BashOperator example."
+    },
+    {
+      "name": "exchange",
+      "type": "module",
+      "file": "dags/exchange.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "ops",
+      "description": "Two-tier exchange writer (G:/E:) with mirroring and safe fallbacks."
+    },
+    {
+      "name": "factory_pipeline",
+      "type": "dag",
+      "file": "dags/factory_pipeline_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Factory Pipeline DAG - processes data through 5 layers of refinement. This DAG implements a factory-style data pipeline where each layer receives input from..."
+    },
+    {
+      "name": "gs_inventory_audit_dag",
+      "type": "dag",
+      "file": "dags/gs_inventory_audit_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "admin",
+      "description": "gs_inventory_audit - อ่าน file_inventory.csv แล้วฟ้องเรื่องสุขภาพ inventory Why this DAG exists (measured 2026-10-24): * file_inventory.csv (4086 ไฟล์,..."
+    },
+    {
+      "name": "health_check",
+      "type": "dag",
+      "file": "dags/health_check_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Health check DAG: periodic snapshot of system state for the operator. Runs every 5 minutes and records: - Ubuntu resource usage (CPU, memory, disk) -..."
+    },
+    {
+      "name": "import_error_doctor_dag",
+      "type": "dag",
+      "file": "dags/import_error_doctor_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "import_error_doctor - the automatic import-error repair bot. Why this DAG exists (measured 2026-10-29): * 26 watchdog_*.py files were generated by the..."
+    },
+    {
+      "name": "infinity_botphotal_knowledge",
+      "type": "dag",
+      "file": "dags/infinity_botphotal_knowledge_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "botphotal",
+      "description": "infinity_botphotal_knowledge — keeps the assistant's knowledge honest on a schedule. The index is a rebuildable cache of files on disk, so the thing that..."
+    },
+    {
+      "name": "infinity_botphotal_studio",
+      "type": "dag",
+      "file": "dags/infinity_botphotal_studio_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "botphotal",
+      "description": "infinity_botphotal_studio — the assistant's making-things pipeline, as a DAG. The assistant can write code, draw a program graph, lay out a storyboard and..."
+    },
+    {
+      "name": "infinity_cache",
+      "type": "module",
+      "file": "dags/infinity_cache.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "ops",
+      "description": "TTL cache for the unified knowledge bridge. Avoids re-probing every endpoint on every 2-minute tick. Each probe result is stored with a timestamp; if the..."
+    },
+    {
+      "name": "infinity_chat_bridge",
+      "type": "dag",
+      "file": "dags/infinity_chat_bridge_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Chat bridge DAG - drain the !command queue via run_our_chat.ps1. On-demand only (schedule=None): it executes shell commands pulled off the chat channel, so..."
+    },
+    {
+      "name": "infinity_code_ab_bench",
+      "type": "dag",
+      "file": "dags/infinity_code_ab_bench_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "botphotal",
+      "description": "infinity_code_ab_bench — the code-writing experiment, as a job. Does the modified stack actually write better code, or only feel faster? Three levels (easy,..."
+    },
+    {
+      "name": "infinity_code_quality_gate",
+      "type": "dag",
+      "file": "dags/infinity_code_quality_gate_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Code quality gate - Airflow 3 compatibility scan and security audit. Runs airflow_migration_scanner.py over the DAG folder, then file_guard.py in audit..."
+    },
+    {
+      "name": "infinity_dagbag_live",
+      "type": "dag",
+      "file": "dags/infinity_dagbag_live_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Parse every DAG with the same Airflow that runs them, and publish the result as an Asset. Why this exists: the Toolkit page's `scan` and `dagbag` buttons..."
+    },
+    {
+      "name": "infinity_file_inventory",
+      "type": "dag",
+      "file": "dags/infinity_file_inventory_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Rebuilds the project file catalogue (markdown inventory)."
+    },
+    {
+      "name": "infinity_gcs_deploy",
+      "type": "dag",
+      "file": "dags/infinity_gcs_deploy_dag.py",
+      "current_version": "1.1.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file"
+      ],
+      "display_modes": [
+        "text",
+        "json"
+      ],
+      "owner": "sarah_ai",
+      "description": "GCS deploy (deliberately paused; preflight blocks until billing/target real). Version bumped 2026-11-08 for fixed preflight/schema handling."
+    },
+    {
+      "name": "infinity_helper_runner",
+      "type": "dag",
+      "file": "dags/infinity_helper_runner.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Runner DAG: one DAG that calls a shared helper by name. This is the entry point that survives the move away from the actions registry. The 23 other DAGs are..."
+    },
+    {
+      "name": "infinity_helpers",
+      "type": "module",
+      "file": "dags/infinity_helpers.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "json_file",
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Shared step mechanics (wsl/systemctl/ps/http) as plain functions, no registry."
+    },
+    {
+      "name": "infinity_pg_backup",
+      "type": "dag",
+      "file": "dags/infinity_pg_backup_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Back up the live Airflow metadata database, and prove the dump is restorable. Why this exists: RUNBOOK.md:317 says to run pg_backup.sh before touching the..."
+    },
+    {
+      "name": "infinity_ps_opencode_schedule",
+      "type": "dag",
+      "file": "dags/infinity_ps_opencode_schedule_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "whatisthis",
+      "description": "Auto-run PowerShell on a schedule, hand each result to opencode, prove it. Reads dags/ps_schedule.json (UTC+7 clock times, one row per job, each row naming..."
+    },
+    {
+      "name": "infinity_summary",
+      "type": "module",
+      "file": "dags/infinity_summary.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "ops",
+      "description": "Shared result-summary helper for the infinity_* DAGs. Every one of these DAGs answers the same question - \"what did the run actually find?\" - and until now..."
+    },
+    {
+      "name": "infinity_sync",
+      "type": "dag",
+      "file": "dags/infinity_sync_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Infinity sync DAG - project structure reconciliation. Runs auto_evolve.ps1 (ROOT_MAP integrity) and post_restart_sync.ps1 (pulse check + DAG scan) through..."
+    },
+    {
+      "name": "infinity_system_health",
+      "type": "dag",
+      "file": "dags/infinity_system_health_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "System health DAG - checks that the declared project resources actually exist. Wraps nexus_core.py (whoiswho.json pulse check) and sentry_monitor.py. Every..."
+    },
+    {
+      "name": "infinity_terminal_ui",
+      "type": "dag",
+      "file": "dags/infinity_terminal_ui_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "whatisthis",
+      "description": "A UI for the terminal: Airflow runs commands, this page shows them. One DAG, `infinity_terminal_ui`, holds no logic of its own. It reads a command file that..."
+    },
+    {
+      "name": "infinity_wsl_health",
+      "type": "dag",
+      "file": "dags/infinity_wsl_health_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Live Airflow metadata health - reads the real Postgres through the api-server. Why this exists: `infinity_system_health` checks Windows-side paths declared..."
+    },
+    {
+      "name": "local_change_watch",
+      "type": "dag",
+      "file": "dags/local_change_watch_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Watch the Ubuntu file-change log and act on it from the Airflow side. Why two watchers: `localsync watch` on the Ubuntu box reacts to a file change within..."
+    },
+    {
+      "name": "local_sync_all",
+      "type": "dag",
+      "file": "dags/local_sync_all_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Full localsync pass: status, repair what is broken, then prove it is not. Why this exists: the Ubuntu box already watches its own files every three seconds..."
+    },
+    {
+      "name": "localsync_client",
+      "type": "module",
+      "file": "dags/localsync_client.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "ops",
+      "description": "HTTP client for the Ubuntu-side `localsync` service. A library, not a DAG. The sync service runs on the Ubuntu box (192.168.108.128) and listens on..."
+    },
+    {
+      "name": "master_orchestrator",
+      "type": "dag",
+      "file": "dags/master_orchestrator_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Master Orchestrator DAG — factory-style control plane for all services. Runs every 10 minutes. This DAG is the single control point that: 1. Reads the..."
+    },
+    {
+      "name": "mep_logic_engine",
+      "type": "module",
+      "file": "dags/mep_logic_engine.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "ops",
+      "description": "MEP prototype logic engine -- parses the MEP schema and triggers maintenance work."
+    },
+    {
+      "name": "mep_prototype_maintenance_v1",
+      "type": "dag",
+      "file": "dags/mep_maintenance_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "admin",
+      "description": "Automated maintenance DAG for the MEP prototype system."
+    },
+    {
+      "name": "airflow_migration_automation",
+      "type": "dag",
+      "file": "dags/migration_automation_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "migration_bot",
+      "description": "Migration automation DAG -- drives and summarises the project migration steps."
+    },
+    {
+      "name": "mint_unit_guard_dag",
+      "type": "dag",
+      "file": "dags/mint_unit_guard_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "admin",
+      "description": "mint_unit_guard - อ่านสะพานสถานะฝั่ง Mint แล้วฟ้องเมื่อ unit พัง/ข้อมูลเก่า Why this DAG exists (measured 2026-10-24): * WSL/Windows -> Mint = ไม่มี route..."
+    },
+    {
+      "name": "opencode_config_sync",
+      "type": "dag",
+      "file": "dags/opencode_config_sync.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "thisgood",
+      "description": "opencode_config_sync.py — Airflow DAG for bidirectional opencode.json ↔ ThisCode config sync This DAG provides: 1. Scheduled sync (ThisCode → opencode.json..."
+    },
+    {
+      "name": "portal_restart_job",
+      "type": "module",
+      "file": "dags/portal_restart_job.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "ops",
+      "description": "portal_restart_job.py -- bring the Windows portal back when nothing else can. Written 2026-10-14 22:20 after a restart of chocolate_server left port 80 dead..."
+    },
+    {
+      "name": "portal_restart_job2",
+      "type": "module",
+      "file": "dags/portal_restart_job2.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "ops",
+      "description": "portal_restart_job2.py -- second attempt at bringing :80 back, without pwsh. 2026-10-14 22:22. The first job went in at 22:17 and the portal was still down,..."
+    },
+    {
+      "name": "expert_random_pipeline_v3",
+      "type": "dag",
+      "file": "dags/random_expert_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Expert-level Airflow 3.x demo DAG -- TaskFlow API with dynamic mapping."
+    },
+    {
+      "name": "showcase_3d_mesh",
+      "type": "dag",
+      "file": "dags/showcase_3d_mesh.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "3D showcase: generate a binary STL torus, parse it back, prove the math. Pure stdlib — no ffmpeg, no third-party libs: 1. `build_mesh` — procedural torus..."
+    },
+    {
+      "name": "showcase_audio_pipeline",
+      "type": "dag",
+      "file": "dags/showcase_audio_pipeline.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Audio showcase: generate a real tone, analyse it, sweep local media. Three roots feed one report: 1. `make_tone` — ffmpeg `sine` renders a 5 s 440 Hz mono..."
+    },
+    {
+      "name": "showcase_image_pipeline",
+      "type": "dag",
+      "file": "dags/showcase_image_pipeline.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Image Processing showcase: source frame, thumbnails, per-image pixel stats. Real ffmpeg work over the Windows interop mount (the pattern proven in..."
+    },
+    {
+      "name": "system_guard_dag",
+      "type": "dag",
+      "file": "dags/system_guard_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "json_file",
+        "stdout_json"
+      ],
+      "display_modes": [
+        "text",
+        "json"
+      ],
+      "owner": "ops",
+      "description": "Two-machine guardian: stale-flag storm handling, probes, bounded auto-fix + root-cause alerts."
+    },
+    {
+      "name": "tool_gap",
+      "type": "dag",
+      "file": "dags/tool_gap_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "thisgood",
+      "description": "tool_gap — the drift detector for the self-extending tool system. What it is for -------------- `data/tool_registry.json` is the *claim* about which tools..."
+    },
+    {
+      "name": "tool_lifecycle",
+      "type": "module",
+      "file": "dags/tool_lifecycle.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file",
+        "manifest"
+      ],
+      "output_modes": [
+        "json_file",
+        "stdout_json",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "ops",
+      "description": "Framework: continuous version/upgrade check, input/output/display contracts for DAG tools."
+    },
+    {
+      "name": "tool_lifecycle_check",
+      "type": "dag",
+      "file": "dags/tool_lifecycle_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "manifest"
+      ],
+      "output_modes": [
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "ops",
+      "description": "Scheduled/triggered DAG that runs the lifecycle check and writes json/text/markdown reports."
+    },
+    {
+      "name": "ubuntu_ps_schedule",
+      "type": "dag",
+      "file": "dags/ubuntu_ps_schedule_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "whatisthis",
+      "description": "Same PowerShell schedule as the Windows DAG, running natively on Ubuntu. This is the local copy of infinity_ps_opencode_schedule. It reads the same two..."
+    },
+    {
+      "name": "unified_knowledge_bridge",
+      "type": "dag",
+      "file": "dags/unified_knowledge_bridge_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Unified Knowledge Bridge DAG — probe all services, write raw results to E:\\\\ every run. Runs every 2 minutes. Writes to: -..."
+    },
+    {
+      "name": "watchdog_airflow_migration_automation",
+      "type": "dag",
+      "file": "dags/watchdog_airflow_migration_automation.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog airflow migration automation"
+    },
+    {
+      "name": "watchdog_auto_fix",
+      "type": "dag",
+      "file": "dags/watchdog_auto_fix.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog auto fix"
+    },
+    {
+      "name": "watchdog_celery_smoke_test",
+      "type": "dag",
+      "file": "dags/watchdog_celery_smoke_test.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog celery smoke test"
+    },
+    {
+      "name": "watchdog_dag_health_scanner",
+      "type": "dag",
+      "file": "dags/watchdog_dag_health_scanner.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog dag health scanner"
+    },
+    {
+      "name": "watchdog_eurlex_ai_act",
+      "type": "dag",
+      "file": "dags/watchdog_eurlex_ai_act.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog eurlex ai act"
+    },
+    {
+      "name": "watchdog_eurlex_gdpr",
+      "type": "dag",
+      "file": "dags/watchdog_eurlex_gdpr.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog eurlex gdpr"
+    },
+    {
+      "name": "watchdog_eurlex_search_ai",
+      "type": "dag",
+      "file": "dags/watchdog_eurlex_search_ai.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog eurlex search ai"
+    },
+    {
+      "name": "watchdog_example_migration_dag",
+      "type": "dag",
+      "file": "dags/watchdog_example_migration_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog example migration dag"
+    },
+    {
+      "name": "watchdog_factory_pipeline",
+      "type": "dag",
+      "file": "dags/watchdog_factory_pipeline.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog factory pipeline"
+    },
+    {
+      "name": "watchdog_gs_inventory_audit",
+      "type": "dag",
+      "file": "dags/watchdog_gs_inventory_audit.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog gs inventory audit"
+    },
+    {
+      "name": "watchdog_infinity_botphotal_knowledge",
+      "type": "dag",
+      "file": "dags/watchdog_infinity_botphotal_knowledge.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog infinity botphotal knowledge"
+    },
+    {
+      "name": "watchdog_infinity_botphotal_studio",
+      "type": "dag",
+      "file": "dags/watchdog_infinity_botphotal_studio.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog infinity botphotal studio"
+    },
+    {
+      "name": "watchdog_infinity_chat_bridge",
+      "type": "dag",
+      "file": "dags/watchdog_infinity_chat_bridge.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog infinity chat bridge"
+    },
+    {
+      "name": "watchdog_infinity_code_ab_bench",
+      "type": "dag",
+      "file": "dags/watchdog_infinity_code_ab_bench.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog infinity code ab bench"
+    },
+    {
+      "name": "watchdog_infinity_code_quality_gate",
+      "type": "dag",
+      "file": "dags/watchdog_infinity_code_quality_gate.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog infinity code quality gate"
+    },
+    {
+      "name": "watchdog_infinity_gcs_deploy",
+      "type": "dag",
+      "file": "dags/watchdog_infinity_gcs_deploy.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog infinity gcs deploy"
+    },
+    {
+      "name": "watchdog_infinity_ps_opencode_schedule",
+      "type": "dag",
+      "file": "dags/watchdog_infinity_ps_opencode_schedule.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog infinity ps opencode schedule"
+    },
+    {
+      "name": "watchdog_infinity_system_health",
+      "type": "dag",
+      "file": "dags/watchdog_infinity_system_health.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog infinity system health"
+    },
+    {
+      "name": "watchdog_infinity_terminal_ui",
+      "type": "dag",
+      "file": "dags/watchdog_infinity_terminal_ui.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog infinity terminal ui"
+    },
+    {
+      "name": "watchdog_master_orchestrator",
+      "type": "dag",
+      "file": "dags/watchdog_master_orchestrator.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog master orchestrator"
+    },
+    {
+      "name": "watchdog_mint_unit_guard",
+      "type": "dag",
+      "file": "dags/watchdog_mint_unit_guard.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog mint unit guard"
+    },
+    {
+      "name": "watchdog_opencode_config_sync",
+      "type": "dag",
+      "file": "dags/watchdog_opencode_config_sync.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog opencode config sync"
+    },
+    {
+      "name": "watchdog_system_guard",
+      "type": "dag",
+      "file": "dags/watchdog_system_guard.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog system guard"
+    },
+    {
+      "name": "watchdog_tool_gap",
+      "type": "dag",
+      "file": "dags/watchdog_tool_gap.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog tool gap"
+    },
+    {
+      "name": "watchdog_ubuntu_ps_schedule",
+      "type": "dag",
+      "file": "dags/watchdog_ubuntu_ps_schedule.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog ubuntu ps schedule"
+    },
+    {
+      "name": "watchdog_unified_knowledge_bridge",
+      "type": "dag",
+      "file": "dags/watchdog_unified_knowledge_bridge.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog unified knowledge bridge"
+    },
+    {
+      "name": "watchdog_watchdog_airflow_migration_automation",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_airflow_migration_automation.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog airflow migration automation"
+    },
+    {
+      "name": "watchdog_watchdog_auto_fix",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_auto_fix.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog auto fix"
+    },
+    {
+      "name": "watchdog_watchdog_celery_smoke_test",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_celery_smoke_test.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog celery smoke test"
+    },
+    {
+      "name": "watchdog_watchdog_dag_health_scanner",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_dag_health_scanner.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog dag health scanner"
+    },
+    {
+      "name": "watchdog_watchdog_eurlex_ai_act",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_eurlex_ai_act.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog eurlex ai act"
+    },
+    {
+      "name": "watchdog_watchdog_eurlex_gdpr",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_eurlex_gdpr.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog eurlex gdpr"
+    },
+    {
+      "name": "watchdog_watchdog_eurlex_search_ai",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_eurlex_search_ai.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog eurlex search ai"
+    },
+    {
+      "name": "watchdog_watchdog_example_migration_dag",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_example_migration_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog example migration dag"
+    },
+    {
+      "name": "watchdog_watchdog_factory_pipeline",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_factory_pipeline.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog factory pipeline"
+    },
+    {
+      "name": "watchdog_watchdog_gs_inventory_audit",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_gs_inventory_audit.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog gs inventory audit"
+    },
+    {
+      "name": "watchdog_watchdog_infinity_botphotal_studio",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_infinity_botphotal_studio.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog infinity botphotal studio"
+    },
+    {
+      "name": "watchdog_watchdog_infinity_chat_bridge",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_infinity_chat_bridge.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog infinity chat bridge"
+    },
+    {
+      "name": "watchdog_watchdog_infinity_code_ab_bench",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_infinity_code_ab_bench.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog infinity code ab bench"
+    },
+    {
+      "name": "watchdog_watchdog_infinity_code_quality_gate",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_infinity_code_quality_gate.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog infinity code quality gate"
+    },
+    {
+      "name": "watchdog_watchdog_infinity_gcs_deploy",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_infinity_gcs_deploy.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog infinity gcs deploy"
+    },
+    {
+      "name": "watchdog_watchdog_infinity_ps_opencode_schedule",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_infinity_ps_opencode_schedule.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog infinity ps opencode schedule"
+    },
+    {
+      "name": "watchdog_watchdog_infinity_system_health",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_infinity_system_health.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog infinity system health"
+    },
+    {
+      "name": "watchdog_watchdog_infinity_terminal_ui",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_infinity_terminal_ui.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog infinity terminal ui"
+    },
+    {
+      "name": "watchdog_watchdog_master_orchestrator",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_master_orchestrator.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog master orchestrator"
+    },
+    {
+      "name": "watchdog_watchdog_mint_unit_guard",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_mint_unit_guard.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog mint unit guard"
+    },
+    {
+      "name": "watchdog_watchdog_opencode_config_sync",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_opencode_config_sync.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog opencode config sync"
+    },
+    {
+      "name": "watchdog_watchdog_system_guard",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_system_guard.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog system guard"
+    },
+    {
+      "name": "watchdog_watchdog_tool_gap",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_tool_gap.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog tool gap"
+    },
+    {
+      "name": "watchdog_watchdog_ubuntu_ps_schedule",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_ubuntu_ps_schedule.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog ubuntu ps schedule"
+    },
+    {
+      "name": "watchdog_watchdog_unified_knowledge_bridge",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_unified_knowledge_bridge.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog unified knowledge bridge"
+    },
+    {
+      "name": "watchdog_watchdog_whatisthis_maintenance",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_whatisthis_maintenance.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog whatisthis maintenance"
+    },
+    {
+      "name": "watchdog_watchdog_win_task_guard",
+      "type": "dag",
+      "file": "dags/watchdog_watchdog_win_task_guard.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog watchdog win task guard"
+    },
+    {
+      "name": "watchdog_whatisthis_maintenance",
+      "type": "dag",
+      "file": "dags/watchdog_whatisthis_maintenance.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog whatisthis maintenance"
+    },
+    {
+      "name": "watchdog_win_task_guard",
+      "type": "dag",
+      "file": "dags/watchdog_win_task_guard.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text"
+      ],
+      "owner": "sarah_ai",
+      "description": "Dag: watchdog win task guard"
+    },
+    {
+      "name": "whatisthis_maintenance",
+      "type": "dag",
+      "file": "dags/whatisthis_maintenance_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "thisgood",
+      "description": "whatisthis_maintenance — the manual sweep, made automatic. What this replaces: three investigations that were each done by hand and each would have been..."
+    },
+    {
+      "name": "win_task_guard_dag",
+      "type": "dag",
+      "file": "dags/win_task_guard_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "admin",
+      "description": "win_task_guard - เฝ้าดู scheduled tasks ฝั่ง Windows ที่พังแล้วไม่มีใครรู้ Why this DAG exists (measured 2026-10-24): * amd-llm, SaraInfinity-StartAll,..."
+    },
+    {
+      "name": "windows_ubuntu_bridge",
+      "type": "dag",
+      "file": "dags/windows_ubuntu_bridge_dag.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Keep the DAG code in the repo on Ubuntu and the DAG folder on Windows in step. Two paths move a DAG file, and they are deliberately different speeds:..."
+    },
+    {
+      "name": "tool_lifecycle_ctl",
+      "type": "module",
+      "file": "dags/tool_lifecycle_ctl.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "stdin_json"
+      ],
+      "output_modes": [
+        "json_file",
+        "stdout_json",
+        "artifact_dir"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "ops",
+      "description": "Control tool for lifecycle: check, show, stage/bump upgrade versions, sync support files (manifest metadata only, plan/apply-record)."
+    },
+    {
+      "name": "tool_lifecycle_support.io_contract",
+      "type": "module",
+      "file": "dags/tool_lifecycle_support/io_contract.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json",
+        "json_file"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "ops",
+      "description": "Importable I/O contract helpers (make_input/make_output/render_display) for DAG tools; schema-stamped, no Airflow deps."
+    },
+    {
+      "name": "tool_lifecycle_support",
+      "type": "module",
+      "file": "dags/tool_lifecycle_support/__init__.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "stdout_json"
+      ],
+      "display_modes": [
+        "text"
+      ],
+      "owner": "ops",
+      "description": "Support package init for tool lifecycle (specs + io_contract helpers)."
+    },
+    {
+      "name": "showcase_workflow_automation",
+      "type": "dag",
+      "file": "dags/showcase_workflow_automation.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "json_file",
+        "artifact_dir",
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Workflow Automation showcase: models a task graph, verifies acyclicity (topo sort), computes levels/critical path/fan-in-out, writes report."
+    },
+    {
+      "name": "showcase_ai_pipeline",
+      "type": "dag",
+      "file": "dags/showcase_ai_pipeline.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "json_file",
+        "artifact_dir",
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "AI showcase: deterministic offline local text analysis (tokenize/features/rule-based scoring/ranking) with latency metrics; no external model/network."
+    },
+    {
+      "name": "showcase_open_source",
+      "type": "dag",
+      "file": "dags/showcase_open_source.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params",
+        "json_file"
+      ],
+      "output_modes": [
+        "json_file",
+        "artifact_dir",
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Open Source showcase: evidence-based inventory of components/license hints from real project files/manifests (read-only)."
+    },
+    {
+      "name": "showcase_developer_tool",
+      "type": "dag",
+      "file": "dags/showcase_developer_tool.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "json_file",
+        "artifact_dir",
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Developer Tool showcase: safe environment/tool probes + AST/compile/exec sanity check; writes diagnostic report."
+    },
+    {
+      "name": "showcase_upskill_program",
+      "type": "dag",
+      "file": "dags/showcase_upskill_program.py",
+      "current_version": "1.0.0",
+      "available_version": null,
+      "upgrade_policy": "manual-review",
+      "input_modes": [
+        "params"
+      ],
+      "output_modes": [
+        "json_file",
+        "artifact_dir",
+        "stdout_json"
+      ],
+      "display_modes": [
+        "json",
+        "text",
+        "markdown"
+      ],
+      "owner": "sarah_ai",
+      "description": "Upskill Program showcase: explicit STEP MODEL (Foundations>Practice>Build>Validate>Mentor) with competencies, activities, evidence and pass gates; writes step-model report."
+    }
+  ],
+  "last_check": {
+    "checked_at": "2026-11-25T05:02:38Z",
+    "summary": {
+      "tool_count": 119,
+      "upgrade_available_count": 0,
+      "missing_file_count": 56,
+      "io_contract_gap_count": 0
+    },
+    "notes": []
+  }
+}

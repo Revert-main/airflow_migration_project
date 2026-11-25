@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "category": "Developer Tool",
+  "slug": "developer_tool",
+  "dag_id": "showcase_developer_tool",
+  "generated_at": "2026-11-24T02:00:33+00:00",
+  "verdict": "ok",
+  "environment": {
+    "tools": {
+      "git": {
+        "ok": true,
+        "cmd": [
+          "git",
+          "--version"
+        ],
+        "exit": 0,
+        "output": "git version 2.53.0"
+      },
+      "python": {
+        "ok": true,
+        "cmd": [
+          "/home/this-project/.venvs/airflow-migration-331/bin/python",
+          "--version"
+        ],
+        "exit": 0,
+        "output": "Python 3.14.4"
+      },
+      "airflow": {
+        "ok": true,
+        "output": "3.4.0"
+      }
+    },
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "executable": "/home/this-project/.venvs/airflow-migration-331/bin/python"
+  },
+  "code_check": {
+    "ms": 0.405,
+    "value": 42,
+    "ast_ok": true,
+    "exec_ok": true,
+    "compile_ok": true,
+    "functions_found": [
+      "add"
+    ]
+  },
+  "tool_version": "1.0.0"
+}

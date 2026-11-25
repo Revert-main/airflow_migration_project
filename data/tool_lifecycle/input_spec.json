@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "kind": "ToolInputSpec",
+  "title": "DAG tool input contract",
+  "description": "Standard input envelope for DAG tools checked by dags/tool_lifecycle.py. A tool may accept one or more modes; the manifest records which modes each tool supports.",
+  "supported_modes": [
+    {
+      "mode": "params",
+      "description": "Direct parameters (dict) passed by the caller/DAG task (e.g., dag_run.conf or function args). Default mode."
+    },
+    {
+      "mode": "json_file",
+      "description": "Input read from a JSON file. The envelope's `source` is the file path; the file contains `params` (or the payload)."
+    },
+    {
+      "mode": "stdin_json",
+      "description": "Input read from stdin as a single JSON object (for CLI/interop use)."
+    },
+    {
+      "mode": "manifest",
+      "description": "Input derived from data/dag_tool_manifest.json (used by lifecycle/checker tools)."
+    }
+  ],
+  "envelope": {
+    "schema_version": "1.0",
+    "kind": "ToolInput",
+    "tool": "<tool name>",
+    "mode": "params|json_file|stdin_json|manifest",
+    "source": "<path or null>",
+    "params": {},
+    "received_at": "<ISO-8601 UTC>"
+  },
+  "rules": [
+    "Input must be schema-stamped (schema_version + kind).",
+    "Mode selects how params/source are interpreted; unsupported modes must fail with a clear error, not guess.",
+    "No secrets in params/output artifacts; redact before writing."
+  ]
+}

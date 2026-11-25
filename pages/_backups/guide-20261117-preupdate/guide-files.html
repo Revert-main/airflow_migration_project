@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. ไฟล์และโค้ด — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="both">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">EN·TH</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">English · ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="files" data-chapter="files"><h2><span class="num">10</span><span class="lang inl th">ไฟล์และโค้ด</span><span class="lang inl en">Files and code</span><a class="anchor" href="#top" id="top">top ↑</a></h2><div class="body"><div class="lead">เครื่องมือฝั่งไฟล์ทั้งหมด — ค้นหา อ่าน เขียน แก้ และดูข้อมูล โดยไม่ต้องเปิด terminal</div><table><thead><tr><th>หน้า</th><th>หน้าที่ / Purpose</th></tr></thead><tbody><tr><td class="f">/files</td><td><span class="lang th"><b>File Search</b> — ค้นไฟล์ทั้งโปรเจกต์ + สร้างดัชนีใหม่</span><span class="lang en"><b>File Search</b> — search the whole project + rebuild the index</span></td></tr><tr><td class="f">/ftp</td><td><span class="lang th"><b>FTP Manager</b> — ดูโฟลเดอร์ · แก้ไฟล์ · อัปโหลด · ดาวน์โหลด</span><span class="lang en"><b>FTP Manager</b> — browse · edit · upload · download</span></td></tr><tr><td class="f">/ide</td><td><span class="lang th"><b>SARA IDE</b> — ห้องเขียนโค้ดเต็มรูปแบบพร้อมไอคอนและการเคลื่อนไหว</span><span class="lang en"><b>SARA IDE</b> — full code studio with icons and motion</span></td></tr><tr><td class="f">/codex</td><td><span class="lang th"><b>Codex Editor</b> — ตัวแก้โค้ดพร้อมผู้ช่วย AI</span><span class="lang en"><b>Codex Editor</b> — code editor with AI helpers</span></td></tr><tr><td class="f">/binary</td><td><span class="lang th"><b>Binary Extract</b> — ดึงโค้ดที่ฝังอยู่ในไฟล์ไบนารีออกมา</span><span class="lang en"><b>Binary Extract</b> — pull embedded code blobs out of binaries</span></td></tr><tr><td class="f">/lex</td><td><span class="lang th"><b>Lex Parser</b> — เครื่องมือแยกคำ/วิเคราะห์ไวยากรณ์</span><span class="lang en"><b>Lex Parser</b> — lexical utilities</span></td></tr><tr><td class="f">/estore</td><td><span class="lang th"><b>E: Storage</b> — เรียกดู <code>E:\whoisthis_db\storage</code> ทั้งไฟล์และ JSON (alias: <code>/e</code>)</span><span class="lang en"><b>E: Storage</b> — browse <code>E:\whoisthis_db\storage</code>, files + JSON (alias: <code>/e</code>)</span></td></tr><tr><td class="f">/apidb</td><td><span class="lang th"><b>API DB</b> — ดูตารางฐานข้อมูล · export csv · กราฟ · มี CSV demo 1,000 แถว</span><span class="lang en"><b>API DB</b> — db tables · csv export · chart · 1,000-row CSV demo</span></td></tr><tr><td class="f">/runjs</td><td><span class="lang th"><b>JS Runner</b> — รันโค้ด Node บนเซิร์ฟ จบในไม่กี่วินาที (ดูรายละเอียดใน <a href="/guide/runjs">บทที่ 5</a>)</span><span class="lang en"><b>JS Runner</b> — run Node code on the server (details in <a href="/guide/runjs">chapter 5</a>)</span></td></tr></tbody></table><div class="lang th"><h3>ข้อควรระวัง</h3></div><div class="lang en"><h3>Good to know</h3></div><ul><li><b>ทุกหน้าอยู่ภายใต้ระบบ token เดียวกัน</b> — LAN ฟรี · จากอินเทอร์เน็ตต้องมี token</li><li><b>การแก้ไฟล์มีผลจริง</b> — ไฟล์ที่บันทึกจะถูกเขียนลงดิสก์ทันที ตรวจชื่อ path ให้แน่ใจก่อนกด save</li><li><b>JS Runner รันบนเซิร์ฟ</b> — รันเฉพาะโค้ดที่ไว้ใจได้เท่านั้น</li></ul><div class="quickRow"><a href="/files">files</a><a href="/ide">ide</a><a href="/estore">estore</a><a href="/apidb">apidb</a></div></div></div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · บทที่ 10 จาก 16 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-09-26 · chapter 10 of 16 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.739Z  |  warped 2026-10-05T15:03:22.211Z (+00:00:00.472)  |  5.0x  |  saved 0.472s  |  real 00:00:00.118  |  modelled 00:00:00.590  |  timesession: saved by the session that wrote it -->

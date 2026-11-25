@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="th-TH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>podscan · สถานะ Pod และงาน</title>
+<style>
+  :root { --bg:#0b0d12; --panel:#11141c; --line:#1e2330; --fg:#e6e9f2; --dim:#7c8499;
+          --acc:#5eead4; --err:#f87171; --warn:#fbbf24; --ok:#34d399; --blue:#60a5fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:22px; background:var(--bg); color:var(--fg);
+         font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; overflow-wrap:break-word; }
+  .wrap { max-width:1280px; margin:0 auto; }
+  h1 { font-size:15px; letter-spacing:1px; text-transform:uppercase; color:var(--acc); margin:0 0 4px; }
+  .sub { color:var(--dim); margin:0 0 16px; font-size:12px; }
+  h2 { font-size:11px; letter-spacing:1px; color:var(--dim); margin:22px 0 8px; text-transform:uppercase; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .card .k { color:var(--dim); font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; }
+  .card .v { font-size:19px; margin-top:2px; }
+  .card .n { color:var(--dim); font-size:11px; }
+  .fail { color:var(--err); } .warn { color:var(--warn); } .ok { color:var(--ok); }
+  .excellent { color:var(--acc); } .dim { color:var(--dim); }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { border-bottom:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align:top; }
+  th { color:var(--dim); font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; position:sticky; top:0; background:var(--bg); }
+  td.num { text-align:right; white-space:nowrap; color:var(--dim); }
+  td.pid { color:var(--blue); white-space:nowrap; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(440px,1fr)); gap:14px; }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .box h3 { font-size:12px; color:var(--acc); margin:0 0 8px; letter-spacing:.5px; }
+  .pill { display:inline-block; border:1px solid var(--line); border-radius:20px; padding:1px 9px; margin:0 4px 4px 0; font-size:11px; }
+  .bar { height:6px; border-radius:3px; background:var(--acc); display:inline-block; vertical-align:middle; }
+  button { background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:6px;
+           padding:5px 11px; cursor:pointer; font:inherit; }
+  button:hover { border-color:var(--acc); }
+  .stale { border:1px solid var(--warn); color:var(--warn); border-radius:6px; padding:6px 10px; margin:8px 0; font-size:12px; }
+  .empty { color:var(--dim); font-size:12px; padding:6px 0; }
+</style>
+<link rel="stylesheet" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script>
+<link rel="stylesheet" href="font-guard.css">
+</head>
+<body data-no-i18n="1">
+<div class="wrap">
+  <h1>podscan · สถานะ Pod และงาน</h1>
+  <p class="sub">อ่านจริงจาก <code>/pods.json</code> ของ Mint ผ่าน <code>:18080</code> — รวม Pod ฝั่ง mint/windows พร้อม PID,
+     ระดับเสถียรจาก e2e (ms ต่อ budget), ค่างาน, และ model/session ที่บอทแต่ละฝั่งใช้อยู่ <span id="meta"></span></p>
+  <p><button id="refresh">รีเฟรช</button> <label class="dim"><input type="checkbox" id="auto"> อัตโนมัติ 30 วิ</label></p>
+  <div id="alert"></div>
+
+  <div class="grid" id="top"></div>
+
+  <h2>ระดับเสถียรต่อช่องทาง (e2e)</h2>
+  <table><thead><tr><th>กลุ่ม</th><th>ช่องทาง</th><th>สถานะ</th><th>ms</th><th>budget</th><th>ระดับ</th><th>รายละเอียด</th></tr></thead>
+    <tbody id="channels"></tbody></table>
+
+  <div class="cols">
+    <div class="box">
+      <h3>บอท · Windows :80</h3>
+      <div id="botWin"></div>
+    </div>
+    <div class="box">
+      <h3>บอท · Mint</h3>
+      <div id="botMint"></div>
+    </div>
+  </div>
+
+  <h2>PID · Mint <span class="dim" id="mintMeta"></span></h2>
+  <table><thead><tr><th>port</th><th>addr</th><th>pid</th><th>proc</th><th>unit</th><th>label</th><th>via</th></tr></thead>
+    <tbody id="mintPods"></tbody></table>
+
+  <h2>PID · Windows <span class="dim" id="winMeta"></span></h2>
+  <table><thead><tr><th>port</th><th>addr</th><th>pid</th><th>name</th><th>label</th></tr></thead>
+    <tbody id="winPods"></tbody></table>
+
+  <h2>ค่างาน (task board)</h2>
+  <div id="tasks"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let timer = null;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function botBox(el, b) {
+  if (!b) { el.innerHTML = '<div class="empty">ไม่มีข้อมูล</div>'; return; }
+  const pills = (b.models || []).slice(0, 8).map(m => '<span class="pill">'+esc(m)+'</span>').join('');
+  const sess = (b.sessions && b.sessions.items) || [];
+  const rows = sess.length ? sess.slice(0, 8).map(s =>
+      '<tr><td class="pid">'+esc(s.id)+'</td><td>'+esc(s.title)+'</td><td class="num">'+esc(s.updated)+'</td></tr>').join('')
+    : '<tr><td colspan="3" class="empty">ไม่มี session</td></tr>';
+  el.innerHTML =
+    '<div class="card" style="margin-bottom:8px">'+
+      '<div class="k">model ที่ตอบจริง</div><div class="v '+(b.reachable?'ok':'fail')+'">'+esc(b.model || 'ไม่พบ')+'</div>'+
+      '<div class="n">backend='+esc(b.backend || '-')+' provider='+esc(b.provider || '-')+' version='+esc(b.version || '-')+' ('+esc(b.ms)+' ms)</div>'+
+      '<div class="n">live session = <span class="pid">'+esc(b.session || 'null')+'</span></div>'+
+    '</div>'+
+    '<div class="k">models ที่เลือกได้</div><div>'+(pills || '<span class="empty">-</span>')+'</div>'+
+    '<h3 style="margin-top:10px">session ตามเวลาที่ใช้ล่าสุด</h3>'+
+    '<table><thead><tr><th>id</th><th>title</th><th>updated</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+
+function render(d) {
+  if (!d || !d.ok) { $('alert').innerHTML = '<div class="stale">โหลดไม่สำเร็จ: '+esc(d && d.error)+'</div>'; return; }
+  $('alert').innerHTML = '';
+  $('meta').textContent = '• สแกน '+esc(d.generated)+' • รวม '+d.ms+' ms';
+  const c = d.channels;
+  $('top').innerHTML = [
+    ['Mint pods', d.mint.count, 'มี PID '+d.mint.with_pid+' • '+(d.mint.stale?'stale':'fresh')+' • '+d.mint.ms+' ms'],
+    ['Windows pods', d.windows.count, 'มี PID '+d.windows.with_pid+' • '+(d.windows.stale?'stale':'fresh')+' • '+d.windows.ms+' ms'],
+    ['เสถียรภาพ e2e', (c.score == null ? '-' : c.score+'%'), 'excellent '+c.counts.excellent+' • ok '+c.counts.ok+' • warn '+c.counts.warn+' • fail '+c.counts.fail],
+    ['งานเปิด', d.tasks.open, 'ทั้งหมด '+d.tasks.count+' • '+esc((d.tasks.machines||[]).join('/'))],
+    ['บอท Windows', d.bots.windows.model || '-', 'session '+esc(d.bots.windows.session || 'null')],
+    ['บอท Mint', d.bots.mint.model || '-', 'session '+esc(d.bots.mint.session || 'null')]
+  ].map(([k,v,n]) => '<div class="card"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div><div class="n">'+esc(n)+'</div></div>').join('');
+
+  $('channels').innerHTML = c.checks.map(x =>
+    '<tr><td>'+esc(x.group)+'</td><td>'+esc(x.name)+'</td><td class="'+esc(x.status.toLowerCase())+'">'+esc(x.status)+'</td>'+
+    '<td class="num">'+esc(x.ms)+'</td><td class="num">'+esc(x.budget_ms)+'</td>'+
+    '<td class="'+esc(x.stability.level)+'">'+esc(x.stability.label)+' ('+esc(x.stability.ratio)+'x)</td>'+
+    '<td>'+esc(x.detail)+'</td></tr>').join('') || '<tr><td colspan="7" class="empty">ไม่มี channel</td></tr>';
+
+  botBox($('botWin'), d.bots.windows);
+  botBox($('botMint'), d.bots.mint);
+
+  $('mintMeta').textContent = '('+d.mint.count+' pod • scanned '+esc(d.mint.scanned)+')';
+  $('winMeta').textContent = '('+d.windows.count+' pod • scanned '+esc(d.windows.scanned)+(d.windows.stale?' • stale':'')+')';
+  $('mintPods').innerHTML = d.mint.pods.map(p =>
+    '<tr><td class="pid">'+esc(p.port)+'</td><td>'+esc(p.addr)+'</td><td class="pid">'+esc(p.pid)+'</td>'+
+    '<td>'+esc(p.proc)+'</td><td>'+esc(p.unit)+'</td><td>'+esc(p.label)+'</td><td class="dim">'+esc(p.via)+'</td></tr>').join('')
+    || '<tr><td colspan="7" class="empty">ไม่มี pod</td></tr>';
+  $('winPods').innerHTML = d.windows.pods.map(p =>
+    '<tr><td class="pid">'+esc(p.port)+'</td><td>'+esc(p.addr)+'</td><td class="pid">'+esc(p.pid)+'</td>'+
+    '<td>'+esc(p.name)+'</td><td>'+esc(p.label)+'</td></tr>').join('')
+    || '<tr><td colspan="5" class="empty">ไม่มี pod</td></tr>';
+
+  $('tasks').innerHTML = (d.tasks.statuses || []).map(s =>
+    '<span class="pill">'+esc(typeof s === 'string' ? s : JSON.stringify(s))+'</span>').join('') +
+    '<div class="empty">รายการงานเปิด: '+d.tasks.open+' (ข้อมูลจาก '+esc(d.tasks.statuses.join('/'))+')</div>';
+}
+
+async function load() {
+  $('meta').textContent = ' • กำลังสแกน…';
+  try {
+    const r = await fetch('/api/podscan', { cache:'no-store' });
+    render(await r.json());
+  } catch (e) { $('alert').innerHTML = '<div class="stale">โหลดไม่สำเร็จ: '+esc(e.message)+'</div>'; }
+}
+$('refresh').addEventListener('click', load);
+$('auto').addEventListener('change', e => {
+  if (timer) { clearInterval(timer); timer = null; }
+  if (e.target.checked) timer = setInterval(load, 30000);
+});
+load();
+</script>
+</body>
+</html>

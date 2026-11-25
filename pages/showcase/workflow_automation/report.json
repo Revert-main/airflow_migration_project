@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "category": "Workflow Automation",
+  "slug": "workflow_automation",
+  "dag_id": "showcase_workflow_automation",
+  "generated_at": "2026-11-24T02:00:35+00:00",
+  "verdict": "ok",
+  "graph": {
+    "edges": [
+      {
+        "to": "validate",
+        "from": "ingest"
+      },
+      {
+        "to": "transform",
+        "from": "validate"
+      },
+      {
+        "to": "enrich",
+        "from": "validate"
+      },
+      {
+        "to": "branch",
+        "from": "transform"
+      },
+      {
+        "to": "branch",
+        "from": "enrich"
+      },
+      {
+        "to": "publish_a",
+        "from": "branch"
+      },
+      {
+        "to": "publish_b",
+        "from": "branch"
+      },
+      {
+        "to": "notify",
+        "from": "publish_a"
+      },
+      {
+        "to": "notify",
+        "from": "publish_b"
+      }
+    ],
+    "nodes": [
+      {
+        "w": 5,
+        "id": "ingest",
+        "label": "Ingest"
+      },
+      {
+        "w": 3,
+        "id": "validate",
+        "label": "Validate"
+      },
+      {
+        "w": 8,
+        "id": "transform",
+        "label": "Transform"
+      },
+      {
+        "w": 4,
+        "id": "enrich",
+        "label": "Enrich"
+      },
+      {
+        "w": 1,
+        "id": "branch",
+        "label": "Branch"
+      },
+      {
+        "w": 2,
+        "id": "publish_a",
+        "label": "Publish A"
+      },
+      {
+        "w": 2,
+        "id": "publish_b",
+        "label": "Publish B"
+      },
+      {
+        "w": 1,
+        "id": "notify",
+        "label": "Notify"
+      }
+    ]
+  },
+  "analysis": {
+    "is_dag": true,
+    "levels": {
+      "branch": 3,
+      "enrich": 2,
+      "ingest": 0,
+      "notify": 5,
+      "validate": 1,
+      "publish_a": 4,
+      "publish_b": 4,
+      "transform": 2
+    },
+    "edge_count": 9,
+    "max_fan_in": 2,
+    "node_count": 8,
+    "level_count": 6,
+    "max_fan_out": 2,
+    "critical_path": {
+      "node_ids": [
+        "ingest",
+        "validate",
+        "transform",
+        "branch",
+        "publish_a",
+        "notify"
+      ],
+      "length_weight": 20
+    },
+    "topological_order": [
+      "ingest",
+      "validate",
+      "transform",
+      "enrich",
+      "branch",
+      "publish_a",
+      "publish_b",
+      "notify"
+    ]
+  },
+  "tool_version": "1.0.0"
+}

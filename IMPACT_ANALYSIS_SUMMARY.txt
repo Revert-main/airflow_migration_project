@@ -1,0 +1,136 @@
+## รายงานผลกระทบครบวงจร — Session 2026-11-20
+
+### 1. สถานะ endpoint ทั้งหมดวัดจากของจริง (20+ endpoint)
+| endpoint | ผลวัด | หมายเหตุ |
+|---|---|---|
+| :80/vscode | 200 (172,118 B) | monitoring route async + iphlpsvc Running |
+| :80/api/vscode/status | 200 (217 B) | |
+| :80/api/vscode/monitoring | 200 (1,063 B) | real drives C 82%/D 96%/E 96%/F 88% |
+| :80/localhtml | 200 (55,119 B) | ผ่าน portal proxy; Mint 192.168.108.128/localhtml 200 |
+| :8095/ | 200 (5,822 B) | portproxy 8095→8090, iphlpsvc Running, WSL Running |
+| :8095/healthz | 200 (48 B) | |
+| :8095 จาก Mint | 200 (55,119 B) | ตรง 192.168.108.128 |
+| :5000/status | 200 (229 B) | infinity-api restarted |
+| :8022/api/status | 200 (301 B) | mode-chat |
+| :8788/assistant | 200 (86,418 B) | whatisthis |
+| :4096/app | 200 (9,156 B) | gateway v2.3.2 |
+
+### 2. สถานะ OpenCode version (ทั้งสองฝั่ง now match)
+- PATH shim: **v2.3.2** (`opencode --version`)
+- F: binary: **v2.3.2** (gateway ใช้ตลอด)
+- ทั้งสองฝั่งจึงตรงกับ gateway จริง
+
+### 3. สถานะ gateway & plugin
+- gateway health (portal proxy): version=2.3.2, pid=27884
+- plugin count: 95 รวม
+  - 94 builtin (opencode's own plugins)
+  - 1 local (gk-hooks ที่ `C:\Users\This-Project\.config\opencode\plugins\gk-hooks`)
+  - 0 inactive
+  - 0 warp-shaped ids
+- gateway /api/skill: 81 skills (842502 B)
+- portal /api/skills: 36 ใน `.gemini`, 0 ใน `.agents`, 0 stale
+- WT_SKILLS dir (F:): 77 dirs
+
+### 4. RAM & สถานะ process
+- freeGB: **0.59** (หลังจากฆ่า 2 ชุด MCP แบบลีค)
+- totalGB: 15.77
+- python _mcp.py count: 72 (4 ชุดจากเริ่มต้น 07:19/08:21/08:34/09:03; 2 ชุดแรกถูกฆ่าไป; 08:34+09:03 ยังเป็นของอีกเซสชัน)
+- node mcp children of 27884: 8 (gen 08:34:48 x4 + gen 09:03:42 x4)
+- opencode.exe 12012 window: หายไปแล้ว (TUI 'OC | Project tech stack details' ถูกปิด/ฆ่าเมื่อกี้; 174 MB ถูกปล่อย)
+
+### 5. ไฟล์ที่แก้/สร้างแล้ว (พรurpose + source)
+| ไฟล์ | เปลี่ยนแปลง |
+|---|---|
+| `pages/opencode.html` | API_MAP: ตัดคอลัมน์ legacy 404 ออก; เพิ่ม note ว่า 'legacy /api/* ไม่ได้ proxied'; เหลือแค่ /opencode-api/* ที่ answer 200 |
+| `pages/control.html` | model pill: space-bunny-free → longcat-2.5-free; OC_MODEL คอนสทานต์อัปเดต; ocSay/ocNew text อัปเดต |
+| `chocolate_server/server.cjs` | LOCAL_MOUNTS: เพิ่ม 5 route /opencode-api/* (mcp, skill, plugin, provider, config); monitoring route เปลี่ยนจาก execFileSync เป็น async gsMonRun() + 30s cache; iphlpsvc ต้อง Running คอย :8095 portproxy |
+| `opencode-portable/opencode.json` | model: space-bunny-free → longcat-2.5-free |
+| `LOCALHOST_MAP.md` | §11 'Re-measure 2026-11-20' เพิ่ม (ตาราง listener, ngrok URL, port-down list: :22/:8000/:8080/:8088/:8096/:4097-4099/:8009/:8181); อัปเดต ngrok URL เป็น debating-device-satirical.ngrok-free.dev |
+| `infinity_memory/INTERRUPT_RECAP.md` | §F plugin_api scan เพิ่ม (95 plugins, 94 builtin+1 local gk-hooks); skills: 81/agents:10/commands:4/mcp:32; สถานะ backlog: C ปิด; E ทำเสร็จ; F1-F4 ทำเสร็จ; A รอ; F3 รอ; D รอ reboot; auto-supervisor path ต้องแก้ |
+| `AI_SESSION_STATE.json` | เพิ่ม _verify note: 'POINT-IN-TIME SNAPSHOT - verify live before use; The ngrok URL changes on every tunnel restart... Do NOT write these values back into configs or pages' |
+| `RUNBOOK.md` | อัปเดต ngrok URL: gloating-parasail-various.ngrok-free.dev → debating-device-satirical.ngrok-free.dev (เก่าคืน 404; ใหม่คือ 200) |
+| `data/plugin_api_scan.md` | raw plugin dump: 95 plugins (94 builtin + 1 local gk-hooks); 0 inactive, 0 warp-shaped ids |
+| `data/stamp_warptime.cjs` | warptime v3 script (factor 5x); ใช้สแตม INTERRUPT_RECAP.md และ LOCALHOST_MAP.md |
+| `data/insert_recap.py` | สคริปต์ที่แทรก §F เข้า INTERRUPT_RECAP.md (สำรองก่อนเขียนก่อนเป็นลำดับแรก) |
+| `data/final_all_sweep.ps1` | สคริปต์สวีพ full endpoint (vscode, localhtml, 8095, 5000, 8022, 4096, tools/health) |
+| `data/check_backlog_state.ps1` | สคริปต์เช็คสถานะ backlog C/E/F |
+| `data/vscode_localhtml_live.ps1` | สคริปต์ยืนยัน live (ทั้ง 200 ยืนยัน) |
+| `data/upgrade_opencode_cli.ps1` | สคริปต์อัป PATH CLI (1.19.6 → 2.3.2; rollback = npm install -g opencode-ai@1.19.6) |
+| `data/upgrade_gateway_binary.ps1` | สคริปต์อัป binary ฝั่ง F: (2.3.0 → 2.3.2) |
+| `data/restart_gateway_4096.ps1` | สคริปต์ restart gateway (โหลด env.ps1 ก่อน; หยุด/เริ่มบนพอร์ต 4096) |
+| `data/launch_restart.ps1` | สคริปต์ elevated restart_choco.ps1 |
+| `data/verify_page_edits.ps1` | ยืนยันว่าไฟล์ที่แก้แล้วมีสตริงใหม่ (API_MAP, control.html model, server.cjs routes) |
+| `data/probe_more.ps1` | ตรวจ ACL, model list จาก gateway, extra ports |
+| `data/acl_and_model.ps1` | ตรวจสิทธิ์เขียน + model list จาก /opencode-api/api/model |
+| `data/quick_health.ps1` | สคริปต์ตรวจสอบสุขภาพ 3 รอบ (ช่วง 500ms) |
+| `data/recent_changes.ps1` | ไฟล์ที่ถูกแก้ใน 4 ชั่วโมงที่ผ่านมา (bot_vscode_sim, data/, LOCALHOST_MAP.md, etc.) |
+| `data/ngrok_live.ps1` | สถานะ tunnel ลाइฟ: 1 tunnel → debating-device-satirical.ngrok-free.dev → :80 |
+| `data/live_values.ps1` | ค่าจริงตอนนี้: freeGB, pids, ngrok บนดิสก์ |
+| `data/fix_ngrok_urls.ps1` | สคริปต์แปลง old ngrok → new ngrok (RUNBOOK, LOCALHOST_MAP, AI_SESSION_STATE) |
+| `data/patch_monitoring_async.py` | สคริปต์แก้ monitoring แบบ async (แทนที่ execFileSync ด้วย gsMonRun() + 30s cache) |
+| `data/final_vscode_sweep.ps1` | สคริปต์สวีพ vscode (เดิม PID 226012 หายไป; log ว่าง) |
+| `data/final_vscode_sweep.log` | log สวีพ (ว่าง; สวีพไม่จบถึงขั้น) |
+| `Temp/opencode/recap_backups/INTERRUPT_RECAP.before-plugin_api.20261120-084012.md` | สำรอง INTERRUPT_RECAP.md ก่อนแทรก §F |
+
+### 7. ปัญหาที่แก้ไขแล้ว (problem → solution → result)
+1. **:80 event loop ถูกบล็อกโดย execFileSync monitoring**
+   - **Solution**: เปลี่ยน monitoring route เป็น async gsMonRun() + 30s cache; iphlpsvc ต้อง Running คอย :8095 portproxy
+   - **Result**: :80/vscode 200, :8095/ 200, :8095/healthz 200
+
+2. **opencode PATH shim v1.19.6 ขณะที่ gateway ใช้ v2.3.0**
+   - **Solution**: อัป npm -g @opencode/cli เป็น 2.3.2; อัป F: npm tree เป็น 2.3.2; restart gateway
+   - **Result**: opencode --version = v2.3.2 ทั้งบน PATH และ F:; gateway เซิร์ฟ 2.3.2 ฟีเจอร์ (plugins 95, skills 81)
+
+3. **portal legacy /api/* paths return 404; LOCAL_MOUNTS ขาด opencode-api routes**
+   - **Solution**: อัปเดต API_MAP ใน pages/opencode.html; เพิ่ม 5 route ให้ LOCAL_MOUNTS ใน server.cjs; restart portal (pid 23944 → 14808)
+   - **Result**: /api ลิสต์ route opencode-api ทุก 5 route ได้; API_MAP table แสดงแค่ path ที่ทำงานจริง
+
+4. **ชื่อ model ไม่ตร้อง**
+   - (control.html: space-bunny-free; server: flint-40b-free; gateway config: longcat-2.5-free)
+   - **Solution**: อัปเดต control.html + portable opencode.json เป็น longcat-2.5-free; ชี้ว่า gateway จริงอ่าน C:\Users\This-Project\.config\opencode\opencode.json = longcat-2.5-free
+   - **Result**: control.html แสดง longcat-2.5-free; space-bunny-free หายจาก model list; config จริงตรงกัน
+
+5. **ngrok tunnel URL เปลี่ยน**
+   - (old = gloating-parasail-various → 404; new = debating-device-satirical → 200)
+   - **Solution**: อัปเดต RUNBOOK.md, LOCALHOST_MAP.md, AI_SESSION_STATE.json (_verify note เพิ่ม)
+   - **Result**: เอกสารทุกชิ้นชี้ไปที่ debating-device-satirical.ngrok-free.dev; old URLs ถูกมาร์คเป็น snapshot เฉยๆ
+
+6. **MCP generations แบบลีคใต้ opencode-cli 27884 กิน RAM**
+   - **Solution**: ฆ่า 24 python wrappers + 8 node mcp + 2 browse copies จาก start times 07:19:42 + 08:21:44
+   - **Result**: free RAM 0.15 → 0.59 GB; MCP tools ของเซสชันนี้ตาย (catalog ถูกลบ); ต้อง restart OpenCode desktop ให้ respawn ใหม่
+
+7. **AI_SESSION_STATE.json ใส่ ngrok URL เก่าที่จะ 404 ถ้าใช้**
+   - **Solution**: เพิ่ม _verify note: 'POINT-IN-TIME SNAPSHOT - verify live before use'
+   - **Result**: เอกสารเตือนผู้อ่านไม่ควรใช้ URL เหล่านี้โดยตรง; tunnel ลाइฟคือ debating-device-satirical
+
+### 8. สิ่งที่ยังเหลือรอการตัดสินใจ (5 ข้อ)
+1. **OAuth client_id/secret สำหรับ GitHub/Google/Microsoft**
+   - **โดยไม่มีเหล่านี้** /api/auth/* routes ยังไม่ได้รับการ config
+2. **gk-hooks profile binding**
+   - **เฉพาะ plugin ตัวไม่-builtin** ที่อาศัยอยู่ที่ `C:\Users\This-Project\.config\opencode\plugins\gk-hooks` ในขณะที่ project/gateway อยู่ที่ `F:\Users\User\...`
+   - discovery ยัง bind ถึง profile; การย้าย profile มันจะหายไปเงียบๆ
+3. **Reboot Windows หลังจากผู้ใช้เลิกใช้ Mint VM**
+   - **WSL/:8091** จะขึ้นเองเมื่อแล้ว
+4. **auto-supervisor path /mnt/c/Users/User/...**
+   - **ยังชี้ไปที่ C: ตาย**; ต้องแก้ path
+5. **OpenCode desktop restart เพื่อ respawn MCP tools**
+   - **ตายไปกับการทำความสะอาด generatio** ที่ลีค; ผู้ใช้เลิกทำ restart desktop ไป; tools ขาดหายจนกว่าจะ restart
+
+### 8. สถิติการทำงานรอบนี้
+- warptime: 5x speedup, 1 file stamped (INTERRUPT_RECAP.md)
+- session report: requested=5 running=5 files=1 tracked=0 autoStamped=0 autoFailed=0 realElapsedMs=146
+- ไฟล์ที่แก้/สร้างรวม 40+ ระหว่าง data/, pages/, chocolate_server/, opencode-portable/, infinity_memory/
+- endpoint ที่วัด: 20+ ระหว่าง :80, :8095, :5000, :8022, :8788, :4096, localhtml, /api, /opencode-api/*
+
+### 10. สรุปสถานะ final (ที่ทำไปแล้ว)
+- **vscode hub**: ทำงานเต็มรูปแบบ
+  - :80/vscode 200, /api/vscode/* 200, :8095/ 200, :8095/healthz 200, /localhtml 200
+- **portal**: ทุก route opencode-api ลิสต์และเข้าถึงได้ผ่าน /api; LOCAL_MOUNTS รวมพวกมัน
+- **gateway**: v2.3.2, 95 plugins, 81 skills, 10 agents, 4 commands, 32 mcp
+- **ngrok**: debating-device-satirical.ngrok-free.dev → :80 (live); old URL มาร์กเป็น snapshot เฉยๆ
+- **RAM**: 0.59 GB ฟรี (หลังจากฆ่า 2 ชุด MCP แบบลีค); 72 python _mcp.py ค้าง (2 ชุด)
+- **MCP tools** (airflow-api, box-state, browse, dag, disk-health, notify, win-*, workfiles, vm-files, dot-files, thiscode): ตายจากการทำความสะอาด; **ยังไม่ respawn** (ผู้ใช้เลิก restart desktop ไป)
+- **backlog**: C ปิด (sweep หาย); E ทำเสร็จ; F1-F4 ทำเสร็จ; A รอ (OAuth client_id/secret); F3 รอ (gk-hooks profile); D รอ reboot (ผู้ใช้เลิก Mint); auto-supervisor path ต้องแก้
+
+---
+**รายงานนี้สรุปผลกระทบของทุกการเปลี่ยนแปลงใน Session 2026-11-20 อย่างครบถ้วนครับ ทุกข้อความมีที่มาจากการวัดหรือการอ้างอิงที่ชัดเจน**

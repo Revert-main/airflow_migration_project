@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"
+     role="img" aria-label="ThisGood">
+  <!-- ThisGood / Synthetix unified program mark.
+       Hexagon  = the six-sided node of a pipeline graph.
+       Check    = "good", matching the certification gold level the agent issues.
+       Three lit vertices = the agents that build and verify the graph.
+       Reads at 16px: the hexagon and the check are the only strokes that matter. -->
+  <defs>
+    <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B8CFF"/>
+      <stop offset="1" stop-color="#22D3A6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="#0E1524"/>
+
+  <path d="M256 76 L412 166 L412 346 L256 436 L100 346 L100 166 Z"
+        fill="none" stroke="url(#tg)" stroke-width="26" stroke-linejoin="round"/>
+
+  <path d="M172 264 L234 326 L344 202"
+        fill="none" stroke="url(#tg)" stroke-width="38"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <circle cx="256" cy="76"  r="27" fill="#5B8CFF"/>
+  <circle cx="412" cy="346" r="27" fill="#22D3A6"/>
+  <circle cx="100" cy="346" r="27" fill="#22D3A6"/>
+</svg>

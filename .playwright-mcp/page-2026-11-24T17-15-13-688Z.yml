@@ -1,0 +1,249 @@
+- generic [active] [ref=f6e1]:
+  - banner [ref=f6e2]:
+    - generic [ref=f6e3]:
+      - img "WhatisThis logo" [ref=f6e4]
+      - generic [ref=f6e5]:
+        - heading "SaraInfinity / Infinity AI — an open-minded agent WhatisThis v2.1.0" [level=1] [ref=f6e6]:
+          - text: SaraInfinity
+          - generic [ref=f6e7]: / Infinity AI — an open-minded agent
+          - generic "WhatisThis" [ref=f6e8]: WhatisThis v2.1.0
+        - generic [ref=f6e9]: SARA คือผู้ช่วย AI ประจำระบบ เชื่อม memory, assistant, ide, botflow, botcode เข้าด้วยกันเป็นวงจร Infinity คิดต่อเนื่องได้ไม่รู้จบ เรียนรู้จากบริบทของคุณ และขยายขีดความสามารถได้เองทุกวัน
+        - generic [ref=f6e10]: "SARA is the system AI: memory, assistant, IDE and botflow, botcode fused into one Infinity loop — continuous thought, context-aware replies, and capacity that keeps growing."
+      - generic [ref=f6e11]:
+        - generic "Active server - PID updates with the selected machine" [ref=f6e12]:
+          - text: SERVER
+          - button "Windows" [ref=f6e13]
+          - button "Ubuntu" [ref=f6e14]
+          - generic [ref=f6e15]: pid …
+        - generic [ref=f6e16]: ready / api up
+        - button "Options ▾" [ref=f6e18] [cursor=pointer]
+    - generic [ref=f6e20]:
+      - button "←" [disabled] [ref=f6e21]
+      - button "→" [disabled] [ref=f6e22]
+      - button "↻ Refresh ready / api up" [ref=f6e24] [cursor=pointer]:
+        - generic [ref=f6e25]: ↻
+        - text: Refresh
+        - generic "ready / api up" [ref=f6e26]
+      - button "+ New chat" [ref=f6e27] [cursor=pointer]:
+        - generic [ref=f6e28]: +
+        - text: New chat
+      - button "◆ DAGs" [ref=f6e29] [cursor=pointer]:
+        - generic [ref=f6e30]: ◆
+        - text: DAGs
+      - button "◉ Localhost" [ref=f6e32] [cursor=pointer]:
+        - generic [ref=f6e33]: ◉
+        - text: Localhost
+      - button "↗ LocalHTML" [ref=f6e35] [cursor=pointer]:
+        - generic [ref=f6e36]: ↗
+        - text: LocalHTML
+      - button "〉 Run" [ref=f6e37] [cursor=pointer]:
+        - generic [ref=f6e38]: 〉
+        - text: Run
+      - button "⇩ Files" [ref=f6e39] [cursor=pointer]:
+        - generic [ref=f6e40]: ⇩
+        - text: Files
+      - button "◫ Plan" [ref=f6e41] [cursor=pointer]:
+        - generic [ref=f6e42]: ◫
+        - text: Plan
+      - button "⚙ Setup" [ref=f6e43] [cursor=pointer]:
+        - generic [ref=f6e44]: ⚙
+        - text: Setup
+  - main:
+    - navigation [ref=f6e45]:
+      - button "Toggle navigation" [ref=f6e46] [cursor=pointer]: ☰
+      - generic [ref=f6e47] [cursor=pointer]: ▾ Panels
+      - generic [ref=f6e48]:
+        - button "Chat" [ref=f6e49] [cursor=pointer]
+        - button "Runtime" [ref=f6e50] [cursor=pointer]
+        - button "Models" [ref=f6e51] [cursor=pointer]
+        - button "Studio" [ref=f6e52] [cursor=pointer]
+        - button "Airflow" [ref=f6e53] [cursor=pointer]
+        - button "Case" [ref=f6e54] [cursor=pointer]
+        - button "Airflow UI" [ref=f6e55] [cursor=pointer]
+        - button "Plan" [ref=f6e56] [cursor=pointer]
+        - button "Plan Guide" [ref=f6e57] [cursor=pointer]
+        - button "Tools" [ref=f6e58] [cursor=pointer]
+        - button "Skills" [ref=f6e59] [cursor=pointer]
+        - button "Plugins" [ref=f6e60] [cursor=pointer]
+        - button "Extensions" [ref=f6e61] [cursor=pointer]
+        - button "Calc" [ref=f6e62] [cursor=pointer]
+        - button "Resources" [ref=f6e63] [cursor=pointer]
+        - button "Files" [ref=f6e64] [cursor=pointer]
+        - button "Settings" [ref=f6e65] [cursor=pointer]
+        - button "Shifts" [ref=f6e66] [cursor=pointer]
+        - button "Bot" [ref=f6e67] [cursor=pointer]
+      - generic [ref=f6e68] [cursor=pointer]: ▾ Model
+      - combobox [ref=f6e70]:
+        - option "LongCat 2.5 Preview - opencode/longcat-2.5-preview-free"
+        - option "Mimo v2.6 Flash - opencode/mimo-v2.6-flash-free"
+        - option "Exo Free - opencode/exo-free"
+        - option "Space Bunny - opencode/space-bunny-free"
+        - option "Ling 3.1 Flash - opencode/ling-3.1-flash-free"
+        - option "E2E Qwen3.5 2B (local) - llama_cpp/e2e-qwen" [selected]
+        - option "ThisGood v4 Koa - llama_cpp/thisgood-v4-koa"
+      - generic [ref=f6e71] [cursor=pointer]: ▾ Channels
+      - generic [ref=f6e72]:
+        - button "MCP …" [ref=f6e73] [cursor=pointer]:
+          - text: MCP
+          - generic [ref=f6e74]: …
+        - button "WSL …" [ref=f6e76] [cursor=pointer]:
+          - text: WSL
+          - generic [ref=f6e77]: …
+        - button "SMB …" [ref=f6e79] [cursor=pointer]:
+          - text: SMB
+          - generic [ref=f6e80]: …
+        - button "Airflow …" [ref=f6e82] [cursor=pointer]:
+          - text: Airflow
+          - generic [ref=f6e83]: …
+      - generic [ref=f6e85] [cursor=pointer]: ▾ Airflow / Case
+      - generic [ref=f6e86]:
+        - generic [ref=f6e87]:
+          - generic [ref=f6e88]: dagnone
+          - generic [ref=f6e89]: casenone
+          - generic [ref=f6e90]: airflowloading…
+          - generic [ref=f6e91]: catalogloading…
+        - generic [ref=f6e92]:
+          - link "/airflow" [ref=f6e93] [cursor=pointer]:
+            - /url: /airflow
+          - link "/airflow-ui" [ref=f6e94] [cursor=pointer]:
+            - /url: /airflow-ui/dags
+          - link "/case" [ref=f6e95] [cursor=pointer]:
+            - /url: /airflow-showcase
+      - generic [ref=f6e96] [cursor=pointer]: ▾ Agents
+      - combobox [ref=f6e98]
+      - generic [ref=f6e99] [cursor=pointer]: ▾ Modes
+      - generic [ref=f6e100] [cursor=pointer]: ▾ Explorer
+      - generic [ref=f6e101]:
+        - generic [ref=f6e102]: loading...
+        - group [ref=f6e103]:
+          - generic "▾ Memory ▾" [ref=f6e104] [cursor=pointer]
+    - text: ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾
+    - generic:
+      - generic [ref=f6e105]:
+        - textbox "skill id to install" [ref=f6e106]
+        - button "Install" [ref=f6e107] [cursor=pointer]
+        - textbox "composed skill name" [ref=f6e108]
+        - button "Compose selected" [ref=f6e109] [cursor=pointer]
+        - 'textbox "params JSON, e.g. {\"action\":\"status\"}" [ref=f6e110]'
+        - button "Run selected" [ref=f6e111] [cursor=pointer]
+        - button "Refresh" [ref=f6e112] [cursor=pointer]
+      - generic [ref=f6e113]:
+        - generic [ref=f6e114]:
+          - generic [ref=f6e115]:
+            - checkbox [ref=f6e116]
+            - text: synthetix.filesystem Read, write, list, search files across machines
+            - button "run" [ref=f6e117] [cursor=pointer]
+            - button "view" [ref=f6e118] [cursor=pointer]
+          - generic [ref=f6e119]:
+            - checkbox [ref=f6e120]
+            - text: synthetix.terminal Execute commands on Windows/Linux/Mint
+            - button "run" [ref=f6e121] [cursor=pointer]
+            - button "view" [ref=f6e122] [cursor=pointer]
+          - generic [ref=f6e123]:
+            - checkbox [ref=f6e124]
+            - text: synthetix.model_caller Call AI models (free, paid, local)
+            - button "run" [ref=f6e125] [cursor=pointer]
+            - button "view" [ref=f6e126] [cursor=pointer]
+          - generic [ref=f6e127]:
+            - checkbox [ref=f6e128]
+            - text: synthetix.code_gen Generate code from specifications
+            - button "run" [ref=f6e129] [cursor=pointer]
+            - button "view" [ref=f6e130] [cursor=pointer]
+          - generic [ref=f6e131]:
+            - checkbox [ref=f6e132]
+            - text: synthetix.pipeline_designer Create and manage visual pipelines
+            - button "run" [ref=f6e133] [cursor=pointer]
+            - button "view" [ref=f6e134] [cursor=pointer]
+          - generic [ref=f6e135]:
+            - checkbox [ref=f6e136]
+            - text: synthetix.certification Certify programs, files, tools
+            - button "run" [ref=f6e137] [cursor=pointer]
+            - button "view" [ref=f6e138] [cursor=pointer]
+          - generic [ref=f6e139]:
+            - checkbox [ref=f6e140]
+            - text: synthetix.memory Store, retrieve, search memory across tiers
+            - button "run" [ref=f6e141] [cursor=pointer]
+            - button "view" [ref=f6e142] [cursor=pointer]
+          - generic [ref=f6e143]:
+            - checkbox [ref=f6e144]
+            - text: synthetix.scanner Scan localhost on Windows and Mint
+            - button "run" [ref=f6e145] [cursor=pointer]
+            - button "view" [ref=f6e146] [cursor=pointer]
+          - generic [ref=f6e147]:
+            - checkbox [ref=f6e148]
+            - text: synthetix.api_generator Generate REST APIs from specifications
+            - button "run" [ref=f6e149] [cursor=pointer]
+            - button "view" [ref=f6e150] [cursor=pointer]
+          - generic [ref=f6e151]:
+            - checkbox [ref=f6e152]
+            - text: synthetix.cross_machine Sync files/memory between Windows and Mint
+            - button "run" [ref=f6e153] [cursor=pointer]
+            - button "view" [ref=f6e154] [cursor=pointer]
+        - heading "Skill detail" [level=3] [ref=f6e155]
+    - text: ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾ ▾
+    - complementary:
+      - generic [ref=f6e156]:
+        - generic [ref=f6e157]: Command
+        - generic [ref=f6e158]: do things
+        - button "Toggle command panel" [ref=f6e159] [cursor=pointer]: ❯
+      - generic [ref=f6e160]:
+        - button "Actions" [ref=f6e161] [cursor=pointer]
+        - button "Modify" [ref=f6e162] [cursor=pointer]
+        - button "Run" [ref=f6e163] [cursor=pointer]
+        - button "Inspect" [ref=f6e164] [cursor=pointer]
+        - button "Display" [ref=f6e165] [cursor=pointer]
+        - button "Utils" [ref=f6e166] [cursor=pointer]
+      - generic [ref=f6e167]:
+        - group [ref=f6e168]:
+          - generic "▸ Session" [ref=f6e169] [cursor=pointer]:
+            - generic [ref=f6e170]: ▸
+            - text: Session
+          - generic [ref=f6e171]:
+            - button "New chat" [ref=f6e173] [cursor=pointer]
+            - button "Refresh status" [ref=f6e175] [cursor=pointer]
+            - button "Recall memory" [ref=f6e177] [cursor=pointer]
+        - group [ref=f6e178]:
+          - generic "▸ Code workbench" [ref=f6e179] [cursor=pointer]:
+            - generic [ref=f6e180]: ▸
+            - text: Code workbench
+          - generic [ref=f6e181]:
+            - generic [ref=f6e182]: Real commands on this machine through POST /exec. Nothing here is simulated.
+            - button "Git status" [ref=f6e184] [cursor=pointer]
+            - button "Git diff (stat)" [ref=f6e186] [cursor=pointer]
+            - button "Recent commits" [ref=f6e188] [cursor=pointer]
+            - button "Run tests" [ref=f6e190] [cursor=pointer]
+            - button "Type-check" [ref=f6e192] [cursor=pointer]
+            - generic [ref=f6e193]:
+              - generic [ref=f6e194]: Command
+              - textbox "git status --short" [ref=f6e195]
+            - button "Run typed command" [ref=f6e197] [cursor=pointer]
+        - group [ref=f6e198]:
+          - generic "▸ Files" [ref=f6e199] [cursor=pointer]:
+            - generic [ref=f6e200]: ▸
+            - text: Files
+  - generic [ref=f6e201]:
+    - generic [ref=f6e203]: Install a skill, or compose two skills into a new one.
+    - generic [ref=f6e204]: skills
+  - contentinfo [ref=f6e205]:
+    - button "WhatisThis" [ref=f6e206] [cursor=pointer]
+    - generic [ref=f6e207]:
+      - button "Editor" [ref=f6e208] [cursor=pointer]
+      - button "Terminal" [ref=f6e209] [cursor=pointer]
+      - button "Git" [ref=f6e210] [cursor=pointer]
+      - button "Diff" [ref=f6e211] [cursor=pointer]
+      - button "Test" [ref=f6e212] [cursor=pointer]
+      - button "Build" [ref=f6e213] [cursor=pointer]
+      - button "Search" [ref=f6e214] [cursor=pointer]
+    - generic "Workspace"
+    - generic [ref=f6e215] [cursor=pointer]: connected
+    - generic [ref=f6e216]: 00:15
+  - dialog "Welcome to WhatisThis":
+    - generic [ref=f6e217]:
+      - heading "Welcome to WhatisThis" [level=2] [ref=f6e218]
+      - generic [ref=f6e219]: One program - editor, terminal, git, tests, build, search, plugins, resources WhatisThis v2.1.0
+      - generic [ref=f6e220]: █░░░█ █░█ █▀▀█ ▀▀█▀▀ █ █▀▀ ▀▀█▀▀ █░░█ █ █▀▀ █▄█▄█ █▀█ █▄▄█ █ █ ▀▀█ ░░█░░ █▀▀█ █ ▀▀█ ░▀░▀░ ▀░▀ ▀░░▀ ▀ ▀ ▀▀▀ ░░▀░░ ▀░░▀ ▀ ▀▀▀ W H A T I S T H I S | S I H T S I T A H W ⟨━━━ PRESENT ━━━⟩ | ⟨━━━ TNESERP ━━━⟩ ┌─────────────┐ ┌─────────────┐ │ \ / │ │ \ / │ │ \ / │ │ \ / │ │ \ / │ │ \ / │ │ \ / │ │ \ / │ │ / \ │ │ / \ │ │ / \ │ │ / \ │ │ / \ │ │ / \ │ │ / \ │ │ / \ │ └─────────────┘ └─────────────┘
+      - paragraph [ref=f6e221]: Type below and press Enter - Shift+Enter for a new line. Every reply uses the model, agent, channel and server shown in the runtime chip above, sent through POST /models/call. Need code run? Use the code runner directly below the chat box - it executes on the selected server through POST /exec.
+      - generic [ref=f6e222]:
+        - button "Start chatting" [ref=f6e223] [cursor=pointer]
+        - button "Open plugins" [ref=f6e224] [cursor=pointer]
+        - button "Open settings" [ref=f6e225] [cursor=pointer]

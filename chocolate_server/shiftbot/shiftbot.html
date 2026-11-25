@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShiftBot — ตรวจหน้า/พอร์ต/ตำแหน่งไฟล์</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --dim:#8b949e;
+    --ok:#3fb950; --bad:#f85149; --warn:#d29922; --accent:#58a6ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 ui-sans-serif,system-ui,"Segoe UI",sans-serif}
+  a{color:var(--accent)}
+  header{padding:22px 26px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#161b22,#0d1117)}
+  h1{margin:0 0 6px;font-size:22px}
+  .sub{color:var(--dim);margin:0;max-width:980px}
+  main{padding:22px 26px;max-width:1280px;margin:0 auto}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  button{background:#21262d;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px 14px;cursor:pointer;font-weight:600}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:#1f6feb;border-color:#1f6feb}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .card .k{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .card .v{font-size:24px;font-weight:700;margin-top:4px}
+  .card.ok .v{color:var(--ok)} .card.bad .v{color:var(--bad)} .card.warn .v{color:var(--warn)}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px}
+  h2{margin:0 0 12px;font-size:17px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-weight:600}
+  tr:last-child td{border-bottom:0}
+  .pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;border:1px solid}
+  .pill.ok{color:var(--ok);border-color:var(--ok)}
+  .pill.bad{color:var(--bad);border-color:var(--bad)}
+  .pill.warn{color:var(--warn);border-color:var(--warn)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;word-break:break-all}
+  .dim{color:var(--dim)}
+  details{margin-top:6px}
+  summary{cursor:pointer;color:var(--accent)}
+  ul{margin:8px 0 0;padding-left:20px}
+  .alert{border-left:3px solid var(--bad);padding:9px 12px;background:#2d1618;border-radius:0 7px 7px 0;margin:8px 0}
+  .quiet{border-color:var(--line);background:#161b22;color:var(--dim)}
+  #out{white-space:pre-wrap;background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:12px;max-height:360px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:var(--dim)}
+  .stamp{color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ShiftBot — page / port / file drift action</h1>
+  <p class="sub">ตรวจว่าหน้าและพอร์ตยังตรงกับไฟล์งานจริงหรือไม่ ถ้าไม่ตรง จะสแกนไดรฟ์หาชื่อไฟล์เดิม แล้วตรวจโค้ดข้างในก่อนยืนยันตำแหน่งใหม่ ผลจะถูกส่งเข้า shifts ledger และ notification</p>
+</header>
+<main>
+  <div class="bar">
+    <button class="primary" id="scanAll">สแกนทั้งหมด</button>
+    <button id="scanFiles">สแกนไฟล์เท่านั้น</button>
+    <button id="checkPorts">เช็คพอร์ตเท่านั้น</button>
+    <button id="notifyTest">ทดสอบแจ้งเตือน</button>
+    <button id="refresh">รีเฟรชผลล่าสุด</button>
+    <span class="stamp" id="stamp">ยังไม่เคยสแกน</span>
+  </div>
+
+  <div class="cards">
+    <div class="card" id="cardFiles"><div class="k">ไฟล์ตรง</div><div class="v">—</div></div>
+    <div class="card" id="cardDrift"><div class="k">ไฟล์คลาดเคลื่อน</div><div class="v">—</div></div>
+    <div class="card" id="cardPorts"><div class="k">พอร์ต down</div><div class="v">—</div></div>
+    <div class="card" id="cardScan"><div class="k">การสแกนไดรฟ์</div><div class="v">—</div></div>
+  </div>
+
+  <section>
+    <h2>Alerts</h2>
+    <div id="alerts"><div class="alert quiet">ยังไม่มีข้อมูล — กด “สแกนทั้งหมด” เพื่อเริ่ม</div></div>
+  </section>
+
+  <section>
+    <h2>ตรวจไฟล์ (ชื่อ + โค้ดข้างใน)</h2>
+    <table>
+      <thead><tr><th>เป้าหมาย</th><th>สถานะ</th><th>ตำแหน่งที่คาด / ที่เจอ</th><th>รายละเอียด</th></tr></thead>
+      <tbody id="files"><tr><td colspan="4" class="dim">loading…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>ตรวจหน้า / พอร์ต</h2>
+    <table>
+      <thead><tr><th>บริการ</th><th>สถานะ</th><th>ผลตรวจ</th><th>เวลา</th></tr></thead>
+      <tbody id="ports"><tr><td colspan="4" class="dim">loading…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Drive scan metadata</h2>
+    <div id="drives" class="mono dim">—</div>
+  </section>
+
+  <section>
+    <h2>ผลลัพธ์ / raw output</h2>
+    <div id="out">พร้อม</div>
+  </section>
+</main>
+
+<script>
+'use strict';
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function pill(ok, text){ return '<span class="pill '+(ok?'ok':'bad')+'">'+esc(text||(ok?'OK':'DOWN'))+'</span>'; }
+function statusPill(s){
+  if(s==='ok') return pill(true,'ok');
+  if(s==='moved') return '<span class="pill warn">moved</span>';
+  return pill(false, esc(s||'unknown'));
+}
+function setCard(id,label,value,cls){
+  var e=$(id); e.className='card '+(cls||'');
+  e.innerHTML='<div class="k">'+esc(label)+'</div><div class="v">'+esc(value)+'</div>';
+}
+function renderFiles(items){
+  var host=$('files');
+  if(!items || !items.length){ host.innerHTML='<tr><td colspan="4" class="dim">ไม่มีผลลัพธ์</td></tr>'; return; }
+  host.innerHTML=items.map(function(f){
+    var checks=(f.checks||[]).map(function(c){ return '<li>'+(c.pass?'✓':'✗')+' '+esc(c.label)+(c.detail?' — '+esc(c.detail):'')+'</li>'; }).join('');
+    var cands=(f.candidates||[]).map(function(c){
+      return '<li class="mono">'+esc(c.path)+' ['+c.score+'] '+(c.valid?'✓ validated':'✗ '+esc((c.failed||[]).join(', ')))+'</li>';
+    }).join('');
+    return '<tr>'+
+      '<td><b>'+esc(f.label)+'</b><div class="dim mono">'+esc(f.id)+'</div></td>'+
+      '<td>'+statusPill(f.status)+'</td>'+
+      '<td><div class="mono">expected: '+esc(f.expected)+'</div><div class="mono '+(f.foundPath?'':'dim')+'">found: '+esc(f.foundPath||'—')+'</div></td>'+
+      '<td><details><summary>checks ('+(f.checks||[]).length+')</summary><ul>'+(checks||'<li class="dim">none</li>')+'</ul></details>'+
+        (cands?'<details><summary>candidates ('+f.candidates.length+')</summary><ul>'+cands+'</ul></details>':'')+'</td>'+
+    '</tr>';
+  }).join('');
+}
+function renderPorts(items){
+  var host=$('ports');
+  if(!items || !items.length){ host.innerHTML='<tr><td colspan="4" class="dim">ไม่มีผลลัพธ์</td></tr>'; return; }
+  host.innerHTML=items.map(function(p){
+    return '<tr><td><b>'+esc(p.label)+'</b><div class="dim mono">'+esc(p.path)+'</div></td>'+
+      '<td>'+pill(p.ok,p.ok?'up':'down')+'</td>'+
+      '<td>'+esc(p.detail||p.error||'')+'</td>'+
+      '<td>'+esc(p.ms||0)+' ms</td></tr>';
+  }).join('');
+}
+function renderAlerts(report){
+  var host=$('alerts');
+  if(!report){ host.innerHTML='<div class="alert quiet">ยังไม่มีข้อมูล — กด “สแกนทั้งหมด” เพื่อเริ่ม</div>'; return; }
+  if(!report.alerts || !report.alerts.length){
+    host.innerHTML='<div class="alert quiet">'+(report.notified?'':'')+'ไม่พบความคลาดเคลื่อน — ทุกไฟล์และพอร์ตตรงตามที่ระบบคาด</div>';
+    return;
+  }
+  host.innerHTML=report.alerts.map(function(a){
+    return '<div class="alert"><b>'+esc(a.label)+'</b> · '+esc(a.kind)+' · '+esc(a.status)+
+      '<div class="mono dim">'+esc(a.kind==='file'?(a.expected+' → '+(a.found||'not found')):a.detail)+'</div></div>';
+  }).join('') + '<div class="dim">แจ้งเตือน: '+(report.notified?'ส่งแล้ว':'ไม่ซ้ำกับครั้งก่อน')+' · shift '+esc(report.bucket&&report.bucket.shift||'')+'</div>';
+}
+function render(report){
+  var files=(report&&report.files)||[];
+  var ports=(report&&report.ports)||[];
+  var fileOk=files.filter(function(f){ return f.status==='ok'; }).length;
+  var drift=files.length-fileOk;
+  var down=ports.filter(function(p){ return !p.ok; }).length;
+  setCard('cardFiles','ไฟล์ตรง',files.length?fileOk+'/'+files.length:'—',files.length&&drift===0?'ok':'');
+  setCard('cardDrift','ไฟล์คลาดเคลื่อน',drift,drift?'bad':'ok');
+  setCard('cardPorts','พอร์ต down',down,down?'bad':'ok');
+  var ds=report&&report.drive_scan;
+  setCard('cardScan','การสแกนไดรฟ์',!ds||!ds.ran?'ไม่ได้รัน':(ds.ok?'เสร็จแล้ว':'error'),!ds||!ds.ran?'warn':(ds.ok?'ok':'bad'));
+  renderFiles(files); renderPorts(ports); renderAlerts(report);
+  var d=ds&&ds.ran
+    ? ('ran='+ds.ran+' ok='+ds.ok+' files='+ds.count+' ms='+ds.elapsed_ms+' partial='+ds.partial+' truncated='+ds.truncated+
+       (ds.roots&&ds.roots.length?'\nroots: '+ds.roots.join(', '):'')+
+       (ds.error?'\nerror: '+ds.error:''))
+    : 'ไม่ได้รัน (ไฟล์อยู่กับที่และตรงตามโค้ด)';
+  $('drives').textContent=d;
+  $('stamp').textContent=report?('สแกนล่าสุด: '+report.at+' · '+(report.alerts||[]).length+' alert(s)'):'ยังไม่เคยสแกน';
+}
+async function load(){
+  try{
+    var r=await fetch('/api/shiftbot/status',{credentials:'same-origin'});
+    var j=await r.json();
+    if(!j.ok) throw new Error(j.error||'status failed');
+    render(j.report);
+  }catch(e){ $('out').textContent='โหลดสถานะไม่สำเร็จ: '+e.message; }
+}
+async function post(path,body,label){
+  $('out').textContent=label+'…';
+  try{
+    var r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});
+    var j=await r.json();
+    $('out').textContent=JSON.stringify(j,null,2);
+    if(j.report) render(j.report);
+    else await load();
+    if(j.notification) $('out').textContent+='\nnotification: '+JSON.stringify(j.notification,null,2);
+  }catch(e){ $('out').textContent=label+' ไม่สำเร็จ: '+e.message; }
+}
+$('scanAll').onclick=function(){ post('/api/shiftbot/scan',{},'กำลังสแกนทั้งหมด'); };
+$('scanFiles').onclick=function(){ post('/api/shiftbot/scan',{ports:false},'กำลังสแกนไฟล์'); };
+$('checkPorts').onclick=function(){ post('/api/shiftbot/scan',{targets:[],ports:true},'กำลังเช็คพอร์ต'); };
+$('notifyTest').onclick=function(){ post('/api/shiftbot/notify-test',{},'กำลังทดสอบแจ้งเตือน'); };
+$('refresh').onclick=load;
+load();
+</script>
+</body>
+</html>

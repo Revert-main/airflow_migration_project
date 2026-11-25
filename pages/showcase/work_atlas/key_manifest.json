@@ -1,0 +1,427 @@
+{
+  "generated_at": "2026-11-17T08:46:32",
+  "project_root": "F:\\Users\\User\\airflow_migration_project",
+  "note": "metadata only: no key values are stored here",
+  "candidate_count": 20,
+  "candidates": [
+    {
+      "path": ".infinity_memory/lmstudio.json",
+      "kind": "config-json",
+      "size": 922,
+      "mtime": "2026-11-13T01:56:57",
+      "sha256": "761669d7f8aec991245ae767fb7b708ffac9d31458c44d7048bc20616d6d94ea",
+      "details": {
+        "fields": [
+          "lmstudio"
+        ]
+      },
+      "referenced_by_count": 16,
+      "referenced_by": [
+        "LMSTUDIO_PANEL_SUMMARY.md",
+        "chocolate_server/whatisthis/brain.cjs",
+        "chocolate_server/whatisthis/knowledge.cjs",
+        "data/thiscode_test.cjs",
+        "data/tmp/aifix_prompt.txt",
+        "data/verify_whatisthis_ui.cjs",
+        "file_inventory.json",
+        "file_inventory.md",
+        "js-code-sandbox/package-lock.json",
+        "js-code-sandbox/package.json",
+        "pages/_dl_server.cjs",
+        "pages/lmstudio_panel.html"
+      ]
+    },
+    {
+      "path": ".mcp.json",
+      "kind": "config-json",
+      "size": 118,
+      "mtime": "2026-11-12T22:43:23",
+      "sha256": "c5d9f5564a7dc4dd76897ba7cc562f8d4a45d638d43664dd40c907d0f7a331f4",
+      "details": {
+        "fields": [
+          "mcpServers"
+        ]
+      },
+      "referenced_by_count": 5,
+      "referenced_by": [
+        "file_inventory.json",
+        "file_inventory.md",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "_archive/workfiles-module-20261114/index.cjs",
+      "kind": "private-key-pem",
+      "size": 19335,
+      "mtime": "2026-10-28T21:27:28",
+      "sha256": "af10b6413662309ba1e28929c7d83b1a6f7703c94be2f9f1b0ebe46092b8afc2",
+      "details": {},
+      "referenced_by_count": 60,
+      "referenced_by": [
+        "AGENTS.md",
+        "AI_SESSION_STATE.json",
+        "CHANGELOG.md",
+        "LOCALHOST_MAP.md",
+        "RUNBOOK.md",
+        "THAI_REMOVAL_SUMMARY.md",
+        "_archive/workfiles-module-20261114/README.md",
+        "chocolate_server/botphotal/prompt.cjs",
+        "chocolate_server/whatisthis/build_index.cjs",
+        "chocolate_server/whatisthis/codec/lib/graph.cjs",
+        "chocolate_server/whatisthis/install/install.ps1",
+        "chocolate_server/whatisthis/lmstudio_panel.cjs"
+      ]
+    },
+    {
+      "path": "chocolate_server/whatisthis/thiscode/config.json",
+      "kind": "config-json",
+      "size": 7638,
+      "mtime": "2026-11-13T17:51:53",
+      "sha256": "5388ce2170632d265a7ab83804d65c025e932b04220bed30b27d23f3cf7f9ceb",
+      "details": {
+        "fields": [
+          "binary",
+          "defaults",
+          "discovery",
+          "latency",
+          "listen",
+          "modelSets",
+          "name",
+          "note",
+          "probe",
+          "projectDocs",
+          "servability",
+          "sources",
+          "time",
+          "version"
+        ]
+      },
+      "referenced_by_count": 281,
+      "referenced_by": [
+        "AGENTS.md",
+        "CHANGELOG.md",
+        "LMSTUDIO_PANEL_SUMMARY.md",
+        "LOCALHOST_MAP.md",
+        "MIGRATION_PLAN.md",
+        "PROJECT_SUMMARY.md",
+        "ROOT_MAP.md",
+        "RUNBOOK.md",
+        "This-Project.txt",
+        "_mcp_tmp_webui/index.html",
+        "_mcp_tmp_webui/tg_index.html",
+        "airflow-ui/README.md"
+      ]
+    },
+    {
+      "path": "chocolate_server/whatisthis/thiscode/lib/keys.cjs",
+      "kind": "config-or-token",
+      "size": 4997,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "b892da348a015ca46c6f2ec77ef9c60019f30d9804c4273ad15846a9a7215317",
+      "details": {},
+      "referenced_by_count": 12,
+      "referenced_by": [
+        "CHANGELOG.md",
+        "chocolate_server/whatisthis/thiscode/lib/core.cjs",
+        "chocolate_server/whatisthis/thiscode/server.cjs",
+        "data/build_iso.ps1",
+        "data/bundle_index_wsl.txt",
+        "data/deploy_installed.ps1",
+        "data/win_index80.txt",
+        "file_inventory.json",
+        "file_inventory.md",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "config.json",
+      "kind": "config-json",
+      "size": 82,
+      "mtime": "2026-09-28T16:19:01",
+      "sha256": "f52e5955ed96c935032a7c4ed4b106d70e5fccb9d1d4bf552f28f6e48631b5cc",
+      "details": {
+        "fields": [
+          "$schema",
+          "model"
+        ]
+      },
+      "referenced_by_count": 281,
+      "referenced_by": [
+        "AGENTS.md",
+        "CHANGELOG.md",
+        "LMSTUDIO_PANEL_SUMMARY.md",
+        "LOCALHOST_MAP.md",
+        "MIGRATION_PLAN.md",
+        "PROJECT_SUMMARY.md",
+        "ROOT_MAP.md",
+        "RUNBOOK.md",
+        "This-Project.txt",
+        "_mcp_tmp_webui/index.html",
+        "_mcp_tmp_webui/tg_index.html",
+        "airflow-ui/README.md"
+      ]
+    },
+    {
+      "path": "data/_secrets.cjs",
+      "kind": "config-or-token",
+      "size": 1523,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "fa68967db363a799b2f5c940fcb0fb96c0cc03066fa566737a8b76be9e804d6b",
+      "details": {},
+      "referenced_by_count": 12,
+      "referenced_by": [
+        "data/attribution.md",
+        "data/bundle_index_wsl.txt",
+        "data/safety_net.js",
+        "data/verify_c.js",
+        "data/verify_e_usage.js",
+        "data/verify_login.js",
+        "data/win_index80.txt",
+        "pages/_dl_server.cjs",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json",
+        "pages/whatisthis/snap/e2e-app.json"
+      ]
+    },
+    {
+      "path": "data/check_create_oauth.js",
+      "kind": "config-or-token",
+      "size": 2523,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "9d47b6a06880cd1546a47153e3dab9b902fcdae0349e04ff06f1f92cd8cd4d0c",
+      "details": {},
+      "referenced_by_count": 5,
+      "referenced_by": [
+        "data/bundle_index_wsl.txt",
+        "data/win_index80.txt",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "data/make_google_oauth.js",
+      "kind": "config-or-token",
+      "size": 8390,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "b995929d4d23fc58b40b21687295a87682f56b84df4d71c791ae54db610abe35",
+      "details": {},
+      "referenced_by_count": 5,
+      "referenced_by": [
+        "data/bundle_index_wsl.txt",
+        "data/win_index80.txt",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "data/probe_create_token.cjs",
+      "kind": "config-or-token",
+      "size": 2459,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "1ba3fab31d75b209df550f698d0d10ccc932e57e27604af226e0520acb5b43b7",
+      "details": {},
+      "referenced_by_count": 3,
+      "referenced_by": [
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "data/probe_token.ps1",
+      "kind": "config-or-token",
+      "size": 1634,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "87802cbd448e900c9656ec25be530c0024f95cc0085e09c324d20918985230ee",
+      "details": {},
+      "referenced_by_count": 5,
+      "referenced_by": [
+        "data/bundle_index_wsl.txt",
+        "data/win_index80.txt",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "data/try_google_oauth_client.ps1",
+      "kind": "config-or-token",
+      "size": 2360,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "386e94521d554507cb7ffe4e95487c0ec82b844f9b5cd4be83e0a5455571d3d1",
+      "details": {},
+      "referenced_by_count": 5,
+      "referenced_by": [
+        "data/bundle_index_wsl.txt",
+        "data/win_index80.txt",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "data/verify_oauth_history.js",
+      "kind": "config-or-token",
+      "size": 3978,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "a7f737bb2ad47c617521945156e10fa06f77a4a96ee454671f03ceb1b9c322fa",
+      "details": {},
+      "referenced_by_count": 5,
+      "referenced_by": [
+        "data/bundle_index_wsl.txt",
+        "data/win_index80.txt",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "data/verify_oauth_notoken.js",
+      "kind": "config-or-token",
+      "size": 3138,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "3eb955e724b3ccdaaa439d9a7bbb3a59bce6167e7de35b67fd2c2e94d4643660",
+      "details": {},
+      "referenced_by_count": 5,
+      "referenced_by": [
+        "data/bundle_index_wsl.txt",
+        "data/win_index80.txt",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "data/verify_open_token.js",
+      "kind": "config-or-token",
+      "size": 3617,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "51624d886c733d770bb87ad9ef8c6bee94f7f17cd3e870840c59d0690cfa9352",
+      "details": {},
+      "referenced_by_count": 5,
+      "referenced_by": [
+        "data/bundle_index_wsl.txt",
+        "data/win_index80.txt",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "data/verify_token_fix.cjs",
+      "kind": "config-or-token",
+      "size": 2742,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "91769c054ee9118d1e91bab60db18d1db5e2cba8b40abde85339bb3b34d956fa",
+      "details": {},
+      "referenced_by_count": 3,
+      "referenced_by": [
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "data/verify_tokens.js",
+      "kind": "config-or-token",
+      "size": 6285,
+      "mtime": "2026-11-13T14:42:06",
+      "sha256": "48594ac8653c29f4134502538d3844e96941061a2a08a100bf3de4fc7214690e",
+      "details": {},
+      "referenced_by_count": 5,
+      "referenced_by": [
+        "data/bundle_index_wsl.txt",
+        "data/win_index80.txt",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "infinity_memory/gcs/tr4200812-sa.json",
+      "kind": "service-account-json",
+      "size": 2390,
+      "mtime": "2026-09-22T11:09:41",
+      "sha256": "de6044d9223f58e468c468f11c717b3f17ffa683c837980eca081a9b2cab1aa8",
+      "details": {
+        "fields": [
+          "auth_provider_x509_cert_url",
+          "auth_uri",
+          "client_email",
+          "client_id",
+          "client_x509_cert_url",
+          "private_key",
+          "private_key_id",
+          "project_id",
+          "token_uri",
+          "type",
+          "universe_domain"
+        ],
+        "client_email": "tr4200812@gen-lang-client-0774241769.iam.gserviceaccount.com",
+        "project_id": "gen-lang-client-0774241769",
+        "private_key_id": "f7cc48346406ffffba9dbbea0b0e7593ef927d8d"
+      },
+      "referenced_by_count": 7,
+      "referenced_by": [
+        "data/GCS_GRANT_REQUEST.txt",
+        "gcs_activate.ps1",
+        "gcs_sa_probe.ps1",
+        "gs_pipeline.ps1",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json"
+      ]
+    },
+    {
+      "path": "key_audit.py",
+      "kind": "private-key-pem",
+      "size": 8504,
+      "mtime": "2026-11-17T08:44:33",
+      "sha256": "8996909904bb2c5bab618564dcf69803ad86a82b78adaa17481bd5e53fa1663a",
+      "details": {},
+      "referenced_by_count": 10,
+      "referenced_by": [
+        "WORK_ATLAS_README.md",
+        "file_inventory.json",
+        "file_inventory.md",
+        "make_atlas.py",
+        "pages/showcase/work_atlas/index.html",
+        "pages/showcase/work_atlas/key_audit.md",
+        "pages/showcase/work_atlas/key_manifest.json",
+        "pages/showcase/work_atlas/todo_report.json",
+        "test_work_atlas.py",
+        "work_atlas_tool.py"
+      ]
+    },
+    {
+      "path": "pages/create-token.html",
+      "kind": "config-or-token",
+      "size": 8782,
+      "mtime": "2026-11-09T21:01:42",
+      "sha256": "a3128ef65c0faadca571a51c08672fa80b6c4f8dacd35adf5ae2f8f5465b7ddf",
+      "details": {},
+      "referenced_by_count": 36,
+      "referenced_by": [
+        "AGENTS.md",
+        "chocolate_server/helpbot_knowledge.cjs",
+        "data/add_guide_links.js",
+        "data/audit_full_stack.js",
+        "data/audit_local_html.js",
+        "data/audit_pages.js",
+        "data/build_guide_pages.js",
+        "data/check_codex_tools.js",
+        "data/check_codex_ui.js",
+        "data/guide_source.html",
+        "data/guide_src.html",
+        "data/page_tools_survey.json"
+      ]
+    }
+  ]
+}

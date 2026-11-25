@@ -1,0 +1,43 @@
+{
+  "lmstudio": {
+    "model": "qwen3.5-2B-GGUF:Q8_0",
+    "port": 8080,
+    "token": "sara-72001c756af5e1d8e33ca0f8ed645e46",
+    "provider": "ollama",
+    "apiKey": "",
+    "baseUrl": "http://localhost:8080",
+    "connection": {
+      "timeout": 10000,
+      "maxRetries": 3
+    },
+    "websocket": {
+      "host": "127.0.0.1",
+      "port": 8080,
+      "token": "sara-72001c756af5e1d8e33ca0f8ed645e46",
+      "heartbeat": 30000
+    },
+    "auth": {
+      "basicAuth": false,
+      "bearerAuth": false,
+      "webToken": ""
+    },
+    "extension": {
+      "enabled": true,
+      "version": "latest",
+      "manifest": ""
+    },
+    "features": {
+      "fileOperations": true,
+      "webSearch": true,
+      "codeOperations": true,
+      "serverControl": true,
+      "chatHistory": true,
+      "citations": true
+    },
+    "ui": {
+      "panelEnabled": true,
+      "toolsEnabled": true,
+      "theme": "dark"
+    }
+  }
+}

@@ -1,0 +1,98 @@
+- generic [active] [ref=f3e1]:
+  - generic [ref=f3e2]:
+    - heading [level=1] [ref=f3e3]:
+      - text: Airflow
+      - emphasis [ref=f3e5]: DAG Showcase
+    - generic [ref=f3e6]: กำลังดึง DAG…
+    - generic "รูปแบบการแสดงผล" [ref=f3e9]:
+      - button "Catalog" [ref=f3e10] [cursor=pointer]
+      - button "Examples" [ref=f3e11] [cursor=pointer]
+      - button "Graph" [ref=f3e12] [cursor=pointer]
+      - button "Mermaid" [ref=f3e13] [cursor=pointer]
+      - button "Raw JSON" [ref=f3e14] [cursor=pointer]
+      - button "Properties" [ref=f3e15] [cursor=pointer]
+    - generic [ref=f3e16]:
+      - searchbox "ค้นหา DAG…" [ref=f3e17]
+      - combobox "Sort by · เรียงตาม" [ref=f3e18]:
+        - option "โอกาสผ่าน ↓" [selected]
+        - option "ชื่อ A→Z"
+        - option "เวลาเฉลี่ย ↓"
+        - option "ล่าสุด ↓"
+      - generic [ref=f3e19] [cursor=pointer]:
+        - checkbox "paused" [ref=f3e20]
+        - text: paused
+      - button "▶ auto" [ref=f3e21] [cursor=pointer]
+      - button "↻" [ref=f3e22] [cursor=pointer]
+      - button "🛠 เครื่องมือ" [ref=f3e23] [cursor=pointer]
+  - generic [ref=f3e24]:
+    - generic [ref=f3e25]:
+      - generic [ref=f3e26]: –
+      - generic [ref=f3e27]: DAGs · DAG
+    - generic [ref=f3e28]:
+      - generic [ref=f3e29]: –
+      - generic [ref=f3e30]: ผ่าน ≥90%
+    - generic [ref=f3e31]:
+      - generic [ref=f3e32]: –
+      - generic [ref=f3e33]: เสี่ยง <90%
+    - generic [ref=f3e34]:
+      - generic [ref=f3e35]: –
+      - generic [ref=f3e36]: พังล่าสุด
+    - generic [ref=f3e37]:
+      - generic [ref=f3e38]: –
+      - generic [ref=f3e39]: โอกาสผ่านเฉลี่ย
+    - generic [ref=f3e40]:
+      - generic [ref=f3e41]: –
+      - generic [ref=f3e42]: running · กำลังรัน
+  - generic [ref=f3e44]:
+    - generic [ref=f3e45]:
+      - generic [ref=f3e46]:
+        - generic [ref=f3e47]: –
+        - link "เปิดใน Airflow UI ↗" [ref=f3e48] [cursor=pointer]:
+          - /url: /airflow
+      - generic [ref=f3e49]: กำลังดึงข้อมูล DAG…
+    - generic [ref=f3e52]:
+      - generic [ref=f3e53]:
+        - heading "โอกาสผ่าน (run ที่จบแล้ว)" [level=2] [ref=f3e54]
+        - generic [ref=f3e55]:
+          - img [ref=f3e56]:
+            - generic [ref=f3e59]: –
+          - generic [ref=f3e60]: –
+        - generic [ref=f3e62]:
+          - generic [ref=f3e63]: Success · สำเร็จ
+          - generic [ref=f3e65]: Failed · ล้มเหลว
+          - generic [ref=f3e67]: running · กำลังรัน
+          - generic [ref=f3e69]: เข้าคิว
+      - heading "ประวัติ run (ใหม่→เก่า)" [level=2] [ref=f3e72]
+      - heading "Details · รายละเอียด" [level=2] [ref=f3e75]
+  - generic [ref=f3e76]:
+    - generic [ref=f3e77]:
+      - text: ข้อมูลสดจาก Airflow 3.3.2 ผ่าน
+      - code [ref=f3e78]: /airflow-api/*
+      - text: · โอกาสผ่าน = สำเร็จ ÷ (สำเร็จ+ล้มเหลว) จากประวัติ run จริง
+    - generic [ref=f3e79]: –
+  - generic:
+    - button "Open portal" [ref=f3e80] [cursor=pointer]: ◈
+    - iframe [ref=f3e81]:
+      - generic [ref=f4e1]:
+        - generic "YouTube Video Player" [ref=f4e3]:
+          - alert [ref=f4e4]:
+            - generic [ref=f4e5]: This video has been removed for violating YouTube's Terms of Service
+            - link "Visit YouTube to search for more videos" [ref=f4e8] [cursor=pointer]:
+              - /url: https://www.youtube.com
+        - dialog "Video unavailable" [ref=f4e10]:
+          - generic [ref=f4e13]:
+            - img "YouTube Logo" [ref=f4e14]
+            - generic [ref=f4e15]: Video unavailable
+            - generic [ref=f4e16]: This video has been removed for violating YouTube's Terms of Service
+            - link "Learn more" [ref=f4e19] [cursor=pointer]:
+              - /url: /t/terms
+  - generic [ref=f3e82]:
+    - text: UTC-5 10:24:52
+    - generic [ref=f3e83]: UTC-4 11:24:52
+    - text: UTC+7 22:24:52
+  - group "announcements" [ref=f3e84]: ◀
+  - button "What" [ref=f3e91] [cursor=pointer]
+  - generic "page quality — click for details" [ref=f3e93] [cursor=pointer]:
+    - generic [ref=f3e95]: Q 100
+    - generic [ref=f3e96]: clean
+  - button "◈ DAGs" [ref=f3e97] [cursor=pointer]

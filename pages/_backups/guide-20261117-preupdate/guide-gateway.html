@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. opencode gateway + stack — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="both">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">EN·TH</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">English · ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="gateway" data-chapter="gateway">
+    <h2><span class="num">9</span><span class="lang inl th">opencode gateway และ stack รวม</span><span class="lang inl en">opencode gateway and stack dashboard</span><a class="anchor" href="#gateway">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>หน้าที่เพิ่มเข้ามา</h3>
+        <ul>
+          <li><code>/opencode</code> — dashboard ของ AI gateway: การ์ด session ปักหมุด (<code>:whatisTHis-V.infinity</code>) พร้อม todo/transcript/rename/abort · การ์ด <b>Tools</b> 12 ช่อง · health probe อัตโนมัติทุก 60 วินาที</li>
+          <li><code>/opencode/chat</code> — หน้าแชทต่อ session โดยตรง (session ปักหมุดถูกเลือกให้ตั้งแต่เปิด)</li>
+          <li><code>/stack</code> — ศูนย์รวม 7 แท็บ: GS / MS / PS1 / search 8 ช่อง / network + service grid / projects 31 รายการ / links</li>
+        </ul>
+
+        <h3>ข้อควรรู้ (สำคัญ)</h3>
+        <ul>
+          <li>gateway รันที่พอร์ต <b>4096</b> ห้าม kill (PID ถูก track ไว้) — server ทำ proxy <code>/opencode-api</code> ให้และอนุญาตเฉพาะ 11 route ใน allowlist (บล็อก config/global, file, todo write)</li>
+          <li>session ปักหมุดสร้างจากโฟลเดอร์ <code>C:\Windows\System32</code> จึงไม่โชว์ใน <code>GET /session?directory=project</code> → หน้า <code>/opencode</code> รวม list ให้เองฝั่ง client</li>
+          <li>โมเดลถูกบังคับเป็น <code>opencode/minimax-m3.1-flash-free</code> และ inject <code>directory</code> ของโปรเจกต์เข้าไปทุกคำสั่ง</li>
+          <li>ปุ่มสีแดง เช่น abort ใช้ได้จริง — ถ้าเทิร์นค้างให้กดเพื่อยุติ (ทุก session มีคิว permission/question แยกต่างหาก ถ้ามีขึ้นต้องไปอนุมัติ)</li>
+        </ul>
+      </div>
+
+      <div class="lang en">
+        <h3>What was added</h3>
+        <ul>
+          <li><code>/opencode</code> — AI gateway dashboard: pinned-session card (<code>:whatisTHis-V.infinity</code>) with todo/transcript/rename/abort · 12-slot <b>Tools</b> card · auto health probe every 60 s</li>
+          <li><code>/opencode/chat</code> — chat page bound to one session (the pinned session is pre-selected on open)</li>
+          <li><code>/stack</code> — single view with 7 tabs: GS / MS / PS1 / 8-channel search / network + service grid / 31 projects / links</li>
+        </ul>
+
+        <h3>Good to know (important)</h3>
+        <ul>
+          <li>The gateway runs on port <b>4096</b> and must not be killed (PID is tracked) — the server proxies <code>/opencode-api</code> and only allows the 11 routes in the allowlist (config/global, file and todo writes are blocked)</li>
+          <li>The pinned session was created under <code>C:\Windows\System32</code> so it never appears in <code>GET /session?directory=project</code> → <code>/opencode</code> merges it client-side</li>
+          <li>The model is forced to <code>opencode/minimax-m3.1-flash-free</code> and the project <code>directory</code> is injected into every call</li>
+          <li>Red buttons such as abort are real — press one if a turn hangs (permission/question queues are separate; approve there when they appear)</li>
+        </ul>
+      </div>
+
+      <div class="lang th"><h3>ไฟล์ที่เกี่ยวข้อง</h3></div>
+      <div class="lang en"><h3>Files behind these pages</h3></div>
+      <table>
+        <thead><tr><th><span class="lang inl th">ไฟล์</span><span class="lang inl en">File</span></th><th><span class="lang inl th">หน้าที่</span><span class="lang inl en">Role</span></th></tr></thead>
+        <tbody>
+          <tr><td class="f">pages/opencode.html</td><td><span class="lang th">gateway dashboard + pinned session + Tools</span><span class="lang en">gateway dashboard + pinned session + Tools</span></td></tr>
+          <tr><td class="f">pages/opencode_chat.html</td><td><span class="lang th">หน้าแชทต่อ session (default = session ปักหมุด)</span><span class="lang en">per-session chat (default = pinned session)</span></td></tr>
+          <tr><td class="f">pages/stack.html</td><td><span class="lang th">stack dashboard 7 แท็บ</span><span class="lang en">7-tab stack dashboard</span></td></tr>
+          <tr><td class="f">chocolate_server/server.cjs</td><td><span class="lang th">proxy <code>/opencode-api</code> + <code>OPENCODE_RULES</code> + <code>ensureOpenCode()</code> (~บรรทัด 3802) และ <code>/stack</code> + <code>GET /stack/projects</code></span><span class="lang en"><code>/opencode-api</code> proxy + <code>OPENCODE_RULES</code> + <code>ensureOpenCode()</code> (~line 3802), plus <code>/stack</code> + <code>GET /stack/projects</code></span></td></tr>
+          <tr><td class="f">data/verify_opencode.js</td><td><span class="lang th">สคริปต์ verify 34 ข้อ (gateway + page + rules)</span><span class="lang en">34-check verification script (gateway + page + rules)</span></td></tr>
+          <tr><td class="f">data/verify_stack.js</td><td><span class="lang th">สคริปต์ verify 32 ข้อของ /stack</span><span class="lang en">32-check verification script for /stack</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <div class="warn">⚠️ ถ้าหน้า /opencode ขึ้น disconnected — เช็คก่อนว่า gateway พอร์ต 4096 ยังรันอยู่ (หน้าจะ retry เองทุก 60 วินาที) · ถ้า session ปักหมุดหายจากลิสต์ ให้กด reload บนการ์ด (merge ฝั่ง client ไม่กระทบฐานข้อมูล)</div>
+      </div>
+      <div class="lang en">
+        <div class="warn">⚠️ If /opencode shows disconnected — first check the gateway on port 4096 is still running (the page retries every 60 s) · if the pinned session is missing from the list, hit reload on its card (client-side merge, no database impact)</div>
+      </div>
+
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · บทที่ 9 จาก 16 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-09-26 · chapter 9 of 16 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.740Z  |  warped 2026-10-05T15:03:22.216Z (+00:00:00.476)  |  5.0x  |  saved 0.476s  |  real 00:00:00.119  |  modelled 00:00:00.595  |  timesession: saved by the session that wrote it -->

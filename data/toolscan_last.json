@@ -1,0 +1,596 @@
+{
+  "at": "2026-10-27T16:25:15",
+  "machines": {
+    "windows": {
+      "label": "Windows 11 host (192.168.1.10)",
+      "tools": {
+        "thiscode": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "knowledge_search",
+            "reference_resolve",
+            "reference_list",
+            "session_history",
+            "model_discover",
+            "time_now",
+            "binary_read"
+          ],
+          "server_info": {
+            "name": "thiscode",
+            "version": "1.0.0"
+          },
+          "expected_missing": [],
+          "drift": false
+        },
+        "win-code": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "ps1_write",
+            "ps1_run",
+            "ps1_run_file",
+            "gs_run",
+            "gs_activate",
+            "ms_cmd",
+            "ms_status",
+            "ms_help",
+            "ssh_status"
+          ],
+          "server_info": {
+            "name": "win-code",
+            "version": "1.0.0"
+          },
+          "expected_missing": [],
+          "drift": false
+        },
+        "win-exec": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "win_pwsh",
+            "win_wsl",
+            "win_dry_run",
+            "win_get",
+            "win_status"
+          ],
+          "server_info": {
+            "name": "win-exec",
+            "version": "1.0.0"
+          }
+        },
+        "win-files": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "win_list",
+            "win_tree",
+            "win_read",
+            "win_info",
+            "win_find",
+            "win_dots",
+            "win_grep"
+          ],
+          "server_info": {
+            "name": "win-files",
+            "version": "1.0.0"
+          }
+        },
+        "work-find": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "work_find",
+            "work_grep",
+            "work_original",
+            "work_inventory",
+            "work_prior_art"
+          ],
+          "server_info": {
+            "name": "work-find",
+            "version": "1.0.0"
+          }
+        },
+        "vm-files": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "vm_status",
+            "vm_list",
+            "vm_tree",
+            "vm_read",
+            "vm_info",
+            "vm_find",
+            "vm_grep",
+            "vm_dry_run",
+            "vm_run"
+          ],
+          "server_info": {
+            "name": "vm-files",
+            "version": "1.0.0"
+          }
+        },
+        "box-state": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "box_ops",
+            "box_engine",
+            "box_ubuntu",
+            "box_airflow",
+            "box_winfiles",
+            "box_sara",
+            "box_joy",
+            "box_all",
+            "box_new_page"
+          ],
+          "server_info": {
+            "name": "box-state",
+            "version": "1.0.0"
+          }
+        },
+        "airflow": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "airflow_health",
+            "airflow_version",
+            "airflow_dags",
+            "airflow_dag",
+            "airflow_runs",
+            "airflow_run",
+            "airflow_tasks",
+            "airflow_import_errors",
+            "airflow_config"
+          ],
+          "server_info": {
+            "name": "airflow",
+            "version": "1.0.0"
+          }
+        },
+        "dot-files": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "dot_list",
+            "dot_files",
+            "dot_dirs",
+            "dot_find"
+          ],
+          "server_info": {
+            "name": "dot-files",
+            "version": "1.0.0"
+          }
+        },
+        "thisgood": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "dag_nodes",
+            "dag_edges",
+            "dag_node",
+            "dag_pending",
+            "dag_runs",
+            "dag_diff",
+            "dag_scans"
+          ],
+          "server_info": {
+            "name": "dag",
+            "version": "1.0.0"
+          }
+        },
+        "thisgood-notify": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "notify",
+            "notify_airflow_failure",
+            "notify_portal_down",
+            "notify_model_engine"
+          ],
+          "server_info": {
+            "name": "notify",
+            "version": "1.0.0"
+          }
+        },
+        "browser": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp"
+        },
+        "disk-health": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "ping",
+            "df"
+          ],
+          "server_info": {
+            "name": "disk-health",
+            "version": "0.1.0"
+          },
+          "expected_missing": [],
+          "drift": false
+        }
+      },
+      "config_shape": "mcp.servers",
+      "live_mcp_keys": [
+        "airflow",
+        "box-state",
+        "browser",
+        "disk-health",
+        "dot-files",
+        "thiscode",
+        "thisgood",
+        "thisgood-notify",
+        "vm-files",
+        "win-code",
+        "win-exec",
+        "win-files",
+        "work-find"
+      ],
+      "error": null,
+      "unregistered_live": []
+    },
+    "wsl": {
+      "label": "WSL Ubuntu-26.04",
+      "tools": {},
+      "config_shape": null,
+      "live_mcp_keys": [],
+      "error": "A\u0000 \u0000c\u0000o\u0000n\u0000n\u0000e\u0000c\u0000t\u0000i\u0000o\u0000n\u0000 \u0000a\u0000t\u0000t\u0000e\u0000m\u0000p\u0000t\u0000 \u0000f\u0000a\u0000i\u0000l\u0000e\u0000d\u0000 \u0000b\u0000e\u0000c\u0000a\u0000u\u0000s\u0000e\u0000 \u0000t\u0000h\u0000e\u0000 \u0000c\u0000o\u0000n\u0000n\u0000e\u0000c\u0000t\u0000e\u0000d\u0000 \u0000p\u0000a\u0000r\u0000t\u0000y\u0000 \u0000d\u0000i\u0000d\u0000 \u0000n\u0000o\u0000t\u0000 \u0000p\u0000r\u0000o\u0000p\u0000e\u0000r\u0000l\u0000y\u0000 \u0000r\u0000e\u0000s\u0000p\u0000o\u0000n\u0000d\u0000 \u0000a\u0000f\u0000t\u0000e\u0000r\u0000 \u0000a\u0000 \u0000p\u0000e\u0000r\u0000i\u0000o\u0000d\u0000 \u0000o\u0000f\u0000 \u0000t\u0000i\u0000m\u0000e\u0000,\u0000 \u0000o\u0000r\u0000 \u0000e\u0000s\u0000t\u0000a\u0000b\u0000l\u0000i\u0000s\u0000h\u0000e\u0000d\u0000 \u0000c\u0000o\u0000n\u0000n\u0000e\u0000c\u0000t\u0000i\u0000o\u0000n\u0000 \u0000f\u0000a\u0000i\u0000l\u0000e\u0000d\u0000 \u0000b\u0000e\u0000c\u0000a\u0000u\u0000s\u0000e\u0000 \u0000c\u0000o\u0000n\u0000n\u0000e\u0000c\u0000t\u0000e\u0000d\u0000 \u0000h\u0000o\u0000s\u0000t\u0000 \u0000h\u0000a\u0000s\u0000 \u0000f\u0000a\u0000i\u0000l\u0000e\u0000d\u0000 \u0000t\u0000o\u0000 \u0000r\u0000e\u0000s\u0000p\u0000o\u0000n\u0000d\u0000.\u0000 \u0000\n\u0000\n\u0000E\u0000r\u0000r\u0000o\u0000r\u0000 \u0000c\u0000o\u0000d\u0000e\u0000:\u0000 \u0000W\u0000s\u0000l\u0000/\u0000S\u0000e\u0000r\u0000v\u0000i\u0000c\u0000e\u0000/\u0000W\u0000S\u0000A\u0000E\u0000T\u0000I\u0000M\u0000E\u0000D\u0000O\u0000U\u0000T\u0000\n\u0000\n\u0000I\u0000f\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000e\u0000r\u0000r\u0000o\u0000r\u0000 \u0000w\u0000a\u0000s\u0000 \u0000u\u0000n\u0000e\u0000x\u0000p\u0000e\u0000c\u0000t\u0000e\u0000d\u0000,\u0000 \u0000p\u0000l\u0000e\u0000a\u0000s\u0000e\u0000 \u0000c\u0000o\u0000n\u0000s\u0000i\u0000d\u0000e\u0000r\u0000 \u0000s\u0000e\u0000a\u0000r\u0000c\u0000h\u0000i\u0000n\u0000g\u0000 \u0000f\u0000o\u0000r\u0000 \u0000e\u0000x\u0000i\u0000s\u0000t\u0000i\u0000n\u0000g\u0000 \u0000i\u0000s\u0000s\u0000u\u0000e\u0000s\u0000 \u0000o\u0000r\u0000 \u0000f\u0000i\u0000l\u0000i\u0000n\u0000g\u0000 \u0000a\u0000 \u0000n\u0000e\u0000w\u0000 \u0000i\u0000s\u0000s\u0000u\u0000e\u0000 \u0000a\u0000t\u0000 \u0000h\u0000t\u0000t\u0000p\u0000s\u0000:\u0000/\u0000/\u0000g\u0000i\u0000t\u0000h\u0000u\u0000b\u0000.\u0000c\u0000o\u0000m\u0000/\u0000m\u0000i\u0000c\u0000r\u0000o\u0000s\u0000o\u0000f\u0000t\u0000/\u0000W\u0000S\u0000L\u0000/\u0000i\u0000s\u0000s\u0000u\u0000e\u0000s\u0000.\u0000\n\u0000\n\u0000"
+    },
+    "vm": {
+      "label": "Mint VM (ssh ubuntu-vm)",
+      "tools": {
+        "thiscode": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "knowledge_search",
+            "reference_resolve",
+            "reference_list",
+            "session_history",
+            "model_discover",
+            "time_now",
+            "binary_read"
+          ],
+          "server_info": {
+            "name": "thiscode",
+            "version": "1.0.0"
+          },
+          "expected_missing": [],
+          "drift": false
+        },
+        "win-code": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "ps1_write",
+            "ps1_run",
+            "ps1_run_file",
+            "gs_run",
+            "gs_activate",
+            "ms_cmd",
+            "ms_status",
+            "ms_help",
+            "ssh_status"
+          ],
+          "server_info": {
+            "name": "win-code",
+            "version": "1.0.0"
+          },
+          "expected_missing": [],
+          "drift": false
+        },
+        "win-exec": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "win_pwsh",
+            "win_wsl",
+            "win_dry_run",
+            "win_get",
+            "win_status"
+          ],
+          "server_info": {
+            "name": "win-exec",
+            "version": "1.0.0"
+          }
+        },
+        "win-files": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "win_list",
+            "win_tree",
+            "win_read",
+            "win_info",
+            "win_find",
+            "win_dots",
+            "win_grep"
+          ],
+          "server_info": {
+            "name": "win-files",
+            "version": "1.0.0"
+          }
+        },
+        "work-find": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "work_find",
+            "work_grep",
+            "work_original",
+            "work_inventory",
+            "work_prior_art"
+          ],
+          "server_info": {
+            "name": "work-find",
+            "version": "1.0.0"
+          }
+        },
+        "vm-files": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "vm_status",
+            "vm_list",
+            "vm_tree",
+            "vm_read",
+            "vm_info",
+            "vm_find",
+            "vm_grep",
+            "vm_dry_run",
+            "vm_run"
+          ],
+          "server_info": {
+            "name": "vm-files",
+            "version": "1.0.0"
+          }
+        },
+        "box-state": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "box_ops",
+            "box_engine",
+            "box_ubuntu",
+            "box_airflow",
+            "box_winfiles",
+            "box_sara",
+            "box_joy",
+            "box_all",
+            "box_new_page"
+          ],
+          "server_info": {
+            "name": "box-state",
+            "version": "1.0.0"
+          }
+        },
+        "dot-files": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "dot_list",
+            "dot_files",
+            "dot_dirs",
+            "dot_find"
+          ],
+          "server_info": {
+            "name": "dot-files",
+            "version": "1.0.0"
+          }
+        },
+        "thisgood": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "portal_health",
+            "airflow_summary",
+            "distill_count"
+          ],
+          "server_info": {
+            "name": "thisgood",
+            "version": "1.4.0"
+          }
+        },
+        "selfcheck": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "tools_probe",
+            "tools_check"
+          ],
+          "server_info": {
+            "name": "selfcheck",
+            "version": "1.0.0"
+          }
+        },
+        "memory": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "memory_remember",
+            "memory_recall",
+            "memory_list",
+            "memory_forget"
+          ],
+          "server_info": {
+            "name": "memory",
+            "version": "1.0.0"
+          }
+        },
+        "peek": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "peek_file",
+            "peek_compare"
+          ],
+          "server_info": {
+            "name": "peek",
+            "version": "1.0.0"
+          }
+        },
+        "dag": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "dag_nodes",
+            "dag_edges",
+            "dag_node",
+            "dag_pending",
+            "dag_runs",
+            "dag_diff",
+            "dag_scans"
+          ],
+          "server_info": {
+            "name": "dag",
+            "version": "1.0.0"
+          }
+        },
+        "airflow-api": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "airflow_summary",
+            "airflow_dags",
+            "airflow_dag_status",
+            "airflow_runs",
+            "airflow_import_errors",
+            "airflow_probe"
+          ],
+          "server_info": {
+            "name": "airflow-api",
+            "version": "1.0.0"
+          }
+        },
+        "notify": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "notify",
+            "notify_airflow_failure",
+            "notify_portal_down",
+            "notify_model_engine"
+          ],
+          "server_info": {
+            "name": "notify",
+            "version": "1.0.0"
+          }
+        },
+        "skills-plugins": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "skills_list",
+            "skills_get",
+            "plugins_list",
+            "plugins_check_updates",
+            "plugins_install",
+            "plugins_remove",
+            "plugins_update"
+          ],
+          "server_info": {
+            "name": "skills-plugins",
+            "version": "1.0.0"
+          }
+        },
+        "disk-health": {
+          "in_registry": true,
+          "registered_live": true,
+          "kind": "mcp",
+          "reachable": true,
+          "tools": [
+            "ping",
+            "df"
+          ],
+          "server_info": {
+            "name": "disk-health",
+            "version": "0.1.0"
+          },
+          "expected_missing": [],
+          "drift": false
+        }
+      },
+      "config_shape": "mcp",
+      "live_mcp_keys": [
+        "airflow-api",
+        "box-state",
+        "dag",
+        "disk-health",
+        "dot-files",
+        "memory",
+        "notify",
+        "peek",
+        "selfcheck",
+        "skills-plugins",
+        "thiscode",
+        "thisgood",
+        "vm-files",
+        "win-code",
+        "win-exec",
+        "win-files",
+        "work-find"
+      ],
+      "error": null,
+      "unregistered_live": []
+    }
+  }
+}

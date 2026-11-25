@@ -13100,3 +13100,8 @@ Notes: vmrun creds mint/Mint1234, each op ~22s; elevated PS needs UAC Yes, parse
 [2026-11-25T11:49:59.471Z] [WARN] [notify-dispatcher] memory_high:97.5%
 [2026-11-25T12:04:59.437Z] [WARN] [notify-dispatcher] memory_high:94.6%
 [2026-11-25T12:20:00.078Z] [WARN] [notify-dispatcher] memory_high:90.6%
+[2026-11-25T12:34:59.369Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T12:34:59.379Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T12:34:59.384Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T12:34:59.386Z] [WARN] [notify-dispatcher] memory_high:89.5%
+[2026-11-25T12:49:59.685Z] [WARN] [notify-dispatcher] memory_high:95.2%

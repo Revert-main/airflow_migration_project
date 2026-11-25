@@ -1,0 +1,858 @@
+- generic [ref=f27e1]:
+  - generic [ref=f27e2]:
+    - generic [ref=f27e3]: WHOISTHIS · dark lock
+    - generic [ref=f27e4]:
+      - button "วิธีใช้งาน" [ref=f27e5] [cursor=pointer]
+      - button "← ศูนย์รวม" [ref=f27e6] [cursor=pointer]
+      - button "🔍 ค้นทุกอย่าง" [ref=f27e7] [cursor=pointer]
+      - button "รีเฟรช" [ref=f27e8] [cursor=pointer]
+      - button "ล้าง" [ref=f27e9] [cursor=pointer]
+      - button "🧠 ทบทวน" [ref=f27e10] [cursor=pointer]
+      - button "ส่งออก" [ref=f27e11] [cursor=pointer]
+      - button "⚡ + skill code" [ref=f27e12] [cursor=pointer]
+      - 'button "🔊 พูด: ON" [ref=f27e13] [cursor=pointer]'
+      - button "🎵 เพลง" [ref=f27e14] [cursor=pointer]
+      - generic [ref=f27e15]: ● local · free
+  - main [ref=f27e16]:
+    - generic [ref=f27e17]:
+      - button "☰ ปิดแชท" [ref=f27e18] [cursor=pointer]
+      - heading "dark chat" [level=2] [ref=f27e19]
+      - generic [ref=f27e21]:
+        - textbox ">> พิมพ์คำสั่ง / ถามบอท / หาคลิป…" [active] [ref=f27e22]
+        - button "ส่ง" [ref=f27e23] [cursor=pointer]
+      - generic [ref=f27e24]:
+        - generic [ref=f27e25]:
+          - generic [ref=f27e26]: you
+          - text: this-pc เข้าได้ไหม จาก wifi
+        - generic [ref=f27e27]:
+          - generic [ref=f27e28]: whoisthis · server
+          - text: "การเข้าถึง (localhost:80 / ทุกเครื่อง LAN เดียวกัน) - สาเหตุ \"token required from internet\": ระบบเดิมถือว่า request ที่มี forwarded header = internet เสมอ; แก้แล้วให้เชื่อ client IP จาก forwarded เฉพาะเมื่อ peer ตรง ๆ เป็น local proxy ที่เชื่อถือได้ (loopback/เครื่องเอง) — LAN/WiFi/localhost จึงไม่โดนบังคับ token; peer remote (ngrok) ยังต้องใช้ token (ปลอดภัย). ครอบคลุม LAN ranges รวม 100.64/10. - localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://192.168.1.10/ (แนะนำ IP). :80 ฟัง 0.0.0.0 และมีกฎไฟร์วอลล์ Portal HTTP 80 LAN (LocalSubnet, profiles Domain/Private/Public). - showcase: :80/:8081/:8088/airflow-showcase; catalog /pages/showcase/catalog.json; step model /pages/showcase/upskill/report.json"
+        - generic [ref=f27e29]:
+          - generic [ref=f27e30]: you
+          - text: สวัสดี
+        - generic [ref=f27e31]:
+          - generic [ref=f27e32]: whoisthis · server
+          - text: สวัสดีค่ะ 💖 Sara online · local bot บน :80 พิมพ์ help ดูคำสั่งทั้งหมด
+        - generic [ref=f27e33]:
+          - generic [ref=f27e34]: you
+          - text: port 8088 listen คืออะไร ทำอะไร
+        - generic [ref=f27e35]:
+          - generic [ref=f27e36]: whoisthis · server
+          - text: พอร์ต/บริการหลักบนเครื่องนี้ (192.168.1.10, อ้างอิง LOCALHOST_MAP/AGENTS + สถานะจริง) - :80 (0.0.0.0) chocolate_server/portal (node, Express) — เว็บหลัก + showcase + /airflow-ui relay; LAN/WiFi เข้าได้ (ไฟร์วอลล์ LocalSubnet) - :8081 (localhost) portal_proxy.py — proxy portal + inject page-fix; upstream ของ 8088 - :8088 (0.0.0.0 → 127.0.0.1:8081, netsh portproxy + firewall) — ประตู LAN เข้าหน้า proxy/portal (:8088/whoisthis, /airflow-showcase) - :8091 Airflow 3.3.2 api-server (Celery+Redis+Postgres) — API/UI Airflow เอง; ไม่เสิร์ฟหน้า custom (ใช้ :80/:8081/:8088 หรือ :80/airflow-ui) - :8092 localsync.py (localhost) — sync portal/DAG; มี X-Localsync-Token, ห้าม forward ออก LAN - :4096 opencode gateway (localhost) · :8022 mode-chat · :5000 infinity API · :8788 whatisthis installed · :5433 Postgres metadata (localhost) · :6379 Redis broker (localhost) · :8793/:8794 airflow serve-logs (localhost)
+        - generic [ref=f27e37]:
+          - generic [ref=f27e38]: you
+          - text: พอร์ต 4096 gateway คืออะไร
+        - generic [ref=f27e39]:
+          - generic [ref=f27e40]: whoisthis · server
+          - text: พอร์ต/บริการหลักบนเครื่องนี้ (192.168.1.10, อ้างอิง LOCALHOST_MAP/AGENTS + สถานะจริง) - :80 (0.0.0.0) chocolate_server/portal (node, Express) — เว็บหลัก + showcase + /airflow-ui relay; LAN/WiFi เข้าได้ (ไฟร์วอลล์ LocalSubnet) - :8081 (localhost) portal_proxy.py — proxy portal + inject page-fix; upstream ของ 8088 - :8088 (0.0.0.0 → 127.0.0.1:8081, netsh portproxy + firewall) — ประตู LAN เข้าหน้า proxy/portal (:8088/whoisthis, /airflow-showcase) - :8091 Airflow 3.3.2 api-server (Celery+Redis+Postgres) — API/UI Airflow เอง; ไม่เสิร์ฟหน้า custom (ใช้ :80/:8081/:8088 หรือ :80/airflow-ui) - :8092 localsync.py (localhost) — sync portal/DAG; มี X-Localsync-Token, ห้าม forward ออก LAN - :4096 opencode gateway (localhost) · :8022 mode-chat · :5000 infinity API · :8788 whatisthis installed · :5433 Postgres metadata (localhost) · :6379 Redis broker (localhost) · :8793/:8794 airflow serve-logs (localhost)
+        - generic [ref=f27e41]:
+          - generic [ref=f27e42]: you
+          - text: ไฟล์ server.cjs path อยู่ที่ไหน
+        - generic [ref=f27e43]:
+          - generic [ref=f27e44]: whoisthis · server
+          - text: "ตำแหน่งไฟล์/โปรเจกต์ (ของจริง) - โปรเจกต์ Windows (หลัก): C:\\Users\\User\\airflow_migration_project (chocolate_server/, pages/, dags/, data/, deploy_out/, thisgood/) - Portal server: C:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs (:80; restart: schtasks /End + /Run choco-restart) - Helpbot knowledge: C:\\Users\\User\\airflow_migration_project\\chocolate_server\\helpbot_knowledge.cjs - หน้าเว็บ: C:\\Users\\User\\airflow_migration_project\\pages (airflow_showcase.html, showcase/catalog.json, showcase/upskill/report.json) - DAGs (ที่ Airflow ใช้): C:\\Users\\User\\airflow_migration_project\\dags (= /mnt/c/Users/User/airflow_migration_project/dags ใน WSL) - Airflow cfg LIVE (WSL): \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\airflow\\airflow.cfg (Postgres 5433, api 8091) - WSL home/เครื่องมือ: \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project (portal_proxy.py 8081, localsync.py 8092, restart_airflow.sh) - KB/ดัชนี: C:\\Users\\User\\whatisthis-knowledge และ BM25 index C:\\ProgramData\\whatisthis\\wt_index - ตรวจมีอยู่: server.cjs: มี | airflow_showcase.html: มี | showcase catalog: มี | dags dir: มี"
+        - generic [ref=f27e45]:
+          - generic [ref=f27e46]: you
+          - text: พอร์ต 8088 คืออะไร ใช้ทำอะไร
+        - generic [ref=f27e47]:
+          - generic [ref=f27e48]: whoisthis · server
+          - text: พอร์ต/บริการหลักบนเครื่องนี้ (192.168.1.10, อ้างอิง LOCALHOST_MAP/AGENTS + สถานะจริง) - :80 (0.0.0.0) chocolate_server/portal (node, Express) — เว็บหลัก + showcase + /airflow-ui relay; LAN/WiFi เข้าได้ (ไฟร์วอลล์ LocalSubnet) - :8081 (localhost) portal_proxy.py — proxy portal + inject page-fix; upstream ของ 8088 - :8088 (0.0.0.0 → 127.0.0.1:8081, netsh portproxy + firewall) — ประตู LAN เข้าหน้า proxy/portal (:8088/whoisthis, /airflow-showcase) - :8091 Airflow 3.3.2 api-server (Celery+Redis+Postgres) — API/UI Airflow เอง; ไม่เสิร์ฟหน้า custom (ใช้ :80/:8081/:8088 หรือ :80/airflow-ui) - :8092 localsync.py (localhost) — sync portal/DAG; มี X-Localsync-Token, ห้าม forward ออก LAN - :4096 opencode gateway (localhost) · :8022 mode-chat · :5000 infinity API · :8788 whatisthis installed · :5433 Postgres metadata (localhost) · :6379 Redis broker (localhost) · :8793/:8794 airflow serve-logs (localhost)
+        - generic [ref=f27e49]:
+          - generic [ref=f27e50]: you
+          - text: ไฟล์ server.cjs อยู่ที่ไหน
+        - generic [ref=f27e51]:
+          - generic [ref=f27e52]: whoisthis · server
+          - text: "ตำแหน่งไฟล์/โปรเจกต์ (ของจริง) - โปรเจกต์ Windows (หลัก): C:\\Users\\User\\airflow_migration_project (chocolate_server/, pages/, dags/, data/, deploy_out/, thisgood/) - Portal server: C:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs (:80; restart: schtasks /End + /Run choco-restart) - Helpbot knowledge: C:\\Users\\User\\airflow_migration_project\\chocolate_server\\helpbot_knowledge.cjs - หน้าเว็บ: C:\\Users\\User\\airflow_migration_project\\pages (airflow_showcase.html, showcase/catalog.json, showcase/upskill/report.json) - DAGs (ที่ Airflow ใช้): C:\\Users\\User\\airflow_migration_project\\dags (= /mnt/c/Users/User/airflow_migration_project/dags ใน WSL) - Airflow cfg LIVE (WSL): \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\airflow\\airflow.cfg (Postgres 5433, api 8091) - WSL home/เครื่องมือ: \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project (portal_proxy.py 8081, localsync.py 8092, restart_airflow.sh) - KB/ดัชนี: C:\\Users\\User\\whatisthis-knowledge และ BM25 index C:\\ProgramData\\whatisthis\\wt_index - ตรวจมีอยู่: server.cjs: มี | airflow_showcase.html: มี | showcase catalog: มี | dags dir: มี"
+        - generic [ref=f27e53]:
+          - generic [ref=f27e54]: you
+          - text: โฟลเดอร์ dags อยู่ที่ไหน โครงสร้างโปรเจกต์เป็นยังไง
+        - generic [ref=f27e55]:
+          - generic [ref=f27e56]: whoisthis · server
+          - text: "ตำแหน่งไฟล์/โปรเจกต์ (ของจริง) - โปรเจกต์ Windows (หลัก): C:\\Users\\User\\airflow_migration_project (chocolate_server/, pages/, dags/, data/, deploy_out/, thisgood/) - Portal server: C:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs (:80; restart: schtasks /End + /Run choco-restart) - Helpbot knowledge: C:\\Users\\User\\airflow_migration_project\\chocolate_server\\helpbot_knowledge.cjs - หน้าเว็บ: C:\\Users\\User\\airflow_migration_project\\pages (airflow_showcase.html, showcase/catalog.json, showcase/upskill/report.json) - DAGs (ที่ Airflow ใช้): C:\\Users\\User\\airflow_migration_project\\dags (= /mnt/c/Users/User/airflow_migration_project/dags ใน WSL) - Airflow cfg LIVE (WSL): \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\airflow\\airflow.cfg (Postgres 5433, api 8091) - WSL home/เครื่องมือ: \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project (portal_proxy.py 8081, localsync.py 8092, restart_airflow.sh) - KB/ดัชนี: C:\\Users\\User\\whatisthis-knowledge และ BM25 index C:\\ProgramData\\whatisthis\\wt_index - ตรวจมีอยู่: server.cjs: มี | airflow_showcase.html: มี | showcase catalog: มี | dags dir: มี"
+        - generic [ref=f27e57]:
+          - generic [ref=f27e58]: you
+          - text: พอร์ต 80 8081 8091 8092 ต่างกันยังไง
+        - generic [ref=f27e59]:
+          - generic [ref=f27e60]: whoisthis · server
+          - text: "ตอบจากดัชนีความรู้จริงของเครื่องนี้ (ค้นเจอ 12 จุด, จัดอันดับแล้ว): - [fix_access_priority.py:1-10] from pathlib import Path p=Path(r\"C:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs\") s=p.read_text(encoding='utf-8',errors='replace') old = \" var isAccess=/this-pc|localhost|127\\\\.0\\\\.0\\\\.1|::1|พอร์ต 80|port 80\\\\b|ทุกเครือข่าย|ไวไฟ|wifi|\\\\blan\\\\b/.test(m) && /เข้า|access|ใช้ได้|เปิด|reach|ได้ไหม|ยังไง|ต่อ/.test(m);\" new = \" var portHits=(m.match(/\\\\b(80|8081|8088|8091|8092|4096|5433|6 … - [write_block_v2.py:67-80] var isShowcase=/showcase|catalog|แคตตาล็อก|โชว์เคส/.test(m); var isUpskill=/upskill|step model|step-model|สเต็ป|ขั้นตอนการเรียน|ทักษะ/.test(m); var isNotify=/แจ้งเตือน|notification|notify|เตือน/.test(m); var isToken=/token required from internet|token required|โทเคน|เข้าไม่ได้.*token|ขอ token/.test(m); var isAccess=/this-pc|localhost|127\\.0\\.0\\.1|::1|พอร์ต 80|port 80\\b|ทุกเครือข่าย|ไวไ … - [botphotal/prompt.cjs:136-162] 'ไหม', 'มั้ย', 'มัย', 'ทำไม', 'อะไร', 'อย่างไร', 'ยังไง', 'เป็นยังไง', 'อยู่ตรงไหน', 'กี่', 'ตัวไหน', 'คืออะไร', 'ต่างกัน', 'หรือเปล่า', 'หรือยัง', 'เป็นหรือไม่', 'มีอะไร', 'เท่าไร', 'เท่าไหร่', 'เท่าใด', 'ไหร่', 'หรือ', 'ที่ไหน', 'ตรงไหน', 'เมื่อไหร่', 'เพราะอะไร', 'แบบไหน', 'อย่างไรบ้าง', 'ได้ไหม', 'จริงไหม', 'บ่อยไหม', '\\bwhen\\b', '\\bcan\\b', '\\bshould\\b', '\\bmuch\\b', '\\bmany\\b', '\\bare\\b', '\\bi … - [RUNBOOK.md:411-435] Get-ScheduledTask whatisthis | Stop-ScheduledTask Start-ScheduledTask whatisthis Get-Content C:\\ProgramData\\whatisthis\\logs\\service.log -Tail 40 & 'C:\\Program Files\\whatisthis\\app\\node.exe' ` 'C:\\Program Files\\whatisthis\\app\\whatisthis\\build_index.cjs' 'C:\\ProgramData\\whatisthis\\wt_index' # สร้างดัชนีใหม่ ``` > **service หรือ scheduled task?** ดูจากบรรทัด `วิธีเริ่ม` ตอนติดตั้งเสร็จ > ปกติจะได้ **Windows servi … - [vscode.html:450-469] <li><b>GitKraken git tools</b> ชี้ไป repo เดียวกับที่ VS Code เปิดเป็น workspace: <span class=\"mono\">C:\\Users\\User\\airflow_migration_project</span> (ใช้ล่าสุด 2026-11-01)</li> <li><b>GitLens + GitKraken</b> อยู่คู่กัน — GitLens มี globalStorage ของตัวเอง ส่วน GitKraken ทำงานผ่าน MCP (ไม่ได้ลงเป็น VS Code extension ใน 271 ตัวนี้)</li> <li><b>Branch <span class=\"mono\">main</span></b> ตรงกับท … [อ้างอิง] - fix_access_priority.py:1-10 - write_block_v2.py:67-80 - botphotal/prompt.cjs:136-162 - RUNBOOK.md:411-435 - vscode.html:450-469"
+        - generic [ref=f27e61]:
+          - generic [ref=f27e62]: you
+          - text: พอร์ต 8088 คืออะไร ใช้ทำอะไร
+        - generic [ref=f27e63]:
+          - generic [ref=f27e64]: whoisthis · server
+          - text: พอร์ต/บริการหลักบนเครื่องนี้ (192.168.1.10, อ้างอิง LOCALHOST_MAP/AGENTS + สถานะจริง) - :80 (0.0.0.0) chocolate_server/portal (node, Express) — เว็บหลัก + showcase + /airflow-ui relay; LAN/WiFi เข้าได้ (ไฟร์วอลล์ LocalSubnet) - :8081 (localhost) portal_proxy.py — proxy portal + inject page-fix; upstream ของ 8088 - :8088 (0.0.0.0 → 127.0.0.1:8081, netsh portproxy + firewall) — ประตู LAN เข้าหน้า proxy/portal (:8088/whoisthis, /airflow-showcase) - :8091 Airflow 3.3.2 api-server (Celery+Redis+Postgres) — API/UI Airflow เอง; ไม่เสิร์ฟหน้า custom (ใช้ :80/:8081/:8088 หรือ :80/airflow-ui) - :8092 localsync.py (localhost) — sync portal/DAG; มี X-Localsync-Token, ห้าม forward ออก LAN - :4096 opencode gateway (localhost) · :8022 mode-chat · :5000 infinity API · :8788 whatisthis installed · :5433 Postgres metadata (localhost) · :6379 Redis broker (localhost) · :8793/:8794 airflow serve-logs (localhost)
+        - generic [ref=f27e65]:
+          - generic [ref=f27e66]: you
+          - text: ไฟล์ server.cjs อยู่ที่ไหน
+        - generic [ref=f27e67]:
+          - generic [ref=f27e68]: whoisthis · server
+          - text: "ตำแหน่งไฟล์/โปรเจกต์ (ของจริง) - โปรเจกต์ Windows (หลัก): C:\\Users\\User\\airflow_migration_project (chocolate_server/, pages/, dags/, data/, deploy_out/, thisgood/) - Portal server: C:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs (:80; restart: schtasks /End + /Run choco-restart) - Helpbot knowledge: C:\\Users\\User\\airflow_migration_project\\chocolate_server\\helpbot_knowledge.cjs - หน้าเว็บ: C:\\Users\\User\\airflow_migration_project\\pages (airflow_showcase.html, showcase/catalog.json, showcase/upskill/report.json) - DAGs (ที่ Airflow ใช้): C:\\Users\\User\\airflow_migration_project\\dags (= /mnt/c/Users/User/airflow_migration_project/dags ใน WSL) - Airflow cfg LIVE (WSL): \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\airflow\\airflow.cfg (Postgres 5433, api 8091) - WSL home/เครื่องมือ: \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project (portal_proxy.py 8081, localsync.py 8092, restart_airflow.sh) - KB/ดัชนี: C:\\Users\\User\\whatisthis-knowledge และ BM25 index C:\\ProgramData\\whatisthis\\wt_index - ตรวจมีอยู่: server.cjs: มี | airflow_showcase.html: มี | showcase catalog: มี | dags dir: มี"
+        - generic [ref=f27e69]:
+          - generic [ref=f27e70]: you
+          - text: โฟลเดอร์ dags อยู่ที่ไหน โครงสร้างโปรเจกต์เป็นยังไง
+        - generic [ref=f27e71]:
+          - generic [ref=f27e72]: whoisthis · server
+          - text: "ตำแหน่งไฟล์/โปรเจกต์ (ของจริง) - โปรเจกต์ Windows (หลัก): C:\\Users\\User\\airflow_migration_project (chocolate_server/, pages/, dags/, data/, deploy_out/, thisgood/) - Portal server: C:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs (:80; restart: schtasks /End + /Run choco-restart) - Helpbot knowledge: C:\\Users\\User\\airflow_migration_project\\chocolate_server\\helpbot_knowledge.cjs - หน้าเว็บ: C:\\Users\\User\\airflow_migration_project\\pages (airflow_showcase.html, showcase/catalog.json, showcase/upskill/report.json) - DAGs (ที่ Airflow ใช้): C:\\Users\\User\\airflow_migration_project\\dags (= /mnt/c/Users/User/airflow_migration_project/dags ใน WSL) - Airflow cfg LIVE (WSL): \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\airflow\\airflow.cfg (Postgres 5433, api 8091) - WSL home/เครื่องมือ: \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project (portal_proxy.py 8081, localsync.py 8092, restart_airflow.sh) - KB/ดัชนี: C:\\Users\\User\\whatisthis-knowledge และ BM25 index C:\\ProgramData\\whatisthis\\wt_index - ตรวจมีอยู่: server.cjs: มี | airflow_showcase.html: มี | showcase catalog: มี | dags dir: มี"
+        - generic [ref=f27e73]:
+          - generic [ref=f27e74]: you
+          - text: airflow มีกี่ dag import error มีกี่ตัว รายชื่อ dag บ้าง
+        - generic [ref=f27e75]:
+          - generic [ref=f27e76]: whoisthis · server
+          - text: "Airflow (127.0.0.1:8091, วัดสด) - health: {\"metadatabase\":{\"status\":\"healthy\"},\"scheduler\":{\"status\":\"healthy\",\"latest_scheduler_heartbeat\":\"2026-11-08T14:41:26.229442+00:00\"},\"triggerer\":{\"status\":\"healthy\",\"latest_triggerer_heartbeat\":\"2026-11-08T14:41:28.717152+00:00\"},\"dag_processor\":{\"status\":\"healthy\",\"latest_dag_processor_heartbeat\":\"2026-11-08T14:41:29.034333+00:00\"}} - version: 3.3.2 - dags total_entries: 107 (active/unpaused ~74 of first 100, paused ~26 in page) - ตัวอย่าง DAG: airflow_migration_automation, auto_fix, botphotal_relay_probe, celery_smoke_test, dag_health_scanner, eurlex_ai_act, eurlex_gdpr, eurlex_search_ai, eurlex_search_data, example_migration_dag, expert_random_pipeline_v3, factory_pipeline, gs_inventory_audit, health_check, import_error_doctor, infinity_botphotal_knowledge, infinity_botphotal_studio, infinity_chat_bridge, infinity_code_ab_bench, infinity_code_quality_gate, infinity_dagbag_live, infinity_file_inventory, infinity_gcs_deploy[paused], infinity_helper_runner, infinity_pg_backup … - import errors: 0 (ไม่มี)"
+        - generic [ref=f27e77]:
+          - generic [ref=f27e78]: you
+          - text: showcase มีอะไรบ้าง upskill step model
+        - generic [ref=f27e79]:
+          - generic [ref=f27e80]: whoisthis · server
+          - text: "Airflow Showcase (React Flow-style, แสดงผลจริง) - เปิดหน้า: /airflow-showcase (default Catalog) — ใช้ได้ที่ :80, :8081, :8088, http://this-pc/airflow-showcase, http://192.168.1.10/airflow-showcase - หมวด: 8 (ok 8, missing 0) — Workflow Automation[ok], AI[ok], Open Source[ok], Developer Tool[ok], Image Processing[ok], Audio[ok], 3D[ok], Upskill Program (Step Model)[ok] - catalog API: /pages/showcase/catalog.json (200, ข้อมูลจริง) Upskill Program (STEP MODEL) — verdict ok, 5 steps, 44h, 15 competencies STEP MODEL: Upskill Program ============================== Step 1: Foundations (6h) [gate: Foundations Check] goal: Understand core concepts, safety, and the tool landscape. competencies: concepts, safety, tool-awareness pass: quiz>=80 and map submitted Step 2: Guided Practice (10h) [gate: Practice Review] goal: Apply skills on small, real tasks with feedback. competencies: read-code, run-checks, reporting pass: >=2 exercises verified Step 3: Build (14h) [gate: Build Demo] goal: Deliver a small, real feature end-to-end. competencies: implement, test, io-contract pass: feature runs and report is ok Step 4: Validate & Operate (8h) [gate: Ops Validation] goal: Prove reliability, observe, and handle failure safely. competencies: verification, observability, safe-recovery pass: health verified and issue resolved/triaged report: /pages/showcase/upskill/report.json"
+        - generic [ref=f27e81]:
+          - generic [ref=f27e82]: you
+          - text: ระบบแจ้งเตือนเป็นยังไง
+        - generic [ref=f27e83]:
+          - generic [ref=f27e84]: whoisthis · server
+          - text: "ระบบแจ้งเตือน (ทำงานจริง, fanout ทุก localhost) - /api/notify/status = ok, localhost_bases=[\"http://127.0.0.1\",\"http://localhost\",\"http://[::1]\"] - config: airflow_fail=undefined services=undefined memory=undefined interval_min=undefined - lastRun=n/a lastOk=n/a lastIssueCount=n/a lastError=none - ทดสอบส่ง: POST /api/notify/test {\"message\":\"...\",\"level\":\"info\"} (ส่ง portal/shared/log fanout localhost ได้จริง)"
+        - generic [ref=f27e85]:
+          - generic [ref=f27e86]: you
+          - text: this-pc เข้าได้ไหม จาก wifi LAN
+        - generic [ref=f27e87]:
+          - generic [ref=f27e88]: whoisthis · server
+          - text: "การเข้าถึง (localhost:80 / ทุกเครื่อง LAN เดียวกัน) - สาเหตุ \"token required from internet\": เดิมถือ request ที่มี forwarded header = internet เสมอ; แก้แล้วเชื่อ client IP จาก forwarded เฉพาะเมื่อ peer ตรง ๆ เป็น local proxy ที่เชื่อถือได้ (loopback/เครื่องเอง) → LAN/WiFi/localhost ไม่โดนบังคับ token; peer remote (ngrok/tunnel) ยังต้อง token (ปลอดภัย). ครอบคลุม LAN รวม 100.64/10. - localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://192.168.1.10/ (แนะนำ IP). :80 ฟัง 0.0.0.0 + ไฟร์วอลล์ \"Portal HTTP 80 LAN (LocalSubnet, Domain/Private/Public)\" Allow TCP 80. - showcase: :80/:8081/:8088/airflow-showcase; catalog /pages/showcase/catalog.json; step model /pages/showcase/upskill/report.json"
+        - generic [ref=f27e89]:
+          - generic [ref=f27e90]: you
+          - text: ทำไม token required from internet
+        - generic [ref=f27e91]:
+          - generic [ref=f27e92]: whoisthis · server
+          - text: "การเข้าถึง (localhost:80 / ทุกเครื่อง LAN เดียวกัน) - สาเหตุ \"token required from internet\": เดิมถือ request ที่มี forwarded header = internet เสมอ; แก้แล้วเชื่อ client IP จาก forwarded เฉพาะเมื่อ peer ตรง ๆ เป็น local proxy ที่เชื่อถือได้ (loopback/เครื่องเอง) → LAN/WiFi/localhost ไม่โดนบังคับ token; peer remote (ngrok/tunnel) ยังต้อง token (ปลอดภัย). ครอบคลุม LAN รวม 100.64/10. - localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://192.168.1.10/ (แนะนำ IP). :80 ฟัง 0.0.0.0 + ไฟร์วอลล์ \"Portal HTTP 80 LAN (LocalSubnet, Domain/Private/Public)\" Allow TCP 80. - showcase: :80/:8081/:8088/airflow-showcase; catalog /pages/showcase/catalog.json; step model /pages/showcase/upskill/report.json"
+        - generic [ref=f27e93]:
+          - generic [ref=f27e94]: you
+          - text: สวัสดี
+        - generic [ref=f27e95]:
+          - generic [ref=f27e96]: whoisthis · server
+          - text: สวัสดีค่ะ 💖 Sara online · local bot บน :80 พิมพ์ help ดูคำสั่งทั้งหมด
+        - generic [ref=f27e97]:
+          - generic [ref=f27e98]: you
+          - text: พอร์ต 80 8081 8091 8092 ต่างกันยังไง
+        - generic [ref=f27e99]:
+          - generic [ref=f27e100]: whoisthis · server
+          - text: พอร์ต/บริการหลักบนเครื่องนี้ (192.168.1.10, อ้างอิง LOCALHOST_MAP/AGENTS + สถานะจริง) - :80 (0.0.0.0) chocolate_server/portal (node, Express) — เว็บหลัก + showcase + /airflow-ui relay; LAN/WiFi เข้าได้ (ไฟร์วอลล์ LocalSubnet) - :8081 (localhost) portal_proxy.py — proxy portal + inject page-fix; upstream ของ 8088 - :8088 (0.0.0.0 → 127.0.0.1:8081, netsh portproxy + firewall) — ประตู LAN เข้าหน้า proxy/portal (:8088/whoisthis, /airflow-showcase) - :8091 Airflow 3.3.2 api-server (Celery+Redis+Postgres) — API/UI Airflow เอง; ไม่เสิร์ฟหน้า custom (ใช้ :80/:8081/:8088 หรือ :80/airflow-ui) - :8092 localsync.py (localhost) — sync portal/DAG; มี X-Localsync-Token, ห้าม forward ออก LAN - :4096 opencode gateway (localhost) · :8022 mode-chat · :5000 infinity API · :8788 whatisthis installed · :5433 Postgres metadata (localhost) · :6379 Redis broker (localhost) · :8793/:8794 airflow serve-logs (localhost)
+        - generic [ref=f27e101]:
+          - generic [ref=f27e102]: you
+          - text: airflow import error มีกี่ตัว รายชื่อ dag บ้าง
+        - generic [ref=f27e103]:
+          - generic [ref=f27e104]: whoisthis · server
+          - text: "Airflow (127.0.0.1:8091, วัดสด) - health: {\"metadatabase\":{\"status\":\"healthy\"},\"scheduler\":{\"status\":\"healthy\",\"latest_scheduler_heartbeat\":\"2026-11-08T14:42:25.878750+00:00\"},\"triggerer\":{\"status\":\"healthy\",\"latest_triggerer_heartbeat\":\"2026-11-08T14:42:28.809922+00:00\"},\"dag_processor\":{\"status\":\"healthy\",\"latest_dag_processor_heartbeat\":\"2026-11-08T14:42:29.170303+00:00\"}} - version: 3.3.2 - dags total_entries: 107 (active/unpaused ~74 of first 100, paused ~26 in page) - ตัวอย่าง DAG: airflow_migration_automation, auto_fix, botphotal_relay_probe, celery_smoke_test, dag_health_scanner, eurlex_ai_act, eurlex_gdpr, eurlex_search_ai, eurlex_search_data, example_migration_dag, expert_random_pipeline_v3, factory_pipeline, gs_inventory_audit, health_check, import_error_doctor, infinity_botphotal_knowledge, infinity_botphotal_studio, infinity_chat_bridge, infinity_code_ab_bench, infinity_code_quality_gate, infinity_dagbag_live, infinity_file_inventory, infinity_gcs_deploy[paused], infinity_helper_runner, infinity_pg_backup … - import errors: 0 (ไม่มี)"
+        - generic [ref=f27e105]:
+          - generic [ref=f27e106]: you
+          - text: พอร์ต 8088 คืออะไร
+        - generic [ref=f27e107]:
+          - generic [ref=f27e108]: whoisthis · server
+          - text: พอร์ต/บริการหลักบนเครื่องนี้ (192.168.1.10, อ้างอิง LOCALHOST_MAP/AGENTS + สถานะจริง) - :80 (0.0.0.0) chocolate_server/portal (node, Express) — เว็บหลัก + showcase + /airflow-ui relay; LAN/WiFi เข้าได้ (ไฟร์วอลล์ LocalSubnet) - :8081 (localhost) portal_proxy.py — proxy portal + inject page-fix; upstream ของ 8088 - :8088 (0.0.0.0 → 127.0.0.1:8081, netsh portproxy + firewall) — ประตู LAN เข้าหน้า proxy/portal (:8088/whoisthis, /airflow-showcase) - :8091 Airflow 3.3.2 api-server (Celery+Redis+Postgres) — API/UI Airflow เอง; ไม่เสิร์ฟหน้า custom (ใช้ :80/:8081/:8088 หรือ :80/airflow-ui) - :8092 localsync.py (localhost) — sync portal/DAG; มี X-Localsync-Token, ห้าม forward ออก LAN - :4096 opencode gateway (localhost) · :8022 mode-chat · :5000 infinity API · :8788 whatisthis installed · :5433 Postgres metadata (localhost) · :6379 Redis broker (localhost) · :8793/:8794 airflow serve-logs (localhost)
+        - generic [ref=f27e109]:
+          - generic [ref=f27e110]: you
+          - text: hello
+        - generic [ref=f27e111]:
+          - generic [ref=f27e112]: whoisthis · server
+          - text: สวัสดีค่ะ 💖 Sara online · local bot บน :80 พิมพ์ help ดูคำสั่งทั้งหมด
+        - generic [ref=f27e113]:
+          - generic [ref=f27e114]: you
+          - text: สวัสดี
+        - generic [ref=f27e115]:
+          - generic [ref=f27e116]: whoisthis · server
+          - text: สวัสดีค่ะ 💖 Sara online · local bot บน :80 พิมพ์ help ดูคำสั่งทั้งหมด
+        - generic [ref=f27e117]:
+          - generic [ref=f27e118]: you
+          - text: reply with OK only
+        - generic [ref=f27e119]:
+          - generic [ref=f27e120]: whoisthis · server
+          - text: "ตอบจากดัชนีความรู้จริงของเครื่องนี้ (ค้นเจอ 12 จุด, จัดอันดับแล้ว): - [botphotal/index.cjs:908-926] * the reply. Ascending is what the scan is written against. */ const stampOf = m => ((m && m.info && m.info.time && m.info.time.created) || 0); const msgs = r.json.slice().sort((a, b) => stampOf(a) - stampOf(b)); /* The turn being waited on is the one *after* the last user message — but only if that user message is one we sent. limit=12 returns the tail, so on a busy … - [ftp_server.cjs:138-163] OPTS(a) { if (/^UTF8/i.test(a)) this.reply(200, 'UTF8 enabled'); else this.reply(200, 'Ok'); } CLNT(a) { this.reply(200, 'Ok'); } AUTH(a) { if (!hasTls) return this.reply(502, 'TLS not available'); if (this.isTls) return this.reply(502, 'Already TLS'); if (!/^(TLS|SSL)/i.test(a)) return this.reply(504, 'Unsupported mechanism'); this.reply(234, 'AUTH ' + a + ' OK, proceed with T … - [ftp_server.cjs:116-139] const sp = line.indexOf(' '); const cmd = (sp < 0 ? line : line.slice(0, sp)).toUpperCase(); const arg = sp < 0 ? '' : line.slice(sp + 1).trim(); try { this[cmd] ? this[cmd](arg) : this.reply(502, 'Unknown command ' + cmd); } catch (e) { this.reply(550, e.message); } } /* --- auth --- */ USER(a) { this.user = a; this.reply(331, 'User name okay, need password'); } PASS(a … - [verify_helpbot.js:184-211] // 19 TTS voices list has multi presets + rate/pitch in server TTS endpoint try { const r = await fetch(base + '/api/whoisthis/tts/voices'); const j = await r.json(); ok('tts voices', r.status === 200 && j.ok && (j.voices || []).length >= 8, 'n=' + (j.voices || []).length); } catch (e) { ok('tts voices', false, e.message); } // 20 server TTS synthesizes with rate/pitch params (short Thai samp … - [verify_botphotal.js:25-51] r = await req('GET', '/api/botphotal/context'); add(r.status === 200 && j(r) && j(r).live, 'B2 live context', JSON.stringify((j(r) || {}).live)); r = await req('POST', '/api/botphotal/chat', { message: '', page: '/x' }); add(r.status === 400, 'B3 empty message rejected', 'status=' + r.status); r = await req('POST', '/api/botphotal/chat', { message: 'Reply with exactly: ' + MARK, page: '/airflow-board' }); … [อ้างอิง] - botphotal/index.cjs:908-926 - ftp_server.cjs:138-163 - ftp_server.cjs:116-139 - verify_helpbot.js:184-211 - verify_botphotal.js:25-51"
+        - generic [ref=f27e121]:
+          - generic [ref=f27e122]: you
+          - text: x
+        - generic [ref=f27e123]:
+          - generic [ref=f27e124]: whoisthis · server
+          - text: "น่าสนใจ รัก — เรื่อง \"x\" เอาแบบตรงๆ เลยนะ: ถ้าอยากให้ค้นเน็ตให้ พิมพ์ `ค้น <คำ>` (youtube/wiki/google) · ถ้าอยากฟังเพลง พิมพ์ชื่อเพลงมาเลย · ถ้าอยากให้จำ พิมพ์ `จำไว้ว่า ...` เล่าต่อได้เลยนะ กำลังฟังอยู่ 💬"
+        - generic [ref=f27e125]: loaded 50 msgs from server SQLite
+        - generic [ref=f27e126]: "🧠 E: memory backup · keys=0 history=388"
+        - generic [ref=f27e127]: music DB · E:\whoisthis_db\music_skills.db · tracks=83
+      - generic [ref=f27e128]:
+        - generic [ref=f27e129] [cursor=pointer]: สวัสดี
+        - generic [ref=f27e130] [cursor=pointer]: เล่าเรื่องตลก
+        - generic [ref=f27e131] [cursor=pointer]: ทำนายวันนี้
+        - generic [ref=f27e132] [cursor=pointer]: หาคลิปน่ารัก
+        - generic [ref=f27e133] [cursor=pointer]: who are you
+        - generic [ref=f27e134] [cursor=pointer]: เวลา
+        - generic [ref=f27e135] [cursor=pointer]: ช่วยเหลือ
+        - generic [ref=f27e136] [cursor=pointer]: 🧠 ทบทวน
+    - generic [ref=f27e137]:
+      - generic [ref=f27e138]:
+        - heading "net feed · Google / YouTube" [level=2] [ref=f27e139]
+        - generic [ref=f27e140]:
+          - button "▶ YouTube" [ref=f27e141] [cursor=pointer]
+          - button "▦ แนะนำเพลง" [ref=f27e142] [cursor=pointer]
+          - button "G Google" [ref=f27e143] [cursor=pointer]
+          - button "W Wiki" [ref=f27e144] [cursor=pointer]
+          - button "เครื่องมือ" [ref=f27e145] [cursor=pointer]
+        - generic [ref=f27e146]:
+          - textbox "ค้นหา เช่น dark aesthetic / lofi / ประวัติ" [ref=f27e147]
+          - button "ค้น" [ref=f27e148] [cursor=pointer]
+        - generic [ref=f27e149]:
+          - generic [ref=f27e150]:
+            - generic [ref=f27e151]:
+              - generic [ref=f27e152]:
+                - button "🎛️ ปรับเสียง YT" [ref=f27e153] [cursor=pointer]
+                - generic [ref=f27e154]: workout · 77% (-2.3dB) · 1.00x · 52 styles
+                - generic [ref=f27e155]: YT live · local HTML5 synced
+                - generic [ref=f27e156]: ปรับแต่งเสียงเพลง
+              - generic "quick volume, speed and mute" [ref=f27e157]:
+                - button "🔊" [ref=f27e158] [cursor=pointer]
+                - generic [ref=f27e159]:
+                  - generic [ref=f27e160]: 🔊 vol 77%
+                  - slider "ระดับเสียง" [ref=f27e161]: "77"
+                - generic [ref=f27e162]:
+                  - generic [ref=f27e163]: ⏩ speed 1.00x
+                  - slider "playback speed" [ref=f27e164]: "100"
+            - generic [ref=f27e165]:
+              - 'button "⏭ auto: ON" [ref=f27e166] [cursor=pointer]'
+              - 'button "mode: ถัดไป" [ref=f27e167] [cursor=pointer]'
+              - button "⏭ next" [ref=f27e168] [cursor=pointer]
+              - button "🎲 random" [ref=f27e169] [cursor=pointer]
+              - button "🎛️ MIX" [ref=f27e170] [cursor=pointer]
+              - button "📚 playlist" [ref=f27e171] [cursor=pointer]
+              - generic [ref=f27e172]: next → Rain and piano · related mood pool · lowest play_count
+          - generic [ref=f27e173]:
+            - generic [ref=f27e174]:
+              - generic [ref=f27e175]: 🎵 เพลงแนะนำ
+              - generic [ref=f27e176]: 24 tracks
+            - generic [ref=f27e177]: smart · auto · morning · 24 เพลง · 142 plays
+            - generic [ref=f27e178]:
+              - button "✨ แนะนำ" [ref=f27e179] [cursor=pointer]
+              - button "🎧 ชิล" [ref=f27e180] [cursor=pointer]
+              - button "🎲 สุ่ม" [ref=f27e181] [cursor=pointer]
+              - button "🌙 กลางคืน" [ref=f27e182] [cursor=pointer]
+              - button "⚡ สดใส" [ref=f27e183] [cursor=pointer]
+              - button "🌏 ทั้งหมด" [ref=f27e185] [cursor=pointer]
+              - button "🇹🇭 ไทย" [ref=f27e186] [cursor=pointer]
+              - button "🇯🇵 ญี่ปุ่น" [ref=f27e187] [cursor=pointer]
+              - button "🇰🇷 เกาหลี" [ref=f27e188] [cursor=pointer]
+              - button "🇺🇸 ฝั่งตะวันตก" [ref=f27e189] [cursor=pointer]
+              - button "×1" [ref=f27e191] [cursor=pointer]
+              - button "×2" [ref=f27e192] [cursor=pointer]
+              - button "×3" [ref=f27e193] [cursor=pointer]
+              - button "🗑" [ref=f27e194] [cursor=pointer]
+            - generic [ref=f27e195]:
+              - generic [ref=f27e196] [cursor=pointer]:
+                - generic [ref=f27e197]: 🎵
+                - generic [ref=f27e198]:
+                  - generic [ref=f27e199]: Acoustic morning
+                  - generic [ref=f27e200]:
+                    - generic [ref=f27e201]: เข้ากับช่วงmorning · acoustic
+                    - generic [ref=f27e202]: ▶ 0
+                    - generic [ref=f27e203]: acoustic
+                    - generic [ref=f27e204]: เช้า
+                    - generic [ref=f27e205]: coffee
+              - generic [ref=f27e206] [cursor=pointer]:
+                - generic [ref=f27e207]: 🎵
+                - generic [ref=f27e208]:
+                  - generic [ref=f27e209]: Thai luk thung countryside
+                  - generic [ref=f27e210]:
+                    - generic [ref=f27e211]: เข้ากับช่วงmorning · chill
+                    - generic [ref=f27e212]: 🌏 ไทย
+                    - generic [ref=f27e213]: ▶ 0
+                    - generic [ref=f27e214]: thai
+                    - generic [ref=f27e215]: luk
+                    - generic [ref=f27e216]: thung
+              - generic [ref=f27e217] [cursor=pointer]:
+                - generic [ref=f27e218]: 🎵
+                - generic [ref=f27e219]:
+                  - generic [ref=f27e220]: Thai indie road trip
+                  - generic [ref=f27e221]:
+                    - generic [ref=f27e222]: เข้ากับช่วงmorning · chill
+                    - generic [ref=f27e223]: 🌏 ไทย
+                    - generic [ref=f27e224]: ▶ 0
+                    - generic [ref=f27e225]: thai
+                    - generic [ref=f27e226]: indie
+                    - generic [ref=f27e227]: chill
+              - generic [ref=f27e228] [cursor=pointer]:
+                - generic [ref=f27e229]: 🎵
+                - generic [ref=f27e230]:
+                  - generic [ref=f27e231]: Thai pop chart hits
+                  - generic [ref=f27e232]:
+                    - generic [ref=f27e233]: เข้ากับช่วงmorning · pop
+                    - generic [ref=f27e234]: 🌏 ไทย
+                    - generic [ref=f27e235]: ▶ 0
+                    - generic [ref=f27e236]: thai
+                    - generic [ref=f27e237]: pop
+                    - generic [ref=f27e238]: chart
+              - generic [ref=f27e239] [cursor=pointer]:
+                - generic [ref=f27e240]:
+                  - generic [ref=f27e241]: Lofi Girl — beats to relax/study to
+                  - generic [ref=f27e242]:
+                    - generic [ref=f27e243]: เข้ากับช่วงmorning · chill
+                    - generic [ref=f27e244]: ▶ 0
+                    - generic [ref=f27e245]: lofi
+                    - generic [ref=f27e246]: chill
+                    - generic [ref=f27e247]: study
+                - button "▶" [ref=f27e248]
+              - generic [ref=f27e249] [cursor=pointer]:
+                - generic [ref=f27e250]: 🎵
+                - generic [ref=f27e251]:
+                  - generic [ref=f27e252]: K-pop dance practice
+                  - generic [ref=f27e253]:
+                    - generic [ref=f27e254]: เข้ากับช่วงmorning · pop
+                    - generic [ref=f27e255]: 🌏 เกาหลี
+                    - generic [ref=f27e256]: ▶ 0
+                    - generic [ref=f27e257]: kpop
+                    - generic [ref=f27e258]: dance
+                    - generic [ref=f27e259]: energy
+              - generic [ref=f27e260] [cursor=pointer]:
+                - generic [ref=f27e261]: 🎵
+                - generic [ref=f27e262]:
+                  - generic [ref=f27e263]: Reggae chill island
+                  - generic [ref=f27e264]:
+                    - generic [ref=f27e265]: เข้ากับช่วงmorning · chill
+                    - generic [ref=f27e266]: ▶ 0
+                    - generic [ref=f27e267]: reggae
+                    - generic [ref=f27e268]: chill
+                    - generic [ref=f27e269]: island
+              - generic [ref=f27e270] [cursor=pointer]:
+                - generic [ref=f27e271]: 🎵
+                - generic [ref=f27e272]:
+                  - generic [ref=f27e273]: Late night lofi radio
+                  - generic [ref=f27e274]:
+                    - generic [ref=f27e275]: เข้ากับช่วงmorning · chill
+                    - generic [ref=f27e276]: ▶ 0
+                    - generic [ref=f27e277]: lofi
+                    - generic [ref=f27e278]: กลางคืน
+                    - generic [ref=f27e279]: chill
+              - generic [ref=f27e280] [cursor=pointer]:
+                - generic [ref=f27e281]: 🎵
+                - generic [ref=f27e282]:
+                  - generic [ref=f27e283]: R&B chill hits
+                  - generic [ref=f27e284]:
+                    - generic [ref=f27e285]: เข้ากับช่วงmorning · chill
+                    - generic [ref=f27e286]: 🌏 ตะวันตก
+                    - generic [ref=f27e287]: ▶ 0
+                    - generic [ref=f27e288]: rnb
+                    - generic [ref=f27e289]: chill
+                    - generic [ref=f27e290]: vocal
+              - generic [ref=f27e291] [cursor=pointer]:
+                - generic [ref=f27e292]: 🎵
+                - generic [ref=f27e293]:
+                  - generic [ref=f27e294]: Acoustic sunrise
+                  - generic [ref=f27e295]:
+                    - generic [ref=f27e296]: เข้ากับช่วงmorning · acoustic
+                    - generic [ref=f27e297]: ▶ 0
+                    - generic [ref=f27e298]: acoustic
+                    - generic [ref=f27e299]: เช้า
+                    - generic [ref=f27e300]: guitar
+              - generic [ref=f27e301] [cursor=pointer]:
+                - generic [ref=f27e302]: 🎵
+                - generic [ref=f27e303]:
+                  - generic [ref=f27e304]: Upbeat pop energy
+                  - generic [ref=f27e305]:
+                    - generic [ref=f27e306]: เข้ากับช่วงmorning · pop
+                    - generic [ref=f27e307]: 🌏 ตะวันตก
+                    - generic [ref=f27e308]: ▶ 0
+                    - generic [ref=f27e309]: pop
+                    - generic [ref=f27e310]: energy
+                    - generic [ref=f27e311]: upbeat
+              - generic [ref=f27e312] [cursor=pointer]:
+                - generic [ref=f27e313]:
+                  - generic [ref=f27e314]: Thai indie playlist
+                  - generic [ref=f27e315]:
+                    - generic [ref=f27e316]: เข้ากับช่วงmorning · chill, pop
+                    - generic [ref=f27e317]: 🌏 ไทย
+                    - generic [ref=f27e318]: ▶ 1
+                    - generic [ref=f27e319]: thai
+                    - generic [ref=f27e320]: indie
+                    - generic [ref=f27e321]: pop
+                - button "▶" [ref=f27e322]
+              - generic [ref=f27e323] [cursor=pointer]:
+                - generic [ref=f27e324]: 🎵
+                - generic [ref=f27e325]:
+                  - generic [ref=f27e326]: Indie folk stories
+                  - generic [ref=f27e327]:
+                    - generic [ref=f27e328]: เข้ากับช่วงmorning · acoustic
+                    - generic [ref=f27e329]: 🌏 ตะวันตก
+                    - generic [ref=f27e330]: ▶ 0
+                    - generic [ref=f27e331]: indie
+                    - generic [ref=f27e332]: folk
+                    - generic [ref=f27e333]: acoustic
+              - generic [ref=f27e334] [cursor=pointer]:
+                - generic [ref=f27e335]: 🎵
+                - generic [ref=f27e336]:
+                  - generic [ref=f27e337]: Thai pop hits
+                  - generic [ref=f27e338]:
+                    - generic [ref=f27e339]: เข้ากับช่วงmorning · pop
+                    - generic [ref=f27e340]: 🌏 ไทย
+                    - generic [ref=f27e341]: ▶ 0
+                    - generic [ref=f27e342]: thai
+                    - generic [ref=f27e343]: pop
+                    - generic [ref=f27e344]: vocal
+              - generic [ref=f27e345] [cursor=pointer]:
+                - generic [ref=f27e346]: 🎵
+                - generic [ref=f27e347]:
+                  - generic [ref=f27e348]: Chill night drive
+                  - generic [ref=f27e349]:
+                    - generic [ref=f27e350]: เข้ากับช่วงmorning · chill
+                    - generic [ref=f27e351]: ▶ 0
+                    - generic [ref=f27e352]: chill
+                    - generic [ref=f27e353]: กลางคืน
+                    - generic [ref=f27e354]: drive
+              - generic [ref=f27e355] [cursor=pointer]:
+                - generic [ref=f27e356]: 🎵
+                - generic [ref=f27e357]:
+                  - generic [ref=f27e358]: Workout motivation mix
+                  - generic [ref=f27e359]:
+                    - generic [ref=f27e360]: เข้ากับช่วงmorning · pop
+                    - generic [ref=f27e361]: 🌏 ตะวันตก
+                    - generic [ref=f27e362]: ▶ 0
+                    - generic [ref=f27e363]: workout
+                    - generic [ref=f27e364]: motivation
+                    - generic [ref=f27e365]: energy
+              - generic [ref=f27e366] [cursor=pointer]:
+                - generic [ref=f27e367]: 🎵
+                - generic [ref=f27e368]:
+                  - generic [ref=f27e369]: J-pop anime opening
+                  - generic [ref=f27e370]:
+                    - generic [ref=f27e371]: เข้ากับช่วงmorning · pop
+                    - generic [ref=f27e372]: 🌏 ญี่ปุ่น
+                    - generic [ref=f27e373]: ▶ 0
+                    - generic [ref=f27e374]: jpop
+                    - generic [ref=f27e375]: anime
+                    - generic [ref=f27e376]: japan
+              - generic [ref=f27e377] [cursor=pointer]:
+                - generic [ref=f27e378]: 🎵
+                - generic [ref=f27e379]:
+                  - generic [ref=f27e380]: Metal riff workout
+                  - generic [ref=f27e381]:
+                    - generic [ref=f27e382]: ยังไม่เคยเล่น · มาแรง
+                    - generic [ref=f27e383]: 🌏 ตะวันตก
+                    - generic [ref=f27e384]: ▶ 0
+                    - generic [ref=f27e385]: metal
+                    - generic [ref=f27e386]: rock
+                    - generic [ref=f27e387]: workout
+              - generic [ref=f27e388] [cursor=pointer]:
+                - generic [ref=f27e389]: 🎵
+                - generic [ref=f27e390]:
+                  - generic [ref=f27e391]: Deep work ambient
+                  - generic [ref=f27e392]:
+                    - generic [ref=f27e393]: ยังไม่เคยเล่น · มาแรง
+                    - generic [ref=f27e394]: ▶ 0
+                    - generic [ref=f27e395]: ambient
+                    - generic [ref=f27e396]: study
+                    - generic [ref=f27e397]: focus
+              - generic [ref=f27e398] [cursor=pointer]:
+                - generic [ref=f27e399]: 🎵
+                - generic [ref=f27e400]:
+                  - generic [ref=f27e401]: Lo-fi hip hop beats 1 hour
+                  - generic [ref=f27e402]:
+                    - generic [ref=f27e403]: ยังไม่เคยเล่น · มาแรง
+                    - generic [ref=f27e404]: 🌏 ตะวันตก
+                    - generic [ref=f27e405]: ▶ 0
+                    - generic [ref=f27e406]: lofi
+                    - generic [ref=f27e407]: hiphop
+                    - generic [ref=f27e408]: beats
+              - generic [ref=f27e409] [cursor=pointer]:
+                - generic [ref=f27e410]: 🎵
+                - generic [ref=f27e411]:
+                  - generic [ref=f27e412]: House deep groove
+                  - generic [ref=f27e413]:
+                    - generic [ref=f27e414]: ยังไม่เคยเล่น · มาแรง
+                    - generic [ref=f27e415]: ▶ 0
+                    - generic [ref=f27e416]: house
+                    - generic [ref=f27e417]: deep
+                    - generic [ref=f27e418]: electronic
+              - generic [ref=f27e419] [cursor=pointer]:
+                - generic [ref=f27e420]: 🎵
+                - generic [ref=f27e421]:
+                  - generic [ref=f27e422]: Study pomodoro 25
+                  - generic [ref=f27e423]:
+                    - generic [ref=f27e424]: ยังไม่เคยเล่น · มาแรง
+                    - generic [ref=f27e425]: ▶ 0
+                    - generic [ref=f27e426]: study
+                    - generic [ref=f27e427]: pomodoro
+                    - generic [ref=f27e428]: focus
+              - generic [ref=f27e429] [cursor=pointer]:
+                - generic [ref=f27e430]: 🎵
+                - generic [ref=f27e431]:
+                  - generic [ref=f27e432]: Techno warehouse
+                  - generic [ref=f27e433]:
+                    - generic [ref=f27e434]: ยังไม่เคยเล่น · มาแรง
+                    - generic [ref=f27e435]: ▶ 0
+                    - generic [ref=f27e436]: techno
+                    - generic [ref=f27e437]: electronic
+                    - generic [ref=f27e438]: กลางคืน
+              - generic [ref=f27e439] [cursor=pointer]:
+                - generic [ref=f27e440]: 🎵
+                - generic [ref=f27e441]:
+                  - generic [ref=f27e442]: Sleep rain sounds
+                  - generic [ref=f27e443]:
+                    - generic [ref=f27e444]: ยังไม่เคยเล่น · มาแรง
+                    - generic [ref=f27e445]: ▶ 0
+                    - generic [ref=f27e446]: rain
+                    - generic [ref=f27e447]: sleep
+                    - generic [ref=f27e448]: calm
+            - generic [ref=f27e449]:
+              - generic [ref=f27e450]: 🔎 ผลค้นหา
+              - generic [ref=f27e451]: ยูทูบ
+        - paragraph [ref=f27e452]: พิมพ์คำค้นแล้วกดค้น — ผลแสดงใต้ช่องค้น · เปิดในหน้านี้ · Ctrl+K ค้นทุกอย่าง
+      - generic [ref=f27e453]:
+        - heading "walker bot · บอทเดินมืด" [level=2] [ref=f27e454]
+        - paragraph [ref=f27e455]: บอทการ์ตูนไร้พื้นหลัง เดินไปมา · คลิกเพื่อโบกมือ · ตอบแล้วพูดออกเสียง · เปิดแผง skill code ฝังคำสั่งเพิ่มได้
+        - generic [ref=f27e456]:
+          - button "ให้บอทกระโดด" [ref=f27e457] [cursor=pointer]
+          - button "🌪️ พายุ" [ref=f27e458] [cursor=pointer]
+          - button "🪁 เหาะ" [ref=f27e459] [cursor=pointer]
+          - button "✨ แปลงร่าง" [ref=f27e460] [cursor=pointer]
+          - button "🎤 สลับเสียง" [ref=f27e461] [cursor=pointer]
+          - button "🔊 เสียงหวาน" [ref=f27e462] [cursor=pointer]
+          - button "เปิด skill slide" [ref=f27e463] [cursor=pointer]
+          - generic [ref=f27e464]: · 🤖 robot
+        - generic [ref=f27e465]:
+          - generic [ref=f27e466]: 🎬 แอนิเมชัน
+          - combobox "สไตล์พื้น (ตอนอยู่พื้น)" [ref=f27e467]:
+            - option "🚶 เดิน" [selected]
+            - option "🥷 ย่อง"
+            - option "💃 เต้น"
+            - option "🩰 เขย่ง"
+            - option "🕺 shuffle"
+            - option "👣 คืบ"
+          - combobox "สไตล์เหาะ (ตอนอยู่อากาศ)" [ref=f27e468]:
+            - option "☁️ hover" [selected]
+            - option "📐 zigzag"
+            - option "🚀 jetpack"
+            - option "🎈 balloon"
+            - option "🦸 superman"
+            - option "🌊 dive"
+            - option "🛰️ orbit"
+          - button "🎬 สไตล์ถัดไป" [ref=f27e469] [cursor=pointer]
+          - generic [ref=f27e470]: · 🚶 เดิน / ☁️ hover
+        - generic [ref=f27e471]:
+          - generic [ref=f27e472]: ร่างเร็ว · quick morph
+          - button "🤖 robot" [ref=f27e473] [cursor=pointer]
+          - button "🐱 cat" [ref=f27e474] [cursor=pointer]
+          - button "👻 ghost" [ref=f27e475] [cursor=pointer]
+          - button "💠 cyber" [ref=f27e476] [cursor=pointer]
+          - button "🌟 star" [ref=f27e477] [cursor=pointer]
+          - button "🟢 slime" [ref=f27e478] [cursor=pointer]
+          - button "🥷 ninja" [ref=f27e479] [cursor=pointer]
+          - button "🍌 banana" [ref=f27e480] [cursor=pointer]
+          - button "🦖 dino" [ref=f27e481] [cursor=pointer]
+          - button "🧙 wizard" [ref=f27e482] [cursor=pointer]
+          - button "🏴‍☠️ pirate" [ref=f27e483] [cursor=pointer]
+          - button "😇 angel" [ref=f27e484] [cursor=pointer]
+          - button "😈 demon" [ref=f27e485] [cursor=pointer]
+          - button "🍉 melon" [ref=f27e486] [cursor=pointer]
+          - button "🚀 astro" [ref=f27e487] [cursor=pointer]
+          - button "🧙‍♀️ witch" [ref=f27e488] [cursor=pointer]
+          - button "🐄 cow" [ref=f27e489] [cursor=pointer]
+          - button "🐼 panda" [ref=f27e490] [cursor=pointer]
+  - contentinfo [ref=f27e491]: WhoisThis · dark lock entertainment · token-free · triple TZ UTC-5 / UTC-4 / UTC+7
+  - complementary "BG player tools" [ref=f27e492]:
+    - heading "BG player tools" [level=3] [ref=f27e493]
+    - generic [ref=f27e494]:
+      - heading "Playback · stays in page" [level=4] [ref=f27e495]
+      - generic [ref=f27e496]:
+        - button "⏯ play/pause" [ref=f27e497] [cursor=pointer]
+        - button "⏮ prev" [ref=f27e498] [cursor=pointer]
+        - button "⏭ next" [ref=f27e499] [cursor=pointer]
+      - generic [ref=f27e500]: no clip playing
+    - generic [ref=f27e501]:
+      - heading "Background + autoplay" [level=4] [ref=f27e502]
+      - generic [ref=f27e503]:
+        - 'button "BG: OFF" [ref=f27e504] [cursor=pointer]'
+        - 'button "auto: ON" [ref=f27e505] [cursor=pointer]'
+      - generic [ref=f27e506]: BG off · audio follows the tab
+    - generic [ref=f27e507]:
+      - heading "Quick sound" [level=4] [ref=f27e508]
+      - generic [ref=f27e509]:
+        - generic [ref=f27e510]:
+          - text: vol
+          - slider "vol" [ref=f27e511]: "80"
+        - button "ปิดเสียง" [ref=f27e512] [cursor=pointer]
+      - generic [ref=f27e513]:
+        - button "0.5x" [ref=f27e514] [cursor=pointer]
+        - button "1x" [ref=f27e515] [cursor=pointer]
+        - button "1.25x" [ref=f27e516] [cursor=pointer]
+        - button "1.5x" [ref=f27e517] [cursor=pointer]
+        - button "2x" [ref=f27e518] [cursor=pointer]
+    - generic [ref=f27e519]:
+      - heading "Clip links" [level=4] [ref=f27e520]
+      - generic [ref=f27e521]:
+        - button "copy link" [ref=f27e522] [cursor=pointer]
+        - button "open YouTube" [ref=f27e523] [cursor=pointer]
+        - button "sound lab" [ref=f27e524] [cursor=pointer]
+        - button "เพลย์ลิสต์" [ref=f27e525] [cursor=pointer]
+      - generic [ref=f27e526]: open a clip first
+    - button "ปิด" [ref=f27e528] [cursor=pointer]
+  - complementary "skill code panel" [ref=f27e529]:
+    - heading "⚡ Skill Slide · เพิ่มความสามารถบอท" [level=3] [ref=f27e530]
+    - paragraph [ref=f27e531]:
+      - text: วางโค้ด JS รูปแบบ
+      - code [ref=f27e532]: registerSkill(name, (msg) => "คำตอบ")
+      - text: แล้วกด save — ทักษะทำงานก่อนเรียก AI
+    - textbox "skill name (joke, fortune…)" [ref=f27e533]: mySkill
+    - textbox [ref=f27e534]: "registerSkill('hello', (msg) => { if (/สวัสดี|hello|hi/i.test(msg)) return 'ออนไลน์แล้ว · สวัสดีจ้า ✨'; return null; });"
+    - generic [ref=f27e535]: ยังไม่มี skill ที่บันทึกไว้
+    - generic [ref=f27e537]:
+      - button "💾 save skill" [ref=f27e538] [cursor=pointer]
+      - button "export json" [ref=f27e539] [cursor=pointer]
+      - button "ปิด" [ref=f27e540] [cursor=pointer]
+  - complementary "playlist panel" [ref=f27e541]:
+    - heading "📚 Save Playlist · บันทึกเพลง" [level=3] [ref=f27e542]
+    - paragraph [ref=f27e543]: บันทึกเพลงจากหน้าต่าง 33 / คลิปที่เล่น · เก็บลง SQLite ฝั่ง server · เปิดครั้งหน้าได้
+    - generic [ref=f27e544]:
+      - textbox "ชื่อ playlist (เช่น my chill)" [ref=f27e545]
+      - button "+ สร้าง" [ref=f27e546] [cursor=pointer]
+    - generic [ref=f27e547]:
+      - button "💾 เพลงนี้" [ref=f27e548] [cursor=pointer]
+      - button "↻ refresh" [ref=f27e549] [cursor=pointer]
+    - generic [ref=f27e550]:
+      - generic [ref=f27e551]:
+        - generic [ref=f27e552]: ▶ YouTube import
+        - generic [ref=f27e553]: "@sarut0052"
+      - button "⬇ ดึงรายการ" [ref=f27e555] [cursor=pointer]
+      - generic [ref=f27e556]: กด “ดึงรายการ” เพื่อดึง playlist จาก YouTube
+    - generic [ref=f27e559]: ยังไม่มี playlist
+    - button "ปิด" [ref=f27e562] [cursor=pointer]
+  - generic "คลิก = โบกมือ" [ref=f27e563] [cursor=pointer]:
+    - generic: ยินดีต้อนรับ~ ถามอะไรก็ได้!
+    - img "flat flash bot" [ref=f27e564]:
+      - generic [ref=f27e579]: ∞
+  - generic [ref=f27e592]:
+    - generic [ref=f27e593] [cursor=pointer]:
+      - checkbox "auto speak" [checked] [ref=f27e594]
+      - text: auto speak
+    - combobox "เลือกเสียงบอท" [ref=f27e595]:
+      - option "👩 Prem — Premwadee · หญิง" [selected]
+      - option "👨 Niwat — Niwat · ชาย"
+      - option "🍬 Sweet — Sweet · หวาน"
+      - option "🪀 Chip — Chip · แก้ว"
+      - option "🎯 Deep — Deep · เบส"
+      - option "🤖 Bot — Robot · หุ่น"
+      - option "😒 Grumpy — Grumpy · กวน"
+      - option "🧒 Child — Child · เด็ก"
+      - option "🗣 Guy — Guy · EN male"
+      - option "🗣 Jenny — Jenny · EN female"
+    - button "🔊 สลับเสียง" [ref=f27e596] [cursor=pointer]
+    - generic [ref=f27e597]: 20:44:16 UTC-5 · 21:44:16 UTC-4 · 08:44:16 UTC+7
+  - generic [ref=f27e598]:
+    - button "เครื่องมือ" [ref=f27e599] [cursor=pointer]: เครื่องมือ SARA
+    - generic [ref=f27e601]:
+      - generic [ref=f27e602]:
+        - generic [ref=f27e603]: เครื่องมือ
+        - generic [ref=f27e604]: Alt+K
+        - button "Hide rail" [ref=f27e605]
+      - generic [ref=f27e606]:
+        - heading "บัญชี · account" [level=4]
+        - button "☺ เข้าสู่ระบบ / สมัคร บัญชีของฉัน" [ref=f27e607] [cursor=pointer]:
+          - generic [ref=f27e608]: ☺
+          - generic:
+            - generic: เข้าสู่ระบบ / สมัคร
+            - generic: บัญชีของฉัน
+        - button "⚿ token ของฉัน สร้าง · คัดลอก · ยกเลิก" [ref=f27e609] [cursor=pointer]:
+          - generic [ref=f27e610]: ⚿
+          - generic:
+            - generic: token ของฉัน
+            - generic: สร้าง · คัดลอก · ยกเลิก
+        - link "⇥ คู่มือ API docs ฉบับอ่านง่าย" [ref=f27e611] [cursor=pointer]:
+          - /url: /docs-manual
+          - generic [ref=f27e612]: ⇥
+          - generic:
+            - generic: คู่มือ API
+            - generic: docs ฉบับอ่านง่าย
+      - generic [ref=f27e613]:
+        - heading "หน้านี้ · page" [level=4]
+        - button "⎙ พิมพ์หน้านี้ print / save PDF" [ref=f27e614] [cursor=pointer]:
+          - generic [ref=f27e615]: ⎙
+          - generic:
+            - generic: พิมพ์หน้านี้
+            - generic: print / save PDF
+        - button "⛶ เต็มจอ fullscreen" [ref=f27e616] [cursor=pointer]:
+          - generic [ref=f27e617]: ⛶
+          - generic:
+            - generic: เต็มจอ
+            - generic: fullscreen
+      - generic [ref=f27e618]:
+        - heading "ไปที่ · go" [level=4]
+        - link "⌂ หน้าแรก หน้าแรก" [ref=f27e619] [cursor=pointer]:
+          - /url: /
+          - generic [ref=f27e620]: ⌂
+          - generic:
+            - generic: หน้าแรก
+            - generic: หน้าแรก
+        - link "▦ ศูนย์รวม เครื่องมือทั้งหมด" [ref=f27e621] [cursor=pointer]:
+          - /url: /hub
+          - generic [ref=f27e622]: ▦
+          - generic:
+            - generic: ศูนย์รวม
+            - generic: เครื่องมือทั้งหมด
+        - link "☰ คู่มือ คู่มือ 16 บท" [ref=f27e623] [cursor=pointer]:
+          - /url: /guide
+          - generic [ref=f27e624]: ☰
+          - generic:
+            - generic: คู่มือ
+            - generic: คู่มือ 16 บท
+        - link "▤ คอนโซล 8 แท็บ + log" [ref=f27e625] [cursor=pointer]:
+          - /url: /console
+          - generic [ref=f27e626]: ▤
+          - generic:
+            - generic: คอนโซล
+            - generic: 8 แท็บ + log
+        - link "◈ ระบบ health · skills" [ref=f27e627] [cursor=pointer]:
+          - /url: /system
+          - generic [ref=f27e628]: ◈
+          - generic:
+            - generic: ระบบ
+            - generic: health · skills
+        - link "⚒ เครื่องมือ ports · logs · scan" [ref=f27e629] [cursor=pointer]:
+          - /url: /tools
+          - generic [ref=f27e630]: ⚒
+          - generic:
+            - generic: เครื่องมือ
+            - generic: ports · logs · scan
+      - generic [ref=f27e631]:
+        - heading "งานหลัก · work" [level=4]
+        - link "✦ บอท AI แชท + memory" [ref=f27e632] [cursor=pointer]:
+          - /url: /bot
+          - generic [ref=f27e633]: ✦
+          - generic:
+            - generic: บอท AI
+            - generic: แชท + memory
+        - link ">_ opencode เกตเวย์ AI" [ref=f27e634] [cursor=pointer]:
+          - /url: /opencode
+          - generic [ref=f27e635]: ">_"
+          - generic:
+            - generic: opencode
+            - generic: เกตเวย์ AI
+        - link "✉ จดหมาย กล่องขาเข้า · เกตเวย์" [ref=f27e636] [cursor=pointer]:
+          - /url: /mail
+          - generic [ref=f27e637]: ✉
+          - generic:
+            - generic: จดหมาย
+            - generic: กล่องขาเข้า · เกตเวย์
+        - link "⌕ ไฟล์ ค้นหาไฟล์" [ref=f27e638] [cursor=pointer]:
+          - /url: /files
+          - generic [ref=f27e639]: ⌕
+          - generic:
+            - generic: ไฟล์
+            - generic: ค้นหาไฟล์
+        - link "⌨ IDE สตูดิโอโค้ด" [ref=f27e640] [cursor=pointer]:
+          - /url: /ide
+          - generic [ref=f27e641]: ⌨
+          - generic:
+            - generic: IDE
+            - generic: สตูดิโอโค้ด
+        - link "⇅ FTP เลือกดู · อัปโหลด" [ref=f27e642] [cursor=pointer]:
+          - /url: /ftp
+          - generic [ref=f27e643]: ⇅
+          - generic:
+            - generic: FTP
+            - generic: เลือกดู · อัปโหลด
+        - link "⛁ ฐานข้อมูล API ตาราง + chart" [ref=f27e644] [cursor=pointer]:
+          - /url: /apidb
+          - generic [ref=f27e645]: ⛁
+          - generic:
+            - generic: ฐานข้อมูล API
+            - generic: ตาราง + chart
+        - 'link "ε ที่เก็บ E: ไฟล์บน E:" [ref=f27e646] [cursor=pointer]':
+          - /url: /estore
+          - generic [ref=f27e647]: ε
+          - generic:
+            - generic: "ที่เก็บ E:"
+            - generic: "ไฟล์บน E:"
+      - generic [ref=f27e648]:
+        - heading "ระบบ · system" [level=4]
+        - link "⌂ Ops ทุกบริการ + เครื่องมือ + RAM" [ref=f27e649] [cursor=pointer]:
+          - /url: /ops
+          - generic [ref=f27e650]: ⌂
+          - generic:
+            - generic: Ops
+            - generic: ทุกบริการ + เครื่องมือ + RAM
+        - link "▤ Local ค่าดิบ + เฟรมแวร์ที่อัปเดตได้" [ref=f27e651] [cursor=pointer]:
+          - /url: /local
+          - generic [ref=f27e652]: ▤
+          - generic:
+            - generic: Local
+            - generic: ค่าดิบ + เฟรมแวร์ที่อัปเดตได้
+        - link "≋ Airflow UI · board · toolkit · control · showcase (tab เดียว)" [ref=f27e653] [cursor=pointer]:
+          - /url: /airflow
+          - generic [ref=f27e654]: ≋
+          - generic:
+            - generic: Airflow
+            - generic: UI · board · toolkit · control · showcase (tab เดียว)
+        - link "☁ GS deploy pipeline" [ref=f27e655] [cursor=pointer]:
+          - /url: /gs
+          - generic [ref=f27e656]: ☁
+          - generic:
+            - generic: GS deploy
+            - generic: pipeline
+        - link "⌘ เซิร์ฟเวอร์ PS1 PowerShell" [ref=f27e657] [cursor=pointer]:
+          - /url: /ps1
+          - generic [ref=f27e658]: ⌘
+          - generic:
+            - generic: เซิร์ฟเวอร์ PS1
+            - generic: PowerShell
+        - link "⧗ รัน JS รันโค้ดชั่วคราว" [ref=f27e659] [cursor=pointer]:
+          - /url: /runjs
+          - generic [ref=f27e660]: ⧗
+          - generic:
+            - generic: รัน JS
+            - generic: รันโค้ดชั่วคราว
+        - link "⛨ สแกนความปลอดภัย มัลแวร์ · tracker" [ref=f27e661] [cursor=pointer]:
+          - /url: /security-scan
+          - generic [ref=f27e662]: ⛨
+          - generic:
+            - generic: สแกนความปลอดภัย
+            - generic: มัลแวร์ · tracker
+        - link "✓ ตรวจ HTML ตรวจทุกหน้า" [ref=f27e663] [cursor=pointer]:
+          - /url: /htmlcheck
+          - generic [ref=f27e664]: ✓
+          - generic:
+            - generic: ตรวจ HTML
+            - generic: ตรวจทุกหน้า
+        - link "⚑ Bugs รายงานบั๊ก (LAN)" [ref=f27e665] [cursor=pointer]:
+          - /url: /bugs
+          - generic [ref=f27e666]: ⚑
+          - generic:
+            - generic: Bugs
+            - generic: รายงานบั๊ก (LAN)
+      - generic [ref=f27e667]:
+        - heading "มุมมอง · view" [level=4]
+        - button "✉ ผู้ช่วย บอทช่วยเหลือ" [ref=f27e668] [cursor=pointer]:
+          - generic [ref=f27e669]: ✉
+          - generic:
+            - generic: ผู้ช่วย
+            - generic: บอทช่วยเหลือ
+      - generic [ref=f27e670]: portal :80 · Airflow 8091 · เวลา 3 โซน UTC-5 / UTC-4 / UTC+7token ใช้ร่วมกันทุกหน้าAirflow 65 DAGs (51 live · 14 paused) · 5 assets · 0 accounts · 0 tokens · synced 08:43
+      - generic [ref=f27e671]:
+        - heading "New panel" [level=4]
+        - button "☰ New tools panel buttons that work + how to use" [ref=f27e672] [cursor=pointer]:
+          - generic [ref=f27e673]: ☰
+          - generic:
+            - generic: New tools panel
+            - generic: buttons that work + how to use
+  - generic [ref=f27e674]:
+    - text: UTC-5 20:44:17
+    - generic [ref=f27e675]: UTC-4 21:44:17
+    - text: UTC+7 08:44:17
+  - group "announcements" [ref=f27e676]: ◀
+  - generic:
+    - button "Open portal" [ref=f27e677] [cursor=pointer]: ◈
+    - iframe [ref=f27e678]:
+      - generic [ref=f30e1]:
+        - generic "YouTube Video Player" [ref=f30e3]
+        - generic [ref=f30e5]:
+          - generic:
+            - generic:
+              - generic [ref=f30e6] [cursor=pointer]
+              - button "Play video" [ref=f30e10] [cursor=pointer]
+              - button "Hide player controls" [ref=f30e12] [cursor=pointer]
+  - generic "page quality — click for details" [ref=f27e679] [cursor=pointer]:
+    - generic [ref=f27e681]: Q 95
+    - generic [ref=f27e682]: 1 issue
+  - button "◈ DAGs" [ref=f27e683] [cursor=pointer]
+  - text: ✓
+  - button "Theme / ธีม" [ref=f27e684] [cursor=pointer]:
+    - generic [ref=f27e686]: ธีม

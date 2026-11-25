@@ -1,0 +1,882 @@
+{
+ "schema_version": "1.2",
+ "title": "Showcase Examples — every worked example in one list (with working tool actions)",
+ "generated_at": "2026-11-09T15:28:39Z",
+ "source": "/pages/showcase/catalog.json (categories[].examples)",
+ "examples": [
+  {
+   "category": "Workflow Automation",
+   "id": "wf-ex1",
+   "title": "Check a graph has no cycles",
+   "scenario": "A new handoff order is proposed that would loop back from notify to ingest.",
+   "inputs": "nodes + edges with a back edge",
+   "expected_output": "Topological sort fails → graph rejected as cyclic; without the back edge it validates.",
+   "steps": [
+    "Open the DAG Graph view and locate the notify → ingest edge.",
+    "Run the DAG: the analyze step raises if the order covers fewer nodes than the graph.",
+    "Compare Graph vs Mermaid: the cycle edge is visible in red.",
+    "Remove the back edge and re-run to get verdict ok."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_workflow_automation"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/workflow_automation/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_workflow_automation"
+    }
+   ]
+  },
+  {
+   "category": "Workflow Automation",
+   "id": "wf-ex2",
+   "title": "Find the critical path (longest weighted chain)",
+   "scenario": "Ingest 5s → validate 3s → transform 8s → branch 1s → publish 2s → notify 1s.",
+   "inputs": "node weights 5/3/8/4/1/2/2/1 (seconds)",
+   "expected_output": "Critical path ingest-validate-transform-branch-publish_a-notify with weight 20; levels 0–5.",
+   "steps": [
+    "Open the report JSON and read analysis.critical_path.",
+    "Trace levels: transform and enrich share level 2, publish_a/b share level 4.",
+    "Check max fan-out 2 (branch) and fan-in 2 (branch, notify).",
+    "Re-run after changing a weight to see the path move."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_workflow_automation"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/workflow_automation/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_workflow_automation"
+    }
+   ]
+  },
+  {
+   "category": "Workflow Automation",
+   "id": "wf-ex3",
+   "title": "Read the six levels of the graph",
+   "scenario": "A reviewer asks where each node sits in the handoff order.",
+   "inputs": "the 8-node graph; levels are longest-path ranks from a root",
+   "expected_output": "levels = 6; ingest at level 0, notify at level 5; no node beyond level 5",
+   "steps": [
+    "Trigger the DAG (Run button).",
+    "Open the report JSON (Report button).",
+    "Find levels: ingest=0, validate=1, transform/enrich=2, branch=3, publish=4, notify=5.",
+    "Cross-check in the Graph view: depth from left (ingest) to right (notify) is exactly those six columns."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_workflow_automation"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/workflow_automation/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_workflow_automation"
+    }
+   ]
+  },
+  {
+   "category": "Workflow Automation",
+   "id": "wf-ex4",
+   "title": "Find where the two branches converge",
+   "scenario": "Before scaling out, the team asks where the publish fan-out of 2 joins back into one stream.",
+   "inputs": "fan-in/fan-out stats from the report (notify takes publish_a + publish_b)",
+   "expected_output": "max_fan_out=2 at branch; max_fan_in=2 at notify; the convergence node is notify",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report: read max_fan_out=2 and max_fan_in=2.",
+    "In the Graph view, follow branch -> publish_a / publish_b -> notify.",
+    "Confirm notify has exactly two incoming edges and one outgoing none."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_workflow_automation"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/workflow_automation/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_workflow_automation"
+    }
+   ]
+  },
+  {
+   "category": "AI",
+   "id": "ai-ex1",
+   "title": "Rank one sample set by confidence",
+   "scenario": "Five short texts s1–s5; the ranker must put the clearest positive first.",
+   "inputs": "5 samples with token counts 8–11",
+   "expected_output": "Ranking s3 (0.9802) → s5 (0.8808) → s1 (0.8581) → s4 (0.4502) → s2 (0.0522).",
+   "steps": [
+    "Run the DAG from Catalog.",
+    "Open the Report JSON and read result.ranked.",
+    "Confirm label_distribution positive 3 / risk 2.",
+    "Swap one sample text and re-run to see the rank change."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_ai_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/ai/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_ai_pipeline"
+    }
+   ]
+  },
+  {
+   "category": "AI",
+   "id": "ai-ex2",
+   "title": "Check latency stays under your budget",
+   "scenario": "Rule engine answers in microseconds; a real model would cost far more.",
+   "inputs": "same 5 samples, per-item latency_ms",
+   "expected_output": "avg 0.019 ms, total 0.104 ms for 5 items — budget check passes.",
+   "steps": [
+    "Read result.avg_latency_ms and throughput_items_per_s.",
+    "Compare per-item latency_ms in ranked order.",
+    "Decide a budget e.g. 10 ms/item before swapping in a real model.",
+    "Note the engine string to record which rules produced it."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_ai_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/ai/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_ai_pipeline"
+    }
+   ]
+  },
+  {
+   "category": "AI",
+   "id": "ai-ex3",
+   "title": "Compare throughput against the 40k samples/s bar",
+   "scenario": "The rules-based engine claims 48k samples/s; the roadmap budget is 40k. Who wins?",
+   "inputs": "the 5-sample run's timing row (avg 0.019 ms, total 0.104 ms)",
+   "expected_output": "throughput 48,135/s > 40,000/s bar: the engine clears the budget",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report: read throughput_per_s.",
+    "Compare against 40,000 — 48,135 wins by ~8,100/s.",
+    "Sanity-check: sample_count=5 and avg_latency_ms=0.019 are on the same row."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_ai_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/ai/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_ai_pipeline"
+    }
+   ]
+  },
+  {
+   "category": "AI",
+   "id": "ai-ex4",
+   "title": "Count the label balance of the sample set",
+   "scenario": "A reviewer asks whether the tiny sample set skews positive, before trusting any rate it implies.",
+   "inputs": "5 samples classified by local-rule-v1 (deterministic, offline)",
+   "expected_output": "positive 3, risk 2 — a 60/40 split that says nothing about the real rate",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report: read label_distribution.",
+    "Confirm positive=3, risk=2, total=5.",
+    "Note the engine string in the same row: local-rule-v1, offline — no model was called."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_ai_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/ai/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_ai_pipeline"
+    }
+   ]
+  },
+  {
+   "category": "Open Source",
+   "id": "os-ex1",
+   "title": "List what is actually present",
+   "scenario": "Someone claims Airflow is installed locally; the inventory checks a file, not a guess.",
+   "inputs": "evidence paths: airflow.cfg, airflow_showcase.html, showcase_image_pipeline.py, tool_lifecycle.py",
+   "expected_output": "present_count 3 / component_count 4; Apache Airflow marked absent at that path.",
+   "steps": [
+    "Open the Report JSON and read inventory.components.",
+    "Check each evidence string against the repo.",
+    "Note absent evidence instead of assuming presence.",
+    "Re-run after adding an evidence file to flip present to true."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_open_source"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/open_source/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_open_source"
+    }
+   ]
+  },
+  {
+   "category": "Open Source",
+   "id": "os-ex2",
+   "title": "Sample a package manifest",
+   "scenario": "A catalog entry needs one concrete dependency example, not a full lockfile.",
+   "inputs": "package.json dependencies section",
+   "expected_output": "@azure/functions ^4.0.0; package_dependency_count 1 in the sampled manifest.",
+   "steps": [
+    "Read inventory.package_dependencies_sampled.",
+    "Verify the manifest path in the main repo.",
+    "Treat license_hint as a review label, not advice."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_open_source"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/open_source/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_open_source"
+    }
+   ]
+  },
+  {
+   "category": "Open Source",
+   "id": "os-ex3",
+   "title": "Confirm which components are missing locally",
+   "scenario": "A fresh checkout should be reproducible; what is this box actually missing?",
+   "inputs": "the inventory check against the local config path",
+   "expected_output": "components=4, present=3, absent: Apache Airflow (no local config at checked path)",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report: read present_names and absent.",
+    "Confirm React Flow (reference), FFmpeg, Python stdlib are present.",
+    "Note the absent row names its evidence path (airflow/airflow.cfg) instead of guessing."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_open_source"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/open_source/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_open_source"
+    }
+   ]
+  },
+  {
+   "category": "Open Source",
+   "id": "os-ex4",
+   "title": "Cross-check one manifest entry end to end",
+   "scenario": "The inventory claims FFmpeg and the Python stdlib are present; verify one entry in full.",
+   "inputs": "a single inventory entry (name, kind, license hint, evidence)",
+   "expected_output": "FFmpeg's entry parses with kind=media and a real evidence path; Python stdlib's version string resolves on the box",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report and read the components array.",
+    "Pick the FFmpeg entry: verify kind and license_hint fields exist.",
+    "Pick the stdlib entry: the evidence value is the interpreter path that ran this DAG."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_open_source"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/open_source/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_open_source"
+    }
+   ]
+  },
+  {
+   "category": "Developer Tool",
+   "id": "dt-ex1",
+   "title": "Verify toolchain versions in one run",
+   "scenario": "A machine acts oddly; confirm the exact interpreter, git and Airflow builds first.",
+   "inputs": "python --version · git --version · airflow version",
+   "expected_output": "Python 3.14.4 · git 2.53.0 · Airflow 3.3.2, each exit 0.",
+   "steps": [
+    "Run the DAG from Catalog.",
+    "Read environment.tools in the Report JSON.",
+    "Compare with the host you are on (WSL vs Windows).",
+    "Re-run after upgrading a tool to see the version change."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_developer_tool"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/developer_tool/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_developer_tool"
+    }
+   ]
+  },
+  {
+   "category": "Developer Tool",
+   "id": "dt-ex2",
+   "title": "Compile-check a snippet before shipping",
+   "scenario": "A helper add() must parse, compile and return 42.",
+   "inputs": "snippet defining add()",
+   "expected_output": "ast_ok/compile_ok/exec_ok true, functions_found [add], value 42 in ~0.3 ms.",
+   "steps": [
+    "Read code_check in the Report JSON.",
+    "Break the snippet (syntax error) and see compile_ok flip false.",
+    "Restore it and confirm value 42 again."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_developer_tool"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/developer_tool/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_developer_tool"
+    }
+   ]
+  },
+  {
+   "category": "Developer Tool",
+   "id": "dt-ex3",
+   "title": "Re-run the version audit after an upgrade",
+   "scenario": "Python was upgraded to 3.14.4; does the toolchain row agree with the box?",
+   "inputs": "python --version, git --version, airflow version (3.3.2)",
+   "expected_output": "environment row prints python=3.14.4, git=2.53.0, airflow=3.3.2, matching the running interpreter",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report: read the environment block.",
+    "Confirm all three versions are present and non-empty.",
+    "A missing value would be a wrong binary on PATH, not a silent pass."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_developer_tool"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/developer_tool/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_developer_tool"
+    }
+   ]
+  },
+  {
+   "category": "Developer Tool",
+   "id": "dt-ex4",
+   "title": "Check the snippet runs in under one millisecond",
+   "scenario": "The compile-check claims the snippet executes; the bar is 1 ms.",
+   "inputs": "add(a, b) snippet executed inside the check",
+   "expected_output": "add() -> 42 with exec_ms 0.319 (< 1 ms)",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report: read snippet and exec_ms.",
+    "Confirm the result is 42 and exec_ms < 1.",
+    "The row records the exact interpreter that ran it, so a slow box cannot pass silently."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_developer_tool"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/developer_tool/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_developer_tool"
+    }
+   ]
+  },
+  {
+   "category": "Image Processing",
+   "id": "img-ex1",
+   "title": "Make a 320px thumbnail and measure it",
+   "scenario": "A list view needs a small preview that keeps the same brightness as the source.",
+   "inputs": "deploy_out/showcase/image/source.png (640×360)",
+   "expected_output": "thumb_320.png 320 wide, 15173 bytes, YAVG 124.726 — nearly identical to source 124.715.",
+   "steps": [
+    "Run the DAG from Catalog.",
+    "Open the Report JSON and read thumbnails[0].",
+    "Compare YAVG source vs thumb (delta ~0.01).",
+    "Open Properties to see the ffmpeg task command."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_image_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/image/image_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_image_pipeline"
+    },
+    {
+     "type": "page",
+     "href": "/creative/studio.html",
+     "label": "Open Infinity Creative"
+    }
+   ]
+  },
+  {
+   "category": "Image Processing",
+   "id": "img-ex2",
+   "title": "Check brightness before and after resize",
+   "scenario": "Resizing must not dim or blow out the image.",
+   "inputs": "source + 3 thumbs with YMIN/YMAX",
+   "expected_output": "YMIN stays 24–30, YMAX stays 209–210 across all sizes; only byte size drops.",
+   "steps": [
+    "Read source YMIN/YMAX and each thumb YMIN/YMAX.",
+    "Confirm the range is stable while bytes fall 26482 → 2610.",
+    "Pick the smallest thumb that preserves the range."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_image_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/image/image_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_image_pipeline"
+    },
+    {
+     "type": "page",
+     "href": "/creative/studio.html",
+     "label": "Open Infinity Creative"
+    }
+   ]
+  },
+  {
+   "category": "Image Processing",
+   "id": "img-ex3",
+   "title": "Compare the three thumb brightnesses",
+   "scenario": "Three resizes (320/160/80) should preserve brightness; do they?",
+   "inputs": "the three thumbnail YAVG rows (ffmpeg signalstats)",
+   "expected_output": "320=124.726, 160=124.727, 80=124.75 — all within 0.03 of source 124.715",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report and read the thumbnails array.",
+    "Compare each YAVG to the source row (124.715).",
+    "All three agree: lanczos shrank without darkening."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_image_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/image/image_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_image_pipeline"
+    },
+    {
+     "type": "page",
+     "href": "/creative/studio.html",
+     "label": "Open Infinity Creative"
+    }
+   ]
+  },
+  {
+   "category": "Image Processing",
+   "id": "img-ex4",
+   "title": "Verify the source is 640x360 before resizing",
+   "scenario": "Every thumb percentage assumes the 640x360 source; measure the source first.",
+   "inputs": "the source.png row (bytes, width, height, YAVG/YMIN/YMAX)",
+   "expected_output": "source row reads 640x360, YAVG 124.715, range 30..209 — the dataset the thirds derive from",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report: read source.width/height.",
+    "Confirm 640 and 360 before trusting any thumb ratio.",
+    "Check YMIN=30 and YMAX=209: the range the later signalstats rows reuse."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_image_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/image/image_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_image_pipeline"
+    },
+    {
+     "type": "page",
+     "href": "/creative/studio.html",
+     "label": "Open Infinity Creative"
+    }
+   ]
+  },
+  {
+   "category": "Audio",
+   "id": "aud-ex1",
+   "title": "Generate and verify a 440 Hz tone",
+   "scenario": "A test tone must be exactly 5 s, mono, 22050 Hz so level checks are repeatable.",
+   "inputs": "ffmpeg sine 440 Hz, 5 s",
+   "expected_output": "tone_440hz.wav 220578 bytes, 1 channel, duration_s 5.0.",
+   "steps": [
+    "Run the DAG from Catalog.",
+    "Open the Report JSON and read tone.",
+    "Play or probe the WAV to confirm 440 Hz.",
+    "Re-run to overwrite deterministically (no accumulation)."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_audio_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/audio/audio_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_audio_pipeline"
+    }
+   ]
+  },
+  {
+   "category": "Audio",
+   "id": "aud-ex2",
+   "title": "Check the tone is not clipping",
+   "scenario": "Peak must stay below 0 dBFS with headroom.",
+   "inputs": "astats overall RMS and Peak",
+   "expected_output": "RMS -21.07 dBFS, peak -18.06 dBFS, flat_factor 0.0 — no clipping.",
+   "steps": [
+    "Read level.rms_dbfs and level.peak_dbfs.",
+    "Confirm peak < 0 dBFS with ~18 dB headroom.",
+    "Spot-check local_media.duration_s for the found MP3 (5.88 s)."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_audio_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/audio/audio_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_audio_pipeline"
+    }
+   ]
+  },
+  {
+   "category": "Audio",
+   "id": "aud-ex3",
+   "title": "Compare the generated WAV against a local MP3",
+   "scenario": "The box should hold a real audio file, not only the generated tone.",
+   "inputs": "the local_media row (path, bytes, found, duration)",
+   "expected_output": "local file found: 35280 bytes, 5.88 s — alongside the generated 5.0 s tone",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report: read tone and local_media rows.",
+    "Confirm local_media.found=true and duration 5.88 s.",
+    "The generated WAV is 5.0 s: two real files, two independent checks."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_audio_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/audio/audio_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_audio_pipeline"
+    }
+   ]
+  },
+  {
+   "category": "Audio",
+   "id": "aud-ex4",
+   "title": "Re-read the RMS level of the tone",
+   "scenario": "Level drifts are silent; pin down where the tone sits today.",
+   "inputs": "the level row (rms_dbfs, peak_dbfs, flat_factor)",
+   "expected_output": "rms_dbfs=-21.07, peak_dbfs=-18.06, flat_factor=0.0 (untouched, untilted)",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report: read the level block.",
+    "Confirm rms_dbfs=-21.07 and peak_dbfs=-18.06.",
+    "flat_factor=0.0 means the tone is a straight line, not a clipped square."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_audio_pipeline"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/audio/audio_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_audio_pipeline"
+    }
+   ]
+  },
+  {
+   "category": "3D",
+   "id": "m3-ex1",
+   "title": "Confirm the mesh has the expected resolution",
+   "scenario": "A coarse mesh would under-measure volume; check triangle count first.",
+   "inputs": "deploy_out/showcase/3d/torus.stl",
+   "expected_output": "3072 triangles, 153684 bytes, bbox ±1.35 × ±1.35 × ±0.35.",
+   "steps": [
+    "Run the DAG from Catalog.",
+    "Open mesh_report.json and read mesh.triangles.",
+    "Open the STL in a viewer to sanity-check the torus shape.",
+    "Re-run with a finer resolution to watch error fall."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_3d_mesh"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/3d/mesh_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_3d_mesh"
+    },
+    {
+     "type": "page",
+     "href": "/maxtool",
+     "label": "Open Mint /maxtool"
+    }
+   ]
+  },
+  {
+   "category": "3D",
+   "id": "m3-ex2",
+   "title": "Check measured volume against the formula",
+   "scenario": "Measured and analytic volumes must agree within a few percent.",
+   "inputs": "measured vs analytic volume/area",
+   "expected_output": "Volume error 1.30%, area error 0.39% — verdict ok.",
+   "steps": [
+    "Read measured and analytic in mesh_report.json.",
+    "Confirm rel_error volume/area are small.",
+    "Treat large error as a mesh-resolution problem, not a formula problem."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_3d_mesh"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/3d/mesh_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_3d_mesh"
+    },
+    {
+     "type": "page",
+     "href": "/maxtool",
+     "label": "Open Mint /maxtool"
+    }
+   ]
+  },
+  {
+   "category": "3D",
+   "id": "m3-ex3",
+   "title": "Compare measured vs analytic area",
+   "scenario": "Volume matched the formula within 1.3%; does the surface area agree too?",
+   "inputs": "mesh triangles (3072) measured by divergence theorem + analytic torus area",
+   "expected_output": "measured 13.76419 vs analytic 13.81745 (0.39% error) — area agrees better than volume",
+   "steps": [
+    "Trigger the DAG.",
+    "Open the report: read measured.area and analytic.area.",
+    "Compute the gap: (13.81745-13.76419)/13.81745 = 0.39%.",
+    "Compare with the volume gap (1.30%): the mesh is smoother than it is bulky."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_3d_mesh"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/3d/mesh_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_3d_mesh"
+    }
+   ]
+  },
+  {
+   "category": "3D",
+   "id": "m3-ex4",
+   "title": "Build a box scene in real 3ds Max via the Mint console",
+   "scenario": "The torus was proven on paper; does a real 3ds Max scene also work from the shop floor?",
+   "inputs": "maxtool MAXScript on the Mint front door (http://127.0.0.1:8080/maxtool), real 3ds Max at J:",
+   "expected_output": "a scene with boxes at (-50,-50,0), (50,-50,0), (0,50,0) renders its Max.log line; the report in the showcase stays on the torus",
+   "steps": [
+    "Open the Mint console (page button when on the same machine) or /maxtool on localhost:8080.",
+    "Run the sample script: box at (-50,-50,0) size 100.",
+    "Check the returned Max.log line for the box name.",
+    "Back here, re-trigger this DAG: the torus report is the record you filed."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_3d_mesh"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/3d/mesh_report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_3d_mesh"
+    },
+    {
+     "type": "page",
+     "href": "/maxtool",
+     "label": "Open Mint /maxtool"
+    },
+    {
+     "type": "maxscript",
+     "name": "scene"
+    }
+   ]
+  },
+  {
+   "category": "Upskill Program (Step Model)",
+   "id": "up-ex1",
+   "title": "Pass the Foundations gate",
+   "scenario": "Show the quiz and the system map before starting practice.",
+   "inputs": "quiz score + system map note",
+   "expected_output": "Gate Foundations Check passes when quiz ≥ 80 and the map is submitted.",
+   "steps": [
+    "Open Report JSON step 1.",
+    "Check evidence: quiz ≥ 80% and system map note.",
+    "Confirm prerequisite_step is null for step 1.",
+    "Unlock step 2 only after the gate."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_upskill_program"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/upskill/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_upskill_program"
+    }
+   ]
+  },
+  {
+   "category": "Upskill Program (Step Model)",
+   "id": "up-ex2",
+   "title": "Review a Practice exercise",
+   "scenario": "Two small real tasks must be verified before building.",
+   "inputs": "exercise log + reviewed report",
+   "expected_output": "Gate Practice Review passes with ≥ 2 exercises verified.",
+   "steps": [
+    "Open Report JSON step 2.",
+    "Read activities: trace a DAG, run a check, write a report.",
+    "Confirm prerequisite_step 1.",
+    "Submit the log for review."
+   ],
+   "actions": [
+    {
+     "type": "trigger",
+     "dag_id": "showcase_upskill_program"
+    },
+    {
+     "type": "report",
+     "href": "/pages/showcase/upskill/report.json"
+    },
+    {
+     "type": "ui",
+     "dag_id": "showcase_upskill_program"
+    }
+   ]
+  }
+ ]
+}

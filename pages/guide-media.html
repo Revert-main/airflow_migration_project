@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19. มีเดีย บอท และ dashboard — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="media" data-chapter="media">
+    <h2><span class="num">19</span><span class="lang inl th">มีเดีย บอท และ dashboard</span><span class="lang inl en">Media, bots and dashboard</span><a class="anchor" href="#media" id="top">top ↑</a></h2>
+    <div class="body">
+
+      <div class="lang th"><div class="lead">4 หน้าที่ก่อนหน้านี้มีแค่ชื่ออยู่ในสารบัญ ไม่มีบทอธิบาย — รวมไว้ในบทนี้: ถ่ายรูป, ลองแชตแบบ flow, จำลอง VS Code ให้บอท และแดชบอร์ด SQL + AI</div></div>
+      <div class="lang en"><div class="lead">Four pages that previously appeared only as names in the index with no chapter of their own — gathered here: a photo booth, a flow-style chat, a VS Code simulator for bots, and a SQL + AI dashboard.</div></div>
+
+      <h3><span class="lang inl th">หน้าทั้งหมดในบทนี้</span><span class="lang inl en">Pages in this chapter</span></h3>
+      <table>
+        <thead><tr>
+          <th><span class="lang inl th">หน้า</span><span class="lang inl en">Page</span></th>
+          <th><span class="lang inl th">คืออะไร</span><span class="lang inl en">What it is</span></th>
+          <th><span class="lang inl th">auth</span><span class="lang inl en">auth</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="f"><a href="/photo">/photo</a></td><td><span class="lang th"><b>Flash Photobooth</b> — ถ่ายรูปพร้อมเอฟเฟกต์</span><span class="lang en"><b>Flash Photobooth</b> — camera with FX</span></td><td><code>fileAuth</code></td></tr>
+          <tr><td class="f"><a href="/botflow">/botflow</a></td><td><span class="lang th"><b>Botflow</b> — แชตทดสอบคำสั่งแบบ flow</span><span class="lang en"><b>Botflow</b> — flow-style command chat</span></td><td><code>LAN</code></td></tr>
+          <tr><td class="f"><a href="/bot-vscode">/bot-vscode</a></td><td><span class="lang th"><b>SARA-BOT VSCODE SIM</b> — จำลอง VS Code ให้บอท</span><span class="lang en"><b>SARA-BOT VSCODE SIM</b> — VS Code simulator for bots</span></td><td><code>LAN</code></td></tr>
+          <tr><td class="f"><a href="/dashboard">/dashboard</a></td><td><span class="lang th"><b>WhoisThis — SQL + AI</b> — แดชบอร์ด query</span><span class="lang en"><b>WhoisThis — SQL + AI</b> — query dashboard</span></td><td><code>LAN</code></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <h3>/photo — Flash Photobooth</h3>
+        <ul>
+          <li>หน้า <code>fileAuth</code> (ต้องใช้ token จากอินเทอร์เน็ต · <a href="/guide/access">บทที่ 3</a>)</li>
+          <li><b>FX</b> — เลือกเอฟเฟกต์กล้องก่อนถ่าย</li>
+          <li><b>Options</b> — ตั้งค่าการถ่าย (อัตราส่วน จำนวนรูป ฯลฯ)</li>
+          <li><b>Gallery</b> — รูปที่ถ่ายแล้ว เรียกดูย้อนหลังได้</li>
+          <li>มี alias ใช้ได้ทั้ง <code>/photo</code> และ <code>/photobooth</code> (ชี้หน้าเดียวกัน)</li>
+        </ul>
+
+        <h3>/botflow — แชตแบบ flow</h3>
+        <ul>
+          <li>ช่องพิมพ์ <code>Send through the flow</code> — พิมพ์อะไรก็ได้ เช่น <code>help</code> · <code>สวัสดี</code> · <code>open hub</code> · <code>2+2</code> · <code>time</code></li>
+          <li>แถบ <b>chips</b> ด้านล่างคือตัวอย่างคำสั่ง กดเพื่อส่งได้ทันที</li>
+          <li><b>feed</b> แสดงบทสนทนาแบบเรียลไทม์ · ตัวเลข <code>stTotal / stUser / stSara</code> นับจำนวนข้อความแต่ละฝั่ง</li>
+          <li>ใช้ทดสอบว่าบอทตอบคำสั่งแบบไหนได้บ้าง ก่อนไปใช้หน้าแชตจริง (<a href="/guide/ai">บทที่ 8</a>)</li>
+          <li><b>มี JSON API ด้วย:</b> <code>GET /botflow?limit=50</code> (หรือ header <code>Accept: application/json</code>) คืนข้อความล่าสุดเป็น JSON</li>
+        </ul>
+
+        <h3>/bot-vscode — SARA-BOT VSCODE SIM</h3>
+        <ul>
+          <li>จำลองสภาพแวดล้อมแบบ VS Code สำหรับบอท — เสิร์ฟจากโฟลเดอร์ <code>bot_vscode_sim/</code></li>
+          <li>เหมาะสำหรับทดสอบ/สาธิตการแก้โค้ดของบอทแบบจำลอง โดยไม่แตะไฟล์จริงบน <code>/ide</code></li>
+          <li>ต้องการแก้ไฟล์จริง ใช้ <a href="/guide/files">บทที่ 10 · ไฟล์และโค้ด</a> แทน</li>
+        </ul>
+
+        <h3>/dashboard — WhoisThis SQL + AI</h3>
+        <ul>
+          <li>แดชบอร์ดคู่ <b>SQL + AI</b> ของฝั่ง WhoisThis (เสิร์ฟจาก <code>infinity_api/</code>)</li>
+          <li>ใช้วิเคราะห์/query ข้อมูลพร้อมส่วน AI ช่วยอธิบายผล</li>
+          <li>ถ้าต้องการ query SQL ตรงๆ กับฐานของ portal ดู <a href="/guide/csv">บทที่ 7 · /apidb</a> และตาราง endpoint ที่ <a href="/guide/endpoints">บทที่ 15</a></li>
+        </ul>
+      </div>
+
+      <div class="lang en">
+        <h3>/photo — Flash Photobooth</h3>
+        <ul>
+          <li>A <code>fileAuth</code> page (token required from the Internet — <a href="/guide/access">chapter 3</a>).</li>
+          <li><b>FX</b> — pick a camera effect before shooting.</li>
+          <li><b>Options</b> — shooting settings (ratio, shot count, …).</li>
+          <li><b>Gallery</b> — photos already taken, browsable afterwards.</li>
+          <li>Both <code>/photo</code> and <code>/photobooth</code> work — they resolve to the same page.</li>
+        </ul>
+
+        <h3>/botflow — the flow chat</h3>
+        <ul>
+          <li>The <code>Send through the flow</code> box accepts anything: <code>help</code> · <code>สวัสดี</code> · <code>open hub</code> · <code>2+2</code> · <code>time</code>.</li>
+          <li>The <b>chips</b> below it are ready-made commands — click to send.</li>
+          <li>The <b>feed</b> streams the conversation; <code>stTotal / stUser / stSara</code> count each side's messages.</li>
+          <li>Use it to see which commands the bot handles before moving to a real chat page (<a href="/guide/ai">chapter 8</a>).</li>
+          <li><b>It also has a JSON API:</b> <code>GET /botflow?limit=50</code> (or an <code>Accept: application/json</code> header) returns the latest messages as JSON.</li>
+        </ul>
+
+        <h3>/bot-vscode — SARA-BOT VSCODE SIM</h3>
+        <ul>
+          <li>A VS Code-like environment simulator for bots, served from the <code>bot_vscode_sim/</code> folder.</li>
+          <li>Good for demonstrating bot code editing without touching real files on <code>/ide</code>.</li>
+          <li>For editing real files, use <a href="/guide/files">chapter 10 · Files and code</a> instead.</li>
+        </ul>
+
+        <h3>/dashboard — WhoisThis SQL + AI</h3>
+        <ul>
+          <li>The <b>SQL + AI</b> dashboard on the WhoisThis side (served from <code>infinity_api/</code>).</li>
+          <li>Query and analyse data with AI assistance explaining the results.</li>
+          <li>For straight SQL against the portal's own store, see <a href="/guide/csv">chapter 7 · /apidb</a> and the endpoint table in <a href="/guide/endpoints">chapter 15</a>.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 19 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 19 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>

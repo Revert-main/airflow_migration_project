@@ -1,0 +1,279 @@
+<!-- ═══════════ intro: reload.mp4 + แหวกสี่เหลี่ยมกลางจอ (added 2026-11-15) ═══════════ -->
+<style>
+#dmIntro{
+  position:fixed; inset:0; z-index:2147483000; background:#04060d;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  overflow:hidden; font-family:'Kanit',system-ui,'Segoe UI',sans-serif;
+}
+#dmIntro.gone{display:none}
+#dmIntroVid{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  background:#04060d; transition:opacity .28s ease;
+}
+#dmIntro.frozen #dmIntroVid{opacity:0}
+.dmTiles{position:absolute; inset:0; pointer-events:none}
+.dmTile{
+  position:absolute; background-repeat:no-repeat; will-change:transform,opacity;
+  backface-visibility:hidden;
+}
+.dmSquare{
+  position:absolute; left:50%; top:50%; pointer-events:none;
+  border:2px solid #39f0c8; box-shadow:0 0 44px rgba(57,240,200,.55), inset 0 0 26px rgba(57,240,200,.28);
+  background-repeat:no-repeat; opacity:0;
+}
+#dmIntroUi{
+  position:relative; z-index:3; text-align:center; color:#e7e9f3;
+  padding:22px 26px; max-width:640px; width:calc(100% - 40px);
+  background:rgba(8,11,22,.72); border:1px solid #262c48; border-radius:14px;
+  backdrop-filter:blur(7px); transition:opacity .3s ease, transform .3s ease;
+}
+#dmIntro.frozen #dmIntroUi{opacity:0; transform:translateY(-8px) scale(.97)}
+#dmIntroUi h1{font-size:17px;margin:0 0 4px;letter-spacing:.4px}
+#dmIntroUi h1 em{font-style:normal;color:#39f0c8}
+#dmIntroUi p{margin:0;font-size:12.5px;color:#8b93b8;line-height:1.6}
+.dmChecks{list-style:none;margin:14px 0 6px;padding:0;text-align:left;font-size:12.5px}
+.dmChecks li{display:flex;gap:9px;align-items:center;padding:4px 2px;color:#8b93b8}
+.dmChecks li .dot{
+  width:9px;height:9px;border-radius:50%;background:#2b3358;flex:none;
+  box-shadow:0 0 0 3px rgba(43,51,88,.28);
+}
+.dmChecks li.wait .dot{background:#ffd166;animation:dmPulse 1s ease-in-out infinite}
+.dmChecks li.ok{color:#39f0c8}
+.dmChecks li.ok .dot{background:#39f0c8;box-shadow:0 0 0 3px rgba(57,240,200,.22)}
+.dmChecks li.bad{color:#ff5a7a}
+.dmChecks li.bad .dot{background:#ff5a7a;box-shadow:0 0 0 3px rgba(255,90,122,.22)}
+@keyframes dmPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.dmTrack{height:6px;background:#0a0c18;border:1px solid #262c48;border-radius:4px;overflow:hidden;margin-top:12px}
+.dmFill{height:100%;width:0%;background:linear-gradient(90deg,#39f0c8,#9b7bff);transition:width .25s linear}
+.dmFoot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;font-size:11.5px;color:#8b93b8;flex-wrap:wrap}
+#dmIntroSkip{
+  background:linear-gradient(180deg,#1b2140,#141830);border:1px solid #262c48;border-radius:7px;
+  color:#e7e9f3;font-family:inherit;font-size:12px;padding:6px 15px;cursor:pointer;
+}
+#dmIntroSkip:hover{border-color:#39f0c8;color:#39f0c8}
+@media (prefers-reduced-motion: reduce){
+  #dmIntroVid{transition:none}
+  .dmChecks li.wait .dot{animation:none}
+}
+</style>
+
+<div id="dmIntro" role="dialog" aria-label="กำลังเตรียม VS Code">
+  <video id="dmIntroVid" muted playsinline preload="auto" src="/pages/media/reload.mp4"></video>
+  <div class="dmTiles" id="dmIntroTiles" aria-hidden="true"></div>
+  <div id="dmIntroUi">
+    <h1>กำลังเตรียม <em>VS Code</em> …</h1>
+    <p>เล่นคลิป <span class="mono">E:\reload.mp4</span> (คัดลอกมาเสิร์ฟที่ <span class="mono">/pages/media/reload.mp4</span>)
+       ระหว่างที่หน้านี้ยิงคำสั่งเตรียมงานจริงทั้งหมดให้ตอบกลับมาก่อน — ครบตามความยาวคลิปแล้วภาพจะแหวกตรงกลางเป็นสี่เหลี่ยมแล้วกระจายออก</p>
+    <ul class="dmChecks" id="dmIntroChecks">
+      <li data-k="status" class="wait"><span class="dot"></span><span class="t">ถามสถานะ VS Code / code-server — GET /api/vscode/status</span></li>
+      <li data-k="account" class="wait"><span class="dot"></span><span class="t">อ่านอีเมลบัญชี VS Code — GET /api/vscode/account</span></li>
+      <li data-k="airflow" class="wait"><span class="dot"></span><span class="t">ดึงรายการ DAG จาก Airflow — GET /airflow-api/api/v2/dags</span></li>
+    </ul>
+    <div class="dmTrack"><div class="dmFill" id="dmIntroFill"></div></div>
+    <div class="dmFoot">
+      <span id="dmIntroTime">0.0 / 18.4 วิ</span>
+      <span id="dmIntroHint">กด <b>Esc</b> หรือปุ่มขวาเพื่อข้าม</span>
+      <button type="button" id="dmIntroSkip">ข้าม ⏭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var ov = document.getElementById('dmIntro');
+  if (!ov || ov.getAttribute('data-live')) return;
+  ov.setAttribute('data-live', '1');
+  var v = document.getElementById('dmIntroVid');
+  var tiles = document.getElementById('dmIntroTiles');
+  var fill = document.getElementById('dmIntroFill');
+  var tEl = document.getElementById('dmIntroTime');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done = false;
+  var total = 18.4;
+
+  /* ---- warm-up: ยิงของจริงตั้งแต่ต้นคลิป ให้หน้าพร้อมก่อนที่ overlay จะหาย ---- */
+  var checks = {};
+  Array.prototype.forEach.call(ov.querySelectorAll('.dmChecks li'), function (li) {
+    checks[li.getAttribute('data-k')] = li;
+  });
+  function mark(k, state, text) {
+    var li = checks[k];
+    if (!li) return;
+    li.className = state;
+    if (text) li.querySelector('.t').textContent = text;
+  }
+  function probe(k, url, label) {
+    var t0 = Date.now();
+    fetch(url, { cache: 'no-store' }).then(function (r) {
+      return r.text().then(function (t) {
+        var ms = Date.now() - t0;
+        if (r.status >= 400) { mark(k, 'bad', label + ' — HTTP ' + r.status + ' · ' + ms + ' ms'); return; }
+        var extra = '';
+        try {
+          var j = JSON.parse(t);
+          if (k === 'status' && j) extra = j.code_server ? ' · code-server ตอบแล้ว' : ' · ตอบแล้ว';
+          if (k === 'account' && j) extra = j.email || j.primary ? ' · ' + (j.email || j.primary) : ' · ตอบแล้ว';
+          if (k === 'airflow' && j) extra = ' · DAG ' + (Array.isArray(j.dags) ? j.dags.length : (j.total_entries != null ? j.total_entries : '?'));
+        } catch (e) { extra = ' · ตอบแล้ว'; }
+        mark(k, 'ok', label + extra + ' · ' + ms + ' ms');
+      });
+    }).catch(function (e) {
+      mark(k, 'bad', label + ' — ' + e.message);
+    });
+  }
+  probe('status', '/api/vscode/status', 'สถานะ VS Code / code-server');
+  probe('account', '/api/vscode/account', 'อีเมลบัญชี VS Code');
+  probe('airflow', '/airflow-api/api/v2/dags?limit=1', 'รายการ DAG จาก Airflow');
+
+  /* ---- ความยาวจริงจากตัวไฟล์เอง (อย่า hardcode) ---- */
+  function fmt(s) { return (Math.round(s * 10) / 10).toFixed(1); }
+  function tick() {
+    if (!v || done) return;
+    var d = (v.duration && isFinite(v.duration)) ? v.duration : total;
+    var t = v.currentTime || 0;
+    if (fill) fill.style.width = Math.min(100, (t / d) * 100).toFixed(2) + '%';
+    if (tEl) tEl.textContent = fmt(t) + ' / ' + fmt(d) + ' วิ';
+  }
+
+  /* ---- ฟรีซเฟรมสุดท้ายเป็นภาพนิ่ง ---- */
+  function freeze() {
+    try {
+      if (!v || v.readyState < 2 || !v.videoWidth) return null;
+      var c = document.createElement('canvas');
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      var g = c.getContext('2d');
+      g.drawImage(v, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.86);
+    } catch (e) { return null; }
+  }
+
+  function scatter(img) {
+    var COLS = 12, ROWS = 7, i, j, list = [];
+    var W = ov.clientWidth || window.innerWidth;
+    var H = ov.clientHeight || window.innerHeight;
+    ov.classList.add('frozen');
+    if (!img) { finish(reduced ? 180 : 420); return; }
+
+    /* _tiles: 12×7 ชิ้นจากเฟรมเดียวกัน ต่อเป็นภาพเต็มจอ */
+    for (j = 0; j < ROWS; j++) {
+      for (i = 0; i < COLS; i++) {
+        var el = document.createElement('div');
+        el.className = 'dmTile';
+        el.style.left = (i / COLS * 100) + '%';
+        el.style.top = (j / ROWS * 100) + '%';
+        el.style.width = (100 / COLS) + 0.05 + '%';
+        el.style.height = (100 / ROWS) + 0.05 + '%';
+        el.style.backgroundImage = 'url(' + img + ')';
+        el.style.backgroundSize = (COLS * 100) + '% ' + (ROWS * 100) + '%';
+        el.style.backgroundPosition = (i / (COLS - 1) * 100) + '% ' + (j / (ROWS - 1) * 100) + '%';
+        tiles.appendChild(el);
+        list.push({ el: el, cx: (i + 0.5) / COLS - 0.5, cy: (j + 0.5) / ROWS - 0.5 });
+      }
+    }
+
+    /* สี่เหลี่ยมเล็ก ๆ ตรงกลาง: ครอบส่วนกลางของเฟรมเดียวกัน */
+    var size = Math.round(Math.min(W, H) * 0.13);
+    var sq = document.createElement('div');
+    sq.className = 'dmSquare';
+    sq.style.width = size + 'px';
+    sq.style.height = size + 'px';
+    sq.style.marginLeft = (-size / 2) + 'px';
+    sq.style.marginTop = (-size / 2) + 'px';
+    sq.style.backgroundImage = 'url(' + img + ')';
+    sq.style.backgroundSize = W + 'px ' + H + 'px';
+    sq.style.backgroundPosition = 'center center';
+    ov.appendChild(sq);
+
+    if (reduced || !sq.animate) {
+      sq.animate ? sq.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, fill: 'forwards' })
+                 : (sq.style.opacity = 1);
+      finish(420);
+      return;
+    }
+
+    /* ระยะที่แหวกแต่ละชิ้นออก (หน่วย vw/vh) ตามระยะจากใจกลาง */
+    list.forEach(function (t) {
+      var d = Math.sqrt(t.cx * t.cx + t.cy * t.cy) || 0.001;
+      var ux = t.cx / d, uy = t.cy / d;
+      var tear = 1.6 + d * 3.2;                 /* ขั้นที่ 1 — แหวกเป็นช่องรอบสี่เหลี่ยมกลาง */
+      var fly = 26 + d * 74;                    /* ขั้นที่ 2 — กระจายออกนอกรอบ */
+      var rot = (t.cx * 2) * 34 + (t.cy * 2) * -26;
+      var delay = 320 + d * 300;
+      t.el.animate([
+        { transform: 'translate(0,0) rotate(0deg)', opacity: 1, offset: 0 },
+        { transform: 'translate(' + (ux * tear).toFixed(2) + 'vw,' + (uy * tear).toFixed(2) + 'vh) rotate(' + (rot * 0.12).toFixed(1) + 'deg)', opacity: 1, offset: 0.16 },
+        { transform: 'translate(' + (ux * fly).toFixed(2) + 'vw,' + (uy * fly).toFixed(2) + 'vh) rotate(' + rot.toFixed(1) + 'deg)', opacity: 0, offset: 1 }
+      ], { duration: 1150, delay: delay, easing: 'cubic-bezier(.16,.72,.28,1)', fill: 'forwards' });
+    });
+
+    /* สี่เหลี่ยมกลาง: โผล่ → เติบโต → ระเบิดหายไปพร้อมกับชิ้นรอบนอก */
+    sq.animate([
+      { transform: 'scale(.35)', opacity: 0 },
+      { transform: 'scale(1)', opacity: 1, offset: 0.22 },
+      { transform: 'scale(1.12)', opacity: 1, offset: 0.55 },
+      { transform: 'scale(3.4)', opacity: 0 }
+    ], { duration: 1450, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+
+    finish(320 + 1150 + 300);
+  }
+
+  function finish(ms) {
+    setTimeout(function () {
+      ov.classList.add('gone');
+      try { if (v) { v.pause(); v.removeAttribute('src'); v.load(); } } catch (e) {}
+      setTimeout(function () { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); }, 400);
+      document.dispatchEvent(new CustomEvent('dm:intro-done'));
+      done = true;
+    }, ms);
+  }
+
+  function out(fast) {
+    if (done) return;
+    done = true;
+    var img = freeze();
+    if (fast) {
+      ov.classList.add('frozen');
+      if (reduced || !ov.animate) { finish(200); return; }
+      ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out', fill: 'forwards' })
+        .onfinish = function () { finish(0); };
+      return;
+    }
+    scatter(img);
+  }
+
+  /* ---- wiring ---- */
+  if (v) {
+    v.addEventListener('timeupdate', tick);
+    v.addEventListener('loadedmetadata', tick);
+    v.addEventListener('ended', function () { out(false); });
+    v.addEventListener('error', function () {
+      var hint = document.getElementById('dmIntroHint');
+      if (hint) hint.textContent = 'โหลดคลิปไม่ได้ — ข้ามทันที';
+      out(true);
+    });
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {
+      /* autoplay ถูกกัน — คลิกครั้งเดียวก็เล่นต่อได้ */
+      var once = function () { v.play().catch(function () {}); document.removeEventListener('pointerdown', once); };
+      document.addEventListener('pointerdown', once);
+      var hint = document.getElementById('dmIntroHint');
+      if (hint) hint.textContent = 'แตะจอหนึ่งครั้งเพื่อเริ่มคลิป';
+    });
+  }
+  var sk = document.getElementById('dmIntroSkip');
+  if (sk) sk.addEventListener('click', function () { out(true); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !done) out(true);
+  });
+  /* กันค้าง: คลิปยาวแค่ไหนก็ปิดตัวเองได้เสมอ */
+  setTimeout(function () { if (!done) out(false); }, (total + 3) * 1000);
+  tick();
+})();
+</script>
+
+<!-- time: real 2026-11-23T04:00:49.299Z  |  warped 2026-11-23T04:00:51.244Z (+00:00:01.542)  |  5.0x  |  saved 1.542s  |  real 00:00:00.772  |  modelled 00:00:02.314  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-25T08:23:37.762Z  |  warped 2026-11-25T08:26:35.601Z (+00:00:37.766)  |  5.0x  |  saved 37.766s  |  real 00:00:18.882  |  modelled 00:00:56.648  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-25T08:34:07.748Z  |  warped 2026-11-25T08:34:56.029Z (+00:00:06.999)  |  5.0x  |  saved 6.999s  |  real 00:00:03.500  |  modelled 00:00:10.499  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

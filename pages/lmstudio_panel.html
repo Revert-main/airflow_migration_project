@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en-TH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LM Studio Panel</title>
+  <link rel="stylesheet" href="fonts/jbmono.css">
+  <link rel="stylesheet" href="pages/sara-theme.css">
+  <link rel="stylesheet" href="pages/font-guard.css">
+  <style>
+    :root{--bg:#14161c;--panel:#1e222c;--side:#101219;--accent:#0e639c;--accent2:#4dc3ff;--text:#d4d8e0;--dim:#8b90a0;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#2b3040;--border2:#3d465c;--purple:#9b7bff;--pink:#ff3d8a;--cyan:#4dc3ff;--lime:#a8d84f;--shadow:0 10px 30px rgba(0,0,0,.45);--r:12px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Segoe UI','Tahoma,monospace';min-height:100vh;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 500px at 12% -8%,rgba(77,195,255,.10),transparent 60%),radial-gradient(760px 460px at 92% 4%,rgba(155,123,255,.10),transparent 62%),radial-gradient(700px 700px at 50% 108%,rgba(78,201,176,.06),transparent 60%)}
+    #toolbar{position:relative;z-index:5;display:flex;align-items:center;gap:8px;padding:9px 16px;flex-wrap:wrap;background:rgba(16,18,25,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+    #toolbar .title{font-weight:700;font-size:15px;color:var(--text);letter-spacing:.3px}
+    #toolbar .title span{color:var(--green);font-weight:400}
+    #toolbar .subtitle{width:100%;font-size:11.5px;color:var(--dim);line-height:1.6;margin-top:2px}
+    #toolbar .toolbarlbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+    #toolbar .tsep{width:1px;height:18px;background:var(--border);margin:0 2px}
+    #toolbar .brand{display:flex;align-items:center;gap:9px;text-decoration:none;padding:4px 10px 4px 5px;border-radius:11px;border:1px solid transparent}
+    #toolbar .mark{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;font-size:13.5px;font-weight:800;color:#05131f;background:linear-gradient(140deg,#a8ecff,#4dc3ff 45%,#9b7bff)}
+    #toolbar .wm{font-size:14px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;color:var(--text);white-space:nowrap}
+    #toolbar .wm b{color:var(--green)}
+    #toolbar .tnav{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+    #toolbar .tb{font-size:12px;color:var(--dim);text-decoration:none;padding:6px 11px;border:1px solid transparent;border-radius:9px}
+    #toolbar .tb:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+    .btn{background:transparent;color:var(--dim);border:1px solid transparent;padding:6px 12px;font-size:12px;cursor:pointer;border-radius:8px;font-family:inherit;transition:color .12s,border-color .12s,background .12s,transform .12s}
+    .btn:hover{color:var(--text);border-color:var(--border);background:var(--panel);transform:translateY(-1px)}
+    .btn.green{color:#eafff5;border-color:rgba(78,201,176,.4);background:rgba(78,201,176,.08)}
+    .btn.green:hover{color:#fff;border-color:var(--green)}
+    .btn.warn:hover{color:var(--yellow);border-color:var(--yellow)}
+    .btn.red:hover{color:var(--red);border-color:var(--red)}
+    .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .btn:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+    #status{margin-left:auto;font-size:11px;color:var(--dim);display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid rgba(78,201,176,.32);border-radius:999px;background:rgba(78,201,176,.09)}
+    #status.ok{color:var(--green)}
+    #status.bad{color:var(--red)}
+    #status.warn{color:var(--yellow)}
+    select{background:var(--side);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-family:inherit;max-width:280px;cursor:pointer}
+    select:hover{border-color:var(--border2)}
+    .viewTabs{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:8px auto 10px;width:min(1220px,100%);background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:11px;padding:5px}
+    .viewTabs .vt{font:inherit;font-size:12.5px;padding:7px 13px;border-radius:8px;cursor:pointer;background:transparent;color:var(--dim);border:1px solid transparent}
+    .viewTabs .vt:hover{color:var(--text);background:rgba(255,255,255,.04)}
+    .viewTabs .vt.on{color:#fff;background:linear-gradient(180deg,var(--accent),#0b4d7a);border-color:rgba(255,255,255,.14)}
+    .viewTabs .sp{flex:1}
+    .viewTabs .vthint{font-size:10.5px;color:var(--dim);padding-right:8px}
+    .wrap{position:relative;z-index:1;max-width:1220px;width:100%;margin:0 auto;padding:0 18px 28px}
+    .viewHead{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:10px;padding:10px 14px 10px 16px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(150deg,rgba(28,36,54,.86),rgba(14,18,28,.9))}
+    .viewHead .vhkick{display:flex;align-items:center;gap:8px;font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#6fd0ff}
+    .viewHead .vhkick i{width:6px;height:6px;border-radius:50%;background:var(--accent2)}
+    .viewHead .vtTitle{margin-top:5px;font-size:20px;font-weight:800;line-height:1.15;color:#fff}
+    .viewHead .vtSub{margin-top:4px;max-width:78ch;font-size:11.5px;line-height:1.6;color:#98a5bb}
+    .viewHead .vhchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .viewHead .vhchip{font-size:10.5px;color:#a3b0c6;padding:3px 9px;border:1px solid rgba(126,160,210,.24);border-radius:999px;background:rgba(255,255,255,.04)}
+    .viewHead .pill{margin-left:auto;align-self:flex-start}
+    .viewHead .pickers{display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;margin-top:8px}
+    .viewHead .pickers label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim)}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+    .stat{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--panel),#191d26);border:1px solid var(--border);border-radius:10px;padding:7px 10px}
+    .stat::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent2)}
+    .stat:nth-child(2)::after{background:var(--purple)}
+    .stat:nth-child(3)::after{background:var(--green)}
+    .stat:nth-child(4)::after{background:var(--pink)}
+    .stat .k{font-size:9px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim)}
+    .stat .v{font-size:15px;font-weight:700;margin-top:2px;color:var(--text);overflow-wrap:anywhere}
+    .stat .v small{font-size:11px;color:var(--dim);font-weight:400}
+    #findRow{display:flex;gap:9px;align-items:center;margin-bottom:10px}
+    .fwrap{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:5px 8px 5px 15px;border:1px solid rgba(126,160,210,.24);border-radius:13px;background:rgba(9,13,22,.86)}
+    .fwrap:focus-within{border-color:rgba(77,195,255,.65)}
+    .fwrap .fico{font-size:15px;color:#5f6b83}
+    .fwrap #findBoxMsg{flex:1;min-width:0;padding:9px 0;font-size:13px;border:0;background:transparent;color:var(--text);font-family:inherit}
+    .fwrap #findBoxMsg:focus{outline:none}
+    #findCount{font-size:10.5px;color:var(--dim);padding:4px 10px;border:1px solid rgba(126,160,210,.2);border-radius:999px;white-space:nowrap}
+    .fwrap .kbd{font-size:10px;padding:2px 7px;border:1px solid rgba(126,160,210,.3);border-radius:5px;color:#9fb0c8}
+    .shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start;margin-top:4px}
+    aside.nav{min-height:0;max-height:520px;overflow:auto;position:sticky;top:64px;background:linear-gradient(180deg,var(--side),#0c0e14);border:1px solid var(--border);border-radius:13px;padding:13px 11px}
+    aside.nav .cap{font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--dim);margin:2px 4px 9px}
+    aside.nav a{display:flex;align-items:center;gap:8px;font-size:12.4px;color:var(--dim);text-decoration:none;padding:7px 9px;border-radius:8px;border:1px solid transparent;margin-bottom:3px;width:100%;text-align:left;background:transparent;cursor:pointer;font-family:inherit}
+    aside.nav a .bul{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+    aside.nav a:hover{background:var(--panel);color:var(--text)}
+    aside.nav a.on{background:var(--panel);color:var(--text);border-color:var(--border)}
+    aside.nav a .n{margin-left:auto;font-size:10px;opacity:.6}
+    aside.nav .sep{height:1px;background:var(--border);margin:9px 3px}
+    aside.nav .mini{display:block;font-size:11.5px;color:var(--dim);text-decoration:none;padding:5px 9px;border-radius:7px}
+    aside.nav .mini:hover{color:var(--accent2);background:var(--panel)}
+    aside.nav .miniBtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-size:12px;color:var(--dim);background:transparent;border:1px solid transparent;border-radius:8px;padding:7px 9px;cursor:pointer;font-family:inherit}
+    aside.nav .miniBtn:hover{background:var(--panel);color:var(--text)}
+    .chatMain{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.015),transparent);padding:12px}
+    section.group{display:flex;flex-direction:column}
+    section.group h3{display:flex;align-items:center;gap:9px;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin-bottom:10px}
+    section.group h3 .gi{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;background:var(--panel);border:1px solid var(--border)}
+    section.group h3 .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+    section.group h3 .n{font-size:10px;color:var(--dim)}
+    #details{border:1px solid var(--border);border-radius:11px;padding:6px 8px;display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dim);align-items:center;margin-bottom:8px;background:rgba(9,13,22,.5)}
+    #details .dItem{display:flex;gap:6px;align-items:center;min-width:0;background:rgba(255,255,255,.02);border:1px solid rgba(43,52,70,.55);border-radius:999px;padding:4px 8px}
+    #details .dItem label{text-transform:uppercase;letter-spacing:1px;font-size:9px;color:#6d7b8f}
+    #details code{color:#c9d8ee;overflow-wrap:anywhere;max-width:26ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+    #details .copybtn{border:1px solid var(--border);background:transparent;color:var(--dim);border-radius:999px;padding:2px 8px;font-size:10px;cursor:pointer;font-family:inherit}
+    #details .copybtn:hover{color:var(--green);border-color:var(--green)}
+    #msgs{height:460px;min-height:260px;overflow-y:auto;padding:8px 2px 12px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+    body .msg{position:relative;max-width:88%;border:1px solid var(--border);border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;transition:transform .15s,border-color .15s}
+    body .msg::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green);border-radius:12px 0 0 12px;opacity:.8}
+    body .msg:hover{transform:translateY(-1px);border-color:var(--border2)}
+    body .msg.user{align-self:flex-end;background:linear-gradient(160deg,rgba(77,195,255,.14),rgba(14,99,156,.12));border-color:rgba(77,195,255,.35)}
+    body .msg.user::before{background:var(--accent2)}
+    body .msg.assistant{align-self:flex-start;background:linear-gradient(160deg,var(--panel),#191d26)}
+    .msg .who{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin-bottom:6px}
+    .msg .meta{font-size:10.5px;color:var(--dim);margin-bottom:7px;display:flex;gap:6px;flex-wrap:wrap}
+    .msg .meta span{background:rgba(255,255,255,.04);border:1px solid rgba(126,160,210,.18);border-radius:999px;padding:1px 7px}
+    .msg .foot{font-size:10.5px;color:var(--dim);margin-top:8px;border-top:1px solid var(--border);padding-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .msg .foot.err{color:var(--red)}
+    .msg .mid{font-size:9px;color:#6d7b8f;overflow-wrap:anywhere;margin-top:2px}
+    .msg .copy{margin-left:auto;border:1px solid var(--border);background:transparent;color:var(--dim);border-radius:999px;font-size:10px;padding:2px 8px;cursor:pointer;font-family:inherit}
+    .msg .copy:hover{color:var(--green);border-color:var(--green)}
+    .msg .txt+.txt{margin-top:8px}
+    body .msg .tool{font-size:11px;color:var(--yellow);border:1px dashed rgba(220,220,170,.4);border-radius:8px;padding:4px 8px;margin-top:6px;background:rgba(220,220,170,.05);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .tool .tlbl{color:#6d7b8f}
+    .tool .tpill{font-size:10px;border:1px solid var(--yellow);border-radius:999px;padding:0 7px;line-height:16px}
+    .tool .tpill.ok{color:var(--green);border-color:var(--green)}
+    .tool .tpill.warn{color:var(--yellow);border-color:var(--yellow)}
+    .tool .tpill.bad{color:var(--red);border-color:var(--red)}
+    .toolout{margin-top:6px;font-size:11px;color:var(--dim);background:rgba(255,255,255,.02);border-radius:8px;padding:6px 8px}
+    .toolout summary{cursor:pointer;color:#8b98ab}
+    .toolout .sum{font-size:10.5px;color:#8b98ab;margin:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .toolout .lbl{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:#6d7b8f;margin:8px 0 3px}
+    .toolout pre{background:#07090c;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:11px;max-height:260px;overflow:auto;margin:4px 0 8px;white-space:pre-wrap;word-break:break-word;color:#c9d8ee}
+    .toolout .calls{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+    .toolout .calls span{border:1px solid var(--border);border-radius:999px;padding:1px 8px;font-size:10px;color:#a3b0c6}
+    .codetab{margin-top:6px;font-size:12px;color:var(--dim);background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:10px;padding:6px 9px}
+    .codetab summary{cursor:pointer;color:#8b98ab;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .codetab summary .ct{border:1px solid rgba(77,195,255,.4);color:#9fe4ff;border-radius:999px;padding:0 7px;font-size:10px;line-height:16px}
+    .codetab summary .cs{color:#8b98ab}
+    .codetab pre{background:#07090c;border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:11.5px;max-height:420px;overflow:auto;margin:8px 0 4px;white-space:pre-wrap;word-break:break-word;color:#c9d8ee}
+    .meta .workB{border-color:rgba(77,195,255,.4);color:#9fe4ff}
+    .actionRow .tog{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);border:1px solid var(--border);border-radius:999px;padding:5px 11px;cursor:pointer}
+    .actionRow .tog input{accent-color:var(--accent2)}
+    .actionRow .tog:hover{color:var(--text);border-color:var(--border2)}
+    .rsn{font-size:11px;color:var(--dim);margin-top:6px;background:rgba(255,255,255,.02);border-radius:8px;padding:6px 8px}
+    .rsn summary{cursor:pointer;color:#8b98ab}
+    #todosList{border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:11px;color:var(--dim);background:rgba(9,13,22,.5)}
+    #todosList div{padding:2px 0;display:flex;gap:8px}
+    #todosList .done{color:var(--green)}
+    #todosList .run{color:var(--yellow)}
+    #kbdHelp{margin-top:6px;font-size:11px;color:var(--dim)}
+    #kbdHelp summary{cursor:pointer;color:#8b98ab}
+    #kbdHelp .kbdgrid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin-top:6px}
+    .live-ok{color:var(--green)}
+    .live-bad{color:var(--red)}
+    #lmstudioHelp {display:none;margin-bottom:10px;padding:10px;background:rgba(0,0,0,0.2);border-radius:8px;border:1px solid var(--border2)}
+    #lmstudioHelp.active{display:block}
+    #lmstudioHelp h4{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin-bottom:8px}
+    #lmstudioHelp p,.lmstudioHelp p{font-size:10.5px;color:#8b90a0;line-height:1.6;margin-bottom:4px}
+    #lmstudioHelp .btn{font-size:10.5px;padding:3px 10px;border-radius:6px;cursor:pointer;margin:2px}
+    #lmstudioHelp .btn.green{background:rgba(78,201,176,.15);color:var(--green);border:1px solid rgba(78,201,176,.3)}
+    #lmstudioHelp .btn.green:hover{color:#fff;background:rgba(78,201,176,.25)}
+    #lmstudioHelp .btn.warn{color:var(--yellow);border-color:var(--yellow)}
+    #lmstudioHelp .btn.warn:hover{color:#fff}
+    #lmstudioHelp .btn.red{color:var(--red);border-color:var(--red)}
+    #lmstudioHelp .btn.red:hover{color:#fff}
+    #lmstudioHelp .info{margin-top:8px;font-size:10.5px;color:var(--dim);background:rgba(14,13,25,.6);border:1px solid rgba(77,195,255,.25);border-radius:6px;padding:6px}
+    #lmstudioHelp .info h5{font-size:10px;color:var(--accent2);margin-bottom:4px}
+    #lmstudioHelp .info p{margin:0;line-height:1.5}
+    #lmstudioHelp .info .note{font-size:9.5px;color:#6d7b8f;margin-top:4px}
+    #lmstudioFilePanel{display:none;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--panel);position:fixed;bottom:0;right:0;min-width:400px;z-index:1000;width:600px;box-shadow:0 -4px 20px rgba(0,0,0,.45)}
+    #lmstudioFilePanel.active{display:block}
+    #lmstudioFilePanel .header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border2)}
+    #lmstudioFilePanel .header .close{width:24px;height:24px;border-radius:6px;background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;text-align:center;transition:all .15s}
+    #lmstudioFilePanel .header .close:hover{background:rgba(255,255,255,.05);border-color:var(--border2)}
+    #lmstudioFilePanel .fileInfo{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+    #lmstudioFilePanel .fileInfo .file{font-weight:700;color:var(--text)}
+    #lmstudioFilePanel .fileInfo .path{color:var(--dim);font-size:10px}
+    #lmstudioFilePanel .fileInfo .status{font-size:10px;color:var(--dim);margin-left:12px}
+    #lmstudioFilePanel .status.ok{color:var(--green)}
+    #lmstudioFilePanel .status.error{color:var(--red)}
+    #lmstudioFilePanel .fileList{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:8px;background:rgba(255,255,255,.02)}
+    #lmstudioFilePanel .fileItem{display:flex;align-items:center;gap:8px;padding:8px;border-radius:6px;border:1px solid transparent;cursor:pointer;transition:background .15s}
+    #lmstudioFilePanel .fileItem:hover{background:rgba(255,255,255,.05)}
+    #lmstudioFilePanel .fileItem.active{border-color:var(--accent2)}
+    #lmstudioFilePanel .fileItem .icon{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.02);font-size:14px;color:#a3b0c6}
+    #lmstudioFilePanel .fileItem .icon .file{color:#fff;font-size:13px}
+    #lmstudioFilePanel .fileItem .icon .dot{display:block;width:10px;height:10px;border-radius:50%;background:var(--accent2)}
+    #lmstudioFilePanel .fileItem .name{flex:1;font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #lmstudioFilePanel .fileItem .size{font-size:9.5px;color:var(--dim);margin-left:auto}
+    #lmstudioFilePanel .fileActions{display:flex;gap:6px;align-items:center;padding-top:8px;border-top:1px solid rgba(255,255,255,.04)}
+    #lmstudioFilePanel .fileActions .btn{font-size:10.5px;padding:3px 10px;border-radius:6px;border:1px solid transparent;color:var(--dim);cursor:pointer;margin:0}
+    #lmstudioFilePanel .fileActions .btn:hover{color:var(--text);border-color:var(--border2)}
+    #lmstudioFilePanel .fileActions .btn.open{border-color:var(--accent2)}
+    #lmstudioFilePanel .fileActions .btn.open:hover{color:#fff;background:var(--accent2)}
+    #lmstudioFilePanel .fileActions .btn.close{color:var(--red);border-color:var(--red)}
+    #lmstudioFilePanel .fileActions .btn.close:hover{color:#fff}
+    #lmstudioFilePanel .fileActions .btn.danger{color:var(--red);border-color:var(--red)}
+    #lmstudioFilePanel .fileActions .btn.danger:hover{color:#fff}
+    #lmstudioFilePanel .fileActions .btn.primary{color:#fff;border-color:var(--accent2)}
+    #lmstudioFilePanel .fileActions .btn.primary:hover{color:#fff;background:var(--accent2)}
+    #lmstudioFilePanel .fileActions .btn.danger:hover{color:#fff;background:var(--accent2)}
+    #lmstudioTools{display:none;margin-top:12px;padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--panel);position:fixed;bottom:0;right:0;width:400px;z-index:1000}
+    #lmstudioTools.active{display:block}
+    #lmstudioTools .toolsGrid{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:8px}
+    #lmstudioTools .toolCard{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;cursor:pointer;transition:background .15s}
+    #lmstudioTools .toolCard:hover{background:rgba(255,255,255,.05)}
+    #lmstudioTools .toolCard.active{border-color:var(--accent2)}
+    #lmstudioTools .toolCard .icon{width:32px;height:32px;display:grid;place-items:center;border-radius:6px;background:var(--panel);border:1px solid var(--border);color:#fff;font-size:18px;margin-bottom:8px}
+    #lmstudioTools .toolCard .icon .file{color:#fff;font-size:16px}
+    #lmstudioTools .toolCard .tool-name{font-size:11px;color:var(--dim);margin-bottom:4px}
+    #lmstudioTools .toolCard .tool-desc{font-size:9.5px;color:#8b90a0;line-height:1.5}
+    #lmstudioTools .toolCard .btn{width:100%;font-size:10.5px;padding:6px 12px;border-radius:6px;border:1px solid transparent;color:var(--dim);cursor:pointer;margin-top:8px}
+    #lmstudioTools .toolCard .btn.green{background:rgba(78,201,176,.15);color:var(--green);border:1px solid rgba(78,201,176,.3)}
+    #lmstudioTools .toolCard .btn.green:hover{color:#fff;background:rgba(78,201,176,.25)}
+    #lmstudioTools .toolCard .btn.warn{color:var(--yellow);border-color:var(--yellow)}
+    #lmstudioTools .toolCard .btn.warn:hover{color:#fff}
+    #lmstudioTools .toolCard .btn.red{color:var(--red);border-color:var(--red)}
+    #lmstudioTools .toolCard .btn.red:hover{color:#fff}
+    #lmstudioTools .toolCard .btn.primary{color:#fff;border-color:var(--accent2)}
+    #lmstudioTools .toolCard .btn.primary:hover{color:#fff;background:var(--accent2)}
+    #lmstudioTools .toolCard .btn.danger{color:var(--red);border-color:var(--red)}
+    #lmstudioTools .toolCard .btn.danger:hover{color:#fff}
+    #lmstudioTools .toolCard .btn.success{color:#4ec9b0;border-color:rgba(78,201,176,.4);background:rgba(78,201,176,.08)}
+    #lmstudioTools .toolCard .btn.success:hover{color:#fff;background:rgba(78,201,176,.25)}
+  </style>
+</head>
+<body>
+  <div class="opencode-chat" id="app">
+    <div class="chatMain" id="chatContainer">
+      <!-- Chat messages will be injected here -->
+      <div class="viewHead">
+        <div class="vhkick">OPencode</div>
+        <div class="vtTitle">Chat Interface</div>
+        <div class="vhchips">
+          <div class="vhchip">File Editor</div>
+          <div class="vhchip">LM Studio</div>
+          <div class="vhchip">Airflow</div>
+          <div class="vhchip">Whatisthis</div>
+          <div class="vhchip">Opencode</div>
+          <div class="vhchip">Tools</div>
+        </div>
+      </div>
+      <div id="msgs"></div>
+    </div>
+  </div>
+  
+  <!-- LM Studio Panel -->
+  <div id="lmstudioPanel">
+    <div class="panel-header">
+      <button class="close" id="closeLMSPanel">&times;</button>
+      <h2>LM Studio Panel</h2>
+      <span class="status">●</span>
+    </div>
+    <div class="panel-content">
+      <div class="tabs">
+        <button class="tab-btn active">Files</button>
+        <button class="tab-btn">Search</button>
+        <button class="tab-btn">Server Control</button>
+      </div>
+      <div class="file-list">
+        <div class="file-item" data-path="opencode_chat.html">
+          <div class="icon">
+            <span class="file">opencode_chat.html</span>
+            <span class="dot"></span>
+          </div>
+          <div class="name">opencode_chat.html</div>
+          <div class="size">100B</div>
+          <div class="actions">
+            <button class="btn open">Open</button>
+            <button class="btn close">Close</button>
+          </div>
+        </div>
+        <div class="file-item" data-path="infinity_memory/web_tokens.json">
+          <div class="icon">
+            <span class="file">web_tokens.json</span>
+            <span class="dot"></span>
+          </div>
+          <div class="name">web_tokens.json</div>
+          <div class="size">512B</div>
+          <div class="actions">
+            <button class="btn open">Open</button>
+            <button class="btn close">Close</button>
+          </div>
+        </div>
+        <div class="file-item" data-path=".opencode/lmstudio.json">
+          <div class="icon">
+            <span class="file">lmstudio.json</span>
+            <span class="dot"></span>
+          </div>
+          <div class="name">lmstudio.json</div>
+          <div class="size">128B</div>
+          <div class="actions">
+            <button class="btn open">Open</button>
+            <button class="btn close">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Tools Panel -->
+  <div id="lmstudioTools">
+    <div class="toolsGrid">
+      <div class="toolCard" onclick="openToolCard('Files')">
+        <div class="icon">
+          <span class="file">📁</span>
+        </div>
+        <div class="tool-name">Files</div>
+        <div class="tool-desc">Open files</div>
+        <div class="btn">Open</div>
+      </div>
+      <div class="toolCard" onclick="openToolCard('Search')">
+        <div class="icon">
+          <span class="file">🔍</span>
+        </div>
+        <div class="tool-name">Search</div>
+        <div class="tool-desc">Web search</div>
+        <div class="btn">Search</div>
+      </div>
+      <div class="toolCard" onclick="openToolCard('Server')">
+        <div class="icon">
+          <span class="file">⚙️</span>
+        </div>
+        <div class="tool-name">Server</div>
+        <div class="tool-desc">Server control</div>
+        <div class="btn">Control</div>
+      </div>
+      <div class="toolCard" onclick="openToolCard('Terminal')">
+        <div class="icon">
+          <span class="file">💻</span>
+        </div>
+        <div class="tool-name">Terminal</div>
+        <div class="tool-desc">Shell access</div>
+        <div class="btn">Open</div>
+      </div>
+      <div class="toolCard" onclick="openToolCard('Code')">
+        <div class="icon">
+          <span class="file">📝</span>
+        </div>
+        <div class="tool-name">Code</div>
+        <div class="tool-desc">Code operations</div>
+        <div class="btn">Edit</div>
+      </div>
+      <div class="toolCard" onclick="openToolCard('Git')">
+        <div class="icon">
+          <span class="file">🚀</span>
+        </div>
+        <div class="tool-name">Git</div>
+        <div class="tool-desc">Git operations</div>
+        <div class="btn">Commit</div>
+      </div>
+      <div class="toolCard" onclick="openToolCard('AI')">
+        <div class="icon">
+          <span class="file">🤖</span>
+        </div>
+        <div class="tool-name">AI</div>
+        <div class="tool-desc">AI models</div>
+        <div class="btn">View</div>
+      </div>
+      <div class="toolCard" onclick="openToolCard('Help')">
+        <div class="icon">
+          <span class="file">ℹ️</span>
+        </div>
+        <div class="tool-name">Help</div>
+        <div class="tool-desc">Help & Docs</div>
+        <div class="btn">View</div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- LM Studio Help -->
+  <div id="lmstudioHelp">
+    <h4>LM Studio Help</h4>
+    <p>Welcome to LM Studio Panel!</p>
+    <p>This panel provides access to:</p>
+    <ul>
+      <li>File operations (Open, Save, Close)</li>
+      <li>LM Studio Chat</li>
+      <li>LM Studio Code Generation</li>
+      <li>LM Studio Web Search</li>
+      <li>LM Studio Airflow Workflow</li>
+      <li>LM Studio Music</li>
+      <li>LM Studio Adobe Tools</li>
+    </ul>
+    <div class="info">
+      <h5>Quick Actions</h5>
+      <p>Click on a tab or tool card to access the specific feature.</p>
+      <p style="margin-top:4px"><strong>LM Studio Configuration:</strong> .opencode/lmstudio.json</p>
+    </div>
+  </div>
+  
+  <!-- File Editor Panel -->
+  <div id="lmstudioFilePanel" class="file-info">
+    <div class="header">
+      <button class="close" id="closeFileEditor">&times;</button>
+      <div class="file-info">
+        <span class="file">opencode_chat.html</span>
+        <span class="path">F:\Users\User\airflow_migration_project\pages\opencode_chat.html</span>
+        <span class="status">OK</span>
+      </div>
+    </div>
+    <div class="fileList">
+      <div class="file-item" data-path="opencode_chat.html">
+        <div class="icon">
+          <span class="file">opencode_chat.html</span>
+          <span class="dot"></span>
+        </div>
+        <div class="name">opencode_chat.html</div>
+        <div class="size">100B</div>
+        <div class="actions">
+          <button class="btn open">Open</button>
+          <button class="btn close">Close</button>
+        </div>
+      </div>
+      <div class="file-item" data-path="infinity_memory/web_tokens.json">
+        <div class="icon">
+          <span class="file">web_tokens.json</span>
+          <span class="dot"></span>
+        </div>
+        <div class="name">web_tokens.json</div>
+        <div class="size">512B</div>
+        <div class="actions">
+          <button class="btn open">Open</button>
+          <button class="btn close">Close</button>
+        </div>
+      </div>
+      <div class="file-item" data-path=".opencode/lmstudio.json">
+        <div class="icon">
+          <span class="file">lmstudio.json</span>
+          <span class="dot"></span>
+        </div>
+        <div class="name">lmstudio.json</div>
+        <div class="size">128B</div>
+        <div class="actions">
+          <button class="btn open">Open</button>
+          <button class="btn close">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- LM Studio Status Bar -->
+  <div id="lmstudioStatus" class="status" style="display:none">
+    <span class="status ok"></span>
+    <span class="status error"></span>
+  </div>
+  
+  <script src="whatisthis.js"></script>
+  <script src="sara-icons.js"></script>
+  <script>
+    // LM Studio Initialization
+    if (typeof LMStudio !== 'undefined' && LMStudio.init) {
+      console.log('Initializing LM Studio...');
+      LMStudio.init({
+        modelId: 'qwen3.5-2B-GGUF:Q8_0',
+        onFileOpen: (file) => {
+          console.log('LM Studio opened:', file.path);
+          document.getElementById('lmstudioFilePanel').classList.add('active');
+        },
+        onFileClose: (file) => {
+          console.log('LM Studio closed:', file.path);
+          document.getElementById('lmstudioFilePanel').classList.remove('active');
+        },
+        onFileSelect: (file) => {
+          console.log('LM Studio selected:', file.path);
+          const fileItem = document.querySelector(`.lmstudioFilePanel .file-item[data-path="${file.path}"]`);
+          if (fileItem) {
+            fileItem.classList.add('active');
+            document.getElementById('lmstudioFilePanel').classList.add('active');
+          }
+        }
+      });
+    }
+
+    // LM Studio Status Bar
+    const lmstudioStatusEl = document.getElementById('lmstudioStatus');
+    const lmstudioStatusOk = document.querySelector('#lmstudioStatus .status.ok');
+    const lmstudioStatusError = document.querySelector('#lmstudioStatus .status.error');
+
+    async function checkLMStudioConnection() {
+      try {
+        const response = await fetch('http://localhost:8080/health', {
+          headers: {
+            'x-web-token': 'your-web-token-here'
+          }
+        });
+        const data = await response.json();
+        if (data.status === 'healthy') {
+          lmstudioStatusEl.classList.add('active');
+          lmstudioStatusOk.innerHTML = '<span class="dot"></span>Connected';
+          lmstudioStatusOk.style.display = 'flex';
+        } else {
+          lmstudioStatusEl.classList.add('active');
+          lmstudioStatusError.innerHTML = '<span class="dot"></span>Not connected';
+          lmstudioStatusError.style.display = 'flex';
+        }
+      } catch (e) {
+        console.error('LM Studio check failed:', e);
+      }
+    }
+
+    // LM Studio File Editor Panel
+    const lmstudioFilePanel = document.getElementById('lmstudioFilePanel');
+
+    function openFileEditor(file) {
+      lmstudioFilePanel.classList.add('active');
+      lmstudioStatusOk.style.display = 'none';
+      lmstudioStatusError.style.display = 'none';
+      lmstudioStatusEl.classList.remove('active');
+    }
+
+    function closeFileEditor() {
+      lmstudioFilePanel.classList.remove('active');
+    }
+
+    async function syncFileEditor() {
+      try {
+        const response = await fetch('http://localhost:8080/files', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            path: 'opencode_chat.html',
+            language: 'text'
+          })
+        });
+        const data = await response.json();
+        console.log('File synced:', data);
+      } catch (e) {
+        console.error('File sync failed:', e);
+      }
+    }
+
+    // Auto-check connection on page load
+    checkLMStudioConnection();
+
+    // LM Studio Connection Check
+    setInterval(checkLMStudioConnection, 30000);
+    lmstudioStatusEl.addEventListener('click', () => {
+      if (lmstudioStatusEl.classList.contains('active')) {
+        lmstudioStatusEl.classList.remove('active');
+        lmstudioStatusOk.innerHTML = '';
+        lmstudioStatusError.innerHTML = '';
+        lmstudioStatusOk.style.display = 'none';
+        lmstudioStatusError.style.display = 'none';
+      } else {
+        lmstudioStatusEl.classList.add('active');
+        checkLMStudioConnection();
+      }
+    });
+  </script>
+</body>
+</html>

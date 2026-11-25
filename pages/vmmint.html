@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VM &amp; Mint Manager — K:\</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f1218;color:#d4d8e0;font-family:'Segoe UI','Kanit',sans-serif;min-height:100vh;font-size:14px}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 24px 60px}
+.head{display:flex;align-items:baseline;gap:12px;margin:4px 0 16px}
+.head h1{font-size:22px;font-weight:600;color:#fff;letter-spacing:.2px}
+.head .dim{color:#8a90a0;font-size:12px}
+.card{background:#171a22;border:1px solid #2b3040;border-radius:10px;padding:14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.card h2{flex:1;min-width:200px;font-size:13px;text-transform:uppercase;color:#9aa0b0;letter-spacing:.5px;margin-bottom:0;padding-bottom:0}
+.card .dim{color:#8a90a0;font-size:11px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input[type=text],select{background:#1c2132;color:#d4d8e0;border:1px solid #3d465c;border-radius:5px;padding:7px 9px;font-size:13px;min-width:200px}
+.btn{background:#0e639c;color:#fff;border:0;border-radius:5px;padding:7px 12px;font-size:13px;cursor:pointer;border:1px solid #2a6896}
+.btn:hover{background:#116bb0}
+.btn.warn{background:#dcdcaa;color:#1e1e1e;border-color:#7a7a5c}
+.btn.danger{background:#8d2622;color:#fff}
+.btn:disabled{opacity:.45;cursor:wait}
+.panel{background:#171a22;border:1px solid #2b3040;border-radius:10px;overflow:hidden}
+.panel table{width:100%;border-collapse:collapse}
+.panel th,.panel td{text-align:left;padding:9px 11px;border-bottom:1px solid #242a38;vertical-align:middle;font-size:13px}
+.panel th{color:#9aa0b0;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.panel tr:last-child td{border-bottom:0}
+.panel tr:hover td{background:#1d2132}
+.actions{white-space:nowrap}
+.actions .b{background:#2f3951;color:#cbd2e0;border:1px solid #3d465c;border-radius:4px;padding:4px 8px;font-size:11.5px;cursor:pointer;margin-left:4px}
+.actions .b:hover{color:#fff;background:#3d465c}
+.actions .b.ok{color:#4ec9b0}
+.actions .b.good{color:#f48771}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:8px}
+.stat div{background:#171a22;border:1px solid #2b3040;border-radius:8px;padding:11px 13px}
+.stat .n{font-size:20px;font-weight:600;color:#fff;font-family:'JetBrains Mono',monospace}
+.stat .l{font-size:11px;color:#8a90a0;margin-top:2px}
+.pill{display:inline-block;font-size:10px;padding:3px 9px;border-radius:999px;border:1px solid #2b3040;color:#9aa0b0}
+.pill.ok{color:#4ec9b0;border-color:#2c6e66;background:rgba(78,201,176,.07)}
+.status{color:#8a90a0;font-size:12px;margin-top:10px}
+.err{color:#f48771;font-size:12.5px;margin-top:10px}
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="fonts/jbmono.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>VM &amp; Mint Manager</h1><span class="dim" id="meta">กำลังตรวจสอบสถานะ…</span></div>
+
+  <!-- K: space + templates -->
+  <div class="card">
+    <h2>พื้นที่จัดเก็บ K:\</h2>
+    <div class="dim" id="kspace">—</div>
+    <button class="btn" id="refreshAll">↻ รีเฟรชทั้งหมด</button>
+  </div>
+
+  <!-- Create VM -->
+  <div class="card">
+    <h2>สร้าง VM ใหม่ (clone จากเทมเพลต)</h2>
+    <label><input type="text" id="cloneName" placeholder="ชื่อ VM ใหม่"></label>
+    <select id="cloneTemplate"></select>
+    <button class="btn ok" id="cloneBtn">สร้าง</button>
+    <span class="dim" id="cloneTplHint"></span>
+  </div>
+
+  <!-- Create Mint -->
+  <div class="card">
+    <h2>สร้าง Mint VM ใหม่</h2>
+    <label><input type="text" id="mintName" placeholder="ชื่อ Mint (default: Mint-2)"></label>
+    <button class="btn ok" id="mintBtn">สร้าง Mint</button>
+  </div>
+
+  <!-- VM list -->
+  <div class="panel" id="vmTableWrap">
+    <div class="hdr" style="padding:11px 13px;border-bottom:1px solid #242a38">
+      <h2 style="margin-bottom:0">VM บนเครื่องนี้</h2>
+      <span class="dim" id="countLbl"></span>
+    </div>
+    <table><thead><tr><th>ชื่อ</th><th>สถานะ</th><th>VMX Path</th><th class="actions">การควบคุม</th></tr></thead>
+      <tbody id="vmRows"></tbody></table>
+  </div>
+
+  <div class="status" id="statusLine"></div>
+  <div class="err" id="errLine" style="display:none"></div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function api(method, path, body){
+  return fetch(path, { method, headers: {'Content-Type':'application/json'},
+    body: body ? JSON.stringify(body) : undefined })
+    .then(r => r.json().catch(()=>({ok:false,error:'no-json'})))
+    .then(j => { if(!r.ok){ throw new Error((j&&j.error)||('HTTP '+r.status)); } return j; });
+}
+
+function renderSpace(j){
+  if(!j || !j.ok){ $('kspace').innerHTML = '—'; return; }
+  const g = n => n===null?null:`${(n/1024/1024/1024).toFixed(2)} GB`;
+  $('kspace').innerHTML =
+    `<span class="pill">Total: ${g(j.total)}</span> ` +
+    `<span class="pill">Free: ${g(j.free)}</span> ` +
+    `<span class="pill">Used: ${g(j.used)}</span>`;
+}
+
+function renderVMs(j){
+  const rows = $('vmRows'); rows.innerHTML='';
+  const vms = (j&&j.vms)||[];
+  $('countLbl').textContent = vms.length + ' VM';
+  if(!vms.length){ rows.innerHTML='<tr><td colspan=4 class="dim">ไม่มี VM บนเครื่องนี้ (สร้างด้วยปุ่มด้านบน)</td></tr>'; }
+  for(const v of vms){
+    const btns = [
+      `<button class="b ok" onclick="vmAction('start','${esc(v.vmx)}')">Start</button>`,
+      `<button class="b" onclick="vmAction('poweroff','${esc(v.vmx)}')">Power Off</button>`,
+      `<button class="b" onclick="vmAction('suspend','${esc(v.vmx)}')">Suspend</button>`,
+      `<button class="b" onclick="vmAction('reset','${esc(v.vmx)}')">Reset</button>`,
+      `<button class="b danger" onclick="vmDelete('${esc(v.vmx)}','${esc(v.name)}')">Delete</button>`,
+    ].join('');
+    rows.insertAdjacentHTML('beforeend',
+      `<tr>` +
+      `<td><b>${esc(v.name)}</b></td>` +
+      `<td><span class="pill ${v.running?'ok':''}">${v.running?'กำลังทำงาน (Running)':'หยุดแล้ว (Stopped)'}</span></td>` +
+      `<td class="mono" style="color:#9aa0b0;font-size:12px;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.vmx)}</td>` +
+      `<td class="actions">${btns}</td>` +
+      `</tr>`);
+  }
+}
+
+async function refreshAll(){
+  const st = $('statusLine'); st.classList.remove('err');
+  $('meta').textContent = 'กำลังตรวจสอบสถานะ…';
+  try{
+    const [s, sp] = await Promise.all([
+      api('GET','/api/vmmint/status'),
+      api('GET','/api/vmmint/space')]);
+    renderVMs(s); renderSpace(sp);
+    const ts = await api('GET','/api/vmmint/templates');
+    const sel = $('cloneTemplate'); sel.innerHTML='';
+    for(const t of (ts&&ts.templates)||[]) sel.innerHTML += `<option value="${esc(t.vmx)}">${esc(t.name)} (${t.root})</option>`;
+    $('cloneTplHint').textContent = (ts&&ts.templates||[]).length ? `${(ts.templates||[]).length} เทมเพลต` : '—';
+    $('meta').textContent = 'อัปเดตแล้ว';
+  }catch(e){
+    $('statusLine').textContent = 'อ่านข้อมูลไม่ได้: ' + e.message;
+  } finally { setTimeout(()=>{$('meta').textContent='';}, 2500); }
+}
+
+async function cloneBtn(){
+  const name = $('cloneName').value.trim();
+  const src = $('cloneTemplate').value.trim();
+  if(!name||!src){ $('errLine').style.display='block'; $('errLine').textContent = 'กรอกชื่อและเลือกเทมเพลตก่อน'; return; }
+  try{
+    $('statusLine').textContent = 'กำลังสร้าง VM…';
+    const r = await api('POST','/api/vmmint/clone', {name, src});
+    $('statusLine').textContent = 'สร้างแล้ว: ' + r.name + ' — รอฟลัว์คเดี๋ยวครับ (หรือกดรีเฟรช)';
+    $('cloneName').value='';
+    await refreshAll();
+  }catch(e){
+    $('statusLine').textContent = 'สร้างไม่สำเร็จ: ' + e.message;
+  }
+}
+
+async function mintBtn(){
+  const name = ($('mintName').value.trim()||'').trim() || 'Mint-' + (Math.floor(Math.random()*900)+2);
+  try{
+    $('statusLine').textContent = 'กำลังสร้าง Mint VM…';
+    const r = await api('POST','/api/vmmint/mint', {name});
+    $('statusLine').textContent = 'สร้างแล้ว Mint: ' + r.name;
+    $('mintName').value='';
+    await refreshAll();
+  }catch(e){
+    $('statusLine').textContent = 'สร้าง Mint ไม่สำเร็จ: ' + e.message;
+  }
+}
+
+async function vmAction(action, vmx){
+  try{
+    const r = await api('POST','/api/vmmint/'+action, {vmx});
+    $('statusLine').textContent = (r.action||action) + ' แล้ว: ' + esc(vmx);
+    await refreshAll();
+  }catch(e){
+    $('statusLine').textContent = action + ' ล้มเหลว: ' + e.message;
+  }
+}
+
+async function vmDelete(vmx, name){
+  if(!confirm(`ลบ VM "${name}" และไฟล์ของมัน (K:\VMware\...) ไม่สามารถย้อนกลับได้จริงใช่ไหน?`)) return;
+  try{
+    const r = await api('POST','/api/vmmint/delete', {vmx});
+    $('statusLine').textContent = 'ลบแล้ว: ' + esc(name);
+    await refreshAll();
+  }catch(e){
+    $('statusLine').textContent = 'ลบไม่สำเร็จ: ' + e.message;
+  }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('button[onclick]') : null;
+});
+$('refreshAll').addEventListener('click', refreshAll);
+$('cloneBtn').addEventListener('click', cloneBtn);
+$('mintBtn').addEventListener('click', mintBtn);
+refreshAll();
+setInterval(refreshAll, 15000);
+</script>
+</body>
+</html>

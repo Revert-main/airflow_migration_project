@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="th" data-lang="both" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infinity Retouch</title>
+<style>
+/* Infinity Architecture -- app screens (paint / vector / photo). */
+:root{
+  --bg:#03050b; --card:rgba(10,17,32,.66); --card2:rgba(13,21,38,.72);
+  --line:rgba(126,160,210,.16); --line2:#27375c;
+  --ink:#dce8ff; --dim:#8fa3c4;
+  --accent:#35a8ff; --cyan:#3ef2e2; --violet:#a78bfa; --magenta:#ff2d95;
+  --here:#3ff5a7; --warn:#ffd23f; --bad:#ff5f6d;
+  --grad:linear-gradient(95deg,var(--cyan),var(--accent) 42%,var(--violet) 72%,var(--magenta));
+  --font:'Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI','Tahoma',sans-serif;
+  --mono:'JetBrains Mono','Fira Code','Consolas','Kanit',monospace;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fc; --card:rgba(255,255,255,.78); --card2:rgba(247,250,255,.85);
+  --line:rgba(39,55,92,.14); --ink:#12203a; --dim:#5a6b86;
+  --accent:#0b57d0; --cyan:#007a7a; --here:#0f8a5f; --warn:#9a6700; --bad:#c62828;
+}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+  font:13.5px/1.5 var(--font);overflow:hidden}
+::selection{background:rgba(53,168,255,.35)}
+
+/* ------------------------------------------ architecture: deep backdrop */
+.arch-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ab-grid{position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(126,160,210,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,160,210,.05) 1px,transparent 1px),
+    linear-gradient(rgba(126,160,210,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,160,210,.028) 1px,transparent 1px);
+  background-size:220px 220px,220px 220px,44px 44px,44px 44px}
+.ab-blob{position:absolute;width:56vmax;height:56vmax;border-radius:50%;
+  filter:blur(90px);opacity:.45;mix-blend-mode:screen}
+.ab-blob.b1{left:-16vmax;top:-24vmax;background:radial-gradient(circle at 35% 35%,rgba(53,168,255,.28),transparent 65%);animation:drift1 46s ease-in-out infinite alternate}
+.ab-blob.b2{right:-18vmax;top:-12vmax;background:radial-gradient(circle at 60% 40%,rgba(167,139,250,.22),transparent 65%);animation:drift2 58s ease-in-out infinite alternate}
+.ab-blob.b3{left:22vmax;bottom:-30vmax;background:radial-gradient(circle at 50% 55%,rgba(255,45,149,.14),transparent 65%);animation:drift3 70s ease-in-out infinite alternate}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(9vmax,6vmax) scale(1.14)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-8vmax,9vmax) scale(.94)}}
+@keyframes drift3{from{transform:translate(0,0)}to{transform:translate(-10vmax,-7vmax)}}
+html[data-theme="light"] .ab-blob{mix-blend-mode:normal;opacity:.3}
+.ab-flow{position:absolute;left:0;right:0;top:44px;width:100%;height:110px;opacity:.3}
+.ab-flow path{stroke:url(#archFlow);stroke-width:1.4;fill:none;stroke-linecap:round;
+  stroke-dasharray:900 1500;animation:flow 14s linear infinite}
+.ab-flow .f2{stroke-width:1;opacity:.5;animation-duration:22s;animation-direction:reverse}
+@keyframes flow{from{stroke-dashoffset:2400}to{stroke-dashoffset:0}}
+header,main,footer{position:relative;z-index:1}
+
+header{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--card);
+  border-bottom:1px solid var(--line);flex:0 0 auto;flex-wrap:wrap;position:relative;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--grad);opacity:.75}
+header h1{font-size:15px;margin:0 8px 0 0;font-weight:600}
+header a.back{color:var(--dim);text-decoration:none;font-size:12px;margin-right:4px}
+header a.back:hover{color:var(--ink)}
+.logo-svg{width:26px;height:26px;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(62,242,226,.4))}
+button,select,input,textarea{font:inherit;background:var(--card2);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12.5px;
+  transition:border-color .25s,box-shadow .25s,transform .25s}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.on{background:var(--accent);border-color:var(--accent);color:#04121f;font-weight:600;
+  box-shadow:0 4px 16px rgba(53,168,255,.4)}
+button.danger:hover{border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.sep{width:1px;height:20px;background:var(--line);margin:0 4px;flex:0 0 auto}
+.grow{flex:1 1 auto}
+.langbtns button{font-family:var(--mono);font-size:11px;padding:4px 10px}
+.langbtns button.active{color:var(--accent);border-color:var(--accent)}
+
+main{flex:1 1 auto;display:flex;min-height:0;position:relative;z-index:1}
+#tools{display:flex;flex-direction:column;gap:4px;padding:10px 8px;border-right:1px solid var(--line);
+  background:var(--card);flex:0 0 auto;overflow-y:auto;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#tools button{width:44px;height:38px;padding:0;font-size:15px}
+#tools button.on{box-shadow:0 4px 18px rgba(53,168,255,.5),inset 0 0 0 1px rgba(255,255,255,.25)}
+#tools .lbl{font-size:9px;color:var(--dim);text-align:center;display:block;font-family:var(--mono);letter-spacing:.06em}
+#stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:14px;min-width:0;
+  background:radial-gradient(760px 380px at 50% 0%,rgba(53,168,255,.07),transparent 62%)}
+#view{box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(126,160,210,.22);border-radius:6px;touch-action:none;cursor:crosshair}
+#view.painting{cursor:none}
+#drop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;color:var(--dim);text-align:center;padding:24px;cursor:pointer;
+  border:1px dashed rgba(88,168,255,.4);border-radius:14px;margin:24px;background:rgba(10,17,32,.35);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#drop:hover{border-color:var(--accent)}
+aside{width:252px;flex:0 0 auto;border-left:1px solid var(--line);background:var(--card);
+  display:flex;flex-direction:column;min-height:0;overflow-y:auto;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+aside .pane{padding:12px;border-bottom:1px solid var(--line)}
+aside h2{font-size:11px;margin:0 0 8px;color:var(--dim);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.row label{font-size:12px;color:var(--dim);min-width:48px}
+textarea{width:100%;min-height:56px;resize:vertical;font-size:13px}
+input[type=color]{width:46px;height:28px;padding:0;border:1px solid var(--line);background:none;border-radius:6px}
+input[type=number]{width:64px}
+input[type=range]{flex:1;accent-color:var(--accent)}
+#layers{list-style:none;margin:0;padding:4px;overflow-y:auto;flex:1 1 auto}
+#layers li{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;cursor:pointer;font-size:12.5px;
+  transition:background .2s}
+#layers li:hover{background:rgba(53,168,255,.06)}
+#layers li.on{background:linear-gradient(90deg,rgba(53,168,255,.14),rgba(167,139,250,.08))}
+#layers li .vis{flex:0 0 auto;width:30px;padding:2px 0;font-size:10.5px;font-family:var(--mono)}
+#layers li .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+footer{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--card);
+  border-top:1px solid var(--line);flex:0 0 auto;font-size:12px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#status{color:var(--dim)}
+#status.err{color:var(--bad)}
+#engine{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.04em}
+
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(126,160,210,.28);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(126,160,210,.5);background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+
+.lang-th,.lang-en{display:none}
+html[data-lang="th"] .lang-th{display:inline}
+html[data-lang="en"] .lang-en{display:inline}
+html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
+@media(max-width:900px){aside{width:190px}#tools{position:fixed;left:0;top:52px;bottom:44px;z-index:5}}
+@media (prefers-reduced-motion:reduce){
+  .ab-blob,.ab-flow path{animation:none}
+}
+</style>
+<link rel="stylesheet" href="/pages/font-guard.css">
+<link rel="stylesheet" href="/pages/fonts/jbmono.css">
+</head>
+<body>
+<div class="arch-bg" aria-hidden="true"><div class="ab-grid"></div><div class="ab-blob b1"></div><div class="ab-blob b2"></div><div class="ab-blob b3"></div><svg class="ab-flow" viewBox="0 0 1440 130" preserveAspectRatio="none"><defs><linearGradient id="archFlow" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3ef2e2"/><stop offset="45%" stop-color="#35a8ff"/><stop offset="72%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#ff2d95"/></linearGradient></defs><path d="M-20 70 C 200 20, 420 115, 720 65 S 1240 25, 1460 70"/><path class="f2" d="M-20 95 C 220 45, 460 130, 760 88 S 1260 48, 1460 92"/></svg></div>
+
+<header>
+  <a class="back" href="/creative/studio.html">← <span class="lang-en">Studio</span><span class="lang-th">สตูดิโอ</span></a>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo-svg" role="img" aria-label="SARA Infinity">
+  <defs>
+    <linearGradient id="infG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff"/>
+      <stop offset="45%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#ff2d95"/>
+    </linearGradient>
+    <linearGradient id="infGlow" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity=".9"/>
+      <stop offset="50%" stop-color="#c4b5fd" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#ff2d95" stop-opacity=".9"/>
+    </linearGradient>
+    <radialGradient id="infBg" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#151a28"/>
+      <stop offset="100%" stop-color="#070a10"/>
+    </radialGradient>
+    <filter id="infBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="infSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feColorMatrix in="b" type="matrix"
+        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .75 0"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#infBg)" stroke="url(#infG)" stroke-width="1.4" opacity=".98"/>
+  <rect x="5" y="5" width="54" height="54" rx="13" fill="none" stroke="#00f0ff" stroke-opacity=".12" stroke-width="1"/>
+
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#infSoft)">
+    <path d="M32 32
+      C32 22.5 25.5 17.5 19.5 20.5
+      C13.5 23.5 13.5 40.5 19.5 43.5
+      C25.5 46.5 32 41.5 32 32
+      C32 22.5 38.5 17.5 44.5 20.5
+      C50.5 23.5 50.5 40.5 44.5 43.5
+      C38.5 46.5 32 41.5 32 32 Z"
+      stroke="url(#infGlow)" stroke-width="4.2" opacity=".35"/>
+    <path d="M32 32
+      C32 22.5 25.5 17.5 19.5 20.5
+      C13.5 23.5 13.5 40.5 19.5 43.5
+      C25.5 46.5 32 41.5 32 32
+      C32 22.5 38.5 17.5 44.5 20.5
+      C50.5 23.5 50.5 40.5 44.5 43.5
+      C38.5 46.5 32 41.5 32 32 Z"
+      stroke="url(#infG)" stroke-width="2.6"/>
+  </g>
+
+  <circle cx="19.5" cy="32" r="2.1" fill="#00f0ff" filter="url(#infBlur)">
+    <animate attributeName="r" values="1.8;2.6;1.8" dur="2.4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".85;1;.85" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="44.5" cy="32" r="2.1" fill="#ff2d95" filter="url(#infBlur)">
+    <animate attributeName="r" values="1.8;2.6;1.8" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".85;1;.85" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="32" cy="32" r="1.6" fill="#e8e8ec" opacity=".95"/>
+
+  <path d="M14 14h6M14 14v6M50 14h-6M50 14v6M14 50h6M14 50v-6M50 50h-6M50 50v-6"
+    stroke="#00f0ff" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M28 10.5h8M28 53.5h8" stroke="#a78bfa" stroke-opacity=".35" stroke-width="1" stroke-linecap="round"/>
+</svg>
+
+  <h1><span class="lang-en">Infinity Retouch</span><span class="lang-th">ปรับแต่ง Infinity</span></h1>
+  <button id="openimg"><span class="lang-en">Open image</span><span class="lang-th">เปิดรูป</span></button>
+  <input type="file" id="imgfile" accept="image/*" hidden>
+  <button id="save"><span class="lang-en">Save</span><span class="lang-th">บันทึก</span></button>
+  <span class="sep"></span>
+  <button id="undo"><span class="lang-en">Undo</span><span class="lang-th">ย้อน</span></button>
+  <button id="redo"><span class="lang-en">Redo</span><span class="lang-th">ทำซ้ำ</span></button>
+  <span class="sep"></span>
+  <button id="png">PNG</button>
+  <button id="jpg">JPEG</button>
+  <button id="webp">WebP</button>
+  <span class="grow"></span>
+  <span class="langbtns"><button data-l="en">EN</button><button data-l="th">TH</button><button data-l="both" class="active">EN-TH</button></span>
+  <button id="themeBtn"><span class="lang-en">theme</span><span class="lang-th">โทน</span></button>
+</header>
+
+<main>
+  <div id="tools"></div>
+  <div id="stage">
+    <canvas id="view"></canvas>
+    <div id="drop">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo-svg" id="dropLogo" role="img" aria-label="SARA Infinity">
+  <defs>
+    <linearGradient id="infG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff"/>
+      <stop offset="45%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#ff2d95"/>
+    </linearGradient>
+    <linearGradient id="infGlow" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity=".9"/>
+      <stop offset="50%" stop-color="#c4b5fd" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#ff2d95" stop-opacity=".9"/>
+    </linearGradient>
+    <radialGradient id="infBg" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#151a28"/>
+      <stop offset="100%" stop-color="#070a10"/>
+    </radialGradient>
+    <filter id="infBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="infSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feColorMatrix in="b" type="matrix"
+        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .75 0"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#infBg)" stroke="url(#infG)" stroke-width="1.4" opacity=".98"/>
+  <rect x="5" y="5" width="54" height="54" rx="13" fill="none" stroke="#00f0ff" stroke-opacity=".12" stroke-width="1"/>
+
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#infSoft)">
+    <path d="M32 32
+      C32 22.5 25.5 17.5 19.5 20.5
+      C13.5 23.5 13.5 40.5 19.5 43.5
+      C25.5 46.5 32 41.5 32 32
+      C32 22.5 38.5 17.5 44.5 20.5
+      C50.5 23.5 50.5 40.5 44.5 43.5
+      C38.5 46.5 32 41.5 32 32 Z"
+      stroke="url(#infGlow)" stroke-width="4.2" opacity=".35"/>
+    <path d="M32 32
+      C32 22.5 25.5 17.5 19.5 20.5
+      C13.5 23.5 13.5 40.5 19.5 43.5
+      C25.5 46.5 32 41.5 32 32
+      C32 22.5 38.5 17.5 44.5 20.5
+      C50.5 23.5 50.5 40.5 44.5 43.5
+      C38.5 46.5 32 41.5 32 32 Z"
+      stroke="url(#infG)" stroke-width="2.6"/>
+  </g>
+
+  <circle cx="19.5" cy="32" r="2.1" fill="#00f0ff" filter="url(#infBlur)">
+    <animate attributeName="r" values="1.8;2.6;1.8" dur="2.4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".85;1;.85" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="44.5" cy="32" r="2.1" fill="#ff2d95" filter="url(#infBlur)">
+    <animate attributeName="r" values="1.8;2.6;1.8" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".85;1;.85" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="32" cy="32" r="1.6" fill="#e8e8ec" opacity=".95"/>
+
+  <path d="M14 14h6M14 14v6M50 14h-6M50 14v6M14 50h6M14 50v-6M50 50h-6M50 50v-6"
+    stroke="#00f0ff" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M28 10.5h8M28 53.5h8" stroke="#a78bfa" stroke-opacity=".35" stroke-width="1" stroke-linecap="round"/>
+</svg>
+
+      <div><strong><span class="lang-en">Drop an image here, or click Open image</span><span class="lang-th">ลากรูปมาวางที่นี่ หรือกด เปิดรูป</span></strong></div>
+      <div style="font-size:12px"><span class="lang-en">Retouching happens on this machine — the photo never leaves it.</span><span class="lang-th">ปรับแต่งในเครื่องนี้เท่านั้น ภาพไม่เดินทางออกไปไหน</span></div>
+    </div>
+  </div>
+  <aside>
+    <div class="pane">
+      <h2><span class="lang-en">Smooth</span><span class="lang-th">ผิวเนียน</span></h2>
+      <div class="row"><label><span class="lang-en">Amount</span><span class="lang-th">แรง</span></label><input type="range" id="smooth-amount" min="0" max="100" value="50"></div>
+      <div class="row"><label><span class="lang-en">Radius</span><span class="lang-th">รัศมี</span></label><input type="range" id="smooth-radius" min="2" max="40" value="10"></div>
+      <p style="margin:0;color:var(--dim);font-size:11.5px"><span class="lang-en">Frequency separation: tone is smoothed, texture stays. Drag over the skin.</span><span class="lang-th">ผิวเนียนโดยไม่ลบลวดลาย — ลากบนผิวที่ต้องการ</span></p>
+    </div>
+    <div class="pane">
+      <h2><span class="lang-en">Heal</span><span class="lang-th">ซ่อมจุด</span></h2>
+      <div class="row"><label><span class="lang-en">Radius</span><span class="lang-th">รัศมี</span></label><input type="range" id="heal-radius" min="2" max="40" value="10"></div>
+      <p style="margin:0;color:var(--dim);font-size:11.5px"><span class="lang-en">One click removes one blemish, filled from the ring around it. It is a clone, not magic.</span><span class="lang-th">คลิกทีเดียวซ่อมหนึ่งจุด โดยเอาสีรอบข้างมาเติม — เป็นการโคลน ไม่ใช่เวทมนตร์</span></p>
+    </div>
+    <div class="pane">
+      <h2><span class="lang-en">Tone</span><span class="lang-th">โทน</span></h2>
+      <div class="row"><label><span class="lang-en">Bright</span><span class="lang-th">สว่าง</span></label><input type="range" id="adj-brightness" min="-100" max="100" value="0"></div>
+      <div class="row"><label><span class="lang-en">Contrast</span><span class="lang-th">คอนทราสต์</span></label><input type="range" id="adj-contrast" min="-100" max="100" value="0"></div>
+      <div class="row"><label><span class="lang-en">Warmth</span><span class="lang-th">อุ่น</span></label><input type="range" id="adj-warmth" min="-100" max="100" value="0"></div>
+      <div class="row"><label><span class="lang-en">Saturate</span><span class="lang-th">สีสัน</span></label><input type="range" id="adj-saturation" min="-100" max="100" value="0"></div>
+      <div class="row"><button id="apply-tone" style="flex:1"><span class="lang-en">Apply tone</span><span class="lang-th">ใช้โทน</span></button></div>
+      <div class="row"><button id="reset-tone" style="flex:1"><span class="lang-en">Reset</span><span class="lang-th">รีเซ็ต</span></button></div>
+    </div>
+    <div class="pane">
+      <h2><span class="lang-en">Document</span><span class="lang-th">เอกสาร</span></h2>
+      <div class="row"><span style="color:var(--dim)"><span class="lang-en">Size</span><span class="lang-th">ขนาด</span></span><span id="dims" class="grow"></span></div>
+      <div class="row"><span style="color:var(--dim)"><span class="lang-en">Layers</span><span class="lang-th">ชั้น</span></span><span id="layercount" class="grow"></span></div>
+    </div>
+    <ul id="layers"></ul>
+  </aside>
+</main>
+
+<footer>
+  <span id="status">ready</span>
+  <span class="grow"></span>
+  <span id="engine"></span>
+</footer>
+
+<script src="/creative/core.js"></script>
+<script src="/creative/retouch.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.CREATIVE;
+  if (!C) {
+    document.getElementById('status').textContent = 'core.js failed to load';
+    document.getElementById('status').className = 'err';
+    return;
+  }
+  document.getElementById('logo').innerHTML = LOGO;
+  document.getElementById('dropLogo').innerHTML = LOGO;
+
+  var view = document.getElementById('view');
+  var vctx = view.getContext('2d');
+  var statusEl = document.getElementById('status');
+  var drop = document.getElementById('drop');
+  var doc = null;
+  var RT = C.Retouch || null;
+  var painting = false;
+
+  function say(msg, isError) {
+    statusEl.textContent = msg;
+    statusEl.className = isError ? 'err' : '';
+  }
+  function L(en, th) {
+    var l = document.documentElement.getAttribute('data-lang') || 'both';
+    return l === 'th' ? th : (l === 'en' ? en : (en + ' / ' + th));
+  }
+
+  /* ------------------------------------------------------------ document */
+
+  function loadImage(dataUrl, name) {
+    var img = new Image();
+    img.onload = function () {
+      var w = img.width, h = img.height;
+      if (!doc) doc = new C.Document({ width: w, height: h });
+      var layer = new C.Layer({ name: name || 'Photo', kind: C.LayerKind.RASTER,
+                                width: w, height: h, dataUrl: dataUrl });
+      if (doc.layers.length === 0) {
+        doc.addLayer(layer, 0);
+      } else {
+        doc.addLayer(layer, doc.layers.length);
+        doc.width = w; doc.height = h;
+        doc.layers.forEach(function (l) { l.width = w; l.height = h; });
+      }
+      doc.history.clear();
+      doc.commit('Open image');
+      listen();
+      renderAll();
+      say(L('image loaded — pick a tool', 'รูปพร้อมแล้ว เลือกเครื่องมือ'));
+    };
+    img.src = dataUrl;
+  }
+
+  function openFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { loadImage(reader.result, file.name); };
+    reader.readAsDataURL(file);
+  }
+
+  var bound = false;
+  function listen() {
+    if (bound) return;
+    bound = true;
+    doc.on('layers', renderLayers);
+    doc.on('history', renderHistory);
+  }
+
+  /* --------------------------------------------------------------- view */
+
+  function fit() {
+    if (!doc) return;
+    var stage = document.getElementById('stage');
+    var pad = 40;
+    var s = Math.min(
+      (stage.clientWidth - pad) / doc.width,
+      (stage.clientHeight - pad) / doc.height,
+      1
+    );
+    if (!isFinite(s) || s <= 0) s = 1;
+    view.style.width  = Math.round(doc.width * s) + 'px';
+    view.style.height = Math.round(doc.height * s) + 'px';
+  }
+
+  function renderAll() {
+    drop.style.display = 'none';
+    view.style.display = '';
+    view.width = doc.width;
+    view.height = doc.height;
+    fit();
+    renderCanvas();
+    renderLayers();
+    renderHistory();
+    document.getElementById('dims').textContent = doc.width + ' x ' + doc.height;
+    document.getElementById('layercount').textContent = String(doc.layers.length);
+  }
+
+  function renderCanvas() {
+    vctx.clearRect(0, 0, view.width, view.height);
+    vctx.drawImage(doc.flatten(), 0, 0);
+  }
+
+  function renderLayers() {
+    var ul = document.getElementById('layers');
+    ul.textContent = '';
+    for (var i = doc.layers.length - 1; i >= 0; i--) {
+      (function (layer, index) {
+        var li = document.createElement('li');
+        if (index === doc.activeIndex) li.className = 'on';
+        var nm = document.createElement('span');
+        nm.className = 'nm';
+        nm.textContent = layer.name;
+        li.appendChild(nm);
+        li.onclick = function () { doc.activeIndex = index; renderLayers(); };
+        ul.appendChild(li);
+      })(doc.layers[i], i);
+    }
+  }
+
+  function renderHistory() {
+    document.getElementById('undo').disabled = !doc || !doc.history.canUndo();
+    document.getElementById('redo').disabled = !doc || !doc.history.canRedo();
+  }
+
+  /* ------------------------------------------------------------ pointer */
+
+  function toDoc(ev) {
+    var r = view.getBoundingClientRect();
+    return {
+      x: (ev.clientX - r.left) * (doc.width / r.width),
+      y: (ev.clientY - r.top) * (doc.height / r.height)
+    };
+  }
+
+  function applySmooth(p) {
+    if (!RT) { say('retouch.js failed to load', true); return; }
+    var layer = doc.activeLayer();
+    if (!layer || !layer.canvas) { say(L('open an image first', 'เปิดรูปก่อน'), true); return; }
+    var scratch = document.createElement('canvas');
+    scratch.width = doc.width;
+    scratch.height = doc.height;
+    var sctx = scratch.getContext('2d');
+    sctx.drawImage(layer.canvas, 0, 0);
+    RT.smooth(scratch, {
+      amount: document.getElementById('smooth-amount').value / 100,
+      radius: document.getElementById('smooth-radius').value | 0
+    });
+    var ctx = layer.canvas.getContext('2d');
+    ctx.clearRect(0, 0, doc.width, doc.height);
+    ctx.drawImage(scratch, 0, 0);
+    doc.commit('Smooth');
+    renderCanvas();
+  }
+
+  function applyHeal(p) {
+    if (!RT) { say('retouch.js failed to load', true); return; }
+    var layer = doc.activeLayer();
+    if (!layer || !layer.canvas) { say(L('open an image first', 'เปิดรูปก่อน'), true); return; }
+    RT.heal(layer.canvas, p.x, p.y, document.getElementById('heal-radius').value | 0);
+    doc.commit('Heal');
+    renderCanvas();
+  }
+
+  view.addEventListener('pointerdown', function (ev) {
+    if (ev.button !== 0 || !doc) return;
+    var p = toDoc(ev);
+    if (state.tool === 'smooth') { painting = true; applySmooth(p); }
+    else if (state.tool === 'heal') { applyHeal(p); }
+    view.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+  });
+  view.addEventListener('pointermove', function (ev) {
+    if (!painting) return;
+    applySmooth(toDoc(ev));
+    ev.preventDefault();
+  });
+  function endPaint(ev) {
+    if (!painting) return;
+    painting = false;
+    try { view.releasePointerCapture(ev.pointerId); } catch (e) { /* already gone */ }
+  }
+  view.addEventListener('pointerup', endPaint);
+  view.addEventListener('pointercancel', endPaint);
+  window.addEventListener('resize', function () { if (doc) fit(); });
+
+  /* -------------------------------------------------------------- tools */
+
+  var state = { tool: 'smooth' };
+  var TOOLS = [
+    { id: 'smooth', label: 'Smooth', glyph: 'S' },
+    { id: 'heal',   label: 'Heal',   glyph: 'H' }
+  ];
+  TOOLS.forEach(function (t) {
+    C.ToolRegistry.register({
+      id: t.id,
+      label: t.label,
+      onDown: function () { state.tool = t.id; renderTools(); }
+    });
+  });
+
+  function renderTools() {
+    var box = document.getElementById('tools');
+    box.textContent = '';
+    TOOLS.forEach(function (t) {
+      var b = document.createElement('button');
+      b.textContent = t.glyph;
+      b.title = t.label;
+      if (state.tool === t.id) b.className = 'on';
+      b.onclick = function () { C.ToolRegistry.get(t.id).onDown(); };
+      box.appendChild(b);
+    });
+    box.appendChild(Object.assign(document.createElement('span'), { className: 'lbl', textContent: state.tool }));
+  }
+
+  /* ------------------------------------------------------------ actions */
+
+  document.getElementById('openimg').onclick = function () {
+    document.getElementById('imgfile').click();
+  };
+  document.getElementById('imgfile').addEventListener('change', function () {
+    openFile(this.files && this.files[0]);
+    this.value = '';
+  });
+  drop.addEventListener('click', function () { document.getElementById('imgfile').click(); });
+  ['dragover', 'dragenter'].forEach(function (e) {
+    drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.style.borderColor = 'var(--accent)'; });
+  });
+  drop.addEventListener('dragleave', function () { drop.style.borderColor = ''; });
+  drop.addEventListener('drop', function (ev) {
+    ev.preventDefault();
+    drop.style.borderColor = '';
+    var f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    openFile(f);
+  });
+
+  document.getElementById('undo').onclick = function () {
+    if (!doc || !doc.history.canUndo()) return;
+    doc.history.undo();
+    doc.restore(doc.history.stack[doc.history.index + 1]);
+    renderAll();
+  };
+  document.getElementById('redo').onclick = function () {
+    if (!doc || !doc.history.canRedo()) return;
+    doc.history.redo();
+    doc.restore(doc.history.stack[doc.history.index]);
+    renderAll();
+  };
+  document.getElementById('save').onclick = function () {
+    if (!doc) return;
+    C.Exporter.download('retouched.creative', C.Exporter.json(doc, 'photo'), 'application/json');
+    say('saved retouched.creative');
+  };
+  document.getElementById('png').onclick = function () {
+    if (!doc) return;
+    C.Exporter.download('retouched.png', C.Exporter.png(doc), 'image/png');
+    say('exported PNG');
+  };
+  document.getElementById('jpg').onclick = function () {
+    if (!doc) return;
+    C.Exporter.jpeg(doc, 0.92).then(function (blob) {
+      C.Exporter.downloadBlob('retouched.jpg', blob);
+      say('exported JPEG');
+    });
+  };
+  document.getElementById('webp').onclick = function () {
+    if (!doc) return;
+    C.Exporter.webp(doc, 0.9).then(function (blob) {
+      C.Exporter.downloadBlob('retouched.webp', blob);
+      say('exported WebP');
+    });
+  };
+  document.getElementById('apply-tone').onclick = function () {
+    if (!doc) { say(L('open an image first', 'เปิดรูปก่อน'), true); return; }
+    var layer = doc.activeLayer();
+    if (!layer || !layer.canvas) { say(L('select a raster layer', 'เลือกชั้นที่เป็นภาพ'), true); return; }
+    RT.adjust(layer.canvas, {
+      brightness: (document.getElementById('adj-brightness').value | 0) / 100,
+      contrast: (document.getElementById('adj-contrast').value | 0) / 100,
+      warmth: (document.getElementById('adj-warmth').value | 0) / 100,
+      saturation: (document.getElementById('adj-saturation').value | 0) / 100
+    });
+    doc.commit('Tone');
+    renderCanvas();
+    say('tone applied');
+  };
+  document.getElementById('reset-tone').onclick = function () {
+    ['adj-brightness', 'adj-contrast', 'adj-warmth', 'adj-saturation'].forEach(function (id) {
+      document.getElementById(id).value = 0;
+    });
+    say(L('sliders reset — apply tone to commit', 'รีเซ็ตแล้ว — กดใช้โทนเพื่อบันทึก'));
+  };
+
+  document.getElementById('engine').textContent = 'core.js v' + C.version + ' · Infinity Retouch';
+  renderTools();
+  renderHistory();
+
+  /* language + theme */
+  function setLang(l) {
+    document.documentElement.setAttribute('data-lang', l);
+    try { localStorage.setItem('saraLang', l); } catch (e) {}
+    var bs = document.querySelectorAll('.langbtns button');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].getAttribute('data-l') === l);
+    if (doc) renderLayers();
+  }
+  document.querySelectorAll('.langbtns button').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-l')); });
+  });
+  try { var s = localStorage.getItem('saraLang'); if (s) setLang(s); } catch (e) {}
+  var rootEl = document.documentElement;
+  (function initTheme() {
+    var v = null;
+    try { v = localStorage.getItem('wt-theme'); } catch (e) {}
+    rootEl.setAttribute('data-theme', v === 'light' || v === 'dark' ? v : 'dark');
+  })();
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var next = rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    rootEl.setAttribute('data-theme', next);
+    try { localStorage.setItem('wt-theme', next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>

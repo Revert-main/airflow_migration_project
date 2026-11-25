@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-11-24T03:30:21Z",
+  "copied": [
+    "workflow_automation/report.json",
+    "ai/report.json",
+    "open_source/report.json",
+    "developer_tool/report.json",
+    "image/image_report.json",
+    "audio/audio_report.json",
+    "3d/mesh_report.json",
+    "upskill/report.json",
+    "image/source.png",
+    "image/thumb_320.png",
+    "image/thumb_160.png",
+    "image/thumb_80.png",
+    "image/animation.gif",
+    "audio/tone_440hz.wav",
+    "3d/torus.stl"
+  ],
+  "missing": [
+    "work_atlas/report.json"
+  ],
+  "ok": 9,
+  "total": 9
+}

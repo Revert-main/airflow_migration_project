@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airflow DAG Showcase — โอกาสผ่าน · SARA Portal</title>
+<link rel="stylesheet" href="fonts/jbmono.css">
+<style>
+:root{
+  --bg:#0f1218;--panel:#171b24;--side:#12151c;--line:#28303d;--text:#d6dae2;--dim:#828a99;
+  --cyan:#3ec9e2;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--accent:#0e639c;
+  --good:#4ec9b0;--warn:#dcdcaa;--bad:#f48771;
+  /* The showcase drew its code blocks, figures and gauge with fixed dark
+     colours, so in a light theme they were black slabs on paper. These two
+     carry that role and follow the theme. */
+  --codebg:#0b0e14;--muted2:#263140;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(900px 480px at 12% -6%,rgba(62,201,226,.10),transparent 62%),
+             radial-gradient(760px 420px at 92% 2%,rgba(78,201,176,.08),transparent 60%),
+             var(--bg);
+  color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
+  display:flex;flex-direction:column;overflow:hidden;font-size:12px
+}
+button{font:inherit;color:inherit}
+#bar{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap;
+  background:rgba(18,21,28,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:5}
+#bar h1{font-size:13px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+#bar h1 em{font-style:normal;color:var(--cyan)}
+#bar .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{font-size:11px;padding:5px 11px;background:transparent;border:0;cursor:pointer;color:var(--dim);transition:.14s}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{color:var(--text);background:var(--panel)}
+.seg button.on{color:var(--cyan);background:rgba(62,201,226,.14)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+.pill .d{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.pill.ok{color:var(--green);border-color:rgba(78,201,176,.42)}
+.pill.ok .d{background:var(--green);box-shadow:0 0 8px var(--green)}
+.pill.bad{color:var(--red);border-color:rgba(244,135,113,.42)}
+.pill.bad .d{background:var(--red);box-shadow:0 0 8px var(--red)}
+.pill.wait .d{background:var(--yellow);animation:bl 1s ease-in-out infinite}
+@keyframes bl{50%{opacity:.25}}
+.ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{font-size:11px;padding:5px 10px;border-radius:6px;cursor:pointer;border:1px solid var(--line);
+  background:var(--side);color:var(--text);transition:.14s;white-space:nowrap}
+.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn.on{color:var(--cyan);border-color:rgba(62,201,226,.45);background:rgba(62,201,226,.12)}
+input[type=search]{font:inherit;font-size:11px;padding:5px 9px;border-radius:6px;border:1px solid var(--line);
+  background:#0b0e14;color:var(--text);width:140px}
+input[type=search]:focus{outline:none;border-color:var(--cyan)}
+select{font:inherit;font-size:11px;padding:5px 8px;border-radius:6px;border:1px solid var(--line);
+  background:var(--side);color:var(--text)}
+label.tog{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--dim);cursor:pointer;white-space:nowrap}
+
+#sum{display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);
+  background:rgba(23,27,36,.55);font-size:11px}
+#sum .cell{display:flex;flex-direction:column;gap:2px}
+#sum .cell b{font-size:15px;font-weight:700;line-height:1}
+#sum .cell span{font-size:9.5px;color:var(--dim);letter-spacing:.4px;text-transform:uppercase}
+#sum .cell.g b{color:var(--green)} #sum .cell.c b{color:var(--cyan)} #sum .cell.y b{color:var(--yellow)} #sum .cell.r b{color:var(--red)}
+
+#tabs{display:flex;gap:5px;overflow-x:auto;padding:7px 14px;border-bottom:1px solid var(--line);
+  background:rgba(7,10,16,.6);scrollbar-width:thin}
+#tabs::-webkit-scrollbar{height:6px}
+#tabs::-webkit-scrollbar-thumb{background:var(--muted2);border-radius:3px}
+.tab{flex:none;display:flex;flex-direction:column;gap:3px;min-width:118px;cursor:pointer;
+  border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--panel);
+  transition:.14s;position:relative;overflow:hidden}
+.tab:hover{border-color:rgba(62,201,226,.5)}
+.tab.on{border-color:var(--cyan);background:rgba(62,201,226,.10);box-shadow:0 0 0 1px rgba(62,201,226,.25)}
+.tab .nm{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .meta{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--dim)}
+.tab .rate{font-weight:700}
+.tab .bar{height:3px;border-radius:2px;background:var(--muted2);overflow:hidden}
+.tab .bar i{display:block;height:100%;border-radius:2px;transform-origin:left;animation:grow .6s cubic-bezier(.16,1,.3,1) both}
+.nores{flex:none;display:flex;align-items:center;gap:6px;color:var(--dim);font-size:11px;padding:6px 4px;white-space:nowrap}
+.nores b{color:var(--text);font-weight:600}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tab.paused{opacity:.5}
+.tab .badge{position:absolute;top:5px;right:6px;font-size:8.5px;color:var(--dim)}
+
+#stage{flex:1;display:flex;min-height:0}
+#graphWrap{flex:1;position:relative;min-width:0;display:flex;flex-direction:column}
+#graphHead{display:flex;align-items:center;gap:10px;padding:8px 14px 4px;flex-wrap:wrap}
+#graphHead .title{font-size:14px;font-weight:700}
+#graphHead .sub{font-size:10.5px;color:var(--dim)}
+#graphHead .sp{flex:1}
+#graph{flex:1;min-height:0;overflow:auto}
+#graph svg{display:block;width:100%;height:100%}
+.mmd{padding:14px;background:var(--codebg);border-radius:8px;margin:0;overflow:auto}
+.mmd svg{max-width:100%;height:auto}
+.srcbox{margin:14px;background:var(--codebg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.srcbox .hd{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);
+  font-size:10px;color:var(--dim);letter-spacing:.5px;text-transform:uppercase}
+.srcbox .hd .sp{flex:1}
+.srcbox pre{margin:0;padding:10px 12px;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;
+  line-height:1.5;color:var(--green);white-space:pre;overflow:auto;max-height:44vh}
+.jsonbox{margin:14px;background:var(--codebg);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.jsonbox pre{margin:0;padding:12px;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px;
+  line-height:1.5;color:var(--text);white-space:pre;overflow:auto;max-height:calc(100% - 40px)}
+.jkey{color:var(--cyan)} .jstr{color:var(--green)} .jnum{color:var(--yellow)} .jbool{color:var(--red)}
+.copy{font-size:10px;padding:3px 8px;border-radius:5px;cursor:pointer;border:1px solid var(--line);background:var(--side);color:var(--dim)}
+.copy:hover{color:var(--cyan);border-color:var(--cyan)}
+
+#side{width:288px;flex:none;border-left:1px solid var(--line);background:rgba(18,21,28,.5);
+  padding:12px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+#side h2{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.gauge{display:flex;align-items:center;gap:14px}
+.gauge svg{width:104px;height:104px;flex:none}
+.gauge .cap{font-size:10px;color:var(--dim)}
+.gauge .cnt{font-size:10px;color:var(--dim);margin-top:4px}
+.gauge .cnt b{color:var(--text)}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;padding:4px 0;border-bottom:1px dashed rgba(40,48,61,.6)}
+.kv span{color:var(--dim)} .kv b{font-weight:600;text-align:right}
+.hist{display:flex;gap:2px;align-items:flex-end;height:34px}
+.hist i{flex:1;border-radius:1px;min-width:3px;animation:pop .4s ease both}
+@keyframes pop{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+.hist i.success{background:var(--green)} .hist i.failed{background:var(--red)}
+.hist i.running{background:var(--yellow)} .hist i.queued,.hist i.up_for_reschedule{background:var(--muted2)}
+.hist i.none{background:var(--muted2)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:9.5px;color:var(--dim);margin-top:6px}
+.legend i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:3px;vertical-align:middle}
+#foot{padding:6px 14px;border-top:1px solid var(--line);background:var(--side);font-size:10px;color:var(--dim);
+  display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#foot .sp{flex:1}
+#foot a{color:var(--dim)} #foot a:hover{color:var(--cyan)}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid rgba(62,201,226,.25);border-top-color:var(--cyan);
+  border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--dim);font-size:12px;flex-direction:column;gap:8px;text-align:center;padding:20px}
+/* ---- tools window: scan · repair · run ---- */
+#toolsWin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;
+  width:min(720px,94vw);max-height:82vh;display:flex;flex-direction:column;
+  background:var(--side);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden}
+#toolsWin[hidden]{display:none}
+/* ---- properties window: every DAG, every field, sortable + CSV ---- */
+#propsWin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:62;
+  width:min(1120px,96vw);max-height:86vh;display:flex;flex-direction:column;
+  background:var(--side);border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden}
+#propsWin[hidden]{display:none}
+#propsWin .pwBody{padding:10px 12px;overflow:auto}
+#propsWin .twStat{font-size:10.5px;color:var(--dim)}
+@media(max-width:680px){#propsWin{width:98vw;max-height:92vh}}
+.twHead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:rgba(23,27,36,.95)}
+.twHead .sp,.twItem .sp{flex:1}
+.twTitle{font-size:12.5px;font-weight:700;letter-spacing:.3px}
+.twX{font:inherit;font-size:12px;color:var(--dim);background:transparent;border:1px solid var(--line);
+  border-radius:6px;padding:3px 9px;cursor:pointer;transition:.14s}
+.twX:hover{color:var(--red);border-color:rgba(244,135,113,.5)}
+.twBody{padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin}
+.twBody::-webkit-scrollbar,.twOut::-webkit-scrollbar{width:6px}
+.twBody::-webkit-scrollbar-thumb,.twOut::-webkit-scrollbar-thumb{background:var(--muted2);border-radius:3px}
+.twSec h3{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--cyan);margin:0 0 8px;font-weight:700}
+.twRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.twStat{font-size:10.5px;color:var(--dim)}
+.twOut{margin-top:8px;background:#0b0e14;border:1px solid var(--line);border-radius:8px;
+  padding:6px 10px;max-height:32vh;overflow:auto;font-size:11px;line-height:1.55;scrollbar-width:thin}
+.twOut .dim{color:var(--dim)}
+.twSum{font-size:11px;color:var(--text);padding:2px 0 6px}
+.twSum b{color:var(--cyan)}
+.twItem{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dashed #1c2430;flex-wrap:wrap}
+.twItem:last-child{border-bottom:none}
+.twItem .nm{color:var(--text);font-weight:600}
+.twItem code{font-size:10px;color:var(--dim);word-break:break-all}
+.twItem .why{font-size:10.5px;color:var(--red)}
+.twItem .why.ok{color:var(--green)}
+.twItem .why.info{color:var(--yellow)}
+.mini{font-size:10px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);
+  color:var(--text);cursor:pointer;transition:.14s;white-space:nowrap;text-decoration:none;display:inline-block}
+.mini:hover{border-color:var(--cyan);color:var(--cyan)}
+.mini.go:hover{border-color:var(--green);color:var(--green)}
+.mini[disabled]{opacity:.45;cursor:default}
+.twPill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10px;border:1px solid currentColor}
+.btn.prim{background:var(--accent);border-color:transparent;color:#fff}
+.btn.prim:hover{filter:brightness(1.16);color:#fff}
+.btn[disabled]{opacity:.5;cursor:default}
+.twRow select{max-width:300px}
+.catDesc{font-size:12px;line-height:1.65;color:var(--text);margin:2px 0 4px}
+.catHow{font-size:11.5px;color:var(--dim);line-height:1.7;margin:4px 0 0 18px}
+.catHow li{margin:2px 0}
+.catMetrics{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.catMetrics span{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.02)}
+.catMetrics b{color:var(--text);font-weight:600}
+details.ex{margin-top:8px;border-top:1px dashed #263140;padding-top:8px}
+details.ex>summary{cursor:pointer;font-size:11.5px;color:var(--cyan);font-weight:600}
+.exItem{margin:8px 0 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02)}
+.exItem h4{font-size:12px;color:var(--text);margin:0 0 4px}
+.exItem p{font-size:11.5px;color:var(--dim);line-height:1.6;margin:3px 0}
+.exItem ol{margin:6px 0 0 18px;font-size:11.5px;color:var(--dim);line-height:1.7}
+.exIO{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.exIO span{font-size:11px;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 9px;background:var(--side);max-width:100%}
+.exIO b{color:var(--cyan);font-weight:600}
+.exChips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.exChips button{cursor:pointer}
+.exChips .on{color:var(--cyan);border-color:rgba(62,201,226,.5)}
+.labGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.labCard{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:8px}
+.labCard h3{font-size:13px;color:var(--text);margin:0}
+.labCard .sub{font-size:11px;color:var(--dim);line-height:1.6}
+.labCard label{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+.labCard input[type=range]{flex:1}
+.labCard output{font-size:11px;color:var(--text);min-width:52px;text-align:right}
+.labCard .live{font-size:11px;color:var(--dim);line-height:1.7}
+.labCard textarea{width:100%;font:inherit;font-size:11px;background:#0b0e14;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;resize:vertical}
+.galGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.galCard{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.galHead{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.galHead .t{font-size:13px;font-weight:700;color:var(--text)}
+.galHead .v{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:999px;border:1px solid var(--green);color:var(--green)}
+.galFigure{padding:12px;background:var(--codebg);min-height:150px;display:flex;align-items:center;justify-content:center}
+.galFigure img{max-width:100%;height:auto;border-radius:6px}
+.galFigure svg{max-width:100%;height:auto;display:block}
+.galFigure audio{width:100%}
+.galBody{padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.galBody p{font-size:11.5px;color:var(--dim);line-height:1.6;margin:0}
+.galBody .feet{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+@media(max-width:820px){#side{width:230px}}
+@media(max-width:680px){#stage{flex-direction:column}#side{width:auto;border-left:none;border-top:1px solid var(--line)}}
+body.rm .tab .bar i,body.rm .hist i,body.rm .pill.wait .d,body.rm .spin{animation:none!important}
+body.rm .node,body.rm .edgeAnim{animation:none!important}
+</style>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script><link rel="stylesheet" href="/thai-text.css">
+<link rel="icon" type="image/svg+xml" href="/infinity.svg"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/infinity.svg"><meta name="theme-color" content="#0b0e14">
+<link rel="stylesheet" href="/pages/font-guard.css">
+<link rel="stylesheet" href="/pages/tool-layout.css">
+<link rel="stylesheet" href="/pages/sara-theme.css">
+<link rel="stylesheet" href="/responsive.css">
+<link rel="stylesheet" href="/pages/sara-themes.css">
+<link rel="stylesheet" href="/pages/theme-picker.css">
+<script src="/pages/theme-picker.js"></script>
+</head>
+<body>
+<div id="bar">
+  <h1>Airflow <em>DAG Showcase</em></h1>
+  <span class="pill" id="pill"><span class="d"></span><span id="pillTxt">โหลด…</span></span>
+  <span class="sp"></span>
+  <div class="seg" id="viewSeg" title="รูปแบบการแสดงผล">
+    <button data-view="catalog" class="on">Catalog</button>
+    <button data-view="examples">Examples</button>
+    <button data-view="gallery">Gallery</button>
+    <button data-view="lab">Lab</button>
+    <button data-view="graph">Graph</button>
+    <button data-view="mermaid">Mermaid</button>
+    <button data-view="json">Raw JSON</button>
+    <button data-view="props">Properties</button>
+  </div>
+  <div class="ctl">
+    <input type="search" id="q" placeholder="ค้นหา DAG…" autocomplete="off">
+    <select id="sort" title="เรียงตาม">
+      <option value="rate">โอกาสผ่าน ↓</option>
+      <option value="name">ชื่อ A→Z</option>
+      <option value="dur">เวลาเฉลี่ย ↓</option>
+      <option value="recent">ล่าสุด ↓</option>
+    </select>
+    <label class="tog"><input type="checkbox" id="showPaused"> paused</label>
+    <button class="btn on" id="autoBtn" title="หมุนอัตโนมัติ">▶ auto</button>
+    <button class="btn" id="refreshBtn" title="โหลดข้อมูลใหม่">↻</button>
+    <button class="btn" id="toolsBtn" title="เครื่องมือ: สแกน/ซ่อมข้อมูล + Run">🛠 เครื่องมือ</button>
+  </div>
+</div>
+
+<div id="sum">
+  <div class="cell c"><b id="sTotal">–</b><span>DAGs</span></div>
+  <div class="cell g"><b id="sHealthy">–</b><span>ผ่าน ≥90%</span></div>
+  <div class="cell y"><b id="sRisk">–</b><span>เสี่ยง &lt;90%</span></div>
+  <div class="cell r"><b id="sFailed">–</b><span>พังล่าสุด</span></div>
+  <div class="cell"><b id="sAvg">–</b><span>โอกาสผ่านเฉลี่ย</span></div>
+  <div class="cell"><b id="sRun">–</b><span>กำลังรัน</span></div>
+</div>
+
+<div id="tabs"></div>
+
+<div id="stage">
+  <div id="graphWrap">
+    <div id="graphHead">
+      <span class="title" id="gTitle">–</span>
+      <span class="sub" id="gSub"></span>
+      <span class="sp"></span>
+      <a class="btn" id="openUi" href="/airflow" target="_blank" rel="noopener">เปิดใน Airflow UI ↗</a>
+    </div>
+    <div id="graph"><div class="empty"><span class="spin"></span> กำลังดึงข้อมูล DAG…</div></div>
+  </div>
+  <div id="side">
+    <div>
+      <h2>โอกาสผ่าน (run ที่จบแล้ว)</h2>
+      <div class="gauge">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--muted2)" stroke-width="11"/>
+          <circle id="gaugeArc" cx="60" cy="60" r="52" fill="none" stroke="var(--cyan)" stroke-width="11"
+                  stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"
+                  transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .9s cubic-bezier(.16,1,.3,1),stroke .3s"/>
+          <text id="gaugeTxt" x="60" y="66" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)">–</text>
+        </svg>
+        <div>
+          <div class="cap" id="rateCap">–</div>
+          <div class="cnt" id="rateCnt"></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--green)"></i>สำเร็จ</span>
+        <span><i style="background:var(--red)"></i>ล้มเหลว</span>
+        <span><i style="background:var(--yellow)"></i>กำลังรัน</span>
+        <span><i style="background:#5b6b82"></i>เข้าคิว</span>
+      </div>
+    </div>
+    <div>
+      <h2>ประวัติ run (ใหม่→เก่า)</h2>
+      <div class="hist" id="hist"></div>
+    </div>
+    <div>
+      <h2>รายละเอียด</h2>
+      <div id="detail"></div>
+    </div>
+  </div>
+</div>
+
+<div id="foot">
+  <span>ข้อมูลสดจาก Airflow 3.3.2 ผ่าน <code>/airflow-api/*</code> · โอกาสผ่าน = สำเร็จ ÷ (สำเร็จ+ล้มเหลว) จากประวัติ run จริง</span>
+  <span class="sp"></span>
+  <span id="updated">–</span>
+</div>
+
+<div id="toolsWin" hidden role="dialog" aria-label="เครื่องมือ showcase">
+  <div class="twHead">
+    <span class="twTitle">🛠 เครื่องมือ showcase</span>
+    <span class="sp"></span>
+    <button class="twX" id="twClose" title="ปิด (Esc)">✕</button>
+  </div>
+  <div class="twBody">
+    <section class="twSec">
+      <h3>สแกน · ซ่อมข้อมูล</h3>
+      <div class="twRow">
+        <button class="btn prim" id="scanBtn">สแกนหาข้อมูลเสีย</button>
+        <button class="btn" id="repairAllBtn" disabled>ซ่อมทั้งหมด</button>
+        <span class="twStat" id="scanStat">ยังไม่ได้สแกน</span>
+      </div>
+      <div class="twOut" id="scanOut"><span class="dim">กด "สแกน" เพื่อตรวจทุก DAG แบบ live: dagRuns ขาด/เก่า, tasks ว่าง, ไฟล์ import error — ปัญหาที่ซ่อมได้จะมีปุ่ม [ซ่อม] ให้กดทีละตัวหรือ [ซ่อมทั้งหมด]</span></div>
+    </section>
+    <section class="twSec">
+      <h3>Run · สั่งรัน DAG ในหน้าต่างนี้</h3>
+      <div class="twRow">
+        <select id="runDag" title="เลือก DAG ที่จะรัน"></select>
+        <button class="btn prim" id="runBtn">▶ Run</button>
+        <span class="twStat" id="runStat">พร้อม</span>
+      </div>
+      <div class="twOut" id="runOut"><span class="dim">สร้าง manual run จริงผ่าน /airflow-api แล้วตามสถานะทุก 2 วิจนจบ — จบแล้ว gauge/ประวัติ/tabs ของ DAG นั้นอัปเดตเอง</span></div>
+    </section>
+  </div>
+</div>
+
+<div id="propsWin" hidden role="dialog" aria-label="คุณสมบัติทุก DAG">
+  <div class="twHead">
+    <span class="twTitle">◈ คุณสมบัติทุก DAG</span>
+    <span class="twStat" id="pwStat">กำลังโหลด…</span>
+    <span class="sp"></span>
+    <button class="twX" id="pwClose" title="ปิด (Esc)">✕</button>
+  </div>
+  <div class="twBody pwBody">
+    <div id="propsTable"></div>
+  </div>
+</div>
+
+<script src="/airflow-client.js"></script>
+<script src="/dag-properties.js"></script>
+<script>
+(function () {
+  'use strict';
+  /* Cross-platform by construction: plain SVG + CSS + ES5-flavoured JS; only fetch,
+     rAF and matchMedia are used beyond the DOM — so one file runs on this box's
+     Chrome and on Mint's Firefox. Every animation is gated behind RM, so a machine
+     that prefers reduced motion still gets all the data, just no motion. */
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (RM) document.body.classList.add('rm');
+
+  var WINDOW = 20;      /* runs per DAG pulled for the stats window */
+  var CONCURRENCY = 6;  /* parallel /dagRuns calls — the WSL relay resets a fresh
+                           socket ~28% of the time, so a small pool + the proxy's own
+                           retry stays clean while 33 at once would just contend */
+  var stateColor = { success:'#4ec9b0', failed:'#f48771', running:'#dcdcaa',
+                     queued:'#5b6b82', up_for_reschedule:'#5b6b82' };
+  var stateVar = { success:'var(--green)', failed:'var(--red)', running:'var(--yellow)',
+                   queued:'#5b6b82', up_for_reschedule:'#5b6b82' };
+
+  var D = [], idx = 0, view = 'catalog';
+  var auto = true, autoTimer = null, hoverPause = false;
+  var sortKey = 'rate', showPaused = false, query = '';
+
+  /* deep link: /airflow-showcase?view=props&dag=health_check opens the
+     Properties view straight on that DAG — this is what every other Airflow
+     page links to. Parsed by hand: no URLSearchParams on old Firefox. */
+  var qs = (function(){
+    var o = {}, q = (location.search || '').replace(/^\?/, '');
+    q.split('&').forEach(function(p){
+      if (!p) return;
+      var i = p.indexOf('='), k = i < 0 ? p : p.slice(0, i);
+      o[decodeURIComponent(k)] = decodeURIComponent((i < 0 ? '' : p.slice(i + 1)).replace(/\+/g, ' '));
+    });
+    return o;
+  })();
+
+  function setView(v){
+    view = v;
+    var bs = $('viewSeg').querySelectorAll('button');
+    for (var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-view') === v);
+  }
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fmtDur(s){
+    if (s == null || isNaN(s)) return '—';
+    s = +s;
+    if (s < 60) return s.toFixed(1) + 's';
+    var m = Math.floor(s/60), r = Math.round(s%60);
+    if (m < 60) return m + 'm ' + r + 's';
+    return Math.floor(m/60) + 'h ' + (m%60) + 'm';
+  }
+  function fmtAgo(iso){
+    if (!iso) return '—';
+    var t = new Date(iso).getTime(); if (isNaN(t)) return '—';
+    var d = (Date.now() - t)/1000;
+    if (d < 60) return Math.max(0,Math.round(d)) + ' วิที่แล้ว';
+    if (d < 3600) return Math.round(d/60) + ' นาทีที่แล้ว';
+    if (d < 86400) return Math.round(d/3600) + ' ชม.ที่แล้ว';
+    return Math.round(d/86400) + ' วันที่แล้ว';
+  }
+
+  function stats(runs){
+    var s = { total: runs.length, success:0, failed:0, running:0, queued:0, other:0,
+              pass:null, avg:null, med:null, lastState:null, lastAfter:null, durs:[] };
+    var comp = 0, durSum = 0, durN = 0;
+    for (var i=0;i<runs.length;i++){
+      var r = runs[i], st = r.state || 'other';
+      if (s[st] != null) s[st]++; else s.other++;
+      if (st === 'success' || st === 'failed') comp++;
+      if (r.duration != null && !isNaN(r.duration)) { s.durs.push(+r.duration); durSum += +r.duration; durN++; }
+      if (i === 0) { s.lastState = st; s.lastAfter = r.run_after || r.logical_date; }
+    }
+    if (comp > 0) s.pass = s.success / comp;   /* denominator = completed runs only */
+    if (durN > 0) {
+      s.avg = durSum/durN;
+      var sorted = s.durs.slice().sort(function(a,b){return a-b;});
+      var mid = sorted.length>>1;
+      s.med = sorted.length%2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2;
+    }
+    return s;
+  }
+  function passColor(p){
+    if (p == null) return 'var(--dim)';
+    if (p >= 0.9) return 'var(--good)';
+    if (p >= 0.6) return 'var(--warn)';
+    return 'var(--bad)';
+  }
+
+  function mapLimit(items, limit, fn){
+    return new Promise(function(resolve){
+      var out = new Array(items.length), next = 0, active = 0, done = 0;
+      if (!items.length) return resolve(out);
+      function tick(){
+        while (active < limit && next < items.length){
+          (function(i){ active++;
+            Promise.resolve(fn(items[i], i)).then(function(v){ out[i]=v; }, function(e){ out[i]={__err:String(e)}; })
+              .then(function(){ active--; done++; if (done===items.length) resolve(out); else tick(); });
+          })(next++);
+        }
+      }
+      tick();
+    });
+  }
+
+  function load(){
+    $('pill').className = 'pill wait'; $('pillTxt').textContent = 'กำลังดึง DAG…';
+    $('graph').innerHTML = '<div class="empty"><span class="spin"></span> กำลังดึงข้อมูล DAG…</div>';
+    AIRFLOW.dags(200).catch(function(){ return { dags: [] }; }).then(function(res){
+      var list = (res && res.dags) || [];
+      return mapLimit(list, CONCURRENCY, function(dag){
+        return AIRFLOW.get('dags/' + encodeURIComponent(dag.dag_id) + '/dagRuns?limit=' + WINDOW)
+          .then(function(j){ return { dag: dag, runs: (j && j.dag_runs) || [] }; })
+          .catch(function(){ return { dag: dag, runs: [] }; });
+      });
+    }).then(function(rows){
+      D = [];
+      for (var i=0;i<rows.length;i++){
+        var row = rows[i], dag = row.dag, runs = row.runs;
+        var tags = (dag.tags||[]).map(function(t){ return (t && (t.name||t)) + ''; });
+        D.push({
+          id: dag.dag_id, raw: dag.dag_id,
+          api: dag,               /* the untouched API object — the Properties view
+                                     shows every field from it, not our projection */
+          label: (dag.dag_display_name || dag.dag_id || '').replace(/^infinity_/,'').replace(/_/g,' '),
+          paused: !!dag.is_paused,
+          owner: (dag.owners||[]).join(', ') || '—',
+          sched: dag.timetable_description || dag.timetable_summary || 'manual',
+          desc: dag.description || '',
+          tags: tags,
+          s: stats(runs),
+          runs: runs,
+          lastRunId: runs.length ? runs[0].dag_run_id : null,
+          graph: null, tasks: null, tis: null, graphLoaded: false
+        });
+      }
+      buildTabs(); renderSummary();
+      /* honour ?view= and ?dag= before the first select so ensureGraph pulls
+         whatever the landing view actually needs (tasks for props/graph) */
+      if (qs.view === 'props' || qs.view === 'graph' || qs.view === 'mermaid' || qs.view === 'json' || qs.view === 'lab' || qs.view === 'gallery' || qs.view === 'examples' || qs.view === 'catalog')
+        setView(qs.view);
+      var start = pickStart();
+      var pinned = false;
+      if (qs.dag){
+        for (var k=0;k<D.length;k++){
+          if (D[k].raw === qs.dag || D[k].id === qs.dag){ start = k; pinned = true; break; }
+        }
+      }
+      select(start, true);
+      $('pill').className = 'pill ok'; $('pillTxt').textContent = 'online · ' + D.length + ' dags';
+      $('updated').textContent = 'อัปเดต ' + new Date().toLocaleTimeString();
+      /* A deep link pins one DAG on purpose — auto-rotate would march off it
+         within 5.2 s, so the requested DAG never stays on screen (measured:
+         ?dag=health_check ended on pg backup). Leave rotation off and reflect
+         it on the button; the viewer can press ▶ auto to resume touring. */
+      if (pinned){
+        auto = false;
+        var ab = $('autoBtn');
+        if (ab){ ab.classList.remove('on'); ab.textContent = '⏸ auto'; }
+      }
+      startAuto();
+    }).catch(function(e){
+      $('pill').className = 'pill bad'; $('pillTxt').textContent = 'err';
+      $('graph').innerHTML = '<div class="empty">โหลดไม่สำเร็จ: ' + esc(e.message) + '</div>';
+    });
+  }
+
+  function pickStart(){
+    var best = 0, bestScore = Infinity;
+    for (var i=0;i<D.length;i++){
+      if (D[i].paused) continue;
+      var p = D[i].s.pass, score = p == null ? 0.5 : p;
+      if (score < bestScore){ bestScore = score; best = i; }
+    }
+    return best;
+  }
+
+  function visible(){
+    var out = [];
+    for (var i=0;i<D.length;i++){
+      var d = D[i];
+      if (!showPaused && d.paused) continue;
+      if (query && (d.label + ' ' + d.raw + ' ' + d.owner).toLowerCase().indexOf(query) === -1) continue;
+      out.push({ d:d, i:i });
+    }
+    out.sort(function(a,b){
+      if (sortKey === 'name') return a.d.label.localeCompare(b.d.label);
+      if (sortKey === 'dur') return (b.d.s.avg||0) - (a.d.s.avg||0);
+      if (sortKey === 'recent') return new Date(b.d.s.lastAfter||0) - new Date(a.d.s.lastAfter||0);
+      var ap = a.d.s.pass==null?0.5:a.d.s.pass, bp = b.d.s.pass==null?0.5:b.d.s.pass;
+      return ap - bp;
+    });
+    return out;
+  }
+
+  function buildTabs(){
+    var host = $('tabs'); host.innerHTML = '';
+    var vis = visible();
+    if (!vis.length){
+      host.innerHTML = query
+        ? '<div class="nores">ไม่พบ DAG ที่ตรงกับ <b>' + esc(query) + '</b></div>'
+        : '<div class="nores">ไม่มี DAG ที่ผ่าน filter — ลองเปิด <b>paused</b></div>';
+      return;
+    }
+    for (var k=0;k<vis.length;k++){
+      (function(entry){
+        var d = entry.d, col = passColor(d.s.pass);
+        var pct = d.s.pass==null ? 0 : Math.round(d.s.pass*100);
+        var el = document.createElement('div');
+        el.className = 'tab' + (d.paused?' paused':'') + (entry.i===idx?' on':'');
+        el.setAttribute('data-i', entry.i);
+        el.innerHTML =
+          '<div class="nm" title="' + esc(d.raw) + '">' + esc(d.label) + '</div>' +
+          '<div class="meta"><span class="rate" style="color:'+col+'">' + (d.s.pass==null?'—':pct+'%') + '</span>' +
+            '<span>' + fmtDur(d.s.avg) + ' avg</span></div>' +
+          '<div class="bar"><i style="width:' + (d.s.pass==null?0:Math.max(2,pct)) + '%;background:'+col+'"></i></div>' +
+          (d.paused ? '<span class="badge">⏸ paused</span>' : '');
+        el.addEventListener('click', function(){ select(entry.i); });
+        host.appendChild(el);
+      })(vis[k]);
+    }
+  }
+  function markTabs(){
+    var tabs = $('tabs').querySelectorAll('.tab');
+    for (var i=0;i<tabs.length;i++)
+      tabs[i].classList.toggle('on', +tabs[i].getAttribute('data-i') === idx);
+  }
+  /* a filter (query / paused) can hide the selected DAG — jump to the first
+     still visible so the stage never shows a DAG missing from the tab strip */
+  function keepSelectionVisible(){
+    var vis = visible(); if (!vis.length) return;
+    for (var i=0;i<vis.length;i++) if (vis[i].i===idx) return;
+    select(vis[0].i);
+  }
+
+  function renderSummary(){
+    var tot=0, healthy=0, risk=0, failedLast=0, running=0, rateSum=0, rateN=0;
+    for (var i=0;i<D.length;i++){
+      var s = D[i].s; tot++;
+      if (s.lastState==='failed') failedLast++;
+      if (s.lastState==='running') running++;
+      if (s.pass!=null){ rateSum+=s.pass; rateN++; if(s.pass>=0.9) healthy++; else risk++; }
+    }
+    $('sTotal').textContent = tot;
+    $('sHealthy').textContent = healthy;
+    $('sRisk').textContent = risk;
+    $('sFailed').textContent = failedLast;
+    $('sAvg').textContent = rateN ? Math.round(rateSum/rateN*100) + '%' : '—';
+    $('sRun').textContent = running;
+  }
+
+  function select(i, force){
+    if (i == null || !D[i]) return;
+    idx = i; markTabs();
+    var d = D[i];
+    $('gTitle').textContent = d.label;
+    $('gSub').textContent = d.raw + ' · ' + d.sched + (d.owner && d.owner!=='—' ? ' · ' + d.owner : '');
+    renderSide(d);
+    ensureGraph(d);
+    var act = $('tabs').querySelector('.tab.on');
+    if (act && act.scrollIntoView) act.scrollIntoView({block:'nearest', inline:'center', behavior: RM?'auto':'smooth'});
+  }
+
+  function renderSide(d){
+    var s = d.s;
+    var pct = s.pass==null?null:Math.round(s.pass*100);
+    var col = passColor(s.pass);
+    var C = 2*Math.PI*52, arc = $('gaugeArc');
+    arc.setAttribute('stroke', col);
+    arc.setAttribute('stroke-dasharray', C.toFixed(1));
+    arc.setAttribute('stroke-dashoffset', (C*(1-(s.pass==null?0:s.pass))).toFixed(1));
+    countTo($('gaugeTxt'), pct);
+    $('rateCap').textContent = s.pass==null ? 'ยังไม่มี run ที่จบแล้ว' :
+      (s.pass>=0.9?'มั่นคง':s.pass>=0.6?'เฝ้าดู':'เสี่ยงสูง');
+    $('rateCnt').innerHTML = 'สำเร็จ <b>'+s.success+'</b> · ล้มเหลว <b>'+s.failed+'</b> จาก <b>'+(s.success+s.failed)+'</b> ที่จบ';
+
+    var h = $('hist'); h.innerHTML = '';
+    for (var k=0;k<d.runs.length;k++){
+      var st = d.runs[k].state || 'none', dv = d.runs[k].duration;
+      var bar = document.createElement('i');
+      bar.className = st;
+      bar.style.height = (dv==null?22:Math.max(16, Math.min(100, 22 + (+dv||0)))) + '%';
+      bar.title = st + (dv!=null? ' · '+fmtDur(dv):'');
+      bar.style.animationDelay = (RM?0:k*18) + 'ms';
+      h.appendChild(bar);
+    }
+    if (!d.runs.length) h.innerHTML = '<span style="color:var(--dim);font-size:10px">ไม่มีประวัติ</span>';
+
+    var a = d.api || {};
+    $('detail').innerHTML =
+      kv('สถานะล่าสุด', '<b style="color:'+(stateVar[s.lastState]||'var(--text)')+'">'+esc(s.lastState||'—')+'</b>') +
+      kv('รันล่าสุด', fmtAgo(s.lastAfter)) +
+      kv('เวลาเฉลี่ย', fmtDur(s.avg)) +
+      kv('median', fmtDur(s.med)) +
+      kv('run ในหน้าต่าง', s.total + ' / ' + WINDOW) +
+      kv('Schedule', esc(d.sched)) +
+      kv('Owner', esc(d.owner)) +
+      kv('สถานะ', (d.paused ? '⏸ paused' : '▶ active') + (a.is_stale ? ' · stale' : '')) +
+      kv('ไฟล์', a.relative_fileloc ? '<code style="font-size:10px;color:var(--green)">' +
+         esc(a.relative_fileloc) + '</code>' : '—') +
+      kv('parse ล่าสุด', a.last_parsed_time ? esc(fmtAgo(a.last_parsed_time)) : '—') +
+      kv('รันถัดไป', a.next_dagrun_run_after ? esc(fmtAgo(a.next_dagrun_run_after)) : '—') +
+      kv('max active runs / tasks',
+         esc(String(a.max_active_runs == null ? '—' : a.max_active_runs)) + ' / ' +
+         esc(String(a.max_active_tasks == null ? '—' : a.max_active_tasks))) +
+      kv('Tasks', d.tasks ? '<b style="color:var(--cyan)">' + d.tasks.length + '</b>' : '—') +
+      kv('Import error', a.has_import_errors
+         ? '<b style="color:var(--red)">มี — ดูใน Properties</b>'
+         : '<span style="color:var(--green)">ไม่มี</span>') +
+      (d.tags.length ? kv('Tags', d.tags.map(esc).join(', ')) : '') +
+      (d.desc ? kv('คำอธิบาย', esc(d.desc)) : '') +
+      '<button class="btn" id="sideProps" type="button" style="margin-top:9px;width:100%" ' +
+      'title="ทุก field ของ DAG นี้ + ตารางคุณสมบัติราย task">◈ ดู properties ละเอียด</button>';
+    var sp = $('sideProps');
+    if (sp) sp.addEventListener('click', function(){ setView('props'); ensureGraph(D[idx]); });
+  }
+  function kv(k,v){ return '<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>'; }
+
+  function countTo(el, target){
+    if (target == null){ el.textContent = '—'; return; }
+    if (RM){ el.textContent = target + '%'; return; }
+    var start = performance.now(), dur = 700;
+    function step(t){
+      var k = Math.min(1, (t-start)/dur), e = 1-Math.pow(1-k,3);
+      el.textContent = Math.round(target*e) + '%';
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---- graph + task state (fetched once per DAG, cached) ---- */
+  function ensureGraph(d){
+    if (d.graphLoaded){ renderView(d); return; }
+    if (view === 'json' || view === 'catalog' || view === 'examples' || view === 'gallery' || view === 'lab'){ renderView(d); return; }   /* JSON/catalog independent of graph */
+    $('graph').innerHTML = '<div class="empty"><span class="spin"></span> กำลังดึงโครงสร้าง ' + esc(d.label) + '…</div>';
+    Promise.all([
+      AIRFLOW.get('dags/' + encodeURIComponent(d.raw) + '/tasks?limit=300').catch(function(){ return {tasks:[]}; }),
+      (d.lastRunId
+        ? AIRFLOW.get('dags/' + encodeURIComponent(d.raw) + '/dagRuns/' + encodeURIComponent(d.lastRunId) + '/taskInstances?limit=400').catch(function(){ return {task_instances:[]}; })
+        : Promise.resolve({task_instances:[]}))
+    ]).then(function(res){
+      d.tasks = (res[0] && res[0].tasks) || [];
+      d.tis = (res[1] && res[1].task_instances) || [];
+      d.graph = buildGraph(d.tasks, d.tis);
+      d.graphLoaded = true;
+      if (d === D[idx]) renderView(d);
+    }).catch(function(e){
+      $('graph').innerHTML = '<div class="empty">ดึงโครงสร้างไม่ได้: ' + esc(e.message) + '</div>';
+    });
+  }
+  function buildGraph(tasks, tis){
+    var ti = {}; for (var i=0;i<tis.length;i++) ti[tis[i].task_id] = tis[i];
+    var seen = {}, nodes = [], edges = [];
+    for (var j=0;j<tasks.length;j++){
+      var t = tasks[j], id = t.task_id;
+      if (!id || seen[id]) continue; seen[id]=1;
+      var st = ti[id] || {};
+      nodes.push({ id:id, state: st.state || null, dur: st.duration });
+      var downs = t.downstream_task_ids || [];
+      for (var k=0;k<downs.length;k++) edges.push([id, downs[k]]);
+    }
+    return { nodes:nodes, edges:edges };
+  }
+
+  function renderView(d){
+    if (view === 'graph') drawGraph(d);
+    else if (view === 'mermaid') drawMermaid(d);
+    else if (view === 'props') drawProps(d);
+    else if (view === 'examples') drawExamples(d);
+    else if (view === 'gallery') drawGallery(d);
+    else if (view === 'lab') drawLab(d);
+    else if (view === 'catalog') drawCatalog(d);
+    else drawJson(d);
+  }
+
+  /* layered left→right layout: layer = longest path from a root */
+  function layout(nodes, edges){
+    var indeg = {}, adj = {}, layer = {};
+    nodes.forEach(function(n){ indeg[n.id]=0; adj[n.id]=[]; layer[n.id]=0; });
+    edges.forEach(function(e){ if (adj[e[0]]){ adj[e[0]].push(e[1]); indeg[e[1]]=(indeg[e[1]]||0)+1; } });
+    var q = [], seen = {};
+    nodes.forEach(function(n){ if (!indeg[n.id]) q.push(n.id); });
+    var guard = 0;
+    while (q.length && guard++ < 20000){
+      var id = q.shift(); if (seen[id]) continue; seen[id]=1;
+      (adj[id]||[]).forEach(function(to){
+        if (layer[to] < layer[id]+1) layer[to] = layer[id]+1;
+        indeg[to]--; if (indeg[to] <= 0) q.push(to);
+      });
+    }
+    nodes.forEach(function(n){ if (!seen[n.id]) layer[n.id] = (layer[n.id]||0)+1; });
+    var cols = {};
+    nodes.forEach(function(n){ (cols[layer[n.id]] = cols[layer[n.id]] || []).push(n); });
+    var pos = {}, NW=170, NH=54, VGAP=22, PADX=24, PADY=24;
+    var keys = Object.keys(cols).map(Number).sort(function(a,b){return a-b;});
+    var maxRows = 1; keys.forEach(function(k){ maxRows = Math.max(maxRows, cols[k].length); });
+    var W = PADX*2 + keys.length*(NW+VGAP) - VGAP;
+    var H = PADY*2 + maxRows*(NH+VGAP) - VGAP;
+    keys.forEach(function(k, ci){
+      var col = cols[k], x = PADX + ci*(NW+VGAP);
+      var colH = col.length*(NH+VGAP)-VGAP, offY = (H - colH)/2;
+      col.forEach(function(n, ri){ pos[n.id] = { x:x, y: offY + ri*(NH+VGAP), w:NW, h:NH }; });
+    });
+    return { pos:pos, W:Math.max(W,320), H:Math.max(H,180) };
+  }
+
+  function drawGraph(d){
+    var g = $('graph');
+    if (!d.graph || !d.graph.nodes.length){
+      g.innerHTML = '<div class="empty">ไม่มี task ที่จะแสดง<br><span style="font-size:10px">DAG นี้อาจยังไม่ parse หรือไม่มี task</span></div>';
+      return;
+    }
+    var L = layout(d.graph.nodes, d.graph.edges);
+    var out = ['<svg viewBox="0 0 '+L.W+' '+L.H+'" preserveAspectRatio="xMidYMid meet">',
+      '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">',
+      '<path d="M0,0 L10,5 L0,10 z" fill="#31404f"/></marker></defs>'];
+    for (var e=0;e<d.graph.edges.length;e++){
+      var a = L.pos[d.graph.edges[e][0]], b = L.pos[d.graph.edges[e][1]];
+      if (!a || !b) continue;
+      var x1=a.x+a.w, y1=a.y+a.h/2, x2=b.x, y2=b.y+b.h/2, mx=(x1+x2)/2;
+      var dd = 'M'+x1+','+y1+' C'+mx+','+y1+' '+mx+','+y2+' '+x2+','+y2;
+      var p = '<path class="edge" d="'+dd+'" fill="none" stroke="#31404f" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#ah)">';
+      if (!RM) p += '<animate attributeName="stroke-dashoffset" from="22" to="0" dur="1.1s" repeatCount="indefinite"/>';
+      out.push(p + '</path>');
+    }
+    for (var n=0;n<d.graph.nodes.length;n++){
+      var node = d.graph.nodes[n], pos = L.pos[node.id];
+      if (!pos) continue;
+      var col = stateColor[node.state] || '#3ec9e2';
+      var op = RM ? '1' : '0';
+      var gOpen = '<g class="node" opacity="'+op+'">';
+      if (!RM) gOpen += '<animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="'+(n*40/1000)+'s" fill="freeze"/>';
+      out.push(gOpen);
+      out.push('<rect x="'+pos.x+'" y="'+pos.y+'" width="'+pos.w+'" height="'+pos.h+'" rx="8" fill="#141a24" stroke="'+col+'" stroke-width="1.5"/>');
+      if (node.state==='running' && !RM)
+        out.push('<rect x="'+pos.x+'" y="'+pos.y+'" width="'+pos.w+'" height="'+pos.h+'" rx="8" fill="none" stroke="'+col+'" stroke-width="1.5" opacity="0.6"><animate attributeName="opacity" values="0.6;0.1;0.6" dur="1.6s" repeatCount="indefinite"/></rect>');
+      var label = node.id.length>22 ? node.id.slice(0,21)+'…' : node.id;
+      out.push('<text x="'+(pos.x+10)+'" y="'+(pos.y+22)+'" fill="var(--ink)" font-size="12" font-weight="600">'+esc(label)+'</text>');
+      var sub = (node.state?node.state:'') + (node.dur!=null?(node.state?' · ':'')+fmtDur(node.dur):'');
+      if (sub) out.push('<text x="'+(pos.x+10)+'" y="'+(pos.y+40)+'" fill="#828a99" font-size="10">'+esc(sub)+'</text>');
+      if (node.state) out.push('<circle cx="'+(pos.x+pos.w-12)+'" cy="'+(pos.y+14)+'" r="4" fill="'+col+'"/>');
+      out.push('</g>');
+    }
+    out.push('</svg>');
+    g.innerHTML = out.join('');
+  }
+
+  /* ---- mermaid: real task graph as flowchart source, rendered if the lib loads ---- */
+  function mid(id){ return ('n_' + String(id).replace(/[^A-Za-z0-9_]/g,'_')).slice(0,40); }
+  function mermaidSource(d){
+    if (!d.graph || !d.graph.nodes.length) return 'flowchart LR\n  empty["(ไม่มี task)"]';
+    var ti = {}; for (var i=0;i<d.tis.length;i++) ti[d.tis[i].task_id] = d.tis[i];
+    var lines = ['flowchart LR'];
+    for (var n=0;n<d.graph.nodes.length;n++){
+      var node = d.graph.nodes[n], st = ti[node.id] || {};
+      var lbl = node.id + (st.state ? '<br/>' + st.state : '') + (st.duration!=null ? ' · ' + fmtDur(st.duration) : '');
+      lines.push('  ' + mid(node.id) + '["' + lbl.replace(/"/g,'&quot;') + '"]');
+      var c = stateColor[st.state] || '#3ec9e2';
+      lines.push('  style ' + mid(node.id) + ' fill:#141a24,stroke:' + c + ',color:#d6dae2');
+    }
+    for (var e=0;e<d.graph.edges.length;e++)
+      lines.push('  ' + mid(d.graph.edges[e][0]) + ' --> ' + mid(d.graph.edges[e][1]));
+    return lines.join('\n');
+  }
+  var mmdReady = null;
+  function loadMermaid(){
+    if (mmdReady) return mmdReady;
+    mmdReady = new Promise(function(resolve){
+      if (window.mermaid) return resolve(true);
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+      s.onload = function(){ try{ window.mermaid.initialize({ startOnLoad:false, theme:'dark', securityLevel:'loose' }); resolve(true); }catch(e){ resolve(false); } };
+      s.onerror = function(){ resolve(false); };
+      document.head.appendChild(s);
+      setTimeout(function(){ resolve(!!window.mermaid); }, 6000);  /* offline (e.g. Mint w/o net): fall back to source */
+    });
+    return mmdReady;
+  }
+  function drawMermaid(d){
+    var g = $('graph');
+    var src = mermaidSource(d);
+    var box = document.createElement('div');
+    box.innerHTML =
+      '<div class="srcbox"><div class="hd">mermaid source (ค่าจริงจาก /dags/{id}/tasks)<span class="sp"></span>' +
+      '<button class="copy" id="mmdCopy">คัดลอก</button></div><pre id="mmdSrc"></pre></div>' +
+      '<div class="mmd" id="mmdOut"><span class="spin"></span> กำลังโหลด Mermaid…</div>';
+    g.innerHTML = ''; g.appendChild(box);
+    $('mmdSrc').textContent = src;
+    $('mmdCopy').addEventListener('click', function(){ copyText(src, this); });
+    loadMermaid().then(function(ok){
+      if (!ok){ $('mmdOut').innerHTML = '<span style="color:var(--dim);font-size:11px">โหลด Mermaid ไม่ได้ (ไม่มีเน็ต) — ดู source ด้านบนแทน ค่าจริงทั้งหมด</span>'; return; }
+      try{
+        window.mermaid.render('mmd' + Date.now(), src).then(function(r){
+          if (d === D[idx]) $('mmdOut').innerHTML = r.svg;
+        }).catch(function(){ $('mmdOut').innerHTML = '<span style="color:var(--red);font-size:11px">Mermaid render ไม่ได้ — ดู source ด้านบน</span>'; });
+      }catch(e){ $('mmdOut').innerHTML = '<span style="color:var(--red);font-size:11px">Mermaid: ' + esc(e.message) + '</span>'; }
+    });
+  }
+
+  var _catalogCache = null;
+  function drawCatalog(d){
+    var wrap = $('graph');
+    $('gTitle').textContent = 'React Flow Showcase Catalog';
+    $('gSub').textContent = 'categories (React Flow-style)';
+    wrap.innerHTML = '<div class="empty"><span class="spin"></span> loading catalog...</div>';
+    function render(cat){
+      var cats = (cat && cat.categories) || [];
+      var sum = (cat && cat.summary) || {};
+      var h = '<div style="padding:14px 16px;overflow:auto;height:100%;box-sizing:border-box">';
+      h += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">';
+      h += '<span style="font-weight:600;color:var(--text)">Built with React Flow (catalog)</span>';
+      h += '<span style="color:var(--dim);font-size:12px">total '+esc(sum.total)+' · ok '+esc(sum.ok)+' · missing '+esc(sum.missing)+'</span>';
+      h += '<span style="color:var(--dim);font-size:12px">generated '+esc((cat&&cat.generated_at)||'')+'</span>';
+      h += '<span style="margin-left:auto"><button class="btn" style="font-size:11px;padding:4px 8px" id="catReload">Reload</button></span></div>';
+      h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px">';
+      cats.forEach(function(c){
+        var ok = c.ok; var col = ok ? 'var(--green, #4ec9b0)' : 'var(--red, #f48771)';
+        var verd = c.verdict || (c.report_exists ? 'unknown' : 'missing');
+        var ex = c.examples || [];
+        var how = c.how_it_works || [];
+        var met = c.metrics || {};
+        var metHtml = '';
+        var keys = Object.keys(met);
+        if (keys.length){
+          metHtml = '<div class="catMetrics">' + keys.map(function(k){ return '<span><b>' + esc(k) + '</b> ' + esc(met[k]) + '</span>'; }).join('') + '</div>';
+        }
+        var howHtml = how.length ? '<ol class="catHow">' + how.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' : '';
+        var exHtml = '';
+        if (ex.length){
+          exHtml = '<details class="ex"><summary>Examples (' + ex.length + ') — click to open</summary>' + ex.map(function(e){
+            var steps = (e.steps || []).map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('');
+            return '<div class="exItem"><h4>' + esc(e.title) + '</h4>'
+              + '<p>' + esc(e.scenario || '') + '</p>'
+              + '<div class="exIO"><span><b>in:</b> ' + esc(e.inputs || '') + '</span><span><b>out:</b> ' + esc(e.expected_output || '') + '</span></div>'
+              + '<ol>' + steps + '</ol>'
+              + '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">' + exActions(e, c) + '</div></div>';
+          }).join('') + '</details>';
+        }
+        h += '<div style="border:1px solid var(--line,#28303d);border-radius:10px;background:var(--panel,#171b24);padding:12px;display:flex;flex-direction:column;gap:6px">';
+        h += '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:600;color:var(--text)">'+esc(c.title)+'</span>';
+        h += '<span style="margin-left:auto;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid '+col+';color:'+col+'">'+esc(verd)+'</span></div>';
+        h += '<div style="font-size:12px;color:var(--dim)">dag: <code style="color:var(--cyan,#3ec9e2)">'+esc(c.dag_id||'')+'</code></div>';
+        h += '<div style="font-size:12px;color:var(--dim)">report: '+(c.report_exists?'<span style="color:var(--green,#4ec9b0)">present</span>':'<span style="color:var(--red,#f48771)">missing</span>')+' · '+esc(c.generated_at||'n/a')+'</div>';
+        if (c.description) h += '<div class="catDesc">' + esc(c.description) + '</div>';
+        h += metHtml + howHtml + exHtml;
+        h += '<div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:6px">';
+        if (c.web_report) h += '<a class="btn" style="font-size:11px;padding:4px 8px;text-decoration:none" href="'+esc(c.web_report)+'" target="_blank" rel="noopener">Report JSON</a>';
+        if (c.dag_id) h += '<a class="btn" style="font-size:11px;padding:4px 8px;text-decoration:none" href="/airflow-ui/dags/'+encodeURIComponent(c.dag_id)+'" target="_blank" rel="noopener">Open DAG</a>';
+        if (c.dag_id) h += '<button class="btn prim" style="font-size:11px;padding:4px 8px" data-cat-run="'+esc(c.dag_id)+'">Run</button>';
+        h += '</div></div>';
+      });
+      h += '</div></div>';
+      wrap.innerHTML = h;
+      var rb = $('catReload'); if (rb) rb.addEventListener('click', function(){ _catalogCache=null; drawCatalog(d); });
+      wrap.querySelectorAll('[data-cat-run]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var dagId = b.getAttribute('data-cat-run'); if (!dagId) return;
+          b.disabled = true; b.textContent = '...';
+          var body = {dag_run_id: 'manual__showcase_' + Date.now(), logical_date: new Date().toISOString(), conf: {}};
+          AIRFLOW.post('dags/' + encodeURIComponent(dagId) + '/dagRuns', body).then(function(){
+            b.textContent = 'Triggered'; setTimeout(function(){ b.textContent='Run'; b.disabled=false; _catalogCache=null; }, 1800);
+          }, function(e){ b.textContent = 'Error'; b.title = String((e&&e.message)||e); b.disabled=false; });
+        });
+      });
+    }
+    if (_catalogCache){ render(_catalogCache); return; }
+    fetch('/pages/showcase/catalog.json', {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(cat){ _catalogCache = cat; render(cat); })
+      .catch(function(e){ wrap.innerHTML = '<div class="empty">Catalog load failed: '+esc(e.message)+'<br><span style="font-size:11px;color:var(--dim)">Expected /pages/showcase/catalog.json (generated)</span></div>'; });
+  }
+
+  function exActions(e, c){
+    var acts = e.actions || null;
+    if (!acts){
+      return '<a class="btn" style="font-size:11px;padding:4px 8px;text-decoration:none" href="/airflow-ui/dags/' + encodeURIComponent(c.dag_id) + '" target="_blank" rel="noopener">Open DAG</a>'
+        + '<button class="btn prim" style="font-size:11px;padding:4px 8px" data-cat-run="' + esc(c.dag_id) + '">Run</button>';
+    }
+    return acts.map(function(a){
+      if (a.type === 'trigger') return '<button class="btn prim" style="font-size:11px;padding:4px 8px" data-cat-run="' + esc(a.dag_id) + '" title="Run ' + esc(a.dag_id) + ' now">▶ Run</button>';
+      if (a.type === 'report') return '<a class="btn" style="font-size:11px;padding:4px 8px;text-decoration:none" href="' + esc(a.href) + '" target="_blank" rel="noopener">Report JSON</a>';
+      if (a.type === 'ui') return '<a class="btn" style="font-size:11px;padding:4px 8px;text-decoration:none" href="/airflow-ui/dags/' + encodeURIComponent(a.dag_id) + '" target="_blank" rel="noopener">Open DAG</a>';
+      if (a.type === 'page') return '<a class="btn" style="font-size:11px;padding:4px 8px;text-decoration:none" href="' + esc(a.href) + '" target="_blank" rel="noopener">' + esc(a.label || a.href) + ' ↗</a>';
+      return '';
+    }).join('');
+  }
+
+  function drawExamples(d){
+    var wrap = $('graph');
+    $('gTitle').textContent = 'Showcase Examples';
+    $('gSub').textContent = 'every worked example — search and run';
+    wrap.innerHTML = '<div class="empty"><span class="spin"></span> loading examples...</div>';
+    function render(cat){
+      var cats = (cat && cat.categories) || [];
+      var total = cats.reduce(function(a,c){ return a + ((c.examples||[]).length); }, 0);
+      var h = '<div style="padding:14px 16px;overflow:auto;height:100%;box-sizing:border-box">';
+      h += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">';
+      h += '<span style="font-weight:600;color:var(--text)">Examples — ' + total + ' across ' + cats.length + ' categories</span>';
+      h += '<input type="search" id="exQ" placeholder="ค้นหาตัวอย่าง…" autocomplete="off" style="flex:1;min-width:180px">';
+      h += '<button class="btn" id="exMode" style="font-size:11px;padding:4px 8px" title="โหมดแสดงผล: กรอบ/รายการ">▦/☰ โหมด</button>';
+      h += '<a class="btn" style="font-size:11px;padding:4px 8px;text-decoration:none" href="/pages/showcase/examples.json" target="_blank" rel="noopener">examples.json</a></div>';
+      h += '<div class="exChips" id="exChips"><button class="btn on" data-f="" style="font-size:11px;padding:4px 10px">All</button>' + cats.map(function(c){ return '<button class="btn" data-f="' + esc(c.title) + '" style="font-size:11px;padding:4px 10px">' + esc(c.title) + '</button>'; }).join('') + '</div>';
+      h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px" id="exGrid">';
+      cats.forEach(function(c){
+        (c.examples || []).forEach(function(e){
+          var steps = (e.steps || []).map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('');
+          h += '<div class="exItem" data-cat="' + esc(c.title) + '" data-txt="' + esc((e.title + ' ' + e.scenario + ' ' + c.title).toLowerCase()) + '">';
+          h += '<div style="display:flex;gap:8px;align-items:center"><span style="font-size:10px;color:var(--cyan);border:1px solid var(--line);border-radius:999px;padding:2px 8px">' + esc(c.title) + '</span><span style="margin-left:auto;font-size:10px;color:var(--dim)">' + esc(e.id) + '</span></div>';
+          h += '<h4>' + esc(e.title) + '</h4><p>' + esc(e.scenario || '') + '</p>';
+          h += '<div class="exIO"><span><b>in:</b> ' + esc(e.inputs || '') + '</span><span><b>out:</b> ' + esc(e.expected_output || '') + '</span></div>';
+          h += '<ol>' + steps + '</ol>';
+          h += '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">' + exActions(e, c) + '</div></div>';
+        });
+      });
+      h += '</div></div>';
+      wrap.innerHTML = h;
+      var q = $('exQ'), grid = $('exGrid');
+      function applyExFilter(){
+        var f = (wrap.querySelector('.exChips .on') || {}).getAttribute ? wrap.querySelector('.exChips .on').getAttribute('data-f') : '';
+        var qq = (q.value || '').toLowerCase();
+        var items = grid.querySelectorAll('.exItem');
+        for (var i=0;i<items.length;i++){
+          var it = items[i];
+          var okCat = !f || it.getAttribute('data-cat') === f;
+          var okQ = !qq || it.getAttribute('data-txt').indexOf(qq) !== -1;
+          it.style.display = (okCat && okQ) ? '' : 'none';
+        }
+      }
+      if (q) q.addEventListener('input', applyExFilter);
+      var modeBtn = $('exMode');
+      function applyExMode(){
+        try {
+          var m = localStorage.getItem('wt-ex-mode') || 'grid';
+          grid.style.gridTemplateColumns = (m === 'list') ? '1fr' : 'repeat(auto-fill,minmax(340px,1fr))';
+          if (modeBtn) modeBtn.classList.toggle('on', m === 'list');
+        } catch (err) {}
+      }
+      if (modeBtn) modeBtn.addEventListener('click', function(){
+        var m = 'grid';
+        try { m = (localStorage.getItem('wt-ex-mode') === 'list') ? 'grid' : 'list'; localStorage.setItem('wt-ex-mode', m); } catch (err) {}
+        applyExMode();
+      });
+      applyExMode();
+      wrap.querySelectorAll('.exChips button').forEach(function(b){
+        b.addEventListener('click', function(){
+          wrap.querySelectorAll('.exChips button').forEach(function(x){ x.classList.remove('on'); });
+          b.classList.add('on');
+          applyExFilter();
+        });
+      });
+      wrap.querySelectorAll('[data-cat-run]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var dagId = b.getAttribute('data-cat-run'); if (!dagId) return;
+          b.disabled = true; b.textContent = '...';
+          var body = {dag_run_id: 'manual__showcase_' + Date.now(), logical_date: new Date().toISOString(), conf: {}};
+          AIRFLOW.post('dags/' + encodeURIComponent(dagId) + '/dagRuns', body).then(function(){
+            b.textContent = 'Triggered'; setTimeout(function(){ b.textContent='Run'; b.disabled=false; _catalogCache=null; }, 1800);
+          }, function(e){ b.textContent = 'Error'; b.title = String((e&&e.message)||e); b.disabled=false; });
+        });
+      });
+    }
+    if (_catalogCache){ render(_catalogCache); return; }
+    fetch('/pages/showcase/catalog.json', {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(cat){ _catalogCache = cat; render(cat); })
+      .catch(function(e){ wrap.innerHTML = '<div class="empty">Examples load failed: '+esc(e.message)+'<br><span style="font-size:11px;color:var(--dim)">Expected /pages/showcase/catalog.json (generated)</span></div>'; });
+  }
+
+  function drawGallery(d){
+    var wrap = $('graph');
+    $('gTitle').textContent = 'Showcase Gallery';
+    $('gSub').textContent = 'ภาพตัวอย่าง + เสียงตัวอย่าง — ดูขนาดจริงแล้วกดรัน';
+    wrap.innerHTML = '<div class="empty"><span class="spin"></span> loading gallery...</div>';
+    function svgWorkflow(){
+      var cols = [['ingest'],['validate'],['transform','enrich'],['branch'],['publish_a','publish_b'],['notify']];
+      var x = 20, y = 60;
+      var html = '<svg viewBox="0 0 640 170" style="width:100%" role="img" aria-label="workflow graph">';
+      var nodes = [];
+      cols.forEach(function(col, ci){
+        col.forEach(function(n, ri){
+          var cx = 50 + ci*100, cy = 40 + ri*60 + (col.length===2 ? 30 : 0);
+          nodes.push({id:n,x:cx,y:cy});
+          html += '<rect x="'+(cx-34)+'" y="'+(cy-16)+'" width="68" height="32" rx="7" fill="#14202e" stroke="#3ec9e2" stroke-width="1.2"/><text x="'+cx+'" y="'+(cy+4)+'" text-anchor="middle" font-size="9" fill="var(--ink)">'+esc(n)+'</text>';
+        });
+      });
+      var edges = [['ingest','validate'],['validate','transform'],['validate','enrich'],['transform','branch'],['enrich','branch'],['branch','publish_a'],['branch','publish_b'],['publish_a','notify'],['publish_b','notify']];
+      var pos = {}; nodes.forEach(function(n){ pos[n.id]=n; });
+      edges.forEach(function(e){
+        var a = pos[e[0]], b = pos[e[1]];
+        if (!a || !b) return;
+        html += '<path d="M'+(a.x+34)+','+a.y+' C'+((a.x+b.x)/2)+','+a.y+' '+((a.x+b.x)/2)+','+b.y+' '+(b.x-34)+','+b.y+'" fill="none" stroke="#31404f" stroke-width="1.4"/>';
+      });
+      html += '<text x="20" y="18" font-size="10" fill="#828a99">6 levels · critical path ingest→validate→transform→branch→publish_a→notify (20s)</text></svg>';
+      return html;
+    }
+    function svgAi(){
+      var rows = [['s3',0.9802,'positive'],['s5',0.8808,'positive'],['s1',0.8581,'positive'],['s4',0.4502,'risk'],['s2',0.0522,'risk']];
+      var html = '<svg viewBox="0 0 640 170" style="width:100%" role="img" aria-label="AI confidence chart"><text x="20" y="18" font-size="10" fill="#828a99">local-rule-v1 confidence · 48135 items/s · avg 0.019 ms</text>';
+      rows.forEach(function(r, i){
+        var y = 34 + i*26, w = Math.round(r[1]*420), col = r[2]==='positive' ? '#4ec9b0' : '#f48771';
+        html += '<text x="20" y="'+(y+11)+'" font-size="10" fill="var(--ink)">'+r[0]+'</text><rect x="52" y="'+y+'" width="'+w+'" height="16" rx="4" fill="'+col+'"/><text x="'+(58+w)+'" y="'+(y+12)+'" font-size="10" fill="#828a99">'+r[1].toFixed(4)+' · '+r[2]+'</text>';
+      });
+      return html + '</svg>';
+    }
+    function svgTorus(){
+      return '<svg viewBox="0 0 640 170" style="width:100%" role="img" aria-label="torus mesh preview"><text x="20" y="18" font-size="10" fill="#828a99">torus R=1.0 r=0.35 · 3072 triangles · vol err 1.30% · area err 0.39%</text><g fill="none" stroke="#3ec9e2" stroke-width="1.4"><ellipse cx="320" cy="92" rx="210" ry="58"/><ellipse cx="320" cy="92" rx="150" ry="38"/><ellipse cx="320" cy="92" rx="90" ry="20"/><ellipse cx="110" cy="92" rx="34" ry="34"/><ellipse cx="530" cy="92" rx="34" ry="34"/></g><text x="320" y="165" text-anchor="middle" font-size="10" fill="#828a99">wireframe preview — shapes from mesh_report bbox ±1.35 × ±0.35</text></svg>';
+    }
+    function svgSteps(){
+      var steps = [['Foundations','6h'],['Practice','10h'],['Build','14h'],['Verify','8h'],['Ship','6h']];
+      var html = '<svg viewBox="0 0 640 150" style="width:100%" role="img" aria-label="upskill steps"><text x="20" y="18" font-size="10" fill="#828a99">44h total · gate per step (assessment / review / delivery)</text>';
+      steps.forEach(function(s, i){
+        var x = 40 + i*118;
+        html += '<circle cx="'+x+'" cy="70" r="26" fill="#14202e" stroke="#3ec9e2" stroke-width="1.4"/><text x="'+x+'" y="74" text-anchor="middle" font-size="11" fill="var(--ink)">'+(i+1)+'</text><text x="'+x+'" y="112" text-anchor="middle" font-size="9.5" fill="var(--ink)">'+esc(s[0])+'</text><text x="'+x+'" y="126" text-anchor="middle" font-size="9" fill="#828a99">'+esc(s[1])+'</text>';
+        if (i < steps.length-1) html += '<path d="M'+(x+26)+',70 H'+(x+92)+'" stroke="#31404f" stroke-width="1.4" marker-end="none"/>';
+      });
+      return html + '</svg>';
+    }
+    function svgTerm(){
+      return '<svg viewBox="0 0 640 170" style="width:100%" role="img" aria-label="toolchain versions"><rect x="10" y="26" width="620" height="128" rx="8" fill="#0b0e14" stroke="#263140"/><text x="26" y="52" font-size="11" fill="var(--ink)">$ python --version</text><text x="26" y="74" font-size="11" fill="#4ec9b0">Python 3.14.4</text><text x="26" y="96" font-size="11" fill="var(--ink)">$ git --version · airflow version</text><text x="26" y="118" font-size="11" fill="#4ec9b0">git 2.53.0 · Airflow 3.3.2</text><text x="26" y="140" font-size="11" fill="#828a99">add() → 42 in 0.319 ms · compile ✓</text></svg>';
+    }
+    function svgGrid(){
+      var items = [['React Flow','present','#4ec9b0'],['FFmpeg','present','#4ec9b0'],['Python stdlib','present','#4ec9b0'],['Apache-2.0?','check path','#f48771']];
+      var html = '<svg viewBox="0 0 640 150" style="width:100%" role="img" aria-label="open source inventory"><text x="20" y="18" font-size="10" fill="#828a99">evidence-based inventory · 3/4 present</text>';
+      items.forEach(function(v, i){
+        var x = 20 + i*152;
+        html += '<rect x="'+x+'" y="36" width="140" height="82" rx="8" fill="#14202e" stroke="'+v[2]+'" stroke-width="1.3"/><text x="'+(x+70)+'" y="68" text-anchor="middle" font-size="10" fill="var(--ink)">'+esc(v[0])+'</text><text x="'+(x+70)+'" y="88" text-anchor="middle" font-size="9" fill="'+v[2]+'">'+esc(v[1])+'</text>';
+      });
+      return html + '</svg>';
+    }
+    function svgWave(){
+      var bars = '';
+      for (var i=0;i<48;i++){ var h = 14 + Math.round(22*Math.abs(Math.sin(i*0.55))); bars += '<rect x="'+(20+i*12.5)+'" y="'+(100-h)+'" width="7" height="'+h+'" rx="2" fill="#3ec9e2"/>'; }
+      return '<svg viewBox="0 0 640 130" style="width:100%" role="img" aria-label="tone waveform"><text x="20" y="18" font-size="10" fill="#828a99">440 Hz sine · RMS −21.07 dBFS · peak −18.06 dBFS (waveform schematic)</text>'+bars+'<line x1="20" y1="100" x2="620" y2="100" stroke="#31404f" stroke-width="1"/></svg>';
+    }
+    function galFig(c){
+      if (c.key === 'image-processing'){
+        return '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><img src="/pages/showcase/image/source.png" alt="source 640x360" style="max-width:100%;height:auto;border-radius:6px;border:1px solid var(--line)"><img src="/pages/showcase/image/thumb_320.png" alt="thumb 320" style="width:150px;border-radius:6px;border:1px solid var(--line)"><img src="/pages/showcase/image/thumb_160.png" alt="thumb 160" style="width:110px;border-radius:6px;border:1px solid var(--line)"><img src="/pages/showcase/image/thumb_80.png" alt="thumb 80" style="width:80px;border-radius:6px;border:1px solid var(--line)"></div><div style="font-size:11px;color:var(--dim);text-align:center">source.png (640×360, YAVG 124.715) → thumbs 320 / 160 / 80 (YAVG ~124.73) — real FFmpeg output</div>';
+      }
+      if (c.key === 'audio'){
+        return svgWave() + '<audio controls src="/pages/showcase/audio/tone_440hz.wav" style="width:100%;margin-top:8px"></audio><div style="font-size:11px;color:var(--dim)">tone_440hz.wav — 440 Hz · 5.0 s · flags: play to hear the generated tone</div>';
+      }
+      if (c.key === '3d') return svgTorus() + '<div style="font-size:11px;color:var(--dim)">preview from bbox/volume — <a href="/pages/showcase/3d/torus.stl" download style="color:var(--cyan)">download torus.stl (153,684 bytes)</a></div>';
+      if (c.key === 'workflow-automation') return svgWorkflow();
+      if (c.key === 'ai') return svgAi();
+      if (c.key === 'open-source') return svgGrid();
+      if (c.key === 'developer-tool') return svgTerm();
+      if (c.key === 'upskill') return svgSteps();
+      return '<div style="color:var(--dim);font-size:12px">see report</div>';
+    }
+    function render(cat){
+      var cats = (cat && cat.categories) || [];
+      var h = '<div style="padding:14px 16px;overflow:auto;height:100%;box-sizing:border-box">';
+      h += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span style="font-weight:600;color:var(--text)">Gallery — ' + cats.length + ' categories with live preview</span><span style="color:var(--dim);font-size:12px">กด Run เพื่อสร้างไฟล์ใหม่แล้วภาพจะเปลี่ยนตาม</span><a class="btn" style="font-size:11px;padding:4px 8px;text-decoration:none;margin-left:auto" href="/pages/showcase/catalog.json" target="_blank" rel="noopener">catalog.json</a></div>';
+      h += '<div class="galGrid">';
+      cats.forEach(function(c){
+        h += '<div class="galCard"><div class="galHead"><span class="t">' + esc(c.title) + '</span><span class="v">' + esc(c.verdict || 'ok') + '</span></div>';
+        h += '<div class="galFigure">' + galFig(c) + '</div>';
+        h += '<div class="galBody"><p>' + esc(c.description || '') + '</p>';
+        var met = c.metrics || {};
+        var keys = Object.keys(met).slice(0, 4);
+        if (keys.length) h += '<div class="catMetrics">' + keys.map(function(k){ return '<span><b>' + esc(k) + '</b> ' + esc(met[k]) + '</span>'; }).join('') + '</div>';
+        h += '<div class="feet">';
+        if (c.web_report) h += '<a class="btn" style="font-size:11px;padding:4px 8px;text-decoration:none" href="' + esc(c.web_report) + '" target="_blank" rel="noopener">Report JSON</a>';
+        if (c.dag_id) h += '<a class="btn" style="font-size:11px;padding:4px 8px;text-decoration:none" href="/airflow-ui/dags/' + encodeURIComponent(c.dag_id) + '" target="_blank" rel="noopener">Open DAG</a>';
+        if (c.dag_id) h += '<button class="btn prim" style="font-size:11px;padding:4px 8px" data-cat-run="' + esc(c.dag_id) + '">Run</button>';
+        h += '</div></div></div>';
+      });
+      h += '</div></div>';
+      wrap.innerHTML = h;
+      wrap.querySelectorAll('[data-cat-run]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var dagId = b.getAttribute('data-cat-run'); if (!dagId) return;
+          b.disabled = true; b.textContent = '...';
+          var body = {dag_run_id: 'manual__showcase_' + Date.now(), logical_date: new Date().toISOString(), conf: {}};
+          AIRFLOW.post('dags/' + encodeURIComponent(dagId) + '/dagRuns', body).then(function(){
+            b.textContent = 'Triggered'; setTimeout(function(){ b.textContent='Run'; b.disabled=false; _catalogCache=null; }, 1800);
+          }, function(e){ b.textContent = 'Error'; b.title = String((e&&e.message)||e); b.disabled=false; });
+        });
+      });
+    }
+    if (_catalogCache){ render(_catalogCache); return; }
+    fetch('/pages/showcase/catalog.json', {cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(function(cat){ _catalogCache = cat; render(cat); })
+      .catch(function(e){ wrap.innerHTML = '<div class="empty">Gallery load failed: '+esc(e.message)+'<br><span style="font-size:11px;color:var(--dim)">Expected /pages/showcase/catalog.json (generated)</span></div>'; });
+  }
+
+  function drawLab(d){
+    var wrap = $('graph');
+    $('gTitle').textContent = 'What-If Lab';
+    $('gSub').textContent = 'ปรับตัวเลขแล้วเห็นผลทันที — คำนวณด้วยสูตรเดียวกับ DAG';
+    var h = '<div style="padding:14px 16px;overflow:auto;height:100%;box-sizing:border-box">';
+    h += '<div style="margin-bottom:12px"><span style="font-weight:600;color:var(--text)">What-If Lab — ดูความเป็นไปได้ของจริง ไม่ใช่รูปตัวอย่าง</span><div style="color:var(--dim);font-size:12px;line-height:1.6">สูตรถูกล็อกจาก DAG (sigmoid/critical path/torus analytic) ปรับสไลเดอร์แล้วเห็นผลทันที ไม่ต้องรอ DAG</div></div>';
+    h += '<div class="labGrid">';
+
+    h += '<div class="labCard" id="labWf"><h3>Workflow Automation · critical path</h3><div class="sub">เลื่อนน้ำหนักเวลาของ 8 โหนด ผลคำนวณ levels / critical path แบบ DAG จริง</div><div id="wfCtrls"></div><div class="live" id="wfOut"></div></div>';
+
+    h += '<div class="labCard" id="labAi"><h3>AI · score texts online</h3><div class="sub">พิมพ์ข้อความ 5 ชุด แล้วดูการจัดอันดับ sigmoid เดียวกับ showcase_ai_pipeline (lexer [a-z0-9]+, words แทน, raw=pos−risk+0.1N, conf=1/(1+e^-raw))</div><div id="aiCtrls"></div><div class="live" id="aiOut"></div><div class="live" id="aiBars"></div></div>';
+
+    h += '<div class="labCard" id="labImg"><h3>Image Processing · choose width</h3><div class="sub">เลื่อนแถบกว้าง 80–640: แสดงภาพจริงที่วัดแล้วใกล้สุด (ไม่มีการสอดแทรก)</div><label>width <input type="range" id="imW" min="80" max="640" step="10" value="320"><output id="imWx">320</output></label><div id="imFig"></div><div class="live" id="imOut"></div></div>';
+    h += '<div class="labCard" id="animBox" data-playing="on"><h3>Image Processing · animated output</h3><div class="sub">ภาพเคลื่อนไหวที่ pipeline สร้างจริง (GIF) — อ่านค่าจาก work file ไม่ใช่รายการที่เขียนไว้ในหน้านี้</div><div class="animFrame"><img id="animImg" src="/pages/showcase/image/animation.gif" alt="animated output"></div><div class="row" style="margin-top:8px;align-items:center;gap:10px;flex-wrap:wrap"><button type="button" class="btn" id="animToggle">หยุด</button><span class="muted" style="font-size:12px" id="animMeta">กำลังอ่าน work file…</span></div></div>';
+
+    h += '<div class="labCard" id="labAud"><h3>Audio · tone browser</h3><div class="sub">เลื่อนความถี่ 80–1200 Hz แล้วกด Play ฟังเสียงจริงจาก WebAudio (ของจริงในเบราว์เซอร์ ไม่ใช่รูป)</div><label>freq <input type="range" id="auF" min="80" max="1200" step="10" value="440"><output id="auFx">440 Hz</output></label><div style="display:flex;gap:8px"><button class="btn prim" id="auPlay" style="font-size:11px;padding:4px 10px">▶ Play 2s</button><button class="btn" id="auStop" style="font-size:11px;padding:4px 10px">■ Stop</button></div><div class="live" id="auOut"></div><audio controls src="/pages/showcase/audio/tone_440hz.wav" style="width:100%"></audio><div class="live">ไฟล์ .wav 440 Hz จริง (5.0s, RMS −21.07 dBFS)</div></div>';
+
+    h += '<div class="labCard" id="lab3d"><h3>3D · torus shape &amp; error</h3><div class="sub">เลื่อน R (รัศมีหลัก) และ r (รัศมีท่อ): ดูเส้นขอบอนาลิติก V=2π²Rr², A=4π²Rr และขนาด bbox</div><label>R <input type="range" id="mR" min="0.3" max="2" step="0.05" value="1"><output id="mRx">1.00</output></label><label>r <input type="range" id="mr" min="0.08" max="0.79" step="0.01" value="0.35"><output id="mrx">0.35</output></label><div id="mFig"></div><div class="live" id="mOut"></div></div>';
+
+    h += '<div class="labCard" id="labOs"><h3>Open Source · presence</h3><div class="sub">ติ๊กได้ 4 รายการ: ดูตัวเลข present/4 และใบอนุญาตแบบสด</div><div id="osCtrls"></div><div class="live" id="osOut"></div></div>';
+
+    h += '<div class="labCard" id="labDev"><h3>Developer Tool · run snippet in browser</h3><div class="sub">แก้ไขโค้ด Python แบบง่าย แล้วกด Run (รันในเบราว์เซอร์ด้วยฟังก์ชัน JS ที่แปลงจาก def/return)</div><textarea id="dvCode" rows="4">def add(a, b):\n    return a + b\n\nprint(add(20, 22))</textarea><div style="display:flex;gap:8px"><button class="btn prim" id="dvRun" style="font-size:11px;padding:4px 10px">▶ Run</button></div><div class="live" id="dvOut">Python 3.14.4 · git 2.53.0 · Airflow 3.3.2 (จาก report)</div></div>';
+
+    h += '<div class="labCard" id="labUp"><h3>Upskill · hours &amp; gate</h3><div class="sub">เลื่อนชั่วโมง 3 ขั้นแรกแล้วเลื่อนคะแนน quiz: เกทผ่านเมื่อ quiz ≥ 80</div><label>F <input type="range" id="up1" min="1" max="20" step="1" value="6"><output id="up1x">6h</output></label><label>P <input type="range" id="up2" min="1" max="30" step="1" value="10"><output id="up2x">10h</output></label><label>B <input type="range" id="up3" min="1" max="40" step="1" value="14"><output id="up3x">14h</output></label><label>quiz <input type="range" id="upQ" min="0" max="100" step="1" value="85"><output id="upQx">85</output></label><div class="live" id="upOut"></div></div>';
+
+    h += '</div></div>';
+    wrap.innerHTML = h;
+
+    var POS = {'reliable':1,'improves':1,'quality':1,'speed':1,'success':1,'render':1};
+    var RISK = {'critical':1,'failure':1,'urgent':1,'rollback':1,'security':1,'risk':1};
+    function isWf(id){ return id === 'ingest' || id === 'validate' || id === 'transform' || id === 'enrich' || id === 'branch' || id === 'publish_a' || id === 'publish_b' || id === 'notify'; }
+    function renderWf(){
+      var ids = ['ingest','validate','transform','enrich','branch','publish_a','publish_b','notify'];
+      var defs = {ingest:5, validate:3, transform:8, enrich:4, branch:1, publish_a:2, publish_b:2, notify:1};
+      var weights = {};
+      ids.forEach(function(id){
+        var el = $('wf-'+id);
+        weights[id] = el ? (+el.value) : defs[id];
+        var o = $('wf-o-'+id); if (o) o.textContent = weights[id] + 's';
+      });
+      var orderMap = {ingest:0, validate:1, transform:2, enrich:2, branch:3, publish_a:4, publish_b:4, notify:5};
+      var order = ids.slice().sort(function(a,b){ return orderMap[a]-orderMap[b]; });
+      var preds = {ingest:[], validate:['ingest'], transform:['validate'], enrich:['validate'], branch:['transform','enrich'], publish_a:['branch'], publish_b:['branch'], notify:['publish_a','publish_b']};
+      var dist = {}, back = {};
+      order.forEach(function(n){
+        var best = weights[n], src = null;
+        preds[n].forEach(function(p){
+          var cand = dist[p] + weights[n];
+          if (cand > best){ best = cand; src = p; }
+        });
+        dist[n] = best; back[n] = src;
+      });
+      var end = order.reduce(function(a,b){ return dist[a] >= dist[b] ? a : b; }, order[0]);
+      var path = [], cur = end;
+      while (cur){ path.unshift(cur); cur = back[cur]; }
+      var out = $('wfOut');
+      if (out) out.innerHTML = '<b>Critical path (' + dist[end] + 's):</b> ' + path.map(esc).join(' → ') + ' · levels 6 (0–5) · fan-out 2 (branch) · fan-in 2 (notify)';
+      var svg = $('wfSvg');
+      if (svg){
+        var cols = [[ 'ingest' ],[ 'validate' ],[ 'transform','enrich' ],[ 'branch' ],[ 'publish_a','publish_b' ],[ 'notify' ]];
+        var html = '<svg viewBox="0 0 640 170" style="width:100%">';
+        cols.forEach(function(col, ci){
+          col.forEach(function(n, ri){
+            var cx = 50 + ci*100, cy = 40 + ri*60 + (col.length===2 ? 30 : 0);
+            var hot = path.indexOf(n) !== -1;
+            html += '<rect x="'+(cx-34)+'" y="'+(cy-16)+'" width="68" height="32" rx="7" fill="'+(hot?'#17324a':'#14202e')+'" stroke="'+(hot?'#3ec9e2':'#31404f')+'" stroke-width="1.3"/><text x="'+cx+'" y="'+(cy-2)+'" text-anchor="middle" font-size="9" fill="var(--ink)">'+esc(n)+'</text><text x="'+cx+'" y="'+(cy+11)+'" text-anchor="middle" font-size="9" fill="#828a99">'+weights[n]+'s</text>';
+          });
+        });
+        html += '</svg>';
+        svg.innerHTML = html;
+      }
+    }
+    var wfIds = ['ingest','validate','transform','enrich','branch','publish_a','publish_b','notify'];
+    var wfDefs = {ingest:5, validate:3, transform:8, enrich:4, branch:1, publish_a:2, publish_b:2, notify:1};
+    var wfHost = $('wfCtrls');
+    if (wfHost){
+      wfHost.innerHTML = wfIds.map(function(id){ return '<label style="display:flex;gap:8px;align-items:center;font-size:11px;color:var(--dim)">' + esc(id) + ' <input type="range" id="wf-'+esc(id)+'" min="0" max="20" step="1" value="'+wfDefs[id]+'"><output id="wf-o-'+esc(id)+'">'+wfDefs[id]+'s</output></label>'; }).join('') + '<div id="wfSvg"></div>';
+      wfIds.forEach(function(id){ var el = $('wf-'+id); if (el) el.addEventListener('input', renderWf); });
+      renderWf();
+    }
+
+    function scoreText(text){
+      var toks = String(text || '').toLowerCase().match(/[a-z0-9]+/g) || [];
+      var pos = 0, risk = 0;
+      toks.forEach(function(t){ if (POS[t]) pos++; if (RISK[t]) risk++; });
+      var raw = pos - risk + 0.1 * toks.length;
+      var conf = 1 / (1 + Math.exp(-raw));
+      var label = pos > risk ? 'positive' : (risk > pos ? 'risk' : 'neutral');
+      return {tokens:toks.length, pos:pos, risk:risk, conf:Math.round(conf*10000)/10000, label:label, raw:raw};
+    }
+    var SAMPLES = [
+      ['s1','Airflow DAG schedules a reliable workflow automation pipeline.'],
+      ['s2','A critical failure needs an urgent fix and a rollback plan.'],
+      ['s3','The developer tool improves build speed and code quality.'],
+      ['s4','Open source components require license and security review.'],
+      ['s5','Image audio and 3D media assets render in the showcase.']
+    ];
+    var aiHost = $('aiCtrls');
+    if (aiHost){
+      aiHost.innerHTML = SAMPLES.map(function(s, i){
+        return '<label style="display:flex;gap:8px;align-items:flex-start;font-size:11px;color:var(--dim)"><span style="min-width:26px">' + esc(s[0]) + '</span><input type="text" id="ai-in-'+i+'" value="' + esc(s[1]) + '" style="flex:1;font:inherit;font-size:11px;background:#0b0e14;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 7px"></label>';
+      }).join('');
+      function renderAi(){
+        var rows = SAMPLES.map(function(s, i){
+          var el = $('ai-in-'+i);
+          var sc = scoreText(el ? el.value : s[1]);
+          return {id:s[0], conf:sc.conf, label:sc.label, tok:sc.tokens, pos:sc.pos, risk:sc.risk};
+        });
+        rows.sort(function(a,b){ return b.conf - a.conf; });
+        var posN = rows.filter(function(r){ return r.label === 'positive'; }).length;
+        var riskN = rows.filter(function(r){ return r.label === 'risk'; }).length;
+        var o = $('aiOut');
+        if (o) o.innerHTML = 'distribution · positive <b>' + posN + '</b> · risk <b>' + riskN + '</b> · order: ' + rows.map(function(r){ return r.id + ' (' + r.conf.toFixed(4) + ')'; }).join(' → ');
+        var bars = $('aiBars');
+        if (bars){
+          var h = '<div style="margin-top:6px">';
+          rows.forEach(function(r){
+            var col = r.label === 'positive' ? '#4ec9b0' : (r.label === 'risk' ? '#f48771' : '#8b98ab');
+            h += '<div style="display:flex;gap:6px;align-items:center;font-size:11px;margin:3px 0"><span style="min-width:26px">' + esc(r.id) + '</span><div style="flex:1;height:12px;background:#0b0e14;border:1px solid var(--line);border-radius:6px;overflow:hidden"><div style="width:' + Math.round(r.conf*100) + '%;height:100%;background:' + col + '"></div></div><span style="min-width:170px;color:var(--dim)">' + r.conf.toFixed(4) + ' · ' + r.label + ' · pos ' + r.pos + '/risk ' + r.risk + ' · tok ' + r.tok + '</span></div>';
+          });
+          bars.innerHTML = h + '</div>';
+        }
+      }
+      SAMPLES.forEach(function(s, i){ var el = $('ai-in-'+i); if (el) el.addEventListener('input', renderAi); });
+      renderAi();
+    }
+
+    /* The gallery reads the work file: deploy_out/showcase/image/image_report.json
+       is what the image pipeline actually produced, and the page shows exactly
+       that -- the measured brightness, the byte counts and the animated frame.
+       The list used to be written by hand here, so it went stale the moment
+       the pipeline changed: the page showed numbers that were no longer the
+       numbers of the files next to them. */
+    var IMGDATA = [];
+    var ANIMATION = null;
+    function applyImageReport(rep){
+      var rows = [];
+      if (rep && rep.source && rep.source.path){
+        rows.push({
+          w: rep.source.width || 640,
+          src: '/pages/showcase/image/source.png',
+          bytes: rep.source.bytes,
+          yavg: rep.source.YAVG, ymin: rep.source.YMIN, ymax: rep.source.YMAX,
+          label: 'source ' + (rep.source.width || 640) + 'x' + (rep.source.height || 360)
+        });
+      }
+      (rep && rep.thumbnails || []).forEach(function(t){
+        rows.push({
+          w: t.width, src: '/pages/showcase/image/' + String(t.path || '').split(/[\\/]/).pop(),
+          bytes: t.bytes, yavg: t.YAVG, ymin: t.YMIN, ymax: t.YMAX,
+          label: 'thumb ' + t.width
+        });
+      });
+      if (rows.length) IMGDATA = rows;
+      if (rep && rep.animation && rep.animation.path){
+        ANIMATION = {
+          src: '/pages/showcase/image/animation.gif',
+          bytes: rep.animation.bytes, frames: rep.animation.frames,
+          fps: rep.animation.fps, duration: rep.animation.duration_s,
+          width: rep.animation.width, height: rep.animation.height
+        };
+      }
+      renderImg();
+      renderAnim();
+    }
+    function renderImg(){
+      var target = +($('imW') ? $('imW').value : 320);
+      if ($('imWx')) $('imWx').textContent = target;
+      if (!IMGDATA.length){
+        var f0 = $('imFig');
+        if (f0) f0.innerHTML = '<span class="muted">กำลังอ่าน work file…</span>';
+        return;
+      }
+      var best = IMGDATA[0];
+      IMGDATA.forEach(function(e){ if (Math.abs(target - e.w) < Math.abs(target - best.w)) best = e; });
+      var fig = $('imFig');
+      if (fig) fig.innerHTML = '<img src="' + best.src + '" alt="' + esc(best.label) + '" style="max-width:100%;height:auto;border-radius:6px;border:1px solid var(--line)">';
+      var o = $('imOut');
+      if (o) o.innerHTML = 'nearest measured: <b>' + esc(best.label) + '</b> · bytes ' + best.bytes + ' · YAVG ' + best.yavg + ' · YMIN/YMAX ' + best.ymin + '/' + best.ymax + ' (ไม่มีช่วงสีสอดแทรก)';
+    }
+    /* The animated frame: a GIF the browser plays on its own. The toggle
+       stops it, because a moving picture on a page nobody asked for is the
+       kind of thing that makes people close the tab. */
+    function renderAnim(){
+      var host = $('animBox');
+      if (!host) return;
+      if (!ANIMATION){
+        host.innerHTML = '<div class="muted">ยังไม่มีภาพเคลื่อนไหวใน work file</div>';
+        return;
+      }
+      var playing = host.getAttribute('data-playing') !== 'off';
+      host.innerHTML =
+        '<div class="animFrame"><img id="animImg" src="' + ANIMATION.src + '" alt="animated output"' +
+        (playing ? '' : ' data-paused="1"') + '></div>' +
+        '<div class="row" style="margin-top:8px;align-items:center;gap:10px;flex-wrap:wrap">' +
+        '<button type="button" class="btn" id="animToggle">' + (playing ? 'หยุด' : 'เล่น') + '</button>' +
+        '<span class="muted" style="font-size:12px">' +
+        esc(ANIMATION.width + 'x' + ANIMATION.height) + ' · ' + ANIMATION.frames + ' เฟรม · ' +
+        ANIMATION.fps + ' fps · ' + ANIMATION.duration + ' วิ · ' + ANIMATION.bytes + ' bytes' +
+        '</span></div>';
+      var img = $('animImg');
+      if (img && !playing) img.style.opacity = '.001';
+      var tg = $('animToggle');
+      if (tg) tg.addEventListener('click', function(){
+        host.setAttribute('data-playing', host.getAttribute('data-playing') === 'off' ? 'on' : 'off');
+        renderAnim();
+      });
+    }
+    if ($('imW')) $('imW').addEventListener('input', renderImg);
+    renderImg();
+    renderAnim();
+    fetch('/pages/showcase/image/image_report.json', {cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(applyImageReport)
+      .catch(function(e){
+        var o = $('imOut');
+        if (o) o.innerHTML = '<span class="bad">อ่าน work file ไม่ได้: ' + esc(String(e && e.message || e)) + '</span>';
+      });
+
+    var actx = null, osc = null;
+    function stopTone(){
+      try { if (osc) osc.stop(); } catch(e){}
+      osc = null;
+    }
+    if ($('auPlay')) $('auPlay').addEventListener('click', function(){
+      stopTone();
+      var f = +($('auF') ? $('auF').value : 440);
+      if ($('auFx')) $('auFx').textContent = f + ' Hz';
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        osc = actx.createOscillator();
+        var gain = actx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        gain.gain.value = 0.15;
+        osc.connect(gain); gain.connect(actx.destination);
+        osc.start();
+        setTimeout(stopTone, 2000);
+        if ($('auOut')) $('auOut').innerHTML = 'playing <b>' + f + ' Hz</b> (WebAudio sine, 2s) · period ' + (1000/f).toFixed(2) + ' ms';
+      } catch(e){ if ($('auOut')) $('auOut').textContent = 'WebAudio unavailable: ' + e.message; }
+    });
+    if ($('auStop')) $('auStop').addEventListener('click', stopTone);
+    if ($('auF')) $('auF').addEventListener('input', function(){ if ($('auFx')) $('auFx').textContent = this.value + ' Hz'; if ($('auOut')) $('auOut').innerHTML = 'frequency set to <b>' + this.value + ' Hz</b> — press Play to hear'; });
+
+    function render3d(){
+      var R = +($('mR') ? $('mR').value : 1.0);
+      var r = +($('mr') ? $('mr').value : 0.35);
+      if ($('mRx')) $('mRx').textContent = R.toFixed(2);
+      if ($('mrx')) $('mrx').textContent = r.toFixed(2);
+      var A = 4 * Math.PI * Math.PI * R * r;
+      var V = 2 * Math.PI * Math.PI * R * r * r;
+      var fig = $('mFig');
+      if (fig){
+        var rx = Math.round(R * 60), ry = Math.round(r * 60) + 14;
+        var px = 150, py = 60;
+        fig.innerHTML = '<svg viewBox="0 0 320 130" style="width:100%"><g fill="none" stroke="#3ec9e2" stroke-width="1.4"><ellipse cx="160" cy="68" rx="' + (rx+70) + '" ry="' + (ry+16) + '"/><ellipse cx="160" cy="68" rx="' + rx + '" ry="' + ry + '"/><ellipse cx="40" cy="68" rx="' + Math.max(10, ry-10) + '" ry="' + Math.max(10, ry-10) + '"/><ellipse cx="280" cy="68" rx="' + Math.max(10, ry-10) + '" ry="' + Math.max(10, ry-10) + '"/></g><text x="160" y="126" text-anchor="middle" font-size="10" fill="#828a99">R=' + R.toFixed(2) + ' r=' + r.toFixed(2) + '</text></svg>';
+      }
+      var o = $('mOut');
+      if (o) o.innerHTML = 'analytic <b>A ' + A.toFixed(4) + '</b> · <b>V ' + V.toFixed(4) + '</b> · bbox ±' + (R+r).toFixed(2) + ' × ±' + (R+r).toFixed(2) + ' × ±' + r.toFixed(2) + ' (V/A ใช้สูตรเดียวกับ DAG; เส้นวัด mesh ต้องเทสที่ R=1.0/r=0.35 = err 1.30%/0.39%)';
+    }
+    if ($('mR')) $('mR').addEventListener('input', render3d);
+    if ($('mr')) $('mr').addEventListener('input', render3d);
+    render3d();
+
+    var OSITEMS = [
+      {id:'os-rf', name:'React Flow (reference category)', on:true},
+      {id:'os-ff', name:'FFmpeg', on:true},
+      {id:'os-py', name:'Python stdlib', on:true},
+      {id:'os-af', name:'Apache Airflow', on:false}
+    ];
+    function renderOs(){
+      var n = 0;
+      OSITEMS.forEach(function(it){
+        var el = $('os-'+it.id);
+        it.on = el ? !!el.checked : it.on;
+        if (it.on) n++;
+      });
+      var o = $('osOut');
+      if (o) o.innerHTML = 'present <b>' + n + '/4</b> — ' + OSITEMS.filter(function(x){ return x.on; }).map(function(x){ return esc(x.name); }).join(' · ') + (n < 4 ? ' (ขาด: ' + OSITEMS.filter(function(x){ return !x.on; }).map(function(x){ return esc(x.name); }).join(' · ') + ')' : '');
+    }
+    var osHost = $('osCtrls');
+    if (osHost){
+      osHost.innerHTML = OSITEMS.map(function(it){
+        return '<label style="display:flex;gap:8px;align-items:center;font-size:11px;color:var(--dim)"><input type="checkbox" id="os-' + esc(it.id) + '"' + (it.on ? ' checked' : '') + '> ' + esc(it.name) + '</label>';
+      }).join('');
+      OSITEMS.forEach(function(it){ var el = $('os-'+it.id); if (el) el.addEventListener('change', renderOs); });
+      renderOs();
+    }
+
+    if ($('dvRun')) $('dvRun').addEventListener('click', function(){
+      var out = $('dvOut');
+      var code = $('dvCode') ? $('dvCode').value : '';
+      try {
+        var m = code.match(/def\s+(\w+)\s*\(([^)]*)\)\s*:\s*\n\s+return\s+(.+)/);
+        if (!m) throw new Error('only def NAME(a, b): return EXPR is supported');
+        var params = m[2].split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+        var body = m[3].trim();
+        var fn = new Function(params.join(','), 'return (' + body + ');');
+        var argM = code.match(/print\s*\(\s*(\w+)\s*\(([^)]*)\)\s*\)/) || code.match(/(\w+)\s*\(([^)]*)\)/g);
+        var res = '';
+        var callArgs = '';
+        if (argM){
+          if (argM[1]){ callArgs = argM[2]; }
+          else { var last = argM[argM.length - 1].match(/(\w+)\s*\(([^)]*)\)/); callArgs = last ? last[2] : ''; }
+          var args = String(callArgs).split(',').map(function(s){ return Number(s.trim()); });
+          res = String(fn.apply(null, args));
+        }
+        if (out) out.innerHTML = 'created <b>' + esc(m[1]) + '</b> with params (' + esc(params.join(', ')) + ') — called with ' + esc(callArgs.trim() + '') + ' → <b>' + esc(res) + '</b> (รันในเบราว์เซอร์)';
+      } catch(e){ if (out) out.innerHTML = 'run failed: ' + esc(e.message); }
+    });
+
+    function renderUp(){
+      var total = +($('up1') ? $('up1').value : 6) + +($('up2') ? $('up2').value : 10) + +($('up3') ? $('up3').value : 14);
+      var q = +($('upQ') ? $('upQ').value : 85);
+      if ($('up1x')) $('up1x').textContent = ($('up1') ? $('up1').value : 6) + 'h';
+      if ($('up2x')) $('up2x').textContent = ($('up2') ? $('up2').value : 10) + 'h';
+      if ($('up3x')) $('up3x').textContent = ($('up3') ? $('up3').value : 14) + 'h';
+      if ($('upQx')) $('upQx').textContent = q;
+      var pass = q >= 80;
+      var o = $('upOut');
+      if (o) o.innerHTML = 'total <b>' + total + ' hours</b> · Foundations gate: <b style="color:' + (pass ? 'var(--green)' : 'var(--red)') + '">' + (pass ? 'PASS (quiz ≥ 80)' : 'NOT YET (quiz &lt; 80)') + '</b>';
+    }
+    ['up1','up2','up3','upQ'].forEach(function(id){ var el = $(id); if (el) el.addEventListener('input', renderUp); });
+    renderUp();
+  }
+
+  /* ---- raw JSON: the real payloads behind this DAG, connected to what you see ---- */
+  function drawJson(d){
+    var payload = {
+      dag: { dag_id:d.raw, display:d.label, paused:d.paused, owner:d.owner, schedule:d.sched, tags:d.tags, description:d.desc },
+      stats: { pass_rate: d.s.pass==null?null:+d.s.pass.toFixed(3), success:d.s.success, failed:d.s.failed,
+               running:d.s.running, queued:d.s.queued, avg_duration_s: d.s.avg==null?null:+d.s.avg.toFixed(2),
+               median_duration_s: d.s.med==null?null:+d.s.med.toFixed(2), last_state:d.s.lastState, last_run_after:d.s.lastAfter },
+      dagRuns: d.runs,
+      tasks: d.tasks,
+      taskInstances: d.tis,
+      _source: { dags:'/airflow-api/dags', runs:'/airflow-api/dags/'+d.raw+'/dagRuns?limit='+WINDOW,
+                 tasks: d.tasks?'/airflow-api/dags/'+d.raw+'/tasks':'(ยังไม่ดึง — เปิด Graph/Mermaid ก่อน)',
+                 taskInstances: d.tis?'/airflow-api/dags/'+d.raw+'/dagRuns/'+d.lastRunId+'/taskInstances':'(ยังไม่ดึง)' }
+    };
+    var g = $('graph');
+    var box = document.createElement('div');
+    box.innerHTML = '<div class="jsonbox"><div class="hd" style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px">' +
+      'raw json · ' + esc(d.raw) + '<span style="flex:1"></span><button class="copy" id="jsonCopy">คัดลอก</button></div>' +
+      '<pre id="jsonOut"></pre></div>';
+    g.innerHTML = ''; g.appendChild(box);
+    var text = JSON.stringify(payload, null, 2);
+    $('jsonOut').innerHTML = syntaxJson(text);
+    $('jsonCopy').addEventListener('click', function(){ copyText(text, this); });
+  }
+  function syntaxJson(t){
+    return esc(t)
+      .replace(/&quot;([^&]*?)&quot;(\s*:)/g, '<span class="jkey">&quot;$1&quot;</span>$2')
+      .replace(/:(\s*)&quot;([^&]*?)&quot;/g, ':$1<span class="jstr">&quot;$2&quot;</span>')
+      .replace(/:(\s*)(-?\d+\.?\d*)/g, ':$1<span class="jnum">$2</span>')
+      .replace(/:(\s*)(true|false|null)/g, ':$1<span class="jbool">$2</span>');
+  }
+  function copyText(t, btn){
+    var old = btn.textContent;
+    function done(ok){ btn.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้'; setTimeout(function(){ btn.textContent = old; }, 1200); }
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(fallbackCopy(t)); });
+    else done(fallbackCopy(t));
+  }
+  function fallbackCopy(t){
+    try{ var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select();
+      var ok=document.execCommand('copy'); document.body.removeChild(ta); return ok; }catch(e){ return false; }
+  }
+
+  /* ---- Properties view: every DAG-level field the API returns + the task
+     property table, rendered by the shared pages/dag-properties.js so this
+     page, the other portal pages and the relayed Airflow UI all show the
+     same fields. Nothing is re-derived here — d.api is the raw payload. ---- */
+  function drawProps(d){
+    var g = $('graph');
+    if (!window.DAGProps){ g.innerHTML = '<div class="empty">dag-properties.js ยังไม่ถูกโหลด</div>'; return; }
+    if (!d.api){ g.innerHTML = '<div class="empty">ไม่มี payload ดิบของ DAG นี้</div>'; return; }
+    if (!d.graphLoaded){
+      g.innerHTML = '<div class="empty"><span class="spin"></span> กำลังดึง properties ของ ' + esc(d.label) + '…</div>';
+      return;
+    }
+    var enc = encodeURIComponent(d.raw);
+    g.innerHTML =
+      '<div class="srcbox"><div class="hd">properties · ' + esc(d.raw) + '<span class="sp"></span>' +
+      '<button class="copy" id="pAll">ตารางทุก DAG</button>' +
+      '<button class="copy" id="pJson">คัดลอก JSON</button>' +
+      '<a class="copy" href="/airflow-ui/dags/' + enc + '" target="_blank" rel="noopener">เปิดใน UI ↗</a></div></div>' +
+      '<div id="propsSheet"></div>';
+    var host = $('propsSheet');
+    host.innerHTML = DAGProps.sheetHtml(d.api, { stats: d.s, runs: d.runs, tasks: d.tasks, window: WINDOW }) +
+                     DAGProps.taskSectionHtml(d.tasks);
+    DAGProps.wireTaskTable(host);
+    $('pJson').addEventListener('click', function(){
+      copyText(JSON.stringify({ dag: d.api, statistics: d.s, runs: d.runs, tasks: d.tasks,
+                                _source: '/airflow-api/dags/' + enc }, null, 2), this);
+    });
+    $('pAll').addEventListener('click', openPropsTable);
+  }
+
+  /* every DAG side by side: sortable columns, search, CSV/JSON export, and a
+     row click selects that DAG in this page (so the sheet opens right away) */
+  function openPropsTable(){
+    var win = $('propsWin');
+    win.hidden = false;
+    $('pwStat').textContent = 'กำลังดึง ' + D.length + ' DAG + สถิติ…';
+    if (!window.DAGProps){
+      $('propsTable').innerHTML = '<div class="empty">dag-properties.js ยังไม่ถูกโหลด</div>';
+      return;
+    }
+    DAGProps.mountTable($('propsTable'), {
+      window: WINDOW,
+      onProgress: function(t){ $('pwStat').textContent = 'runs ' + t; },
+      onSelect: function(id){
+        for (var i=0;i<D.length;i++){ if (D[i].raw === id){ select(i); break; } }
+        win.hidden = true;
+      }
+    }).then(function(rows){
+      $('pwStat').textContent = rows.length + ' DAG · คลิกหัวคอลัมน์เพื่อเรียง · export CSV/JSON ได้ · คลิกแถวเพื่อดู properties เต็ม';
+    }, function(){
+      $('pwStat').textContent = 'โหลดไม่สำเร็จ';
+    });
+  }
+  $('pwClose').addEventListener('click', function(){ $('propsWin').hidden = true; });
+
+  function startAuto(){
+    stopAuto();
+    if (!auto || RM) return;
+    autoTimer = setInterval(function(){
+      if (hoverPause) return;
+      var vis = visible(); if (vis.length < 2) return;
+      var at = -1; for (var i=0;i<vis.length;i++) if (vis[i].i===idx) at=i;
+      select(vis[(at+1) % vis.length].i);
+    }, 5200);
+  }
+  function stopAuto(){ if (autoTimer){ clearInterval(autoTimer); autoTimer=null; } }
+
+  /* ---- controls ---- */
+  $('refreshBtn').addEventListener('click', function(){ stopAuto(); load(); });
+  $('autoBtn').addEventListener('click', function(){
+    auto = !auto; this.classList.toggle('on', auto);
+    this.textContent = auto ? '▶ auto' : '⏸ auto';
+    if (auto) startAuto(); else stopAuto();
+  });
+  $('sort').addEventListener('change', function(){ sortKey=this.value; buildTabs(); markTabs(); });
+  $('showPaused').addEventListener('change', function(){ showPaused=this.checked; buildTabs(); keepSelectionVisible(); markTabs(); });
+  var qt=null;
+  $('q').addEventListener('input', function(){
+    var v=this.value.toLowerCase(); clearTimeout(qt);
+    qt=setTimeout(function(){ query=v; buildTabs(); keepSelectionVisible(); markTabs(); }, 160);
+  });
+  $('viewSeg').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    setView(b.getAttribute('data-view'));
+    /* ensureGraph rather than renderView: coming back from Raw JSON leaves the
+       derived graph empty, and Properties needs the task rows as well —
+       ensureGraph renders right away when the cache is warm and pulls
+       /dags/{id}/tasks first when it is not. */
+    if (D[idx]) ensureGraph(D[idx]);
+  });
+  $('stage').addEventListener('mouseenter', function(){ hoverPause=true; });
+  $('stage').addEventListener('mouseleave', function(){ hoverPause=false; });
+  document.addEventListener('keydown', function(e){
+    if (/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||'')) return;
+    var vis = visible(), at=-1; for (var i=0;i<vis.length;i++) if (vis[i].i===idx) at=i;
+    if (!vis.length) return;
+    if (e.key==='ArrowRight'){ select(vis[(at+1)%vis.length].i); e.preventDefault(); }
+    else if (e.key==='ArrowLeft'){ select(vis[(at-1+vis.length)%vis.length].i); e.preventDefault(); }
+  });
+
+  /* ---- tools window: scan · repair · run ----
+     Run = POST /airflow-api/dags/{id}/dagRuns. Airflow 3.3.2 answers 422
+     without `logical_date` (measured 2026-10-27), so it is always sent. */
+  var tw = $('toolsWin');
+  var scanning = false, runTimer = null, lastFixRows = [];
+
+  function fillRunSelect(pre){
+    var sel = $('runDag');
+    sel.innerHTML = '';
+    for (var i=0;i<D.length;i++){
+      var o = document.createElement('option');
+      o.value = String(i);
+      o.textContent = D[i].label + (D[i].paused ? ' ⏸ paused' : '');
+      sel.appendChild(o);
+    }
+    if (D.length) sel.value = String(pre != null && D[pre] ? pre : idx);
+    $('runBtn').disabled = !D.length;
+  }
+  function openTools(preDag){
+    fillRunSelect(preDag);
+    tw.hidden = false;
+  }
+  $('toolsBtn').addEventListener('click', function(){ openTools(); });
+  $('twClose').addEventListener('click', function(){ tw.hidden = true; });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    if (!tw.hidden) tw.hidden = true;
+    if (!$('propsWin').hidden) $('propsWin').hidden = true;
+  });
+
+  /* ---- probes: read-only pulls that report failure instead of hiding it ---- */
+  function pullRuns(d){
+    return AIRFLOW.get('dags/' + encodeURIComponent(d.raw) + '/dagRuns?limit=' + WINDOW)
+      .then(function(j){ return { ok:true, runs:(j && j.dag_runs) || [] }; },
+            function(e){ return { ok:false, err:String((e && e.message) || e) }; });
+  }
+  function pullTasks(d){
+    return AIRFLOW.get('dags/' + encodeURIComponent(d.raw) + '/tasks?limit=300')
+      .then(function(j){ return { ok:true, tasks:(j && j.tasks) || [] }; },
+            function(e){ return { ok:false, err:String((e && e.message) || e) }; });
+  }
+  function classify(d, R, T){
+    var fix = [], info = [];
+    if (!R.ok) fix.push('dagRuns ดึงไม่ได้: ' + R.err);
+    else {
+      if (!R.runs.length) info.push('ไม่มี run ในหน้าต่าง ' + WINDOW + ' ล่าสุด');
+      if (d.runs.length !== R.runs.length ||
+          (R.runs[0] && d.runs[0] && R.runs[0].dag_run_id !== d.runs[0].dag_run_id))
+        fix.push('ข้อมูลในหน้าเก่า/คลาดเคลื่อนจาก server');
+    }
+    if (!T.ok) fix.push('tasks ดึงไม่ได้: ' + T.err);
+    else if (!T.tasks.length) info.push('ไม่มี tasks — กราฟจะว่าง');
+    if (d.paused) info.push('paused อยู่');
+    return { fix: fix, info: info };
+  }
+
+  function scanData(){
+    if (scanning || !D.length) return;
+    scanning = true;
+    $('scanBtn').disabled = true;
+    $('repairAllBtn').disabled = true;
+    $('scanOut').innerHTML = '<span class="dim">กำลังสแกน ' + D.length + ' DAG แบบ live…</span>';
+    $('scanStat').textContent = 'กำลังสแกน…';
+    var done = 0, rows = [], impErr = [];
+    AIRFLOW.importErrors().then(function(j){ return (j && j.import_errors) || []; },
+                                function(){ return []; })
+    .then(function(imp){
+      impErr = imp;
+      return mapLimit(D, CONCURRENCY, function(d, i){
+        return Promise.all([pullRuns(d), pullTasks(d)]).then(function(res){
+          var c = classify(d, res[0], res[1]);
+          done++;
+          $('scanStat').textContent = 'สแกน ' + done + '/' + D.length;
+          if (c.fix.length || c.info.length) rows.push({ i: i, fix: c.fix, info: c.info });
+          return null;
+        });
+      });
+    })
+    .then(function(){
+      scanning = false;
+      $('scanBtn').disabled = false;
+      var fixRows = rows.filter(function(r){ return r.fix.length; });
+      lastFixRows = fixRows.map(function(r){ return r.i; });
+      $('repairAllBtn').disabled = !lastFixRows.length;
+      rows.sort(function(a,b){ return b.fix.length - a.fix.length; });
+      var html = '<div class="twSum">สแกน <b>' + D.length + '</b> DAG · เจอปัญหา <b>' + rows.length +
+        '</b> (ซ่อมได้ <b>' + lastFixRows.length + '</b>) · import error <b>' + impErr.length + '</b></div>';
+      rows.forEach(function(r){
+        var d = D[r.i];
+        html += '<div class="twItem"><span class="nm">' + esc(d.label) + '</span><code>' + esc(d.raw) +
+          '</code><span class="sp"></span>';
+        if (r.fix.length) html += '<span class="why">' + esc(r.fix.join(' · ')) + '</span>';
+        if (r.info.length) html += '<span class="why info">' + esc(r.info.join(' · ')) + '</span>';
+        if (r.fix.length) html += '<button class="mini" data-fix="' + r.i + '">ซ่อม</button>';
+        html += '<button class="mini go" data-run="' + r.i + '">▶ Run</button></div>';
+      });
+      if (!rows.length && !impErr.length)
+        html += '<div class="twItem"><span class="why ok">✓ ข้อมูลทุก DAG ตรงกับ server — ไม่มีอะไรต้องซ่อม</span></div>';
+      impErr.forEach(function(e){
+        html += '<div class="twItem"><span class="why">import error</span><code>' + esc(e.filename || '?') +
+          '</code><span class="why info">' + esc(String(e.stack || e.message || '').split('\n')[0]) + '</span></div>';
+      });
+      if (impErr.length)
+        html += '<div class="twItem"><span class="why info">ไฟล์ import error ซ่อมจากหน้านี้ไม่ได้ — แก้ไฟล์ DAG แล้วสแกนซ้ำ</span></div>';
+      $('scanOut').innerHTML = html;
+      $('scanStat').textContent = 'สแกนแล้ว ' + new Date().toLocaleTimeString() +
+        (lastFixRows.length ? ' · ซ่อมได้ ' + lastFixRows.length : ' · สะอาด');
+    });
+  }
+
+  /* ---- repair: re-pull runs, drop derived graph cache, re-render ---- */
+  function repairDag(i){
+    var d = D[i];
+    if (!d) return Promise.resolve({ ok:false, err:'no dag' });
+    return pullRuns(d).then(function(R){
+      if (R.ok){
+        d.runs = R.runs;
+        d.s = stats(R.runs);
+        d.lastRunId = R.runs.length ? R.runs[0].dag_run_id : null;
+      }
+      /* graph/tasks/tis are derived — drop them so ensureGraph refetches */
+      d.graph = null; d.tasks = null; d.tis = null; d.graphLoaded = false;
+      buildTabs(); markTabs(); renderSummary();
+      if (i === idx) select(idx, true);
+      return { ok:R.ok, err:R.err };
+    });
+  }
+  $('repairAllBtn').addEventListener('click', function(){
+    if (!lastFixRows.length) return;
+    var b = this, targets = lastFixRows.slice();
+    b.disabled = true;
+    $('scanStat').textContent = 'กำลังซ่อม ' + targets.length + ' DAG…';
+    mapLimit(targets, CONCURRENCY, repairDag).then(function(res){
+      var ok = res.filter(function(r){ return r.ok; }).length;
+      $('scanStat').textContent = 'ซ่อมแล้ว ' + ok + '/' + res.length + ' — สแกนซ้ำเพื่อยืนยัน';
+      b.disabled = false;
+      scanData();   /* verify loop: a repair is only done when a re-scan proves it */
+    });
+  });
+  $('scanOut').addEventListener('click', function(e){
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var fixI = t.getAttribute('data-fix'), runI = t.getAttribute('data-run');
+    if (fixI != null){
+      var i = +fixI;
+      t.disabled = true; t.textContent = 'กำลังซ่อม…';
+      repairDag(i).then(function(r){
+        $('scanStat').textContent = 'ซ่อม ' + D[i].label + (r.ok ? ' แล้ว — สแกนซ้ำ…' : ' ไม่ได้: ' + (r.err || ''));
+        scanData();
+      });
+    } else if (runI != null){
+      openTools(+runI);
+      $('runOut').innerHTML = '<span class="dim">เลือก DAG ให้แล้ว — กด <b>▶ Run</b> เพื่อสร้าง manual run</span>';
+    }
+  });
+  $('scanBtn').addEventListener('click', scanData);
+
+  /* ---- run: POST a manual run, poll to terminal, refresh that DAG's data ---- */
+  function runLine(d, rid, st, el){
+    var col = stateVar[st] || 'var(--dim)';
+    var live = (st === 'queued' || st === 'running');
+    $('runOut').innerHTML =
+      '<div class="twItem"><span class="nm">' + esc(d.label) + '</span><code>' + esc(rid) + '</code>' +
+      '<span class="sp"></span>' +
+      '<span class="twPill" style="color:' + col + '">' + esc(st) + '</span>' +
+      '<span class="twStat">' + (live ? 'รอ ' + Math.round(el) + ' วิ (รวมคิว)' : 'รวม ' + fmtDur(el)) + '</span>' +
+      '<a class="mini" href="/airflow-ui/dags/' + encodeURIComponent(d.raw) +
+      '" target="_blank" rel="noopener">เปิดใน UI ↗</a></div>' +
+      (st === 'success' ? '<div class="twItem"><span class="why ok">✓ สำเร็จ</span></div>' :
+       st === 'failed'  ? '<div class="twItem"><span class="why">✗ ล้มเหลว — ดู log ใน Airflow UI</span></div>' : '');
+  }
+  $('runBtn').addEventListener('click', function(){
+    if (!D.length || runTimer) return;
+    var i = +$('runDag').value, d = D[i];
+    if (!d) return;
+    var btn = this, t0 = Date.now();
+    var rid = 'manual__portal_' + Date.now();
+    btn.disabled = true;
+    $('runStat').textContent = 'กำลังส่ง…';
+    $('runOut').innerHTML = '<span class="dim">สั่ง ' + esc(d.raw) + ' …</span>';
+    AIRFLOW.post('dags/' + encodeURIComponent(d.raw) + '/dagRuns', {
+      dag_run_id: rid, logical_date: new Date().toISOString(), conf: {}
+    }).then(function(run){
+      var st = (run && run.state) || 'queued';
+      $('runStat').textContent = 'สั่งแล้ว — รอจนจบ';
+      runLine(d, rid, st, 0);
+      runTimer = setInterval(function(){
+        var el = (Date.now() - t0) / 1000;
+        AIRFLOW.get('dags/' + encodeURIComponent(d.raw) + '/dagRuns/' + encodeURIComponent(rid))
+          .then(function(r2){
+            st = (r2 && r2.state) || st;
+            runLine(d, rid, st, el);
+            if (st !== 'queued' && st !== 'running'){
+              clearInterval(runTimer); runTimer = null;
+              btn.disabled = false;
+              $('runStat').textContent = 'จบแล้ว: ' + st;
+              repairDag(i).then(function(rr){
+                $('runOut').innerHTML += '<div class="twItem"><span class="why ' +
+                  (rr.ok ? 'ok' : '') + '">' +
+                  (rr.ok ? '✓ ข้อมูลหน้าอัปเดตแล้ว (gauge · ประวัติ · tabs)' :
+                           'รันจบแต่อัปเดตข้อมูลไม่ได้: ' + esc(rr.err || '')) +
+                  '</span></div>';
+                $('updated').textContent = 'อัปเดต ' + new Date().toLocaleTimeString();
+              });
+            }
+          }, function(){ /* transient poll miss — keep polling */ });
+      }, 2000);
+    }, function(e){
+      btn.disabled = false;
+      $('runStat').textContent = 'สั่งไม่สำเร็จ';
+      $('runOut').innerHTML = '<div class="twItem"><span class="why">สั่ง run ไม่ได้: ' +
+        esc(String((e && e.message) || e)) + '</span></div>';
+    });
+  });
+
+  /* console/test handle: inspect page state and force a repair from outside,
+     so the scan->fix->verify loop can be exercised without waiting for real drift.
+     D is a getter on purpose — load() reassigns D = [], and a captured reference
+     would keep pointing at the old empty array forever. */
+  window.showcaseTools = {
+    get D(){ return D; },
+    scan: scanData,
+    repair: repairDag,
+    stats: stats
+  };
+
+  load();
+})();
+</script>
+<script src="/thai-text.js"></script>
+<script src="/helpbot.js"></script>
+<script src="/sara-kit.js"></script>
+<script src="/i18n.js"></script>
+<script src="/pages/sara-account.js"></script>
+<script src="/pages/botphotal.js" defer></script>
+<script src="/pages/sara-feed.js" defer></script>
+<script src="/quality-kit.js" defer></script>
+<script src="/pages/dag-properties.js" defer></script><script src="/pages/dag-advisor.js" defer></script>
+<script>
+(function(){
+  var tries = 0;
+  function spin(){
+    tries++;
+    var anim = document.getElementById('animImg');
+    var meta = document.getElementById('animMeta');
+    var imout = document.getElementById('imOut');
+    var ab = document.getElementById('animBox');
+    if (anim && meta && meta.textContent.indexOf('bytes') !== -1) {
+      var bar = document.createElement('div');
+      bar.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#04121f;color:#7dffb2;font:15px monospace;padding:10px 14px;max-width:1400px;white-space:pre-wrap';
+      bar.textContent =
+        'animBox innerHTML: ' + (ab ? ab.innerHTML.length : 0) + ' bytes\n' +
+        'animImg src: ' + anim.getAttribute('src') + '\n' +
+        'animMeta: ' + meta.textContent + '\n' +
+        'imOut: ' + (imout ? imout.textContent.slice(0,130) : '-') + '\n' +
+        'theme: ' + document.documentElement.getAttribute('data-sara-theme');
+      document.body.appendChild(bar);
+      return;
+    }
+    if (tries > 300) return;
+    requestAnimationFrame(spin);
+  }
+  requestAnimationFrame(spin);
+})();
+</script></body>
+</html>

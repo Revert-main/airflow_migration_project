@@ -1,0 +1,97 @@
+- generic [active] [ref=f27e1]:
+  - generic [ref=f27e2]:
+    - heading [level=1] [ref=f27e3]:
+      - text: Airflow
+      - emphasis [ref=f27e5]: DAG Showcase
+    - generic [ref=f27e6]: กำลังดึง DAG…
+    - generic "รูปแบบการแสดงผล" [ref=f27e9]:
+      - button "Catalog" [ref=f27e10] [cursor=pointer]
+      - button "Examples" [ref=f27e11] [cursor=pointer]
+      - button "Gallery" [ref=f27e12] [cursor=pointer]
+      - button "Lab" [ref=f27e13] [cursor=pointer]
+      - button "Graph" [ref=f27e14] [cursor=pointer]
+      - button "Mermaid" [ref=f27e15] [cursor=pointer]
+      - button "Raw JSON" [ref=f27e16] [cursor=pointer]
+      - button "Properties" [ref=f27e17] [cursor=pointer]
+    - generic [ref=f27e18]:
+      - searchbox "ค้นหา DAG…" [ref=f27e19]
+      - combobox "Sort by · เรียงตาม" [ref=f27e20]:
+        - option "โอกาสผ่าน ↓" [selected]
+        - option "ชื่อ A→Z"
+        - option "เวลาเฉลี่ย ↓"
+        - option "ล่าสุด ↓"
+      - generic [ref=f27e21] [cursor=pointer]:
+        - checkbox "paused" [ref=f27e22]
+        - text: paused
+      - button "▶ auto" [ref=f27e23] [cursor=pointer]
+      - button "↻" [ref=f27e24] [cursor=pointer]
+      - button "🛠 เครื่องมือ" [ref=f27e25] [cursor=pointer]
+  - generic [ref=f27e26]:
+    - generic [ref=f27e27]:
+      - generic [ref=f27e28]: –
+      - generic [ref=f27e29]: DAGs · DAG
+    - generic [ref=f27e30]:
+      - generic [ref=f27e31]: –
+      - generic [ref=f27e32]: ผ่าน ≥90%
+    - generic [ref=f27e33]:
+      - generic [ref=f27e34]: –
+      - generic [ref=f27e35]: เสี่ยง <90%
+    - generic [ref=f27e36]:
+      - generic [ref=f27e37]: –
+      - generic [ref=f27e38]: พังล่าสุด
+    - generic [ref=f27e39]:
+      - generic [ref=f27e40]: –
+      - generic [ref=f27e41]: โอกาสผ่านเฉลี่ย
+    - generic [ref=f27e42]:
+      - generic [ref=f27e43]: –
+      - generic [ref=f27e44]: running · กำลังรัน
+  - generic [ref=f27e46]:
+    - generic [ref=f27e47]:
+      - generic [ref=f27e48]:
+        - generic [ref=f27e49]: –
+        - link "เปิดใน Airflow UI ↗" [ref=f27e50] [cursor=pointer]:
+          - /url: /airflow
+      - generic [ref=f27e51]: กำลังดึงข้อมูล DAG…
+    - generic [ref=f27e54]:
+      - generic [ref=f27e55]:
+        - heading "โอกาสผ่าน (run ที่จบแล้ว)" [level=2] [ref=f27e56]
+        - generic [ref=f27e57]:
+          - img [ref=f27e58]:
+            - generic [ref=f27e61]: –
+          - generic [ref=f27e62]: –
+        - generic [ref=f27e64]:
+          - generic [ref=f27e65]: Success · สำเร็จ
+          - generic [ref=f27e67]: Failed · ล้มเหลว
+          - generic [ref=f27e69]: running · กำลังรัน
+          - generic [ref=f27e71]: เข้าคิว
+      - heading "ประวัติ run (ใหม่→เก่า)" [level=2] [ref=f27e74]
+      - heading "Details · รายละเอียด" [level=2] [ref=f27e77]
+  - generic [ref=f27e78]:
+    - generic [ref=f27e79]:
+      - text: ข้อมูลสดจาก Airflow 3.3.2 ผ่าน
+      - code [ref=f27e80]: /airflow-api/*
+      - text: · โอกาสผ่าน = สำเร็จ ÷ (สำเร็จ+ล้มเหลว) จากประวัติ run จริง
+    - generic [ref=f27e81]: –
+  - generic:
+    - button "Open portal" [ref=f27e82] [cursor=pointer]: ◈
+    - iframe [ref=f27e83]:
+      - generic [ref=f28e1]:
+        - generic "YouTube Video Player" [ref=f28e3]
+        - generic [ref=f28e5]:
+          - generic:
+            - generic:
+              - generic [ref=f28e6] [cursor=pointer]
+              - button "Play video" [ref=f28e10] [cursor=pointer]
+              - button "Hide player controls" [ref=f28e12] [cursor=pointer]
+  - generic [ref=f27e84]:
+    - text: UTC-5 15:42:30
+    - generic [ref=f27e85]: UTC-4 16:42:30
+    - text: UTC+7 03:42:30
+    - link "192.168.1.10" [ref=f27e86] [cursor=pointer]:
+      - /url: http://192.168.1.10:80
+  - group "announcements" [ref=f27e87]: ◀
+  - button "What" [ref=f27e94] [cursor=pointer]
+  - generic "page quality — click for details" [ref=f27e96] [cursor=pointer]:
+    - generic [ref=f27e98]: Q 100
+    - generic [ref=f27e99]: clean
+  - button "◈ DAGs" [ref=f27e100] [cursor=pointer]

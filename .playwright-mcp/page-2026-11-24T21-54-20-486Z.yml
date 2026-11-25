@@ -1,0 +1,136 @@
+- generic [ref=e1]:
+  - banner [ref=e2]:
+    - link "SARA Workไฟล์" [ref=e3] [cursor=pointer]:
+      - /url: /
+      - generic [ref=e4]:
+        - generic [ref=e5]: SARA
+        - generic [ref=e6]:
+          - text: Work
+          - emphasis [ref=e7]: ไฟล์
+    - heading "ไฟล์งาน work files · ทุกไดรฟ์" [level=1] [ref=e8]
+    - button "ไฟล์งาน" [ref=e10] [cursor=pointer]
+    - button "ทั้งไดรฟ์" [ref=e11] [cursor=pointer]
+    - button "กล่องเข้า" [ref=e12] [cursor=pointer]
+    - button "Airflow" [ref=e13] [cursor=pointer]
+    - button "Mint VM" [active] [ref=e14] [cursor=pointer]
+    - button "นำเข้าไฟล์…" [ref=e15] [cursor=pointer]
+    - button "ไทย" [ref=e16] [cursor=pointer]
+    - generic [ref=e125]:
+      - button "⬆ ขึ้น" [ref=e126] [cursor=pointer]
+      - textbox "/home/mint — พาธบน Mint VM" [ref=e127]: /home/mint
+      - button "ไปที่" [ref=e128] [cursor=pointer]
+  - main [ref=e22]:
+    - generic [ref=e24]:
+      - generic [ref=e25]: กำลังเปิด…
+      - generic [ref=e129]: Mint VM 192.168.108.128 · ssh mint · อ่านอย่างเดียว
+    - generic [ref=e27]:
+      - generic [ref=e28]: เลือกไฟล์ทางซ้ายเพื่อดูเนื้อหา
+      - generic [ref=e30]:
+        - button "＋ ไฟล์ใหม่" [ref=e31] [cursor=pointer]
+        - button "✎ แก้ไข" [disabled] [ref=e32]
+        - button "บันทึก" [disabled] [ref=e33]
+        - button "ยกเลิก" [disabled] [ref=e34]
+        - button "เปลี่ยนชื่อ" [disabled] [ref=e35]
+        - button "ลบ" [disabled] [ref=e36]
+        - button "ผู้ช่วยโค้ด" [disabled] [ref=e37]
+      - generic [ref=e38]: —
+  - generic [ref=e39]:
+    - heading "รับส่งงานระหว่างหน้า · work hand-off" [level=2] [ref=e40]
+    - generic [ref=e41]:
+      - link "work งานหลัก — เปิดไฟล์จากกล่องเข้า work_inbox ที่ส่งมาจากหน้านี้" [ref=e42] [cursor=pointer]:
+        - /url: /work
+        - generic [ref=e43]: work
+        - generic [ref=e44]: งานหลัก — เปิดไฟล์จากกล่องเข้า work_inbox ที่ส่งมาจากหน้านี้
+      - link "tododata รายการต้องทำรายวัน — ดึงไฟล์งาน/สรุปจากกล่องเข้าไปทำต่อ" [ref=e45] [cursor=pointer]:
+        - /url: /tododata
+        - generic [ref=e46]: tododata
+        - generic [ref=e47]: รายการต้องทำรายวัน — ดึงไฟล์งาน/สรุปจากกล่องเข้าไปทำต่อ
+      - link "whatisthis ฐานความรู้เครื่องนี้ — อ่านไฟล์ .md ที่บันทึกไว้" [ref=e48] [cursor=pointer]:
+        - /url: /whatisthis
+        - generic [ref=e49]: whatisthis
+        - generic [ref=e50]: ฐานความรู้เครื่องนี้ — อ่านไฟล์ .md ที่บันทึกไว้
+      - link "Airflow showcase ผลลัพธ์ที่ DAG เขียนไว้ — รับเข้ากล่องเข้าจากแท็บ Airflow" [ref=e51] [cursor=pointer]:
+        - /url: /airflow-showcase
+        - generic [ref=e52]:
+          - text: Airflow
+          - emphasis [ref=e53]: showcase
+        - generic [ref=e54]: ผลลัพธ์ที่ DAG เขียนไว้ — รับเข้ากล่องเข้าจากแท็บ Airflow
+      - link "Airflow DAG และ run — ดู/รัน pipeline ที่ป้อนไฟล์เข้าหน้านี้" [ref=e55] [cursor=pointer]:
+        - /url: /airflow
+        - generic [ref=e56]: Airflow
+        - generic [ref=e57]: DAG และ run — ดู/รัน pipeline ที่ป้อนไฟล์เข้าหน้านี้
+      - link "ตั้งค่า ตั้งค่าทั้งหมด — ค่าเริ่มต้น ลิงก์กลับหน้าที่ใช้ค่านั้น" [ref=e58] [cursor=pointer]:
+        - /url: /settings
+        - generic [ref=e59]: ตั้งค่า
+        - generic [ref=e60]: ตั้งค่าทั้งหมด — ค่าเริ่มต้น ลิงก์กลับหน้าที่ใช้ค่านั้น
+      - link "ศูนย์รวม ศูนย์รวมเครื่องมือ — ทางกลับหน้าหลัก" [ref=e61] [cursor=pointer]:
+        - /url: /hub
+        - generic [ref=e62]: ศูนย์รวม
+        - generic [ref=e63]: ศูนย์รวมเครื่องมือ — ทางกลับหน้าหลัก
+  - navigation [ref=e64]:
+    - link "guide" [ref=e65] [cursor=pointer]:
+      - /url: /guide
+    - link "ศูนย์รวม" [ref=e66] [cursor=pointer]:
+      - /url: /hub
+    - link "หน้าแรก" [ref=e67] [cursor=pointer]:
+      - /url: /
+    - link "ตั้งค่า" [ref=e68] [cursor=pointer]:
+      - /url: /settings
+  - generic:
+    - button "Open portal" [ref=e69] [cursor=pointer]: ◈
+    - iframe [ref=e70]:
+      - generic [ref=f1e1]:
+        - generic "วิดีโอเพลเยอร์บน YouTube" [ref=f1e3]
+        - generic [ref=f1e5]:
+          - generic:
+            - generic:
+              - generic [ref=f1e6] [cursor=pointer]
+              - button "เล่นวิดีโอ" [ref=f1e10] [cursor=pointer]
+              - button "ซ่อนตัวควบคุมวิดีโอเพลเยอร์" [ref=f1e12] [cursor=pointer]
+  - generic [ref=e71]:
+    - text: UTC-5 16:54:20
+    - generic [ref=e130]: UTC-4 17:54:20
+    - text: UTC+7 04:54:20
+  - generic [ref=e73]:
+    - button "‹" [ref=e74] [cursor=pointer]
+    - button "❚❚" [ref=e75] [cursor=pointer]
+    - generic [ref=e76]: "🤖 5 bots live: unlimited · devops · blueprint · pxled · sara"
+    - generic [ref=e77]:
+      - generic [ref=e78] [cursor=pointer]
+      - generic [ref=e79] [cursor=pointer]
+      - generic [ref=e80] [cursor=pointer]
+      - generic [ref=e81] [cursor=pointer]
+      - generic [ref=e82] [cursor=pointer]
+      - generic [ref=e83] [cursor=pointer]
+      - generic [ref=e84] [cursor=pointer]
+      - generic [ref=e85] [cursor=pointer]
+      - generic [ref=e86] [cursor=pointer]
+      - generic [ref=e87] [cursor=pointer]
+      - generic [ref=e88] [cursor=pointer]
+      - generic [ref=e89] [cursor=pointer]
+      - generic [ref=e90] [cursor=pointer]
+      - generic [ref=e91] [cursor=pointer]
+      - generic [ref=e92] [cursor=pointer]
+      - generic [ref=e93] [cursor=pointer]
+      - generic [ref=e94] [cursor=pointer]
+      - generic [ref=e95] [cursor=pointer]
+      - generic [ref=e96] [cursor=pointer]
+      - generic [ref=e97] [cursor=pointer]
+    - button "ทั้งหมด" [ref=e98] [cursor=pointer]
+    - button "FX" [ref=e99] [cursor=pointer]
+    - button "เครื่องมือ" [ref=e100] [cursor=pointer]
+    - button "SYS" [ref=e101] [cursor=pointer]
+    - button "›" [ref=e102] [cursor=pointer]
+    - button "ƒx" [ref=e103] [cursor=pointer]
+  - button "What" [ref=e110] [cursor=pointer]
+  - generic "page quality — click for details" [ref=e112] [cursor=pointer]:
+    - generic [ref=e114]: Q 92
+    - generic [ref=e115]: 1 issue
+  - button "◈ DAGs" [ref=e116] [cursor=pointer]
+  - text: ✓
+  - button "Theme / ธีม" [ref=e117] [cursor=pointer]:
+    - generic [ref=e119]: ธีม
+  - generic [ref=e120]:
+    - button "ไทย" [ref=e121] [cursor=pointer]
+    - button "EN" [ref=e122] [cursor=pointer]
+    - button "TH·EN" [ref=e123] [cursor=pointer]

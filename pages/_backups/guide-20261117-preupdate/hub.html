@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en-TH">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOME — Page Hub</title>
+<style>
+:root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-height:100vh}
+#toolbar{background:var(--bg);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:8px 14px;flex-wrap:wrap}
+#toolbar .title{font-weight:600;letter-spacing:.3px;font-size:13px;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400}
+#toolbar small{display:none}
+#status{margin-left:auto;font-size:11px;color:var(--dim);opacity:.7}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:18px 16px}
+h3{font-size:11px;text-transform:uppercase;color:var(--dim);letter-spacing:1px;margin:18px 0 10px}
+h3:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+a.card{display:block;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:12px;text-decoration:none;color:var(--text);transition:border-color .12s,background .12s}
+a.card:hover{border-color:#4a4a4a;background:#222}
+a.card .ico{color:var(--dim);margin-bottom:8px;display:block;height:20px;transition:transform .2s,color .2s}
+a.card .ico .ico{transition:transform .2s}
+a.card:hover .ico{color:var(--accent2);transform:translateY(-1px) scale(1.08)}
+a.card:hover .ico .ico{transform:rotate(-6deg)}
+a.card .name{font-weight:500;font-size:13px;margin-bottom:3px}
+a.card .path{font-size:11px;color:var(--dim);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
+a.card .desc{font-size:11px;color:var(--dim);margin-top:5px;line-height:1.4;opacity:.75}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+a.card{animation:cardIn .28s ease both}
+.grid a.card:nth-child(1){animation-delay:.02s}
+.grid a.card:nth-child(2){animation-delay:.06s}
+.grid a.card:nth-child(3){animation-delay:.1s}
+.grid a.card:nth-child(4){animation-delay:.14s}
+.grid a.card:nth-child(5){animation-delay:.18s}
+.grid a.card:nth-child(6){animation-delay:.22s}
+#toolbar{position:relative;overflow:hidden}
+#toolbar::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent2),transparent);
+  opacity:.35;animation:slideLine 6s linear infinite
+}
+@keyframes slideLine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.brandpulse{display:inline-block;animation:pulseSoft 3s ease-in-out infinite}
+@keyframes pulseSoft{0%,100%{opacity:1}50%{opacity:.65}}
+.badge{display:inline-block;font-size:9px;padding:1px 5px;border-radius:3px;margin-left:6px;vertical-align:middle;letter-spacing:.5px;text-transform:uppercase}
+.badge.lan{background:transparent;color:var(--yellow);border:1px solid rgba(220,220,170,.35)}
+.badge.token{background:transparent;color:var(--dim);border:1px solid var(--border)}
+.badge.open{background:transparent;color:var(--green);border:1px solid rgba(78,201,176,.4)}
+.foot{margin-top:22px;font-size:12px;color:var(--dim);line-height:1.6}
+.foot b{color:var(--yellow);font-weight:400}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<style>.pghead{font-size:10px;color:var(--dim);opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body>
+<div id="toolbar">
+  <div class="title">SARA <span class="brandpulse">hub</span></div>
+  <a href="/" style="font-size:12px;color:var(--dim);text-decoration:none;margin-left:8px">← home</a>
+  <a href="/hub" style="font-size:12px;color:var(--dim);text-decoration:none;margin-left:8px">hub (เก่า)</a>
+  <a href="/guide" style="font-size:12px;color:var(--dim);text-decoration:none;margin-left:10px">วิธีใช้งาน</a>
+  <div id="status">— ready</div>
+</div>
+<div class="wrap">
+  <h3 id="tools">Core tools</h3>
+  <div class="grid" id="core"></div>
+  <h3>AI &amp; Models</h3>
+  <div class="grid" id="ai"></div>
+  <h3>Files &amp; deploy</h3>
+  <div class="grid" id="files"></div>
+  <h3>Chat &amp; bots</h3>
+  <div class="grid" id="chat"></div>
+  <h3>LAN only</h3>
+  <div class="grid" id="lan"></div>
+  <div class="foot">
+    <span id="times"></span>
+  </div>
+</div>
+<script src="/sara-icons.js"></script>
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+/* token retired: clear every legacy key, never seed a secret */
+(function initToken(){
+  ['hubToken','saraWebToken','toolsToken','gsToken','modeChatToken','dataSearchToken']
+    .forEach(k => localStorage.removeItem(k));
+})();
+let TOKEN = '';
+
+function href(p){
+  return p;
+}
+function icon(key){
+  try { if (window.ICO && ICO[key]) return ICO[key]; } catch(e){}
+  try { if (window.SI && SI[key]) return SI[key]; } catch(e){}
+  return 'ว·';
+}
+const HEADINGS = {
+  "/mixed":"Mixed · all-in-one",
+  "/tools":"OPS TOOLBOX",
+  "/gs":"GS PIPELINE — GCS + PS1",
+  "/files":"DATA SEARCH — Chocolate Index",
+  "/memory":"BOT MEMORY — Sara Infinity",
+  "/bot":"FLASH BOT — Sara Infinity",
+  "/mail":"MAIL — Sara Local",
+  "/system":"SARA System Dashboard",
+  "/vpn":"VPN (Tailscale) — SARA Portal",
+  "/dev":"SARA Dev Console",
+  "/stack":"STACK — GS + MS + PS1",
+  "/opencode":"whatisTHisMini — opencode gateway",
+  "/opencode/chat":"opencode chat — :whatisTHis-V.infinity",
+  "/tododata":"TODODATA — daily +1% · ~2 months",
+  "/estore":"E: STORAGE — local drive update",
+  "/timestamp":"DAILY TIMESTAMP — 23:30 UTC+7 · every 24h",
+  "/time":"TIME — online triple TZ · UTC-5 primary",
+  "/airflow":"Airflow (local :8091) — SARA Portal",
+  "/control":"AIRFLOW CONTROL",
+  "/airflow-board":"Airflow Board (:8091) — SARA Portal",
+  "/airflow-toolkit":"Airflow Toolkit (:8091) — SARA Portal",
+  "/runjs":"JS RUNNER — local portal",
+  "/guide":"GUIDE — วิธีใช้งาน / How to use",
+  "/ftp":"SARAX-FTP — Remote File Control",
+  "/ide":"SARA IDE — Code Studio",
+  "/codex":"SARAX-CODEX — Multi-Language Editor",
+  "/binary":"BINARY VIEWER — EUR-Lex Snapshot",
+  "/lex":"SARAX-LEX — EU Law Registry",
+  "/whoisthis":"WhoisThis — Dark Lock Bot",
+  "/idchat":"ID Chat — search · talk · attach",
+  "/codegallery":"Code Gallery — WhoisThis",
+  "/mode-chat":"Mode Code Chat — Sara Infinity",
+  "/chat":"OUR CHAT",
+  "/botflow":"BOTFLOW — Sara Infinity",
+  "/dashboard":"Dashboard — SARA Portal"
+};
+function card(key, name, path, desc, access){
+  /* 'token' is what the old call sites still pass; the gate is retired, so
+     anything that is not LAN-only is simply OPEN now. */
+  const badge = access === 'lan' ? '<span class="badge lan">LAN</span>'
+    : '<span class="badge open">OPEN</span>';
+  return '<a class="card" href="'+href(path)+'">'+
+    '<span class="ico">'+icon(key)+'</span>'+
+    '<div class="name">'+name+badge+'</div>'+
+    '<div class="path">'+path+'</div>'+
+    '<div class="desc">'+desc+'</div>'+(HEADINGS[path]?'<div class="pghead">'+HEADINGS[path]+'</div>':'')+'</a>';
+}
+/* the token bar is gone: every route on this server is open, and a paste box
+   that can only ever fail is worse than no box at all */
+
+$('core').innerHTML = [
+  card('spark','Mixed · all-in-one','/mixed','hub + airflow + dev console ครบในหน้าเดียว · alt+1-5','token'),
+  card('cpu','Ops Toolbox','/tools','health · ports · scan · logs','token'),
+  card('rocket','GS Pipeline','/gs','deploy · check · status','token'),
+  card('git','File Search','/files','search + rebuild index','token'),
+  card('layers','Bot Memory','/memory','bot key-value store','token'),
+  card('spark','Full Bot Chat','/bot','chat · tools · memory · history','token'),
+  card('mail','Mail','/mail','inbox · outbox · local accounts','token'),
+  card('cpu','System Dashboard','/system','health · skills · inventory · activity','token'),
+  card('mail','VPN · Tailscale','/vpn','tailnet status · connect · peers · 3 time zones','token'),
+  card('debug','Dev Console','/dev','scan · certify · multi-dim · GS+PS1 rebuild','token'),
+  card('layers','GS + MS + PS1','/stack','combined stack · search · network · links','token'),
+  card('layers','TodoData','/tododata','+1%/day progress · ~2 months · PC check','token'),
+  card('folderPlus','E: Storage','/estore','E:\\whoisthis_db\\storage · update files + JSON via server','token'),
+  card('clock','Daily Timestamp','/timestamp','anchor 23:30 UTC+7 · every 24h · memory+tododata+PC','token'),
+  card('clock','Online Time','/time','triple TZ live · primary UTC-5 · UTC-4 · UTC+7','token'),
+  card('flow','Airflow','/airflow','UI · board · toolkit · control · showcase รวมใน tab เดียว · embedded api-server','open'),
+  card('flow','DAG Showcase','/airflow-showcase','DAG จริงจาก dags/ · จำลองการรัน · มี Tools ซ่อม/รัน','token'),
+  card('terminal','JS Runner','/runjs','run node code · 5s timeout','token'),
+  card('book','Guide วิธีใช้งาน','/guide','manual TH/EN · access · 3 tools','token'),
+
+  card('lock','Security Scan','/security-scan','malware + tracker sweep · auto-repair','token'),
+].join('');
+
+$('ai').innerHTML = [
+  card('code','opencode','/opencode','AI agent gateway · sessions · rename · delete','token'),
+  card('spark','opencode Chat','/opencode/chat','agent chat · space bunny free model','token'),
+  card('code','opencode Bot','/opencode/bot','agent bot · 3 panes (chat · tools · files)','token'),
+  card('msg','Resume Chat','/resume_chat','reopen the last session of opencode · whoisthis · bot · idchat','token'),
+].join('');
+
+$('files').innerHTML = [
+  card('folderPlus','FTP Manager','/ftp','browse · edit · upload · download','token'),
+  card('code','SARA IDE','/ide','full code studio · icons + motion','token'),
+  card('debug','Codex Editor','/codex','code editor + AI helpers','lan'),
+  card('file','Binary Extract','/binary','extract code blobs','lan'),
+  card('file','Lex Parser','/lex','lexical utilities','lan'),
+].join('');
+
+$('chat').innerHTML = [
+  card('spark','WhoisThis AI','/whoisthis','token-free chat · avatar · skills memory','token'),
+  card('msg','ID Chat','/idchat','search ID · DM · image · camera · voice','token'),
+  card('code','Code Gallery','/codegallery','snippets · classify · flash · send to AI','token'),
+  card('wand','Mode Code Chat','/mode-chat','system ops · generate · start · stop','token'),
+  card('msg','Our Chat','/chat','persistent user ↔ sara log','token'),
+  card('image','Flash Photobooth','/photo','FX camera — one-tap shoot','token'),
+  card('term','Bot VS Code','/bot-vscode','simulated workspace','open'),
+  card('term','Botflow','/botflow','message flow designer','open'),
+  card('globe','API Dashboard','/dashboard','infinity dashboard','open'),
+].join('');
+
+$('lan').innerHTML = [
+  card('key','My Account','/#account','login · token ของฉัน','mine'),
+].join('');
+
+(function times(){
+  const a = new Date(Date.now() - 5 * 3600000).toISOString().slice(0,19).replace('T',' ');
+  const c = new Date(Date.now() - 4 * 3600000).toISOString().slice(0,19).replace('T',' ');
+  const b = new Date(Date.now() + 7 * 3600000).toISOString().slice(0,19).replace('T',' ');
+  $('times').textContent = 'Time  ' + a + ' UTC-5  |  ' + c + ' UTC-4  |  ' + b + ' UTC+7';
+  $('status').textContent = '— ' + (TOKEN ? 'token ok' : 'LAN free · no token');
+})();
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script><script>
+/* Fill the portal's own address into any [data-portal] / [data-host] the page carries,
+   from the address the browser actually reached. Never a hardcoded address.
+
+   Observed rather than run once: several of these spans are injected later by the
+   card builders, so a single pass at DOMContentLoaded left them blank — the text
+   silently disappeared instead of showing the old address, which is a worse bug than
+   the one being fixed. */
+(function () {
+  var queued = false;
+  function apply() {
+    var host = location.hostname || 'localhost';
+    var base = location.origin || ('http://' + host);
+    document.querySelectorAll('[data-portal]').forEach(function (el) {
+      if (el.textContent !== base) el.textContent = base;
+    });
+    document.querySelectorAll('[data-host]').forEach(function (el) {
+      if (el.textContent !== host) el.textContent = host;
+    });
+  }
+  function fill() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; apply(); });
+  }
+  fill();
+  document.addEventListener('DOMContentLoaded', fill);
+  window.addEventListener('load', fill);
+  try {
+    /* only write when the text actually differs, otherwise assigning textContent
+       queues another record and this observer re-triggers itself forever */
+    new MutationObserver(fill).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  } catch (e) { /* very old browser: the load handler above still covers it */ }
+})();
+</script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.755Z  |  warped 2026-10-05T15:03:22.291Z (+00:00:00.536)  |  5.0x  |  saved 0.536s  |  real 00:00:00.134  |  modelled 00:00:00.670  |  timesession: saved by the session that wrote it -->

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Airflow Toolkit — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="both">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">EN·TH</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">English · ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="airflow" data-chapter="airflow">
+    <h2><span class="num">5</span>Airflow Toolkit — <code>/airflow</code><a class="anchor" href="#airflow">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>คืออะไร</h3>
+        <p>หน้าเว็บสำหรับ <b>สั่ง Apache Airflow 3.3.1</b> ที่ติดตั้งอยู่ใน <code>E:\airflow_venv</code> โดยไม่ต้องเปิด terminal หรือ WSL — เซิร์ฟเวอร์รับคำสั่งแล้ว spawn process ของ venv แล้วคืนผลเป็น JSON ให้หน้าเว็บแสดงเป็นการ์ด/ตาราง</p>
+        <ul>
+          <li><b>ดูเวอร์ชัน</b> — ยืนยันว่า venv ยังสมบูรณ์ ใช้ได้ ~1–3 วินาที</li>
+          <li><b>สแกน migration</b> — ตรวจไฟล์ DAG ว่ามี API ที่ Airflow 3 ถอดออก/เปลี่ยนแล้วหรือยัง (อ่านอย่างเดียว ไม่แก้ไฟล์)</li>
+          <li><b>DagBag load</b> — import DAG จริงทุกตัว บอกว่าโหลดผ่านกี่ตัว และมี import error หรือไม่ (เกณฑ์สุขภาพ: ต้องเป็น 0)</li>
+        </ul>
+
+        <h3>วิธีใช้งานทีละขั้น</h3>
+        <ol>
+          <li>เปิด <code>/airflow</code> (การ์ด <b>Airflow Toolkit</b> ใน hub) — ระบบจะ <b>รัน <code>version</code> ให้อัตโนมัติ</b> ทันทีที่เปิดหน้า</li>
+          <li>แถว <b>target · dags folder</b> — ตรวจสอบว่า path ชี้ไปที่โฟลเดอร์ DAG ที่ถูกต้อง (ค่าเริ่มต้น <code>F:\Users\User\airflow_migration_project\dags</code>) ระบบจำค่าไว้ใน localStorage รอบหน้าไม่ต้องพิมพ์ใหม่</li>
+          <li>กด <b>version</b> — แสดงเลขเวอร์ชัน (คาดว่า <code>3.3.1</code>) + เวลาที่ใช้</li>
+          <li>กด <b>scan dags</b> — ดูการ์ด <b>migration scanner</b>: จำนวนไฟล์ที่สแกน + จำนวน issues + ตาราง findings (ถ้ามี) แถวละ <code>ไฟล์:บรรทัด: [CHECK-ID] คำอธิบาย</code></li>
+          <li>กด <b>dagbag</b> — ดูการ์ด <b>DagBag load test</b>: สถิติ dags / import errors + ตารางรายชื่อทุก DAG (สีเขียว) หรือข้อความ error (สีแดง) + กล่อง raw output ด้านล่างไว้ดู traceback เต็ม</li>
+          <li>ปุ่ม <b>1 งาน/ครั้ง</b> — ถ้ามีคำสั่งกำลังรันอยู่ คำสั่งถัดไปจะถูกปฏิเสธ (409) ให้รอให้ตัวก่อนจบก่อน</li>
+        </ol>
+
+        <div class="tip">💡 <b>ผลลัพธ์ปกติของเครื่องนี้ (ณ 2026-09-25):</b> <code>version = 3.3.1</code> · <code>scan = 8 files, 0 issues</code> · <code>dagbag = 7 dags, 0 import errors</code> (ใช้เวลา ~2–3 วินาที) — ถ้าตัวเลขเท่ากับนี้ = สภาพปกติ</div>
+
+        <h3>อธิบายปุ่ม/พื้นที่บนหน้า</h3>
+      </div>
+      <div class="lang en">
+        <h3>What it is</h3>
+        <p>A web front-end to <b>run Apache Airflow 3.3.1</b> installed at <code>E:\airflow_venv</code> without opening a terminal or WSL — the server receives the command, spawns the venv binary, and returns JSON that the page renders as cards/tables.</p>
+        <ul>
+          <li><b>Version check</b> — confirms the venv is healthy; takes ~1–3 s.</li>
+          <li><b>Migration scan</b> — flags DAG files that still use APIs removed/changed in Airflow 3 (read-only, never modifies files).</li>
+          <li><b>DagBag load</b> — imports every real DAG and reports how many load and how many have import errors (health target: 0).</li>
+        </ul>
+
+        <h3>Step-by-step</h3>
+        <ol>
+          <li>Open <code>/airflow</code> (hub card <b>Airflow Toolkit</b>) — the page <b>auto-runs <code>version</code></b> on load.</li>
+          <li>Check the <b>target · dags folder</b> row points at the right DAG folder (default <code>F:\Users\User\airflow_migration_project\dags</code>). The path is remembered in localStorage, so next visit needs no typing.</li>
+          <li>Press <b>version</b> — shows the version number (expected <code>3.3.1</code>) plus elapsed time.</li>
+          <li>Press <b>scan dags</b> — the <b>migration scanner</b> card shows files scanned, issue count, and a findings table where each row is <code>file:line: [CHECK-ID] description</code>.</li>
+          <li>Press <b>dagbag</b> — the <b>DagBag load test</b> card shows dags / import-errors stats, a table of every DAG (green) or error (red), and a raw-output box with the full traceback tail.</li>
+          <li><b>One command at a time</b> — while one runs, the next is rejected with 409; wait for the first to finish.</li>
+        </ol>
+
+        <div class="tip">💡 <b>Expected healthy output on this machine (2026-09-25):</b> <code>version = 3.3.1</code> · <code>scan = 8 files, 0 issues</code> · <code>dagbag = 7 dags, 0 import errors</code> (~2–3 s each) — matching these numbers means everything is normal.</div>
+
+        <h3>UI regions explained</h3>
+      </div>
+
+      <table>
+        <thead><tr>
+          <th><span class="lang inl th">ส่วน</span><span class="lang inl en">Region</span></th>
+          <th><span class="lang inl th">ใช้ทำอะไร</span><span class="lang inl en">Purpose</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="f">toolbar: version / scan dags / dagbag</td><td><span class="lang th">ปุ่มสั่งรัน 3 คำสั่ง — ปุ่มจะเทาลงระหว่างรัน</span><span class="lang en">The 3 run buttons — they grey out while running</span></td></tr>
+          <tr><td class="f">target · dags folder</td><td><span class="lang th">โฟลเดอร์เป้าหมายของ scan/dagbag + ช่อง path ที่แก้ได้ (จำใน localStorage)</span><span class="lang en">Target folder for scan/dagbag + editable path field (saved in localStorage)</span></td></tr>
+          <tr><td class="f">version card</td><td><span class="lang th">แสดง <code>3.3.1</code> · exit · ms ถ้า parse ไม่ได้จะโชว์ raw ให้ดูเอง</span><span class="lang en">Shows <code>3.3.1</code> · exit · ms; falls back to raw text if unparsable</span></td></tr>
+          <tr><td class="f">migration scanner card</td><td><span class="lang th">stats files/issues + ตาราง findings หรือข้อความ <b>clean — 0 issues</b></span><span class="lang en">files/issues stats + findings table or <b>clean — 0 issues</b></span></td></tr>
+          <tr><td class="f">DagBag load test card</td><td><span class="lang th">stats dags/import errors + ตาราง DAG/ERR + raw output (toggle ดูได้ตลอด)</span><span class="lang en">dags/import-errors stats + DAG/ERR table + raw output (always available)</span></td></tr>
+          <tr><td class="f">related card</td><td><span class="lang th">ลิงก์ข้ามไป JS Runner / apidb / tools / dev / hub</span><span class="lang en">Links to JS Runner / apidb / tools / dev / hub</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <h3>ตารางคำสั่งที่อยู่เบื้องหลัง</h3>
+      </div>
+      <div class="lang en">
+        <h3>Underlying commands</h3>
+      </div>
+      <table>
+        <thead><tr><th>cmd</th><th><span class="lang inl th">binary</span><span class="lang inl en">binary</span></th><th><span class="lang inl th">อาร์กิวเมนต์</span><span class="lang inl en">arguments</span></th><th><span class="lang inl th">timeout</span><span class="lang inl en">timeout</span></th><th><span class="lang inl th">ได้ผลลัพธ์อะไร</span><span class="lang inl en">result</span></th></tr></thead>
+        <tbody>
+          <tr><td><code>version</code></td><td class="f">E:\airflow_venv\Scripts\airflow.exe</td><td><code>version</code></td><td>30 s</td><td><span class="lang th">เลขเวอร์ชัน (<code>parsed.version</code>)</span><span class="lang en">version number (<code>parsed.version</code>)</span></td></tr>
+          <tr><td><code>scan</code></td><td class="f">E:\airflow_venv\Scripts\python.exe</td><td><code>airflow_migration_scanner.py &lt;dags&gt;</code></td><td>60 s</td><td><span class="lang th">files · issues · findings[]</span><span class="lang en">files · issues · findings[]</span></td></tr>
+          <tr><td><code>dagbag</code></td><td class="f">E:\airflow_venv\Scripts\python.exe</td><td><code>check_dagbag.py &lt;dags&gt;</code></td><td>120 s</td><td><span class="lang th">dag_count · import_errors · dags[] · errs[]</span><span class="lang en">dag_count · import_errors · dags[] · errs[]</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <h3>CHECK-ID ที่ scanner ตรวจอะไรบ้าง</h3>
+        <p> scanner ทำงานแบบ regex บนทุกบรรทัดของไฟล์ <code>.py</code> ในโฟลเดอร์เป้าหมาย — เจอตรงไหนก็รายงาน <code>ไฟล์:บรรทัด: [ID]</code> จำนวน "issues" คือจำนวนบรรทัดที่เข้าเกณฑ์ (ไม่ใช่จำนวนไฟล์)</p>
+      </div>
+      <div class="lang en">
+        <h3>What each CHECK-ID looks for</h3>
+        <p>The scanner runs regexes over every line of every <code>.py</code> file in the target folder — each hit is reported as <code>file:line: [ID]</code>. "issues" counts matching lines, not files.</p>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th><span class="lang inl th">ตรวจหา (ไทย)</span><span class="lang inl en">Finds (English)</span></th></tr></thead>
+        <tbody>
+          <tr><td class="f">AF3-IMPORT</td><td><span class="lang th">import เก่าของ Airflow 3 เช่น <code>airflow.models.dag</code>, <code>airflow.operators.bash</code> — ต้องเปลี่ยนเป็น SDK/standard provider</span><span class="lang en">Legacy Airflow 3 imports such as <code>airflow.models.dag</code>, <code>airflow.operators.bash</code> — move to SDK/standard-provider equivalents</span></td></tr>
+          <tr><td class="f">AF3-DATASET</td><td><span class="lang th">ใช้ <code>Dataset(</code> — ให้ใช้ <code>airflow.sdk.Asset</code></span><span class="lang en"><code>Dataset(</code> usage — replace with <code>airflow.sdk.Asset</code></span></td></tr>
+          <tr><td class="f">AF3-METADATA-DB</td><td><span class="lang th">เข้าถึง metadata DB ตรง ๆ (<code>@provide_session</code>) — Airflow 3 ไม่รองรับ</span><span class="lang en">Direct metadata-DB access (<code>@provide_session</code>) — unsupported in Airflow 3</span></td></tr>
+          <tr><td class="f">AF3-SUBDAG</td><td><span class="lang th"><code>SubDagOperator</code> ถูกถอดออก — ใช้ TaskGroup แทน</span><span class="lang en"><code>SubDagOperator</code> removed — use TaskGroup instead</span></td></tr>
+          <tr><td class="f">AF3-SLA</td><td><span class="lang th"><code>sla=</code> ถูกถอดใน Airflow 3</span><span class="lang en"><code>sla=</code> removed in Airflow 3</span></td></tr>
+          <tr><td class="f">AF3-CONTEXT</td><td><span class="lang th">ตัวแปร context ที่เลิกใช้ เช่น <code>execution_date</code>, <code>prev_ds</code></span><span class="lang en">Deprecated context variables such as <code>execution_date</code>, <code>prev_ds</code></span></td></tr>
+          <tr><td class="f">AF211-DESCRIPTION-HTML</td><td><span class="lang th">HTML ดิบใน <code>doc_md</code>/<code>description</code> — 2.11 escape ให้แล้ว</span><span class="lang en">Raw HTML in <code>doc_md</code>/<code>description</code> — escaped by default since 2.11</span></td></tr>
+          <tr><td class="f">AF211-TEARDOWN</td><td><span class="lang th"><code>as_teardown</code> — เช็คว่า task ทำซ้ำได้ (idempotent)</span><span class="lang en"><code>as_teardown</code> — confirm the task is idempotent</span></td></tr>
+          <tr><td class="f">AF211-PENDULUM</td><td><span class="lang th"><code>pendulum.Period/period</code> — Pendulum 3 ใช้ <code>Interval</code></span><span class="lang en"><code>pendulum.Period/period</code> — Pendulum 3 wants <code>Interval</code></span></td></tr>
+          <tr><td class="f">PROVIDER-SSH-TIMEOUT</td><td><span class="lang th"><code>SSHHook(timeout=)</code> — เปลี่ยนเป็น <code>conn_timeout</code></span><span class="lang en"><code>SSHHook(timeout=)</code> — use <code>conn_timeout</code></span></td></tr>
+          <tr><td class="f">PROVIDER-SIMPLE-HTTP</td><td><span class="lang th"><code>SimpleHttpOperator</code> — เปลี่ยนเป็น <code>HttpOperator</code></span><span class="lang en"><code>SimpleHttpOperator</code> — replace with <code>HttpOperator</code></span></td></tr>
+          <tr><td class="f">PROVIDER-REMOVED-GOOGLE</td><td><span class="lang th">operator  Google ที่ถูกถอด เช่น <code>BigQueryExecuteQueryOperator</code> — ต้อง review</span><span class="lang en">Removed Google operators such as <code>BigQueryExecuteQueryOperator</code> — need review</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <h3>API (สำหรับเรียกจาก script/Postman/curl)</h3>
+        <div class="warn">⚠️ จาก Internet ต้องแนบ token ด้วย: header <code>x-web-token: YOUR_TOKEN</code> หรือ <code>?token=YOUR_TOKEN</code></div>
+      </div>
+      <div class="lang en">
+        <h3>API (for scripts / Postman / curl)</h3>
+        <div class="warn">⚠️ From the Internet, attach a token: header <code>x-web-token: YOUR_TOKEN</code> or <code>?token=YOUR_TOKEN</code></div>
+      </div>
+<pre class="code"><span class="c"># version</span>
+POST /api/airflow/run
+Content-Type: application/json
+{ "cmd": "version" }
+
+<span class="c"># scan a folder</span>
+POST /api/airflow/run
+{ "cmd": "scan", "path": "F:\\Users\\User\\airflow_migration_project\\dags" }
+
+<span class="c"># load DagBag (path optional — defaults to project dags/)</span>
+POST /api/airflow/run
+{ "cmd": "dagbag" }
+
+<span class="c"># 200 response shape</span>
+{ "ok": true, "cmd": "dagbag", "exit": 0, "timed_out": false, "ms": 2304,
+  "out": "…raw stdout+stderr…",
+  "parsed": { "dags_dir": "…", "dag_count": 7, "import_errors": 0,
+              "dags": ["databrew_ga4", "…"], "errs": [] },
+  "dual_time": { … } }
+
+<span class="c"># errors</span>
+400 { "error": "cmd must be version|scan|dagbag" }   <span class="c">// cmd ผิด</span>
+400 { "error": "dags path not found: …" }            <span class="c">// path ไม่มีจริง</span>
+409 { "error": "airflow command already running" }   <span class="c">// มีงานรันอยู่</span>
+500 { "error": "…" }                                 <span class="c">// spawn ล้มเหลว</span></pre>
+
+      <div class="lang th">
+        <h3>แก้ปัญหาที่พบบ่อย</h3>
+        <ul>
+          <li><b><code>dags path not found</code></b> — พิมพ์ path ผิด/มีช่องว่างหัวท้าย → ตรวจช่อง target ให้ชี้โฟลเดอร์ที่มีไฟล์ <code>.py</code> จริง</li>
+          <li><b><code>airflow command already running</code> (409)</b> — คำสั่งก่อนยังไม่จบ (dagbag หนักสุด ~2–4 วิ) → รอสักครู่แล้วกดใหม่</li>
+          <li><b>scan คืน <code>No Python DAG files found</code></b> — โฟลเดอร์เป้าหมายไม่มี <code>.py</code> เลย → เปลี่ยน path</li>
+          <li><b>มี ERR ในตาราง dagbag</b> — ดู 6 บรรทัดท้ายของ traceback ในกล่อง raw → ส่วนใหญ่เป็น import ผิด/ไม่มี module → แก้ไฟล์ DAG ตัวนั้น แล้วรันใหม่</li>
+          <li><b>ใช้เวลาเกิน timeout</b> — คืน <code>timed_out: true</code> → process ถูก kill แล้ว; scan เกิน 60 วิ หรือ dagbag เกิน 120 วิ แปลว่า DAG เยอะ/ช้า ให้ดูผลจาก raw ที่ได้ก่อนถูกตัด</li>
+          <li><b>เตือน Windows warning</b> — Airflow บน Windows ใช้ได้เฉพาะเครื่องมือ offline (เช่นหน้านี้) — <b>scheduler/worker จริงต้องใช้ WSL2 หรือ Docker</b> ข้อความนี้ใน log เป็นเรื่องปกติ ไม่ใช่ error</li>
+        </ul>
+      </div>
+      <div class="lang en">
+        <h3>Troubleshooting</h3>
+        <ul>
+          <li><b><code>dags path not found</code></b> — path typo or stray spaces → make the target field point at a folder that really contains <code>.py</code> files.</li>
+          <li><b><code>airflow command already running</code> (409)</b> — previous command still going (dagbag is slowest, ~2–4 s) → wait and retry.</li>
+          <li><b>Scan returns <code>No Python DAG files found</code></b> — target folder has no <code>.py</code> files → change the path.</li>
+          <li><b>ERR rows in the dagbag table</b> — read the last 6 traceback lines in the raw box → usually a missing module/bad import → fix that DAG file and rerun.</li>
+          <li><b>Exceeded timeout</b> — response has <code>timed_out: true</code> and the process was killed; scan &gt; 60 s or dagbag &gt; 120 s means many/slow DAGs — inspect whatever raw output arrived before the cut.</li>
+          <li><b>Windows warning in output</b> — Airflow on Windows is for offline tooling only (like this page); a real <b>scheduler/worker needs WSL2 or Docker</b>. That log line is expected, not an error.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · บทที่ 5 จาก 16 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-09-26 · chapter 5 of 16 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.731Z  |  warped 2026-10-05T15:03:22.171Z (+00:00:00.440)  |  5.0x  |  saved 0.440s  |  real 00:00:00.110  |  modelled 00:00:00.550  |  timesession: saved by the session that wrote it -->

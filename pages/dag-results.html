@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="th" data-lang="both">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAG results · whatisthis</title>
+<style>
+:root{
+  --bg:#0f1218;--panel:#171b24;--side:#12151c;--line:#28303d;--text:#d6dae2;--dim:#828a99;
+  --cyan:#3ec9e2;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--accent:#0e639c;
+  --good:#4ec9b0;--warn:#dcdcaa;--bad:#f48771;
+  --codebg:#0b0e14;--muted2:#263140;--chrome:rgba(18,21,28,.5);--chrome2:rgba(23,27,36,.92);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);min-height:100vh;
+  font:15px/1.65 'Kanit','Noto Sans Thai','Segoe UI',Tahoma,sans-serif;
+  overflow-wrap:break-word;
+}
+main{padding:22px clamp(14px,3vw,48px) 64px;max-width:1280px;margin:0 auto}
+h1{font-size:23px;font-weight:800;letter-spacing:-.2px}
+.sub{color:var(--dim);font-size:13.5px;margin:4px 0 18px;max-width:900px}
+.bar{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  padding:10px 14px;border:1px solid var(--line);border-radius:12px;
+  background:var(--chrome2);margin-bottom:16px;position:sticky;top:8px;z-index:5;
+}
+.bar a{color:var(--cyan);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:8px}
+.bar a:hover{background:rgba(62,201,226,.10)}
+.bar .sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.card{
+  background:var(--chrome);border:1px solid var(--line);border-radius:14px;padding:15px 16px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.card h2{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card .meta{font:11.5px var(--font-mono);color:var(--dim);display:flex;gap:10px;flex-wrap:wrap}
+.pill{
+  display:inline-block;font:11px var(--font-mono);padding:2px 8px;border-radius:999px;
+  border:1px solid var(--line);color:var(--dim);
+}
+.pill.ok{color:var(--good);border-color:rgba(78,201,176,.42)}
+.pill.bad{color:var(--bad);border-color:rgba(244,135,113,.42)}
+.pill.warn{color:var(--warn);border-color:rgba(220,220,170,.42)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;align-items:baseline}
+.kv .k{color:var(--dim);font:11.5px var(--font-mono);white-space:nowrap}
+.kv .v{overflow-wrap:anywhere}
+pre{
+  background:var(--codebg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;
+  font:11.5px/1.6 'JetBrains Mono',ui-monospace,monospace;color:#cfe2ff;
+  overflow:auto;max-height:300px;white-space:pre-wrap;word-break:break-word;
+}
+.media{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--codebg)}
+.media img,.media video{display:block;max-width:100%;height:auto;border-radius:6px}
+.media audio{width:100%}
+.media .cap{font:11px var(--font-mono);color:var(--dim);margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.list{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.list .row{border-left:2px solid var(--line);padding-left:9px}
+.list .row .m{font:10.5px var(--font-mono);color:var(--dim);margin-bottom:2px}
+.err{color:var(--bad);font-size:12.5px}
+.tip{
+  margin:16px 0 0;padding:11px 14px;border-left:2px solid var(--muted2);
+  color:var(--dim);font-size:13px;line-height:1.75;
+}
+.tip b{color:var(--text)}
+.empty{color:var(--dim);font-size:13px;padding:10px 0}
+.spin{display:inline-block;width:9px;height:9px;border:2px solid var(--muted2);border-top-color:var(--cyan);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lang-th,.lang-en{display:none}
+html[data-lang="th"] .lang-th{display:inline}
+html[data-lang="en"] .lang-en{display:inline}
+html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
+
+@media (max-width:640px){
+  main{padding:14px 12px 48px}
+  h1{font-size:19px}
+  .grid{grid-template-columns:1fr}
+  .card{padding:12px 13px}
+  .bar{position:static}
+  .kv{grid-template-columns:1fr;gap:1px 0}
+  .kv .k{margin-top:5px}
+}
+</style>
+<link rel="stylesheet" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="fonts/jbmono.css">
+</head>
+<body>
+<main>
+
+<div class="bar">
+  <a href="/airflow-showcase">← <span class="lang-en">Showcase</span><span class="lang-th">Showcase</span></a>
+  <a href="/airflow-board"><span class="lang-en">Board</span><span class="lang-th">บอร์ด</span></a>
+  <a href="/airflow-ui"><span class="lang-en">Airflow UI</span><span class="lang-th">Airflow UI</span></a>
+  <span class="sp"></span>
+  <span class="pill" id="count">…</span>
+</div>
+
+<h1><span class="lang-en">DAG results</span><span class="lang-th">ผลลัพธ์ของแต่ละ DAG</span></h1>
+<p class="sub">
+  <span class="lang-en">Every DAG here writes its own work file. This page reads those files and shows what each one actually sent back - the numbers, the media, the answers. A DAG with no entry is a DAG whose result nobody can see yet.</span>
+  <span class="lang-th">แต่ละ DAG เขียนไฟล์ผลงานของตัวเอง หน้านี้อ่านไฟล์เหล่านั้นแล้วแสดงว่างานแต่ละอันส่งผลออกมาอะไรบ้าง — ตัวเลข ภาพ และคำตอบ DAG ที่ไม่มีในรายการคือยังไม่มีใครเห็นผลของมัน</span>
+</p>
+
+<div class="grid" id="grid"><div class="empty"><span class="spin"></span> <span class="lang-en">loading the registry…</span><span class="lang-th">กำลังโหลดรายการ…</span></div></div>
+
+<div class="tip">
+  <b><span class="lang-en">How to keep this honest</span><span class="lang-th">วิธีให้ข้อมูลตรงกับงานจริง</span></b>:
+  <span class="lang-en">when a DAG's work file changes shape, its entry here changes with it - new fields, new media, a new note. A DAG that reports a new result but has no entry here shows up as a gap rather than as a silent absence.</span>
+  <span class="lang-th">เมื่อรูปแบบไฟล์ผลงานของ DAG เปลี่ยน รายการในหน้านี้ต้องเปลี่ยนตาม — เพิ่มฟิลด์ เพิ่มมีเดีย เพิ่มหมายเหตุ DAG ที่รายงานผลใหม่แต่ไม่มีในรายการนี้ จะเห็นเป็นช่องว่าง ไม่ใช่การเงียบหายไป</span>
+</div>
+
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var REGISTRY = '/pages/dag-results/registry.json';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function get(obj, path) {
+    var parts = String(path || '').split('.');
+    var cur = obj;
+    for (var i = 0; i < parts.length; i++) {
+      if (cur == null) return undefined;
+      cur = cur[parts[i]];
+    }
+    return cur;
+  }
+  function bytes(n) {
+    if (n == null) return '—';
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(2) + ' MB';
+  }
+  function short(v) {
+    if (v == null) return '—';
+    if (typeof v === 'object') return JSON.stringify(v);
+    return String(v);
+  }
+
+  function mediaHtml(m) {
+    if (!m || !m.src) return '';
+    var inner;
+    if (m.kind === 'image') {
+      inner = '<img src="' + esc(m.src) + '" alt="' + esc(m.label || '') + '" loading="lazy">';
+    } else if (m.kind === 'animation') {
+      inner = '<img src="' + esc(m.src) + '" alt="' + esc(m.label || '') + '" loading="lazy">';
+    } else if (m.kind === 'audio') {
+      inner = '<audio src="' + esc(m.src) + '" controls preload="none"></audio>';
+    } else {
+      inner = '<a href="' + esc(m.src) + '" target="_blank" rel="noopener"><code>' + esc(m.src) + '</code></a>';
+    }
+    return '<div class="media">' + inner + '<div class="cap">' + esc(m.label || m.src) +
+      ' · <a href="' + esc(m.src) + '" target="_blank" rel="noopener">open ↗</a></div></div>';
+  }
+
+  function fieldsHtml(entry, report) {
+    var out = '';
+    (entry.fields || []).forEach(function (f) {
+      var v = get(report, f.path);
+      if (f.list) {
+        if (!Array.isArray(v) || !v.length) { out += '<div class="kv"><span class="k">' + esc(f.label) + '</span><span class="v">—</span></div>'; return; }
+        var rows = v.map(function (item) {
+          if (item == null) return '';
+          if (typeof item !== 'object') return '<div class="row"><div>' + esc(item) + '</div></div>';
+          var head = item.id || item.name || item.title || item.tool || item.phase || item.model || '';
+          var mid = item.model || item.agent || item.status || item.state || '';
+          var bits = [];
+          if (head) bits.push('<b>' + esc(head) + '</b>');
+          if (mid) bits.push(esc(mid));
+          if (item.exit != null) bits.push('exit ' + esc(item.exit));
+          if (item.bytes != null) bits.push(bytes(item.bytes));
+          if (item.YAVG != null) bits.push('YAVG ' + esc(item.YAVG));
+          if (item.width != null) bits.push(esc(item.width) + 'w');
+          if (item.ok === false) bits.push('<span style="color:var(--bad)">failed</span>');
+          if (item.ok === true) bits.push('<span style="color:var(--good)">ok</span>');
+          if (item.error) bits.push('<span style="color:var(--bad)">' + esc(String(item.error).slice(0, 120)) + '</span>');
+          if (item.text) bits.push(esc(String(item.text).slice(0, 220)));
+          if (item.path) bits.push('<code>' + esc(String(item.path).slice(0, 90)) + '</code>');
+          return '<div class="row"><div class="m">' + bits.slice(0, 2).join(' · ') + '</div>' +
+            (bits.length > 2 ? '<div>' + bits.slice(2).join(' · ') + '</div>' : '') + '</div>';
+        }).join('');
+        out += '<div class="kv"><span class="k">' + esc(f.label) + '</span><span class="v"><div class="list">' + rows + '</div></span></div>';
+        return;
+      }
+      out += '<div class="kv"><span class="k">' + esc(f.label) + '</span><span class="v">' + esc(short(v)) + '</span></div>';
+    });
+    return out;
+  }
+
+  function cardHtml(entry, report, err) {
+    var head = '<h2>' + esc(entry.label || entry.dag_id) +
+      ' <code style="font-size:11px;color:var(--dim)">' + esc(entry.dag_id) + '</code></h2>';
+    var meta = '<div class="meta"><span>' + esc(entry.work_file || '') + '</span></div>';
+    if (err) {
+      return '<section class="card">' + head + meta +
+        '<div class="err">' + esc(err) + '</div></section>';
+    }
+    var pill = '';
+    if (report && report.degraded) pill = '<span class="pill warn">degraded: ' + esc(report.degraded) + '</span>';
+    else if (report && report.verdict) {
+      var v = String(report.verdict).toLowerCase();
+      pill = '<span class="pill ' + (v === 'ok' ? 'ok' : (v === 'fail' ? 'bad' : 'warn')) + '">' + esc(report.verdict) + '</span>';
+    }
+    if (report && report.generated_at) pill += '<span class="pill">' + esc(report.generated_at) + '</span>';
+    var media = (entry.media || []).map(mediaHtml).join('');
+    var fields = fieldsHtml(entry, report);
+    var raw = '<details><summary style="cursor:pointer;color:var(--dim);font-size:12px">raw JSON</summary>' +
+      '<pre>' + esc(JSON.stringify(report, null, 2).slice(0, 12000)) + '</pre></details>';
+    var link = report ? '' :
+      '<div class="err">no report published for this DAG yet</div>';
+    return '<section class="card">' + head + '<div class="meta">' + pill + '</div>' + meta +
+      (fields ? '<div class="kv-grid">' + fields + '</div>' : '') + media + link + raw + '</section>';
+  }
+
+  function render(reg) {
+    var grid = document.getElementById('grid');
+    var entries = (reg && reg.dags) || [];
+    document.getElementById('count').textContent = entries.length + ' DAGs';
+    if (!entries.length) {
+      grid.innerHTML = '<div class="empty">the registry is empty</div>';
+      return;
+    }
+    grid.innerHTML = entries.map(function (e) {
+      return '<section class="card" data-dag="' + esc(e.dag_id) + '">' +
+        '<h2>' + esc(e.label || e.dag_id) + ' <code style="font-size:11px;color:var(--dim)">' + esc(e.dag_id) + '</code></h2>' +
+        '<div class="meta"><span class="pill">loading…</span></div></section>';
+    }).join('');
+
+    entries.forEach(function (entry, i) {
+      if (!entry.published) return;
+      fetch(entry.published, { cache: 'no-store' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (report) {
+          var slot = grid.children[i];
+          if (slot) slot.outerHTML = cardHtml(entry, report, null);
+        })
+        .catch(function (e) {
+          var slot = grid.children[i];
+          if (slot) slot.outerHTML = cardHtml(entry, null, String(e && e.message || e));
+        });
+    });
+  }
+
+  fetch(REGISTRY, { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(render)
+    .catch(function (e) {
+      document.getElementById('grid').innerHTML =
+        '<div class="err">cannot read the registry: ' + esc(String(e && e.message || e)) + '</div>';
+    });
+})();
+</script>
+</body>
+</html>

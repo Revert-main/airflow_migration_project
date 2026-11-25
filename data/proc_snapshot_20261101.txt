@@ -1,0 +1,40 @@
+SNAPSHOT 2026-11-01 12:06:46
+pid=17300 ageMin=511 cmd="C:\Program Files\nodejs\node.exe" server.cjs
+pid=19708 ageMin=509 cmd="F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" infinity_api\api_server.py
+pid=15932 ageMin=509 cmd="F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" infinity_api\api_server.py
+pid=29528 ageMin=508 cmd="F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" ngrok_tunnel.py
+pid=29580 ageMin=508 cmd="F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" ngrok_tunnel.py
+pid=29660 ageMin=508 cmd="C:\Program Files\nodejs\node.exe" F:\Users\User\airflow_migration_project\chocolate_server\ftp_server.cjs
+pid=25376 ageMin=508 cmd="F:\Program Files\whatisthis\app\node.exe" "F:\Program Files\whatisthis\app\whatisthis\standalone.cjs"
+pid=17424 ageMin=49 cmd="C:\Program Files\nodejs\node.exe" F:\Users\User\airflow_migration_project\chocolate_server\server.cjs
+pid=41424 ageMin=47 cmd="C:\Program Files\nodejs\node.exe" F:\Users\User\airflow_migration_project\chocolate_server\server.cjs
+pid=20024 ageMin=22 cmd="F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" auto_runner_server.py
+pid=2912 ageMin=22 cmd="F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe" auto_runner_server.py
+pid=42852 ageMin=5 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:\Users\User\airflow_migration_project\mode_chat_server.py
+pid=18648 ageMin=5 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:\Users\User\airflow_migration_project\mode_chat_server.py
+pid=37908 ageMin=5 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:\Users\User\airflow_migration_project\mode_chat_server.py
+pid=47924 ageMin=5 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:\Users\User\airflow_migration_project\mode_chat_server.py
+pid=46108 ageMin=5 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:\Users\User\airflow_migration_project\mode_chat_server.py
+pid=46752 ageMin=5 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:\Users\User\airflow_migration_project\mode_chat_server.py
+pid=43992 ageMin=4 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:\Users\User\airflow_migration_project\mode_chat_server.py
+pid=41132 ageMin=4 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:\Users\User\airflow_migration_project\mode_chat_server.py
+pid=44832 ageMin=0 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:\Users\User\airflow_migration_project\mode_chat_server.py
+pid=37984 ageMin=0 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:\Users\User\airflow_migration_project\mode_chat_server.py
+MCP pid=36724 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/whatisthis/dot_mcp.py
+MCP pid=17664 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/whatisthis/dot_mcp.py
+MCP pid=46120 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py
+MCP pid=45120 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py
+MCP pid=43872 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py
+MCP pid=44164 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py
+MCP pid=34556 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/whatisthis/dot_mcp.py
+MCP pid=46584 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/whatisthis/dot_mcp.py
+MCP pid=42736 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py
+MCP pid=10204 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py
+MCP pid=45904 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py
+MCP pid=26900 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py
+MCP pid=40228 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/whatisthis/dot_mcp.py
+MCP pid=37744 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/whatisthis/dot_mcp.py
+MCP pid=45576 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py
+MCP pid=43540 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py
+MCP pid=35292 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/pages/whatisthis/dag_mcp.py
+MCP pid=40836 ageMin=34 cmd=F:\Users\User\airflow_migration_project\.venv\Scripts\python.exe F:/Users/User/airflow_migration_project/thisgood/whatisthis-web/notify_mcp.py

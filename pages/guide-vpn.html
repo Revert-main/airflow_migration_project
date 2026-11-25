@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18. VPN (Tailscale) — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="vpn" data-chapter="vpn">
+    <h2><span class="num">18</span><span class="lang inl th">VPN (Tailscale)</span><span class="lang inl en">VPN (Tailscale)</span><a class="anchor" href="#vpn" id="top">top ↑</a></h2>
+    <div class="body">
+
+      <div class="lang th"><div class="lead"><code>/vpn</code> อ่าน<b>สถานะจริงจากคำสั่ง <code>tailscale</code></b> บนเครื่องนี้ — ไม่ใช่หน้าโปรโมต แต่คือแผงสถานะว่าเชื่อมอยู่ไหม เห็น peer ใครบ้าง เชื่อมเพื่อให้เครื่องนี้อยู่ใน <b>tailnet ส่วนตัว</b> แล้วเข้า portal จากที่ไหนก็ได้โดยไม่ต้องเปิดพอร์ต</div></div>
+      <div class="lang en"><div class="lead"><code>/vpn</code> reads <b>real status from the <code>tailscale</code> CLI</b> on this machine — not a marketing page but a status panel: connected or not, which peers you can see. Connect to put this PC on your private <b>tailnet</b> and reach the portal from anywhere without opening ports.</div></div>
+
+      <h3><span class="lang inl th">สิ่งที่หน้า /vpn แสดง</span><span class="lang inl en">What the /vpn page shows</span></h3>
+      <table>
+        <thead><tr>
+          <th><span class="lang inl th">ส่วน</span><span class="lang inl en">Section</span></th>
+          <th><span class="lang inl th">บอกอะไร</span><span class="lang inl en">What it tells you</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="f"><b>One-time sign-in</b></td><td><span class="lang th">ขั้นตอนล็อกอินครั้งแรก — เปิดลิงก์ที่ tailscale ให้มา แล้วยืนยันบนเครื่อง</span><span class="lang en">First sign-in — open the URL tailscale gives you and approve it on the machine</span></td></tr>
+          <tr><td class="f"><b>Status</b></td><td><span class="lang th">สถานะปัจจุบันของ tailnet (เชื่อม/ขาด · เครื่องนี้เป็นอะไร)</span><span class="lang en">Current tailnet state (up/down · this machine's role)</span></td></tr>
+          <tr><td class="f"><b>Time · 3 zones</b></td><td><span class="lang th">เวลา 3 เขตเวลาเดียวกับหน้า /time — เอาไว้เช็คคู่กัน</span><span class="lang en">The same 3-zone clock as /time — handy side by side</span></td></tr>
+          <tr><td class="f"><b>Peers</b></td><td><span class="lang th">อุปกรณ์อื่นใน tailnet ที่เห็นได้ พร้อม IP 100.x</span><span class="lang en">Other devices visible on the tailnet, with their 100.x IPs</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <h3>ทำไมเชื่อม VPN แล้วเข้า portal ได้เลย (ไม่ต้องใส่ token)</h3>
+        <ul>
+          <li>Tailscale มอบ IP ให้อุปกรณ์ทุกตัวในช่วง <code>100.64.0.0/10</code> (ลงท้ายด้วย <code>100.x.x.x</code>)</li>
+          <li>เซิร์ฟเวอร์ portal ถือว่าช่วง <code>100.64/10</code> เป็น <b>LAN</b> — เทียบเท่าอยู่บ้าน/ออฟฟิศเดียวกัน</li>
+          <li>ผลลัพธ์: เปิด <code>http://&lt;IP ของ tailnet&gt;/hub</code> จากเครื่องอื่นที่เชื่อม tailnet เดียวกัน → <b>ฟรี ไม่ต้องใช้ token</b> ทุกหน้าเปิดได้เหมือนอยู่หน้าเครื่อง</li>
+          <li>ต่างจากช่องทางอินเทอร์เน็ตทั่วไป (ngrok) ที่ยังต้องใช้ token ตาม <a href="/guide/access">บทที่ 3</a></li>
+        </ul>
+
+        <h3>วิธีใช้งานโดยสังเขป</h3>
+        <ol>
+          <li>เปิด <code><a href="/vpn">/vpn</a></code> → ถ้ายังไม่ได้ลงชื่อเข้าใช้ ให้ทำ <b>One-time sign-in</b> ตามที่หน้าบอก (ล็อกอิน 1 ครั้งต่อเครื่อง)</li>
+          <li>รอให้ <b>Status</b> ขึ้นสถานะเชื่อมต่อ</li>
+          <li>บนอุปกรณ์อื่น (มือถือ/แล็ปท็อป) ติดตั้ง tailscale แล้วล็อกอินบัญชีเดียวกัน</li>
+          <li>ดู IP ของเครื่องนี้จาก <b>Peers</b> แล้วเปิด <code>http://100.x.x.x/hub</code> — จบ</li>
+        </ol>
+        <div class="tip">💡 <b>VPN ไม่ใช่ตัวแทน token ทั้งหมด</b> — มันเปลี่ยน "อยู่นอกบ้าน" ให้เป็น "อยู่ในบ้าน" แทน ถ้าไม่อยากลง tailscale ก็ยังใช้ token + ngrok ตามบทที่ 3 ได้ตามเดิม ทั้งสองทางเลือกทำงานคู่กันได้</div>
+      </div>
+
+      <div class="lang en">
+        <h3>Why connecting the VPN gets you straight in (no token needed)</h3>
+        <ul>
+          <li>Tailscale gives every device an IP in <code>100.64.0.0/10</code> (ending in <code>100.x.x.x</code>).</li>
+          <li>The portal treats the <code>100.64/10</code> range as <b>LAN</b> — the same as being on the home/office network.</li>
+          <li>Result: open <code>http://&lt;tailnet IP&gt;/hub</code> from another device on the same tailnet → <b>free, no token</b>, every page opens as if you were at the machine.</li>
+          <li>This differs from the plain Internet path (ngrok), which still requires a token per <a href="/guide/access">chapter 3</a>.</li>
+        </ul>
+
+        <h3>How to use it</h3>
+        <ol>
+          <li>Open <code><a href="/vpn">/vpn</a></code> — if you have never signed in, complete the <b>One-time sign-in</b> it shows (once per machine).</li>
+          <li>Wait for <b>Status</b> to report connected.</li>
+          <li>On your other device (phone/laptop), install tailscale and sign in with the same account.</li>
+          <li>Read this machine's IP under <b>Peers</b>, then open <code>http://100.x.x.x/hub</code>. Done.</li>
+        </ol>
+        <div class="tip">💡 <b>The VPN does not replace the token system entirely</b> — it turns "outside the house" into "inside the house" instead. If you would rather not install tailscale, token + ngrok from chapter 3 still works; the two paths coexist.</div>
+      </div>
+
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 18 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 18 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>

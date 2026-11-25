@@ -1,0 +1,183 @@
+{
+  "schema_version": "1.0",
+  "category": "Upskill Program",
+  "slug": "upskill",
+  "dag_id": "showcase_upskill_program",
+  "generated_at": "2026-11-24T02:00:36+00:00",
+  "verdict": "ok",
+  "step_model": {
+    "steps": [
+      {
+        "id": "foundations",
+        "gate": {
+          "name": "Foundations Check",
+          "type": "assessment",
+          "pass_rule": "quiz>=80 and map submitted"
+        },
+        "goal": "Understand core concepts, safety, and the tool landscape.",
+        "name": "Foundations",
+        "step": 1,
+        "evidence": [
+          "quiz >= 80%",
+          "system map note"
+        ],
+        "activities": [
+          "Read core docs and glossary",
+          "Map the system: data, DAGs, services, files",
+          "Safety drill: read-before-change, no destructive ops without consent"
+        ],
+        "competencies": [
+          "concepts",
+          "safety",
+          "tool-awareness"
+        ],
+        "gate_defined": true,
+        "duration_hours": 6,
+        "prerequisite_step": null
+      },
+      {
+        "id": "practice",
+        "gate": {
+          "name": "Practice Review",
+          "type": "review",
+          "pass_rule": ">=2 exercises verified"
+        },
+        "goal": "Apply skills on small, real tasks with feedback.",
+        "name": "Guided Practice",
+        "step": 2,
+        "evidence": [
+          "completed exercise log",
+          "reviewed report"
+        ],
+        "activities": [
+          "Trace a DAG and explain its tasks/I/O",
+          "Run a safe check and interpret the report",
+          "Write a factual status report with sources"
+        ],
+        "competencies": [
+          "read-code",
+          "run-checks",
+          "reporting"
+        ],
+        "gate_defined": true,
+        "duration_hours": 10,
+        "prerequisite_step": 1
+      },
+      {
+        "id": "build",
+        "gate": {
+          "name": "Build Demo",
+          "type": "demo",
+          "pass_rule": "feature runs and report is ok"
+        },
+        "goal": "Deliver a small, real feature end-to-end.",
+        "name": "Build",
+        "step": 3,
+        "evidence": [
+          "working change + passing check",
+          "artifact/report produced"
+        ],
+        "activities": [
+          "Implement a scoped change (additive, tested)",
+          "Add/verify I-O/display contract and version",
+          "Compile, run, and validate outputs"
+        ],
+        "competencies": [
+          "implement",
+          "test",
+          "io-contract"
+        ],
+        "gate_defined": true,
+        "duration_hours": 14,
+        "prerequisite_step": 2
+      },
+      {
+        "id": "validate",
+        "gate": {
+          "name": "Ops Validation",
+          "type": "assessment",
+          "pass_rule": "health verified and issue resolved/triaged"
+        },
+        "goal": "Prove reliability, observe, and handle failure safely.",
+        "name": "Validate & Operate",
+        "step": 4,
+        "evidence": [
+          "verification record",
+          "runbook note"
+        ],
+        "activities": [
+          "Verify import/parse/health; read metrics & logs",
+          "Diagnose a known failure signature and recover safely",
+          "Document runbook notes and rollback awareness"
+        ],
+        "competencies": [
+          "verification",
+          "observability",
+          "safe-recovery"
+        ],
+        "gate_defined": true,
+        "duration_hours": 8,
+        "prerequisite_step": 3
+      },
+      {
+        "id": "mentor",
+        "gate": {
+          "name": "Mentor Sign-off",
+          "type": "signoff",
+          "pass_rule": "mentor evidence + improvement recorded"
+        },
+        "goal": "Multiply impact by teaching, templating, and improving the program.",
+        "name": "Mentor & Scale",
+        "step": 5,
+        "evidence": [
+          "mentoring note",
+          "template merged/proposed",
+          "improvement logged"
+        ],
+        "activities": [
+          "Mentor one learner through a step with feedback",
+          "Publish a reusable template/checklist",
+          "Review metrics and propose one improvement"
+        ],
+        "competencies": [
+          "mentoring",
+          "documentation",
+          "continuous-improvement"
+        ],
+        "gate_defined": true,
+        "duration_hours": 6,
+        "prerequisite_step": 4
+      }
+    ],
+    "program": "Upskill Program (Showcase)",
+    "version": "1.0.0"
+  },
+  "metrics": {
+    "issues": [],
+    "verdict": "ok",
+    "step_count": 5,
+    "total_hours": 44,
+    "competencies": [
+      "concepts",
+      "continuous-improvement",
+      "documentation",
+      "implement",
+      "io-contract",
+      "mentoring",
+      "observability",
+      "read-code",
+      "reporting",
+      "run-checks",
+      "safe-recovery",
+      "safety",
+      "test",
+      "tool-awareness",
+      "verification"
+    ],
+    "gates_defined": true,
+    "competency_count": 15,
+    "progression_contiguous": true
+  },
+  "step_model_text": "STEP MODEL: Upskill Program\n==============================\nStep 1: Foundations (6h) [gate: Foundations Check]\n  goal: Understand core concepts, safety, and the tool landscape.\n  competencies: concepts, safety, tool-awareness\n  pass: quiz>=80 and map submitted\nStep 2: Guided Practice (10h) [gate: Practice Review]\n  goal: Apply skills on small, real tasks with feedback.\n  competencies: read-code, run-checks, reporting\n  pass: >=2 exercises verified\nStep 3: Build (14h) [gate: Build Demo]\n  goal: Deliver a small, real feature end-to-end.\n  competencies: implement, test, io-contract\n  pass: feature runs and report is ok\nStep 4: Validate & Operate (8h) [gate: Ops Validation]\n  goal: Prove reliability, observe, and handle failure safely.\n  competencies: verification, observability, safe-recovery\n  pass: health verified and issue resolved/triaged\nStep 5: Mentor & Scale (6h) [gate: Mentor Sign-off]\n  goal: Multiply impact by teaching, templating, and improving the program.\n  competencies: mentoring, documentation, continuous-improvement\n  pass: mentor evidence + improvement recorded",
+  "tool_version": "1.0.0"
+}

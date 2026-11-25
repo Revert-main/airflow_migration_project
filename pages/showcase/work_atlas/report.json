@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-11-17T08:46:34",
+  "title": "Work Atlas",
+  "category": "developer-tool",
+  "source": "file_inventory.json",
+  "scan_time_utc": "2026-11-17 01:46:29",
+  "file_count": 1680,
+  "total_size_bytes": 452448544,
+  "total_tokens_est": 113112136,
+  "languages": 40,
+  "extensions": 184,
+  "dag_file_count": 76,
+  "top_language": "python",
+  "verdict": "ok",
+  "ui": "th/en toggle, code-rain backdrop",
+  "artifacts": [
+    "index.html",
+    "report.json"
+  ],
+  "offline": true,
+  "ok": true
+}

@@ -1,0 +1,10 @@
+{
+  "run_id": "20261118T060008",
+  "dag_id": "ubuntu_ps_schedule",
+  "host": "ubuntu-2604",
+  "started_at": "2026-11-18T06:00:51+07:00",
+  "finished": true,
+  "jobs": [],
+  "answers": [],
+  "finished_at": "2026-11-18T06:00:51+07:00"
+}

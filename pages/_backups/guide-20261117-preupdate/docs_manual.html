@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คู่มือ API — SARA Portal</title>
+<meta name="description" content="คู่มือใช้งาน API ของ SARA portal — 34 กลุ่ม 180 endpoint เรียงตามงาน พร้อมตัวอย่าง curl">
+<link rel="stylesheet" href="font-guard.css">
+<style>
+:root{--bg:#070d1a;--panel:#0d1528;--side:#0a1222;--line:#1a2744;--text:#d7e4ff;--dim:#8fa0c0;--accent:#4d9fff;--green:#3ddc97;--red:#ff6b7a;--yellow:#ffd166;--cyan:#5eead4;--purple:#a78bfa}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1200px 620px at 50% -10%,rgba(59,130,246,.16),transparent 55%),var(--bg);color:var(--text);
+font-family:'JetBrains Mono', "Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.65;min-height:100vh;padding-bottom:60px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.top{position:sticky;top:0;z-index:40;background:rgba(7,13,26,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1180px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top b{font-size:15px;letter-spacing:.3px}
+.top .grow{flex:1}
+.top a{font-size:12.5px;color:var(--dim);padding:5px 9px;border:1px solid var(--line);border-radius:7px}
+.top a:hover{color:#fff;border-color:var(--accent);text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px;display:grid;grid-template-columns:250px 1fr;gap:26px}
+nav.side{position:sticky;top:66px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;
+background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+nav.side h4{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:#5f6b7e;margin:0 0 8px}
+nav.side a{display:block;font-size:12.5px;color:var(--dim);padding:5px 8px;border-radius:7px}
+nav.side a:hover{background:rgba(77,159,255,.10);color:#fff;text-decoration:none}
+nav.side a.on{background:rgba(77,159,255,.16);color:#fff}
+.hero{background:linear-gradient(150deg,var(--panel),var(--side));border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:20px}
+.hero h1{font-size:21px;margin-bottom:6px}
+.hero p{color:var(--dim);font-size:13px;max-width:760px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.stat{background:var(--side);border:1px solid var(--line);border-radius:10px;padding:9px 13px;min-width:104px}
+.stat .k{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:#5f6b7e}
+.stat .v{font-size:18px;font-weight:700;color:var(--cyan)}
+section.ch{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;scroll-margin-top:70px}
+section.ch h2{font-size:15.5px;margin-bottom:3px;display:flex;align-items:center;gap:9px}
+section.ch h2 .n{font:11px 'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;color:var(--accent);background:rgba(77,159,255,.12);border:1px solid rgba(77,159,255,.3);padding:2px 7px;border-radius:6px}
+section.ch .d{font-size:12.5px;color:var(--dim);margin-bottom:11px}
+.r{display:flex;align-items:flex-start;gap:9px;padding:8px 9px;border:1px solid #16203a;border-radius:9px;margin-bottom:6px;background:rgba(10,18,34,.55);flex-wrap:wrap}
+.r .m{font:10.5px 'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-weight:700;padding:3px 7px;border-radius:5px;min-width:52px;text-align:center;flex:none}
+.m.GET{background:rgba(61,220,151,.14);color:var(--green);border:1px solid rgba(61,220,151,.3)}
+.m.POST{background:rgba(77,159,255,.14);color:var(--accent);border:1px solid rgba(77,159,255,.3)}
+.m.PUT,.m.PATCH{background:rgba(255,209,102,.14);color:var(--yellow);border:1px solid rgba(255,209,102,.3)}
+.m.DELETE{background:rgba(255,107,122,.14);color:var(--red);border:1px solid rgba(255,107,122,.3)}
+.r .p{font:12px 'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;color:#cfe0ff;word-break:break-all;flex:1;min-width:190px}
+.r .p em{color:#5f6b7e;font-style:normal}
+.r button{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:6px;font-size:10.5px;padding:3px 8px;cursor:pointer;flex:none}
+.r button:hover{color:#fff;border-color:var(--accent)}
+pre{background:#060b16;border:1px solid var(--line);border-radius:9px;padding:11px 13px;font:11.5px/1.7 'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
+color:#bfe6d5;overflow:auto;margin:9px 0 0;white-space:pre-wrap;word-break:break-word}
+.how{background:var(--side);border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:18px}
+.how h3{font-size:14px;margin-bottom:9px}
+.how ol{margin:0 0 0 18px;font-size:13px;color:var(--dim)}
+.how ol li{margin-bottom:6px}
+.how code{background:rgba(77,159,255,.1);border:1px solid rgba(77,159,255,.22);color:#9fd0ff;padding:1px 6px;border-radius:5px;font:11.5px 'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
+.note{border-left:3px solid var(--yellow);background:rgba(255,209,102,.06);padding:9px 12px;border-radius:0 8px 8px 0;font-size:12.5px;color:#e6d3a3;margin:10px 0}
+.ok{color:var(--green)}.bad{color:var(--red)}
+#q{width:100%;background:var(--side);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 12px;font:13px 'JetBrains Mono', "Segoe UI",sans-serif;margin-bottom:14px}
+#q:focus{outline:none;border-color:var(--accent)}
+footer{text-align:center;color:#5f6b7e;font-size:11.5px;padding:22px 20px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}nav.side{position:static;max-height:none}}
+</style>
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body>
+
+<div class="top"><div class="in">
+  <b>คู่มือ API · SARA</b>
+  <span class="grow"></span>
+  <a href="/">home</a>
+  <a href="/hub">hub</a>
+  <a href="/guide">คู่มือ 16 บท</a>
+  <a href="/api-docs">endpoint tester</a>
+  <a href="/#account" data-sara-account="1">account</a>
+</div></div>
+
+<div class="wrap">
+
+<nav class="side">
+  <h4>วิธีใช้</h4>
+  <a href="#how">เริ่มต้นใช้งาน</a>
+  <a href="#auth">การยืนยันตัวตน</a>
+  <h4 style="margin-top:14px">กลุ่ม endpoint</h4>
+  <div id="toc"></div>
+</nav>
+
+<main>
+  <div class="hero">
+    <h1>คู่มือใช้งาน API ของ SARA Portal</h1>
+    <p>หน้านี้สร้างจากข้อมูล endpoint จริงของเซิร์ฟเวอร์ (อ่านจาก <code>/api</code> อัตโนมัติ) เรียงตามกลุ่มงาน พร้อมตัวอย่างคำสั่ง curl และปุ่มคัดลอก ถ้าต้องการทดลองเรียกสด ให้ใช้หน้า <a href="/api-docs">endpoint tester</a></p>
+    <div class="stats">
+      <div class="stat"><div class="k">endpoint</div><div class="v" id="sEp">…</div></div>
+      <div class="stat"><div class="k">กลุ่ม</div><div class="v" id="sGp">…</div></div>
+      <div class="stat"><div class="k">หน้าเว็บ</div><div class="v" id="sPg">…</div></div>
+      <div class="stat"><div class="k">ที่เก็บ token</div><div class="v" style="font-size:12px" id="sMem">…</div></div>
+    </div>
+  </div>
+
+  <input id="q" placeholder="ค้นหา endpoint เช่น token · airflow · memory · mail">
+
+  <div class="how" id="how">
+    <h3>เริ่มต้นใช้งาน 4 ขั้น</h3>
+    <ol>
+      <li>เปิด <a href="/#account" data-sara-account="1">หน้า account</a> แล้วสร้างบัญชี (อีเมล + รหัสผ่าน)</li>
+      <li>ระบบจะออก <code>token</code> ส่วนตัวให้ทันที เก็บไว้ที่ <code id="memPath">F:\sara_memory</code> — เป็นของคุณคนเดียว</li>
+      <li>เปิดหน้าเว็บจากเครื่องอื่นด้วย <code>/หน้า?token=TOKEN</code> หรือล็อกอินแล้วใช้ session นี้ต่อได้เลย</li>
+      <li>ถ้าจะเรียก API จากสคริปต์ ใส่หัวข้อ <code>x-web-token: TOKEN</code> ทุกครั้ง (ดูหัวข้อถัดไป)</li>
+    </ol>
+    <div class="note">ภายใน LAN เช่น <code>http://192.168.x.x</code> ใช้งานได้เลยโดยไม่ต้องมี token · จากอินเทอร์เน็ตหรือ ngrok ต้องมี token หรือ session</div>
+  </div>
+
+  <div class="how" id="auth">
+    <h3>การยืนยันตัวตน (authentication)</h3>
+    <pre>curl -H "x-web-token: sara-xxxxx" http://localhost/api/user/me
+curl "http://localhost/ops?token=sara-xxxxx"
+open /ops?token=sara-xxxxx          ครั้งเดียว แล้วเบราว์เซอร์จำไว้ใน cookie</pre>
+    <p style="font-size:12.5px;color:var(--dim);margin-top:8px">วิธีที่ถูกต้องที่สุดคือล็อกอินหน้า account เพราะ session cookie จะผูกกับผู้ใช้และดูเฉพาะ token ของตัวเอง</p>
+  </div>
+
+  <div id="chapters"><p style="color:var(--dim)">กำลังโหลดข้อมูล endpoint…</p></div>
+</main>
+</div>
+
+<footer>SARA Portal · :80 · Airflow :8091 · สร้างจากข้อมูล <code>/api</code> จริง</footer>
+
+<script>
+(function () {
+  var BLURB = {
+    user: 'บัญชีผู้ใช้ · login/register/logout · token ส่วนตัว · memory ต่อคน',
+    token: 'ระบบ token ของเว็บ · สร้าง/ตรวจ/ยกเลิก · เก็บบน F: drive',
+    'access-info': 'ข้อมูลโหมดการเข้าถึง · LAN ฟรี / อินเทอร์เน็ตต้องมี token',
+    airflow: 'เรียก Airflow ผ่าน portal · proxy ทั้ง API และ UI',
+    bot: 'แชทกับ SARA · ประวัติ · ความจำ · ล้างข้อมูล',
+    memory: 'ความจำแบบ key-value แยกตามบอท',
+    mail: 'ระบบอีเมล · inbox · ส่งผ่าน gateway · OAuth',
+    estore: 'จัดการไฟล์บน E: drive',
+    fmem: 'จัดการไฟล์บน F: drive (memory volume)',
+    db: 'ฐานข้อมูล SQL ภายใน · ดูตารางและข้อมูล',
+    todos: 'รายการงาน · เพิ่ม ลบ แก้ไข',
+    tododata: 'ค่าความคืบหน้า +1% ต่อวัน',
+    'html-check': 'ตรวจสุขภาพ HTML ทุกหน้า',
+    'security-scan': 'สแกนมัลแวร์และ tracker',
+    'run-js': 'รัน JavaScript ชั่วคราว',
+    'run-ps': 'รัน PowerShell ชั่วคราว',
+    bugs: 'รายงานบั๊กและ auto-fix',
+    dev: 'เครื่องมือนักพัฒนา · inventory · certify',
+    idchat: 'แชทแบบมีห้อง · ผู้ใช้ · ไฟล์แนบ',
+    'our-chat': 'แชทส่วนตัวของ portal',
+    helpbot: 'ผู้ช่วยตอบคำถามอัตโนมัติ',
+    whoisthis: 'ระบบ AI ตัวหลัก · เสียง เพลง ค้นหา ที่เก็บข้อมูล',
+    timestamp: 'งานประทับเวลาอัตโนมัติ 23:30',
+    time: 'เวลา 3 โซน · UTC-5 / UTC-4 / UTC+7',
+    code: 'คลังโค้ด · บันทึก แก้ไข ส่งให้ AI',
+    ftp: 'จัดการไฟล์ผ่าน FTP · อัปโหลด ดาวน์โหลด',
+    commands: 'รันคำสั่งที่กำหนดไว้ล่วงหน้า',
+    skills: 'รายการ skill และซิงก์',
+    servers: 'สแกนเซิร์ฟเวอร์ทั้งหมดเป็น snapshot เดียว',
+    system: 'ภาพรวมระบบ',
+    uploads: 'ไฟล์ที่อัปโหลด',
+    'storage-paths': 'รายการ path ที่ระบบใช้',
+    data: 'ข้อมูลตัวอย่าง',
+    portal: 'ข้อมูลผู้ใช้ที่บันทึกไว้'
+  };
+  var ORDER = ['user', 'token', 'access-info', 'airflow', 'bot', 'memory', 'mail', 'whoisthis', 'idchat',
+    'our-chat', 'helpbot', 'todos', 'tododata', 'timestamp', 'time', 'db', 'code', 'ftp', 'estorage',
+    'estore', 'fmem', 'html-check', 'security-scan', 'bugs', 'dev', 'commands', 'skills', 'servers',
+    'system', 'uploads', 'storage-paths', 'data', 'run-js', 'run-ps'];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"']/g, function (c) {
+      return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function sample(p) {
+    return p;
+  }
+
+  fetch('/api', { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      document.getElementById('sEp').textContent = j.total_endpoints;
+      document.getElementById('sGp').textContent = j.total_groups;
+      document.getElementById('sPg').textContent = j.total_pages;
+      return fetch('/api/user/me', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .catch(function () { return {}; })
+        .then(function (me) {
+          var m = me.mem_root || 'F:\\sara_memory';
+          document.getElementById('sMem').textContent = m;
+          document.getElementById('memPath').textContent = m;
+          build(j);
+        });
+    })
+    .catch(function (e) {
+      document.getElementById('chapters').innerHTML =
+        '<p class="bad">โหลดข้อมูลไม่สำเร็จ: ' + esc(e.message) + ' — ลองเปิดจาก LAN หรือใส่ token</p>';
+    });
+
+  function build(j) {
+    var groups = (j.apis || []).slice();
+    groups.sort(function (a, b) {
+      var ia = ORDER.indexOf(a.group), ib = ORDER.indexOf(b.group);
+      if (ia < 0) ia = 999; if (ib < 0) ib = 999;
+      return ia - ib || a.group.localeCompare(b.group);
+    });
+    var toc = '', body = '';
+    groups.forEach(function (g, gi) {
+      var id = 'g-' + g.group;
+      toc += '<a href="#' + id + '" data-t="' + id + '">' + esc(g.group) + ' (' + g.routes.length + ')</a>';
+      var rows = g.routes.map(function (r) {
+        var parts = r.split(' ');
+        var m = parts[0] || 'GET';
+        var p = parts.slice(1).join(' ') || '/';
+        var cmd = 'curl -X ' + m + ' ' + JSON.stringify(location.origin + p);
+        return '<div class="r"><span class="m ' + esc(m) + '">' + esc(m) + '</span>' +
+          '<span class="p">' + esc(p) + '</span>' +
+          '<button type="button" data-cp="' + esc(cmd) + '">คัดลอก</button></div>';
+      }).join('');
+      body += '<section class="ch" id="' + id + '"><h2><span class="n">' + (gi + 1) + '</span>' + esc(g.group) + '</h2>' +
+        '<p class="d">' + esc(BLURB[g.group] || 'กลุ่ม endpoint ของระบบ') + ' · ' + g.routes.length + ' endpoint</p>' +
+        rows + '</section>';
+    });
+    document.getElementById('toc').innerHTML = toc;
+    document.getElementById('chapters').innerHTML = body;
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target;
+    if (b.dataset && b.dataset.cp) {
+      if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.cp);
+      var old = b.textContent; b.textContent = 'คัดแล้ว';
+      setTimeout(function () { b.textContent = old; }, 1100);
+    }
+    var t = e.target.closest ? e.target.closest('#toc a') : null;
+    if (t) {
+      var on = document.querySelectorAll('#toc a.on');
+      for (var i = 0; i < on.length; i++) on[i].classList.remove('on');
+      t.classList.add('on');
+    }
+  });
+
+  document.getElementById('q').addEventListener('input', function () {
+    var v = this.value.trim().toLowerCase();
+    var secs = document.querySelectorAll('section.ch');
+    for (var i = 0; i < secs.length; i++) {
+      var hit = !v || secs[i].textContent.toLowerCase().indexOf(v) >= 0;
+      secs[i].style.display = hit ? '' : 'none';
+    }
+  });
+})();
+</script>
+<script src="sara-side.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.721Z  |  warped 2026-10-05T15:03:22.121Z (+00:00:00.400)  |  5.0x  |  saved 0.400s  |  real 00:00:00.100  |  modelled 00:00:00.500  |  timesession: saved by the session that wrote it -->

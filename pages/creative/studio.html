@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="th" data-lang="both" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infinity Creative — Studio</title>
+<!--
+  studio.html -- the front door of Infinity Creative.
+
+  Everything creative on this portal is ours: no licence, no watermark, no
+  export tax. The apps run on one shared engine (core.js) and share one file
+  format (.creative), and this page says so plainly instead of hiding it.
+
+  The panel below is honest about what is ours and what is linked: Photopea
+  is a third-party site, so it sits apart from the apps we built, and opening
+  it is opt-in for the same reason the old page said -- no tracker anyone did
+  not ask for.
+-->
+<style>
+/* Infinity Architecture -- shared design language, studio (landing) edition. */
+:root{
+  --bg:#03050b; --card:rgba(10,17,32,.66); --card2:rgba(13,21,38,.72);
+  --line:rgba(126,160,210,.16); --line2:#27375c;
+  --ink:#dce8ff; --dim:#8fa3c4;
+  --accent:#35a8ff; --cyan:#3ef2e2; --violet:#a78bfa; --magenta:#ff2d95;
+  --here:#3ff5a7; --warn:#ffd23f; --bad:#ff5f6d;
+  --grad:linear-gradient(95deg,var(--cyan),var(--accent) 42%,var(--violet) 72%,var(--magenta));
+  --grad-soft:linear-gradient(95deg,rgba(62,242,226,.9),rgba(53,168,255,.9) 42%,rgba(167,139,250,.9) 72%,rgba(255,45,149,.9));
+  --radius:16px;
+  --font:'Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI','Tahoma',sans-serif;
+  --mono:'JetBrains Mono','Fira Code','Consolas','Kanit',monospace;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fc; --card:rgba(255,255,255,.78); --card2:rgba(247,250,255,.85);
+  --line:rgba(39,55,92,.14); --ink:#12203a; --dim:#5a6b86;
+  --accent:#0b57d0; --cyan:#007a7a; --here:#0f8a5f; --warn:#9a6700; --bad:#c62828;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
+  font:15px/1.65 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+::selection{background:rgba(53,168,255,.35)}
+
+/* ------------------------------------------ architecture: deep backdrop */
+.arch-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ab-grid{position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(126,160,210,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,160,210,.05) 1px,transparent 1px),
+    linear-gradient(rgba(126,160,210,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,160,210,.028) 1px,transparent 1px);
+  background-size:220px 220px,220px 220px,44px 44px,44px 44px}
+.ab-blob{position:absolute;width:62vmax;height:62vmax;border-radius:50%;
+  filter:blur(90px);opacity:.5;mix-blend-mode:screen}
+.ab-blob.b1{left:-18vmax;top:-26vmax;background:radial-gradient(circle at 35% 35%,rgba(53,168,255,.30),transparent 65%);animation:drift1 46s ease-in-out infinite alternate}
+.ab-blob.b2{right:-20vmax;top:-10vmax;background:radial-gradient(circle at 60% 40%,rgba(167,139,250,.24),transparent 65%);animation:drift2 58s ease-in-out infinite alternate}
+.ab-blob.b3{left:24vmax;bottom:-34vmax;background:radial-gradient(circle at 50% 55%,rgba(255,45,149,.16),transparent 65%);animation:drift3 70s ease-in-out infinite alternate}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(9vmax,6vmax) scale(1.14)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-8vmax,9vmax) scale(.94)}}
+@keyframes drift3{from{transform:translate(0,0)}to{transform:translate(-10vmax,-7vmax)}}
+html[data-theme="light"] .ab-blob{mix-blend-mode:normal;opacity:.35}
+.ab-flow{position:absolute;left:0;right:0;top:56px;width:100%;height:130px;opacity:.4}
+.ab-flow path{stroke:url(#archFlow);stroke-width:1.6;fill:none;stroke-linecap:round;
+  stroke-dasharray:900 1500;animation:flow 14s linear infinite}
+.ab-flow .f2{stroke-width:1;opacity:.5;animation-duration:22s;animation-direction:reverse}
+@keyframes flow{from{stroke-dashoffset:2400}to{stroke-dashoffset:0}}
+header,main,footer{position:relative;z-index:1}
+
+main{padding:24px clamp(18px,3vw,56px) 64px}
+nav.crumb{position:sticky;top:12px;z-index:5;display:flex;gap:8px;align-items:center;
+  padding:10px 14px;background:var(--card2);border:1px solid var(--line);border-radius:999px;font-size:13px;margin-bottom:22px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 10px 30px rgba(2,6,18,.35),inset 0 1px 0 rgba(255,255,255,.04)}
+nav.crumb a{color:var(--dim);text-decoration:none;padding:4px 10px;border-radius:999px}
+nav.crumb a:hover{color:var(--ink)}
+nav.crumb a.here{color:var(--accent)}
+nav.crumb .sp{flex:1}
+nav.crumb button{border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--dim);
+  border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer}
+nav.crumb button.active{color:var(--accent);border-color:var(--accent)}
+nav.crumb button:focus-visible,.card a.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* -------------------------------------------------------- hero: the arch */
+.hero{position:relative;padding:40px 40px 30px;border-bottom:1px solid var(--line);
+  margin-bottom:26px;overflow:hidden}
+.hero::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--grad)}
+.hero .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;position:relative;z-index:1}
+.arch-hero{position:absolute;right:clamp(10px,4vw,70px);top:50%;transform:translateY(-50%);
+  width:min(300px,34vw);height:auto;opacity:.85;z-index:0;pointer-events:none}
+.arch-hero .halo{filter:blur(14px);opacity:.55}
+.arch-hero .draw{stroke:url(#archHero);stroke-width:2.6;fill:none;stroke-linecap:round;
+  stroke-dasharray:520;stroke-dashoffset:520;animation:draw 3.4s ease-out .25s forwards}
+.arch-hero .draw2{stroke:url(#archHero);stroke-width:1.2;fill:none;opacity:.7;stroke-linecap:round;
+  stroke-dasharray:520;stroke-dashoffset:520;animation:draw 3.4s ease-out .8s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.arch-hero .core{animation:coreGlow 4s ease-in-out 3.4s infinite}
+@keyframes coreGlow{0%,100%{opacity:.85}50%{opacity:1}}
+.logo-svg{width:56px;height:56px;flex:0 0 auto;filter:drop-shadow(0 0 14px rgba(62,242,226,.45))}
+h1{font-size:clamp(28px,3.6vw,44px);margin:0;line-height:1.08;letter-spacing:.01em}
+h1 .grad{background:linear-gradient(95deg,var(--ink) 8%,var(--accent) 48%,var(--cyan) 75%,var(--violet));
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:gradShift 9s ease-in-out infinite alternate}
+@keyframes gradShift{from{background-position:0% 50%}to{background-position:100% 50%}}
+.sub{position:relative;z-index:1;color:var(--dim);font-size:14.5px;max-width:780px;margin:12px 0 0}
+
+/* ------------------------------------------------------------ app cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden;
+  box-shadow:0 14px 36px rgba(2,6,18,.28),inset 0 1px 0 rgba(255,255,255,.05);
+  transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .35s;
+  animation:rise .7s cubic-bezier(.22,1,.36,1) backwards}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}.card:nth-child(4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--grad);opacity:.85}
+.card::after{content:"";position:absolute;right:14px;bottom:12px;width:42px;height:34px;opacity:.16;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M60 50C40 20 10 30 10 50c0 20 30 30 50 0 20-30 50-20 50 0 0 20-30 30-50 0z' fill='none' stroke='%23dce8ff' stroke-width='5'/%3E%3C/svg%3E") center/contain no-repeat}
+.card:hover{transform:translateY(-3px);border-color:rgba(88,168,255,.45);
+  box-shadow:0 22px 48px rgba(2,6,18,.42),0 0 0 1px rgba(88,168,255,.18),inset 0 1px 0 rgba(255,255,255,.07)}
+.card:hover::after{opacity:.28}
+.card h2{margin:0 0 6px;font-size:18px;display:flex;gap:10px;align-items:center;position:relative;z-index:1}
+.card p{color:var(--dim);font-size:13.5px;margin:6px 0 14px;position:relative;z-index:1}
+.card a.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:600;
+  padding:9px 18px;border-radius:10px;text-decoration:none;position:relative;z-index:1;
+  box-shadow:0 8px 22px rgba(53,168,255,.35);transition:filter .25s,transform .25s}
+.card a.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.card a.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line2);box-shadow:none}
+.card a.btn.sec:hover{border-color:var(--accent);color:var(--accent)}
+.tag{font-size:11px;color:var(--cyan);border:1px solid rgba(62,242,226,.4);border-radius:999px;padding:2px 9px;
+  letter-spacing:.06em;font-family:var(--mono);background:rgba(62,242,226,.06)}
+
+/* --------------------------------------------------------------- sections */
+.sec{margin:38px 0 0}
+.sec h2{display:flex;align-items:center;gap:14px;font-size:20px;margin:0 0 14px}
+.sec h2::before{content:"";width:34px;height:2px;background:var(--grad-soft);flex:0 0 auto}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.kv div{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card2);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:border-color .3s,transform .3s}
+.kv div:hover{border-color:rgba(88,168,255,.4);transform:translateY(-2px)}
+.kv b{display:block;font-size:13.5px;font-family:var(--mono);letter-spacing:.02em}
+.kv span{font-size:12.5px;color:var(--dim)}
+.note{position:relative;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:10px;
+  padding:12px 16px;color:var(--dim);font-size:13px;margin-top:18px;background:var(--card2);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+footer{position:relative;margin-top:48px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding:20px 4px 8px;overflow:hidden}
+.arch-mark{position:absolute;right:-30px;bottom:-52px;width:230px;height:auto;opacity:.10;pointer-events:none}
+
+.lang-th,.lang-en{display:none}
+html[data-lang="th"] .lang-th{display:inline}
+html[data-lang="en"] .lang-en{display:inline}
+html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
+
+@media (max-width:760px){
+  .arch-hero{opacity:.32;width:210px}
+  .hero{padding:28px 18px 24px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ab-blob,.ab-flow path,h1 .grad,.card,.arch-hero .draw,.arch-hero .draw2,.arch-hero .core{animation:none}
+  .arch-hero .draw,.arch-hero .draw2{stroke-dashoffset:0}
+  html{scroll-behavior:auto}
+}
+</style>
+<link rel="stylesheet" href="/pages/font-guard.css">
+<link rel="stylesheet" href="/pages/fonts/jbmono.css">
+</head>
+<body>
+<div class="arch-bg" aria-hidden="true"><div class="ab-grid"></div><div class="ab-blob b1"></div><div class="ab-blob b2"></div><div class="ab-blob b3"></div><svg class="ab-flow" viewBox="0 0 1440 130" preserveAspectRatio="none"><defs><linearGradient id="archFlow" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3ef2e2"/><stop offset="45%" stop-color="#35a8ff"/><stop offset="72%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#ff2d95"/></linearGradient></defs><path d="M-20 70 C 200 20, 420 115, 720 65 S 1240 25, 1460 70"/><path class="f2" d="M-20 95 C 220 45, 460 130, 760 88 S 1260 48, 1460 92"/></svg></div>
+
+<main>
+<nav class="crumb">
+  <a href="/tools.html"><span class="lang-en">tools</span><span class="lang-th">เครื่องมือ</span></a>
+  <a class="here" href="/creative/studio.html"><span class="lang-en">Infinity Creative</span><span class="lang-th">ครือ Infinity</span></a>
+  <a href="/shifts"><span class="lang-en">work log</span><span class="lang-th">บันทึกงาน</span></a>
+  <span class="sp"></span>
+  <button data-l="en">EN</button><button data-l="th">TH</button><button data-l="both" class="active">EN-TH</button>
+  <button id="themeBtn" title="theme"><span class="lang-en">theme</span><span class="lang-th">โทน</span></button>
+</nav>
+
+<header class="hero">
+<svg class="arch-hero" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="archHero" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3ef2e2"/><stop offset="45%" stop-color="#35a8ff"/><stop offset="72%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#ff2d95"/></linearGradient></defs><path class="halo" d="M60 50C40 20 10 30 10 50c0 20 30 30 50 0 20-30 50-20 50 0 0 20-30 30-50 0z" stroke="url(#archHero)" stroke-width="5" fill="none"/><path class="draw core" d="M60 50C40 20 10 30 10 50c0 20 30 30 50 0 20-30 50-20 50 0 0 20-30 30-50 0z"/><path class="draw2" d="M60 50C40 20 10 30 10 50c0 20 30 30 50 0 0 20-30 30-50 0z"/></svg>
+
+  <div class="row">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo-svg" role="img" aria-label="SARA Infinity">
+  <defs>
+    <linearGradient id="infG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff"/>
+      <stop offset="45%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#ff2d95"/>
+    </linearGradient>
+    <linearGradient id="infGlow" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity=".9"/>
+      <stop offset="50%" stop-color="#c4b5fd" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#ff2d95" stop-opacity=".9"/>
+    </linearGradient>
+    <radialGradient id="infBg" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#151a28"/>
+      <stop offset="100%" stop-color="#070a10"/>
+    </radialGradient>
+    <filter id="infBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="infSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feColorMatrix in="b" type="matrix"
+        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .75 0"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#infBg)" stroke="url(#infG)" stroke-width="1.4" opacity=".98"/>
+  <rect x="5" y="5" width="54" height="54" rx="13" fill="none" stroke="#00f0ff" stroke-opacity=".12" stroke-width="1"/>
+
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#infSoft)">
+    <path d="M32 32
+      C32 22.5 25.5 17.5 19.5 20.5
+      C13.5 23.5 13.5 40.5 19.5 43.5
+      C25.5 46.5 32 41.5 32 32
+      C32 22.5 38.5 17.5 44.5 20.5
+      C50.5 23.5 50.5 40.5 44.5 43.5
+      C38.5 46.5 32 41.5 32 32 Z"
+      stroke="url(#infGlow)" stroke-width="4.2" opacity=".35"/>
+    <path d="M32 32
+      C32 22.5 25.5 17.5 19.5 20.5
+      C13.5 23.5 13.5 40.5 19.5 43.5
+      C25.5 46.5 32 41.5 32 32
+      C32 22.5 38.5 17.5 44.5 20.5
+      C50.5 23.5 50.5 40.5 44.5 43.5
+      C38.5 46.5 32 41.5 32 32 Z"
+      stroke="url(#infG)" stroke-width="2.6"/>
+  </g>
+
+  <circle cx="19.5" cy="32" r="2.1" fill="#00f0ff" filter="url(#infBlur)">
+    <animate attributeName="r" values="1.8;2.6;1.8" dur="2.4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".85;1;.85" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="44.5" cy="32" r="2.1" fill="#ff2d95" filter="url(#infBlur)">
+    <animate attributeName="r" values="1.8;2.6;1.8" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".85;1;.85" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="32" cy="32" r="1.6" fill="#e8e8ec" opacity=".95"/>
+
+  <path d="M14 14h6M14 14v6M50 14h-6M50 14v6M14 50h6M14 50v-6M50 50h-6M50 50v-6"
+    stroke="#00f0ff" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M28 10.5h8M28 53.5h8" stroke="#a78bfa" stroke-opacity=".35" stroke-width="1" stroke-linecap="round"/>
+</svg>
+
+    <h1><span class="grad">Infinity Creative</span></h1>
+  </div>
+  <p class="sub"><span class="lang-en">A creative studio that is ours, end to end: built on one engine, saving one open format, gated by nothing. No licence, no watermark, no export tax — whatever you make here is yours and leaves as a standard file.</span><span class="lang-th">สตูดิโอสร้างสรรค์ที่เป็นของเราแบบสมบูรณ์: สร้างด้วย engine ตัวเดียว บันทึกในฟอร์แมตเปิด ฟรีไม่มีกั๊ก ไม่ต้องจ่ายค่าลิขสิทธิ์ ไม่มีลายน้ำ ไฟล์ออกไปเป็นไฟล์มาตรฐานทุกแบบ</span></p>
+</header>
+
+<div class="grid">
+  <article class="card">
+    <h2>🖌 <span class="lang-en">Infinity Paint</span><span class="lang-th">วาดภาพ</span> <span class="tag">OURS</span></h2>
+    <p><span class="lang-en">Brush, eraser, shapes, text, layers, undo, retouch. PNG/SVG/creative.</span><span class="lang-th">พู่กัน ยางลบ ช่องตัว ลายชั้น เลิกทำ ผิวเนียน พื้นที่ซ่อม คละไฟล์ PNG/SVG/.creative</span></p>
+    <a class="btn" href="/creative/paint.html"><span class="lang-en">Open paint</span><span class="lang-th">เปิดวาด</span></a>
+  </article>
+  <article class="card">
+    <h2>🔤 <span class="lang-en">Infinity Vector</span><span class="lang-th">เวกเตอร์/ตัวอักษร</span> <span class="tag">OURS</span></h2>
+    <p><span class="lang-en">Typeset on resolution-independent text layers. Type, place, move, export clean SVG.</span><span class="lang-th">จัดตัวอักษรบนชั้นเวกเตอร์ที่คมทุกระดับ พิมพ์ เลื่อนที่ ส่งออก SVG สะอาด</span></p>
+    <a class="btn" href="/creative/vector.html"><span class="lang-en">Open vector</span><span class="lang-th">เปิดทำตัวอักษร</span></a>
+  </article>
+  <article class="card">
+    <h2>✨ <span class="lang-en">Retouch</span><span class="lang-th">ปรับแต่งภาพ</span> <span class="tag">OURS</span></h2>
+    <p><span class="lang-en">Skin smoothing that keeps texture, blemish heal, tone controls — all local, nothing leaves the machine.</span><span class="lang-th">ผิวเนียนโดยไม่ลบลวดลาย ซ่อมจุดบกพร่อง ปรับโทน — ทำในเครื่องทั้งหมด ไม่ส่งภาพออกไปไหน</span></p>
+    <a class="btn" href="/creative/photo.html"><span class="lang-en">Open retouch</span><span class="lang-th">เปิดปรับแต่ง</span></a>
+  </article>
+  <article class="card">
+    <h2>🖼 <span class="lang-en">Photopea</span><span class="lang-th">โฟโตพีแอ</span> <span class="tag"><span class="lang-en">THIRD-PARTY</span><span class="lang-th">ของภายนอก</span></span></h2>
+    <p><span class="lang-en">When the tools above are not enough, Photopea opens PSD files and costs nothing. Third-party site — for work that must not leave the machine, use ours.</span><span class="lang-th">เมื่อของเราไม่พอ Photopea เปิดไฟล์ PSD ได้และฟรี เป็นเว็บภายนอก — งานที่ห้ามออกเครื่อง ใช้ของเราแทน</span></p>
+    <a class="btn sec" href="/creative/photoshop.html"><span class="lang-en">Open Photopea</span><span class="lang-th">เปิด Photopea</span></a>
+  </article>
+</div>
+
+<section class="sec">
+  <h2><span class="lang-en">One engine, one format</span><span class="lang-th">engine เดียว ฟอร์แมตเดียว</span></h2>
+  <div class="kv">
+    <div><b>core.js</b><span><span class="lang-en">Document, layers, history, tools, export — every app shares them.</span><span class="lang-th">Document, ชั้น, ประวัติ เครื่องมือ ส่งออก — ทุกแอปใช้ร่วมกัน</span></span></div>
+    <div><b>.creative</b><span><span class="lang-en">An open JSON envelope. Files stay inspectable and diffable, never locked inside one app.</span><span class="lang-th">ซอง JSON เปิดได้ อ่านได้ diff ได้ ไม่ถูกขังในแอปเดียว</span></span></div>
+    <div><b>Undo / redo</b><span><span class="lang-en">Snapshots, not inverse operations — a stroke is always one step, whatever tool made it.</span><span class="lang-th">บันทึกภาพสถานะ ไม่ใช่คำนวณย้อนหลัง — เส้นวาดหนึ่งเส้นคือหนึ่งขั้นย้อนเสมอ</span></span></div>
+    <div><b>Standard exports</b><span><span class="lang-en">PNG, JPEG, WebP, SVG. Nothing exportable stays trapped in our format alone.</span><span class="lang-th">PNG, JPEG, WebP, SVG — ไม่มีอะไรติดอยู่ในฟอร์แมตของเราเท่านั้น</span></span></div>
+  </div>
+</section>
+
+<div class="note"><span class="lang-en">Photopea is a third-party site: opening it loads its trackers and ads into the page. For work that must not leave this machine — a client file, an unreleased design — stay with Paint, Vector or Retouch. They never touch the network.</span><span class="lang-th">Photopea เป็นเว็บภายนอก: เปิดเมื่อไร tracker กับโฆษณาของมันจะโหลดตาม งานที่ห้ามออกจากเครื่อง (ไฟล์ลูกค้า งานที่ยังไม่เผยแพร่) ให้ใช้ Paint/Vector/Retouch ของเรา — ไม่แตะเครือข่ายเลย</span></div>
+
+<footer><svg class="arch-mark" viewBox="0 0 120 100" aria-hidden="true"><path d="M60 50C40 20 10 30 10 50c0 20 30 30 50 0 20-30 50-20 50 0 0 20-30 30-50 0z" fill="none" stroke="#dce8ff" stroke-width="3"/></svg>
+<span class="lang-en">Infinity Creative — every app here is ours, free, and offline-capable. Files leave as standard formats.</span><span class="lang-th">Infinity Creative — ทุกแอปเป็นของเรา ฟรี และใช้ได้โดยไม่ต้องมีเน็ต ไฟล์ออกไปเป็นฟอร์แมตมาตรฐาน</span></footer>
+</main>
+<span id="logoTpl" hidden></span>
+<script>
+(function(){
+'use strict';
+/* The logo is inlined so this page works from any origin, file:// included --
+   the house rule for this project is that nothing here depends on a server. */
+document.getElementById('logo').innerHTML = LOGO;
+document.getElementById('logoTpl').textContent = '';
+function setLang(l) {
+  document.documentElement.setAttribute('data-lang', l);
+  try { localStorage.setItem('saraLang', l); } catch (e) {}
+  var bs = document.querySelectorAll('nav.crumb button[data-l]');
+  for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].getAttribute('data-l') === l);
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-l]');
+  if (b) setLang(b.getAttribute('data-l'));
+});
+try {
+  var stored = localStorage.getItem('saraLang');
+  if (stored) setLang(stored);
+} catch (e) {}
+/* Theme: portal convention -- dark by default, wt-theme wins when set. */
+var root = document.documentElement;
+function theme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+function applyTheme(t) { root.setAttribute('data-theme', t); }
+(function initTheme() {
+  var v = null;
+  try { v = localStorage.getItem('wt-theme'); } catch (e) {}
+  applyTheme(v === 'light' || v === 'dark' ? v : 'dark');
+})();
+document.getElementById('themeBtn').addEventListener('click', function () {
+  var next = theme() === 'light' ? 'dark' : 'light';
+  applyTheme(next);
+  try { localStorage.setItem('wt-theme', next); } catch (e) {}
+});
+})();
+</script>
+</body>
+</html>

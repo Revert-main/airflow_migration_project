@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16. ถาม-ตอบ / แก้ปัญหา — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="both">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">EN·TH</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">English · ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="faq" data-chapter="faq"><h2><span class="num">16</span><span class="lang inl th">ถาม-ตอบ / แก้ปัญหา</span><span class="lang inl en">FAQ / troubleshooting</span><a class="anchor" href="#top" id="top">top ↑</a></h2><div class="body"><div class="lead">ปัญหาที่เจอบ่อยที่สุดและวิธีแก้ใน 30 วินาที</div><div class="lang th"><h3>สถานะที่เห็นบ่อย</h3></div><div class="lang en"><h3>Common status messages</h3></div><table><thead><tr><th><span class="lang inl th">ข้อความ</span><span class="lang inl en">Message</span></th><th><span class="lang inl th">ทำอย่างไร</span><span class="lang inl en">What to do</span></th></tr></thead><tbody><tr><td><code>● LAN free · no token</code></td><td><span class="lang th">ปกติ — ใช้จากใน LAN ไม่ต้องทำอะไร</span><span class="lang en">Normal on LAN — nothing to do</span></td></tr><tr><td><code>token required from internet</code></td><td><span class="lang th">เปิดด้วย <code>?token=…</code> หรือวาง token ในช่องของ hub</span><span class="lang en">open with <code>?token=…</code> or paste it in the hub bar</span></td></tr><tr><td><code>invalid or revoked web token</code></td><td><span class="lang th">token ผิด/ถูกเพิกถอน → mint อันใหม่ที่ <code>/create-token</code></span><span class="lang en">token wrong/revoked → mint a new one at <code>/create-token</code></span></td></tr><tr><td><code>401</code> / <code>403</code></td><td><span class="lang th">เรียก API จากอินเทอร์เน็ตโดยไม่มี token → เพิ่ม <code>?token=</code> หรือ header <code>x-web-token</code></span><span class="lang en">API called from the Internet without a token → add <code>?token=</code> or header <code>x-web-token</code></span></td></tr><tr><td><code>● error</code> (มุมขวาบน)</td><td><span class="lang th">API ของหน้านั้นล้มเหลว → ดู toast แดงล่างขวา แล้วเช็คว่าเซิร์ฟรันอยู่</span><span class="lang en">that page API failed → read the red toast, check the server is up</span></td></tr></tbody></table><div class="lang th"><h3>ถามที่พบบ่อย</h3></div><div class="lang en"><h3>Frequently asked</h3></div><table><tbody><tr><td class="f"><span class="lang th">เปิดหน้าแล้วขาว/404</span><span class="lang en">page is blank / 404</span></td><td><span class="lang th">path พิมพ์ผิด หรือเซิร์ฟยังไม่รัน → เปิด <code>/hub</code> ก่อน แล้วเข้าจากลิงก์ในนั้น</span><span class="lang en">wrong path or server down → open <code>/hub</code> and follow its links</span></td></tr><tr><td class="f"><span class="lang th">แก้ HTML แล้วไม่เห็นเปลี่ยน</span><span class="lang en">HTML edit not visible</span></td><td><span class="lang th">HTML เสิร์ฟด้วย <code>sendFile</code> อ่านใหม่ทุกครั้ง → แค่ refresh ไม่ต้อง restart · แต่ถ้าแก้ <code>server.cjs</code> ต้อง restart</span><span class="lang en">HTML is served with <code>sendFile</code> (re-read per request) → just refresh · editing <code>server.cjs</code> needs a restart</span></td></tr><tr><td class="f"><span class="lang th">ลืม token / ใช้ไม่ได้</span><span class="lang en">lost or broken token</span></td><td><span class="lang th">กด <b>clear</b> ใน hub เพื่อล้าง แล้ว mint ใหม่ที่ <code>/create-token</code> (ทำได้เฉพาะใน LAN)</span><span class="lang en">press <b>clear</b> in the hub, then mint a new one at <code>/create-token</code> (LAN only)</span></td></tr><tr><td class="f"><span class="lang th">อยากอ่านคู่มือเป็น 2 ภาษา</span><span class="lang en">read both languages</span></td><td><span class="lang th">กด <code>Alt+T</code> (ไทย) · <code>Alt+E</code> (EN) · <code>Alt+B</code> (TH+EN) ในหน้าคู่มือ</span><span class="lang en">press <code>Alt+T</code> (Thai) · <code>Alt+E</code> (EN) · <code>Alt+B</code> (both)</span></td></tr><tr><td class="f"><span class="lang th">เซิร์ฟพัง/ต้องรีสตาร์ท</span><span class="lang en">server needs a restart</span></td><td><span class="lang th">รัน <code>data\restart_server.ps1</code> แล้วต้องได้ <code>PID=… count=1 status=200</code> — ดู <a href="/guide/maintainer">บทที่ 12</a></span><span class="lang en">run <code>data\restart_server.ps1</code> and expect <code>PID=… count=1 status=200</code> — see <a href="/guide/maintainer">chapter 12</a></span></td></tr><tr><td class="f"><span class="lang th">เมลเข้าจากข้างนอกไม่ได้</span><span class="lang en">no mail from outside</span></td><td><span class="lang th"> ISP บล็อก TCP 25 + ยังไม่มี DNS — เรื่องอยู่ระหว่างพักงาน ดู <a href="/guide/mail">บทที่ 11</a></span><span class="lang en">ISP blocks TCP 25 and DNS is not set yet — on hold, see <a href="/guide/mail">chapter 11</a></span></td></tr><tr><td class="f"><span class="lang th">อยากดู endpoint ทั้งหมด</span><span class="lang en">see every endpoint</span></td><td><span class="lang th">เปิด <a href="/guide/endpoints">บทที่ 13</a> หรือหน้า <code>/api-docs</code> แบบทดลองเรียกได้</span><span class="lang en">open <a href="/guide/endpoints">chapter 13</a> or the interactive <code>/api-docs</code></span></td></tr></tbody></table><div class="lang th"><h3>ทางช่วยเหลือ</h3></div><div class="lang en"><h3>Where to get help</h3></div><ul><li><b>คู่มือทั้งหมด</b> — <a href="/guide">/guide</a> (สารบัญ 14 บท · ไทย/EN)</li><li><b>ศูนย์รวมหน้า</b> — <a href="/hub">/hub</a> · <b>ค้นหาหน้า</b> — กด <code>/</code> ใน hub</li><li><b>รายงานบั๊ก</b> — <code>/bugs</code> (เฉพาะ LAN)</li><li><b>API</b> — <code>/api-docs</code></li></ul><div class="quickRow"><a href="/guide">สารบัญ</a><a href="/hub">hub</a><a href="/api-docs">api docs</a><a href="/create-token">create-token</a></div></div></div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · บทที่ 16 จาก 16 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-09-26 · chapter 16 of 16 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.739Z  |  warped 2026-10-05T15:03:22.211Z (+00:00:00.472)  |  5.0x  |  saved 0.472s  |  real 00:00:00.118  |  modelled 00:00:00.590  |  timesession: saved by the session that wrote it -->

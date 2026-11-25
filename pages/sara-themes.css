@@ -1,0 +1,761 @@
+/* ============================================================
+   SARA themes - five palettes, one switcher (2026-11-11; lagoon 2026-11-14)
+
+   The portal injected one palette (sara-theme.css) into every page, so
+   "the theme" was a single fixed look. This file adds the others
+   and the machinery to choose between them.
+
+   How a theme is applied
+   ----------------------
+   The switcher (theme-picker.js) puts a name on the root element:
+
+       <html data-sara-theme="paper">
+
+   and every rule below is scoped to that name, so nothing here can
+   leak into a page that never opted in. The root element also carries
+   data-theme="light" for the light palette, because the report pages
+   under /pages/whatiswhat already have a light mode keyed that way and
+   the two must not fight over the same variables.
+
+   Three variable contracts are set by each theme
+   ----------------------------------------------
+   The stack has three separate stylesheet families, each with its own
+   names for the same ideas, and a theme that only covered one of them
+   would leave half the stack untouched:
+
+     portal pages   --bg --panel --side --term --line --text --dim
+                    --accent --accent2 --cyan --green --red --yellow
+                    --purple --pink --metal1 --user
+     report pages   --bg --bg2 --card --card2 --line --line2 --ink
+                    --dim --accent --here --warn --bad --cyan --muted
+                    --input --ok
+     mint front door --bg --panel --line --fg --dim --acc --err --warn
+
+   The portal variables carry !important because sara-theme.css sets
+   them with !important too; between two important declarations the
+   more specific one wins, and html[data-sara-theme="x"] beats :root.
+
+   Adding a theme
+   --------------
+   Copy one block below, give it a new name, and add the same name to
+   THEMES in theme-picker.js. Nothing else needs to change.
+   ============================================================ */
+
+/* ============================================================
+   1. AURORA - the original: cold night, teal aurora, glass panels
+   ============================================================ */
+html[data-sara-theme="aurora"] {
+  --chrome:rgba(18,21,28,.5) !important; --chrome2:rgba(23,27,36,.92) !important;
+  --codebg:#0b0e14 !important; --muted2:#263140 !important;
+  --ink:#e6ecf7 !important;
+  --bg:#07090f !important; --panel:#111826 !important; --side:#0a0f1a !important;
+  --term:#080c14 !important; --line:#1d2738 !important; --border:#1d2738 !important;
+  --text:#e6ecf7 !important; --dim:#93a1b8 !important;
+  --accent:#3ec9e2 !important; --accent2:#7c8cff !important; --cyan:#3ec9e2 !important;
+  --green:#4ec9b0 !important; --red:#ff7b8a !important; --yellow:#ffd166 !important;
+  --mint:#4ec9b0 !important;
+  --purple:#c586c0 !important; --pink:#ff6bb5 !important; --metal1:#9fb0c8 !important;
+  --user:#12203a !important;
+
+  --bg2:#04060d !important; --card:#0a1120 !important; --card2:#0d1526 !important;
+  --line2:#27375c !important; --ink:#dce8ff !important; --here:#3ff5a7 !important;
+  --warn:#ffd23f !important; --bad:#ff5f6d !important; --muted:#27375c !important;
+  --input:rgba(9,13,22,.92) !important; --ok:#3ff5a7 !important;
+
+  --fg:#e6e9f2 !important; --acc:#5eead4 !important; --err:#f87171 !important;
+
+  background-color:#07090f !important;
+  background-image:
+    radial-gradient(1100px 720px at 6% -12%, rgba(62,201,226,.22), transparent 62%),
+    radial-gradient(980px 640px at 94% -8%, rgba(124,140,255,.20), transparent 60%),
+    radial-gradient(1300px 900px at 50% 118%, rgba(78,201,176,.16), transparent 64%),
+    linear-gradient(180deg,#07090f 0%,#080c15 55%,#060910 100%) !important;
+}
+
+/* ============================================================
+   2. EMBER - warm charcoal, amber and rose, no blue anywhere
+   ============================================================ */
+html[data-sara-theme="ember"] {
+  --chrome:rgba(30,18,10,.55) !important; --chrome2:rgba(44,26,15,.94) !important;
+  --codebg:#1a0f08 !important; --muted2:#3a251a !important;
+  --ink:#f5e6d8 !important;
+  --bg:#120b07 !important; --panel:#1e120b !important; --side:#170e08 !important;
+  --term:#120a06 !important; --line:#33201a !important; --border:#33201a !important;
+  --text:#f5e6d8 !important; --dim:#b0937e !important;
+  --accent:#f0a45c !important; --accent2:#e2705f !important; --cyan:#f0a45c !important;
+  --green:#8fc97a !important; --red:#ef6b5a !important; --yellow:#ffc857 !important;
+  --mint:#8fc97a !important;
+  --purple:#c98bb5 !important; --pink:#ff8a7a !important; --metal1:#c9ab96 !important;
+  --user:#2a1810 !important;
+
+  --bg2:#100906 !important; --card:#1c110b !important; --card2:#22150d !important;
+  --line:rgba(214,150,110,.18) !important; --line2:#4a3122 !important;
+  --ink:#f7e6d5 !important; --here:#9ed36b !important; --warn:#ffc857 !important;
+  --bad:#ef6b5a !important; --muted:#4a3122 !important;
+  --input:rgba(26,16,10,.92) !important; --ok:#9ed36b !important;
+
+  --fg:#f5e6d8 !important; --acc:#f0a45c !important; --err:#ef6b5a !important;
+
+  background-color:#120b07 !important;
+  background-image:
+    radial-gradient(900px 620px at 12% -10%, rgba(240,164,92,.20), transparent 60%),
+    radial-gradient(820px 560px at 88% 4%, rgba(226,112,95,.16), transparent 58%),
+    radial-gradient(1100px 800px at 50% 116%, rgba(143,201,122,.10), transparent 62%),
+    linear-gradient(180deg,#120b07 0%,#150d08 60%,#0e0805 100%) !important;
+}
+
+/* ============================================================
+   3. PAPER - daylight: warm paper, ink text, serif headings,
+      solid cards with a soft shadow instead of glass
+   ============================================================ */
+html[data-sara-theme="paper"] {
+  --chrome:rgba(255,255,255,.80) !important; --chrome2:rgba(250,247,241,.96) !important;
+  --codebg:#faf7f1 !important; --muted2:#d8d0c0 !important;
+  --ink:#221f1a !important;
+  --bg:#f4f1ea !important; --panel:#ffffff !important; --side:#ece7dc !important;
+  --term:#f7f5f0 !important; --line:#ddd6c8 !important; --border:#ddd6c8 !important;
+  --text:#22201c !important; --dim:#6f6a5f !important;
+  --accent:#b4531f !important; --accent2:#0f6f63 !important; --cyan:#0f6f63 !important;
+  --green:#3f7d3f !important; --red:#b3341f !important; --yellow:#a97a12 !important;
+  --mint:#3f7d3f !important;
+  --purple:#6b4a86 !important; --pink:#b3507a !important; --metal1:#8c8578 !important;
+  --user:#e8e2d6 !important;
+
+  --bg2:#ede8dd !important; --card:#ffffff !important; --card2:#faf7f1 !important;
+  --line:rgba(60,48,32,.14) !important; --line2:#d8d0c0 !important;
+  --ink:#221f1a !important; --here:#3f7d3f !important; --warn:#a97a12 !important;
+  --bad:#b3341f !important; --muted:#d8d0c0 !important;
+  --input:#ffffff !important; --ok:#3f7d3f !important;
+
+  --fg:#22201c !important; --acc:#b4531f !important; --err:#b3341f !important;
+
+  /* The editorial voice: a serif for display type. */
+  --font-display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif Thai",serif !important;
+
+  background-color:#f4f1ea !important;
+  background-image:
+    radial-gradient(900px 520px at 8% -8%, rgba(180,83,31,.07), transparent 58%),
+    radial-gradient(760px 480px at 94% 2%, rgba(15,111,99,.06), transparent 56%),
+    linear-gradient(180deg,#f6f3ec 0%,#f1ede4 60%,#ece7db 100%) !important;
+  color-scheme:light;
+}
+html[data-sara-theme="paper"] body { background:transparent !important; }
+html[data-sara-theme="paper"] #bar,
+html[data-sara-theme="paper"] #toolbar,
+html[data-sara-theme="paper"] .top,
+html[data-sara-theme="paper"] #whoBar,
+html[data-sara-theme="paper"] .side,
+html[data-sara-theme="paper"] aside.nav,
+html[data-sara-theme="paper"] .card,
+html[data-sara-theme="paper"] .panel,
+html[data-sara-theme="paper"] .stat,
+html[data-sara-theme="paper"] .box,
+html[data-sara-theme="paper"] .statusBox,
+html[data-sara-theme="paper"] .miniCard,
+html[data-sara-theme="paper"] .tool,
+html[data-sara-theme="paper"] .noteBox,
+html[data-sara-theme="paper"] .view,
+html[data-sara-theme="paper"] .panelRow,
+html[data-sara-theme="paper"] .section {
+  background-image:none !important;
+  background-color:#ffffff !important;
+  border-color:rgba(60,48,32,.13) !important;
+  box-shadow:0 1px 2px rgba(48,36,20,.05), 0 10px 26px rgba(48,36,20,.06) !important;
+}
+html[data-sara-theme="paper"] .wrap,
+html[data-sara-theme="paper"] .viewHead,
+html[data-sara-theme="paper"] .viewTabs,
+html[data-sara-theme="paper"] .vt,
+html[data-sara-theme="paper"] .hubCard,
+html[data-sara-theme="paper"] .hubRow,
+html[data-sara-theme="paper"] .pghead {
+  background-image:none !important;
+  background-color:#ffffff !important;
+  border-color:rgba(60,48,32,.13) !important;
+  color:#221f1a !important;
+}
+html[data-sara-theme="paper"] .viewHead {
+  background-image:linear-gradient(180deg,#fbf9f4,#f4f1ea) !important;
+}
+html[data-sara-theme="paper"] .brand { background-color:rgba(255,255,255,.72) !important; }
+
+/* The hub paints its titles white with a dark shadow, which is right on a
+   dark background and invisible on paper. In the light theme the titles
+   become ink, the glow is dropped, and the dim text becomes readable. */
+/* sara-kit.js injects `h1:not(.no-flash), h2:not(.no-flash) { color:#dce6f5
+   !important }` into every page, and it lands in the DOM after this
+   stylesheet, so a plain `html[data-sara-theme] h2` loses on order. The
+   title rules below repeat the :not(.no-flash) shape and add the theme
+   attribute, which makes them both more specific and later in the cascade. */
+html[data-sara-theme="paper"] h1:not(.no-flash),
+html[data-sara-theme="paper"] h2:not(.no-flash),
+html[data-sara-theme="paper"] h3:not(.no-flash),
+html[data-sara-theme="paper"] .slide h2:not(.no-flash),
+html[data-sara-theme="paper"] .slide h3:not(.no-flash),
+html[data-sara-theme="paper"] .viewHead .vtTitle:not(.no-flash),
+html[data-sara-theme="paper"] #side h2,
+html[data-sara-theme="paper"] #side h3,
+html[data-sara-theme="paper"] .panel h2,
+html[data-sara-theme="paper"] .card h2,
+html[data-sara-theme="paper"] .card h3,
+html[data-sara-theme="paper"] .statusBox h3 {
+  color:#221f1a !important;
+  text-shadow:none !important;
+}
+/* A title marked .no-flash is painted with a gradient clipped to the text,
+   so a plain colour does not reach it: the ink has to be set on the fill. */
+html[data-sara-theme="paper"] h1.no-flash,
+html[data-sara-theme="paper"] h2.no-flash,
+html[data-sara-theme="paper"] h3.no-flash {
+  -webkit-text-fill-color:#221f1a !important;
+  color:#221f1a !important;
+}
+
+/* Some titles are painted with a gradient clipped to the text
+   (.vtTitle, .sara-flash-title). The colour of such an element is never
+   seen -- the gradient is -- so the gradient itself has to be themed,
+   otherwise a white-on-white title is what the reader gets. */
+html[data-sara-theme="paper"] .vtTitle,
+html[data-sara-theme="paper"] .sara-flash-title,
+html[data-sara-theme="paper"] .no-flash {
+  background-image:linear-gradient(94deg,rgba(191,232,255,0) 0%,rgb(138,61,19) 46%,rgb(188,170,255) 100%) !important;
+  -webkit-text-fill-color:transparent !important;
+  color:transparent !important;
+}
+html[data-sara-theme="ember"] .vtTitle,
+html[data-sara-theme="ember"] .sara-flash-title,
+html[data-sara-theme="ember"] .no-flash {
+  background-image:linear-gradient(94deg,rgba(255,199,87,0) 0%,rgb(245,230,216) 46%,rgb(255,138,122) 100%) !important;
+  -webkit-text-fill-color:transparent !important;
+  color:transparent !important;
+}
+html[data-sara-theme="midnight"] .vtTitle,
+html[data-sara-theme="midnight"] .sara-flash-title,
+html[data-sara-theme="midnight"] .no-flash {
+  background-image:linear-gradient(94deg,rgba(0,229,255,0) 0%,rgb(242,232,255) 46%,rgb(255,45,149) 100%) !important;
+  -webkit-text-fill-color:transparent !important;
+  color:transparent !important;
+}
+html[data-sara-theme="aurora"] .vtTitle,
+html[data-sara-theme="aurora"] .sara-flash-title,
+html[data-sara-theme="aurora"] .no-flash {
+  background-image:linear-gradient(94deg,rgba(201,232,255,0) 0%,rgb(230,236,247) 46%,rgb(188,170,255) 100%) !important;
+  -webkit-text-fill-color:transparent !important;
+  color:transparent !important;
+}
+html[data-sara-theme="ember"] h1:not(.no-flash),
+html[data-sara-theme="ember"] h2:not(.no-flash),
+html[data-sara-theme="ember"] h3:not(.no-flash),
+html[data-sara-theme="ember"] .slide h2:not(.no-flash),
+html[data-sara-theme="ember"] .slide h3:not(.no-flash),
+html[data-sara-theme="ember"] #side h2,
+html[data-sara-theme="ember"] #side h3,
+html[data-sara-theme="ember"] .panel h2,
+html[data-sara-theme="ember"] .card h2,
+html[data-sara-theme="ember"] .card h3,
+html[data-sara-theme="ember"] .statusBox h3 {
+  color:#f5e6d8 !important;
+  text-shadow:none !important;
+}
+html[data-sara-theme="ember"] h1.no-flash,
+html[data-sara-theme="ember"] h2.no-flash,
+html[data-sara-theme="ember"] h3.no-flash {
+  -webkit-text-fill-color:#f5e6d8 !important;
+  color:#f5e6d8 !important;
+}
+html[data-sara-theme="midnight"] h1:not(.no-flash),
+html[data-sara-theme="midnight"] h2:not(.no-flash),
+html[data-sara-theme="midnight"] h3:not(.no-flash),
+html[data-sara-theme="midnight"] .slide h2:not(.no-flash),
+html[data-sara-theme="midnight"] .slide h3:not(.no-flash),
+html[data-sara-theme="midnight"] #side h2,
+html[data-sara-theme="midnight"] #side h3,
+html[data-sara-theme="midnight"] .panel h2,
+html[data-sara-theme="midnight"] .card h2,
+html[data-sara-theme="midnight"] .card h3,
+html[data-sara-theme="midnight"] .statusBox h3 {
+  color:#f2e8ff !important;
+  text-shadow:none !important;
+}
+html[data-sara-theme="midnight"] h1.no-flash,
+html[data-sara-theme="midnight"] h2.no-flash,
+html[data-sara-theme="midnight"] h3.no-flash {
+  -webkit-text-fill-color:#f2e8ff !important;
+  color:#f2e8ff !important;
+}
+html[data-sara-theme="aurora"] h1:not(.no-flash),
+html[data-sara-theme="aurora"] h2:not(.no-flash),
+html[data-sara-theme="aurora"] h3:not(.no-flash),
+html[data-sara-theme="aurora"] #side h2,
+html[data-sara-theme="aurora"] #side h3,
+html[data-sara-theme="aurora"] .panel h2,
+html[data-sara-theme="aurora"] .card h2,
+html[data-sara-theme="aurora"] .card h3,
+html[data-sara-theme="aurora"] .statusBox h3 {
+  color:#e6ecf7 !important;
+}
+html[data-sara-theme="aurora"] h1.no-flash,
+html[data-sara-theme="aurora"] h2.no-flash,
+html[data-sara-theme="aurora"] h3.no-flash {
+  -webkit-text-fill-color:#e6ecf7 !important;
+  color:#e6ecf7 !important;
+}
+html[data-sara-theme="paper"] .slide p,
+html[data-sara-theme="paper"] .slide .go,
+html[data-sara-theme="paper"] .stat .big,
+html[data-sara-theme="paper"] .stat b { color:#3a352d !important; text-shadow:none !important; }
+html[data-sara-theme="paper"] .viewHead .vtTitle { color:#221f1a !important; }
+html[data-sara-theme="paper"] .viewHead .vtSub,
+html[data-sara-theme="paper"] .stat .k { color:#5a5449 !important; }
+
+/* The hub's hero is a dark stage: a gradient over it, white titles and a
+   glow. On paper the stage becomes light and the titles become ink, so the
+   hero reads as a printed banner instead of a lit one. */
+/* The hub's hero carries a dark photograph (hero-max.png) and a near-black
+   background colour, so in the light theme it is replaced by a printed
+   banner: the picture is dropped and the stage becomes paper. The
+   background-image is cleared as well as the colour, or the photo shows
+   through the light panel. */
+html[data-sara-theme="paper"] .hero {
+  background-color:#fdfbf7 !important;
+  background-image:linear-gradient(180deg,#fdfbf7,#f1ede4) !important;
+  border-color:rgba(60,48,32,.14) !important;
+  box-shadow:0 12px 34px rgba(48,36,20,.10) !important;
+}
+html[data-sara-theme="paper"] .hero::before {
+  background:radial-gradient(700px 320px at 14% -30%,rgba(180,83,31,.10),rgba(255,255,255,0)) !important;
+}
+html[data-sara-theme="paper"] .hero::after {
+  background:radial-gradient(600px 300px at 88% 120%,rgba(15,111,99,.09),rgba(255,255,255,0)) !important;
+}
+html[data-sara-theme="paper"] .slide .kick { color:#8a3d13 !important; }
+html[data-sara-theme="paper"] .slide p { color:#4a443a !important; }
+html[data-sara-theme="paper"] .slide .go {
+  background:linear-gradient(135deg,#c9622a,#8a3d13) !important;
+  color:#fff !important;
+  border-color:rgba(60,48,32,.18) !important;
+  box-shadow:0 8px 20px rgba(138,61,19,.28) !important;
+}
+html[data-sara-theme="paper"] .viewTabs .vt.on {
+  background:linear-gradient(180deg,#c9622a,#8a3d13) !important;
+}
+html[data-sara-theme="paper"] input,
+html[data-sara-theme="paper"] select,
+html[data-sara-theme="paper"] textarea {
+  background:#ffffff !important;
+  border-color:rgba(60,48,32,.20) !important;
+  color:#22201c !important;
+}
+html[data-sara-theme="paper"] input:focus,
+html[data-sara-theme="paper"] select:focus,
+html[data-sara-theme="paper"] textarea:focus {
+  border-color:#b4531f !important;
+  box-shadow:0 0 0 3px rgba(180,83,31,.14) !important;
+}
+html[data-sara-theme="paper"] code,
+html[data-sara-theme="paper"] kbd,
+html[data-sara-theme="paper"] samp { background:rgba(180,83,31,.09) !important; color:#8a3d13 !important; }
+html[data-sara-theme="paper"] pre { background:#faf7f1 !important; border-color:rgba(60,48,32,.14) !important; }
+html[data-sara-theme="paper"] thead th { background:#f2eee5 !important; color:#4a443a !important; }
+html[data-sara-theme="paper"] tbody tr:hover { background:rgba(180,83,31,.05) !important; }
+html[data-sara-theme="paper"] a { color:#8a3d13 !important; }
+html[data-sara-theme="paper"] a:hover { color:#b4531f !important; }
+html[data-sara-theme="paper"] ::selection { background:rgba(180,83,31,.22); color:#221f1a; }
+
+/* ============================================================
+   4. MIDNIGHT - near-black, magenta and cyan neon, sharp corners
+   ============================================================ */
+html[data-sara-theme="midnight"] {
+  --chrome:rgba(11,6,24,.55) !important; --chrome2:rgba(26,13,48,.94) !important;
+  --codebg:#0a0518 !important; --muted2:#3a2560 !important;
+  --ink:#f2e8ff !important;
+  --bg:#06030f !important; --panel:#120a24 !important; --side:#0b0618 !important;
+  --term:#05030c !important; --line:#2a1b47 !important; --border:#2a1b47 !important;
+  --text:#f2e8ff !important; --dim:#9d8ac0 !important;
+  --accent:#ff2d95 !important; --accent2:#00e5ff !important; --cyan:#00e5ff !important;
+  --green:#38f9d7 !important; --red:#ff3b6b !important; --yellow:#ffe14d !important;
+  --mint:#38f9d7 !important;
+  --purple:#a06bff !important; --pink:#ff2d95 !important; --metal1:#b9a8d6 !important;
+  --user:#1b0f36 !important;
+
+  --bg2:#0a0518 !important; --card:#120a24 !important; --card2:#170e2c !important;
+  --line:rgba(190,140,255,.18) !important; --line2:#3a2560 !important;
+  --ink:#f2e8ff !important; --here:#38f9d7 !important; --warn:#ffe14d !important;
+  --bad:#ff3b6b !important; --muted:#3a2560 !important;
+  --input:rgba(10,5,24,.92) !important; --ok:#38f9d7 !important;
+
+  --fg:#f2e8ff !important; --acc:#ff2d95 !important; --err:#ff3b6b !important;
+
+  background-color:#06030f !important;
+  background-image:
+    linear-gradient(rgba(160,107,255,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160,107,255,.055) 1px, transparent 1px),
+    radial-gradient(760px 520px at 14% -8%, rgba(255,45,149,.20), transparent 60%),
+    radial-gradient(700px 480px at 88% 6%, rgba(0,229,255,.16), transparent 58%),
+    linear-gradient(180deg,#06030f 0%,#080414 60%,#04020a 100%) !important;
+  background-size:46px 46px, 46px 46px, 100% 100%, 100% 100%, 100% 100% !important;
+}
+html[data-sara-theme="midnight"] #bar,
+html[data-sara-theme="midnight"] #toolbar,
+html[data-sara-theme="midnight"] .top,
+html[data-sara-theme="midnight"] #whoBar,
+html[data-sara-theme="midnight"] .side,
+html[data-sara-theme="midnight"] aside.nav,
+html[data-sara-theme="midnight"] .card,
+html[data-sara-theme="midnight"] .panel,
+html[data-sara-theme="midnight"] .stat,
+html[data-sara-theme="midnight"] .box,
+html[data-sara-theme="midnight"] .statusBox,
+html[data-sara-theme="midnight"] .miniCard,
+html[data-sara-theme="midnight"] .tool,
+html[data-sara-theme="midnight"] .noteBox,
+html[data-sara-theme="midnight"] .view,
+html[data-sara-theme="midnight"] .panelRow,
+html[data-sara-theme="midnight"] .section {
+  background-image:linear-gradient(160deg,rgba(30,16,58,.80),rgba(12,7,26,.90)) !important;
+  background-color:rgba(12,7,26,.78) !important;
+  border-color:rgba(190,140,255,.20) !important;
+  box-shadow:0 0 0 1px rgba(255,45,149,.07), 0 12px 34px rgba(0,0,0,.60) !important;
+}
+html[data-sara-theme="midnight"] .wrap,
+html[data-sara-theme="midnight"] .viewHead,
+html[data-sara-theme="midnight"] .viewTabs,
+html[data-sara-theme="midnight"] .vt,
+html[data-sara-theme="midnight"] .hubCard,
+html[data-sara-theme="midnight"] .hubRow,
+html[data-sara-theme="midnight"] .pghead {
+  background-image:linear-gradient(160deg,rgba(30,16,58,.82),rgba(12,7,26,.92)) !important;
+  background-color:rgba(12,7,26,.80) !important;
+  border-color:rgba(190,140,255,.20) !important;
+  color:#f2e8ff !important;
+}
+html[data-sara-theme="midnight"] .viewHead {
+  background-image:radial-gradient(520px 200px at 4% -30%,rgba(255,45,149,.30),rgba(77,1,161,0)) !important;
+}
+html[data-sara-theme="midnight"] a { color:#ff7ac0 !important; }
+html[data-sara-theme="midnight"] a:hover { color:#ff2d95 !important; }
+html[data-sara-theme="midnight"] code,
+html[data-sara-theme="midnight"] kbd,
+html[data-sara-theme="midnight"] samp { background:rgba(255,45,149,.12) !important; color:#ffa8d4 !important; }
+html[data-sara-theme="midnight"] thead th { background:rgba(26,13,48,.92) !important; color:#d9c8ff !important; }
+html[data-sara-theme="midnight"] tbody tr:hover { background:rgba(255,45,149,.08) !important; }
+
+/* ============================================================
+   5. LAGOON - mint water over sand: light and bright, no dark glass
+   Owner's spec (2026-11-14): background #40dac5 -> #cdb289, message
+   size small #424242, message size normal gradient #580d0d -> #ff7484.
+   ============================================================ */
+html[data-sara-theme="lagoon"] {
+  --chrome:rgba(255,255,255,.74) !important; --chrome2:rgba(252,255,254,.94) !important;
+  --codebg:#f2fbf8 !important; --muted2:#cfe6e0 !important;
+  --ink:#424242 !important;
+  --bg:#40dac5 !important; --panel:rgba(255,255,255,.82) !important;
+  --side:rgba(255,255,255,.64) !important;
+  --term:#f4fbf9 !important; --line:rgba(66,66,66,.18) !important;
+  --border:rgba(66,66,66,.18) !important;
+  --text:#424242 !important; --dim:#5f6b68 !important;
+  --accent:#580d0d !important; --accent2:#ff7484 !important;
+  --cyan:#0b8f80 !important; --green:#2f9e7a !important;
+  --red:#d63a5c !important; --yellow:#9a7b3e !important;
+  --mint:#0b8f80 !important;
+  --purple:#8f6fae !important; --pink:#ff7484 !important;
+  --metal1:#b9a88f !important;
+  --user:#cdb289 !important;
+
+  --bg2:#eef8f4 !important; --card:#ffffff !important; --card2:#f6fbf9 !important;
+  --line2:#d8cbb4 !important; --ink:#424242 !important; --here:#2f9e7a !important;
+  --warn:#9a7b3e !important; --bad:#d63a5c !important; --muted:#d8cbb4 !important;
+  --input:#ffffff !important; --ok:#2f9e7a !important;
+
+  --fg:#424242 !important; --acc:#580d0d !important; --err:#d63a5c !important;
+
+  background-color:#40dac5 !important;
+  background-image:
+    radial-gradient(900px 520px at 8% -8%, rgba(255,255,255,.42), transparent 58%),
+    radial-gradient(760px 480px at 94% 2%, rgba(205,178,137,.48), transparent 56%),
+    linear-gradient(180deg,#40dac5 0%,#8adcc6 42%,#cdb289 100%) !important;
+  color-scheme:light;
+}
+html[data-sara-theme="lagoon"] #bar,
+html[data-sara-theme="lagoon"] #toolbar,
+html[data-sara-theme="lagoon"] .top,
+html[data-sara-theme="lagoon"] #whoBar,
+html[data-sara-theme="lagoon"] .side,
+html[data-sara-theme="lagoon"] aside.nav,
+html[data-sara-theme="lagoon"] .card,
+html[data-sara-theme="lagoon"] .panel,
+html[data-sara-theme="lagoon"] .stat,
+html[data-sara-theme="lagoon"] .box,
+html[data-sara-theme="lagoon"] .statusBox,
+html[data-sara-theme="lagoon"] .miniCard,
+html[data-sara-theme="lagoon"] .tool,
+html[data-sara-theme="lagoon"] .noteBox,
+html[data-sara-theme="lagoon"] .view,
+html[data-sara-theme="lagoon"] .panelRow,
+html[data-sara-theme="lagoon"] .section {
+  background-image:linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,255,255,.68)) !important;
+  background-color:rgba(255,255,255,.74) !important;
+  border-color:rgba(66,66,66,.16) !important;
+  box-shadow:0 10px 26px rgba(88,13,13,.10) !important;
+}
+html[data-sara-theme="lagoon"] .wrap,
+html[data-sara-theme="lagoon"] .viewHead,
+html[data-sara-theme="lagoon"] .viewTabs,
+html[data-sara-theme="lagoon"] .vt,
+html[data-sara-theme="lagoon"] .hubCard,
+html[data-sara-theme="lagoon"] .hubRow,
+html[data-sara-theme="lagoon"] .pghead {
+  background-image:linear-gradient(160deg,rgba(255,255,255,.90),rgba(255,255,255,.72)) !important;
+  background-color:rgba(255,255,255,.76) !important;
+  border-color:rgba(66,66,66,.16) !important;
+  color:#424242 !important;
+}
+html[data-sara-theme="lagoon"] .viewHead {
+  background-image:linear-gradient(180deg,rgba(64,218,197,.30),rgba(255,255,255,.86)) !important;
+}
+
+/* Headings: ink, not the portal's pale glow. Same shape as paper -- the
+   sara-kit.js title rules land later in the DOM, so the theme attribute
+   plus the :not(.no-flash) form is what wins the cascade. */
+html[data-sara-theme="lagoon"] h1:not(.no-flash),
+html[data-sara-theme="lagoon"] h2:not(.no-flash),
+html[data-sara-theme="lagoon"] h3:not(.no-flash),
+html[data-sara-theme="lagoon"] .slide h2:not(.no-flash),
+html[data-sara-theme="lagoon"] .slide h3:not(.no-flash),
+html[data-sara-theme="lagoon"] .viewHead .vtTitle:not(.no-flash),
+html[data-sara-theme="lagoon"] #side h2,
+html[data-sara-theme="lagoon"] #side h3,
+html[data-sara-theme="lagoon"] .panel h2,
+html[data-sara-theme="lagoon"] .card h2,
+html[data-sara-theme="lagoon"] .card h3,
+html[data-sara-theme="lagoon"] .statusBox h3 {
+  color:#424242 !important;
+  text-shadow:none !important;
+}
+html[data-sara-theme="lagoon"] h1.no-flash,
+html[data-sara-theme="lagoon"] h2.no-flash,
+html[data-sara-theme="lagoon"] h3.no-flash {
+  -webkit-text-fill-color:#424242 !important;
+  color:#424242 !important;
+}
+/* Titles painted with a gradient clipped to the text (.vtTitle,
+   .sara-flash-title): the colour is never seen, so the gradient itself
+   has to be themed -- in this theme's own message gradient. */
+html[data-sara-theme="lagoon"] .vtTitle,
+html[data-sara-theme="lagoon"] .sara-flash-title,
+html[data-sara-theme="lagoon"] .no-flash {
+  background-image:linear-gradient(94deg,rgba(64,218,197,0) 0%,rgb(88,13,13) 46%,rgb(255,116,132) 100%) !important;
+  -webkit-text-fill-color:transparent !important;
+  color:transparent !important;
+}
+html[data-sara-theme="lagoon"] .slide p,
+html[data-sara-theme="lagoon"] .slide .go,
+html[data-sara-theme="lagoon"] .stat .big,
+html[data-sara-theme="lagoon"] .stat b { color:#424242 !important; text-shadow:none !important; }
+html[data-sara-theme="lagoon"] .viewHead .vtTitle { color:#424242 !important; }
+html[data-sara-theme="lagoon"] .viewHead .vtSub,
+html[data-sara-theme="lagoon"] .stat .k { color:#5f6b68 !important; }
+html[data-sara-theme="lagoon"] .slide .kick { color:#8f1a2e !important; }
+html[data-sara-theme="lagoon"] .slide p { color:#4f5b58 !important; }
+html[data-sara-theme="lagoon"] .slide .go {
+  background:linear-gradient(135deg,#ff7484,#580d0d) !important;
+  color:#fff !important;
+  border-color:rgba(88,13,13,.28) !important;
+  box-shadow:0 8px 20px rgba(88,13,13,.26) !important;
+}
+html[data-sara-theme="lagoon"] .viewTabs .vt.on {
+  background:linear-gradient(180deg,#ff7484,#580d0d) !important;
+}
+
+/* The hub's hero carries a dark photograph; on a light theme it becomes a
+   printed banner (same treatment as paper): the picture is dropped. */
+html[data-sara-theme="lagoon"] .hero {
+  background-color:rgba(255,255,255,.90) !important;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.94),rgba(244,251,249,.88)) !important;
+  border-color:rgba(66,66,66,.16) !important;
+  box-shadow:0 12px 34px rgba(88,13,13,.12) !important;
+}
+html[data-sara-theme="lagoon"] .hero::before {
+  background:radial-gradient(700px 320px at 14% -30%,rgba(64,218,197,.28),rgba(255,255,255,0)) !important;
+}
+html[data-sara-theme="lagoon"] .hero::after {
+  background:radial-gradient(600px 300px at 88% 120%,rgba(205,178,137,.30),rgba(255,255,255,0)) !important;
+}
+html[data-sara-theme="lagoon"] input,
+html[data-sara-theme="lagoon"] select,
+html[data-sara-theme="lagoon"] textarea {
+  background:#ffffff !important;
+  border-color:rgba(66,66,66,.22) !important;
+  color:#424242 !important;
+}
+html[data-sara-theme="lagoon"] input:focus,
+html[data-sara-theme="lagoon"] select:focus,
+html[data-sara-theme="lagoon"] textarea:focus {
+  border-color:#580d0d !important;
+  box-shadow:0 0 0 3px rgba(88,13,13,.14) !important;
+}
+html[data-sara-theme="lagoon"] code,
+html[data-sara-theme="lagoon"] kbd,
+html[data-sara-theme="lagoon"] samp { background:rgba(255,116,132,.16) !important; color:#7a1226 !important; }
+html[data-sara-theme="lagoon"] pre { background:#f6fbf9 !important; border-color:rgba(66,66,66,.16) !important; }
+html[data-sara-theme="lagoon"] thead th { background:rgba(205,178,137,.35) !important; color:#424242 !important; }
+html[data-sara-theme="lagoon"] tbody tr:hover { background:rgba(64,218,197,.16) !important; }
+html[data-sara-theme="lagoon"] a { color:#a12a3c !important; }
+html[data-sara-theme="lagoon"] a:hover { color:#580d0d !important; }
+html[data-sara-theme="lagoon"] ::selection { background:rgba(255,116,132,.30); color:#424242; }
+
+/* ---- Message size (owner's spec, 2026-11-14) --------------------------
+   The chat carries two sizes of text. The small line (who, meta,
+   timestamps, status rows) is flat ink #424242; a normal-sized message
+   bubble wears the theme's gradient #580d0d -> #ff7484. Scoped to
+   lagoon: no other theme defines a message size, so nothing leaks. */
+html[data-sara-theme="lagoon"] .msg .who,
+html[data-sara-theme="lagoon"] .msg .meta,
+html[data-sara-theme="lagoon"] .msg.sys,
+html[data-sara-theme="lagoon"] .term-turn .meta,
+html[data-sara-theme="lagoon"] #bjMsgs .who,
+html[data-sara-theme="lagoon"] #bjMsgs .took,
+html[data-sara-theme="lagoon"] #bjMsgs .empty,
+html[data-sara-theme="lagoon"] #bjMsgs .wait,
+html[data-sara-theme="lagoon"] #bjModal .load .e {
+  color:#424242 !important;
+}
+html[data-sara-theme="lagoon"] .msg.user,
+html[data-sara-theme="lagoon"] .msg.assistant,
+html[data-sara-theme="lagoon"] .msg.bot,
+html[data-sara-theme="lagoon"] .msg.me,
+html[data-sara-theme="lagoon"] #bjMsgs .user .txt,
+html[data-sara-theme="lagoon"] #bjMsgs .assistant .txt {
+  background-image:linear-gradient(135deg,#580d0d 0%,#ff7484 100%) !important;
+  background-color:#580d0d !important;
+  border-color:rgba(88,13,13,.45) !important;
+  color:#fff6f7 !important;
+}
+/* Everything the bubble itself paints has to survive on the gradient:
+   the scroll affordance, the fade that hints there is more, and the
+   markdown colours that were chosen for a near-black bubble. */
+html[data-sara-theme="lagoon"] #bjMsgs .txt {
+  scrollbar-color:rgba(255,255,255,.55) rgba(88,13,13,.45) !important;
+}
+html[data-sara-theme="lagoon"] #bjMsgs .txt::-webkit-scrollbar-track { background:rgba(88,13,13,.40) !important; }
+html[data-sara-theme="lagoon"] #bjMsgs .txt::-webkit-scrollbar-thumb { background:rgba(255,255,255,.55) !important; border-color:rgba(88,13,13,.40) !important; }
+html[data-sara-theme="lagoon"] #bjMsgs .txt.scrollable::after {
+  background:linear-gradient(rgba(255,116,132,0),rgba(255,116,132,.96)) !important;
+}
+html[data-sara-theme="lagoon"] #bjMsgs .txt h4,
+html[data-sara-theme="lagoon"] #bjMsgs .txt h5 { color:#ffeef1 !important; }
+html[data-sara-theme="lagoon"] #bjMsgs .txt h6 { color:#ffd3da !important; }
+html[data-sara-theme="lagoon"] #bjMsgs .txt a { color:#ffe6b8 !important; }
+html[data-sara-theme="lagoon"] #bjMsgs .txt blockquote { color:#ffd9de !important; border-color:rgba(255,255,255,.55) !important; }
+html[data-sara-theme="lagoon"] #bjMsgs .tool { color:#ffe6b8 !important; }
+/* The chat's own chrome is dark by default; on this theme it goes light. */
+html[data-sara-theme="lagoon"] #bjMsgs .greet {
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.74)) !important;
+  border-color:rgba(66,66,66,.18) !important;
+}
+html[data-sara-theme="lagoon"] #bjMsgs .greet .gl { color:#424242 !important; }
+html[data-sara-theme="lagoon"] #bjMsgs .greet .gl.en,
+html[data-sara-theme="lagoon"] #bjMsgs .greet .gs { color:#5f6b68 !important; }
+html[data-sara-theme="lagoon"] #bjMsgs .wait {
+  background:rgba(255,255,255,.88) !important;
+  border-color:rgba(66,66,66,.18) !important;
+}
+html[data-sara-theme="lagoon"] #bjMsgs .wait::before {
+  background:linear-gradient(100deg,transparent 12%,rgba(255,116,132,.20) 46%,rgba(255,116,132,.08) 58%,transparent 86%) !important;
+}
+html[data-sara-theme="lagoon"] #bjModal .load {
+  background:rgba(255,255,255,.94) !important;
+  border-color:rgba(66,66,66,.20) !important;
+  color:#424242 !important;
+}
+
+/* ============================================================
+   Shared shape rules - the themes differ in form, not only in hue
+   ============================================================ */
+html[data-sara-theme="ember"] #bar,
+html[data-sara-theme="ember"] #toolbar,
+html[data-sara-theme="ember"] .top,
+html[data-sara-theme="ember"] #whoBar,
+html[data-sara-theme="ember"] .side,
+html[data-sara-theme="ember"] aside.nav,
+html[data-sara-theme="ember"] .card,
+html[data-sara-theme="ember"] .panel,
+html[data-sara-theme="ember"] .stat,
+html[data-sara-theme="ember"] .box,
+html[data-sara-theme="ember"] .statusBox,
+html[data-sara-theme="ember"] .miniCard,
+html[data-sara-theme="ember"] .tool,
+html[data-sara-theme="ember"] .noteBox,
+html[data-sara-theme="ember"] .view,
+html[data-sara-theme="ember"] .panelRow,
+html[data-sara-theme="ember"] .section {
+  background-image:linear-gradient(160deg,rgba(52,30,18,.76),rgba(26,15,9,.88)) !important;
+  background-color:rgba(26,15,9,.74) !important;
+  border-color:rgba(214,150,110,.20) !important;
+  box-shadow:0 12px 30px rgba(0,0,0,.45) !important;
+}
+html[data-sara-theme="aurora"] .wrap,
+html[data-sara-theme="aurora"] .viewHead,
+html[data-sara-theme="aurora"] .viewTabs,
+html[data-sara-theme="aurora"] .vt,
+html[data-sara-theme="aurora"] .hubCard,
+html[data-sara-theme="aurora"] .hubRow,
+html[data-sara-theme="aurora"] .pghead {
+  background-image:linear-gradient(160deg,rgba(23,31,48,.78),rgba(12,17,28,.88)) !important;
+  border-color:rgba(126,160,210,.18) !important;
+}
+
+html[data-sara-theme="ember"] .wrap,
+html[data-sara-theme="ember"] .viewHead,
+html[data-sara-theme="ember"] .viewTabs,
+html[data-sara-theme="ember"] .vt,
+html[data-sara-theme="ember"] .hubCard,
+html[data-sara-theme="ember"] .hubRow,
+html[data-sara-theme="ember"] .pghead {
+  background-image:linear-gradient(160deg,rgba(52,30,18,.78),rgba(26,15,9,.90)) !important;
+  background-color:rgba(26,15,9,.78) !important;
+  border-color:rgba(214,150,110,.20) !important;
+  color:#f5e6d8 !important;
+}
+html[data-sara-theme="ember"] .viewHead {
+  background-image:radial-gradient(520px 200px at 4% -30%,rgba(240,164,92,.26),rgba(56,3,3,0)) !important;
+}
+html[data-sara-theme="ember"] a { color:#f5b563 !important; }
+html[data-sara-theme="ember"] a:hover { color:#ffc857 !important; }
+html[data-sara-theme="ember"] code,
+html[data-sara-theme="ember"] kbd,
+html[data-sara-theme="ember"] samp { background:rgba(240,164,92,.12) !important; color:#ffc98c !important; }
+html[data-sara-theme="ember"] thead th { background:rgba(44,26,15,.92) !important; color:#f0d9c4 !important; }
+html[data-sara-theme="ember"] tbody tr:hover { background:rgba(240,164,92,.07) !important; }
+
+/* Midnight: hard corners and a glow on the accent, so it does not read as
+   "aurora with different colours". */
+html[data-sara-theme="midnight"] #bar,
+html[data-sara-theme="midnight"] #toolbar,
+html[data-sara-theme="midnight"] .top,
+html[data-sara-theme="midnight"] .side,
+html[data-sara-theme="midnight"] aside.nav,
+html[data-sara-theme="midnight"] .card,
+html[data-sara-theme="midnight"] .panel,
+html[data-sara-theme="midnight"] .stat,
+html[data-sara-theme="midnight"] .box,
+html[data-sara-theme="midnight"] .statusBox,
+html[data-sara-theme="midnight"] .miniCard,
+html[data-sara-theme="midnight"] .tool,
+html[data-sara-theme="midnight"] .noteBox,
+html[data-sara-theme="midnight"] .view,
+html[data-sara-theme="midnight"] .panelRow,
+html[data-sara-theme="midnight"] .section { border-radius:3px !important; }
+html[data-sara-theme="midnight"] .shift,
+html[data-sara-theme="midnight"] .panel,
+html[data-sara-theme="midnight"] .card { border-radius:3px !important; }
+
+/* Paper: soft, printed corners rather than the glassy 14px radius. */
+html[data-sara-theme="paper"] .shift,
+html[data-sara-theme="paper"] .panel,
+html[data-sara-theme="paper"] .card,
+html[data-sara-theme="paper"] .kpi { border-radius:5px !important; }
+
+/* The report pages carry their own light/dark toggle. Once a global theme
+   is in charge, that button would fight it, so it steps aside. */
+html[data-sara-theme] #themeToggle { display:none !important; }

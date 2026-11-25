@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="th" data-lang="both">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Showcase · Catalog — whatisthis</title>
+<style>
+:root{--bg:#04060d;--card:#0a1120;--line:rgba(126,160,210,.16);--ink:#dce8ff;--dim:#8fa3c4;--accent:#35a8ff;--cyan:#3ef2e2;--here:#3ff5a7}
+html[data-theme="light"]{--bg:#f4f7fc;--card:#fff;--line:rgba(39,55,92,.14);--ink:#12203a;--dim:#5a6b86;--accent:#0b57d0;--here:#0f8a5f;--cyan:#007a7a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.6 'Kanit','Noto Sans Thai','Segoe UI',Tahoma,sans-serif}
+main{padding:24px clamp(16px,3vw,56px) 64px}
+nav.crumb{position:sticky;top:12px;z-index:5;display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:999px;font-size:13px;margin-bottom:20px}
+nav.crumb a{color:var(--dim);text-decoration:none;padding:4px 10px;border-radius:999px}
+nav.crumb a:hover{color:var(--ink)}
+nav.crumb a.here{color:var(--accent)}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--dim);font-size:13.5px;max-width:1000px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:16px}
+.cat{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px}
+.cat h2{margin:0 0 4px;font-size:17px}
+.desc{color:var(--dim);font-size:13px;margin:4px 0 10px}
+.meta{font-size:12px;color:var(--dim);font-family:'JetBrains Mono',monospace;margin-bottom:10px}
+.meta code{color:var(--cyan)} .meta b{color:var(--here)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;padding:6px 12px;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--accent)}
+.btn.prim{background:var(--accent);border-color:transparent;color:#fff;font-weight:600}
+footer{margin-top:40px;color:var(--dim);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px}
+.lang-th,.lang-en{display:none}
+html[data-lang="th"] .lang-th{display:inline}
+html[data-lang="en"] .lang-en{display:inline}
+html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
+.lctrl button{border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;margin-left:6px}
+.lctrl button.active{color:var(--accent);border-color:var(--accent)}
+</style>
+<link rel="stylesheet" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script>
+<link rel="stylesheet" href="/pages/font-guard.css">
+<link rel="stylesheet" href="/pages/fonts/jbmono.css">
+</head>
+<body>
+<main>
+<nav class="crumb">
+<a href="/">whatisthis</a><a href="/visit">visit</a><a href="/airflow-showcase">portal showcase</a><a class="here" href="/showcase/">showcase</a>
+<span style="flex:1"></span>
+<span class="lctrl"><button data-l="en">EN</button><button data-l="th">TH</button><button data-l="both" class="active">EN-TH</button></span>
+</nav>
+<h1><span class="lang-en">Examples Catalogue</span><span class="lang-th">แคตตาล็อกตัวอย่าง</span></h1>
+<p class="sub"><span class="lang-en">Every worked example across the seven categories, each with buttons that really work: run the DAG, read its report, open it in Airflow UI. On the Mint machine, the same catalog is at <a href="http://127.0.0.1:8080/showcase">/showcase</a>.</span>
+<span class="lang-th">ตัวอย่างที่ทำได้จริงทุกหมวด ครบ 7 หมวด มีปุ่มกดได้จริง: รัน DAG อ่านรีพอร์ต เปิดใน Airflow UI — บนเครื่อง Mint ดูได้อีกที่ <a href="http://127.0.0.1:8080/showcase">/showcase</a></span></p>
+<div class="grid"><article class="cat"><h2>Workflow Automation</h2><p class="desc">Model a task graph, prove it has no cycles, then compute levels, critical path and fan-in/fan-out. Pure Python stdlib, runs offline and writes a real report.</p><div class="meta">dag <code>showcase_workflow_automation</code> · verdict <b>ok</b> · 4 examples</div><div class="btnrow"><a class="btn prim" href="/airflow-showcase?view=examples">Examples (4)</a><a class="btn" target="_blank" rel="noopener" href="/pages/showcase/workflow_automation/report.json">Report JSON</a><a class="btn" target="_blank" rel="noopener" href="/airflow-ui/dags/showcase_workflow_automation">Open DAG</a></div></article>
+<article class="cat"><h2>AI</h2><p class="desc">Deterministic offline text labeling (local-rule-v1). Ranks a 5-sample set by keyword hits with confidence and latency, no external model or network.</p><div class="meta">dag <code>showcase_ai_pipeline</code> · verdict <b>ok</b> · 4 examples</div><div class="btnrow"><a class="btn prim" href="/airflow-showcase?view=examples">Examples (4)</a><a class="btn" target="_blank" rel="noopener" href="/pages/showcase/ai/report.json">Report JSON</a><a class="btn" target="_blank" rel="noopener" href="/airflow-ui/dags/showcase_ai_pipeline">Open DAG</a></div></article>
+<article class="cat"><h2>Open Source</h2><p class="desc">Evidence-based inventory of the open-source parts actually present on this machine (files and manifests read, licenses labeled for review).</p><div class="meta">dag <code>showcase_open_source</code> · verdict <b>ok</b> · 4 examples</div><div class="btnrow"><a class="btn prim" href="/airflow-showcase?view=examples">Examples (4)</a><a class="btn" target="_blank" rel="noopener" href="/pages/showcase/open_source/report.json">Report JSON</a><a class="btn" target="_blank" rel="noopener" href="/airflow-ui/dags/showcase_open_source">Open DAG</a></div></article>
+<article class="cat"><h2>Developer Tool</h2><p class="desc">Verify the developer toolchain end to end: interpreter and git versions, Airflow version, then compile, AST-check and run a snippet.</p><div class="meta">dag <code>showcase_developer_tool</code> · verdict <b>ok</b> · 4 examples</div><div class="btnrow"><a class="btn prim" href="/airflow-showcase?view=examples">Examples (4)</a><a class="btn" target="_blank" rel="noopener" href="/pages/showcase/developer_tool/report.json">Report JSON</a><a class="btn" target="_blank" rel="noopener" href="/airflow-ui/dags/showcase_developer_tool">Open DAG</a></div></article>
+<article class="cat"><h2>Image Processing</h2><p class="desc">Real FFmpeg pipeline: generate a test source frame, make Lanczos thumbnails, measure brightness (YAVG/YMIN/YMAX) on each size.</p><div class="meta">dag <code>showcase_image_pipeline</code> · verdict <b>ok</b> · 4 examples</div><div class="btnrow"><a class="btn prim" href="/airflow-showcase?view=examples">Examples (4)</a><a class="btn" target="_blank" rel="noopener" href="/pages/showcase/image/image_report.json">Report JSON</a><a class="btn" target="_blank" rel="noopener" href="/airflow-ui/dags/showcase_image_pipeline">Open DAG</a></div></article>
+<article class="cat"><h2>Audio</h2><p class="desc">Generate a real 440 Hz tone with FFmpeg, read it back with the stdlib wave module, measure RMS/peak (dBFS), and sweep local music roots for a real file.</p><div class="meta">dag <code>showcase_audio_pipeline</code> · verdict <b>ok</b> · 4 examples</div><div class="btnrow"><a class="btn prim" href="/airflow-showcase?view=examples">Examples (4)</a><a class="btn" target="_blank" rel="noopener" href="/pages/showcase/audio/audio_report.json">Report JSON</a><a class="btn" target="_blank" rel="noopener" href="/airflow-ui/dags/showcase_audio_pipeline">Open DAG</a></div></article>
+<article class="cat"><h2>3D</h2><p class="desc">Build a torus mesh (STL), measure area/volume/bounding box, and compare against the analytic torus formulas.</p><div class="meta">dag <code>showcase_3d_mesh</code> · verdict <b>ok</b> · 4 examples</div><div class="btnrow"><a class="btn prim" href="/airflow-showcase?view=examples">Examples (4)</a><a class="btn" target="_blank" rel="noopener" href="/pages/showcase/3d/mesh_report.json">Report JSON</a><a class="btn" target="_blank" rel="noopener" href="/airflow-ui/dags/showcase_3d_mesh">Open DAG</a></div></article>
+<article class="cat"><h2>Upskill Program (Step Model)</h2><p class="desc">Step-by-step upskill program (Foundations → Practice → Build → …) with goals, activities, evidence and a gate per step.</p><div class="meta">dag <code>showcase_upskill_program</code> · verdict <b>ok</b> · 2 examples</div><div class="btnrow"><a class="btn prim" href="/airflow-showcase?view=examples">Examples (2)</a><a class="btn" target="_blank" rel="noopener" href="/pages/showcase/upskill/report.json">Report JSON</a><a class="btn" target="_blank" rel="noopener" href="/airflow-ui/dags/showcase_upskill_program">Open DAG</a></div></article>
+</div>
+<footer><span class="lang-en">Source of truth: this catalog. Same live data on the Mint front door.</span>
+<span class="lang-th">แหล่งข้อมูล: แคตตาล็อกนี้ — ข้อมูลเดียวกันบนประตูหน้า Mint</span></footer>
+</main>
+<script>
+function setLang(l) {
+  document.documentElement.setAttribute('data-lang', l);
+  try { localStorage.setItem('saraLang', l); } catch (e) {}
+  var bs = document.querySelectorAll('.lctrl button');
+  for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].getAttribute('data-l') === l);
+}
+document.querySelectorAll('.lctrl button').forEach(function(b){
+  b.addEventListener('click', function(){ setLang(b.getAttribute('data-l')); });
+});
+try { var s = localStorage.getItem('saraLang'); if (s) setLang(s); } catch (e) {}
+</script>
+</body>
+</html>

@@ -1,0 +1,5127 @@
+{
+  "schema_version": "1.0",
+  "kind": "ToolOutput",
+  "tool": "tool_lifecycle_check",
+  "tool_version": "1.0.0",
+  "toolkit": {
+    "name": "dag-tool-lifecycle",
+    "version": "1.0.0"
+  },
+  "ok": false,
+  "result": {
+    "checked_at": "2026-11-25T05:02:38Z",
+    "tool_count": 119,
+    "upgrade_available_count": 0,
+    "missing_file_count": 56,
+    "io_contract_gap_count": 0,
+    "version_mismatch_count": 5,
+    "upgrades": [],
+    "missing_files": [
+      {
+        "name": "infinity_code_ab_bench",
+        "type": "dag",
+        "file": "dags/infinity_code_ab_bench_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_code_ab_bench_dag.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/infinity_code_ab_bench_dag.py'"
+        }
+      },
+      {
+        "name": "watchdog_airflow_migration_automation",
+        "type": "dag",
+        "file": "dags/watchdog_airflow_migration_automation.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_airflow_migration_automation.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_airflow_migration_automation.py'"
+        }
+      },
+      {
+        "name": "watchdog_auto_fix",
+        "type": "dag",
+        "file": "dags/watchdog_auto_fix.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_auto_fix.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_auto_fix.py'"
+        }
+      },
+      {
+        "name": "watchdog_celery_smoke_test",
+        "type": "dag",
+        "file": "dags/watchdog_celery_smoke_test.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_celery_smoke_test.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_celery_smoke_test.py'"
+        }
+      },
+      {
+        "name": "watchdog_dag_health_scanner",
+        "type": "dag",
+        "file": "dags/watchdog_dag_health_scanner.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_dag_health_scanner.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_dag_health_scanner.py'"
+        }
+      },
+      {
+        "name": "watchdog_eurlex_ai_act",
+        "type": "dag",
+        "file": "dags/watchdog_eurlex_ai_act.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_ai_act.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_ai_act.py'"
+        }
+      },
+      {
+        "name": "watchdog_eurlex_gdpr",
+        "type": "dag",
+        "file": "dags/watchdog_eurlex_gdpr.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_gdpr.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_gdpr.py'"
+        }
+      },
+      {
+        "name": "watchdog_eurlex_search_ai",
+        "type": "dag",
+        "file": "dags/watchdog_eurlex_search_ai.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_search_ai.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_search_ai.py'"
+        }
+      },
+      {
+        "name": "watchdog_example_migration_dag",
+        "type": "dag",
+        "file": "dags/watchdog_example_migration_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_example_migration_dag.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_example_migration_dag.py'"
+        }
+      },
+      {
+        "name": "watchdog_factory_pipeline",
+        "type": "dag",
+        "file": "dags/watchdog_factory_pipeline.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_factory_pipeline.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_factory_pipeline.py'"
+        }
+      },
+      {
+        "name": "watchdog_gs_inventory_audit",
+        "type": "dag",
+        "file": "dags/watchdog_gs_inventory_audit.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_gs_inventory_audit.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_gs_inventory_audit.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_botphotal_knowledge",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_botphotal_knowledge.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_botphotal_knowledge.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_botphotal_knowledge.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_botphotal_studio",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_botphotal_studio.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_botphotal_studio.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_botphotal_studio.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_chat_bridge",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_chat_bridge.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_chat_bridge.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_chat_bridge.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_code_ab_bench",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_code_ab_bench.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_code_ab_bench.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_code_ab_bench.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_code_quality_gate",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_code_quality_gate.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_code_quality_gate.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_code_quality_gate.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_gcs_deploy",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_gcs_deploy.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_gcs_deploy.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_gcs_deploy.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_ps_opencode_schedule",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_ps_opencode_schedule.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_ps_opencode_schedule.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_ps_opencode_schedule.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_system_health",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_system_health.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_system_health.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_system_health.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_terminal_ui",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_terminal_ui.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_terminal_ui.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_terminal_ui.py'"
+        }
+      },
+      {
+        "name": "watchdog_master_orchestrator",
+        "type": "dag",
+        "file": "dags/watchdog_master_orchestrator.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_master_orchestrator.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_master_orchestrator.py'"
+        }
+      },
+      {
+        "name": "watchdog_mint_unit_guard",
+        "type": "dag",
+        "file": "dags/watchdog_mint_unit_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_mint_unit_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_mint_unit_guard.py'"
+        }
+      },
+      {
+        "name": "watchdog_opencode_config_sync",
+        "type": "dag",
+        "file": "dags/watchdog_opencode_config_sync.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_opencode_config_sync.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_opencode_config_sync.py'"
+        }
+      },
+      {
+        "name": "watchdog_system_guard",
+        "type": "dag",
+        "file": "dags/watchdog_system_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_system_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_system_guard.py'"
+        }
+      },
+      {
+        "name": "watchdog_tool_gap",
+        "type": "dag",
+        "file": "dags/watchdog_tool_gap.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_tool_gap.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_tool_gap.py'"
+        }
+      },
+      {
+        "name": "watchdog_ubuntu_ps_schedule",
+        "type": "dag",
+        "file": "dags/watchdog_ubuntu_ps_schedule.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_ubuntu_ps_schedule.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_ubuntu_ps_schedule.py'"
+        }
+      },
+      {
+        "name": "watchdog_unified_knowledge_bridge",
+        "type": "dag",
+        "file": "dags/watchdog_unified_knowledge_bridge.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_unified_knowledge_bridge.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_unified_knowledge_bridge.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_airflow_migration_automation",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_airflow_migration_automation.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_airflow_migration_automation.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_airflow_migration_automation.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_auto_fix",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_auto_fix.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_auto_fix.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_auto_fix.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_celery_smoke_test",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_celery_smoke_test.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_celery_smoke_test.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_celery_smoke_test.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_dag_health_scanner",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_dag_health_scanner.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_dag_health_scanner.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_dag_health_scanner.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_eurlex_ai_act",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_eurlex_ai_act.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_ai_act.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_ai_act.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_eurlex_gdpr",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_eurlex_gdpr.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_gdpr.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_gdpr.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_eurlex_search_ai",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_eurlex_search_ai.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_search_ai.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_search_ai.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_example_migration_dag",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_example_migration_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_example_migration_dag.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_example_migration_dag.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_factory_pipeline",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_factory_pipeline.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_factory_pipeline.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_factory_pipeline.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_gs_inventory_audit",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_gs_inventory_audit.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_gs_inventory_audit.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_gs_inventory_audit.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_botphotal_studio",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_botphotal_studio.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_botphotal_studio.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_botphotal_studio.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_chat_bridge",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_chat_bridge.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_chat_bridge.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_chat_bridge.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_code_ab_bench",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_code_ab_bench.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_code_ab_bench.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_code_ab_bench.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_code_quality_gate",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_code_quality_gate.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_code_quality_gate.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_code_quality_gate.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_gcs_deploy",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_gcs_deploy.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_gcs_deploy.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_gcs_deploy.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_ps_opencode_schedule",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_ps_opencode_schedule.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_ps_opencode_schedule.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_ps_opencode_schedule.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_system_health",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_system_health.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_system_health.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_system_health.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_terminal_ui",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_terminal_ui.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_terminal_ui.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_terminal_ui.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_master_orchestrator",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_master_orchestrator.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_master_orchestrator.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_master_orchestrator.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_mint_unit_guard",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_mint_unit_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_mint_unit_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_mint_unit_guard.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_opencode_config_sync",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_opencode_config_sync.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_opencode_config_sync.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_opencode_config_sync.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_system_guard",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_system_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_system_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_system_guard.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_tool_gap",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_tool_gap.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_tool_gap.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_tool_gap.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_ubuntu_ps_schedule",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_ubuntu_ps_schedule.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_ubuntu_ps_schedule.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_ubuntu_ps_schedule.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_unified_knowledge_bridge",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_unified_knowledge_bridge.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_unified_knowledge_bridge.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_unified_knowledge_bridge.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_whatisthis_maintenance",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_whatisthis_maintenance.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_whatisthis_maintenance.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_whatisthis_maintenance.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_win_task_guard",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_win_task_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_win_task_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_win_task_guard.py'"
+        }
+      },
+      {
+        "name": "watchdog_whatisthis_maintenance",
+        "type": "dag",
+        "file": "dags/watchdog_whatisthis_maintenance.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_whatisthis_maintenance.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_whatisthis_maintenance.py'"
+        }
+      },
+      {
+        "name": "watchdog_win_task_guard",
+        "type": "dag",
+        "file": "dags/watchdog_win_task_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_win_task_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_win_task_guard.py'"
+        }
+      }
+    ],
+    "io_contract_gaps": [],
+    "version_mismatches": [
+      {
+        "name": "botphotal_relay_probe_dag",
+        "type": "dag",
+        "file": "dags/botphotal_relay_probe_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.1.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/botphotal_relay_probe_dag.py",
+          "bytes": 7627,
+          "mtime_utc": "2026-11-19T02:34:38Z",
+          "sha256_12": "5984a3d1c74a"
+        }
+      },
+      {
+        "name": "eurlex_ai_act",
+        "type": "dag",
+        "file": "dags/eurlex_ai_act_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "2.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/eurlex_ai_act_dag.py",
+          "bytes": 2878,
+          "mtime_utc": "2026-11-19T11:04:10Z",
+          "sha256_12": "cdbd5ecdea9b"
+        }
+      },
+      {
+        "name": "eurlex_gdpr",
+        "type": "dag",
+        "file": "dags/eurlex_gdpr_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "2.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/eurlex_gdpr_dag.py",
+          "bytes": 2685,
+          "mtime_utc": "2026-11-19T11:04:12Z",
+          "sha256_12": "e894da4e97d5"
+        }
+      },
+      {
+        "name": "eurlex_search_ai",
+        "type": "dag",
+        "file": "dags/eurlex_search_ai_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "2.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/eurlex_search_ai_dag.py",
+          "bytes": 2583,
+          "mtime_utc": "2026-11-19T11:04:13Z",
+          "sha256_12": "8dfcc11492c4"
+        }
+      },
+      {
+        "name": "eurlex_search_data",
+        "type": "dag",
+        "file": "dags/eurlex_search_data_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "2.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/eurlex_search_data_dag.py",
+          "bytes": 2653,
+          "mtime_utc": "2026-11-19T11:04:15Z",
+          "sha256_12": "469766509c2d"
+        }
+      }
+    ],
+    "plan": [],
+    "continuous": true,
+    "apply_mode": "plan-only",
+    "tools": [
+      {
+        "name": "auto_fix",
+        "type": "dag",
+        "file": "dags/auto_fix_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "json_file"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/auto_fix_dag.py",
+          "bytes": 6103,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "b51d81de8b8b"
+        }
+      },
+      {
+        "name": "botphotal_relay_probe_dag",
+        "type": "dag",
+        "file": "dags/botphotal_relay_probe_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.1.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/botphotal_relay_probe_dag.py",
+          "bytes": 7627,
+          "mtime_utc": "2026-11-19T02:34:38Z",
+          "sha256_12": "5984a3d1c74a"
+        }
+      },
+      {
+        "name": "celery_smoke_test",
+        "type": "dag",
+        "file": "dags/celery_smoke_test.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/celery_smoke_test.py",
+          "bytes": 760,
+          "mtime_utc": "2026-11-08T13:26:39Z",
+          "sha256_12": "719eef6bdbb3"
+        }
+      },
+      {
+        "name": "dag_health_scanner",
+        "type": "dag",
+        "file": "dags/dag_health_scanner_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "json_file"
+        ],
+        "display_modes": [
+          "json",
+          "markdown",
+          "text"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/dag_health_scanner_dag.py",
+          "bytes": 7309,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "1e43137ea619"
+        }
+      },
+      {
+        "name": "eurlex_ai_act",
+        "type": "dag",
+        "file": "dags/eurlex_ai_act_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "2.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/eurlex_ai_act_dag.py",
+          "bytes": 2878,
+          "mtime_utc": "2026-11-19T11:04:10Z",
+          "sha256_12": "cdbd5ecdea9b"
+        }
+      },
+      {
+        "name": "eurlex_gdpr",
+        "type": "dag",
+        "file": "dags/eurlex_gdpr_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "2.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/eurlex_gdpr_dag.py",
+          "bytes": 2685,
+          "mtime_utc": "2026-11-19T11:04:12Z",
+          "sha256_12": "e894da4e97d5"
+        }
+      },
+      {
+        "name": "eurlex_search_ai",
+        "type": "dag",
+        "file": "dags/eurlex_search_ai_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "2.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/eurlex_search_ai_dag.py",
+          "bytes": 2583,
+          "mtime_utc": "2026-11-19T11:04:13Z",
+          "sha256_12": "8dfcc11492c4"
+        }
+      },
+      {
+        "name": "eurlex_search_data",
+        "type": "dag",
+        "file": "dags/eurlex_search_data_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "2.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/eurlex_search_data_dag.py",
+          "bytes": 2653,
+          "mtime_utc": "2026-11-19T11:04:15Z",
+          "sha256_12": "469766509c2d"
+        }
+      },
+      {
+        "name": "example_migration_dag",
+        "type": "dag",
+        "file": "dags/example_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/example_dag.py",
+          "bytes": 1062,
+          "mtime_utc": "2026-11-08T13:26:39Z",
+          "sha256_12": "390d254201b2"
+        }
+      },
+      {
+        "name": "exchange",
+        "type": "module",
+        "file": "dags/exchange.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/exchange.py",
+          "bytes": 12881,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "ce755fa81fac"
+        }
+      },
+      {
+        "name": "factory_pipeline",
+        "type": "dag",
+        "file": "dags/factory_pipeline_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/factory_pipeline_dag.py",
+          "bytes": 15232,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "5e300c25e404"
+        }
+      },
+      {
+        "name": "gs_inventory_audit_dag",
+        "type": "dag",
+        "file": "dags/gs_inventory_audit_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/gs_inventory_audit_dag.py",
+          "bytes": 5872,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "88d9175f72d8"
+        }
+      },
+      {
+        "name": "health_check",
+        "type": "dag",
+        "file": "dags/health_check_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/health_check_dag.py",
+          "bytes": 7711,
+          "mtime_utc": "2026-11-25T00:59:58Z",
+          "sha256_12": "047aaabd4bff"
+        }
+      },
+      {
+        "name": "import_error_doctor_dag",
+        "type": "dag",
+        "file": "dags/import_error_doctor_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/import_error_doctor_dag.py",
+          "bytes": 8149,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "fc00d902e706"
+        }
+      },
+      {
+        "name": "infinity_botphotal_knowledge",
+        "type": "dag",
+        "file": "dags/infinity_botphotal_knowledge_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_botphotal_knowledge_dag.py",
+          "bytes": 7977,
+          "mtime_utc": "2026-11-23T04:00:49Z",
+          "sha256_12": "8732a110bd30"
+        }
+      },
+      {
+        "name": "infinity_botphotal_studio",
+        "type": "dag",
+        "file": "dags/infinity_botphotal_studio_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_botphotal_studio_dag.py",
+          "bytes": 37549,
+          "mtime_utc": "2026-11-23T04:00:49Z",
+          "sha256_12": "f5050dae79e7"
+        }
+      },
+      {
+        "name": "infinity_cache",
+        "type": "module",
+        "file": "dags/infinity_cache.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_cache.py",
+          "bytes": 3825,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "4a223b6abf00"
+        }
+      },
+      {
+        "name": "infinity_chat_bridge",
+        "type": "dag",
+        "file": "dags/infinity_chat_bridge_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_chat_bridge_dag.py",
+          "bytes": 3049,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "2c0b2adbba03"
+        }
+      },
+      {
+        "name": "infinity_code_ab_bench",
+        "type": "dag",
+        "file": "dags/infinity_code_ab_bench_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_code_ab_bench_dag.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/infinity_code_ab_bench_dag.py'"
+        }
+      },
+      {
+        "name": "infinity_code_quality_gate",
+        "type": "dag",
+        "file": "dags/infinity_code_quality_gate_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_code_quality_gate_dag.py",
+          "bytes": 3479,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "f34e62e2870a"
+        }
+      },
+      {
+        "name": "infinity_dagbag_live",
+        "type": "dag",
+        "file": "dags/infinity_dagbag_live_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_dagbag_live_dag.py",
+          "bytes": 10565,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "7b56babb10c6"
+        }
+      },
+      {
+        "name": "infinity_file_inventory",
+        "type": "dag",
+        "file": "dags/infinity_file_inventory_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_file_inventory_dag.py",
+          "bytes": 2866,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "19b1eb54b586"
+        }
+      },
+      {
+        "name": "infinity_gcs_deploy",
+        "type": "dag",
+        "file": "dags/infinity_gcs_deploy_dag.py",
+        "current_version": "1.1.0",
+        "observed_file_version": "1.1.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file"
+        ],
+        "display_modes": [
+          "text",
+          "json"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_gcs_deploy_dag.py",
+          "bytes": 13252,
+          "mtime_utc": "2026-11-08T13:42:44Z",
+          "sha256_12": "250544fe0b2d"
+        }
+      },
+      {
+        "name": "infinity_helper_runner",
+        "type": "dag",
+        "file": "dags/infinity_helper_runner.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_helper_runner.py",
+          "bytes": 5165,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "9cd88dac0452"
+        }
+      },
+      {
+        "name": "infinity_helpers",
+        "type": "module",
+        "file": "dags/infinity_helpers.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "json_file",
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_helpers.py",
+          "bytes": 15912,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "8ae94fd90e35"
+        }
+      },
+      {
+        "name": "infinity_pg_backup",
+        "type": "dag",
+        "file": "dags/infinity_pg_backup_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_pg_backup_dag.py",
+          "bytes": 10552,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "82a1ecd53143"
+        }
+      },
+      {
+        "name": "infinity_ps_opencode_schedule",
+        "type": "dag",
+        "file": "dags/infinity_ps_opencode_schedule_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_ps_opencode_schedule_dag.py",
+          "bytes": 26944,
+          "mtime_utc": "2026-11-21T14:26:43Z",
+          "sha256_12": "279bf2c5bd20"
+        }
+      },
+      {
+        "name": "infinity_summary",
+        "type": "module",
+        "file": "dags/infinity_summary.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_summary.py",
+          "bytes": 3533,
+          "mtime_utc": "2026-11-25T01:08:19Z",
+          "sha256_12": "fcfa54b29f37"
+        }
+      },
+      {
+        "name": "infinity_sync",
+        "type": "dag",
+        "file": "dags/infinity_sync_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_sync_dag.py",
+          "bytes": 3743,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "88b0862a79e0"
+        }
+      },
+      {
+        "name": "infinity_system_health",
+        "type": "dag",
+        "file": "dags/infinity_system_health_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_system_health_dag.py",
+          "bytes": 3293,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "c227605de903"
+        }
+      },
+      {
+        "name": "infinity_terminal_ui",
+        "type": "dag",
+        "file": "dags/infinity_terminal_ui_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_terminal_ui_dag.py",
+          "bytes": 6554,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "30f225a5881e"
+        }
+      },
+      {
+        "name": "infinity_wsl_health",
+        "type": "dag",
+        "file": "dags/infinity_wsl_health_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/infinity_wsl_health_dag.py",
+          "bytes": 10272,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "58bc8f39bfd0"
+        }
+      },
+      {
+        "name": "local_change_watch",
+        "type": "dag",
+        "file": "dags/local_change_watch_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/local_change_watch_dag.py",
+          "bytes": 4797,
+          "mtime_utc": "2026-11-25T01:08:20Z",
+          "sha256_12": "76ddec17e96e"
+        }
+      },
+      {
+        "name": "local_sync_all",
+        "type": "dag",
+        "file": "dags/local_sync_all_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/local_sync_all_dag.py",
+          "bytes": 5719,
+          "mtime_utc": "2026-11-25T01:08:20Z",
+          "sha256_12": "e573fee96bb5"
+        }
+      },
+      {
+        "name": "localsync_client",
+        "type": "module",
+        "file": "dags/localsync_client.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/localsync_client.py",
+          "bytes": 6125,
+          "mtime_utc": "2026-11-25T01:08:42Z",
+          "sha256_12": "7011d85459f0"
+        }
+      },
+      {
+        "name": "master_orchestrator",
+        "type": "dag",
+        "file": "dags/master_orchestrator_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/master_orchestrator_dag.py",
+          "bytes": 8436,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "c4d07a4d81bf"
+        }
+      },
+      {
+        "name": "mep_logic_engine",
+        "type": "module",
+        "file": "dags/mep_logic_engine.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/mep_logic_engine.py",
+          "bytes": 2351,
+          "mtime_utc": "2026-11-08T13:26:39Z",
+          "sha256_12": "c03679ad7a4c"
+        }
+      },
+      {
+        "name": "mep_prototype_maintenance_v1",
+        "type": "dag",
+        "file": "dags/mep_maintenance_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/mep_maintenance_dag.py",
+          "bytes": 1467,
+          "mtime_utc": "2026-11-08T13:26:39Z",
+          "sha256_12": "546beff8e268"
+        }
+      },
+      {
+        "name": "airflow_migration_automation",
+        "type": "dag",
+        "file": "dags/migration_automation_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/migration_automation_dag.py",
+          "bytes": 3793,
+          "mtime_utc": "2026-11-08T13:26:39Z",
+          "sha256_12": "1c33dd9e79bd"
+        }
+      },
+      {
+        "name": "mint_unit_guard_dag",
+        "type": "dag",
+        "file": "dags/mint_unit_guard_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/mint_unit_guard_dag.py",
+          "bytes": 4873,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "b7389d95f9e4"
+        }
+      },
+      {
+        "name": "opencode_config_sync",
+        "type": "dag",
+        "file": "dags/opencode_config_sync.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/opencode_config_sync.py",
+          "bytes": 8206,
+          "mtime_utc": "2026-11-08T13:26:39Z",
+          "sha256_12": "c166ba25b2e8"
+        }
+      },
+      {
+        "name": "portal_restart_job",
+        "type": "module",
+        "file": "dags/portal_restart_job.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/portal_restart_job.py",
+          "bytes": 2215,
+          "mtime_utc": "2026-11-25T01:05:02Z",
+          "sha256_12": "4dc58d943257"
+        }
+      },
+      {
+        "name": "portal_restart_job2",
+        "type": "module",
+        "file": "dags/portal_restart_job2.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/portal_restart_job2.py",
+          "bytes": 1433,
+          "mtime_utc": "2026-11-08T13:26:39Z",
+          "sha256_12": "048a0f4e046c"
+        }
+      },
+      {
+        "name": "expert_random_pipeline_v3",
+        "type": "dag",
+        "file": "dags/random_expert_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/random_expert_dag.py",
+          "bytes": 2904,
+          "mtime_utc": "2026-11-08T13:26:39Z",
+          "sha256_12": "f4e896f435a4"
+        }
+      },
+      {
+        "name": "showcase_3d_mesh",
+        "type": "dag",
+        "file": "dags/showcase_3d_mesh.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/showcase_3d_mesh.py",
+          "bytes": 7973,
+          "mtime_utc": "2026-11-09T21:07:36Z",
+          "sha256_12": "928116ca75ba"
+        }
+      },
+      {
+        "name": "showcase_audio_pipeline",
+        "type": "dag",
+        "file": "dags/showcase_audio_pipeline.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/showcase_audio_pipeline.py",
+          "bytes": 8616,
+          "mtime_utc": "2026-11-09T21:07:36Z",
+          "sha256_12": "4d90b4980cff"
+        }
+      },
+      {
+        "name": "showcase_image_pipeline",
+        "type": "dag",
+        "file": "dags/showcase_image_pipeline.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/showcase_image_pipeline.py",
+          "bytes": 9776,
+          "mtime_utc": "2026-11-11T12:35:51Z",
+          "sha256_12": "703b15713b3e"
+        }
+      },
+      {
+        "name": "system_guard_dag",
+        "type": "dag",
+        "file": "dags/system_guard_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "json_file",
+          "stdout_json"
+        ],
+        "display_modes": [
+          "text",
+          "json"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/system_guard_dag.py",
+          "bytes": 22441,
+          "mtime_utc": "2026-11-10T11:23:53Z",
+          "sha256_12": "46f6393a3ac0"
+        }
+      },
+      {
+        "name": "tool_gap",
+        "type": "dag",
+        "file": "dags/tool_gap_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/tool_gap_dag.py",
+          "bytes": 12105,
+          "mtime_utc": "2026-11-11T10:46:22Z",
+          "sha256_12": "82bf092660be"
+        }
+      },
+      {
+        "name": "tool_lifecycle",
+        "type": "module",
+        "file": "dags/tool_lifecycle.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file",
+          "manifest"
+        ],
+        "output_modes": [
+          "json_file",
+          "stdout_json",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/tool_lifecycle.py",
+          "bytes": 18825,
+          "mtime_utc": "2026-11-08T13:23:17Z",
+          "sha256_12": "4d4c7c3b5994"
+        }
+      },
+      {
+        "name": "tool_lifecycle_check",
+        "type": "dag",
+        "file": "dags/tool_lifecycle_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "manifest"
+        ],
+        "output_modes": [
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/tool_lifecycle_dag.py",
+          "bytes": 2988,
+          "mtime_utc": "2026-11-08T13:23:17Z",
+          "sha256_12": "b6c6ff7b6616"
+        }
+      },
+      {
+        "name": "ubuntu_ps_schedule",
+        "type": "dag",
+        "file": "dags/ubuntu_ps_schedule_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/ubuntu_ps_schedule_dag.py",
+          "bytes": 21116,
+          "mtime_utc": "2026-11-25T01:08:47Z",
+          "sha256_12": "c5a5cf6ba52f"
+        }
+      },
+      {
+        "name": "unified_knowledge_bridge",
+        "type": "dag",
+        "file": "dags/unified_knowledge_bridge_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/unified_knowledge_bridge_dag.py",
+          "bytes": 11385,
+          "mtime_utc": "2026-11-08T13:27:58Z",
+          "sha256_12": "3ee5039e6c1a"
+        }
+      },
+      {
+        "name": "watchdog_airflow_migration_automation",
+        "type": "dag",
+        "file": "dags/watchdog_airflow_migration_automation.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_airflow_migration_automation.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_airflow_migration_automation.py'"
+        }
+      },
+      {
+        "name": "watchdog_auto_fix",
+        "type": "dag",
+        "file": "dags/watchdog_auto_fix.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_auto_fix.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_auto_fix.py'"
+        }
+      },
+      {
+        "name": "watchdog_celery_smoke_test",
+        "type": "dag",
+        "file": "dags/watchdog_celery_smoke_test.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_celery_smoke_test.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_celery_smoke_test.py'"
+        }
+      },
+      {
+        "name": "watchdog_dag_health_scanner",
+        "type": "dag",
+        "file": "dags/watchdog_dag_health_scanner.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_dag_health_scanner.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_dag_health_scanner.py'"
+        }
+      },
+      {
+        "name": "watchdog_eurlex_ai_act",
+        "type": "dag",
+        "file": "dags/watchdog_eurlex_ai_act.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_ai_act.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_ai_act.py'"
+        }
+      },
+      {
+        "name": "watchdog_eurlex_gdpr",
+        "type": "dag",
+        "file": "dags/watchdog_eurlex_gdpr.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_gdpr.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_gdpr.py'"
+        }
+      },
+      {
+        "name": "watchdog_eurlex_search_ai",
+        "type": "dag",
+        "file": "dags/watchdog_eurlex_search_ai.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_search_ai.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_eurlex_search_ai.py'"
+        }
+      },
+      {
+        "name": "watchdog_example_migration_dag",
+        "type": "dag",
+        "file": "dags/watchdog_example_migration_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_example_migration_dag.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_example_migration_dag.py'"
+        }
+      },
+      {
+        "name": "watchdog_factory_pipeline",
+        "type": "dag",
+        "file": "dags/watchdog_factory_pipeline.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_factory_pipeline.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_factory_pipeline.py'"
+        }
+      },
+      {
+        "name": "watchdog_gs_inventory_audit",
+        "type": "dag",
+        "file": "dags/watchdog_gs_inventory_audit.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_gs_inventory_audit.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_gs_inventory_audit.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_botphotal_knowledge",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_botphotal_knowledge.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_botphotal_knowledge.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_botphotal_knowledge.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_botphotal_studio",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_botphotal_studio.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_botphotal_studio.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_botphotal_studio.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_chat_bridge",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_chat_bridge.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_chat_bridge.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_chat_bridge.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_code_ab_bench",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_code_ab_bench.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_code_ab_bench.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_code_ab_bench.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_code_quality_gate",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_code_quality_gate.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_code_quality_gate.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_code_quality_gate.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_gcs_deploy",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_gcs_deploy.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_gcs_deploy.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_gcs_deploy.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_ps_opencode_schedule",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_ps_opencode_schedule.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_ps_opencode_schedule.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_ps_opencode_schedule.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_system_health",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_system_health.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_system_health.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_system_health.py'"
+        }
+      },
+      {
+        "name": "watchdog_infinity_terminal_ui",
+        "type": "dag",
+        "file": "dags/watchdog_infinity_terminal_ui.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_terminal_ui.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_infinity_terminal_ui.py'"
+        }
+      },
+      {
+        "name": "watchdog_master_orchestrator",
+        "type": "dag",
+        "file": "dags/watchdog_master_orchestrator.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_master_orchestrator.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_master_orchestrator.py'"
+        }
+      },
+      {
+        "name": "watchdog_mint_unit_guard",
+        "type": "dag",
+        "file": "dags/watchdog_mint_unit_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_mint_unit_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_mint_unit_guard.py'"
+        }
+      },
+      {
+        "name": "watchdog_opencode_config_sync",
+        "type": "dag",
+        "file": "dags/watchdog_opencode_config_sync.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_opencode_config_sync.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_opencode_config_sync.py'"
+        }
+      },
+      {
+        "name": "watchdog_system_guard",
+        "type": "dag",
+        "file": "dags/watchdog_system_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_system_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_system_guard.py'"
+        }
+      },
+      {
+        "name": "watchdog_tool_gap",
+        "type": "dag",
+        "file": "dags/watchdog_tool_gap.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_tool_gap.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_tool_gap.py'"
+        }
+      },
+      {
+        "name": "watchdog_ubuntu_ps_schedule",
+        "type": "dag",
+        "file": "dags/watchdog_ubuntu_ps_schedule.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_ubuntu_ps_schedule.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_ubuntu_ps_schedule.py'"
+        }
+      },
+      {
+        "name": "watchdog_unified_knowledge_bridge",
+        "type": "dag",
+        "file": "dags/watchdog_unified_knowledge_bridge.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_unified_knowledge_bridge.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_unified_knowledge_bridge.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_airflow_migration_automation",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_airflow_migration_automation.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_airflow_migration_automation.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_airflow_migration_automation.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_auto_fix",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_auto_fix.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_auto_fix.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_auto_fix.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_celery_smoke_test",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_celery_smoke_test.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_celery_smoke_test.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_celery_smoke_test.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_dag_health_scanner",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_dag_health_scanner.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_dag_health_scanner.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_dag_health_scanner.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_eurlex_ai_act",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_eurlex_ai_act.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_ai_act.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_ai_act.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_eurlex_gdpr",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_eurlex_gdpr.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_gdpr.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_gdpr.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_eurlex_search_ai",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_eurlex_search_ai.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_search_ai.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_eurlex_search_ai.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_example_migration_dag",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_example_migration_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_example_migration_dag.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_example_migration_dag.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_factory_pipeline",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_factory_pipeline.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_factory_pipeline.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_factory_pipeline.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_gs_inventory_audit",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_gs_inventory_audit.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_gs_inventory_audit.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_gs_inventory_audit.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_botphotal_studio",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_botphotal_studio.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_botphotal_studio.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_botphotal_studio.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_chat_bridge",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_chat_bridge.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_chat_bridge.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_chat_bridge.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_code_ab_bench",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_code_ab_bench.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_code_ab_bench.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_code_ab_bench.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_code_quality_gate",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_code_quality_gate.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_code_quality_gate.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_code_quality_gate.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_gcs_deploy",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_gcs_deploy.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_gcs_deploy.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_gcs_deploy.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_ps_opencode_schedule",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_ps_opencode_schedule.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_ps_opencode_schedule.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_ps_opencode_schedule.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_system_health",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_system_health.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_system_health.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_system_health.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_infinity_terminal_ui",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_infinity_terminal_ui.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_terminal_ui.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_infinity_terminal_ui.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_master_orchestrator",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_master_orchestrator.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_master_orchestrator.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_master_orchestrator.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_mint_unit_guard",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_mint_unit_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_mint_unit_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_mint_unit_guard.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_opencode_config_sync",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_opencode_config_sync.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_opencode_config_sync.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_opencode_config_sync.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_system_guard",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_system_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_system_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_system_guard.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_tool_gap",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_tool_gap.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_tool_gap.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_tool_gap.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_ubuntu_ps_schedule",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_ubuntu_ps_schedule.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_ubuntu_ps_schedule.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_ubuntu_ps_schedule.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_unified_knowledge_bridge",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_unified_knowledge_bridge.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_unified_knowledge_bridge.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_unified_knowledge_bridge.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_whatisthis_maintenance",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_whatisthis_maintenance.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_whatisthis_maintenance.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_whatisthis_maintenance.py'"
+        }
+      },
+      {
+        "name": "watchdog_watchdog_win_task_guard",
+        "type": "dag",
+        "file": "dags/watchdog_watchdog_win_task_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_win_task_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_watchdog_win_task_guard.py'"
+        }
+      },
+      {
+        "name": "watchdog_whatisthis_maintenance",
+        "type": "dag",
+        "file": "dags/watchdog_whatisthis_maintenance.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_whatisthis_maintenance.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_whatisthis_maintenance.py'"
+        }
+      },
+      {
+        "name": "watchdog_win_task_guard",
+        "type": "dag",
+        "file": "dags/watchdog_win_task_guard.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text"
+        ],
+        "file_state": {
+          "exists": false,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/watchdog_win_task_guard.py",
+          "error": "[Errno 2] No such file or directory: '/mnt/f/Users/User/airflow_migration_project/dags/watchdog_win_task_guard.py'"
+        }
+      },
+      {
+        "name": "whatisthis_maintenance",
+        "type": "dag",
+        "file": "dags/whatisthis_maintenance_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/whatisthis_maintenance_dag.py",
+          "bytes": 12961,
+          "mtime_utc": "2026-11-08T13:27:59Z",
+          "sha256_12": "c005424804b0"
+        }
+      },
+      {
+        "name": "win_task_guard_dag",
+        "type": "dag",
+        "file": "dags/win_task_guard_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/win_task_guard_dag.py",
+          "bytes": 4905,
+          "mtime_utc": "2026-11-08T13:27:59Z",
+          "sha256_12": "f7b8dd2d976e"
+        }
+      },
+      {
+        "name": "windows_ubuntu_bridge",
+        "type": "dag",
+        "file": "dags/windows_ubuntu_bridge_dag.py",
+        "current_version": "1.0.0",
+        "observed_file_version": null,
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/windows_ubuntu_bridge_dag.py",
+          "bytes": 9427,
+          "mtime_utc": "2026-11-25T01:08:47Z",
+          "sha256_12": "cb59ef93a004"
+        }
+      },
+      {
+        "name": "tool_lifecycle_ctl",
+        "type": "module",
+        "file": "dags/tool_lifecycle_ctl.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "stdin_json"
+        ],
+        "output_modes": [
+          "json_file",
+          "stdout_json",
+          "artifact_dir"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/tool_lifecycle_ctl.py",
+          "bytes": 4935,
+          "mtime_utc": "2026-11-08T13:23:46Z",
+          "sha256_12": "74c31eb389e8"
+        }
+      },
+      {
+        "name": "tool_lifecycle_support.io_contract",
+        "type": "module",
+        "file": "dags/tool_lifecycle_support/io_contract.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json",
+          "json_file"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/tool_lifecycle_support/io_contract.py",
+          "bytes": 2293,
+          "mtime_utc": "2026-11-08T13:23:17Z",
+          "sha256_12": "ea90889097a6"
+        }
+      },
+      {
+        "name": "tool_lifecycle_support",
+        "type": "module",
+        "file": "dags/tool_lifecycle_support/__init__.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "stdout_json"
+        ],
+        "display_modes": [
+          "text"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/tool_lifecycle_support/__init__.py",
+          "bytes": 124,
+          "mtime_utc": "2026-11-08T13:23:46Z",
+          "sha256_12": "e36fdb57d7e5"
+        }
+      },
+      {
+        "name": "showcase_workflow_automation",
+        "type": "dag",
+        "file": "dags/showcase_workflow_automation.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "json_file",
+          "artifact_dir",
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/showcase_workflow_automation.py",
+          "bytes": 6090,
+          "mtime_utc": "2026-11-09T21:07:36Z",
+          "sha256_12": "4324806792dd"
+        }
+      },
+      {
+        "name": "showcase_ai_pipeline",
+        "type": "dag",
+        "file": "dags/showcase_ai_pipeline.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "json_file",
+          "artifact_dir",
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/showcase_ai_pipeline.py",
+          "bytes": 5367,
+          "mtime_utc": "2026-11-09T21:07:36Z",
+          "sha256_12": "6c2b26c9ab6b"
+        }
+      },
+      {
+        "name": "showcase_open_source",
+        "type": "dag",
+        "file": "dags/showcase_open_source.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params",
+          "json_file"
+        ],
+        "output_modes": [
+          "json_file",
+          "artifact_dir",
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/showcase_open_source.py",
+          "bytes": 4682,
+          "mtime_utc": "2026-11-09T21:07:36Z",
+          "sha256_12": "3776cdb51961"
+        }
+      },
+      {
+        "name": "showcase_developer_tool",
+        "type": "dag",
+        "file": "dags/showcase_developer_tool.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "json_file",
+          "artifact_dir",
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/showcase_developer_tool.py",
+          "bytes": 4999,
+          "mtime_utc": "2026-11-09T21:07:36Z",
+          "sha256_12": "afd8e7bd3665"
+        }
+      },
+      {
+        "name": "showcase_upskill_program",
+        "type": "dag",
+        "file": "dags/showcase_upskill_program.py",
+        "current_version": "1.0.0",
+        "observed_file_version": "1.0.0",
+        "available_version": null,
+        "upgrade_available": false,
+        "upgrade_policy": "manual-review",
+        "input_modes": [
+          "params"
+        ],
+        "output_modes": [
+          "json_file",
+          "artifact_dir",
+          "stdout_json"
+        ],
+        "display_modes": [
+          "json",
+          "text",
+          "markdown"
+        ],
+        "file_state": {
+          "exists": true,
+          "path": "/mnt/f/Users/User/airflow_migration_project/dags/showcase_upskill_program.py",
+          "bytes": 8958,
+          "mtime_utc": "2026-11-09T21:07:36Z",
+          "sha256_12": "9de468398d0d"
+        }
+      }
+    ]
+  },
+  "artifacts": [],
+  "errors": [],
+  "display_hints": {
+    "modes": [
+      "json",
+      "text",
+      "markdown"
+    ]
+  },
+  "produced_at": "2026-11-25T05:02:38Z"
+}

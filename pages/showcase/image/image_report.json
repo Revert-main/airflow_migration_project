@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-11-17T02:01:17+00:00",
+  "pipeline": "ffmpeg testsrc2 -> lanczos thumbs -> signalstats -> palettegen/paletteuse gif",
+  "source": {
+    "path": "/mnt/c/Users/User/airflow_migration_project/deploy_out/showcase/image/source.png",
+    "bytes": 26482,
+    "width": 640,
+    "height": 360,
+    "YAVG": 124.715,
+    "YMIN": 30.0,
+    "YMAX": 209.0
+  },
+  "thumbnails": [
+    {
+      "path": "/mnt/c/Users/User/airflow_migration_project/deploy_out/showcase/image/thumb_320.png",
+      "bytes": 15173,
+      "width": 320,
+      "YAVG": 124.726,
+      "YMIN": 27.0,
+      "YMAX": 210.0
+    },
+    {
+      "path": "/mnt/c/Users/User/airflow_migration_project/deploy_out/showcase/image/thumb_160.png",
+      "bytes": 6300,
+      "width": 160,
+      "YAVG": 124.727,
+      "YMIN": 24.0,
+      "YMAX": 210.0
+    },
+    {
+      "path": "/mnt/c/Users/User/airflow_migration_project/deploy_out/showcase/image/thumb_80.png",
+      "bytes": 2610,
+      "width": 80,
+      "YAVG": 124.75,
+      "YMIN": 27.0,
+      "YMAX": 210.0
+    }
+  ],
+  "animation": {
+    "fps": 10,
+    "path": "/mnt/c/Users/User/airflow_migration_project/deploy_out/showcase/image/animation.gif",
+    "bytes": 264197,
+    "width": 640,
+    "frames": 20,
+    "height": 360,
+    "duration_s": 2.0
+  },
+  "verdict": "ok"
+}

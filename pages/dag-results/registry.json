@@ -1,0 +1,216 @@
+{
+  "schema_version": "1.0",
+  "title": "DAG results - per-DAG output registry",
+  "note": "Each entry names one DAG, the work file that DAG writes, and where that file is published for the browser. A DAG that has no entry here has no published result yet - that is the gap this registry makes visible.",
+  "generated_at": "2026-11-23T00:00:00Z",
+  "dags": [
+    {
+      "dag_id": "showcase_image_pipeline",
+      "label": "Image Processing",
+      "kind": "media",
+      "work_file": "deploy_out/showcase/image/image_report.json",
+      "published": "/pages/showcase/image/image_report.json",
+      "media": [
+        {
+          "kind": "image",
+          "src": "/pages/showcase/image/source.png",
+          "label": "source 640x360"
+        },
+        {
+          "kind": "animation",
+          "src": "/pages/showcase/image/animation.gif",
+          "label": "animated output (GIF)"
+        }
+      ],
+      "fields": [
+        {
+          "label": "pipeline",
+          "path": "pipeline"
+        },
+        {
+          "label": "YAVG source",
+          "path": "source.YAVG"
+        },
+        {
+          "label": "thumbs",
+          "path": "thumbnails",
+          "list": true
+        },
+        {
+          "label": "animation",
+          "path": "animation"
+        }
+      ]
+    },
+    {
+      "dag_id": "showcase_3d_mesh",
+      "label": "3D Mesh",
+      "kind": "model",
+      "work_file": "deploy_out/showcase/3d/mesh_report.json",
+      "published": "/pages/showcase/3d/mesh_report.json",
+      "media": [
+        {
+          "kind": "file",
+          "src": "/pages/showcase/3d/torus.stl",
+          "label": "torus.stl"
+        }
+      ],
+      "fields": [
+        {
+          "label": "mesh",
+          "path": "mesh"
+        },
+        {
+          "label": "verdict",
+          "path": "verdict"
+        }
+      ]
+    },
+    {
+      "dag_id": "showcase_audio_pipeline",
+      "label": "Audio",
+      "kind": "media",
+      "work_file": "deploy_out/showcase/audio/audio_report.json",
+      "published": "/pages/showcase/audio/audio_report.json",
+      "media": [
+        {
+          "kind": "audio",
+          "src": "/pages/showcase/audio/tone_440hz.wav",
+          "label": "tone 440 Hz"
+        }
+      ],
+      "fields": [
+        {
+          "label": "tone",
+          "path": "tone"
+        },
+        {
+          "label": "verdict",
+          "path": "verdict"
+        }
+      ]
+    },
+    {
+      "dag_id": "showcase_ai_pipeline",
+      "label": "AI",
+      "kind": "data",
+      "work_file": "deploy_out/showcase/ai/report.json",
+      "published": "/pages/showcase/ai/report.json",
+      "fields": [
+        {
+          "label": "verdict",
+          "path": "verdict"
+        }
+      ]
+    },
+    {
+      "dag_id": "showcase_workflow_automation",
+      "label": "Workflow Automation",
+      "kind": "data",
+      "work_file": "deploy_out/showcase/workflow_automation/report.json",
+      "published": "/pages/showcase/workflow_automation/report.json",
+      "fields": [
+        {
+          "label": "verdict",
+          "path": "verdict"
+        }
+      ]
+    },
+    {
+      "dag_id": "showcase_open_source",
+      "label": "Open Source",
+      "kind": "data",
+      "work_file": "deploy_out/showcase/open_source/report.json",
+      "published": "/pages/showcase/open_source/report.json",
+      "fields": [
+        {
+          "label": "verdict",
+          "path": "verdict"
+        }
+      ]
+    },
+    {
+      "dag_id": "showcase_developer_tool",
+      "label": "Developer Tool",
+      "kind": "data",
+      "work_file": "deploy_out/showcase/developer_tool/report.json",
+      "published": "/pages/showcase/developer_tool/report.json",
+      "fields": [
+        {
+          "label": "verdict",
+          "path": "verdict"
+        }
+      ]
+    },
+    {
+      "dag_id": "showcase_upskill_program",
+      "label": "Upskill Program",
+      "kind": "data",
+      "work_file": "deploy_out/showcase/upskill/report.json",
+      "published": "/pages/showcase/upskill/report.json",
+      "fields": [
+        {
+          "label": "verdict",
+          "path": "verdict"
+        }
+      ]
+    },
+    {
+      "dag_id": "ubuntu_ps_schedule",
+      "label": "PowerShell schedule (this box)",
+      "kind": "table",
+      "work_file": "deploy_out/ps_runs/<run_id>/schedule_table.json",
+      "published": "/pages/dag-results/ubuntu_ps_schedule.json",
+      "note": "The schedule DAG writes one table per run. The published file is the newest one, copied by the results sync DAG, so the page shows the last run without a directory listing.",
+      "fields": [
+        {
+          "label": "run_id",
+          "path": "run_id"
+        },
+        {
+          "label": "started_at",
+          "path": "started_at"
+        },
+        {
+          "label": "degraded",
+          "path": "degraded"
+        },
+        {
+          "label": "jobs",
+          "path": "jobs",
+          "list": true
+        },
+        {
+          "label": "answers",
+          "path": "answers",
+          "list": true
+        }
+      ]
+    },
+    {
+      "dag_id": "showcase_sync_dag",
+      "label": "Showcase Sync",
+      "kind": "sync",
+      "work_file": "pages/showcase/sync_status.json",
+      "published": "/pages/showcase/sync_status.json",
+      "fields": [
+        {
+          "label": "generated_at",
+          "path": "generated_at"
+        },
+        {
+          "label": "copied",
+          "path": "copied",
+          "list": true
+        },
+        {
+          "label": "missing",
+          "path": "missing",
+          "list": true
+        }
+      ]
+    }
+  ],
+  "published_count": 9,
+  "missing": []
+}

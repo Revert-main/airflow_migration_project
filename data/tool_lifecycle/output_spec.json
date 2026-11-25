@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "kind": "ToolOutputSpec",
+  "title": "DAG tool output + display contract",
+  "description": "Standard output envelope and display modes for DAG tools checked by dags/tool_lifecycle.py. Every serious run produces a machine-readable output; display is a rendering of that output.",
+  "supported_output_modes": [
+    {
+      "mode": "json_file",
+      "description": "Write the full ToolOutput envelope to a JSON file (canonical machine record)."
+    },
+    {
+      "mode": "stdout_json",
+      "description": "Emit the ToolOutput envelope as JSON to stdout (for piping/interop)."
+    },
+    {
+      "mode": "artifact_dir",
+      "description": "Write one or more artifacts (json/text/markdown/other) under a directory; `artifacts[]` lists them."
+    }
+  ],
+  "supported_display_modes": [
+    {
+      "mode": "json",
+      "description": "Pretty-printed JSON of the output (lossless)."
+    },
+    {
+      "mode": "text",
+      "description": "Human-readable plain-text summary for logs/terminals."
+    },
+    {
+      "mode": "markdown",
+      "description": "Human-readable report (tables/sections) suitable for docs, portals, or review."
+    }
+  ],
+  "envelope": {
+    "schema_version": "1.0",
+    "kind": "ToolOutput",
+    "tool": "<tool name>",
+    "tool_version": "<semver or null>",
+    "toolkit": {"name": "dag-tool-lifecycle", "version": "1.0.0"},
+    "ok": true,
+    "result": {},
+    "artifacts": [{"kind": "json|markdown|text|other", "path": "<path>"}],
+    "errors": [],
+    "display_hints": {"modes": ["json", "text", "markdown"]},
+    "produced_at": "<ISO-8601 UTC>"
+  },
+  "rules": [
+    "ok=false must be accompanied by errors[] that name the cause and (when possible) the fix.",
+    "Output is schema-stamped and version-stamped (tool + toolkit).",
+    "Display is derived from output; never invent state not present in output.",
+    "Writers should be atomic/replace where practical; never leave a half-written canonical JSON."
+  ]
+}

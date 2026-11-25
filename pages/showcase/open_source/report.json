@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "category": "Open Source",
+  "slug": "open_source",
+  "dag_id": "showcase_open_source",
+  "generated_at": "2026-11-19T12:27:26+00:00",
+  "verdict": "ok",
+  "inventory": {
+    "components": [
+      {
+        "kind": "orchestrator",
+        "name": "Apache Airflow",
+        "present": false,
+        "evidence": "airflow/airflow.cfg",
+        "license_hint": "Apache-2.0"
+      },
+      {
+        "kind": "ui-library",
+        "name": "React Flow (reference category)",
+        "present": true,
+        "evidence": "pages/airflow_showcase.html",
+        "license_hint": "MIT (reference)"
+      },
+      {
+        "kind": "media-tool",
+        "name": "FFmpeg",
+        "present": true,
+        "evidence": "dags/showcase_image_pipeline.py",
+        "license_hint": "LGPL/GPL (build-dependent)"
+      },
+      {
+        "kind": "runtime",
+        "name": "Python stdlib",
+        "present": true,
+        "evidence": "dags/tool_lifecycle.py",
+        "license_hint": "PSF"
+      }
+    ],
+    "present_count": 3,
+    "component_count": 4,
+    "package_dependency_count": 1,
+    "package_dependencies_sampled": [
+      {
+        "name": "@azure/functions",
+        "section": "dependencies",
+        "version": "^4.0.0"
+      }
+    ]
+  },
+  "tool_version": "1.0.0",
+  "notes": "License hints are labels for review, not legal advice. Inventory is evidence-based (file presence / manifests read)."
+}
