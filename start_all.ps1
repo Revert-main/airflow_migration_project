@@ -227,6 +227,22 @@ function Start-ServiceProcess($svc) {
     $deadline = (Get-Date).AddSeconds(6)
     while ((Get-Date) -lt $deadline -and (Port-InUse $svc.Port)) { Start-Sleep -Milliseconds 300 }
 
+    # A listener that never answers is a hung copy of THIS service, not a reason to
+    # spawn another. Measured 2026-11-26: a stuck public_bridge.cjs held :8096 while
+    # every watchdog pass launched a replacement that died EADDRINUSE, and the same
+    # churn repeatedly killed the whatisthis scheduled task on :8788. Reclaim the
+    # port from processes running this service's own script before starting afresh.
+    if ($svc.Port -gt 0 -and $svc.Args -and (Port-InUse $svc.Port)) {
+        $token = ($svc.Args -split '\s+')[0]
+        $stuck = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+                   Where-Object { $_.CommandLine -and $_.CommandLine -match [regex]::Escape($token) })
+        foreach ($proc in $stuck) {
+            Say ("  {0}: reclaiming :{1} from hung pid {2}" -f $svc.Name, $svc.Port, $proc.ProcessId)
+            Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue
+        }
+        if ($stuck.Count) { Start-Sleep -Milliseconds 800 }
+    }
+
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
     $out = Join-Path $LogDir ("{0}-{1}.out.log" -f $svc.Name, $stamp)
     $err = Join-Path $LogDir ("{0}-{1}.err.log" -f $svc.Name, $stamp)

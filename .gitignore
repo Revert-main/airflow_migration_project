@@ -1,4 +1,7 @@
 # --- secrets: never commit these ---
+# Local OpenCode auth artifacts. They are not in HEAD and must never be staged.
+opencode_auth_credentials.txt
+opencode_auth_proxy.js
 # values live in .secrets.local.json (see data/_secrets.cjs for the shape)
 .secrets.local.json
 **/web_tokens.json
