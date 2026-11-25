@@ -7,7 +7,7 @@ const fs = require('fs');
 
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.PROBE_PORT || 4096);
-const PW_PATH = 'C:\\ProgramData\\whatisthis\\opencode-gateway.pw';
+const PW_PATH = 'F:\\ProgramData\\whatisthis\\opencode-gateway.pw';
 const PROMPT = 'Reply with exactly: OK';
 
 function auth() {
@@ -147,10 +147,10 @@ async function main() {
   reliable.sort((a, b) => a.model.localeCompare(b.model)).forEach((r) => console.log(line(r)));
   if (partial.length) { console.log('\n=== FLAKY (some samples): ' + partial.length + ' ==='); partial.sort((a, b) => a.model.localeCompare(b.model)).forEach((r) => console.log(line(r))); }
   if (dead.length) { console.log('\n=== DEAD (0/' + samples + '): ' + dead.length + ' ==='); dead.sort((a, b) => a.model.localeCompare(b.model)).forEach((r) => console.log(line(r))); }
-  fs.writeFileSync('C:\\Users\\User\\airflow_migration_project\\data\\model_probe_result.json', JSON.stringify({ when: new Date().toISOString(), port: PORT, samples, rows }, null, 2));
+  fs.writeFileSync('F:\\Users\\User\\airflow_migration_project\\data\\model_probe_result.json', JSON.stringify({ when: new Date().toISOString(), port: PORT, samples, rows }, null, 2));
   console.log('\nwrote data\\model_probe_result.json');
 }
 
 main().catch((e) => { console.error('probe crashed:', e); process.exit(1); });
 
-// time: real 2026-10-23T16:21:45.225Z  |  warped 2026-10-23T16:21:46.064Z (+00:00:00.644)  |  5.0x  |  saved 0.644s  |  real 00:00:00.322  |  modelled 00:00:00.966  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.813Z  |  warped 2026-11-25T08:34:50.223Z (+00:00:03.129)  |  5.0x  |  saved 3.129s  |  real 00:00:01.565  |  modelled 00:00:04.694  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

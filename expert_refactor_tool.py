@@ -4,7 +4,7 @@ import re
 import logging
 from datetime import datetime
 
-LOG_FILE = r"C:\Users\User\airflow_migration_project\expert_refactor_detail.log"
+LOG_FILE = r"F:\Users\User\airflow_migration_project\expert_refactor_detail.log"
 logging.basicConfig(
     filename=LOG_FILE,
     level=logging.INFO,
@@ -58,5 +58,5 @@ class AirflowExpertRefactor:
         return "\n".join(results) if results else "No Python files found in dags folder."
 
 if __name__ == "__main__":
-    engine = AirflowExpertRefactor(r"C:\Users\User\airflow_migration_project\dags")
+    engine = AirflowExpertRefactor(r"F:\Users\User\airflow_migration_project\dags")
     print(engine.run())

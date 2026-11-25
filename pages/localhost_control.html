@@ -69,7 +69,9 @@ h1::before{content:'🖥️';font-size:2rem}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:1.4rem}}
 </style>
-<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script><link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="fonts/jbmono.css">
+</head>
 <body>
 <h1>Localhost Control Panel</h1>
 <p class="subtitle">Unified management for all localhost services — start, stop, restart, and test with one click</p>
@@ -160,7 +162,7 @@ async function checkService(svc){
     try{
       const ctrl=new AbortController();
       const t=setTimeout(()=>ctrl.abort(),3000);
-      const r=await fetch('http://127.0.0.1:'+svc.port+svc.health,{signal:ctrl.signal});
+      const r=await fetch('http://'+location.hostname+':'+svc.port+svc.health,{signal:ctrl.signal});
       clearTimeout(t);
       return r.ok;
     }catch{return false;}
@@ -169,7 +171,7 @@ async function checkService(svc){
     try{
       const ctrl=new AbortController();
       const t=setTimeout(()=>ctrl.abort(),2000);
-      await fetch('http://127.0.0.1:'+svc.port,{method:'HEAD',signal:ctrl.signal});
+      await fetch('http://'+location.hostname+':'+svc.port,{method:'HEAD',signal:ctrl.signal});
       clearTimeout(t);
       return true;
     }catch{return false;}

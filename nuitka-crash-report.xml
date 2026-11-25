@@ -1,19 +1,19 @@
 <?xml version='1.0' encoding='utf8'?>
 <nuitka-compilation-report nuitka_version="4.2.2" nuitka_commercial_version="not installed" mode="onefile" completion="error exit message (1)" exit_message="Failed unexpectedly in Scons C backend compilation.">
   <module name="__future__" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\__future__.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="60" />
+    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="60" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages />
   </module>
   <module name="__hello__" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\__hello__.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="5" merged_total="109" />
+    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="5" merged_total="109" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages />
   </module>
   <module name="__main__" kind="PythonMainModule" usage="root_module" reason="Root module" source_path="${cwd}\nexus_core.py">
-    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="14" merged_total="533" />
+    <optimization-time pass="1" time="0.1719" micro_passes="5" max_branch_merge="14" merged_total="533" />
     <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="14" merged_total="103" />
-    <code-generation-time time="0.0625" />
+    <code-generation-time time="0.0469" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
     </distribution-usages>
@@ -370,7 +370,7 @@
     <module_usages />
   </module>
   <module name="_aix_support" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_aix_support.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="5" max_branch_merge="6" merged_total="374" />
+    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="6" merged_total="374" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="3" />
@@ -381,7 +381,7 @@
     </module_usages>
   </module>
   <module name="_android_support" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_android_support.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="12" merged_total="764" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="12" merged_total="764" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="io" finding="absolute" line="1" />
@@ -399,7 +399,7 @@
     </module_usages>
   </module>
   <module name="_ast_unparse" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_ast_unparse.py">
-    <optimization-time pass="1" time="0.2344" micro_passes="5" max_branch_merge="127" merged_total="8386" />
+    <optimization-time pass="1" time="0.3750" micro_passes="5" max_branch_merge="127" merged_total="8386" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="3" />
@@ -415,7 +415,7 @@
     <module_usages />
   </module>
   <module name="_collections_abc" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\_collections_abc.py">
-    <optimization-time pass="1" time="0.2969" micro_passes="5" max_branch_merge="24" merged_total="7253" />
+    <optimization-time pass="1" time="0.3750" micro_passes="5" max_branch_merge="24" merged_total="7253" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="35" />
@@ -426,7 +426,7 @@
     </module_usages>
   </module>
   <module name="_colorize" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_colorize.py">
-    <optimization-time pass="1" time="0.0625" micro_passes="4" max_branch_merge="47" merged_total="1466" />
+    <optimization-time pass="1" time="0.1562" micro_passes="4" max_branch_merge="47" merged_total="1466" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -457,7 +457,7 @@
     <module_usages />
   </module>
   <module name="_markupbase" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_markupbase.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="35" merged_total="1481" />
+    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="35" merged_total="1481" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="8" />
@@ -469,7 +469,7 @@
     <module_usages />
   </module>
   <module name="_osx_support" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_osx_support.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="28" merged_total="2339" />
+    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="28" merged_total="2339" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="3" />
@@ -482,14 +482,14 @@
     </module_usages>
   </module>
   <module name="_py_abc" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_py_abc.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="15" merged_total="752" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="15" merged_total="752" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_weakrefset" finding="absolute" line="1" />
     </module_usages>
   </module>
   <module name="_py_warnings" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_py_warnings.py">
-    <optimization-time pass="1" time="0.3906" micro_passes="5" max_branch_merge="30" merged_total="3988" />
+    <optimization-time pass="1" time="0.5625" micro_passes="5" max_branch_merge="30" merged_total="3988" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="3" />
@@ -510,7 +510,7 @@
     </module_usages>
   </module>
   <module name="_pydatetime" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\_pydatetime.py">
-    <optimization-time pass="1" time="0.3125" micro_passes="5" max_branch_merge="57" merged_total="10266" />
+    <optimization-time pass="1" time="0.5000" micro_passes="5" max_branch_merge="57" merged_total="10266" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="time" finding="absolute" line="9" />
@@ -525,7 +525,7 @@
     </module_usages>
   </module>
   <module name="_pydecimal" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\_pydecimal.py">
-    <optimization-time pass="1" time="0.6562" micro_passes="5" max_branch_merge="131" merged_total="20055" />
+    <optimization-time pass="1" time="1.2031" micro_passes="5" max_branch_merge="131" merged_total="20055" />
     <optimization-time pass="2" time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
@@ -543,7 +543,7 @@
     </module_usages>
   </module>
   <module name="_pyio" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyio.py">
-    <optimization-time pass="1" time="0.2500" micro_passes="6" max_branch_merge="47" merged_total="12165" />
+    <optimization-time pass="1" time="0.4062" micro_passes="6" max_branch_merge="47" merged_total="12165" />
     <optimization-time pass="2" time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
@@ -568,7 +568,7 @@
     </module_usages>
   </module>
   <module name="_pylong" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pylong.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="34" merged_total="1699" />
+    <optimization-time pass="1" time="0.0625" micro_passes="4" max_branch_merge="34" merged_total="1699" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="15" />
@@ -587,7 +587,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl._module_completer" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\_module_completer.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="24" merged_total="2799" />
+    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="24" merged_total="2799" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="1" />
@@ -606,7 +606,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl._threading_handler" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\_threading_handler.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="11" merged_total="331" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="11" merged_total="331" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="1" />
@@ -616,7 +616,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.base_eventqueue" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\base_eventqueue.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="10" merged_total="220" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="10" merged_total="220" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="collections" finding="absolute" line="27" />
@@ -628,7 +628,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.commands" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\commands.py">
-    <optimization-time pass="1" time="0.1875" micro_passes="6" max_branch_merge="12" merged_total="8727" />
+    <optimization-time pass="1" time="0.2969" micro_passes="6" max_branch_merge="12" merged_total="8727" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="22" />
@@ -643,7 +643,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.completing_reader" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\completing_reader.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="25" merged_total="1591" />
+    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="25" merged_total="1591" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="21" />
@@ -657,7 +657,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.console" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\console.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="29" merged_total="988" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="29" merged_total="988" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="20" />
@@ -673,7 +673,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.historical_reader" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\historical_reader.py">
-    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="29" merged_total="4019" />
+    <optimization-time pass="1" time="0.1406" micro_passes="5" max_branch_merge="29" merged_total="4019" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="20" />
@@ -686,7 +686,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.input" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\input.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="5" max_branch_merge="10" merged_total="555" />
+    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="10" merged_total="555" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="36" />
@@ -698,7 +698,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.keymap" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\keymap.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="30" merged_total="659" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="30" merged_total="659" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages />
   </module>
@@ -718,7 +718,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.pager" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\pager.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="16" merged_total="823" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="16" merged_total="823" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="1" />
@@ -734,7 +734,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.reader" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\reader.py">
-    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="69" merged_total="3329" />
+    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="69" merged_total="3329" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="22" />
@@ -753,7 +753,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.readline" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\readline.py">
-    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="38" merged_total="3243" />
+    <optimization-time pass="1" time="0.1406" micro_passes="5" max_branch_merge="38" merged_total="3243" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="29" />
@@ -780,7 +780,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.simple_interact" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\simple_interact.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="13" merged_total="752" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="13" merged_total="752" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="26" />
@@ -820,14 +820,14 @@
     </module_usages>
   </module>
   <module name="_pyrepl.types" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\types.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="2" merged_total="14" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="2" merged_total="14" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="collections.abc" finding="not-found" line="1" />
     </module_usages>
   </module>
   <module name="_pyrepl.utils" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\utils.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="65" merged_total="2934" />
+    <optimization-time pass="1" time="0.0625" micro_passes="4" max_branch_merge="65" merged_total="2934" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="1" />
@@ -849,7 +849,7 @@
     </module_usages>
   </module>
   <module name="_pyrepl.windows_console" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\windows_console.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="40" merged_total="3495" />
+    <optimization-time pass="1" time="0.1406" micro_passes="5" max_branch_merge="40" merged_total="3495" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="20" />
@@ -870,14 +870,14 @@
     </module_usages>
   </module>
   <module name="_pyrepl.windows_eventqueue" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_pyrepl\windows_eventqueue.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="9" merged_total="98" />
+    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="9" merged_total="98" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_pyrepl.base_eventqueue" finding="absolute" line="5" />
     </module_usages>
   </module>
   <module name="_sitebuiltins" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_sitebuiltins.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="12" merged_total="770" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="12" merged_total="770" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="11" />
@@ -903,7 +903,7 @@
     <module_usages />
   </module>
   <module name="_strptime" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_strptime.py">
-    <optimization-time pass="1" time="0.1094" micro_passes="5" max_branch_merge="55" merged_total="4078" />
+    <optimization-time pass="1" time="0.2344" micro_passes="5" max_branch_merge="55" merged_total="4078" />
     <optimization-time pass="2" time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
@@ -928,7 +928,7 @@
     </module_usages>
   </module>
   <module name="_threading_local" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\_threading_local.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="11" merged_total="531" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="11" merged_total="531" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="weakref" finding="absolute" line="9" />
@@ -937,7 +937,7 @@
     </module_usages>
   </module>
   <module name="_weakrefset" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\_weakrefset.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="41" merged_total="743" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="41" merged_total="743" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_weakref" finding="absolute" line="5" />
@@ -955,7 +955,7 @@
     <module_usages />
   </module>
   <module name="abc" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\abc.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="14" merged_total="1124" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="14" merged_total="1124" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_abc" finding="absolute" line="85" />
@@ -963,7 +963,7 @@
     </module_usages>
   </module>
   <module name="annotationlib" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\annotationlib.py">
-    <optimization-time pass="1" time="0.2344" micro_passes="6" max_branch_merge="56" merged_total="6482" />
+    <optimization-time pass="1" time="0.4531" micro_passes="6" max_branch_merge="56" merged_total="6482" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="ast" finding="absolute" line="3" />
@@ -977,7 +977,7 @@
     </module_usages>
   </module>
   <module name="argparse" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\argparse.py">
-    <optimization-time pass="1" time="0.4688" micro_passes="6" max_branch_merge="56" merged_total="18267" />
+    <optimization-time pass="1" time="0.8750" micro_passes="6" max_branch_merge="56" merged_total="18267" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="90" />
@@ -995,7 +995,7 @@
     </module_usages>
   </module>
   <module name="ast" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\ast.py">
-    <optimization-time pass="1" time="0.1406" micro_passes="5" max_branch_merge="24" merged_total="4145" />
+    <optimization-time pass="1" time="0.2188" micro_passes="5" max_branch_merge="24" merged_total="4145" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_ast" finding="absolute" line="23" />
@@ -1007,7 +1007,7 @@
     </module_usages>
   </module>
   <module name="base64" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\base64.py">
-    <optimization-time pass="1" time="0.0625" micro_passes="6" max_branch_merge="31" merged_total="3046" />
+    <optimization-time pass="1" time="0.1094" micro_passes="6" max_branch_merge="31" merged_total="3046" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="struct" finding="absolute" line="7" />
@@ -1016,14 +1016,14 @@
   </module>
   <module name="bisect" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\bisect.py">
     <plugin-influence name="anti-bloat" influence="condition-used" condition="not has_builtin_module(&quot;_bisect&quot;)" tags_used="has_builtin_module" result="false" />
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="13" merged_total="286" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="13" merged_total="286" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_bisect" finding="absolute" line="112" />
     </module_usages>
   </module>
   <module name="bz2" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\bz2.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="26" merged_total="687" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="26" merged_total="687" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="compression._common" finding="absolute" line="13" />
@@ -1034,7 +1034,7 @@
     </module_usages>
   </module>
   <module name="calendar" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\calendar.py">
-    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="23" merged_total="6494" />
+    <optimization-time pass="1" time="0.2188" micro_passes="5" max_branch_merge="23" merged_total="6494" />
     <optimization-time pass="2" time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
@@ -1050,7 +1050,7 @@
     </module_usages>
   </module>
   <module name="cmd" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\cmd.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="6" max_branch_merge="34" merged_total="2097" />
+    <optimization-time pass="1" time="0.0469" micro_passes="6" max_branch_merge="34" merged_total="2097" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="45" />
@@ -1061,7 +1061,7 @@
     </module_usages>
   </module>
   <module name="code" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\code.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="6" max_branch_merge="25" merged_total="1466" />
+    <optimization-time pass="1" time="0.0469" micro_passes="6" max_branch_merge="25" merged_total="1466" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="builtins" finding="absolute" line="8" />
@@ -1072,7 +1072,7 @@
     </module_usages>
   </module>
   <module name="codecs" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\codecs.py">
-    <optimization-time pass="1" time="0.0625" micro_passes="4" max_branch_merge="25" merged_total="2630" />
+    <optimization-time pass="1" time="0.0781" micro_passes="4" max_branch_merge="25" merged_total="2630" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="builtins" finding="absolute" line="10" />
@@ -1082,7 +1082,7 @@
     </module_usages>
   </module>
   <module name="codeop" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\codeop.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="10" merged_total="470" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="10" merged_total="470" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="35" />
@@ -1090,7 +1090,7 @@
     </module_usages>
   </module>
   <module name="collections" kind="UncompiledPythonPackage" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\collections\__init__.py">
-    <optimization-time pass="1" time="0.1719" micro_passes="5" max_branch_merge="75" merged_total="7904" />
+    <optimization-time pass="1" time="0.2812" micro_passes="5" max_branch_merge="75" merged_total="7904" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -1134,7 +1134,7 @@
     </module_usages>
   </module>
   <module name="compression._common._streams" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\compression\_common\_streams.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="18" merged_total="896" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="18" merged_total="896" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="io" finding="absolute" line="3" />
@@ -1174,7 +1174,7 @@
     </module_usages>
   </module>
   <module name="compression.zstd" kind="UncompiledPythonPackage" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\compression\zstd\__init__.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="27" merged_total="758" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="27" merged_total="758" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -1196,7 +1196,7 @@
     </module_usages>
   </module>
   <module name="configparser" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\configparser.py">
-    <optimization-time pass="1" time="0.1719" micro_passes="5" max_branch_merge="60" merged_total="7624" />
+    <optimization-time pass="1" time="0.2656" micro_passes="5" max_branch_merge="60" merged_total="7624" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="collections.abc" finding="not-found" line="148" />
@@ -1216,7 +1216,7 @@
     </module_usages>
   </module>
   <module name="contextlib" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\contextlib.py">
-    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="16" merged_total="4141" />
+    <optimization-time pass="1" time="0.4375" micro_passes="5" max_branch_merge="16" merged_total="4141" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="2" />
@@ -1238,7 +1238,7 @@
     </module_usages>
   </module>
   <module name="copy" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\copy.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="30" merged_total="1471" />
+    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="30" merged_total="1471" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="types" finding="absolute" line="52" />
@@ -1247,7 +1247,7 @@
     </module_usages>
   </module>
   <module name="copyreg" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\copyreg.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="14" merged_total="627" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="14" merged_total="627" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="typing" finding="absolute" line="34" />
@@ -1255,7 +1255,7 @@
     </module_usages>
   </module>
   <module name="csv" kind="UncompiledPythonModule" usage="plugin:implicit-imports" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\csv.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="6" max_branch_merge="35" merged_total="3441" />
+    <optimization-time pass="1" time="0.1406" micro_passes="6" max_branch_merge="35" merged_total="3441" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="types" finding="absolute" line="66" />
@@ -1266,7 +1266,7 @@
     </module_usages>
   </module>
   <module name="dataclasses" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\dataclasses.py">
-    <optimization-time pass="1" time="0.2812" micro_passes="5" max_branch_merge="62" merged_total="6471" />
+    <optimization-time pass="1" time="0.5938" micro_passes="5" max_branch_merge="62" merged_total="6471" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="1" />
@@ -1284,7 +1284,7 @@
   </module>
   <module name="datetime" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\datetime.py" distribution="pendulum">
     <plugin-influence name="anti-bloat" influence="condition-used" condition="not has_builtin_module(&quot;_datetime&quot;)" tags_used="has_builtin_module" result="false" />
-    <optimization-time pass="1" time="0.0625" micro_passes="2" max_branch_merge="2" merged_total="14" />
+    <optimization-time pass="1" time="0.2031" micro_passes="2" max_branch_merge="2" merged_total="14" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_datetime" finding="absolute" line="8" />
@@ -1292,7 +1292,7 @@
     </module_usages>
   </module>
   <module name="db_manager" kind="CompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${cwd}\db_manager.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="10" merged_total="317" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="10" merged_total="317" />
     <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="5" merged_total="72" />
     <code-generation-time time="0.0156" />
     <distribution-usages>
@@ -1305,7 +1305,7 @@
     </module_usages>
   </module>
   <module name="decimal" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\decimal.py">
-    <optimization-time pass="1" time="0.1250" micro_passes="4" max_branch_merge="6" merged_total="45" />
+    <optimization-time pass="1" time="0.2500" micro_passes="4" max_branch_merge="6" merged_total="45" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_decimal" finding="absolute" line="102" />
@@ -1316,7 +1316,7 @@
     </module_usages>
   </module>
   <module name="difflib" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\difflib.py">
-    <optimization-time pass="1" time="0.2188" micro_passes="6" max_branch_merge="40" merged_total="9096" />
+    <optimization-time pass="1" time="0.3438" micro_passes="6" max_branch_merge="40" merged_total="9096" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="heapq" finding="absolute" line="33" />
@@ -1327,7 +1327,7 @@
     </module_usages>
   </module>
   <module name="dis" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\dis.py">
-    <optimization-time pass="1" time="0.1562" micro_passes="5" max_branch_merge="43" merged_total="6360" />
+    <optimization-time pass="1" time="0.2500" micro_passes="5" max_branch_merge="43" merged_total="6360" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="3" />
@@ -1354,7 +1354,7 @@
     </module_usages>
   </module>
   <module name="email._encoded_words" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\_encoded_words.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="12" merged_total="738" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="12" merged_total="738" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="42" />
@@ -1370,7 +1370,7 @@
     </module_usages>
   </module>
   <module name="email._header_value_parser" kind="UncompiledPythonModule" usage="import fromlist" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\_header_value_parser.py">
-    <optimization-time pass="1" time="0.5312" micro_passes="5" max_branch_merge="58" merged_total="22328" />
+    <optimization-time pass="1" time="1.5781" micro_passes="5" max_branch_merge="58" merged_total="22328" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="70" />
@@ -1388,7 +1388,7 @@
     </module_usages>
   </module>
   <module name="email._parseaddr" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\_parseaddr.py">
-    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="67" merged_total="2681" />
+    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="67" merged_total="2681" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="time" finding="absolute" line="16" />
@@ -1396,7 +1396,7 @@
     </module_usages>
   </module>
   <module name="email._policybase" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\_policybase.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="22" merged_total="1017" />
+    <optimization-time pass="1" time="0.0625" micro_passes="4" max_branch_merge="22" merged_total="1017" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="6" />
@@ -1409,7 +1409,7 @@
     </module_usages>
   </module>
   <module name="email.base64mime" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\base64mime.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="7" merged_total="181" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="7" merged_total="181" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="base64" finding="absolute" line="37" />
@@ -1417,7 +1417,7 @@
     </module_usages>
   </module>
   <module name="email.charset" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\charset.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="18" merged_total="620" />
+    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="18" merged_total="620" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="functools" finding="absolute" line="12" />
@@ -1429,7 +1429,7 @@
     </module_usages>
   </module>
   <module name="email.contentmanager" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\contentmanager.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="16" merged_total="1204" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="16" merged_total="1204" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="binascii" finding="absolute" line="1" />
@@ -1450,12 +1450,12 @@
     </module_usages>
   </module>
   <module name="email.errors" kind="UncompiledPythonModule" usage="import fromlist" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\errors.py">
-    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="10" merged_total="3480" />
+    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="10" merged_total="3480" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages />
   </module>
   <module name="email.feedparser" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\feedparser.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="115" merged_total="2025" />
+    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="115" merged_total="2025" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="24" />
@@ -1469,7 +1469,7 @@
     </module_usages>
   </module>
   <module name="email.generator" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\generator.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="26" merged_total="1528" />
+    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="26" merged_total="1528" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="9" />
@@ -1483,7 +1483,7 @@
     </module_usages>
   </module>
   <module name="email.header" kind="UncompiledPythonModule" usage="import fromlist" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\header.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="21" merged_total="2845" />
+    <optimization-time pass="1" time="0.1094" micro_passes="5" max_branch_merge="21" merged_total="2845" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="13" />
@@ -1496,7 +1496,7 @@
     </module_usages>
   </module>
   <module name="email.headerregistry" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\headerregistry.py">
-    <optimization-time pass="1" time="0.1719" micro_passes="5" max_branch_merge="14" merged_total="3195" />
+    <optimization-time pass="1" time="0.3125" micro_passes="5" max_branch_merge="14" merged_total="3195" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="types" finding="absolute" line="6" />
@@ -1509,7 +1509,7 @@
     </module_usages>
   </module>
   <module name="email.iterators" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\iterators.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="7" merged_total="203" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="7" merged_total="203" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="14" />
@@ -1517,7 +1517,7 @@
     </module_usages>
   </module>
   <module name="email.message" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\message.py">
-    <optimization-time pass="1" time="0.1562" micro_passes="5" max_branch_merge="51" merged_total="5526" />
+    <optimization-time pass="1" time="0.2344" micro_passes="5" max_branch_merge="51" merged_total="5526" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="binascii" finding="absolute" line="9" />
@@ -1539,7 +1539,7 @@
     </module_usages>
   </module>
   <module name="email.parser" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\parser.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="10" merged_total="470" />
+    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="10" merged_total="470" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="io" finding="absolute" line="10" />
@@ -1548,7 +1548,7 @@
     </module_usages>
   </module>
   <module name="email.policy" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\policy.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="20" merged_total="474" />
+    <optimization-time pass="1" time="0.0625" micro_passes="4" max_branch_merge="20" merged_total="474" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="5" />
@@ -1561,7 +1561,7 @@
     </module_usages>
   </module>
   <module name="email.quoprimime" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\quoprimime.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="18" merged_total="680" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="18" merged_total="680" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="42" />
@@ -1573,7 +1573,7 @@
   </module>
   <module name="email.utils" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\email\utils.py">
     <plugin-influence name="anti-bloat" influence="condition-used" condition="not has_builtin_module(&quot;_socket&quot;)" tags_used="has_builtin_module" result="true" />
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="20" merged_total="2091" />
+    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="20" merged_total="2091" />
     <optimization-time pass="2" time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
@@ -1594,7 +1594,7 @@
     </module_usages>
   </module>
   <module name="encodings" kind="UncompiledPythonPackage" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\__init__.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="26" merged_total="658" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="26" merged_total="658" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -1619,14 +1619,14 @@
     <module_usages />
   </module>
   <module name="encodings.ascii" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\ascii.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="470" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="470" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="9" />
     </module_usages>
   </module>
   <module name="encodings.base64_codec" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\encodings\base64_codec.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="417" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="417" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="8" />
@@ -1643,7 +1643,7 @@
     </module_usages>
   </module>
   <module name="encodings.big5hkscs" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\big5hkscs.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
+    <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_codecs_hk" finding="absolute" line="7" />
@@ -1652,7 +1652,7 @@
     </module_usages>
   </module>
   <module name="encodings.bz2_codec" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\encodings\bz2_codec.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="9" merged_total="482" />
+    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="9" merged_total="482" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="10" />
@@ -1660,28 +1660,28 @@
     </module_usages>
   </module>
   <module name="encodings.charmap" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\charmap.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="451" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="451" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="13" />
     </module_usages>
   </module>
   <module name="encodings.cp037" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp037.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="codecs" finding="absolute" line="5" />
-    </module_usages>
-  </module>
-  <module name="encodings.cp1006" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1006.py">
     <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
-  <module name="encodings.cp1026" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1026.py">
+  <module name="encodings.cp1006" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1006.py">
     <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="codecs" finding="absolute" line="5" />
+    </module_usages>
+  </module>
+  <module name="encodings.cp1026" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1026.py">
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -1695,49 +1695,49 @@
     </module_usages>
   </module>
   <module name="encodings.cp1140" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1140.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
   <module name="encodings.cp1250" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1250.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
   <module name="encodings.cp1251" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1251.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
   <module name="encodings.cp1252" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1252.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="codecs" finding="absolute" line="5" />
-    </module_usages>
-  </module>
-  <module name="encodings.cp1253" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1253.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="codecs" finding="absolute" line="5" />
-    </module_usages>
-  </module>
-  <module name="encodings.cp1254" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1254.py">
     <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
-  <module name="encodings.cp1255" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1255.py">
+  <module name="encodings.cp1253" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1253.py">
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="codecs" finding="absolute" line="5" />
+    </module_usages>
+  </module>
+  <module name="encodings.cp1254" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1254.py">
     <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="codecs" finding="absolute" line="5" />
+    </module_usages>
+  </module>
+  <module name="encodings.cp1255" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1255.py">
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -1758,7 +1758,7 @@
     </module_usages>
   </module>
   <module name="encodings.cp1258" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp1258.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -1786,7 +1786,7 @@
     </module_usages>
   </module>
   <module name="encodings.cp500" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp500.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -1807,7 +1807,7 @@
     </module_usages>
   </module>
   <module name="encodings.cp775" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp775.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="527" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="527" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -1821,21 +1821,21 @@
     </module_usages>
   </module>
   <module name="encodings.cp852" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp852.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="527" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="codecs" finding="absolute" line="5" />
-    </module_usages>
-  </module>
-  <module name="encodings.cp855" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp855.py">
     <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="527" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
+  <module name="encodings.cp855" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp855.py">
+    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="527" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="codecs" finding="absolute" line="5" />
+    </module_usages>
+  </module>
   <module name="encodings.cp856" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp856.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -1849,21 +1849,21 @@
     </module_usages>
   </module>
   <module name="encodings.cp858" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp858.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="527" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="codecs" finding="absolute" line="5" />
-    </module_usages>
-  </module>
-  <module name="encodings.cp860" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp860.py">
     <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="527" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
-  <module name="encodings.cp861" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp861.py">
+  <module name="encodings.cp860" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp860.py">
     <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="527" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="codecs" finding="absolute" line="5" />
+    </module_usages>
+  </module>
+  <module name="encodings.cp861" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp861.py">
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="527" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -1877,7 +1877,7 @@
     </module_usages>
   </module>
   <module name="encodings.cp863" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp863.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="527" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="527" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -1891,21 +1891,21 @@
     </module_usages>
   </module>
   <module name="encodings.cp865" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp865.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="527" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="codecs" finding="absolute" line="5" />
-    </module_usages>
-  </module>
-  <module name="encodings.cp866" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp866.py">
     <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="527" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
-  <module name="encodings.cp869" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp869.py">
+  <module name="encodings.cp866" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp866.py">
     <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="527" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="codecs" finding="absolute" line="5" />
+    </module_usages>
+  </module>
+  <module name="encodings.cp869" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp869.py">
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="527" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -1926,7 +1926,7 @@
     </module_usages>
   </module>
   <module name="encodings.cp932" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp932.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
+    <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_codecs_jp" finding="absolute" line="7" />
@@ -1935,7 +1935,7 @@
     </module_usages>
   </module>
   <module name="encodings.cp949" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp949.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
+    <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_codecs_kr" finding="absolute" line="7" />
@@ -1944,7 +1944,7 @@
     </module_usages>
   </module>
   <module name="encodings.cp950" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\cp950.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
+    <optimization-time pass="1" time="1.0469" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_codecs_tw" finding="absolute" line="7" />
@@ -1962,15 +1962,6 @@
     </module_usages>
   </module>
   <module name="encodings.euc_jisx0213" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\euc_jisx0213.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="_codecs_jp" finding="absolute" line="7" />
-      <module_usage name="codecs" finding="absolute" line="7" />
-      <module_usage name="_multibytecodec" finding="absolute" line="8" />
-    </module_usages>
-  </module>
-  <module name="encodings.euc_jp" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\euc_jp.py">
     <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
@@ -1979,8 +1970,17 @@
       <module_usage name="_multibytecodec" finding="absolute" line="8" />
     </module_usages>
   </module>
-  <module name="encodings.euc_kr" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\euc_kr.py">
+  <module name="encodings.euc_jp" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\euc_jp.py">
     <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="_codecs_jp" finding="absolute" line="7" />
+      <module_usage name="codecs" finding="absolute" line="7" />
+      <module_usage name="_multibytecodec" finding="absolute" line="8" />
+    </module_usages>
+  </module>
+  <module name="encodings.euc_kr" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\euc_kr.py">
+    <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_codecs_kr" finding="absolute" line="7" />
@@ -1998,15 +1998,6 @@
     </module_usages>
   </module>
   <module name="encodings.gb2312" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\gb2312.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="_codecs_cn" finding="absolute" line="7" />
-      <module_usage name="codecs" finding="absolute" line="7" />
-      <module_usage name="_multibytecodec" finding="absolute" line="8" />
-    </module_usages>
-  </module>
-  <module name="encodings.gbk" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\gbk.py">
     <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
@@ -2015,8 +2006,17 @@
       <module_usage name="_multibytecodec" finding="absolute" line="8" />
     </module_usages>
   </module>
+  <module name="encodings.gbk" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\gbk.py">
+    <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="_codecs_cn" finding="absolute" line="7" />
+      <module_usage name="codecs" finding="absolute" line="7" />
+      <module_usage name="_multibytecodec" finding="absolute" line="8" />
+    </module_usages>
+  </module>
   <module name="encodings.hex_codec" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\encodings\hex_codec.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="417" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="417" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="8" />
@@ -2024,7 +2024,7 @@
     </module_usages>
   </module>
   <module name="encodings.hp_roman8" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\hp_roman8.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="12" />
@@ -2040,7 +2040,7 @@
     </module_usages>
   </module>
   <module name="encodings.idna" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\encodings\idna.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="22" merged_total="2003" />
+    <optimization-time pass="1" time="0.0625" micro_passes="4" max_branch_merge="22" merged_total="2003" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="stringprep" finding="absolute" line="3" />
@@ -2050,7 +2050,7 @@
     </module_usages>
   </module>
   <module name="encodings.iso2022_jp" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso2022_jp.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
+    <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_codecs_iso2022" finding="absolute" line="7" />
@@ -2077,7 +2077,7 @@
     </module_usages>
   </module>
   <module name="encodings.iso2022_jp_2004" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso2022_jp_2004.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
+    <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_codecs_iso2022" finding="absolute" line="7" />
@@ -2095,15 +2095,6 @@
     </module_usages>
   </module>
   <module name="encodings.iso2022_jp_ext" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso2022_jp_ext.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="_codecs_iso2022" finding="absolute" line="7" />
-      <module_usage name="codecs" finding="absolute" line="7" />
-      <module_usage name="_multibytecodec" finding="absolute" line="8" />
-    </module_usages>
-  </module>
-  <module name="encodings.iso2022_kr" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso2022_kr.py">
     <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
@@ -2112,22 +2103,31 @@
       <module_usage name="_multibytecodec" finding="absolute" line="8" />
     </module_usages>
   </module>
-  <module name="encodings.iso8859_1" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_1.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+  <module name="encodings.iso2022_kr" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso2022_kr.py">
+    <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
-      <module_usage name="codecs" finding="absolute" line="5" />
+      <module_usage name="_codecs_iso2022" finding="absolute" line="7" />
+      <module_usage name="codecs" finding="absolute" line="7" />
+      <module_usage name="_multibytecodec" finding="absolute" line="8" />
     </module_usages>
   </module>
-  <module name="encodings.iso8859_10" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_10.py">
+  <module name="encodings.iso8859_1" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_1.py">
     <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
-  <module name="encodings.iso8859_11" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_11.py">
+  <module name="encodings.iso8859_10" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_10.py">
     <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="codecs" finding="absolute" line="5" />
+    </module_usages>
+  </module>
+  <module name="encodings.iso8859_11" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_11.py">
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -2141,14 +2141,14 @@
     </module_usages>
   </module>
   <module name="encodings.iso8859_14" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_14.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
   <module name="encodings.iso8859_15" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_15.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -2169,7 +2169,7 @@
     </module_usages>
   </module>
   <module name="encodings.iso8859_3" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_3.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -2190,35 +2190,35 @@
     </module_usages>
   </module>
   <module name="encodings.iso8859_6" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_6.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="codecs" finding="absolute" line="5" />
-    </module_usages>
-  </module>
-  <module name="encodings.iso8859_7" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_7.py">
     <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
-  <module name="encodings.iso8859_8" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_8.py">
+  <module name="encodings.iso8859_7" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_7.py">
     <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="codecs" finding="absolute" line="5" />
+    </module_usages>
+  </module>
+  <module name="encodings.iso8859_8" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_8.py">
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
   <module name="encodings.iso8859_9" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\iso8859_9.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
   <module name="encodings.johab" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\johab.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
+    <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_codecs_kr" finding="absolute" line="7" />
@@ -2234,7 +2234,7 @@
     </module_usages>
   </module>
   <module name="encodings.koi8_t" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\koi8_t.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="6" />
@@ -2269,21 +2269,21 @@
     </module_usages>
   </module>
   <module name="encodings.mac_croatian" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\mac_croatian.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="codecs" finding="absolute" line="5" />
-    </module_usages>
-  </module>
-  <module name="encodings.mac_cyrillic" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\mac_cyrillic.py">
     <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
-  <module name="encodings.mac_farsi" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\mac_farsi.py">
+  <module name="encodings.mac_cyrillic" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\mac_cyrillic.py">
     <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="codecs" finding="absolute" line="5" />
+    </module_usages>
+  </module>
+  <module name="encodings.mac_farsi" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\mac_farsi.py">
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -2304,35 +2304,35 @@
     </module_usages>
   </module>
   <module name="encodings.mac_latin2" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\mac_latin2.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="10" />
     </module_usages>
   </module>
   <module name="encodings.mac_roman" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\mac_roman.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
   <module name="encodings.mac_romanian" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\mac_romanian.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
   <module name="encodings.mac_turkish" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\mac_turkish.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
     </module_usages>
   </module>
   <module name="encodings.mbcs" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\mbcs.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="323" />
+    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="323" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="12" />
@@ -2348,14 +2348,14 @@
     </module_usages>
   </module>
   <module name="encodings.palmos" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\palmos.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="7" />
     </module_usages>
   </module>
   <module name="encodings.ptcp154" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\ptcp154.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="403" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="403" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="10" />
@@ -2385,14 +2385,14 @@
     </module_usages>
   </module>
   <module name="encodings.rot_13" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\encodings\rot_13.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="534" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="534" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="9" />
     </module_usages>
   </module>
   <module name="encodings.shift_jis" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\shift_jis.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="2" max_branch_merge="9" merged_total="259" />
+    <optimization-time pass="1" time="0.0156" micro_passes="2" max_branch_merge="9" merged_total="259" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_codecs_jp" finding="absolute" line="7" />
@@ -2426,7 +2426,7 @@
     </module_usages>
   </module>
   <module name="encodings.undefined" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\undefined.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="8" merged_total="389" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="8" merged_total="389" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="12" />
@@ -2448,21 +2448,21 @@
     </module_usages>
   </module>
   <module name="encodings.utf_16_be" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\utf_16_be.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="9" merged_total="320" />
-    <optimization-time pass="2" time="0.0000" />
-    <module_usages>
-      <module_usage name="codecs" finding="absolute" line="9" />
-    </module_usages>
-  </module>
-  <module name="encodings.utf_16_le" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\utf_16_le.py">
     <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="9" merged_total="320" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="9" />
     </module_usages>
   </module>
+  <module name="encodings.utf_16_le" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\utf_16_le.py">
+    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="9" merged_total="320" />
+    <optimization-time pass="2" time="0.0000" />
+    <module_usages>
+      <module_usage name="codecs" finding="absolute" line="9" />
+    </module_usages>
+  </module>
   <module name="encodings.utf_32" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\utf_32.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="11" merged_total="589" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="11" merged_total="589" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="4" />
@@ -2484,7 +2484,7 @@
     </module_usages>
   </module>
   <module name="encodings.utf_7" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\utf_7.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="9" merged_total="320" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="9" merged_total="320" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="5" />
@@ -2498,7 +2498,7 @@
     </module_usages>
   </module>
   <module name="encodings.utf_8_sig" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\utf_8_sig.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="11" merged_total="575" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="11" merged_total="575" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="10" />
@@ -2514,7 +2514,7 @@
     </module_usages>
   </module>
   <module name="encodings.zlib_codec" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\encodings\zlib_codec.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="9" merged_total="491" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="9" merged_total="491" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="8" />
@@ -2523,7 +2523,7 @@
   </module>
   <module name="enum" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\enum.py">
     <plugin-influence name="anti-bloat" influence="condition-used" condition="plugin(&quot;pyside6&quot;)" tags_used="plugin" result="false" />
-    <optimization-time pass="1" time="0.2656" micro_passes="6" max_branch_merge="58" merged_total="13116" />
+    <optimization-time pass="1" time="0.5000" micro_passes="6" max_branch_merge="58" merged_total="13116" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="1" />
@@ -2533,8 +2533,8 @@
     </module_usages>
   </module>
   <module name="fcntl" kind="CompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.prefix}\Lib\site-packages\fcntl.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="6" merged_total="116" />
-    <optimization-time pass="2" time="0.0156" micro_passes="1" max_branch_merge="6" merged_total="21" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="6" merged_total="116" />
+    <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="6" merged_total="21" />
     <code-generation-time time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="2" />
@@ -2563,7 +2563,7 @@
     </module_usages>
   </module>
   <module name="fileinput" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\fileinput.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="22" merged_total="996" />
+    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="22" merged_total="996" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="io" finding="absolute" line="68" />
@@ -2578,7 +2578,7 @@
     </module_usages>
   </module>
   <module name="fnmatch" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\fnmatch.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="49" merged_total="1026" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="49" merged_total="1026" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="functools" finding="absolute" line="13" />
@@ -2597,7 +2597,7 @@
     </module_usages>
   </module>
   <module name="fractions" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\fractions.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="66" merged_total="3905" />
+    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="66" merged_total="3905" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="functools" finding="absolute" line="6" />
@@ -2610,7 +2610,7 @@
     </module_usages>
   </module>
   <module name="ftplib" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\ftplib.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="56" merged_total="4002" />
+    <optimization-time pass="1" time="0.1406" micro_passes="5" max_branch_merge="56" merged_total="4002" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="39" />
@@ -2622,7 +2622,7 @@
     </module_usages>
   </module>
   <module name="functools" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\functools.py">
-    <optimization-time pass="1" time="0.1406" micro_passes="6" max_branch_merge="30" merged_total="6541" />
+    <optimization-time pass="1" time="0.2188" micro_passes="6" max_branch_merge="30" merged_total="6541" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="17" />
@@ -2644,7 +2644,7 @@
     </module_usages>
   </module>
   <module name="genericpath" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\genericpath.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="5" max_branch_merge="12" merged_total="599" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="12" merged_total="599" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="6" />
@@ -2660,7 +2660,7 @@
     </module_usages>
   </module>
   <module name="getpass" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\getpass.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="14" merged_total="1159" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="14" merged_total="1159" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="contextlib" finding="absolute" line="18" />
@@ -2674,7 +2674,7 @@
     </module_usages>
   </module>
   <module name="gettext" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\gettext.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="35" merged_total="3287" />
+    <optimization-time pass="1" time="0.1562" micro_passes="5" max_branch_merge="35" merged_total="3287" />
     <optimization-time pass="2" time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
@@ -2695,7 +2695,7 @@
     </module_usages>
   </module>
   <module name="glob" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\glob.py">
-    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="23" merged_total="3057" />
+    <optimization-time pass="1" time="0.1094" micro_passes="5" max_branch_merge="23" merged_total="3057" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="contextlib" finding="absolute" line="3" />
@@ -2721,14 +2721,14 @@
     </module_usages>
   </module>
   <module name="graphlib" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\graphlib.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="16" merged_total="1032" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="16" merged_total="1032" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="types" finding="absolute" line="1" />
     </module_usages>
   </module>
   <module name="gzip" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\gzip.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="34" merged_total="2505" />
+    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="34" merged_total="2505" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="builtins" finding="absolute" line="8" />
@@ -2749,7 +2749,7 @@
     </module_usages>
   </module>
   <module name="hashlib" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\hashlib.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="4" max_branch_merge="19" merged_total="517" />
+    <optimization-time pass="1" time="0.1250" micro_passes="4" max_branch_merge="19" merged_total="517" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_sha1" finding="absolute" line="89" />
@@ -2767,7 +2767,7 @@
   </module>
   <module name="heapq" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\heapq.py">
     <plugin-influence name="anti-bloat" influence="condition-used" condition="not has_builtin_module(&quot;_heapq&quot;)" tags_used="has_builtin_module" result="false" />
-    <optimization-time pass="1" time="0.0625" micro_passes="4" max_branch_merge="32" merged_total="2172" />
+    <optimization-time pass="1" time="0.0938" micro_passes="4" max_branch_merge="32" merged_total="2172" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_heapq" finding="absolute" line="597" />
@@ -2788,7 +2788,7 @@
     <module_usages />
   </module>
   <module name="html.parser" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\html\parser.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="62" merged_total="1450" />
+    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="62" merged_total="1450" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="11" />
@@ -2807,7 +2807,7 @@
     </module_usages>
   </module>
   <module name="http.client" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\http\client.py">
-    <optimization-time pass="1" time="0.1875" micro_passes="5" max_branch_merge="36" merged_total="6884" />
+    <optimization-time pass="1" time="0.2656" micro_passes="5" max_branch_merge="36" merged_total="6884" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="email.parser" finding="absolute" line="71" />
@@ -2825,7 +2825,7 @@
     </module_usages>
   </module>
   <module name="http.cookiejar" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\http\cookiejar.py">
-    <optimization-time pass="1" time="0.2812" micro_passes="8" max_branch_merge="35" merged_total="14349" />
+    <optimization-time pass="1" time="0.4844" micro_passes="8" max_branch_merge="35" merged_total="14349" />
     <optimization-time pass="2" time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
@@ -2849,7 +2849,7 @@
     </module_usages>
   </module>
   <module name="imaplib" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\imaplib.py">
-    <optimization-time pass="1" time="0.2188" micro_passes="6" max_branch_merge="95" merged_total="8659" />
+    <optimization-time pass="1" time="0.3125" micro_passes="6" max_branch_merge="95" merged_total="8659" />
     <optimization-time pass="2" time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
@@ -2884,7 +2884,7 @@
     </module_usages>
   </module>
   <module name="importlib._abc" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\importlib\_abc.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="7" merged_total="92" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="7" merged_total="92" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="importlib" finding="absolute" line="2" />
@@ -2893,7 +2893,7 @@
     </module_usages>
   </module>
   <module name="importlib.abc" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\importlib\abc.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="13" merged_total="1121" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="13" merged_total="1121" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="importlib" finding="absolute" line="2" />
@@ -2927,7 +2927,7 @@
     </module_usages>
   </module>
   <module name="importlib.metadata" kind="UncompiledPythonPackage" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\importlib\metadata\__init__.py">
-    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="30" merged_total="4703" />
+    <optimization-time pass="1" time="0.2031" micro_passes="5" max_branch_merge="30" merged_total="4703" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -2981,7 +2981,7 @@
     </module_usages>
   </module>
   <module name="importlib.metadata._collections" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\importlib\metadata\_collections.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="9" merged_total="182" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="9" merged_total="182" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="collections" finding="absolute" line="1" />
@@ -3021,7 +3021,7 @@
     </module_usages>
   </module>
   <module name="importlib.metadata.diagnose" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\importlib\metadata\diagnose.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="5" merged_total="95" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="5" merged_total="95" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="1" />
@@ -3047,7 +3047,7 @@
     </module_usages>
   </module>
   <module name="importlib.resources._adapters" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\importlib\resources\_adapters.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="14" merged_total="799" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="14" merged_total="799" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="contextlib" finding="absolute" line="1" />
@@ -3076,7 +3076,7 @@
     </module_usages>
   </module>
   <module name="importlib.resources._functional" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\importlib\resources\_functional.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="6" merged_total="141" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="6" merged_total="141" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="warnings" finding="absolute" line="3" />
@@ -3084,12 +3084,12 @@
     </module_usages>
   </module>
   <module name="importlib.resources._itertools" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\importlib\resources\_itertools.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="9" merged_total="37" />
+    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="9" merged_total="37" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages />
   </module>
   <module name="importlib.resources.abc" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\importlib\resources\abc.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="16" merged_total="1082" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="16" merged_total="1082" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="1" />
@@ -3160,7 +3160,7 @@
     </module_usages>
   </module>
   <module name="inspect" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\inspect.py">
-    <optimization-time pass="1" time="0.3594" micro_passes="5" max_branch_merge="59" merged_total="13612" />
+    <optimization-time pass="1" time="0.9062" micro_passes="5" max_branch_merge="59" merged_total="13612" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="145" />
@@ -3195,7 +3195,7 @@
     </module_usages>
   </module>
   <module name="io" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\io.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="13" merged_total="751" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="13" merged_total="751" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_io" finding="absolute" line="53" />
@@ -3206,7 +3206,7 @@
     </module_usages>
   </module>
   <module name="ipaddress" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\ipaddress.py">
-    <optimization-time pass="1" time="0.1562" micro_passes="5" max_branch_merge="44" merged_total="7228" />
+    <optimization-time pass="1" time="0.8281" micro_passes="5" max_branch_merge="44" merged_total="7228" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="functools" finding="absolute" line="14" />
@@ -3214,7 +3214,7 @@
     </module_usages>
   </module>
   <module name="json" kind="UncompiledPythonPackage" usage="import" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\json\__init__.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="15" merged_total="303" />
+    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="15" merged_total="303" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -3225,7 +3225,7 @@
   </module>
   <module name="json.decoder" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\json\decoder.py">
     <plugin-influence name="anti-bloat" influence="condition-used" condition="not has_builtin_module(&quot;_json&quot;)" tags_used="has_builtin_module" result="false" />
-    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="48" merged_total="1719" />
+    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="48" merged_total="1719" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="3" />
@@ -3236,7 +3236,7 @@
   </module>
   <module name="json.encoder" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\json\encoder.py">
     <plugin-influence name="anti-bloat" influence="condition-used" condition="not has_builtin_module(&quot;_json&quot;)" tags_used="has_builtin_module" result="false" />
-    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="18" merged_total="1633" />
+    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="18" merged_total="1633" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re" finding="absolute" line="3" />
@@ -3260,7 +3260,7 @@
     <module_usages />
   </module>
   <module name="linecache" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\linecache.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="17" merged_total="981" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="17" merged_total="981" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="94" />
@@ -3272,7 +3272,7 @@
     </module_usages>
   </module>
   <module name="locale" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\locale.py" distribution="pendulum">
-    <optimization-time pass="1" time="0.0625" micro_passes="4" max_branch_merge="38" merged_total="2322" />
+    <optimization-time pass="1" time="0.0938" micro_passes="4" max_branch_merge="38" merged_total="2322" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="13" />
@@ -3291,7 +3291,7 @@
     </module_usages>
   </module>
   <module name="log_manager" kind="CompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${cwd}\log_manager.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="239" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="239" />
     <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="6" merged_total="56" />
     <code-generation-time time="0.0156" />
     <distribution-usages>
@@ -3307,7 +3307,7 @@
     </module_usages>
   </module>
   <module name="logging" kind="UncompiledPythonPackage" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\logging\__init__.py">
-    <optimization-time pass="1" time="0.2500" micro_passes="5" max_branch_merge="34" merged_total="8571" />
+    <optimization-time pass="1" time="0.3438" micro_passes="5" max_branch_merge="34" merged_total="8546" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -3349,8 +3349,8 @@
     </module_usages>
   </module>
   <module name="mep_logic_engine" kind="CompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${cwd}\mep_logic_engine.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="314" />
-    <optimization-time pass="2" time="0.0156" micro_passes="1" max_branch_merge="6" merged_total="71" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="314" />
+    <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="6" merged_total="71" />
     <code-generation-time time="0.0156" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
@@ -3364,7 +3364,7 @@
     </module_usages>
   </module>
   <module name="mimetypes" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\mimetypes.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="18" merged_total="1869" />
+    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="18" merged_total="1869" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_winapi" finding="absolute" line="27" />
@@ -3381,7 +3381,7 @@
     </module_usages>
   </module>
   <module name="modulefinder" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\modulefinder.py">
-    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="32" merged_total="3467" />
+    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="32" merged_total="3467" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="dis" finding="absolute" line="3" />
@@ -3397,7 +3397,7 @@
     </module_usages>
   </module>
   <module name="netrc" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\netrc.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="37" merged_total="1261" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="37" merged_total="1261" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="5" />
@@ -3407,7 +3407,7 @@
     </module_usages>
   </module>
   <module name="ntpath" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\ntpath.py">
-    <optimization-time pass="1" time="0.1094" micro_passes="6" max_branch_merge="22" merged_total="5050" />
+    <optimization-time pass="1" time="0.1719" micro_passes="6" max_branch_merge="22" merged_total="5050" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="20" />
@@ -3442,7 +3442,7 @@
     </module_usages>
   </module>
   <module name="numbers" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\numbers.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="27" merged_total="711" />
+    <optimization-time pass="1" time="0.0312" micro_passes="3" max_branch_merge="27" merged_total="711" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="33" />
@@ -3450,7 +3450,7 @@
   </module>
   <module name="opcode" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\opcode.py">
     <plugin-influence name="implicit-imports" influence="condition-used" condition="python313_or_higher" tags_used="python313_or_higher" result="true" />
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="5" merged_total="563" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="5" merged_total="563" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="builtins" finding="absolute" line="12" />
@@ -3470,7 +3470,7 @@
     </module_usages>
   </module>
   <module name="os" kind="UncompiledPythonModule" usage="import" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\os.py">
-    <optimization-time pass="1" time="0.1562" micro_passes="5" max_branch_merge="25" merged_total="4297" />
+    <optimization-time pass="1" time="0.2656" micro_passes="5" max_branch_merge="25" merged_total="4297" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="25" />
@@ -3492,7 +3492,7 @@
     </module_usages>
   </module>
   <module name="pathlib" kind="UncompiledPythonPackage" usage="import" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\pathlib\__init__.py">
-    <optimization-time pass="1" time="0.4844" micro_passes="5" max_branch_merge="74" merged_total="6527" />
+    <optimization-time pass="1" time="0.8594" micro_passes="5" max_branch_merge="74" merged_total="6527" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -3537,7 +3537,7 @@
     </module_usages>
   </module>
   <module name="pathlib._os" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\pathlib\_os.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="23" merged_total="2631" />
+    <optimization-time pass="1" time="0.1094" micro_passes="5" max_branch_merge="23" merged_total="2631" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="errno" finding="absolute" line="5" />
@@ -3552,7 +3552,7 @@
     </module_usages>
   </module>
   <module name="pathlib.types" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\pathlib\types.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="26" merged_total="2132" />
+    <optimization-time pass="1" time="0.0781" micro_passes="4" max_branch_merge="26" merged_total="2132" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="13" />
@@ -3564,7 +3564,7 @@
     </module_usages>
   </module>
   <module name="pickle" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\pickle.py">
-    <optimization-time pass="1" time="0.2344" micro_passes="5" max_branch_merge="81" merged_total="8215" />
+    <optimization-time pass="1" time="0.3906" micro_passes="5" max_branch_merge="81" merged_total="8215" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="types" finding="absolute" line="26" />
@@ -3589,7 +3589,7 @@
     </module_usages>
   </module>
   <module name="pickletools" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\pickletools.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="42" merged_total="2890" />
+    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="42" merged_total="2890" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="13" />
@@ -3604,7 +3604,7 @@
     </module_usages>
   </module>
   <module name="pkgutil" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\pkgutil.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="25" merged_total="1778" />
+    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="25" merged_total="1778" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="collections" finding="absolute" line="3" />
@@ -3626,7 +3626,7 @@
   </module>
   <module name="platform" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\platform.py">
     <plugin-influence name="anti-bloat" influence="condition-used" condition="not macos" tags_used="macos" result="true" />
-    <optimization-time pass="1" time="0.6562" micro_passes="6" max_branch_merge="35" merged_total="6113" />
+    <optimization-time pass="1" time="0.2031" micro_passes="6" max_branch_merge="35" merged_total="6113" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="collections" finding="absolute" line="115" />
@@ -3654,7 +3654,7 @@
     </module_usages>
   </module>
   <module name="poplib" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\poplib.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="35" merged_total="1310" />
+    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="35" merged_total="1310" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="errno" finding="absolute" line="16" />
@@ -3666,7 +3666,7 @@
     </module_usages>
   </module>
   <module name="posixpath" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\posixpath.py">
-    <optimization-time pass="1" time="0.0625" micro_passes="6" max_branch_merge="35" merged_total="2723" />
+    <optimization-time pass="1" time="0.1094" micro_passes="6" max_branch_merge="35" merged_total="2723" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="errno" finding="absolute" line="25" />
@@ -3685,7 +3685,7 @@
     </module_usages>
   </module>
   <module name="pprint" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\pprint.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="35" merged_total="3152" />
+    <optimization-time pass="1" time="0.1406" micro_passes="5" max_branch_merge="35" merged_total="3177" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="collections" finding="absolute" line="37" />
@@ -3698,7 +3698,7 @@
     </module_usages>
   </module>
   <module name="pstats" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\pstats.py">
-    <optimization-time pass="1" time="0.1406" micro_passes="6" max_branch_merge="32" merged_total="5954" />
+    <optimization-time pass="1" time="0.2188" micro_passes="6" max_branch_merge="32" merged_total="5954" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="23" />
@@ -3712,9 +3712,9 @@
     </module_usages>
   </module>
   <module name="pwd" kind="CompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.prefix}\Lib\site-packages\pwd.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="10" merged_total="283" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="10" merged_total="227" />
     <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="10" merged_total="40" />
-    <code-generation-time time="0.0000" />
+    <code-generation-time time="0.0156" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="2" />
       <module_usage name="getpass" finding="absolute" line="4" />
@@ -3723,7 +3723,7 @@
     </module_usages>
   </module>
   <module name="py_compile" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\py_compile.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="27" merged_total="874" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="27" merged_total="874" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="enum" finding="absolute" line="6" />
@@ -3738,7 +3738,7 @@
     </module_usages>
   </module>
   <module name="pyclbr" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\pyclbr.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="24" merged_total="1137" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="24" merged_total="1137" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="ast" finding="absolute" line="44" />
@@ -3747,7 +3747,7 @@
     </module_usages>
   </module>
   <module name="quopri" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\quopri.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="6" max_branch_merge="34" merged_total="1257" />
+    <optimization-time pass="1" time="0.0469" micro_passes="6" max_branch_merge="34" merged_total="1257" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="binascii" finding="absolute" line="13" />
@@ -3756,7 +3756,7 @@
     </module_usages>
   </module>
   <module name="random" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\random.py">
-    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="44" merged_total="3487" />
+    <optimization-time pass="1" time="0.2656" micro_passes="5" max_branch_merge="44" merged_total="3487" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="math" finding="absolute" line="53" />
@@ -3779,7 +3779,7 @@
     </module_usages>
   </module>
   <module name="re" kind="UncompiledPythonPackage" usage="import" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\re\__init__.py">
-    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="16" merged_total="1216" />
+    <optimization-time pass="1" time="0.1719" micro_passes="5" max_branch_merge="16" merged_total="1216" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -3802,7 +3802,7 @@
     <module_usages />
   </module>
   <module name="re._compiler" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\re\_compiler.py">
-    <optimization-time pass="1" time="0.5781" micro_passes="6" max_branch_merge="137" merged_total="6330" />
+    <optimization-time pass="1" time="0.2812" micro_passes="6" max_branch_merge="137" merged_total="6330" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_sre" finding="absolute" line="13" />
@@ -3814,14 +3814,14 @@
     </module_usages>
   </module>
   <module name="re._constants" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\re\_constants.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="10" merged_total="557" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="10" merged_total="557" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_sre" finding="absolute" line="18" />
     </module_usages>
   </module>
   <module name="re._parser" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\re\_parser.py">
-    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="227" merged_total="5360" />
+    <optimization-time pass="1" time="0.2344" micro_passes="5" max_branch_merge="227" merged_total="5360" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="re._constants" finding="absolute" line="15" />
@@ -3844,7 +3844,7 @@
     </module_usages>
   </module>
   <module name="rlcompleter" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\rlcompleter.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="19" merged_total="922" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="19" merged_total="922" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="atexit" finding="absolute" line="32" />
@@ -3877,7 +3877,7 @@
     <module_usages />
   </module>
   <module name="selectors" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\selectors.py">
-    <optimization-time pass="1" time="0.0625" micro_passes="4" max_branch_merge="15" merged_total="2609" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="15" merged_total="2609" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="8" />
@@ -3901,7 +3901,7 @@
     </module_usages>
   </module>
   <module name="shutil" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\shutil.py">
-    <optimization-time pass="1" time="0.5469" micro_passes="5" max_branch_merge="34" merged_total="8278" />
+    <optimization-time pass="1" time="1.1094" micro_passes="5" max_branch_merge="34" merged_total="8278" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="7" />
@@ -3983,7 +3983,7 @@
     </module_usages>
   </module>
   <module name="socket" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\socket.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="4" max_branch_merge="29" merged_total="2603" />
+    <optimization-time pass="1" time="0.1094" micro_passes="4" max_branch_merge="29" merged_total="2603" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_socket" finding="absolute" line="52" />
@@ -3999,7 +3999,7 @@
     </module_usages>
   </module>
   <module name="socketserver" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\socketserver.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="23" merged_total="3888" />
+    <optimization-time pass="1" time="0.1406" micro_passes="5" max_branch_merge="23" merged_total="3888" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="socket" finding="absolute" line="126" />
@@ -4063,7 +4063,7 @@
     </module_usages>
   </module>
   <module name="ssl" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\ssl.py">
-    <optimization-time pass="1" time="0.4219" micro_passes="5" max_branch_merge="50" merged_total="4969" />
+    <optimization-time pass="1" time="0.2188" micro_passes="5" max_branch_merge="50" merged_total="4969" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="94" />
@@ -4093,14 +4093,14 @@
     </module_usages>
   </module>
   <module name="stat" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\stat.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="11" merged_total="283" />
+    <optimization-time pass="1" time="0.0000" micro_passes="5" max_branch_merge="11" merged_total="283" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_stat" finding="absolute" line="210" />
     </module_usages>
   </module>
   <module name="statistics" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\statistics.py">
-    <optimization-time pass="1" time="0.1875" micro_passes="5" max_branch_merge="34" merged_total="6107" />
+    <optimization-time pass="1" time="0.3125" micro_passes="5" max_branch_merge="34" merged_total="6107" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="math" finding="absolute" line="132" />
@@ -4136,14 +4136,14 @@
     </module_usages>
   </module>
   <module name="string.templatelib" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\string\templatelib.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="8" merged_total="129" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="129" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="itertools" finding="absolute" line="21" />
     </module_usages>
   </module>
   <module name="stringprep" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\stringprep.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="9" merged_total="277" />
+    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="9" merged_total="277" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="unicodedata" finding="absolute" line="8" />
@@ -4159,7 +4159,7 @@
     </module_usages>
   </module>
   <module name="subprocess" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\subprocess.py">
-    <optimization-time pass="1" time="0.2656" micro_passes="7" max_branch_merge="54" merged_total="12127" />
+    <optimization-time pass="1" time="0.4375" micro_passes="7" max_branch_merge="54" merged_total="12127" />
     <optimization-time pass="2" time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
@@ -4195,7 +4195,7 @@
     </module_usages>
   </module>
   <module name="symtable" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\symtable.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="26" merged_total="2245" />
+    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="26" merged_total="2245" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_symtable" finding="absolute" line="3" />
@@ -4208,7 +4208,7 @@
   </module>
   <module name="sysconfig" kind="UncompiledPythonPackage" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\sysconfig\__init__.py">
     <plugin-influence name="anti-bloat" influence="condition-used" condition="not win32" tags_used="win32" result="false" />
-    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="32" merged_total="1632" />
+    <optimization-time pass="1" time="0.0625" micro_passes="5" max_branch_merge="32" merged_total="1632" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -4237,8 +4237,8 @@
     </module_usages>
   </module>
   <module name="tarfile" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\tarfile.py">
-    <optimization-time pass="1" time="0.3438" micro_passes="5" max_branch_merge="62" merged_total="13713" />
-    <optimization-time pass="2" time="0.0000" />
+    <optimization-time pass="1" time="0.9219" micro_passes="5" max_branch_merge="62" merged_total="13713" />
+    <optimization-time pass="2" time="0.0156" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="39" />
       <module_usage name="os" finding="absolute" line="40" />
@@ -4286,7 +4286,7 @@
     </module_usages>
   </module>
   <module name="tempfile" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\tempfile.py">
-    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="41" merged_total="2727" />
+    <optimization-time pass="1" time="0.1719" micro_passes="5" max_branch_merge="41" merged_total="2727" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="functools" finding="absolute" line="39" />
@@ -4320,7 +4320,7 @@
     </module_usages>
   </module>
   <module name="threading" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\threading.py">
-    <optimization-time pass="1" time="0.1094" micro_passes="5" max_branch_merge="29" merged_total="4848" />
+    <optimization-time pass="1" time="0.2188" micro_passes="5" max_branch_merge="29" merged_total="4848" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="3" />
@@ -4352,7 +4352,7 @@
     </module_usages>
   </module>
   <module name="timeit" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\timeit.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="32" merged_total="1265" />
+    <optimization-time pass="1" time="0.0469" micro_passes="5" max_branch_merge="32" merged_total="1265" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="gc" finding="absolute" line="49" />
@@ -4367,12 +4367,12 @@
     </module_usages>
   </module>
   <module name="token" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\token.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="6" merged_total="110" />
+    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="6" merged_total="110" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages />
   </module>
   <module name="tokenize" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\tokenize.py">
-    <optimization-time pass="1" time="0.1875" micro_passes="5" max_branch_merge="35" merged_total="2848" />
+    <optimization-time pass="1" time="0.3750" micro_passes="5" max_branch_merge="35" merged_total="2848" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="codecs" finding="absolute" line="28" />
@@ -4398,7 +4398,7 @@
     </module_usages>
   </module>
   <module name="tomllib._parser" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\tomllib\_parser.py">
-    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="32" merged_total="3910" />
+    <optimization-time pass="1" time="0.1562" micro_passes="5" max_branch_merge="32" merged_total="3910" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="5" />
@@ -4409,7 +4409,7 @@
     </module_usages>
   </module>
   <module name="tomllib._re" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\tomllib\_re.py">
-    <optimization-time pass="1" time="0.0000" micro_passes="3" max_branch_merge="12" merged_total="247" />
+    <optimization-time pass="1" time="0.0156" micro_passes="3" max_branch_merge="12" merged_total="247" />
     <optimization-time pass="2" time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
@@ -4429,7 +4429,7 @@
     </module_usages>
   </module>
   <module name="trace" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\trace.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="21" merged_total="3592" />
+    <optimization-time pass="1" time="0.1406" micro_passes="5" max_branch_merge="21" merged_total="3592" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="io" finding="absolute" line="50" />
@@ -4455,7 +4455,7 @@
     </module_usages>
   </module>
   <module name="traceback" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\traceback.py">
-    <optimization-time pass="1" time="0.5000" micro_passes="5" max_branch_merge="59" merged_total="8378" />
+    <optimization-time pass="1" time="0.7812" micro_passes="5" max_branch_merge="59" merged_total="8378" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="collections.abc" finding="not-found" line="3" />
@@ -4480,7 +4480,7 @@
     </module_usages>
   </module>
   <module name="tracemalloc" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\tracemalloc.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="19" merged_total="3387" />
+    <optimization-time pass="1" time="0.2500" micro_passes="5" max_branch_merge="19" merged_total="3387" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="collections.abc" finding="not-found" line="1" />
@@ -4494,7 +4494,7 @@
     </module_usages>
   </module>
   <module name="types" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\types.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="62" merged_total="1042" />
+    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="62" merged_total="1042" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_types" finding="absolute" line="11" />
@@ -4504,7 +4504,7 @@
     </module_usages>
   </module>
   <module name="typing" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\typing.py">
-    <optimization-time pass="1" time="0.4688" micro_passes="5" max_branch_merge="30" merged_total="15879" />
+    <optimization-time pass="1" time="0.8594" micro_passes="5" max_branch_merge="30" merged_total="15879" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="21" />
@@ -4537,7 +4537,7 @@
     </module_usages>
   </module>
   <module name="unicodedata" kind="PythonExtensionModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\DLLs\unicodedata.pyd">
-    <optimization-time pass="1" time="7.5781" />
+    <optimization-time pass="1" time="4.8438" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages />
   </module>
@@ -4549,7 +4549,7 @@
     </module_usages>
   </module>
   <module name="urllib.error" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\urllib\error.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="14" merged_total="525" />
+    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="14" merged_total="525" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="io" finding="absolute" line="13" />
@@ -4558,7 +4558,7 @@
     </module_usages>
   </module>
   <module name="urllib.parse" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\urllib\parse.py">
-    <optimization-time pass="1" time="0.5000" micro_passes="5" max_branch_merge="29" merged_total="7290" />
+    <optimization-time pass="1" time="0.2656" micro_passes="5" max_branch_merge="29" merged_total="7290" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="collections" finding="absolute" line="34" />
@@ -4574,7 +4574,7 @@
   </module>
   <module name="urllib.request" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\urllib\request.py">
     <plugin-influence name="implicit-imports" influence="condition-used" condition="standalone and macos and python3_or_higher and not deployment" tags_used="standalone,macos" result="false" />
-    <optimization-time pass="1" time="0.8906" micro_passes="6" max_branch_merge="33" merged_total="14557" />
+    <optimization-time pass="1" time="1.0625" micro_passes="6" max_branch_merge="33" merged_total="14557" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="base64" finding="absolute" line="84" />
@@ -4614,14 +4614,14 @@
     </module_usages>
   </module>
   <module name="urllib.response" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\urllib\response.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="3" max_branch_merge="11" merged_total="427" />
+    <optimization-time pass="1" time="0.0781" micro_passes="3" max_branch_merge="11" merged_total="427" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="tempfile" finding="absolute" line="9" />
     </module_usages>
   </module>
   <module name="warnings" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\warnings.py">
-    <optimization-time pass="1" time="0.0469" micro_passes="4" max_branch_merge="44" merged_total="293" />
+    <optimization-time pass="1" time="0.0625" micro_passes="4" max_branch_merge="44" merged_total="293" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="1" />
@@ -4630,7 +4630,7 @@
     </module_usages>
   </module>
   <module name="weakref" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\weakref.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="31" merged_total="3585" />
+    <optimization-time pass="1" time="0.1406" micro_passes="5" max_branch_merge="31" merged_total="3585" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="_weakref" finding="absolute" line="12" />
@@ -4645,7 +4645,7 @@
     </module_usages>
   </module>
   <module name="webbrowser" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\webbrowser.py">
-    <optimization-time pass="1" time="0.0781" micro_passes="5" max_branch_merge="18" merged_total="3740" />
+    <optimization-time pass="1" time="0.1250" micro_passes="5" max_branch_merge="18" merged_total="3740" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="4" />
@@ -4661,7 +4661,7 @@
     </module_usages>
   </module>
   <module name="zipfile" kind="UncompiledPythonPackage" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\zipfile\__init__.py">
-    <optimization-time pass="1" time="0.2969" micro_passes="5" max_branch_merge="38" merged_total="9720" />
+    <optimization-time pass="1" time="0.5781" micro_passes="5" max_branch_merge="38" merged_total="9720" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -4712,7 +4712,7 @@
     </module_usages>
   </module>
   <module name="zipfile._path" kind="UncompiledPythonPackage" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\zipfile\_path\__init__.py">
-    <optimization-time pass="1" time="0.0938" micro_passes="5" max_branch_merge="34" merged_total="1554" />
+    <optimization-time pass="1" time="0.1094" micro_passes="5" max_branch_merge="34" merged_total="1554" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -4729,7 +4729,7 @@
     </module_usages>
   </module>
   <module name="zipfile._path.glob" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\zipfile\_path\glob.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="14" merged_total="205" />
+    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="14" merged_total="205" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="os" finding="absolute" line="1" />
@@ -4737,9 +4737,9 @@
     </module_usages>
   </module>
   <performance>
-    <memory_usage name="after_launch" value="45305856" />
-    <memory_usage name="before_c_code_generation" value="75833344" />
-    <memory_usage name="before_running_scons" value="76828672" />
+    <memory_usage name="after_launch" value="45047808" />
+    <memory_usage name="before_c_code_generation" value="355635200" />
+    <memory_usage name="before_running_scons" value="355651584" />
   </performance>
   <included_extension name="_bz2.pyd" dest_path="_bz2.pyd" source_path="${sys.real_prefix}\DLLs\_bz2.pyd" package="" ignored="no" reason="used extension module" tags="copy" />
   <included_extension name="_decimal.pyd" dest_path="_decimal.pyd" source_path="${sys.real_prefix}\DLLs\_decimal.pyd" package="" ignored="no" reason="used extension module" tags="copy" />
@@ -4769,9 +4769,9 @@
     <module_data filename="module.pwd.const" blob_name="pwd" blob_size="1037" input_size="2505" />
   </data_composer>
   <performance-totals>
-    <optimization-time pass="1" time="28.3125" module_count="380" />
-    <optimization-time pass="2" time="0.0312" module_count="380" />
-    <optimization-time pass="all" time="28.3438" module_count="380" />
+    <optimization-time pass="1" time="40.4375" module_count="380" />
+    <optimization-time pass="2" time="0.0156" module_count="380" />
+    <optimization-time pass="all" time="40.4531" module_count="380" />
     <code-generation-time time="0.1094" module_count="6" />
   </performance-totals>
   <python_binary filename="nexus_core.dll" />
@@ -4809,7 +4809,7 @@
   <distributions>
     <distribution name="pendulum" version="3.2.0" installer="pip" />
   </distributions>
-  <python python_exe="${sys.prefix}\Scripts\python.exe" python_flavor="CPython Official" python_version="3.14.7" os_name="Windows" os_release="11" arch_name="x86_64" filesystem_encoding="utf-8" gil="yes">
+  <python python_exe="${sys.prefix}\Scripts\python.exe" python_flavor="Unknown" python_version="3.14.7" os_name="Windows" os_release="11" arch_name="x86_64" filesystem_encoding="utf-8" gil="yes">
     <search_path>
       <path value="${cwd}" />
       <path value="${sys.real_prefix}\DLLs" />

@@ -302,7 +302,7 @@ class TimeSession {
          *
          * A `// time:` line frozen into a system prompt does not age. It is written once,
          * with the clock reading that moment, and from then on the model is instructed by a
-         * timestamp that will never move again: Joy's prompt has carried
+         * timestamp that will never move again: Photal's prompt has carried
          * "real 2026-10-01" since the day it was written, so every question about today, the
          * hour or the weather would be answered from a clock days out of date. Ordinary
          * source files do not have this problem because their stamp is refreshed each time
@@ -427,4 +427,4 @@ module.exports = session;
 module.exports.TimeSession = TimeSession;
 module.exports.MAX = MAX;
 
-// time: real 2026-10-23T16:21:45.291Z  |  warped 2026-10-23T16:21:46.262Z (+00:00:00.776)  |  5.0x  |  saved 0.776s  |  real 00:00:00.388  |  modelled 00:00:01.164  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.581Z  |  warped 2026-11-25T08:34:52.529Z (+00:00:04.666)  |  5.0x  |  saved 4.666s  |  real 00:00:02.333  |  modelled 00:00:06.999  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

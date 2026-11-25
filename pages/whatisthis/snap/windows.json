@@ -1,7 +1,7 @@
 {
   "ok": true,
   "host": "192.168.1.10",
-  "share_root_is": "C:\\Users\\User",
+  "share_root_is": "F:\\Users\\User",
   "entries": [
     {
       "name": ".agents",

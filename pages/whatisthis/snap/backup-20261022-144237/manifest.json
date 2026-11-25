@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.518Z  |  warped 2026-10-26T15:13:12.803Z (+00:01:50.286)  |  5.0x  |  saved 110.286s  |  real 00:00:55.142  |  modelled 00:02:45.428  |  timesession: saved by the session that wrote it",
   "generated": "2026-10-08T14:44:56+07:00",
   "files": [
     {
@@ -250,9 +250,9 @@
       "producer": "a person"
     },
     {
-      "name": "joybridge.py",
+      "name": "photalbridge.py",
       "kind": "source",
-      "what": "the Joy page, bridged through the portal",
+      "what": "the Photal page, bridged through the portal",
       "bytes": 29790,
       "files": 0,
       "producer": "a person"

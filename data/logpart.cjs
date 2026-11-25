@@ -390,4 +390,4 @@ function main() {
 if (require.main === module) main();
 module.exports = { survey, partitionFile, prune, dayKey, ARCHIVE };
 
-// time: real 2026-10-23T16:21:45.218Z  |  warped 2026-10-23T16:21:46.042Z (+00:00:00.628)  |  5.0x  |  saved 0.628s  |  real 00:00:00.315  |  modelled 00:00:00.943  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.738Z  |  warped 2026-11-25T08:34:50.000Z (+00:00:02.981)  |  5.0x  |  saved 2.981s  |  real 00:00:01.490  |  modelled 00:00:04.471  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

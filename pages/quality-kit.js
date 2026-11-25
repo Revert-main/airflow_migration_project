@@ -67,8 +67,8 @@
         style = document.createElement('style');
         style.id = 'quality-kit-style';
         style.textContent =
-            /* Stacked above Bot-Joy's corner tab (bottom:16). Three widgets used to sit on
-               the same pixels — the quality badge, the sara dock and Bot-Joy — so on chat
+            /* Stacked above Bot-Photal's corner tab (bottom:16). Three widgets used to sit on
+               the same pixels — the quality badge, the sara dock and Bot-Photal — so on chat
                pages they read as one broken control. */
             '#qk-badge{position:fixed;right:14px;bottom:64px;z-index:2147483000;display:flex;align-items:center;gap:7px;' +
             'padding:6px 11px;border-radius:999px;font:600 11px/1 Consolas,"Segoe UI",Kanit,monospace;cursor:pointer;' +
@@ -178,16 +178,16 @@
    runs on the next request.
 
    The payloads are not written by hand. `~/extract-pagefix-assets.py` takes
-   what the Python modules ytfix/faders/joyfix/carfix/wtpanel inject into
+   what the Python modules ytfix/faders/photalfix/carfix/wtpanel inject into
    /whoisthis, /bot and /dashboard and writes them out as pages/pagefix-*.
    Measured 2026-10-07: those blocks are byte-identical across every page a
    module applies to, which is what makes serving them as assets honest rather
    than a snapshot.
 
    Which pages get which, matches localsync.py EXPECTED_MARKERS exactly:
-     /whoisthis   ytfix faders joyfix carfix wtpanel
-     /bot         joyfix carfix wtpanel
-     /dashboard   joyfix carfix wtpanel
+     /whoisthis   ytfix faders photalfix carfix wtpanel
+     /bot         photalfix carfix wtpanel
+     /dashboard   photalfix carfix wtpanel
 
    Disable: <script>window.PAGEFIX=false</script> before this file.
 
@@ -212,21 +212,21 @@
                   ['/pagefix-wtpanel.css', 'pagefix-wtpanel']],
             js: [['/pagefix-ytfix.js', ''],
                  ['/pagefix-faders.js', ''],
-                 ['/pagefix-joyfix.js', ''],
+                 ['/pagefix-photalfix.js', ''],
                  ['/pagefix-carfix.js', 'pagefix-carfix-js'],
                  ['/pagefix-wtpanel.js', '']]
         },
         '/bot': {
             css: [['/pagefix-carfix.css', 'pagefix-carfix'],
                   ['/pagefix-wtpanel.css', 'pagefix-wtpanel']],
-            js: [['/pagefix-joyfix.js', ''],
+            js: [['/pagefix-photalfix.js', ''],
                  ['/pagefix-carfix.js', 'pagefix-carfix-js'],
                  ['/pagefix-wtpanel.js', '']]
         },
         '/dashboard': {
             css: [['/pagefix-carfix.css', 'pagefix-carfix'],
                   ['/pagefix-wtpanel.css', 'pagefix-wtpanel']],
-            js: [['/pagefix-joyfix.js', ''],
+            js: [['/pagefix-photalfix.js', ''],
                  ['/pagefix-carfix.js', 'pagefix-carfix-js'],
                  ['/pagefix-wtpanel.js', '']]
         }
@@ -244,7 +244,7 @@
                   ['/pagefix-wtpanel.css', 'pagefix-wtpanel']],
             js: [['/pagefix-ytfix.js', ''],
                  ['/pagefix-faders.js', ''],
-                 ['/pagefix-joyfix.js', ''],
+                 ['/pagefix-photalfix.js', ''],
                  ['/pagefix-carfix.js', 'pagefix-carfix-js'],
                  ['/pagefix-wtpanel.js', '']]
         };
@@ -293,3 +293,4 @@
     chain.then(function () { window.__PAGEFIX_DONE__ = true; });
 })();
 
+// time: real 2026-10-26T15:11:22.452Z  |  warped 2026-10-26T15:13:12.604Z (+00:01:50.152)  |  5.0x  |  saved 110.152s  |  real 00:00:55.076  |  modelled 00:02:45.228  |  timesession: saved by the session that wrote it

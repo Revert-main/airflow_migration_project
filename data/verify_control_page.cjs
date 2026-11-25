@@ -129,4 +129,4 @@ const URL = BASE + '/control';
     console.error('\nOK');
 })().catch(e => { console.error('fatal: ' + (e && e.stack || e)); process.exit(2); });
 
-// time: real 2026-10-23T16:21:45.318Z  |  warped 2026-10-23T16:21:46.343Z (+00:00:00.829)  |  5.0x  |  saved 0.829s  |  real 00:00:00.415  |  modelled 00:00:01.244  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.285Z  |  warped 2026-11-25T08:34:54.639Z (+00:00:06.073)  |  5.0x  |  saved 6.073s  |  real 00:00:03.037  |  modelled 00:00:09.110  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

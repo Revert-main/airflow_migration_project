@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en-TH">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -283,21 +283,33 @@ nav a{margin-left:16px;font-size:13.5px}
 
     d.units.forEach(function (u) {
       var ok = u.state === 'active';
-      line('<span class="pill ' + (ok ? 'up' : 'down') + '"></span>' +
+      /* 'unknown' means the WSL probe did not answer. It gets the neutral pill and a
+         warn tag, not red: a red dot on this page means the unit is confirmed down,
+         and blurring the two is how a panel gets ignored. */
+      var unk = u.state === 'unknown';
+      var pill = ok ? 'up' : (unk ? '' : 'down');
+      var tag = ok ? 'good' : (unk ? 'warn' : 'bad');
+      line('<span class="pill ' + pill + '"></span>' +
         '<span class="name">' + esc(u.name) + '</span>' +
         '<span class="note">' + (u.user ? 'user unit' : 'system unit') + '</span>' +
         '<span class="spacer"></span>' +
-        '<span class="tag ' + (ok ? 'good' : 'bad') + '">' + esc(u.state || '?') + '</span>');
+        '<span class="tag ' + tag + '">' + esc(u.state || '?') +
+        (unk ? ' (อ่านค่าไม่ได้)' : '') + '</span>');
     });
 
     if (d.dags.windows !== null) {
-      var agree = d.dags.agree;
-      line('<span class="pill ' + (agree ? 'up' : 'down') + '"></span>' +
+      /* agree is null when either side could not be counted. That is "unknown", not
+         "disagree", and only a real disagreement is evidence of a broken mount. */
+      var agreed = d.dags.agree;
+      var counted = agreed !== null && agreed !== undefined;
+      line('<span class="pill ' + (counted ? (agreed ? 'up' : 'down') : '') + '"></span>' +
         '<span class="name">dags\\ โฟลเดอร์</span>' +
-        '<span class="note">Windows เห็น ' + d.dags.windows + ' · WSL เห็น ' + esc(String(d.dags.wsl)) + ' ไฟล์</span>' +
+        '<span class="note">Windows เห็น ' + d.dags.windows + ' · WSL เห็น ' +
+        (d.dags.wsl === null ? 'นับไม่ได้' : esc(String(d.dags.wsl))) + ' ไฟล์</span>' +
         '<span class="spacer"></span>' +
-        '<span class="tag ' + (agree ? 'good' : 'bad') + '">' +
-        (agree ? 'สองฝั่งตรงกัน' : 'ไม่ตรงกัน — /mnt/c เสีย') + '</span>');
+        '<span class="tag ' + (counted ? (agreed ? 'good' : 'bad') : 'warn') + '">' +
+        (!counted ? 'นับฝั่ง WSL ไม่ได้' : (agreed ? 'สองฝั่งตรงกัน' : 'ไม่ตรงกัน — /mnt/c เสีย')) +
+        '</span>');
     }
 
     if (d.orphanRunners && d.orphanRunners.length) {
@@ -466,8 +478,27 @@ nav a{margin-left:16px;font-size:13.5px}
     if (d.wsl && d.wsl.mem) bar('WSL2', d.wsl.mem.used, d.wsl.mem.total, d.wsl.mem.available);
     if (d.wsl && d.wsl.swap) bar('WSL2 swap (ดิสก์)', d.wsl.swap.used, d.wsl.swap.total, null);
 
-    var m = /([\d.]+)\s+([\d.]+)/.exec(d.hostMemRaw || '');
-    if (m) bar('Windows host', parseFloat(m[2]) - parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[1]));
+    /* hostMem is the parsed form and is what the bar uses; hostMemRaw is kept only as a
+       fallback for a server that predates it. Before 2026-10-28 the server sent a single
+       number (PowerShell added the parts instead of joining them), the regex matched
+       nothing, and this row silently vanished -- the page showed WSL memory and implied
+       the host was fine. A bar that cannot be drawn now says so instead. */
+    var hm = d.hostMem;
+    if (!hm || !isFinite(hm.totalMB) || hm.totalMB <= 0) {
+      var m = /([\d.]+)\s+([\d.]+)/.exec(d.hostMemRaw || '');
+      if (m) hm = {
+        availMB: parseFloat(m[1]), totalMB: parseFloat(m[2]),
+        usedMB: parseFloat(m[2]) - parseFloat(m[1])
+      };
+    }
+    if (hm && isFinite(hm.totalMB) && hm.totalMB > 0) {
+      bar('Windows host', hm.usedMB, hm.totalMB, hm.availMB);
+    } else {
+      var note = document.createElement('div');
+      note.className = 'row note';
+      note.textContent = 'อ่านหน่วยความจำของ Windows host ไม่ได้ — PowerShell ไม่ตอบค่าที่ใช้ได้';
+      host.appendChild(note);
+    }
 
     var r = document.createElement('div');
     r.className = 'row';

@@ -3,6 +3,7 @@
 # Auto-start tunnel to :80, auto-restart on crash, logs public URL to infinity_memory/ngrok_ledger.jsonl.
 import datetime
 import json
+import msvcrt
 import os
 import socket
 import subprocess
@@ -10,12 +11,17 @@ import sys
 import time
 import urllib.request
 
-ROOT = r"C:\Users\User\airflow_migration_project"
+ROOT = r"F:\Users\User\airflow_migration_project"
 MEM = os.path.join(ROOT, "infinity_memory")
 DEBUG_LOG = os.path.join(ROOT, "debug.log")
 LEDGER = os.path.join(MEM, "ngrok_ledger.jsonl")
 DOMAIN_FILE = os.path.join(MEM, "ngrok_domain.txt")
 TARGET_PORT = 80
+# Loop rounds with an unresponsive agent before it is killed and restarted.
+# The loop sleeps 20 s per round, so 5 rounds is about 100 s -- long enough for
+# a cold agent to register (it takes 10-20 s measured) and short enough that a
+# dead public URL does not sit there for hours.
+HUNG_ROUNDS = 5
 
 
 def reserved_domain():
@@ -48,6 +54,8 @@ def reserved_domain():
 
 NODE = r"C:\Program Files\nodejs\node.exe"
 CHOCO = os.path.join(ROOT, "chocolate_server", "server.cjs")
+WTAGENT_PY = os.path.join(ROOT, ".venv", "Scripts", "python.exe")
+WTAGENT_WD = os.path.join(ROOT, "thiscode_agent")
 FTP_SRV = os.path.join(ROOT, "chocolate_server", "ftp_server.cjs")
 FTP_CTRL, FTP_DATA, FTP_DATA_TLS = 2121, 2122, 2124
 TCP_DENIED = os.path.join(MEM, "ngrok_tcp_denied")
@@ -61,9 +69,13 @@ ENDPOINTS = os.path.join(MEM, "ngrok_endpoints.json")
 CHOCO_START_GRACE = 90
 _choco_spawned_at = 0.0
 
+# The exclusive lock handle that keeps a second keeper off this box. Held for
+# the life of the process; see claim_single_instance() for why it exists.
+_lock_handle = None
+
 # The assistant service on :8788, the installed program rather than the dev tree.
 WT_PORT = 8788
-WT_DIR = r"C:\Program Files\whatisthis"
+WT_DIR = r"F:\Program Files\whatisthis"
 WT_NODE = os.path.join(WT_DIR, "app", "node.exe")
 WT_STANDALONE = os.path.join(WT_DIR, "app", "whatisthis", "standalone.cjs")
 WT_START_GRACE = 90
@@ -90,7 +102,16 @@ def log(evt, msg, ok=True):
             f.write("[NGROK] {} {}\n".format(evt, msg))
     except Exception as e:
         print("ledger fail:", e)
-    print("[{}] {}".format(dual_ts()["utc_plus7"], msg))
+    # The console is the weakest link, not the ledger. This keeper is often
+    # started by a watchdog that then exits, so stdout ends up being a pipe
+    # nobody reads: once its buffer fills, a plain print() blocks forever and
+    # the whole keeper stops mid-loop -- measured 2026-11-20, the tunnel went
+    # offline and the ledger went silent at the exact line where print() sat
+    # outside this guard. A print must never be able to stop the keeper.
+    try:
+        print("[{}] {}".format(dual_ts()["utc_plus7"], msg))
+    except Exception:
+        pass
 
 
 def find_ngrok():
@@ -128,6 +149,87 @@ def ngrok_configured(exe):
     return False
 
 
+def claim_single_instance():
+    """Take an exclusive lock so only one keeper of this kind runs at a time.
+
+    Measured 2026-11-10: eleven copies of this script were alive at once, each
+    with its own _choco_spawned_at grace timer. That is fatal, because the grace
+    timer is the ONLY thing that stops the keeper from starting a second portal
+    -- and it is per-process. So when the portal went down, all eleven keepers
+    saw a closed port 80, all eleven spawned a portal, and eleven copies raced
+    for the bind. One won; the other ten sat with no listener at all, each
+    holding the same SQLite database open and each blocked in the portal's
+    startup work, and together they held roughly half a gigabyte for nothing.
+
+    The watchdog that started them was not wrong to ask for a restart. It was
+    wrong to be able to ask eleven times: start_all.ps1 checks whether the
+    service answers, and the answer was no, so it started another keeper on
+    every pass. Nothing anywhere said "there is already a keeper".
+
+    So: one lock file, one exclusive byte-range lock on it, held for the life
+    of the process. The second and later copies exit immediately and say who
+    holds it.
+
+    Two details that are easy to get wrong here, and both were:
+
+      * Windows releases a byte-range lock when the owning process exits, so a
+        lock can never be stale. There is nothing to detect and nothing to
+        steal -- which is why this function has no "is the owner still alive"
+        check.
+
+      * os.kill(pid, 0) is NOT a liveness probe on Windows. CPython implements
+        it as TerminateProcess(handle, sig), so it would KILL the very keeper
+        this lock is meant to protect. An earlier draft of this function used
+        it and would have terminated the running keeper on the next start.
+
+    Returns the open handle on success, None when another instance holds it.
+    """
+    global _lock_handle
+    path = os.path.join(MEM, "ngrok_tunnel.lock")
+    owner_path = os.path.join(MEM, "ngrok_tunnel.owner")
+    try:
+        os.makedirs(MEM, exist_ok=True)
+    except OSError:
+        pass
+    # The lock is a byte RANGE, so the file needs at least one byte to lock.
+    # It is created once here and never truncated before the lock is taken.
+    try:
+        if not os.path.exists(path):
+            with open(path, "wb") as cf:
+                cf.write(b"0")
+    except OSError:
+        return None
+    try:
+        fh = open(path, "r+b")
+    except OSError:
+        return None
+    try:
+        fh.seek(0)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        fh.close()
+        # The owner's pid lives in a SEPARATE file on purpose: a byte-range
+        # lock on Windows denies reads of the locked byte, so reading the pid
+        # out of the lock file itself fails with a permission error and the
+        # loser can only say "someone else holds it".
+        owner = ""
+        try:
+            with open(owner_path, "r", encoding="ascii") as rf:
+                owner = rf.read(16).strip()
+        except OSError:
+            owner = "?"
+        log("LOCK", "another keeper (pid {}) already holds the tunnel lock -- exiting".format(owner), True)
+        return None
+    # We hold it. Record who we are, for the next process that reads the file.
+    try:
+        with open(owner_path, "w", encoding="ascii") as of:
+            of.write(str(os.getpid()))
+    except OSError:
+        pass
+    _lock_handle = fh
+    return fh
+
+
 def port_open(port, host="127.0.0.1"):
     try:
         s = socket.create_connection((host, port), timeout=2)
@@ -162,7 +264,16 @@ def ensure_chocolate():
         return False
     _choco_spawned_at = now
     try:
-        subprocess.Popen([NODE, CHOCO], cwd=os.path.dirname(CHOCO),
+        # This is the third portal launch path, after restart_choco.ps1 and
+        # start_all.ps1, and the only one that used to spawn node with a bare
+        # inherited environment. /workfiles is owner-or-loopback by default, so a
+        # portal started from here served 403 to every LAN caller while the two
+        # documented launch paths opened it -- the same bug that ps1:141 and
+        # start_all.ps1:186 already fix. Set the flag here too, or whichever
+        # keeper happens to own port 80 decides whether the page works.
+        env = dict(os.environ)
+        env["SARA_WORKFILES_OPEN"] = "1"
+        subprocess.Popen([NODE, CHOCO], cwd=os.path.dirname(CHOCO), env=env,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         for _ in range(30):
@@ -186,6 +297,43 @@ def open_firewall():
             log("FIREWALL", "inbound rule SARA-FTP (2121-2124) created")
     except Exception as e:
         log("FIREWALL", "could not add rule: {}".format(e), False)
+
+
+_wtagent_spawned_at = 0
+
+
+def ensure_wtagent():
+    """Keep the thiscode_agent FastAPI backend on :8192 alive.
+
+    The /assistant page proxies /wtagent to this port. The portal watchdog
+    already keeps node and the standalone assistant alive; the coding UI
+    needs the same treatment or a reboot leaves the workbench calling a
+    dead loopback port.
+    """
+    global _wtagent_spawned_at
+    if port_open(8192):
+        return True
+    now = time.time()
+    if _wtagent_spawned_at and (now - _wtagent_spawned_at) < 120:
+        return False
+    _wtagent_spawned_at = now
+    try:
+        subprocess.Popen(
+            [WTAGENT_PY, "-m", "uvicorn", "api.server:create_app", "--factory",
+             "--host", "127.0.0.1", "--port", "8192", "--log-level", "warning"],
+            cwd=WTAGENT_WD,
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        for _ in range(30):
+            time.sleep(2)
+            if port_open(8192):
+                break
+        ok = port_open(8192)
+        log("WTAGENT", "thiscode_agent API on :8192 " + ("up" if ok else "not up"), ok)
+        return ok
+    except Exception as e:
+        log("WTAGENT", "failed to start: {}".format(e), False)
+        return False
 
 
 def ensure_ftp():
@@ -360,6 +508,11 @@ def start_tunnel(exe):
 
 
 def main():
+    # First thing, before anything is started. A keeper that loses the race
+    # must not start a portal, an FTP server or an assistant on its way out.
+    if claim_single_instance() is None:
+        return 0
+
     exe = find_ngrok()
     if not exe:
         log("SETUP", "ngrok binary not found - run: winget install Ngrok.Ngrok", False)
@@ -373,6 +526,7 @@ def main():
     ensure_chocolate()
     ensure_ftp()
     ensure_whatisthis()
+    ensure_wtagent()
     if lan_only():
         # The keeper keeps the services alive and leaves the tunnel shut. It
         # must not open it again behind the owner's back, which is why this is
@@ -389,14 +543,23 @@ def main():
             ensure_chocolate()
             ensure_ftp()
             ensure_whatisthis()
+            ensure_wtagent()
             time.sleep(20)
     proc = start_tunnel(exe)
     ftp_procs, ftp_ok, ftp_tried = [], False, False
+    # Consecutive loop rounds with no tunnel reported by the agent's own API.
+    # Used to catch the failure mode poll() cannot see: an agent that is alive
+    # but wedged (no connection to the edge, local API unresponsive) never
+    # exits, so "restart when proc.poll() is not None" never fires -- see the
+    # 2026-11-20 outage where the public URL answered ERR_NGROK_3200 for as
+    # long as the wedged process stayed up.
+    no_tunnel_rounds = 0
     while True:
         tunnels = tunnels_info()
         urls = [t.get("public_url") for t in tunnels if t.get("public_url")]
         http = [u for u in urls if u.startswith("https://")]
         if urls:
+            no_tunnel_rounds = 0
             murl = http[0] if http else urls[0]
             log("LIVE", "tunnel UP -> {}".format(", ".join(urls)), True)
             status = "LOCAL:{} {}".format(TARGET_PORT, "OK")
@@ -409,7 +572,19 @@ def main():
             write_endpoints(murl, tunnels)
             log("URL", "{} {}".format(status, murl), True)
         else:
+            no_tunnel_rounds += 1
             log("TUNNEL", "no public url yet (agent starting?)")
+            if no_tunnel_rounds >= HUNG_ROUNDS and proc.poll() is None:
+                log("TUNNEL",
+                    "agent alive but silent for {} rounds (~{} s) - killing wedged ngrok".format(
+                        no_tunnel_rounds, no_tunnel_rounds * 20),
+                    False)
+                try:
+                    proc.kill()
+                except OSError:
+                    pass
+                proc = start_tunnel(exe)
+                no_tunnel_rounds = 0
 
         if proc.poll() is not None:
             log("TUNNEL", "ngrok exited code={} - restarting".format(proc.returncode), False)
@@ -417,6 +592,7 @@ def main():
         ensure_chocolate()
         ensure_ftp()
         ensure_whatisthis()
+        ensure_wtagent()
 
         # ftp tcp tunnels (ngrok free plan typically requires a card - ERR_NGROK_8013)
         if not ftp_tried:

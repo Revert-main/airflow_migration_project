@@ -1,7 +1,7 @@
 # Backup E:\whoisthis_db → project infinity_memory\backup_whoisthis_db
 $ErrorActionPreference = 'Stop'
 $src = 'E:\whoisthis_db'
-$dst = 'C:\Users\User\airflow_migration_project\infinity_memory\backup_whoisthis_db'
+$dst = 'F:\Users\User\airflow_migration_project\infinity_memory\backup_whoisthis_db'
 if (-not (Test-Path -LiteralPath $src)) { Write-Output "MISSING $src"; exit 1 }
 New-Item -ItemType Directory -Force -Path $dst | Out-Null
 $files = Get-ChildItem -LiteralPath $src -File -Recurse
@@ -25,4 +25,4 @@ $manifest = Join-Path $dst ("MANIFEST_" + $stamp + ".json")
 } | ConvertTo-Json | Set-Content -LiteralPath $manifest -Encoding UTF8
 Write-Output ("OK files=" + $copied + " bytes=" + (($files | Measure-Object Length -Sum).Sum) + " → " + $dst)
 
-# time: real 2026-10-23T16:21:45.103Z  |  warped 2026-10-23T16:21:45.697Z (+00:00:00.399)  |  5.0x  |  saved 0.399s  |  real 00:00:00.200  |  modelled 00:00:00.599  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:04.839Z  |  warped 2026-11-25T08:34:47.301Z (+00:00:01.180)  |  5.0x  |  saved 1.180s  |  real 00:00:00.591  |  modelled 00:00:01.772  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -39,7 +39,9 @@ Contracts kept deliberately, because each one was found the hard way:
     unhealthy service is the finding, not an error in the check.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import os
 import pwd

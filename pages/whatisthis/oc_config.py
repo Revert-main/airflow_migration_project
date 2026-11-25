@@ -112,16 +112,33 @@ def mcp_servers(cfg: dict | None = None) -> list[dict]:
     servers = cfg.get("mcp")
     if not isinstance(servers, dict):
         servers = cfg.get("mcpServers")
+    # opencode's encoded form wraps the map: {"mcp": {"servers": {name: spec}}}.
+    # Without this, the single key "servers" is read as one server whose spec
+    # is the whole map -- /hub then shows a row called "servers" with command
+    # "(none)" and nothing else. Flat configs have no "servers" key, so both
+    # shapes stay readable here.
+    if isinstance(servers, dict) and isinstance(servers.get("servers"), dict):
+        servers = servers["servers"]
     if not isinstance(servers, dict):
         return []
     out = []
     for name, spec in servers.items():
         entry = dict(spec) if isinstance(spec, dict) else {}
         entry["name"] = name
+        # The encoded form writes `disabled`, the legacy flat form writes
+        # `enabled`. Emit one key so callers keep reading `enabled`.
+        if "enabled" not in entry and "disabled" in entry:
+            entry["enabled"] = not bool(entry.pop("disabled"))
         raw = entry.get("enabled", True)
         if isinstance(raw, str) and raw.isidentifier():
             entry["enabled"] = os.environ.get(raw, "") not in ("", "0", "false")
             entry["enabled_from"] = raw
+        else:
+            # A spec with no `enabled` key at all (disk-health) left the key
+            # absent -- `raw` was True but never written back -- so /hub died
+            # with KeyError: 'enabled' on that one row. The default belongs in
+            # the output, not only in the local variable.
+            entry["enabled"] = raw
         cmd = entry.get("command")
         entry["command"] = (" ".join(cmd) if isinstance(cmd, list)
                             else str(cmd or "(none)"))

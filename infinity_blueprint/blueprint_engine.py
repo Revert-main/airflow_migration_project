@@ -4,7 +4,7 @@ from datetime import datetime
 
 class BlueprintEngine:
     def __init__(self):
-        self.root_dir = r"C:\Users\User\airflow_migration_project"
+        self.root_dir = r"F:\Users\User\airflow_migration_project"
         self.blueprint_path = os.path.join(self.root_dir, "infinity_blueprint", "system_blueprint.json")
         self.manifest_path = os.path.join(self.root_dir, "infinity_core", "infinity_manifest.json")
 

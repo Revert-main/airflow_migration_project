@@ -25,6 +25,11 @@
         "path": "data/agent_memory/whatisthis.md",
         "description": "Agent บน Windows This-Pc — Bunny, งานหนัก, portal, Max, Airflow",
         "last_updated": "2026-10-11T07:00:00Z"
+      },
+      "what": {
+        "path": "data/agent_memory/what.md",
+        "description": "Bot ถาม-ตอบใน portal (เดิมชื่อ Photal) — Windows, คุยได้ทุกเรื่อง",
+        "last_updated": "2026-10-27T00:00:00Z"
       }
     },
     "sync": {

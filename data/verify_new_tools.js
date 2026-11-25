@@ -66,7 +66,7 @@ function chk(name, cond, detail) {
     'status=' + r.status + ' v=' + (r.json && r.json.parsed && r.json.parsed.version) + ' ms=' + (r.json && r.json.ms));
 
   // 3. scan default dags
-  r = await post('/api/airflow/run', { cmd: 'scan', path: 'C:\\Users\\User\\airflow_migration_project\\dags' });
+  r = await post('/api/airflow/run', { cmd: 'scan', path: 'F:\\Users\\User\\airflow_migration_project\\dags' });
   chk('airflow scan', r.status === 200 && r.json && r.json.parsed && r.json.parsed.files >= 7,
     'status=' + r.status + ' files=' + (r.json && r.json.parsed && r.json.parsed.files) + ' issues=' + (r.json && r.json.parsed && r.json.parsed.issues));
 
@@ -119,4 +119,4 @@ function chk(name, cond, detail) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-10-23T16:21:45.343Z  |  warped 2026-10-23T16:21:46.417Z (+00:00:00.878)  |  5.0x  |  saved 0.878s  |  real 00:00:00.440  |  modelled 00:00:01.318  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.500Z  |  warped 2026-11-25T08:34:55.284Z (+00:00:06.502)  |  5.0x  |  saved 6.502s  |  real 00:00:03.252  |  modelled 00:00:09.755  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

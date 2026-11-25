@@ -1,4 +1,4 @@
-"""system_guard - the two-machine guardian, written fresh 2026-10-14 by joy/dot.
+"""system_guard - the two-machine guardian, written fresh 2026-10-14 by photal/dot.
 
 Why this DAG exists (every check is a failure that actually happened today):
   * the WSL api-server listed 0 DAGs while 35 sat in the DB -> stale-flag
@@ -21,7 +21,9 @@ Design rules measured on this box today:
     reported, not touched -- the guards for those live in their own tasks.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import json
@@ -41,21 +43,35 @@ STALE_STORM_PCT = 80
 # this DAG repairs something, it must also shout which SOURCE is still open,
 # so nobody walks away thinking the world is healed. Never leave a fix
 # dangling without naming its root cause.
+#
+# Updated 2026-11-10: the box now runs Airflow 3.4.0 on a unix-socket metadata DB
+# (af_limits_common.sh af_db_pool), and the stale-storm / mount-namespace
+# incidents that happened on 3.3.2 were addressed by the upgrade and by unit
+# changes. Orphan dag rows (retired/renamed files leaving history behind) are now
+# auto-cleaned by this guard with a verified backup, so that class of alert is no
+# longer left to a human by default.
 OPEN_SOURCES = {
-    "airflow-332-stale-storm": (
-        "3.3.2 marks parsed dags stale again after every processor pass; "
-        "clearing flags here is a symptom fix. Source fix = pin/patch airflow "
-        "or move to the next release when stable (3.3.3 does not exist; next "
-        "is 3.4). Owner decision pending."),
+    "orphan-dag-rows": (
+        "Retired or renamed DAGs can leave stale rows in the metadata database "
+        "(task_instance.dag_version_id is RESTRICT, so the delete order matters). "
+        "This guard auto-cleans TRUE orphans -- a stale row whose file is gone "
+        "from dags/ and that has no active peer -- but only after writing and "
+        "verifying a JSON backup of every row it touches in "
+        "infinity_memory/dag_row_backups/. Manual tool: "
+        "tools/clean_orphan_dag_rows.py. A row that still has a file, or a live "
+        "rename that shares a dag_id with an active peer, is never deleted."),
     "amd-model-deleted": (
         "thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown "
         "actor. Source fix = re-distill from D:/thisgood/distill seeds AND "
         "find out who/what deleted it so it does not happen again."),
-    "wsl-stale-mount-namespace": (
-        "systemd services saw a stale /mnt/c for hours while shells saw the "
-        "fresh one; fixed once by wsl --shutdown. Source fix = make the units "
-        "re-assert mounts (or an ensure-mount unit) so a stale namespace "
-        "cannot hide a whole dags folder silently."),
+    "wcmsvc-handle-leak": (
+        "Wcmsvc (svchost) grows handles (~26k observed 2026-11-10) and cannot be "
+        "restarted without Administrator; reclaim requires elevation or reboot."),
+    "windows-memory-pressure": (
+        "Host RAM runs ~93-95% used under the current workload (vmware-vmx, "
+        "browsers, vmmemWSL capped at 4GB). auto_supervisor trims idle desktop "
+        "working sets every 5 minutes via trim_memory.ps1; durable relief is "
+        "lower workload or more RAM."),
 }
 
 
@@ -68,7 +84,7 @@ DUTY = {
     "airflow":  "songchang",   # dispatcher: DAG work orders and repairs
     "windows":  "whatisthis",  # Windows/portal/amd/opencode engineer
     "mint":     "whatisthis",  # this box's services are engineering too
-    "botjoy":   "joy",         # Bot-Joy QA and its grounding
+    "botphotal":   "photal",         # Bot-Photal QA and its grounding
     "thisgood": "thisgood",    # models, distill, teaching, dot lessons
 }
 MEMORY_DIR = PROJECT / "data" / "agent_memory"
@@ -154,14 +170,17 @@ def system_guard():
             cur.execute("select count(*) from dag where is_stale")
             stale = cur.fetchone()[0]
             out["stale_rows"] = stale
-            # A count is not an answer. Measured 2026-10-14: the 3 stale rows
-            # are infinity_action_catalog, infinity_action_runner and
-            # zz_write_channel_probe, last parsed 2026-10-08 and 2026-10-04,
-            # and NONE of their files is in dags/ any more. They are orphans
-            # of deleted files, not a parse storm -- and they cannot simply be
-            # deleted: task_instance rows still reference their dag_version, so
-            # removing them means removing run history. So the guard names them
-            # and says the decision is the owner's, instead of counting.
+            # A count is not an answer. Stale rows come in two kinds:
+            #   * a parse storm / stale flag left on a live DAG (rare now on 3.4.0)
+            #   * a true orphan: the file was retired or renamed, so the metadata row
+            #     can never be resolved again and just accumulates (measured 2026-11-10:
+            #     65 rows, 8051 task_instance / 7575 dag_run, all from retired files
+            #     and the double-prefixed watchdog bug).
+            # True orphans are auto-cleaned here, but only with a verified backup
+            # and in the only order the foreign keys allow
+            # (task_instance RESTRICT -> dag_run -> dag_version -> dag). A row whose
+            # file still exists, or one that shares its dag_id with an active peer,
+            # is never touched.
             cur.execute("select dag_id, fileloc, last_parsed_time from dag "
                         "where is_stale order by last_parsed_time")
             detail = []
@@ -172,31 +191,129 @@ def system_guard():
                                "file_exists": bool(path) and os.path.isfile(path),
                                "last_parsed": str(parsed)})
             out["stale_detail"] = detail
-            orphans = [d for d in detail if not d["file_exists"]]
-            if orphans:
-                out["orphan_rows"] = len(orphans)
-                out["orphan_decision_needed"] = [
-                    d["dag_id"] for d in orphans]
+
+            # dag_ids currently declared by a file in dags/ (a rename keeps the
+            # history on the new row; the old stale row is then a true orphan).
+            declared = set()
+            try:
+                import re as _re
+                dags_dir = os.path.join(PROJECT, "dags")
+                for fn in os.listdir(dags_dir):
+                    if not fn.endswith(".py"):
+                        continue
+                    try:
+                        with open(os.path.join(dags_dir, fn), encoding="utf-8",
+                                  errors="replace") as fh:
+                            src = fh.read(65536)
+                        for m in _re.finditer(r'dag_id\s*=\s*["\']([^"\']+)["\']', src):
+                            declared.add(m.group(1))
+                    except Exception:
+                        continue
+            except Exception:
+                pass
+
+            true_orphans = []
+            needs_decision = []
+            for d in detail:
+                if d["file_exists"]:
+                    needs_decision.append(d)
+                    continue
+                # a stale row that has an active peer is a rename remnant -> orphan
+                cur.execute(
+                    "select 1 from dag where dag_id = %s and is_stale = false limit 1",
+                    (d["dag_id"],))
+                has_active_peer = cur.fetchone() is not None
+                # declared by some current file means the live definition exists
+                if d["dag_id"] in declared and not has_active_peer:
+                    needs_decision.append(d)
+                else:
+                    true_orphans.append(d)
+
+            if true_orphans:
+                ids = [d["dag_id"] for d in true_orphans]
+                backup_path = None
+                cleaned = False
+                try:
+                    export = {"at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                              "orphans": true_orphans, "tables": {}}
+                    for table, col in (("dag", "dag_id"), ("dag_version", "dag_id"),
+                                       ("dag_run", "dag_id"), ("task_instance", "dag_id")):
+                        cur.execute("select * from %s where %s = any(%%s)" % (table, col), (ids,))
+                        cols = [c[0] for c in cur.description]
+                        rows = [[str(x) for x in r] for r in cur.fetchall()]
+                        export["tables"][table] = {"columns": cols, "rows": rows, "count": len(rows)}
+                    bdir = os.path.join(PROJECT, "infinity_memory", "dag_row_backups")
+                    os.makedirs(bdir, exist_ok=True)
+                    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+                    backup_path = os.path.join(bdir, "orphan_dag_rows_%s.json" % stamp)
+                    with open(backup_path, "w", encoding="utf-8") as fh:
+                        json.dump(export, fh, indent=2, ensure_ascii=False)
+                    # the backup must be readable and complete before anything is deleted
+                    with open(backup_path, encoding="utf-8") as fh:
+                        back = json.load(fh)
+                    dag_rows = back["tables"]["dag"]
+                    dag_ids_back = {r[dag_rows["columns"].index("dag_id")] for r in dag_rows["rows"]}
+                    if dag_rows["count"] != len(ids) or dag_ids_back != set(ids):
+                        raise RuntimeError("backup incomplete: exported %d of %d target dag rows"
+                                           % (dag_rows["count"], len(ids)))
+                    deleted = {}
+                    for table in ("task_instance", "dag_run"):
+                        cur.execute("delete from %s where dag_id = any(%%s)" % table, (ids,))
+                        deleted[table] = cur.rowcount
+                    cur.execute("delete from dag_version where dag_id = any(%s)", (ids,))
+                    deleted["dag_version"] = cur.rowcount
+                    cur.execute("delete from dag where dag_id = any(%s)", (ids,))
+                    deleted["dag"] = cur.rowcount
+                    conn.commit()
+                    cleaned = True
+                    out["orphan_cleaned"] = {"count": len(ids), "ids": ids,
+                                             "backup": os.path.basename(backup_path),
+                                             "deleted": deleted}
+                    _alert("airflow", "warn",
+                           "auto-cleaned %d true orphan dag row(s) (file gone, no active peer): %s -- "
+                           "backup %s, deleted task_instance=%d dag_run=%d dag_version=%d dag=%d"
+                           % (len(ids), ", ".join(ids), os.path.basename(backup_path),
+                              deleted.get("task_instance", 0), deleted.get("dag_run", 0),
+                              deleted.get("dag_version", 0), deleted.get("dag", 0)))
+                except Exception as e:                      # noqa: BLE001
+                    try:
+                        conn.rollback()
+                    except Exception:
+                        pass
+                    out["orphan_clean_error"] = str(e)[:200]
+                    needs_decision.extend(true_orphans)
+                    _alert("airflow", "warn",
+                           "could not auto-clean %d orphan dag row(s): %s -- backup=%s; "
+                           "nothing deleted (rolled back)"
+                           % (len(ids), str(e)[:180], backup_path or "none"))
+
+            if needs_decision:
+                out["orphan_rows"] = len(needs_decision)
+                out["orphan_decision_needed"] = [d["dag_id"] for d in needs_decision]
                 _alert("airflow", "warn",
-                       "%d dag row(s) have no file in dags/: %s -- their files "
-                       "were deleted or renamed (last parsed 2026-10-04/08). "
-                       "The rows cannot be deleted without taking their run "
-                       "history with them (task_instance -> dag_version), so "
-                       "this is a decision: restore the file, or accept losing "
-                       "that history. The guard will not delete it for you."
-                       % (len(orphans),
-                          ", ".join(d["dag_id"] for d in orphans)))
+                       "%d stale dag row(s) need a decision (file still present, or "
+                       "ambiguous rename): %s"
+                       % (len(needs_decision),
+                          ", ".join(d["dag_id"] for d in needs_decision)))
+            else:
+                out["orphan_rows"] = 0
+                out["orphan_decision_needed"] = []
+
             pct = (100.0 * stale / out["db_rows"]) if out["db_rows"] else 0.0
             if out["listed"] == 0 and pct >= STALE_STORM_PCT > 0:
                 cur.execute("update dag set is_stale = false")
                 conn.commit()
                 out["fixed"] = True
-                out["source_still_open"] = "airflow-332-stale-storm"
                 _alert("airflow", "warn", "stale storm cleared: %d/%d rows were stale "
-                              "while the API listed 0 -- BUT this is a symptom "
-                              "fix. SOURCE STILL OPEN: %s"
-                      % (stale, out["db_rows"],
-                         OPEN_SOURCES["airflow-332-stale-storm"]))
+                              "while the API listed 0" % (stale, out["db_rows"]))
+            # refresh counts after any cleanup
+            try:
+                cur.execute("select count(*) from dag")
+                out["db_rows"] = cur.fetchone()[0]
+                cur.execute("select count(*) from dag where is_stale")
+                out["stale_rows"] = cur.fetchone()[0]
+            except Exception:
+                pass
             conn.close()
             out["ok"] = (out["listed"] or 0) > 0 or out["db_rows"] == 0
         except Exception as e:                              # noqa: BLE001
@@ -303,3 +420,5 @@ def system_guard():
 
 
 system_guard()
+
+# time: real 2026-10-26T15:11:19.482Z  |  warped 2026-10-26T15:13:03.696Z (+00:01:44.215)  |  5.0x  |  saved 104.215s  |  real 00:00:52.106  |  modelled 00:02:36.321  |  timesession: saved by the session that wrote it

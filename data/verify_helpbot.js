@@ -92,7 +92,7 @@ function ok(name, cond, extra) {
   // 11 disk pages unchanged (no helpbot written into files)
   try {
     const fs = require('fs');
-    const disk = fs.readFileSync('C:/Users/User/airflow_migration_project/pages/hub.html', 'utf8');
+    const disk = fs.readFileSync('F:/Users/User/airflow_migration_project/pages/hub.html', 'utf8');
     ok('disk hub clean', !disk.includes('/helpbot.js'), 'hub.html unchanged');
   } catch (e) { ok('disk hub clean', false, e.message); }
 
@@ -224,4 +224,4 @@ function ok(name, cond, extra) {
   process.exit(fail === 0 ? 0 : 1);
 })();
 
-// time: real 2026-10-23T16:21:45.328Z  |  warped 2026-10-23T16:21:46.373Z (+00:00:00.850)  |  5.0x  |  saved 0.850s  |  real 00:00:00.425  |  modelled 00:00:01.275  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.353Z  |  warped 2026-11-25T08:34:54.844Z (+00:00:06.210)  |  5.0x  |  saved 6.210s  |  real 00:00:03.105  |  modelled 00:00:09.315  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

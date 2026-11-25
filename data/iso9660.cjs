@@ -454,7 +454,7 @@ if (bootImage) {
 
        Offset 40 is the volume identifier and offset 190 the volume set identifier, and
        the first of the two was the one being missed: the code converted 190 and left 40
-       as "BOTJOY" in ASCII, so the descriptor declared Joliet, listed the Joliet path
+       as "BOTPHOTAL" in ASCII, so the descriptor declared Joliet, listed the Joliet path
        table and the Joliet root, and then named itself in the encoding the primary
        descriptor uses. Windows rejected it and mounted the image with the level-1 names
        it had been ignoring all along — WT_ASSIS.HTM, STANDALO.CJS, WHATISTH — which is
@@ -630,4 +630,4 @@ const usedNames = new Set();
 
 module.exports = { writeIso, SECTOR };
 
-// time: real 2026-10-23T16:21:45.201Z  |  warped 2026-10-23T16:21:45.991Z (+00:00:00.595)  |  5.0x  |  saved 0.595s  |  real 00:00:00.298  |  modelled 00:00:00.893  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.612Z  |  warped 2026-11-25T08:34:49.620Z (+00:00:02.727)  |  5.0x  |  saved 2.727s  |  real 00:00:01.364  |  modelled 00:00:04.091  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

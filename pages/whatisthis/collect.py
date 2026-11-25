@@ -274,7 +274,7 @@ def windows_project() -> dict:
     except Exception as exc:
         guarded.append({"error": str(exc)[:100]})
 
-    return {"ok": True, "host": host, "share_root_is": r"C:\Users\User",
+    return {"ok": True, "host": host, "share_root_is": r"F:\Users\User",
             "entries": files, "credential_files_left_alone": guarded,
             "write_access": "denied everywhere, tested in the project, Downloads, "
                             "Desktop, Documents and the profile root"}

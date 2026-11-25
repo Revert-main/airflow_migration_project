@@ -135,9 +135,10 @@ console.log('=== ThisCode: the one set, its members built from measured data ===
 ok('"ThisCode" is defined', !!sets['ThisCode'], 'have: ' + Object.keys(sets).join(', '));
 const tc = sets['ThisCode'] || { models: [], default: null, measured: null, wants: null, project: null };
 
-/* One set, and that is the decision. Two names for one list of ten means two files to keep
- * in step and two places to look when asking which models this project uses; the names
- * "This Project" and "Infinity This Code" were merged into this one.
+/* ThisCode is the general coding set. It is no longer the only set: 2026-11-16 added
+ * duo-mimo-infinity ahead of it at the owner's order, so the name that resolves for the
+ * project is that set's default. The two names are deliberately NOT merged -- one is the
+ * duo family the owner pinned first, the other is the measured coding list.
  *
  * 2026-10-18: longcat-2.5-preview-free came out (it lost every merged call and cost up to
  * 45s), and beam-free, nemotron-3.5-super-vl-free, deepseek-v4.1-flash-free and
@@ -154,15 +155,21 @@ const tc = sets['ThisCode'] || { models: [], default: null, measured: null, want
  * nemotron-3.5-lightning-free and nemotron-3-ultra-free. The number is written out here
  * on purpose: a set that quietly grows or shrinks is a set nobody is looking at, and
  * this one shrank on its own. */
-ok('it is the only set', Object.keys(sets).length === 1,
-    Object.keys(sets).join(', ') + ' — a second set is a second list to drift');
+/* 2026-11-16: the owner ordered duo-mimo-infinity to be the gateway's FIRST value.
+ * The sets file declares it before ThisCode on purpose, so both this test and
+ * resolveModelName's project match land on that set. Two sets are now the declared
+ * shape, not drift; what would be drift is losing the order. */
+ok('the owner-ordered duo set comes first', Object.keys(sets)[0] === 'duo-mimo-infinity',
+    Object.keys(sets).join(', '));
+ok('and exactly the two declared sets are present', Object.keys(sets).length === 2,
+    Object.keys(sets).join(', '));
 ok('and it is named for the project it serves', tc.project === 'ThisAirflow', String(tc.project));
 
 /* The count is measured data: the free quota is per model and it moves, so a
  * fixed number here is a number somebody has to remember to change. What is not
  * measured data is the shape, and that is what these assert: the set is not
  * empty, and every member has a measurement that places it. */
-ok('it holds every model this machine can answer with', tc.models.length === 3, tc.models.length + ' members');
+ok('it holds every model this machine can answer with', tc.models.length === 4, tc.models.length + ' members');
 ok('and every member is measured, with no measurement left over',
     tc.models.length === Object.values(tc.measured || {}).filter(v => typeof v === 'number').length,
     tc.models.length + ' members, ' + Object.values(tc.measured || {}).filter(v => typeof v === 'number').length + ' measurements');
@@ -185,21 +192,23 @@ ok('the member that hangs is not in it',
     tc.models.join(', '));
 
 /* Members keep their real ids. Renaming them to ThisAirflow/... would read tidily and break
- * every check that asks the gateway whether the model exists. */
-ok('every member is a real model id, not renamed into the project',
-    tc.models.every(m => /^opencode\//.test(m)),
+ * every check that asks the gateway whether the model exists. The provider is not always
+ * `opencode`: e2e/e2e-qwen is a real served id from another provider. */
+ok('every member is a real provider/model id, not renamed into the project',
+    tc.models.every(m => /^[a-z0-9._-]+\/[a-z0-9._-]+$/i.test(m)),
     'a renamed member cannot be validated and would be dropped as unusable');
 
 /* The order has to be the order. A list sorted by name, or by whoever was typed first, is
  * the thing this is meant not to be. */
 const meas = tc.measured || {};
-const orderedByTime = tc.models.map(m => meas[String(m).replace(/^opencode\//, '')]);
+const measuredKey = (m) => String(m).replace(/^[^/]+\//, '');
+const orderedByTime = tc.models.map(m => meas[measuredKey(m)]);
 let inOrder = true;
 for (let i = 1; i < orderedByTime.length; i++) {
     if (typeof orderedByTime[i] !== 'number' || orderedByTime[i] < orderedByTime[i - 1]) inOrder = false;
 }
 ok('the members are in ascending measured latency', inOrder, orderedByTime.join(' < '));
-ok('every member has a measurement', tc.models.every(m => typeof meas[String(m).replace(/^opencode\//, '')] === 'number'),
+ok('every member has a measurement', tc.models.every(m => typeof meas[measuredKey(m)] === 'number'),
     'an unmeasured member cannot be placed in a measured order');
 ok('the other fast answerer is in it', tc.models.indexOf('opencode/beam-free') !== -1,
     'zero cost, not named "free", and missed by the first version');
@@ -225,8 +234,8 @@ console.log('=== ThisAirflow: members you can actually name ===');
  * gets dropped as unusable, and opencode picks its own default — the set reads as accepted
  * and nothing happened. Declaring the mapping is what makes the name addressable. */
 const aliases = (tc.aliases || {});
-ok('every member has a ThisAirflow alias', tc.models.length === 3 &&
-    tc.models.every(m => !!aliases['ThisAirflow/' + String(m).replace(/^opencode\//, '')]),
+ok('every member has a ThisAirflow alias',
+    tc.models.every(m => !!aliases['ThisAirflow/' + measuredKey(m)]),
     Object.keys(aliases).length + ' aliases for ' + tc.models.length + ' members');
 ok('an alias resolves to the real id',
     registry.resolveModelName('ThisAirflow/beam-free') === 'opencode/beam-free',
@@ -235,11 +244,15 @@ ok('an alias resolves by tail when the prefix differs',
     registry.resolveModelName('anything/beam-free') === 'opencode/beam-free');
 ok('a real id still resolves to itself',
     registry.resolveModelName('opencode/beam-free') === 'opencode/beam-free');
+/* The long name means "the model this project answers with right now", and the sets file
+ * puts duo-mimo-infinity first by the owner's 2026-11-16 order. It is NOT ThisCode's
+ * default: asserting that would undo the order the file documents. */
+const firstProjectDefault = Object.values(sets).find(s => s.project === tc.project).default;
+ok('the long name resolves to the first project set default',
+    registry.resolveModelName('ThisAirflow/Thisaflow') === firstProjectDefault,
+    String(registry.resolveModelName('ThisAirflow/Thisaflow')) + ' vs ' + firstProjectDefault);
 /* Falling through unchanged is what lets the existing rejection work. If an unknown name
  * resolved to anything at all, /registry/preference would accept a model that is not there. */
-ok('the long name resolves to the default',
-    registry.resolveModelName('ThisAirflow/Thisaflow') === tc.default,
-    String(registry.resolveModelName('ThisAirflow/Thisaflow')));
 ok('an unknown name passes through unchanged, so it can still be refused',
     registry.resolveModelName('No Such/thing') === 'No Such/thing');
 ok('an empty name stays empty', registry.resolveModelName('') === '');
@@ -300,8 +313,9 @@ ok('the long name is the one the project owns, and it is not a model id',
     registry.longNames().indexOf('ThisAirflow/Thisaflow') !== -1 &&
     registry.longNames().every(n => n.indexOf('/') !== -1),
     registry.longNames().join(', '));
-ok('and it resolves to the default the set currently names',
-    registry.resolveModelName('ThisAirflow/Thisaflow') === tc.default);
+ok('and it resolves to the default of the first set for this project',
+    registry.resolveModelName('ThisAirflow/Thisaflow') === firstProjectDefault,
+    String(registry.resolveModelName('ThisAirflow/Thisaflow')) + ' vs ' + firstProjectDefault);
 ok('the derived long name follows the project the sets file declares',
     registry.longNames().indexOf(String(tc.project) + '/Thisaflow') !== -1,
     'a rename of the project would orphan the name');
@@ -388,4 +402,4 @@ console.log(fail === 0
     : `  ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-10-23T16:21:45.226Z  |  warped 2026-10-23T16:21:46.067Z (+00:00:00.646)  |  5.0x  |  saved 0.646s  |  real 00:00:00.323  |  modelled 00:00:00.969  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.820Z  |  warped 2026-11-25T08:34:50.244Z (+00:00:03.142)  |  5.0x  |  saved 3.142s  |  real 00:00:01.572  |  modelled 00:00:04.715  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

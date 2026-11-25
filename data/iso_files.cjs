@@ -107,4 +107,4 @@ if (ALL) {
 
 process.stdout.write('\nISO_FILES_JSON:' + JSON.stringify(names) + '\n');
 
-// time: real 2026-10-23T16:21:45.206Z  |  warped 2026-10-23T16:21:46.007Z (+00:00:00.606)  |  5.0x  |  saved 0.606s  |  real 00:00:00.303  |  modelled 00:00:00.909  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.643Z  |  warped 2026-11-25T08:34:49.713Z (+00:00:02.789)  |  5.0x  |  saved 2.789s  |  real 00:00:01.395  |  modelled 00:00:04.184  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

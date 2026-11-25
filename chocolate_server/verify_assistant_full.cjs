@@ -26,7 +26,7 @@ const URL = "http://127.0.0.1/assistant";
         }
       }
       return {
-        joy: !!document.getElementById("joyrow"),
+        photal: !!document.getElementById("photalrow"),
         bjBot: !!bot,
         arms: arms.length,
         armsSized: sized,
@@ -35,11 +35,11 @@ const URL = "http://127.0.0.1/assistant";
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
       };
     });
-    const ok = checks.joy && checks.bjBot && checks.arms === 2
+    const ok = checks.photal && checks.bjBot && checks.arms === 2
       && checks.armsSized === 2 && checks.anims.length >= 2
       && checks.rail === 6 && checks.overflow <= 0 && errs.length === 0;
     console.log(`${w}x${h}  ${ok ? "PASS" : "FAIL"}  ` +
-      `joy=${checks.joy} bjBot=${checks.bjBot} arms=${checks.armsSized}/${checks.arms} ` +
+      `photal=${checks.photal} bjBot=${checks.bjBot} arms=${checks.armsSized}/${checks.arms} ` +
       `anim=${checks.anims.join(",") || "-"} rail=${checks.rail} overflow=${checks.overflow} err=${errs.length}`);
     ok ? pass++ : fail++;
     if (!ok) bad.push(`${w}x${h}`);
@@ -48,3 +48,5 @@ const URL = "http://127.0.0.1/assistant";
   console.log(`\n${pass}/${pass + fail} passed${bad.length ? "\nfailed: " + bad.join(", ") : ""}`);
   await b.close();
 })();
+
+// time: real 2026-10-26T15:11:19.095Z  |  warped 2026-10-26T15:13:02.533Z (+00:01:43.439)  |  5.0x  |  saved 103.439s  |  real 00:00:51.719  |  modelled 00:02:35.158  |  timesession: saved by the session that wrote it

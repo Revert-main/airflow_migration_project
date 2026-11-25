@@ -8,7 +8,7 @@ app = Flask(__name__)
 CORS(app)
 
 # Configuration
-ROOT_DIR = r"C:\Users\User\airflow_migration_project"
+ROOT_DIR = r"F:\Users\User\airflow_migration_project"
 MEMORY_FILE = os.path.join(ROOT_DIR, "infinity_memory", "infinity_memory.json")
 ROOT_MAP_FILE = os.path.join(ROOT_DIR, "ROOT_MAP.md")
 

@@ -13,8 +13,8 @@
     if (window.__wtLauncher) return;
     window.__wtLauncher = true;
 
-    if (document.querySelector('meta[name="Bot-Joy"]') &&
-        document.querySelector('meta[name="Bot-Joy"]').getAttribute('content') === 'off') return;
+    if (document.querySelector('meta[name="Bot-Photal"]') &&
+        document.querySelector('meta[name="Bot-Photal"]').getAttribute('content') === 'off') return;
 
     function mount() {
         if (document.getElementById('wt-launch')) return;
@@ -44,4 +44,4 @@
     else mount();
 })();
 
-// time: real 2026-10-23T16:21:45.022Z  |  warped 2026-10-23T16:21:45.456Z (+00:00:00.239)  |  5.0x  |  saved 0.239s  |  real 00:00:00.119  |  modelled 00:00:00.358  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.454Z  |  warped 2026-11-25T08:34:46.147Z (+00:00:00.412)  |  5.0x  |  saved 0.412s  |  real 00:00:00.206  |  modelled 00:00:00.618  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

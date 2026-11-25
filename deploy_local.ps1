@@ -1,8 +1,8 @@
 # ============================================
 # Sara local-web · local deploy (PowerShell 7.x)
 # Usage:
-#   powershell -NoProfile -ExecutionPolicy Bypass -File deploy_local.ps1
-#   powershell -NoProfile -ExecutionPolicy Bypass -File deploy_local.ps1 -SkipVerify
+#   pwsh -NoProfile -ExecutionPolicy Bypass -File deploy_local.ps1
+#   pwsh -NoProfile -ExecutionPolicy Bypass -File deploy_local.ps1 -SkipVerify
 # ============================================
 param(
   [switch]$SkipVerify,
@@ -10,7 +10,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = 'C:\Users\User\airflow_migration_project'
+$root = 'F:\Users\User\airflow_migration_project'
 Set-Location $root
 
 function Write-Step($msg) { Write-Host "`n=== $msg ===" -ForegroundColor Cyan }
@@ -53,7 +53,7 @@ Write-Ok 'HTML_JS_OK'
 # ---- 3) restart server ----
 if (-not $SkipRestart) {
   Write-Step '3/5 RESTART SERVER'
-  powershell -NoProfile -ExecutionPolicy Bypass -File "$root\data\restart_server.ps1"
+  pwsh -NoProfile -ExecutionPolicy Bypass -File "$root\data\restart_server.ps1"
   if (-not (Wait-Health)) { Write-Fail 'HEALTH FAIL'; exit 1 }
   Write-Ok 'HEALTH_OK · status=200'
 } else {

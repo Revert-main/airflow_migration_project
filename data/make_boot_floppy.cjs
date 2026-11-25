@@ -22,17 +22,17 @@ const path = require('path');
 const eltorito = require('./eltorito.cjs');
 
 const readme = [
-    'Bot-Joy',
+    'Bot-Photal',
     '=======',
     '',
-    'This floppy image was loaded by the BIOS from the Bot-Joy CD.',
+    'This floppy image was loaded by the BIOS from the Bot-Photal CD.',
     '',
     'It does not contain an operating system, so it cannot install one.',
     'It runs install.cmd, which is on the CD itself, if Windows is already',
     'running. If you booted this on a machine with no operating system,',
     'the message below is all there is.',
     '',
-    'To install Bot-Joy, start Windows and open the CD.',
+    'To install Bot-Photal, start Windows and open the CD.',
     '',
     '  time: real ' + new Date().toISOString(),
     ''
@@ -42,8 +42,8 @@ const inf = [
     '[autorun]',
     'open=install.cmd',
     'icon=install.ico',
-    'label=Bot-Joy Installer',
-    'action=Install Bot-Joy',
+    'label=Bot-Photal Installer',
+    'action=Install Bot-Photal',
     '',
     '; The BIOS loaded this image as drive A:. The installer is on the CD, which is the',
     '; next drive, so the batch file finds it rather than guessing a letter.',
@@ -57,12 +57,12 @@ const inf = [
 const cmd = [
     '@echo off',
     'setlocal',
-    'title Bot-Joy Installer',
+    'title Bot-Photal Installer',
     'echo.',
-    'echo   Bot-Joy',
+    'echo   Bot-Photal',
     'echo   =======',
     'echo.',
-    'echo   Looking for the Bot-Joy CD...',
+    'echo   Looking for the Bot-Photal CD...',
     'echo.',
     '',
     'set "CD="',
@@ -76,7 +76,7 @@ const cmd = [
     'echo   The CD was not found.',
     'echo.',
     'echo   Boot this image on a machine that already has Windows running,',
-    'echo   or open the Bot-Joy CD and run install.cmd yourself.',
+    'echo   or open the Bot-Photal CD and run install.cmd yourself.',
     'echo.',
     'pause',
     'exit /b 1',
@@ -115,7 +115,7 @@ const used = files.reduce((s, f) => s + f.data.length, 0);
 console.log('  ' + files.length + ' files, ' + used + ' bytes of ' + eltorito.FLOPPY_BYTES);
 if (used > eltorito.FLOPPY_BYTES) throw new Error('the floppy payload does not fit');
 
-const out = path.join(__dirname, 'botjoy_boot.img');
+const out = path.join(__dirname, 'botphotal_boot.img');
 fs.writeFileSync(out, img);
 console.log('  written: ' + out + '  ' + img.length + ' bytes');
 
@@ -130,4 +130,4 @@ if (img[0] !== 0xeb || img[1] !== 0x3c || img[2] !== 0x90) {
 }
 console.log('  boot signature 0xAA55 present, short jump present');
 
-// time: real 2026-10-23T16:21:45.222Z  |  warped 2026-10-23T16:21:46.055Z (+00:00:00.637)  |  5.0x  |  saved 0.637s  |  real 00:00:00.319  |  modelled 00:00:00.956  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.767Z  |  warped 2026-11-25T08:34:50.085Z (+00:00:03.037)  |  5.0x  |  saved 3.037s  |  real 00:00:01.519  |  modelled 00:00:04.556  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

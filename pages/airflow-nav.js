@@ -81,10 +81,12 @@
   var GROUPS = [
     { g: 'views', items: [
       { i: '▣', t: 'Airflow UI', d: 'this page · embedded UI', h: '#', on: 1 },
-      { i: '▤', t: 'Board', d: 'dags · assets · pools', h: '/airflow-board' },
-      { i: '⚒', t: 'Toolkit', d: 'our Airflow toolset', h: '/airflow-toolkit' },
-      { i: '▣', t: 'Control', d: 'run · pause · pools · logs', h: '/control' },
-      { i: '◈', t: 'Asset catalog', d: 'producers · consumers', h: '/airflow-toolkit#assets' },
+      { i: '▤', t: 'Board', d: 'dags · assets · pools', h: '/airflow-board', pane: 'board' },
+      { i: '⚒', t: 'Toolkit', d: 'our Airflow toolset', h: '/airflow-toolkit', pane: 'toolkit' },
+      { i: '▣', t: 'Control', d: 'run · pause · pools · logs', h: '/control', pane: 'control' },
+      { i: '◈', t: 'Showcase', d: 'DAG showcase + tools', h: '/airflow-showcase', pane: 'showcase' },
+      { i: '☷', t: 'DAG properties', d: 'ทุก field ราย DAG + ตาราง task', h: '/airflow-showcase?view=props', pane: 'props' },
+      { i: '◈', t: 'Asset catalog', d: 'producers · consumers', h: '/airflow-toolkit#assets', pane: 'toolkit', hash: 'assets' },
       { i: '☰', t: 'Open in new tab', d: 'full screen /airflow-ui/', t2: 'newtab' }
     ]},
     { g: 'actions', items: [
@@ -288,6 +290,21 @@
       if (found.t2 === 'newtab') {
         e.preventDefault();
         window.open('/airflow-ui/', '_blank', 'noopener');
+        return;
+      }
+      if (found.pane) {
+        // on the tabbed /airflow host: switch the tab in place instead of
+        // navigating away; href stays as fallback if no host tab exists
+        var tabBtn = document.querySelector('#tabs button[data-pane="' + found.pane + '"]');
+        if (tabBtn) {
+          e.preventDefault();
+          tabBtn.click();
+          if (found.hash) {
+            var fr = document.getElementById('paneToolkit');
+            if (fr) { try { fr.contentWindow.location.hash = found.hash; } catch (e2) {} }
+          }
+          toggle(false);
+        }
       }
     });
 

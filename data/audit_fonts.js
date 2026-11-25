@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const P = 'C:/Users/User/airflow_migration_project/pages';
+const P = 'F:/Users/User/airflow_migration_project/pages';
 const files = fs.readdirSync(P).filter(f => f.endsWith('.html')).sort();
 const guard = path.join(P, 'font-guard.css');
 const guardCss = fs.existsSync(guard) ? fs.readFileSync(guard, 'utf8') : '';
@@ -33,7 +33,7 @@ files.forEach(f => {
   urls.forEach(u => {
     if (/fonts\.googleapis|fonts\.gstatic|use\.typekit/i.test(u)) remoteDep.push(f + ' -> ' + u);
     if (/\.(woff2?|ttf|otf|eot)$/i.test(u) && !/^https?:|^data:/i.test(u)) {
-      const p = u.startsWith('/') ? path.join('C:/Users/User/airflow_migration_project', u.slice(1)) : path.join(P, u);
+      const p = u.startsWith('/') ? path.join('F:/Users/User/airflow_migration_project', u.slice(1)) : path.join(P, u);
       if (!fs.existsSync(p)) remoteDep.push(f + ' MISSING FONT FILE ' + u);
     }
   });
@@ -48,4 +48,4 @@ console.log('remote/missing fonts : ' + remoteDep.length);
 remoteDep.forEach(r => console.log('   ' + r));
 console.log('\nFONT_AUDIT ' + (noGuard.length === 0 && missingFont.length === 0 && remoteDep.length === 0 ? 'CLEAN' : 'issues=' + (noGuard.length + missingFont.length + remoteDep.length)));
 
-// time: real 2026-10-23T16:21:45.089Z  |  warped 2026-10-23T16:21:45.655Z (+00:00:00.370)  |  5.0x  |  saved 0.370s  |  real 00:00:00.186  |  modelled 00:00:00.556  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.768Z  |  warped 2026-11-25T08:34:47.090Z (+00:00:01.040)  |  5.0x  |  saved 1.040s  |  real 00:00:00.520  |  modelled 00:00:01.560  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

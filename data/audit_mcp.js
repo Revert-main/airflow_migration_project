@@ -136,4 +136,4 @@ async function main() {
 }
 main();
 
-// time: real 2026-10-23T16:21:45.096Z  |  warped 2026-10-23T16:21:45.676Z (+00:00:00.384)  |  5.0x  |  saved 0.384s  |  real 00:00:00.193  |  modelled 00:00:00.577  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.802Z  |  warped 2026-11-25T08:34:47.192Z (+00:00:01.108)  |  5.0x  |  saved 1.108s  |  real 00:00:00.554  |  modelled 00:00:01.662  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

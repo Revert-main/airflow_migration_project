@@ -67,7 +67,7 @@ const BACKOFF_MS = 15000;         // do not ask a mint that just failed again
 const PROXY_TIMEOUT_MS = 90000;   // mint's slowest JSON route measured ~32s
 
 // --- Rate limit / circuit breaker config ---
-const RATE_LIMIT_STATUS = new Set([429, 503, 504, 509]);     // statuses that mean "slow down"
+const RATE_LIMIT_STATUS = new Set([429, 502, 503, 504, 509]); // statuses that mean "slow down"
 const MAX_RETRIES = 2;                                         // retries on rate-limited responses
 const INITIAL_BACKOFF_MS = 800;                                // base backoff for retries (with jitter)
 const MAX_BACKOFF_MS = 8000;                                   // cap
@@ -104,11 +104,58 @@ let cbState = 'closed';  // 'closed' | 'open' | 'half-open'
 let inflight = 0;
 const waitQueue = [];  // {resolve, reject, req, res, next, retries}
 
+
+/* Short alias /lh + a small in-memory stale cache. A slow Mint, a transient
+   502, or an open circuit must not turn a dashboard into a dead page. Nothing
+   is written to disk and no secret is logged. */
+const STALE_MAX_BYTES = 262144;
+const STALE_TTL_MS = 6 * 60 * 60 * 1000;
+const stale = new Map();
+function mintPath(req) {
+    if (req.path === '/lh') return '/localhtml' + req.originalUrl.slice(req.path.length);
+    return req.originalUrl;
+}
+function mintPathOnly(req) { return req.path === '/lh' ? '/localhtml' : req.path; }
+function staleKey(req) { return req.method + ' ' + mintPathOnly(req); }
+function rememberResponse(req, up, headers) {
+    if (req.method !== 'GET') return;
+    const chunks = [];
+    let size = 0;
+    let over = false;
+    up.on('data', (c) => {
+        if (over) return;
+        size += c.length;
+        if (size > STALE_MAX_BYTES) { over = true; chunks.length = 0; return; }
+        chunks.push(c);
+    });
+    up.on('end', () => {
+        if (over || !chunks.length) return;
+        stale.set(staleKey(req), {
+            body: Buffer.concat(chunks),
+            type: String(headers['content-type'] || 'text/html; charset=utf-8'),
+            at: Date.now()
+        });
+        if (stale.size > 40) stale.delete(stale.keys().next().value);
+    });
+}
+function serveStale(req, res) {
+    if (res.headersSent) return false;
+    const e = stale.get(staleKey(req));
+    if (!e || Date.now() - e.at > STALE_TTL_MS) return false;
+    res.writeHead(200, {
+        'content-type': e.type,
+        'cache-control': 'no-store',
+        'x-mint-stale': '1'
+    });
+    res.end(e.body);
+    return true;
+}
+
 function acquireSlot(fn) {
     return new Promise((resolve, reject) => {
         if (inflight < MAX_CONCURRENT) {
             inflight++;
-            fn().then(resolve, reject).finally(() => { inflight++; releaseSlot(); });
+            fn().then(resolve, reject).finally(releaseSlot);
         } else {
             waitQueue.push({ resolve, reject, fn });
         }
@@ -120,7 +167,7 @@ function releaseSlot() {
     if (waitQueue.length > 0 && inflight < MAX_CONCURRENT) {
         const next = waitQueue.shift();
         inflight++;
-        next.fn().then(next.resolve, next.reject).finally(() => { inflight++; releaseSlot(); });
+        next.fn().then(next.resolve, next.reject).finally(releaseSlot);
     }
 }
 
@@ -256,12 +303,13 @@ async function ready() {
 
 async function proxyWithRetry(req, res, retries = 0) {
     if (!cbAllowRequest()) {
+        if (req.method === 'GET' && serveStale(req, res)) return;
         return res.status(503).json({
             ok: false, error: 'mint circuit open', retryAfterMs: CIRCUIT_RESET_MS
         });
     }
 
-    const target = activeMint + req.originalUrl;
+    const target = activeMint + mintPath(req);
     const outHeaders = {};
     for (const [name, value] of Object.entries(req.headers)) {
         if (DROP_REQ.has(name.toLowerCase())) continue;
@@ -302,8 +350,18 @@ async function proxyWithRetry(req, res, retries = 0) {
                     return;
                 }
 
-                // 5xx also counts for circuit breaker
-                if (status >= 500) cbRecordFailure(); else cbRecordSuccess();
+                // 5xx also counts for circuit breaker; serve a remembered
+                // copy instead of a broken dashboard when one is available.
+                if (status >= 500) {
+                    cbRecordFailure();
+                    if (req.method === 'GET' && serveStale(req, res)) {
+                        up.resume();
+                        return resolve();
+                    }
+                } else {
+                    cbRecordSuccess();
+                    rememberResponse(req, up, back);
+                }
 
                 res.writeHead(status, back);
                 if (req.method === 'HEAD') {
@@ -315,7 +373,9 @@ async function proxyWithRetry(req, res, retries = 0) {
                 up.on('error', resolve);
             });
         } catch (e) {
+            if (res.headersSent) return resolve();
             cbRecordFailure();
+            if (req.method === 'GET' && serveStale(req, res)) return resolve();
             if (!res.headersSent) {
                 res.status(502).json({ ok: false, error: 'mint unreachable',
                                        detail: String(e.message || e), mint: MINT });
@@ -327,7 +387,9 @@ async function proxyWithRetry(req, res, retries = 0) {
                 + PROXY_TIMEOUT_MS + 'ms'));
         });
         upstream.on('error', (e) => {
+            if (res.headersSent) return resolve();
             cbRecordFailure();
+            if (req.method === 'GET' && serveStale(req, res)) return resolve();
             console.log('[mint] proxy failed ' + req.method + ' '
                 + req.originalUrl + ': ' + e.message);
             if (res.headersSent) return res.end();
@@ -349,7 +411,7 @@ async function mintRoutes(req, res, next) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     if (req.headers['x-from-portal']) return next();
     if (!(await ready())) return next();
-    const p = req.path;
+    const p = mintPathOnly(req);
     const listed = cache.get.has(p)
         || cache.prefixes.some((pre) => p.startsWith(pre));
     if (!listed) return next();
@@ -362,6 +424,50 @@ async function mintRoutes(req, res, next) {
     }
 
     await proxy(req, res);
+}
+
+/* The one POST this portal carries for mint, and only by name.
+ *
+ * The desk panel is mint's page (its GETs arrive through mintRoutes above,
+ * from the list mint publishes) and it posts its triggers to its own origin.
+ * mintRoutes forwards no POST at all -- deliberately, and that rule stays:
+ * it is what keeps mint's POST_ONLY table off the internet tunnel. So the
+ * desk's trigger is one explicit route on the portal (server.cjs, fileAuth
+ * first), and this is its transport -- the same request, headers, retries and
+ * circuit handling as the GET path, aimed at whichever mint answered last.
+ * Adding this makes nothing else forwardable: a caller can reach exactly the
+ * one path server.cjs names. */
+async function forwardPost(req, res) {
+    if (req.headers['x-from-portal']) {
+        if (!res.headersSent) {
+            res.status(404).json({ ok: false,
+                                   error: 'loop guard: request already came from mint' });
+        }
+        return;
+    }
+    try {
+        await ready();   // picks the mint that answers; a failed refresh leaves the last working one in place
+    } catch (e) {
+        // ready() reports its own failures and leaves the last endpoint in
+        // place -- the proxy below still has somewhere to aim.
+        console.log('[mint] forwardPost ready() failed: ' + (e && e.message || e));
+    }
+    /* proxyWithRetry, not proxy(): proxy() is the fire-and-forget wrapper that
+     * returns undefined, and `.catch()` on undefined threw inside this async
+     * function, whose rejection then took the whole process down (measured
+     * 2026-11-16 00:38:57 -- err log: "Cannot read properties of undefined",
+     * Node v26 kills on unhandled rejection). The promise gets a real handler
+     * here, and if the proxy itself blows up before answering, the caller gets
+     * a 502 with the reason instead of a connection that dies in silence. */
+    proxyWithRetry(req, res).catch((err) => {
+        console.log('[mint] forwardPost proxy failed: ' + (err && err.message || err));
+        if (!res.headersSent) {
+            res.status(502).json({ ok: false,
+                                   error: 'mint proxy failed: ' + (err && err.message || err) });
+        } else {
+            res.end();
+        }
+    });
 }
 
 function registerMint(app) {
@@ -377,4 +483,4 @@ function registerMint(app) {
         + ', candidates=' + MINT_CANDIDATES.join(' ') + ')');
 }
 
-module.exports = { registerMint };
+module.exports = { registerMint, forwardPost };

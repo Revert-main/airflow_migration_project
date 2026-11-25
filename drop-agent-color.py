@@ -7,7 +7,7 @@ key has to be gone, not given a value. opencode falls back to its own default
 for an agent with no `color`.
 
 Scoped to the named agent: the block is located by that agent's own opening key
-and the `color` line is removed only inside it. The joy block sits right above
+and the `color` line is removed only inside it. The photal block sits right above
 whatisthis and has the same shape, so a file-wide replace would hit both.
 """
 import json
@@ -69,3 +69,5 @@ shutil.copy2(C, C + ".new")
 open(C + ".new", "w", encoding="utf-8", newline="\n").write(cand)
 os.replace(C + ".new", C)
 print("  written")
+
+# time: real 2026-10-26T15:11:22.325Z  |  warped 2026-10-26T15:13:12.222Z (+00:01:49.898)  |  5.0x  |  saved 109.898s  |  real 00:00:54.949  |  modelled 00:02:44.847  |  timesession: saved by the session that wrote it

@@ -6,7 +6,7 @@ TZ_UTC_PLUS_7 = timezone(timedelta(hours=7))
 MAX_FILE_BYTES = 1 * 1024 * 1024  # skip files larger than 1 MB
 
 def update_all_code():
-    root_dir = r"C:\Users\User\airflow_migration_project"
+    root_dir = r"F:\Users\User\airflow_migration_project"
     output_file = os.path.join(root_dir, "gemini_all_code.txt")
     
     # Folders and files to ignore

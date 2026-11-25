@@ -47,13 +47,13 @@ console.log('=== link 1: the boot image ===');
     ok('the boot signature is written as the last two bytes of the boot sector',
         /b\[510\]\s*=\s*0x55;\s*b\[511\]\s*=\s*0xaa;?/i.test(el || ''));
     ok('the image is a whole number of 512-byte sectors', /FLOPPY_SECTORS = 2880/.test(el || ''));
-    const floppy = path.join(__dirname, 'botjoy_boot.img');
+    const floppy = path.join(__dirname, 'botphotal_boot.img');
     if (fs.existsSync(floppy)) {
         const b = fs.readFileSync(floppy);
         ok('a built image has the signature', b.readUInt16LE(0x1fe) === 0xaa55);
         ok('and starts with a short jump', b[0] === 0xeb && b[1] === 0x3c);
     } else {
-        ok('a built image exists to check', false, 'botjoy_boot.img not built');
+        ok('a built image exists to check', false, 'botphotal_boot.img not built');
     }
 }
 
@@ -213,4 +213,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.199Z  |  warped 2026-10-23T16:21:45.986Z (+00:00:00.592)  |  5.0x  |  saved 0.592s  |  real 00:00:00.296  |  modelled 00:00:00.888  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.599Z  |  warped 2026-11-25T08:34:49.581Z (+00:00:02.700)  |  5.0x  |  saved 2.700s  |  real 00:00:01.351  |  modelled 00:00:04.051  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

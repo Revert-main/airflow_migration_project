@@ -5,7 +5,7 @@ Where Airflow actually runs
 Not here. This box has no Airflow and cannot have one: Airflow 3.3 requires
 Python >=3.10,<3.15 and this machine has only 3.14, with no sudo to add
 another. The DAGs live on the Windows host at
-C:/Users/User/airflow_migration_project and Airflow itself runs inside its WSL
+F:/Users/User/airflow_migration_project and Airflow itself runs inside its WSL
 distribution.
 
 Why the portal is the way in
@@ -740,7 +740,7 @@ def _components_line(h):
 def page(title, body, note):
     from sara_pages import CSS, JS  # reuse the shared sheet
     return (
-        '<!doctype html><html lang=en><head><meta charset=utf-8>'
+        '<!doctype html><html lang=en-TH-TH-TH-TH-TH><head><meta charset=utf-8>'
         '<meta name=viewport content="width=device-width,initial-scale=1">'
         '<meta name=color-scheme content="dark light">'
         '<link rel="stylesheet" href="/fonts/thai.css">'

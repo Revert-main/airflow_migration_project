@@ -12,7 +12,9 @@ a green row that hides the error is worse than a red one.
 Written in English like every other file in this project.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime as dt
 import json

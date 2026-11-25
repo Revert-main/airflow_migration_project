@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -66,7 +66,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent2)}
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <div id="toolbar">
   <div class="title">STACK <span>GS + MS + PS1</span></div>
@@ -409,12 +409,12 @@ async function msLogs(sys){
 
 /* ---------- PS1 ---------- */
 const PS1_CMDS = [
-  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode status -Quiet'],
-  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode check -Quiet'],
-  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode deploy -Target gcs -Quiet'],
-  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode deploy -Target local -Quiet'],
-  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_inventory.ps1 -Mode rebuild -Hash -Quiet'],
-  ['CMD', 'pwsh -NoProfile -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode all -Quiet']
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode status -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode check -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode deploy -Target gcs -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode deploy -Target local -Quiet'],
+  ['CMD', 'powershell -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_inventory.ps1 -Mode rebuild -Hash -Quiet'],
+  ['CMD', 'pwsh -NoProfile -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\gs_pipeline.ps1 -Mode all -Quiet']
 ];
 function loadPs1(){
   $('ps1Cmds').innerHTML = PS1_CMDS.map((c, i) =>
@@ -575,9 +575,19 @@ const SVC = [
   { port: 2121, name: 'ftp', url: '/ftp' },
   { port: 8022, name: 'mode-chat', url: '/mode-chat' },
   { port: 4096, name: 'opencode', url: '/opencode' },
-  { port: 4040, name: 'ngrok', url: null },
-  { port: 8000, name: 'learner', url: null },
-  { port: 5000, name: 'api', url: null }
+  { port: 4040, name: 'ngrok', url: '/pages/guide-access.html' },
+  { port: 8000, name: 'learner', url: '/ms' },
+  { port: 5000, name: 'api', url: '/api-docs' },
+  { port: 8090, name: 'code-server', url: '/vscode' },
+  { port: 8091, name: 'airflow-api', url: '/airflow' },
+  { port: 8092, name: 'localsync', url: '/pages/dag-results.html' },
+  { port: 8095, name: 'vscode-page', url: '/pages/vscode.html' },
+  { port: 8096, name: 'public-bridge', url: '/create-token' },
+  { port: 8097, name: 'vscode0-ui', url: '/workfiles' },
+  { port: 8192, name: 'wtagent', url: '/system' },
+  { port: 8788, name: 'whatisthis', url: '/whatisthis' },
+  { port: 9931, name: 'llama', url: '/providers' },
+  { port: 11434, name: 'ollama', url: '/dev' }
 ];
 async function loadNet(){
   try{

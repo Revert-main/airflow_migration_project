@@ -8,13 +8,13 @@ const path = require('path');
      1. WHAT can execute it  (runtimes, per file extension)
      2. HOW do we want it executed (methods: check / direct / background / dry-run /
         opencode / airflow)
-   Bot-Joy, the Airflow board and the deploy wrappers all read this catalogue, so a new
+   Bot-Photal, the Airflow board and the deploy wrappers all read this catalogue, so a new
    runtime or a new method shows up everywhere at once instead of in one hand-rolled
    call site. */
 
 /* ---------- runtimes ---------- */
 
-const VENV_PYTHON = 'C:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe';
+const VENV_PYTHON = 'F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe';
 const WSL_DISTRO = 'Ubuntu-26.04';
 
 function firstExisting(p) {
@@ -89,7 +89,7 @@ const METHODS = [
     },
     {
         id: 'opencode',
-        label: 'Let Bot-Joy do it',
+        label: 'Let Bot-Photal do it',
         hint: 'hand the job to the opencode agent, which has file tools',
         effects: true,
         async: true
@@ -107,7 +107,7 @@ const METHODS = [
    explanation, so the caller can fall back to a real run.
    JavaScript goes through data/check_js.cjs, which compiles with vm.Script instead of
    running the file, so checking a script can never start a server or touch the disk. */
-const JS_CHECKER = 'C:\\Users\\User\\airflow_migration_project\\data\\check_js.cjs';
+const JS_CHECKER = 'F:\\Users\\User\\airflow_migration_project\\data\\check_js.cjs';
 
 const CHECKERS = {
     '.cjs': ['node', [JS_CHECKER, '{file}']],
@@ -196,3 +196,5 @@ module.exports = {
     runtimes, runtimeFor, checkerFor, toWslPath,
     buildArgv, plan, catalogue
 };
+
+// time: real 2026-10-26T15:11:19.074Z  |  warped 2026-10-26T15:13:02.470Z (+00:01:43.397)  |  5.0x  |  saved 103.397s  |  real 00:00:51.698  |  modelled 00:02:35.095  |  timesession: saved by the session that wrote it

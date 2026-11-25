@@ -10,7 +10,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { DatabaseSync } = require('node:sqlite');
 
-const ROOT = 'C:\\Users\\User\\airflow_migration_project';
+const ROOT = 'F:\\Users\\User\\airflow_migration_project';
 const PAGES = path.join(ROOT, 'pages');
 const VENV_PY = path.join(ROOT, '.venv', 'Scripts', 'python.exe');
 const AI_ENGINE = path.join(ROOT, 'bot_vscode_sim', 'ai_process.py');
@@ -400,4 +400,4 @@ module.exports = {
   E_DB
 };
 
-// time: real 2026-10-23T16:21:45.085Z  |  warped 2026-10-23T16:21:45.645Z (+00:00:00.364)  |  5.0x  |  saved 0.364s  |  real 00:00:00.182  |  modelled 00:00:00.546  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.757Z  |  warped 2026-11-25T08:34:47.055Z (+00:00:01.017)  |  5.0x  |  saved 1.017s  |  real 00:00:00.509  |  modelled 00:00:01.526  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

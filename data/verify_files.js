@@ -92,4 +92,4 @@ function extractInlineScript(html) {
   console.log('FILES_OK');
 })().catch(e => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-10-23T16:21:45.324Z  |  warped 2026-10-23T16:21:46.362Z (+00:00:00.842)  |  5.0x  |  saved 0.842s  |  real 00:00:00.421  |  modelled 00:00:01.263  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.326Z  |  warped 2026-11-25T08:34:54.762Z (+00:00:06.154)  |  5.0x  |  saved 6.154s  |  real 00:00:03.078  |  modelled 00:00:09.232  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

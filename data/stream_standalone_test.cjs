@@ -131,7 +131,7 @@ const sseEvents = (raw) => {
     ok('it ends with done', !!done, kinds.join(','));
     ok('the done comes from the meta path', !!done && done.data && done.data.from === 'meta',
         done && JSON.stringify(done.data).slice(0, 120));
-    ok('and it introduces Bot-Joy', !!done && /Bot-Joy/.test(done.data.answer || ''),
+    ok('and it introduces Bot-Photal', !!done && /Bot-Photal/.test(done.data.answer || ''),
         done && (done.data.answer || '').slice(0, 80));
     ok('every frame parses', evs.every(e => !e.broken), kinds.join(','));
     ok('the socket is ended', r3.ended === true);
@@ -157,10 +157,10 @@ const sseEvents = (raw) => {
     console.log('');
     console.log('=== the portal assets come through the shim ===');
     /* The assistant page asks the portal for five assets -- four stylesheets and
-     * botjoy.js -- and the route fetched them with pipe(). The shim's res is a
+     * botphotal.js -- and the route fetched them with pipe(). The shim's res is a
      * plain object with writeHead/write/end and no `on`, so pipe() died on
      * "dest.on is not a function", the catch wrote a second set of headers, and
-     * every asset 500d: the page rendered with no stylesheet and no botjoy.js
+     * every asset 500d: the page rendered with no stylesheet and no botphotal.js
      * while the service reported healthy, because the fault was in the response
      * path and not in the listener.
      *
@@ -261,4 +261,4 @@ const sseEvents = (raw) => {
     process.exit(1);
 });
 
-// time: real 2026-10-23T16:21:45.278Z  |  warped 2026-10-23T16:21:46.222Z (+00:00:00.748)  |  5.0x  |  saved 0.748s  |  real 00:00:00.375  |  modelled 00:00:01.123  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.478Z  |  warped 2026-11-25T08:34:52.220Z (+00:00:04.461)  |  5.0x  |  saved 4.461s  |  real 00:00:02.230  |  modelled 00:00:06.691  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

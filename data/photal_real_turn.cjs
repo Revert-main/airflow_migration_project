@@ -1,7 +1,7 @@
 'use strict';
 let chromium;
 try { ({ chromium } = require('playwright')); }
-catch (e) { ({ chromium } = require('C:/Users/User/airflow_migration_project/node_modules/playwright')); }
+catch (e) { ({ chromium } = require('F:/Users/User/airflow_migration_project/node_modules/playwright')); }
 const path=require('path'), fs=require('fs');
 const ROOT = path.join(process.env.USERPROFILE,'airflow_migration_project');
 const OUT = path.join(ROOT,'data','photal_shots');
@@ -56,4 +56,4 @@ const ASK = 'เขียนแผนงาน 4 ขั้นตอนสั้�
     await browser.close();
 })().catch(e => { say('FATAL ' + String(e.stack||e).slice(0,400)); process.exit(1); });
 
-// time: real 2026-11-05T02:42:42.729Z  |  warped 2026-11-05T02:42:43.740Z (+00:00:00.795)  |  5.0x  |  saved 0.795s  |  real 00:00:00.397  |  modelled 00:00:01.192  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.907Z  |  warped 2026-11-25T08:34:50.505Z (+00:00:03.317)  |  5.0x  |  saved 3.317s  |  real 00:00:01.659  |  modelled 00:00:04.976  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

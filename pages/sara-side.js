@@ -27,7 +27,6 @@
       { i: '⌂', t: 'Home', d: 'หน้าแรก', h: '/' },
       { i: '▦', t: 'Hub', d: 'เครื่องมือทั้งหมด', h: '/hub' },
       { i: '☰', t: 'คู่มือ', d: 'คู่มือ 16 บท', h: '/guide' },
-      { i: '⚙', t: 'Ops', d: 'เซิร์ฟเวอร์ + restart', h: '/ops' },
       { i: '▤', t: 'Console', d: '8 แท็บ + log', h: '/console' },
       { i: '◈', t: 'System', d: 'health · skills', h: '/system' },
       { i: '⚒', t: 'Tools', d: 'ports · logs · scan', h: '/tools' }
@@ -45,9 +44,7 @@
     { g: 'ระบบ · system', items: [
       { i: '⌂', t: 'Ops', d: 'ทุกบริการ + เครื่องมือ + RAM', h: '/ops' },
       { i: '▤', t: 'Local', d: 'ค่าดิบ + เฟรมแวร์ที่อัปเดตได้', h: '/local' },
-      { i: '≋', t: 'Airflow', d: 'UI ผ่าน portal', h: '/airflow' },
-      { i: '▤', t: 'Airflow Board', d: 'DAGs · pools', h: '/airflow-board' },
-      { i: '▣', t: 'Airflow Control', d: 'run · pause · pools · logs', h: '/control' },
+      { i: '≋', t: 'Airflow', d: 'UI · board · toolkit · control · showcase (tab เดียว)', h: '/airflow' },
       { i: '☁', t: 'GS deploy', d: 'pipeline', h: '/gs' },
       { i: '⌘', t: 'PS1 server', d: 'PowerShell', h: '/ps1' },
       { i: '⧗', t: 'Run JS', d: 'รันโค้ดชั่วคราว', h: '/runjs' },

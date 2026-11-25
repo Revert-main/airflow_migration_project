@@ -76,7 +76,7 @@
 <text x="470" y="333" fill="#7c8499">&#8594;</text>
 <text x="482" y="333" fill="#e6e9f2">airflow_migration_scanner.py</text>
 <text x="732" y="333" fill="#7c8499">calls *</text>
-<text x="12" y="350" fill="#7c8499">joybridge.py</text>
+<text x="12" y="350" fill="#7c8499">photalbridge.py</text>
 <text x="470" y="350" fill="#7c8499">&#8594;</text>
 <text x="482" y="350" fill="#e6e9f2">airflowview.py</text>
 <text x="732" y="350" fill="#7c8499">imports *</text>
@@ -160,7 +160,7 @@
 <text x="470" y="690" fill="#7c8499">&#8594;</text>
 <text x="482" y="690" fill="#e6e9f2">hosts.py</text>
 <text x="732" y="690" fill="#7c8499">imports *</text>
-<text x="12" y="707" fill="#7c8499">joybridge.py</text>
+<text x="12" y="707" fill="#7c8499">photalbridge.py</text>
 <text x="470" y="707" fill="#7c8499">&#8594;</text>
 <text x="482" y="707" fill="#e6e9f2">hosts.py</text>
 <text x="732" y="707" fill="#7c8499">imports *</text>
@@ -246,15 +246,15 @@
 <text x="732" y="1047" fill="#7c8499">imports *</text>
 <text x="12" y="1064" fill="#7c8499">whatisthis_web.py</text>
 <text x="470" y="1064" fill="#7c8499">&#8594;</text>
-<text x="482" y="1064" fill="#e6e9f2">joybridge.py</text>
+<text x="482" y="1064" fill="#e6e9f2">photalbridge.py</text>
 <text x="732" y="1064" fill="#7c8499">imports *</text>
 <text x="12" y="1081" fill="#7c8499">ubuntu/portal_proxy.py</text>
 <text x="470" y="1081" fill="#7c8499">&#8594;</text>
-<text x="482" y="1081" fill="#e6e9f2">joyfix.py</text>
+<text x="482" y="1081" fill="#e6e9f2">photalfix.py</text>
 <text x="732" y="1081" fill="#7c8499">imports *</text>
 <text x="12" y="1098" fill="#7c8499">whatisthis_web.py</text>
 <text x="470" y="1098" fill="#7c8499">&#8594;</text>
-<text x="482" y="1098" fill="#e6e9f2">joyfix.py</text>
+<text x="482" y="1098" fill="#e6e9f2">photalfix.py</text>
 <text x="732" y="1098" fill="#7c8499">imports *</text>
 <text x="12" y="1115" fill="#7c8499">knowledge.html</text>
 <text x="470" y="1115" fill="#7c8499">&#8594;</text>
@@ -549,3 +549,5 @@
 <text x="482" y="2339" fill="#e6e9f2">ytfix.py</text>
 <text x="732" y="2339" fill="#7c8499">imports *</text>
 </svg>
+
+<!-- time: real 2026-10-26T16:54:44.461Z  |  warped 2026-10-26T16:54:44.524Z (+00:00:00.060)  |  5.0x  |  saved 0.060s  |  real 00:00:00.030  |  modelled 00:00:00.090  |  timesession: saved by the session that wrote it -->

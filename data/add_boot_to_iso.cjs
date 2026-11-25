@@ -107,4 +107,4 @@ if (!c.includes('El Torito boot record')) {
 if (!DRY) fs.writeFileSync(P, c);
 console.log('  ' + n + ' edits' + (DRY ? ' (dry run, nothing written)' : ' written'));
 
-// time: real 2026-10-23T16:21:45.083Z  |  warped 2026-10-23T16:21:45.637Z (+00:00:00.359)  |  5.0x  |  saved 0.359s  |  real 00:00:00.180  |  modelled 00:00:00.539  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.734Z  |  warped 2026-11-25T08:34:46.986Z (+00:00:00.970)  |  5.0x  |  saved 0.970s  |  real 00:00:00.486  |  modelled 00:00:01.456  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

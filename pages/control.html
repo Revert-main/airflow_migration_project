@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
 <meta charset="utf-8">
@@ -85,7 +85,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <div id="toolbar">
   <div class="title">AIRFLOW <span>control</span></div>
@@ -95,8 +95,10 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)
   <button class="btn warn" onclick="loadErrors()">errors</button>
   <button class="btn" onclick="location.href='/airflow-toolkit'">toolkit</button>
   <button class="btn" onclick="location.href='/airflow-board'">board</button>
+  <button class="btn" onclick="location.href='/airflow-showcase?view=props'">properties</button>
   <div id="notice"></div>
   <div id="status">-</div>
+  <button class="btn" onclick="location.href='/settings'">settings</button>
 </div>
 
 <div class="wrap">
@@ -150,7 +152,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)
   <div class="card" id="ocCard">
     <h2>opencode assistant
       <div class="r">
-        <span class="pill success">space-bunny-free</span>
+        <span class="pill success">mimo-v2.6-flash-free</span>
         <span class="muted" id="ocStatus">ready</span>
         <button class="btn" onclick="ocNew()">new chat</button>
         <button class="btn warn" onclick="ocAbort()">stop</button>
@@ -158,7 +160,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)
       </div>
     </h2>
     <div class="body">
-      <div id="ocMsgs"><div class="ocMsg ai">opencode assistant · model space-bunny-free — ถามเรื่อง DAG, source หรือสั่งงานได้เลย</div></div>
+      <div id="ocMsgs"><div class="ocMsg ai">opencode assistant · model mimo-v2.6-flash-free — ถามเรื่อง DAG, source หรือสั่งงานได้เลย</div></div>
       <div id="ocRow">
         <textarea id="ocIn" rows="2" placeholder="ถาม opencode... (Enter ส่ง · Shift+Enter ขึ้นบรรทัดใหม่)"></textarea>
         <button class="btn green" id="ocSend" onclick="ocSend()">send</button>
@@ -175,7 +177,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)
       </table></div>
     </div>
     <div class="card">
-      <h2>Import errors <div class="r"><button class="btn" onclick="loadErrors()">reload</button></div></h2>
+      <h2>Import errors <div class="r"><button class="btn warn" onclick="fixImportErrors(false)">check</button> <button class="btn warn" onclick="fixImportErrors(true)">auto-fix</button> <button class="btn" onclick="loadErrors()">reload</button></div></h2>
       <div class="body"><div id="errlist" class="muted">not loaded</div></div>
     </div>
   </div>
@@ -477,6 +479,35 @@ function renderErrors(list) {
     '<div class="e"><b>' + esc(e.filename) + '</b><pre>' + esc(e.stacktrace) + '</pre></div>').join('');
 }
 
+/* auto-fix: runs the shared repair tool (tools/airflow_fix_import_errors.py)
+   through the control API. Dry run by default; apply=true actually rewrites. */
+function fixImportErrors(apply) {
+  if (apply && !confirm('Really rewrite the broken DAG files? A backup is taken first (dags/.backup_importfix_<stamp>/).')) return;
+  $('errlist').innerHTML = '<span class="muted">' + (apply ? 'applying fixer...' : 'checking...') + '</span>';
+  api('/api/control/import-errors/fix', { method: 'POST', body: { apply: apply } })
+    .then(j => {
+      if (!j.ok) throw new Error(j.error || 'fixer failed');
+      const rep = j.report || {};
+      const files = rep.files || [];
+      const base = (rep.bases || [])[0] || {};
+      const head = '<div class="ri" style="cursor:default;background:var(--side)">' +
+        '<b>' + (apply ? 'APPLIED' : 'DRY RUN') + '</b>' +
+        '<span class="muted">was ' + (base.errors || 0) + ' error(s), remaining ' +
+        JSON.stringify(rep.remaining || {}) + '</span></div>';
+      const rows = files.map(f =>
+        '<div class="e"><b>' + esc(f.file) + '</b> — ' +
+        (f.error ? '<span class="bad">' + esc(f.error) + '</span>'
+                 : (f.applied ? '<span class="ok">fixed</span>'
+                              : (f.changed ? '<span class="muted">would fix</span>'
+                                           : '<span class="muted">unchanged</span>'))) +
+        (f.rules && f.rules.length ? ' <span class="muted">(' + esc(f.rules.join('; ')) + ')</span>' : '') +
+        '</div>').join('');
+      $('errlist').innerHTML = head + (rows || '<div class="muted">nothing to fix</div>');
+      if (apply) setTimeout(loadErrors, 2000); /* dag-processor re-parses within min_file_process_interval */
+    })
+    .catch(e => { $('errlist').innerHTML = '<span class="bad">ERROR ' + esc(e.message) + '</span>'; });
+}
+
 /* ---------- auto refresh ---------- */
 
 function toggleAuto() {
@@ -488,8 +519,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal
 load();
 /* on by default: a control panel that shows stale state is worse than useless */
 toggleAuto();
-/* ---------- opencode assistant — space bunny free (the gateway pins the model) ---------- */
-const OC_MODEL = { providerID: 'opencode', modelID: 'space-bunny-free' };
+/* ---------- opencode assistant — mimo-v2.6-flash-free (portal /api/model effective, first set duo-mimo-infinity; verified 2026-11-25) ---------- */
+const OC_MODEL = { providerID: 'opencode', modelID: 'mimo-v2.6-flash-free' };
 const oc = { sid: null, busy: false, poll: null, tries: 0 };
 
 function ocSay(role, text) {
@@ -505,7 +536,7 @@ function ocStopPoll() { if (oc.poll) clearInterval(oc.poll); oc.poll = null; oc.
 function ocNew() {
   ocStopPoll(); oc.sid = null;
   $('ocMsgs').innerHTML = '';
-  ocSay('ai', 'new session · model space-bunny-free — ถามเรื่อง DAG, source หรือสั่งงานได้เลย');
+  ocSay('ai', 'new session · model mimo-v2.6-flash-free — ถามเรื่อง DAG, source หรือสั่งงานได้เลย');
   ocStatus('ready');
 }
 function ocAbort() {

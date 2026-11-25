@@ -132,7 +132,7 @@ function registerRunner(o) {
             }
             return res.json({
                 ok: true, method: method, file: abs, ran: false, async: true,
-                session: created.json.id, poll: '/api/botjoy/reply?id=' + created.json.id
+                session: created.json.id, poll: '/api/botphotal/reply?id=' + created.json.id
             });
         }
 
@@ -190,3 +190,5 @@ function registerRunner(o) {
 }
 
 module.exports = { registerRunner, PREFIX };
+
+// time: real 2026-10-26T15:11:19.073Z  |  warped 2026-10-26T15:13:02.467Z (+00:01:43.395)  |  5.0x  |  saved 103.395s  |  real 00:00:51.697  |  modelled 00:02:35.092  |  timesession: saved by the session that wrote it

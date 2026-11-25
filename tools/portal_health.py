@@ -29,7 +29,7 @@ for path, label in endpoints:
 try:
     r = requests.get("http://127.0.0.1/whoisthis", timeout=10)
     if r.status_code == 200:
-        markers = ['ytfix', 'faders', 'joyfix', 'carfix', 'wtpanel']
+        markers = ['ytfix', 'faders', 'photalfix', 'carfix', 'wtpanel']
         for m in markers:
             found = f'pagefix-{m}' in r.text or f'{m}:' in r.text
             print(f"  Marker {m}: {'FOUND' if found else 'MISSING'}")
@@ -41,3 +41,5 @@ except Exception as e:
 
 print(f"\nOverall: {'ALL OK' if all_ok else 'SOME ISSUES'}")
 sys.exit(0 if all_ok else 1)
+
+# time: real 2026-10-26T15:11:22.722Z  |  warped 2026-10-26T15:13:13.415Z (+00:01:50.694)  |  5.0x  |  saved 110.694s  |  real 00:00:55.346  |  modelled 00:02:46.040  |  timesession: saved by the session that wrote it

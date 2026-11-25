@@ -6,17 +6,17 @@
 # :8788 runs as S-1-5-18, which a non-elevated session cannot see or start.
 #
 # Run elevated:  pwsh -File data\deploy_installed.ps1
-# It writes everything it does to C:\ProgramData\whatisthis\logs\deploy-<stamp>.log
+# It writes everything it does to F:\ProgramData\whatisthis\logs\deploy-<stamp>.log
 
 $ErrorActionPreference = 'Continue'
 
-$Mod = 'C:\Users\User\airflow_migration_project\chocolate_server\whatisthis'
-$App = 'C:\Program Files\whatisthis\app'
+$Mod = 'F:\Users\User\airflow_migration_project\chocolate_server\whatisthis'
+$App = 'F:\Program Files\whatisthis\app'
 $Dst = Join-Path $App 'whatisthis'
-$Index = 'C:\ProgramData\whatisthis\wt_index'
+$Index = 'F:\ProgramData\whatisthis\wt_index'
 $Token = Join-Path $Index 'lan.token'
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$Log = "C:\ProgramData\whatisthis\logs\deploy-$Stamp.log"
+$Log = "F:\ProgramData\whatisthis\logs\deploy-$Stamp.log"
 New-Item -ItemType Directory -Path (Split-Path -Parent $Log) -Force | Out-Null
 
 function L($m) {
@@ -30,7 +30,7 @@ L '=== deploy whatisthis to the installed copy ==='
 # 1. Back up what is installed now. The previous deploys left
 #    whatisthis.bak-20261022-003625 and -003955 behind, which is how two deploys
 #    were found to have happened; this one is dated and kept in one place.
-$bak = "C:\ProgramData\whatisthis\deploy-backup-$Stamp"
+$bak = "F:\ProgramData\whatisthis\deploy-backup-$Stamp"
 New-Item -ItemType Directory -Path $bak -Force | Out-Null
 Copy-Item $Dst (Join-Path $bak 'whatisthis') -Recurse -Force
 Copy-Item (Join-Path $App 'This-Project.txt') (Join-Path $bak 'This-Project.txt') -Force -ErrorAction SilentlyContinue
@@ -72,7 +72,7 @@ foreach ($f in $tcLib) {
     Copy-Item (Join-Path $Mod "thiscode\lib\$f") (Join-Path $Dst "thiscode\lib\$f") -Force
     $copied++
 }
-$tp = 'C:\Users\User\airflow_migration_project\This-Project.txt'
+$tp = 'F:\Users\User\airflow_migration_project\This-Project.txt'
 if (Test-Path $tp) { Copy-Item $tp (Join-Path $App 'This-Project.txt') -Force; $copied++ }
 L "copied $copied files"
 
@@ -105,7 +105,7 @@ if (Test-Path $Token) {
 #     file needs write on the directory, writing INTO it needs write on the file.
 #     The same treatment wt_index and logs already got: Modify for the account
 #     that operates the box, and the existing files reset so they inherit it.
-$mem = 'C:\ProgramData\whatisthis\memory'
+$mem = 'F:\ProgramData\whatisthis\memory'
 if (Test-Path $mem) {
     L ('acl before: ' + ((icacls $mem) -join ' | '))
     & icacls.exe $mem /grant "$op`:(OI)(CI)(M)" | Out-Null
@@ -205,7 +205,7 @@ for ($i = 0; $i -lt 30; $i++) {
 }
 if (-not $ok) { L 'the service did not come up on :8788' }
 
-$tail = Get-Content 'C:\ProgramData\whatisthis\logs\service.log' -Tail 6 -ErrorAction SilentlyContinue
+$tail = Get-Content 'F:\ProgramData\whatisthis\logs\service.log' -Tail 6 -ErrorAction SilentlyContinue
 foreach ($t in $tail) { L ("  service.log: " + $t) }
 
 # 7. The two checks that matter: loopback without a token, and the LAN with one.
@@ -216,12 +216,24 @@ try {
 if (Test-Path $Token) {
     $tok = (Get-Content $Token -Raw).Trim()
     try {
-        $r2 = Invoke-WebRequest 'http://192.168.1.10:8788/api/wt/health' -UseBasicParsing -TimeoutSec 20 -Headers @{ 'X-Whatisthis-Token' = $tok }
-        L "LAN /api/wt/health with the token -> $($r2.StatusCode)"
+        # Resolve the LAN address at run time. 192.168.1.10 was measured here on
+        # 2026-10-28, but on 2026-11-23 it belongs to another device and this
+        # host is 192.168.1.71. Hardcoding either address breaks the deploy check
+        # the next time the router moves the lease.
+        $lanIp = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+                  Where-Object { $_.AddressState -eq 'Preferred' -and
+                                 $_.IPAddress -notlike '127.*' -and
+                                 $_.IPAddress -notlike '169.254.*' -and
+                                 $_.IPAddress -notlike '192.168.108.*' -and
+                                 $_.IPAddress -notlike '192.168.82.*' } |
+                  Select-Object -First 1).IPAddress
+        if (-not $lanIp) { $lanIp = '127.0.0.1' }
+        $r2 = Invoke-WebRequest "http://${lanIp}:8788/api/wt/health" -UseBasicParsing -TimeoutSec 20 -Headers @{ 'X-Whatisthis-Token' = $tok }
+        L "LAN ($lanIp) /api/wt/health with the token -> $($r2.StatusCode)"
     } catch { L "LAN /api/wt/health with the token -> FAILED $($_.Exception.Message)" }
 }
 
 L '=== deploy done ==='
 exit 0
 
-# time: real 2026-10-23T16:21:45.152Z  |  warped 2026-10-23T16:21:45.844Z (+00:00:00.497)  |  5.0x  |  saved 0.497s  |  real 00:00:00.249  |  modelled 00:00:00.746  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:05.179Z  |  warped 2026-11-25T08:34:48.321Z (+00:00:01.860)  |  5.0x  |  saved 1.860s  |  real 00:00:00.931  |  modelled 00:00:02.791  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

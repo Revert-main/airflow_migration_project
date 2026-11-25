@@ -247,4 +247,4 @@ app.delete('/api/dagfiles', fileAuth, async (req, res) => {
     }
 });
 
-// time: real 2026-10-23T16:21:45.150Z  |  warped 2026-10-23T16:21:45.839Z (+00:00:00.494)  |  5.0x  |  saved 0.494s  |  real 00:00:00.247  |  modelled 00:00:00.741  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.166Z  |  warped 2026-11-25T08:34:48.282Z (+00:00:01.834)  |  5.0x  |  saved 1.834s  |  real 00:00:00.918  |  modelled 00:00:02.752  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

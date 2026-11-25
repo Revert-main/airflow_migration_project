@@ -2,7 +2,7 @@
 # Updated: 2026-09-21 21:15:00 (UTC+7)
 # Status: FULLY SYNCED / PRODUCTION READY
 
-ROOT_DIR = "C:\Users\User\airflow_migration_project"
+ROOT_DIR = "F:\Users\User\airflow_migration_project"
 
 STRUCTURE = {
     "/dags": "Airflow 3.x Compatible DAGs (The Workers)",

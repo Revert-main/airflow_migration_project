@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.673Z  |  warped 2026-10-26T15:13:13.267Z (+00:01:50.595)  |  5.0x  |  saved 110.595s  |  real 00:00:55.297  |  modelled 00:02:45.892  |  timesession: saved by the session that wrote it",
   "measured_at": "2026-10-15T20:12:24.231004+07:00",
   "programs": [
     {
@@ -248,9 +248,9 @@
     },
     {
       "version": "35fae2d2c7c355f4",
-      "name": "joybridge.py",
+      "name": "photalbridge.py",
       "locations": [
-        "~/whatisthis/joybridge.py"
+        "~/whatisthis/photalbridge.py"
       ],
       "copies": 1,
       "imports": [
@@ -273,9 +273,9 @@
     },
     {
       "version": "3c5cda6433181a2e",
-      "name": "botjoy_ui.py",
+      "name": "botphotal_ui.py",
       "locations": [
-        "~/whatisthis/botjoy_ui.py"
+        "~/whatisthis/botphotal_ui.py"
       ],
       "copies": 1,
       "imports": [
@@ -333,8 +333,8 @@
         "dagsflow",
         "faders",
         "jobs",
-        "joybridge",
-        "joyfix",
+        "photalbridge",
+        "photalfix",
         "maxtool",
         "oc_config",
         "peek",
@@ -757,7 +757,7 @@
         "carfix",
         "faders",
         "hosts",
-        "joyfix",
+        "photalfix",
         "toolsfix",
         "wtpanel",
         "ytfix"
@@ -865,9 +865,9 @@
     },
     {
       "version": "a72f443a69e03c40",
-      "name": "joyfix.py",
+      "name": "photalfix.py",
       "locations": [
-        "~/joyfix.py"
+        "~/photalfix.py"
       ],
       "copies": 1,
       "imports": [],
@@ -1348,15 +1348,15 @@
       "dst": "~/wincheck.py"
     },
     {
-      "src": "~/whatisthis/joybridge.py",
+      "src": "~/whatisthis/photalbridge.py",
       "dst": "~/whatisthis/airflowview.py"
     },
     {
-      "src": "~/whatisthis/joybridge.py",
+      "src": "~/whatisthis/photalbridge.py",
       "dst": "~/whatisthis/hosts.py"
     },
     {
-      "src": "~/whatisthis/botjoy_ui.py",
+      "src": "~/whatisthis/botphotal_ui.py",
       "dst": "~/whatisthis/brandart.py"
     },
     {
@@ -1389,11 +1389,11 @@
     },
     {
       "src": "~/whatisthis/whatisthis_web.py",
-      "dst": "~/whatisthis/joybridge.py"
+      "dst": "~/whatisthis/photalbridge.py"
     },
     {
       "src": "~/whatisthis/whatisthis_web.py",
-      "dst": "~/joyfix.py"
+      "dst": "~/photalfix.py"
     },
     {
       "src": "~/whatisthis/whatisthis_web.py",
@@ -1529,7 +1529,7 @@
     },
     {
       "src": "~/portal_proxy.py",
-      "dst": "~/joyfix.py"
+      "dst": "~/photalfix.py"
     },
     {
       "src": "~/portal_proxy.py",
@@ -1718,7 +1718,7 @@
       "now": "fc47240290a182c2"
     },
     {
-      "name": "botjoy_ui.py",
+      "name": "botphotal_ui.py",
       "kind": "new",
       "was": "",
       "now": "3c5cda6433181a2e"
@@ -1874,7 +1874,7 @@
       "now": "27899841706942d6"
     },
     {
-      "name": "joybridge.py",
+      "name": "photalbridge.py",
       "kind": "changed",
       "was": "b176bd62a7ba899e",
       "now": "35fae2d2c7c355f4"

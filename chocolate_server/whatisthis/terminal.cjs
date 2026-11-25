@@ -40,25 +40,40 @@ const MAX_PROMPT = 4000;
 
 const exists = (p) => { try { fs.accessSync(p); return true; } catch (e) { return false; } };
 
-/* Whose opencode to run. On a dev box this process IS the user, and %APPDATA% answers
-   correctly. But the installed service runs as SYSTEM (scheduled task), whose profile
-   never had opencode installed and never will: the binary, the config and the Zen
-   login all live under the installing user's profile. So when the current profile
-   has neither binary nor config, the installing user's is used instead — the profile
-   whose opencode config exists wins, falling back to any profile with the binary.
-   Read-only directory checks, no registry, no guessing: on a shared machine "first
-   configured wins" is a documented choice. Returns { home, bin } or null. */
+/* Whose opencode to run. The installed service runs as SYSTEM (scheduled task),
+   whose profile has neither the binary nor the config: both live in a real user's
+   profile. The localhost gateway on 4096 runs from F:\Users\User, which owns the
+   matching opencode.json, so that profile is the default command-run profile.
+   WT_COMMAND_PROFILE overrides it without a code edit. C:\Users is still scanned
+   as a fallback for dev boxes. The npm package moved from opencode-ai to
+   @opencode/cli, so both layouts are accepted. Read-only checks, no registry.
+   Returns { home, bin } or null. */
+const PREFERRED_PROFILE = process.env.WT_COMMAND_PROFILE || 'F:\\Users\\User';
+const BIN_UNDER_APPDATA = [
+    ['npm', 'node_modules', '@opencode', 'cli', 'bin', 'opencode.exe'],
+    ['npm', 'node_modules', 'opencode-ai', 'bin', 'opencode.exe']
+];
+const hasConfig = (u) => exists(path.join(u, '.config', 'opencode', 'opencode.json'));
+const binIn = (u) => {
+    for (const rel of BIN_UNDER_APPDATA) {
+        const bin = path.join(u, 'AppData', 'Roaming', ...rel);
+        if (exists(bin)) return bin;
+    }
+    return null;
+};
 function userInstall() {
     try {
-        const dir = 'C:\\Users';
-        const users = fs.readdirSync(dir, { withFileTypes: true })
-            .filter(d => { try { return d.isDirectory(); } catch (e) { return false; } })
-            .map(d => path.join(dir, d.name));
-        const configured = users.filter(u => exists(path.join(u, '.config', 'opencode', 'opencode.json')));
-        const pool = configured.length ? configured : users;
+        const roots = [PREFERRED_PROFILE];
+        try {
+            fs.readdirSync('C:\\Users', { withFileTypes: true })
+                .filter(d => { try { return d.isDirectory(); } catch (e) { return false; } })
+                .forEach(d => roots.push(path.join('C:\\Users', d.name)));
+        } catch (e) { /* C:\Users unreadable: preferred profile only */ }
+        const configured = roots.filter(hasConfig);
+        const pool = configured.length ? configured : roots;
         for (const u of pool) {
-            const bin = path.join(u, 'AppData', 'Roaming', 'npm', 'node_modules', 'opencode-ai', 'bin', 'opencode.exe');
-            if (exists(bin)) return { home: u, bin };
+            const bin = binIn(u);
+            if (bin) return { home: u, bin };
         }
     } catch (e) { /* no profiles readable: fall through */ }
     return null;
@@ -66,24 +81,26 @@ function userInstall() {
 
 /* The real binary. `opencode` on PATH resolves to a .ps1/.cmd shim pair that need a
    shell; spawning those without one fails, and spawning with one reintroduces the
-   quoting the argument array exists to avoid. So the exe beside the shims is found
-   first, then a real .exe off PATH. Anything else — including the extensionless #!
-   script npm also leaves behind — is not executed. */
+   quoting the argument array exists to avoid. So only a real .exe is used, never a
+   shim or the extensionless #! script npm also leaves behind.
+   The binary MUST come from the same profile terminalEnv() gives the child: this
+   box has two installs, and pairing %APPDATA%'s exe with a different HOME runs one
+   install's binary against another's config. userInstall() is that profile/pair. */
 function resolveBin() {
+    const found = userInstall();
+    if (found) return found.bin;
     const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-    const beside = path.join(appData, 'npm', 'node_modules', 'opencode-ai', 'bin', 'opencode.exe');
-    if (exists(beside)) return beside;
+    for (const rel of BIN_UNDER_APPDATA) {
+        const beside = path.join(appData, ...rel);
+        if (exists(beside)) return beside;
+    }
     const sep = process.platform === 'win32' ? ';' : ':';
     for (const dir of String(process.env.PATH || '').split(sep)) {
         if (!dir) continue;
         const cand = path.join(dir, process.platform === 'win32' ? 'opencode.exe' : 'opencode');
         if (exists(cand) && !cand.endsWith('.ps1') && !cand.endsWith('.cmd')) return cand;
     }
-    /* Last resort: the installing user's copy (see userInstall). Without this the
-       installed service, running as SYSTEM, reports opencode missing even though it
-       sits right there under the user's profile. */
-    const found = userInstall();
-    return found ? found.bin : null;
+    return null;
 }
 
 /* `provider/model`, nothing else. The slash is what separates the two, so exactly
@@ -101,11 +118,30 @@ function terminalEnv() {
         const found = userInstall();
         const mine = String(process.env.USERPROFILE || '').toLowerCase();
         if (found && found.home.toLowerCase() !== mine) {
+            /* The installing user's HOME points at F:\Users\User\.local, which
+             * the portal account cannot write. opencode first died before a
+             * model with PermissionDenied: FileSystem.open(log) (XDG_DATA_HOME
+             * fixed that), then still listed zero models because the CLI's
+             * service handshake writes F:\Users\User\.local\state\opencode\
+             * service.json.<uuid>.tmp -- a different XDG root. Both roots have
+             * to move to a writable project directory; config stays on the
+             * installing profile so the gateway and model list are the ones
+             * this machine actually uses. */
+            const dataRoot = path.resolve(__dirname, '..', '..', 'data');
+            const xdg = path.join(dataRoot, 'opencode-xdg');
+            const xdgState = path.join(dataRoot, 'opencode-state');
+            try {
+                require('fs').mkdirSync(xdg, { recursive: true });
+                require('fs').mkdirSync(xdgState, { recursive: true });
+            } catch (e) { /* best effort: the CLI will report a real failure */ }
             return Object.assign({}, process.env, {
                 USERPROFILE: found.home,
                 HOME: found.home,
                 APPDATA: path.join(found.home, 'AppData', 'Roaming'),
-                LOCALAPPDATA: path.join(found.home, 'AppData', 'Local')
+                LOCALAPPDATA: path.join(found.home, 'AppData', 'Local'),
+                XDG_DATA_HOME: xdg,
+                XDG_STATE_HOME: xdgState,
+                XDG_CACHE_HOME: path.join(xdgState, 'cache')
             });
         }
     } catch (e) { /* run with what we have */ }
@@ -350,4 +386,4 @@ module.exports = {
     WORKDIR, TERM_TIMEOUT_MS, MAX_PROMPT
 };
 
-// time: real 2026-10-23T16:21:45.052Z  |  warped 2026-10-23T16:21:45.545Z (+00:00:00.298)  |  5.0x  |  saved 0.298s  |  real 00:00:00.149  |  modelled 00:00:00.447  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.555Z  |  warped 2026-11-25T08:34:46.451Z (+00:00:00.615)  |  5.0x  |  saved 0.615s  |  real 00:00:00.307  |  modelled 00:00:00.922  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

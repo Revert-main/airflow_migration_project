@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 
 class InfinitySkillLoader:
-    def __init__(self, skills_root=r"C:\Users\User\airflow_migration_project\.agents\skills"):
+    def __init__(self, skills_root=r"F:\Users\User\airflow_migration_project\.agents\skills"):
         self.skills_root = skills_root
 
     def load_skill(self, skill_name):

@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const PAGES = 'C:\\Users\\User\\airflow_migration_project\\pages';
+const PAGES = 'F:\\Users\\User\\airflow_migration_project\\pages';
 const source = fs.readFileSync(path.join(PAGES, 'quality-kit.js'), 'utf8');
 const loader = source.slice(source.indexOf('(function () {\n    \'use strict\';\n    if (window.__PAGEFIX__)'));
 
@@ -87,7 +87,7 @@ function run(pathname, options) {
         check('fetches 8 assets', r.fetched.length, 8);
         check('order', r.fetched, [
             '/pagefix-faders.css', '/pagefix-carfix.css', '/pagefix-wtpanel.css',
-            '/pagefix-ytfix.js', '/pagefix-faders.js', '/pagefix-joyfix.js',
+            '/pagefix-ytfix.js', '/pagefix-faders.js', '/pagefix-photalfix.js',
             '/pagefix-carfix.js', '/pagefix-wtpanel.js']);
         check('3 styles with the marker ids',
             r.dom.created.style.map((e) => e.id), ['pagefix-faders', 'pagefix-carfix', 'pagefix-wtpanel']);
@@ -158,3 +158,5 @@ function run(pathname, options) {
     console.log(failures ? failures + ' FAILURE(S)' : 'all checks passed');
     process.exit(failures ? 1 : 0);
 })();
+
+// time: real 2026-10-26T15:11:22.385Z  |  warped 2026-10-26T15:13:12.404Z (+00:01:50.020)  |  5.0x  |  saved 110.020s  |  real 00:00:55.009  |  modelled 00:02:45.029  |  timesession: saved by the session that wrote it

@@ -4,7 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = 'C:\\Users\\User\\airflow_migration_project';
+const ROOT = 'F:\\Users\\User\\airflow_migration_project';
 const HOST = '127.0.0.1';
 const PORT = 80;
 let fail = 0;
@@ -138,4 +138,4 @@ const del = (p) => retry('DELETE', p);
   process.exit(fail === 0 ? 0 : 1);
 })();
 
-// time: real 2026-10-23T16:21:45.309Z  |  warped 2026-10-23T16:21:46.317Z (+00:00:00.812)  |  5.0x  |  saved 0.812s  |  real 00:00:00.406  |  modelled 00:00:01.218  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.217Z  |  warped 2026-11-25T08:34:54.435Z (+00:00:05.936)  |  5.0x  |  saved 5.936s  |  real 00:00:02.969  |  modelled 00:00:08.905  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

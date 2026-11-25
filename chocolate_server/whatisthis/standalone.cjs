@@ -39,7 +39,7 @@ const PAGES = path.join(HERE, 'pages');
 const DATA_CANDIDATES = [];
 if (process.env.WT_DATA_DIR) DATA_CANDIDATES.push(process.env.WT_DATA_DIR);
 if (process.env.ProgramData) DATA_CANDIDATES.push(path.join(process.env.ProgramData, 'whatisthis', 'wt_index'));
-DATA_CANDIDATES.push('C:\\ProgramData\\whatisthis\\wt_index');
+DATA_CANDIDATES.push('F:\\ProgramData\\whatisthis\\wt_index');
 DATA_CANDIDATES.push(path.join(os.homedir(), '.whatisthis', 'wt_index'));
 
 const DATA_DIR = DATA_CANDIDATES.find((d) => { try { return fs.existsSync(path.dirname(d)) && fs.existsSync(d); } catch (e) { return false; } })
@@ -184,7 +184,17 @@ function makeRes(res) {
         end(data) {
             try { res.end(data); } catch (e) { /* already gone */ }
             return r;
-        }
+        },
+        /* The /wtagent, /wtagent/duo, /modechat and /wtmint proxies call
+           upRes.pipe(res) on this wrapper. Readable.pipe() subscribes to drain,
+           error, close and finish via on(), also calls once('close', ...) and
+           emits 'pipe'. Missing methods surfaced one at a time as "dest.on is
+           not a function" and "dest.once is not a function" -- the latter made
+           every screensys /status and /console read hang on :8788 while the
+           same code on the express portal worked. */
+        on() { return r; },
+        once() { return r; },
+        emit() { return false; }
     };
     return r;
 }
@@ -230,13 +240,28 @@ function makeApp() {
     const app = {
         get: (p, ...h) => routes.push(['GET', p, h]),
         post: (p, ...h) => routes.push(['POST', p, h]),
+        /* Express prefix mounts (/wtagent, /modechat, /wtmint, /wtagent/duo).
+           The shim used to offer only get/post, so the first app.use in
+           index.cjs threw at register time and the service never bound :8788.
+           Prefix routes must be consulted in registration order: the specific
+           /wtagent/duo mount is registered before the /wtagent catch-all. */
+        use: (p, ...h) => routes.push(['USE', p, h]),
         handle(req, res) {
             for (const [method, p, h] of routes) {
-                if (method !== req.method) continue;
+                if (method !== 'USE' && method !== req.method) continue;
                 req.routePattern = p;
                 const clean = parseUrl(req);
                 req_params = {};
-                if (!match(p, clean)) continue;
+                let originalUrl = null;
+                if (method === 'USE') {
+                    if (!matchPrefix(p, clean)) continue;
+                    originalUrl = req.url;
+                    const parts = clean.split('/').filter(Boolean);
+                    const mount = p.split('/').filter(Boolean).length;
+                    const qi = (originalUrl || '').indexOf('?');
+                    req.url = '/' + parts.slice(mount).join('/') +
+                        (qi === -1 ? '' : originalUrl.slice(qi));
+                } else if (!match(p, clean)) continue;
                 bindParams(req, p);
                 const res2 = makeRes(res);
                 /* express-shaped chain: every handler but the last is middleware, and
@@ -257,6 +282,10 @@ function makeApp() {
                     return next();
                 } catch (e) {
                     if (!res2.headersSent) res2.status(500).json({ ok: false, error: e.message });
+                } finally {
+                    /* Proxy handlers read the stripped req.url synchronously when they
+                       build the upstream request; restore it once they have returned. */
+                    if (originalUrl !== null) req.url = originalUrl;
                 }
             }
             res.writeHead(404, { 'content-type': 'application/json' });
@@ -282,6 +311,19 @@ function match(pattern, path) {
     return true;
 }
 let req_params = {};
+
+/* Segment-wise prefix match for express-style app.use mounts. Unlike match()
+   the path may continue past the mount, and the comparison is literal - the
+   proxy mounts have no :params. */
+function matchPrefix(pattern, path) {
+    const pp = pattern.split('/').filter(Boolean);
+    const ap = path.split('/').filter(Boolean);
+    if (ap.length < pp.length) return false;
+    for (let i = 0; i < pp.length; i++) {
+        if (pp[i] !== ap[i]) return false;
+    }
+    return true;
+}
 
 function noAuth(req, res, next) { next(); }
 
@@ -363,7 +405,7 @@ function isPrivateAddr(addr) {
  * there is one copy of a file and it cannot drift from the one the portal
  * serves. The portal address is the one the hub cards already use. */
 const PORTAL_ASSETS = ['/pages/font-guard.css', '/pages/tool-layout.css',
-    '/pages/sara-theme.css', '/pages/botjoy.js', '/responsive.css'];
+    '/pages/sara-theme.css', '/pages/botphotal.js', '/responsive.css'];
 
 /* The response is copied chunk by chunk and not piped.
  *
@@ -371,7 +413,7 @@ const PORTAL_ASSETS = ['/pages/font-guard.css', '/pages/tool-layout.css',
  * object with writeHead/write/end and no `on`. So pipe() died on `dest.on is not
  * a function`, the catch then wrote a second set of headers, and the request ended
  * with ERR_HTTP_HEADERS_SENT. Every one of the five assets 500d that way, so the
- * assistant page rendered with no stylesheet and no botjoy.js -- and the service
+ * assistant page rendered with no stylesheet and no botphotal.js -- and the service
  * reported healthy the whole time, because the fault was in the response path and
  * not in the listener.
  *
@@ -437,15 +479,15 @@ function registerPortalAssets(app, base) {
      * these or it is not served here at all, and the page's console is where a
      * missing one shows up. */
     const WIDGET_ROUTES = [
-        ['GET', '/api/botjoy/health'],
-        ['GET', '/api/botjoy/sessions'],
-        ['GET', '/api/botjoy/models'],
-        ['GET', '/api/botjoy/history'],
-        ['GET', '/api/botjoy/last-message-id'],
-        ['GET', '/api/botjoy/reply'],
-        ['POST', '/api/botjoy/chat'],
-        ['POST', '/api/botjoy/history'],
-        ['POST', '/api/botjoy/sessions/title']
+        ['GET', '/api/botphotal/health'],
+        ['GET', '/api/botphotal/sessions'],
+        ['GET', '/api/botphotal/models'],
+        ['GET', '/api/botphotal/history'],
+        ['GET', '/api/botphotal/last-message-id'],
+        ['GET', '/api/botphotal/reply'],
+        ['POST', '/api/botphotal/chat'],
+        ['POST', '/api/botphotal/history'],
+        ['POST', '/api/botphotal/sessions/title']
     ];
     for (const [method, asset] of WIDGET_ROUTES) {
         if (method === 'GET') app.get(asset, proxyCall(asset));
@@ -498,7 +540,7 @@ function main() {
                 { id: 'portal', label: 'portal', href: 'http://127.0.0.1/portal', group: 'portal', desc: 'หน้าหลัก SARA portal' },
                 { id: 'hub', label: 'hub', href: 'http://127.0.0.1/hub', group: 'portal', desc: 'รวมการ์ดเครื่องมือ' },
                 { id: 'ytmusic', label: 'ytmusic', href: 'http://127.0.0.1/ytmusic', group: 'portal', desc: 'ค้นเพลง + ดู MV' },
-                { id: 'setup', label: 'setup', route: '/setup', group: 'assistant', desc: 'หน้าตั้งค่า Bot-Joy' },
+                { id: 'setup', label: 'setup', route: '/setup', group: 'assistant', desc: 'หน้าตั้งค่า Bot-Photal' },
                 { id: 'welcome', label: 'welcome', route: '/welcome', group: 'assistant', desc: 'เริ่มต้นใช้งาน' }
             ],
             /* The wizard's memory settings, handed to the Memory constructor as
@@ -594,4 +636,4 @@ function main() {
 if (require.main === module) main();
 module.exports = { makeApp, makeRes, match, registerPortalAssets, PORTAL_ASSETS };
 
-// time: real 2026-10-23T16:21:45.049Z  |  warped 2026-10-23T16:21:45.535Z (+00:00:00.290)  |  5.0x  |  saved 0.290s  |  real 00:00:00.146  |  modelled 00:00:00.436  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.541Z  |  warped 2026-11-25T08:34:46.408Z (+00:00:00.585)  |  5.0x  |  saved 0.585s  |  real 00:00:00.293  |  modelled 00:00:00.878  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

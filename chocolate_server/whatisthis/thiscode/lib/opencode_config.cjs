@@ -261,4 +261,4 @@ module.exports = {
     validateOpencodeConfig
 };
 
-// time: real 2026-10-23T16:21:45.063Z  |  warped 2026-10-23T16:21:45.578Z (+00:00:00.320)  |  5.0x  |  saved 0.320s  |  real 00:00:00.160  |  modelled 00:00:00.480  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.629Z  |  warped 2026-11-25T08:34:46.672Z (+00:00:00.762)  |  5.0x  |  saved 0.762s  |  real 00:00:00.381  |  modelled 00:00:01.143  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

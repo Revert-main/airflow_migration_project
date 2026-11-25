@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bot-Joy arm gestures - preview</title>
+<title>What arm gestures - preview</title>
 <!--
   A preview of the arm gestures, on one small page.
 
@@ -16,7 +16,7 @@
     REAL  - the gesture CSS and its keyframes, unchanged. Same file the portal
             loads, so if a gesture looks wrong here it looks wrong there.
     REAL  - the state switch. The five cards are driven by the same class names
-            arms() writes in botjoy.js: mx-greet, mx-point, mx-cheer, mx-think,
+            arms() writes in botphotal.js: mx-greet, mx-point, mx-cheer, mx-think,
             mx-shrug.
     MOCK  - the badge and the face are plain divs sized to look like the tab.
             The tab itself is text plus a dot; there is no face to animate.
@@ -69,10 +69,12 @@
          font:500 11px/1.5 'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;color:#3ec9e2;
          min-height:34px}
 </style>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script><link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="fonts/jbmono.css">
 </head>
 <body>
 
-<h1>Bot-Joy &mdash; arm gestures</h1>
+<h1>What &mdash; arm gestures</h1>
 <p class="lead">Live CSS from <code>/responsive.css</code>. Every pose is the real
 keyframe set, not a picture of it.</p>
 
@@ -114,7 +116,7 @@ keyframe set, not a picture of it.</p>
         '<div class="mx-bot mx-head ' + p.cls + '">' +
           '<span class="mx-arm l"><span class="mx-forearm"></span></span>' +
           '<span class="mx-arm r"><span class="mx-forearm"></span></span>' +
-          '<div class="bot"><span class="dot' + (p.busy ? ' busy' : '') + '"></span>Joy</div>' +
+          '<div class="bot"><span class="dot' + (p.busy ? ' busy' : '') + '"></span>What</div>' +
         '</div>' +
       '</div>' +
       '<div class="cap">' + p.label + '</div>' +
@@ -152,3 +154,5 @@ keyframe set, not a picture of it.</p>
 <nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
 </body>
 </html>
+
+<!-- time: real 2026-10-26T15:11:22.413Z  |  warped 2026-10-26T15:13:12.488Z (+00:01:50.076)  |  5.0x  |  saved 110.076s  |  real 00:00:55.037  |  modelled 00:02:45.113  |  timesession: saved by the session that wrote it -->

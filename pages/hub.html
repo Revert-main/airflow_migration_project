@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
 <meta charset="utf-8">
@@ -53,7 +53,7 @@ a.card{animation:cardIn .28s ease both}
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-<style>.pghead{font-size:10px;color:var(--dim);opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style></head>
+<style>.pghead{font-size:10px;color:var(--dim);opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <div id="toolbar">
   <div class="title">SARA <span class="brandpulse">hub</span></div>
@@ -159,17 +159,12 @@ $('core').innerHTML = [
   card('mail','VPN · Tailscale','/vpn','tailnet status · connect · peers · 3 time zones','token'),
   card('debug','Dev Console','/dev','scan · certify · multi-dim · GS+PS1 rebuild','token'),
   card('layers','GS + MS + PS1','/stack','combined stack · search · network · links','token'),
-  card('code','opencode','/opencode','AI agent gateway · sessions · rename · delete','token'),
-  card('spark','opencode Chat','/opencode/chat','agent chat · space bunny free model','token'),
   card('layers','TodoData','/tododata','+1%/day progress · ~2 months · PC check','token'),
   card('folderPlus','E: Storage','/estore','E:\\whoisthis_db\\storage · update files + JSON via server','token'),
   card('clock','Daily Timestamp','/timestamp','anchor 23:30 UTC+7 · every 24h · memory+tododata+PC','token'),
   card('clock','Online Time','/time','triple TZ live · primary UTC-5 · UTC-4 · UTC+7','token'),
-  card('flow','Airflow UI','/airflow','portal <span data-host></span> · embedded api-server','token'),
-  card('flow','Airflow Control','/control','run pause clear pools logs source','open'),
-  card('flow','Airflow Board','/airflow-board','status · DAGs · pools · import errors','token'),
-  card('flow','Airflow Toolkit','/airflow-toolkit','version · migration scan · DagBag load','token'),
-  card('code','DAG Source \u00b7 skill','/control','view source of any DAG \u00b7 opencode dag-source skill','open'),
+  card('flow','Airflow','/airflow','UI · board · toolkit · control · showcase รวมใน tab เดียว · embedded api-server','open'),
+  card('flow','DAG Showcase','/airflow-showcase','DAG จริงจาก dags/ · จำลองการรัน · มี Tools ซ่อม/รัน','token'),
   card('terminal','JS Runner','/runjs','run node code · 5s timeout','token'),
   card('book','Guide วิธีใช้งาน','/guide','manual TH/EN · access · 3 tools','token'),
 
@@ -180,10 +175,6 @@ $('ai').innerHTML = [
   card('code','opencode','/opencode','AI agent gateway · sessions · rename · delete','token'),
   card('spark','opencode Chat','/opencode/chat','agent chat · space bunny free model','token'),
   card('code','opencode Bot','/opencode/bot','agent bot · 3 panes (chat · tools · files)','token'),
-  card('spark','WhoisThis AI','/whoisthis','token-free chat · avatar · skills memory','token'),
-  card('code','Code Gallery','/codegallery','snippets · classify · flash · send to AI','token'),
-  card('wand','Mode Code Chat','/mode-chat','system ops · generate · start · stop','token'),
-  card('msg','Our Chat','/chat','persistent user ↔ sara log','token'),
   card('msg','Resume Chat','/resume_chat','reopen the last session of opencode · whoisthis · bot · idchat','token'),
 ].join('');
 

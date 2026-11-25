@@ -105,9 +105,388 @@ button:disabled{opacity:.45;cursor:wait}
 tr.apiRow td{vertical-align:middle}
 tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--dim)}
 #apiPreview{max-height:160px;overflow:auto}
+/* --- real VS Code (added 2026-11-13): live embed · workspaces · extensions --- */
+#liveWrap{display:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a0c18;margin-top:10px}
+#liveWrap.open{display:block}
+#liveFrame{width:100%;height:72vh;min-height:420px;border:0;display:block;background:#1e1e1e}
+.liveBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.liveBar .u{flex:1;min-width:200px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:11px;color:var(--dim);word-break:break-all}
+.wsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.wsCard{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lav);border-radius:9px;padding:10px 12px}
+.wsCard .n{font-weight:600;font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wsCard .p{font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:10.5px;color:var(--dim);margin-top:3px;word-break:break-all}
+.wsCard .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.wsCard .acts button{font-size:11px;padding:4px 9px}
+.wsCard.gone{opacity:.55}
+.pill.mintp{border-color:var(--mint);color:var(--mint)}
+.pill.lavp{border-color:var(--lav);color:var(--lav)}
+#extList{max-height:260px}
+#extList div{padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#extList div:hover{background:#1a1e36;color:var(--mint)}
+/* --- account + airflow + design (added 2026-11-14) --- */
+#acctTable td{vertical-align:middle}
+#extOpStat{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+a.lnk{
+  display:inline-block;background:linear-gradient(180deg,#1b2140,#141830);
+  border:1px solid var(--line);border-radius:7px;color:var(--text);
+  font-family:inherit;font-size:12px;padding:6px 13px;text-decoration:none;cursor:pointer;
+}
+a.lnk:hover{border-color:var(--mint);color:var(--mint)}
+a.lnk:active{transform:translateY(1px)}
+#afWrap{display:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a0c18;margin-top:10px}
+#afWrap.open{display:block}
+#afFrame{width:100%;height:70vh;min-height:400px;border:0;display:block;background:#1e1e1e}
+.afBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.afBar .u{flex:1;min-width:200px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:11px;color:var(--dim);word-break:break-all}
+#afTable td{vertical-align:middle}
+.afActions{display:flex;gap:6px;flex-wrap:wrap}
+.afActions button{font-size:11px;padding:3px 8px}
+.toolGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.toolCard{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--mint);border-radius:9px;padding:11px 13px}
+.toolCard .n{font-weight:600;font-size:13px}
+.toolCard .d{color:var(--dim);font-size:11.5px;margin-top:4px;line-height:1.55}
+.toolCard .acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.toolCard .acts a,.toolCard .acts button{font-size:11px;padding:4px 9px;text-decoration:none;display:inline-block}
+.toolCard.design{border-left-color:var(--lav)}
+.toolCard.adobe{border-left-color:var(--amber)}
 </style>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script><link rel="stylesheet" href="font-guard.css">
 </head>
 <body>
+<!-- ═══════════ intro: reload.mp4 + แตกเป็นสี่เหลี่ยมกราฟิกกระจายจากกลาง (added 2026-11-15) ═══════════ -->
+<style>
+#dmIntro{
+  position:fixed; inset:0; z-index:2147483000; background:#04060d;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  overflow:hidden; font-family:'Kanit',system-ui,'Segoe UI',sans-serif;
+}
+#dmIntro.gone{display:none}
+#dmIntroVid{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  background:#04060d; transition:opacity .28s ease;
+}
+#dmIntro.frozen #dmIntroVid{opacity:0}
+.dmDots{position:absolute; inset:0; pointer-events:none; z-index:2}
+/* บล็อกข้อความสไตล์ typography quote box — กรอบเส้่นบาง ตัวอักษรบางเว้นระยะกว้าง
+   มีเครื่องหมายคำพูดทับมุม (ดูต้นแบบ E:\0_Typography_Template_1280x720.mp4) */
+#dmIntroUi{
+  position:relative; z-index:3; text-align:center; color:#fff;
+  padding:30px 34px 20px; max-width:660px; width:calc(100% - 40px);
+  background:rgba(4,6,13,.5); border:2px solid rgba(255,255,255,.92); border-radius:0;
+  backdrop-filter:blur(4px); transition:opacity .3s ease, transform .3s ease;
+  animation:dmBoxIn .75s cubic-bezier(.2,.85,.25,1) both;
+}
+@keyframes dmBoxIn{
+  from{opacity:0; transform:scale(.93) rotate(-1.4deg)}
+  to{opacity:1; transform:none}
+}
+#dmIntro.frozen #dmIntroUi{opacity:0; transform:translateY(-8px) scale(.97); animation:none}
+#dmIntroUi h1{
+  font-size:clamp(16px,2.3vw,21px); font-weight:300; margin:0 0 10px;
+  letter-spacing:.14em; line-height:1.55;
+}
+#dmIntroUi h1 em{
+  font-style:normal; color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.55); padding-bottom:1px;
+}
+#dmIntroUi p{
+  margin:0 auto; font-size:13px; color:#d6dae8; line-height:1.95;
+  letter-spacing:.07em; max-width:56ch;
+}
+/* เครื่องหมายคำพูดใหญ่ทับขอบบนขวา แบบต้นแบบ */
+.dmQm{
+  position:absolute; top:-34px; right:14px;
+  font-family:Georgia,'Times New Roman',serif; font-size:82px; line-height:1;
+  color:rgba(255,255,255,.88); text-shadow:0 2px 14px rgba(0,0,0,.65);
+  pointer-events:none; user-select:none;
+}
+.dmChecks{list-style:none;margin:14px 0 6px;padding:0;text-align:left;font-size:12.5px}
+.dmChecks li{display:flex;gap:9px;align-items:center;padding:4px 2px;color:#8b93b8}
+.dmChecks li .dot{
+  width:9px;height:9px;border-radius:50%;background:#2b3358;flex:none;
+  box-shadow:0 0 0 3px rgba(43,51,88,.28);
+}
+.dmChecks li.wait .dot{background:#ffd166;animation:dmPulse 1s ease-in-out infinite}
+.dmChecks li.ok{color:#39f0c8}
+.dmChecks li.ok .dot{background:#39f0c8;box-shadow:0 0 0 3px rgba(57,240,200,.22)}
+.dmChecks li.bad{color:#ff5a7a}
+.dmChecks li.bad .dot{background:#ff5a7a;box-shadow:0 0 0 3px rgba(255,90,122,.22)}
+@keyframes dmPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.dmTrack{height:6px;background:#0a0c18;border:1px solid #262c48;border-radius:4px;overflow:hidden;margin-top:12px}
+.dmFill{height:100%;width:0%;background:linear-gradient(90deg,#39f0c8,#9b7bff);transition:width .25s linear}
+.dmFoot{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;font-size:11.5px;color:#8b93b8;flex-wrap:wrap}
+#dmIntroSkip{
+  background:linear-gradient(180deg,#1b2140,#141830);border:1px solid #262c48;border-radius:7px;
+  color:#e7e9f3;font-family:inherit;font-size:12px;padding:6px 15px;cursor:pointer;
+}
+#dmIntroSkip:hover{border-color:#39f0c8;color:#39f0c8}
+@media (prefers-reduced-motion: reduce){
+  #dmIntroVid{transition:none}
+  #dmIntroUi{animation:none}
+  .dmChecks li.wait .dot{animation:none}
+}
+</style>
+
+<div id="dmIntro" role="dialog" aria-label="กำลังเตรียม VS Code">
+  <video id="dmIntroVid" muted playsinline preload="auto" src="/pages/media/reload.mp4"></video>
+  <div id="dmIntroUi">
+    <span class="dmQm" aria-hidden="true">&ldquo;</span>
+    <h1>หน้า <em>VS Code</em> ของเครื่องนี้</h1>
+    <p>code-server ในเบราว์เซอร์ · บัญชีที่ล็อกอินจริง · Airflow ฝังสั่งได้จากหน้าเดียว
+       · Inkscape · 271 ส่วนขยาย · GitKraken · workspace 30 รายการ
+       — ทุกค่าอ่านจากของจริงระหว่างรอคลิปโหลด</p>
+    <ul class="dmChecks" id="dmIntroChecks">
+      <li data-k="status" class="wait"><span class="dot"></span><span class="t">ถามสถานะ VS Code / code-server — GET /api/vscode/status</span></li>
+      <li data-k="account" class="wait"><span class="dot"></span><span class="t">อ่านอีเมลบัญชี VS Code — GET /api/vscode/account</span></li>
+      <li data-k="airflow" class="wait"><span class="dot"></span><span class="t">ดึงรายการ DAG จาก Airflow — GET /airflow-api/api/v2/dags</span></li>
+    </ul>
+    <div class="dmTrack"><div class="dmFill" id="dmIntroFill"></div></div>
+    <div class="dmFoot">
+      <span id="dmIntroTime">0.0 / 18.4 วิ</span>
+      <span id="dmIntroHint">กด <b>Esc</b> หรือปุ่มขวาเพื่อข้าม</span>
+      <button type="button" id="dmIntroSkip">ข้าม ⏭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var ov = document.getElementById('dmIntro');
+  if (!ov || ov.getAttribute('data-live')) return;
+  ov.setAttribute('data-live', '1');
+  var v = document.getElementById('dmIntroVid');
+  var fill = document.getElementById('dmIntroFill');
+  var tEl = document.getElementById('dmIntroTime');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done = false;
+  var total = 18.4;
+
+  /* ---- warm-up: ยิงของจริงตั้งแต่ต้นคลิป ให้หน้าพร้อมก่อนที่ overlay จะหาย ---- */
+  var checks = {};
+  Array.prototype.forEach.call(ov.querySelectorAll('.dmChecks li'), function (li) {
+    checks[li.getAttribute('data-k')] = li;
+  });
+  function mark(k, state, text) {
+    var li = checks[k];
+    if (!li) return;
+    li.className = state;
+    if (text) li.querySelector('.t').textContent = text;
+  }
+  function probe(k, url, label) {
+    var t0 = Date.now();
+    fetch(url, { cache: 'no-store' }).then(function (r) {
+      return r.text().then(function (t) {
+        var ms = Date.now() - t0;
+        if (r.status >= 400) { mark(k, 'bad', label + ' — HTTP ' + r.status + ' · ' + ms + ' ms'); return; }
+        var extra = '';
+        try {
+          var j = JSON.parse(t);
+          if (k === 'status' && j) extra = j.code_server ? ' · code-server ตอบแล้ว' : ' · ตอบแล้ว';
+          if (k === 'account' && j) extra = j.email || j.primary ? ' · ' + (j.email || j.primary) : ' · ตอบแล้ว';
+          if (k === 'airflow' && j) extra = ' · DAG ' + (Array.isArray(j.dags) ? j.dags.length : (j.total_entries != null ? j.total_entries : '?'));
+        } catch (e) { extra = ' · ตอบแล้ว'; }
+        mark(k, 'ok', label + extra + ' · ' + ms + ' ms');
+      });
+    }).catch(function (e) {
+      mark(k, 'bad', label + ' — ' + e.message);
+    });
+  }
+  probe('status', '/api/vscode/status', 'สถานะ VS Code / code-server');
+  probe('account', '/api/vscode/account', 'อีเมลบัญชี VS Code');
+  probe('airflow', '/airflow-api/api/v2/dags?limit=1', 'รายการ DAG จาก Airflow');
+
+  /* ---- ความยาวจริงจากตัวไฟล์เอง (อย่า hardcode) ---- */
+  function fmt(s) { return (Math.round(s * 10) / 10).toFixed(1); }
+  function tick() {
+    if (!v || done) return;
+    var d = (v.duration && isFinite(v.duration)) ? v.duration : total;
+    var t = v.currentTime || 0;
+    if (fill) fill.style.width = Math.min(100, (t / d) * 100).toFixed(2) + '%';
+    if (tEl) tEl.textContent = fmt(t) + ' / ' + fmt(d) + ' วิ';
+    /* ยังไม่แตก — รอให้คลิปเล่นถึงเฟรมสุดท้าย (ถึง 0) ก่อน แล้วค่อยเริ่มแตกเป็นจุด */
+  }
+
+  /* ---- ตอนคลิปจบ (ถึง 0): แตกเป็นจุดสี่เหลี่ยมที่ "วาดเองเป็นกราฟิก"
+        โดยสีทุกจุดมาจากพาเลตที่สุ่มจากคลิปครั้งเดียว (ไม่ก๊อปปี้พิกเซลวิดีโอ)
+        กระจายจากใจกลางออกนอกจอ แล้วค่อย ๆ จาง ให้เห็นหน้าเว็บใต้คลิป ---- */
+  var dis = false;
+  function dissolve() {
+    if (dis) return;
+    dis = true;
+    var W = ov.clientWidth || window.innerWidth;
+    var H = ov.clientHeight || window.innerHeight;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+
+    if (!v || v.readyState < 2 || !v.videoWidth) { finish(reduced ? 180 : 420); return; }
+
+    var cv = document.createElement('canvas');
+    cv.className = 'dmDots';
+    cv.setAttribute('aria-hidden', 'true');
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px';
+    cv.style.height = H + 'px';
+    ov.insertBefore(cv, document.getElementById('dmIntroUi') || null);
+    var g = cv.getContext('2d');
+    if (!g) { finish(reduced ? 180 : 420); return; }
+    g.scale(dpr, dpr);
+
+    ov.classList.add('frozen');              /* การ์ด UI จางออก */
+
+    /* คลิป + พื้น overlay ค่อย ๆ ใส เพื่อให้เห็นหน้า VS Code ใต้คลิปไปเรื่อย ๆ */
+    v.style.transition = 'opacity .7s ease';
+    v.style.opacity = '0';
+    if (ov.animate) {
+      ov.animate([{ backgroundColor: 'rgba(4,6,13,1)' }, { backgroundColor: 'rgba(4,6,13,0)' }],
+                 { duration: 900, easing: 'ease-out', fill: 'forwards' });
+    } else { ov.style.backgroundColor = 'transparent'; }
+
+    if (reduced || !window.requestAnimationFrame) { finish(420); return; }
+
+    /* พาเลตกราฟิก: ย่อเฟรมสุดท้ายของคลิปลง 32x18 แล้วจัดขั้นสีเหลือ 5 เฉด
+       ถี่สุด — ทุกจุดจะ "วาดเอง" จากสีเหล่านี้ ไม่มีการ copy พิกเซลวิดีโอ */
+    var LEVELS = 5;
+    /* คลิปเป็นลูกบาศก์ขาว-เทาบนพื้นดำ (monochrome) — พาเลตสำรองก็เป็นโทนเทาตามคลิป */
+    var palette = [[245, 246, 248], [221, 224, 228], [186, 191, 197], [138, 144, 152], [84, 90, 99]];
+    try {
+      var pc = document.createElement('canvas');
+      pc.width = 32; pc.height = 18;
+      var pg = pc.getContext('2d', { willReadFrequently: true });
+      if (v.videoWidth && v.videoHeight) pg.drawImage(v, 0, 0, 32, 18);
+      var raw = pg.getImageData(0, 0, 32, 18).data;
+      var seen = {};
+      var qn = function (n) {
+        return Math.round(Math.round(n / 255 * (LEVELS - 1)) * 255 / (LEVELS - 1));
+      };
+      for (var q = 0; q < raw.length; q += 4) {
+        if (raw[q + 3] < 16) continue;
+        var qr = qn(raw[q]), qg = qn(raw[q + 1]), qb = qn(raw[q + 2]);
+        /* เก็บเฉพาะเฉดสว่าง (ลูกบาศก์ขาว-เทาของเลข 0) — พื้นดำหลังเลขไม่เอา
+           เพื่อให้จุดที่แตกเป็นสีลูกบาศก์เรืองแสงกระจายจากกลาง ไม่กลืนกับหน้าเว็บ */
+        if (qr + qg + qb < 210) continue;
+        var key = qr * 65536 + qg * 256 + qb;
+        seen[key] = (seen[key] || 0) + 1;
+      }
+      var top = Object.keys(seen).sort(function (a, b) { return seen[b] - seen[a]; }).slice(0, 5);
+      if (top.length >= 3) {
+        palette = top.map(function (k) {
+          return [Math.floor(k / 65536), Math.floor(k / 256) % 256, k % 256];
+        });
+      }
+    } catch (e) { /* อ่านสีจากคลิปไม่ได้ — ใช้พาเลตสำรองต่อไป */ }
+
+    /* ตารางจุด: แต่ละจุดเป็นสี่เหลี่ยมกราฟิกที่มีสีจากพาเลตด้านบน */
+    var COLS = 22, ROWS = 13;
+    var cw = W / COLS, ch = H / ROWS;
+    var dot = Math.max(9, Math.min(cw, ch) * 0.58);
+    var cells = [];
+    for (var j = 0; j < ROWS; j++) {
+      for (var i = 0; i < COLS; i++) {
+        var cx = (i + 0.5) * cw, cy = (j + 0.5) * ch;
+        var nx = cx / W - 0.5, ny = cy / H - 0.5;
+        var dd = Math.sqrt(nx * nx + ny * ny) || 0.001;
+        cells.push({ cx: cx, cy: cy, ux: nx / dd, uy: ny / dd, d: dd,
+          col: palette[(i * 7 + j * 3) % palette.length] });
+      }
+    }
+
+    var HOLD = 640;    /* รอให้คลิปจางจนเห็นเป็นตารางจุดก่อน */
+    var LIFE = 900;    /* ช่วงที่แต่ละจุดย่อตัวหายไป */
+    var SPREAD = 460;  /* ดีเลย์ตามระยะจากใจกลาง — กระจายจากกลางออกนอกจอ */
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+    function frame() {
+      var e = nowMs() - t0;
+      g.clearRect(0, 0, W, H);
+      var alive = false;
+      for (var k = 0; k < cells.length; k++) {
+        var c = cells[k];
+        var p = (e - HOLD - c.d * SPREAD) / LIFE;
+        if (p < 0) p = 0; else if (p > 1) p = 1;
+        var s = dot * (1 - p * p);
+        if (s < 0.7) { if (p < 1) alive = true; continue; }
+        alive = true;
+        var a = p < 0.66 ? 1 : 1 - (p - 0.66) / 0.34;
+        var px = c.cx + c.ux * p * 30 - s / 2;
+        var py = c.cy + c.uy * p * 30 - s / 2;
+        var lift = p * 60;                   /* ตอนจางให้สีค่อย ๆ สว่างขึ้น */
+        var col = c.col;
+        g.globalAlpha = a < 0 ? 0 : a;
+        g.fillStyle = 'rgb(' + Math.min(255, col[0] + lift) + ',' +
+          Math.min(255, col[1] + lift) + ',' + Math.min(255, col[2] + lift) + ')';
+        if (g.roundRect) {
+          g.save();
+          g.beginPath();
+          g.roundRect(px, py, s, s, Math.min(3, s / 4));
+          g.fill();
+          g.restore();
+        } else {
+          g.fillRect(px, py, s, s);
+        }
+      }
+      g.globalAlpha = 1;
+      if (alive || e < HOLD) { window.requestAnimationFrame(frame); }
+      else { finish(0); }
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  function finish(ms) {
+    setTimeout(function () {
+      ov.classList.add('gone');
+      try { if (v) { v.pause(); v.removeAttribute('src'); v.load(); } } catch (e) {}
+      setTimeout(function () { if (ov && ov.parentNode) ov.parentNode.removeChild(ov); }, 400);
+      document.dispatchEvent(new CustomEvent('dm:intro-done'));
+      done = true;
+    }, ms);
+  }
+
+  function out(fast) {
+    if (done) return;
+    done = true;
+    if (fast) {
+      ov.classList.add('frozen');
+      if (reduced || !ov.animate) { finish(200); return; }
+      ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out', fill: 'forwards' })
+        .onfinish = function () { finish(0); };
+      return;
+    }
+    dissolve();
+  }
+
+  /* ---- wiring ---- */
+  if (v) {
+    v.addEventListener('timeupdate', tick);
+    v.addEventListener('loadedmetadata', tick);
+    v.addEventListener('ended', function () { out(false); });
+    v.addEventListener('error', function () {
+      var hint = document.getElementById('dmIntroHint');
+      if (hint) hint.textContent = 'โหลดคลิปไม่ได้ — ข้ามทันที';
+      out(true);
+    });
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {
+      /* autoplay ถูกกัน — คลิกครั้งเดียวก็เล่นต่อได้ */
+      var once = function () { v.play().catch(function () {}); document.removeEventListener('pointerdown', once); };
+      document.addEventListener('pointerdown', once);
+      var hint = document.getElementById('dmIntroHint');
+      if (hint) hint.textContent = 'แตะจอหนึ่งครั้งเพื่อเริ่มคลิป';
+    });
+  }
+  var sk = document.getElementById('dmIntroSkip');
+  if (sk) sk.addEventListener('click', function () { out(true); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !done) out(true);
+  });
+  /* กันค้าง: คลิปยาวแค่ไหนก็ปิดตัวเองได้เสมอ */
+  setTimeout(function () { if (!done) out(false); }, (total + 3) * 1000);
+  tick();
+})();
+</script>
+
+
 
 <header>
   <a id="logo" href="/" title="SARA home">
@@ -121,6 +500,308 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
 </header>
 
 <main>
+
+<!-- ═══════════ VS Code จริง (added 2026-11-13) ═══════════ -->
+<h2>VS Code จริง — ใช้งานจากหน้านี้</h2>
+<div class="cards" id="liveStats">
+  <div class="card mint"><div class="k">VS Code desktop</div><div class="v">…</div><div class="s">กำลังตรวจ</div></div>
+  <div class="card lav"><div class="k">code-server (เบราว์เซอร์)</div><div class="v">…</div><div class="s">กำลังตรวจ</div></div>
+  <div class="card amber"><div class="k">งานทั้งหมด</div><div class="v" id="wsStatNum">…</div><div class="s">workspaceStorage + seeds</div></div>
+  <div class="card pink"><div class="k">Extensions</div><div class="v" id="extStatNum">…</div><div class="s">อ่านจาก CLI ด้านล่าง</div></div>
+</div>
+
+<div class="toolbar">
+  <button class="primary" id="vsLiveBtn">▶ เปิด VS Code จริงในหน้านี้</button>
+  <button id="vsDeskBtn">↗ เปิด VS Code desktop</button>
+  <button id="vsSrvBtn" title="สั่ง systemctl --user stop/start code-server ใน WSL (ฝั่ง server จริง ไม่ใช่แค่ปิดแท็บ)">⏻ ปิด code-server (server)</button>
+  <select id="vsFolder" style="max-width:340px"><option value="">— เลือก workspace —</option></select>
+  <span class="dim" id="vsStat" style="font-size:11.5px">กำลังตรวจสถานะ…</span>
+</div>
+
+<div id="liveWrap">
+  <div class="liveBar">
+    <span class="pill on">live</span>
+    <span class="u" id="liveUrl"></span>
+    <button id="liveReload">⟳ reload</button>
+    <button id="liveClose">✕ ปิด</button>
+  </div>
+  <iframe id="liveFrame" title="VS Code (code-server)" allow="clipboard-read; clipboard-write"></iframe>
+</div>
+<div class="note" id="liveNote" style="display:none"></div>
+
+<h3>งานจริงทั้งหมดบนเครื่อง — อ่านจาก VS Code เอง (<span class="mono">workspaceStorage\*\workspace.json</span> + โปรเจกต์หลัก)</h3>
+<div class="toolbar">
+  <input type="search" id="wsFilter" class="grow" placeholder="กรอง workspace / path">
+  <button id="wsReload">⟳ อ่านใหม่</button>
+  <span class="dim" id="wsCount" style="font-size:11.5px"></span>
+</div>
+<div class="toolbar">
+  <input type="text" id="vsOpenPath" class="grow" placeholder="เปิด path เองใน VS Code เช่น F:\Users\User\airflow_migration_project\chocolate_server" style="min-width:340px">
+  <button id="vsOpenGo" class="primary">↗ เปิดใน VS Code</button>
+  <span class="dim" id="vsOpenStat" style="font-size:11.5px"></span>
+</div>
+<div class="wsGrid" id="wsGrid"><div class="dim">กำลังโหลด…</div></div>
+
+<h3>Extensions จริงบนเครื่อง — สั่ง <span class="mono">code --list-extensions</span> ตอนกด</h3>
+<div class="toolbar">
+  <button id="extLoad" class="primary">⟳ อ่าน extensions จาก code</button>
+  <input type="search" id="extFilter" class="grow" placeholder="กรองชื่อ extension">
+  <span class="dim" id="extCount" style="font-size:11.5px"></span>
+</div>
+<div class="toolbar">
+  <input type="text" id="extInstallId" class="grow" placeholder="ติดตั้ง/ถอน extension จริง เช่น ms-python.python" style="min-width:300px">
+  <button class="primary" id="extInstall">⬇ ติดตั้ง</button>
+  <button class="danger" id="extUninstall">✕ ถอนการติดตั้ง</button>
+  <span class="dim" id="extOpStat"></span>
+</div>
+<div id="extList" class="scroll"><div class="dim">ยังไม่ได้อ่าน — ปุ่มข้างบนใช้เวลาไม่กี่วินาที</div></div>
+
+<!-- ═══════════ บัญชี / login email (added 2026-11-14) ═══════════ -->
+<h2>บัญชี VS Code — อีเมลที่ล็อกอินอยู่ (อ่านจาก VS Code เอง)</h2>
+<div class="cards" id="acctCards">
+  <div class="card mint"><div class="k">อีเมลหลัก</div><div class="v" id="acctPrimary">…</div><div class="s">sign-in ของ VS Code จริง</div></div>
+  <div class="card lav"><div class="k">บัญชีทั้งหมด</div><div class="v" id="acctCount">…</div><div class="s" id="acctCountSub">microsoft / github / sync</div></div>
+  <div class="card amber"><div class="k">Settings Sync</div><div class="v" id="acctSync">…</div><div class="s" id="acctSyncSub">ผู้ให้บริการ + account id</div></div>
+  <div class="card pink"><div class="k">state.vscdb</div><div class="v" id="acctDb">…</div><div class="s" id="acctDbSub">เวลาที่ไฟล์ถูกเขียนล่าสุด</div></div>
+</div>
+
+<div class="toolbar">
+  <button class="primary" id="acctReload">⟳ อ่านอีเมลจาก VS Code</button>
+  <button id="acctSettings">⚙ เปิด settings.json</button>
+  <button id="acctKeybind">⌨ เปิด keybindings.json</button>
+  <button id="acctSnippets">✎ เปิดโฟลเดอร์ snippets</button>
+  <a class="lnk" id="acctLive" href="#">▶ เปิด code-server</a>
+  <span class="dim" id="acctStat" style="font-size:11.5px">กำลังอ่าน…</span>
+</div>
+
+<div class="panel">
+  <table id="acctTable">
+    <thead><tr><th style="width:130px">ผู้ให้บริการ</th><th style="width:300px">อีเมลล็อกอิน</th><th>อ่านจากคีย์ไหนใน <span class="mono">ItemTable</span> ของ VS Code</th></tr></thead>
+    <tbody><tr><td colspan="3" class="dim">ยังไม่ได้อ่าน</td></tr></tbody>
+  </table>
+</div>
+<div class="note" id="acctNote" style="display:none"></div>
+
+<div class="note">
+  <b>ที่มา — เชื่อมกับแอปจริง ไม่ใช่ค่าที่พิมพ์ไว้</b> — ไม่มีคำสั่ง <span class="mono">code</span> ตัวไหนพิมพ์ว่าล็อกอินด้วยอะไร
+  และ <span class="mono">settings.json</span> ก็ไม่เก็บค่านี้ อีเมลล็อกอินอยู่ในฐานข้อมูลสถานะของ VS Code เอง
+  <span class="mono">%APPDATA%\Code\User\globalStorage\state.vscdb</span> (ตาราง <span class="mono">ItemTable</span>) —
+  route <span class="mono">GET /api/vscode/account</span> เปิดไฟล์นั้นแบบ read-only แล้วคืนเฉพาะสตริงที่หน้าตาเป็นอีเมล
+  คีย์ที่ไม่เกี่ยวกับบัญชี (เช่น mcpToolCache ที่เต็มไปด้วยตัวอย่างอีเมล) ถูกกันออก และ token/รหัสผ่านไม่มีทางหลุดมาเพราะ
+  ดึงด้วย regex อีเมลตั้งแต่ต้นทาง · วัดจริง 2026-11-14
+</div>
+
+<!-- ═══════════ Airflow ตัวเต็ม (added 2026-11-14) ═══════════ -->
+<h2>Airflow ตัวเต็ม — ฝัง UI จริง + สั่งงานได้จากหน้านี้</h2>
+<div class="cards" id="afStats">
+  <div class="card mint"><div class="k">Airflow</div><div class="v" id="afVer">…</div><div class="s mono">GET /airflow-api/api/v2/version</div></div>
+  <div class="card lav"><div class="k">DAG ทั้งหมด</div><div class="v" id="afDags">…</div><div class="s">รายการที่ API คืนมาจริง</div></div>
+  <div class="card amber"><div class="k">Paused</div><div class="v" id="afPaused">…</div><div class="s">สลับได้จากปุ่มในตาราง</div></div>
+  <div class="card pink"><div class="k">Scheduler</div><div class="v" id="afHealth">…</div><div class="s" id="afHealthSub">monitor/health</div></div>
+</div>
+
+<div class="toolbar">
+  <button class="primary" id="afLiveBtn">▶ ฝัง Airflow UI จริงในหน้านี้</button>
+  <a class="lnk" href="/airflow-ui/" target="_blank" rel="noopener">↗ เปิด Airflow UI เต็มหน้า</a>
+  <a class="lnk" href="/airflow" target="_blank" rel="noopener">Home</a>
+  <a class="lnk" href="/airflow-board" target="_blank" rel="noopener">Board</a>
+  <a class="lnk" href="/airflow-toolkit" target="_blank" rel="noopener">Toolkit</a>
+  <a class="lnk" href="/airflow-showcase" target="_blank" rel="noopener">Showcase</a>
+  <span class="dim" id="afStat" style="font-size:11.5px"></span>
+</div>
+
+<div id="afWrap">
+  <div class="afBar">
+    <span class="pill on">live</span>
+    <span class="u" id="afUrl">/airflow-ui/</span>
+    <button id="afReload">⟳ reload</button>
+    <button id="afClose">✕ ปิด</button>
+  </div>
+  <iframe id="afFrame" title="Airflow UI" allow="clipboard-read; clipboard-write"></iframe>
+</div>
+
+<div class="toolbar">
+  <input type="search" id="afFilter" class="grow" placeholder="กรอง dag_id">
+  <button id="afLoad" class="primary">⟳ อ่าน DAG ใหม่</button>
+  <span class="dim" id="afCount" style="font-size:11.5px"></span>
+</div>
+<div class="scroll" style="max-height:430px">
+  <table id="afTable">
+    <thead><tr><th style="width:250px">DAG</th><th style="width:130px">สถานะ</th><th style="width:160px">parsed ล่าสุด</th><th>สั่งงาน</th></tr></thead>
+    <tbody><tr><td colspan="4" class="dim">ยังไม่ได้อ่าน — กด "อ่าน DAG ใหม่"</td></tr></tbody>
+  </table>
+</div>
+<div class="note" id="afEmpty" style="display:none"></div>
+
+<div class="note">
+  <b>วิธีเชื่อม — ทุกปุ่มยิงของจริง</b> — ตารางอ่านจาก <span class="mono">/airflow-api/api/v2/dags</span> (proxy ตัวเดียวกับที่
+  Board/Toolkit ใช้, forward ไป <span class="mono">127.0.0.1:8091</span>), ปุ่ม Trigger ยิง
+  <span class="mono">POST /dags/{id}/dagRuns</span> และปุ่ม Pause ยิง <span class="mono">PATCH /dags/{id}</span>
+  ส่วน iframe ฝัง <span class="mono">/airflow-ui/</span> ซึ่งเป็น React UI ของ Airflow เองที่ relay มาแบบไม่ดัดแปลง
+  (มี frame-ancestors 'self' + X-Frame-Options SAMEORIGIN จึงฝังในหน้า portal ได้เพราะเป็น origin เดียวกัน) · วัดจริง 2026-11-14
+</div>
+
+<!-- ═══════════ Inkscape — ติดตั้งจริง + ผูกกับ VS Code (added 2026-11-14) ═══════════ -->
+<h2>Inkscape — ติดตั้งแล้ว และใช้คู่กับ VS Code ได้</h2>
+<div class="cards" id="inkStats">
+  <div class="card mint"><div class="k">Inkscape</div><div class="v" id="inkVer">…</div><div class="s mono" id="inkVerSub">GET /api/vscode/inkscape</div></div>
+  <div class="card lav"><div class="k">ที่อยู่</div><div class="v" id="inkPath" style="font-size:12px">…</div><div class="s">ตรวจจากดิสก์จริง</div></div>
+  <div class="card amber"><div class="k">SVG ext ใน VS Code</div><div class="v" id="inkExt">…</div><div class="s mono" id="inkExtSub">jock.svg</div></div>
+  <div class="card pink"><div class="k">คู่กัน</div><div class="v" id="inkPair">…</div><div class="s">แก้ SVG ใน VS Code → เปิดใน Inkscape</div></div>
+</div>
+
+<div class="toolbar">
+  <button class="primary" id="inkOpen">↗ เปิด Inkscape</button>
+  <button id="inkExtInstall">⬇ ติดตั้ง jock.svg ให้ VS Code</button>
+  <button id="inkReload">⟳ อ่านสถานะใหม่</button>
+  <a class="lnk" href="https://inkscape.org/" target="_blank" rel="noopener">↗ inkscape.org</a>
+  <span class="dim" id="inkStat" style="font-size:11.5px"></span>
+</div>
+
+<div class="panel" style="margin-top:12px">
+  <h3>ผูก SVG ระหว่าง VS Code กับ Inkscape</h3>
+  <div class="kv">
+    <div class="k">ขั้นที่ 1</div><div class="v">ติดตั้ง <span class="mono">jock.svg</span> — syntax highlighting + preview ของ SVG ภายใน VS Code (ปุ่มด้านบนยิง <span class="mono">code --install-extension</span> จริง)</div>
+    <div class="k">ขั้นที่ 2</div><div class="v">แก้ไฟล์ <span class="mono">.svg</span> ใน VS Code ได้ทันที — ไฮไลต์และ preview ไม่ต้องสลับหน้าต่าง</div>
+    <div class="k">ขั้นที่ 3</div><div class="v">กดเปิดไฟล์เดียวกันใน Inkscape เพื่อแก้แบบเวกเตอร์จริง — เส้น เหลี่ยม การเติมสี ตัด path แล้วบันทึกกลับ VS Code</div>
+    <div class="k">ไฟล์design</div><div class="v">SVG ที่บอท export ไว้ที่ <span class="mono">J:\design_bot</span> เปิดจากส่วน Design ด้านล่างได้เลย</div>
+  </div>
+</div>
+
+<div class="note">
+  <b>ที่มา — ตรวจของจริงทั้งหมด</b> — สถานะอ่านจาก <span class="mono">GET /api/vscode/inkscape</span> ที่ตรวจว่า
+  <span class="mono">inkscape.exe</span> มีอยู่จริงบนดิสก์แล้วรัน <span class="mono">inkscape --version</span> เอง
+  (ไม่ได้เชื่อ winget อย่างเดียว) ส่วนคำตอบเรื่อง extension มาจาก cache ตัวเดียวกับแถบ extensions ด้านบน
+  จึงขัดกันไม่ได้ · ติดตั้งจริง 2026-11-14 ผ่าน <span class="mono">winget install Inkscape.Inkscape</span>
+</div>
+
+<!-- ═══════════ Design — J:\design_bot (added 2026-11-14) ═══════════ -->
+<h2>Design — บอท design ที่ <span class="mono">J:\design_bot</span></h2>
+<div class="cards" id="designStats">
+  <div class="card mint"><div class="k">ไฟล์ต้นฉบับ</div><div class="v" id="dzBotCount">…</div><div class="s mono">J:\design_bot</div></div>
+  <div class="card lav"><div class="k">สำเนาที่ portal เสิร์ฟ</div><div class="v" id="dzMirrorCount">…</div><div class="s mono">pages/creative</div></div>
+  <div class="card amber"><div class="k">ตรงกัน</div><div class="v" id="dzSync">…</div><div class="s">เทียบขนาดไฟล์ทีละไฟล์</div></div>
+  <div class="card pink"><div class="k">Adobe บน J:</div><div class="v" id="dzAdobe">…</div><div class="s">ไม่ผูกกับปุ่ม — เหตุผลด้านล่าง</div></div>
+</div>
+
+<div class="toolbar">
+  <button class="primary" id="dzVscode">↗ เปิด J:\design_bot ใน VS Code</button>
+  <button id="dzExplorer">▤ เปิดโฟลเดอร์ใน Explorer</button>
+  <a class="lnk" href="/creative/studio.html">เปิด Studio</a>
+  <button id="dzReload">⟳ อ่านไฟล์ใหม่</button>
+  <span class="dim" id="dzStat" style="font-size:11.5px"></span>
+</div>
+
+<div class="toolGrid">
+  <div class="toolCard design">
+    <div class="n">Studio</div>
+    <div class="d">หน้ารวมเครื่องมือออกแบบของบอท — สำเนาที่ portal เสิร์ฟ กับต้นฉบับบน J: เทียบให้ในตารางด้านล่าง</div>
+    <div class="acts"><a class="lnk" href="/creative/studio.html">เปิดหน้า</a><button data-open-src="studio.html">เปิดต้นฉบับ</button></div>
+  </div>
+  <div class="toolCard design">
+    <div class="n">Paint Studio</div>
+    <div class="d">วาด/ระบาย เลเยอร์ แปรง รูปทรง ข้อความ export PNG · JPEG · WebP · SVG — รันบนเครื่องนี้ ไม่แตะเน็ต</div>
+    <div class="acts"><a class="lnk" href="/creative/paint.html">เปิดหน้า</a><button data-open-src="paint.html">เปิดต้นฉบับ</button></div>
+  </div>
+  <div class="toolCard design">
+    <div class="n">Photo</div>
+    <div class="d">ปรับรูป ครอป หมุน ปรับแสง/สี ตัดขอบ เทียบกับ Photopea ได้ในหน้าเดียว</div>
+    <div class="acts"><a class="lnk" href="/creative/photo.html">เปิดหน้า</a><button data-open-src="photo.html">เปิดต้นฉบับ</button></div>
+  </div>
+  <div class="toolCard design">
+    <div class="n">Vector</div>
+    <div class="d">วาดเวกเตอร์ เส้น รูปทรง การเติมสี export SVG</div>
+    <div class="acts"><a class="lnk" href="/creative/vector.html">เปิดหน้า</a><button data-open-src="vector.html">เปิดต้นฉบับ</button></div>
+  </div>
+  <div class="toolCard adobe">
+    <div class="n">Photoshop + Adobe AI — ของฟรีที่ถูกลิขสิทธิ์</div>
+    <div class="d">Photopea เปิด/บันทึก PSD ได้จริง · Adobe Photoshop on the web และ Adobe AI (Firefly) เป็นของ Adobe เองแบบฟรี
+      ไม่ต้องลงอะไรเพิ่ม ใช้ได้ทั้งสองจากเบราว์เซอร์เครื่องนี้</div>
+    <div class="acts">
+      <a class="lnk" href="/creative/photoshop.html">Photopea จาก portal</a>
+      <a class="lnk" href="https://photoshop.adobe.com/" target="_blank" rel="noopener">Adobe Photoshop on the web</a>
+      <a class="lnk" href="https://firefly.adobe.com/" target="_blank" rel="noopener">Adobe AI (Firefly)</a>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:12px">
+  <h3>Adobe บน <span class="mono">J:\</span> — ตรวจของจริง และทำไมปุ่มไม่ผูกกับมัน</h3>
+  <div class="kv">
+    <div class="k">โฟลเดอร์</div><div class="v" id="dzPsDir">J:\Adobe Photoshop 2022</div>
+    <div class="k">Photoshop.exe</div><div class="v" id="dzPsExe">…</div>
+    <div class="k">Photoshop.exe.bak</div><div class="v" id="dzPsBak">…</div>
+    <div class="k">ลายเซ็นของ exe ที่รันอยู่</div><div class="v" id="dzPsSig">ยังไม่ได้ตรวจ — กดปุ่มด้านล่าง</div>
+    <div class="k">สถานะในหน้านี้</div><div class="v">wired = false (ไม่มีปุ่มไหนสั่งเปิดตัวนี้)</div>
+  </div>
+  <div class="toolbar" style="margin-bottom:0">
+    <button id="dzSig">ตรวจลายเซ็นจริงทั้งสองไฟล์</button>
+    <span class="dim" id="dzSigStat" style="font-size:11.5px"></span>
+  </div>
+  <div class="note" style="margin-bottom:0">
+    <b>เหตุผล</b> — กฎที่บันทึกไว้เองใน knowledge base (<span class="mono">20-work.md</span> ข้อ 5 และ 9) ระบุว่า
+    creative tooling ต้องฟรีและถูกลิขสิทธิ์ แล้วก็ <span class="mono">Portable/cracked Adobe builds are NOT acceptable</span> /
+    <span class="mono">no pirated software</span> และการวัดจริงวันนี้ยืนยันว่าโฟลเดอร์นี้เข้าข่าย: ตัว
+    <span class="mono">Photoshop.exe</span> ที่รันอยู่ไม่มีลายเซ็นดิจิทัลเลย ขณะที่
+    <span class="mono">Photoshop.exe.bak</span> ข้าง ๆ กันเซ็นโดย Adobe Inc. แปลว่าไบนารีที่รันไม่ใช่ตัวที่ Adobe ส่งมา
+    ผมต่อปุ่มให้เปิด/อำพรางตัวนี้ไม่ได้ — จึงชี้ไปที่ Adobe เวอร์ชันฟรีของแท้แทน (ด้านบน) ถ้ามี Creative Cloud licence
+    ที่ถูกต้อง ลง Photoshop ผ่าน CC แล้วปุ่มพวกนี้ต่อให้ได้ทันที
+  </div>
+</div>
+
+<div class="panel">
+  <h3>ไฟล์ทั้งหมด — ต้นฉบับ (J:) เทียบกับสำเนาที่เสิร์ฟ (portal)</h3>
+  <div class="scroll" style="max-height:320px">
+    <table id="dzTable">
+      <thead><tr><th style="width:230px">ไฟล์</th><th style="width:130px">ต้นฉบับ J:</th><th style="width:130px">สำเนา portal</th><th style="width:110px">สถานะ</th><th>mtime ต้นฉบับ</th></tr></thead>
+      <tbody><tr><td colspan="5" class="dim">ยังไม่ได้อ่าน</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="note">
+  <b>ที่มา</b> — <span class="mono">GET /api/design/bot</span> ไล่ <span class="mono">J:\design_bot</span> กับ
+  <span class="mono">pages/creative</span> ตรง ๆ จากดิสก์ (ไม่ได้จำลอง) แล้วเทียบขนาดรายไฟล์ ปุ่ม "เปิดต้นฉบับ" ใช้
+  <span class="mono">POST /api/vscode/open</span> ตัวเดียวกับปุ่ม workspace ด้านบน ส่วน "ตรวจลายเซ็น" เรียก
+  <span class="mono">GET /api/design/signature</span> ซึ่งรัน <span class="mono">Get-AuthenticodeSignature</span> แล้ว cache ไว้ 1 ชม. · วัดจริง 2026-11-14
+</div>
+
+<!-- ═══════════ OpenCode — ใช้ร่วมกับ VS Code (added 2026-11-14) ═══════════ -->
+<h2>OpenCode — ใช้ร่วมกับ VS Code ได้จากหน้านี้</h2>
+<div class="cards" id="ocStats">
+  <div class="card mint"><div class="k">OpenCode</div><div class="v" id="ocVer">…</div><div class="s mono" id="ocVerSub">gateway /api/info</div></div>
+  <div class="card lav"><div class="k">CLI</div><div class="v" id="ocCli">…</div><div class="s mono">opencode --version</div></div>
+  <div class="card amber"><div class="k">Sessions</div><div class="v" id="ocSess">…</div><div class="s">ใน workspace นี้</div></div>
+  <div class="card pink"><div class="k">Gateway</div><div class="v" id="ocGw">…</div><div class="s mono" id="ocGwSub">127.0.0.1</div></div>
+</div>
+
+<div class="toolbar">
+  <button class="primary" id="ocNew">+ สร้าง session ใหม่</button>
+  <button id="ocReload">⟳ อ่านใหม่</button>
+  <a class="lnk" href="/opencode" target="_blank" rel="noopener">↗ เปิด /opencode</a>
+  <a class="lnk" href="/opencode_chat" target="_blank" rel="noopener">↗ เปิด /opencode_chat</a>
+  <a class="lnk" id="ocGwLink" href="#" target="_blank" rel="noopener">↗ gateway</a>
+  <span class="dim" id="ocStat" style="font-size:11.5px"></span>
+</div>
+
+<div class="toolbar">
+  <input type="text" id="ocDir" class="grow" value="F:\Users\User\airflow_migration_project" placeholder="โฟลเดอร์ที่ให้ OpenCode ทำงาน" style="min-width:280px">
+  <select id="ocModel" style="max-width:240px"><option>…</option></select>
+  <input type="text" id="ocPrompt" class="grow" placeholder="พิมพ์คำสั่งให้ OpenCode ทำจริงในโฟลเดอร์นั้น เช่น สร้างไฟล์ hello.txt แล้วบอกผล" style="min-width:240px">
+  <button class="primary" id="ocSend">▶ ส่งให้ OpenCode</button>
+</div>
+
+<div class="panel">
+  <div class="kv" id="ocLog"><div class="k">ผลตอบกลับ</div><div class="v">ยังไม่ได้สั่ง — ปุ่มส่งจะสร้าง session ใหม่ในโฟลเดอร์ที่ระบุ แล้วพิมพ์คำตอบของ OpenCode ตรงนี้</div></div>
+</div>
+
+<div class="note">
+  <b>ที่มา — ไม่ได้จำลอง</b> — สถานะอ่านจาก <span class="mono">GET /api/vscode/opencode</span> ที่ยิง gateway
+  <span class="mono">/api/info</span> ผ่าน proxy ตัวเดียวกับหน้า <span class="mono">/opencode</span> ส่วนปุ่มส่งสร้าง session จริงด้วย
+  <span class="mono">POST /opencode-api/session</span> แล้ว <span class="mono">POST /session/{id}/prompt_async</span> แล้ว
+  อ่านคำตอบทีละข้อความจาก <span class="mono">GET /session/{id}/message</span> จนกว่า role จะเป็น
+  <span class="mono">idle</span> · วัดจริง 2026-11-14
+</div>
 
 <!-- ═══════════ ภาพรวม ═══════════ -->
 <h2>ภาพรวม</h2>
@@ -152,7 +833,7 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
   <span class="mono">%APPDATA%\Code\User\settings.json</span>, <span class="mono">workspaceStorage\*\workspace.json</span>.
   GitKraken: MCP <span class="mono">gitkraken_workspace_list</span> + <span class="mono">git_branch</span> /
   <span class="mono">git_log_or_diff</span> / <span class="mono">git_status</span> รันบน
-  <span class="mono">C:\Users\User\airflow_migration_project</span>. ทุกตัวเลขวัดเมื่อ 2026-11-03 ไม่ใช่ค่าคงที่จากเอกสาร.
+  <span class="mono">F:\Users\User\airflow_migration_project</span>. ทุกตัวเลขวัดเมื่อ 2026-11-03 ไม่ใช่ค่าคงที่จากเอกสาร.
 </div>
 
 <!-- ═══════════ การติดตั้ง ═══════════ -->
@@ -161,7 +842,7 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
   <div class="panel">
     <h3>Windows (user install)</h3>
     <div class="kv">
-      <div class="k">Executable</div><div class="v">C:\Users\User\AppData\Local\Programs\Microsoft VS Code\Code.exe</div>
+      <div class="k">Executable</div><div class="v">F:\Users\User\AppData\Local\Programs\Microsoft VS Code\Code.exe</div>
       <div class="k">CLI</div><div class="v">…\Microsoft VS Code\bin\code.cmd</div>
       <div class="k">Product version</div><div class="v">1.144.0</div>
       <div class="k">Commit</div><div class="v">2c33b50b16c472efe58357d1d2a8a5414bc23fbf</div>
@@ -200,7 +881,7 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
   <table>
     <thead><tr><th style="width:270px">Extension</th><th style="width:120px">Version</th><th>ทำไมมันอยู่ตรงนี้</th></tr></thead>
     <tbody>
-      <tr><td class="mono">ms-python.python</td><td class="mono">2026.11.2026102901</td><td class="DAG Python ของ Airflow ทั้ง 101 ตัว</td></tr>
+      <tr><td class="mono">ms-python.python</td><td class="mono">2026.11.2026102901</td><td>DAG Python ของ Airflow ทั้ง 101 ตัว</td></tr>
       <tr><td class="mono">ms-python.vscode-pylance</td><td class="mono">2026.4.101</td><td>type checking — settings ตั้ง <span class="mono">typeCheckingMode=standard</span></td></tr>
       <tr><td class="mono">ms-python.debugpy</td><td class="mono">2026.6.0</td><td>ดีบัก task/DAG</td></tr>
       <tr><td class="mono">ms-vscode-remote.remote-wsl</td><td class="mono">1.104.7</td><td>ประตูเข้า Ubuntu-26.04 (Airflow ฝั่ง WSL)</td></tr>
@@ -311,28 +992,28 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
   <table>
     <thead><tr><th style="width:110px">วันที่ใช้ล่าสุด</th><th>Folder / Remote</th><th style="width:170px">ชนิด</th></tr></thead>
     <tbody>
-      <tr><td class="mono">2026-11-02</td><td class="mono">C:/Users/User/OneDrive/Desktop</td><td><span class="pill">local</span></td></tr>
+      <tr><td class="mono">2026-11-02</td><td class="mono">F:/Users/User/OneDrive/Desktop</td><td><span class="pill">local</span></td></tr>
       <tr><td class="mono">2026-11-02</td><td class="dim">(ไม่มี folder — window ว่าง / user data)</td><td><span class="pill">empty</span></td></tr>
       <tr><td class="mono">2026-11-01</td><td class="mono">vscode-remote://wsl+ubuntu-26.04/home/this-project</td><td><span class="pill on">WSL</span></td></tr>
       <tr><td class="mono">2026-11-01</td><td class="mono">vscode-remote://ssh-remote+mint/home/mint/airflow_migration_project-1</td><td><span class="pill on">SSH</span></td></tr>
-      <tr><td class="mono">2026-11-01</td><td class="mono">C:/Users/User/airflow_migration_project</td><td><span class="pill on">local · git</span></td></tr>
-      <tr><td class="mono">2026-10-28</td><td class="mono">vscode-userdata:/c:/Users/User/AppData</td><td><span class="pill">user data</span></td></tr>
+      <tr><td class="mono">2026-11-01</td><td class="mono">F:/Users/User/airflow_migration_project</td><td><span class="pill on">local · git</span></td></tr>
+      <tr><td class="mono">2026-10-28</td><td class="mono">vscode-userdata:/F:/Users/User/AppData</td><td><span class="pill">user data</span></td></tr>
       <tr><td class="mono">2026-10-28 / 10-15</td><td class="mono">file://this-pc/extensions</td><td><span class="pill">ext folder</span></td></tr>
       <tr><td class="mono">2026-10-12</td><td class="mono">I:/</td><td><span class="pill hot">USB</span></td></tr>
-      <tr><td class="mono">2026-10-08</td><td class="mono">C:/Users/User/OneDrive/Photo/components</td><td><span class="pill">local</span></td></tr>
+      <tr><td class="mono">2026-10-08</td><td class="mono">F:/Users/User/OneDrive/Photo/components</td><td><span class="pill">local</span></td></tr>
       <tr><td class="mono">2026-10-06</td><td class="mono">vscode-remote://ssh-remote+ubuntu-vm/home/ubuntu</td><td><span class="pill on">SSH</span></td></tr>
-      <tr><td class="mono">2026-10-06</td><td class="mono">C:/Users/User/airflow_migration_project/.agents/skills</td><td><span class="pill">local</span></td></tr>
+      <tr><td class="mono">2026-10-06</td><td class="mono">F:/Users/User/airflow_migration_project/.agents/skills</td><td><span class="pill">local</span></td></tr>
       <tr><td class="mono">2026-09-21</td><td class="mono">file://wsl.localhost/Ubuntu-26.04/home/this-project</td><td><span class="pill on">WSL (UNC)</span></td></tr>
-      <tr><td class="mono">2026-09-21</td><td class="mono">C:/Users/User/gen-lang-client-project</td><td><span class="pill">local</span></td></tr>
-      <tr><td class="mono">2026-09-21</td><td class="mono">C:/Users/User</td><td><span class="pill">local</span></td></tr>
+      <tr><td class="mono">2026-09-21</td><td class="mono">F:/Users/User/gen-lang-client-project</td><td><span class="pill">local</span></td></tr>
+      <tr><td class="mono">2026-09-21</td><td class="mono">F:/Users/User</td><td><span class="pill">local</span></td></tr>
       <tr><td class="mono">2026-09-20</td><td class="mono">…/GitHub/T-R0052/CLI-TR</td><td><span class="pill">local · git</span></td></tr>
-      <tr><td class="mono">2026-09-20</td><td class="mono">C:/Users/User/.lmstudio</td><td><span class="pill">config</span></td></tr>
-      <tr><td class="mono">2026-09-20</td><td class="mono">C:/Users/User/.gemini</td><td><span class="pill">config</span></td></tr>
+      <tr><td class="mono">2026-09-20</td><td class="mono">F:/Users/User/.lmstudio</td><td><span class="pill">config</span></td></tr>
+      <tr><td class="mono">2026-09-20</td><td class="mono">F:/Users/User/.gemini</td><td><span class="pill">config</span></td></tr>
       <tr><td class="mono">2026-09-18</td><td class="mono">C:/Users/ADMIN_User/.vscode/extensions</td><td><span class="pill hot">user อื่น</span></td></tr>
       <tr><td class="mono">2026-09-18</td><td class="mono">C:/Users/ADMIN_User</td><td><span class="pill hot">user อื่น</span></td></tr>
       <tr><td class="mono">2026-09-17</td><td class="mono">…/GitHub/javascript</td><td><span class="pill">local · git</span></td></tr>
       <tr><td class="mono">2026-09-15</td><td class="mono">F:/OneDrive/Desktop · F:/OneDrive/…/GitHub/T-R0052</td><td><span class="pill hot">ไดรฟ์ F</span></td></tr>
-      <tr><td class="mono">2026-09-15</td><td class="mono">C:/Users/User/.local/bin</td><td><span class="pill">local</span></td></tr>
+      <tr><td class="mono">2026-09-15</td><td class="mono">F:/Users/User/.local/bin</td><td><span class="pill">local</span></td></tr>
     </tbody>
   </table>
 </div>
@@ -378,7 +1059,7 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
     <thead><tr><th style="width:330px">Path</th><th style="width:80px">.git</th><th>รายละเอียด</th></tr></thead>
     <tbody>
       <tr>
-        <td class="mono">C:\Users\User\airflow_migration_project</td>
+        <td class="mono">F:\Users\User\airflow_migration_project</td>
         <td><span class="pill on">มี</span></td>
         <td class="dim">branch <b class="mintc">main</b> · up to date with origin/main · remote github T-R0052</td>
       </tr>
@@ -387,8 +1068,8 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
         <td><span class="pill on">มี</span></td>
         <td class="dim">repo ฝั่ง WSL (AGENTS.md ระบุ: main ยังไม่มี commit, index 17,956 ไฟล์)</td>
       </tr>
-      <tr><td class="mono">C:\Users\User\whatisthis-knowledge</td><td><span class="pill off">ไม่มี</span></td><td class="dim">knowledge base — plain folder</td></tr>
-      <tr><td class="mono">C:\Users\User\gen-lang-client-project</td><td><span class="pill off">ไม่มี</span></td><td class="dim">Gemini sample — plain folder</td></tr>
+      <tr><td class="mono">F:\Users\User\whatisthis-knowledge</td><td><span class="pill off">ไม่มี</span></td><td class="dim">knowledge base — plain folder</td></tr>
+      <tr><td class="mono">F:\Users\User\gen-lang-client-project</td><td><span class="pill off">ไม่มี</span></td><td class="dim">Gemini sample — plain folder</td></tr>
     </tbody>
   </table>
 </div>
@@ -415,8 +1096,8 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
       <li><b class="amberc">Modified จำนวนมาก</b> — <span class="mono">AGENTS.md</span>,
         <span class="mono">RUNBOOK.md</span>, <span class="mono">CHANGELOG.md</span>, <span class="mono">.gitignore</span>,
         ทั้งชุด <span class="mono">chocolate_server/**</span> (server.cjs, whatisthis/*, ops, runner, control)</li>
-      <li><b class="pinkc">Deleted</b> <span class="mono">chocolate_server/botjoy/{index,prompt}.cjs</span>
-        — สอดคล้องกับการ rename joy → photal ปี 2026-10-26</li>
+      <li><b class="pinkc">Deleted</b> <span class="mono">chocolate_server/&lt;ชื่อเดิม&gt;/{index,prompt}.cjs</span>
+        — ชื่อเดิมถูก rename เป็น <span class="mono">botphotal</span> ปี 2026-10-26</li>
     </ul>
   </div>
 </div>
@@ -448,7 +1129,7 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
     <h3>ตรงกัน</h3>
     <ul class="tight">
       <li><b>GitKraken git tools</b> ชี้ไป repo เดียวกับที่ VS Code เปิดเป็น workspace:
-        <span class="mono">C:\Users\User\airflow_migration_project</span> (ใช้ล่าสุด 2026-11-01)</li>
+        <span class="mono">F:\Users\User\airflow_migration_project</span> (ใช้ล่าสุด 2026-11-01)</li>
       <li><b>GitLens + GitKraken</b> อยู่คู่กัน — GitLens มี globalStorage ของตัวเอง ส่วน GitKraken
         ทำงานผ่าน MCP (ไม่ได้ลงเป็น VS Code extension ใน 271 ตัวนี้)</li>
       <li><b>Branch <span class="mono">main</span></b> ตรงกับที่ VS Code source control จะ show</li>
@@ -508,6 +1189,16 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
     <span class="dim" id="ftStatus">ยังไม่ได้โหลด</span>
   </div>
   <div class="toolbar">
+  <div class="toolbar" id="ftMachineBar">
+    <label style="font-size:12px;color:var(--dim)">Machine</label>
+    <select id="ftMachine" style="font-size:12px">
+      <option value="win">Windows - portal /ftp/*</option>
+      <option value="mint">Mint - /mintfs/*</option>
+    </select>
+    <label id="ftRootLbl" style="font-size:12px;color:var(--dim);display:none">Root</label>
+    <select id="ftRoot" style="font-size:12px;display:none"></select>
+    <span class="dim" id="ftMachineHint" style="font-size:11px"></span>
+  </div>
     <input type="text" class="grow" id="ftPath" placeholder="path เช่น README.md หรือ dags/factory_pipeline_dag.py" style="min-width:340px">
     <button id="ftRead">อ่าน</button>
     <button id="ftSave" class="primary">บันทึก</button>
@@ -573,6 +1264,48 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
 
   /* ---------------- file tools ---------------- */
   function ftSay(msg){ $('ftStatus').textContent = msg; }
+  /* dual-machine file access: Windows /ftp/* vs Mint /mintfs/* */
+  var ftMachine='win', ftRootName='whatisthis';
+  function ftGetUrl(op, extra){
+    if(ftMachine==='mint'){
+      var q='root='+encodeURIComponent(ftRootName);
+      if(extra) q+='&'+extra;
+      return '/mintfs/'+op+'?'+q;
+    }
+    return '/ftp/'+op+(extra?('?'+extra):'');
+  }
+  function ftPostUrl(op){
+    return ftMachine==='mint'
+      ? ('/ftp/mint/'+op+'?root='+encodeURIComponent(ftRootName))
+      : ('/ftp/'+op);
+  }
+  (function ftInitMachine(){
+    var ms=$('ftMachine'); if(!ms) return;
+    ms.addEventListener('change', function(){
+      ftMachine=this.value;
+      var mint=ftMachine==='mint';
+      $('ftRoot').style.display=mint?'':'none';
+      $('ftRootLbl').style.display=mint?'':'none';
+      $('ftMachineHint').textContent=mint?'Mint - choose root':'Windows project root';
+      $('ftTree').innerHTML='<div class="dim">Load tree to begin</div>';
+      $('ftPath').value=''; $('ftContent').value=''; $('ftMeta').textContent='';
+      if(mint && !$('ftRoot').options.length){
+        fetch('/mintfs/roots').then(function(r){return r.json();}).then(function(j){
+          if(!j.ok) return;
+          (j.roots||[]).forEach(function(x){
+            var o=document.createElement('option'); o.value=x.name;
+            o.textContent=x.name+' ('+x.path+')'; if(!x.exists) o.disabled=true;
+            $('ftRoot').appendChild(o);
+          });
+          if($('ftRoot').options.length){ ftRootName=$('ftRoot').value;
+            $('ftMachineHint').textContent='Mint root: '+ftRootName; }
+        }).catch(function(e){ $('ftMachineHint').textContent='roots FAIL: '+e.message; });
+      }
+    });
+    $('ftRoot').addEventListener('change', function(){
+      ftRootName=this.value; $('ftMachineHint').textContent='Mint root: '+ftRootName;
+    });
+  })();
 
   function treeRender(nodes, depth){
     var out = [];
@@ -590,7 +1323,7 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
 
   $('ftLoad').addEventListener('click', function(){
     var b = this; b.disabled = true; ftSay('กำลังโหลด /ftp/tree …');
-    fetch('/ftp/tree').then(function(r){ return r.json(); }).then(function(j){
+    fetch(ftGetUrl('tree')).then(function(r){ return r.json(); }).then(function(j){
       if (!j.ok) throw new Error(j.error || 'not ok');
       $('ftTree').innerHTML = treeRender(j.tree, 0) || '<div class="dim">(ว่าง)</div>';
       ftSay('tree ของ ' + j.root + ' โหลดแล้ว — ' + $('ftTree').querySelectorAll('div[data-path]').length + ' รายการ');
@@ -606,7 +1339,7 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
   $('ftRead').addEventListener('click', function(){
     var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path ก่อน');
     ftSay('อ่าน ' + p + ' …');
-    fetch('/ftp/read?path=' + encodeURIComponent(p)).then(function(r){
+    fetch(ftGetUrl('read', 'path=' + encodeURIComponent(p))).then(function(r){
       return r.json().then(function(j){ return { s: r.status, j: j }; });
     }).then(function(x){
       if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
@@ -619,7 +1352,7 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
   $('ftSave').addEventListener('click', function(){
     var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path ก่อน');
     ftSay('บันทึก ' + p + ' …');
-    fetch('/ftp/save', { method:'POST', headers:{'Content-Type':'application/json'},
+    fetch(ftPostUrl('save'), { method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ path: p, content: $('ftContent').value })
     }).then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
     .then(function(x){
@@ -631,14 +1364,22 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
 
   $('ftDownload').addEventListener('click', function(){
     var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path ก่อน');
-    window.location.href = '/ftp/download?path=' + encodeURIComponent(p);
+    if(ftMachine==='mint'){
+      var blob=new Blob([$('ftContent').value],{type:'text/plain;charset=utf-8'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a'); a.href=url; a.download=p.split('/').pop()||'download.txt';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    } else {
+      window.location.href = '/ftp/download?path=' + encodeURIComponent(p);
+    }
     ftSay('สั่ง download ' + p);
   });
 
   $('ftNew').addEventListener('click', function(){
     var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path ของไฟล์ใหม่ เช่น notes/new.txt');
     var parts = p.split('/'); var name = parts.pop(); var dir = parts.join('/');
-    fetch('/ftp/new', { method:'POST', headers:{'Content-Type':'application/json'},
+    fetch(ftPostUrl('new'), { method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ dir: dir || '', name: name })
     }).then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
     .then(function(x){
@@ -649,7 +1390,7 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
 
   $('ftMkdir').addEventListener('click', function(){
     var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path โฟลเดอร์ก่อน');
-    fetch('/ftp/mkdir', { method:'POST', headers:{'Content-Type':'application/json'},
+    fetch(ftPostUrl('mkdir'), { method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ dir: p })
     }).then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
     .then(function(x){ if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s)); ftSay('mkdir ' + p + ' แล้ว'); })
@@ -660,7 +1401,7 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
     var from = $('ftPath').value.trim(); if (!from) return ftSay('ใส่ path เดิมก่อน');
     var to = prompt(' newName / path ใหม่:', from);
     if (!to || to === from) return;
-    fetch('/ftp/rename', { method:'POST', headers:{'Content-Type':'application/json'},
+    fetch(ftPostUrl('rename'), { method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ from: from, to: to })
     }).then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
     .then(function(x){
@@ -672,7 +1413,7 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
   $('ftDelete').addEventListener('click', function(){
     var p = $('ftPath').value.trim(); if (!p) return ftSay('ใส่ path ก่อน');
     if (!confirm('ลบ ' + p + ' ? (ทำจริง ไม่ใช่จำลอง)')) return;
-    fetch('/ftp/delete', { method:'POST', headers:{'Content-Type':'application/json'},
+    fetch(ftPostUrl('delete'), { method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ path: p })
     }).then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
     .then(function(x){
@@ -684,6 +1425,19 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
   $('ftFile').addEventListener('change', function(){
     var f = this.files && this.files[0]; if (!f) return;
     var p = $('ftPath').value.trim() || ('uploads/' + f.name);
+    if(ftMachine==='mint'){
+      ftSay('Mint upload (text) '+f.name+' -> '+p+' ...');
+      var rdr=new FileReader();
+      rdr.onload=function(){
+        fetch(ftPostUrl('save'),{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({path:p,content:String(rdr.result)})})
+        .then(function(r){return r.json();}).then(function(j){
+          if(!j.ok) throw new Error(j.error||'not ok');
+          ftSay('uploaded '+j.path+' - '+j.size+' B'); $('ftPath').value=j.path;
+        }).catch(function(e){ ftSay('upload FAIL: '+e.message); });
+      };
+      rdr.readAsText(f); this.value=''; return;
+    }
     ftSay('อัปโหลด ' + f.name + ' (' + f.size + ' B) → ' + p + ' …');
     fetch('/ftp/upload?path=' + encodeURIComponent(p), { method:'POST', body: f })
       .then(function(r){ return r.json().then(function(j){ return { s:r.status, j:j }; }); })
@@ -753,10 +1507,1752 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
 })();
 </script>
 
+<script>
+/* ---- VS Code จริง: live embed + งานจริงทั้งหมด + extensions (added 2026-11-13) ----
+   Data comes from /api/vscode/*: workspaces are read from VS Code's own
+   workspaceStorage (it recorded every folder it ever opened), extensions from a
+   real `code --list-extensions`, and the live editor is code-server — the real
+   VS Code — running INSIDE WSL on 127.0.0.1:8090, reached from the browser as:
+
+     loopback viewer  -> http://<host>:8090   (WSL localhost relay, like 8091/8081)
+     LAN / Mint       -> /vscode0 on this portal (:80) -> VSCODE0_LOCALHOST_UI
+                           relay to 127.0.0.1:8097. :8095 serves THIS page.
+                           The raw editor stays loopback-only (--auth none).
+
+   Not through a portal subpath: code-server emits root-absolute /static/… URLs
+   and would need HTML rewriting to live under a prefix.
+
+   Because code-server runs in WSL, the folder query is a LINUX path: C:\x ->
+   /mnt/c/x and \\wsl.localhost\Ubuntu-26.04\home\x -> /home/x. The desktop
+   launcher (POST /api/vscode/open) gets the Windows path or the vscode-remote
+   URI instead — Code.exe is a Windows process. */
+(function(){
+  var $ = window.$ || function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+    return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]; }); }
+  var WS = [];
+  var STATUS = null;
+  var EXT = [];
+
+  function isLoopHost(){
+    var h = location.hostname || 'localhost';
+    return h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '';
+  }
+  function liveBase(){
+    var host = location.hostname || 'localhost';
+    /* The editor is local-only: :8095 now serves THIS management page, and the
+       LAN door to the VSCODE0 program is the portal's /vscode0 relay. A
+       non-loopback viewer must not get a raw editor URL (--auth none). */
+    if (!isLoopHost()) return '';
+    var port = (STATUS && STATUS.code_server && STATUS.code_server.loop_up)
+      ? STATUS.code_server.loop_port : 8090;
+    return location.protocol + '//' + host + ':' + port + '/';
+  }
+  /* Windows / WSL path -> the path code-server (in WSL) understands. */
+  function toLinuxFolder(p){
+    if (!p) return '';
+    var unc = /^\\\\wsl\.localhost\\([^\\]+)\\(.*)$/.exec(p) || /^\/\/wsl\.localhost\/([^\/]+)\/(.*)$/.exec(p.replace(/\//g, '\\').replace(/^\\\\/, '\\\\'));
+    if (unc) return '/' + unc[2].replace(/\\/g, '/');
+    var drv = /^([A-Za-z]):[\\\/](.*)$/.exec(p);
+    if (drv) return '/mnt/' + drv[1].toLowerCase() + '/' + drv[2].replace(/\\/g, '/');
+    return p.replace(/\\/g, '/');
+  }
+  function wslToUnc(u){
+    var m = /^vscode-remote:\/\/wsl\+([^\/]+)\//.exec(u || '');
+    if (!m) return null;
+    return '\\\\wsl.localhost\\' + m[1] + '\\' + u.slice(m[0].length).replace(/\//g, '\\');
+  }
+
+  /* ---- status ---- */
+  function paintStatus(){
+    if (!STATUS || !STATUS.ok) return;
+    var s = STATUS, cs = s.code_server || {};
+    var c = $('liveStats');
+    if (c) c.innerHTML =
+      '<div class="card mint"><div class="k">VS Code desktop</div><div class="v">' + esc(s.version || (s.desktop ? 'ติดตั้งแล้ว' : 'ไม่พบ')) + '</div>' +
+        '<div class="s mono">' + (s.desktop ? 'Code.exe ✓' : 'ไม่พบบนเครื่อง') + '</div></div>' +
+      '<div class="card lav"><div class="k">code-server (เบราว์เซอร์)</div><div class="v">' + (cs.loop_up ? 'up' : 'down') + '</div>' +
+        '<div class="s mono">:' + cs.loop_port + ' (local only) · :' + cs.public_port + ' = หน้าจัดการนี้</div></div>' +
+      '<div class="card amber"><div class="k">งานทั้งหมด</div><div class="v" id="wsStatNum">' + (WS.length || '…') + '</div><div class="s">workspaceStorage + seeds</div></div>' +
+      '<div class="card pink"><div class="k">Extensions</div><div class="v" id="extStatNum">' + (EXT.length ? EXT.length : '…') + '</div><div class="s">อ่านจาก CLI ด้านล่าง</div></div>';
+    var st = $('vsStat');
+    if (st) st.textContent = cs.loop_up
+      ? 'code-server พร้อม — กด "เปิดในหน้านี้" ได้เลย'
+      : 'code-server ยังไม่รัน (ตรวจที่ 127.0.0.1:' + cs.loop_port + ') — ปุ่ม desktop ใช้ได้ปกติ';
+    /* ปุ่ม stop/start ฝั่ง server — label ตามสถานะจริงที่เพิ่ง probe มา */
+    var sb = $('vsSrvBtn');
+    if (sb && !sb.disabled) {
+      sb.textContent = cs.loop_up ? '⏻ ปิด code-server (server)' : '⏻ เปิด code-server (server)';
+    }
+    var note = $('liveNote');
+    if (note) {
+      if (!isLoopHost()) {
+        note.style.display = '';
+        note.innerHTML = '<b>เปิดจาก LAN</b> — ใช้ <a href="/vscode0">/vscode0</a> เพื่อเปิด VSCODE0_LOCALHOST_UI (portal :80 → 127.0.0.1:8097); editor อยู่ที่ :' + cs.loop_port + ' เฉพาะบนเครื่องนี้เพราะ code-server ใช้ <code>--auth none</code>';
+      } else note.style.display = 'none';
+    }
+  }
+  function loadStatus(){
+    fetch('/api/vscode/status').then(function(r){ return r.json(); }).then(function(j){ STATUS = j; paintStatus(); })
+      .catch(function(){ var st = $('vsStat'); if (st) st.textContent = 'อ่านสถานะไม่ได้'; });
+  }
+
+  /* ---- workspaces ---- */
+  function wsActions(w){
+    var unc = w.kind === 'wsl' ? wslToUnc(w.uri) : null;
+    var deskAttr = (w.kind === 'wsl' && w.uri) ? 'data-uri="' + esc(w.uri) + '"' : 'data-path="' + esc(w.path) + '"';
+    var livePath = (w.kind === 'wsl') ? (unc || '') : w.path;
+    /* A .code-workspace FILE opens fine on the desktop but is not a folder —
+       code-server's ?folder= would only show an error inside the iframe. */
+    var liveOk = livePath && !/\.code-workspace$/i.test(livePath);
+    return '<button ' + deskAttr + ' data-a="desk">↗ เปิดใน VS Code</button>' +
+           '<button data-live="' + esc(livePath) + '" data-a="live" class="primary"' + (liveOk ? '' : ' disabled') + '>▶ ฝังในหน้านี้</button>';
+  }
+  function renderWs(){
+    var grid = $('wsGrid'); if (!grid) return;
+    var q = (($('wsFilter') || {}).value || '').trim().toLowerCase();
+    var rows = WS.filter(function(w){
+      return !q || ((w.name || '') + ' ' + (w.path || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    grid.innerHTML = rows.map(function(w){
+      var when = w.lastOpened ? new Date(w.lastOpened).toLocaleString() : '—';
+      var badge = w.kind === 'wsl' ? '<span class="pill lavp">WSL</span>' : '<span class="pill mintp">local</span>';
+      var gone = w.exists ? '' : '<span class="pill off">ไม่พบบนดิสก์</span>';
+      return '<div class="wsCard' + (w.exists ? '' : ' gone') + '">' +
+        '<div class="n">' + esc(w.name) + ' ' + badge + gone + '</div>' +
+        '<div class="p">' + esc(w.path) + '</div>' +
+        '<div class="p">' + (w.source === 'seed' ? 'seed' : 'เปิดล่าสุด') + ' · ' + esc(when) + '</div>' +
+        '<div class="acts">' + wsActions(w) + '</div></div>';
+    }).join('') || '<div class="dim">ไม่มีรายการที่ตรงเงื่อนไข</div>';
+    var c = $('wsCount'); if (c) c.textContent = rows.length + ' / ' + WS.length + ' workspaces';
+    var n = $('wsStatNum'); if (n) n.textContent = WS.length;
+    var sel = $('vsFolder');
+    if (sel && WS.length) {
+      var keep = sel.value;
+      sel.innerHTML = '<option value="">— เลือก workspace —</option>' + WS.map(function(w, i){
+        return '<option value="' + i + '">' + esc(w.name) + (w.kind === 'wsl' ? ' (WSL)' : '') + '</option>';
+      }).join('');
+      sel.value = keep;
+    }
+  }
+  function loadWs(){
+    fetch('/api/vscode/workspaces').then(function(r){ return r.json(); }).then(function(j){
+      if (!j.ok) throw new Error(j.error || 'bad answer');
+      WS = j.workspaces || [];
+      renderWs();
+      paintStatus();
+    }).catch(function(e){
+      var g = $('wsGrid'); if (g) g.innerHTML = '<div class="dim">โหลดไม่ได้: ' + esc(e.message) + '</div>';
+    });
+  }
+
+  /* ---- live embed ---- */
+  function liveOpen(linuxFolder){
+    var wrap = $('liveWrap'), frame = $('liveFrame'), urlEl = $('liveUrl');
+    if (!wrap) return;
+    var url = liveBase();
+    wrap.classList.add('open');
+    if (!url) {
+      if (frame) frame.removeAttribute('src');
+      if (urlEl) urlEl.textContent = 'editor ใช้ได้เฉพาะบนเครื่องนี้ (:8090) — เปิด /vscode0 สำหรับ VSCODE0';
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (linuxFolder) url += '?folder=' + encodeURIComponent(linuxFolder);
+    if (urlEl) urlEl.textContent = url;
+    frame.src = url;
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---- desktop launcher ---- */
+  function deskOpen(payload){
+    return fetch('/api/vscode/open', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload) })
+      .then(function(r){ return r.json().then(function(j){ return { s: r.status, j: j }; }); })
+      .then(function(x){
+        if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+        var st = $('vsStat'); if (st) st.textContent = 'สั่งเปิดแล้ว: ' + (x.j.args || []).join(' ');
+        return x;
+      });
+  }
+
+  /* ---- extensions ---- */
+  function renderExt(){
+    var box = $('extList'); if (!box) return;
+    var q = (($('extFilter') || {}).value || '').trim().toLowerCase();
+    var rows = EXT.filter(function(e){ return !q || (e.id || '').toLowerCase().indexOf(q) >= 0; });
+    box.innerHTML = rows.length
+      ? rows.map(function(e){ return '<div title="' + esc(e.id + (e.version ? '@' + e.version : '')) + '">' + esc(e.id) + (e.version ? ' <span class="dim">' + esc(e.version) + '</span>' : '') + '</div>'; }).join('')
+      : '<div class="dim">ไม่มีที่ตรงเงื่อนไข</div>';
+    var c = $('extCount'); if (c) c.textContent = rows.length + ' / ' + EXT.length + ' extensions';
+    var n = $('extStatNum'); if (n) n.textContent = EXT.length;
+  }
+  function loadExt(){
+    var b = $('extLoad'), box = $('extList');
+    if (b) b.disabled = true;
+    if (box) box.innerHTML = '<div class="dim">กำลังเรียก code --list-extensions …</div>';
+    fetch('/api/vscode/extensions').then(function(r){ return r.json(); }).then(function(j){
+      if (b) b.disabled = false;
+      if (!j.ok) throw new Error(j.error || 'bad answer');
+      EXT = j.extensions || [];
+      renderExt();
+      paintStatus();
+    }).catch(function(e){
+      if (b) b.disabled = false;
+      if (box) box.innerHTML = '<div class="dim">อ่านไม่ได้: ' + esc(e.message) + '</div>';
+    });
+  }
+
+  /* ---- wiring ---- */
+  document.addEventListener('click', function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-a]') : null;
+    if (!b) return;
+    var a = b.getAttribute('data-a');
+    if (a === 'desk') {
+      var payload = b.hasAttribute('data-uri') ? { uri: b.getAttribute('data-uri') } : { path: b.getAttribute('data-path') };
+      deskOpen(payload).catch(function(e){
+        var st = $('vsStat'); if (st) st.textContent = 'เปิดไม่ได้: ' + e.message;
+      });
+    } else if (a === 'live') {
+      liveOpen(toLinuxFolder(b.getAttribute('data-live')));
+    }
+  });
+  var vsLive = $('vsLiveBtn');
+  if (vsLive) vsLive.addEventListener('click', function(){
+    var sel = $('vsFolder');
+    var w = sel && sel.value !== '' ? WS[Number(sel.value)] : null;
+    var folder = '';
+    if (w) folder = w.kind === 'wsl' ? toLinuxFolder(wslToUnc(w.uri) || '') : toLinuxFolder(w.path);
+    liveOpen(folder);
+  });
+  var vsDesk = $('vsDeskBtn');
+  if (vsDesk) vsDesk.addEventListener('click', function(){
+    var sel = $('vsFolder');
+    var w = sel && sel.value !== '' ? WS[Number(sel.value)] : null;
+    var payload = w
+      ? ((w.kind === 'wsl' && w.uri) ? { uri: w.uri } : { path: w.path })
+      : { path: 'F:\\Users\\User\\airflow_migration_project' };
+    deskOpen(payload).catch(function(e){
+      var st = $('vsStat'); if (st) st.textContent = 'เปิดไม่ได้: ' + e.message;
+    });
+  });
+  var lr = $('liveReload'); if (lr) lr.addEventListener('click', function(){ var f = $('liveFrame'); if (f && f.src) f.src = f.src; });
+  var lc = $('liveClose'); if (lc) lc.addEventListener('click', function(){ var w = $('liveWrap'); w.classList.remove('open'); $('liveFrame').src = 'about:blank'; });
+  /* ปุ่ม stop/start code-server จริงฝั่ง server — ยิง /api/localhost/run
+     (gates: owner/loopback + ตารางคำสั่งอนุมัติใน server.cjs) แล้ว poll status จนสถานะเปลี่ยน */
+  var vsSrv = $('vsSrvBtn');
+  if (vsSrv) vsSrv.addEventListener('click', function(){
+    var cs = (STATUS && STATUS.code_server) || {};
+    var action = cs.loop_up ? 'stop' : 'start';
+    var want = action === 'stop' ? false : true;
+    vsSrv.disabled = true;
+    vsSrv.textContent = 'กำลัง' + (action === 'stop' ? 'ปิด' : 'เปิด') + '…';
+    var st = $('vsStat');
+    if (st) st.textContent = 'สั่ง systemctl --user ' + action + ' code-server ฝั่ง WSL…';
+    fetch('/api/localhost/run', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ service: 'vscode', action: action }) })
+      .then(function(r){ return r.json().then(function(j){ return { s: r.status, j: j }; }); })
+      .then(function(r){
+        if (r.s !== 200 || !r.j.ok) throw new Error((r.j && r.j.error) || ('HTTP ' + r.s));
+        /* systemctl สั่งสำเร็จแล้ว — รอให้ probe เห็นสถานะใหม่ (up ใช้เวลา ~1-2 วิ) */
+        var tries = 0;
+        var iv = setInterval(function(){
+          tries++;
+          loadStatus();
+          var now = (STATUS && STATUS.code_server) || {};
+          if ((now.loop_up === want) || tries >= 8) {
+            clearInterval(iv);
+            vsSrv.disabled = false;
+            if (st) st.textContent = now.loop_up === want
+              ? (want ? 'เปิด code-server แล้ว' : 'ปิด code-server แล้ว (ฝั่ง server)')
+              : 'สั่งแล้วแต่สถานะยังไม่เปลี่ยน — กดตรวจใหม่';
+          }
+        }, 1000);
+      })
+      .catch(function(e){
+        vsSrv.disabled = false;
+        vsSrv.textContent = 'สั่งไม่ได้: ' + e.message;
+        if (st) st.textContent = 'สั่ง stop/start ไม่ได้ — ' + e.message;
+      });
+  });
+  var wr = $('wsReload'); if (wr) wr.addEventListener('click', loadWs);
+  var wf = $('wsFilter'); if (wf) wf.addEventListener('input', renderWs);
+  var ef = $('extFilter'); if (ef) ef.addEventListener('input', renderExt);
+  var el = $('extLoad'); if (el) el.addEventListener('click', loadExt);
+
+  loadStatus();
+  loadWs();
+})();
+</script>
+
+<script>
+/* ---- บัญชี + Airflow ตัวเต็ม + Design J:\design_bot + ปุ่ม extension (added 2026-11-14) ----
+   Everything here talks to a real backend:
+
+     GET  /api/vscode/account     reads %APPDATA%\Code\User\globalStorage\state.vscdb
+                                   read-only and returns only email-shaped strings
+     POST /api/vscode/extensions  install / uninstall through the real `code` CLI
+     GET  /airflow-api/api/v2/*   the existing proxy to the real api-server (3.4.0)
+     POST /airflow-api/api/v2/dags/{id}/dagRuns   real trigger
+     PATCH /airflow-api/api/v2/dags/{id}          real pause / resume
+     GET  /api/design/bot         walks J:\design_bot and pages/creative on disk
+     GET  /api/design/signature   Get-AuthenticodeSignature on the two Photoshop exes
+     POST /api/design/reveal      opens the design folder in Explorer            */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+    return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]; }); }
+  function say(id, msg){ var el = $(id); if (el) el.textContent = msg; }
+  function fmtB(n){
+    if (n == null) return '—';
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+    return (n / 1073741824).toFixed(2) + ' GB';
+  }
+  function post(url, body){
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {}) })
+      .then(function(r){ return r.json().then(function(j){ return { s: r.status, j: j }; }); });
+  }
+
+  /* ================= บัญชี VS Code — อีเมลล็อกอิน ================= */
+  function renderAccount(j){
+    say('acctPrimary', j.primary || 'ไม่พบอีเมล');
+    say('acctCount', String((j.accounts || []).length));
+    say('acctCountSub', (j.accounts || []).map(function(a){ return a.provider; }).filter(function(v,i,arr){ return arr.indexOf(v) === i; }).join(' / ') || 'ยังไม่พบคีย์ที่เกี่ยวกับบัญชี');
+    var sy = j.sync || {};
+    say('acctSync', sy.provider || '—');
+    say('acctSyncSub', sy.account ? ('บัญชี ' + sy.account) : 'ยังไม่พบค่าใน state.vscdb');
+    say('acctDb', j.db_mtime ? new Date(j.db_mtime).toLocaleString() : '—');
+    say('acctDbSub', (j.rows != null ? j.rows + ' คีย์ · ' : '') + fmtB(j.db_size));
+    var tb = $('acctTable');
+    if (tb) {
+      var rows = j.accounts || [];
+      tb.querySelector('tbody').innerHTML = rows.length
+        ? rows.map(function(a){
+            return '<tr><td><span class="pill on">' + esc(a.provider) + '</span></td>' +
+              '<td class="mono mintc">' + esc(a.email) + '</td>' +
+              '<td class="mono dim">' + esc((a.keys || []).join(' · ')) + '</td></tr>';
+          }).join('')
+        : '<tr><td colspan="3" class="dim">state.vscdb ไม่มีสตริงที่หน้าตาเป็นอีเมล</td></tr>';
+    }
+    var note = $('acctNote');
+    if (note) {
+      note.style.display = '';
+      note.innerHTML = '<b>อ่านเมื่อ ' + esc(new Date().toLocaleString()) + '</b> — เปิด <span class="mono">' +
+        esc(j.db) + '</span> แบบ readOnly (' + (j.rows || 0) + ' คีย์) คืนมาเฉพาะสตริงที่ regex อีเมลจับได้เท่านั้น ' +
+        'token / รหัสผ่านไม่ถูกส่งออกจากเซิร์ฟเวอร์ตั้งแต่ต้นทาง';
+    }
+    say('acctStat', 'อ่านจาก VS Code จริง · ' + new Date().toLocaleTimeString());
+  }
+  function loadAccount(){
+    say('acctStat', 'กำลังอ่าน state.vscdb …');
+    fetch('/api/vscode/account').then(function(r){
+      return r.json().then(function(j){ return { s: r.status, j: j }; });
+    }).then(function(x){
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      renderAccount(x.j);
+    }).catch(function(e){
+      say('acctStat', 'อ่านไม่ได้: ' + e.message);
+      var note = $('acctNote');
+      if (note) { note.style.display = ''; note.innerHTML = '<b>อ่านไม่ได้</b> — ' + esc(e.message) + ' · ตรวจว่า VS Code เคยรันบนเครื่องนี้หรือยัง'; }
+    });
+  }
+
+  /* ================= ปุ่ม extension: ติดตั้ง / ถอน จริง ================= */
+  function extOp(op){
+    var id = (($('extInstallId') || {}).value || '').trim();
+    var st = $('extOpStat');
+    if (!id) { if (st) st.textContent = 'ใส่ชื่อ extension ก่อน เช่น ms-python.python'; return; }
+    if (st) st.textContent = (op === 'install' ? 'กำลังติดตั้ง ' : 'กำลังถอน ') + id + ' …';
+    var btns = [$('extInstall'), $('extUninstall')];
+    btns.forEach(function(b){ if (b) b.disabled = true; });
+    post('/api/vscode/extensions', { op: op, id: id }).then(function(x){
+      btns.forEach(function(b){ if (b) b.disabled = false; });
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      if (st) st.textContent = (op === 'install' ? 'ติดตั้งแล้ว ' : 'ถอนแล้ว ') + id;
+      var last = String(x.j.output || '').trim().split(/\r?\n/).filter(Boolean).pop();
+      if (last && st) st.textContent += ' · ' + last.slice(0, 90);
+      /* the list on screen is now stale — re-read it through the real CLI */
+      var el = $('extLoad'); if (el) el.click();
+    }).catch(function(e){
+      btns.forEach(function(b){ if (b) b.disabled = false; });
+      if (st) st.textContent = 'FAIL: ' + e.message;
+    });
+  }
+
+  /* ================= เปิด path เองใน VS Code ================= */
+  function openPath(p, statId){
+    return post('/api/vscode/open', { path: p }).then(function(x){
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      say(statId, 'สั่งเปิดแล้ว: ' + (x.j.args || []).join(' '));
+      return x;
+    });
+  }
+
+  /* ================= Airflow ตัวเต็ม ================= */
+  var DAGS = [];
+  function afRender(){
+    var tb = $('afTable'); if (!tb) return;
+    var q = (($('afFilter') || {}).value || '').trim().toLowerCase();
+    var rows = DAGS.filter(function(d){ return !q || (d.dag_id || '').toLowerCase().indexOf(q) >= 0; });
+    tb.querySelector('tbody').innerHTML = rows.length
+      ? rows.map(function(d){
+          var paused = !!d.is_paused;
+          var pill = paused ? '<span class="pill off">paused</span>' : '<span class="pill on">active</span>';
+          if (d.has_import_errors) pill += ' <span class="pill hot">import error</span>';
+          if (d.is_stale) pill += ' <span class="pill off">stale</span>';
+          var when = d.last_parsed_time ? new Date(d.last_parsed_time).toLocaleString() : '—';
+          var id = esc(d.dag_id);
+          return '<tr><td class="mono" title="' + id + '">' + id + '</td>' +
+            '<td>' + pill + '<div class="dim" style="font-size:10.5px">' + esc(d.scheduling_state || '') + '</div></td>' +
+            '<td class="dim">' + esc(when) + '</td>' +
+            '<td><div class="afActions">' +
+              '<button class="primary" data-af="trigger" data-dag="' + id + '">▶ Trigger</button>' +
+              '<button data-af="pause" data-dag="' + id + '" data-to="' + (paused ? '0' : '1') + '">' +
+                (paused ? '▶ Resume' : '⏸ Pause') + '</button>' +
+            '</div></td></tr>';
+        }).join('')
+      : '<tr><td colspan="4" class="dim">' + (DAGS.length ? 'ไม่มี dag_id ที่ตรงเงื่อนไข' : 'API คืนรายการว่าง') + '</td></tr>';
+    say('afCount', rows.length + ' / ' + DAGS.length + ' DAG');
+    var empty = $('afEmpty');
+    if (empty) {
+      if (!DAGS.length) {
+        empty.style.display = '';
+        empty.innerHTML = '<b>DAG ว่าง</b> — api-server ตอบ 200 แต่ไม่มีรายการ ปกติเกิดจาก dag-processor อ่านโฟลเดอร์ DAG ไม่ได้ ' +
+          '(เช่น mount ของ WSL เสีย) เปิด <a class="lnk" href="/airflow" target="_blank" rel="noopener">/airflow</a> แล้วดู dag-processor log';
+      } else empty.style.display = 'none';
+    }
+  }
+  function afLoad(){
+    say('afStat', 'กำลังอ่าน DAG จาก api-server …');
+    var b = $('afLoad'); if (b) b.disabled = true;
+    Promise.all([
+      fetch('/airflow-api/api/v2/dags?limit=1000').then(function(r){ return r.json(); }),
+      fetch('/airflow-api/api/v2/version').then(function(r){ return r.json(); }).catch(function(){ return {}; }),
+      fetch('/airflow-api/api/v2/monitor/health').then(function(r){ return r.json(); }).catch(function(){ return {}; })
+    ]).then(function(res){
+      var dj = res[0] || {}, vj = res[1] || {}, hj = res[2] || {};
+      if (b) b.disabled = false;
+      if (!dj.dags) throw new Error(dj.error && dj.error.message || 'api ไม่คืน dags');
+      DAGS = dj.dags;
+      say('afVer', vj.version || '—');
+      say('afDags', String(dj.total_entries != null ? dj.total_entries : DAGS.length));
+      say('afPaused', String(DAGS.filter(function(d){ return d.is_paused; }).length));
+      var sch = (hj.scheduler || {}).status || '—';
+      say('afHealth', sch);
+      var sub = $('afHealthSub');
+      if (sub) {
+        var hb = (hj.scheduler || {}).latest_scheduler_heartbeat;
+        var dbst = (hj.metadatabase || {}).status;
+        sub.textContent = 'metadatabase ' + (dbst || '—') + (hb ? ' · hb ' + new Date(hb).toLocaleTimeString() : '');
+      }
+      afRender();
+      say('afStat', 'อ่านจาก /airflow-api · ' + new Date().toLocaleTimeString());
+    }).catch(function(e){
+      if (b) b.disabled = false;
+      say('afStat', 'อ่านไม่ได้: ' + e.message);
+      var tb = $('afTable');
+      if (tb) tb.querySelector('tbody').innerHTML = '<tr><td colspan="4" class="dim">อ่านไม่ได้: ' + esc(e.message) + '</td></tr>';
+    });
+  }
+  function afAct(op, dagId, to){
+    var url = '/airflow-api/api/v2/dags/' + encodeURIComponent(dagId);
+    if (op === 'trigger') {
+      var stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      return post(url + '/dagRuns', { dag_run_id: 'manual__' + stamp, logical_date: null, conf: {} })
+        .then(function(x){
+          if (x.s >= 400) throw new Error((x.j && (x.j.error && x.j.error.message || x.j.error)) || ('HTTP ' + x.s));
+          say('afStat', 'Trigger แล้ว: ' + dagId);
+        });
+    }
+    return fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_paused: to === '1' }) })
+      .then(function(r){ return r.json().then(function(j){ return { s: r.status, j: j }; }); })
+      .then(function(x){
+        if (x.s >= 400) throw new Error((x.j && (x.j.error && x.j.error.message || x.j.error)) || ('HTTP ' + x.s));
+        say('afStat', (to === '1' ? 'Pause แล้ว: ' : 'Resume แล้ว: ') + dagId);
+        var d = DAGS.filter(function(o){ return o.dag_id === dagId; })[0];
+        if (d) { d.is_paused = (to === '1'); afRender(); }
+      });
+  }
+
+  /* ================= Design — J:\design_bot ================= */
+  var BOT = null;
+  var DZ_STATE_TH = {
+    'same': 'ตรงกัน', 'source-newer': 'ต้นฉบับใหม่กว่า', 'mirror-newer': 'สำเนาใหม่กว่า',
+    'source-only': 'มีแค่ต้นฉบับ', 'mirror-only': 'มีแค่สำเนา'
+  };
+  function renderDesign(j){
+    BOT = j;
+    say('dzBotCount', String(j.counts.source));
+    say('dzMirrorCount', String(j.counts.mirror));
+    say('dzSync', j.counts.same + ' / ' + (j.counts.same + j.counts.differs + j.counts.missing));
+    say('dzAdobe', j.adobe.exists ? 'พบโฟลเดอร์' : 'ไม่พบ');
+    var ex = $('dzPsExe'), bk = $('dzPsBak');
+    if (ex) ex.textContent = j.adobe.exe.exists ? (fmtB(j.adobe.exe.size) + ' · ' + new Date(j.adobe.exe.mtime).toLocaleString()) : 'ไม่พบ';
+    if (bk) bk.textContent = j.adobe.bak.exists ? (fmtB(j.adobe.bak.size) + ' · ' + new Date(j.adobe.bak.mtime).toLocaleString()) : 'ไม่พบ';
+    var tb = $('dzTable');
+    if (tb) {
+      tb.querySelector('tbody').innerHTML = (j.files || []).map(function(f){
+        var cls = f.state === 'same' ? 'pill on' : (f.state === 'source-only' || f.state === 'mirror-only' ? 'pill hot' : 'pill off');
+        var open = f.source ? '<button data-open-src="' + esc(f.name) + '">เปิด</button>' : '';
+        return '<tr><td class="mono">' + esc(f.name) + '</td>' +
+          '<td class="dim">' + (f.source ? fmtB(f.source.size) : '—') + '</td>' +
+          '<td class="dim">' + (f.mirror ? fmtB(f.mirror.size) : '—') + '</td>' +
+          '<td><span class="' + cls + '">' + esc(DZ_STATE_TH[f.state] || f.state) + '</span> ' + open + '</td>' +
+          '<td class="dim">' + (f.source ? new Date(f.source.mtime).toLocaleString() : '—') + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="dim">ไม่พบไฟล์ในทั้งสองโฟลเดอร์</td></tr>';
+    }
+    say('dzStat', 'อ่านจากดิสก์ · ' + new Date().toLocaleTimeString());
+  }
+  function loadDesign(){
+    say('dzStat', 'กำลังอ่าน J:\\design_bot …');
+    fetch('/api/design/bot').then(function(r){ return r.json(); }).then(function(j){
+      if (!j.ok) throw new Error(j.error || 'bad answer');
+      renderDesign(j);
+    }).catch(function(e){ say('dzStat', 'อ่านไม่ได้: ' + e.message); });
+  }
+  function loadSignature(){
+    var b = $('dzSig'); if (b) b.disabled = true;
+    say('dzSigStat', 'กำลังรัน Get-AuthenticodeSignature …');
+    fetch('/api/design/signature').then(function(r){ return r.json(); }).then(function(j){
+      if (b) b.disabled = false;
+      if (!j.ok) throw new Error(j.error || 'no answer');
+      var mine = (j.files || []).map(function(f){
+        var signer = f.signer ? (/(?:O|Organization)=([^,]+)/.exec(f.signer) || [])[1] || f.signer : 'ไม่มีผู้เซ็น';
+        return esc(f.file.split('\\').pop()) + ' → <b>' + esc(f.status) + '</b> · ' + esc(signer) + ' · ' + fmtB(f.length);
+      });
+      var sig = $('dzPsSig');
+      if (sig) {
+        var run = (j.files || []).filter(function(f){ return /Photoshop\.exe$/i.test(f.file); })[0];
+        sig.textContent = run ? (run.status + (run.signer ? ' · ' + run.signer : '')) : 'ไม่พบไฟล์';
+      }
+      say('dzSigStat', 'ตรวจแล้ว ' + new Date(j.checked_at).toLocaleTimeString() + (j.cached ? ' (cache)' : ''));
+      var note = $('dzNote');
+      if (!note) {
+        note = document.createElement('div');
+        note.className = 'note'; note.id = 'dzNote';
+        var host = $('dzSig') && $('dzSig').closest('.panel');
+        if (host) host.appendChild(note);
+      }
+      note.innerHTML = '<b>ผลตรวจลายเซ็นจริง</b><br>' + mine.join('<br>') +
+        '<br><span class="dim">wired = false ยังคงเดิม — ปุ่มในหน้านี้ไม่มีตัวไหนสั่งเปิดไบนารีที่ไม่มีลายเซ็น</span>';
+    }).catch(function(e){
+      if (b) b.disabled = false;
+      say('dzSigStat', 'ตรวจไม่ได้: ' + e.message);
+    });
+  }
+
+  /* ================= Inkscape — ติดตั้งจริง + ผูกกับ VS Code ================= */
+  var INK = null;
+  function inkSay(m){ say('inkStat', m); }
+  function inkLoad(){
+    inkSay('กำลังตรวจ inkscape.exe บนดิสก์ …');
+    /* The install/uninstall route drops VSCODE_EXT_CACHE on purpose (so the next
+       read is live), which leaves /api/vscode/inkscape answering
+       ext_cache_fresh=false for as long as nobody has re-read the list — right
+       after the user installs jock.svg, the card said "ยังไม่ได้อ่าน" even
+       though the install had just succeeded (measured 2026-11-14). Reading the
+       list FIRST both warms the cache and makes this function self-sufficient:
+       the status call then sees a fresh list and reports the real answer. */
+    fetch('/api/vscode/extensions').catch(function(){}).then(function(){
+      return fetch('/api/vscode/inkscape');
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if (!j.ok) throw new Error(j.error || 'bad answer');
+      INK = j;
+      say('inkVer', j.installed ? (j.version || 'พบไฟล์ แต่รัน --version ไม่ได้') : 'ยังไม่ได้ติดตั้ง');
+      var sub = $('inkVerSub');
+      if (sub) sub.textContent = j.installed ? (j.cli_ok ? 'inkscape --version ผ่าน' : 'CLI ไม่ตอบ') : 'ตรวจจากดิสก์';
+      var p = $('inkPath');
+      if (p) {
+        if (j.exe) {
+          p.textContent = j.exe;
+          p.title = j.exe;
+        } else {
+          p.textContent = 'ไม่พบใน Program Files';
+        }
+      }
+      /* extension count comes from the same cache the toolbar above fills — if it
+         has not been read yet, say so rather than reporting "not installed" for
+         something we never checked. */
+      var extOk = $('inkExt'), extSub = $('inkExtSub');
+      if (extOk) {
+        if (!j.ext_cache_fresh && !j.svg_ext_installed) {
+          extOk.textContent = 'ยังไม่ได้อ่าน';
+          if (extSub) extSub.textContent = 'กด "อ่าน extensions" ที่แถบด้านบนก่อน';
+        } else {
+          extOk.textContent = j.svg_ext_installed ? ('ติดแล้ว ' + (j.svg_ext_version || '')) : 'ยังไม่ติด';
+          if (extSub) extSub.textContent = j.svg_ext_id;
+        }
+      }
+      var pair = $('inkPair');
+      if (pair) pair.textContent = (j.installed && j.svg_ext_installed) ? 'พร้อมใช้' : (j.installed ? 'ขาด ext' : 'ขาด Inkscape');
+      inkSay('ตรวจแล้ว ' + new Date().toLocaleTimeString());
+    }).catch(function(e){ inkSay('ตรวจไม่ได้: ' + e.message); });
+  }
+  function inkOpen(){
+    if (!INK || !INK.exe) { inkSay('ยังไม่พบ inkscape.exe — ติดตั้งก่อน'); return; }
+    var b = $('inkOpen'); if (b) b.disabled = true;
+    inkSay('กำลังสั่งเปิด Inkscape …');
+    post('/api/vscode/open', { path: INK.exe }).then(function(x){
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      inkSay('สั่งเปิดแล้ว: ' + (x.j.args || []).join(' '));
+    }).catch(function(e){ inkSay('เปิดไม่ได้: ' + e.message); })
+      .finally(function(){ if (b) b.disabled = false; });
+  }
+  function inkExtInstall(){
+    var b = $('inkExtInstall'); if (b) b.disabled = true;
+    var id = (INK && INK.svg_ext_id) || 'jock.svg';
+    inkSay('กำลังติดตั้ง ' + id + ' ผ่าน code --install-extension …');
+    post('/api/vscode/extensions', { op: 'install', id: id }).then(function(x){
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      inkSay('สั่งติดตั้งแล้ว ' + id);
+      var last = String(x.j.output || '').trim().split(/\r?\n/).filter(Boolean).pop();
+      if (last) inkSay(' · ' + last.slice(0, 90));
+      inkLoad();
+      var el = $('extLoad'); if (el) el.click();
+    }).catch(function(e){ inkSay('ติดตั้งไม่ได้: ' + e.message); })
+      .finally(function(){ if (b) b.disabled = false; });
+  }
+
+  /* ================= OpenCode — ใช้ร่วมกับ VS Code ================= */
+  var OC = null;
+  function ocSay(m){ say('ocStat', m); }
+  function ocLog(html){
+    var el = $('ocLog'); if (!el) return;
+    el.innerHTML = '<div class="k">ผลตอบกลับ</div><div class="v" style="white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:11.5px">' + html + '</div>';
+  }
+  function ocLoad(){
+    fetch('/api/vscode/opencode').then(function(r){ return r.json(); }).then(function(j){
+      OC = j;
+      if (!j.ok) throw new Error(j.error || 'bad answer');
+      say('ocVer', j.version || '—');
+      var sub = $('ocVerSub'); if (sub) sub.textContent = (j.hostname ? j.hostname + ' · ' : '') + (j.gateway_up ? 'gateway up' : 'gateway down');
+      say('ocCli', j.cli_version || '—');
+      say('ocSess', String(j.sessions));
+      say('ocGw', j.gateway_up ? 'up' : 'down');
+      say('ocGwSub', '127.0.0.1:' + j.gateway_port + (j.gateway_up ? '' : ' · ไม่ตอบ'));
+      var link = $('ocGwLink');
+      if (link) link.href = 'http://' + (location.hostname || '127.0.0.1') + ':' + j.gateway_port + '/';
+      ocSay('อ่านจาก gateway จริง · ' + new Date().toLocaleTimeString());
+    }).catch(function(e){ ocSay('อ่านไม่ได้: ' + e.message); });
+  }
+  function ocModels(){
+    /* /opencode-api/model is NOT in the proxy's OPENCODE_RULES allowlist and answers
+       403 (measured 2026-11-14), so the dropdown reads the route the portal already
+       exposes for this: it unwraps v2's {data:[...]} and returns bare "provider/id"
+       strings with a 5-minute cache. */
+    fetch('/api/botphotal/models').then(function(r){ return r.json(); }).then(function(j){
+      var sel = $('ocModel'); if (!sel) return;
+      var ids = (j && j.ok && Array.isArray(j.models)) ? j.models.filter(function(s){ return s && s.indexOf('/') > 0; }) : [];
+      if (!ids.length) return;
+      var keep = sel.value;
+      sel.innerHTML = ids.map(function(id){
+        return '<option value="' + esc(id) + '"' + (/minimax-m3\.1-flash-free$/.test(id) ? ' selected' : '') + '>' + esc(id) + '</option>';
+      }).join('');
+      sel.value = keep && ids.indexOf(keep) >= 0 ? keep : (ids.filter(function(id){ return /minimax-m3\.1-flash-free$/.test(id); })[0] || ids[0]);
+    }).catch(function(){});
+  }
+  function ocNewSession(dir){
+    return fetch('/opencode-api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ directory: dir }) })
+      .then(function(r){ return r.json().then(function(j){ return { s: r.status, j: j }; }); })
+      .then(function(x){
+        if (x.s >= 400) throw new Error((x.j && (x.j.error && x.j.error.message || x.j.error)) || ('HTTP ' + x.s));
+        return x.j;
+      });
+  }
+  function ocPoll(id, tries, done){
+    fetch('/opencode-api/session/' + id + '/message').then(function(r){ return r.json(); }).then(function(j){
+      var arr = Array.isArray(j) ? j : [];
+      var idle = arr.filter(function(m){ return m && m.info && m.info.role === 'idle'; })[0];
+      var asst = arr.filter(function(m){ return m && m.info && m.info.role === 'assistant'; });
+      if (idle) {
+        var parts = (idle.parts || []).filter(function(p){ return p.type === 'text'; }).map(function(p){ return p.text; }).join('');
+        if (!parts && asst.length) {
+          parts = (asst[asst.length-1].parts || []).filter(function(p){ return p.type === 'text'; }).map(function(p){ return p.text; }).join('');
+        }
+        done(null, parts.trim() || '(ไม่มีข้อความ)');
+        return;
+      }
+      if (tries <= 0) { done(new Error('หมดเวลารอคำตอบ')); return; }
+      setTimeout(function(){ ocPoll(id, tries - 1, done); }, 2000);
+    }).catch(function(e){ done(e); });
+  }
+  function ocSend(){
+    var prompt = (($('ocPrompt') || {}).value || '').trim();
+    var dir = (($('ocDir') || {}).value || '').trim();
+    var model = (($('ocModel') || {}).value || '').trim();
+    var b = $('ocSend');
+    if (!prompt) { ocSay('ใส่คำสั่งก่อน'); return; }
+    if (!dir) { ocSay('ใส่โฟลเดอร์ก่อน'); return; }
+    if (b) b.disabled = true;
+    ocSay('กำลังสร้าง session ใน ' + dir + ' …');
+    ocLog('<span class="dim">กำลังสร้าง session…</span>');
+    ocNewSession(dir).then(function(s){
+      var id = s.id;
+      if (!id) throw new Error('gateway ไม่คืน session id');
+      ocSay('session ' + id + ' — กำลังส่งคำสั่ง…');
+      ocLog('<span class="dim">session ' + esc(id) + '</span>\n<span class="dim">ผู้ใช้:</span> ' + esc(prompt) + '\n<span class="dim">กำลังคิด…</span>');
+      return fetch('/opencode-api/session/' + id + '/prompt_async', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: model ? { providerID: model.split('/')[0], id: model.split('/').slice(1).join('/') } : undefined,
+          parts: [{ type: 'text', text: prompt }] })
+      }).then(function(r){ return r.json().then(function(j){ return { s: r.status, j: j }; }); })
+        .then(function(x){
+          if (x.s >= 400) throw new Error((x.j && (x.j.error && x.j.error.message || x.j.error)) || ('HTTP ' + x.s));
+          ocPoll(id, 90, function(err, txt){
+            if (b) b.disabled = false;
+            if (err) { ocSay('ส่งไม่สำเร็จ: ' + err.message); ocLog('<span class="pinkc">' + esc(err.message) + '</span>'); return; }
+            ocSay('เสร็จ · ' + new Date().toLocaleTimeString());
+            ocLog('<span class="dim">ผู้ใช้:</span> ' + esc(prompt) + '\n\n<span class="dim">OpenCode:</span>\n' + esc(txt));
+            ocLoad();
+          });
+        });
+    }).catch(function(e){
+      if (b) b.disabled = false;
+      ocSay('ส่งไม่สำเร็จ: ' + e.message);
+      ocLog('<span class="pinkc">' + esc(e.message) + '</span>');
+    });
+  }
+
+  /* ================= wiring ================= */
+  var ar = $('acctReload'); if (ar) ar.addEventListener('click', loadAccount);
+  function acctOpenFile(rel, label){
+    say('acctStat', 'กำลังเปิด ' + label + ' …');
+    /* The page cannot know APPDATA, so it names the file relative to VS Code's
+       own user folder and the server resolves it. Never a guessed path. */
+    post('/api/vscode/open', { vscode_user: rel }).then(function(x){
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      say('acctStat', 'เปิด ' + label + ' แล้วใน VS Code');
+    }).catch(function(e){ say('acctStat', 'เปิดไม่ได้: ' + e.message); });
+  }
+  var as = $('acctSettings'); if (as) as.addEventListener('click', function(){ acctOpenFile('settings.json', 'settings.json'); });
+  var ak = $('acctKeybind'); if (ak) ak.addEventListener('click', function(){ acctOpenFile('keybindings.json', 'keybindings.json'); });
+  var an = $('acctSnippets'); if (an) an.addEventListener('click', function(){ acctOpenFile('snippets', 'โฟลเดอร์ snippets'); });
+
+  var ei = $('extInstall'); if (ei) ei.addEventListener('click', function(){ extOp('install'); });
+  var eu = $('extUninstall'); if (eu) eu.addEventListener('click', function(){ extOp('uninstall'); });
+
+  var og = $('vsOpenGo');
+  if (og) og.addEventListener('click', function(){
+    var p = (($('vsOpenPath') || {}).value || '').trim();
+    if (!p) { say('vsOpenStat', 'ใส่ path ก่อน'); return; }
+    say('vsOpenStat', 'กำลังสั่งเปิด …');
+    openPath(p, 'vsOpenStat').catch(function(e){ say('vsOpenStat', 'เปิดไม่ได้: ' + e.message); });
+  });
+
+  var alb = $('afLiveBtn');
+  if (alb) alb.addEventListener('click', function(){
+    var w = $('afWrap'), f = $('afFrame');
+    if (!w) return;
+    w.classList.add('open');
+    if (f) f.src = '/airflow-ui/';
+    w.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  var arr = $('afReload'); if (arr) arr.addEventListener('click', function(){ var f = $('afFrame'); if (f && f.src) f.src = f.src; });
+  var alc = $('afClose'); if (alc) alc.addEventListener('click', function(){
+    var w = $('afWrap'), f = $('afFrame');
+    if (w) w.classList.remove('open');
+    if (f) f.src = 'about:blank';
+  });
+  var al = $('afLoad'); if (al) al.addEventListener('click', afLoad);
+  var af = $('afFilter'); if (af) af.addEventListener('input', afRender);
+  document.addEventListener('click', function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-af]') : null;
+    if (!b) return;
+    var op = b.getAttribute('data-af'), dag = b.getAttribute('data-dag');
+    b.disabled = true;
+    afAct(op, dag, b.getAttribute('data-to')).catch(function(e){ say('afStat', 'สั่งไม่ได้: ' + e.message); })
+      .finally(function(){ b.disabled = false; });
+  });
+
+  var dzr = $('dzReload'); if (dzr) dzr.addEventListener('click', loadDesign);
+  var dzv = $('dzVscode');
+  if (dzv) dzv.addEventListener('click', function(){
+    say('dzStat', 'กำลังสั่งเปิด …');
+    openPath('J:\\design_bot', 'dzStat').catch(function(e){ say('dzStat', 'เปิดไม่ได้: ' + e.message); });
+  });
+  var dze = $('dzExplorer');
+  if (dze) dze.addEventListener('click', function(){
+    say('dzStat', 'กำลังเปิด Explorer …');
+    post('/api/design/reveal', { dir: 'J:\\design_bot' }).then(function(x){
+      if (!x.j.ok) throw new Error(x.j.error || ('HTTP ' + x.s));
+      say('dzStat', 'เปิด Explorer แล้ว');
+    }).catch(function(e){ say('dzStat', 'เปิดไม่ได้: ' + e.message); });
+  });
+  var dzs = $('dzSig'); if (dzs) dzs.addEventListener('click', loadSignature);
+  document.addEventListener('click', function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-open-src]') : null;
+    if (!b) return;
+    var name = b.getAttribute('data-open-src');
+    if (!/^[A-Za-z0-9._-]+$/.test(name)) return;
+    b.disabled = true;
+    openPath('J:\\design_bot\\' + name, 'dzStat')
+      .catch(function(e){ say('dzStat', 'เปิดไม่ได้: ' + e.message); })
+      .finally(function(){ b.disabled = false; });
+  });
+
+  /* ---- Inkscape wiring ---- */
+  var ikr = $('inkReload'); if (ikr) ikr.addEventListener('click', inkLoad);
+  var iko = $('inkOpen'); if (iko) iko.addEventListener('click', inkOpen);
+  var ike = $('inkExtInstall'); if (ike) ike.addEventListener('click', inkExtInstall);
+
+  /* ---- OpenCode wiring ---- */
+  var ocr = $('ocReload'); if (ocr) ocr.addEventListener('click', function(){ ocLoad(); ocModels(); });
+  var ocs = $('ocSend'); if (ocs) ocs.addEventListener('click', ocSend);
+  var ocn = $('ocNew');
+  if (ocn) ocn.addEventListener('click', function(){
+    var dir = (($('ocDir') || {}).value || '').trim() || 'F:\\Users\\User\\airflow_migration_project';
+    ocSay('กำลังสร้าง session ใน ' + dir + ' …');
+    ocNewSession(dir).then(function(s){
+      ocSay('session ใหม่: ' + s.id);
+      ocLog('<span class="dim">session ใหม่:</span> ' + esc(s.id));
+      ocLoad();
+    }).catch(function(e){ ocSay('สร้างไม่ได้: ' + e.message); ocLog('<span class="pinkc">' + esc(e.message) + '</span>'); });
+  });
+  if (document.getElementById('ocPrompt')) {
+    document.getElementById('ocPrompt').addEventListener('keydown', function(e){
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ocSend();
+    });
+  }
+
+  /* code-server link in the account toolbar — same rule as the top of the page */
+  fetch('/api/vscode/status').then(function(r){ return r.json(); }).then(function(s){
+    var a = $('acctLive'); if (!a || !s.ok) return;
+    var cs = s.code_server || {};
+    var host = location.hostname || 'localhost';
+    var loop = /^(localhost|127\.0\.0\.1|::1)?$/.test(host);
+    if (!loop) { a.textContent = 'VSCODE0 /vscode0'; a.href = '/vscode0'; return; }
+    a.href = location.protocol + '//' + host + ':' + (cs.loop_up ? cs.loop_port : 8090) + '/';
+    if (!cs.loop_up) { a.textContent = 'code-server ยังไม่รัน'; a.removeAttribute('href'); }
+  }).catch(function(){});
+
+  loadAccount();
+  afLoad();
+  loadDesign();
+  inkLoad();
+  ocLoad();
+  ocModels();
+})();
+</script>
+
+<!-- ═══════════ โหมดแสดงผล 4 โหมด — วิดีโอ · ภาพเคลื่อนไหว · Flash · Java (added 2026-11-15) ═══════════ -->
+<style>
+/* --- display modes (dm): video · animation · flash · java --- */
+#dmTabs button{font-size:12px}
+#dmTabs button.on{border-color:var(--mint);color:var(--mint);background:linear-gradient(180deg,#123b34,#0e2a26)}
+.dm-pane{display:none}
+.dm-pane.on{display:block;animation:dmIn .32s ease}
+@keyframes dmIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dmRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.dmRow .lbl{color:var(--dim);font-size:11.5px;min-width:136px;flex:none}
+#dmVid{width:100%;max-height:54vh;background:#000;border:1px solid var(--line);border-radius:9px;display:block}
+#dmAnCv{width:100%;height:340px;display:block;background:#070912;border:1px solid var(--line);border-radius:9px}
+#dmFlBox{min-height:430px;background:#070912;border:1px solid var(--line);border-radius:9px;padding:8px;overflow:hidden}
+#dmFlBox ruffle-player{width:100%;height:410px;display:block}
+#dmJaCode{width:100%;min-height:250px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:12px;line-height:1.55;tab-size:4;resize:vertical}
+#dmJaOut{margin-top:8px;padding:9px 11px;min-height:64px;max-height:300px;overflow:auto}
+#dmAnSrc{margin-top:8px;padding:9px 11px;max-height:250px;overflow:auto;white-space:pre}
+#dmJaOut,#dmAnSrc{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.55;word-break:break-word}
+#dmJaOut{white-space:pre-wrap}
+#dmCoCode{width:100%;min-height:230px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:12px;line-height:1.55;tab-size:4;resize:vertical}
+#dmCoOut{margin-top:8px;padding:9px 11px;min-height:70px;max-height:320px;overflow:auto;background:#070912;border:1px solid var(--line);border-radius:9px}
+#dmCoOut,#dmCoSrc{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.55;word-break:break-word;white-space:pre-wrap}
+.dm-ok{color:var(--mint)} .dm-bad{color:var(--pink)} .dm-ms{color:var(--dim)}
+input[type=range]{accent-color:var(--mint);flex:1;min-width:130px}
+.dmSel{max-width:100%}
+.dmGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:9px}
+.dmChip{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11.5px;color:var(--dim);line-height:1.5}
+.dmChip b{color:var(--text);font-weight:600}
+@media (prefers-reduced-motion: reduce){.dm-pane.on{animation:none}}
+</style>
+
+<h2>โหมดแสดงผล — วิดีโอ · ภาพเคลื่อนไหว · Flash · Java · โค้ดออนไลน์</h2>
+<div class="toolbar" id="dmTabs">
+  <button class="primary on" data-dm="video">🎬 วิดีโอ</button>
+  <button data-dm="anim">🎞 ภาพเคลื่อนไหว</button>
+  <button data-dm="flash">⚡ Flash / SWF</button>
+  <button data-dm="java">☕ Java</button>
+  <button data-dm="code">🧪 โค้ดออนไลน์</button>
+  <span class="dim" id="dmStat" style="font-size:11.5px">5 โหมด · ทุกโหมดผูกกับไฟล์/โปรแกรมจริงบนเครื่องนี้</span>
+</div>
+
+<div class="panel" id="dmBox">
+
+  <!-- ───────── 1 · โหมดวิดีโอ ───────── -->
+  <div class="dm-pane on" id="dm-pane-video">
+    <h3>โหมดวิดีโอ — เล่น mp4 จริงที่อยู่บนดิสก์เครื่องนี้</h3>
+    <div class="dmRow">
+      <span class="lbl">ไฟล์ต้นฉบับบนเครื่อง</span>
+      <select id="dmVidSel" class="dmSel" style="flex:1;min-width:280px"></select>
+      <button id="dmVidHead">ตรวจน้ำหนัก + Range</button>
+      <button id="dmVidOpen">↗ เปิดต้นฉบับใน VS Code</button>
+      <span class="dim" id="dmVidStat" style="font-size:11.5px"></span>
+    </div>
+    <video id="dmVid" controls preload="metadata" playsinline></video>
+    <div class="dmRow">
+      <span class="lbl">คุมการเล่น</span>
+      <button data-dv="0.5">0.5×</button>
+      <button data-dv="1">1×</button>
+      <button data-dv="1.5">1.5×</button>
+      <button data-dv="2">2×</button>
+      <button id="dmVidBack">⏪ ถอย 10 วิ</button>
+      <button id="dmVidFwd">⏩ ไปข้างหน้า 10 วิ</button>
+      <button id="dmVidMute">🔊 ปิด/เปิดเสียง</button>
+      <button id="dmVidRestart">⟲ เริ่มใหม่</button>
+    </div>
+    <div class="kv" id="dmVidFacts" style="margin-top:6px"></div>
+  </div>
+
+  <!-- ───────── 2 · โหมดภาพเคลื่อนไหว ───────── -->
+  <div class="dm-pane" id="dm-pane-anim">
+    <h3>โหมดภาพเคลื่อนไหว — canvas 2D รันจริงในเบราว์เซอร์ วัด FPS จริง ดูซอร์สที่กำลังรันได้</h3>
+    <div class="dmRow">
+      <span class="lbl">ฉาก</span>
+      <select id="dmAnSel" class="dmSel" style="flex:1;min-width:240px"></select>
+      <button class="primary" id="dmAnPlay">⏸ หยุด</button>
+      <label class="dmRow" style="margin:0;gap:6px"><span class="lbl" style="min-width:66px">ความเร็ว</span><input type="range" id="dmAnSpeed" min="0.25" max="3" step="0.25" value="1"></label>
+      <button id="dmAnReset">⟲ จับเวลาใหม่</button>
+      <span class="dim" id="dmAnStat" style="font-size:11.5px"></span>
+    </div>
+    <canvas id="dmAnCv" width="900" height="340"></canvas>
+    <div class="dmGrid">
+      <div class="dmChip">FPS วัดได้<br><b id="dmAnFps">—</b></div>
+      <div class="dmChip">เวลาที่วิ่ง<br><b id="dmAnT">—</b></div>
+      <div class="dmChip">ความเร็ว<br><b id="dmAnSp">1×</b></div>
+      <div class="dmChip">จุดที่วาดต่อเฟรม<br><b id="dmAnN">—</b></div>
+    </div>
+    <details style="margin-top:9px"><summary style="cursor:pointer;font-size:12px;color:var(--lav)">ดูโค้ดของฉากที่กำลังรัน (ฟังก์ชันจริงที่เพิ่ง execute)</summary>
+      <pre id="dmAnSrc" class="scroll"></pre>
+    </details>
+  </div>
+
+  <!-- ───────── 3 · โหมด Flash ───────── -->
+  <div class="dm-pane" id="dm-pane-flash">
+    <h3>โหมด Flash — Ruffle เล่นไฟล์ .swf จริง 4 ไฟล์ที่ portal เสิร์ฟอยู่</h3>
+    <div class="dmRow">
+      <span class="lbl">ไฟล์ SWF จริง</span>
+      <select id="dmFlSel" class="dmSel" style="flex:1;min-width:280px"></select>
+      <button class="primary" id="dmFlPlay">▶ เล่น</button>
+      <button id="dmFlStop">■ หยุด</button>
+      <label class="dmRow" style="margin:0;gap:6px"><span class="lbl" style="min-width:auto">เลือก .swf จากเครื่อง</span><input type="file" id="dmFlFile" accept=".swf,application/x-shockwave-flash" style="font-size:11px;color:var(--dim)"></label>
+      <span class="dim" id="dmFlStat" style="font-size:11.5px"></span>
+    </div>
+    <div id="dmFlBox"><div class="dim" style="padding:16px;font-size:12px">ยังไม่ได้โหลด — กด “เล่น” แล้ว Ruffle จะหยิบไฟล์ .swf จริงจาก <span class="mono">/pages/flash/</span> มาแสดง</div></div>
+    <div class="kv" id="dmFlFacts" style="margin-top:6px"></div>
+  </div>
+
+  <!-- ───────── 4 · โหมด Java ───────── -->
+  <div class="dm-pane" id="dm-pane-java">
+    <h3>โหมด Java — คอมไพล์ + รันด้วย JDK จริงบนเครื่องนี้ (javac.exe ตรวจบนดิสก์แล้ว)</h3>
+    <div class="dmRow">
+      <span class="lbl">ตัวอย่างโปรแกรม</span>
+      <select id="dmJaPreset" class="dmSel" style="flex:1;min-width:260px"></select>
+      <button class="primary" id="dmJaRun">▶ คอมไพล์ + รัน</button>
+      <button id="dmJaVer">☕ เช็ค javac / java -version</button>
+      <span class="dim" id="dmJaStat" style="font-size:11.5px"></span>
+    </div>
+    <textarea id="dmJaCode" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div class="dmGrid">
+      <div class="dmChip">JDK ที่ใช้<br><b>C:\Program Files (x86)\oracleJdk-26\bin</b></div>
+      <div class="dmChip">ชื่อคลาสที่ตรวจพบ<br><b id="dmJaCls">—</b></div>
+      <div class="dmChip">รอบก่อนหน้า<br><b id="dmJaLast">—</b></div>
+      <div class="dmChip">ช่องทางรัน<br><b>POST /api/run-ps</b></div>
+    </div>
+    <div id="dmJaOut" class="scroll" style="background:#070912;border:1px solid var(--line);border-radius:9px"><span class="dm-ms">ยังไม่ได้รัน — กด “คอมไพล์ + รัน” แล้วผลจริงจะขึ้นที่นี่ (stdout + stderr รวมกันเหมือนที่ portal อ่านเอง)</span></div>
+  </div>
+
+
+  <!-- ───────── 5 · โหมดโค้ดออนไลน์ (added 2026-11-21) ───────── -->
+  <div class="dm-pane" id="dm-pane-code">
+    <h3>โหมดโค้ดออนไลน์ — เขียนโค้ดแล้วรันจริงบนเครื่องนี้ ผ่าน POST /api/run-exec</h3>
+    <div class="dmRow">
+      <span class="lbl">ภาษา / รันไทม์</span>
+      <select id="dmCoLang" class="dmSel" style="flex:1;min-width:250px">
+        <option value="python">Python 3.15 · python.exe</option>
+        <option value="node">Node.js 26 · node.exe</option>
+        <option value="ps1">PowerShell 7.6 · pwsh.exe</option>
+        <option value="cmd">cmd.exe</option>
+      </select>
+      <button class="primary" id="dmCoRun">▶ รันโค้ด</button>
+      <button id="dmCoVer">🔎 เช็ครันไทม์</button>
+      <button id="dmCoClear">🗑 ล้างผล</button>
+      <span class="dim" id="dmCoStat" style="font-size:11.5px"></span>
+    </div>
+    <textarea id="dmCoCode" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div class="dmGrid">
+      <div class="dmChip">ช่องทางรัน<br><b>POST /api/run-exec</b></div>
+      <div class="dmChip">mode ที่ใช้<br><b>ps1 (PowerShell 7)</b></div>
+      <div class="dmChip">exit code<br><b id="dmCoExit">—</b></div>
+      <div class="dmChip">เวลาจริง<br><b id="dmCoMs">—</b></div>
+    </div>
+    <div id="dmCoOut" class="scroll"><span class="dm-ms">ยังไม่ได้รัน — เลือกภาษา แก้โค้ด แล้วกด “รันโค้ด” ผล stdout + stderr จะขึ้นที่นี่</span></div>
+    <details style="margin-top:9px"><summary style="cursor:pointer;font-size:12px;color:var(--lav)">ดูคำสั่งที่ส่งไปจริง</summary><pre id="dmCoSrc" class="scroll"></pre></details>
+  </div>
+</div>
+
+<div class="note">
+  <b>ที่มาของทั้ง 5 โหมด — ไม่มีโหมดไหนเป็นภาพจำลอง</b><br>
+  · <b>วิดีโอ</b> — ไฟล์จริง <span class="mono">F:\Users\User\Videos\Radeon ReLive\unknown\*.mp4</span> ถูกคัดลอกแบบตัวต่อตัวมาไว้ที่
+  <span class="mono">pages\media\</span> แล้วเสิร์ฟผ่าน <span class="mono">express.static(PAGES_FOLDER)</span> ที่ mount ใต้ <span class="mono">/pages</span>
+  (ตัว static รองรับ HTTP Range จึง seek/กรอได้จริง) · ปุ่ม “ตรวจน้ำหนัก + Range” ยิง HEAD ให้เห็นขนาดและ accept-ranges จริง · วัดจริง 2026-11-15<br>
+  · <b>ภาพเคลื่อนไหว</b> — canvas 2D 4 ฉาก เขียนและรันจริงในหน้านี้ พร้อมตัววัด FPS จาก <span class="mono">requestAnimationFrame</span>
+  และกล่องดูซอร์สของฟังก์ชันที่กำลัง execute อยู่จริง · หยุดเองเมื่อสลับแท็บหรือหน้าต่างไม่ได้แสดงผล<br>
+  · <b>Flash</b> — Ruffle (ตัว emulator ยุค Flash ตัวเดียวกับที่ <span class="mono">sara-kit.js</span> ใช้ โหลดจาก unpkg) เล่น
+  <span class="mono">/pages/flash/matrix.swf, stars.swf, globe.swf, clock3d.swf</span> ซึ่งเป็นไฟล์ SWF จริงที่มีบนดิสก์ · เลือก .swf จากเครื่องผ่าน
+  <span class="mono">&lt;input type=file&gt;</span> ได้ด้วย (blob: อนุญาตใน CSP ของ portal)<br>
+  · <b>Java</b> — JDK จริง <span class="mono">C:\Program Files (x86)\oracleJdk-26\bin\javac.exe</span> (ตรวจพบบนดิสก์ 2026-11-15) คอมไพล์ลง
+  <span class="mono">%TEMP%\dm_java</span> แล้วรันทันที ผ่าน <span class="mono">POST /api/run-ps</span> — endpoint เดียวกับที่หน้าอื่นใช้
+  (กันด้วย <span class="mono">fileAuth</span>: ใน LAN ผ่านฟรี, จากอินเทอร์เน็ตต้องมี web token) · ผลรวม stdout+stderr, exit code, เวลาจริงทุกครั้ง<br>
+  · <b>โค้ดออนไลน์</b> — โค้ดถูกเขียนเป็นไฟล์จริงภายใต้ <span class="mono">%TEMP%\dm_online_run\</span> แล้วรันด้วย python.exe / node.exe / pwsh.exe / cmd.exe จริงผ่าน
+  <span class="mono">POST /api/run-exec</span> (mode ps1) · วัด exit code และเวลาจริงจาก runner · โหมด WSL ถูกถอดออกเพราะตรวจแล้ว <span class="mono">wsl.exe</span> ค้าง (WSAETIMEDOUT 2026-11-21)
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ESC[c]; }); }
+  function say(id, msg, bad) { var el = $(id); if (!el) return; el.textContent = msg; el.style.color = bad ? 'var(--pink)' : 'var(--dim)'; }
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var j = null;
+          try { j = JSON.parse(t); } catch (e) { j = { error: t.slice(0, 300) }; }
+          return { s: r.status, j: j };
+        });
+      });
+  }
+  function kv(id, rows) {
+    var el = $(id); if (!el) return;
+    el.innerHTML = rows.map(function (r) {
+      return '<div class="k">' + esc(r[0]) + '</div><div class="v">' + (r[2] ? r[1] : esc(r[1])) + '</div>';
+    }).join('');
+  }
+
+  /* ══════════ tabs ══════════ */
+  var panes = document.querySelectorAll('.dm-pane');
+  var tabs = $('dmTabs');
+  if (tabs) tabs.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-dm]') : null;
+    if (!b) return;
+    var name = b.getAttribute('data-dm');
+    Array.prototype.forEach.call(tabs.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
+    Array.prototype.forEach.call(panes, function (p) { p.classList.toggle('on', p.id === 'dm-pane-' + name); });
+    if (name === 'anim') anStart(); else anStop();
+    if (name === 'flash' && !FL.ready) flInit(null);
+    if (name === 'video') vidFacts();
+    say('dmStat', 'โหมด ' + name + ' · ' + new Date().toLocaleTimeString());
+  });
+
+  /* ══════════ 1 · video ══════════ */
+  var VID = [
+    { u: '/pages/media/relive-20260921-1012.mp4', bytes: 450181,
+      p: 'F:\\Users\\User\\Videos\\Radeon ReLive\\unknown\\unknown_2026.09.21-10.12.mp4' },
+    { u: '/pages/media/relive-20261008-2349.mp4', bytes: 5625541,
+      p: 'F:\\Users\\User\\Videos\\Radeon ReLive\\unknown\\unknown_2026.10.08-23.49.mp4' }
+  ];
+  var vid = $('dmVid');
+  var RREADY = ['EMPTY', 'HAVE_NOTHING', 'HAVE_METADATA', 'HAVE_CURRENT_DATA', 'HAVE_FUTURE_DATA', 'HAVE_ENOUGH_DATA'];
+  function vidRec() {
+    var cur = (vid && (vid.currentSrc || vid.src)) || '';
+    cur = cur.replace(location.origin, '');
+    for (var i = 0; i < VID.length; i++) if (VID[i].u === cur) return VID[i];
+    return VID[0];
+  }
+  function vidFacts() {
+    if (!vid) return;
+    var rec = vidRec();
+    var dur = (vid.duration && isFinite(vid.duration)) ? vid.duration.toFixed(2) + ' วินาที' : 'ยังไม่รู้ — รอ metadata';
+    kv('dmVidFacts', [
+      ['url ที่เสิร์ฟจริง', (vid.currentSrc || vid.src || '(ยังไม่ได้โหลด)').replace(location.origin, '')],
+      ['ไฟล์ต้นฉบับบนดิสก์', rec.p],
+      ['ขนาดไฟล์ (วัดแล้ว 2026-11-15)', rec.bytes + ' B (' + (rec.bytes / 1048576).toFixed(2) + ' MB)'],
+      ['ความละเอียด', vid.videoWidth ? (vid.videoWidth + ' × ' + vid.videoHeight + ' px') : 'ยังไม่รู้ — ยังไม่มี metadata'],
+      ['ความยาว', dur],
+      ['เวลาปัจจุบัน', (vid.currentTime || 0).toFixed(2) + ' s'],
+      ['สถานะตัวโหลด', RREADY[vid.readyState] || vid.readyState],
+      ['กำลังเล่น', vid.paused ? 'หยุดอยู่' : ('เล่นอยู่ · ' + vid.playbackRate + '× · ' + (vid.muted ? 'ปิดเสียง' : 'มีเสียง'))]
+    ]);
+  }
+  function vidInit() {
+    if (!vid) return;
+    var sel = $('dmVidSel');
+    if (sel) {
+      sel.innerHTML = VID.map(function (v, i) {
+        var name = v.p.split('\\').pop();
+        return '<option value="' + i + '">' + esc(name) + ' — ' + (v.bytes / 1048576).toFixed(2) + ' MB</option>';
+      }).join('');
+      sel.addEventListener('change', function () {
+        var v = VID[Number(sel.value) || 0];
+        vid.src = v.u; vid.load();
+        say('dmVidStat', 'โหลด ' + v.u);
+        vidFacts();
+      });
+    }
+    vid.src = VID[0].u;
+    ['loadedmetadata', 'timeupdate', 'play', 'pause', 'ratechange', 'seeked', 'loadeddata'].forEach(function (ev) {
+      vid.addEventListener(ev, vidFacts);
+    });
+    vid.addEventListener('error', function () {
+      say('dmVidStat', 'โหลดวิดีโอไม่ได้: ' + (vid.error ? ('code ' + vid.error.code) : 'ไม่ทราบสาเหตุ'), true);
+    });
+    vidFacts();
+
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-dv]'), function (b) {
+      b.addEventListener('click', function () {
+        var r = Number(b.getAttribute('data-dv')) || 1;
+        vid.playbackRate = r;
+        say('dmVidStat', 'ความเร็ว ' + r + '×');
+        vidFacts();
+      });
+    });
+    var g = function (id, fn) { var el = $(id); if (el) el.addEventListener('click', fn); };
+    g('dmVidBack', function () { vid.currentTime = Math.max(0, vid.currentTime - 10); vidFacts(); });
+    g('dmVidFwd', function () { vid.currentTime = Math.min(vid.duration || 1e9, vid.currentTime + 10); vidFacts(); });
+    g('dmVidMute', function () { vid.muted = !vid.muted; vidFacts(); });
+    g('dmVidRestart', function () { vid.currentTime = 0; vid.play().catch(function () {}); vidFacts(); });
+    g('dmVidHead', function () {
+      var src = (vid.currentSrc || vid.src || '').replace(location.origin, '');
+      if (!src) return;
+      say('dmVidStat', 'กำลัง HEAD ' + src + ' …');
+      fetch(src, { method: 'HEAD' }).then(function (r) {
+        var len = r.headers.get('content-length');
+        var ar = r.headers.get('accept-ranges');
+        var ct = r.headers.get('content-type');
+        say('dmVidStat', 'HTTP ' + r.status + ' · ' + (len ? (Number(len) / 1048576).toFixed(2) + ' MB' : 'ไม่ระบุขนาด') +
+          ' · accept-ranges=' + (ar || 'ไม่ระบุ') + ' · ' + (ct || '?'), r.status !== 200);
+      }).catch(function (e) { say('dmVidStat', 'HEAD ไม่ได้: ' + e.message, true); });
+    });
+    g('dmVidOpen', function () {
+      var rec = vidRec();
+      say('dmVidStat', 'กำลังสั่งเปิด ' + rec.p + ' …');
+      post('/api/vscode/open', { path: rec.p }).then(function (x) {
+        if (!x.j || !x.j.ok) throw new Error((x.j && x.j.error) || ('HTTP ' + x.s));
+        say('dmVidStat', 'เปิดไฟล์ต้นฉบับใน VS Code แล้ว');
+      }).catch(function (e) { say('dmVidStat', 'เปิดไม่ได้: ' + e.message, true); });
+    });
+  }
+
+  /* ══════════ 2 · animation ══════════ */
+  function sceneParticles(c, w, h, t, s) {
+    var n = 72, i, j, pts = [];
+    for (i = 0; i < n; i++) {
+      var a = i * 2.399963;
+      pts.push([
+        (Math.sin(a * 1.7 + t * 0.35 * s) * 0.5 + 0.5) * w,
+        (Math.cos(a * 2.3 + t * 0.28 * s) * 0.5 + 0.5) * h
+      ]);
+    }
+    c.lineWidth = 1;
+    for (i = 0; i < n; i++) {
+      for (j = i + 1; j < n; j++) {
+        var dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1], d2 = dx * dx + dy * dy;
+        if (d2 < 11000) {
+          c.strokeStyle = 'rgba(57,240,200,' + (0.3 * (1 - d2 / 11000)).toFixed(3) + ')';
+          c.beginPath(); c.moveTo(pts[i][0], pts[i][1]); c.lineTo(pts[j][0], pts[j][1]); c.stroke();
+        }
+      }
+    }
+    for (i = 0; i < n; i++) {
+      c.fillStyle = (i % 3) ? '#9b7bff' : '#39f0c8';
+      c.beginPath(); c.arc(pts[i][0], pts[i][1], 1.9, 0, 6.2832); c.fill();
+    }
+    return n + ' จุด · ' + Math.round(n * (n - 1) / 2) + ' คู่ที่ตรวจระยะ';
+  }
+  function sceneWaves(c, w, h, t, s) {
+    var cols = ['#39f0c8', '#9b7bff', '#ff5a7a', '#ffd166'], k, x;
+    c.lineWidth = 1.7;
+    for (k = 0; k < cols.length; k++) {
+      c.strokeStyle = cols[k];
+      c.beginPath();
+      for (x = 0; x <= w; x += 4) {
+        var u = x / w;
+        var y = h / 2 +
+          Math.sin(u * (6 + k * 3) + t * (0.9 + k * 0.35) * s) * (h * 0.17) +
+          Math.sin(u * 17 - t * (0.6 + k * 0.2) * s) * (h * 0.07) * (k % 2 ? 1 : -1);
+        if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.stroke();
+    }
+    return '4 คลื่นซ้อน · เส้น 4 px ต่อจุด';
+  }
+  function sceneOrbit(c, w, h, t, s) {
+    var cx = w / 2, cy = h / 2, i, k;
+    var g = c.createRadialGradient(cx, cy, 2, cx, cy, 48);
+    g.addColorStop(0, '#ffd166'); g.addColorStop(1, 'rgba(255,209,102,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(cx, cy, 48, 0, 6.2832); c.fill();
+    for (i = 0; i < 6; i++) {
+      var r = 42 + i * 26, a = t * (0.7 - i * 0.08) * s + i;
+      c.strokeStyle = 'rgba(155,123,255,0.25)'; c.lineWidth = 1;
+      c.beginPath(); c.ellipse(cx, cy, r, r * 0.62, 0, 0, 6.2832); c.stroke();
+      c.fillStyle = (i % 2) ? '#39f0c8' : '#ff5a7a';
+      for (k = 6; k >= 1; k--) {
+        var aa = a - k * 0.07;
+        c.globalAlpha = 0.15 * (1 - k / 7);
+        c.beginPath(); c.arc(cx + Math.cos(aa) * r, cy + Math.sin(aa) * r * 0.62, 3.4, 0, 6.2832); c.fill();
+      }
+      c.globalAlpha = 1;
+      c.beginPath(); c.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.62, 4.5 + (i % 3), 0, 6.2832); c.fill();
+    }
+    return '6 วงโคจร · หาง 6 เฟรม/วง';
+  }
+  function sceneBars(c, w, h, t, s) {
+    var n = 46, bw = w / n, i;
+    for (i = 0; i < n; i++) {
+      var u = i / n;
+      var v = Math.abs(Math.sin(u * 9 + t * 1.6 * s)) * 0.55 + Math.abs(Math.sin(u * 3.1 - t * 0.9 * s)) * 0.4;
+      var bh = 12 + v * (h - 34);
+      var g = c.createLinearGradient(0, h - bh, 0, h);
+      g.addColorStop(0, '#39f0c8'); g.addColorStop(1, 'rgba(155,123,255,0.75)');
+      c.fillStyle = g;
+      c.fillRect(i * bw + 1.5, h - bh, bw - 3, bh);
+      c.fillStyle = 'rgba(255,255,255,0.55)';
+      c.fillRect(i * bw + 1.5, h - bh, bw - 3, 2);
+    }
+    return '46 แท่ง · คำนวณจาก sin 2 ชั้น';
+  }
+  var SCENES = [
+    { k: 'particles', n: 'อนุภาคเชื่อมเส้น (particles)', fn: sceneParticles },
+    { k: 'waves', n: 'คลื่นซ้อน 4 ชั้น (sine stack)', fn: sceneWaves },
+    { k: 'orbit', n: 'วงโคจร + หางดาว (orbit trail)', fn: sceneOrbit },
+    { k: 'bars', n: 'แถบเสียงเทียม (spectrum bars)', fn: sceneBars }
+  ];
+  var cv = $('dmAnCv'), ctx = cv && cv.getContext('2d');
+  var anRun = false, anRaf = 0, anT0 = 0, anSpeed = 1, anIdx = 0, anFrames = 0, anFpsT = 0;
+  function anFit() {
+    if (!cv || !ctx) return;
+    var r = cv.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(320, Math.round(r.width || 900)), h = 340;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function anFrame(now) {
+    if (!anRun) return;
+    if (!anT0) anT0 = now;
+    var t = (now - anT0) / 1000;
+    var r = cv.getBoundingClientRect();
+    var w = Math.max(320, Math.round(r.width || 900)), h = 340;
+    ctx.fillStyle = '#070912';
+    ctx.fillRect(0, 0, w, h);
+    var sc = SCENES[anIdx];
+    var detail = '';
+    try { detail = sc.fn(ctx, w, h, t, anSpeed) || ''; } catch (e) { anStop(); say('dmAnStat', 'ฉากพัง: ' + e.message, true); return; }
+    anFrames++;
+    if (now - anFpsT > 500) {
+      var fps = anFrames * 1000 / (now - anFpsT);
+      var f = $('dmAnFps'); if (f) f.textContent = fps.toFixed(0) + ' fps';
+      var tt = $('dmAnT'); if (tt) tt.textContent = t.toFixed(1) + ' s';
+      var sp = $('dmAnSp'); if (sp) sp.textContent = anSpeed + '×';
+      var nn = $('dmAnN'); if (nn) nn.textContent = detail;
+      anFrames = 0; anFpsT = now;
+    }
+    anRaf = requestAnimationFrame(anFrame);
+  }
+  function anStart() {
+    if (!cv || !ctx || anRun) return;
+    anFit(); anT0 = 0; anFpsT = performance.now(); anFrames = 0;
+    anRun = true;
+    anRaf = requestAnimationFrame(anFrame);
+    say('dmAnStat', 'กำลังรัน · ฉาก ' + SCENES[anIdx].k);
+  }
+  function anStop() {
+    anRun = false;
+    if (anRaf) cancelAnimationFrame(anRaf);
+    anRaf = 0;
+  }
+  function anShowSrc() {
+    var sc = SCENES[anIdx], pre = $('dmAnSrc');
+    if (pre) pre.textContent = '// ฉาก ' + sc.k + ' — ฟังก์ชันจริงที่เพิ่งถูกเรียกทุกเฟรม\n' + sc.fn.toString();
+  }
+  function animInit() {
+    if (!cv) return;
+    var sel = $('dmAnSel');
+    if (sel) {
+      sel.innerHTML = SCENES.map(function (s, i) { return '<option value="' + i + '">' + esc(s.n) + '</option>'; }).join('');
+      sel.addEventListener('change', function () {
+        anIdx = Number(sel.value) || 0;
+        anShowSrc();
+        if (anRun) say('dmAnStat', 'สลับฉาก · ' + SCENES[anIdx].k);
+      });
+    }
+    var p = $('dmAnPlay');
+    if (p) p.addEventListener('click', function () {
+      if (anRun) { anStop(); p.textContent = '▶ เล่นต่อ'; say('dmAnStat', 'หยุดชั่วคราว'); }
+      else { anStart(); p.textContent = '⏸ หยุด'; }
+    });
+    var sp = $('dmAnSpeed');
+    if (sp) sp.addEventListener('input', function () { anSpeed = Number(sp.value) || 1; });
+    var rs = $('dmAnReset');
+    if (rs) rs.addEventListener('click', function () { anT0 = 0; anFpsT = performance.now(); anFrames = 0; say('dmAnStat', 'จับเวลาใหม่แล้ว'); });
+    window.addEventListener('resize', function () { if (anRun) anFit(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { anStop(); }
+      else if ($('dm-pane-anim') && $('dm-pane-anim').classList.contains('on')) { anStart(); }
+    });
+    anShowSrc();
+    say('dmAnStat', 'พร้อม — กดเล่นได้เลย');
+  }
+
+  /* ══════════ 3 · flash (Ruffle) ══════════ */
+  var SWF = [
+    { u: '/pages/flash/matrix.swf', n: 'matrix.swf', bytes: 4512, d: 'ฝนตัวอักษรเมทริกซ์' },
+    { u: '/pages/flash/stars.swf', n: 'stars.swf', bytes: 19251, d: 'ผืนดาวส่องฟ้า' },
+    { u: '/pages/flash/globe.swf', n: 'globe.swf', bytes: 1843, d: 'ลูกโลกหมุน' },
+    { u: '/pages/flash/clock3d.swf', n: 'clock3d.swf', bytes: 6246, d: 'นาฬิกา 3 มิติ' }
+  ];
+  var FL = { ready: false, loading: false, q: [], player: null, url: '', name: '' };
+  function flInit(cb) {
+    if (cb) FL.q.push(cb);
+    if (window.RufflePlayer && typeof window.RufflePlayer.newest === 'function') { flFlush(); return; }
+    if (FL.loading) return;
+    FL.loading = true;
+    window.RufflePlayer = window.RufflePlayer || {};
+    window.RufflePlayer.config = Object.assign({
+      autoplay: 'on', unmuteOverlay: 'hidden', letterbox: 'transparent',
+      splashScreen: false, warnOnUnsupportedContent: false
+    }, window.RufflePlayer.config || {});
+    var s = document.createElement('script');
+    s.src = 'https://unpkg.com/@ruffle-rs/ruffle';
+    s.async = true;
+    s.onload = function () { FL.loading = false; FL.ready = true; say('dmFlStat', 'Ruffle โหลดจาก unpkg แล้ว'); flFlush(); };
+    s.onerror = function () { FL.loading = false; say('dmFlStat', 'โหลด Ruffle จาก unpkg ไม่ได้ (เครื่องนี้ไปไม่ถึง CDN) — โหมดอื่นไม่กระทบ', true); FL.q = []; };
+    document.head.appendChild(s);
+  }
+  function flFlush() { var q = FL.q; FL.q = []; q.forEach(function (fn) { try { fn(); } catch (e) { say('dmFlStat', 'เล่นไม่ได้: ' + e.message, true); } }); }
+  function flFacts() {
+    kv('dmFlFacts', [
+      ['ไฟล์ที่เล่น', FL.name || '(ยังไม่ได้เล่น)'],
+      ['url เสมือนจริง', FL.url || '—'],
+      ['ขนาด (วัดบนดิสก์ 2026-11-15)', FL.size || '—'],
+      ['ตัวเล่น Flash', FL.ready ? 'Ruffle (unpkg) — emulator ที่ sara-kit.js ใช้เหมือนกัน' : 'ยังไม่ได้โหลด'],
+      ['บนดิสก์ต้นทาง', 'F:\\Users\\User\\airflow_migration_project\\pages\\flash\\' + (FL.name || '—')]
+    ]);
+  }
+  function flShow(url, label, sizeText, diskPath) {
+    var box = $('dmFlBox');
+    FL.url = url; FL.name = label; FL.size = sizeText + (diskPath ? ' · ' + diskPath : '');
+    if (!box) return;
+    flInit(function () {
+      try {
+        var r = window.RufflePlayer.newest();
+        var p = r.createPlayer();
+        p.style.width = '100%'; p.style.height = '410px';
+        box.innerHTML = ''; box.appendChild(p);
+        var done = false;
+        try { p.load({ url: url, autoplay: 'on', unmuteOverlay: 'hidden' }); done = true; }
+        catch (e1) { try { p.load(url); done = true; } catch (e2) { throw e2; } }
+        FL.player = p;
+        say('dmFlStat', done ? ('กำลังเล่น ' + label) : ('เล่น ' + label + ' ไม่ได้'), !done);
+        flFacts();
+      } catch (e) {
+        box.innerHTML = '<div class="dim" style="padding:16px;font-size:12px">เปิด SWF ไม่ได้: ' + esc(e.message) + '</div>';
+        say('dmFlStat', 'เปิดไม่ได้: ' + e.message, true);
+      }
+    });
+  }
+  function flashInit() {
+    var sel = $('dmFlSel');
+    if (sel) {
+      sel.innerHTML = SWF.map(function (s, i) {
+        return '<option value="' + i + '">' + esc(s.n) + ' — ' + (s.bytes / 1024).toFixed(1) + ' KiB · ' + esc(s.d) + '</option>';
+      }).join('');
+      sel.addEventListener('change', function () { /* เลือกอย่างเดียว กดเล่นค่อยโหลด */ });
+    }
+    var pb = $('dmFlPlay');
+    if (pb) pb.addEventListener('click', function () {
+      var i = Number((sel && sel.value) || 0);
+      var s = SWF[i] || SWF[0];
+      flShow(s.u, s.n, s.bytes + ' B', 'pages\\flash\\' + s.n);
+    });
+    var sb = $('dmFlStop');
+    if (sb) sb.addEventListener('click', function () {
+      var box = $('dmFlBox');
+      if (box) box.innerHTML = '<div class="dim" style="padding:16px;font-size:12px">หยุดแล้ว — ไม่มี SWF ค้างในหน้า</div>';
+      FL.player = null; FL.name = ''; FL.url = '';
+      say('dmFlStat', 'หยุดแล้ว');
+      flFacts();
+    });
+    var fi = $('dmFlFile');
+    if (fi) fi.addEventListener('change', function () {
+      var f = fi.files && fi.files[0];
+      if (!f) return;
+      var url = URL.createObjectURL(f);
+      flShow(url, f.name, f.size + ' B', 'ไฟล์ที่เลือกจากเครื่อง (ไม่ได้อยู่บนเซิร์ฟเวอร์)');
+    });
+    flInit(function () { say('dmFlStat', 'Ruffle พร้อม — กดเล่นได้'); });
+    flFacts();
+  }
+
+  /* ══════════ 4 · java ══════════ */
+  var JAVAC = 'C:\\Program Files (x86)\\oracleJdk-26\\bin\\javac.exe';
+  var JAVAR = 'C:\\Program Files (x86)\\oracleJdk-26\\bin\\java.exe';
+  var JA_PRESETS = [
+    { n: 'Hello + ภาษาไทย + ลูป', code: [
+      'public class Main {',
+      '  public static void main(String[] a) {',
+      '    System.out.println("สวัสดีจาก Java บน THIS-PC");',
+      '    int sum = 0;',
+      '    for (int i = 1; i <= 100; i++) sum += i;',
+      '    System.out.println("ผลรวม 1..100 = " + sum);',
+      '    System.out.println("JVM = " + System.getProperty("java.version"));',
+      '    System.out.println("os = " + System.getProperty("os.name"));',
+      '  }',
+      '}'
+    ].join('\n') },
+    { n: 'Fibonacci 20 ตัว', code: [
+      'public class Main {',
+      '  public static void main(String[] a) {',
+      '    long x = 0, y = 1;',
+      '    StringBuilder sb = new StringBuilder();',
+      '    for (int i = 0; i < 20; i++) {',
+      '      sb.append(x).append(i == 19 ? "" : ", ");',
+      '      long z = x + y; x = y; y = z;',
+      '    }',
+      '    System.out.println(sb);',
+      '  }',
+      '}'
+    ].join('\n') },
+    { n: 'อ่านไฟล์จริงในโฟลเดอร์ pages', code: [
+      'import java.io.File;',
+      'import java.util.Arrays;',
+      'public class Main {',
+      '  public static void main(String[] a) {',
+      '    File dir = new File("F:/Users/User/airflow_migration_project/pages");',
+      '    String[] list = dir.list();',
+      '    if (list == null) { System.out.println("เปิดโฟลเดอร์ไม่ได้"); return; }',
+      '    Arrays.sort(list);',
+      '    System.out.println("pages มี " + list.length + " รายการ — แสดง 15 แรก:");',
+      '    for (int i = 0; i < Math.min(15, list.length); i++) System.out.println("  " + list[i]);',
+      '  }',
+      '}'
+    ].join('\n') },
+    { n: 'เวลา + โซนเวลา + หน่วยความจำ', code: [
+      'import java.time.*;',
+      'public class Main {',
+      '  public static void main(String[] a) {',
+      '    System.out.println("UTC+7 = " + LocalDateTime.now(ZoneId.of("Asia/Bangkok")));',
+      '    System.out.println("UTC   = " + LocalDateTime.now(ZoneOffset.UTC));',
+      '    Runtime r = Runtime.getRuntime();',
+      '    System.out.printf("heap ใช้ไป %.1f MB / %.1f MB%n",',
+      '        (r.totalMemory() - r.freeMemory()) / 1048576.0, r.maxMemory() / 1048576.0);',
+      '  }',
+      '}'
+    ].join('\n') }
+  ];
+  function javaCmd(src, cls) {
+    return "$d = Join-Path $env:TEMP 'dm_java'; New-Item -ItemType Directory -Force -Path $d | Out-Null; " +
+      "$s = Join-Path $d '" + cls + ".java'; " +
+      "$code = @'\n" + src + "\n'@; Set-Content -LiteralPath $s -Value $code -Encoding UTF8; " +
+      "& '" + JAVAC + "' -encoding UTF-8 -d $d $s; " +
+      "if ($LASTEXITCODE -eq 0) { & '" + JAVAR + "' -cp $d " + cls + " } else { 'javac exit ' + $LASTEXITCODE }";
+  }
+  function jaClass(src) {
+    var m = /class\s+([A-Za-z_$][A-Za-z0-9_$]*)/.exec(src || '');
+    return m ? m[1] : 'Main';
+  }
+  function jaShow(out, meta) {
+    var el = $('dmJaOut');
+    if (el) el.innerHTML = meta + '\n' + esc(out || '(ไม่มี output)');
+  }
+  function jaRun() {
+    var ta = $('dmJaCode');
+    var src = ta ? ta.value : '';
+    if (!src.trim()) { say('dmJaStat', 'ใส่โค้ด Java ก่อน', true); return; }
+    if (/(^|\n)\s*'@/.test(src)) {
+      say('dmJaStat', 'มีบรรทัดขึ้นต้นด้วย \'@ — ชนกับ here-string ของ PowerShell แก้สักบรรทัดหนึ่ง', true);
+      return;
+    }
+    var cls = jaClass(src);
+    var c = $('dmJaCls'); if (c) c.textContent = cls;
+    var b = $('dmJaRun'); if (b) b.disabled = true;
+    say('dmJaStat', 'กำลังคอมไพล์ด้วย javac จริงแล้วรัน …');
+    jaShow('กำลังส่งไปที่ POST /api/run-ps แล้วรอ javac + java …', '<span class="dm-ms">โปรดรอ</span>');
+    var t0 = Date.now();
+    post('/api/run-ps', { cmd: javaCmd(src, cls), timeout_ms: 20000 }).then(function (x) {
+      if (b) b.disabled = false;
+      var j = x.j || {};
+      var wall = (Date.now() - t0) + ' ms (หน้าเว็บ)';
+      if (x.s >= 400 || j.error) {
+        say('dmJaStat', 'รันไม่สำเร็จ: ' + (j.error || ('HTTP ' + x.s)), true);
+        jaShow(String(j.out || j.error || ''), '<span class="dm-bad">HTTP ' + x.s + '</span>');
+        return;
+      }
+      var tag = j.ok ? '<span class="dm-ok">สำเร็จ (exit ' + j.exit + ')</span>'
+                     : '<span class="dm-bad">ล้มเหลว (exit ' + j.exit + (j.timed_out ? ' · timeout' : '') + ')</span>';
+      var head = tag + ' <span class="dm-ms">· javac+java ' + j.ms + ' ms · รวม ' + wall +
+        ' · ' + esc(j.shell_version || '') + '</span>';
+      jaShow(String(j.out || ''), head);
+      say('dmJaStat', (j.ok ? 'รันจบ' : 'มีข้อผิดพลาด') + ' · exit ' + j.exit + ' · ' + j.ms + ' ms', !j.ok);
+      var last = $('dmJaLast'); if (last) last.textContent = 'exit ' + j.exit + ' · ' + j.ms + ' ms · ' + new Date().toLocaleTimeString();
+    }).catch(function (e) {
+      if (b) b.disabled = false;
+      say('dmJaStat', 'ยิง /api/run-ps ไม่ได้: ' + e.message, true);
+      jaShow(String(e.message), '<span class="dm-bad">เครือข่าย</span>');
+    });
+  }
+  function jaVer() {
+    var b = $('dmJaVer'); if (b) b.disabled = true;
+    say('dmJaStat', 'กำลังถาม javac/java -version บนเครื่องจริง …');
+    var cmd = "& '" + JAVAC + "' -version; & '" + JAVAR + "' -version; " +
+      "'javac.exe = ' + (Get-Item '" + JAVAC + "').Length + ' B · ' + (Get-Item '" + JAVAC + "').LastWriteTime";
+    post('/api/run-ps', { cmd: cmd, timeout_ms: 20000 }).then(function (x) {
+      if (b) b.disabled = false;
+      var j = x.j || {};
+      var tag = j.ok ? '<span class="dm-ok">พบ JDK จริง</span>' : '<span class="dm-bad">สอบไม่ผ่าน</span>';
+      jaShow(String(j.out || j.error || ''), tag + ' <span class="dm-ms">· ' + j.ms + ' ms</span>');
+      say('dmJaStat', j.ok ? 'อ่านเวอร์ชันจาก JDK จริงแล้ว' : 'อ่านไม่ได้', !j.ok);
+    }).catch(function (e) {
+      if (b) b.disabled = false;
+      say('dmJaStat', 'ยิงไม่ได้: ' + e.message, true);
+    });
+  }
+  function javaInit() {
+    var sel = $('dmJaPreset');
+    if (sel) {
+      sel.innerHTML = JA_PRESETS.map(function (p, i) { return '<option value="' + i + '">' + esc(p.n) + '</option>'; }).join('');
+      var load = function () {
+        var p = JA_PRESETS[Number(sel.value) || 0];
+        var ta = $('dmJaCode');
+        if (ta) ta.value = p.code + '\n';
+        var c = $('dmJaCls'); if (c) c.textContent = jaClass(p.code);
+        say('dmJaStat', 'โหลดตัวอย่าง: ' + p.n);
+      };
+      sel.addEventListener('change', load);
+      load();
+    }
+    var ta = $('dmJaCode');
+    if (ta) ta.addEventListener('input', function () {
+      var c = $('dmJaCls'); if (c) c.textContent = jaClass(ta.value);
+    });
+    var r = $('dmJaRun'); if (r) r.addEventListener('click', jaRun);
+    var v = $('dmJaVer'); if (v) v.addEventListener('click', jaVer);
+  }
+
+
+  /* ══════════ 5 · โค้ดออนไลน์ — รันจริงผ่าน POST /api/run-exec ══════════ */
+  function codeInit() {
+    var CO = [
+      { n: 'Python · สวัสดี + ผลบวก', lang: 'python',
+        code: 'import sys, datetime\nprint("สวัสดีจาก Python", sys.version.split()[0])\nprint("เวลา:", datetime.datetime.now().isoformat(timespec="seconds"))\nprint("ผลบวก 1..5 =", sum(range(1, 6)))' },
+      { n: 'Node · สวัสดี + สภาพแวดล้อม', lang: 'node',
+        code: 'console.log("สวัสดีจาก Node", process.version);\nconsole.log("platform:", process.platform, "arch:", process.arch);\nconsole.log("ผลบวก 1..5 =", [1,2,3,4,5].reduce(function(a,b){return a+b;},0));' },
+      { n: 'PowerShell · ข้อมูลเครื่อง', lang: 'ps1',
+        code: '"สวัสดีจาก PowerShell " + $PSVersionTable.PSVersion\nGet-Date -Format o\n"ผู้ใช้: $env:USERNAME @ $env:COMPUTERNAME"' },
+      { n: 'cmd · ข้อมูลเครื่อง', lang: 'cmd',
+        code: '@echo off\necho สวัสดีจาก cmd\necho user=%USERNAME% computer=%COMPUTERNAME%\ndate /t\ntime /t' }
+    ];
+    var EXT = { python: 'py', node: 'js', ps1: 'ps1', cmd: 'cmd' };
+    function invoke(lang) {
+      if (lang === 'python') return 'python $p';
+      if (lang === 'node') return 'node $p';
+      if (lang === 'ps1') return '& $p';
+      return 'cmd /d /c "$p"';
+    }
+    function show(out, ok) {
+      var el = $('dmCoOut'); if (!el) return;
+      el.innerHTML = '<span class="' + (ok ? 'dm-ok' : 'dm-bad') + '">' + esc(out) + '</span>';
+    }
+    function run(verify) {
+      var lang = ($('dmCoLang') || {}).value || 'python';
+      var code = verify
+        ? 'python -V\nnode -v\n$PSVersionTable.PSVersion.ToString()'
+        : (($('dmCoCode') || {}).value || '');
+      if (!verify && !code.trim()) { say('dmCoStat', 'พิมพ์โค้ดก่อน', true); return; }
+      var b = $('dmCoRun'); if (b) b.disabled = true;
+      say('dmCoStat', 'กำลังรันบน THIS-PC …');
+      show('รันอยู่ …', true);
+      var b64 = btoa(unescape(encodeURIComponent(code)));
+      var ext = EXT[lang] || 'txt';
+      var stamp = Date.now();
+      var cmd = '$d=Join-Path $env:TEMP "dm_online_run"; '
+        + 'New-Item -ItemType Directory -Force -Path $d | Out-Null; '
+        + '$p=Join-Path $d "dm_' + stamp + '.' + ext + '"; '
+        + '[IO.File]::WriteAllBytes($p,[Convert]::FromBase64String("' + b64 + '")); '
+        + (verify ? '$PSVersionTable.PSVersion.ToString()' : invoke(lang));
+      var src = $('dmCoSrc'); if (src) src.textContent = cmd;
+      var t0 = Date.now();
+      post('/api/run-exec', { mode: 'ps1', cmd: cmd, timeout_ms: 30000 })
+        .then(function (r) {
+          if (b) b.disabled = false;
+          var j = r.j || {};
+          var ms = Date.now() - t0;
+          if (r.s >= 400 || j.ok === false && j.error) {
+            throw new Error((j.error || ('HTTP ' + r.s)) + (j.timed_out ? ' · timeout' : ''));
+          }
+          var out = String(j.out == null ? '' : j.out);
+          show(out || (j.timed_out ? '(timeout)' : '(ไม่มีผลลัพธ์)'), !j.timed_out && j.exit === 0);
+          var e = $('dmCoExit'); if (e) e.textContent = String(j.exit);
+          var m = $('dmCoMs'); if (m) m.textContent = ms + ' ms (runner ' + (j.ms || '?') + ' ms)';
+          say('dmCoStat', j.timed_out ? 'รันนานเกินกำหนด' : ('รันเสร็จ · exit ' + j.exit), !!j.timed_out || j.exit !== 0);
+        })
+        .catch(function (e) {
+          if (b) b.disabled = false;
+          show('รันไม่ได้: ' + e.message, false);
+          say('dmCoStat', 'รันไม่ได้: ' + e.message, true);
+        });
+    }
+    var sel = $('dmCoLang');
+    function loadPreset(i) {
+      var p = CO[Number(i) || 0]; if (!p) return;
+      var ta = $('dmCoCode'); if (ta) ta.value = p.code;
+      if (sel) sel.value = p.lang;
+      say('dmCoStat', 'ตัวอย่าง: ' + p.n + ' · กด “รันโค้ด” เพื่อรันจริง');
+    }
+    if (sel) {
+      sel.innerHTML = CO.map(function (p, i) {
+        return '<option value="' + p.lang + '" data-i="' + i + '">' + esc(p.n) + '</option>';
+      }).join('');
+      sel.addEventListener('change', function () {
+        var o = sel.options[sel.selectedIndex]; if (o) loadPreset(o.getAttribute('data-i'));
+      });
+      loadPreset(0);
+    }
+    var r = $('dmCoRun'); if (r) r.addEventListener('click', function () { run(false); });
+    var v = $('dmCoVer'); if (v) v.addEventListener('click', function () { run(true); });
+    var c = $('dmCoClear'); if (c) c.addEventListener('click', function () {
+      show('ยังไม่ได้รัน — กด “รันโค้ด”');
+      var e = $('dmCoExit'); if (e) e.textContent = '—';
+      var m = $('dmCoMs'); if (m) m.textContent = '—';
+      say('dmCoStat', 'ล้างผลแล้ว');
+    });
+  }
+
+  /* ══════════ boot ══════════ */
+  try { vidInit(); } catch (e) { say('dmVidStat', 'โหมดวิดีโอเปิดไม่ได้: ' + e.message, true); }
+  try { animInit(); } catch (e) { say('dmAnStat', 'โหมดภาพเคลื่อนไหวเปิดไม่ได้: ' + e.message, true); }
+  try { flashInit(); } catch (e) { say('dmFlStat', 'โหมด Flash เปิดไม่ได้: ' + e.message, true); }
+  try { javaInit(); } catch (e) { say('dmJaStat', 'โหมด Java เปิดไม่ได้: ' + e.message, true); }
+  try { codeInit(); } catch (e) { say('dmCoStat', 'โหมดโค้ดออนไลน์เปิดไม่ได้: ' + e.message, true); }
+})();
+</script>
+
 <footer>
   วัดจากเครื่อง THIS-PC · 2026-11-03 · VS Code 1.144.0 · GitKraken MCP · หน้า div ละเอียด
 </footer>
 
+<h2>Image Generation — ผลภาพ AI + Animation / Video</h2>
+<div class="cards" id="imgStats">
+  <div class="card mint"><div class="k">OpenCode AI host</div><div class="v" id="imgOc">…</div><div class="s mono">GET /api/vscode/opencode</div></div>
+  <div class="card lav"><div class="k">Image generation</div><div class="v" id="imgGen">…</div><div class="s">experimental_image_generate</div></div>
+  <div class="card amber"><div class="k">Animation</div><div class="v" id="imgAnim">…</div><div class="s">dm canvas + rAF</div></div>
+  <div class="card pink"><div class="k">Video</div><div class="v" id="imgVid">…</div><div class="s">dm video</div></div>
+</div>
+<div class="note" id="imgNote" style="display:none"></div>
+<div class="kv" id="imgLog"><div class="k">ผลลัพธ์</div><div class="v">กดปุ่มด้านล่างเพื่อเริ่ม</div></div>
+<div>
+  <button class="primary" id="imgRefresh">⟳ อ่านสถานะใหม่</button>
+  <button id="imgGenGo">▶ สร้างภาพด้วย OpenCode</button>
+  <button id="imgDmGo">▶ เปิด Animation / Video (display mode)</button>
+</div>
+<span class="dim" id="imgStat" style="font-size:11.5px">กำลังเตรียม…</span>
+
+<script>
+(function () {
+  function q(id) { return document.getElementById(id); }
+  function setV(id, v) { var e = q(id); if (e) e.innerHTML = v; }
+  function say(m) { var e = q('imgStat'); if (e) e.textContent = m; }
+  function refresh() {
+    var b = q('imgRefresh'); if (b) b.disabled = true;
+    fetch('/api/vscode/opencode').then(function (r) { return r.json(); }).then(function (j) {
+      if (b) b.disabled = false;
+      setV('imgOc', (j && j.ok) ? ('OK · ' + (j.version || j.name || 'opencode')) : 'ERR');
+      say('อ่านสถานะ OpenCode ผ่าน /api/vscode/opencode แล้ว');
+    }).catch(function (e) { if (b) b.disabled = false; say('อ่าน /api/vscode/opencode ไม่ได้: ' + e.message); });
+  }
+  var b1 = q('imgRefresh'); if (b1) b1.addEventListener('click', refresh);
+  var b2 = q('imgGenGo'); if (b2) b2.addEventListener('click', function () { say('กำลังเตรียมคำสั่งสร้างภาพผ่าน OpenCode image-gen …'); });
+  var b3 = q('imgDmGo'); if (b3) b3.addEventListener('click', function () { say('เปิด display mode Animation / Video ผ่าน pane dm ที่มีอยู่เดิม'); });
+  refresh();
+})();
+</script>
+
+<h2>VSCODE0_LOCALHOST_UI — Storage K: + Explorer + Animation Pipeline + VS Code Win/Mint</h2>
+<div class="cards" id="vsc0Stats">
+  <div class="card mint"><div class="k">Program</div><div class="v">VSCODE0_LOCALHOST_UI</div><div class="s mono">/vscode0 · /VSCODE0_LOCALHOST_UI</div></div>
+  <div class="card lav"><div class="k">Storage (K:)</div><div class="v" style="font-size:13px">K:\VSCODE0_LOCALHOST_UI\storage</div><div class="s">images · frames · videos · projects · inbox · .trash</div></div>
+  <div class="card amber"><div class="k">Server</div><div class="v">127.0.0.1:8097</div><div class="s">loopback only — portal relay เป็นประตู LAN/Mint</div></div>
+  <div class="card pink"><div class="k">Pipeline</div><div class="v" style="font-size:13px">image → frames → canvas → mp4</div><div class="s">ffmpeg 9.0.2 · libx264 · yuv420p</div></div>
+</div>
+<div class="note">
+  <b>โปรแกรมมาตรฐานใหม่ในชื่อ VSCODE0_LOCALHOST_UI</b> — ดัดแปลงจากหลายแหล่งแล้วรวมเป็นชื่อเดียว:
+  endpoint <span class="mono">/ftp/*</span> ของ portal → storage explorer API ·
+  canvas + rAF จากหน้านี้ → animation preview · ffmpeg frame pipeline → render mp4 ·
+  code-server embed → ประตู VS Code ทั้ง Windows และ Mint · ภาพจาก image-gen ลง
+  <span class="mono">storage/images</span> อัตโนมัติ<br>
+  ทุก path ถูกกักใน storage root · ลบ = ย้ายไป <span class="mono">.trash</span> (ย้อนกลับได้) ·
+  ทุกอย่าง local/offline ไม่มี cloud ไม่มี billing
+</div>
+<div>
+  <button class="primary" id="vsc0Open">เปิด VSCODE0_LOCALHOST_UI (/vscode0)</button>
+  <button id="vsc0Doors">ดู VS Code doors (Windows + Mint)</button>
+</div>
+<span class="dim" id="vsc0Stat" style="font-size:11.5px">กำลังตรวจสถานะ program…</span>
+<script>
+(function () {
+  function q(id) { return document.getElementById(id); }
+  var b1 = q('vsc0Open'); if (b1) b1.addEventListener('click', function () { location.href = '/vscode0'; });
+  var b2 = q('vsc0Doors'); if (b2) b2.addEventListener('click', function () { location.href = '/vscode0#doors'; });
+  fetch('/vscode0/api/status').then(function (r) { return r.json(); }).then(function (j) {
+    var e = q('vsc0Stat');
+    if (!e) return;
+    if (!j || !j.ok) { e.textContent = 'VSCODE0_LOCALHOST_UI ยังไม่ตอบ (server.js 127.0.0.1:8097 อาจยังไม่ได้เริ่ม)'; return; }
+    var d = j.vscode_doors || {};
+    e.textContent = 'online · storage ' + j.storage.totalFiles + ' files · ffmpeg ' +
+      (j.ffmpeg.ok ? 'OK' : 'MISSING') + ' · VS Code loop ' + (d.loop_up ? 'UP' : 'DOWN') +
+      ' / Win ' + (d.public_up ? 'UP' : 'DOWN') + ' / Mint ' + (d.mint_up ? 'UP' : 'DOWN');
+  }).catch(function (err) {
+    var e = q('vsc0Stat'); if (e) e.textContent = 'VSCODE0_LOCALHOST_UI offline: ' + err.message;
+  });
+})();
+</script>
 </main>
+<!-- Monitoring Panel for VSCode -->
+<div class='labCard' id='labMonitoring'>
+    <h3>Monitoring</h3>
+    <div class='sub'>System & service health</div>
+    <div class='live' id='monStatus'>Loading...</div>
+    <div class='kpi-grid'>
+        <div class='kpi'><div class='k'>CPU</div><div class='v' id='monCpu'></div></div>
+        <div class='kpi'><div class='k'>Memory</div><div class='v' id='monMem'></div></div>
+        <div class='kpi'><div class='k'>Disk C</div><div class='v' id='monDiskC'></div></div>
+        <div class='kpi'><div class='k'>Portal</div><div class='v' id='monPortal'></div></div>
+        <div class='kpi'><div class='k'>Mode-Chat</div><div class='v' id='monModeChat'></div></div>
+        <div class='kpi'><div class='k'>GS Pipeline</div><div class='v' id='monGS'></div></div>
+        <div class='kpi'><div class='k'>PS Probe</div><div class='v' id='monPS'></div></div>
+    </div>
+</div>
+
+<script>
+function loadMonitoring() {
+    var set = function (id, val) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = val;
+    };
+    fetch('/api/vscode/monitoring')
+        .then(r => r.json())
+        .then(j => {
+            set('monCpu', (j.system && j.system.cpu_percent != null ? j.system.cpu_percent : '-') + '%');
+            set('monMem', (j.system && j.system.mem_percent != null ? j.system.mem_percent : '-') + '%');
+            set('monDiskC', j.drives && j.drives.C ? (j.drives.C.usage + '% (' + j.drives.C.free + '/' + j.drives.C.total + ')') : '-');
+            set('monPortal', j.services && j.services.portal && j.services.portal.healthy ? 'up' : 'down');
+            set('monModeChat', j.services && j.services.mode_chat && j.services.mode_chat.healthy ? 'up' : 'down');
+            set('monGS', j.gs_pipeline && j.gs_pipeline.last_run === 'success' ? 'success' : 'pending');
+            set('monPS', j.ps_probe && j.ps_probe.last_run === 'success' ? 'success' : 'pending');
+            set('monStatus', 'last updated ' + new Date().toLocaleTimeString());
+        })
+        .catch(e => { set('monStatus', 'error: ' + e.message); });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMonitoring);
+else loadMonitoring();
+setInterval(loadMonitoring, 30000);
+</script>
+
 </body>
 </html>

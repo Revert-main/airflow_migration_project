@@ -51,7 +51,7 @@ MODELS = [
 ]
 AGENTS = [
     ("whatisthis", "this machine, every tool"),
-    ("joy", "Bot-Joy and the portal"),
+    ("photal", "Bot-Photal and the portal"),
     ("tglocal", "v3, slim and fast"),
     ("build", "plain builder"),
 ]
@@ -278,7 +278,7 @@ def control(body: dict) -> dict:
             "error": "unknown action (ping, units, engine-restart)"}
 
 
-PAGE = """<!doctype html><html lang=en><head><meta charset=utf-8>
+PAGE = """<!doctype html><html lang=en-TH-TH-TH-TH-TH><head><meta charset=utf-8>
 <meta name=viewport content=width=device-width,initial-scale=1>
 <title>terminal - whatisTHis</title>
 <link rel="stylesheet" href="/fonts/thai.css">
@@ -546,7 +546,7 @@ function buildMenus(){
       act("3ds Max", "batch studio", function(){ openPage("/maxtool"); }),
       act("Blender", "headless studio", function(){ openPage("/blender"); }),
       act("Airflow", "DAGs", function(){ openPage("/airflow"); }),
-      act("Joy", "assistant", function(){ openPage("/joy"); })]},
+      act("Photal", "assistant", function(){ openPage("/photal"); })]},
     {label:"Help", items:[
       act("Shortcuts", "this dialog", showHelp),
       act("Re-lock room", "ask door word again", function(){
@@ -663,3 +663,5 @@ def page() -> str:
 if __name__ == "__main__":
     import sys as _sys
     _sys.stdout.write(json.dumps(state(), ensure_ascii=False, indent=1))
+
+# time: real 2026-10-26T15:11:22.718Z  |  warped 2026-10-26T15:13:13.402Z (+00:01:50.685)  |  5.0x  |  saved 110.685s  |  real 00:00:55.342  |  modelled 00:02:46.027  |  timesession: saved by the session that wrote it

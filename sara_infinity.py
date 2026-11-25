@@ -9,7 +9,7 @@ from datetime import datetime
 
 class SaraInfinity:
     def __init__(self):
-        self.root_dir = r"C:\Users\User\airflow_migration_project"
+        self.root_dir = r"F:\Users\User\airflow_migration_project"
         self.venv_python = os.path.join(self.root_dir, ".venv", "Scripts", "python.exe")
         self.ps1_path = os.path.join(self.root_dir, "infinity_watcher.ps1")
         self.memory_dir = os.path.join(self.root_dir, "infinity_memory")

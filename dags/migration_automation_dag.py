@@ -1,4 +1,6 @@
 """Migration automation DAG -- drives and summarises the project migration steps."""
+__version__ = "1.0.0"
+
 
 # Refactored by Expert-AI-Engine v1.0
 # Refactor Date: 2026-09-21 20:27:15

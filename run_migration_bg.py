@@ -4,9 +4,9 @@ import os
 from datetime import datetime
 
 def run_migration_bg():
-    log_file = "C:\\Users\\User\\airflow_migration_project\\new_data_log.txt"
-    scanner_path = "C:\\Users\\User\\airflow_migration_project\\airflow_migration_scanner.py"
-    dags_path = "C:\\Users\\User\\airflow_migration_project\\dags"
+    log_file = "F:\\Users\\User\\airflow_migration_project\\new_data_log.txt"
+    scanner_path = "F:\\Users\\User\\airflow_migration_project\\airflow_migration_scanner.py"
+    dags_path = "F:\\Users\\User\\airflow_migration_project\\dags"
     
     print(f"Starting migration scanner in background... Logs: {log_file}")
     

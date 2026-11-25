@@ -16,7 +16,7 @@ app = Flask(__name__)
 # it is launched from. On the Mint copy (experiments/mode-chat/) that path can
 # never exist, so fall back to this file's own folder; MODE_CHAT_HOME wins over
 # both. Adding this 2026-10-25 so one file can run on either machine.
-BASE_DIR = os.environ.get("MODE_CHAT_HOME", r"C:\Users\User\airflow_migration_project")
+BASE_DIR = os.environ.get("MODE_CHAT_HOME", r"F:\Users\User\airflow_migration_project")
 if not os.path.isdir(BASE_DIR):
     BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE_DIR, "generated_modes")
@@ -877,7 +877,7 @@ def handle_message(text):
 
 
 HTML_PAGE = """<!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -119,3 +119,45 @@ body[data-lang="both"] .lang.en:not(.inl){border-top:1px dashed rgba(133,133,133
   #chapSel{max-width:150px}
   #toolbar .title{font-size:12px}
 }
+
+/* ===========================================================================
+   Index redesign (2026-11-17) + Thai-primary language.
+   The guide toolbar owns the language buttons on these pages — the portal's
+   floating bar would be a second control doing the same job, so it is hidden
+   here only; every other page keeps it.
+   =========================================================================== */
+#saraI18nBar{display:none !important}
+
+/* In both mode the two inline titles sit next to each other with nothing
+   between them ("เลือกเครื่องมือให้ตรงงานPick the right tool"). Thai is the
+   primary line; English follows it behind a separator. */
+body[data-lang="both"] .lang.inl.en::before{content:' · ';color:var(--dim)}
+
+/* --- hero --- */
+.idxHero .body{padding:22px 20px 18px}
+.idxTitle{font-size:25px;line-height:1.35;letter-spacing:.5px;margin:2px 0 10px;color:var(--text);font-weight:700}
+.idxTitle .idxSub{display:block;font-size:13px;color:var(--green);font-weight:500;letter-spacing:1.6px;text-transform:uppercase;margin-top:6px}
+.idxCta{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 4px}
+.idxCta a{font-size:12.5px;text-decoration:none;border:1px solid var(--border);border-radius:6px;padding:8px 14px;background:var(--side);color:var(--text);transition:border-color .12s,transform .12s,color .12s}
+.idxCta a:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-1px)}
+.idxCta a.primary{border-color:rgba(41,184,219,.5);color:var(--cyan);background:rgba(41,184,219,.08)}
+.langChips{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;align-items:center}
+.langChips .cap{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim);margin-right:2px}
+.chip{font-size:11px;border:1px solid var(--border);border-radius:999px;padding:3px 10px;color:var(--dim);background:var(--side);white-space:nowrap}
+.chip b{color:var(--cyan);font-weight:600}
+
+/* --- grouped chapters --- */
+.idxGroups{display:flex;flex-direction:column;gap:17px}
+.idxGroup.hide{display:none}
+.idxGH{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.idxGH .ghn{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(41,184,219,.4);border-radius:4px;padding:2px 7px;white-space:nowrap}
+.idxGH .ght{font-size:14.5px;font-weight:600;color:var(--text)}
+.idxGH .ghc{margin-left:auto;font-size:10.5px;color:var(--dim);white-space:nowrap}
+.toc a .n{display:inline-block;min-width:24px;text-align:center;background:rgba(41,184,219,.09);border:1px solid rgba(41,184,219,.35);border-radius:4px;padding:1px 5px;margin-right:8px;font-size:11px}
+.toc a .paths{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media(max-width:700px){
+  .idxTitle{font-size:20px}
+  .idxHero .body{padding:16px 14px}
+  .idxGH .ghc{margin-left:0;width:100%}
+}

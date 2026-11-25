@@ -73,7 +73,7 @@ for (const [label, lba] of Object.entries(roots)) {
 }
 
 console.log('  the file data, by scanning for known content:');
-for (const needle of ['whatisthis', 'Bot-Joy', 'use strict']) {
+for (const needle of ['whatisthis', 'Bot-Photal', 'use strict']) {
     const at = b.indexOf(Buffer.from(needle, 'ascii'));
     console.log('    ' + JSON.stringify(needle) + ' first at byte ' + at +
         (at >= 0 ? ' = LBA ' + (at / S) : ''));
@@ -87,4 +87,4 @@ for (let i = 0; i < 8; i++) {
         b.toString('hex', o, o + 8).match(/../g).join(' '));
 }
 
-// time: real 2026-10-23T16:21:45.209Z  |  warped 2026-10-23T16:21:46.017Z (+00:00:00.613)  |  5.0x  |  saved 0.613s  |  real 00:00:00.306  |  modelled 00:00:00.919  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.662Z  |  warped 2026-11-25T08:34:49.772Z (+00:00:02.828)  |  5.0x  |  saved 2.828s  |  real 00:00:01.414  |  modelled 00:00:04.242  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

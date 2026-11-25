@@ -5,7 +5,7 @@ sides stay in step instead of drifting apart.
 
 | Machine | Host | Where this folder lives |
 |---|---|---|
-| Windows | This-Pc (192.168.1.10) | `C:\Users\User\airflow_migration_project\experiments\` |
+| Windows | This-Pc (192.168.1.10) | `F:\Users\User\airflow_migration_project\experiments\` |
 | Mint VM | mint-virtual-machine (ssh alias `ubuntu-vm`) | `/home/mint/experiments/` |
 
 ## What is shared and what is not

@@ -5,8 +5,8 @@ function ok(n, c, d) {
   if (c) console.log('PASS ' + n + (d ? ' · ' + d : ''));
   else { console.log('FAIL ' + n + (d ? ' · ' + d : '')); fail++; }
 }
-const mail = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\mail.html', 'utf8');
-const home = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\whatisthis.html', 'utf8');
+const mail = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\mail.html', 'utf8');
+const home = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\whatisthis.html', 'utf8');
 
 ok('M1 no oauth popup leftovers', !mail.includes("openOAuth('google')") && !mail.includes('kids_oauth_login'));
 ok('M2 no loadCreateHint oauth', !mail.includes('function loadCreateHint') && !mail.includes('Gmail: not configured'));
@@ -24,4 +24,4 @@ console.log('----');
 console.log(fail === 0 ? 'CREATE_SECONDARY_OK' : 'CREATE_SECONDARY_FAIL=' + fail);
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.126Z  |  warped 2026-10-23T16:21:45.767Z (+00:00:00.446)  |  5.0x  |  saved 0.446s  |  real 00:00:00.223  |  modelled 00:00:00.669  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.979Z  |  warped 2026-11-25T08:34:47.723Z (+00:00:01.462)  |  5.0x  |  saved 1.462s  |  real 00:00:00.732  |  modelled 00:00:02.194  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

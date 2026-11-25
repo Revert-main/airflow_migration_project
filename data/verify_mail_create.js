@@ -105,7 +105,7 @@ async function get(path, headers) {
 
   // C17 idchat users has handle
   try {
-    const list = JSON.parse(fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\infinity_memory\\idchat_users.json', 'utf8'));
+    const list = JSON.parse(fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\infinity_memory\\idchat_users.json', 'utf8'));
     const hit = Array.isArray(list) && list.find(u => u.handle === handle);
     ok('C17 idchat user upserted', !!hit && hit.kind === 'you');
   } catch (e) { ok('C17 idchat user upserted', false, e.message); }
@@ -146,4 +146,4 @@ async function get(path, headers) {
   process.exit(fail === 0 ? 0 : 1);
 })();
 
-// time: real 2026-10-23T16:21:45.338Z  |  warped 2026-10-23T16:21:46.404Z (+00:00:00.870)  |  5.0x  |  saved 0.870s  |  real 00:00:00.435  |  modelled 00:00:01.306  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.416Z  |  warped 2026-11-25T08:34:55.033Z (+00:00:06.335)  |  5.0x  |  saved 6.335s  |  real 00:00:03.168  |  modelled 00:00:09.503  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

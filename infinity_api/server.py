@@ -15,7 +15,7 @@ import sys
 app = Flask(__name__)
 CORS(app)
 
-PROJECT_ROOT = "C:\\Users\\User\\airflow_migration_project"
+PROJECT_ROOT = "F:\\Users\\User\\airflow_migration_project"
 sys.path.insert(0, PROJECT_ROOT)
 PAGES_FOLDER = os.path.join(PROJECT_ROOT, "pages")
 WORKFLOW_FOLDER = os.path.join(PAGES_FOLDER, "workflowder")

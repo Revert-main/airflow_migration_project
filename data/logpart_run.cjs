@@ -12,9 +12,9 @@ const argv = process.argv.slice(2);
 const keepAt = argv.indexOf('--keep');
 const keep = keepAt >= 0 ? argv[keepAt + 1] : '30';
 
-const LOG = 'C:/Users/User/AppData/Local/Temp/opencode/logpart.log';
-const ERR = 'C:/Users/User/AppData/Local/Temp/opencode/logpart.err';
-const PID = 'C:/Users/User/AppData/Local/Temp/opencode/logpart.pid';
+const LOG = 'F:/Users/User/AppData/Local/Temp/opencode/logpart.log';
+const ERR = 'F:/Users/User/AppData/Local/Temp/opencode/logpart.err';
+const PID = 'F:/Users/User/AppData/Local/Temp/opencode/logpart.pid';
 
 fs.writeFileSync(LOG, '');
 fs.writeFileSync(ERR, '');
@@ -37,4 +37,4 @@ console.log('');
 console.log('  it copies every byte before removing anything, so an interrupted run leaves');
 console.log('  the originals intact and the archive with a partial partition in it.');
 
-// time: real 2026-10-23T16:21:45.219Z  |  warped 2026-10-23T16:21:46.045Z (+00:00:00.630)  |  5.0x  |  saved 0.630s  |  real 00:00:00.316  |  modelled 00:00:00.946  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.745Z  |  warped 2026-11-25T08:34:50.019Z (+00:00:02.992)  |  5.0x  |  saved 2.992s  |  real 00:00:01.497  |  modelled 00:00:04.489  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -3,9 +3,11 @@
 # Why this exists: `networkingMode=VirtioProxy` already puts the WSL proxy's
 # 0.0.0.0:8081 on the Windows host as 0.0.0.0:8081 (measured: dllhost pid
 # 24384 owns 127.0.0.1:8081 AND 0.0.0.0:8081). Nothing is missing on the
-# listener side -- a request to http://192.168.1.23:8081/whoisthis from Windows
-# timed out because the Public firewall profile drops it. So this is a firewall
-# rule, not a portproxy, and adding a portproxy would have been the wrong fix.
+# listener side -- a request to http://192.168.1.10:8081/whoisthis from Windows
+# (the address measured 2026-11-06; it was 192.168.1.23 when this rule was
+# written) timed out because the Public firewall profile drops it. So this is a
+# firewall rule, not a portproxy, and adding a portproxy would have been the
+# wrong fix.
 #
 # Scoped to LocalSubnet on purpose. This host also has Tailscale (100.70.176.124)
 # and an ngrok tunnel publishing the portal, so a rule open to Any would put the

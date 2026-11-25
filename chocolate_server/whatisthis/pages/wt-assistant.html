@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- an empty data: icon stops the browser asking for /favicon.ico, which the
-     standalone service has no reason to serve and which showed up as a console 404 -->
-<link rel="icon" href="data:,">
-<title>whatisthis · Bot-Joy</title>
+<title>assistant · whatisthis — Bot-Photal</title>
+
+<!-- 1. The assistant's own components: the transcript, the studio, the terminal,
+     the slides drawer, the citations. Unchanged — this is the behaviour that
+     already works and it keeps its own look on purpose. -->
 <style>
+
 /* whatisthis — its own look. Deliberately not the VS Code-dark house style the
    other pages use: this is a console you talk to, not a dashboard you read.
    A left rail of layers, a wide reading column, monospace for anything that came
@@ -437,32 +439,32 @@ button.act:disabled{opacity:.45;cursor:default}
 .tool[aria-busy="true"]{opacity:.55;cursor:progress}
 
 /* What is attached for this conversation, and how to take it off again. */
-/* Joy's row, added 2026-10-08. Sits under #tools, full width, with a hairline
+/* Photal's row, added 2026-10-08. Sits under #tools, full width, with a hairline
    above it so the two rows read as separate concerns rather than one long strip
    of buttons: the row above is about the question, this one is about the thread.
    Kept inside the same 900px measure so the left edge lines up with the textarea
    above it instead of floating out to the full width of the page. */
-.joyrow{
+.photalrow{
   max-width:900px;margin:10px auto 0;padding-top:10px;
   border-top:1px solid var(--line);
   display:flex;gap:9px;align-items:center;flex-wrap:wrap;
 }
-.joyrow .msel{max-width:340px;min-width:170px}
-.joyrow .mlabel{font:12px/1 var(--sans);color:var(--ink-dim);margin-left:0}
+.photalrow .msel{max-width:340px;min-width:170px}
+.photalrow .mlabel{font:12px/1 var(--sans);color:var(--ink-dim);margin-left:0}
 /* The abort button is the one destructive control in the row, so it is the one
-   that looks like it. It stays disabled until /api/botjoy/health reports a turn
+   that looks like it. It stays disabled until /api/botphotal/health reports a turn
    in flight -- an enabled stop button that does nothing is worse than none. */
-.joyrow #joy-abort:not([disabled]){
+.photalrow #photal-abort:not([disabled]){
   border-color:rgba(255,122,107,.5);color:#ff9d90;
 }
-.joyrow #joy-abort:not([disabled]):hover{background:rgba(255,122,107,.12);border-color:#ff7a6b;color:#ffb3a8}
-.joyrow #joy-refresh{font-size:14px;line-height:1;padding:5px 9px}
-.joyrow .chip{font:11px/1 var(--mono)}
+.photalrow #photal-abort:not([disabled]):hover{background:rgba(255,122,107,.12);border-color:#ff7a6b;color:#ffb3a8}
+.photalrow #photal-refresh{font-size:14px;line-height:1;padding:5px 9px}
+.photalrow .chip{font:11px/1 var(--mono)}
 /* Narrow screens: the session picker is the widest thing in the row, so it takes
    the full width on its own line rather than pushing the buttons off the edge. */
 @media (max-width:600px){
-  .joyrow .msel{max-width:none;width:100%}
-  .joyrow .mlabel{width:100%}
+  .photalrow .msel{max-width:none;width:100%}
+  .photalrow .mlabel{width:100%}
 }
 
 #attached{max-width:900px;margin:9px auto 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -623,192 +625,848 @@ button.act:disabled{opacity:.45;cursor:default}
  #term-log pre{
    font:12px/1.55 var(--mono);color:var(--ink);
  }
- </style>
+ 
+</style>
+
+<!-- 2. The foundation the layout is taken from: E:\part2\thiscode_agent\web_ui\index.html
+     — header, left nav, panel sections, cards, toolbars, the navy palette. Copied
+     verbatim so the two pages read as one product rather than as two themes. -->
+<style>
+
+:root{
+  --bg:#0E1524; --panel:#141D31; --panel2:#1B2740;
+  --line:#2A3A5C; --txt:#DCE6F7; --dim:#8698B8;
+  --blue:#5B8CFF; --green:#22D3A6; --red:#FF6B6B; --amber:#FFC857;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg); color:var(--txt); display:flex; flex-direction:column;
+  font:14px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;
+}
+header{
+  display:flex; align-items:center; gap:12px; padding:10px 16px;
+  background:linear-gradient(180deg,#182B4A 0%,#141D31 100%);
+  border-bottom:1px solid var(--line);
+}
+header img{width:34px;height:34px;border-radius:8px}
+header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.3px}
+header .sub{color:var(--dim);font-size:12px}
+#stateChip{
+  margin-left:auto; font-size:12px; padding:4px 10px; border-radius:999px;
+  background:var(--panel2); border:1px solid var(--line); color:var(--dim);
+}
+#stateChip.ok{color:var(--green); border-color:#1E5C4C}
+#stateChip.bad{color:var(--red); border-color:#5C2A2A}
+
+main{flex:1; display:flex; min-height:0}
+nav{
+  width:210px; background:var(--panel); border-right:1px solid var(--line);
+  padding:12px; overflow:auto;
+}
+nav .grp{color:var(--dim); font-size:11px; text-transform:uppercase;
+  letter-spacing:.8px; margin:14px 0 6px}
+nav button{
+  display:block; width:100%; text-align:left; margin:3px 0; padding:8px 10px;
+  background:transparent; border:1px solid transparent; border-radius:8px;
+  color:var(--txt); font:inherit; cursor:pointer;
+}
+nav button:hover{background:var(--panel2)}
+nav button.on{background:var(--panel2); border-color:var(--line); color:var(--blue)}
+nav .kv{font-size:12px; color:var(--dim); padding:3px 6px; word-break:break-all}
+
+section{flex:1; display:none; flex-direction:column; min-width:0}
+section.on{display:flex}
+.scroll{flex:1; overflow:auto; padding:16px}
+
+/* chat */
+#msgs{display:flex; flex-direction:column; gap:10px}
+.msg{max-width:min(760px,92%); padding:10px 13px; border-radius:12px;
+  white-space:pre-wrap; word-break:break-word; border:1px solid transparent}
+.msg.user{align-self:flex-end; background:#1E3A6E; border-color:#2A4E8F}
+.msg.assistant{align-self:flex-start; background:var(--panel2); border-color:var(--line)}
+.msg.error{align-self:center; background:#3A1E1E; border-color:#6B2A2A;
+  color:#FFB3B3; font-size:13px}
+.msg .who{font-size:11px; color:var(--dim); margin-bottom:3px;
+  text-transform:uppercase; letter-spacing:.6px}
+.msg .banner{
+  margin:2px 0 10px; padding:12px 14px; background:#0B1120;
+  border:1px solid var(--line); border-radius:8px;
+  font:12px/1.3 ui-monospace,"Cascadia Mono",Consolas,monospace;
+  color:#BFD0EA; overflow-x:auto; letter-spacing:0;
+}
+.composer{
+  display:flex; gap:8px; padding:12px 16px; background:var(--panel);
+  border-top:1px solid var(--line);
+}
+textarea#input{
+  flex:1; resize:none; min-height:52px; max-height:180px; padding:10px 12px;
+  background:var(--panel2); color:var(--txt); border:1px solid var(--line);
+  border-radius:10px; font:inherit;
+}
+textarea#input:focus{outline:none; border-color:var(--blue)}
+button.primary{
+  padding:0 20px; background:linear-gradient(135deg,var(--blue),#3E6BE0);
+  color:#fff; border:0; border-radius:10px; font:inherit; font-weight:600;
+  cursor:pointer;
+}
+button.primary:disabled{opacity:.45; cursor:not-allowed}
+button.ghost{
+  padding:6px 12px; background:var(--panel2); color:var(--txt);
+  border:1px solid var(--line); border-radius:8px; font:inherit; cursor:pointer;
+}
+button.ghost:hover{border-color:var(--blue)}
+select,input[type=text]{
+  background:var(--panel2); color:var(--txt); border:1px solid var(--line);
+  border-radius:8px; padding:7px 9px; font:inherit;
+}
+.toolbar{display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+  padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--line)}
+#thinking{color:var(--dim); font-size:13px; display:none; padding:4px 16px}
+#thinking.on{display:block}
+.hint{color:var(--dim); font-size:12px}
+code,pre{background:#0B1120; border:1px solid var(--line); border-radius:8px}
+pre{padding:12px; overflow:auto; font-size:12.5px}
+code{padding:1px 5px}
+.listbox{border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.listbox .row{padding:8px 12px; border-bottom:1px solid var(--line);
+  background:var(--panel2); font-size:13px}
+.listbox .row:last-child{border-bottom:0}
+.listbox .row b{color:var(--green)}
+.empty{color:var(--dim); font-size:13px; padding:14px}
+
+/* plan canvas */
+#canvasWrap{flex:1; overflow:auto; background:
+  linear-gradient(90deg,#16203a 1px,transparent 1px) 0 0/24px 24px,
+  linear-gradient(#16203a 1px,transparent 1px) 0 0/24px 24px, var(--bg)}
+svg#board{display:block; min-width:100%; min-height:100%}
+.node rect{fill:#1B2740; stroke:var(--line); stroke-width:1.5; rx:9}
+.node.sel rect{stroke:var(--blue); stroke-width:2.5}
+.node text{fill:var(--txt); font-size:12px; pointer-events:none}
+.node{cursor:grab}
+.edge{stroke:#4A6494; stroke-width:2; marker-end:url(#arw)}
+
+/* ---------------- options menu ---------------- */
+#optWrap{position:relative}
+#optBtn{padding:6px 12px}
+#optMenu{
+  position:absolute; right:0; top:calc(100% + 6px); min-width:230px; z-index:40;
+  background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,.45); padding:6px; display:none;
+}
+#optMenu.on{display:block}
+#optMenu .mi{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  padding:8px 10px; background:transparent; border:0; border-radius:8px;
+  color:var(--txt); font:inherit; cursor:pointer;
+}
+#optMenu .mi:hover{background:var(--panel2)}
+#optMenu .mi .k{color:var(--dim); font-size:11px; margin-left:auto}
+#optMenu hr{border:0; border-top:1px solid var(--line); margin:6px 4px}
+
+/* ---------------- taskbar ---------------- */
+#taskbar{
+  display:flex; align-items:center; gap:6px; padding:0 8px; height:44px;
+  background:linear-gradient(180deg,#141D31 0%,#0D1421 100%);
+  border-top:1px solid var(--line); flex:0 0 auto;
+}
+#taskbar .start{
+  display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:8px;
+  background:var(--panel2); border:1px solid var(--line); cursor:pointer;
+  color:var(--txt); font:inherit; font-weight:600;
+}
+#taskbar .start img{width:18px;height:18px}
+#tbItems{display:flex; gap:4px; flex:1; overflow:auto}
+#tbItems button{
+  padding:6px 14px; border-radius:8px; background:transparent; cursor:pointer;
+  border:1px solid transparent; color:var(--dim); font:inherit; white-space:nowrap;
+}
+#tbItems button:hover{background:var(--panel2); color:var(--txt)}
+#tbItems button.on{
+  background:var(--panel2); border-color:var(--line); color:var(--blue);
+  box-shadow:inset 0 2px 0 var(--blue);
+}
+#clock{color:var(--dim); font-size:12px; padding:0 10px; white-space:nowrap}
+#tbState{
+  font-size:11px; padding:3px 9px; border-radius:999px; cursor:pointer;
+  background:var(--panel2); border:1px solid var(--line); color:var(--dim);
+}
+#tbState.ok{color:var(--green); border-color:#1E5C4C}
+#tbState.bad{color:var(--red); border-color:#5C2A2A}
+
+/* ---------------- panels ---------------- */
+.cards{display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:14px;
+  padding:14px; display:flex; flex-direction:column; gap:10px;
+}
+.card h3{margin:0; font-size:14px; font-weight:650}
+.card p{margin:0; color:var(--dim); font-size:12.5px}
+.field{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.field label{color:var(--dim); font-size:12px; min-width:150px}
+.field input[type=text], .field select{flex:1; min-width:150px}
+.grid2{display:grid; gap:10px 16px; grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.out{
+  background:#0B1120; border:1px solid var(--line); border-radius:10px;
+  padding:10px; font:12px/1.45 ui-monospace,"Cascadia Mono",Consolas,monospace;
+  color:#BFD0EA; white-space:pre-wrap; word-break:break-word; max-height:340px; overflow:auto;
+}
+.out:empty{display:none}
+table.tbl{width:100%; border-collapse:collapse; font-size:12.5px}
+table.tbl th, table.tbl td{
+  text-align:left; padding:6px 8px; border-bottom:1px solid var(--line);
+}
+table.tbl th{color:var(--dim); font-weight:600; text-transform:uppercase;
+  font-size:10.5px; letter-spacing:.7px}
+table.tbl tr:hover td{background:var(--panel2)}
+.ro{color:var(--dim); font-size:12.5px}
+.ro b{color:var(--txt); font-weight:600}
+.tag{
+  display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px;
+  background:var(--panel2); border:1px solid var(--line); color:var(--dim);
+}
+.tag.on{color:var(--green); border-color:#1E5C4C}
+.badge{color:var(--green); font-weight:600}
+.switch{display:flex; align-items:center; gap:8px; font-size:13px}
+
+/* ---------------- calculator ---------------- */
+/* The bar is wider than a form field on purpose: a formula people type is
+   code they can read back, so it gets a monospace field and its own
+   result line rather than a dialog. */
+.calcbar{display:flex; align-items:center; gap:10px}
+.calcbar .eq{
+  color:var(--dim); font-size:20px;
+  font:400 20px ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+.calcbar input{
+  flex:1; min-width:0; padding:11px 14px; border-radius:10px;
+  border:1px solid var(--line); background:#0B1120; color:var(--txt);
+  font:15px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;
+  letter-spacing:.3px;
+}
+.calcbar input:focus{outline:0; border-color:var(--blue)}
+.calcres{
+  margin-top:10px; padding:12px 14px; min-height:20px;
+  border:1px solid var(--line); border-radius:10px; background:#0B1120;
+  color:var(--txt); word-break:break-word;
+  font:15px/1.35 ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+.calcres.ok{color:var(--green); border-color:#1E5C4C}
+.calcres.bad{color:var(--red); border-color:#5C2A2A}
+.calcres .k{
+  display:block; margin-top:7px; color:var(--dim); font-size:11.5px;
+}
+.calcgrid{
+  display:inline-grid; gap:1px; align-content:start;
+  border:1px solid var(--line); border-radius:8px; overflow:hidden;
+  background:var(--line);
+}
+.calcgrid .h{
+  background:var(--panel2); color:var(--dim); text-align:center;
+  padding:5px 9px; font-size:11px; font-weight:600;
+}
+.calcgrid input{
+  width:76px; padding:5px 7px; border:0; border-radius:0;
+  background:var(--panel); color:var(--txt);
+  font:12.5px ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+.calcgrid input:focus{outline:0; background:#101A2E}
+.calcgroup{
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:10px; margin-bottom:8px;
+}
+.calcgroup summary{
+  cursor:pointer; padding:9px 12px; font-size:13px; font-weight:650;
+  list-style:none; display:flex; align-items:baseline; gap:8px;
+}
+.calcgroup summary::-webkit-details-marker{display:none}
+.calcgroup summary:hover{background:var(--panel2)}
+.calcgroup summary span{color:var(--dim); font-weight:400; font-size:11.5px}
+.calcgroup .fn{
+  padding:7px 12px; border-top:1px solid var(--line); font-size:12.5px;
+}
+.calcgroup .fn b{
+  color:var(--green); cursor:pointer;
+  font:600 12.5px ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+.calcgroup .fn b:hover{text-decoration:underline}
+.calcgroup .fn i{
+  color:var(--dim); font-style:normal; font-size:11.5px; margin:0 10px;
+}
+.calcgroup .fn u{color:var(--dim); text-decoration:none}
+
+/* ---------------- resources ---------------- */
+/* The bar is proportional, so "77% committed" is something you see rather
+   than a number you have to add up. */
+.rambar{
+  display:flex; height:28px; border-radius:8px; overflow:hidden;
+  border:1px solid var(--line); background:var(--panel2);
+}
+.rambar div{
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+  white-space:nowrap; font-size:10.5px; font-weight:700; color:#0B1120;
+}
+.rambar .wsl{background:#4A6494; color:#DDE7F5}
+.rambar .vm{background:#7A5AA8; color:#EDE4F8}
+.rambar .win{background:#2E7D63; color:#DFF3EC}
+.rambar .free{background:var(--panel2); color:var(--dim); font-weight:400}
+.ramlegend{
+  display:flex; gap:18px; flex-wrap:wrap; margin-top:9px;
+  font-size:11.5px; color:var(--dim);
+}
+.ramlegend b{color:var(--txt); font-weight:600}
+.swatch{
+  display:inline-block; width:9px; height:9px; border-radius:2px;
+  margin-right:5px;
+}
+.swatch.wsl{background:#4A6494}
+.swatch.vm{background:#7A5AA8}
+.swatch.win{background:#2E7D63}
+.swatch.free{background:#3A4763}
+.resguest{
+  background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  padding:12px 14px;
+}
+.resguest h3{margin:0 0 6px; font-size:13px; display:flex; align-items:baseline; gap:8px}
+.resguest h3 span{color:var(--dim); font-weight:400; font-size:11.5px}
+.resguest .path{
+  color:var(--dim); font-size:11px; word-break:break-all;
+  font:11px ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+
+/* ---------------- version badge ---------------- */
+.ver{
+  display:inline-block; margin-left:8px; padding:1px 9px; border-radius:999px;
+  background:var(--panel2); border:1px solid var(--line); color:var(--dim);
+  font-size:11px; font-weight:650; letter-spacing:.4px; vertical-align:middle;
+}
+.ver.known{color:var(--green); border-color:#1E5C4C}
+
+/* ---------------- files: this program's answer to FTP ---------------- */
+.filesbar{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.filesbar input{flex:1; min-width:240px}
+.fsz{
+  color:var(--dim); text-align:right; white-space:nowrap;
+  font:11.5px ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+.ftab td:first-child{width:100%}
+.ftab .fname{cursor:pointer; color:var(--txt)}
+.ftab .fname:hover{text-decoration:underline}
+.ftab .fname.dir{color:var(--blue); font-weight:600}
+.ftab .acts{white-space:nowrap; text-align:right}
+.ftab .acts button{padding:3px 9px; font-size:11px}
+#filePicker{display:none}
+
+/* ---------------- main toolbar ---------------- */
+/* That layout keeps a persistent strip of grouped tools under the title so
+   the actions done many times a session are one click from anywhere, while
+   the panels below carry the ones done once. Same division here. */
+.tb{display:flex; align-items:center; gap:2px; flex:1; min-width:0;
+    overflow-x:auto; padding:0 4px; scrollbar-width:none}
+.tb::-webkit-scrollbar{display:none}
+.tb .div{width:1px; height:22px; background:var(--line); margin:0 7px; flex:0 0 auto}
+.tbi{background:transparent; border:1px solid transparent; color:var(--dim);
+     border-radius:7px; padding:5px 9px; cursor:pointer; font:inherit;
+     font-size:12px; white-space:nowrap; display:inline-flex; align-items:center;
+     gap:6px; flex:0 0 auto}
+.tbi:hover{background:var(--panel2); border-color:var(--line); color:var(--txt)}
+.tbi .g{font-size:13px; line-height:1}
+
+/* ---------------- command panel ---------------- */
+/* The right-hand dock, and the reason the layout feels complete: the tab
+   picks a family of tools and each rollout is a collapsible block of real
+   parameters. It stays put while the centre changes, so the controls for
+   what you are editing never scroll out of reach with it. */
+#cmd{width:266px; flex:0 0 266px; background:var(--panel);
+     border-left:1px solid var(--line); display:flex; flex-direction:column;
+     min-height:0}
+#cmdHead{padding:8px 11px; border-bottom:1px solid var(--line); font-size:11px;
+   color:var(--dim); display:flex; align-items:center; gap:7px}
+#cmdHead b{color:var(--txt); font-size:12px}
+#cmdTabs{display:grid; grid-template-columns:repeat(6,1fr); gap:1px;
+         background:var(--line); border-bottom:1px solid var(--line)}
+#cmdTabs button{background:var(--panel2); border:0; color:var(--dim);
+   padding:8px 1px; cursor:pointer; font:inherit; font-size:10px;
+   letter-spacing:.2px}
+#cmdTabs button:hover{color:var(--txt); background:#22304e}
+#cmdTabs button.on{background:var(--panel); color:var(--blue);
+   box-shadow:inset 0 2px 0 var(--blue)}
+#cmdBody{overflow-y:auto; padding:10px; display:flex; flex-direction:column;
+   gap:9px; flex:1}
+
+.roll{background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+      overflow:hidden}
+.roll>summary{list-style:none; cursor:pointer; padding:8px 10px; font-size:12px;
+   font-weight:650; color:var(--txt); display:flex; align-items:center; gap:7px;
+   user-select:none}
+.roll>summary::-webkit-details-marker{display:none}
+.roll>summary:hover{background:#22304e}
+.roll>summary .chev{color:var(--dim); font-size:9px; transition:transform .15s;
+   flex:0 0 auto}
+.roll[open]>summary .chev{transform:rotate(90deg)}
+.roll[open]>summary{border-bottom:1px solid var(--line)}
+.roll .body{padding:10px; display:flex; flex-direction:column; gap:8px}
+.roll .body .hint{font-size:11px; line-height:1.5}
+
+/* a labelled parameter row: name on the left, control on the right */
+.rrow{display:grid; grid-template-columns:76px 1fr; gap:8px; align-items:center;
+      font-size:12px}
+.rrow>label{color:var(--dim)}
+.rrow input[type=text],.rrow input[type=number],.rrow select{width:100%; min-width:0}
+
+/* ---------------- spinners ---------------- */
+/* A numeric field with paired step buttons: the control that makes a value
+   exact instead of approximate. Click and drag on the arrows steps fast. */
+.spin{display:flex; border:1px solid var(--line); border-radius:8px;
+      overflow:hidden; background:#0B1120}
+.spin input{flex:1; min-width:0; border:0; background:transparent; color:var(--txt);
+   padding:5px 7px; font:inherit; font-size:12px; text-align:right}
+.spin input:focus{outline:none}
+.spin button{border:0; border-left:1px solid var(--line); background:var(--panel2);
+   color:var(--dim); width:22px; cursor:pointer; font-size:10px; line-height:1;
+   padding:0}
+.spin button:hover{background:var(--line); color:var(--txt)}
+
+/* ---------------- status / prompt line ---------------- */
+/* That layout always states what the active tool wants next, so a click is
+   never a guess. One line, always visible, and honest about being busy. */
+#prompt{display:flex; align-items:center; gap:10px; padding:5px 14px;
+   background:var(--panel); border-top:1px solid var(--line); font-size:11.5px;
+   color:var(--dim); flex:0 0 auto}
+#prompt .dot{width:7px; height:7px; border-radius:50%; background:var(--green);
+   flex:0 0 auto}
+#prompt.busy .dot{background:#D9A441; animation:pb 1s ease-in-out infinite}
+#prompt.err .dot{background:#E06C75}
+@keyframes pb{50%{opacity:.25}}
+#promptText{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis;
+   white-space:nowrap}
+#prompt .where{color:#5E6E8C; font:11px ui-monospace,"Cascadia Mono",Consolas,monospace}
+
+/* ---------------- command palette ---------------- */
+/* Every action in one searchable list, keyboard-first: Ctrl+K, arrows, Enter.
+   It reads the same registry the toolbar and the context menu do, so an
+   action cannot exist in one of them and be missing from the others. */
+#pal{position:fixed; inset:0; background:rgba(6,10,20,.62); display:none;
+     z-index:60; align-items:flex-start; justify-content:center; padding-top:12vh}
+#pal.on{display:flex}
+#palBox{width:min(700px,92vw); background:var(--panel); border:1px solid var(--line);
+   border-radius:14px; overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.6)}
+#palIn{width:100%; border:0; border-bottom:1px solid var(--line);
+   background:var(--panel2); color:var(--txt); padding:13px 16px; font:inherit;
+   font-size:14px; box-sizing:border-box}
+#palIn:focus{outline:none}
+#palList{max-height:52vh; overflow-y:auto}
+#palList .pi{padding:8px 16px; display:flex; align-items:center; gap:10px;
+   cursor:pointer; font-size:13px}
+#palList .pi .k{margin-left:auto; color:#5E6E8C; font-size:11px; flex:0 0 auto}
+#palList .pi.sel{background:var(--panel2)}
+#palList .gh{padding:10px 16px 4px; color:#5E6E8C; font-size:10.5px;
+   text-transform:uppercase; letter-spacing:.5px}
+#palEmpty{padding:16px; color:var(--dim); font-size:12.5px}
+
+/* ---------------- context menu ---------------- */
+/* Right-clicking inside a panel offers that panel's actions. Shallow, not
+   the four-quadrant block of that layout -- one column reads faster when
+   the list is short, and ours always is. */
+#ctx{position:fixed; z-index:70; background:var(--panel); border:1px solid var(--line);
+   border-radius:11px; padding:5px; display:none; min-width:210px;
+   box-shadow:0 16px 44px rgba(0,0,0,.55)}
+#ctx.on{display:block}
+#ctx button{display:flex; width:100%; align-items:center; gap:9px;
+   background:transparent; border:0; color:var(--txt); padding:7px 10px;
+   border-radius:7px; cursor:pointer; font:inherit; font-size:12.5px;
+   text-align:left}
+#ctx button:hover{background:var(--panel2)}
+#ctx button .k{margin-left:auto; color:#5E6E8C; font-size:11px; flex:0 0 auto}
+#ctx hr{border:0; border-top:1px solid var(--line); margin:4px}
+
+/* the dock is a real cost on a narrow window, so it folds away entirely */
+body.nocmd #cmd{display:none}
+@media (max-width:1180px){ body #cmd{display:none} }
+
+/* ---------------- explorer tree ---------------- */
+/* The Scene Explorer of that layout: one pane that lists everything the
+   program can see, grouped and expandable, so "what is on this machine?"
+   is answered at a glance instead of by opening four panels. Leaves act. */
+.tree{font-size:12px; overflow-y:auto; flex:1; min-height:0; padding-right:2px}
+.tnode{margin:1px 0}
+.tnode>.tw{display:flex; align-items:center; gap:6px; padding:4px 6px;
+   border-radius:6px; cursor:pointer; color:var(--dim); user-select:none}
+.tnode>.tw:hover{background:var(--panel2); color:var(--txt)}
+.tnode>.tw.open{color:var(--txt); font-weight:600}
+.tnode .chev{width:9px; flex:0 0 auto; font-size:8px; color:var(--dim);
+   transition:transform .12s}
+.tnode.open>.tw .chev{transform:rotate(90deg)}
+.tnode .lbl{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis;
+   white-space:nowrap}
+.tnode .cnt{color:#5E6E8C; font-size:10.5px; flex:0 0 auto}
+.tkids{display:none; margin-left:12px; border-left:1px solid var(--line);
+   padding-left:4px}
+.tnode.open>.tkids{display:block}
+.tnode.leaf>.tw{padding-left:18px}
+
+/* status dots: the one place colour carries meaning, so it stays scarce */
+.dot{width:7px; height:7px; border-radius:50%; flex:0 0 auto; background:#5E6E8C}
+.dot.up{background:var(--green)}
+.dot.down{background:#E06C75}
+.dot.slow{background:#D9A441}
+.dot.idle{background:#5E6E8C}
+
+/* ---------------- workspace switcher ---------------- */
+/* That layout swaps its whole toolset per task. Here a workspace picks the
+   panels that matter for the job and the matching command-panel tab, so the
+   screen shows the tools for what you are doing rather than all of them. */
+#wsTabs{display:flex; gap:3px; flex:0 0 auto}
+#wsTabs button{background:transparent; border:1px solid transparent; color:var(--dim);
+   padding:4px 10px; border-radius:7px; cursor:pointer; font:inherit; font-size:11.5px}
+#wsTabs button:hover{background:var(--panel2); color:var(--txt)}
+#wsTabs button.on{background:var(--panel2); border-color:var(--line); color:var(--blue)}
+
+/* ---------------- panel history ---------------- */
+.nhbtn{background:transparent; border:1px solid transparent; color:var(--dim);
+   border-radius:7px; padding:5px 8px; cursor:pointer; font:inherit; font-size:13px}
+.nhbtn:hover:not(:disabled){background:var(--panel2); border-color:var(--line); color:var(--txt)}
+.nhbtn:disabled{opacity:.32; cursor:default}
+
+</style>
+
+<!-- 3. The reconciliation. Everything here exists because the two blocks above
+     disagree about one element: the assistant drew its panels inside a right-hand
+     rail, this layout puts them in left-hand nav sections. The IDs do not move
+     (whatisthis.js reads them by name), only the box they sit in does. -->
+<style>
+:root{
+  /* one palette, not two: the part2 values win on the three names both files
+     define (--bg, --panel, --line), the assistant keeps its own accent and ink
+     because every component below is written against them. */
+  --sans:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+html,body{height:100%}
+body{
+  margin:0;
+  display:flex;flex-direction:column;height:100vh;overflow:hidden;
+  background:
+    radial-gradient(1100px 600px at 12% -8%, #16283a 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, #1a1630 0%, transparent 55%),
+    var(--bg);
+  color:var(--txt);
+  font:14.5px/1.6 var(--sans);
+}
+
+/* ---------------- header ---------------- */
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand #dot{flex:0 0 auto}
+header .tb{flex:1 1 auto}
+header .hint{white-space:nowrap;flex:0 0 auto}
+
+/* ---------------- shell ---------------- */
+#wrap{position:relative;display:flex;flex:1 1 auto;min-height:0;height:auto}
+
+#rail{
+  flex:0 0 214px;width:214px;min-width:0;
+  border-left:0;border-right:1px solid var(--line);
+  padding:12px;background:var(--panel);backdrop-filter:none;
+  overflow:auto;
+}
+#wrap:not(.rail-open) #rail{display:none}
+
+/* the tabs ARE the nav: part2 draws its nav as a column of buttons, the assistant
+   drew six tabs across the top of a rail. Same markup, one shape. */
+#rail-tabs{display:flex;flex-direction:column;gap:2px;margin:0 0 4px;flex:0 0 auto}
+#rail-tabs button{
+  display:block;width:100%;text-align:left;margin:2px 0;padding:8px 10px;
+  background:transparent;border:1px solid transparent;border-radius:8px;
+  color:var(--txt);font:inherit;font-size:13px;cursor:pointer;
+}
+#rail-tabs button:hover{background:var(--panel2);color:var(--txt)}
+#rail-tabs button.on{background:var(--panel2);border-color:var(--line);color:var(--blue)}
+#rail-tabs .n{display:block;font:500 9.5px/1.3 var(--mono);color:var(--ink-faint);margin-top:2px}
+#rail-tabs button.on .n{color:var(--blue)}
+
+/* the door edge: it sits on the nav's right border, and moves with the nav so it
+   always marks the boundary it opens. */
+#wrap.rail-open #grip{left:214px}
+#wrap:not(.rail-open) #grip{left:0}
+
+/* ---------------- panels ---------------- */
+/* One box, one visible section. A content panel scrolls itself; the chat panel
+   never scrolls as a whole — the transcript scrolls and the composer stays put,
+   which is the whole reason the composer is a sibling of #log and not a child. */
+#rail-panels{
+  flex:1 1 auto;display:flex;flex-direction:column;
+  min-width:0;min-height:0;overflow:hidden;
+}
+#rail-panels > section{display:none}
+#rail-panels > section.on{
+  display:block;flex:1 1 auto;min-height:0;overflow:auto;padding:16px 20px;
+}
+#rail-panels > section[data-panel="chat"].on{
+  display:flex;flex-direction:column;flex:1 1 auto;
+  overflow:hidden;padding:0;
+}
+
+/* the rail's inner styles were scoped to #rail, and the panels have moved out of
+   it — so they are restated here for the new box, rather than deleted, because
+   every one of them is still what those panels look like. */
+#rail-panels h3{
+  margin:0 0 10px;font:700 10px/1 var(--sans);letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink-faint);
+}
+#rail-panels .note{font:500 12px/1.5 var(--sans);color:var(--ink-faint);margin:6px 0 12px}
+#rail-panels .note b{color:var(--ink-dim)}
+#rail-panels .mini{
+  display:block;font:500 11.5px/1.45 var(--mono);color:var(--ink-faint);
+  margin:5px 0;word-break:break-word;
+}
+#rail-panels .mini b{color:var(--ink-dim);font-weight:600}
+#rail-panels .chip{margin:5px 0}
+#rail-panels select{
+  width:100%;margin:7px 0 2px;padding:6px 8px;border-radius:7px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink-dim);
+  font:500 11.5px/1.3 var(--mono);
+}
+#rail-panels select:focus{outline:none;border-color:var(--line-hot);color:var(--ink)}
+#rail-panels button.act{width:100%;margin-top:7px}
+#rail-panels hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+#rail-panels .st-in,#rail-panels textarea{
+  width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--line-hot);
+  background:var(--panel-2);color:var(--ink);font:13px/1.5 var(--sans);outline:none;
+}
+#rail-panels .st-in:focus,#rail-panels textarea:focus{border-color:var(--accent)}
+#rail-panels .st-in::placeholder,#rail-panels textarea::placeholder{color:var(--ink-faint)}
+
+/* the studio and the terminal are no longer 420px columns: they get the whole
+   panel, which is what their own output widths were asking for. */
+#st-brief,#st-stages,#st-out,#st-graph{max-width:1100px}
+.term-log{max-height:52vh}
+.term-bar select{max-width:420px}
+
+/* recall, in the nav: part2's search box, pointed at this page's own index */
+#memQ{
+  width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--txt);font:12.5px/1.3 var(--sans);outline:none;
+}
+#memQ:focus{border-color:var(--blue)}
+#memOut{margin-top:7px}
+#memOut .layer{margin-bottom:4px}
+#memOut .empty{color:var(--ink-faint);font:11.5px/1.4 var(--mono)}
+
+/* ---------------- slides drawer ---------------- */
+/* the assistant's grid gave this a column; in a flex row it is a fixed-width
+   sibling that the transcript shrinks for. */
+#slides{flex:0 0 420px;min-width:0}
+
+/* ---------------- narrow screens ----------------
+   The assistant's own media query turns the rail into an overlay drawer — correct
+   when the rail was the right-hand column, wrong now that it is the left nav and
+   open by default, because an overlay that covers the conversation on every load
+   is a drawer nobody opens. It becomes a real column that can be closed. */
+@media (max-width:820px){
+  #rail{
+    position:static;inset:auto;z-index:auto;
+    width:min(74vw,260px);flex:0 0 auto;
+  }
+  #wrap:not(.rail-open) #rail{display:none}
+  #wrap.rail-open #grip{left:min(74vw,260px)}
+  #slides{position:absolute;inset:auto 0 0 0;max-height:70%;width:100%;flex:none;
+          border-left:0;border-top:1px solid var(--line);z-index:21}
+}
+</style>
 <link rel="stylesheet" href="/thai-text.css">
 </head>
 <body>
 
-<div id="bar">
-  <div id="mark"><span id="dot"></span>Bot-Joy<small>ผู้ช่วยสาวประจำเครื่องนี้</small></div>
-  <div id="stats">
-    <span class="chip" id="c-index">index: …</span>
-    <span class="chip" id="c-model">model: …</span>
-    <span class="chip" id="c-time">…</span>
-    <button class="act" id="btn-reindex">reindex</button>
-    <button class="act" id="btn-reset">reset</button>
+<header>
+  <div class="brand">
+    <span id="dot"></span>
+    <div>
+      <h1>WhatisThis <span class="sub">/ assistant</span></h1>
+      <div class="sub">Bot-Photal — ผู้ช่วยสาวประจำเครื่องนี้</div>
+    </div>
   </div>
-</div>
 
-<div id="wrap">
+  <!-- The actions taken many times a session, in one strip, from part2's toolbar.
+       reindex and reset are the assistant's own buttons (whatisthis.js binds them
+       by id), so the ids are the old ones and only the box around them is new. -->
+  <div class="tb">
+    <button class="tbi" id="btn-reindex" title="อ่านไฟล์ในเครื่องเข้าดัชนีใหม่ทั้งหมด"><span class="g">&#8635;</span>reindex</button>
+    <button class="tbi" id="btn-reset" title="ล้างบทสนทนาในหน้านี้"><span class="g">&#128465;</span>reset</button>
+    <span class="div"></span>
+    <span class="hint">Enter ส่ง · Shift+Enter ขึ้นบรรทัดใหม่</span>
+  </div>
+
+  <span class="chip" id="c-index">index: …</span>
+  <span class="chip" id="c-model">model: …</span>
+  <span class="chip" id="c-time">…</span>
+  <span id="stateChip">checking…</span>
+</header>
+
+<div id="wrap" class="rail-open">
   <button id="grip" aria-expanded="true" aria-controls="rail" title="เปิด/ปิดแผงข้อมูล">
-        <span></span><span></span><span></span>
-      </button>
+    <span></span><span></span><span></span>
+  </button>
 
-    <!-- The slides panel. A third column rather than another tab in the rail, because it
-         holds what you are working on, not what the assistant knows. A tab in the rail
-         means closing the panel to read the answer you just asked for, and the rail holds
-         exactly the panels you want to glance at while reading. It opens itself when
-         something arrives and closes itself on a narrow screen, so on a phone it is never
-         in the way. -->
-    <aside id="slides" aria-label="สไลด์ผลลัพธ์">
-      <header>
-        <b id="slides-title">สไลด์</b>
-        <button class="x" id="slides-x" title="ปิด">×</button>
-      </header>
-      <div id="slides-body">
-        <div id="slides-empty" class="note">ยังไม่มีสไลด์ค่ะ — กราฟหรือโค้ดจาก studio จะกระโดดมาโผล่ที่นี่เอง</div>
-      </div>
-    </aside>
+  <nav id="rail" aria-label="แผงข้อมูล">
+    <div class="grp">Panels</div>
+    <div id="rail-tabs" role="tablist">
+      <button data-tab="chat" class="on" role="tab" aria-selected="true">แชท<span class="n" data-count="chat">—</span></button>
+      <button data-tab="studio" role="tab" aria-selected="false">plan · studio<span class="n" data-count="studio">—</span></button>
+      <button data-tab="terminal" role="tab" aria-selected="false">run · opencode<span class="n" data-count="terminal">—</span></button>
+      <button data-tab="layers" role="tab" aria-selected="false">ชั้นข้อมูล<span class="n" data-count="layers">…</span></button>
+      <button data-tab="memory" role="tab" aria-selected="false">ความจำ<span class="n" data-count="memory">…</span></button>
+      <button data-tab="registry" role="tab" aria-selected="false">registry<span class="n" data-count="registry">…</span></button>
+      <button data-tab="samples" role="tab" aria-selected="false">ถามตัวอย่าง<span class="n" data-count="samples">—</span></button>
+    </div>
 
-    <aside id="rail">
-      <div id="rail-tabs" role="tablist">
-        <button data-tab="layers" class="on" role="tab">ชั้นข้อมูล<span class="n" data-count="layers">…</span></button>
-        <button data-tab="memory" role="tab">ความจำ<span class="n" data-count="memory">…</span></button>
-        <button data-tab="registry" role="tab">registry<span class="n" data-count="registry">…</span></button>
-        <button data-tab="studio" role="tab">studio<span class="n" data-count="studio">…</span></button>
-        <button data-tab="terminal" role="tab">terminal<span class="n" data-count="terminal">…</span></button>
-        <button data-tab="samples" role="tab">ถามตัวอย่าง<span class="n" data-count="samples">…</span></button>
-      </div>
-      <div id="rail-panels">
-        <section data-panel="layers" class="on">
-          <h3>ชั้นข้อมูลที่อ่านไว้</h3>
-          <div id="layers"></div>
-        </section>
-        <section data-panel="memory">
-          <h3>ความจำ</h3>
-          <div id="memory"></div>
-        </section>
-        <section data-panel="registry">
-          <h3>registry</h3>
-          <div id="registry"></div>
-        </section>
-        <section data-panel="studio">
-          <h3>studio — ทำของใหม่</h3>
-          <p class="note">โจทย์ก่อน → ดูแผน/แผนผังก่อน → โค้ดจริงเป็นขั้นสุดท้าย
-            โค้ดที่ได้เป็น<b>ข้อเสนอ</b> ยังไม่ถูกเขียนลงไฟล์</p>
-          <input id="st-question" class="mini" placeholder="โจทย์ เช่น หน้าเว็บสถานะ Airflow">
-          <button class="act" id="st-code" title="รัน brief → plan → code ให้เอง แล้วเปิดโค้ดที่เป็นข้อเสนอ">ขอโค้ดเลย</button>
-          <div id="st-brief"></div>
-          <div id="st-stages"></div>
-          <div id="st-out"></div>
-          <div id="st-graph"></div>
-        </section>
-        <section data-panel="samples">
-          <h3>ถามตัวอย่าง</h3>
-          <div id="samples"></div>
-        </section>
-        <!-- Was a raw "type a command, get a pre block" panel. Now a chat over the same
-             opencode model the main composer uses, laid out like the portal's own
-             conversation so the two read as one thing: same turn structure, same
-             who/role labels, same chip styling. It runs opencode as an agent rather
-             than answering from the index, which is why it stays a separate tab — the
-             main chat answers questions, this one is asked to change something. -->
-        <section data-panel="terminal">
-          <h3>ช่องทดลอง — สั่งงาน opencode</h3>
-          <p class="note">พิมพ์งานที่อยากให้ opencode <b>ลงมือทำ</b> ในโฟลเดอร์โปรเจกต์
-            (อ่านไฟล์ แก้โค้ด รันคำสั่ง) แล้วหนูจะเอาผลมาโชว์ตรงนี้
-            ไม่เปิด shell เอง และโค้ดที่ได้เป็น<b>ข้อเสนอ</b> ไม่ถูกเขียนทับไฟล์เดิม</p>
+    <div class="grp">Engine</div>
+    <div class="kv">opencode · <code>opencode run -m &lt;model&gt;</code></div>
+    <div class="kv">ทุกคำตอบในหน้านี้มาจาก opencode ทั้งหมด รวมโมเดล local <b>e2e/e2e-qwen</b></div>
 
-          <div id="term-log" class="term-log"></div>
+    <div class="grp">Recall</div>
+    <input type="text" id="memQ" placeholder="ค้นในดัชนีของเครื่องนี้"
+           onkeydown="if(event.key==='Enter')window.navSearch()">
+    <div id="memOut" class="kv">พิมพ์คำแล้วกด Enter</div>
+  </nav>
 
-          <div class="term-bar">
-            <select id="term-model" class="mini" title="โมเดลที่จะทำงาน"></select>
-            <button class="act" id="term-clear" title="ล้างบทสนทนาในช่องนี้">ล้าง</button>
+  <div id="rail-panels">
+
+    <!-- ================= CHAT ================= -->
+    <section data-panel="chat" class="on">
+      <div id="log">
+        <div class="turn">
+          <div class="a">
+            <div class="meta"><span class="who">Bot-Photal</span><span class="chip" id="intro-src">…</span></div>
+            <div class="body" id="intro"></div>
           </div>
-          <form id="term-form" autocomplete="off">
-            <textarea id="term-q" class="st-in" rows="2" placeholder="เช่น เพิ่ม test ให้ฟังก์ชัน matchModelId แล้วรันเทสต์นั้น"></textarea>
-            <button class="act" id="term-go" type="submit">ทำเลยค่ะ</button>
-          </form>
-          <div id="term-note" class="term-note"></div>
-        </section>
-      </div>
-    </aside>
-
-  <main id="main">
-    <div id="log">
-      <div class="turn">
-        <div class="a">
-          <div class="meta"><span class="who">Bot-Joy</span><span class="chip" id="intro-src">…</span></div>
-          <div class="body" id="intro"></div>
         </div>
       </div>
-    </div>
 
-    <div id="composer">
-      <form id="form" autocomplete="off">
-        <textarea id="q" rows="1" placeholder="ถามหนู Bot-Joy ได้เลย — เรื่องในเครื่อง เรื่องบนเว็บ หรือแนบไฟล์มาถามก็ได้"></textarea>
-        <button id="go" type="submit">ถาม</button>
+      <div id="composer">
+        <form id="form" autocomplete="off">
+          <textarea id="q" rows="1" placeholder="ถามหนู Bot-Photal ได้เลย — เรื่องในเครื่อง เรื่องบนเว็บ หรือแนบไฟล์มาถามก็ได้"></textarea>
+          <button id="go" type="submit">ถาม</button>
+        </form>
+
+        <!-- The tools are a separate row from the textarea on purpose. They change what the
+             next answer is allowed to use, and that is a different kind of control from the
+             question itself: a control that is half-buried in the input is a control that
+             gets forgotten, and "why did it look online" / "why did it not" both come from
+             forgetting which way it was left. -->
+        <div id="tools">
+          <label class="sw" title="เปิดไว้ = ทุกคำถามถูกค้นบนเว็บด้วย · ปิดเมื่อไม่มีอินเทอร์เน็ต ระบบจะตอบจากไฟล์ในเครื่องตามเดิม">
+            <input type="checkbox" id="web-on" checked>
+            <span class="track"><i></i></span>
+            <span class="lbl">ค้นเว็บ</span>
+          </label>
+          <button type="button" class="tool" id="btn-file" title="แนบไฟล์เพื่อถามเฉพาะครั้งนี้">+ ไฟล์</button>
+          <button type="button" class="tool" id="btn-folder" title="แนบทั้งโฟลเดอร์เพื่อถามเฉพาะครั้งนี้">+ โฟลเดอร์</button>
+          <input type="file" id="file-in" multiple hidden>
+          <input type="file" id="folder-in" webkitdirectory directory multiple hidden>
+
+          <!-- The model, next to the question it will answer. Writes to the same registry
+               preference the registry panel writes, so the two can never disagree. The list
+               comes from `opencode models`, which is where e2e/e2e-qwen appears. -->
+          <label class="mlabel" for="chat-model">โมเดล</label>
+          <select id="chat-model" class="msel" title="โมเดลที่จะตอบคำถามถัดไป"></select>
+
+          <!-- Photal's own controls, added 2026-10-08: a named session list and an abort,
+               under /api/botphotal/* — a second assistant's API tree, on one page. -->
+          <div id="photalrow" class="photalrow" aria-label="เซสชันของ Bot-Photal">
+            <span class="mlabel">เซสชัน</span>
+            <select id="photal-sessions" class="msel" title="เซสชันที่บันทึกไว้ของ Bot-Photal">
+              <option value="">ยังไม่มีเซสชัน</option>
+            </select>
+            <button type="button" class="tool" id="photal-refresh" title="ดึงรายการเซสชันใหม่จาก /api/botphotal/sessions">&#8635;</button>
+            <button type="button" class="tool" id="photal-abort" disabled title="หยุดคำตอบที่กำลังวิ่งอยู่ — POST /api/botphotal/abort">หยุด</button>
+            <span class="chip" id="photal-state" title="สถานะจาก /api/botphotal/health">…</span>
+          </div>
+        </div>
+        <div id="attached" hidden></div>
+
+        <!-- Which model produced the last answer. brain.ask falls back to a local
+             model when the chosen one cannot serve the question, and that substitution
+             must not be silent. -->
+        <div id="wt-model-note" class="wt-model-note"></div>
+
+        <div id="hints"></div>
+        <div id="note">ทุกคำถามถูกค้น<b>ทั้งในไฟล์ของเครื่องนี้และบนเว็บพร้อมกัน</b> แล้วรวมเป็นคำตอบเดียว ไฟล์ในเครื่องมาก่อนเสมอ พร้อมชื่อไฟล์และบรรทัด · สวิตช์ค้นเว็บปิดได้เมื่อไม่มีอินเทอร์เน็ต · เรื่องเดียวที่ไม่รู้คือเรื่องของผู้ช่วยเอง</div>
+      </div>
+    </section>
+
+    <!-- ================= PLAN / STUDIO ================= -->
+    <section data-panel="studio">
+      <h3>plan · studio — ทำของใหม่</h3>
+      <p class="note">โจทย์ก่อน → ดูแผน/แผนผังก่อน → โค้ดจริงเป็นขั้นสุดท้าย
+        โค้ดที่ได้เป็น<b>ข้อเสนอ</b> ยังไม่ถูกเขียนลงไฟล์</p>
+      <input id="st-question" class="mini" placeholder="โจทย์ เช่น หน้าเว็บสถานะ Airflow">
+      <button class="act" id="st-code" title="รัน brief → plan → code ให้เอง แล้วเปิดโค้ดที่เป็นข้อเสนอ">ขอโค้ดเลย</button>
+      <div id="st-brief"></div>
+      <div id="st-stages"></div>
+      <div id="st-out"></div>
+      <div id="st-graph"></div>
+    </section>
+
+    <!-- ================= RUN / OPENCODE ================= -->
+    <!-- Was a raw "type a command, get a pre block" panel. Now a chat over the same
+         opencode model the main composer uses — it runs opencode as an agent rather
+         than answering from the index, which is why it stays its own panel. -->
+    <section data-panel="terminal">
+      <h3>run · opencode — สั่งงานให้ลงมือทำ</h3>
+      <p class="note">พิมพ์งานที่อยากให้ opencode <b>ลงมือทำ</b> ในโฟลเดอร์โปรเจกต์
+        (อ่านไฟล์ แก้โค้ด รันคำสั่ง) แล้วหนูจะเอาผลมาโชว์ตรงนี้
+        ไม่เปิด shell เอง และโค้ดที่ได้เป็น<b>ข้อเสนอ</b> ไม่ถูกเขียนทับไฟล์เดิม</p>
+
+      <div id="term-log" class="term-log"></div>
+
+      <div class="term-bar">
+        <select id="term-model" class="mini" title="โมเดลที่จะทำงาน"></select>
+        <button class="act" id="term-clear" title="ล้างบทสนทนาในช่องนี้">ล้าง</button>
+      </div>
+      <form id="term-form" autocomplete="off">
+        <textarea id="term-q" class="st-in" rows="2" placeholder="เช่น เพิ่ม test ให้ฟังก์ชัน matchModelId แล้วรันเทสต์นั้น"></textarea>
+        <button class="act" id="term-go" type="submit">ทำเลยค่ะ</button>
       </form>
+      <div id="term-note" class="term-note"></div>
+    </section>
 
-      <!-- The tools are a separate row from the textarea on purpose. They change what the
-           next answer is allowed to use, and that is a different kind of control from the
-           question itself: a control that is half-buried in the input is a control that
-           gets forgotten, and "why did it look online" / "why did it not" both come from
-           forgetting which way it was left. -->
-      <div id="tools">
-        <label class="sw" title="เปิดไว้ = ทุกคำถามถูกค้นบนเว็บด้วย · ปิดเมื่อไม่มีอินเทอร์เน็ต ระบบจะตอบจากไฟล์ในเครื่องตามเดิม">
-          <input type="checkbox" id="web-on" checked>
-          <span class="track"><i></i></span>
-          <span class="lbl">ค้นเว็บ</span>
-        </label>
-        <button type="button" class="tool" id="btn-file" title="แนบไฟล์เพื่อถามเฉพาะครั้งนี้">+ ไฟล์</button>
-        <button type="button" class="tool" id="btn-folder" title="แนบทั้งโฟลเดอร์เพื่อถามเฉพาะครั้งนี้">+ โฟลเดอร์</button>
-        <input type="file" id="file-in" multiple hidden>
-        <input type="file" id="folder-in" webkitdirectory directory multiple hidden>
+    <!-- ================= LAYERS ================= -->
+    <section data-panel="layers">
+      <h3>ชั้นข้อมูลที่อ่านไว้</h3>
+      <div id="layers"></div>
+    </section>
 
-        <!-- The model, next to the question it will answer.
-             It used to be editable only in the registry tab, which is three clicks away
-             and only visible when that tab is open, so picking a model meant leaving the
-             conversation. It lives here for the same reason the web switch does: it
-             changes what the next answer is, and a control you have to go find is a
-             control you forget. Writes to the same registry preference, so the two tabs
-             can never disagree. -->
-        <label class="mlabel" for="chat-model">โมเดล</label>
-        <select id="chat-model" class="msel" title="โมเดลที่จะตอบคำถามถัดไป"></select>
+    <!-- ================= MEMORY ================= -->
+    <section data-panel="memory">
+      <h3>ความจำ</h3>
+      <div id="memory"></div>
+    </section>
 
-        <!-- Joy's own controls, added 2026-10-08.
-             This page already had a full assistant: six rail panels (layers,
-             memory, registry, studio, terminal, samples), its own model picker and
-             its own file attachment, all served from /api/wt/* and /api/page/*.
+    <!-- ================= REGISTRY ================= -->
+    <section data-panel="registry">
+      <h3>registry</h3>
+      <div id="registry"></div>
+    </section>
 
-             What it did not have was Joy's session handling. Joy keeps a named
-             session list, can rename it, delete it, abort a running turn and
-             reopen history -- and those live under a different prefix,
-             /api/botjoy/*. Two assistants, two API trees, one page.
+    <!-- ================= SAMPLES ================= -->
+    <section data-panel="samples">
+      <h3>ถามตัวอย่าง</h3>
+      <div id="samples"></div>
+    </section>
 
-             Added as a second row rather than merged into the existing #tools row:
-             the row above changes what the NEXT ANSWER may use (web on/off, which
-             files are attached, which model answers), and these change which
-             conversation you are in. Mixing them would mean one row where half
-             the buttons describe the question and half describe the thread.
+  </div>
 
-             Read-only on first load and never written to by this page: the session
-             list is fetched from /api/botjoy/sessions and rendered, but opening a
-             session here would need the page to adopt Joy's conversation state,
-             and half-adopting it is worse than not offering it. Every button here
-             is the one thing it can do without that. -->
-        <div id="joyrow" class="joyrow" aria-label="เซสชันของ Bot-Joy">
-          <span class="mlabel">เซสชัน</span>
-          <select id="joy-sessions" class="msel" title="เซสชันที่บันทึกไว้ของ Bot-Joy">
-            <option value="">ยังไม่มีเซสชัน</option>
-          </select>
-          <button type="button" class="tool" id="joy-refresh" title="ดึงรายการเซสชันใหม่จาก /api/botjoy/sessions">↻</button>
-          <button type="button" class="tool" id="joy-abort" disabled title="หยุดคำตอบที่กำลังวิ่งอยู่ — POST /api/botjoy/abort">หยุด</button>
-          <span class="chip" id="joy-state" title="สถานะจาก /api/botjoy/health">…</span>
-        </div>
-      </div>
-      <div id="attached" hidden></div>
-
-      <!-- Which model produced the last answer. brain.ask falls back to a local
-           Ollama / LM Studio model when the model chosen in the registry cannot serve
-           the question, and that substitution used to be completely silent — the panel
-           said one thing and the answer came from somewhere else. -->
-      <div id="wt-model-note" class="wt-model-note"></div>
-
-      <div id="hints"></div>
-      <div id="note">ทุกคำถามถูกค้น<b>ทั้งในไฟล์ของเครื่องนี้และบนเว็บพร้อมกัน</b> แล้วรวมเป็นคำตอบเดียว ไฟล์ในเครื่องมาก่อนเสมอ พร้อมชื่อไฟล์และบรรทัด · สวิตช์ค้นเว็บปิดได้เมื่อไม่มีอินเทอร์เน็ต · เรื่องเดียวที่ไม่รู้คือเรื่องของผู้ช่วยเอง</div>
+  <!-- The slides panel. A separate column rather than another nav item, because it
+       holds what you are working on, not what the assistant knows: a graph or a code
+       proposal opens itself here and stays while you keep asking questions. -->
+  <aside id="slides" aria-label="สไลด์ผลลัพธ์">
+    <header>
+      <b id="slides-title">สไลด์</b>
+      <button class="x" id="slides-x" title="ปิด">×</button>
+    </header>
+    <div id="slides-body">
+      <div id="slides-empty" class="note">ยังไม่มีสไลด์ค่ะ — กราฟหรือโค้ดจาก studio จะกระโดดมาโผล่ที่นี่เอง</div>
     </div>
-  </main>
+  </aside>
 </div>
 
 <div id="peek">
@@ -817,25 +1475,127 @@ button.act:disabled{opacity:.45;cursor:default}
 </div>
 
 <script src="/whatisthis.js"></script>
-  <script src="/studio.js" defer></script>
+<script src="/studio.js" defer></script>
 <script src="/thai-text.js"></script>
 
-<!-- Joy's session row, added 2026-10-08. Inline and separate from whatisthis.js on
+<!-- The nav. Separate from whatisthis.js on purpose: that file owns the conversation
+     and the panels, this owns which panel is on screen. It re-applies the same two
+     loops setTab uses (#rail-tabs button, #rail-panels > section) so the two cannot
+     disagree about what is visible, then pins the first panel to the chat — the
+     stored tab is whatever the last visit left, and an assistant that opens on a
+     settings panel is not an assistant. -->
+<script>
+(function () {
+  'use strict';
+  function h(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function show(name) {
+    var tabs = document.querySelectorAll('#rail-tabs button');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-tab') === name;
+      tabs[i].className = on ? 'on' : '';
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var panels = document.querySelectorAll('#rail-panels > section');
+    for (var j = 0; j < panels.length; j++) {
+      panels[j].className = panels[j].getAttribute('data-panel') === name ? 'on' : '';
+    }
+    try { localStorage.setItem('wt.tab', name); } catch (e) { /* private mode */ }
+    if (name === 'chat') {
+      var q = document.getElementById('q');
+      if (q) setTimeout(function () { q.focus(); }, 0);
+    }
+    if (name === 'layers' || name === 'memory' || name === 'registry') {
+      /* the panel is visible now, so a count that arrived while it was hidden can be
+         read here; nothing to do but keep the focus honest */
+    }
+  }
+
+  window.wtShow = show;
+
+  var tabs = document.querySelectorAll('#rail-tabs button');
+  for (var i = 0; i < tabs.length; i++) {
+    (function (b) {
+      b.addEventListener('click', function () { show(b.getAttribute('data-tab')); });
+    })(tabs[i]);
+  }
+  show('chat');
+
+  /* Recall, in the nav: the same /api/page/search the citations use, with a text
+     query instead of an exact file+line. A hit opens in the peek drawer, which is
+     the viewer this page already has for anything it quotes. */
+  var memHits = [];
+  window.navSearch = function () {
+    var input = document.getElementById('memQ');
+    var out = document.getElementById('memOut');
+    var q = (input && input.value || '').trim();
+    if (!q) { out.innerHTML = '<span class="empty">พิมพ์คำแล้วกด Enter</span>'; return; }
+    out.innerHTML = '<span class="empty">ค้น…</span>';
+    fetch('/api/page/search?q=' + encodeURIComponent(q) + '&k=8', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        memHits = (j && j.hits) || [];
+        if (!memHits.length) { out.innerHTML = '<span class="empty">ไม่พบ "' + h(q) + '" ค่ะ</span>'; return; }
+        out.innerHTML = memHits.map(function (m, n) {
+          var name = String(m.path || '').split(/[\\/]/).pop();
+          return '<button class="layer" data-hit="' + n + '">' +
+                 '<span class="n">' + h(name) + '</span>' +
+                 '<span class="c">บรรทัด ' + m.from + '–' + m.to + '</span></button>';
+        }).join('');
+        out.querySelectorAll('[data-hit]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var m = memHits[Number(b.getAttribute('data-hit'))] || {};
+            var pp = document.getElementById('peek-path');
+            var pb = document.getElementById('peek-body');
+            var pk = document.getElementById('peek');
+            if (pp) pp.textContent = (m.path || '') + '  (บรรทัด ' + m.from + ')';
+            if (pb) pb.textContent = m.text || '(ไม่มีข้อความ)';
+            if (pk) pk.classList.add('on');
+          });
+        });
+      })
+      .catch(function (e) { out.innerHTML = '<span class="empty">ค้นไม่ได้: ' + h(e.message) + '</span>'; });
+  };
+
+  /* The engine chip. It says what the page actually answers with — brain.ask runs
+     `opencode run`, so "opencode" is the truth whether or not anything else is up. */
+  var chip = document.getElementById('stateChip');
+  fetch('/api/page/health', { credentials: 'same-origin' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!chip) return;
+      if (j && j.ok === false) { chip.textContent = 'engine · opencode (index down)'; chip.className = 'bad'; return; }
+      chip.textContent = 'engine · opencode';
+      chip.className = 'ok';
+    })
+    .catch(function () {
+      if (!chip) return;
+      chip.textContent = 'engine · opencode (offline)';
+      chip.className = 'bad';
+    });
+})();
+</script>
+
+<!-- Photal's session row, added 2026-10-08. Inline and separate from whatisthis.js on
      purpose: whatisthis.js is the product and is 75 KB of behaviour that works, and
      this is one read-only panel bolted to the composer. Same reason the injector
      adds its files instead of editing pages -- it stays a separate piece that can be
      read on its own and removed in one delete.
 
-     Reads /api/botjoy/sessions and /api/botjoy/health, both of which answer 200 on
+     Reads /api/botphotal/sessions and /api/botphotal/health, both of which answer 200 on
      this host (measured). Writes nothing. The abort button posts only when health
      says a turn is running, so it cannot stop a conversation that is not running. -->
 <script>
 (function () {
   'use strict';
-  var sel = document.getElementById('joy-sessions');
-  var chip = document.getElementById('joy-state');
-  var btnRefresh = document.getElementById('joy-refresh');
-  var btnAbort = document.getElementById('joy-abort');
+  var sel = document.getElementById('photal-sessions');
+  var chip = document.getElementById('photal-state');
+  var btnRefresh = document.getElementById('photal-refresh');
+  var btnAbort = document.getElementById('photal-abort');
   if (!sel || !chip) return;
 
   function say(text) { chip.textContent = text; }
@@ -849,7 +1609,7 @@ button.act:disabled{opacity:.45;cursor:default}
 
   function loadSessions() {
     btnRefresh.setAttribute('aria-busy', 'true');
-    return fetch('/api/botjoy/sessions', { credentials: 'same-origin' })
+    return fetch('/api/botphotal/sessions', { credentials: 'same-origin' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
@@ -879,7 +1639,7 @@ button.act:disabled{opacity:.45;cursor:default}
   }
 
   function pollHealth() {
-    return fetch('/api/botjoy/health', { credentials: 'same-origin' })
+    return fetch('/api/botphotal/health', { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         /* Only one field decides the button: is there a turn to stop. Everything
@@ -897,7 +1657,7 @@ button.act:disabled{opacity:.45;cursor:default}
   btnAbort.addEventListener('click', function () {
     btnAbort.setAttribute('aria-busy', 'true');
     btnAbort.disabled = true;
-    fetch('/api/botjoy/abort', {
+    fetch('/api/botphotal/abort', {
       method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({})
     })
@@ -914,300 +1674,10 @@ button.act:disabled{opacity:.45;cursor:default}
 </body>
 </html>
 
-<!-- time: real 2026-09-28T19:37:11.916Z  |  warped 2026-09-28T19:37:12.096Z (+00:00:00.180)  |  3.0x  |  saved 0.180s  |  real 00:00:00.090  |  modelled 00:00:00.270  |  Bot-Joy: memory, registry, web, studio, timewarp -->
+<!-- time: real 2026-11-14T02:57:40.455Z  |  warped 2026-11-14T02:57:40.495Z (+00:00:00.038)  |  5.0x  |  saved 0.038s  |  real 00:00:00.019  |  modelled 00:00:00.057  |  timesession: saved by the session that wrote it -->
 
-<!-- time: real 2026-09-28T19:38:06.132Z  |  warped 2026-09-28T19:38:06.308Z (+00:00:00.176)  |  3.0x  |  saved 0.176s  |  real 00:00:00.088  |  modelled 00:00:00.264  |  Bot-Joy: memory, registry, web, studio, timewarp -->
+<!-- time: real 2026-11-23T04:00:48.683Z  |  warped 2026-11-23T04:00:49.396Z (+00:00:00.310)  |  5.0x  |  saved 0.310s  |  real 00:00:00.156  |  modelled 00:00:00.466  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
 
-<!-- time: real 2026-09-28T19:53:45.753Z  |  warped 2026-09-28T19:53:46.029Z (+00:00:00.276)  |  5.0x  |  saved 0.276s  |  real 00:00:00.069  |  modelled 00:00:00.345  |  Bot-Joy: memory, registry, web, studio, DAGs, warp 5x -->
+<!-- time: real 2026-11-25T08:23:20.834Z  |  warped 2026-11-25T08:25:44.818Z (+00:00:03.912)  |  5.0x  |  saved 3.912s  |  real 00:00:01.954  |  modelled 00:00:05.866  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
 
-<!-- time: real 2026-09-28T20:37:01.014Z  |  warped 2026-09-28T20:37:01.290Z (+00:00:00.272)  |  5.0x  |  saved 0.272s  |  real 00:00:00.068  |  modelled 00:00:00.340  |  this session -->
-
-<!-- time: real 2026-09-28T20:37:28.911Z  |  warped 2026-09-28T20:37:29.179Z (+00:00:00.264)  |  5.0x  |  saved 0.264s  |  real 00:00:00.066  |  modelled 00:00:00.330  |  this session -->
-
-<!-- time: real 2026-09-28T20:38:22.679Z  |  warped 2026-09-28T20:38:22.999Z (+00:00:00.228)  |  5.0x  |  saved 0.228s  |  real 00:00:00.057  |  modelled 00:00:00.285  |  Bot-Joy: bootable ISO, autorun, studio tab, payload and stamp coverage -->
-
-<!-- time: real 2026-09-28T20:38:43.985Z  |  warped 2026-09-28T20:38:44.297Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.052  |  modelled 00:00:00.260  |  Bot-Joy release: bootable ISO, autorun, studio, memory, registry, warp 5x -->
-
-<!-- time: real 2026-09-28T21:00:44.094Z  |  warped 2026-09-28T21:00:44.450Z (+00:00:00.228)  |  5.0x  |  saved 0.228s  |  real 00:00:00.057  |  modelled 00:00:00.285  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-28T21:24:11.916Z  |  warped 2026-09-28T21:24:12.284Z (+00:00:00.260)  |  5.0x  |  saved 0.260s  |  real 00:00:00.065  |  modelled 00:00:00.325  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-28T21:24:49.933Z  |  warped 2026-09-28T21:24:50.273Z (+00:00:00.228)  |  5.0x  |  saved 0.228s  |  real 00:00:00.057  |  modelled 00:00:00.285  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-28T21:35:59.733Z  |  warped 2026-09-28T21:36:00.061Z (+00:00:00.196)  |  5.0x  |  saved 0.196s  |  real 00:00:00.049  |  modelled 00:00:00.245  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-28T21:45:38.253Z  |  warped 2026-09-28T21:45:38.637Z (+00:00:00.236)  |  5.0x  |  saved 0.236s  |  real 00:00:00.059  |  modelled 00:00:00.295  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-28T21:46:23.878Z  |  warped 2026-09-28T21:46:24.194Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.052  |  modelled 00:00:00.260  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-28T21:46:33.386Z  |  warped 2026-09-28T21:46:33.725Z (+00:00:00.236)  |  5.0x  |  saved 0.236s  |  real 00:00:00.059  |  modelled 00:00:00.295  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-28T21:48:28.737Z  |  warped 2026-09-28T21:48:29.057Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.053  |  modelled 00:00:00.265  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-28T22:29:55.166Z  |  warped 2026-09-28T22:29:55.394Z (+00:00:00.228)  |  5.0x  |  saved 0.228s  |  real 00:00:00.057  |  modelled 00:00:00.285  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-29T06:07:49.720Z  |  warped 2026-09-29T06:07:49.988Z (+00:00:00.268)  |  5.0x  |  saved 0.268s  |  real 00:00:00.067  |  modelled 00:00:00.335  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-29T06:11:50.763Z  |  warped 2026-09-29T06:11:50.983Z (+00:00:00.220)  |  5.0x  |  saved 0.220s  |  real 00:00:00.055  |  modelled 00:00:00.275  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-29T11:28:26.839Z  |  warped 2026-09-29T11:28:27.255Z (+00:00:00.276)  |  5.0x  |  saved 0.276s  |  real 00:00:00.069  |  modelled 00:00:00.345  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-29T11:41:24.739Z  |  warped 2026-09-29T11:41:25.047Z (+00:00:00.200)  |  5.0x  |  saved 0.200s  |  real 00:00:00.050  |  modelled 00:00:00.250  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-29T12:47:21.449Z  |  warped 2026-09-29T12:47:21.761Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.052  |  modelled 00:00:00.260  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-29T12:50:48.263Z  |  warped 2026-09-29T12:50:48.583Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.054  |  modelled 00:00:00.270  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-29T12:52:45.397Z  |  warped 2026-09-29T12:52:45.701Z (+00:00:00.192)  |  5.0x  |  saved 0.192s  |  real 00:00:00.048  |  modelled 00:00:00.240  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-30T08:33:18.222Z  |  warped 2026-09-30T08:33:18.550Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.054  |  modelled 00:00:00.270  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-30T08:34:07.744Z  |  warped 2026-09-30T08:34:08.056Z (+00:00:00.200)  |  5.0x  |  saved 0.200s  |  real 00:00:00.050  |  modelled 00:00:00.250  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-30T08:34:16.988Z  |  warped 2026-09-30T08:34:17.360Z (+00:00:00.256)  |  5.0x  |  saved 0.256s  |  real 00:00:00.064  |  modelled 00:00:00.320  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-30T08:35:07.209Z  |  warped 2026-09-30T08:35:07.561Z (+00:00:00.240)  |  5.0x  |  saved 0.240s  |  real 00:00:00.060  |  modelled 00:00:00.300  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-30T08:37:43.249Z  |  warped 2026-09-30T08:37:43.641Z (+00:00:00.260)  |  5.0x  |  saved 0.260s  |  real 00:00:00.065  |  modelled 00:00:00.325  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-30T17:23:04.097Z  |  warped 2026-09-30T17:23:04.545Z (+00:00:00.240)  |  5.0x  |  saved 0.240s  |  real 00:00:00.060  |  modelled 00:00:00.300  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-30T17:24:57.009Z  |  warped 2026-09-30T17:24:57.373Z (+00:00:00.196)  |  5.0x  |  saved 0.196s  |  real 00:00:00.049  |  modelled 00:00:00.245  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-30T17:25:11.144Z  |  warped 2026-09-30T17:25:11.544Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.052  |  modelled 00:00:00.260  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-30T17:26:57.735Z  |  warped 2026-09-30T17:26:58.067Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.051  |  modelled 00:00:00.255  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-09-30T17:31:47.492Z  |  warped 2026-09-30T17:31:47.936Z (+00:00:00.272)  |  5.0x  |  saved 0.272s  |  real 00:00:00.068  |  modelled 00:00:00.340  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-05T15:43:43.211Z  |  warped 2026-10-05T15:43:43.691Z (+00:00:00.296)  |  5.0x  |  saved 0.296s  |  real 00:00:00.074  |  modelled 00:00:00.370  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-05T15:44:35.171Z  |  warped 2026-10-05T15:44:35.567Z (+00:00:00.200)  |  5.0x  |  saved 0.200s  |  real 00:00:00.050  |  modelled 00:00:00.250  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-05T16:08:00.100Z  |  warped 2026-10-05T16:08:00.728Z (+00:00:00.256)  |  5.0x  |  saved 0.256s  |  real 00:00:00.064  |  modelled 00:00:00.320  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-05T17:55:25.386Z  |  warped 2026-10-05T17:55:25.786Z (+00:00:00.256)  |  5.0x  |  saved 0.256s  |  real 00:00:00.064  |  modelled 00:00:00.320  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-07T09:02:53.741Z  |  warped 2026-10-07T09:02:53.999Z (+00:00:00.177)  |  5.0x  |  saved 0.177s  |  real 00:00:00.089  |  modelled 00:00:00.266  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-07T09:03:29.312Z  |  warped 2026-10-07T09:03:29.551Z (+00:00:00.166)  |  5.0x  |  saved 0.166s  |  real 00:00:00.084  |  modelled 00:00:00.250  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-07T09:22:24.647Z  |  warped 2026-10-07T09:22:24.891Z (+00:00:00.172)  |  5.0x  |  saved 0.172s  |  real 00:00:00.086  |  modelled 00:00:00.258  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-07T09:23:03.569Z  |  warped 2026-10-07T09:23:03.831Z (+00:00:00.168)  |  5.0x  |  saved 0.168s  |  real 00:00:00.085  |  modelled 00:00:00.253  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-07T09:43:49.593Z  |  warped 2026-10-07T09:43:49.846Z (+00:00:00.169)  |  5.0x  |  saved 0.169s  |  real 00:00:00.085  |  modelled 00:00:00.254  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-07T09:49:16.211Z  |  warped 2026-10-07T09:49:16.456Z (+00:00:00.169)  |  5.0x  |  saved 0.169s  |  real 00:00:00.085  |  modelled 00:00:00.254  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-07T10:36:26.049Z  |  warped 2026-10-07T10:36:26.305Z (+00:00:00.168)  |  5.0x  |  saved 0.168s  |  real 00:00:00.084  |  modelled 00:00:00.252  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-17T12:29:02.125Z  |  warped 2026-10-17T12:29:03.041Z (+00:00:00.512)  |  5.0x  |  saved 0.512s  |  real 00:00:00.255  |  modelled 00:00:00.767  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-17T12:30:41.295Z  |  warped 2026-10-17T12:30:41.643Z (+00:00:00.206)  |  5.0x  |  saved 0.206s  |  real 00:00:00.103  |  modelled 00:00:00.309  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-18T14:18:04.505Z  |  warped 2026-10-18T14:18:04.781Z (+00:00:00.195)  |  5.0x  |  saved 0.195s  |  real 00:00:00.097  |  modelled 00:00:00.292  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-18T14:19:48.032Z  |  warped 2026-10-18T14:19:48.260Z (+00:00:00.165)  |  5.0x  |  saved 0.165s  |  real 00:00:00.082  |  modelled 00:00:00.247  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-18T14:28:34.253Z  |  warped 2026-10-18T14:28:34.514Z (+00:00:00.179)  |  5.0x  |  saved 0.179s  |  real 00:00:00.089  |  modelled 00:00:00.268  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-18T14:40:43.757Z  |  warped 2026-10-18T14:40:44.086Z (+00:00:00.251)  |  5.0x  |  saved 0.251s  |  real 00:00:00.126  |  modelled 00:00:00.377  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T16:54:36.182Z  |  warped 2026-10-21T16:54:36.817Z (+00:00:00.369)  |  5.0x  |  saved 0.369s  |  real 00:00:00.185  |  modelled 00:00:00.554  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:27:07.004Z  |  warped 2026-10-21T17:27:07.393Z (+00:00:00.195)  |  5.0x  |  saved 0.195s  |  real 00:00:00.097  |  modelled 00:00:00.292  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:28:41.275Z  |  warped 2026-10-21T17:28:41.690Z (+00:00:00.211)  |  5.0x  |  saved 0.211s  |  real 00:00:00.106  |  modelled 00:00:00.317  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:28:41.830Z  |  warped 2026-10-21T17:28:42.378Z (+00:00:00.250)  |  5.0x  |  saved 0.250s  |  real 00:00:00.124  |  modelled 00:00:00.374  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:30:31.070Z  |  warped 2026-10-21T17:30:31.550Z (+00:00:00.249)  |  5.0x  |  saved 0.249s  |  real 00:00:00.124  |  modelled 00:00:00.373  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:31:37.813Z  |  warped 2026-10-21T17:31:38.191Z (+00:00:00.183)  |  5.0x  |  saved 0.183s  |  real 00:00:00.091  |  modelled 00:00:00.274  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:37:20.819Z  |  warped 2026-10-21T17:37:21.735Z (+00:00:00.344)  |  5.0x  |  saved 0.344s  |  real 00:00:00.172  |  modelled 00:00:00.516  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:39:21.797Z  |  warped 2026-10-21T17:39:22.188Z (+00:00:00.198)  |  5.0x  |  saved 0.198s  |  real 00:00:00.100  |  modelled 00:00:00.298  |  this session -->
-
-<!-- time: real 2026-10-21T17:39:43.837Z  |  warped 2026-10-21T17:39:44.267Z (+00:00:00.229)  |  5.0x  |  saved 0.229s  |  real 00:00:00.115  |  modelled 00:00:00.344  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:43:13.044Z  |  warped 2026-10-21T17:43:13.715Z (+00:00:00.224)  |  5.0x  |  saved 0.224s  |  real 00:00:00.112  |  modelled 00:00:00.336  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:43:23.115Z  |  warped 2026-10-21T17:43:23.537Z (+00:00:00.198)  |  5.0x  |  saved 0.198s  |  real 00:00:00.100  |  modelled 00:00:00.298  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:44:43.839Z  |  warped 2026-10-21T17:44:44.334Z (+00:00:00.197)  |  5.0x  |  saved 0.197s  |  real 00:00:00.098  |  modelled 00:00:00.295  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:45:44.257Z  |  warped 2026-10-21T17:45:44.690Z (+00:00:00.224)  |  5.0x  |  saved 0.224s  |  real 00:00:00.112  |  modelled 00:00:00.336  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:46:18.443Z  |  warped 2026-10-21T17:46:18.859Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.105  |  modelled 00:00:00.315  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:46:26.096Z  |  warped 2026-10-21T17:46:26.552Z (+00:00:00.222)  |  5.0x  |  saved 0.222s  |  real 00:00:00.112  |  modelled 00:00:00.334  |  this session -->
-
-<!-- time: real 2026-10-21T17:46:32.112Z  |  warped 2026-10-21T17:46:32.532Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.104  |  modelled 00:00:00.312  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:47:48.630Z  |  warped 2026-10-21T17:47:49.107Z (+00:00:00.237)  |  5.0x  |  saved 0.237s  |  real 00:00:00.119  |  modelled 00:00:00.356  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:49:17.877Z  |  warped 2026-10-21T17:49:18.296Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.109  |  modelled 00:00:00.325  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:49:36.641Z  |  warped 2026-10-21T17:49:36.990Z (+00:00:00.211)  |  5.0x  |  saved 0.211s  |  real 00:00:00.105  |  modelled 00:00:00.316  |  this session -->
-
-<!-- time: real 2026-10-21T17:49:37.636Z  |  warped 2026-10-21T17:49:38.090Z (+00:00:00.242)  |  5.0x  |  saved 0.242s  |  real 00:00:00.122  |  modelled 00:00:00.364  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:50:54.442Z  |  warped 2026-10-21T17:50:54.852Z (+00:00:00.199)  |  5.0x  |  saved 0.199s  |  real 00:00:00.099  |  modelled 00:00:00.298  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:52:33.998Z  |  warped 2026-10-21T17:52:34.392Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.108  |  modelled 00:00:00.324  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T17:52:42.626Z  |  warped 2026-10-21T17:52:43.039Z (+00:00:00.211)  |  5.0x  |  saved 0.211s  |  real 00:00:00.106  |  modelled 00:00:00.318  |  this session -->
-
-<!-- time: real 2026-10-21T17:52:43.461Z  |  warped 2026-10-21T17:52:43.885Z (+00:00:00.226)  |  5.0x  |  saved 0.226s  |  real 00:00:00.114  |  modelled 00:00:00.340  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T18:06:20.564Z  |  warped 2026-10-21T18:06:21.079Z (+00:00:00.271)  |  5.0x  |  saved 0.271s  |  real 00:00:00.135  |  modelled 00:00:00.406  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T18:09:17.767Z  |  warped 2026-10-21T18:09:18.182Z (+00:00:00.199)  |  5.0x  |  saved 0.199s  |  real 00:00:00.100  |  modelled 00:00:00.299  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T18:10:43.598Z  |  warped 2026-10-21T18:10:43.972Z (+00:00:00.233)  |  5.0x  |  saved 0.233s  |  real 00:00:00.116  |  modelled 00:00:00.349  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T18:10:46.288Z  |  warped 2026-10-21T18:10:46.717Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.106  |  modelled 00:00:00.318  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T18:14:02.543Z  |  warped 2026-10-21T18:14:03.096Z (+00:00:00.298)  |  5.0x  |  saved 0.298s  |  real 00:00:00.148  |  modelled 00:00:00.446  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T18:17:28.149Z  |  warped 2026-10-21T18:17:28.846Z (+00:00:00.422)  |  5.0x  |  saved 0.422s  |  real 00:00:00.210  |  modelled 00:00:00.632  |  this session -->
-
-<!-- time: real 2026-10-21T18:17:35.890Z  |  warped 2026-10-21T18:17:36.310Z (+00:00:00.206)  |  5.0x  |  saved 0.206s  |  real 00:00:00.103  |  modelled 00:00:00.309  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T18:21:40.086Z  |  warped 2026-10-21T18:21:41.083Z (+00:00:00.670)  |  5.0x  |  saved 0.670s  |  real 00:00:00.335  |  modelled 00:00:01.005  |  this session -->
-
-<!-- time: real 2026-10-21T18:21:45.743Z  |  warped 2026-10-21T18:21:46.194Z (+00:00:00.209)  |  5.0x  |  saved 0.209s  |  real 00:00:00.104  |  modelled 00:00:00.313  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T18:27:04.162Z  |  warped 2026-10-21T18:27:05.299Z (+00:00:00.758)  |  5.0x  |  saved 0.758s  |  real 00:00:00.379  |  modelled 00:00:01.137  |  this session -->
-
-<!-- time: real 2026-10-21T18:27:16.577Z  |  warped 2026-10-21T18:27:17.048Z (+00:00:00.262)  |  5.0x  |  saved 0.262s  |  real 00:00:00.131  |  modelled 00:00:00.393  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T18:49:45.482Z  |  warped 2026-10-21T18:49:46.310Z (+00:00:00.502)  |  5.0x  |  saved 0.502s  |  real 00:00:00.250  |  modelled 00:00:00.753  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T19:00:07.882Z  |  warped 2026-10-21T19:00:08.433Z (+00:00:00.318)  |  5.0x  |  saved 0.318s  |  real 00:00:00.158  |  modelled 00:00:00.476  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T19:03:15.585Z  |  warped 2026-10-21T19:03:16.003Z (+00:00:00.201)  |  5.0x  |  saved 0.201s  |  real 00:00:00.100  |  modelled 00:00:00.301  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T19:09:54.054Z  |  warped 2026-10-21T19:09:54.469Z (+00:00:00.226)  |  5.0x  |  saved 0.226s  |  real 00:00:00.113  |  modelled 00:00:00.340  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T19:16:13.648Z  |  warped 2026-10-21T19:16:14.251Z (+00:00:00.353)  |  5.0x  |  saved 0.353s  |  real 00:00:00.177  |  modelled 00:00:00.530  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T19:30:58.167Z  |  warped 2026-10-21T19:30:59.306Z (+00:00:00.898)  |  5.0x  |  saved 0.898s  |  real 00:00:00.450  |  modelled 00:00:01.349  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T19:33:56.226Z  |  warped 2026-10-21T19:33:56.639Z (+00:00:00.226)  |  5.0x  |  saved 0.226s  |  real 00:00:00.113  |  modelled 00:00:00.339  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T19:35:35.155Z  |  warped 2026-10-21T19:35:35.582Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.106  |  modelled 00:00:00.316  |  this session -->
-
-<!-- time: real 2026-10-21T19:35:36.057Z  |  warped 2026-10-21T19:35:36.493Z (+00:00:00.215)  |  5.0x  |  saved 0.215s  |  real 00:00:00.107  |  modelled 00:00:00.322  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T19:37:29.989Z  |  warped 2026-10-21T19:37:30.418Z (+00:00:00.200)  |  5.0x  |  saved 0.200s  |  real 00:00:00.100  |  modelled 00:00:00.300  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T19:40:19.982Z  |  warped 2026-10-21T19:40:20.502Z (+00:00:00.328)  |  5.0x  |  saved 0.328s  |  real 00:00:00.165  |  modelled 00:00:00.493  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T19:49:45.308Z  |  warped 2026-10-21T19:49:45.987Z (+00:00:00.279)  |  5.0x  |  saved 0.279s  |  real 00:00:00.140  |  modelled 00:00:00.419  |  this session -->
-
-<!-- time: real 2026-10-21T19:49:46.697Z  |  warped 2026-10-21T19:49:47.132Z (+00:00:00.232)  |  5.0x  |  saved 0.232s  |  real 00:00:00.115  |  modelled 00:00:00.347  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T19:51:21.435Z  |  warped 2026-10-21T19:51:21.854Z (+00:00:00.220)  |  5.0x  |  saved 0.220s  |  real 00:00:00.110  |  modelled 00:00:00.330  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T20:12:08.228Z  |  warped 2026-10-21T20:12:08.941Z (+00:00:00.410)  |  5.0x  |  saved 0.410s  |  real 00:00:00.204  |  modelled 00:00:00.614  |  this session -->
-
-<!-- time: real 2026-10-21T21:09:43.926Z  |  warped 2026-10-21T21:09:45.560Z (+00:00:00.482)  |  5.0x  |  saved 0.482s  |  real 00:00:00.242  |  modelled 00:00:00.724  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T21:12:53.960Z  |  warped 2026-10-21T21:12:54.600Z (+00:00:00.405)  |  5.0x  |  saved 0.405s  |  real 00:00:00.203  |  modelled 00:00:00.608  |  this session -->
-
-<!-- time: real 2026-10-21T21:13:00.190Z  |  warped 2026-10-21T21:13:00.635Z (+00:00:00.224)  |  5.0x  |  saved 0.224s  |  real 00:00:00.112  |  modelled 00:00:00.336  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T21:25:33.283Z  |  warped 2026-10-21T21:25:33.810Z (+00:00:00.289)  |  5.0x  |  saved 0.289s  |  real 00:00:00.144  |  modelled 00:00:00.434  |  this session -->
-
-<!-- time: real 2026-10-21T21:25:34.580Z  |  warped 2026-10-21T21:25:35.303Z (+00:00:00.487)  |  5.0x  |  saved 0.487s  |  real 00:00:00.243  |  modelled 00:00:00.731  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T21:36:06.664Z  |  warped 2026-10-21T21:36:11.715Z (+00:00:00.541)  |  5.0x  |  saved 0.541s  |  real 00:00:00.271  |  modelled 00:00:00.812  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T21:38:07.443Z  |  warped 2026-10-21T21:38:07.847Z (+00:00:00.205)  |  5.0x  |  saved 0.205s  |  real 00:00:00.103  |  modelled 00:00:00.309  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T21:39:27.213Z  |  warped 2026-10-21T21:39:27.968Z (+00:00:00.500)  |  5.0x  |  saved 0.500s  |  real 00:00:00.249  |  modelled 00:00:00.749  |  this session -->
-
-<!-- time: real 2026-10-21T21:39:51.047Z  |  warped 2026-10-21T21:39:51.460Z (+00:00:00.209)  |  5.0x  |  saved 0.209s  |  real 00:00:00.104  |  modelled 00:00:00.313  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T21:44:37.288Z  |  warped 2026-10-21T21:44:37.673Z (+00:00:00.238)  |  5.0x  |  saved 0.238s  |  real 00:00:00.118  |  modelled 00:00:00.356  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T21:44:59.185Z  |  warped 2026-10-21T21:44:59.628Z (+00:00:00.191)  |  5.0x  |  saved 0.191s  |  real 00:00:00.096  |  modelled 00:00:00.287  |  this session -->
-
-<!-- time: real 2026-10-21T21:45:00.045Z  |  warped 2026-10-21T21:45:00.493Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.104  |  modelled 00:00:00.312  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T21:46:12.461Z  |  warped 2026-10-21T21:46:12.895Z (+00:00:00.198)  |  5.0x  |  saved 0.198s  |  real 00:00:00.099  |  modelled 00:00:00.297  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T21:48:30.533Z  |  warped 2026-10-21T21:48:30.915Z (+00:00:00.209)  |  5.0x  |  saved 0.209s  |  real 00:00:00.104  |  modelled 00:00:00.313  |  this session -->
-
-<!-- time: real 2026-10-21T21:48:31.448Z  |  warped 2026-10-21T21:48:31.848Z (+00:00:00.204)  |  5.0x  |  saved 0.204s  |  real 00:00:00.101  |  modelled 00:00:00.305  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-21T21:51:11.942Z  |  warped 2026-10-21T21:51:12.479Z (+00:00:00.265)  |  5.0x  |  saved 0.265s  |  real 00:00:00.132  |  modelled 00:00:00.397  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T04:49:14.402Z  |  warped 2026-10-22T04:49:14.848Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.105  |  modelled 00:00:00.315  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T05:01:56.129Z  |  warped 2026-10-22T05:01:56.543Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.108  |  modelled 00:00:00.324  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T05:03:26.806Z  |  warped 2026-10-22T05:03:27.168Z (+00:00:00.182)  |  5.0x  |  saved 0.182s  |  real 00:00:00.091  |  modelled 00:00:00.273  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T05:04:56.273Z  |  warped 2026-10-22T05:04:56.654Z (+00:00:00.195)  |  5.0x  |  saved 0.195s  |  real 00:00:00.098  |  modelled 00:00:00.293  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T05:16:15.567Z  |  warped 2026-10-22T05:16:15.945Z (+00:00:00.189)  |  5.0x  |  saved 0.189s  |  real 00:00:00.094  |  modelled 00:00:00.283  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T05:54:10.405Z  |  warped 2026-10-22T05:54:10.844Z (+00:00:00.211)  |  5.0x  |  saved 0.211s  |  real 00:00:00.106  |  modelled 00:00:00.317  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T06:00:38.781Z  |  warped 2026-10-22T06:00:39.298Z (+00:00:00.231)  |  5.0x  |  saved 0.231s  |  real 00:00:00.115  |  modelled 00:00:00.346  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T06:02:11.694Z  |  warped 2026-10-22T06:02:12.072Z (+00:00:00.200)  |  5.0x  |  saved 0.200s  |  real 00:00:00.099  |  modelled 00:00:00.299  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T06:03:42.791Z  |  warped 2026-10-22T06:03:43.176Z (+00:00:00.187)  |  5.0x  |  saved 0.187s  |  real 00:00:00.094  |  modelled 00:00:00.281  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T06:06:43.932Z  |  warped 2026-10-22T06:06:44.435Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.107  |  modelled 00:00:00.323  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T06:13:24.009Z  |  warped 2026-10-22T06:13:24.447Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.107  |  modelled 00:00:00.323  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T06:14:57.171Z  |  warped 2026-10-22T06:14:57.539Z (+00:00:00.192)  |  5.0x  |  saved 0.192s  |  real 00:00:00.095  |  modelled 00:00:00.287  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T06:20:37.981Z  |  warped 2026-10-22T06:20:38.413Z (+00:00:00.231)  |  5.0x  |  saved 0.231s  |  real 00:00:00.116  |  modelled 00:00:00.347  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T17:37:59.021Z  |  warped 2026-10-22T17:37:59.281Z (+00:00:00.192)  |  5.0x  |  saved 0.192s  |  real 00:00:00.095  |  modelled 00:00:00.287  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T17:39:04.531Z  |  warped 2026-10-22T17:39:04.801Z (+00:00:00.182)  |  5.0x  |  saved 0.182s  |  real 00:00:00.091  |  modelled 00:00:00.273  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T17:40:11.157Z  |  warped 2026-10-22T17:40:11.425Z (+00:00:00.179)  |  5.0x  |  saved 0.179s  |  real 00:00:00.090  |  modelled 00:00:00.269  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T17:49:47.472Z  |  warped 2026-10-22T17:49:47.798Z (+00:00:00.196)  |  5.0x  |  saved 0.196s  |  real 00:00:00.098  |  modelled 00:00:00.294  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T17:51:04.693Z  |  warped 2026-10-22T17:51:04.950Z (+00:00:00.175)  |  5.0x  |  saved 0.175s  |  real 00:00:00.088  |  modelled 00:00:00.263  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T17:52:15.917Z  |  warped 2026-10-22T17:52:16.190Z (+00:00:00.189)  |  5.0x  |  saved 0.189s  |  real 00:00:00.096  |  modelled 00:00:00.285  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T20:51:25.850Z  |  warped 2026-10-22T20:51:26.186Z (+00:00:00.201)  |  5.0x  |  saved 0.201s  |  real 00:00:00.101  |  modelled 00:00:00.302  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T20:52:37.953Z  |  warped 2026-10-22T20:52:38.226Z (+00:00:00.172)  |  5.0x  |  saved 0.172s  |  real 00:00:00.085  |  modelled 00:00:00.257  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T20:53:49.023Z  |  warped 2026-10-22T20:53:49.294Z (+00:00:00.179)  |  5.0x  |  saved 0.179s  |  real 00:00:00.090  |  modelled 00:00:00.269  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-22T21:24:01.219Z  |  warped 2026-10-22T21:24:01.506Z (+00:00:00.202)  |  5.0x  |  saved 0.202s  |  real 00:00:00.101  |  modelled 00:00:00.303  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-23T09:16:21.573Z  |  warped 2026-10-23T09:16:21.893Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.105  |  modelled 00:00:00.315  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-23T09:32:59.550Z  |  warped 2026-10-23T09:32:59.938Z (+00:00:00.206)  |  5.0x  |  saved 0.206s  |  real 00:00:00.103  |  modelled 00:00:00.309  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-23T10:04:00.055Z  |  warped 2026-10-23T10:04:00.376Z (+00:00:00.206)  |  5.0x  |  saved 0.206s  |  real 00:00:00.103  |  modelled 00:00:00.309  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-23T10:51:12.738Z  |  warped 2026-10-23T10:51:13.119Z (+00:00:00.207)  |  5.0x  |  saved 0.207s  |  real 00:00:00.104  |  modelled 00:00:00.311  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-23T11:01:54.997Z  |  warped 2026-10-23T11:01:55.325Z (+00:00:00.191)  |  5.0x  |  saved 0.191s  |  real 00:00:00.094  |  modelled 00:00:00.285  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-23T11:03:12.284Z  |  warped 2026-10-23T11:03:12.571Z (+00:00:00.186)  |  5.0x  |  saved 0.186s  |  real 00:00:00.093  |  modelled 00:00:00.279  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-23T11:03:57.259Z  |  warped 2026-10-23T11:03:57.607Z (+00:00:00.183)  |  5.0x  |  saved 0.183s  |  real 00:00:00.092  |  modelled 00:00:00.275  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-23T11:29:50.077Z  |  warped 2026-10-23T11:29:50.456Z (+00:00:00.213)  |  5.0x  |  saved 0.213s  |  real 00:00:00.107  |  modelled 00:00:00.320  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-23T16:19:29.546Z  |  warped 2026-10-23T16:19:29.997Z (+00:00:00.221)  |  5.0x  |  saved 0.221s  |  real 00:00:00.111  |  modelled 00:00:00.332  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-10-23T16:21:45.026Z  |  warped 2026-10-23T16:21:45.468Z (+00:00:00.246)  |  5.0x  |  saved 0.246s  |  real 00:00:00.123  |  modelled 00:00:00.369  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+<!-- time: real 2026-11-25T08:34:04.473Z  |  warped 2026-11-25T08:34:46.205Z (+00:00:00.451)  |  5.0x  |  saved 0.451s  |  real 00:00:00.225  |  modelled 00:00:00.676  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

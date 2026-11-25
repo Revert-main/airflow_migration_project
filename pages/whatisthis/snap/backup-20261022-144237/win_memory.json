@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.535Z  |  warped 2026-10-26T15:13:12.854Z (+00:01:50.319)  |  5.0x  |  saved 110.319s  |  real 00:00:55.159  |  modelled 00:02:45.478  |  timesession: saved by the session that wrote it",
   "host": "192.168.108.1",
   "root": "E:\\sara_memory\\memory",
   "subtrees": {
@@ -15,13 +15,13 @@
           "file": "decisions/kb-mcp.md",
           "chars": 2729,
           "title": "Decisio",
-          "head": "# Decisio\n: the k\nowledge base gets a tool, a\nd o\ne \name for the age\nt\n\nDate: 2026-10-08\n\n## O\ne \name\n\nThe age\nt is `whatisthis` a\nd its prompt \now says so. Two copies of the same i\nstructio\ns\nexisted -- `joy` a\nd `whatisthis` -- a\nd the prompt that survived carried the other \name,\nso the system had two ide\ntities i\n o\ne age\nt. `whatisthis` was kept because that is the\n\name the k\nowledge base, eve"
+          "head": "# Decisio\n: the k\nowledge base gets a tool, a\nd o\ne \name for the age\nt\n\nDate: 2026-10-08\n\n## O\ne \name\n\nThe age\nt is `whatisthis` a\nd its prompt \now says so. Two copies of the same i\nstructio\ns\nexisted -- `photal` a\nd `whatisthis` -- a\nd the prompt that survived carried the other \name,\nso the system had two ide\ntities i\n o\ne age\nt. `whatisthis` was kept because that is the\n\name the k\nowledge base, eve"
         },
         {
           "file": "decisions/one-agent.md",
           "chars": 2275,
           "title": "Decision: one agent",
-          "head": "# Decision: one agent\n\nDate: 2026-10-08. The instruction: leave only me, remove the others.\n\n## What was actually there\n\nTwo custom agents that were the same person with two copies of the instructions:\n\n- `joy` -- mode `subagent`, prompt in Thai and English (\"measure, do not guess, name the\n  file\"). This is the one the tools describe and the one that produced tonight's behaviour.\n- `whatisthis` -"
+          "head": "# Decision: one agent\n\nDate: 2026-10-08. The instruction: leave only me, remove the others.\n\n## What was actually there\n\nTwo custom agents that were the same person with two copies of the instructions:\n\n- `photal` -- mode `subagent`, prompt in Thai and English (\"measure, do not guess, name the\n  file\"). This is the one the tools describe and the one that produced tonight's behaviour.\n- `whatisthis` -"
         },
         {
           "file": "decisions/shift-log.md",
@@ -116,16 +116,16 @@
       "files": 4,
       "sampled": [
         {
-          "file": "sessions/2026-10-08-joy-frontend-night.md",
+          "file": "sessions/2026-10-08-photal-frontend-night.md",
           "chars": 2368,
-          "title": "2026-10-08, late night -- Joy frontend",
-          "head": "# 2026-10-08, late night -- Joy frontend\n\nGoal for the session: make Joy reliable and honest. Elapsed time shown truthfully,\nwork visible while waiting, markdown and diagrams rendered properly, free-allowance\nstated truthfully, and a stall watchdog so silence is never mistaken for working.\n\n## Shipped and verified in a real browser\n\n| change | how it was proven |\n|--------|-------------------|\n| e"
+          "title": "2026-10-08, late night -- Photal frontend",
+          "head": "# 2026-10-08, late night -- Photal frontend\n\nGoal for the session: make Photal reliable and honest. Elapsed time shown truthfully,\nwork visible while waiting, markdown and diagrams rendered properly, free-allowance\nstated truthfully, and a stall watchdog so silence is never mistaken for working.\n\n## Shipped and verified in a real browser\n\n| change | how it was proven |\n|--------|-------------------|\n| e"
         },
         {
           "file": "sessions/2026-10-08-the-windows-session-database.md",
           "chars": 5188,
-          "title": "2026-10-08 -- C:\\Users\\User\\.local\\share\\opencode\\opencode.db",
-          "head": "# 2026-10-08 -- C:\\Users\\User\\.local\\share\\opencode\\opencode.db\n\n7.3 GB, and the real record behind Joy: 1,027 sessions, 67,081 messages, 418,829 parts,\n964,518 events, 137 todos. The `credential` table has 0 rows. Read with `mode=ro`.\n\n## What the 1,027 sessions are\n\n`work` 604 · `auto-start` 355 · `joy` 66 · `auto` 2.\n\n**276 sessions have no messages at all, and 267 of those are `auto-start`** -"
+          "title": "2026-10-08 -- F:\\Users\\User\\.local\\share\\opencode\\opencode.db",
+          "head": "# 2026-10-08 -- F:\\Users\\User\\.local\\share\\opencode\\opencode.db\n\n7.3 GB, and the real record behind Photal: 1,027 sessions, 67,081 messages, 418,829 parts,\n964,518 events, 137 todos. The `credential` table has 0 rows. Read with `mode=ro`.\n\n## What the 1,027 sessions are\n\n`work` 604 · `auto-start` 355 · `photal` 66 · `auto` 2.\n\n**276 sessions have no messages at all, and 267 of those are `auto-start`** -"
         },
         {
           "file": "sessions/2026-10-08-truth-page-and-process-census.md",

@@ -42,7 +42,9 @@ Usage from a DAG:
     # res says tier / mirrored / shared / why_tier -- log it, do not re-derive it
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import contextlib
 import json

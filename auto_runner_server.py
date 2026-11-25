@@ -8,7 +8,7 @@ import uvicorn
 
 app = FastAPI()
 
-BASE_DIR = r"C:\Users\User\airflow_migration_project"
+BASE_DIR = r"F:\Users\User\airflow_migration_project"
 LOG_FILE = os.path.join(BASE_DIR, "new_data_log.txt")
 PLAN_FILE = os.path.join(BASE_DIR, "MIGRATION_PLAN.md")
 DAGS_DIR = os.path.join(BASE_DIR, "dags")

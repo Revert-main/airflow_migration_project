@@ -577,4 +577,4 @@ module.exports = {
     youtube, ytOembedOk, looksLikeMusic, detectLang, rank
 };
 
-// time: real 2026-10-23T16:21:45.075Z  |  warped 2026-10-23T16:21:45.615Z (+00:00:00.344)  |  5.0x  |  saved 0.344s  |  real 00:00:00.172  |  modelled 00:00:00.516  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.673Z  |  warped 2026-11-25T08:34:46.805Z (+00:00:00.851)  |  5.0x  |  saved 0.851s  |  real 00:00:00.425  |  modelled 00:00:01.276  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

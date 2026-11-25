@@ -6,4 +6,4 @@ $w = Invoke-RestMethod -Uri 'http://127.0.0.1/api/whoisthis/web?q=%E0%B8%9B%E0%B
 Write-Output ('wiki_items=' + $w.items.Count)
 Write-Output ('wiki_first=' + $w.items[0].title)
 
-# time: real 2026-10-23T16:21:45.356Z  |  warped 2026-10-23T16:21:46.457Z (+00:00:00.905)  |  5.0x  |  saved 0.905s  |  real 00:00:00.453  |  modelled 00:00:01.358  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:07.605Z  |  warped 2026-11-25T08:34:55.600Z (+00:00:06.713)  |  5.0x  |  saved 6.713s  |  real 00:00:03.357  |  modelled 00:00:10.070  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

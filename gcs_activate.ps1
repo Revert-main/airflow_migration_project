@@ -17,8 +17,8 @@ $billing = '01F07A-D258A6-0F38FA'
 # "SA can list bucket" gate was checking the wrong thing.
 $bucket = 'gs://airflow-dags-bucket'
 $sa = 'tr4200812@gen-lang-client-0774241769.iam.gserviceaccount.com'
-$localDags = 'C:\Users\User\airflow_migration_project\dags'
-$log = 'C:\Users\User\airflow_migration_project\data\gcs_activation.log'
+$localDags = 'F:\Users\User\airflow_migration_project\dags'
+$log = 'F:\Users\User\airflow_migration_project\data\gcs_activation.log'
 
 function Log($msg) {
     $line = '[' + (Ts) + '] ' + $msg
@@ -46,17 +46,17 @@ Log 'Granting SA objectAdmin on bucket...'
 & $gcloud storage buckets add-iam-policy-binding $bucket --member="serviceAccount:$sa" --role='roles/storage.objectAdmin' 2>&1 | Out-Null
 
 Log "Deploying $localDags -> $bucket/dags ..."
-$env:CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE = 'C:\Users\User\airflow_migration_project\infinity_memory\gcs\tr4200812-sa.json'
+$env:CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE = 'F:\Users\User\airflow_migration_project\infinity_memory\gcs\tr4200812-sa.json'
 & $gcloud storage rsync $localDags ($bucket + '/dags') --recursive --quiet 2>&1 | ForEach-Object { Log $_.ToString() }
 $code = $LASTEXITCODE
 Remove-Item Env:CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE -ErrorAction SilentlyContinue
 
 if ($code -eq 0) {
     Log "OK deploy exit=0 target=$bucket/dags"
-    $marker = 'C:\Users\User\airflow_migration_project\deploy_out\FORCE_LOCAL.txt'
+    $marker = 'F:\Users\User\airflow_migration_project\deploy_out\FORCE_LOCAL.txt'
     if (Test-Path $marker) { Remove-Item $marker -Force; Log 'Removed FORCE_LOCAL (pipeline now prefers GCS)' }
     # point pipeline at new bucket
-    $ps1 = 'C:\Users\User\airflow_migration_project\gs_pipeline.ps1'
+    $ps1 = 'F:\Users\User\airflow_migration_project\gs_pipeline.ps1'
     $txt = Get-Content -LiteralPath $ps1 -Raw
     $txt = $txt -replace [regex]::Escape("gs://airflow-dags-bucket/dags"), ($bucket + '/dags')
     [System.IO.File]::WriteAllText($ps1, $txt, [System.Text.UTF8Encoding]::new($false))

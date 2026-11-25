@@ -35,7 +35,7 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
-$Project = 'C:\Users\User\airflow_migration_project'
+$Project = 'F:\Users\User\airflow_migration_project'
 $VenvPy  = Join-Path $Project '.venv\Scripts\python.exe'
 $NodeExe = 'C:\Program Files\nodejs\node.exe'
 $LogDir  = Join-Path $Project 'logs'
@@ -60,12 +60,21 @@ $Services = @(
         Note    = 'portal + /control + /api pages'
     }
     @{
+        Name    = 'public-bridge'
+        Port    = 8096
+        Url     = 'http://127.0.0.1:8096/healthz'
+        Exe     = $NodeExe
+        Args    = 'public_bridge.cjs'
+        Dir     = (Join-Path $Project 'chocolate_server')
+        Note    = 'Cloudflare public dispatch: /code -> code-server, /local/<key> -> allowlist, else portal'
+    }
+    @{
         Name    = 'whatisthis'
         Port    = 8788
-        Url     = 'http://127.0.0.1:8788/assistant'
+        Url     = 'http://127.0.0.1:8788/api/botphotal/health'
         Start   = {
             # A Windows service, not a bare process. The installed copy at
-            # C:\Program Files\whatisthis is the live one, so starting a second process
+            # F:\Program Files\whatisthis is the live one, so starting a second process
             # from the project would fight it for the port and confuse the source of truth.
             $t = Get-ScheduledTask whatisthis -ErrorAction SilentlyContinue
             if ($t -and $t.State -ne 'Running') { Start-ScheduledTask whatisthis }
@@ -100,17 +109,69 @@ $Services = @(
         Note    = 'auto runner control panel, LAN bind since 2026-10-16'
     }
     @{
+        Name    = 'vscode-page-8095'
+        Port    = 8095
+        Url     = 'http://127.0.0.1:8095/healthz'
+        Start   = {
+            $live = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
+                      Where-Object { $_.CommandLine -match 'vscode_page_8095_proxy\.cjs' })
+            if ($live.Count -gt 0) {
+                Say ("  vscode-page-8095: proxy already running (pid {0}) -- not starting another" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
+                return
+            }
+            $script = Join-Path $Project 'chocolate_server\vscode_page_8095_proxy.cjs'
+            $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+            $out = Join-Path $LogDir ("vscode-page-8095-{0}.out.log" -f $stamp)
+            $err = Join-Path $LogDir ("vscode-page-8095-{0}.err.log" -f $stamp)
+            Start-Process -FilePath $NodeExe -ArgumentList ('"' + $script + '"') -WorkingDirectory $Project `
+                          -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err | Out-Null
+        }
+        Note    = 'LAN view of the portal /vscode management page; code-server stays on local 127.0.0.1:8090'
+    }
+    @{
         Name    = 'ngrok-tunnel'
         Port    = 4040
         Url     = 'http://127.0.0.1:4040/api/tunnels'
         Exe     = $VenvPy
         Args    = 'ngrok_tunnel.py'
         Dir     = $Project
-        Note    = 'public tunnel + ftp 2121 keeper (ensures chocolate/ftp then ngrok http 80)'
+        Disabled = $true
+        Note    = 'DISABLED: ngrok Free quota-blocked (ERR_NGROK_725); Cloudflare keeper owns public endpoints'
+    }
+    @{
+        Name    = 'cloudflared-tunnel'
+        Port    = 0
+        Url     = 'http://127.0.0.1:8096/healthz'
+        Exe     = 'powershell.exe'
+        Args    = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $Project 'cloudflared_keeper.ps1') + '"'
+        Dir     = $Project
+        Note    = 'public HTTPS via localtunnel wtassistant2 -> portal :80 (cloudflared backup, bin missing)'
     }
 )
 
 function Test-Ready($svc) {
+    if ($svc.Name -eq 'cloudflared-tunnel') {
+        $live = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+                  Where-Object { $_.CommandLine -match 'lt\.js.*--subdomain wtassistant2' -or $_.Name -eq 'cloudflared.exe' })
+        return ($live.Count -gt 0)
+    }
+    # ngrok-tunnel has TWO shapes of "ready", and only one of them is a port.
+    # The keeper (ngrok_tunnel.py) is what this service really is; :4040 belongs to
+    # the ngrok AGENT, which the keeper deliberately does not start when the owner
+    # has set LAN-only (infinity_memory\lan_only, owner's choice 2026-10-22). So in
+    # LAN-only mode there is no listener at all by design, and judging this service
+    # by :4040 reports DOWN forever while the keeper is alive and doing its job
+    # (measured 2026-11-13: keeper pid 3908 up since 01:01, -Status said DOWN).
+    # The duplicate check is on the PROCESS for the same reason the start path uses
+    # one: the port is the agent's, not the keeper's.
+    if ($svc.Name -eq 'ngrok-tunnel') {
+        $lanOnly = Test-Path (Join-Path $Project 'infinity_memory\lan_only')
+        if ($lanOnly) {
+            $live = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
+                      Where-Object { $_.CommandLine -match 'ngrok_tunnel\.py' })
+            if ($live.Count -gt 0) { return $true }
+        }
+    }
     try {
         $r = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 8 -ErrorAction Stop
         return ($r.StatusCode -eq 200)
@@ -122,12 +183,44 @@ function Port-InUse($port) {
 }
 
 function Start-ServiceProcess($svc) {
+    if ($svc.Name -eq 'cloudflared-tunnel') {
+        $live = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+                  Where-Object { $_.CommandLine -match 'lt\.js.*--subdomain wtassistant2' -or $_.Name -eq 'cloudflared.exe' })
+        if ($live.Count -gt 0) {
+            Say ("  {0}: keeper already running (pid {1}) -- not starting another" -f $svc.Name, (( $live | ForEach-Object { $_.ProcessId }) -join ','))
+            return
+        }
+    }
+    if ($svc.Name -eq 'cloudflared-tunnel') {
+        $cmd = Join-Path $Project 'localtunnel_keeper.cmd'
+        Start-Process -FilePath 'cmd.exe' -ArgumentList ('/c "' + $cmd + '"') -WorkingDirectory $Project -WindowStyle Hidden | Out-Null
+        Say ("  {0}: localtunnel keeper started" -f $svc.Name)
+        return
+    }
     # A scheduled task takes its own route; it has no Exe/Args to spawn.
     if ($svc.Start) { & $svc.Start; return }
 
     if (-not (Test-Path $svc.Exe)) {
         Say ("  {0}: cannot start, {1} is missing" -f $svc.Name, $svc.Exe)
         return
+    }
+
+    # The tunnel keeper is a LOOP, not a one-shot: it never exits on its own.
+    # So starting it when a copy is already running does not replace that copy,
+    # it adds one more -- and each extra copy keeps its own restart grace timer,
+    # so a portal outage makes every copy start a portal and they race for the
+    # bind. Measured 2026-11-10: eleven keepers, eleven portals, ten of them
+    # alive with no listener at all, holding half a gigabyte of RAM. The
+    # duplicate check has to be on the PROCESS, because the port this service
+    # is judged by (4040, ngrok's own API) belongs to the agent, not to the
+    # keeper, and stays open even when the keeper that owns it is gone.
+    if ($svc.Name -eq 'ngrok-tunnel') {
+        $live = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
+                  Where-Object { $_.CommandLine -match 'ngrok_tunnel\.py' })
+        if ($live.Count -gt 0) {
+            Say ("  {0}: keeper already running (pid {1}) -- not starting another" -f $svc.Name, (($live | ForEach-Object { $_.ProcessId }) -join ','))
+            return
+        }
     }
 
     # 4. port free before start
@@ -143,7 +236,7 @@ function Start-ServiceProcess($svc) {
     # a pid that no longer exists, and then no gateway can bind there at all. The gateway
     # runs on OPENCODE_GATEWAY_PORT instead and the portal has to be told here — because the
     # watchdog starts the portal through this script, and a portal started without the
-    # variable silently talks to the dead port and Joy stops answering. Setting it on one
+    # variable silently talks to the dead port and Photal stops answering. Setting it on one
     # launch path but not the other is exactly how that happens.
     # Only the portal consumes this variable. Setting it unconditionally here would also
     # leak it into every later service started by the same launcher process.
@@ -179,6 +272,11 @@ function Start-ServiceProcess($svc) {
             }
         }
         if ($realPort) { $env:OPENCODE_GATEWAY_PORT = [string]$realPort }
+        # /workfiles reads every fixed drive and is owner-or-loopback by default.
+        # The owner wants it readable from any machine on this LAN-only box, so the
+        # anon bypass is on here AND in chocolate_server/restart_choco.ps1 — the
+        # second launch path, which would otherwise start the portal closed.
+        $env:SARA_WORKFILES_OPEN = '1'
     }
 
     try {
@@ -197,6 +295,10 @@ Say ("  project : {0}" -f $Project)
 $failed = @()
 
 foreach ($svc in $Services) {
+    if ($svc.Disabled) {
+        Say ("  {0,-12} :{1,-5} disabled      {2}" -f $svc.Name, $svc.Port, $svc.Note)
+        continue
+    }
     $already = Test-Ready $svc
 
     if ($Status) {
@@ -243,10 +345,22 @@ Say '  --- WSL2 / Airflow ---'
 # wsl --list --quiet comes back UTF-16LE, so every character is followed by a NUL.
 # Matching the raw output for 'Ubuntu' therefore never succeeds and this block always
 # claimed the distro was down while it was serving Airflow.
-$wslRaw = (& wsl --list --quiet 2>$null | Out-String) -replace "`0", ''
-$wslUp = $wslRaw -match 'Ubuntu-26\.04'
+# Bound every WSL call. Measured 2026-11-25: with the host at 15.4/15.8 GB and
+# vmmemWSL at 2.7 GB, 'wsl --list --quiet' hung indefinitely and start_all.ps1
+# -Status never returned although all Windows services were up. A 12s cap makes
+# the watch command say 'NOT ANSWERING' instead of hanging forever.
+function Invoke-Bounded($block, [int]$seconds = 12) {
+    $job = Start-Job -ScriptBlock $block
+    if (Wait-Job $job -Timeout $seconds) { $r = Receive-Job $job }
+    else { $r = $null; Stop-Job $job }
+    Remove-Job $job -Force -ErrorAction SilentlyContinue
+    return $r
+}
+$wslRaw = Invoke-Bounded { (& wsl --list --quiet 2>$null | Out-String) -replace [char]0, '' }
+$wslUp = ($wslRaw -match 'Ubuntu-26\.04')
 if ($wslUp) {
-    $state = ((& wsl -d Ubuntu-26.04 -e bash -lc "systemctl is-active airflow-api-server 2>/dev/null" 2>$null | Out-String) -replace "`0", '').Trim()
+    $state = [string](Invoke-Bounded { (& wsl -d Ubuntu-26.04 -e bash -lc "systemctl is-active airflow-api-server 2>/dev/null" 2>$null | Out-String) -replace [char]0, '' } 12)
+    $state = $state.Trim()
     if ($state -eq 'active') {
         Say '  Ubuntu-26.04  running'
         Say '  airflow       active (http://localhost:8091)'
@@ -275,3 +389,5 @@ if ($Status) {
 }
 
 exit ($(if ($failed.Count) { 1 } else { 0 }))
+
+# time: real 2026-10-26T15:11:22.704Z  |  warped 2026-10-26T15:13:13.361Z (+00:01:50.658)  |  5.0x  |  saved 110.658s  |  real 00:00:55.328  |  modelled 00:02:45.986  |  timesession: saved by the session that wrote it

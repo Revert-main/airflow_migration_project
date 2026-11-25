@@ -49,7 +49,7 @@ const PAGES = process.argv.slice(2).length ? process.argv.slice(2)
                 metaScheme: (document.querySelector('meta[name="color-scheme"]') || {}).content || null
             };
         });
-        const out = path.join('C:\\Users\\User\\AppData\\Local\\Temp\\opencode\\shot-' +
+        const out = path.join('F:\\Users\\User\\AppData\\Local\\Temp\\opencode\\shot-' +
             (p.replace(/[^a-z0-9]/gi, '_') || 'root') + '.png');
         await page.screenshot({ path: out, fullPage: false });
         console.log('\n== ' + p + '  -> ' + out);

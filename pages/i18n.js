@@ -1,5 +1,6 @@
-/* SARA i18n — EN + TH dual language for every portal page
-   modes: both (default) | en | th · localStorage.saraLang */
+/* SARA i18n — TH primary + EN dual language for every portal page
+   modes: th (default, ไทย) | both (ไทย · EN) | en · localStorage.saraLang
+   saraLangVer marks the one-time migration to Thai-primary (see boot below) */
 (function () {
   if (window.__saraI18n) return;
   window.__saraI18n = true;
@@ -918,7 +919,7 @@
     'ไฟล์': 'Files',
     'สภาพอากาศวันนี้': 'Today\'s weather',
     'สาเหตุที่ยังไม่ยอมสร้าง URL': 'Why it still refuses to create a URL',
-    'Bot-Joy ตอบจาก EXCERPTS เท่านั้น': 'Bot-Joy answers from EXCERPTS only',
+    'What ตอบจาก EXCERPTS เท่านั้น': 'What answers from EXCERPTS only',
     'DAG คืออะไร': 'What is a DAG',
     'localhost พร้อมใช้งานแล้วกี่เปอร์เซ็น': 'How many percent is localhost ready',
     'ข้อความแนะนำที่ใช้งานได้จริง · try these': 'Prompts that really work · try these',
@@ -2389,10 +2390,20 @@
 
   var mode = 'both';
   try { mode = localStorage.getItem('saraLang') || 'both'; } catch (e) {}
-  /* two modes only: 'en' (pure English) and 'both' (English · ไทย).
-     the old 'th' (ไทยเท่านั้น) value is migrated to 'both'. */
-  if (mode === 'th') mode = 'both';
-  if (mode !== 'en' && mode !== 'both') mode = 'both';
+  /* Thai is the primary language of this portal (2026-11-17).
+     Three modes: 'th' (default, ไทยเท่านั้น), 'both' (ไทย · EN), 'en' (English only).
+     One-time migration: the old code wrote its own 'both' default into saraLang on
+     every boot, so a stored value could not mean "the user chose this". Everyone
+     therefore moves to 'th' once; saraLangVer records that it has happened, and a
+     language chosen after this version is never overwritten. */
+  var langVer = null;
+  try { langVer = localStorage.getItem('saraLangVer'); } catch (e) {}
+  if (langVer !== '2') {
+    mode = 'th';
+    try { localStorage.setItem('saraLang', 'th'); } catch (e) {}
+    try { localStorage.setItem('saraLangVer', '2'); } catch (e) {}
+  }
+  if (mode !== 'en' && mode !== 'both' && mode !== 'th') mode = 'th';
   try { localStorage.setItem('saraLang', mode); } catch (e) {}
 
   /* floating bar styles */
@@ -2409,7 +2420,10 @@
         '#saraI18nBar button:hover{color:#5eead4;background:rgba(94,234,212,.08)}' +
         '#saraI18nBar button.on{color:#0b0e14;background:linear-gradient(135deg,#5eead4,#6c9eff)}' +
         '@media(max-width:600px){#saraI18nBar{left:8px;bottom:8px}#saraI18nBar button{padding:6px 9px;font-size:10px}}';
-      document.documentElement.appendChild(css);
+      // A <style> appended to <html> lands after </body> and DevTools reports
+      // it as an unattached ("not connected") inline sheet. Put it in <head>
+      // so it is part of the document's stylesheet list in source order.
+      (document.head || document.documentElement).appendChild(css);
     }
   } catch (e) {}
 
@@ -2429,12 +2443,11 @@
   function dual(en, th, src) {
     if (!en && !th) return src;
     if (mode === 'en') return enClean(en || src, th || src);
-    /* both */
+    /* Thai is primary: Thai first, English as the support line. */
     var a = en || src, b = th || '';
+    if (mode === 'th') return b || a;
     if (!b) return a;
-    if (hasThai(a) && hasLatin(b)) return a + ' · ' + b;
-    if (hasThai(b) && hasLatin(a)) return a + ' · ' + b;
-    return a + ' · ' + b;
+    return b + ' · ' + a;
   }
 
   function lookup(raw) {
@@ -2586,14 +2599,17 @@
     bar.className = 'i18n-bar';
     bar.setAttribute('data-no-i18n', '1');
     bar.innerHTML =
+      '<button type="button" data-m="th" title="ไทย (ภาษาหลัก)">ไทย</button>' +
       '<button type="button" data-m="en" title="English only">EN</button>' +
-      '<button type="button" data-m="both" title="อังกฤษ · ไทย">EN·TH</button>';
+      '<button type="button" data-m="both" title="ไทย · อังกฤษ">TH·EN</button>';
     bar.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-m]');
       if (!b) return;
       setMode(b.getAttribute('data-m'));
     });
-    document.documentElement.appendChild(bar);
+    // Keep the floating bar inside <body> rather than as a trailing child of
+    // <html>; position:fixed makes the visual result identical.
+    (document.body || document.documentElement).appendChild(bar);
     paintBar();
   }
 
@@ -2607,12 +2623,14 @@
   }
 
   function setMode(m) {
-    if (m === 'th') m = 'both';            /* retired mode, folded into EN·TH */
-    if (m !== 'en' && m !== 'both') return;
+    if (m !== 'en' && m !== 'both' && m !== 'th') m = 'th';
     mode = m;
     try { localStorage.setItem('saraLang', m); } catch (e) {}
+    try { localStorage.setItem('saraLangVer', '2'); } catch (e) {}
     document.documentElement.setAttribute('data-lang', m);
-    document.documentElement.lang = 'en';
+    /* the document's language code follows the language actually shown:
+       Thai is primary, so only a pure-English page declares lang="en" */
+    document.documentElement.lang = (m === 'en') ? 'en' : 'th';
     paintBar();
     rescan();
   }
@@ -2629,6 +2647,7 @@
 
   function boot() {
     document.documentElement.setAttribute('data-lang', mode);
+    document.documentElement.lang = (mode === 'en') ? 'en' : 'th';
     ensureBar();
     rescan();
     try {
@@ -2663,3 +2682,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+// time: real 2026-10-26T15:11:22.415Z  |  warped 2026-10-26T15:13:12.493Z (+00:01:50.079)  |  5.0x  |  saved 110.079s  |  real 00:00:55.039  |  modelled 00:02:45.118  |  timesession: saved by the session that wrote it

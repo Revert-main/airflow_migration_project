@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Continue'
 $gcloud = 'C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd'
 # Must match the bucket gcs_activate.ps1 creates and gs_pipeline.ps1 syncs to.
 $bucket = 'gs://airflow-dags-bucket'
-$key = 'C:\Users\User\airflow_migration_project\infinity_memory\gcs\tr4200812-sa.json'
+$key = 'F:\Users\User\airflow_migration_project\infinity_memory\gcs\tr4200812-sa.json'
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
 $now = Get-Date
 $u = $now.ToUniversalTime()

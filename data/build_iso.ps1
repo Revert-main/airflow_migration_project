@@ -106,8 +106,8 @@ $autorun = @'
 [autorun]
 open=install.cmd
 icon=install.ico
-label=Bot-Joy
-action=Install Bot-Joy
+label=Bot-Photal
+action=Install Bot-Photal
 '@
 [System.IO.File]::WriteAllText((Join-Path $Stage 'AUTORUN.INF'), ($autorun -replace "`n", "`r`n"), (New-Object System.Text.ASCIIEncoding))
 
@@ -148,7 +148,7 @@ Say ('  payload.json      ' + $payload.Count + ' รายการ (ชื่�
 # rather than packaged. Sixteen pixels, written by hand as a BMP-in-ICO: a real .ico is a
 # header followed by one or more BMPs, and the BMP's own header is 40 bytes with the
 # height doubled because an icon stores the XOR and AND masks stacked.
-function New-BotJoyIcon([string]$Path) {
+function New-BotPhotalIcon([string]$Path) {
     $w = 16; $h = 16
     $px = New-Object 'System.Byte[]' ($w * $h * 4)
     # BGRA rows bottom-up: the teal dot on the dark panel the page uses, so the icon and
@@ -193,7 +193,7 @@ function New-BotJoyIcon([string]$Path) {
     [System.IO.File]::WriteAllBytes($Path, $ico.ToArray())
     $bw.Dispose(); $ico.Dispose()
 }
-New-BotJoyIcon (Join-Path $Stage 'install.ico')
+New-BotPhotalIcon (Join-Path $Stage 'install.ico')
 Say '  โค้ดผู้ช่วย + ตัวติดตั้ง + AUTORUN.INF + install.ico   พร้อม'
 
 $readme = @'
@@ -211,12 +211,12 @@ whatisthis
 
 การติดตั้งทำอะไรบ้าง
 -------------------
-- คัดลอกโปรแกรมไปที่   C:\Program Files\whatisthis   (รวม node ไปด้วย ไม่ต้องติดตั้งอะไรเพิ่ม)
+- คัดลอกโปรแกรมไปที่   F:\Program Files\whatisthis   (รวม node ไปด้วย ไม่ต้องติดตั้งอะไรเพิ่ม)
 - คืนชื่อไฟล์ให้เป็นชื่อเต็ม  เพราะแผ่นนี้เป็น ISO 9660 ระดับ 1 ชื่อถูกตัดเหลือ 8.3
 - ลงทะเบียน Windows service ชื่อ whatisthis  เปิดพร้อมเครื่อง
   (ถ้านโยบายความปลอดภัยของเครื่องบล็อกไฟล์ exe ที่คอมไพล์ใหม่ ตัวติดตั้งจะใช้ scheduled task แทน
    ซึ่งทำงานครบเหมือนกัน และจะเขียนบอกไว้ในหน้าสรุปว่าเป็นแบบไหน)
-- สร้างดัชนีความรู้ครั้งแรกที่   C:\ProgramData\whatisthis\wt_index
+- สร้างดัชนีความรู้ครั้งแรกที่   F:\ProgramData\whatisthis\wt_index
 - เปิดใช้งานเฉพาะ 127.0.0.1 เท่านั้น  ข้อมูลไม่ออกนอกเครื่อง
 
 ทำไมถึงเห็นชื่อไฟล์สั้นบนแผ่นนี้
@@ -227,12 +227,12 @@ whatisthis
 boot catalog และ byte แรกของมันคือ 0x01 ซึ่งตรงกับค่าของ Joliet descriptor พอดี โปรแกรมจึงไม่ไปถึงต้นไม้ Joliet
 ย้าย catalog ไม่ได้เพราะจะเสียการบูตจาก BIOS ตัวติดตั้งจึงคืนชื่อให้หลังคัดลอกเสร็จ โดยอ่านจาก payload.json
 ตรวจดูได้หลังติดตั้ง:
-  dir "C:\Program Files\whatisthis\app\whatisthis"
+  dir "F:\Program Files\whatisthis\app\whatisthis"
 ต้องเห็น knowledge.cjs  ไม่ใช่ KNOWLEDG.CJS
 
 ตั้งค่า
 -------
-แก้  C:\ProgramData\whatisthis\wt_index\whatisthis.config.json
+แก้  F:\ProgramData\whatisthis\wt_index\whatisthis.config.json
 เพื่อบอกว่าจะอ่านโฟลเดอร์ไหนบ้าง แล้วกดปุ่ม reindex ในหน้า /assistant
 (ตัวติดตั้งสร้างไฟล์นี้ให้เองจากโฟลเดอร์ที่มีอยู่จริงบนเครื่องนี้)
 
@@ -252,7 +252,7 @@ boot catalog และ byte แรกของมันคือ 0x01 ซึ่�
 - ทุกคำตอบมาจากไฟล์ในเครื่องนี้ ไม่มีการส่งข้อมูลออกไปไหน
 - ถ้ายังไม่มีโมเดล AI โหลดอยู่ ระบบยังตอบได้ โดยยกข้อความจริงจากไฟล้พร้อม
   ชี้ชื่อไฟล์และบรรทัด และหน้าเว็บจะบอกชัดว่าคำตอบมาจากดัชนี ไม่ได้มาจากโมเดล
-- log ของ service:  C:\ProgramData\whatisthis\logs\service.log
+- log ของ service:  F:\ProgramData\whatisthis\logs\service.log
 - แผ่นนี้บูตได้ แต่ต้องมี Windows อยู่แล้วบนเครื่อง ไม่ได้ติดตั้ง Windows ให้เครื่องเปล่า
 '@
 [System.IO.File]::WriteAllText((Join-Path $Stage 'README.txt'), $readme, (New-Object System.Text.UTF8Encoding($false)))
@@ -316,7 +316,7 @@ const bootImage = eltorito.buildFloppyImage([
    result could be read at all. */
 let built = null;
 const r = writeIso(process.env.WT_ISO_OUT, stage, {
-  label: 'BOTJOY', bootImage,
+  label: 'BOTPHOTAL', bootImage,
   onImage(img) { built = verify(img, { requireBoot: true, bootImageSectors: 2880 }); }
 });
 if (built && !built.ok) {
@@ -387,4 +387,4 @@ Say ''
 
 if (-not $KeepStage) { Remove-Item $Stage -Recurse -Force -ErrorAction SilentlyContinue }
 
-# time: real 2026-10-23T16:21:45.114Z  |  warped 2026-10-23T16:21:45.730Z (+00:00:00.421)  |  5.0x  |  saved 0.421s  |  real 00:00:00.211  |  modelled 00:00:00.632  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:04.901Z  |  warped 2026-11-25T08:34:47.489Z (+00:00:01.306)  |  5.0x  |  saved 1.306s  |  real 00:00:00.653  |  modelled 00:00:01.959  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

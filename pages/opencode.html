@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-density="comfortable">
+<html lang="en-TH" data-theme="dark" data-density="comfortable">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -187,7 +187,7 @@ a{color:var(--accent2)}
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 
 <pre id="bgArt" aria-hidden="true"><span class="cap">W H A T I S T H I S | T H I S G O O D   P R E S E N T</span>
@@ -451,20 +451,20 @@ function renderToolsMenu(c){
 
 /* ---- API: what this proxy actually speaks ------------------------------------ */
 const API_MAP = [
-  ['GET',  '/opencode-api/global/health',             '/api/info',                  'v1 path kept so every existing page still works'],
-  ['GET',  '/opencode-api/agent',                     '/api/agent',                'agents + permission rulesets'],
-  ['GET',  '/opencode-api/session',                   '/api/session',              'v1 array shape restored'],
-  ['POST', '/opencode-api/session',                   '/api/session',              '{parts:[…]} reshaped to {text}'],
-  ['GET',  '/opencode-api/session/{id}/message',      '/api/session/{id}/message', '{info,parts} envelope restored'],
-  ['GET',  '/opencode-api/session/{id}/todo',         '/api/session/{id}/context', 'v2 dropped todo; context is the nearest thing'],
-  ['POST', '/opencode-api/session/{id}/prompt_async', '/api/session/{id}/prompt',   'v1 names it prompt_async, v2 prompt'],
-  ['POST', '/opencode-api/session/{id}/abort',        '/api/session/{id}/interrupt','renamed in v2'],
-  ['GET',  '/opencode-api/event',                     '/api/event',                'SSE, never buffered'],
-  ['GET',  '/opencode-api/api/mcp',                   '/api/mcp',                  'native v2 passthrough'],
-  ['GET',  '/opencode-api/api/skill',                 '/api/skill',                'native v2 passthrough'],
-  ['GET',  '/opencode-api/api/plugin',                '/api/plugin',               'native v2 passthrough'],
-  ['GET',  '/opencode-api/api/provider',              '/api/provider',             'native v2 passthrough'],
-  ['GET',  '/opencode-api/api/config',                '/api/config',               'native v2 passthrough']
+  ['GET',  '/opencode-api/global/health',             'gateway version + pid'],
+  ['GET',  '/opencode-api/agent',                     'agents + permission rulesets'],
+  ['GET',  '/opencode-api/session',                   'sessions array'],
+  ['POST', '/opencode-api/session',                   'create a session'],
+  ['GET',  '/opencode-api/session/{id}/message',      'messages for one session'],
+  ['GET',  '/opencode-api/session/{id}/todo',         'v2 dropped todo; context is the nearest thing'],
+  ['POST', '/opencode-api/session/{id}/prompt_async', 'prompt a session (async)'],
+  ['POST', '/opencode-api/session/{id}/abort',        'abort a running prompt'],
+  ['GET',  '/opencode-api/event',                     'SSE, never buffered'],
+  ['GET',  '/opencode-api/api/mcp',                   'native v2 passthrough'],
+  ['GET',  '/opencode-api/api/skill',                 'native v2 passthrough'],
+  ['GET',  '/opencode-api/api/plugin',                'native v2 passthrough'],
+  ['GET',  '/opencode-api/api/provider',              'native v2 passthrough'],
+  ['GET',  '/opencode-api/api/config',                'native v2 passthrough']
 ];
 async function loadApiMenu(){
   const id = 'm-api';
@@ -473,12 +473,12 @@ async function loadApiMenu(){
   try { info = await call('GET', '/opencode-api/global/health'); } catch(e) {}
   setPop(id,
     '<h4>this proxy <span class="pill ' + (info.version ? 'ok' : 'bad') + '">v' + esc(info.version || 'offline') + '</span></h4>'
-    + '<p class="note">opencode v2 moved its REST surface under <code>/api/</code> and put Basic auth on it. v2 answers the old root paths with the web UI\'s HTML at HTTP 200, so a JSON caller sees a healthy response carrying nothing. The translation lives in the proxy (<code>server.cjs</code>), not in each page, so all ten callers were fixed at once.</p>'
+    + '<p class="note">opencode v2 moved its REST surface under <code>/api/</code> and put Basic auth on it. v2 answers the old root paths with the web UI\'s HTML at HTTP 200, so a JSON caller sees a healthy response carrying nothing. The translation lives in the proxy (<code>server.cjs</code>), not in each page. The legacy <code>/api/*</code> names are not proxied: the <code>/opencode-api/*</code> paths in the table are the ones that answer (measured 2026-11-20).</p>'
     + '<h4>routes <span class="pill">' + API_MAP.length + '</span></h4>'
     + '<table class="apitab">' + API_MAP.map(r =>
         '<tr onclick="copyText(\'' + r[1] + '\',\'route\')" title="click to copy the public path">'
         + '<td class="m">' + esc(r[0]) + '</td><td class="p">' + esc(r[1]) + '</td>'
-        + '<td class="v">' + esc(r[2]) + '</td><td class="x">' + esc(r[3] || '') + '</td></tr>').join('') + '</table>'
+        + '<td class="x">' + esc(r[2] || '') + '</td></tr>').join('') + '</table>'
     + '<h4>openapi</h4>'
     + '<p class="note">The gateway publishes its full contract at <code>/openapi.json</code> on the server itself; the list above is only what this proxy allows through. Everything is read-only except the four session writes — connecting an MCP server or editing config from a LAN-reachable page is deliberately not offered.</p>'
     + '<div class="row" style="margin-top:10px"><button class="btn" onclick="location.href=\'/api\'">/api browser</button>'
@@ -586,11 +586,11 @@ function row(k, v){ return '<div class="mrow"><span class="nm">' + esc(k) + '</s
    ============================================================================= */
 /* Measured 2026-10-22: the free quota is per model and it moves, so the default is the
    model that answered every sample rather than the one that was quickest in one.
-   minimax-m3.1-flash-free answered 3 of 3 (1363-8798ms of generation) and is what the
-   portal, the thiscode config and the model set all pin. mimo-v2.6-flash-free is out
+   (stale note updated 2026-11-08: minimax-m3.1-flash-free unavailable on this setup) and was what the
+   portal config now pins available models; mimo-v2.6-flash-free may be out
    of free quota (`Free usage limit reached`) and space-bunny-free is retired from the
    catalogue entirely (`Model unavailable`), so either one here is a default that
-   answers with something else. thisgood dead (Invalid credential). */ const DEFAULT_MODEL = 'opencode/minimax-m3.1-flash-free';
+   answers with something else. thisgood dead (Invalid credential). */ const DEFAULT_MODEL = 'e2e/e2e-merged';
 const FALLBACK_MODELS = [DEFAULT_MODEL, 'e2e/e2e-merged'];
 const FALLBACK_AGENTS = ['build', 'longcat', 'whatisthis'];
 let MODELS = FALLBACK_MODELS.slice();
@@ -632,17 +632,25 @@ const PIN_KEY = 'opencode.pinned';
    never pinned saw "featured · updated 18/10/2026" forever. No hardcoded id now:
    an empty or stale pin follows the newest healthy session (ensureFeatured). */
 const LEGACY_PIN = 'ses_f3797a6e8ffeaQVuAY7H470iI1';
+const PIN_AUTO_KEY = 'opencode.pinned.auto';
 let pinnedId = localStorage.getItem(PIN_KEY) || '';
 if (pinnedId === LEGACY_PIN) { try { localStorage.removeItem(PIN_KEY); } catch(e){} pinnedId = ''; }
 let FEATURED = { id: pinnedId, title: '' };
 function ensureFeatured(list){
   if (!list.length) return;
-  if (FEATURED.id && list.some(s => s.id === FEATURED.id)) return;   // live pin wins, manual or not
-  try { localStorage.removeItem(PIN_KEY); } catch(e){}               // stale pin: session is gone
+  const pinnedSession = FEATURED.id ? list.find(s => s.id === FEATURED.id) : null;
+  const isAutoPin = localStorage.getItem(PIN_AUTO_KEY) === FEATURED.id;
+  /* A MANUAL pin always wins — the person chose that session deliberately, even
+     if it ended failed. An AUTO pin only survives while the session is healthy:
+     measured 2026-10-31, the auto-pin used to stick to a failed session forever
+     ("2 in context" = one prompt + one error, no answer), because a pin that
+     still existed in the list short-circuited the re-pin. */
+  if (pinnedSession && !(isAutoPin && pinnedSession.outcome === 'failed')) return;
+  if (!pinnedSession) { try { localStorage.removeItem(PIN_KEY); } catch(e){} }   // stale pin: session is gone
   const pool = list.filter(s => s.outcome !== 'failed');
   const best = (pool.length ? pool : list)[0];                      // list arrives newest-first
   FEATURED = { id: best.id, title: best.title || best.id };
-  try { localStorage.setItem(PIN_KEY, best.id); } catch(e){}
+  try { localStorage.setItem(PIN_KEY, best.id); localStorage.setItem(PIN_AUTO_KEY, best.id); } catch(e){}
 }
 let featInfo = null;
 
@@ -678,10 +686,28 @@ async function loadFeatTodos(){
     const arr = await call('GET', '/opencode-api/session/' + FEATURED.id + '/todo');
     const list = Array.isArray(arr) ? arr : ((arr && arr.data) || []);
     if (!list.length){ box.innerHTML = '<b>context</b><span class="dim">empty</span>'; return list; }
-    box.innerHTML = list.map((m, i) =>
+    /* v2 context includes state markers. A plain idle marker (type idle, no text,
+       no error) is status, not content: rendering it produced an empty "idle" row
+       and inflated context count (idle/empty symptom). Failed runs stay visible. */
+    const isStateMarker = m => m && m.type === 'idle' && !String(m.text || '').trim() && !(m.error && (m.error.message || m.error));
+    const failed = list.filter(m => m && m.outcome === 'failed');
+    const content = list.filter(m => m && m.outcome !== 'failed' && !isStateMarker(m));
+    const idleOk = list.some(m => isStateMarker(m) && m.outcome !== 'failed');
+    if (!content.length && !failed.length){
+      box.innerHTML = '<b>context</b><span class="dim">' + (idleOk ? 'idle · no messages in context' : 'empty') + '</span>'
+        + '<span class="dim" style="display:block;margin-top:4px">กด "transcript" เพื่อนับข้อความจริงจากประวัติ</span>';
+      $('featSub').textContent = '0 messages in context · ' + ($('featSub').dataset.base || '');
+      return list;
+    }
+    box.innerHTML = content.map((m, i) =>
       '<b>' + (i + 1) + '. ' + esc(m.type || 'msg') + '</b>'
-      + '<span class="dim">' + esc((m.text || '').replace(/\s+/g, ' ').slice(0, 160)) + '</span>').join('');
-    $('featSub').textContent = list.length + ' in context · ' + ($('featSub').dataset.base || '');
+      + '<span class="dim">' + esc(String(m.text || '').replace(/\s+/g, ' ').slice(0, 160)) + '</span>').join('')
+      + failed.map(m => '<b class="bad">! ' + esc(m.type || 'error') + '</b>'
+          + '<span class="dim">' + esc((m.error && m.error.message) || 'run failed') + '</span>').join('');
+    $('featSub').textContent = content.length + (content.length === 1 ? ' message' : ' messages')
+      + (failed.length ? ' · ' + failed.length + ' failed' : '')
+      + (idleOk ? ' · idle' : '') + ' in context · '
+      + ($('featSub').dataset.base || '');
     return list;
   } catch(e){
     box.innerHTML = '<b>context</b><span class="dim">' + esc(e.message) + '</span>';
@@ -728,6 +754,8 @@ async function deleteFeatured(){
 function copyFeatured(){ copyText(FEATURED.id, 'session id'); }
 function pinSession(id){
   localStorage.setItem(PIN_KEY, id);
+  /* A manual pin outranks the auto-follow-health rule in ensureFeatured. */
+  try { localStorage.removeItem(PIN_AUTO_KEY); } catch(e){}
   FEATURED = { id: id, title: (listOf().find(s => s.id === id) || {}).title || id };
   $('featCard').style.display = '';
   toast('pinned ' + id);
@@ -759,7 +787,7 @@ function renderHealth(h){
     ['listening', (h && (h.urls || []).join(', ')) || '-'],
     ['model', CURRENT_MODEL],
     ['agent', CURRENT_AGENT],
-    ['workspace', 'C:/Users/User/airflow_migration_project'],
+    ['workspace', 'F:/Users/User/airflow_migration_project'],
     ['proxy', '/opencode-api (allowlisted, read-only + session writes)']
   ].map(r => '<b>' + esc(r[0]) + '</b><span class="' + r[2] + '">' + esc(r[1]) + '</span>').join('');
 }

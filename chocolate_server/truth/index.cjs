@@ -936,6 +936,6 @@ async function airflowTimings() {
     }
 }
 
-module.exports = { registerTruth };
+module.exports = { registerTruth, shiftOf, appendNote, pushShiftNotification, dispatchShiftNotification, shiftNotifyEnabled };
 
 // time: real 2026-11-08T18:31:44.605Z  |  warped 2026-11-08T18:31:44.645Z (+00:00:00.039)  |  5.0x  |  saved 0.039s  |  real 00:00:00.019  |  modelled 00:00:00.058  |  timesession: saved by the session that wrote it

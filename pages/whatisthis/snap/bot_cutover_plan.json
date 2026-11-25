@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.552Z  |  warped 2026-10-26T15:13:12.903Z (+00:01:50.352)  |  5.0x  |  saved 110.352s  |  real 00:00:55.176  |  modelled 00:02:45.528  |  timesession: saved by the session that wrote it",
   "at": "2026-10-15T21:43:13+0700",
   "plan": [
     {
@@ -54,7 +54,7 @@
       "target": "server now (live postgres 0.0.0.0:5433 on mint)"
     },
     {
-      "bot": "bot_joy",
+      "bot": "bot_photal",
       "current": [
         "memory.jsonl (mint, .config/whatisthis)"
       ],

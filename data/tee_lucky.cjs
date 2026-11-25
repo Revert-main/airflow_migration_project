@@ -60,4 +60,4 @@ console.log('');
 console.log(`random roll  ${1 + crypto.randomInt(9)}  <- crypto.randomInt, /dev/urandom`);
 console.log('หมายเหตุ: ตัวเลขทั้งหมดคำนวณจากสูตร ไม่มีข้อมูลผลหวยอยู่ในเครื่อง และคำนวณล่วงหน้าไม่ได้');
 
-// time: real 2026-10-23T16:21:45.285Z  |  warped 2026-10-23T16:21:46.244Z (+00:00:00.764)  |  5.0x  |  saved 0.764s  |  real 00:00:00.382  |  modelled 00:00:01.146  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.543Z  |  warped 2026-11-25T08:34:52.413Z (+00:00:04.588)  |  5.0x  |  saved 4.588s  |  real 00:00:02.295  |  modelled 00:00:06.883  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

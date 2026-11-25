@@ -11,9 +11,9 @@
 # the value is never a line in a log or a field in a config that gets staged
 # onto an ISO. If the file is gone the password changes, so the readers look
 # for it on every call rather than caching it.
-$exe = 'C:\Users\User\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe'
+$exe = 'F:\Users\User\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe'
 $log = Join-Path $env:TEMP 'opencode-serve-guard.log'
-$pwFile = 'C:\ProgramData\whatisthis\opencode-gateway.pw'
+$pwFile = 'F:\ProgramData\whatisthis\opencode-gateway.pw'
 
 if (Get-NetTCPConnection -State Listen -LocalPort 4096 -ErrorAction SilentlyContinue) {
     Add-Content -Path $log -Value ("{0} port 4096 already up" -f (Get-Date -Format o))
@@ -65,4 +65,4 @@ if (Get-NetTCPConnection -State Listen -LocalPort 4096 -ErrorAction SilentlyCont
     Add-Content -Path $log -Value ("{0} started serve --port 4096" -f (Get-Date -Format o))
 }
 
-# time: real 2026-10-23T16:21:45.228Z  |  warped 2026-10-23T16:21:46.072Z (+00:00:00.649)  |  5.0x  |  saved 0.649s  |  real 00:00:00.325  |  modelled 00:00:00.974  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:05.846Z  |  warped 2026-11-25T08:34:50.324Z (+00:00:03.196)  |  5.0x  |  saved 3.196s  |  real 00:00:01.598  |  modelled 00:00:04.794  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -57,7 +57,7 @@ portal มี hook อยู่แล้ว (`server.cjs:483`) เลย inject 
 | | |
 |---|---|
 | version | **1.18.35** (ตรงล่าสุด) |
-| agents | `joy` · `whatisthis` |
+| agents | `photal` · `whatisthis` |
 | MCP | 9 ตัว · **8 connected** |
 | ทดสอบจริง | สั่งงานแล้วรัน `hostname` ได้ `ubuntu-VMware20-1` |
 
@@ -67,7 +67,9 @@ config พังตอนแรกเพราะ `WT_MEMORY` / `WT_MCP_MEMORY` 
 
 ## ที่ยังค้าง
 
-- `192.168.1.23` เป็น **DHCP** — URL ฝั่ง LAN จะย้ายถ้า router เปลี่ยน IP
+- `192.168.1.10` เป็น **static** (วัด 2026-11-06: Wi-Fi 2 PrefixOrigin=Manual, DHCP Disabled) — URL ฝั่ง LAN ไม่ย้ายตาม router อีกแล้ว (ค่าเดิม 192.168.1.23 เป็น DHCP จนถึง 2026-10)
 - ยังไม่ตั้ง `LOCALSYNC_TOKEN` — ปลอดภัยเพราะ 8092 ไม่ถูกเปิดให้ LAN แต่ถ้าเปิดเมื่อไหร่ POST จะเขียนได้โดยไม่ต้องยืนยัน
 - `vm-*` MCP tools ยังตาย (ชี้ VM ที่ลบแล้ว)
 - พอร์ต 80 ย้ายไป proxy ไม่ได้ — เป็นของ portal และย้ายแล้ว product จะหลุดพอร์ตตัวเอง
+
+<!-- time: real 2026-10-26T15:11:22.305Z  |  warped 2026-10-26T15:13:12.162Z (+00:01:49.858)  |  5.0x  |  saved 109.858s  |  real 00:00:54.929  |  modelled 00:02:44.787  |  timesession: saved by the session that wrote it -->

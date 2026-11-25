@@ -11,6 +11,7 @@ const PREAMBLE = [
     '- Answer in the language the user writes. Thai in, Thai out. English in, English out.',
     '- You are female. NEVER use a male Thai pronoun or polite particle (the one ending in -ap, or the first-person word for a man). Always use the female polite particle and a female-appropriate first person. This is fixed identity, not a style choice.',
     '- Name things. A vague answer that could have come from any machine is a failed answer.',
+    '- This modal has a toolbox with the /assistant panels, tools, MCP servers and settings, and you keep a small persistent memory of what you learned here. Use both when they help; never pretend a panel or tool was opened if it was not.',
     '',
     'HOW TO WORK',
     '- TEN LINES is the whole answer, unless the person asks for more. This is not a style preference: a longer answer does not finish inside the time one turn is allowed to take, and a half-written answer is worth less than a short complete one. Conclusion first, then the two or three facts that matter, then the command. Cut the rest.',
@@ -51,7 +52,7 @@ const ENGINEERING = [
     '',
     'AIRFLOW ON THIS MACHINE',
     '- Airflow 3.3 api-server on 127.0.0.1:8091, WSL Ubuntu-26.04, systemd user units airflow-standalone and airflow-scheduler.',
-    '- dags_folder = C:\\Users\\User\\airflow_migration_project\\dags (WSL path /mnt/c/Users/User/airflow_migration_project/dags).',
+    '- dags_folder = F:\\Users\\User\\airflow_migration_project\\dags (WSL path /mnt/c/Users/User/airflow_migration_project/dags).',
     '- Portals: home /hub, board /airflow-board, toolkit /airflow-toolkit, embedded UI /airflow-ui/, REST proxy /airflow-api/api/v2/.',
     '- Concurrency is unlimited: parallelism 10000, max_active_tasks_per_dag 10000, max_active_runs_per_dag 10000, default_pool slots -1.',
     '- load_examples is False. Only real DAGs are listed. Test and example DAGs were archived to dags_retired\\.',
@@ -63,7 +64,7 @@ const ENGINEERING = [
     '',
     'GIT AND PULL REQUESTS',
     '- Use the gh skill for pull requests: gh pr list, gh pr view, gh pr diff, gh api repos/{owner}/{repo}/pulls/{n}.',
-    '- The project folder itself is not a git repo; the parent C:\\Users\\User is. Say so when it matters.',
+    '- The project folder itself is not a git repo; the parent F:\\Users\\User is. Say so when it matters.',
     '',
     'ENGINEERING STYLE',
     '- Short first. Code in fenced blocks with the language tag. Point at the file path you touched as path:line.',
@@ -167,22 +168,60 @@ const NO_TOOLS_CHAT = [
 
 const NO_TOOLS_CHAT_TEXT = NO_TOOLS_CHAT;
 
+/* The /assistant workbench, imported into this chat modal.
+ *
+ * Kept as a separate opt-in block: the modal words are exactly the words that
+ * make a small model steer every unrelated question back to tooling, which is
+ * the same reason ENGINEERING is separate. Added only when the person actually
+ * mentions a panel, a tool, MCP, settings or a model. */
+const MODAL_TEXT = [
+    '',
+    'THE /assistant MODAL (imported panels and tools)',
+    '- The workbench has 22 deep-link panels: chat, runtime, models, studio, airflow, control, deploy, profile, case, aflowui, shifts, bot, plan, guide, tools, skills, plugins, extensions, calc, resources, files, settings. Give the exact URL /assistant/<id> when someone asks to open one.',
+    '- /assistant/profile is the Mint profile joined to work files: identity from /whoami.json, live listeners from /localhost.json, page settings from /profile.json, the owner account facts for whatisthis@sara.com from /api/profile/owner, and real tree/blob values from /tree. The same block sits on /profile and /workfiles. http://localhost:8080/profile is the Mint front-door URL; its GET data is proxied to this portal so no page needs a second origin.',
+    '- The profile settings UI owns all ten profile.* localStorage keys: avatar, name, handle, role, bio, accent, density, font, refresh, panels. Save and reset buttons apply immediately. /api/profile/owner returns names and counts only - never a session id, hash, salt or token value. A folder row in the tree navigates; a blob row shows the real file value.',
+    '- /assistant/control is the online Control Kit: it reads live Airflow state, runs version/scan/dagbag, dispatches jobs through the portal, and shows safe public config keys from :8080. /assistant/calc also carries a live status card linking to it.',
+    '- /assistant/deploy is the all-in-one deploy screen: it reads /gs/status and the /airflow-api totals/health live, shows the real local target E:/gs/deploy_out/dags, and POSTs /gs/run with target=local only. GS billing is retired, so it must never switch to GCS without new user approval.',
+    '- Its backend at /wtagent exposes skills, models, settings, resources, calc, memory and file tools. The live MCP server list comes from /opencode-api/api/mcp; name only servers that were actually listed in this turn.',
+    '- The toolbox button in this chat shows those panels, tools, MCP servers and settings. A click puts a ready question in the composer; the person still sends it.',
+    '- When asked to use a tool, name the panel that owns it and the one API path to call. If you did not call a tool yourself, say so and hand over the command — never claim a tool ran.'
+].join('\n');
+
+const MODAL_RE = /\bmodal\b|\btoolbox\b|\bpanel\b|\btool(s)?\b|\bmcp\b|\bassistant\b|settings?|skills?|โมเดล|แพนเนล|เครื่องมือ|ตั้งค่า|จำไว้|\/assistant/i;
+
+function memoryText(entries, limit) {
+    const rows = (entries || []).slice(-(limit || 6));
+    if (!rows.length) return '';
+    return [
+        '',
+        'WHAT YOU LEARNED IN THIS MODAL (persistent memory, not this conversation)',
+        ...rows.map(r => '- ' + String(r.at || '').slice(0, 16).replace('T', ' ') +
+            ' ' + (r.kind || 'usage') + ': ' + (r.text || '') +
+            (r.panels && r.panels.length ? ' [panels: ' + r.panels.join(', ') + ']' : '') +
+            (r.tools && r.tools.length ? ' [tools: ' + r.tools.join(', ') + ']' : '')),
+        'Use this when it helps. If the person corrects you, the correction matters more than the old entry.'
+    ].join('\n');
+}
+
 function buildPrompt(text) {
     const t = String(text || '');
     return (t && isEngineering(t)) ? PREAMBLE_TEXT + ENGINEERING_TEXT : PREAMBLE_TEXT;
 }
 
 /* The prompt for one turn: the base instructions plus, when the message is a question
- * rather than an order, the clause that keeps the model in its words. */
+ * rather than an order, the clause that keeps the model in its words. The modal
+ * block and the persistent memory are opt-in so an unrelated greeting stays short. */
 function buildTurnPrompt(text, opts) {
-    return (opts && opts.noTools)
-        ? buildPrompt(text) + NO_TOOLS_CHAT_TEXT
-        : buildPrompt(text);
+    const o = opts || {};
+    let out = o.noTools ? buildPrompt(text) + NO_TOOLS_CHAT_TEXT : buildPrompt(text);
+    if (MODAL_RE.test(String(text || ''))) out += MODAL_TEXT;
+    if (o.memory) out += memoryText(o.memory);
+    return out;
 }
 
 module.exports = {
     PREAMBLE, ENGINEERING, ENG_RE, isEngineering, isQuestion, buildPrompt, buildTurnPrompt,
-    NO_TOOLS_CHAT
+    NO_TOOLS_CHAT, MODAL_TEXT, memoryText
 };
 
 // time: real 2026-10-05T08:42:58.093Z  |  warped 2026-10-05T08:42:58.226Z (+00:00:00.132)  |  5.0x  |  saved 0.132s  |  real 00:00:00.033  |  modelled 00:00:00.165  |  timesession: saved by the session that wrote it

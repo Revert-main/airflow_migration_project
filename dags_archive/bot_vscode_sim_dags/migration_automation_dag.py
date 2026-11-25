@@ -22,8 +22,8 @@ def migration_automation():
     
     @task
     def execute_scanner():
-        scanner_path = "C:\\Users\\User\\airflow_migration_project\\airflow_migration_scanner.py"
-        dags_path = "C:\\Users\\User\\airflow_migration_project\\dags"
+        scanner_path = "F:\\Users\\User\\airflow_migration_project\\airflow_migration_scanner.py"
+        dags_path = "F:\\Users\\User\\airflow_migration_project\\dags"
         result = subprocess.run([sys.executable, scanner_path, dags_path], capture_output=True, text=True)
         print(result.stdout)
         if result.stderr:

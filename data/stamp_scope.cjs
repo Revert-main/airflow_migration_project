@@ -22,12 +22,12 @@ const ALL = process.argv.includes('--all');
 const SCOPE = [
     'chocolate_server/whatisthis',
     'data',
-    'dags/infinity_botjoy_studio_dag.py',
-    'dags/infinity_botjoy_knowledge_dag.py'
+    'dags/infinity_botphotal_studio_dag.py',
+    'dags/infinity_botphotal_knowledge_dag.py'
 ];
 
 const SKIP_DIR = new Set(['node_modules', '.git', '__pycache__', '.venv', 'venv',
-    'wt_index', 'log_archive', 'botjoy_studio', '.pytest_cache']);
+    'wt_index', 'log_archive', 'botphotal_studio', '.pytest_cache']);
 const CODE = /\.(cjs|js|py|ps1|sql|html)$/i;
 
 /* data/ holds throwaway diagnostic scripts written while tracking a bug down. They are
@@ -73,4 +73,4 @@ console.log('  stamp them all with:');
 console.log('    node data/cd_airflow.cjs -t 300 stamp_session.cjs');
 process.exit(unstamped.length ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.276Z  |  warped 2026-10-23T16:21:46.216Z (+00:00:00.744)  |  5.0x  |  saved 0.744s  |  real 00:00:00.373  |  modelled 00:00:01.117  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.423Z  |  warped 2026-11-25T08:34:52.054Z (+00:00:04.350)  |  5.0x  |  saved 4.350s  |  real 00:00:02.175  |  modelled 00:00:06.525  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -33,7 +33,7 @@ _WT_HOST = os.environ.get("WT_HOST") or "127.0.0.1"
 
 def _lan_token():
     try:
-        with open(r"C:\ProgramData\whatisthis\wt_index\lan.token", "r", encoding="utf-8") as fh:
+        with open(r"F:\ProgramData\whatisthis\wt_index\lan.token", "r", encoding="utf-8") as fh:
             return fh.read().strip()
     except Exception:
         return ""
@@ -102,7 +102,7 @@ head("1. services on Windows")
 SERVICES = [
     ("portal (chocolate)", "http://127.0.0.1/tools/health", '"ok":true'),
     ("  / control api", "http://127.0.0.1/api/control/overview", '"ok":true'),
-    ("whatisthis", "http://127.0.0.1:8788/assistant", "Bot-Joy"),
+    ("whatisthis", "http://127.0.0.1:8788/assistant", "Bot-Photal"),
     ("whatisthis setup", "http://127.0.0.1:8788/setup", "html"),
     ("mode-chat", "http://127.0.0.1:8022/api/status", '"modes"'),
     ("infinity api", "http://127.0.0.1:5000/status", '"status"'),
@@ -168,7 +168,7 @@ head("3b. the dags folder, from BOTH sides")
 # cases apart.
 win = subprocess.run(
     ["powershell", "-NoProfile", "-Command",
-     "(Get-ChildItem '" + r"C:\Users\User\airflow_migration_project\dags" +
+     "(Get-ChildItem '" + r"F:\Users\User\airflow_migration_project\dags" +
      "' -Filter *.py -ErrorAction SilentlyContinue | Measure-Object).Count"],
     capture_output=True, text=True, timeout=60)
 win_n = win.stdout.strip()
@@ -236,3 +236,5 @@ else:
     print("everything green")
 print("=" * 74)
 sys.exit(1 if FAIL else 0)
+
+# time: real 2026-10-26T15:11:25.713Z  |  warped 2026-10-26T15:13:22.388Z (+00:01:56.675)  |  5.0x  |  saved 116.675s  |  real 00:00:58.337  |  modelled 00:02:55.013  |  timesession: saved by the session that wrote it

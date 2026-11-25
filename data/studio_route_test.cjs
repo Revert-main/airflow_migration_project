@@ -119,7 +119,7 @@ const call = async (key, body) => {
         dataDir, mode: 'test', state
     });
 
-    const runDir = path.join(dir, 'botjoy_studio', 'adhoc');
+    const runDir = path.join(dir, 'botphotal_studio', 'adhoc');
 
     console.log('=== the stages route ===');
     {
@@ -343,4 +343,4 @@ const call = async (key, body) => {
     process.exit(1);
 });
 
-// time: real 2026-10-23T16:21:45.280Z  |  warped 2026-10-23T16:21:46.230Z (+00:00:00.755)  |  5.0x  |  saved 0.755s  |  real 00:00:00.377  |  modelled 00:00:01.132  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.501Z  |  warped 2026-11-25T08:34:52.287Z (+00:00:04.505)  |  5.0x  |  saved 4.505s  |  real 00:00:02.253  |  modelled 00:00:06.758  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

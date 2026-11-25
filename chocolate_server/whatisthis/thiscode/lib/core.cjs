@@ -99,7 +99,7 @@ const configError = () => { config(); return CONFIG_ERROR; };
 /* The message format lives at the project root. Found by SEARCHING upwards, not by
  * counting ".." — the two trees this file runs in are a different depth. In the repo it is
  * three levels up (project/chocolate_server/whatisthis/thiscode); installed it is two
- * (C:\Program Files\whatisthis/app/whatisthis/thiscode). A fixed count worked in one and
+ * (F:\Program Files\whatisthis/app/whatisthis/thiscode). A fixed count worked in one and
  * silently read ENOENT in the other, which is how the format arrived as zero characters
  * rather than as an error worth noticing.
  *
@@ -663,4 +663,4 @@ latencyPath, legacyLatencyPath, latencySource, LATENCY_DIR,
     HTTP_TIMEOUT_DEFAULT: 8000
 };
 
-// time: real 2026-10-23T16:21:45.060Z  |  warped 2026-10-23T16:21:45.569Z (+00:00:00.314)  |  5.0x  |  saved 0.314s  |  real 00:00:00.157  |  modelled 00:00:00.471  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.610Z  |  warped 2026-11-25T08:34:46.614Z (+00:00:00.723)  |  5.0x  |  saved 0.723s  |  real 00:00:00.362  |  modelled 00:00:01.085  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

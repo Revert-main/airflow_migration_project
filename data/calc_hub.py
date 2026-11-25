@@ -2,7 +2,7 @@
 """calc_hub - the one entry point for every formula this system computes.
 
 Why (owner, 2026-10-14): each file used to invent its own arithmetic --
-time budgets in one place, warp balance in another, the Joy counter's
+time budgets in one place, warp balance in another, the Photal counter's
 integral join in a third. Different formulas are fine; different *entry
 points* are how the same number ends up computed two ways. Register a
 formula here, call it from anywhere, and every consumer cites one source.
@@ -92,7 +92,7 @@ def calc_warp_balance(inp):
 
 
 def calc_integral_join(inp):
-    """The Joy-counter rule, as a formula: a two-phase warp must be an
+    """The Photal-counter rule, as a formula: a two-phase warp must be an
     integral, never elapsed*factor re-decided per tick (that makes the
     displayed number JUMP BACKWARDS at the phase switch).
 
@@ -141,4 +141,4 @@ def main(argv):
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv))
 
-# time: real 2026-10-23T16:21:45.115Z  |  warped 2026-10-23T16:21:45.733Z (+00:00:00.422)  |  5.0x  |  saved 0.422s  |  real 00:00:00.212  |  modelled 00:00:00.634  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:04.907Z  |  warped 2026-11-25T08:34:47.506Z (+00:00:01.317)  |  5.0x  |  saved 1.317s  |  real 00:00:00.659  |  modelled 00:00:01.976  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

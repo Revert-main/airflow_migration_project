@@ -23,9 +23,10 @@ function firstExisting(candidates) {
 }
 
 const PROJECT = firstExisting([
+    'F:\\Users\\User\\airflow_migration_project',
     path.join(HOME, 'airflow_migration_project'),
     process.env.WT_PROJECT_ROOT
-]) || path.join(HOME, 'airflow_migration_project');
+]) || 'F:\\Users\\User\\airflow_migration_project';
 
 /* Narrow sources first: they are subsets of the project root, and `build` keeps the
    first source to claim a file. Listing them in this order is what stops the same
@@ -75,4 +76,4 @@ for (const name of EXTRA) {
 module.exports = sources;
 module.exports.PROJECT_ROOT = PROJECT;
 
-// time: real 2026-10-23T16:21:45.047Z  |  warped 2026-10-23T16:21:45.531Z (+00:00:00.288)  |  5.0x  |  saved 0.288s  |  real 00:00:00.145  |  modelled 00:00:00.433  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.536Z  |  warped 2026-11-25T08:34:46.392Z (+00:00:00.574)  |  5.0x  |  saved 0.574s  |  real 00:00:00.288  |  modelled 00:00:00.862  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

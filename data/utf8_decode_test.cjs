@@ -19,7 +19,7 @@ const ok = (l, c, d) => {
     else { fail++; console.log('  FAIL  ' + l + (d !== undefined ? '  [' + d + ']' : '')); }
 };
 
-const THAI = 'สวัสดีค่ะ หนู Bot-Joy';
+const THAI = 'สวัสดีค่ะ หนู Bot-Photal';
 
 console.log('');
 console.log('=== one decoder for every Thai encoding ===');
@@ -47,4 +47,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.305Z  |  warped 2026-10-23T16:21:46.303Z (+00:00:00.803)  |  5.0x  |  saved 0.803s  |  real 00:00:00.402  |  modelled 00:00:01.205  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.181Z  |  warped 2026-11-25T08:34:54.328Z (+00:00:05.866)  |  5.0x  |  saved 5.866s  |  real 00:00:02.933  |  modelled 00:00:08.799  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>System Monitor — SARA Portal</title>
-  <!-- Server auto-injects: theme CSS, Bot-Joy, SARA side rail, helpbot, i18n, tokens, favicon -->
+  <!-- Server auto-injects: theme CSS, Bot-Photal, SARA side rail, helpbot, i18n, tokens, favicon -->
   <link rel="stylesheet" href="font-guard.css">
   <link rel="stylesheet" href="tool-layout.css">
   <link rel="stylesheet" href="sara-theme.css">
@@ -87,7 +87,7 @@
     .log-warn { color: var(--yellow); }
     .log-err { color: var(--red); }
   </style>
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
   <main class="container" style="padding:2rem; max-width:1200px; margin:0 auto;">
     <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
@@ -105,7 +105,7 @@
         <div class="metric-trend" id="af-trend">Checking connectivity...</div>
       </div>
       <div class="metric-card">
-        <h3><span class="dot" style="background:var(--green);"></span> Bot-Joy AI</h3>
+        <h3><span class="dot" style="background:var(--green);"></span> What AI</h3>
         <div class="metric-value" id="bj-val">--</div>
         <div class="metric-trend" id="bj-trend">Analyzing latency...</div>
       </div>
@@ -147,8 +147,8 @@
           `<span class="trend-up">▲</span> ${af.dags} DAGs loaded` : 
           `<span class="trend-down">▼</span> Connection lost`;
         
-        // 2. Bot-Joy
-        const bj = await fetch('/api/botjoy/health').then(r => r.json());
+        // 2. Bot-Photal
+        const bj = await fetch('/api/botphotal/health').then(r => r.json());
         document.getElementById('bj-val').textContent = bj.ok ? 'READY' : 'DOWN';
         document.getElementById('bj-trend').innerHTML = bj.ok ? 
           `<span class="trend-up">▲</span> Model: ${bj.model || 'default'}` : 
@@ -192,3 +192,5 @@
 </html>
 
 <!-- time: real 2026-10-05T15:03:21.782Z  |  warped 2026-10-05T15:03:22.426Z (+00:00:00.644)  |  5.0x  |  saved 0.644s  |  real 00:00:00.161  |  modelled 00:00:00.805  |  timesession: saved by the session that wrote it -->
+
+<!-- time: real 2026-10-26T15:11:22.479Z  |  warped 2026-10-26T15:13:12.686Z (+00:01:50.207)  |  5.0x  |  saved 110.207s  |  real 00:00:55.103  |  modelled 00:02:45.311  |  timesession: saved by the session that wrote it -->

@@ -7,11 +7,11 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-/* What a Bot-Joy / studio / warp process looks like on the command line. The portal is
+/* What a Bot-Photal / studio / warp process looks like on the command line. The portal is
    deliberately NOT in the list: it is a long-running service and killing it would take
    the site down for no reason. */
 const MARKERS = [
-    'botjoy_studio_run',
+    'botphotal_studio_run',
     'timewarp',
     'timesession',
     'warp_probe',
@@ -62,4 +62,4 @@ for (const p of procs) {
 console.log('');
 console.log('  killed ' + killed + ', kept ' + kept + ' (portal), left ' + unknown + ' (unknown)');
 
-// time: real 2026-10-23T16:21:45.115Z  |  warped 2026-10-23T16:21:45.735Z (+00:00:00.424)  |  5.0x  |  saved 0.424s  |  real 00:00:00.212  |  modelled 00:00:00.636  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.911Z  |  warped 2026-11-25T08:34:47.517Z (+00:00:01.324)  |  5.0x  |  saved 1.324s  |  real 00:00:00.663  |  modelled 00:00:01.988  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

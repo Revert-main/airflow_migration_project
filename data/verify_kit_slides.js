@@ -1,6 +1,6 @@
 const http = require('http');
 const fs = require('fs');
-const root = 'C:/Users/User/airflow_migration_project';
+const root = 'F:/Users/User/airflow_migration_project';
 const pages = fs.readdirSync(root + '/pages').filter(f => f.endsWith('.html'));
 let ok = true;
 const missHtml = pages.filter(f => {
@@ -68,4 +68,4 @@ function get(path) {
   process.exit(ok ? 0 : 1);
 })();
 
-// time: real 2026-10-23T16:21:45.336Z  |  warped 2026-10-23T16:21:46.396Z (+00:00:00.864)  |  5.0x  |  saved 0.864s  |  real 00:00:00.433  |  modelled 00:00:01.297  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.401Z  |  warped 2026-11-25T08:34:54.989Z (+00:00:06.306)  |  5.0x  |  saved 6.306s  |  real 00:00:03.153  |  modelled 00:00:09.459  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

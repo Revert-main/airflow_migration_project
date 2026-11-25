@@ -10,7 +10,7 @@ const path = require('path');
 const crypto = require('crypto');
 const http = require('http');
 
-const ROOT = 'C:\\Users\\User\\airflow_migration_project';
+const ROOT = 'F:\\Users\\User\\airflow_migration_project';
 const MEM = path.join(ROOT, 'infinity_memory');
 const CTRL_PLAIN = 2121, DATA_PLAIN = 2122, CTRL_TLS = 2123, DATA_TLS = 2124;
 const CREDS = path.join(MEM, 'ftp_credentials.json');

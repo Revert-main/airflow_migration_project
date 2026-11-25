@@ -156,7 +156,7 @@
 <text x="470" y="673" fill="#7c8499">&#8594;</text>
 <text x="482" y="673" fill="#e6e9f2">airflowview.py</text>
 <text x="732" y="673" fill="#7c8499">imports *</text>
-<text x="12" y="690" fill="#7c8499">joybridge.py</text>
+<text x="12" y="690" fill="#7c8499">photalbridge.py</text>
 <text x="470" y="690" fill="#7c8499">&#8594;</text>
 <text x="482" y="690" fill="#e6e9f2">airflowview.py</text>
 <text x="732" y="690" fill="#7c8499">imports *</text>
@@ -188,7 +188,7 @@
 <text x="470" y="809" fill="#7c8499">&#8594;</text>
 <text x="482" y="809" fill="#e6e9f2">blender_tool.py</text>
 <text x="732" y="809" fill="#7c8499">imports *</text>
-<text x="12" y="826" fill="#7c8499">botjoy_ui.py</text>
+<text x="12" y="826" fill="#7c8499">botphotal_ui.py</text>
 <text x="470" y="826" fill="#7c8499">&#8594;</text>
 <text x="482" y="826" fill="#e6e9f2">brandart.py</text>
 <text x="732" y="826" fill="#7c8499">imports *</text>
@@ -300,7 +300,7 @@
 <text x="470" y="1285" fill="#7c8499">&#8594;</text>
 <text x="482" y="1285" fill="#e6e9f2">hosts.py</text>
 <text x="732" y="1285" fill="#7c8499">imports *</text>
-<text x="12" y="1302" fill="#7c8499">joybridge.py</text>
+<text x="12" y="1302" fill="#7c8499">photalbridge.py</text>
 <text x="470" y="1302" fill="#7c8499">&#8594;</text>
 <text x="482" y="1302" fill="#e6e9f2">hosts.py</text>
 <text x="732" y="1302" fill="#7c8499">imports *</text>
@@ -446,15 +446,15 @@
 <text x="732" y="1897" fill="#7c8499">imports *</text>
 <text x="12" y="1914" fill="#7c8499">whatisthis_web.py</text>
 <text x="470" y="1914" fill="#7c8499">&#8594;</text>
-<text x="482" y="1914" fill="#e6e9f2">joybridge.py</text>
+<text x="482" y="1914" fill="#e6e9f2">photalbridge.py</text>
 <text x="732" y="1914" fill="#7c8499">imports *</text>
 <text x="12" y="1931" fill="#7c8499">portal_proxy.py</text>
 <text x="470" y="1931" fill="#7c8499">&#8594;</text>
-<text x="482" y="1931" fill="#e6e9f2">joyfix.py</text>
+<text x="482" y="1931" fill="#e6e9f2">photalfix.py</text>
 <text x="732" y="1931" fill="#7c8499">imports *</text>
 <text x="12" y="1948" fill="#7c8499">whatisthis_web.py</text>
 <text x="470" y="1948" fill="#7c8499">&#8594;</text>
-<text x="482" y="1948" fill="#e6e9f2">joyfix.py</text>
+<text x="482" y="1948" fill="#e6e9f2">photalfix.py</text>
 <text x="732" y="1948" fill="#7c8499">imports *</text>
 <text x="12" y="1965" fill="#7c8499">knowledge.html</text>
 <text x="470" y="1965" fill="#7c8499">&#8594;</text>
@@ -881,3 +881,5 @@
 <text x="482" y="3750" fill="#e6e9f2">ytfix.py</text>
 <text x="732" y="3750" fill="#7c8499">imports *</text>
 </svg>
+
+<!-- time: real 2026-10-26T16:54:44.462Z  |  warped 2026-10-26T16:54:44.528Z (+00:00:00.063)  |  5.0x  |  saved 0.063s  |  real 00:00:00.031  |  modelled 00:00:00.094  |  timesession: saved by the session that wrote it -->

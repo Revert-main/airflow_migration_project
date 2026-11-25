@@ -413,7 +413,7 @@ class Root {
         Object.assign(bag, wanted);
 
         const text = JSON.stringify({
-            '//': 'Bot-Joy settings, written through root(). Read on start; the environment overrides the file.',
+            '//': 'Bot-Photal settings, written through root(). Read on start; the environment overrides the file.',
             at: new Date().toISOString(),
             values: bag
         }, null, 2) + '\n';
@@ -661,4 +661,4 @@ if (require.main === module) {
     process.exit(fail ? 1 : 0);
 }
 
-// time: real 2026-10-23T16:21:45.044Z  |  warped 2026-10-23T16:21:45.520Z (+00:00:00.281)  |  5.0x  |  saved 0.281s  |  real 00:00:00.141  |  modelled 00:00:00.422  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.527Z  |  warped 2026-11-25T08:34:46.365Z (+00:00:00.557)  |  5.0x  |  saved 0.557s  |  real 00:00:00.279  |  modelled 00:00:00.836  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

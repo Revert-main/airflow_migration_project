@@ -1,7 +1,7 @@
 <untrusted_context>
 Output: Folder PATH listing
 Volume serial number is 00000080 1A84:6DF3
-C:\USERS\USER\AIRFLOW_MIGRATION_PROJECT
+F:\Users\User\AIRFLOW_MIGRATION_PROJECT
 │   create.py
 │   docker-compose.yaml
 │   GEMINI.md

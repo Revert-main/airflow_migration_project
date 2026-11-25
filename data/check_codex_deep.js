@@ -1,7 +1,7 @@
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const html = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\codex.html', 'utf8');
+const html = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\codex.html', 'utf8');
 let pass = 0, fail = 0;
 function ok(name, cond, detail) {
   if (cond) { pass++; console.log('PASS ' + name + (detail ? ' · ' + detail : '')); }
@@ -110,4 +110,4 @@ function post(p, bodyObj) {
   console.log('CODEX_DEEP_OK');
 })().catch(e => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-10-23T16:21:45.120Z  |  warped 2026-10-23T16:21:45.749Z (+00:00:00.433)  |  5.0x  |  saved 0.433s  |  real 00:00:00.217  |  modelled 00:00:00.650  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.945Z  |  warped 2026-11-25T08:34:47.620Z (+00:00:01.393)  |  5.0x  |  saved 1.393s  |  real 00:00:00.697  |  modelled 00:00:02.090  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

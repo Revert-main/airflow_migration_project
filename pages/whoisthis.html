@@ -2,8 +2,11 @@
 <html lang="th">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
+<script>(function(){try{var h=location.hostname||"",q=location.search||"";if(/^\d{1,3}(\.\d{1,3}){3}$/.test(h)&&!/^127\./.test(h)&&!/nohostredir=1/.test(q)){var prt=location.port?":"+location.port:"";location.replace(location.protocol+"//"+h+".nip.io"+prt+location.pathname+q+(location.hash||""));}}catch(e){}})();</script>
+
+<meta name="botphotal" content="off">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WhoisThis — Dark Lock Bot</title>
 <style>
 :root{
@@ -12,6 +15,18 @@
   --sky:#4dc3ff;--text:#e8e6f2;--dim:#7a7690;--line:#1c1c30;
   --ok:#39f0c8;--shadow:0 16px 48px rgba(0,0,0,.55);
   --neon:0 0 12px rgba(155,123,255,.55), 0 0 28px rgba(255,45,128,.25);
+  /* 2026-11-20 classy pass: a small, coherent scale so spacing/radius/elevation
+     match everywhere instead of each panel inventing its own numbers. */
+  --surface:rgba(18,17,30,.86);
+  --surface-2:rgba(12,11,22,.92);
+  --hairline:rgba(155,123,255,.14);
+  --r-lg:18px;--r-md:12px;--r-sm:8px;
+  --elev-1:0 2px 10px rgba(0,0,0,.35);
+  --elev-2:0 12px 34px rgba(0,0,0,.5);
+  --txt-hi:#f4f2fb;--txt-mid:#b9b5cc;--txt-lo:#827d97;
+}
+.top-tz-info{
+  position:absolute;left:10px;top:10px;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text);font-size:11px;z-index:9999;line-height:1.4;white-space:nowrap;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -49,20 +64,12 @@ body::after{
     radial-gradient(1.6px 1.6px at 18% 25%,rgba(255,45,128,.95),transparent 100%),
     radial-gradient(1.2px 1.2px at 65% 50%,rgba(255,255,255,.85),transparent 100%),
     radial-gradient(1.3px 1.3px at 45% 65%,rgba(77,195,255,.9),transparent 100%);
-  animation:glitterDrift 18s linear infinite;
+  /* 2026-11-20 classy pass: was glitterDrift 18s infinite - thirty dots drifting
+     across a full-viewport layer repainted every frame for the whole session.
+     Static grain reads just as starry and costs zero frames. */
+  opacity:.6;
 }
 body::before .gl{display:none}
-@keyframes glitterDrift{
-  0%{transform:translate(0,0);opacity:.45}
-  12%{opacity:.95}
-  25%{transform:translate(-18px,22px);opacity:.55}
-  37%{opacity:1}
-  50%{transform:translate(14px,-16px);opacity:.5}
-  62%{opacity:.9}
-  75%{transform:translate(-10px,-24px);opacity:.6}
-  87%{opacity:1}
-  100%{transform:translate(0,0);opacity:.45}
-}
 body::before{
   content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;
   background-image:
@@ -107,75 +114,135 @@ body::before{
 }
 
 #bar{
-  display:flex;align-items:center;gap:8px;padding:10px 16px;
+  display:flex;align-items:center;gap:clamp(6px,1vw,12px);
+  padding:clamp(8px,1vw,12px) clamp(10px,1.4vw,20px);
   background:rgba(8,8,14,.88);backdrop-filter:blur(14px);
   border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;
   box-shadow:0 8px 32px rgba(0,0,0,.45);
 }
+@media(max-width:860px){#bar{flex-wrap:wrap;padding:8px 10px}}
 #bar::after{
   content:'';position:absolute;left:0;right:0;bottom:0;height:1px;
   background:linear-gradient(90deg,transparent,var(--pink),var(--lav),var(--sky),transparent);
-  background-size:200% 100%;animation:borderFlow 5s linear infinite;opacity:.7;
+  opacity:.55;
 }
+/* Refined wordmark: slim caps + a single pink accent, no full-text neon blur. */
 #bar .brand{
-  font-weight:800;font-size:14px;letter-spacing:3px;text-transform:uppercase;color:var(--text);
-  text-shadow:var(--neon);
+  font-weight:600;font-size:14px;letter-spacing:4px;text-transform:uppercase;color:var(--txt-hi);
 }
-#bar .brand span{color:var(--pink);font-weight:700;text-shadow:0 0 14px rgba(255,45,128,.8)}
+#bar .brand span{color:var(--pink);font-weight:800}
 #bar .right{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .btn{
   border:1px solid var(--line);background:rgba(20,20,36,.9);color:var(--dim);
-  padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;
-  transition:all .15s;letter-spacing:.4px;
+  padding:clamp(5px,.7vw,8px) clamp(8px,1.1vw,14px);border-radius:8px;
+  font-size:clamp(10px,.85vw,12px);cursor:pointer;font-family:inherit;
+  transition:all .15s;letter-spacing:.4px;white-space:nowrap;
 }
 .btn:hover{
   border-color:var(--pink);color:#fff;box-shadow:var(--neon);transform:translateY(-1px);
 }
 .btn.primary{
-  background:linear-gradient(135deg,#1a0a18,#120a20);color:#fff;
-  border:1px solid transparent;
-  background-image:linear-gradient(135deg,#1a0a18,#120a20),linear-gradient(135deg,var(--pink),var(--lav));
-  background-origin:border-box;background-clip:padding-box,border-box;border:1px solid transparent;
-  box-shadow:0 0 16px rgba(255,45,128,.3);
+  background:linear-gradient(135deg,var(--pink),#c62f9e);color:#fff;
+  border:1px solid rgba(255,120,180,.45);font-weight:600;
+  box-shadow:0 4px 14px rgba(255,45,128,.28);
 }
-.btn.primary:hover{filter:brightness(1.15);color:#fff}
+.btn.primary:hover{filter:brightness(1.1);color:#fff;box-shadow:0 6px 20px rgba(255,45,128,.4)}
 .btn.mint{
   background:linear-gradient(135deg,#061a18,#0a1220);color:var(--mint);
   border:1px solid rgba(57,240,200,.4);
 }
 .btn.mint:hover{box-shadow:0 0 16px rgba(57,240,200,.35);color:#fff;border-color:var(--mint)}
 
+/* full-area 16:9 canvas: fills 1920x1080 and scales down without dead margins */
 main{
-  flex:1;display:grid;grid-template-columns:1.15fr .85fr;gap:18px;
-  max-width:1180px;width:100%;margin:0 auto;padding:18px 16px 120px;
+  /* 2026-11-20: chat is now a fixed floating popup (out of grid flow), so the
+     content column takes the full width. Previously the .6fr first column was
+     reserved for a sticky chat bar that grew down over the MV iframe. */
+  flex:1;display:grid;grid-template-columns:minmax(0,1fr);
+  gap:clamp(10px,1.4vw,20px);
+  width:min(100%,1960px);margin:0 auto;
+  padding:clamp(10px,1.2vw,20px) clamp(10px,1.4vw,22px) clamp(84px,9vh,132px);
   position:relative;z-index:1;
+  align-items:start;min-height:calc(100vh - 62px);
 }
-@media(max-width:860px){main{grid-template-columns:1fr}}
+@media(max-width:860px){
+  main{grid-template-columns:1fr;padding:10px 10px 96px}
+  .yt-side-col{position:static;max-height:none}
+  footer.soft{padding:10px 12px 60px}
+}
 
 .card{
-  background:var(--panel);border:1px solid var(--line);border-radius:18px;
-  box-shadow:var(--shadow);padding:16px;animation:pop .4s ease both;
-  backdrop-filter:blur(10px);position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r-lg);
+  box-shadow:var(--elev-2);padding:clamp(10px,1.3vw,18px);animation:pop .4s ease both;
+  backdrop-filter:blur(14px);position:relative;overflow:hidden;
 }
 .card::before{
   content:'';position:absolute;inset:0 0 auto 0;height:1px;
-  background:linear-gradient(90deg,transparent,rgba(255,45,128,.5),rgba(155,123,255,.5),transparent);
+  background:linear-gradient(90deg,transparent,rgba(255,45,128,.38),rgba(155,123,255,.38),transparent);
 }
 .card h2{
-  font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);
-  margin-bottom:12px;display:flex;align-items:center;gap:8px;font-weight:600;
+  font-size:clamp(10px,1vw,13px);letter-spacing:2.4px;text-transform:uppercase;color:var(--txt-mid);
+  margin-bottom:clamp(8px,1.1vw,14px);display:flex;align-items:center;gap:8px;font-weight:600;
 }
 .card h2 .dot{
-  width:8px;height:8px;border-radius:50%;background:var(--pink);
-  animation:softGlow 2s infinite;box-shadow:0 0 10px var(--pink);
+  width:7px;height:7px;border-radius:50%;background:var(--pink);
+  box-shadow:0 0 9px rgba(255,45,128,.7);
 }
 
-#chatBox{display:flex;flex-direction:column;height:min(62vh,560px);min-height:320px}
-#feed{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 4px 10px;scroll-behavior:smooth}
+/* 2026-11-20: dark chat is now a floating popup docked bottom-right instead of
+   a sticky bar inside the grid. The sticky version grew downward over the MV
+   iframe whenever a bot reply auto-expanded it. Anchored to `bottom` means the
+   panel grows UP from the corner and never covers the centered player. Collapsed
+   it is just a slim input bar; only `.expanded` lifts the feed into view. */
+#chatBox{
+  display:flex;flex-direction:row;align-items:center;gap:clamp(6px,1vw,12px);flex-wrap:wrap;
+  height:auto;min-height:0;padding:clamp(6px,1vw,10px) clamp(8px,1.2vw,14px);
+  position:fixed;right:16px;bottom:64px;z-index:72;
+  width:min(380px,calc(100vw - 32px));max-width:calc(100vw - 32px);
+  box-shadow:0 16px 48px rgba(0,0,0,.7),0 0 0 1px rgba(155,123,255,.18);
+}
+#chatBox h2{order:1;font-size:clamp(9px,.8vw,11px);letter-spacing:1.6px;margin:0;white-space:nowrap;flex:0 0 auto}
+#chatBox h2 .dot{width:7px;height:7px;flex:0 0 auto}
+#chatToggle{order:0;flex:0 0 auto;white-space:nowrap;padding:4px 10px;font-size:clamp(10px,.85vw,12px)}
+/* Unread pulse: a bot reply flags the chip instead of force-opening the popup
+   over whatever the user is watching. */
+#chatBox.unread #chatToggle{border-color:var(--mint);color:var(--mint);box-shadow:0 0 10px rgba(57,240,200,.5)}
+/* Playlist quick dock: sits just under the chat popup in the same corner. */
+#plDock{position:fixed;right:16px;bottom:18px;z-index:72}
+.plDockBtn{
+  border:1px solid rgba(255,45,128,.45);border-radius:10px;cursor:pointer;
+  background:linear-gradient(135deg,rgba(40,16,40,.95),rgba(20,12,28,.95));
+  color:var(--text);font-family:inherit;font-size:11px;padding:6px 11px;
+  box-shadow:0 8px 22px rgba(0,0,0,.55);transition:border-color .15s,box-shadow .15s;
+}
+.plDockBtn b{color:var(--pink);font-weight:600}
+.plDockBtn:hover{border-color:var(--pink);box-shadow:0 0 16px rgba(255,45,128,.35)}
+/* 2026-11-20: bot replies arrive as a small cute toast that floats up in the
+   same corner and removes itself after 5s - no auto-expanding panel over the MV. */
+#chatToast{
+  position:fixed;right:16px;bottom:120px;z-index:74;
+  width:min(300px,calc(100vw - 32px));box-sizing:border-box;
+  display:none;flex-direction:column;gap:3px;
+  padding:8px 11px;border:1px solid rgba(155,123,255,.5);border-radius:12px;
+  background:linear-gradient(135deg,rgba(28,20,52,.96),rgba(14,12,28,.96));
+  box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 18px rgba(155,123,255,.22);
+  animation:toastIn .25s cubic-bezier(.2,.9,.3,1.2) both;
+}
+#chatToast.on{display:flex}
+#chatToast .who{font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mint)}
+#chatToast .msg{font-size:11px;line-height:1.5;color:var(--text);
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+#composer{order:2;flex:1 1 180px;min-width:120px;display:flex;gap:6px;margin-top:0}
+#feed{
+  order:3;flex:1 0 100%;display:none;flex-direction:column;gap:clamp(6px,1vw,10px);
+  max-height:min(44vh,400px);overflow-y:auto;padding:6px 2px 2px;scroll-behavior:smooth;
+}
+#chatBox.expanded #feed{display:flex}
 #feed::-webkit-scrollbar{width:6px}
 #feed::-webkit-scrollbar-thumb{background:#2a2a44;border-radius:4px}
 .bub{
-  max-width:88%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.55;
+  max-width:92%;padding:clamp(7px,1vw,11px) clamp(10px,1.4vw,15px);border-radius:14px;font-size:clamp(12px,1vw,14px);line-height:1.55;
   white-space:pre-wrap;word-break:break-word;animation:pop .25s ease both;position:relative;
   box-shadow:0 4px 20px rgba(0,0,0,.35);
 }
@@ -201,23 +268,27 @@ main{
 .bub.user .who{color:var(--pink);text-shadow:0 0 8px rgba(255,45,128,.6)}
 .bub.bot .who{color:var(--lav);text-shadow:0 0 8px rgba(155,123,255,.6)}
 .typing{align-self:flex-start;font-size:12px;color:var(--mint);padding:6px 12px;animation:floaty 1s infinite}
-#chips{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--line);margin-top:8px}
+#chips{
+  order:4;flex:1 0 100%;display:none;flex-wrap:wrap;gap:clamp(4px,.7vw,7px);
+  padding-top:clamp(5px,1vw,9px);margin-top:0;border-top:1px solid var(--line);
+}
+#chatBox.expanded #chips{display:flex}
 .chip{
-  font-size:11px;border:1px solid var(--line);background:rgba(16,16,28,.8);color:var(--dim);
-  padding:5px 11px;border-radius:999px;cursor:pointer;transition:all .15s;
+  font-size:clamp(10px,.85vw,12px);border:1px solid var(--line);background:rgba(16,16,28,.8);color:var(--dim);
+  padding:clamp(4px,.6vw,6px) clamp(8px,1.1vw,12px);border-radius:999px;cursor:pointer;transition:all .15s;
 }
 .chip:hover{border-color:var(--lav);color:#fff;background:rgba(155,123,255,.12);box-shadow:0 0 12px rgba(155,123,255,.3)}
-#composer{display:flex;gap:8px;margin-top:10px}
+#composer{order:2;flex:1 1 clamp(150px,18vw,320px);min-width:140px;display:flex;gap:6px;margin-top:0}
 #input{
-  flex:1;background:rgba(8,8,16,.95);border:1.5px solid var(--line);border-radius:12px;
-  padding:12px 18px;font-size:14px;outline:none;font-family:inherit;color:var(--text);
+  flex:1;min-width:0;background:rgba(8,8,16,.95);border:1.5px solid var(--line);border-radius:12px;
+  padding:clamp(6px,.9vw,10px) clamp(9px,1.2vw,15px);font-size:clamp(11px,1vw,13px);outline:none;font-family:inherit;color:var(--text);
   transition:border-color .15s,box-shadow .15s;
 }
 #input::placeholder{color:#55506a}
 #input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,45,128,.18),0 0 20px rgba(255,45,128,.2)}
 #sendBtn{
-  border:none;border-radius:12px;padding:0 22px;cursor:pointer;font-weight:800;font-size:13px;
-  letter-spacing:1.5px;background:linear-gradient(135deg,var(--pink2),var(--lav));color:#fff;
+  border:none;border-radius:12px;padding:0 16px;cursor:pointer;font-weight:800;font-size:12px;
+  letter-spacing:1.2px;background:linear-gradient(135deg,var(--pink2),var(--lav));color:#fff;
   font-family:inherit;box-shadow:0 0 22px rgba(255,45,128,.4);transition:transform .12s,box-shadow .15s;
 }
 #sendBtn:hover{transform:translateY(-2px);box-shadow:0 0 32px rgba(155,123,255,.55)}
@@ -265,6 +336,22 @@ main{
   font-size:10px;padding:3px 8px;border-radius:999px;
   border:1px solid rgba(57,240,200,.4);color:var(--mint);
   max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+/* Live playback indicator: a small square that is green while a track is
+   playing and black once it stops. The text stays in title for hover/inspect,
+   so the state is still readable even though the chip is now a dot. */
+#slYtState{
+  width:13px;height:13px;flex:0 0 auto;padding:0;border-radius:3px;
+  font-size:0;line-height:0;overflow:hidden;
+  background:#050505;border-color:rgba(255,255,255,.18);color:transparent;
+  transition:background .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+#slYtState.is-live{
+  background:#22c55e;border-color:#4ade80;
+  box-shadow:0 0 8px rgba(34,197,94,.65);
+}
+#slYtState.is-idle{
+  background:#050505;border-color:rgba(255,255,255,.18);box-shadow:none;
 }
 .sl-body{
   margin-top:8px;max-height:min(62vh,520px);overflow-y:auto;padding:10px;
@@ -331,13 +418,31 @@ main{
 #slGrFill{background:linear-gradient(90deg,#39f0c8,#ffd166,#ff5a7a)}
 #slOutFill{background:linear-gradient(90deg,#39f0c8 0 70%,#ffd166 70% 88%,#ff5a7a 88% 100%)}
 .sl-meter output{font-size:10px;color:var(--mint);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-width:52px;text-align:right}
-.knobWrap{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:76px;flex:0 0 auto;padding:4px 2px}
-canvas.knob{width:72px;height:72px;cursor:ns-resize;touch-action:none;border-radius:50%}
-.knobNum{width:72px;background:var(--bg);border:1px solid var(--border);color:var(--mint);border-radius:4px;padding:2px 4px;font-size:11px;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;text-align:center;outline:none}
-.knobNum:focus{border-color:var(--accent)}
-canvas.knob:focus{outline:1px solid var(--mint);outline-offset:2px}
-.knobName{font-size:10px;color:var(--dim);letter-spacing:.4px}
-.sl-knobs{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-start;margin-top:8px;padding:8px;border:1px solid rgba(155,123,255,.25);border-radius:10px;background:rgba(10,8,24,.6)}
+/* 2026-11-20: standardized tune control - a fixed 76px tile with a labelled
+   dial, a readable numeric value and a clear focus/active ring. The canvas
+   drawing and audio maths are untouched; this is presentation only. */
+.knobWrap{
+  display:inline-flex;flex-direction:column;align-items:center;gap:3px;
+  width:76px;min-width:76px;flex:0 0 auto;padding:6px 2px;
+  border:1px solid rgba(155,123,255,.2);border-radius:10px;
+  background:linear-gradient(180deg,rgba(16,14,30,.9),rgba(10,9,20,.9));
+}
+.knobWrap:hover{border-color:rgba(57,240,200,.4)}
+canvas.knob{
+  width:60px;height:60px;cursor:ns-resize;touch-action:none;border-radius:50%;
+  background:radial-gradient(circle at 50% 40%,#1b1830,#0a0814);
+  box-shadow:inset 0 0 0 1px rgba(155,123,255,.35),0 2px 8px rgba(0,0,0,.5);
+}
+.knobNum{
+  width:60px;background:var(--bg);border:1px solid var(--border);color:var(--mint);
+  border-radius:6px;padding:2px 4px;font-size:11px;font-weight:600;
+  font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
+  text-align:center;outline:none;
+}
+.knobNum:focus{border-color:var(--accent);box-shadow:0 0 8px rgba(155,123,255,.4)}
+canvas.knob:focus{outline:2px solid var(--mint);outline-offset:2px}
+.knobName{font-size:9px;color:var(--dim);letter-spacing:.6px;text-transform:uppercase;text-align:center}
+.sl-knobs{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start;margin-top:8px;padding:8px;border:1px solid rgba(155,123,255,.25);border-radius:10px;background:rgba(10,8,24,.6)}
 
 #ent{display:flex;flex-direction:column;gap:14px}
 .searchRow{display:flex;gap:8px;flex-wrap:wrap}
@@ -348,12 +453,193 @@ canvas.knob:focus{outline:1px solid var(--mint);outline-offset:2px}
 .searchRow input::placeholder{color:#55506a}
 .searchRow input:focus{border-color:var(--lav);box-shadow:0 0 16px rgba(155,123,255,.25)}
 #ytPlayer{
-  width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:12px;
-  background:#000;box-shadow:0 0 24px rgba(0,0,0,.6);display:none;
+  /* position+z-index put the video above the rotating ::after halo; without
+     this the ambient glow paints over the video and the overlay badges. */
+  position:relative;z-index:1;
+  /* Keep a true 16:9 box. A max-height in vh fights aspect-ratio: the browser
+     shrinks height but leaves width at 100%, so the frame distorts. Cap the
+     WIDTH instead (a width that cannot make height exceed 72vh), and let
+     aspect-ratio derive the height. min() keeps it fluid on phone and desktop. */
+  width:min(100%, calc(min(72vh, 760px) * 16 / 9));
+  aspect-ratio:16/9;border:none;border-radius:12px;
+  background:linear-gradient(135deg,#0a0a16,#120a22);box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 32px rgba(0,0,0,.7),0 10px 30px rgba(0,0,0,.5),0 0 20px rgba(57,240,200,.2);display:none;
+  transition:box-shadow .3s cubic-bezier(.4,0,.2,1);
+  animation: pulseGlow 4s ease-in-out infinite;
+}
+#ytPlayer:hover{
+  box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 40px rgba(0,0,0,.8),0 10px 40px rgba(0,0,0,.6),0 0 25px rgba(57,240,200,.4),0 0 35px rgba(255,107,53,.3);
+}
+@keyframes pulseGlow{
+  0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 32px rgba(0,0,0,.7),0 10px 30px rgba(0,0,0,.5),0 0 20px rgba(57,240,200,.2);}
+  50%{box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 40px rgba(0,0,0,.8),0 10px 40px rgba(0,0,0,.6),0 0 30px rgba(57,240,200,.4),0 0 45px rgba(255,107,53,.4);}
 }
 #ytPlayerWrap{position:relative;width:100%;margin-bottom:8px;display:none}
 #ytPlayerWrap.on{display:block}
-#ytResults,#gResults,#wResults{display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto}
+/* 2026-11-20 (second pass): there are TWO #ytPlayerWrap.on::after rules in
+   this file. The later one (~L660, the YouTube-chrome mask) overrides this one's
+   background, so the visible overlay was a 36px black gradient bar STILL rotating
+   with haloSpin -> the circular shadow the user saw on play. The spin is removed
+   at the source (the later rule) and this duplicate block is deleted entirely. */
+.yt-area{display:grid;grid-template-columns:1fr;gap:12px;align-items:start;margin-top:8px}
+.yt-main-col{min-width:0;display:flex;flex-direction:column}
+.yt-side-col{min-width:0;border:1px solid var(--line);border-radius:14px;background:rgba(10,10,20,.72);padding:clamp(10px,1.1vw,16px);max-height:min(78vh,820px);overflow:auto}
+.yt-side-head{font-size:clamp(10px,.85vw,12px);color:var(--mint);letter-spacing:.8px;text-transform:uppercase;margin:2px 2px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.yt-side-head .sub{font-size:clamp(9px,.8vw,10px);color:var(--dim);text-transform:none;letter-spacing:0}
+@media(min-width:1100px){
+  .yt-area{grid-template-columns:minmax(0,1.9fr) minmax(clamp(230px,20vw,340px),.7fr)}
+  .yt-side-col{position:sticky;top:78px}
+}
+@media(max-width:860px){
+  .yt-area{grid-template-columns:1fr}
+  .yt-side-col{position:static;max-height:none}
+  /* Phone: width-driven sizing so 16:9 never distorts, and the player stays
+     inside the viewport even in landscape. The chrome-mask ::after no longer
+     rotates (fixed at its source rule), so nothing sweeps over the video. */
+  #ytPlayerWrap{width:100%;overflow:hidden}
+  #ytPlayer{
+    width:min(100%, calc(min(62vh, 560px) * 16 / 9));max-width:100%;
+    aspect-ratio:16/9;height:auto;display:block;margin:0 auto;
+  }
+  #ytPlayerWrap.on::after{height:24px}
+  #ytBgBadge,#autoBadge{top:6px;font-size:9px;padding:2px 6px}
+}
+
+/* ---- recommendation rail: mode chips, qty switch, loading dots, cards ---- */
+.recoBar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px}
+.chipSep{flex:0 0 8px;height:16px;border-left:1px dashed var(--line);margin:0 2px}
+.chipBtn{
+  border:1px solid var(--line);background:rgba(18,18,32,.9);color:var(--dim);
+  padding:clamp(4px,.6vw,6px) clamp(8px,1vw,12px);border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:clamp(10px,.82vw,12px);letter-spacing:.3px;
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1), color .16s, border-color .16s, box-shadow .16s;
+  position:relative;overflow:hidden;
+}
+.chipBtn:hover{transform:translateY(-2px);color:var(--text);border-color:rgba(155,123,255,.6)}
+.chipBtn:active{transform:translateY(0) scale(.94)}
+.chipBtn.on{
+  color:#06121a;border-color:transparent;font-weight:700;
+  background:linear-gradient(135deg,var(--mint),#4dc3ff);
+  box-shadow:0 0 14px rgba(57,240,200,.45);
+}
+.chipBtn.qty.on{
+  color:#fff;background:linear-gradient(135deg,var(--pink),var(--lav));
+  box-shadow:0 0 14px rgba(255,45,128,.45);
+}
+.chipBtn.ghost{margin-left:auto;opacity:.8}
+.chipBtn::after{
+  content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),transparent 60%);
+  opacity:0;transform:scale(.4);transition:opacity .3s, transform .3s;pointer-events:none;
+}
+.chipBtn.flash::after{opacity:1;transform:scale(1.6);transition:opacity .05s, transform .45s}
+.recoProgress{display:none;gap:5px;align-items:center;padding:6px 2px 8px}
+.recoProgress.on{display:flex}
+.recoProgress i{
+  width:7px;height:7px;border-radius:50%;background:var(--mint);opacity:.35;
+  animation:recoDot 1s infinite ease-in-out;
+}
+.recoProgress i:nth-child(2){animation-delay:.16s;background:var(--lav)}
+.recoProgress i:nth-child(3){animation-delay:.32s;background:var(--pink)}
+@keyframes recoDot{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-6px);opacity:1}}
+/* 2026-11-20 (v2): recommendation tiles are now full-bleed square album art.
+   The image fills the entire card; the title sits in a framed box over the
+   bottom of the art. Hover motion is transform-only (GPU composited): the art
+   scales up a touch and the caption lifts 3px. No infinite animation, no paint
+   loop while idle - the frame-rate fix from v1 is preserved. */
+.recoList{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;padding:6px 0;
+  max-height:min(72vh,760px);overflow-y:auto;scroll-behavior:smooth;min-width:0;
+}
+.recoList::-webkit-scrollbar{width:6px}
+.recoList::-webkit-scrollbar-thumb{background:#2a2a44;border-radius:4px}
+.recoCard{
+  position:relative;overflow:hidden;cursor:pointer;
+  aspect-ratio:1/1;min-width:0;
+  border:1px solid var(--line);border-radius:10px;background:#161628;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+  transition:border-color .15s,box-shadow .18s;
+  animation:recoIn .18s ease both;
+  -webkit-tap-highlight-color:transparent;
+}
+.recoCard:hover{border-color:rgba(57,240,200,.7);box-shadow:var(--elev-2),0 0 0 1px rgba(57,240,200,.35)}
+.recoCard:active{border-color:var(--mint)}
+.recoCard.playing{
+  border-color:var(--pink);
+  box-shadow:0 0 0 2px rgba(255,45,128,.6),var(--elev-2);
+}
+@keyframes recoIn{from{opacity:0}to{opacity:1}}
+/* Full-bleed art: the <a> covers the whole card, so the entire image is the
+   song link. object-fit:cover keeps it square without stretching. */
+.recoCard .thWrap{position:absolute;inset:0;display:block;overflow:hidden;z-index:0}
+.recoCard .th{
+  width:100%;height:100%;border-radius:0;border:0;object-fit:cover;background:#161628;
+  display:block;transform:scale(1);transition:transform .28s cubic-bezier(.2,.7,.3,1);
+}
+.recoCard:hover .th,.recoCard:focus-within .th{transform:scale(1.09)}
+.recoCard .th.ph{display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--dim)}
+/* Gradient scrim keeps the framed caption readable over any artwork. */
+.recoCard::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;height:60%;z-index:1;
+  background:linear-gradient(transparent,rgba(4,4,10,.92));pointer-events:none;
+}
+.recoCard .body{
+  position:absolute;left:0;right:0;bottom:0;z-index:2;
+  padding:6px 7px;box-sizing:border-box;
+  transform:translateY(0);transition:transform .22s cubic-bezier(.2,.7,.3,1);
+}
+.recoCard:hover .body,.recoCard:focus-within .body{transform:translateY(-3px)}
+/* Song title framed inside the art. */
+.recoCard .t{
+  font-size:10.5px;color:var(--txt-hi);line-height:1.3;padding:4px 6px;
+  border:1px solid rgba(155,123,255,.45);border-radius:var(--r-sm);
+  background:var(--surface-2);text-shadow:0 1px 2px rgba(0,0,0,.8);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.recoCard .m{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px;align-items:center}
+.tag{
+  font-size:8.5px;padding:1px 4px;border-radius:999px;border:1px solid var(--line);
+  color:var(--dim);background:rgba(6,6,14,.82);white-space:nowrap;
+}
+.tag.why{color:var(--mint);border-color:rgba(57,240,200,.35);background:rgba(57,240,200,.12)}
+.tag.plays{color:var(--lav);border-color:rgba(155,123,255,.3)}
+/* Play button floats over the art top-right so it never overlaps the caption. */
+.recoCard .go{
+  position:absolute;top:6px;right:6px;z-index:3;
+  width:26px;height:26px;border-radius:50%;border:1px solid rgba(57,240,200,.45);
+  background:var(--surface-2);color:var(--mint);cursor:pointer;font-size:11px;
+  display:flex;align-items:center;justify-content:center;transition:background .14s,color .14s;
+  backdrop-filter:blur(6px);
+}
+.recoCard .go:hover{background:var(--mint);color:#06121a}
+
+/* ---- YouTube import rows (playlist panel) ---- */
+.ytImp{border-top:1px dashed var(--line);padding-top:8px;margin-top:4px;display:flex;flex-direction:column;gap:6px}
+.ytImpHead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--pink);letter-spacing:.6px}
+.ytImpHead .sub{font-size:10px;color:var(--dim);letter-spacing:0}
+.ytRows{display:flex;flex-direction:column;gap:4px;max-height:30vh;overflow-y:auto;padding-right:2px}
+.ytRows::-webkit-scrollbar{width:6px}
+.ytRows::-webkit-scrollbar-thumb{background:#2a2a44;border-radius:4px}
+.ytRow{
+  display:flex;gap:7px;align-items:center;padding:5px 7px;border-radius:9px;
+  border:1px solid var(--line);background:rgba(14,14,26,.9);font-size:11px;
+  opacity:0;transform:translateX(-8px);animation:ytRowIn .34s ease forwards;
+  transition:border-color .16s, background .16s;
+}
+.ytRow:hover{border-color:rgba(155,123,255,.5);background:rgba(22,22,40,.95)}
+.ytRow.done{border-color:rgba(57,240,200,.45);background:rgba(10,26,22,.9)}
+@keyframes ytRowIn{to{opacity:1;transform:translateX(0)}}
+.ytRow .nm{flex:1;min-width:0;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ytRow .st{font-size:10px;color:var(--dim);white-space:nowrap}
+.ytRow.done .st{color:var(--mint)}
+.ytRow .imp{
+  flex:0 0 auto;font-size:10px;padding:2px 8px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(20,20,36,.9);color:var(--dim);font-family:inherit;
+  transition:all .15s;
+}
+.ytRow .imp:hover{border-color:var(--mint);color:var(--mint);transform:translateY(-1px)}
+.ytRow.done .imp{border-color:rgba(57,240,200,.4);color:var(--mint)}
+#ytResults,#gResults,#wResults{display:flex;flex-direction:column;gap:8px}
+.yt-side-col #ytResults,.yt-side-col #gResults,.yt-side-col #wResults{max-height:none;overflow:visible}
+#mixQueue,#gResults,#wResults{max-height:240px;overflow-y:auto}
 #ytResults.recs{max-height:min(42vh,420px);min-height:140px}
 .roll-bar{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:4px 6px;font-size:11px;color:var(--dim);border:1px dashed rgba(155,123,255,.35);border-radius:10px;background:rgba(12,10,28,.85);margin-bottom:6px}
 .roll-bar b{color:var(--lav)}
@@ -388,11 +674,16 @@ canvas.knob:focus{outline:1px solid var(--mint);outline-offset:2px}
 .vid.playing{border-color:var(--mint);box-shadow:0 0 16px rgba(57,240,200,.35);background:rgba(12,28,24,.95)}
 .vid.roll-next{border-color:rgba(155,123,255,.55);background:rgba(18,16,36,.95)}
 #ytPlayerWrap iframe{pointer-events:auto}
-/* best-effort hide YouTube end/watch chrome inside embed (cross-origin limited) */
+/* best-effort hide YouTube end/watch chrome inside embed (cross-origin limited).
+   2026-11-20: this is the ::after that actually paints (it comes after the
+   earlier halo block and wins the cascade). It used to inherit haloSpin from
+   that block, turning this 36px top mask into a spinning circular shadow on
+   every play. No animation here now - the mask is a fixed band at the top. */
 #ytPlayerWrap.on::after{
   content:'';position:absolute;left:0;right:0;top:0;height:36px;
   background:linear-gradient(180deg,rgba(0,0,0,.75),transparent);
   pointer-events:none;z-index:2;border-radius:12px 12px 0 0;
+  animation:none;transform:none;
 }
 .vid img{width:72px;height:44px;object-fit:cover;border-radius:6px;background:#111}
 .vid .vt{font-size:12px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-line-orient:vertical;overflow:hidden}
@@ -423,7 +714,8 @@ canvas.knob:focus{outline:1px solid var(--mint);outline-offset:2px}
 }
 .tabs{display:flex;gap:6px;margin-bottom:8px}
 .tab{
-  font-size:11px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);
+  font-size:clamp(10px,.85vw,12px);padding:clamp(4px,.6vw,7px) clamp(9px,1.2vw,15px);
+  border-radius:8px;border:1px solid var(--line);
   background:rgba(16,16,28,.9);cursor:pointer;font-family:inherit;color:var(--dim);
 }
 .tab.on{
@@ -532,18 +824,23 @@ canvas.knob:focus{outline:1px solid var(--mint);outline-offset:2px}
   font-size:11px;padding:4px 8px;cursor:pointer;font-family:inherit;
 }
 .vid .saveMini:hover{border-color:var(--pink);color:#fff;box-shadow:var(--neon)}
+/* 2026-11-20: playlist panel is now a dock rising from the same bottom-right
+   corner as the chat (under it), not a full-height side drawer that covered the
+   player. It grows upward from `bottom` and is capped so the MV stays visible. */
 #plPanel{
-  position:fixed;top:0;right:0;bottom:0;width:min(420px,94vw);z-index:81;
-  background:linear-gradient(180deg,#0c0c16,#080812);border-left:1px solid var(--line);
-  box-shadow:-24px 0 64px rgba(0,0,0,.65);
-  transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);
-  display:flex;flex-direction:column;padding:18px;gap:10px;
+  position:fixed;right:16px;bottom:56px;z-index:81;
+  width:min(380px,calc(100vw - 32px));max-height:min(66vh,560px);overflow-y:auto;
+  background:linear-gradient(180deg,#0c0c16,#080812);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 20px 56px rgba(0,0,0,.7),0 0 0 1px rgba(155,123,255,.15);
+  transform:translateY(calc(100% + 80px));opacity:0;pointer-events:none;
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s;
+  display:flex;flex-direction:column;padding:16px;gap:10px;box-sizing:border-box;
 }
 #plPanel::before{
-  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
-  background:linear-gradient(180deg,var(--mint),var(--lav),var(--pink));
+  content:'';position:absolute;left:0;top:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--mint),var(--lav),var(--pink));
 }
-#plPanel.open{transform:translateX(0)}
+#plPanel.open{transform:translateY(0);opacity:1;pointer-events:auto}
 #plPanel h3{font-size:15px;color:var(--mint);display:flex;align-items:center;gap:8px;text-shadow:0 0 12px rgba(57,240,200,.45)}
 #plPanel input{
   background:#05050c;border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;
@@ -559,13 +856,51 @@ canvas.knob:focus{outline:1px solid var(--mint);outline-offset:2px}
 .plItem b{color:var(--mint);flex:1}
 .plItem .cnt{color:var(--dim);font-size:10px}
 .plItem .del{border:none;background:transparent;color:#ff5a7a;cursor:pointer;font-size:14px}
-.plItems{max-height:28vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--line);padding-top:8px}
+.plItems{max-height:28vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--line);padding-top:8px;background:var(--panel);border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.05),0 8px 25px rgba(0,0,0,.4);transition:box-shadow .2s}
+.plItem{display:flex;align-items:center;gap:8px;padding:6px 10px;margin:2px 0;background:linear-gradient(135deg,#151525,#0d0d15);border-radius:5px;position:relative;transition:all .12s cubic-bezier(.4,0,.2,1)}
+.plItem::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,107,53,.15),rgba(255,61,133,.15));opacity:0;transition:opacity .1s;z-index:-1}
+.plItem:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 15px rgba(255,107,53,.3)}
+.plItem:hover::before{opacity:1}
+.plItem .plTitle{flex:1;color:var(--text);font-weight:500;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.plItem .plMeta{font-size:10px;color:var(--dim);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.plItem .plAction{opacity:0;transition:opacity .2s}
+.plItem:hover .plAction{opacity:1}
 .plRow{
   display:flex;gap:8px;align-items:center;font-size:11px;padding:6px 8px;
   border-radius:8px;background:rgba(12,12,22,.9);border:1px solid var(--line);
 }
 .plRow .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plRow .x{border:none;background:transparent;color:#ff5a7a;cursor:pointer}
+/* 2026-11-20: playlist rows use the recommendation card language too --
+   artwork first, framed caption, tags, play/delete. Horizontal because the
+   playlist dock is a narrow column, not the wide recommendation rail. */
+.plCard{
+  display:flex;align-items:center;gap:9px;padding:6px;cursor:pointer;
+  border:1px solid var(--line);border-radius:10px;background:#161628;
+  animation:recoIn .18s ease both;transition:border-color .15s,box-shadow .18s;
+}
+.plCard:hover{border-color:rgba(57,240,200,.7);box-shadow:0 0 0 1px rgba(57,240,200,.35)}
+.plCard .th{
+  width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:8px;
+  background:#101020;border:1px solid var(--line);
+}
+.plCard .th.ph{display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--dim)}
+.plCard .body{flex:1;min-width:0}
+.plCard .t{
+  font-size:11px;color:var(--txt-hi);line-height:1.3;padding:3px 5px;
+  border:1px solid rgba(155,123,255,.45);border-radius:var(--r-sm);
+  background:var(--surface-2);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.plCard .m{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;align-items:center}
+.plCard .go{
+  flex:0 0 auto;width:28px;height:28px;border-radius:50%;
+  border:1px solid rgba(57,240,200,.45);background:var(--surface-2);color:var(--mint);
+  cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;
+}
+.plCard .go:hover{background:var(--mint);color:#06121a}
+.plCard .x{flex:0 0 auto;border:none;background:transparent;color:#ff5a7a;cursor:pointer;font-size:13px;padding:4px}
+.plCard .x:hover{color:#ff89a3}
 .vid.unavail{opacity:.45;border-color:#ff5a7a!important}
 #plStatus{font-size:11px;color:var(--dim);min-height:16px}
 
@@ -666,7 +1001,12 @@ canvas.knob:focus{outline:1px solid var(--mint);outline-offset:2px}
 #walker.talking .botSvg .eye{animation:blinkEye 3s infinite}
 #bubble{
   position:absolute;left:50%;bottom:calc(100% - 6px);z-index:5;
-  max-width:190px;background:rgba(10,10,18,.95);border:1.5px solid var(--pink);
+  /* width:max-content (2026-11-20): shrink-to-fit was capped by the walker's
+     88px containing block, so the bubble measured 67px wide and wrapped Thai
+     text one word per line. max-content escapes that cap; max-width still
+     bounds long messages at 190px. */
+  width:max-content;max-width:190px;
+  background:rgba(10,10,18,.95);border:1.5px solid var(--pink);
   border-radius:14px;border-bottom-left-radius:4px;padding:10px 12px;font-size:12px;
   color:#ffe0ee;box-shadow:0 0 22px rgba(255,45,128,.35);
   opacity:0;transform:translate(-50%,6px) scale(.95);transition:all .25s;
@@ -699,10 +1039,12 @@ transition:transform .25s ease,opacity .25s ease;transition-property:transform,o
 }
 #scrim.open{opacity:1;pointer-events:auto}
 footer.soft{
-  text-align:center;font-size:11px;color:var(--dim);padding:10px 16px 70px;opacity:.85;
-  position:relative;z-index:1;letter-spacing:.5px;
+  text-align:center;font-size:clamp(10px,.9vw,13px);color:var(--dim);
+  padding:clamp(8px,1.2vw,16px) clamp(12px,1.6vw,24px) clamp(64px,8vh,96px);
+  opacity:.85;position:relative;z-index:1;letter-spacing:.5px;
 }
 footer.soft b{color:var(--pink);text-shadow:0 0 8px rgba(255,45,128,.5)}
+@media(max-width:860px){footer.soft{padding:10px 12px 60px}}
 
 
 #bgScrim.open{opacity:1;pointer-events:auto}
@@ -710,6 +1052,22 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script><link rel="stylesheet" href="/thai-text.css">
+<link rel="icon" type="image/svg+xml" href="/infinity.svg"><link rel="shortcut icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/infinity.svg"><meta name="theme-color" content="#0b0e14">
+<link rel="stylesheet" href="/pages/font-guard.css">
+<link rel="stylesheet" href="/pages/tool-layout.css">
+<link rel="stylesheet" href="/pages/sara-theme.css">
+<link rel="stylesheet" href="/pages/sara-themes.css">
+<link rel="stylesheet" href="/pages/theme-picker.css">
+<link rel="stylesheet" href="/responsive.css">
+<script src="/pages/theme-picker.js"></script>
+<style>
+/* result thumbnails -- /api/whoisthis/web has no image field, so one is derived per hit */
+.resHit{display:flex;gap:10px;align-items:flex-start}
+.resThumb{width:88px;height:66px;object-fit:cover;border-radius:8px;background:#0c0c16;
+  border:1px solid var(--line);flex:0 0 auto}
+.resBody{min-width:0;flex:1}
+</style>
 </head>
 <body>
 <div id="bar">
@@ -724,26 +1082,38 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
     <button class="btn" onclick="exportChat()">export</button>
     <button class="btn primary" onclick="openSkills()">⚡ + skill code</button>
     <button class="btn mint" id="speakToggle" onclick="toggleSpeak()">🔊 พูด: ON</button>
+    <button class="btn" id="musicSideBtn" onclick="openMusicSide()" title="เพลงแนะนำ">🎵 เพลง</button>
     <span id="status" style="font-size:11px;color:var(--mint)">● …</span>
   </div>
 </div>
 
 <main>
   <section class="card" id="chatBox">
-    <h2><span class="dot"></span> dark chat · ล็อกแชทมืด</h2>
-    <div id="feed"><div class="bub sys">WHOISTHIS online · ถามบอทได้เลย · ค้น YouTube/Google ที่แผงขวา</div></div>
-    <div id="chips"></div>
+    <button class="chip" id="chatToggle" type="button" onclick="toggleChatFeed()" title="เปิด/ปิดแผ่นแชท">☰ แชท</button>
+    <h2><span class="dot"></span> dark chat</h2>
     <div id="composer">
       <input id="input" placeholder=">> พิมพ์คำสั่ง / ถามบอท / หาคลิป…" autocomplete="off">
       <button id="sendBtn" onclick="send()">SEND</button>
     </div>
+    <div id="feed"><div class="bub sys">WHOISTHIS online · ถามบอทได้เลย · ค้น YouTube/Google ที่แผงขวา</div></div>
+    <div id="chips"></div>
   </section>
+  <!-- 2026-11-20: cute bot-reply toast (auto-hides after 5s) + playlist quick
+       dock, both living under the chat popup in the same bottom-right corner. -->
+  <div id="chatToast" role="status" aria-live="polite">
+    <span class="who">✦ WHOISTHIS</span>
+    <span class="msg"></span>
+  </div>
+  <div id="plDock">
+    <button class="plDockBtn" type="button" onclick="openPlaylists()" title="เปิด playlist">📚 <b>playlist</b></button>
+  </div>
 
   <section id="ent">
     <div class="card">
       <h2><span class="dot" style="background:var(--mint);box-shadow:0 0 10px var(--mint)"></span> net feed · Google / YouTube</h2>
       <div class="tabs">
         <button class="tab on" id="tabYt" onclick="setTab('youtube')">▶ YouTube</button>
+        <button class="tab" id="tabYtside" onclick="toggleYtSide()" title="ไปที่พื้นที่แนะนำเพลงด้านข้าง">▦ แนะนำเพลง</button>
         <button class="tab" id="tabG" onclick="setTab('google')">G Google</button>
         <button class="tab" id="tabW" onclick="setTab('wiki')">W Wiki</button>
         <button class="tab" id="tabTools" onclick="toggleBgTools(true)" title="BG player tools slidebar">tools</button>
@@ -752,11 +1122,13 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
         <input id="webQ" placeholder="ค้นหา เช่น dark aesthetic / lofi / ประวัติ" autocomplete="off">
         <button class="btn primary" onclick="doWebSearch()">ค้น</button>
       </div>
-      <div id="ytPlayerWrap" style="margin-top:10px">
-        <span id="ytBgBadge">🎧 BG AUDIO ON</span>
-        <span id="autoBadge" style="display:none">⏭ AUTO NEXT</span>
-        <iframe id="ytPlayer" src="about:blank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; playback; encrypted-media" allowfullscreen playsinline referrerpolicy="strict-origin-when-cross-origin" title="youtube player"></iframe>
-      </div>
+      <div class="yt-area" id="ytArea">
+        <div class="yt-main-col">
+          <div id="ytPlayerWrap" style="margin-top:0">
+            <span id="ytBgBadge">🎧 BG AUDIO ON</span>
+            <span id="autoBadge" style="display:none">⏭ AUTO NEXT</span>
+            <iframe id="ytPlayer" src="about:blank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; playback; encrypted-media" allowfullscreen playsinline referrerpolicy="no-referrer" title="youtube player"></iframe>
+          </div>
       <div id="soundLab">
         <div class="sl-head">
           <button class="btn mint" type="button" id="slToggle" onclick="toggleSoundLab()" title="แผงปรับเสียงผูกกับ YouTube · ทดสอบก่อนใช้จริง">🎛️ ปรับเสียง YT</button>
@@ -941,7 +1313,35 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
         <button class="btn" onclick="openPlaylists()" title="save / load playlists">📚 playlist</button>
         <span id="nextHint" style="font-size:11px;color:var(--dim);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
       </div>
-      <div id="ytResults" style="margin-top:10px"></div>
+        </div><!-- /yt-main-col -->
+        <div class="yt-side-col" id="ytRecCol">
+          <div class="yt-side-head"><span>🎵 เพลงแนะนำ</span><span class="sub" id="recMeta">พื้นที่ว่าง</span></div>
+          <div id="musicRecoMeta" style="font-size:11px;color:var(--dim);margin-bottom:8px;line-height:1.45"></div>
+          <div class="recoBar" id="recoModes">
+            <button class="chipBtn on" type="button" data-mode="auto" onclick="musicRecoLoad('auto')" title="แนะนำตามช่วงเวลาและสไตล์ของคุณ">✨ แนะนำ</button>
+            <button class="chipBtn" type="button" data-mode="chill" onclick="musicRecoLoad('chill')" title="ฟังสบายๆ">🎧 ชิล</button>
+            <button class="chipBtn" type="button" data-mode="random" onclick="musicRecoLoad('random')" title="สุ่มแบบมีชั้นเชิง — ไม่ซ้ำเพลงที่เพิ่งฟัง">🎲 สุ่ม</button>
+            <button class="chipBtn" type="button" data-mode="night" onclick="musicRecoLoad('night')" title="เพลงช่วงดึก">🌙 กลางคืน</button>
+            <button class="chipBtn" type="button" data-mode="upbeat" onclick="musicRecoLoad('upbeat')" title="เพลงมีจังหวะ">⚡ สดใส</button>
+            <button class="chipBtn" type="button" onclick="musicRecoLoad(recoMode)" title="สลับไปชุดใหม่ที่ไม่ซ้ำกับชุดที่เพิ่งแสดง">🔄 สุ่มใหม่</button>
+            <span class="chipSep"></span>
+            <button class="chipBtn zone on" type="button" data-zone="" onclick="setRecoZone('')" title="ทุกโซน">🌏 ทั้งหมด</button>
+            <button class="chipBtn zone" type="button" data-zone="th" onclick="setRecoZone('th')" title="เพลงไทย / ลูกทุ่ง / T-Pop">🇹🇭 ไทย</button>
+            <button class="chipBtn zone" type="button" data-zone="jp" onclick="setRecoZone('jp')" title="J-Pop / อนิเมะ / ญี่ปุ่น">🇯🇵 ญี่ปุ่น</button>
+            <button class="chipBtn zone" type="button" data-zone="kr" onclick="setRecoZone('kr')" title="K-Pop / เกาหลี">🇰🇷 เกาหลี</button>
+            <button class="chipBtn zone" type="button" data-zone="west" onclick="setRecoZone('west')" title="เพลงฝั่งตะวันตก">🇺🇸 ฝั่งตะวันตก</button>
+            <span class="chipSep"></span>
+            <button class="chipBtn qty" type="button" data-qty="12" onclick="setRecoQty(12)" title="จำนวน 12 เพลง">×1</button>
+            <button class="chipBtn qty on" type="button" data-qty="24" onclick="setRecoQty(24)" title="จำนวน 24 เพลง">×2</button>
+            <button class="chipBtn qty" type="button" data-qty="36" onclick="setRecoQty(36)" title="จำนวน 36 เพลง">×3</button>
+            <button class="chipBtn ghost" type="button" onclick="closeMusicSide()" title="ล้างพื้นที่ว่าง">🗑</button>
+          </div>
+          <div id="recoProgress" class="recoProgress" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div id="musicRecoList" class="recoList"><div class="empty" style="padding:14px 8px">กด “✨ แนะนำ” เพื่อเติมพื้นที่ว่างนี้ด้วยเพลง</div></div>
+          <div class="yt-side-head" id="searchHead" style="margin-top:14px"><span>🔎 ผลค้นหา</span><span class="sub" id="searchMeta">YouTube</span></div>
+          <div id="ytResults" style="margin-top:0"></div>
+        </div>
+      </div><!-- /yt-area -->
       <div id="mixQueue" style="margin-top:8px"></div>
       <div id="gResults" style="display:none;margin-top:10px"></div>
       <div id="wResults" style="display:none;margin-top:10px"></div>
@@ -996,7 +1396,11 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
   </section>
 </main>
 
-<footer class="soft">WhoisThis · dark lock entertainment · token-free · <b>triple TZ</b> UTC-5 / UTC-4 / UTC+7</footer>
+<!-- Triple TZ moved to top-left near chat area -->
+<div class="top-tz-info" style="position:absolute;left:10px;top:10px;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text);font-size:11px;z-index:9999;line-height:1.4;">
+  <span>WhoisThis</span> · <span style="color:var(--dim);font-weight:normal">dark lock entertainment</span> · <span style="color:var(--dim)">token-free</span> · 
+  <b>triple TZ</b> UTC-5 / UTC-4 / UTC+7
+</div>
 
 <div id="globalSearch" aria-label="global search">
   <div class="gsBox">
@@ -1086,7 +1490,7 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
 <aside id="plPanel" aria-label="playlist panel">
   <h3>📚 Save Playlist · บันทึกเพลง</h3>
   <p style="font-size:12px;color:var(--dim);line-height:1.5">
-    บันทึกเพลงจากหน้าต่าง 33 / คลิปที่เล่น · เก็บลง SQLite ฝั่ง server · เปิดครั้งหน้าได้
+    บันทึกเพลงจากหน้าต่าง 33 / คลิปที่เล่น · เก็บลง SQLite ฝั่ง server · <span style="color:var(--mint);font-weight:600">อัปเดตล่าสุด: รองรับอันจำกัดแล้ว</span>
   </p>
   <div class="panelFoot">
     <input id="plName" placeholder="ชื่อ playlist (เช่น my chill)" style="flex:1;min-width:140px">
@@ -1096,9 +1500,23 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
     <button class="btn mint" onclick="saveCurrentToPl()" title="บันทึกเพลงที่เล่นอยู่">💾 เพลงนี้</button>
     <button class="btn" onclick="refreshPlaylists()">↻ refresh</button>
   </div>
+  <div class="ytImp">
+    <div class="ytImpHead">
+      <span>▶ YouTube import</span>
+      <span class="sub" id="ytImpMeta">@sarut0052</span>
+    </div>
+    <div class="panelFoot">
+      <button class="btn mint" id="ytDiscBtn" onclick="ytDiscover()" title="ดึงรายการ playlist ของช่องนี้">⬇ ดึงรายการ</button>
+      <button class="btn" id="ytAllBtn" style="display:none" onclick="ytImportAll()" title="นำเข้าทุก playlist ลงคลังของคุณ">⬇ นำเข้าทั้งหมด</button>
+    </div>
+    <div class="recoProgress" id="ytProg" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="ytRows" id="ytRows"><div class="empty" style="padding:8px 2px;font-size:11px">กด "ดึงรายการ" เพื่อดึง playlist จาก YouTube</div></div>
+  </div>
   <div id="plStatus"></div>
   <div class="plList" id="plList"><div class="empty">ยังไม่มี playlist</div></div>
   <div class="plItems" id="plItems" style="display:none"></div>
+  <!-- Unlimit badge shows playlist supports unlimited items -->
+  <div class="unlimit-badge" style="position:absolute;right:8px;top:8px;padding:2px 6px;background:linear-gradient(135deg,#ff6b35,#ff3d85);color:var(--bg);font-size:10px;border-radius:10px;font-weight:600;opacity:1;transition:opacity .3s;text-shadow:0 0 6px rgba(255,75,53,.4);box-shadow:0 0 10px rgba(255,107,53,.4)">UNLIMIT</div>
   <div class="panelFoot">
     <button class="btn" onclick="closePlaylists()">ปิด</button>
   </div>
@@ -1771,6 +2189,277 @@ function setTab(mode){
   } else {
     $('ytPlayerWrap').classList.toggle('on', mode === 'youtube' && playing);
   }
+  if (mode === 'youtube') openYtSide();
+  else closeYtSide();
+}
+function toggleYtSide(){
+  const c = $('ytRecCol');
+  if(c) c.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function openYtSide(){ /* side recommendation column is always present */ }
+function closeYtSide(){ /* side recommendation column is always present */ }
+/* music recommendations live inline in the right-hand column (#ytRecCol) —
+   these three only exist so the menubar 🎵 button and setTab() never hit a missing node */
+function toggleMusicSide(){ openMusicSide(); }
+function openMusicSide(){
+  const c = $('ytRecCol'), list = $('musicRecoList');
+  if(c) c.scrollIntoView({ behavior:'smooth', block:'start' });
+  if(!list || !list.children.length) musicRecoLoad();
+}
+function closeMusicSide(){
+  const list = $('musicRecoList'); if(list) list.innerHTML = '';
+  const m = $('musicRecoMeta'); if(m) m.textContent = '';
+  const r = $('recMeta'); if(r) r.textContent = 'พื้นที่ว่าง';
+}
+/* ---- recommendations rail -------------------------------------------------
+   v2 (2026-11-20): every mode now goes through GET /api/whoisthis/music/smart
+   — time-of-day seed, "just heard" penalty, never-played bonus — instead of
+   shuffling the same flat list. qty is ×1/×2/×3 = 12/24/36 cards.            */
+let recoQty = 24;
+let recoMode = 'auto';
+let recoZone = '';
+let recoSeq = 0;
+
+function setRecoZone(z){
+  recoZone = String(z || '');
+  document.querySelectorAll('#recoModes .chipBtn.zone').forEach(b => {
+    const on = (b.dataset.zone || '') === recoZone;
+    b.classList.toggle('on', on);
+    if (on){ b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 420); }
+  });
+  musicRecoLoad(recoMode);
+}
+
+function setRecoQty(n){
+  recoQty = Number(n) || 24;
+  document.querySelectorAll('.chipBtn.qty').forEach(b => {
+    b.classList.toggle('on', Number(b.dataset.qty) === recoQty);
+    b.classList.add('flash');
+    setTimeout(() => b.classList.remove('flash'), 420);
+  });
+  musicRecoLoad(recoMode);
+}
+function setRecoModeChip(mode){
+  recoMode = mode;
+  document.querySelectorAll('#recoModes .chipBtn[data-mode]').forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('on', on);
+    if (on){ b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 420); }
+  });
+}
+
+/* ---- shown-set memory (2026-11-20) ---------------------------------------
+   "refresh must not recommend the same songs again". The server already
+   jitters scores, but with 156 tracks and a structural score (a clip is worth
+   +3.5, a just-heard track -6) the same24 keep coming back. So the page
+   remembers what it showed and sends it back as exclude= -- and it keeps that
+   memory in localStorage, so a full page reload rotates too, not only a
+   button press.                                                               */
+const RECO_SHOWN_KEY = 'whoisthis.reco.shown.v1';
+function recoShownGet(){
+  try{
+    const a = JSON.parse(localStorage.getItem(RECO_SHOWN_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(x => x && (x.v || x.q)) : [];
+  }catch(e){ return []; }                     /* private mode: rotation degrades */
+}
+function recoShownAdd(items){
+  try{
+    const prev = recoShownGet();
+    const seen = new Set(prev.map(x => x.v || x.q));
+    const add = (items || []).map(it => ({
+      v: String(it.video_id || ''), q: String(it.query || ''), t: Date.now()
+    })).filter(x => x.v || x.q);
+    const merged = add.concat(prev.filter(x => !seen.has(x.v || x.q)));
+    localStorage.setItem(RECO_SHOWN_KEY, JSON.stringify(merged.slice(0, 120)));
+  }catch(e){ /* quota exceeded — keep the newest, drop the rest */ }
+}
+function recoShownPrune(){
+  try{
+    const cut = Date.now() - 1000 * 60 * 60 * 36;      /* 36 h */
+    const keep = recoShownGet().filter(x => (x.t || 0) > cut);
+    localStorage.setItem(RECO_SHOWN_KEY, JSON.stringify(keep));
+  }catch(e){ /* ignore */ }
+}
+
+async function musicRecoLoad(mode){
+  const list = $('musicRecoList');
+  if(!list) return;
+  const kind = String(mode || 'auto');
+  setRecoModeChip(kind);
+  const seq = ++recoSeq;
+  const prog = $('recoProgress');
+  if(prog) prog.classList.add('on');
+  list.innerHTML = '<div class="empty">กำลังจัดเพลงให้…</div>';
+  const meta = $('musicRecoMeta'), head = $('recMeta');
+  const base = '/api/whoisthis/music/smart?mode=' + encodeURIComponent(kind) +
+    '&limit=' + recoQty + (recoZone ? '&region=' + encodeURIComponent(recoZone) : '');
+  const seen = recoShownGet();
+  const idsOf = a => a.map(x => x.v).filter(Boolean).join(',');
+  const qsOf  = a => a.map(x => x.q).filter(Boolean).join(',');
+  const ask = async (ex) => {
+    const u = base +
+      (ex.length ? '&exclude=' + encodeURIComponent(idsOf(ex)) : '') +
+      (ex.length ? '&excludeq=' + encodeURIComponent(qsOf(ex)) : '');
+    const rr = await fetch(apiUrl(u));
+    return { r: rr, j: await rr.json() };
+  };
+  try{
+    let out = await ask(seen);
+    if (seq !== recoSeq) return;               /* a newer press superseded this one */
+    /* Excluding everything ever shown would empty a 156-track pool, so if the
+       server came back short, retry once keeping only the most recent load. */
+    if (out.r.ok && out.j.ok && Array.isArray(out.j.items) &&
+        out.j.items.length < recoQty && seen.length > 12){
+      const retry = await ask(seen.slice(0, 24));
+      if (seq !== recoSeq) return;
+      if (retry.r.ok && retry.j.ok && Array.isArray(retry.j.items) &&
+          retry.j.items.length > out.j.items.length) out = retry;
+    }
+    const r = out.r, j = out.j;
+    if(!r.ok || !j.ok || !Array.isArray(j.items) || !j.items.length){
+      list.innerHTML = '<div class="empty">ไม่พบเพลงแนะนำ</div>';
+      if(head) head.textContent = 'ว่าง';
+      return;
+    }
+    const picks = j.items;
+    const note = 'smart · ' + kind + ' · ' + (j.tod || '') + ' · ' + picks.length + ' เพลง';
+    if(meta) meta.textContent = note + ' · ' + (j.play_log || 0) + ' plays';
+    if(head) head.textContent = picks.length + ' tracks';
+    list.innerHTML = picks.map((it,i) => recoCardHtml(it, i)).join('');
+    /* stagger is CSS-driven (animation-delay inline) — just nudge the rail */
+    list.scrollTop = 0;
+    recoShownAdd(picks);
+    recoShownPrune();
+    recoFillMissing(picks, seq);
+  }catch(e){
+    if (seq === recoSeq) list.innerHTML = '<div class="empty">โหลดเพลงแนะนำไม่สำเร็จ</div>';
+  }finally{
+    if (seq === recoSeq && prog) prog.classList.remove('on');
+  }
+}
+
+/* Cards built from a query-only row have no art (40 of 156 tracks measured).
+   Ask the server to resolve a small batch -- it writes the ids back into
+   `tracks`, so each track is searched exactly once ever -- then swap the
+   note placeholder for the real thumbnail in place, without re-rendering.   */
+async function recoFillMissing(picks, seq){
+  const list = $('musicRecoList');
+  if(!list) return;
+  const need = (picks || []).filter(it => !it.video_id && it.query)
+    .map(it => String(it.query).trim()).filter(Boolean);
+  const uniq = [...new Set(need)].slice(0, 8);   /* bounded: a search costs ~1-3 s each */
+  if(!uniq.length) return;
+  try{
+    const r = await fetch(apiUrl('/api/whoisthis/music/resolve-many'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ queries: uniq })
+    });
+    const j = await r.json();
+    if(seq !== recoSeq || !r.ok || !j.ok || !j.hits) return;
+    list.querySelectorAll('.recoCard').forEach(card => {
+      const vid = j.hits[String(card.dataset.q || '').trim()];
+      if(!vid || card.dataset.vid) return;
+      card.dataset.vid = vid;
+      const src = apiUrl('/api/whoisthis/thumb/' + vid);
+      let im = card.querySelector('.th');
+      if(!im){
+        im = document.createElement('img');
+        im.className = 'th'; im.loading = 'lazy'; im.alt = '';
+        const wrap = card.querySelector('.thWrap') || card;
+        wrap.insertBefore(im, wrap.firstChild);
+      }else if(im.tagName !== 'IMG'){
+        const n = document.createElement('img');
+        n.className = 'th'; n.loading = 'lazy'; n.alt = ''; n.src = src;
+        n.onerror = function(){ this.outerHTML = '<div class="th ph">🎵</div>'; };
+        im.replaceWith(n);
+        im = n;
+      }
+      im.src = src;
+      const a = card.querySelector('.thWrap');
+      if(a && a.tagName === 'A') a.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(vid);
+      const go = card.querySelector('.go');
+      if(go) go.title = 'เล่น';
+    });
+  }catch(e){ /* art is a nicety — never fail the rail over it */ }
+}
+
+function recoCardHtml(it, i){
+  const vid = String(it.video_id || '');
+  const title = String(it.title || it.query || 'track');
+  const q = String(it.query || it.title || '');
+  const tags = String(it.tags || '');
+  const why = String(it.reason || '');
+  const plays = Number(it.play_count) || 0;
+  const thumb = vid ? apiUrl('/api/whoisthis/thumb/' + vid) : '';   /* server proxy → never 404s */
+  /* 2026-11-20: cap the stagger low (was 35ms x 18 = 630ms of frame churn on
+     every reload). The square thumbnail is itself the song link now. */
+  const delay = Math.min(i, 12) * 8;
+  const youtubeHref = vid ? ('https://www.youtube.com/watch?v=' + encodeURIComponent(vid)) : '';
+  const thumbInner = thumb
+    ? '<img class="th" loading="lazy" src="' + esc(thumb) + '" alt="" onerror="this.outerHTML=\'<div class=\\\'th ph\\\'>🎵</div>\'">'
+    : '<div class="th ph">🎵</div>';
+  const img = youtubeHref
+    ? '<a class="thWrap" href="' + youtubeHref + '" target="_blank" rel="noopener" title="เปิดเพลงใน YouTube" onclick="event.stopPropagation()">' + thumbInner + '</a>'
+    : '<span class="thWrap">' + thumbInner + '</span>';
+  /* every card is playable: direct when it has a clip, resolve-by-query when it
+     only has a search phrase (server /music/resolve-one → playYt)            */
+  const playBtn = '<button class="go" type="button" title="' + (vid ? 'เล่น' : 'ค้นคลิปแล้วเล่น') +
+    '" onclick="event.stopPropagation(); recoPlay(\'' + esc(vid) + '\',' + i + ');">▶</button>';
+  const tagList = tags.split(/[,\s|/]+/).filter(Boolean).slice(0, 3)
+    .map(t => '<span class="tag">' + esc(t) + '</span>').join('');
+  const zone = String(it.zone || '');
+  const zoneTag = zone && zone !== 'สากล' ? '<span class="tag zone">🌏 ' + esc(zone) + '</span>' : '';
+  return '<div class="recoCard" style="animation-delay:' + delay + 'ms" data-i="' + i + '" data-vid="' + esc(vid) + '" data-q="' + esc(q) + '"' +
+    ' onclick="recoPlay(\'' + esc(vid) + '\',' + i + ')">' +
+    img +
+    '<div class="body">' +
+      '<div class="t">' + esc(title) + '</div>' +
+      '<div class="m">' +
+        (why ? '<span class="tag why">' + esc(why) + '</span>' : '') + zoneTag +
+        '<span class="tag plays">▶ ' + plays + '</span>' + tagList +
+      '</div>' +
+    '</div>' + playBtn + '</div>';
+}
+
+let recoResolving = false;
+async function recoPlay(vid, i){
+  if (recoResolving) return;
+  document.querySelectorAll('#musicRecoList .recoCard').forEach(c => c.classList.remove('playing'));
+  const card = document.querySelector('#musicRecoList .recoCard[data-i="' + i + '"]');
+  if (card) card.classList.add('playing');
+  const title = (card && card.querySelector('.t')) ? card.querySelector('.t').textContent : 'track';
+  /* A query-only card may have gained a real video id after it rendered
+     (recoFillMissing); play it directly instead of searching YouTube again. */
+  const liveVid = vid || (card ? card.dataset.vid : '') || '';
+  if (liveVid){ playYt(liveVid, title); return; }
+  /* no clip on the row — resolve the query to a real video first */
+  const q = card ? (card.dataset.q || title) : title;
+  if (!q) return;
+  recoResolving = true;
+  const go = card ? card.querySelector('.go') : null;
+  if (go) go.textContent = '…';
+  try{
+    const rr = await fetch(apiUrl('/api/whoisthis/music/resolve-one'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: q })
+    });
+    const dd = await rr.json();
+    if (rr.ok && dd.ok && dd.video_id){
+      playYt(dd.video_id, dd.title || title);
+      logMusicPlay(dd.video_id, dd.title || title, q, 'reco-resolve');
+      if (card) card.dataset.vid = dd.video_id;
+    } else {
+      addSys('resolve ไม่พบคลิป: ' + q);
+      showBubble('ไม่พบคลิปสำหรับเพลงนี้');
+    }
+  }catch(e){
+    addSys('reco resolve: ' + e.message);
+  }finally{
+    recoResolving = false;
+    if (go) go.textContent = '▶';
+  }
 }
 function openViewer(url){
   const u = String(url || '').trim();
@@ -1812,7 +2501,8 @@ function ytFrame(){
   f.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; playback');
   f.setAttribute('allowfullscreen', '');
   f.setAttribute('playsinline', '');
-  f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  var _isIpHost = /^\d{1,3}(\.\d{1,3}){3}$/.test(location.hostname||'') && !/^127\./.test(location.hostname||'');
+  f.setAttribute('referrerpolicy', _isIpHost ? 'no-referrer' : 'strict-origin-when-cross-origin');
   f.setAttribute('title', 'youtube player');
   f.src = 'about:blank';
   wrap.appendChild(f);
@@ -1864,16 +2554,25 @@ function ytArmWatchdog(id, muted){
     ytMode = 'embed';
     try{ ytPlayerObj && ytPlayerObj.destroy(); }catch(e){}
     ytPlayerObj = null;
-    if (ytMeta.id === id){ const fr = ytFrame(); if (fr) fr.src = ytEmbedSrc(id, muted); }
+    if (ytMeta.id === id){ const fr = ytFrame(); if (fr) try{var _i=/^\d{1,3}(\.\d{1,3}){3}$/.test(location.hostname||'')&&!/^127\./.test(location.hostname||'');fr.setAttribute('referrerpolicy',_i?'no-referrer':'strict-origin-when-cross-origin');}catch(e){} fr.src = ytEmbedSrc(id, muted); }
     ytFlushPending();
   }, 6000);
 }
-function ytEmbedSrc(id, muted){
-  const origin = (location.protocol === 'http:' || location.protocol === 'https:')
+function ytEmbedSrc(id, muted, ovr){
+  const isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(location.hostname||'') && !/^127\./.test(location.hostname||'');
+  const realOrigin = (location.protocol === 'http:' || location.protocol === 'https:')
     ? location.origin : 'http://localhost';
-  return 'https://www.youtube.com/embed/' + encodeURIComponent(id) +
-    '?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&enablejsapi=1&origin=' +
-    encodeURIComponent(origin) + (muted ? '&mute=1' : '') + '&widget_referrer=' + encodeURIComponent(origin);
+  const hostOrigin = location.protocol + '//this-pc' + (location.port ? ':' + location.port : '');
+  const wref = isIp ? (hostOrigin + location.pathname) : location.href;
+  const host = (ovr && ovr.host) ? ovr.host : 'www.youtube-nocookie.com';
+  const originMode = (ovr && ovr.originMode) ? ovr.originMode : (isIp ? 'omit' : 'real');
+  let params = 'autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&enablejsapi=1';
+  if (originMode === 'real') params += '&origin=' + encodeURIComponent(realOrigin);
+  else if (originMode === 'host') params += '&origin=' + encodeURIComponent(hostOrigin);
+  /* omit => no origin param (avoids IP-origin 153) */
+  if (muted) params += '&mute=1';
+  params += '&widget_referrer=' + encodeURIComponent(wref);
+  return 'https://' + host + '/embed/' + encodeURIComponent(id) + '?' + params;
 }
 function playYt(id, title, opts){
   if (id && YT_BAD.has(String(id))){ handleYtUnavailable(100); return; }
@@ -1908,6 +2607,7 @@ function playYt(id, title, opts){
   }
   if (!loaded){
     ytMode = 'embed';
+    try{ var _isIpHost=/^\d{1,3}(\.\d{1,3}){3}$/.test(location.hostname||'')&&!/^127\./.test(location.hostname||''); frame.setAttribute('referrerpolicy', _isIpHost?'no-referrer':'strict-origin-when-cross-origin'); }catch(e){}
     frame.src = ytEmbedSrc(id, muted);
     /* Pointing the iframe at the new video *is* the switch in this mode. Leaving the
        flag set meant nothing could ever report the switch complete, which is what let
@@ -2762,6 +3462,18 @@ function slRefreshYtBar(){
     }
   }catch(e){ stName = 'err'; }
   set('slYtState', stName);
+  /* Drive the square indicator from the same state name shown in the chip:
+     only an actually-playing track (YouTube state 1, or a live iframe tick)
+     is green; paused / buffering / ended / idle fall back to black. */
+  {
+    const dot = $('slYtState');
+    if (dot){
+      const live = stName === 'playing' || /iframe.?live/i.test(stName);
+      dot.classList.toggle('is-live', live);
+      dot.classList.toggle('is-idle', !live);
+      dot.title = 'player: ' + stName;
+    }
+  }
   set('slYtTrack', title);
   set('slYtVol', 'vol ' + vol);
   set('slYtRate', 'rate ' + rate);
@@ -3663,6 +4375,32 @@ function markUnavail(id){
 
 async function handleYtUnavailable(code){
   ytSwitchBusy = false;
+  /* SAFE single retry for embed-config 153/150/101 on IP: try once with hostname origin + youtube.com.
+     Strict guards prevent the flashing loop: per-video flag, global lock, only these codes. */
+  try{
+    var _id = (ytMeta && ytMeta.id) ? String(ytMeta.id) : '';
+    var _isCfg = (code==153||code==150||code==101);
+    var _onIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(location.hostname||'') && !/^127\./.test(location.hostname||'');
+    window._yt153 = window._yt153 || {};
+    if (_id && _isCfg && _onIp && !window._yt153[_id] && !window._yt153Lock){
+      window._yt153[_id] = 1; window._yt153Lock = 1;
+      try{ if (typeof addSys==='function') addSys('player config error '+code+' · ลองใหม่ 1 ครั้ง (hostname origin) · '+_id); }catch(e){}
+      setTimeout(function(){
+        try{
+          window._yt153Lock = 0;
+          if (!ytMeta || String(ytMeta.id)!==_id) return;
+          var fr = (typeof ytFrame==='function') ? ytFrame() : document.getElementById('ytPlayer');
+          if (fr){
+            var _isIp2=/^\d{1,3}(\.\d{1,3}){3}$/.test(location.hostname||'')&&!/^127\./.test(location.hostname||'');
+            try{ fr.setAttribute('referrerpolicy', _isIp2?'no-referrer':'strict-origin-when-cross-origin'); }catch(e){}
+            fr.src = ytEmbedSrc(_id, false, { host: 'www.youtube.com', originMode: 'host' });
+            try{ if (typeof ytArmWatchdog==='function') ytArmWatchdog(_id, false); }catch(e){}
+          }
+        }catch(e){ window._yt153Lock = 0; }
+      }, 700);
+      return;
+    }
+  }catch(e){ window._yt153Lock = 0; }
   /* code 1 is the browser refusing to autoplay, not a broken video. Marking the
      track bad and skipping it is why only some songs ever played — retry the same
      track muted once instead, and only then move on. */
@@ -4430,6 +5168,51 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', (e) => {
   if (ytMeta.id){ e.preventDefault(); e.returnValue = ''; }
 });
+/* ---- result thumbnails for wiki / google panels ----
+   The API returns title/url/snippet only (YouTube alone has thumb), so derive
+   a small image: Wikipedia PageImages with origin=* (CORS), favicon fallback. */
+function resultFavicon(u){
+  try { return 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(new URL(u).hostname) + '&sz=128'; }
+  catch(e){ return ''; }
+}
+function wikiPageApi(u){
+  try {
+    const x = new URL(u);
+    if(!/wikipedia\.org$/i.test(x.hostname)) return '';
+    const title = decodeURIComponent(x.pathname.split('/wiki/')[1] || '').replace(/_/g,' ');
+    if(!title) return '';
+    return 'https://' + x.hostname + '/w/api.php?action=query&format=json&origin=*' +
+      '&prop=pageimages&pithumbsize=180&redirects=1&titles=' + encodeURIComponent(title);
+  } catch(e){ return ''; }
+}
+function thumbHTML(item){
+  const u = esc(item.url || '');
+  return '<img class="resThumb" data-url="' + u + '" src="' + esc(resultFavicon(item.url || '')) +
+         '" alt="" loading="lazy" onerror="this.style.display=\'none\'">';
+}
+async function paintResultThumbs(host, type){
+  const imgs = Array.from(host.querySelectorAll('img.resThumb'));
+  await Promise.all(imgs.map(async img => {
+    if(type === 'wiki'){
+      const api = wikiPageApi(img.dataset.url || '');
+      if(api){
+        try {
+          const r = await fetch(api, {cache:'force-cache'});
+          const j = await r.json();
+          const pages = (j.query && j.query.pages) || {};
+          const page = Object.keys(pages).length ? pages[Object.keys(pages)[0]] : null;
+          if(page && page.thumbnail && page.thumbnail.source){
+            img.src = page.thumbnail.source;
+            return;
+          }
+        } catch(e){}
+      }
+    }
+    const icon = resultFavicon(img.dataset.url || '');
+    if(icon) img.src = icon;
+  }));
+}
+
 function doWebSearch(){
   const q = $('webQ').value.trim();
   if (!q) return;
@@ -4464,9 +5247,11 @@ function doWebSearch(){
         $('gResults').style.display = 'none';
         $('ytResults').style.display = 'none';
         $('wResults').innerHTML = items.length ? items.map(h =>
-          '<div class="hit"><a href="#" onclick="event.preventDefault();openViewer(\'' + esc(h.url) + '\')">' + esc(h.title) + '</a>' +
-          (h.snippet ? '<div class="sn">' + esc(h.snippet) + '</div>' : '') + '</div>'
+          '<div class="hit resHit">' + thumbHTML(h) + '<div class="resBody">' +
+          '<a href="#" onclick="event.preventDefault();openViewer(\'' + esc(h.url) + '\')">' + esc(h.title) + '</a>' +
+          (h.snippet ? '<div class="sn">' + esc(h.snippet) + '</div>' : '') + '</div></div>'
         ).join('') : '<div class="empty">ไม่พบใน Wikipedia</div>';
+        paintResultThumbs($('wResults'), 'wiki');
         $('wResults').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         sayText('พบ ' + items.length + ' บทความวิกิ', 'th');
         addBot('📚 Wiki · "' + q + '" → ' + items.length + ' บทความ\n' +
@@ -4475,9 +5260,11 @@ function doWebSearch(){
         $('gResults').style.display = 'flex';
         $('ytPlayerWrap').classList.remove('on');
         $('gResults').innerHTML = items.length ? items.map(h =>
-          '<div class="hit"><a href="#" onclick="event.preventDefault();openViewer(\'' + esc(h.url) + '\')">' + esc(h.title) + '</a>' +
-          (h.snippet ? '<div class="sn">' + esc(h.snippet) + '</div>' : '') + '</div>'
+          '<div class="hit resHit">' + thumbHTML(h) + '<div class="resBody">' +
+          '<a href="#" onclick="event.preventDefault();openViewer(\'' + esc(h.url) + '\')">' + esc(h.title) + '</a>' +
+          (h.snippet ? '<div class="sn">' + esc(h.snippet) + '</div>' : '') + '</div></div>'
         ).join('') : '<div class="empty">ไม่พบผลลัพธ์</div>';
+        paintResultThumbs($('gResults'), 'google');
         sayText('พบ ' + items.length + ' ผลลัพธ์จากกูเกิล', 'th');
         addBot('🔎 Google · "' + q + '" → ' + items.length + ' ผล\n' +
           items.slice(0,5).map((h,i) => (i+1) + '. ' + h.title).join('\n'), 'web · google');
@@ -4629,7 +5416,46 @@ document.addEventListener('keydown', e => {
 $('globalSearch').addEventListener('click', e => { if (e.target === $('globalSearch')) closeGlobalSearch(); });
 
 /* ---- chat UI ---- */
+function toggleChatFeed(){
+  const box = $('chatBox');
+  if(!box) return;
+  box.classList.toggle('expanded');
+  const on = box.classList.contains('expanded');
+  const t = $('chatToggle');
+  if(t) t.textContent = on ? '☰ ปิดแชท' : '☰ แชท';
+  /* 2026-11-20: opening the popup clears the unread pulse. */
+  if(on) box.classList.remove('unread');
+  if(on) feed.scrollTop = feed.scrollHeight;
+}
+/* 2026-11-20: a bot reply used to force 'expanded', which dropped the feed
+   over the MV player. The chat is a floating popup now: flag unread only and
+   let the user choose when to lift it. */
+function ensureChatOpen(){
+  const box = $('chatBox');
+  if(!box || box.classList.contains('expanded')) return;
+  box.classList.add('unread');
+}
+/* 2026-11-20: show a bot reply as a cute toast in the corner and remove it
+   after 5s. Each call restarts the timer so a quick follow-up replaces it. */
+let chatToastTimer = null;
+function showChatToast(text, who){
+  const t = $('chatToast');
+  if(!t) return;
+  const msg = t.querySelector('.msg'), w = t.querySelector('.who');
+  if(msg) msg.textContent = String(text == null ? '' : text);
+  if(w) w.textContent = '✦ ' + (who || 'WHOISTHIS');
+  t.classList.remove('on');
+  /* reflow so the entry animation replays on consecutive messages */
+  void t.offsetWidth;
+  t.classList.add('on');
+  if(chatToastTimer) clearTimeout(chatToastTimer);
+  chatToastTimer = setTimeout(() => { t.classList.remove('on'); chatToastTimer = null; }, 5000);
+}
 function add(cls, text, who){
+  if (cls !== 'sys') ensureChatOpen();
+  /* Bot replies pop a short-lived toast; the full feed stays collapsed so it
+     never covers the player. User/sys messages do not trigger a toast. */
+  if (cls === 'bot') showChatToast(text, who);
   if (feed.querySelector('.bub.sys') && history.length === 0 && cls !== 'sys') feed.innerHTML = '';
   const d = document.createElement('div');
   d.className = 'bub ' + cls;
@@ -4984,6 +5810,129 @@ async function refreshPlaylists(){
   }
 }
 
+/* ---- YouTube import (@sarut0052 → คลัง playlist ของคุณ) -------------------
+   discover = POST /api/whoisthis/youtube/discover (server scrapes the channel)
+   import   = POST /api/whoisthis/youtube/import   (server scrapes + inserts,
+   capped at 150 items per playlist, idempotent via the `youtube:<id>` tag)  */
+const WHO_USER = 'whatisthis@sara.com';
+let ytCache = [];
+let ytBusy = false;
+
+function ytSetProgress(on){
+  const p = $('ytProg');
+  if (p) p.classList.toggle('on', !!on);
+}
+
+async function ytDiscover(){
+  if (ytBusy) return;
+  ytBusy = true;
+  const btn = $('ytDiscBtn');
+  const rows = $('ytRows');
+  if (btn){ btn.disabled = true; btn.textContent = '⏳ กำลังดึง…'; }
+  ytSetProgress(true);
+  if (rows) rows.innerHTML = '<div class="empty" style="padding:8px 2px;font-size:11px">กำลังอ่านรายการ playlist จาก YouTube…</div>';
+  try{
+    const r = await fetch(apiUrl('/api/whoisthis/youtube/discover'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channel: '@sarut0052' })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    ytCache = d.playlists || [];
+    renderYtRows();
+    const m = $('ytImpMeta');
+    if (m) m.textContent = d.channel + ' · ' + ytCache.length + ' playlists';
+    const all = $('ytAllBtn');
+    if (all) all.style.display = '';
+    setPlStatus('พบ ' + ytCache.length + ' playlists จาก YouTube');
+    addSys('yt discover · ' + ytCache.length + ' playlists · ' + d.channel);
+  }catch(e){
+    if (rows) rows.innerHTML = '<div class="empty" style="padding:8px 2px;font-size:11px">ดึงไม่ได้ · ' + esc(e.message) + '</div>';
+    setPlStatus('yt err: ' + e.message);
+  }finally{
+    ytBusy = false;
+    ytSetProgress(false);
+    if (btn){ btn.disabled = false; btn.textContent = '⬇ ดึงรายการ'; }
+  }
+}
+
+function renderYtRows(){
+  const rows = $('ytRows');
+  if (!rows) return;
+  if (!ytCache.length){
+    rows.innerHTML = '<div class="empty" style="padding:8px 2px;font-size:11px">ไม่พบ playlist</div>';
+    return;
+  }
+  rows.innerHTML = ytCache.map((p, i) =>
+    '<div class="ytRow" id="ytRow' + i + '" style="animation-delay:' + Math.min(i, 20) * 30 + 'ms">' +
+      '<span class="nm" title="' + esc(p.title) + '">' + esc(p.title) + '</span>' +
+      '<span class="st" id="ytSt' + i + '"></span>' +
+      '<button class="imp" type="button" id="ytBtn' + i + '" onclick="ytImportOne(' + i + ')" title="นำเข้า playlist นี้">นำเข้า</button>' +
+    '</div>'
+  ).join('');
+}
+
+async function ytImportOne(i, quiet){
+  const p = ytCache[i];
+  if (!p) return null;
+  const st = $('ytSt' + i), btn = $('ytBtn' + i), row = $('ytRow' + i);
+  if (st) st.textContent = '…';
+  if (btn){ btn.disabled = true; btn.textContent = '⏳'; }
+  try{
+    const r = await fetch(apiUrl('/api/whoisthis/youtube/import'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ yt_id: p.yt_id, name: p.title, user: WHO_USER })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    if (st) st.textContent = '✓ ' + d.count + ' เพลง' + (d.capped ? ' (จำกัด 150)' : '');
+    if (row) row.classList.add('done');
+    if (btn){ btn.textContent = '✓'; btn.disabled = false; }
+    if (!quiet){
+      setPlStatus('นำเข้า "' + p.title + '" → ' + d.count + ' เพลง');
+      addSys('yt import ✓ ' + p.title + ' · +' + d.added + ' items');
+      await refreshPlaylists();
+    }
+    return d;
+  }catch(e){
+    if (st) st.textContent = 'err';
+    if (btn){ btn.textContent = 'ลองใหม่'; btn.disabled = false; }
+    if (!quiet) setPlStatus('yt err: ' + e.message);
+    return null;
+  }
+}
+
+async function ytImportAll(){
+  if (ytBusy || !ytCache.length) return;
+  ytBusy = true;
+  ytSetProgress(true);
+  const btn = $('ytAllBtn');
+  if (btn){ btn.disabled = true; }
+  let okCount = 0, songCount = 0;
+  try{
+    for (let i = 0; i < ytCache.length; i++){
+      const m = $('ytImpMeta');
+      if (m) m.textContent = 'กำลังนำเข้า ' + (i + 1) + '/' + ytCache.length;
+      const d = await ytImportOne(i, true);
+      if (d){ okCount += 1; songCount += Number(d.count) || 0; }
+    }
+    const m = $('ytImpMeta');
+    if (m) m.textContent = 'เสร็จ · ' + okCount + '/' + ytCache.length + ' playlists · ' + songCount + ' เพลง';
+    setPlStatus('นำเข้า YouTube แล้ว ' + okCount + ' playlists · ' + songCount + ' เพลง');
+    addSys('yt import-all ✓ ' + okCount + '/' + ytCache.length + ' · ' + songCount + ' items · ' + WHO_USER);
+    showBubble('▶ นำเข้า playlist แล้ว ' + okCount + ' รายการ');
+    await refreshPlaylists();
+  }catch(e){
+    setPlStatus('yt err: ' + e.message);
+  }finally{
+    ytBusy = false;
+    ytSetProgress(false);
+    if (btn){ btn.disabled = false; }
+  }
+}
+
 function renderPlList(){
   const box = $('plList');
   if (!plCache.length){
@@ -5114,14 +6063,27 @@ async function showPlaylistItems(id){
         '<button class="btn primary" onclick="playPlaylist(' + id + ')">▶ เล่นทั้งหมด</button>' +
         '<span style="font-size:11px;color:var(--mint);align-self:center">' + esc(name) + ' · ' + d.items.length + '</span>' +
       '</div>' +
-      d.items.map((it, i) =>
-        '<div class="plRow" data-i="' + i + '">' +
-          '<span style="opacity:.5">' + (i + 1) + '</span>' +
-          '<span class="t" title="' + esc(it.query || '') + '">' + esc(it.title) + '</span>' +
-          '<button class="btn" type="button" style="padding:2px 8px;font-size:10px" onclick="playPlItem(' + id + ',' + i + ')">▶</button>' +
-          '<button class="x" type="button" title="ลบ" onclick="removePlItem(' + id + ',' + it.id + ')">✕</button>' +
-        '</div>'
-      ).join('');
+      d.items.map((it, i) => {
+        const vid = String(it.video_id || '');
+        const tags = String(it.tags || '').split(/[,\s|/]+/).filter(Boolean).slice(0, 3)
+          .map(t => '<span class="tag">' + esc(t) + '</span>').join('');
+        const src = vid ? apiUrl('/api/whoisthis/thumb/' + vid) : '';
+        /* server thumb proxy already returns a note SVG on a dead clip, so
+           the client onerror is only a second line of defence */
+        const thumb = src
+          ? '<img class="th" loading="lazy" src="' + esc(src) + '" alt="" onerror="this.outerHTML=\'<div class=\\\'th ph\\\'>🎵</div>\'">'
+          : '<div class="th ph">🎵</div>';
+        return '<div class="plCard" data-i="' + i + '" data-vid="' + esc(vid) + '"' +
+          ' onclick="playPlItem(' + id + ',' + i + ')">' +
+          thumb +
+          '<div class="body">' +
+            '<div class="t" title="' + esc(it.query || it.title || '') + '">' + esc(it.title) + '</div>' +
+            '<div class="m"><span class="tag plays">#' + (i + 1) + '</span>' + tags + '</div>' +
+          '</div>' +
+          '<button class="go" type="button" title="เล่น" onclick="event.stopPropagation();playPlItem(' + id + ',' + i + ')">▶</button>' +
+          '<button class="x" type="button" title="ลบ" onclick="event.stopPropagation();removePlItem(' + id + ',' + it.id + ')">✕</button>' +
+        '</div>';
+      }).join('');
     /* stash for play without refetch */
     box._items = d.items;
     box._name = name;
@@ -5193,12 +6155,17 @@ async function playPlItem(plId, idx){
 }
 
 function tickTz(){
-  const a = new Date(Date.now() - 5*3600000).toISOString().slice(11,19);
-  const c = new Date(Date.now() - 4*3600000).toISOString().slice(11,19);
-  const b = new Date(Date.now() + 7*3600000).toISOString().slice(11,19);
-  $('tzMini').textContent = a + ' UTC-5 · ' + c + ' UTC-4 · ' + b + ' UTC+7';
+  /* one epoch for all three zones; canonical order UTC-4 · UTC-5 · UTC+7 */
+  const now = Date.now();
+  const m4 = new Date(now - 4*3600000).toISOString().slice(11,19);
+  const m5 = new Date(now - 5*3600000).toISOString().slice(11,19);
+  const p7 = new Date(now + 7*3600000).toISOString().slice(11,19);
+  $('tzMini').textContent = m4 + ' UTC-4 · ' + m5 + ' UTC-5 · ' + p7 + ' UTC+7';
 }
 tickTz(); setInterval(tickTz, 1000);
+
+/* auto-fill side recommendation space on load */
+try { setTimeout(() => { if (typeof musicRecoLoad === 'function') musicRecoLoad('auto'); }, 400); } catch(e) {}
 
 (async function boot(){
   await loadStatus();
@@ -5256,6 +6223,13 @@ document.addEventListener('touchstart', slResumeOnInteraction, { once: true });
 <script src="sara-side.js"></script>
 <script src="/sara-kit.js"></script>
 
+<script src="/thai-text.js"></script>
+<script src="/helpbot.js"></script>
+<script src="/i18n.js"></script>
+<script src="/pages/sara-account.js"></script>
+<script src="/pages/sara-feed.js" defer></script>
+<script src="/quality-kit.js" defer></script>
+<script src="/pages/dag-properties.js" defer></script><script src="/pages/dag-advisor.js" defer></script>
 </body>
 </html>
 

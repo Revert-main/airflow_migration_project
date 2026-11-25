@@ -54,6 +54,7 @@ td.mono{font:11.5px var(--mono);color:var(--accent-2);word-break:break-all}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}}
 .sub{font-size:11.5px;color:var(--dim);margin-bottom:12px;line-height:1.6}
 </style>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script><link rel="stylesheet" href="font-guard.css">
 </head>
 <body>
 <div class="wrap">
@@ -66,13 +67,14 @@ td.mono{font:11.5px var(--mono);color:var(--accent-2);word-break:break-all}
   var API = '/api/user';
   function api(m, p, b){ return fetch(p,{method:m,credentials:'same-origin',headers:b?{'content-type':'application/json'}:{},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().catch(function(){return{};});}); }
   var esc = function(s){ return String(s==null?'':s).replace(/[<>&"']/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];}); };
-  var st = {user:null,tokens:[],mem:'',users:0,logged:false,providers:[]};
+  var st = {user:null,tokens:[],mem:'',users:0,logged:false,providers:[],auth:[]};
   var PROVIDERS = ['github','gitlab','azure','google','zapier','url'];
   var HINT = {github:'ghp_... or github_pat_...',gitlab:'glpat-...',azure:'Azure DevOps / Entra token',google:'AIza... or service account key',zapier:'webhook key or full URL',url:'https://endpoint/for/this/user'};
 
   function loadMe(){ return api('GET',API+'/me').then(function(j){ st.logged=!!j.logged_in; st.user=j.user||null; st.mem=j.mem_root||''; st.users=j.user_count||0; return j; }); }
   function loadTokens(){ if(!st.logged){st.tokens=[];return Promise.resolve();} return api('GET',API+'/tokens').then(function(j){st.tokens=(j&&j.tokens)||[];}); }
   function loadProviders(){ if(!st.logged){st.providers=[];return Promise.resolve();} return api('GET',API+'/providers').then(function(j){st.providers=(j&&j.connected)||[];}); }
+  function loadAuth(){ return api('GET','/api/auth/providers').then(function(j){st.auth=(j&&j.providers)||[];}).catch(function(){st.auth=[];}); }
 
   function tokenTable(){
     if(!st.tokens.length) return '<p class="sub" style="margin:10px 0 0">ยังไม่มี token ของคุณ</p>';
@@ -102,7 +104,8 @@ td.mono{font:11.5px var(--mono);color:var(--accent-2);word-break:break-all}
           '<div class="card"><h2>สร้าง token ของฉัน</h2><label>ชื่อ token</label><input id="accTokName" placeholder="laptop · phone · tablet" maxlength="40"><button class="primary" id="accMkTok" style="width:100%">สร้าง token ของฉัน</button></div>'+
           '<div class="card"><h2>บัญชี</h2><label>อีเมล</label><input id="accEmailRO" readonly value="'+esc(st.user.email)+'"><button class="alt" id="accLogout" style="width:100%">ออกจากระบบ</button></div>'+
         '</div>'+
-        '<div class="card"><h2>token ของฉัน</h2>'+tokenTable()+'</div>'+
+        '<div class="card"><h2>token ของฉัน</h2>'+        '<div class="card"><h2>Upload token</h2><p class="sub">Paste the token, or choose a .txt file, to make it the single web + exec token on this portal.</p><input id="tokUploadValue" placeholder="sara-..." style="width:100%"><input id="tokUploadFile" type="file" accept=".txt,text/plain" style="margin-top:8px"><button class="primary" id="tokUploadBtn" style="width:100%;margin-top:8px">Upload token</button></div>'+
+tokenTable()+'</div>'+
         '<div class="card">'+providerSection()+'</div>'+
         '<p class="sub" style="margin-top:10px">ใช้ token ตัวเองเปิดจากเครื่องอื่น: <code>/page?token=TOKEN</code></p>'+
         '<p class="msg" id="accMsg"></p>';
@@ -112,33 +115,68 @@ td.mono{font:11.5px var(--mono);color:var(--accent-2);word-break:break-all}
         '<div class="grid2">'+
           '<div><label>อีเมล</label><input id="accEmail" type="email" placeholder="you@sara.com" autocomplete="username"><label>รหัสผ่าน</label><input id="accPass" type="password" placeholder="อย่างน้อย 6 ตัว" autocomplete="current-password"><button class="primary" id="accLogin" style="width:100%;margin-bottom:8px">เข้าสู่ระบบ</button><button class="alt" id="accReg" style="width:100%">สร้างบัญชีใหม่</button></div>'+
           '<div><label>ชื่อที่แสดง</label><input id="accName" placeholder="ชื่อของคุณ" maxlength="40"><p class="sub" style="margin-top:16px">สมัครแล้วจะได้ token แรกทันที</p></div>'+
-        '</div><p class="msg" id="accMsg"></p></div>';
+        '</div>'+
+        (st.auth&&st.auth.length?'<div class="sub" style="margin:14px 0 8px">หรือเข้าสู่ระบบด้วย</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+st.auth.map(function(b){return '<button class="alt" data-oauth="'+esc(b.id)+'" style="flex:1;min-width:140px">เข้าสู่ระบบด้วย '+esc(b.label)+'</button>';}).join('')+'</div>':'')+
+        '<p class="msg" id="accMsg"></p></div>';
     }
   }
 
   function msg(text,kind){ var m=document.getElementById('accMsg'); if(m){m.textContent=text;m.className='msg '+(kind||'');} }
-  function refresh(){ return loadMe().then(loadTokens).then(loadProviders).then(render); }
+  function refresh(){ return loadMe().then(loadTokens).then(loadProviders).then(loadAuth).then(render); }
 
+  function showToken(t){
+    var box=document.getElementById('tokenToast');
+    if(!box){
+      box=document.createElement('div'); box.id='tokenToast';
+      box.style.cssText='position:fixed;right:18px;bottom:18px;z-index:99999;max-width:440px;background:#12231a;border:1px solid #2ea043;color:#d7f5df;padding:14px 16px;border-radius:10px;font:13px/1.6 ui-monospace,monospace;box-shadow:0 10px 34px #000a;';
+      document.body.appendChild(box);
+    }
+    box.innerHTML='<b>WEB TOKEN - saved in this browser forever</b><br><code style="word-break:break-all">'+esc(t)+'</code><br><small>Copied to clipboard. Use as x-web-token or ?token=.</small>';
+    if(navigator.clipboard) navigator.clipboard.writeText(t).catch(function(){});
+  }
   function afterLogin(j){
-    if(!j||!j.ok) return msg((j&&j.error)||'ทำไม่สำเร็จ','err');
-    if(j.token){ msg('สร้างบัญชีสำเร็จ · token แรก: '+j.token,'ok'); if(navigator.clipboard) navigator.clipboard.writeText(j.token).catch(function(){}); }
-    else msg('เข้าสู่ระบบแล้ว · สวัสดี '+(j.user&&(j.user.name||j.user.email)),'ok');
+    if(!j||!j.ok) return msg((j&&j.error)||'login failed','err');
+    if(j.token){ msg('Logged in. Web token shown in the notification.','ok'); showToken(j.token); }
+    else msg('Logged in as '+(j.user&&(j.user.name||j.user.email)),'ok');
     return refresh();
+  }
+  if(/[?&]login_token=1/.test(location.search)){
+    fetch('/api/user/web-token',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(j){if(j&&j.ok&&j.token)showToken(j.token);}).catch(function(){});
   }
 
   document.addEventListener('click', function(e){
     var t=e.target;
     if(t.id==='accLogin'){ api('POST',API+'/login',{email:(document.getElementById('accEmail')||{}).value,password:(document.getElementById('accPass')||{}).value}).then(afterLogin); }
+    else if(t.dataset&&t.dataset.oauth){ location.href='/api/auth/'+t.dataset.oauth; }
     else if(t.id==='accReg'){ api('POST',API+'/register',{email:(document.getElementById('accEmail')||{}).value,name:(document.getElementById('accName')||{}).value,password:(document.getElementById('accPass')||{}).value}).then(afterLogin); }
     else if(t.id==='accLogout'){ api('POST',API+'/logout').then(function(){msg('ออกจากระบบแล้ว','ok');return refresh();}); }
-    else if(t.id==='accMkTok'){ var ni=document.getElementById('accTokName'); api('POST',API+'/token',{name:(ni&&ni.value)||''}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'สร้างไม่สำเร็จ','err'); if(navigator.clipboard) navigator.clipboard.writeText(j.token).catch(function(){}); return refresh().then(function(){msg('สร้าง token แล้ว: '+j.token,'ok');}); }); }
+        else if(t.id==='tokUploadBtn'){
+      var uv=(document.getElementById('tokUploadValue')||{}).value||'';
+      var uf=(document.getElementById('tokUploadFile')||{}).files;
+      function sendTokenUpload(v){
+        api('POST',API+'/web-token/upload',{token:v}).then(function(j){
+          if(!j||!j.ok) return msg((j&&j.error)||'upload failed','err');
+          msg('Token uploaded. Single web + exec token updated.','ok');
+          showToken(j.token);
+          return refresh();
+        });
+      }
+      if(uf && uf[0]){
+        var fr=new FileReader();
+        fr.onload=function(){ sendTokenUpload(String(fr.result||'')); };
+        fr.readAsText(uf[0]);
+      } else sendTokenUpload(uv);
+    }
+else if(t.id==='accMkTok'){ var ni=document.getElementById('accTokName'); api('POST',API+'/token',{name:(ni&&ni.value)||''}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'สร้างไม่สำเร็จ','err'); if(navigator.clipboard) navigator.clipboard.writeText(j.token).catch(function(){}); return refresh().then(function(){msg('สร้าง token แล้ว: '+j.token,'ok');}); }); }
     else if(t.dataset&&t.dataset.revoke!==undefined){ var tk=st.tokens[Number(t.dataset.revoke)]; if(!tk) return; api('POST',API+'/token/revoke',{id:tk.id}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'ยกเลิกไม่สำเร็จ','err'); return refresh().then(function(){msg('ยกเลิก token '+tk.name+' แล้ว','ok');}); }); }
     else if(t.dataset&&t.dataset.provsave){ var pn=t.dataset.provsave; var pi=document.querySelector('input[data-provin="'+pn+'"]'); var pv=pi?String(pi.value||'').trim():''; if(!pv) return msg('ใส่ token ของ '+pn+' ก่อน','err'); api('POST',API+'/providers/save',{provider:pn,value:pv}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'save ไม่สำเร็จ','err'); return refresh().then(function(){msg('บันทึก '+pn+' แล้ว · '+j.connected.mask,'ok');}); }); }
     else if(t.dataset&&t.dataset.provdel){ var pd=t.dataset.provdel; api('POST',API+'/providers/remove',{provider:pd}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'ลบไม่สำเร็จ','err'); return refresh().then(function(){msg('ลบ '+pd+' แล้ว','ok');}); }); }
     else if(t.dataset&&t.dataset.copy){ var v=t.dataset.copy; if(navigator.clipboard) navigator.clipboard.writeText(v).then(function(){msg('คัดลอก token แล้ว','ok');}); }
   });
 
-  refresh();
+  var em=/[?&]oauth_error=([^&]+)/.exec(location.search);
+  if(em){ try{ history.replaceState(null,'',location.pathname); }catch(e){} }
+  refresh().then(function(){ if(em){ msg(decodeURIComponent(em[1]),'err'); } });
 })();
 </script>
 <style>
@@ -147,5 +185,12 @@ td.mono{font:11.5px var(--mono);color:var(--accent-2);word-break:break-all}
 .pagenav a:hover{opacity:1}
 </style>
 <nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
+
+<!-- Mint profile (added 2026-11-25). This page owns tokens and accounts; the
+     Mint :8080 profile owns host identity, live ports, page settings and the
+     tree/blob viewer. registerMint already proxies its GET-only reads to :80,
+     so both halves live here without a second origin or a copied token. -->
+<div data-mint-profile id="mintProfileOnPortal"></div>
+<script src="/pages/mint_profile_block.js"></script>
 </body>
 </html>

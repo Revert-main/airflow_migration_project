@@ -20,6 +20,12 @@ header{
 }
 h1{font-size:15px;margin:0;letter-spacing:.5px}
 h1 small{color:var(--dim);font-weight:400;font-size:11px;margin-left:8px}
+/* header brand — same mark the other portal pages carry */
+#logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;flex:0 0 auto}
+#logo img{width:26px;height:26px;display:block;flex:none}
+#logo .wm{color:var(--mint);font-size:10px;letter-spacing:2.2px;text-transform:uppercase;display:block;line-height:1.1}
+#logo .nm{font-size:14px;font-weight:700;letter-spacing:.4px;display:block;line-height:1.2}
+#logo .nm em{font-style:normal;color:var(--lav)}
 .btn{
   background:var(--panel2);color:var(--text);border:1px solid var(--line);
   border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;
@@ -66,40 +72,497 @@ pre{
 .pill.warn{border-color:var(--amber);color:var(--amber)}
 .pill.bad{border-color:var(--pink);color:var(--pink)}
 a{color:var(--mint)}
+/* --- tools, images, panels --- */
+#tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:1 1 100%;order:2}
+#tools:empty{display:none}
+.tbtn{border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text);
+      font-size:11px;padding:3px 9px;cursor:pointer;font-family:inherit}
+.tbtn:hover{border-color:var(--mint);color:var(--mint)}
+#imgwrap{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
+#imgwrap img{max-width:100%;max-height:70vh;border-radius:10px;border:1px solid var(--line);background:#0a0c18}
+#imgwrap .meta{color:var(--dim);font-size:11px;font-family:'JetBrains Mono',Consolas,monospace;text-align:center;word-break:break-all}
+.row .kind{font-size:9px;color:var(--mint);border:1px solid var(--line);border-radius:4px;padding:0 4px;flex:0 0 auto}
+.row .ract{border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--mint);
+           font-size:10px;padding:2px 7px;cursor:pointer;flex:0 0 auto}
+.row .ract:hover{border-color:var(--mint)}
+.drop{outline:2px dashed var(--mint);outline-offset:-6px;background:rgba(57,240,200,.06)}
+#hint{color:var(--dim);font-size:11px;padding:6px 12px;border-bottom:1px solid var(--line)}
+#btnLang{min-width:58px}
+
+/* --- markdown viewer: rendered pane + split/parse tools ---
+   No external library: this box is LAN-only and offline, so the renderer is
+   self-contained. The raw <pre> stays for any file; #mdview is the rendered
+   twin shown only for markdown. #mdout is the "split" panel — outline, stats,
+   code blocks and links extracted out of the document. */
+#mdbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 12px;
+  border-bottom:1px solid var(--line);font-size:11px}
+#mdbar:empty{display:none}
+#mdview{
+  flex:1;overflow:auto;min-height:0;padding:16px 20px 40px;
+  font-size:13.5px;line-height:1.7;max-width:none;
+}
+#mdview h1,#mdview h2,#mdview h3,#mdview h4,#mdview h5,#mdview h6{
+  margin:1.3em 0 .5em;line-height:1.3;color:var(--text);scroll-margin-top:8px}
+#mdview h1{font-size:1.7em;border-bottom:1px solid var(--line);padding-bottom:.2em}
+#mdview h2{font-size:1.4em;border-bottom:1px solid var(--line);padding-bottom:.15em}
+#mdview h3{font-size:1.18em}#mdview h4{font-size:1.05em}
+#mdview p{margin:.7em 0}
+#mdview a{color:var(--mint)}
+#mdview code{background:#0a0c18;border:1px solid var(--line);border-radius:5px;
+  padding:1px 6px;font-family:'JetBrains Mono',Consolas,monospace;font-size:.9em;color:var(--mint)}
+#mdview pre{background:#0a0c18;border:1px solid var(--line);border-radius:9px;
+  padding:12px 14px;overflow:auto;font-size:12px;line-height:1.5;margin:.9em 0}
+#mdview pre code{background:none;border:0;padding:0;color:var(--text)}
+#mdview blockquote{border-left:3px solid var(--lav);margin:.9em 0;padding:2px 14px;
+  color:var(--dim);background:rgba(155,123,255,.05);border-radius:0 8px 8px 0}
+#mdview ul,#mdview ol{margin:.6em 0;padding-left:1.6em}
+#mdview li{margin:.28em 0}
+#mdview li.task{list-style:none;margin-left:-1.4em}
+#mdview li.task input{margin-right:7px;vertical-align:-1px}
+#mdview hr{border:0;border-top:1px solid var(--line);margin:1.4em 0}
+#mdview table{border-collapse:collapse;margin:1em 0;display:block;overflow-x:auto;max-width:100%}
+#mdview th,#mdview td{border:1px solid var(--line);padding:6px 11px;font-size:12.5px;text-align:left}
+#mdview th{background:var(--panel2);color:var(--mint)}
+#mdview img{max-width:100%;border-radius:9px;border:1px solid var(--line);margin:.6em 0}
+/* the split panel */
+#mdout{border-bottom:1px solid var(--line);background:var(--panel);max-height:46%;
+  overflow:auto;padding:10px 14px;font-size:12px;display:none}
+#mdout.open{display:block}
+#mdout h4{margin:.2em 0 8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mint)}
+#mdout .stat{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--dim)}
+#mdout .stat b{color:var(--text);font-weight:600}
+#mdout .ol{list-style:none;margin:0;padding:0}
+#mdout .ol li{padding:2px 0;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+#mdout .ol li:hover{color:var(--mint)}
+#mdout .ol .lv{color:var(--lav);font-size:10px;flex:0 0 auto;font-family:'JetBrains Mono',monospace}
+#mdout .ol .ind{display:inline-block}
+#mdout .blk{border:1px solid var(--line);border-radius:8px;margin:0 0 8px;overflow:hidden}
+#mdout .blk .bh{display:flex;gap:8px;align-items:center;padding:5px 10px;background:var(--panel2);
+  font-size:11px;color:var(--dim);cursor:pointer}
+#mdout .blk .bh:hover{color:var(--mint)}
+#mdout .blk .bh .lang{color:var(--mint);border:1px solid var(--line);border-radius:4px;padding:0 6px}
+#mdout .blk pre{margin:0;max-height:220px}
+#mdout .lnk{display:block;padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mdout .lnk .txt{color:var(--text)}
+#mdout .lnk .href{color:var(--dim);font-size:11px;margin-left:8px}
+
+/* --- image popup preview (lightbox) ---
+   One overlay for every way an image is opened here: the inline viewer, an image
+   row's preview button, and any <img> inside a rendered .md. */
+#imgbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:4px}
+#lightbox{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;padding:58px 74px 46px;
+  background:rgba(4,6,14,.93);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+#lightbox.open{display:flex}
+#lightbox .lbimg{max-width:min(94vw,1700px);max-height:74vh;border-radius:12px;
+  border:1px solid var(--line);box-shadow:0 26px 70px rgba(0,0,0,.65);
+  background:#0a0c18;cursor:zoom-in;object-fit:contain}
+#lightbox .lbimg.zoomed{max-width:none;max-height:none;cursor:zoom-out}
+#lightbox .lbcap{max-width:92vw;text-align:center;font-size:12px;color:var(--dim);
+  font-family:'JetBrains Mono',Consolas,monospace;word-break:break-all;line-height:1.6}
+#lightbox .lbcap b{color:var(--text);font-weight:600}
+#lightbox .lbtools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#lightbox .lbx,#lightbox .lbnav{position:absolute;border:1px solid var(--line);
+  background:rgba(18,21,39,.92);color:var(--text);border-radius:999px;cursor:pointer;
+  font:inherit;display:flex;align-items:center;justify-content:center;padding:0}
+#lightbox .lbx{top:18px;right:20px;width:38px;height:38px;font-size:15px}
+#lightbox .lbnav{top:50%;transform:translateY(-50%);width:44px;height:44px;font-size:21px}
+#lightbox .lbprev{left:16px}
+#lightbox .lbnext{right:16px}
+#lightbox .lbx:hover,#lightbox .lbnav:hover{border-color:var(--mint);color:var(--mint)}
+#lightbox .lbhint{position:absolute;bottom:14px;left:0;right:0;text-align:center;
+  font-size:11px;color:var(--dim)}
+.row .ract.pv{flex:0 0 auto;padding:1px 6px}
+@media(max-width:720px){
+  #lightbox{padding:52px 12px 44px}
+  #lightbox .lbnav{width:36px;height:36px;font-size:17px}
+}
+
+/* --- editor, edit bar, code-assist panel (added 2026-11-13) ---
+   The viewer stays a <pre>; editing swaps in a textarea with the same font, size
+   and padding so the two read as one surface rather than as two modes. The bar is
+   always in the page, not created on demand: the dirty marker has to be visible
+   before you start typing, and a save button that only exists once you are already
+   editing cannot tell you that you are editing. */
+#editbar{
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 12px;
+  border-bottom:1px solid var(--line);background:linear-gradient(180deg,#141830,#10132a);
+}
+#editbar .tbtn:disabled{opacity:.4;cursor:default}
+#editbar .tbtn:disabled:hover{border-color:var(--line);color:var(--text)}
+#editbar .tbtn.on{border-color:var(--mint);color:var(--mint)}
+#editStat{
+  color:var(--dim);font-size:11px;flex:1 1 140px;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#editStat .dirty{color:var(--amber)}
+#editStat .ok{color:var(--mint)}
+#editStat .bad{color:var(--pink)}
+#edit{
+  flex:1;min-height:0;overflow:auto;margin:0;padding:12px;border:0;resize:none;display:none;
+  background:#0a0c18;color:var(--text);caret-color:var(--mint);
+  font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;line-height:1.5;
+  tab-size:2;white-space:pre;outline:none;
+}
+#edit:focus{box-shadow:inset 0 0 0 1px rgba(57,240,200,.35)}
+#assist{
+  display:none;flex:0 1 auto;max-height:46%;overflow:auto;padding:10px 14px;
+  border-top:1px solid var(--line);background:var(--panel);font-size:12px;
+}
+#assist.open{display:block}
+#assist .ahead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+#assist .ahead .fn{color:var(--mint);font-family:'JetBrains Mono',Consolas,monospace;
+  font-size:11px;word-break:break-all;flex:1 1 auto}
+#assist .grp{margin-top:10px}
+#assist .grp h5{margin:0 0 5px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--lav)}
+#assist .chk{display:flex;gap:8px;align-items:baseline;padding:3px 0;
+  border-bottom:1px solid rgba(38,44,72,.5)}
+#assist .chk .nm{color:var(--text);flex:0 0 auto;font-family:'JetBrains Mono',Consolas,monospace;font-size:11px}
+#assist .chk .dt{color:var(--dim);font-size:11px;word-break:break-word}
+#assist .iss{display:flex;gap:8px;align-items:baseline;padding:3px 0;cursor:pointer;
+  border-bottom:1px solid rgba(38,44,72,.5)}
+#assist .iss:hover .ms{color:var(--mint)}
+#assist .iss .ln{color:var(--lav);font-family:'JetBrains Mono',Consolas,monospace;
+  font-size:10px;flex:0 0 56px;text-align:right}
+#assist .iss .ms{flex:1 1 auto;word-break:break-word}
+#assist .iss.error .ms{color:var(--pink)}
+#assist .iss.warn .ms{color:var(--amber)}
+#assist .meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--dim);font-size:11px}
+#assist .meta b{color:var(--text);font-weight:600}
+#assist .meta code{background:#0a0c18;border:1px solid var(--line);border-radius:4px;
+  padding:0 5px;font-family:'JetBrains Mono',Consolas,monospace;font-size:10px;color:var(--mint)}
+#assist .empty{color:var(--dim)}
+#assist .sniprow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#assist .sniprow select{background:#0a0c18;color:var(--text);border:1px solid var(--line);
+  border-radius:6px;padding:3px 7px;font-size:11px;font-family:inherit;max-width:100%}
 </style>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script><link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="fonts/jbmono.css">
 </head>
 <body>
 <header>
-  <h1>ไฟล์งาน <small>work files · ทุกไดรฟ์</small></h1>
-  <button class="btn on" id="btnModeIndex" title="ดัชนีไฟล์งาน — กรอง dependency/cache/installer ออก">ไฟล์งาน</button>
-  <button class="btn" id="btnModeBrowse" title="ดูทั้งไดรฟ์ตามที่เป็นจริง ไม่กรองอะไร">ทั้งไดรฟ์</button>
+  <a id="logo" href="/" title="SARA home">
+    <img src="sara-logo.svg" alt="" width="26" height="26">
+    <span>
+      <span class="wm">SARA</span>
+      <span class="nm">Work<em>files</em></span>
+    </span>
+  </a>
+  <h1><span data-i18n="h1">ไฟล์งาน</span> <small data-i18n="h1small">work files · ทุกไดรฟ์</small></h1>
+  <button class="btn on" id="btnModeIndex" data-i18n="modeIndex" data-i18n-title="modeIndexTitle" title="ดัชนีไฟล์งาน — กรอง dependency/cache/installer ออก">ไฟล์งาน</button>
+  <button class="btn" id="btnModeBrowse" data-i18n="modeBrowse" data-i18n-title="modeBrowseTitle" title="ดูทั้งไดรฟ์ตามที่เป็นจริง ไม่กรองอะไร">ทั้งไดรฟ์</button>
+  <button class="btn" id="btnModeInbox" data-i18n="modeInbox" data-i18n-title="modeInboxTitle" title="กล่องเข้า — ไฟล์ที่นำเข้าหรือรับจาก Airflow">กล่องเข้า</button>
+  <button class="btn" id="btnModeAirflow" data-i18n="modeAirflow" data-i18n-title="modeAirflowTitle" title="ไฟล์ที่ Airflow เขียนไว้ — กดรับเข้ากล่องเข้าได้">Airflow</button>
+  <button class="btn" id="btnModeMint" data-i18n="modeMint" title="ไฟล์บน Mint VM (192.168.108.128) — อ่านอย่างเดียว">Mint VM</button>
+  <button class="btn mint" id="btnImport" data-i18n="importBtn" data-i18n-title="importTitle" title="นำเข้าไฟล์จากเครื่องนี้เข้ากล่องเข้า">นำเข้าไฟล์…</button>
+  <button class="btn" id="btnLang" data-i18n-title="langTitle" title="เปลี่ยนภาษา / switch language">ไทย</button>
+  <input id="fileIn" type="file" multiple style="display:none">
   <span id="barIndex">
-    <input id="q" type="search" placeholder="ค้นด้วยชื่อไฟล์ หรือพาธ…  เช่น botjoy / .cjs / E:/" autocomplete="off">
+    <input id="q" type="search" data-i18n-ph="q" placeholder="ค้นด้วยชื่อไฟล์ หรือพาธ…  เช่น botphotal / .cjs / E:/" autocomplete="off">
     <select id="fExt"><option value="">ทุกชนิดไฟล์</option></select>
     <select id="fDrive"><option value="">ทุกไดรฟ์</option></select>
-    <button class="btn mint" id="btnReload">สแกนใหม่</button>
+    <button class="btn mint" id="btnReload" data-i18n="reload">สแกนใหม่</button>
   </span>
   <span id="barBrowse" style="display:none">
-    <button class="btn" id="btnUp" title="ขึ้นไปโฟลเดอร์ก่อนหน้า">⬆ ขึ้น</button>
+    <button class="btn" id="btnUp" data-i18n="up" title="ขึ้นไปโฟลเดอร์ก่อนหน้า">⬆ ขึ้น</button>
     <select id="bDrive"></select>
-    <input id="bPath" type="text" placeholder="พาธโฟลเดอร์ เช่น D:\ หรือ E:\sara_memory" autocomplete="off">
-    <button class="btn mint" id="btnGo">ไปที่</button>
+    <input id="bPath" type="text" data-i18n-ph="bPath" placeholder="พาธโฟลเดอร์ เช่น D:\ หรือ E:\sara_memory" autocomplete="off">
+    <button class="btn mint" id="btnGo" data-i18n="go">ไปที่</button>
+  </span>
+  <span id="barMint" style="display:none">
+    <button class="btn" id="btnMintUp" data-i18n="up" title="ขึ้นไปโฟลเดอร์ก่อนหน้า">⬆ ขึ้น</button>
+    <input id="mPath" type="text" value="/home/mint" placeholder="/home/mint — พาธบน Mint VM" autocomplete="off">
+    <button class="btn mint" id="btnMintGo" data-i18n="go">ไปที่</button>
   </span>
 </header>
 <main>
   <section id="listWrap">
-    <div id="listHead"><span id="count">กำลังโหลด…</span><span id="scanNote"></span></div>
+    <div id="listHead"><span id="count" data-i18n="loading">กำลังโหลด…</span><span id="scanNote"></span></div>
     <div id="list"></div>
   </section>
   <section id="view">
-    <div id="viewHead"><span id="path">เลือกไฟล์ทางซ้ายเพื่อดูเนื้อหา</span></div>
+    <div id="viewHead"><span id="tools"></span><span id="path" data-i18n="viewHint">เลือกไฟล์ทางซ้ายเพื่อดูเนื้อหา</span></div>
+    <!-- Always-visible write bar: edit / save / cancel / new / rename / delete / assist.
+         Kept out of #tools because #tools is rebuilt per file and this row also has to
+         hold the unsaved marker while no file is selected. -->
+    <div id="editbar">
+      <button class="tbtn" id="btnNew" data-i18n="tNew" data-i18n-title="tNewTitle" title="สร้างไฟล์ใหม่ในโฟลเดอร์ของไฟล์ที่เปิดอยู่">＋ ไฟล์ใหม่</button>
+      <button class="tbtn" id="btnEdit" data-i18n="tEdit" data-i18n-title="tEditTitle" title="แก้ไขไฟล์นี้ในหน้านี้">✎ แก้ไข</button>
+      <button class="tbtn" id="btnSave" data-i18n="tSave" data-i18n-title="tSaveTitle" title="บันทึกลงดิสก์ (Ctrl+S)" disabled>บันทึก</button>
+      <button class="tbtn" id="btnCancel" data-i18n="tCancel" data-i18n-title="tCancelTitle" title="เลิกแก้ไขโดยไม่บันทึก" disabled>ยกเลิก</button>
+      <button class="tbtn" id="btnRen" data-i18n="tRen" data-i18n-title="tRenTitle" title="เปลี่ยนชื่อไฟล์ในโฟลเดอร์เดียวกัน">เปลี่ยนชื่อ</button>
+      <button class="tbtn" id="btnDel" data-i18n="tDel" data-i18n-title="tDelTitle" title="ลบไฟล์ — เก็บสำเนา .deleted ไว้ก่อนเสมอ">ลบ</button>
+      <button class="tbtn" id="btnAssist" data-i18n="tAssist" data-i18n-title="tAssistTitle" title="ตรวจและช่วยเขียนโค้ด">ผู้ช่วยโค้ด</button>
+      <span id="editStat"></span>
+    </div>
+    <div id="mdbar"></div>
+    <div id="mdout"></div>
+    <div id="imgwrap" style="display:none"></div>
     <pre id="body">—</pre>
+    <article id="mdview" style="display:none"></article>
+    <textarea id="edit" spellcheck="false" wrap="off" aria-label="file editor"></textarea>
+    <div id="assist"></div>
   </section>
+
+  <!-- image popup preview: opened from the inline viewer, from an image row's
+       preview button, and from any image inside a rendered markdown document -->
+  <div id="lightbox" aria-hidden="true" aria-label="image preview">
+    <button class="lbnav lbprev" type="button" aria-label="previous image">‹</button>
+    <img class="lbimg" alt="">
+    <button class="lbnav lbnext" type="button" aria-label="next image">›</button>
+    <button class="lbx" type="button" aria-label="close">✕</button>
+    <div class="lbcap"></div>
+    <div class="lbtools">
+      <button class="tbtn" id="lbInline" type="button">เปิดในหน้า</button>
+      <a class="tbtn" id="lbDl" href="#" download>ดาวน์โหลด</a>
+    </div>
+    <div class="lbhint" data-i18n="lbHint">คลิกภาพเพื่อซูม · ← → เปลี่ยนภาพ · Esc ปิด</div>
+  </div>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 let ALL = [];
+/* The file currently open in the viewer, and the mode the list is showing. CURFILE keeps
+   its `kind` so the toolbar and the viewer agree on whether it is a picture or text. */
+let CURFILE = null;
+const IMG_EXT = ['.png','.jpg','.jpeg','.gif','.webp','.bmp','.ico','.avif','.tif','.tiff'];
+/* Boolean predicate, not a kind label: every call site uses it as `imgKind(x) ? …`
+   and a truthy 'text' string made that always true — routing every file (including
+   .md) to showImage and badging every row as an image. */
+function imgKind(ext){ return IMG_EXT.indexOf(String(ext||'').toLowerCase()) >= 0; }
+const MD_EXT = ['.md','.markdown','.mdown','.mkd','.mdx','.mdtxt'];
+function isMd(ext){ return MD_EXT.indexOf(String(ext||'').toLowerCase()) >= 0; }
+
+/* ---------- i18n: three language modes ----------
+   'th' is the Thai default the page has always shipped. The toggle in the header walks
+   th → en → en-th → th. 'en' is plain English; 'en-th' is bilingual (English with the Thai
+   beside it) so nothing is lost for a reader who wants both. The choice is remembered in
+   localStorage and every string on the page comes from here — no Thai is left hardcoded in
+   the markup or the JS once applyLang() has run. */
+const LANGS = ['th', 'en', 'en-th'];
+const LANG_LABEL = { th: 'ไทย', en: 'EN', 'en-th': 'EN+TH' };
+const STR = {
+  th: {
+    title:'ไฟล์งาน · work files', h1:'ไฟล์งาน', h1small:'work files · ทุกไดรฟ์',
+    langTitle:'เปลี่ยนภาษา / switch language',
+    modeIndex:'ไฟล์งาน', modeIndexTitle:'ดัชนีไฟล์งาน — กรอง dependency/cache/installer ออก',
+    modeBrowse:'ทั้งไดรฟ์', modeBrowseTitle:'ดูทั้งไดรฟ์ตามที่เป็นจริง ไม่กรองอะไร',
+    modeInbox:'กล่องเข้า', modeInboxTitle:'กล่องเข้า — ไฟล์ที่นำเข้าหรือรับจาก Airflow',
+    modeAirflow:'Airflow', modeAirflowTitle:'ไฟล์ที่ Airflow เขียนไว้ — กดรับเข้ากล่องเข้าได้',
+    modeMint:'Mint VM', modeMintTitle:'ไฟล์บน Mint VM (192.168.108.128) — อ่านอย่างเดียว',
+    mintNote:'Mint VM 192.168.108.128 · ssh mint · อ่านอย่างเดียว',
+    importBtn:'นำเข้าไฟล์…', importTitle:'นำเข้าไฟล์จากเครื่องนี้เข้ากล่องเข้า',
+    q:'ค้นด้วยชื่อไฟล์ หรือพาธ…  เช่น botphotal / .cjs / E:/',
+    fExt0:'ทุกชนิดไฟล์', fDrive0:'ทุกไดรฟ์', reload:'สแกนใหม่',
+    up:'⬆ ขึ้น', bPath:'พาธโฟลเดอร์ เช่น D:\\ หรือ E:\\sara_memory', go:'ไปที่',
+    loading:'กำลังโหลด…', viewHint:'เลือกไฟล์ทางซ้ายเพื่อดูเนื้อหา',
+    files:'ไฟล์', ofTotal:'จากทั้งหมด', img:'ภาพ',
+    more:'… และอีก', moreTail:'ไฟล์ · ค้นหาเพื่อกรองให้เหลือน้อยลง',
+    agoNow:'เมื่อครู่', agoMin:'นาที', agoHr:'ชม.', agoDay:'วัน',
+    tCopy:'คัดลอกพาธ', tDl:'ดาวน์โหลด', tHash:'แฮช (sha256)', tInbox:'ส่งเข้ากล่องเข้า',
+    tAssistant:'แนบไป /assistant', handoffWait:'กำลังอ่านไฟล์เพื่อแนบ…', handoffFail:'แนบไม่ได้',
+    copied:'คัดลอกพาธแล้ว', copyFail:'คัดลอกไม่ได้',
+    hashing:'กำลังคำนวณแฮช…', hashFail:'คำนวณไม่ได้',
+    sendFail:'ส่งเข้ากล่องเข้าไม่ได้', sent:'ส่งเข้ากล่องเข้าแล้ว', sendErr:'ส่งไม่ได้',
+    reading:'กำลังอ่าน…', openFail:'เปิดไม่ได้',
+    binary:'ไฟล์นี้เป็นข้อมูลไบนารี', binaryTail:'— อ่านเป็นข้อความไม่ได้',
+    truncAt:'ตัดไว้ที่ ', readFail:'อ่านไม่สำเร็จ',
+    scanning:'กำลังสแกน…', loadFail:'โหลดไม่สำเร็จ', scanned:'สแกน', cached:'ใช้แคช',
+    truncIdxA:'⚠ สแกนได้ไม่ครบ (จำกัดที่ ', truncIdxB:' ไฟล์ทั้งเครื่อง) — ค้นให้เจาะจงกว่านี้',
+    opening:'กำลังเปิด…', folders:'โฟลเดอร์',
+    brTruncA:'⚠ แสดงได้ ', brTruncB:' รายการแรกเท่านั้น',
+    noFilter:'ไม่มีการกรอง — ทั้งที่ดัชนีไฟล์งานซ่อนไว้จะเห็นในนี้',
+    upDir:'.. (ขึ้นไปข้างบน)', work:'งาน',
+    inboxOpening:'กำลังเปิดกล่องเข้า…', inboxCount:'ไฟล์ในกล่องเข้า',
+    inboxHint:'นำเข้าด้วยปุ่ม "นำเข้าไฟล์…" หรือลากไฟล์มาวางใน-listนี้', inboxFail:'เปิดไม่สำเร็จ',
+    afReading:'กำลังอ่านไฟล์ของ Airflow…', afReadFail:'อ่านไม่ได้',
+    afCountA:'ไฟล์ล่าสุดจาก Airflow (จากทั้งหมด', afCountB:')',
+    afSrc:'แหล่งที่ Airflow เขียน: ', afFail:'อ่านไม่สำเร็จ',
+    receive:'รับเข้ากล่องเข้า', more2:'…และอีก', impA:'นำเข้า ', impB:' ไม่ได้',
+    mdRaw:'ต้นฉบับ', mdRender:'อ่านแบบ md', mdSplit:'แยกโครงสร้าง', mdOutline:'หัวข้อ',
+    mdCode:'บล็อกโค้ด', mdLinks:'ลิงก์', mdStats:'สถิติ', mdClose:'ปิด',
+    mdLines:'บรรทัด', mdWords:'คำ', mdChars:'อักขระ', mdHead:'หัวข้อ', mdCodeN:'โค้ด',
+    mdLinkN:'ลิงก์', mdImgN:'ภาพ', mdTableN:'ตาราง', mdEmpty:'(ว่าง)', mdJump:'ไปที่หัวข้อนี้',
+    pvBtn:'ดูภาพแบบ popup preview', lbInline:'เปิดในหน้า', lbDl:'ดาวน์โหลด',
+    lbHint:'คลิกภาพเพื่อซูม · ← → เปลี่ยนภาพ · Esc ปิด', lbNoFile:'(ไม่ใช่ไฟล์ภาพที่เปิดจากรายการ)',
+    /* --- แถบแก้ไข + ผู้ช่วยโค้ด (2026-11-13) --- */
+    tNew:'＋ ไฟล์ใหม่', tNewTitle:'สร้างไฟล์ใหม่ในโฟลเดอร์ของไฟล์ที่เปิดอยู่',
+    tEdit:'✎ แก้ไข', tEditTitle:'แก้ไขไฟล์นี้ในหน้านี้',
+    tSave:'บันทึก', tSaveTitle:'บันทึกลงดิสก์ (Ctrl+S) — เก็บสำเนา .bak ก่อนเสมอ',
+    tCancel:'ยกเลิก', tCancelTitle:'เลิกแก้ไขโดยไม่บันทึก',
+    tRen:'เปลี่ยนชื่อ', tRenTitle:'เปลี่ยนชื่อไฟล์ในโฟลเดอร์เดียวกัน',
+    tDel:'ลบ', tDelTitle:'ลบไฟล์ — เก็บสำเนา .deleted ไว้ในโฟลเดอร์เดียวกันก่อนเสมอ',
+    tAssist:'ผู้ช่วยโค้ด', tAssistTitle:'ตรวจและช่วยเขียนโค้ดด้วยเอนจินที่มีอยู่แล้ว',
+    dirty:'ยังไม่บันทึก', savedOk:'บันทึกแล้ว',
+    savedWith:'บันทึกแล้ว · สำเนา ', savedNew:'สร้างไฟล์ใหม่แล้ว',
+    noEdit:'ไฟล์นี้เป็นข้อมูลไบนารีหรืออ่านไม่ได้ จึงแก้ไขไม่ได้',
+    noFile:'ยังไม่ได้เปิดไฟล์',
+    unsavedConfirm:'ยังมีการแก้ไขที่ไม่ได้บันทึก — ออกโดยไม่บันทึกใช่หรือไม่? (ตกลง=ไม่บันทึก, ยกเลิก=อยู่หน้านี้ต่อ)',
+    conflictMsg:'ไฟล์ถูกแก้ไขบนดิสก์หลังจากที่เปิด — บันทึกทับหรือไม่? (ตกลง=บันทึกทับ, ยกเลิก=ไม่บันทึก)',
+    gateMsg:'บันทึกไม่ผ่านการตรวจไวยากรณ์ — แก้ให้ถูกแล้วบันทึกใหม่ หรือบันทึกทับ? (ตกลง=บันทึกทับ)',
+    saveFail:'บันทึกไม่สำเร็จ',
+    delConfirm:'ลบไฟล์นี้ใช่หรือไม่?\n(จะเก็บสำเนา .deleted ไว้ในโฟลเดอร์เดียวกันก่อน กู้คืนได้)',
+    delDone:'ลบแล้ว · สำเนา ', delFail:'ลบไม่สำเร็จ',
+    renPrompt:'ชื่อใหม่:', renDone:'เปลี่ยนชื่อแล้ว', renFail:'เปลี่ยนชื่อไม่ได้',
+    newPrompt:'ชื่อไฟล์ใหม่:', newDone:'สร้างไฟล์แล้ว', newFail:'สร้างไฟล์ไม่ได้',
+    newDirPrompt:'โฟลเดอร์สำหรับไฟล์ใหม่ (เช่น F:/Users/User/airflow_migration_project/dags):',
+    assistRun:'กำลังตรวจโค้ด…', assistFail:'ตรวจไม่ได้', assistEmpty:'เปิดไฟล์ก่อน แล้วกด "ผู้ช่วยโค้ด"',
+    assistChecks:'การตรวจ', assistIssues:'ปัญหา', assistMeta:'รายละเอียด',
+    assistNone:'ไม่พบปัญหา', assistJump:'คลิกบรรทัดเพื่อไปแก้ไขตรงนั้น',
+    snip:'แทรกเทมเพลต', snipPick:'เลือกเทมเพลต…', snipEmpty:'ไม่มีเทมเพลตสำหรับไฟล์ชนิดนี้',
+    snipDone:'แทรกเทมเพลตแล้ว', snipNeedEdit:'ต้องอยู่ในโหมดแก้ไขก่อนแทรก'
+  },
+  en: {
+    title:'Work files', h1:'Work files', h1small:'every drive on this machine',
+    langTitle:'switch language / เปลี่ยนภาษา',
+    modeIndex:'Work files', modeIndexTitle:'Work-file index — hides dependency/cache/installer noise',
+    modeBrowse:'Whole drive', modeBrowseTitle:'See each drive exactly as it is, nothing filtered',
+    modeInbox:'Inbox', modeInboxTitle:'Inbox — files imported or received from Airflow',
+    modeAirflow:'Airflow', modeAirflowTitle:'Files Airflow wrote — pull them into the inbox',
+    modeMint:'Mint VM', modeMintTitle:'Files on Mint VM (192.168.108.128) — read only',
+    mintNote:'Mint VM 192.168.108.128 · ssh mint · read only',
+    importBtn:'Import files…', importTitle:'Import files from this machine into the inbox',
+    q:'Search by file name or path…  e.g. botphotal / .cjs / E:/',
+    fExt0:'All file types', fDrive0:'All drives', reload:'Rescan',
+    up:'⬆ Up', bPath:'Folder path, e.g. D:\\ or E:\\sara_memory', go:'Go',
+    loading:'Loading…', viewHint:'Pick a file on the left to see its contents',
+    files:'files', ofTotal:'of', img:'image',
+    more:'… and ', moreTail:'more · search to narrow it down',
+    agoNow:'just now', agoMin:'min', agoHr:'hr', agoDay:'day',
+    tCopy:'Copy path', tDl:'Download', tHash:'Hash (sha256)', tInbox:'Send to inbox',
+    tAssistant:'Attach → /assistant', handoffWait:'Reading file to attach…', handoffFail:'Could not attach',
+    copied:'Path copied', copyFail:'Could not copy',
+    hashing:'Computing hash…', hashFail:'Could not compute',
+    sendFail:'Could not send to inbox', sent:'Sent to inbox', sendErr:'Could not send',
+    reading:'Reading…', openFail:'Could not open',
+    binary:'This file is binary', binaryTail:'— it cannot be read as text',
+    truncAt:'truncated at ', readFail:'Read failed',
+    scanning:'Scanning…', loadFail:'Load failed', scanned:'scanned', cached:'cached',
+    truncIdxA:'⚠ Scan incomplete (capped at ', truncIdxB:' files machine-wide) — search more specifically',
+    opening:'Opening…', folders:'folders',
+    brTruncA:'⚠ Showing only the first ', brTruncB:' entries',
+    noFilter:'No filtering — everything the work index hides is visible here',
+    upDir:'.. (up one level)', work:'work',
+    inboxOpening:'Opening inbox…', inboxCount:'files in inbox',
+    inboxHint:'Import with the "Import files…" button, or drag files onto this list',
+    inboxFail:'Open failed',
+    afReading:'Reading Airflow files…', afReadFail:'Could not read',
+    afCountA:'latest files from Airflow (of', afCountB:')',
+    afSrc:'Folders Airflow writes: ', afFail:'Read failed',
+    receive:'Receive to inbox', more2:'…and ', impA:'Could not import ', impB:'',
+    mdRaw:'Raw', mdRender:'Render md', mdSplit:'Split outline', mdOutline:'Headings',
+    mdCode:'Code blocks', mdLinks:'Links', mdStats:'Stats', mdClose:'Close',
+    mdLines:'lines', mdWords:'words', mdChars:'chars', mdHead:'headings', mdCodeN:'code',
+    mdLinkN:'links', mdImgN:'images', mdTableN:'tables', mdEmpty:'(empty)', mdJump:'Jump to heading',
+    pvBtn:'Open image as popup preview', lbInline:'Open in page', lbDl:'Download',
+    lbHint:'Click the image to zoom · ← → to change · Esc to close', lbNoFile:'(not an image opened from the list)',
+    /* --- edit bar + code assist (2026-11-13) --- */
+    tNew:'＋ New file', tNewTitle:'Create a new file in the folder of the file you have open',
+    tEdit:'✎ Edit', tEditTitle:'Edit this file on this page',
+    tSave:'Save', tSaveTitle:'Write to disk (Ctrl+S) — always keeps a .bak copy first',
+    tCancel:'Cancel', tCancelTitle:'Stop editing without saving',
+    tRen:'Rename', tRenTitle:'Rename the file in the same folder',
+    tDel:'Delete', tDelTitle:'Delete the file — a .deleted copy is kept in the same folder first',
+    tAssist:'Code assist', tAssistTitle:'Check and help write code with the engine already on this machine',
+    dirty:'unsaved', savedOk:'saved',
+    savedWith:'saved · backup ', savedNew:'new file created',
+    noEdit:'this file is binary or unreadable, so it cannot be edited',
+    noFile:'no file open',
+    unsavedConfirm:'You have unsaved edits — leave without saving? (OK = discard, Cancel = stay)',
+    conflictMsg:'The file changed on disk since it was opened — overwrite? (OK = overwrite, Cancel = do not save)',
+    gateMsg:'Save blocked by the syntax gate — fix it and save again, or overwrite? (OK = overwrite)',
+    saveFail:'could not save',
+    delConfirm:'Delete this file?\n(a .deleted copy is kept in the same folder first and can be restored)',
+    delDone:'deleted · backup ', delFail:'could not delete',
+    renPrompt:'New name:', renDone:'renamed', renFail:'could not rename',
+    newPrompt:'New file name:', newDone:'file created', newFail:'could not create the file',
+    newDirPrompt:'Folder for the new file (e.g. F:/Users/User/airflow_migration_project/dags):',
+    assistRun:'checking code…', assistFail:'could not check', assistEmpty:'Open a file first, then press "Code assist"',
+    assistChecks:'checks', assistIssues:'issues', assistMeta:'details',
+    assistNone:'no issues found', assistJump:'click a line to edit there',
+    snip:'insert template', snipPick:'pick a template…', snipEmpty:'no template for this file type',
+    snipDone:'template inserted', snipNeedEdit:'switch to edit mode first'
+  },
+  'en-th': {
+    title:'Work files · ไฟล์งาน', h1:'Work files · ไฟล์งาน', h1small:'ทุกไดรฟ์ · every drive',
+    langTitle:'เปลี่ยนภาษา / switch language',
+    modeIndex:'Work files · ไฟล์งาน', modeIndexTitle:'ดัชนีไฟล์งาน — กรอง dependency/cache/installer ออก · work-file index',
+    modeBrowse:'Whole drive · ทั้งไดรฟ์', modeBrowseTitle:'ดูทั้งไดรฟ์ตามที่เป็นจริง ไม่กรองอะไร · see the drive as it is',
+    modeInbox:'Inbox · กล่องเข้า', modeInboxTitle:'กล่องเข้า — ไฟล์ที่นำเข้าหรือรับจาก Airflow · inbox',
+    modeAirflow:'Airflow', modeAirflowTitle:'ไฟล์ที่ Airflow เขียนไว้ — กดรับเข้ากล่องเข้าได้ · files Airflow wrote',
+    modeMint:'Mint VM', modeMintTitle:'ไฟล์บน Mint VM · files on Mint VM — read only',
+    mintNote:'Mint VM 192.168.108.128 · ssh mint · อ่านอย่างเดียว · read only',
+    importBtn:'Import · นำเข้าไฟล์…', importTitle:'นำเข้าไฟล์จากเครื่องนี้เข้ากล่องเข้า · import into inbox',
+    q:'ค้นชื่อไฟล์/พาธ · search name or path…  e.g. botphotal / .cjs / E:/',
+    fExt0:'ทุกชนิดไฟล์ · all types', fDrive0:'ทุกไดรฟ์ · all drives', reload:'Rescan · สแกนใหม่',
+    up:'⬆ Up · ขึ้น', bPath:'พาธโฟลเดอร์ · folder path, e.g. D:\\ or E:\\sara_memory', go:'Go · ไปที่',
+    loading:'กำลังโหลด… · loading…', viewHint:'เลือกไฟล์ทางซ้าย · pick a file on the left',
+    files:'ไฟล์ · files', ofTotal:'of · จากทั้งหมด', img:'ภาพ · image',
+    more:'… and · และอีก ', moreTail:'ไฟล์ · search to narrow · ค้นเพื่อกรอง',
+    agoNow:'เมื่อครู่ · just now', agoMin:'นาที · min', agoHr:'ชม. · hr', agoDay:'วัน · day',
+    tCopy:'คัดลอกพาธ · copy path', tDl:'ดาวน์โหลด · download', tHash:'แฮช · hash (sha256)', tInbox:'ส่งเข้ากล่องเข้า · to inbox',
+    tAssistant:'แนบไป /assistant · attach', handoffWait:'กำลังอ่านไฟล์ · reading file to attach…', handoffFail:'แนบไม่ได้ · could not attach',
+    copied:'คัดลอกพาธแล้ว · copied', copyFail:'คัดลอกไม่ได้ · could not copy',
+    hashing:'กำลังคำนวณแฮช… · hashing…', hashFail:'คำนวณไม่ได้ · failed',
+    sendFail:'ส่งเข้ากล่องเข้าไม่ได้ · could not send', sent:'ส่งเข้ากล่องเข้าแล้ว · sent', sendErr:'ส่งไม่ได้ · could not send',
+    reading:'กำลังอ่าน… · reading…', openFail:'เปิดไม่ได้ · could not open',
+    binary:'ข้อมูลไบนารี · binary file', binaryTail:'— อ่านเป็นข้อความไม่ได้ · not readable as text',
+    truncAt:'ตัดไว้ที่ · truncated at ', readFail:'อ่านไม่สำเร็จ · read failed',
+    scanning:'กำลังสแกน… · scanning…', loadFail:'โหลดไม่สำเร็จ · load failed', scanned:'สแกน · scanned', cached:'ใช้แคช · cached',
+    truncIdxA:'⚠ สแกนไม่ครบ · scan incomplete (capped at ', truncIdxB:' ไฟล์ทั้งเครื่อง · machine-wide) — ค้นให้เจาะจง · search more specifically',
+    opening:'กำลังเปิด… · opening…', folders:'โฟลเดอร์ · folders',
+    brTruncA:'⚠ แสดงได้ · showing first ', brTruncB:' รายการ · entries',
+    noFilter:'ไม่มีการกรอง · no filtering — ดัชนีซ่อนอะไรจะเห็นหมดที่นี่ · what the index hides is visible here',
+    upDir:'.. ขึ้นไปข้างบน · up one level', work:'งาน · work',
+    inboxOpening:'กำลังเปิดกล่องเข้า… · opening inbox…', inboxCount:'ไฟล์ในกล่องเข้า · files in inbox',
+    inboxHint:'นำเข้าด้วยปุ่ม "นำเข้าไฟล์…" หรือลากไฟล์มาวาง · import or drag files here',
+    inboxFail:'เปิดไม่สำเร็จ · open failed',
+    afReading:'กำลังอ่านไฟล์ของ Airflow… · reading Airflow…', afReadFail:'อ่านไม่ได้ · could not read',
+    afCountA:'ไฟล์ล่าสุดจาก Airflow · latest from Airflow (of · จากทั้งหมด', afCountB:')',
+    afSrc:'แหล่งที่ Airflow เขียน · Airflow writes: ', afFail:'อ่านไม่สำเร็จ · read failed',
+    receive:'รับเข้ากล่องเข้า · receive', more2:'…และอีก · and ', impA:'นำเข้าไม่ได้ · could not import ', impB:'',
+    mdRaw:'ต้นฉบับ · raw', mdRender:'อ่านแบบ md · render', mdSplit:'แยกโครงสร้าง · split', mdOutline:'หัวข้อ · headings',
+    mdCode:'บล็อกโค้ด · code', mdLinks:'ลิงก์ · links', mdStats:'สถิติ · stats', mdClose:'ปิด · close',
+    mdLines:'บรรทัด · lines', mdWords:'คำ · words', mdChars:'อักขระ · chars', mdHead:'หัวข้อ · headings',
+    mdCodeN:'โค้ด · code', mdLinkN:'ลิงก์ · links', mdImgN:'ภาพ · images', mdTableN:'ตาราง · tables',
+    mdEmpty:'(ว่าง · empty)', mdJump:'ไปที่หัวข้อนี้ · jump to heading',
+    pvBtn:'ดูภาพแบบ popup preview · popup preview', lbInline:'เปิดในหน้า · in page', lbDl:'ดาวน์โหลด · download',
+    lbHint:'คลิกภาพเพื่อซูม · ← → เปลี่ยนภาพ · Esc ปิด · click to zoom, ← → change, Esc close',
+    lbNoFile:'(ไม่ใช่ไฟล์ภาพที่เปิดจากรายการ · not from the list)',
+    /* --- แถบแก้ไข + ผู้ช่วยโค้ด · edit bar + code assist --- */
+    tNew:'＋ ไฟล์ใหม่ · New file', tNewTitle:'สร้างไฟล์ใหม่ในโฟลเดอร์ของไฟล์ที่เปิดอยู่ · new file in this folder',
+    tEdit:'✎ แก้ไข · Edit', tEditTitle:'แก้ไขไฟล์นี้ในหน้านี้ · edit here',
+    tSave:'บันทึก · Save', tSaveTitle:'บันทึกลงดิสก์ (Ctrl+S) · Ctrl+S, keeps a .bak copy first',
+    tCancel:'ยกเลิก · Cancel', tCancelTitle:'เลิกแก้ไขโดยไม่บันทึก · stop without saving',
+    tRen:'เปลี่ยนชื่อ · Rename', tRenTitle:'เปลี่ยนชื่อไฟล์ในโฟลเดอร์เดียวกัน · rename in place',
+    tDel:'ลบ · Delete', tDelTitle:'ลบไฟล์ — เก็บสำเนา .deleted ก่อน · keeps a .deleted copy first',
+    tAssist:'ผู้ช่วยโค้ด · Code assist', tAssistTitle:'ตรวจและช่วยเขียนโค้ด · check and help write code',
+    dirty:'ยังไม่บันทึก · unsaved', savedOk:'บันทึกแล้ว · saved',
+    savedWith:'บันทึกแล้ว · สำเนา · backup ', savedNew:'สร้างไฟล์ใหม่แล้ว · created',
+    noEdit:'ไฟล์ไบนารี/อ่านไม่ได้ · binary or unreadable, cannot edit',
+    noFile:'ยังไม่ได้เปิดไฟล์ · no file open',
+    unsavedConfirm:'ยังมีการแก้ไขที่ไม่ได้บันทึก · unsaved edits — leave without saving? (OK=discard)',
+    conflictMsg:'ไฟล์ถูกแก้ไขบนดิสก์ · changed on disk — overwrite? (OK=overwrite)',
+    gateMsg:'ไม่ผ่านการตรวจไวยากรณ์ · syntax gate — fix and save again, or overwrite? (OK=overwrite)',
+    saveFail:'บันทึกไม่สำเร็จ · could not save',
+    delConfirm:'ลบไฟล์นี้? · Delete this file?\n(เก็บสำเนา .deleted ก่อน · a .deleted copy is kept first)',
+    delDone:'ลบแล้ว · deleted, backup ', delFail:'ลบไม่ได้ · could not delete',
+    renPrompt:'ชื่อใหม่ · New name:', renDone:'เปลี่ยนชื่อแล้ว · renamed', renFail:'เปลี่ยนชื่อไม่ได้ · could not rename',
+    newPrompt:'ชื่อไฟล์ใหม่ · New file name:', newDone:'สร้างแล้ว · created', newFail:'สร้างไม่ได้ · could not create',
+    newDirPrompt:'โฟลเดอร์สำหรับไฟล์ใหม่ · folder (e.g. F:/Users/User/airflow_migration_project/dags):',
+    assistRun:'กำลังตรวจ · checking…', assistFail:'ตรวจไม่ได้ · could not check',
+    assistEmpty:'เปิดไฟล์ก่อน · open a file first, then press "ผู้ช่วยโค้ด · Code assist"',
+    assistChecks:'การตรวจ · checks', assistIssues:'ปัญหา · issues', assistMeta:'รายละเอียด · details',
+    assistNone:'ไม่พบปัญหา · no issues', assistJump:'คลิกบรรทัดเพื่อไปแก้ไข · click a line to edit there',
+    snip:'แทรกเทมเพลต · insert', snipPick:'เลือกเทมเพลต · pick…', snipEmpty:'ไม่มีเทมเพลต · no template',
+    snipDone:'แทรกแล้ว · inserted', snipNeedEdit:'ต้องอยู่โหมดแก้ไขก่อน · edit mode first'
+  }
+};
+let LANG = localStorage.getItem('wf_lang') || 'th';
+if (LANGS.indexOf(LANG) < 0) LANG = 'th';
+function t(k){ return (STR[LANG] && STR[LANG][k] != null) ? STR[LANG][k] : (STR.en[k] != null ? STR.en[k] : k); }
+function langLocale(){ return LANG === 'th' ? 'th-TH' : 'en-US'; }
 
 function fmtSize(n){
   if (n == null) return '';
@@ -111,11 +574,11 @@ function when(iso){
   const d = new Date(iso);
   if (isNaN(d)) return '';
   const diff = (Date.now() - d.getTime()) / 1000;
-  if (diff < 60) return 'เมื่อครู่';
-  if (diff < 3600) return Math.round(diff/60) + ' นาที';
-  if (diff < 86400) return Math.round(diff/3600) + ' ชม.';
-  if (diff < 604800) return Math.round(diff/86400) + ' วัน';
-  return d.toLocaleDateString('th-TH', { year: '2-digit', month: 'short', day: 'numeric' });
+  if (diff < 60) return t('agoNow');
+  if (diff < 3600) return Math.round(diff/60) + ' ' + t('agoMin');
+  if (diff < 86400) return Math.round(diff/3600) + ' ' + t('agoHr');
+  if (diff < 604800) return Math.round(diff/86400) + ' ' + t('agoDay');
+  return d.toLocaleDateString(langLocale(), { year: '2-digit', month: 'short', day: 'numeric' });
 }
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
@@ -135,48 +598,979 @@ function filtered(){
 
 function render(){
   const rows = filtered();
-  $('count').textContent = rows.length.toLocaleString() + ' ไฟล์'
-    + (rows.length !== ALL.length ? ' (จากทั้งหมด ' + ALL.length.toLocaleString() + ')' : '');
+  $('count').textContent = rows.length.toLocaleString() + ' ' + t('files')
+    + (rows.length !== ALL.length ? ' (' + t('ofTotal') + ' ' + ALL.length.toLocaleString() + ')' : '');
   /* Capped for the DOM: a few thousand rows of markup is enough to make the list feel
      broken, and the filter still searches the whole set. */
   const shown = rows.slice(0, 800);
+  LIST_IMGS = itemsFromFiles(shown);
   $('list').innerHTML = shown.map((f, i) =>
-    '<div class="row" data-i="' + i + '">' +
+    '<div class="row" data-i="' + i + '" data-name="' + esc(f.name) + '">' +
+      (f.kind === 'image' ? '<span class="kind">' + esc(t('img')) + '</span>' : '') +
+      (f.kind === 'image' || imgKind(f.ext)
+        ? '<button class="ract pv" data-prev="' + i + '" title="' + esc(t('pvBtn'))
+          + '" aria-label="' + esc(t('pvBtn')) + '">⤢</button>' : '') +
       '<span class="n">' + esc(f.name) + '</span>' +
       '<span class="d" title="' + esc(f.dir) + '">' + esc(f.dir) + '</span>' +
       '<span class="s">' + esc(fmtSize(f.size)) + '</span>' +
       '<span class="t">' + esc(when(f.mtime)) + '</span>' +
     '</div>'
   ).join('') + (rows.length > shown.length
-    ? '<div class="row" style="color:var(--dim);cursor:default">… และอีก ' + (rows.length - shown.length).toLocaleString() + ' ไฟล์ · ค้นหาเพื่อกรองให้เหลือน้อยลง</div>'
+    ? '<div class="row" style="color:var(--dim);cursor:default">' + esc(t('more')) + (rows.length - shown.length).toLocaleString() + ' ' + esc(t('moreTail')) + '</div>'
     : '');
   Array.prototype.forEach.call($('list').querySelectorAll('.row[data-i]'), el => {
     el.addEventListener('click', () => open(shown[Number(el.dataset.i)]));
   });
+  /* The ⤢ badge previews the image without leaving the list order: the whole
+     image set of this list goes with it, so ← → walk the folder. */
+  Array.prototype.forEach.call($('list').querySelectorAll('.pv'), btn => {
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const row = shown[Number(btn.dataset.prev)];
+      if (!row) return;
+      showFile(row, false);
+      popupFor(row);
+    });
+  });
 }
 
+function markSel(name){
+  Array.prototype.forEach.call($('list').querySelectorAll('.row'), el => el.classList.remove('sel'));
+  const rows = $('list').querySelectorAll('.row');
+  for (const el of rows){ if (el.dataset.name === name){ el.classList.add('sel'); break; } }
+}
+function buildTools(f){
+  const tt = $('tools');
+  if (!f){ tt.innerHTML = ''; return; }
+  /* Mint files are read-only here: the local save/hash/inbox verbs would point at
+     a Windows path that does not exist. Only copy-path and the assistant hand-off
+     make sense for them. */
+  const acts = f.mint
+    ? [['copy', t('tCopy')], ['assistant', t('tAssistant')]]
+    : [['copy', t('tCopy')], ['dl', t('tDl')], ['hash', t('tHash')], ['inbox', t('tInbox')], ['assistant', t('tAssistant')]];
+  tt.innerHTML = acts.map(x => '<button class="tbtn" data-a="' + x[0] + '">' + esc(x[1]) + '</button>').join('');
+  Array.prototype.forEach.call(tt.querySelectorAll('.tbtn'), b => b.addEventListener('click', () => tool(b.dataset.a, f)));
+}
+function flash(msg){
+  const p = $('path'); const old = p.textContent;
+  p.textContent = msg; setTimeout(() => { if (p.textContent === msg) p.textContent = CURFILE ? CURFILE.path : old; }, 1800);
+}
+async function tool(a, f){
+  if (a === 'copy'){
+    try { await navigator.clipboard.writeText(f.path); flash(t('copied')); }
+    catch(e){ flash(t('copyFail') + ': ' + e.message); }
+  } else if (a === 'dl'){
+    window.open('/api/workfiles/download?path=' + encodeURIComponent(f.path), '_blank');
+  } else if (a === 'hash'){
+    showTextHead(); $('body').textContent = t('hashing');
+    try {
+      const r = await fetch('/api/workfiles/hash?path=' + encodeURIComponent(f.path), { credentials:'same-origin' }).then(x=>x.json());
+      if (!r.ok) { $('body').textContent = t('hashFail') + ': ' + (r.error||''); return; }
+      $('body').textContent = '// ' + r.name + '\n\nsize   : ' + r.size + ' B (' + fmtSize(r.size) + ')\nsha256 : ' + r.sha256 + '\nmd5    : ' + r.md5 + '\nmtime  : ' + r.mtime;
+    } catch(e){ $('body').textContent = t('hashFail') + ': ' + e.message; }
+  } else if (a === 'inbox'){
+    sendToInbox(f);
+  } else if (a === 'assistant'){
+    handoffToAssistant(f);
+  }
+}
+/* Hand a file to the whatisthis assistant. The assistant workbench keeps its
+   composer in localStorage, so the bridge is deliberately small: read the file
+   through the same route the viewer used, write a hand-off record, navigate.
+   The /assistant serve hook consumes the record once and prefills the composer;
+   nothing is sent until the user presses Send. */
+async function handoffToAssistant(f){
+  if (!f){ flash(t('noFile')); return; }
+  flash(t('handoffWait'));
+  try {
+    const url = f.mint
+      ? '/api/workfiles/mint/read?path=' + encodeURIComponent(f.path)
+      : '/api/workfiles/read?' + (MODE === 'browse' ? 'browse=1&' : '') + 'path=' + encodeURIComponent(f.path);
+    const r = await fetch(url, { credentials: 'same-origin' }).then(x => x.json());
+    if (!r.ok){ flash(t('handoffFail') + ': ' + (r.error || '')); return; }
+    localStorage.setItem('wt_handoff', JSON.stringify({
+      path: f.path, name: r.name || f.name, text: String(r.text || '').slice(0, 12000), at: Date.now()
+    }));
+    window.location.href = '/assistant';
+  } catch (e) { flash(t('handoffFail') + ': ' + e.message); }
+}
+async function sendToInbox(f){
+  try {
+    const r = await fetch('/api/workfiles/receive', {
+      method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ src: f.path, all: '1' })
+    }).then(x=>x.json());
+    if (!r.ok) { flash(t('sendFail') + ': ' + (r.error||'')); return; }
+    flash(t('sent') + ': ' + r.name);
+  } catch(e){ flash(t('sendErr') + ': ' + e.message); }
+}
+/* ---------- markdown engine + split tools ----------
+   Self-contained: this page is opened from a LAN portal that may be offline, so
+   nothing here loads a CDN. The renderer escapes HTML *first* and then promotes
+   a conservative subset of markdown, so a hostile .md file cannot inject script
+   into the portal origin. Images and links are re-pointed at the /api/workfiles
+   endpoints so a picture next to the .md actually renders. */
+const MD = {
+  /* Escape, then run the block/inline passes over the escaped text. */
+  esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;'); },
+  /* Inline pass: code spans first so their contents are never re-processed. */
+  inline(raw){
+    let s = MD.esc(raw);
+    const codes = [];
+    s = s.replace(/`([^`]+)`/g, (m,c) => { codes.push(c); return '\u0000'+(codes.length-1)+'\u0000'; });
+    // images  ![alt](path)  — path re-pointed at the image endpoint
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g,
+      (m,alt,src) => '<img src="'+MD.res(src)+'" alt="'+alt+'">');
+    // links  [text](path)  — a local path opens through download, http(s) stays
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g,
+      (m,txt,src) => '<a href="'+MD.res(src)+'" target="_blank" rel="noopener">'+txt+'</a>');
+    s = s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    s = s.replace(/__([^_]+)__/g,'<strong>$1</strong>');
+    s = s.replace(/\*([^*]+)\*/g,'<em>$1</em>');
+    s = s.replace(/~~([^~]+)~~/g,'<del>$1</del>');
+    s = s.replace(/\u0000(\d+)\u0000/g, (m,i) => '<code>'+codes[+i]+'</code>');
+    return s;
+  },
+  /* Local asset paths must go through the API, or a bare E:/... <img> would 404. */
+  res(src){
+    src = String(src||'');
+    if (/^(https?:|data:|\/)/i.test(src)) return MD.esc(src);
+    return MD.esc('/api/workfiles/download?path=' + encodeURIComponent(src));
+  },
+  /* Block pass. Returns { html, heads, stats } so the viewer and the split panel
+     are built from one parse, not two that can drift apart. */
+  parse(text){
+    const lines = String(text==null?'':text).replace(/\r\n?/g,'\n').split('\n');
+    const out = [], heads = [], stats = { lines: lines.length, words: 0, chars: 0,
+      heads: 0, code: 0, links: 0, imgs: 0, tables: 0 };
+    stats.chars = text ? String(text).length : 0;
+    stats.words = (String(text||'').match(/\S+/g) || []).length;
+    let i = 0, hId = 0;
+    const flushList = (tag, items) => { if (items.length) out.push('<'+tag+'>'+items.join('')+'</'+tag+'>'); };
+    while (i < lines.length){
+      let ln = lines[i];
+      // fenced code block — captured verbatim, never inline-processed
+      let fm = ln.match(/^\s*(```+|~~~+)\s*([\w.+-]*)\s*$/);
+      if (fm){
+        const lang = fm[2] || 'text'; const buf = []; i++;
+        while (i < lines.length && !/^\s*(```+|~~~+)\s*$/.test(lines[i])) { buf.push(lines[i]); i++; }
+        i++; // skip closing fence
+        stats.code++;
+        out.push('<pre><code class="lang-'+MD.esc(lang)+'">'+MD.esc(buf.join('\n'))+'</code></pre>');
+        continue;
+      }
+      // blank
+      if (/^\s*$/.test(ln)) { i++; continue; }
+      // heading
+      let hm = ln.match(/^(#{1,6})\s+(.*)$/);
+      if (hm){
+        const lvl = hm[1].length; const txt = hm[2].replace(/\s+#+\s*$/,'');
+        const id = 'md-h-'+(hId++);
+        stats.heads++;
+        heads.push({ lvl, txt: txt.replace(/[*_`~]/g,''), id });
+        out.push('<h'+lvl+' id="'+id+'">'+MD.inline(txt)+'</h'+lvl+'>');
+        i++; continue;
+      }
+      // horizontal rule
+      if (/^\s*([-*_])\s*(\1\s*){2,}$/.test(ln)) { out.push('<hr>'); i++; continue; }
+      // blockquote (collect nested lines)
+      if (/^\s*>\s?/.test(ln)){
+        const buf = [];
+        while (i < lines.length && /^\s*>\s?/.test(lines[i])) { buf.push(lines[i].replace(/^\s*>\s?/,'')); i++; }
+        out.push('<blockquote>'+MD.parse(buf.join('\n')).html+'</blockquote>');
+        continue;
+      }
+      // table — header row + separator row
+      if (/\|/.test(ln) && i+1 < lines.length && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i+1])
+          && /\|/.test(lines[i+1])){
+        const cells = r => r.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|').map(c=>c.trim());
+        const head = cells(ln); i += 2; stats.tables++;
+        const rows = [];
+        while (i < lines.length && /\|/.test(lines[i]) && !/^\s*$/.test(lines[i])) { rows.push(cells(lines[i])); i++; }
+        out.push('<table><thead><tr>'+head.map(c=>'<th>'+MD.inline(c)+'</th>').join('')+'</tr></thead><tbody>'
+          + rows.map(r=>'<tr>'+head.map((_,ci)=>'<td>'+MD.inline(r[ci]||'')+'</td>').join('')+'</tr>').join('')
+          + '</tbody></table>');
+        continue;
+      }
+      // list — unordered, ordered, task
+      let lm = ln.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+      if (lm){
+        const ordered = /\d/.test(lm[2]);
+        const items = [];
+        while (i < lines.length){
+          const m2 = lines[i].match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+          if (!m2) break;
+          let body = m2[3];
+          const task = body.match(/^\[([ xX])\]\s+(.*)$/);
+          if (task){
+            items.push('<li class="task"><input type="checkbox" disabled'+(task[1].trim()?' checked':'')+'> '+MD.inline(task[2])+'</li>');
+          } else {
+            items.push('<li>'+MD.inline(body)+'</li>');
+          }
+          i++;
+          // swallow indented continuation lines into the last item
+          while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^(\s*)([-*+]|\d+[.)])\s+/.test(lines[i])){
+            items[items.length-1] = items[items.length-1].replace(/<\/li>$/, ' '+MD.inline(lines[i].trim())+'</li>');
+            i++;
+          }
+        }
+        flushList(ordered?'ol':'ul', items);
+        continue;
+      }
+      // paragraph — collect until blank / block start
+      const buf = [];
+      while (i < lines.length && !/^\s*$/.test(lines[i])
+        && !/^(#{1,6})\s/.test(lines[i]) && !/^\s*(```+|~~~+)/.test(lines[i])
+        && !/^\s*>\s?/.test(lines[i]) && !/^(\s*)([-*+]|\d+[.)])\s+/.test(lines[i])
+        && !/^\s*([-*_])\s*(\1\s*){2,}$/.test(lines[i])
+        && !(/\|/.test(lines[i]) && i+1 < lines.length && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i+1]))){
+        buf.push(lines[i]); i++;
+      }
+      if (buf.length) out.push('<p>'+buf.map(MD.inline).join('<br>')+'</p>');
+      else i++;
+    }
+    const html = out.join('\n');
+    /* Count links and images from the finished HTML, not the source: the inline
+       pass rewrites ![img](path) and [text](href), so the tags are the single
+       source of truth and the split panel's counters match what actually rendered. */
+    stats.links = (html.match(/<a href=/g) || []).length;
+    stats.imgs = (html.match(/<img /g) || []).length;
+    return { html, heads, stats };
+  }
+};
+/* The split panel: outline, stats, every fenced code block, every link — the
+   "break the .md apart" tools. Built from the same parse as the rendered view. */
+function mdPanel(parsed){
+  const S = parsed.stats;
+  const stat = (k,v) => '<span>'+esc(t(k))+' <b>'+v+'</b></span>';
+  let h = '<h4>'+esc(t('mdSplit'))+'</h4><div class="stat">'
+    + stat('mdLines',S.lines) + stat('mdWords',S.words) + stat('mdChars',S.chars)
+    + stat('mdHead',S.heads) + stat('mdCodeN',S.code) + stat('mdLinkN',S.links)
+    + stat('mdImgN',S.imgs) + stat('mdTableN',S.tables) + '</div>';
+  h += '<h4 style="margin-top:12px">'+esc(t('mdOutline'))+'</h4>';
+  if (!parsed.heads.length) h += '<div style="color:var(--dim)">'+esc(t('mdEmpty'))+'</div>';
+  else h += '<ul class="ol">' + parsed.heads.map(x =>
+    '<li data-go="'+esc(x.id)+'"><span class="lv">H'+x.lvl+'</span>'
+    + '<span class="ind" style="width:'+((x.lvl-1)*14)+'px"></span>'
+    + '<span>'+esc(x.txt||t('mdEmpty'))+'</span></li>').join('') + '</ul>';
+  const codes = parsed.html.match(/<pre><code[^>]*>[\s\S]*?<\/code><\/pre>/g) || [];
+  if (codes.length){
+    h += '<h4 style="margin-top:12px">'+esc(t('mdCode'))+' ('+codes.length+')</h4>';
+    h += codes.map(c => '<div class="blk"><div class="bh" data-copycode="1">'+esc(t('tCopy'))+'</div>'+c+'</div>').join('');
+  }
+  const links = [];
+  const re = /<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g; let m;
+  while ((m = re.exec(parsed.html))) links.push({ href: m[1], txt: m[2].replace(/<[^>]+>/g,'') });
+  const imgs = (parsed.html.match(/<img /g) || []).length;
+  if (links.length || imgs){
+    h += '<h4 style="margin-top:12px">'+esc(t('mdLinks'))+' ('+links.length+')</h4>';
+    h += links.map(l => '<a class="lnk" href="'+esc(l.href)+'" target="_blank" rel="noopener">'
+      + '<span class="txt">'+esc(l.txt||l.href)+'</span><span class="href">'+esc(l.href)+'</span></a>').join('')
+      || '<div style="color:var(--dim)">'+esc(t('mdEmpty'))+'</div>';
+  }
+  return h;
+}
+let MDMODE = 'render';   // 'render' or 'raw'
+
+/* ---------- image popup preview (lightbox) ----------
+   Three ways in, one overlay: the inline viewer, an image row's preview button,
+   and any <img> inside a rendered .md. prev/next walk the image set of the list
+   it was opened from, so a folder of screenshots flips through without going
+   back to the list, and clicking the image itself zooms it.
+
+   Whether an image opens as a popup is a /settings value (group "appearance",
+   field "image_preview"): the signed-in account's value first, then this
+   browser's localStorage (what the settings page writes when signed out), then
+   the schema default "popup preview". */
+let LIST_IMGS = [];        // image entries of the list currently on screen
+let SRV_PREVIEW = null;    // the account's value once known: null = unknown
+function imgSrc(p){ return '/api/workfiles/image?path=' + encodeURIComponent(p); }
+function itemsFromFiles(files){
+  return (files || []).filter(f => f && !f.dir && (f.kind === 'image' || imgKind(f.ext)))
+    .map(f => ({ src: imgSrc(f.path), title: f.name,
+                 meta: fmtSize(f.size) + (f.ext ? ' · ' + f.ext : ''), path: f.path, file: f }));
+}
+function lbIndexOf(items, path){
+  for (let i = 0; i < items.length; i++) if (items[i].path === path) return i;
+  return 0;
+}
+function imgPreviewMode(){
+  if (SRV_PREVIEW) return SRV_PREVIEW;
+  try {
+    const v = JSON.parse(localStorage.getItem('sara.settings.appearance') || '{}');
+    if (v && v.image_preview) return v.image_preview;
+  } catch (e) {}
+  return 'popup preview';
+}
+/* A signed-in browser takes the account's value. 401 is the normal signed-out
+   case here, not a failure: localStorage then decides. */
+async function loadPreviewMode(){
+  try {
+    const r = await fetch('/api/settings/appearance', { credentials: 'same-origin' })
+      .then(x => (x && x.ok) ? x.json() : null);
+    if (r && r.ok && r.values && r.values.image_preview) SRV_PREVIEW = r.values.image_preview;
+  } catch (e) {}
+}
+const LB = { items: [], i: 0, file: null, zoom: false };
+function lbShow(){
+  const it = LB.items[LB.i]; if (!it) return;
+  const box = $('lightbox'), img = box.querySelector('.lbimg');
+  img.src = it.src; img.alt = it.title || '';
+  LB.zoom = false; img.classList.remove('zoomed');
+  box.querySelector('.lbcap').innerHTML = '<b>' + esc(it.title || '') + '</b>'
+    + (it.meta ? ' · ' + esc(it.meta) : '')
+    + (LB.items.length > 1 ? ' · ' + (LB.i + 1) + '/' + LB.items.length : '');
+  box.querySelector('.lbprev').style.display = LB.items.length > 1 ? '' : 'none';
+  box.querySelector('.lbnext').style.display = LB.items.length > 1 ? '' : 'none';
+  /* "open in page" only exists for an image that came from a list, where the
+     inline viewer and its copy/hash/inbox tools live. */
+  const inl = box.querySelector('#lbInline');
+  inl.style.display = it.file ? '' : 'none';
+  inl.textContent = t('lbInline');
+  const dl = box.querySelector('#lbDl');
+  dl.href = it.src; dl.setAttribute('download', it.title || 'image');
+  dl.textContent = t('lbDl');
+  box.querySelector('.lbhint').textContent = t('lbHint');
+}
+function lightboxOpen(items, i, file){
+  if (!items || !items.length) return;
+  LB.items = items; LB.i = Math.max(0, Math.min(i | 0, items.length - 1));
+  LB.file = file || LB.items[LB.i].file || null;
+  const box = $('lightbox');
+  box.classList.add('open'); box.setAttribute('aria-hidden', 'false');
+  document.documentElement.style.overflow = 'hidden';
+  lbShow();
+}
+function lightboxClose(){
+  const box = $('lightbox');
+  box.classList.remove('open'); box.setAttribute('aria-hidden', 'true');
+  box.querySelector('.lbimg').removeAttribute('src');
+  document.documentElement.style.overflow = '';
+}
+function lbStep(d){
+  if (LB.items.length < 2) return;
+  LB.i = (LB.i + d + LB.items.length) % LB.items.length;
+  LB.file = LB.items[LB.i].file || LB.file;
+  lbShow();
+}
+/* One image, opened by a row or by a click inside a .md: build the walkable set
+   from whatever list is on screen, falling back to this file alone. */
+function popupFor(f){
+  const items = (LIST_IMGS.length && lbIndexOf(LIST_IMGS, f.path) >= 0)
+    ? LIST_IMGS : itemsFromFiles([f]);
+  lightboxOpen(items, lbIndexOf(items, f.path), f);
+}
+function lightboxBind(){
+  const box = $('lightbox');
+  box.addEventListener('click', e => {
+    if (e.target === box) return lightboxClose();             /* backdrop */
+    if (e.target.closest('.lbx')) return lightboxClose();
+    if (e.target.closest('.lbprev')) return lbStep(-1);
+    if (e.target.closest('.lbnext')) return lbStep(1);
+    if (e.target.id === 'lbInline') return lightboxClose();   /* the viewer behind is already this image */
+    if (e.target.classList.contains('lbimg')){
+      LB.zoom = !LB.zoom; e.target.classList.toggle('zoomed', LB.zoom);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (!box.classList.contains('open')) return;
+    if (e.key === 'Escape') lightboxClose();
+    else if (e.key === 'ArrowLeft') lbStep(-1);
+    else if (e.key === 'ArrowRight') lbStep(1);
+  });
+  /* An image inside a rendered .md opens the same overlay, walking every image
+     in that document. */
+  document.addEventListener('click', e => {
+    const v = $('mdview');
+    if (!v || v.style.display === 'none' || !v.contains(e.target)) return;
+    if (e.target.tagName !== 'IMG') return;
+    const imgs = Array.prototype.slice.call(v.querySelectorAll('img'));
+    lightboxOpen(imgs.map(x => ({ src: x.getAttribute('src'),
+      title: x.getAttribute('alt') || (CURFILE ? CURFILE.name : ''), meta: t('lbNoFile') })),
+      imgs.indexOf(e.target));
+  });
+}
+function showImage(f){
+  $('body').style.display = 'none';
+  $('edit').style.display = 'none';
+  const w = $('imgwrap'); w.style.display = '';
+  const src = imgSrc(f.path);
+  w.innerHTML =
+    '<div id="imgbar">' +
+      '<button class="tbtn" data-lb="open" title="' + esc(t('pvBtn')) + '">' + esc(t('pvBtn')) + '</button>' +
+      '<a class="tbtn" href="' + src + '" target="_blank" rel="noopener">' + esc(t('tDl')) + ' ↗</a>' +
+    '</div>' +
+    '<img id="imgmain" src="' + src + '" alt="' + esc(f.name) + '" title="' + esc(t('pvBtn')) + '">' +
+    '<div class="meta">' + esc(f.name) + ' · ' + esc(fmtSize(f.size)) + ' · ' + esc(f.ext || '') + '</div>';
+  const openIt = () => popupFor(f);
+  w.querySelector('[data-lb="open"]').addEventListener('click', openIt);
+  w.querySelector('#imgmain').addEventListener('click', openIt);
+}
+function showTextHead(){ const w=$('imgwrap'); w.style.display='none'; w.innerHTML='';
+  $('mdview').style.display='none'; $('mdout').classList.remove('open'); $('mdbar').innerHTML='';
+  $('edit').style.display='none';
+  $('body').style.display = ''; }
+async function showFile(f, browse){
+  /* Every list click, every image preview and every mode switch lands here, so
+     this is the guard that keeps unsaved edits from being thrown away silently. */
+  if (!guardEdit()) return;
+  CURFILE = f;
+  setTextState(null);
+  $('path').textContent = f.path;
+  buildTools(f);
+  syncEditBar();
+  if (f.kind === 'image' || imgKind(f.ext)) {
+    /* The inline viewer is always built first, so dismissing the popup lands on
+       this exact file with its copy/hash/inbox tools rather than whatever was
+       open behind it. Whether the overlay then appears is the /settings value. */
+    showImage(f);
+    if (imgPreviewMode() === 'popup preview') popupFor(f);
+    return;
+  }
+  showTextHead();
+  $('body').textContent = t('reading');
+  try {
+    const r = await fetch('/api/workfiles/read' + (browse ? '?browse=1&' : '?') + 'path=' + encodeURIComponent(f.path), { credentials: 'same-origin' }).then(x => x.json());
+    if (!r.ok) { $('body').textContent = t('openFail') + ': ' + (r.error || ''); syncEditBar(); return; }
+    if (r.binary) { $('body').textContent = t('binary') + ' (' + fmtSize(r.size) + ') ' + t('binaryTail'); syncEditBar(); return; }
+    /* The read route answers with the path as the filesystem resolved it — that is
+       what save/rename/delete expect back, so CURFILE is normalised to it rather
+       than to the shape the list happened to hand over. */
+    CURFILE = Object.assign({}, f, { path: r.path, dir: r.dir, name: r.name,
+      ext: r.ext || f.ext, size: r.size, mtime: r.mtime });
+    setTextState({ text: r.text, mtime: r.mtime, encoding: r.encoding, browse: !!browse });
+    const head = '// ' + r.name + '  ·  ' + fmtSize(r.size) + '  ·  ' + (r.lines ? r.lines + ' lines  ·  ' : '') + r.encoding
+      + (r.truncated ? '  ·  ' + t('truncAt') + fmtSize(r.bytes_read) : '') + '\n\n';
+    /* A markdown file gets the rendered reader by default, with the raw text one
+       click away. Everything else opens as plain text, exactly as before. */
+    if (isMd(f.ext) && r.text) { showMarkdown(f, r.text, head); syncEditBar(); return; }
+    $('body').textContent = head + r.text;
+    syncEditBar();
+  } catch (e) { $('body').textContent = t('readFail') + ': ' + e.message; syncEditBar(); }
+}
+/* Render the .md, build the split panel, and offer render/raw + outline toggles. */
+function showMarkdown(f, text, head){
+  const parsed = MD.parse(text);
+  const v = $('mdview'), bar = $('mdbar'), out = $('mdout');
+  MDMODE = 'render';
+  $('body').style.display = 'none';
+  v.style.display = '';
+  v.innerHTML = parsed.html;
+  /* Toolbar: flip between rendered and raw, and show/hide the split panel. */
+  bar.innerHTML =
+    '<button class="tbtn" data-md="raw">'+esc(t('mdRaw'))+'</button>' +
+    '<button class="tbtn" data-md="split">'+esc(t('mdSplit'))+'</button>';
+  out.classList.remove('open'); out.innerHTML = '';
+  bar.querySelector('[data-md="raw"]').onclick = () => {
+    if (MDMODE === 'render'){
+      MDMODE = 'raw';
+      v.style.display = 'none'; $('body').style.display = '';
+      $('body').textContent = head + text;
+      bar.querySelector('[data-md="raw"]').textContent = esc(t('mdRender'));
+    } else {
+      MDMODE = 'render';
+      $('body').style.display = 'none'; v.style.display = '';
+      bar.querySelector('[data-md="raw"]').textContent = esc(t('mdRaw'));
+    }
+  };
+  bar.querySelector('[data-md="split"]').onclick = () => {
+    if (out.classList.contains('open')){ out.classList.remove('open'); out.innerHTML=''; return; }
+    out.innerHTML = mdPanel(parsed);
+    out.classList.add('open');
+    out.querySelectorAll('[data-go]').forEach(li => li.onclick = () => {
+      const el = document.getElementById(li.getAttribute('data-go'));
+      if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+    out.querySelectorAll('[data-copycode]').forEach(b => b.onclick = () => {
+      const pre = b.parentElement.querySelector('pre');
+      if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.textContent)
+        .then(() => { const o=b.textContent; b.textContent=t('copied'); setTimeout(()=>b.textContent=o,1200); });
+    });
+  };
+}
 async function open(f){
   Array.prototype.forEach.call($('list').querySelectorAll('.row'), el => el.classList.remove('sel'));
   const rows = $('list').querySelectorAll('.row');
   const idx = Array.prototype.indexOf.call(filtered().slice(0, 800), f);
   if (idx >= 0 && rows[idx]) rows[idx].classList.add('sel');
-  $('path').textContent = f.path;
-  $('body').textContent = 'กำลังอ่าน…';
+  await showFile(f, false);
+}
+
+/* ---------- editing, file verbs, and the code-assist panel (added 2026-11-13) -----
+   The page could already read every drive; this is the write half, plus a panel
+   that runs the machine's own engine over whatever is open. Three rules the code
+   below holds itself to:
+
+   1. EDIT.dirty is the only thing standing between a typing session and a stray
+      click on the list, so every path that can replace the viewer — showFile,
+      setMode, browse — runs guardEdit() first and asks before discarding.
+   2. Saving always goes through POST /api/workfiles/save: the route that takes a
+      .bak copy, writes through a temp file and answers 409 when the file moved
+      under the editor. Nothing here writes to disk around it.
+   3. The assist panel calls POST /api/workfiles/ai — the same engine /ide/ai and
+      /codex/ai shell out to (bot_vscode_sim/ai_process.py under the project venv),
+      but reached by a workfiles path, because those two only accept paths inside
+      the project folder while this page legitimately opens E:\ and D:\.          */
+const EDIT = { on: false, dirty: false, text: null, mtime: null, encoding: 'utf8', browse: false };
+
+function setTextState(o){
+  if (!o) { EDIT.text = null; EDIT.mtime = null; EDIT.encoding = 'utf8'; EDIT.browse = false; }
+  else { EDIT.text = o.text; EDIT.mtime = o.mtime; EDIT.encoding = o.encoding || 'utf8'; EDIT.browse = !!o.browse; }
+  EDIT.on = false; EDIT.dirty = false;
+  const e = $('edit');
+  if (e) { e.value = ''; e.style.display = 'none'; }
+}
+function editStat(msg, cls){
+  const el = $('editStat');
+  if (!el) return;
+  if (msg != null) { el.innerHTML = '<span class="' + (cls || '') + '">' + esc(msg) + '</span>'; return; }
+  if (!EDIT.on) {
+    el.textContent = CURFILE ? (CURFILE.name + (CURFILE.size != null ? ' · ' + fmtSize(CURFILE.size) : '')) : '';
+    return;
+  }
+  el.innerHTML = esc(CURFILE ? CURFILE.name : '') + ' · ' + (EDIT.dirty
+    ? '<span class="dirty">● ' + esc(t('dirty')) + '</span>'
+    : '<span class="ok">✓ ' + esc(t('savedOk')) + '</span>');
+}
+function syncEditBar(){
+  const has = !!CURFILE;
+  /* Mint files are remote and read-only: every local write verb would point at a
+     Windows path that does not exist, so none of them may be enabled for one. */
+  const ro = !!(CURFILE && CURFILE.mint);
+  const canEdit = has && !ro && EDIT.text != null && !EDIT.on;
+  const g = id => $(id);
+  if (g('btnEdit')) g('btnEdit').disabled = !canEdit;
+  if (g('btnSave')) g('btnSave').disabled = !EDIT.on;
+  if (g('btnCancel')) g('btnCancel').disabled = !EDIT.on;
+  if (g('btnRen')) g('btnRen').disabled = !has || ro;
+  if (g('btnDel')) g('btnDel').disabled = !has || ro;
+  if (g('btnNew')) g('btnNew').disabled = ro;
+  if (g('btnAssist')) g('btnAssist').disabled = !has;
+  if (g('btnEdit')) g('btnEdit').classList.toggle('on', EDIT.on);
+  editStat(null);
+}
+/* true = the caller may replace the viewer; false = the user chose to stay. */
+function guardEdit(){
+  if (!EDIT.on) return true;
+  if (EDIT.dirty && !confirm(t('unsavedConfirm'))) return false;
+  stopEdit();
+  return true;
+}
+function stopEdit(){
+  EDIT.on = false; EDIT.dirty = false;
+  const e = $('edit');
+  if (e) { e.value = ''; e.style.display = 'none'; }
+  syncEditBar();
+}
+function startEdit(){
+  if (!CURFILE) { flash(t('noFile')); return; }
+  if (EDIT.text == null) { flash(t('noEdit')); return; }
+  if (EDIT.on) return;
+  EDIT.on = true; EDIT.dirty = false;
+  const e = $('edit');
+  e.value = EDIT.text;
+  e.style.display = '';
+  hideOtherSurfaces('edit');
+  syncEditBar();
+  e.focus();
+  e.setSelectionRange(0, 0);
+}
+function hideOtherSurfaces(keep){
+  ['body', 'mdview', 'imgwrap', 'edit'].forEach(id => {
+    if (id === keep) return;
+    const el = $(id);
+    if (el) el.style.display = 'none';
+  });
+  if (keep !== 'body') { const b = $('body'); if (b) b.style.display = 'none'; }
+}
+async function cancelEdit(){
+  if (EDIT.dirty && !confirm(t('unsavedConfirm'))) return;
+  const f = CURFILE, b = EDIT.browse;
+  stopEdit();
+  if (f) await showFile(f, b);
+}
+async function saveEdit(force){
+  if (!EDIT.on || !CURFILE) return;
+  const e = $('edit');
+  const body = { path: CURFILE.path, content: e.value,
+                 encoding: EDIT.encoding, base_mtime: EDIT.mtime };
+  if (force) body.force = '1';
+  editStat('…', '');
   try {
-    const r = await fetch('/api/workfiles/read?path=' + encodeURIComponent(f.path), { credentials: 'same-origin' })
-      .then(x => x.json());
-    if (!r.ok) { $('body').textContent = 'เปิดไม่ได้: ' + (r.error || 'ไม่ทราบสาเหตุ'); return; }
-    if (r.binary) {
-      $('body').textContent = 'ไฟล์นี้เป็นข้อมูลไบนารี (' + fmtSize(r.size) + ') — อ่านเป็นข้อความไม่ได้';
+    const res = await fetch('/api/workfiles/save', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    let r = null;
+    try { r = await res.json(); } catch (_) { /* non-JSON error body */ }
+    if (res.status === 409 && !force) {
+      if (confirm(t('conflictMsg'))) return saveEdit(true);
+      editStat(t('saveFail') + ' · 409', 'bad'); return;
+    }
+    if (res.status === 422 && r && r.validation_failed && !force) {
+      /* The server refused to land a system .py that does not parse. The dialog
+         carries the compiler's own message, so the choice is informed. */
+      if (confirm(t('gateMsg') + '\n\n' + (r.error || ''))) return saveEdit(true);
+      editStat(t('saveFail') + ' · ' + (r.error || '422'), 'bad'); return;
+    }
+    if (!r || !r.ok) { editStat(t('saveFail') + ' · ' + ((r && r.error) || res.status), 'bad'); return; }
+    EDIT.dirty = false;
+    EDIT.mtime = r.mtime;
+    EDIT.text = e.value;
+    if (CURFILE) {
+      CURFILE.path = r.path; CURFILE.dir = r.dir; CURFILE.name = r.name;
+      if (r.size != null) CURFILE.size = r.size;
+      markSel(CURFILE.name);
+    }
+    const tag = r.backup ? r.backup.split('/').pop() : '';
+    editStat((r.created ? t('savedNew') : t('savedWith') + tag)
+      + (r.backup_count != null ? ' · ' + r.backup_count : ''), 'ok');
+    if (r.created) load(false);      /* a brand-new file can now enter the index */
+  } catch (err) { editStat(t('saveFail') + ' · ' + err.message, 'bad'); }
+}
+async function postWork(url, payload){
+  const res = await fetch(url, {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  let r = null;
+  try { r = await res.json(); } catch (_) { /* non-JSON */ }
+  if (!r) r = { ok: false, error: 'HTTP ' + res.status };
+  return r;
+}
+async function doNew(){
+  if (!guardEdit()) return;
+  let dir = '';
+  if (CURFILE && CURFILE.dir) dir = CURFILE.dir;
+  else if (MODE === 'browse' && CUR) dir = CUR;
+  else dir = prompt(t('newDirPrompt'), 'F:/Users/User/airflow_migration_project/') || '';
+  if (!dir) return;
+  const name = prompt(t('newPrompt'), 'untitled.txt');
+  if (!name || !String(name).trim()) return;
+  const p = String(dir).replace(/\\/g, '/').replace(/\/+$/, '') + '/' + String(name).trim().replace(/^\/+/, '');
+  try {
+    const r = await postWork('/api/workfiles/save', { path: p, content: '', create: '1' });
+    if (!r.ok) { flash(t('newFail') + ': ' + (r.error || '')); return; }
+    flash(t('newDone') + ' · ' + r.name);
+    await load(false);
+    const f = { path: r.path, dir: r.dir, name: r.name,
+                ext: (r.name.match(/\.[^.]+$/) || [''])[0].toLowerCase(),
+                size: r.size, mtime: r.mtime };
+    markSel(f.name);
+    /* browse=1 on purpose: the index has its own "is this a work file" opinion and
+       a file created seconds ago has not earned its way into it yet. */
+    await showFile(f, true);
+  } catch (e) { flash(t('newFail') + ': ' + e.message); }
+}
+async function doDelete(){
+  if (!CURFILE) { flash(t('noFile')); return; }
+  if (!guardEdit()) return;
+  if (!confirm(t('delConfirm') + '\n\n' + CURFILE.path)) return;
+  try {
+    const r = await postWork('/api/workfiles/delete', { path: CURFILE.path });
+    if (!r.ok) { flash(t('delFail') + ': ' + (r.error || '')); return; }
+    const kept = r.backup ? r.backup.split('/').pop() : '';
+    flash(t('delDone') + kept);
+    closeAssist();
+    CURFILE = null;
+    setTextState(null);
+    buildTools(null);
+    $('path').textContent = t('viewHint');
+    $('body').style.display = ''; $('body').textContent = '—';
+    syncEditBar();
+    load(false);
+  } catch (e) { flash(t('delFail') + ': ' + e.message); }
+}
+async function doRename(){
+  if (!CURFILE) { flash(t('noFile')); return; }
+  if (!guardEdit()) return;
+  const name = prompt(t('renPrompt'), CURFILE.name);
+  if (!name || !String(name).trim() || String(name).trim() === CURFILE.name) return;
+  try {
+    const r = await postWork('/api/workfiles/rename', { path: CURFILE.path, name: String(name).trim() });
+    if (!r.ok) { flash(t('renFail') + ': ' + (r.error || '')); return; }
+    flash(t('renDone') + ' · ' + r.name);
+    closeAssist();
+    CURFILE = Object.assign({}, CURFILE, { path: r.path, name: r.name, dir: r.dir });
+    setTextState(null);
+    await load(false);
+    markSel(r.name);
+    await showFile(CURFILE, EDIT.browse);
+  } catch (e) { flash(t('renFail') + ': ' + e.message); }
+}
+
+/* ---- code assist --------------------------------------------------------- */
+function closeAssist(){ const b = $('assist'); if (b) { b.classList.remove('open'); b.innerHTML = ''; } }
+async function runAssist(){
+  const box = $('assist');
+  if (!box) return;
+  box.classList.add('open');
+  if (!CURFILE) { box.innerHTML = '<div class="empty">' + esc(t('assistEmpty')) + '</div>'; return; }
+  box.innerHTML = '<div class="empty">' + esc(t('assistRun')) + '</div>';
+  /* Unsaved buffer wins: the whole point is to check what is on screen, not the
+     copy already on disk. With no buffer (image, unreadable) the disk copy is sent. */
+  const content = EDIT.on ? $('edit').value : EDIT.text;
+  try {
+    const payload = { path: CURFILE.path };
+    if (content != null) payload.content = content;
+    const r = await postWork('/api/workfiles/ai', payload);
+    if (!r.ok) {
+      box.innerHTML = '<div class="empty">' + esc(t('assistFail') + ': ' + (r.error || '')) + '</div>';
       return;
     }
-    const head = '// ' + r.name + '  ·  ' + fmtSize(r.size) + '  ·  ' + r.encoding
-      + (r.truncated ? '  ·  ตัดไว้ที่ 400 KB (ไฟล์ใหญ่กว่านั้น)' : '') + '\n\n';
-    $('body').textContent = head + r.text;
+    renderAssist(r.report || {}, r.path, r.unsaved);
   } catch (e) {
-    $('body').textContent = 'อ่านไม่สำเร็จ: ' + e.message;
+    box.innerHTML = '<div class="empty">' + esc(t('assistFail') + ': ' + e.message) + '</div>';
   }
 }
+function renderAssist(rp, pathLabel, unsaved){
+  const box = $('assist');
+  const st = String(rp.status || '?');
+  const cls = st === 'PASS' ? 'ok' : (st === 'FAIL' || st === 'ERROR' ? 'bad' : 'warn');
+  let h = '<div class="ahead"><span class="pill ' + cls + '">' + esc(st) + '</span>'
+    + '<span class="fn">' + esc(pathLabel || '') + (unsaved ? ' · ' + esc(t('dirty')) : '') + '</span>'
+    + '<button class="tbtn" id="assistClose">' + esc(t('mdClose')) + '</button></div>';
+  const checks = rp.checks || [];
+  if (checks.length) {
+    h += '<div class="grp"><h5>' + esc(t('assistChecks')) + '</h5>' + checks.map(c =>
+      '<div class="chk"><span class="pill ' + (c.status === 'PASS' ? 'ok' : 'bad') + '">' + esc(c.status) + '</span>'
+      + '<span class="nm">' + esc(c.check) + '</span><span class="dt">' + esc(c.detail || '') + '</span></div>').join('')
+      + '</div>';
+  }
+  const issues = rp.issues || [];
+  if (issues.length) {
+    h += '<div class="grp"><h5>' + esc(t('assistIssues')) + ' (' + issues.length + ')</h5>'
+      + issues.map(x => '<div class="iss ' + esc(x.sev || 'warn') + '" data-line="' + (x.line || 1) + '">'
+          + '<span class="ln">L' + (x.line || 1) + '</span><span class="ms">' + esc(x.msg || '') + '</span></div>').join('')
+      + '<div class="empty" style="margin-top:5px">' + esc(t('assistJump')) + '</div></div>';
+  } else if (st !== 'ERROR') {
+    h += '<div class="grp"><h5>' + esc(t('assistIssues')) + '</h5><div class="empty">' + esc(t('assistNone')) + '</div></div>';
+  }
+  if (rp.error) h += '<div class="grp"><div class="empty">' + esc(rp.error) + '</div></div>';
+  const codes = a => (a || []).slice(0, 14).map(x => '<code>' + esc(x) + '</code>').join('');
+  const bits = [];
+  if (rp.language) bits.push('<span>' + esc(rp.language) + '</span>');
+  if (rp.lines != null) bits.push('<span>' + esc(t('mdLines')) + ' <b>' + rp.lines + '</b></span>');
+  if (rp.bytes != null) bits.push('<span>' + esc(fmtSize(rp.bytes)) + '</span>');
+  if (rp.funcs && rp.funcs.length) bits.push('<span>funcs <b>' + rp.funcs.length + '</b> ' + codes(rp.funcs) + '</span>');
+  if (rp.classes && rp.classes.length) bits.push('<span>classes <b>' + rp.classes.length + '</b> ' + codes(rp.classes) + '</span>');
+  if (rp.imports && rp.imports.length) bits.push('<span>imports ' + codes(rp.imports) + '</span>');
+  if (rp.todos && rp.todos.length) bits.push('<span>TODO <b>' + rp.todos.length + '</b> · L' + rp.todos.slice(0, 10).join(', L') + '</span>');
+  if (rp.errors != null) bits.push('<span>errors <b>' + rp.errors + '</b></span>');
+  if (rp.warnings != null) bits.push('<span>warn <b>' + rp.warnings + '</b></span>');
+  if (rp.summary) bits.push('<span>' + esc(rp.summary) + '</span>');
+  if (bits.length) h += '<div class="grp"><h5>' + esc(t('assistMeta')) + '</h5><div class="meta">' + bits.join('') + '</div></div>';
+  h += '<div class="sniprow"><select id="snipSel"></select>'
+    + '<button class="tbtn" id="snipGo">' + esc(t('snip')) + '</button></div>';
+  box.innerHTML = h;
+  fillSnippets();
+}
+function jumpToLine(n){
+  if (!EDIT.on) {
+    if (EDIT.text == null) return;
+    startEdit();
+  }
+  const e = $('edit');
+  const lines = e.value.split('\n');
+  const at = Math.max(1, Math.min(n | 0 || 1, lines.length));
+  let off = 0;
+  for (let i = 0; i < at - 1; i++) off += lines[i].length + 1;
+  e.focus();
+  e.setSelectionRange(off, off + (lines[at - 1] ? lines[at - 1].length : 0));
+  const lh = parseFloat(getComputedStyle(e).lineHeight) || 18;
+  e.scrollTop = Math.max(0, (at - 1) * lh - e.clientHeight / 2);
+}
+/* Small, honest templates: no LLM on this box, so the "write code" half is the
+   boilerplate that is always the same, keyed by the file's own extension. */
+const SNIPPETS = {
+  py: [
+    { label: 'Airflow DAG', code: `from airflow import DAG
+from airflow.operators.python import PythonOperator
+from datetime import datetime
+
+with DAG(
+    dag_id="example_dag",
+    start_date=datetime(2026, 1, 1),
+    schedule="@daily",
+    catchup=False,
+    tags=["example"],
+) as dag:
+
+    def _run(**_):
+        return "ok"
+
+    PythonOperator(task_id="run", python_callable=_run)
+` },
+    { label: 'main()', code: `def main():
+    pass
+
+
+if __name__ == "__main__":
+    main()
+` },
+    { label: 'argparse script', code: `import argparse
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("path")
+    args = ap.parse_args()
+    print(args.path)
+
+
+if __name__ == "__main__":
+    main()
+` }
+  ],
+  js: [
+    { label: 'fetch JSON', code: `async function getJson(url) {
+  const r = await fetch(url, { credentials: 'same-origin' });
+  if (!r.ok) throw new Error(r.status + ' ' + url);
+  return r.json();
+}
+` },
+    { label: 'page bootstrap', code: `const $ = id => document.getElementById(id);
+
+function init() {
+}
+
+init();
+` }
+  ],
+  cjs: [
+    { label: 'express route', code: `app.get('/api/example', fileAuth, (req, res) => {
+  try {
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(400).json({ ok: false, error: e.message });
+  }
+});
+` },
+    { label: 'fetch JSON', code: `async function getJson(url) {
+  const r = await fetch(url, { credentials: 'same-origin' });
+  if (!r.ok) throw new Error(r.status + ' ' + url);
+  return r.json();
+}
+` }
+  ],
+  mjs: [{ label: 'fetch JSON', code: `async function getJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status + ' ' + url);
+  return r.json();
+}
+` }],
+  sh: [{ label: 'set -euo pipefail', code: `#!/usr/bin/env bash
+set -euo pipefail
+
+` }],
+  md: [{ label: 'sections', code: `# Title
+
+## Section
+
+- item
+` }],
+  sql: [{ label: 'select limit', code: 'SELECT\n  *\nFROM `project.dataset.table`\nLIMIT 100;\n' }],
+  /* The closing tags below are written with \/ on purpose. In a template literal \/ is
+     still /, so the snippet shown in the editor is unchanged — but the file text stops
+     matching the closing-body pattern the server's HTML injector searches for with a
+     case-insensitive regex. That injection used to land *inside this string*, its
+     closing script tag ended this page's own script block (no literal tag here: that
+     splits this file's own script for scanners), and the rest of the
+     JavaScript was parsed as text: the list stayed on "loading…" with SNIPPETS
+     undefined. Measured 2026-11-14. */
+  html: [{ label: 'skeleton', code: `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>document</title>
+<\/head>
+<body>
+
+<\/body>
+<\/html>
+` }],
+  yaml: [{ label: 'keys', code: `name:
+version: 1
+` }],
+  yml: [{ label: 'keys', code: `name:
+version: 1
+` }],
+  json: [{ label: 'object', code: `{
+  "key": "value"
+}
+` }]
+};
+function snippetList(){
+  const k = String((CURFILE && CURFILE.ext) || '').replace(/^\./, '').toLowerCase();
+  return SNIPPETS[k] || [];
+}
+function fillSnippets(){
+  const sel = $('snipSel'), go = $('snipGo');
+  if (!sel || !go) return;
+  const list = snippetList();
+  sel.innerHTML = list.length
+    ? list.map((s, i) => '<option value="' + i + '">' + esc(s.label) + '</option>').join('')
+    : '<option value="">' + esc(t('snipEmpty')) + '</option>';
+  sel.disabled = !list.length;
+  go.disabled = !list.length;
+}
+function insertAtCursor(s){
+  if (!EDIT.on) {
+    if (EDIT.text == null) { flash(t('snipNeedEdit')); return; }
+    startEdit();
+  }
+  const e = $('edit');
+  const st = e.selectionStart, en = e.selectionEnd;
+  e.value = e.value.slice(0, st) + s + e.value.slice(en);
+  const pos = st + s.length;
+  e.focus();
+  e.setSelectionRange(pos, pos);
+  EDIT.dirty = true;
+  editStat(null);
+}
+function insertSnippet(){
+  const sel = $('snipSel');
+  if (!sel) return;
+  const list = snippetList();
+  const s = list[Number(sel.value)];
+  if (!s) return;
+  insertAtCursor(s.code);
+}
+
+/* ---- wiring -------------------------------------------------------------- */
+$('btnEdit').addEventListener('click', startEdit);
+$('btnSave').addEventListener('click', () => saveEdit());
+$('btnCancel').addEventListener('click', cancelEdit);
+$('btnNew').addEventListener('click', doNew);
+$('btnRen').addEventListener('click', doRename);
+$('btnDel').addEventListener('click', doDelete);
+$('btnAssist').addEventListener('click', runAssist);
+$('assist').addEventListener('click', e => {
+  if (e.target && e.target.id === 'assistClose') { closeAssist(); return; }
+  if (e.target && e.target.id === 'snipGo') { insertSnippet(); return; }
+  const iss = e.target && e.target.closest ? e.target.closest('.iss') : null;
+  if (iss && iss.dataset.line) jumpToLine(Number(iss.dataset.line));
+});
+$('edit').addEventListener('input', () => { EDIT.dirty = true; editStat(null); });
+$('edit').addEventListener('keydown', e => {
+  const k = String(e.key || '').toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); saveEdit(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); return; }
+  /* Tab has to indent here — the textarea is the editor and the browser would
+     otherwise move focus off it, which reads as "the keys stopped working". */
+  if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    insertAtCursor('\t');
+  }
+});
+window.addEventListener('beforeunload', e => {
+  if (EDIT.on && EDIT.dirty) { e.preventDefault(); e.returnValue = ''; }
+});
+syncEditBar();
 
 function fillFilters(){
   const exts = {}, drives = {};
@@ -185,32 +1579,34 @@ function fillFilters(){
     const d = f.path.slice(0, 2).toUpperCase();
     drives[d] = (drives[d] || 0) + 1;
   }
-  $('fExt').innerHTML = '<option value="">ทุกชนิดไฟล์</option>' +
+  const curExt = $('fExt').value, curDrive = $('fDrive').value;
+  $('fExt').innerHTML = '<option value="">' + esc(t('fExt0')) + '</option>' +
     Object.keys(exts).sort((a, b) => exts[b] - exts[a]).map(e =>
       '<option value="' + esc(e) + '">' + esc(e) + ' (' + exts[e] + ')</option>').join('');
-  $('fDrive').innerHTML = '<option value="">ทุกไดรฟ์</option>' +
+  $('fDrive').innerHTML = '<option value="">' + esc(t('fDrive0')) + '</option>' +
     Object.keys(drives).sort().map(d =>
       '<option value="' + esc(d) + '">' + esc(d) + ' (' + drives[d] + ')</option>').join('');
+  $('fExt').value = curExt; $('fDrive').value = curDrive;
 }
 
 async function load(refresh){
-  $('count').textContent = 'กำลังสแกน…';
+  $('count').textContent = t('scanning');
   $('scanNote').textContent = '';
   try {
     const r = await fetch('/api/workfiles' + (refresh ? '?refresh=1' : ''), { credentials: 'same-origin' })
       .then(x => x.json());
-    if (!r.ok) { $('count').textContent = 'โหลดไม่สำเร็จ: ' + (r.error || '') + (r.hint ? ' — ' + r.hint : ''); return; }
+    if (!r.ok) { $('count').textContent = t('loadFail') + ': ' + (r.error || '') + (r.hint ? ' — ' + r.hint : ''); return; }
     ALL = r.files || [];
     fillFilters();
     render();
-    const bits = ['สแกน ' + r.ms + ' ms'];
-    if (r.cached) bits.push('ใช้แคช');
+    const bits = [t('scanned') + ' ' + r.ms + ' ms'];
+    if (r.cached) bits.push(t('cached'));
     /* Said plainly, because a capped index is not the whole machine and a page that
        looks complete while hiding most of the disk is worse than one that admits it. */
-    if (r.truncated) bits.push('⚠ สแกนได้ไม่ครบ (จำกัดที่ ' + r.perRootLimit + ' ไฟล์ต่อไดรฟ์) — ย่อยการค้นหาให้เจาะจงกว่านี้');
+    if (r.truncated) bits.push(t('truncIdxA') + (r.limit || r.perRootLimit).toLocaleString() + t('truncIdxB'));
     $('scanNote').textContent = bits.join(' · ');
   } catch (e) {
-    $('count').textContent = 'โหลดไม่สำเร็จ: ' + e.message;
+    $('count').textContent = t('loadFail') + ': ' + e.message;
   }
 }
 
@@ -231,28 +1627,41 @@ let CUR = 'C:\\';
 let browseSeq = 0;
 
 function setMode(m){
+  /* Switching away from what is on screen is the same risk as clicking another
+     file — the editor gets closed here too, and asks first if anything is dirty. */
+  if (!guardEdit()) return;
   MODE = m;
-  const idx = m === 'index';
+  const idx = m === 'index', br = m === 'browse', mt = m === 'mint';
   $('barIndex').style.display = idx ? '' : 'none';
-  $('barBrowse').style.display = idx ? 'none' : '';
+  $('barBrowse').style.display = br ? '' : 'none';
+  $('barMint').style.display = mt ? '' : 'none';
   $('btnModeIndex').classList.toggle('on', idx);
-  $('btnModeBrowse').classList.toggle('on', !idx);
+  $('btnModeBrowse').classList.toggle('on', br);
+  $('btnModeMint').classList.toggle('on', mt);
+  $('btnModeInbox').classList.toggle('on', m === 'inbox');
+  $('btnModeAirflow').classList.toggle('on', m === 'airflow');
   $('list').innerHTML = '';
   if (idx) load(false);
-  else browse(CUR);
+  else if (br) browse(CUR);
+  else if (mt) mintBrowse($('mPath').value.trim() || '/home/mint');
+  else if (m === 'inbox') loadInbox();
+  else loadAirflow();
 }
 
 async function browse(p){
+  /* Folder navigation repaints the list, which is where selection lives — so an
+     in-progress edit is settled before the rows change under it. */
+  if (!guardEdit()) return;
   CUR = p || 'C:\\';
   const mine = ++browseSeq;
   $('bPath').value = CUR;
-  $('count').textContent = 'กำลังเปิด…';
+  $('count').textContent = t('opening');
   $('scanNote').textContent = '';
   try {
     const r = await fetch('/api/workfiles/browse?path=' + encodeURIComponent(CUR), { credentials: 'same-origin' })
       .then(x => x.json());
     if (mine !== browseSeq) return;
-    if (!r.ok) { $('count').textContent = 'เปิดไม่ได้: ' + (r.error || '') + (r.hint ? ' — ' + r.hint : ''); return; }
+    if (!r.ok) { $('count').textContent = t('openFail') + ': ' + (r.error || '') + (r.hint ? ' — ' + r.hint : ''); return; }
     CUR = r.path;
     $('bPath').value = CUR;
     const sel = $('bDrive');
@@ -261,21 +1670,26 @@ async function browse(p){
     }
     sel.value = CUR.slice(0, 2).toUpperCase() + '\\';
 
-    $('count').textContent = r.dirs.length + ' โฟลเดอร์ · ' + r.files.length + ' ไฟล์';
+    $('count').textContent = r.dirs.length + ' ' + t('folders') + ' · ' + r.files.length + ' ' + t('files');
     const bits = [esc(r.path)];
-    if (r.truncated) bits.push('⚠ แสดงได้ ' + r.limit.toLocaleString() + ' รายการแรกเท่านั้น');
-    bits.push('ไม่มีการกรอง — ทั้งที่ดัชนีไฟล์งานซ่อนไว้จะเห็นในนี้');
+    if (r.truncated) bits.push(esc(t('brTruncA') + r.limit.toLocaleString() + t('brTruncB')));
+    bits.push(esc(t('noFilter')));
     $('scanNote').textContent = bits.join(' · ');
 
     const rows = [];
-    if (r.parent && r.parent !== r.path) rows.push({ up: true, name: '.. (ขึ้นไปข้างบน)', path: r.parent });
+    if (r.parent && r.parent !== r.path) rows.push({ up: true, name: t('upDir'), path: r.parent });
     for (const d of r.dirs) rows.push({ dir: true, name: d.name, path: d.path });
-    for (const f of r.files) rows.push({ dir: false, name: f.name, path: f.path, size: f.size, mtime: f.mtime, isWork: f.isWork });
+    for (const f of r.files) rows.push({ dir: false, name: f.name, path: f.path, size: f.size, mtime: f.mtime, isWork: f.isWork, ext: (f.name.match(/\.[^.]+$/) || [''])[0].toLowerCase() });
 
+    LIST_IMGS = itemsFromFiles(rows);
     $('list').innerHTML = rows.map((f, i) =>
-      '<div class="row' + (f.dir ? ' dir' : '') + '" data-i="' + i + '">' +
+      '<div class="row' + (f.dir ? ' dir' : '') + '" data-i="' + i + '" data-name="' + esc(f.name) + '">' +
+        (!f.dir && imgKind(f.ext) ? '<span class="kind">' + esc(t('img')) + '</span>' : '') +
+        (!f.dir && imgKind(f.ext)
+          ? '<button class="ract pv" data-prev="' + i + '" title="' + esc(t('pvBtn'))
+            + '" aria-label="' + esc(t('pvBtn')) + '">⤢</button>' : '') +
         '<span class="n">' + (f.dir ? '📁 ' : '📄 ') + esc(f.name) + '</span>' +
-        (f.isWork ? '<span class="k" title="ไฟล์งาน — จะแสดงในแท็บไฟล์งาน">งาน</span>' : '') +
+        (f.isWork ? '<span class="k" title="' + esc(t('work')) + '">' + esc(t('work')) + '</span>' : '') +
         '<span class="s">' + (f.dir ? '' : esc(fmtSize(f.size))) + '</span>' +
         '<span class="t">' + (f.mtime ? esc(when(f.mtime)) : '') + '</span>' +
       '</div>').join('');
@@ -286,33 +1700,98 @@ async function browse(p){
         else openRaw(row);
       });
     });
+    Array.prototype.forEach.call($('list').querySelectorAll('.pv'), btn => {
+      btn.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const row = rows[Number(btn.dataset.prev)];
+        if (!row) return;
+        openRaw(row);
+        popupFor(row);
+      });
+    });
   } catch (e) {
-    $('count').textContent = 'เปิดไม่สำเร็จ: ' + e.message;
+    $('count').textContent = t('openFail') + ': ' + e.message;
   }
 }
 
 /* Browse mode reads with browse=1 so files the index would refuse are still viewable. */
 async function openRaw(f){
-  Array.prototype.forEach.call($('list').querySelectorAll('.row'), el => el.classList.remove('sel'));
-  const rows = $('list').querySelectorAll('.row');
-  const idx = Array.prototype.findIndex.call(rows, el => el.textContent.indexOf(f.name) >= 0);
-  if (idx >= 0 && rows[idx]) rows[idx].classList.add('sel');
-  $('path').textContent = f.path;
-  $('body').textContent = 'กำลังอ่าน…';
-  try {
-    const r = await fetch('/api/workfiles/read?browse=1&path=' + encodeURIComponent(f.path), { credentials: 'same-origin' })
-      .then(x => x.json());
-    if (!r.ok) { $('body').textContent = 'เปิดไม่ได้: ' + (r.error || ''); return; }
-    if (r.binary) { $('body').textContent = 'ไฟล์นี้เป็นข้อมูลไบนารี (' + fmtSize(r.size) + ')'; return; }
-    $('body').textContent = '// ' + r.name + '  ·  ' + fmtSize(r.size) + '  ·  ' + r.encoding
-      + (r.truncated ? '  ·  ตัดไว้ที่ 400 KB' : '') + '\n\n' + r.text;
-  } catch (e) {
-    $('body').textContent = 'อ่านไม่สำเร็จ: ' + e.message;
-  }
+  markSel(f.name);
+  await showFile(f, true);
 }
 
+/* ---- Mint VM mode ----
+   Read-only directory walk over the Mint VM. The server route runs a fixed Python
+   program over ssh mint; this page only sends a path and paints the JSON it gets
+   back. Rows carry `mint:true` so tools()/buildTools() know not to offer verbs
+   that would act on a Windows path. */
+let mintSeq = 0;
+async function mintBrowse(p){
+  if (!guardEdit()) return;
+  CUR = p || '/home/mint';
+  $('mPath').value = CUR;
+  const mine = ++mintSeq;
+  $('count').textContent = t('opening');
+  $('scanNote').textContent = t('mintNote');
+  try {
+    const r = await fetch('/api/workfiles/mint/browse?path=' + encodeURIComponent(CUR), { credentials: 'same-origin' }).then(x => x.json());
+    if (mine !== mintSeq) return;
+    if (!r.ok){ $('count').textContent = t('openFail') + ': ' + (r.error || ''); return; }
+    CUR = r.path; $('mPath').value = CUR;
+    const rows = [];
+    if (r.parent && r.parent !== r.path) rows.push({ up: true, name: t('upDir'), path: r.parent });
+    for (const d of r.dirs) rows.push({ dir: true, name: d.name, path: d.path });
+    for (const f of r.files) rows.push({ dir: false, name: f.name, path: f.path, size: f.size, mtime: f.mtime, mint: true,
+      ext: (f.name.match(/\.[^.]+$/) || [''])[0].toLowerCase() });
+    $('count').textContent = r.dirs.length + ' ' + t('folders') + ' · ' + r.files.length + ' ' + t('files') + (r.truncated ? ' · ' + t('more') : '');
+    $('list').innerHTML = rows.map((f, i) =>
+      '<div class="row' + (f.dir ? ' dir' : '') + '" data-i="' + i + '" data-name="' + esc(f.name) + '">' +
+        (!f.dir && imgKind(f.ext) ? '<span class="kind">' + esc(t('img')) + '</span>' : '') +
+        '<span class="n">' + (f.dir ? '📁 ' : '📄 ') + esc(f.name) + '</span>' +
+        '<span class="s">' + (f.dir ? '' : esc(fmtSize(f.size))) + '</span>' +
+        '<span class="t">' + (f.mtime ? esc(when(f.mtime)) : '') + '</span>' +
+      '</div>').join('');
+    Array.prototype.forEach.call($('list').querySelectorAll('.row[data-i]'), el => {
+      el.addEventListener('click', () => {
+        const row = rows[Number(el.dataset.i)];
+        if (row.up || row.dir) mintBrowse(row.path);
+        else mintOpen(row);
+      });
+    });
+  } catch (e) { $('count').textContent = t('openFail') + ': ' + e.message; }
+}
+
+async function mintOpen(f){
+  markSel(f.name);
+  setTextState(null);
+  $('path').textContent = f.path;
+  $('body').textContent = t('reading');
+  buildTools(f); syncEditBar();
+  try {
+    const r = await fetch('/api/workfiles/mint/read?path=' + encodeURIComponent(f.path), { credentials: 'same-origin' }).then(x => x.json());
+    if (!r.ok){
+      $('body').textContent = t('openFail') + ': ' + (r.error || '') + (r.binary ? ' (' + t('binary') + ')' : '');
+      return;
+    }
+    CURFILE = Object.assign({}, f, { path: r.path, name: r.name, ext: r.ext || f.ext, size: r.size, kind: 'text', mint: true });
+    const head = '// ' + r.name + ' · mint vm · ' + fmtSize(r.size) + (r.truncated ? ' · ' + t('truncAt') : '') + '\n\n';
+    if (isMd(f.ext) && r.text){ showMarkdown(CURFILE, r.text, head); syncEditBar(); return; }
+    $('body').textContent = head + r.text;
+    syncEditBar();
+  } catch (e) { $('body').textContent = t('readFail') + ': ' + e.message; syncEditBar(); }
+}
+
+lightboxBind();
+loadPreviewMode();          /* the account's image_preview value, if signed in */
 $('btnModeIndex').addEventListener('click', () => setMode('index'));
 $('btnModeBrowse').addEventListener('click', () => setMode('browse'));
+$('btnModeMint').addEventListener('click', () => setMode('mint'));
+$('btnMintGo').addEventListener('click', () => mintBrowse($('mPath').value.trim()));
+$('mPath').addEventListener('keydown', e => { if (e.key === 'Enter') mintBrowse($('mPath').value.trim()); });
+$('btnMintUp').addEventListener('click', () => {
+  const p = ('/' + CUR).replace(/\/+/g, '/').replace(/\/$/, '');
+  mintBrowse(p.slice(0, p.lastIndexOf('/')) || '/');
+});
 $('btnGo').addEventListener('click', () => browse($('bPath').value.trim()));
 $('bPath').addEventListener('keydown', e => { if (e.key === 'Enter') browse($('bPath').value.trim()); });
 $('bDrive').addEventListener('change', () => browse($('bDrive').value));
@@ -322,13 +1801,163 @@ $('btnUp').addEventListener('click', () => {
   browse(parent || 'C:\\');
 });
 
+/* ---------- inbox & airflow modes, and importing ----------
+   The inbox is where imports and things pulled from Airflow land. Airflow mode lists what
+   the DAGs have actually written, newest first, each row one click from being copied into
+   the inbox. Import reads picked (or dropped) files in the browser and posts them as base64. */
+function renderSimpleRows(files, mode){
+  const shown = files.slice(0, 800);
+  LIST_IMGS = itemsFromFiles(shown);
+  $('list').innerHTML = shown.map((f, i) =>
+    '<div class="row" data-i="' + i + '" data-name="' + esc(f.name) + '">' +
+      (imgKind(f.ext) ? '<span class="kind">' + esc(t('img')) + '</span>' : '') +
+      (imgKind(f.ext)
+        ? '<button class="ract pv" data-prev="' + i + '" title="' + esc(t('pvBtn'))
+          + '" aria-label="' + esc(t('pvBtn')) + '">⤢</button>' : '') +
+      '<span class="n">' + esc(f.name) + '</span>' +
+      (mode === 'airflow' ? '<button class="ract" data-rec="' + i + '">' + esc(t('receive')) + '</button>' : '') +
+      '<span class="d" title="' + esc(f.dir || '') + '">' + esc(f.dir || '') + '</span>' +
+      '<span class="s">' + esc(fmtSize(f.size)) + '</span>' +
+      '<span class="t">' + esc(when(f.mtime)) + '</span>' +
+    '</div>').join('') +
+    (files.length > shown.length ? '<div class="row" style="color:var(--dim);cursor:default">' + esc(t('more2')) + (files.length - shown.length).toLocaleString() + ' ' + esc(t('files')) + '</div>' : '');
+  Array.prototype.forEach.call($('list').querySelectorAll('.row[data-i]'), el => {
+    const row = shown[Number(el.dataset.i)];
+    el.addEventListener('click', ev => { if (ev.target.dataset && ev.target.dataset.rec != null) return; showFile(row, false); });
+  });
+  /* Scoped to the receive button on purpose: the image preview badge also carries
+     the .ract class, and matching it here would call sendToInbox(undefined). */
+  Array.prototype.forEach.call($('list').querySelectorAll('.ract[data-rec]'), btn => {
+    btn.addEventListener('click', ev => { ev.stopPropagation(); sendToInbox(shown[Number(btn.dataset.rec)]); });
+  });
+  Array.prototype.forEach.call($('list').querySelectorAll('.pv'), btn => {
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const row = shown[Number(btn.dataset.prev)];
+      if (!row) return;
+      showFile(row, false);
+      popupFor(row);
+    });
+  });
+}
+async function loadInbox(){
+  $('count').textContent = t('inboxOpening');
+  $('scanNote').textContent = '';
+  try {
+    const r = await fetch('/api/workfiles/inbox', { credentials:'same-origin' }).then(x=>x.json());
+    if (!r.ok) { $('count').textContent = t('openFail') + ': ' + (r.error||''); return; }
+    const files = r.files || [];
+    $('count').textContent = files.length.toLocaleString() + ' ' + t('inboxCount');
+    $('scanNote').textContent = (r.path || '') + ' · ' + t('inboxHint');
+    renderSimpleRows(files, 'inbox');
+  } catch(e){ $('count').textContent = t('inboxFail') + ': ' + e.message; }
+}
+async function loadAirflow(){
+  $('count').textContent = t('afReading');
+  $('scanNote').textContent = '';
+  try {
+    const r = await fetch('/api/workfiles/airflow?limit=200', { credentials:'same-origin' }).then(x=>x.json());
+    if (!r.ok) { $('count').textContent = t('afReadFail') + ': ' + (r.error||''); return; }
+    const files = r.files || [];
+    $('count').textContent = files.length.toLocaleString() + ' ' + t('afCountA') + ' ' + (r.total||files.length).toLocaleString() + ' ' + t('afCountB');
+    $('scanNote').textContent = t('afSrc') + (r.roots||[]).join(' · ');
+    renderSimpleRows(files, 'airflow');
+  } catch(e){ $('count').textContent = t('afFail') + ': ' + e.message; }
+}
+async function importFiles(list){
+  const files = Array.prototype.slice.call(list || []);
+  if (!files.length) return;
+  setMode('inbox');
+  for (const file of files){
+    try {
+      const b64 = await new Promise((resolve, reject) => {
+        const rd = new FileReader();
+        rd.onload = () => resolve(String(rd.result).split(',')[1] || '');
+        rd.onerror = () => reject(rd.error);
+        rd.readAsDataURL(file);
+      });
+      const r = await fetch('/api/workfiles/upload', {
+        method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ name: file.name, data_b64: b64 })
+      }).then(x=>x.json());
+      if (!r.ok) flash(t('impA') + file.name + t('impB') + ': ' + (r.error||''));
+    } catch(e){ flash(t('impA') + file.name + t('impB') + ': ' + e.message); }
+  }
+  loadInbox();
+}
+$('btnModeInbox').addEventListener('click', () => setMode('inbox'));
+$('btnModeAirflow').addEventListener('click', () => setMode('airflow'));
+$('btnImport').addEventListener('click', () => $('fileIn').click());
+$('fileIn').addEventListener('change', () => { importFiles($('fileIn').files); $('fileIn').value = ''; });
+(function(){
+  const lw = $('listWrap');
+  lw.addEventListener('dragover', e => { e.preventDefault(); lw.classList.add('drop'); });
+  lw.addEventListener('dragleave', () => lw.classList.remove('drop'));
+  lw.addEventListener('drop', e => { e.preventDefault(); lw.classList.remove('drop'); if (e.dataTransfer && e.dataTransfer.files) importFiles(e.dataTransfer.files); });
+})();
+
+/* ---------- language toggle ----------
+   Walks th → en → en-th → th, remembers the choice, and repaints every string on the page
+   (static tags via data-i18n, dynamic rows by re-running the current view). */
+function applyLang(){
+  document.documentElement.lang = (LANG === 'en' ? 'en' : 'th');
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.getAttribute('data-i18n-title')); });
+  $('btnLang').textContent = LANG_LABEL[LANG];
+  if (ALL.length) fillFilters();
+  if (MODE === 'index') render();
+  else if (MODE === 'browse') browse(CUR);
+  else if (MODE === 'mint') mintBrowse(CUR);
+  else if (MODE === 'inbox') loadInbox();
+  else if (MODE === 'airflow') loadAirflow();
+}
+$('btnLang').addEventListener('click', () => {
+  LANG = LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length];
+  try { localStorage.setItem('wf_lang', LANG); } catch(e){}
+  applyLang();
+});
+
+applyLang();
 load(false);
 </script>
 <style>
-.pagenav{display:flex;gap:8px;margin:30px auto 14px;max-width:1180px;font-size:12.5px}
+.pagenav{display:flex;gap:8px;margin:30px auto 14px;max-width:1180px;font-size:12.5px;flex-wrap:wrap}
 .pagenav a{border:1px solid currentColor;border-radius:999px;padding:4px 13px;text-decoration:none;opacity:.65}
 .pagenav a:hover{opacity:1}
+/* Work hand-off: the pages that actually consume or produce the files opened here.
+   Each card states what crosses the boundary, so this is a map of the flow rather
+   than a bare link list. */
+.handoff{max-width:1180px;margin:0 auto 10px;padding:0 4px}
+.handoff h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:22px 0 10px}
+.handoff .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.handoff a{display:block;border:1px solid var(--line);border-radius:10px;padding:11px 13px;
+  text-decoration:none;color:var(--text);background:var(--panel)}
+.handoff a:hover{border-color:var(--mint)}
+.handoff a .ttl{font-size:13px;font-weight:600;margin-bottom:3px}
+.handoff a .ttl em{font-style:normal;color:var(--lav)}
+.handoff a .ds{font-size:11px;color:var(--dim);line-height:1.5}
 </style>
-<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
+<section class="handoff">
+  <h2>รับส่งงานระหว่างหน้า · work hand-off</h2>
+  <div class="grid">
+    <a href="/work"><div class="ttl">work</div><div class="ds">งานหลัก — เปิดไฟล์จากกล่องเข้า work_inbox ที่ส่งมาจากหน้านี้</div></a>
+    <a href="/tododata"><div class="ttl">tododata</div><div class="ds">รายการต้องทำรายวัน — ดึงไฟล์งาน/สรุปจากกล่องเข้าไปทำต่อ</div></a>
+    <a href="/whatisthis"><div class="ttl">whatisthis</div><div class="ds">ฐานความรู้เครื่องนี้ — อ่านไฟล์ .md ที่บันทึกไว้</div></a>
+    <a href="/assistant"><div class="ttl">assistant<em> whatisthis</em></div><div class="ds">แนบไฟล์ที่เปิดอยู่จากหน้านี้แล้วถามต่อ — ใช้ปุ่ม "แนบไป /assistant" ในแถบเครื่องมือของไฟล์</div></a>
+    <a href="/airflow-showcase"><div class="ttl">Airflow<em> showcase</em></div><div class="ds">ผลลัพธ์ที่ DAG เขียนไว้ — รับเข้ากล่องเข้าจากแท็บ Airflow</div></a>
+    <a href="/airflow"><div class="ttl">Airflow</div><div class="ds">DAG และ run — ดู/รัน pipeline ที่ป้อนไฟล์เข้าหน้านี้</div></a>
+    <a href="/settings"><div class="ttl">settings</div><div class="ds">ตั้งค่าทั้งหมด — ค่าเริ่มต้น ลิงก์กลับหน้าที่ใช้ค่านั้น</div></a>
+    <a href="/hub"><div class="ttl">hub</div><div class="ds">ศูนย์รวมเครื่องมือ — ทางกลับหน้าหลัก</div></a>
+  </div>
+</section>
+<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a><a href="/settings">settings</a></nav>
+
+<!-- Mint profile joined to work files (added 2026-11-25). The profile URL the
+     owner uses is http://localhost:8080/profile; :80 proxies the same GET data
+     here, so the work list and the blob/tree values stay on one origin. -->
+<div data-mint-profile id="mintProfileOnWorkfiles"></div>
+<script src="/pages/mint_profile_block.js"></script>
 </body>
 </html>

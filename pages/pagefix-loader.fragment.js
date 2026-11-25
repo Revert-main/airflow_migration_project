@@ -10,16 +10,16 @@
    runs on the next request.
 
    The payloads are not written by hand. `~/extract-pagefix-assets.py` takes
-   what the Python modules ytfix/faders/joyfix/carfix/wtpanel inject into
+   what the Python modules ytfix/faders/photalfix/carfix/wtpanel inject into
    /whoisthis, /bot and /dashboard and writes them out as pages/pagefix-*.
    Measured 2026-10-07: those blocks are byte-identical across every page a
    module applies to, which is what makes serving them as assets honest rather
    than a snapshot.
 
    Which pages get which, matches localsync.py EXPECTED_MARKERS exactly:
-     /whoisthis   ytfix faders joyfix carfix wtpanel
-     /bot         joyfix carfix wtpanel
-     /dashboard   joyfix carfix wtpanel
+     /whoisthis   ytfix faders photalfix carfix wtpanel
+     /bot         photalfix carfix wtpanel
+     /dashboard   photalfix carfix wtpanel
 
    Disable: <script>window.PAGEFIX=false</script> before this file.
 
@@ -44,21 +44,21 @@
                   ['/pagefix-wtpanel.css', 'pagefix-wtpanel']],
             js: [['/pagefix-ytfix.js', ''],
                  ['/pagefix-faders.js', ''],
-                 ['/pagefix-joyfix.js', ''],
+                 ['/pagefix-photalfix.js', ''],
                  ['/pagefix-carfix.js', 'pagefix-carfix-js'],
                  ['/pagefix-wtpanel.js', '']]
         },
         '/bot': {
             css: [['/pagefix-carfix.css', 'pagefix-carfix'],
                   ['/pagefix-wtpanel.css', 'pagefix-wtpanel']],
-            js: [['/pagefix-joyfix.js', ''],
+            js: [['/pagefix-photalfix.js', ''],
                  ['/pagefix-carfix.js', 'pagefix-carfix-js'],
                  ['/pagefix-wtpanel.js', '']]
         },
         '/dashboard': {
             css: [['/pagefix-carfix.css', 'pagefix-carfix'],
                   ['/pagefix-wtpanel.css', 'pagefix-wtpanel']],
-            js: [['/pagefix-joyfix.js', ''],
+            js: [['/pagefix-photalfix.js', ''],
                  ['/pagefix-carfix.js', 'pagefix-carfix-js'],
                  ['/pagefix-wtpanel.js', '']]
         }
@@ -76,7 +76,7 @@
                   ['/pagefix-wtpanel.css', 'pagefix-wtpanel']],
             js: [['/pagefix-ytfix.js', ''],
                  ['/pagefix-faders.js', ''],
-                 ['/pagefix-joyfix.js', ''],
+                 ['/pagefix-photalfix.js', ''],
                  ['/pagefix-carfix.js', 'pagefix-carfix-js'],
                  ['/pagefix-wtpanel.js', '']]
         };
@@ -124,3 +124,5 @@
     plan.js.forEach(function (p) { chain = chain.then(function () { return addScript(p[0], p[1]); }); });
     chain.then(function () { window.__PAGEFIX_DONE__ = true; });
 })();
+
+// time: real 2026-10-26T15:11:22.417Z  |  warped 2026-10-26T15:13:12.499Z (+00:01:50.083)  |  5.0x  |  saved 110.083s  |  real 00:00:55.041  |  modelled 00:02:45.124  |  timesession: saved by the session that wrote it

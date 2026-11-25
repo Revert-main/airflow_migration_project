@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
 <meta charset="utf-8">
@@ -58,7 +58,7 @@ textarea{background:var(--side);color:var(--text);border:1px solid var(--border)
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <div id="toolbar">
   <div class="title">OPS <span>servers · gs · run · skills</span></div>
@@ -336,7 +336,7 @@ async function gsRun(mode, force){
 /* ---------- RUN ---------- */
 const PS1_SAVED = [
   'Get-Date; hostname',
-  'Get-ChildItem C:\\Users\\User\\airflow_migration_project\\pages | Measure-Object | Select-Object Count',
+  'Get-ChildItem F:\\Users\\User\\airflow_migration_project\\pages | Measure-Object | Select-Object Count',
   'Get-PSDrive -PSProvider FileSystem | Format-Table Name, Free, Used -AutoSize'
 ];
 function loadPsSaved(){

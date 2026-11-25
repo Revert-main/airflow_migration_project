@@ -37,13 +37,26 @@
         return href;
     }
 
+    /* FastAPI answers 422 with detail = [{msg, loc, ...}]; String() of that array
+       was "[object Object]", hiding the real reason (measured on the Airflow
+       trigger endpoint: `missing @ body.logical_date`). Flatten it. */
+    function detailText(j) {
+        var d = j && (j.detail != null ? j.detail : j.error);
+        if (d == null) return '';
+        if (Array.isArray(d)) {
+            return d.map(function (x) {
+                return x && x.msg ? x.msg + (x.loc ? ' @ ' + x.loc.join('.') : '') : String(x);
+            }).join('; ');
+        }
+        return typeof d === 'string' ? d : JSON.stringify(d);
+    }
+
     function get(path) {
         var p = BASE + '/' + String(path || '').replace(/^\//, '');
         return fetch(authQuery(p), { credentials: 'same-origin', headers: authHeaders() }).then(function (r) {
             return r.json().then(function (j) {
                 if (!r.ok) {
-                    var msg = (j && (j.error || j.detail)) || (r.status + ' ' + r.statusText);
-                    throw new Error(msg);
+                    throw new Error(detailText(j) || (r.status + ' ' + r.statusText));
                 }
                 return j;
             }, function () {
@@ -62,7 +75,7 @@
             body: JSON.stringify(body || {})
         }).then(function (r) {
             return r.json().then(function (j) {
-                if (!r.ok) throw new Error((j && (j.detail || j.error)) || (r.status + ' ' + r.statusText));
+                if (!r.ok) throw new Error(detailText(j) || (r.status + ' ' + r.statusText));
                 return j;
             });
         });

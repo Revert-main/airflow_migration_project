@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -166,7 +166,7 @@ footer b{color:var(--accent);font-weight:600}
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <div id="bar">
   <div class="brand">GS <span>· server</span></div>
@@ -284,7 +284,7 @@ footer b{color:var(--accent);font-weight:600}
       <code>POST /gs/run → {"mode":"deploy","force":false,"target":"local"}</code>
       <button type="button" class="copy">copy</button>
     </div>
-    <div class="cmd" data-copy="powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\User\airflow_migration_project\gs_pipeline.ps1 -Mode all -Quiet">
+    <div class="cmd" data-copy="powershell -NoProfile -ExecutionPolicy Bypass -File F:\Users\User\airflow_migration_project\gs_pipeline.ps1 -Mode all -Quiet">
       <span class="where">CMD</span>
       <code>powershell ... gs_pipeline.ps1 -Mode all -Quiet</code>
       <button type="button" class="copy">copy</button>
@@ -341,6 +341,30 @@ footer b{color:var(--accent);font-weight:600}
 </script>
 <script src="sara-side.js"></script>
 <script src="/sara-kit.js"></script>
+
+<section id="gcp-key-host"></section>
+<script>
+(function(){
+  var FALLBACK={project:"gen-lang-client-0774241769",active_account:"tr4200812@gmail.com",sa_email:"tr4200812@gen-lang-client-0774241769.iam.gserviceaccount.com",sa_key_present:true,enabled_api_count:114,billing_account:"billingAccounts/01F07A-D258A6-0F38FA",billing_enabled:false,bucket_count:0,gcs_deploy_ready:false,captured_at_iso:"2026-11-23T02:07:01Z",enabled_apis:[]};
+  function esc(s){return String(s==null?'-':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function render(d){
+    var host=document.getElementById('gcp-key-host');
+    if(!host){host=document.createElement('section');host.id='gcp-key-host';document.body.appendChild(host);}
+    var ready=!!d.gcs_deploy_ready;
+    var rows=[['project',d.project],['active account',d.active_account],['service account',d.sa_email],['SA key',d.sa_key_present?'present':'MISSING'],['enabled APIs',d.enabled_api_count],['billing account',d.billing_account||'(none)'],['billing',d.billing_enabled?'ENABLED':'DISABLED (GCS deploy blocked)'],['GCS buckets',d.bucket_count],['GCS deploy ready',ready?'YES':'NO'],['captured UTC',d.captured_at_iso]];
+    var h='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;"><b style="color:#5eead4;letter-spacing:1px;">GCP PROJECT · FROM KEY</b><span style="opacity:.6;">'+esc(d.project)+'</span><span style="opacity:.45;font-size:11px;">source: service-account key · gcloud APIs dashboard</span></div><div style="display:grid;grid-template-columns:170px 1fr;gap:5px 12px;">';
+    rows.forEach(function(r){var bad=(r[0]==='billing'&&!d.billing_enabled)||(r[0]==='GCS deploy ready'&&!ready)||(r[0]==='GCS buckets'&&!d.bucket_count)||(r[0]==='SA key'&&!d.sa_key_present);h+='<span style="opacity:.6;">'+esc(r[0])+'</span><span style="color:'+(bad?'#ff6b7a':'#d6deeb')+';">'+esc(r[1])+'</span>';});
+    h+='</div>';
+    if(d.enabled_apis&&d.enabled_apis.length){h+='<details style="margin-top:10px;"><summary style="cursor:pointer;color:#5eead4;">'+d.enabled_apis.length+' enabled APIs — show list</summary><pre style="max-height:220px;overflow:auto;white-space:pre-wrap;margin-top:8px;opacity:.8;">'+esc(d.enabled_apis.join('\n'))+'</pre></details>';}
+    h+='<div style="margin-top:8px;opacity:.5;font-size:11px;">No key material or token is shown — only non-secret project state.</div>';
+    host.style.cssText='max-width:1000px;margin:16px auto;padding:14px 16px;background:rgba(20,24,34,.92);border:1px solid #3c4858;border-radius:8px;color:#d6deeb;font:12px/1.6 ui-monospace,Consolas,monospace;';
+    host.innerHTML=h;
+  }
+  render(FALLBACK);
+  fetch('/pages/gcp_live_snapshot.json').then(function(r){return r.ok?r.json():Promise.reject();}).then(render).catch(function(){});
+})();
+</script>
+
 </body>
 </html>
 

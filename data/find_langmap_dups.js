@@ -1,5 +1,5 @@
 const fs = require('fs');
-const src = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\gs_inventory.ps1', 'utf8');
+const src = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\gs_inventory.ps1', 'utf8');
 const lines = src.split(/\r?\n/);
 let start = -1, end = -1;
 for (let i = 0; i < lines.length; i++) {
@@ -26,4 +26,4 @@ for (const [key, occ] of dups) {
   for (const o of occ) console.log('   L' + o.line + ': ' + o.text);
 }
 
-// time: real 2026-10-23T16:21:45.172Z  |  warped 2026-10-23T16:21:45.906Z (+00:00:00.539)  |  5.0x  |  saved 0.539s  |  real 00:00:00.269  |  modelled 00:00:00.808  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.325Z  |  warped 2026-11-25T08:34:48.759Z (+00:00:02.152)  |  5.0x  |  saved 2.152s  |  real 00:00:01.077  |  modelled 00:00:03.229  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

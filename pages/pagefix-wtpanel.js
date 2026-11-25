@@ -265,7 +265,7 @@
     '<tr><td><code>http://localhost:8081/...</code><br>' +
     '<code>http://192.168.108.128.nip.io:8081/...</code></td>' +
     '<td>through the proxy → the same set of fixes everywhere ' +
-    '(ytfix, faders, joyfix, carfix, wtpanel)</td></tr>' +
+    '(ytfix, faders, photalfix, carfix, wtpanel)</td></tr>' +
     '<tr><td><code>http://localhost/</code> (port 80)</td>' +
     '<td>the same proxy once the port 80 service is installed — one copy of ' +
     'the code, nothing to keep in sync by hand</td></tr>' +
@@ -455,3 +455,5 @@
     build();
   }
 })();
+
+// time: real 2026-10-26T15:11:22.430Z  |  warped 2026-10-26T15:13:12.539Z (+00:01:50.110)  |  5.0x  |  saved 110.110s  |  real 00:00:55.054  |  modelled 00:02:45.164  |  timesession: saved by the session that wrote it

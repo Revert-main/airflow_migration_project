@@ -1,4 +1,4 @@
-$p = 'C:\Users\User\airflow_migration_project\pages\whoisthis.html'
+$p = 'F:\Users\User\airflow_migration_project\pages\whoisthis.html'
 $t = Get-Content -LiteralPath $p -Raw
 Write-Host ('len=' + $t.Length)
 $keys = @('BOT_FORMS','FORM_QUIPS','formQuick','voicePick','cycleVoice','setFormByName','speakViaServer','parseVoiceId','transformBot','buildFormQuick','updateFormBadge','rate=','pitch=')
@@ -28,4 +28,4 @@ foreach ($m in $scripts) {
 }
 if ($fail -eq 0) { Write-Host 'WHO_HIS_JS_OK' } else { Write-Host ('WHO_HIS_JS_FAIL n=' + $fail); exit 1 }
 
-# time: real 2026-10-23T16:21:45.146Z  |  warped 2026-10-23T16:21:45.827Z (+00:00:00.486)  |  5.0x  |  saved 0.486s  |  real 00:00:00.243  |  modelled 00:00:00.729  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:05.128Z  |  warped 2026-11-25T08:34:48.169Z (+00:00:01.759)  |  5.0x  |  saved 1.759s  |  real 00:00:00.880  |  modelled 00:00:02.639  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

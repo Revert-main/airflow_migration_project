@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -57,6 +57,13 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit'
 .route .actions{display:flex;gap:4px}
 .route .act-btn{background:transparent;border:1px solid var(--border);color:var(--dim);padding:2px 6px;border-radius:3px;font-size:10px;cursor:pointer;transition:all .1s}
 .route .act-btn:hover{color:var(--text);border-color:var(--accent);background:var(--panel)}
+.route-wrap{display:flex;flex-direction:column;gap:0}
+.desc{display:none;background:var(--bg);border:1px solid var(--border);border-top:none;
+  border-radius:0 0 4px 4px;padding:10px 12px;font-size:11.5px;line-height:1.5;color:var(--text)}
+.desc.open{display:block}
+.desc .dt{color:var(--green);font-size:10px;text-transform:uppercase;letter-spacing:.6px;margin-top:7px}
+.desc .dt:first-child{margin-top:0}
+.desc .dd{color:var(--text);margin-top:2px}
 .search{width:100%;padding:8px 10px;font-size:12px;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;margin-bottom:12px;font-family:inherit;outline:none}
 .search:focus{border-color:var(--accent)}
 .empty{padding:24px;text-align:center;color:var(--dim);font-size:13px}
@@ -73,6 +80,44 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit'
 .toast.show{opacity:1;transform:translateY(0)}
 .toast.ok{border-color:var(--green)}
 .toast.err{border-color:var(--red)}
+/* diagnosis strip, sharing the GROUP row */
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;padding:0 8px}
+.side-head h3{margin-bottom:0;padding:0}
+.diag-badge{font-size:10px;padding:2px 7px;border-radius:9px;border:1px solid var(--border);
+  background:var(--bg);color:var(--dim);white-space:nowrap;cursor:default;font-weight:600}
+.diag-badge.ok{color:var(--green);border-color:var(--green)}
+.diag-badge.warn{color:var(--yellow);border-color:var(--yellow)}
+.diag-badge.bad{color:var(--red);border-color:var(--red)}
+.diag{margin:0 4px 10px;border:1px solid var(--border);border-radius:5px;overflow:hidden}
+.diag:empty{display:none}
+.diag-item{padding:7px 9px;font-size:10.5px;line-height:1.45;border-bottom:1px solid var(--border);color:var(--text)}
+.diag-item:last-child{border-bottom:none}
+.diag-item b{display:block;font-size:10.5px;margin-bottom:2px}
+.diag-item.ok b{color:var(--green)}
+.diag-item.warn{background:rgba(220,220,170,.06)}
+.diag-item.warn b{color:var(--yellow)}
+.diag-item.err{background:rgba(244,135,113,.07)}
+.diag-item.err b{color:var(--red)}
+.diag-item span{color:var(--dim);word-break:break-word}
+/* port map + usage steps */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:6px;background:var(--panel);margin-bottom:18px}
+table.portmap{border-collapse:collapse;width:100%;font-size:11px;min-width:1080px}
+table.portmap th{position:sticky;top:0;background:var(--side);color:var(--green);text-align:left;
+  font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.portmap td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text)}
+table.portmap tr:last-child td{border-bottom:none}
+table.portmap tr:hover td{background:rgba(14,99,156,.08)}
+table.portmap td.port{color:var(--yellow);font-weight:600;white-space:nowrap}
+table.portmap td.group{color:var(--green);white-space:nowrap}
+table.portmap td.url a{color:#7ab8f5;text-decoration:none;word-break:break-all}
+table.portmap td.url a:hover{text-decoration:underline}
+table.portmap td.opts{color:var(--dim);white-space:nowrap}
+.steps{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:14px 18px;margin-bottom:18px;font-size:12px;line-height:1.6}
+.steps h4{color:var(--green);font-size:12px;margin:0 0 8px}
+.steps ol,.steps ul{margin:0 0 12px 20px}
+.steps li{margin:3px 0}
+.steps code{background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:1px 5px;color:var(--yellow)}
+.steps select{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font-family:inherit;font-size:11px;margin-bottom:10px}
 @media(max-width:900px){
   .container{grid-template-columns:1fr}
   .sidebar{display:none}
@@ -80,7 +125,7 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit'
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <div id="toolbar">
   <div class="title">API <span>Index</span></div>
@@ -93,7 +138,11 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit'
 
 <div class="container">
   <nav class="sidebar">
-    <h3>Groups</h3>
+    <div class="side-head">
+      <h3>Groups</h3>
+      <span class="diag-badge" id="diagBadge" title="Live status and error causes">…</span>
+    </div>
+    <div class="diag" id="diag" aria-live="polite"></div>
     <ul id="sidebar"></ul>
   </nav>
 
@@ -110,6 +159,36 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit'
 
     <h2>Linked pages <span class="total" id="pagesBadge">0</span></h2>
     <div class="tools" id="pagesBar"></div>
+
+    <h2>Port map <span class="total" id="portBadge">0</span></h2>
+    <p class="muted" style="margin:-10px 0 10px">Measured live on this host. The eight GROUP rows are served by the portal;
+      the other rows are the local doors that reach them. Click a URL to open it.</p>
+    <div class="tbl-wrap"><table class="portmap">
+      <thead><tr><th>API</th><th>PORT</th><th>OPTIONS</th><th>TOOL</th><th>Linked pages</th><th>GROUP</th><th>URL</th><th>feature</th><th>STORAGE</th></tr></thead>
+      <tbody id="portBody"></tbody>
+    </table></div>
+
+    <h2>Access steps <span class="total" id="accessBadge">0</span></h2>
+    <div class="tbl-wrap"><table class="portmap">
+      <thead><tr><th>STEP</th><th>ACTION</th><th>DETAIL</th><th>URL / TOOL</th><th>STORAGE</th></tr></thead>
+      <tbody id="accessBody"></tbody>
+    </table></div>
+
+    <h2>Airflow steps <span class="total" id="airflowFlowBadge">0</span></h2>
+    <p class="muted" style="margin:-10px 0 10px">Each row is one step. New Airflow APIs or steps go into the
+      <code>FLOWROWS</code> array with a group starting <code>airflow</code>; they appear here automatically.</p>
+    <div class="tbl-wrap"><table class="portmap">
+      <thead><tr><th>GROUP</th><th>STEP</th><th>API</th><th>PORT</th><th>OPTIONS</th><th>TOOL</th><th>Linked pages</th><th>URL</th><th>feature</th><th>STORAGE</th></tr></thead>
+      <tbody id="airflowFlowBody"></tbody>
+    </table></div>
+
+    <h2>Other API steps <span class="total" id="otherFlowBadge">0</span></h2>
+    <p class="muted" style="margin:-10px 0 10px">Same table, remaining groups. Adding a row to <code>FLOWROWS</code>
+      is the only step needed for a future API to show up here.</p>
+    <div class="tbl-wrap"><table class="portmap">
+      <thead><tr><th>GROUP</th><th>STEP</th><th>API</th><th>PORT</th><th>OPTIONS</th><th>TOOL</th><th>Linked pages</th><th>URL</th><th>feature</th><th>STORAGE</th></tr></thead>
+      <tbody id="otherFlowBody"></tbody>
+    </table></div>
 
     <h2>Results <span class="total" id="resultsBadge">—</span></h2>
     <div class="tools">
@@ -159,18 +238,576 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit'
 <div class="toast" id="toast"></div>
 
 <script>
+const DESCRIPTIONS = {
+  "GET /airflow-api/assets": {
+    "use": "List Airflow assets (data-aware scheduling) known to the scheduler.",
+    "features": "Returns each asset URI, its name and last-update metadata. Read-only.",
+    "howto": "Send GET with no body. Add ?limit=&offset= to page. Empty list means no assets are registered."
+  },
+  "GET /airflow-api/assets/events": {
+    "use": "Inspect the history of asset update events.",
+    "features": "Shows which DAG runs produced or consumed an asset and when.",
+    "howto": "GET; optionally filter with ?asset_uri= or ?dag_id=. Useful for tracing data dependencies."
+  },
+  "GET /airflow-api/dags": {
+    "use": "Inventory every DAG the scheduler can see.",
+    "features": "DAG id, paused state, schedule interval, tags and owners. This is the starting point for the other DAG routes.",
+    "howto": "GET with no params. Copy a dag_id from the result into the {dag_id} routes below."
+  },
+  "GET /airflow-api/dags/{dag_id}": {
+    "use": "Read the full definition of one DAG.",
+    "features": "Tasks, dependencies, catchup flag, concurrency limits and default args for that DAG.",
+    "howto": "Replace {dag_id} in the path with a real id from GET /airflow-api/dags. GET, no body."
+  },
+  "GET /airflow-api/dags/{dag_id}/dagRuns": {
+    "use": "List the run history of one DAG.",
+    "features": "Run ids, state (success/running/failed), logical and execution dates, and trigger source.",
+    "howto": "Replace {dag_id}. Optional ?limit=&state= to filter. Take a dag_run_id into the taskInstances route."
+  },
+  "GET /airflow-api/dags/{dag_id}/dagRuns/{run_id}/taskInstances": {
+    "use": "See every task instance inside one specific DAG run.",
+    "features": "Per-task state, try number, start/end time and operator. This is where a failed run is diagnosed.",
+    "howto": "Replace {dag_id} and {run_id} with values from the two previous routes. GET, no body."
+  },
+  "GET /airflow-api/dags/{dag_id}/tasks": {
+    "use": "List the tasks that make up a DAG.",
+    "features": "Task ids, operators, upstream/downstream dependencies and retry settings.",
+    "howto": "Replace {dag_id}. GET, no body. Use the task_id when grepping logs or inspecting task instances."
+  },
+  "GET /airflow-api/importErrors": {
+    "use": "Find DAG files that failed to parse.",
+    "features": "Filename plus the Python error and traceback for each broken file. An empty list means every DAG parses.",
+    "howto": "GET, no params. Check this first when a DAG is missing from /dags."
+  },
+  "GET /airflow-api/monitor/health": {
+    "use": "Check that the Airflow api-server and its metadata database are healthy.",
+    "features": "Overall healthy flag, component statuses, version and metadatabase reachability.",
+    "howto": "GET, no params. 200 with healthy=true is the good answer; use it as a liveness probe."
+  },
+  "GET /airflow-api/pools": {
+    "use": "List resource pools and their slot usage.",
+    "features": "Pool name, total slots, occupied slots and included/queued tasks.",
+    "howto": "GET, no params. Read-only; use it to see whether a pool is saturated before triggering more runs."
+  },
+  "GET /airflow-api/version": {
+    "use": "Return the running Airflow version.",
+    "features": "Version string and release metadata.",
+    "howto": "GET, no params. Quick way to confirm which Airflow build answers this proxy."
+  },
+  "PATCH /airflow-api/dags/{dag_id}": {
+    "use": "Pause or unpause a DAG.",
+    "features": "Patches the is_paused flag without editing the DAG file.",
+    "howto": "Replace {dag_id}; send JSON body {\"is_paused\": true} to pause or false to resume. Content-Type: application/json."
+  },
+  "POST /airflow-api/dags/{dag_id}/actions/trigger": {
+    "use": "Start a new run of a DAG immediately.",
+    "features": "Creates a run with a server-generated run id; accepts optional conf and logical date.",
+    "howto": "Replace {dag_id}; POST body {\"conf\": {\"key\": \"value\"}} or {} for defaults. Watch the result in /dagRuns."
+  },
+  "POST /airflow-api/dags/{dag_id}/dagRuns": {
+    "use": "Create a DAG run with an explicit run id and logical date.",
+    "features": "Like trigger but lets you choose run_id, execution date and conf \u2014 used for backfills and re-runs.",
+    "howto": "Replace {dag_id}; POST body {\"run_id\": \"manual__2026-11-21\", \"logical_date\": \"...\", \"conf\": {}}."
+  },
+  "GET /api/v2/dags": {
+    "use": "Native Airflow REST endpoint listing DAGs.",
+    "features": "The un-proxied /api/v2 form; same inventory as /airflow-api/dags.",
+    "howto": "GET, no params. Prefer this when a client expects the canonical Airflow REST path."
+  },
+  "GET /api/v2/pools": {
+    "use": "Native Airflow REST endpoint listing pools.",
+    "features": "Canonical /api/v2 pool list.",
+    "howto": "GET, no params."
+  },
+  "GET /api/v2/version": {
+    "use": "Native Airflow REST version endpoint.",
+    "features": "Canonical /api/v2 version response.",
+    "howto": "GET, no params."
+  },
+  "GET /api/airflow/plugins": {
+    "use": "List plugins installed in this Airflow instance.",
+    "features": "Plugin names, entry-point modules and file paths.",
+    "howto": "GET, no params. Confirms a plugin was actually loaded after an install."
+  },
+  "GET /api/airflow/plugins/template": {
+    "use": "Fetch a starter plugin source template.",
+    "features": "A minimal, copyable plugin skeleton with the expected class and hooks.",
+    "howto": "GET; copy the returned source, edit it, then send it to /save or /install."
+  },
+  "POST /api/airflow/plugins/check": {
+    "use": "Validate plugin source before installing it.",
+    "features": "Parses the submitted code and reports syntax or interface errors without writing to disk.",
+    "howto": "POST JSON {\"source\": \"...\"} or {\"code\": \"...\"}. Fix any reported error before /install."
+  },
+  "POST /api/airflow/plugins/install": {
+    "use": "Install a plugin into the Airflow plugins folder.",
+    "features": "Writes the plugin file and reports the target path; may require a scheduler reload.",
+    "howto": "POST JSON with the plugin name and source. Run /check first, then confirm with GET /plugins."
+  },
+  "POST /api/airflow/plugins/save": {
+    "use": "Save plugin source to the project without installing.",
+    "features": "Persists the file for editing/staging; does not activate it in the running scheduler.",
+    "howto": "POST JSON {\"name\": \"...\", \"source\": \"...\"}. Use /install when ready to activate."
+  },
+  "POST /api/airflow/plugins/upload": {
+    "use": "Upload a plugin file.",
+    "features": "Accepts a plugin file (multipart upload) and stores it in the plugins folder.",
+    "howto": "POST multipart/form-data with the file field. Verify with GET /plugins afterwards."
+  },
+  "GET /airflow-ui/": {
+    "use": "Entry point of the Airflow web UI proxied through the portal.",
+    "features": "Serves the SPA shell; the browser then loads its own JS assets.",
+    "howto": "Open in a browser. In localhtml the same UI is embedded from the local api-server on :8091."
+  },
+  "GET /airflow-ui/assets": {
+    "use": "Static asset bundle for the proxied Airflow UI.",
+    "features": "JS/CSS files the SPA needs to render.",
+    "howto": "Requested automatically by the browser; you rarely call it by hand."
+  },
+  "GET /airflow-ui/dags": {
+    "use": "DAG list view of the proxied Airflow UI.",
+    "features": "Human-facing grid of DAGs with trigger/pause controls.",
+    "howto": "Open in a browser, or use the /airflow link on the front door."
+  },
+  "GET /airflow-ui/static/*": {
+    "use": "Static files (icons, fonts, images) for the UI.",
+    "features": "Wildcard static-file route.",
+    "howto": "Resolved by the browser from pages that load the UI; no manual call needed."
+  },
+  "GET /api/botphotal/context": {
+    "use": "Read the current context the Phot Assistant bot can see.",
+    "features": "Returns the bot state, active project and recent context it will answer from.",
+    "howto": "GET, no params. Use before a chat call to confirm what the bot is grounded on."
+  },
+  "GET /api/botphotal/health": {
+    "use": "Health probe for the Phot Assistant bot.",
+    "features": "Reports whether the bot service and its model backend answer.",
+    "howto": "GET, no params. healthy/ok true is the good answer."
+  },
+  "GET /api/botphotal/reply": {
+    "use": "Fetch the bot's reply to the last submitted message.",
+    "features": "Reads the most recent generated reply from the bot store.",
+    "howto": "GET, no params. Normally POST /chat is used to produce a new reply first."
+  },
+  "POST /api/botphotal/chat": {
+    "use": "Send a message to the Phot Assistant bot.",
+    "features": "Accepts a prompt and returns the generated reply, grounded in the bot context.",
+    "howto": "POST JSON {\"message\": \"...\"} (or the field the page uses). Read /context first for grounded answers."
+  },
+  "DELETE /api/dagfiles": {
+    "use": "Delete a DAG file.",
+    "features": "Removes the named file from the DAGs folder. Destructive.",
+    "howto": "Send the file path as a query parameter or JSON body. Confirm the exact path before calling."
+  },
+  "GET /api/dagfiles": {
+    "use": "List DAG files in the project.",
+    "features": "Filenames, sizes and modification times of DAG source files.",
+    "howto": "GET, no params. Pick a path for /read, /download or /save."
+  },
+  "GET /api/dagfiles/download": {
+    "use": "Download a DAG file as a file attachment.",
+    "features": "Streams the raw source with a download filename.",
+    "howto": "GET with ?path=... . Use /read instead if you only want the text inline."
+  },
+  "GET /api/dagfiles/read": {
+    "use": "Read the text of one DAG file.",
+    "features": "Returns the source code as text, with line content intact.",
+    "howto": "GET with ?path=... . This is the route the code viewer and editor use."
+  },
+  "GET /api/dagfiles/zip": {
+    "use": "Download several DAG files as a zip archive.",
+    "features": "Bundles the DAGs folder into a single zip.",
+    "howto": "GET; optional path filters. Useful for backup before a bulk change."
+  },
+  "POST /api/dagfiles/move": {
+    "use": "Move or rename a DAG file.",
+    "features": "Changes the path of an existing file.",
+    "howto": "POST JSON with the source path and destination path. Verify with GET /dagfiles after."
+  },
+  "POST /api/dagfiles/save": {
+    "use": "Write edited source back to a DAG file.",
+    "features": "Saves content to an existing path; the scheduler will parse it on its next scan.",
+    "howto": "POST JSON {\"path\": \"...\", \"content\": \"...\"}. Check /api/importErrors afterwards."
+  },
+  "POST /api/dagfiles/upload": {
+    "use": "Upload a DAG file into the project.",
+    "features": "Accepts a multipart file upload and stores it in the DAGs folder.",
+    "howto": "POST multipart/form-data with the file field, then confirm with GET /dagfiles."
+  },
+  "GET /opencode-api/api/config": {
+    "use": "Read the OpenCode agent configuration.",
+    "features": "Current config exposed by the OpenCode gateway behind the portal proxy.",
+    "howto": "GET, no params. Used by the /vscode page to show agent settings."
+  },
+  "GET /opencode-api/api/mcp": {
+    "use": "List MCP servers known to OpenCode.",
+    "features": "Configured MCP server names and their status.",
+    "howto": "GET, no params. Confirms which tools the agent can reach."
+  },
+  "GET /opencode-api/api/plugin": {
+    "use": "List OpenCode plugins.",
+    "features": "Installed plugins and their state.",
+    "howto": "GET, no params."
+  },
+  "GET /opencode-api/api/provider": {
+    "use": "List model providers.",
+    "features": "Provider ids and enabled models.",
+    "howto": "GET, no params. Use it to check which model the chat will use."
+  },
+  "GET /opencode-api/api/skill": {
+    "use": "List available agent skills.",
+    "features": "Skill ids and descriptions.",
+    "howto": "GET, no params."
+  },
+  "GET /opencode-api/config/providers": {
+    "use": "Read provider configuration in raw form.",
+    "features": "Lower-level provider config payload.",
+    "howto": "GET, no params."
+  },
+  "GET /opencode-api/global/health": {
+    "use": "Health probe for the OpenCode gateway.",
+    "features": "Reports whether the agent backend answers.",
+    "howto": "GET, no params. ok/healthy true is the good answer."
+  },
+  "GET /opencode-api/session": {
+    "use": "List OpenCode chat sessions.",
+    "features": "Session ids and their metadata.",
+    "howto": "GET, no params. Pick a session id for the /session/{id} routes."
+  },
+  "GET /opencode-api/session/{id}/message": {
+    "use": "Read messages in one session.",
+    "features": "The message history of that session.",
+    "howto": "Replace {id} with a session id from GET /session. GET, no body."
+  },
+  "POST /opencode-api/session": {
+    "use": "Create a new OpenCode chat session.",
+    "features": "Returns a fresh session id to post messages into.",
+    "howto": "POST JSON with optional title/agent. Use the returned id in the following routes."
+  },
+  "POST /opencode-api/session/{id}/message": {
+    "use": "Post a message into a session.",
+    "features": "Adds one message and returns the agent response.",
+    "howto": "Replace {id}; POST JSON {\"role\": \"user\", \"content\": \"...\"}. Alternative to /prompt_async."
+  },
+  "POST /opencode-api/session/{id}/prompt_async": {
+    "use": "Send a prompt asynchronously.",
+    "features": "Queues a prompt and returns immediately; the reply arrives through the session message history.",
+    "howto": "Replace {id}; POST JSON with the prompt text, then poll GET /session/{id}/message."
+  },
+  "GET /api/user/providers": {
+    "use": "List the signed-in user's configured providers.",
+    "features": "Provider records tied to the current portal account.",
+    "howto": "GET, no params. Requires a signed-in session."
+  },
+  "POST /api/user/providers/remove": {
+    "use": "Remove one of the user's providers.",
+    "features": "Deletes a provider record for the current account.",
+    "howto": "POST JSON identifying the provider to remove. Requires a signed-in session."
+  },
+  "POST /api/user/providers/save": {
+    "use": "Save or update a provider for the user.",
+    "features": "Creates or edits a provider record on the current account.",
+    "howto": "POST JSON with the provider fields. Requires a signed-in session."
+  }
+};
 let allGroups = [];
+
+/* ---- Live port map. Ports measured with ss/curl on 2026-11-21; group counts
+   come from GET /api. Nothing here is guessed from a config file. ---- */
+const PORTMAP = [
+  {api:'front door',port:'8080',opts:'GET',tool:'whatisthis_web',pages:'/localhtml · /w · /ops',group:'(shell)',url:'http://127.0.0.1:8080',feature:'Same-origin dashboard; forwards bare /api to the portal, exact match only.'},
+  {api:'portal proxy',port:'8081',opts:'GET · POST',tool:'portal-proxy',pages:'/hub · /api-docs',group:'all 8',url:'http://127.0.0.1:8081/api-docs',feature:'Windows portal through this box, with CSS/JS fixes injected.'},
+  {api:'portal (windows)',port:'80',opts:'GET · POST',tool:'chocolate_server',pages:'/hub · /api-docs · /guide',group:'all 8',url:'http://this-pc/api-docs',feature:'Canonical portal. Source of GET /api and this /api-docs page.'},
+  {api:'public bridge',port:'8096 (win)',opts:'GET · POST',tool:'public_bridge.cjs',pages:'/api-docs',group:'all 8',url:'https://debating-device-satirical.ngrok-free.dev/api-docs',feature:'Internet door via ngrok. Needs ?token= or x-web-token, or the sara_web_token cookie.'},
+  {api:'airflow api',port:'80',opts:'GET · PATCH · POST',tool:'airflow-api MCP',pages:'/airflow · /airflow-ui.html',group:'airflow-api',url:'http://this-pc/airflow-api/dags',feature:'DAG inventory, runs, task instances, health. 14 routes.'},
+  {api:'airflow root',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/api/v2/dags',group:'airflow-api-root',url:'http://this-pc/api/v2/dags',feature:'Native /api/v2 Airflow REST endpoints. 3 routes.'},
+  {api:'airflow plugins',port:'80',opts:'GET · POST',tool:'airflow-api MCP',pages:'/api/airflow/plugins/template',group:'airflow-plugins',url:'http://this-pc/api/airflow/plugins',feature:'List, template, check, install, save and upload plugins. 6 routes.'},
+  {api:'airflow UI (proxy)',port:'80',opts:'GET',tool:'chocolate_server',pages:'/airflow-ui.html',group:'airflow-ui',url:'http://this-pc/airflow-ui/',feature:'Proxied Airflow single-page UI. 4 routes.'},
+  {api:'airflow UI (local)',port:'8091',opts:'GET',tool:'airflow_local',pages:'/airflow.html · /localhtml',group:'airflow-ui',url:'http://127.0.0.1:8091',feature:'Local api-server embedded as an iframe; no frame-policy headers, so it displays.'},
+  {api:'botphotal',port:'80',opts:'GET · POST',tool:'botphotal MCP',pages:'/bot.html',group:'botphotal',url:'http://this-pc/api/botphotal/health',feature:'Bot context, health, reply and chat. 4 routes.'},
+  {api:'dagfiles',port:'80',opts:'GET · POST · DELETE',tool:'win-files / win-code',pages:'/files.html · /code.html',group:'dagfiles',url:'http://this-pc/api/dagfiles',feature:'List, read, save, move, upload, download DAG files. 8 routes.'},
+  {api:'dag sync',port:'8092',opts:'GET · POST',tool:'wslcheck.py',pages:'/dag-results.html',group:'(local)',url:'http://127.0.0.1:8092/health',feature:'Health, status, check, dagdiff, changed, sync and dagdeploy.'},
+  {api:'opencode gateway',port:'4096',opts:'GET · POST',tool:'opencode MCP',pages:'/console.html · /vscode',group:'opencode',url:'http://127.0.0.1:4096',feature:'Model gateway plus config, MCP, plugin, provider, skill and session routes. 12 routes.'},
+  {api:'mode chat',port:'8022',opts:'POST',tool:'win-code / ms_cmd',pages:'/console.html',group:'(local)',url:'http://127.0.0.1:8022/api/chat',feature:'Free-text command channel into the Windows host.'},
+  {api:'user account',port:'80',opts:'GET · POST',tool:'portal session',pages:'/profile.html · /create-token.html',group:'user',url:'http://this-pc/api/user/providers',feature:"Signed-in user's providers. 3 routes; needs a portal session."},
+  {api:'report backend',port:'8099',opts:'GET',tool:'whatisthis-report',pages:'/ops · /ubuntu',group:'(shell)',url:'http://127.0.0.1:8099/api/health',feature:'Report pages and health for this box.'},
+  {api:'gate https',port:'8443',opts:'GET',tool:'whatisthis-gate',pages:'/localhtml',group:'(shell)',url:'https://192.168.108.128:8443/localhtml',feature:'HTTPS front door on the LAN.'},
+  {api:'postgres',port:'5433',opts:'SQL',tool:'wslcheck.py',pages:'—',group:'airflow-api',url:'tcp://127.0.0.1:5433',feature:'Airflow metadata database. Not HTTP; no browser route.'}
+];
+
+/* ---- One row per step. Adding a future API or step = one more object here.
+   group starting "airflow" -> Airflow table, everything else -> Other API table. ---- */
+/* Storage locations, read from the knowledge base and live paths. Windows paths use
+   doubled backslashes because this is a JavaScript string. */
+const STORAGE = {
+  'front door':'/home/mint/whatisthis/w.html + whatisthis_web.py',
+  'portal proxy':'/home/mint/portal_proxy.py',
+  'portal (windows)':'F:\\Users\\User\\airflow_migration_project\\ (pages\\ + chocolate_server\\)',
+  'public bridge':'F:\\Users\\User\\airflow_migration_project\\chocolate_server\\public_bridge.cjs',
+  'airflow api':'F:\\Users\\User\\airflow_migration_project\\dags\\ + WSL Postgres :5433',
+  'airflow root':'WSL Airflow metadata DB (Postgres :5433)',
+  'airflow plugins':'F:\\Users\\User\\airflow_migration_project\\plugins\\',
+  'airflow UI (proxy)':'Windows portal pages + Airflow webserver',
+  'airflow UI (local)':'/home/mint/airflow_local.py + WSL Ubuntu-26.04',
+  'botphotal':'E:\\sara_memory\\ + bot service store',
+  'dagfiles':'F:\\Users\\User\\airflow_migration_project\\dags\\',
+  'dag sync':'/home/mint/wit-core + WSL workspace',
+  'opencode gateway':'/home/mint/.config/opencode + ~/.local/share/opencode',
+  'mode chat':'Windows portal :8022 (chocolate_server)',
+  'user account':'E:\\sara_memory\\web_tokens.json (session)',
+  'report backend':'/home/mint/whatisthis + ~/localhtml_report.py',
+  'gate https':'/home/mint/whatisthis/whatisthis_web.py',
+  'postgres':'WSL Postgres data dir :5433'
+};
+const STORAGE_BY_GROUP = {
+  'airflow-api':'F:\\Users\\User\\airflow_migration_project\\dags\\ + Postgres :5433',
+  'airflow-api-root':'WSL Airflow metadata DB (Postgres :5433)',
+  'airflow-plugins':'F:\\Users\\User\\airflow_migration_project\\plugins\\',
+  'airflow-ui':'/home/mint/airflow_local.py + Windows portal pages',
+  'botphotal':'E:\\sara_memory\\ + bot service store',
+  'dagfiles':'F:\\Users\\User\\airflow_migration_project\\dags\\',
+  'opencode':'/home/mint/.config/opencode + ~/.local/share/opencode',
+  'user':'E:\\sara_memory\\web_tokens.json (session)'
+};
+function storeOf(row) {
+  return row.store || STORAGE[row.api] || STORAGE_BY_GROUP[row.group] || STORAGE_BY_GROUP[row.tool] ||
+    (STORAGE[row.group] || '');
+}
+STORAGE['portal'] = '/home/mint/whatisthis/w.html';
+STORAGE['web token'] = 'E:\\sara_memory\\web_tokens.json';
+
+const ACCESS_STEPS = [
+  {step:1,action:'Open the door on the LAN',detail:'No token needed. The badge beside GROUP reads LAN mode - access is free.',
+   link:'http://this-pc/api-docs',tool:'portal'},
+  {step:2,action:'Or open from the internet',detail:'Add ?token=<your-web-token> to this URL, or paste the token once on /profile.html so the browser keeps the cookie. Never paste a token in a public chat.',
+   link:'/profile.html',tool:'web token'},
+  {step:3,action:'Read the GROUP notice',detail:'It reports the detected access mode and the cause of every failed request.',
+   link:'#diag',tool:'diagnosis panel'},
+  {step:4,action:'Pick a route and open its description',detail:'Click ? on a row: Used for / Properties / features / How to use.',
+   link:'#groups',tool:'api-docs'},
+  {step:5,action:'Run the request',detail:'Click ▶ to load it in the tester, then Run Request. The token is sent automatically as x-web-token.',
+   link:'#tester',tool:'endpoint tester'},
+  {step:6,action:'Verify the whole surface',detail:'Run checks probes read-only GET routes. A 401 means the token is missing or revoked; POST and DELETE are never called.',
+   link:'#resultsBox',tool:'run checks'}
+];
+
+const FLOWROWS = [
+  /* airflow-api */
+  {group:'airflow-api',step:1,api:'GET /airflow-api/monitor/health',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/airflow',url:'http://this-pc/airflow-api/monitor/health',feature:'Start here: healthy=true means api-server and metadata DB answer.'},
+  {group:'airflow-api',step:2,api:'GET /airflow-api/dags',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/airflow-ui.html',url:'http://this-pc/airflow-api/dags',feature:'Inventory DAGs; copy a dag_id for the next rows.'},
+  {group:'airflow-api',step:3,api:'GET /airflow-api/dags/{dag_id}',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/dag-properties.html',url:'http://this-pc/airflow-api/dags/{dag_id}',feature:'Read tasks, dependencies, pause state and schedule.'},
+  {group:'airflow-api',step:4,api:'GET /airflow-api/dags/{dag_id}/tasks',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/dag-properties.html',url:'http://this-pc/airflow-api/dags/{dag_id}/tasks',feature:'List task ids and operators before inspecting runs.'},
+  {group:'airflow-api',step:5,api:'GET /airflow-api/dags/{dag_id}/dagRuns',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/dag-results.html',url:'http://this-pc/airflow-api/dags/{dag_id}/dagRuns',feature:'Find the run and its state; take a run_id onward.'},
+  {group:'airflow-api',step:6,api:'GET /airflow-api/dags/{dag_id}/dagRuns/{run_id}/taskInstances',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/dag-results.html',url:'http://this-pc/airflow-api/dags/{dag_id}/dagRuns/{run_id}/taskInstances',feature:'Per-task state and try number - where a failure is diagnosed.'},
+  {group:'airflow-api',step:7,api:'GET /airflow-api/importErrors',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/files.html',url:'http://this-pc/airflow-api/importErrors',feature:'Empty list means every DAG parses. Check first if a DAG is missing.'},
+  {group:'airflow-api',step:8,api:'GET /airflow-api/pools',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/ops',url:'http://this-pc/airflow-api/pools',feature:'Check slot saturation before triggering more runs.'},
+  {group:'airflow-api',step:9,api:'GET /airflow-api/version',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/ops',url:'http://this-pc/airflow-api/version',feature:'Confirm which Airflow build answers this proxy.'},
+  {group:'airflow-api',step:10,api:'GET /airflow-api/assets',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/airflow-showcase.html',url:'http://this-pc/airflow-api/assets',feature:'List data-aware scheduling assets.'},
+  {group:'airflow-api',step:11,api:'GET /airflow-api/assets/events',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/airflow-showcase.html',url:'http://this-pc/airflow-api/assets/events',feature:'Trace which DAG runs produced or consumed an asset.'},
+  {group:'airflow-api',step:12,api:'PATCH /airflow-api/dags/{dag_id}',port:'80',opts:'PATCH',tool:'airflow-api MCP',pages:'/airflow-ui.html',url:'http://this-pc/airflow-api/dags/{dag_id}',feature:'Only after diagnosis: body {"is_paused":true} pauses, false resumes.'},
+  {group:'airflow-api',step:13,api:'POST /airflow-api/dags/{dag_id}/actions/trigger',port:'80',opts:'POST',tool:'airflow-api MCP',pages:'/airflow-ui.html',url:'http://this-pc/airflow-api/dags/{dag_id}/actions/trigger',feature:'Start a run with server-generated id; body {} uses defaults.'},
+  {group:'airflow-api',step:14,api:'POST /airflow-api/dags/{dag_id}/dagRuns',port:'80',opts:'POST',tool:'airflow-api MCP',pages:'/dag-results.html',url:'http://this-pc/airflow-api/dags/{dag_id}/dagRuns',feature:'Create a run with an explicit run_id and logical date - backfills and re-runs.'},
+  /* airflow-api-root */
+  {group:'airflow-api-root',step:1,api:'GET /api/v2/version',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/ops',url:'http://this-pc/api/v2/version',feature:'Native REST path; confirm the Airflow build.'},
+  {group:'airflow-api-root',step:2,api:'GET /api/v2/dags',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/airflow-ui.html',url:'http://this-pc/api/v2/dags',feature:'Canonical DAG inventory for clients expecting /api/v2.'},
+  {group:'airflow-api-root',step:3,api:'GET /api/v2/pools',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/ops',url:'http://this-pc/api/v2/pools',feature:'Canonical pool list.'},
+  /* airflow-plugins */
+  {group:'airflow-plugins',step:1,api:'GET /api/airflow/plugins',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/plugins.html',url:'http://this-pc/api/airflow/plugins',feature:'Confirm the plugin is not already installed.'},
+  {group:'airflow-plugins',step:2,api:'GET /api/airflow/plugins/template',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/plugins.html',url:'http://this-pc/api/airflow/plugins/template',feature:'Copy the minimal starter source.'},
+  {group:'airflow-plugins',step:3,api:'POST /api/airflow/plugins/check',port:'80',opts:'POST',tool:'airflow-api MCP',pages:'/plugins.html',url:'http://this-pc/api/airflow/plugins/check',feature:'Validate {"source":"..."} without writing to disk.'},
+  {group:'airflow-plugins',step:4,api:'POST /api/airflow/plugins/install',port:'80',opts:'POST',tool:'airflow-api MCP',pages:'/plugins.html',url:'http://this-pc/api/airflow/plugins/install',feature:'Write and activate the plugin; scheduler may need a reload.'},
+  {group:'airflow-plugins',step:5,api:'POST /api/airflow/plugins/save',port:'80',opts:'POST',tool:'airflow-api MCP',pages:'/plugins.html',url:'http://this-pc/api/airflow/plugins/save',feature:'Stage source without activating it.'},
+  {group:'airflow-plugins',step:6,api:'POST /api/airflow/plugins/upload',port:'80',opts:'POST',tool:'airflow-api MCP',pages:'/plugins.html',url:'http://this-pc/api/airflow/plugins/upload',feature:'Multipart file upload; confirm with GET /plugins.'},
+  /* airflow-ui */
+  {group:'airflow-ui',step:1,api:'GET http://127.0.0.1:8091',port:'8091',opts:'GET',tool:'airflow_local',pages:'/localhtml · /airflow.html',url:'http://127.0.0.1:8091',feature:'Local UI embedded in localhtml; no frame-policy headers.'},
+  {group:'airflow-ui',step:2,api:'GET /airflow-ui/',port:'80',opts:'GET',tool:'chocolate_server',pages:'/airflow-ui.html',url:'http://this-pc/airflow-ui/',feature:'Proxied SPA shell; browser then loads its own assets.'},
+  {group:'airflow-ui',step:3,api:'GET /airflow-ui/dags',port:'80',opts:'GET',tool:'chocolate_server',pages:'/airflow-ui.html',url:'http://this-pc/airflow-ui/dags',feature:'Human DAG grid with trigger and pause controls.'},
+  {group:'airflow-ui',step:4,api:'GET /airflow-ui/static/*',port:'80',opts:'GET',tool:'chocolate_server',pages:'/airflow-ui.html',url:'http://this-pc/airflow-ui/static/*',feature:'Static files resolved by the SPA; no manual call.'},
+  /* botphotal */
+  {group:'botphotal',step:1,api:'GET /api/botphotal/health',port:'80',opts:'GET',tool:'botphotal MCP',pages:'/bot.html',url:'http://this-pc/api/botphotal/health',feature:'Bot service and model backend must answer.'},
+  {group:'botphotal',step:2,api:'GET /api/botphotal/context',port:'80',opts:'GET',tool:'botphotal MCP',pages:'/bot.html',url:'http://this-pc/api/botphotal/context',feature:'See what the bot is grounded on before asking.'},
+  {group:'botphotal',step:3,api:'POST /api/botphotal/chat',port:'80',opts:'POST',tool:'botphotal MCP',pages:'/bot.html',url:'http://this-pc/api/botphotal/chat',feature:'Send {"message":"..."} to generate a grounded reply.'},
+  {group:'botphotal',step:4,api:'GET /api/botphotal/reply',port:'80',opts:'GET',tool:'botphotal MCP',pages:'/bot.html',url:'http://this-pc/api/botphotal/reply',feature:'Read the most recent generated reply.'},
+  /* dagfiles */
+  {group:'dagfiles',step:1,api:'GET /api/dagfiles',port:'80',opts:'GET',tool:'win-files MCP',pages:'/files.html',url:'http://this-pc/api/dagfiles',feature:'List filenames, sizes and mtimes; pick a path.'},
+  {group:'dagfiles',step:2,api:'GET /api/dagfiles/read',port:'80',opts:'GET',tool:'win-files MCP',pages:'/code.html',url:'http://this-pc/api/dagfiles/read?path=...',feature:'Read source inline with ?path=... .'},
+  {group:'dagfiles',step:3,api:'POST /api/dagfiles/save',port:'80',opts:'POST',tool:'win-code MCP',pages:'/code.html',url:'http://this-pc/api/dagfiles/save',feature:'Write {"path":"...","content":"..."} back to a DAG file.'},
+  {group:'dagfiles',step:4,api:'GET /airflow-api/importErrors',port:'80',opts:'GET',tool:'airflow-api MCP',pages:'/files.html',url:'http://this-pc/airflow-api/importErrors',feature:'Verify after save: empty list means every DAG still parses.'},
+  {group:'dagfiles',step:5,api:'POST /api/dagfiles/upload',port:'80',opts:'POST',tool:'win-code MCP',pages:'/files.html',url:'http://this-pc/api/dagfiles/upload',feature:'Multipart file upload into the DAGs folder.'},
+  {group:'dagfiles',step:6,api:'POST /api/dagfiles/move',port:'80',opts:'POST',tool:'win-code MCP',pages:'/files.html',url:'http://this-pc/api/dagfiles/move',feature:'Rename or move with source and destination paths.'},
+  {group:'dagfiles',step:7,api:'GET /api/dagfiles/download',port:'80',opts:'GET',tool:'win-files MCP',pages:'/files.html',url:'http://this-pc/api/dagfiles/download?path=...',feature:'Stream one file as an attachment.'},
+  {group:'dagfiles',step:8,api:'GET /api/dagfiles/zip',port:'80',opts:'GET',tool:'win-files MCP',pages:'/files.html',url:'http://this-pc/api/dagfiles/zip',feature:'Bundle the DAGs folder for backup.'},
+  {group:'dagfiles',step:9,api:'DELETE /api/dagfiles',port:'80',opts:'DELETE',tool:'win-code MCP',pages:'/files.html',url:'http://this-pc/api/dagfiles',feature:'Destructive - confirm the exact path before calling.'},
+  /* opencode */
+  {group:'opencode',step:1,api:'GET /opencode-api/global/health',port:'4096',opts:'GET',tool:'opencode MCP',pages:'/console.html',url:'http://this-pc/opencode-api/global/health',feature:'Agent backend must answer.'},
+  {group:'opencode',step:2,api:'GET /opencode-api/api/provider',port:'4096',opts:'GET',tool:'opencode MCP',pages:'/console.html',url:'http://this-pc/opencode-api/api/provider',feature:'See which models the chat can use.'},
+  {group:'opencode',step:3,api:'GET /opencode-api/api/mcp',port:'4096',opts:'GET',tool:'opencode MCP',pages:'/console.html',url:'http://this-pc/opencode-api/api/mcp',feature:'Confirm which MCP tools the agent can reach.'},
+  {group:'opencode',step:4,api:'POST /opencode-api/session',port:'4096',opts:'POST',tool:'opencode MCP',pages:'/vscode',url:'http://this-pc/opencode-api/session',feature:'Create a session; keep the returned id.'},
+  {group:'opencode',step:5,api:'POST /opencode-api/session/{id}/prompt_async',port:'4096',opts:'POST',tool:'opencode MCP',pages:'/vscode',url:'http://this-pc/opencode-api/session/{id}/prompt_async',feature:'Queue a prompt and return immediately.'},
+  {group:'opencode',step:6,api:'GET /opencode-api/session/{id}/message',port:'4096',opts:'GET',tool:'opencode MCP',pages:'/vscode',url:'http://this-pc/opencode-api/session/{id}/message',feature:'Poll for the reply and message history.'},
+  /* user */
+  {group:'user',step:1,api:'GET /api/user/providers',port:'80',opts:'GET',tool:'portal session',pages:'/profile.html',url:'http://this-pc/api/user/providers',feature:'Sign in first; these routes need a session, not a web token.'},
+  {group:'user',step:2,api:'POST /api/user/providers/save',port:'80',opts:'POST',tool:'portal session',pages:'/providers.html',url:'http://this-pc/api/user/providers/save',feature:'Create or edit a provider record.'},
+  {group:'user',step:3,api:'POST /api/user/providers/remove',port:'80',opts:'POST',tool:'portal session',pages:'/providers.html',url:'http://this-pc/api/user/providers/remove',feature:'Delete a provider; verify with GET again.'}
+];
+
+/* ---- Error diagnosis, shown beside the GROUP heading ---- */
+const Diag = (function () {
+  const items = [];
+  function render() {
+    const badge = document.getElementById('diagBadge');
+    const panel = document.getElementById('diag');
+    if (!badge || !panel) return;
+    const bad = items.filter(x => x.kind === 'err').length;
+    const warn = items.filter(x => x.kind === 'warn').length;
+    if (bad) { badge.textContent = bad + ' error' + (bad > 1 ? 's' : ''); badge.className = 'diag-badge bad'; }
+    else if (warn) { badge.textContent = warn + ' notice' + (warn > 1 ? 's' : ''); badge.className = 'diag-badge warn'; }
+    else { badge.textContent = 'OK'; badge.className = 'diag-badge ok'; }
+    panel.innerHTML = items.map(x =>
+      '<div class="diag-item ' + x.kind + '"><b>' + escapeHtml(x.title) + '</b><span>' +
+      escapeHtml(x.detail || '') + '</span></div>').join('');
+  }
+  function push(kind, title, detail) {
+    const sig = kind + '|' + title + '|' + detail;
+    if (!items.some(x => x.sig === sig)) items.push({ kind, title, detail, sig });
+    render();
+  }
+  function clear() { items.length = 0; render(); }
+  return { push, clear, render };
+})();
+
+window.addEventListener('error', function (e) {
+  Diag.push('err', 'JavaScript error', (e.message || 'script') + ' at ' + (e.filename || 'page') + ':' + (e.lineno || '?'));
+}, true);
+window.addEventListener('unhandledrejection', function (e) {
+  Diag.push('err', 'Unhandled async error', String(e.reason && e.reason.message || e.reason));
+});
+
+/* Token from ?token=, localStorage, or the portal cookie. Sent on every request. */
+function webToken() {
+  try {
+    const q = new URLSearchParams(location.search).get('token');
+    if (q) return q.trim();
+  } catch (e) { /* ignore */ }
+  try {
+    const ls = localStorage.getItem('sara_web_token') || localStorage.getItem('saraWebToken');
+    if (ls) return ls.trim();
+  } catch (e) { /* ignore */ }
+  const m = document.cookie.match(/(?:^|;\s*)sara_web_token=([^;]+)/);
+  return m ? decodeURIComponent(m[1]) : '';
+}
+
+function apiHeaders(extra) {
+  const h = Object.assign({}, extra || {});
+  const t = webToken();
+  if (t) h['x-web-token'] = t;
+  return h;
+}
+
+async function apiFetch(url, opts) {
+  const o = Object.assign({}, opts || {});
+  o.headers = apiHeaders(o.headers);
+  return fetch(url, o);
+}
+
+async function checkAccess() {
+  try {
+    const r = await apiFetch('/api/access-info', { method: 'GET' });
+    const j = await r.json();
+    if (j && j.lan === false) {
+      Diag.push('warn', 'Internet mode - token required',
+        'This page is open from the internet (IP ' + (j.ip || 'unknown') + '). API routes need an active web token in ' +
+        '?token=, the x-web-token header, or the sara_web_token cookie. LAN access is free. ' +
+        'A 401 on any route below means the token was missing, expired or revoked.');
+    } else {
+      Diag.push('ok', 'LAN mode - access is free',
+        'This page is on the local network, so API routes answer without a token.');
+    }
+  } catch (e) {
+    Diag.push('warn', 'Access mode unknown',
+      '/api/access-info did not answer: ' + (e && e.message || e) + '. Check that the portal proxy is running.');
+  }
+}
+
+function renderPortMap() {
+  const body = document.getElementById('portBody');
+  if (!body) return;
+  body.innerHTML = PORTMAP.map(function (p) {
+    const safeUrl = escapeHtml(p.url);
+    const link = /^https?:/.test(p.url)
+      ? '<a href="' + safeUrl + '" target="_blank" rel="noopener">' + safeUrl + '</a>'
+      : safeUrl;
+    return '<tr><td>' + escapeHtml(p.api) + '</td>' +
+      '<td class="port">' + escapeHtml(p.port) + '</td>' +
+      '<td class="opts">' + escapeHtml(p.opts) + '</td>' +
+      '<td>' + escapeHtml(p.tool) + '</td>' +
+      '<td>' + escapeHtml(p.pages) + '</td>' +
+      '<td class="group">' + escapeHtml(p.group) + '</td>' +
+      '<td class="url">' + link + '</td>' +
+      '<td>' + escapeHtml(p.feature) + '</td>' +
+      '<td class="url">' + escapeHtml(storeOf(p)) + '</td></tr>';
+  }).join('');
+  const badge = document.getElementById('portBadge');
+  if (badge) badge.textContent = PORTMAP.length;
+}
+
+function flowRow(r) {
+  const safeUrl = escapeHtml(r.url);
+  const link = /^https?:/.test(r.url)
+    ? '<a href="' + safeUrl + '" target="_blank" rel="noopener">' + safeUrl + '</a>'
+    : safeUrl;
+  return '<tr><td class="group">' + escapeHtml(r.group) + '</td>' +
+    '<td class="port">' + escapeHtml(r.step) + '</td>' +
+    '<td>' + escapeHtml(r.api) + '</td>' +
+    '<td class="port">' + escapeHtml(r.port) + '</td>' +
+    '<td class="opts">' + escapeHtml(r.opts) + '</td>' +
+    '<td>' + escapeHtml(r.tool) + '</td>' +
+    '<td>' + escapeHtml(r.pages) + '</td>' +
+    '<td class="url">' + link + '</td>' +
+    '<td>' + escapeHtml(r.feature) + '</td>' +
+    '<td class="url">' + escapeHtml(storeOf(r)) + '</td></tr>';
+}
+
+function renderFlowTables() {
+  const access = document.getElementById('accessBody');
+  if (access) {
+    access.innerHTML = ACCESS_STEPS.map(s =>
+      '<tr><td class="port">' + escapeHtml(s.step) + '</td><td>' + escapeHtml(s.action) + '</td>' +
+      '<td>' + escapeHtml(s.detail) + '</td><td class="url"><a href="' + escapeHtml(s.link) +
+      '">' + escapeHtml(s.link) + '</a> · ' + escapeHtml(s.tool) + '</td>' +
+      '<td class="url">' + escapeHtml(storeOf(s)) + '</td></tr>').join('');
+    const b = document.getElementById('accessBadge'); if (b) b.textContent = ACCESS_STEPS.length;
+  }
+  const airflow = FLOWROWS.filter(r => r.group.indexOf('airflow') === 0);
+  const other = FLOWROWS.filter(r => r.group.indexOf('airflow') !== 0);
+  const ab = document.getElementById('airflowFlowBody');
+  if (ab) {
+    ab.innerHTML = airflow.map(flowRow).join('');
+    const b = document.getElementById('airflowFlowBadge'); if (b) b.textContent = airflow.length;
+  }
+  const ob = document.getElementById('otherFlowBody');
+  if (ob) {
+    ob.innerHTML = other.map(flowRow).join('');
+    const b = document.getElementById('otherFlowBadge'); if (b) b.textContent = other.length;
+  }
+}
 
 async function load() {
   try {
-    const res = await fetch('/api');
+    const res = await apiFetch('/api', { method: 'GET' });
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + (res.statusText || '') +
+      (res.status === 401 ? ' - web token missing, expired or revoked' : ''));
     const data = await res.json();
-    if (!data.ok) throw new Error(data.error);
+    if (!data.ok) throw new Error(data.error || 'server returned ok=false');
     allGroups = data.apis;
     renderPages(data.pages || []);
     render();
+    Diag.push('ok', 'API index loaded', allGroups.length + ' groups / ' +
+      allGroups.reduce((n, g) => n + g.routes.length, 0) + ' endpoints');
   } catch (e) {
-    document.getElementById('groups').innerHTML = '<div class="empty">Failed to load: ' + e.message + '</div>';
+    document.getElementById('groups').innerHTML = '<div class="empty">Failed to load: ' + escapeHtml(e.message) + '</div>';
+    Diag.push('err', 'Cannot load GET /api', String(e && e.message || e) +
+      '. This page cannot render the endpoint list until /api answers.');
   }
 }
 
@@ -199,16 +836,23 @@ function render() {
         <div class="routes">
           ${filtered.map(r => {
             const [method, path] = r.split(' ');
-            return `<div class="route" data-method="${method}" data-path="${escapeHtml(path)}" data-group="${escapeHtml(g.group)}">
+            const d = DESCRIPTIONS[method + ' ' + path];
+            const descHtml = d ? `<div class="desc">
+              <div class="dt">Used for</div><div class="dd">${d.use}</div>
+              <div class="dt">Properties / features</div><div class="dd">${d.features}</div>
+              <div class="dt">How to use</div><div class="dd">${d.howto}</div>
+            </div>` : '';
+            return `<div class="route-wrap"><div class="route" data-method="${method}" data-path="${escapeHtml(path)}" data-group="${escapeHtml(g.group)}">
               <span class="method ${method}">${method}</span>
               <span class="path" title="${escapeHtml(path)}">${escapeHtml(path)}</span>
               <span class="group-badge">${escapeHtml(g.group)}</span>
               <div class="actions">
+                ${d ? `<button class="act-btn" title="What this API does" onclick="toggleDesc(this)">?</button>` : ''}
                 <button class="act-btn" title="Copy path" onclick="copyToClipboard('${escapeJs(path)}', 'Path copied')">📋</button>
                 <button class="act-btn" title="Test this endpoint" onclick="openTester('${method}', '${escapeJs(path)}')">▶</button>
                 <button class="act-btn" title="Copy curl command" onclick="copyCurl('${method}', '${escapeJs(path)}')">📋</button>
               </div>
-            </div>`;
+            </div>${descHtml}</div>`;
           }).join('')}
         </div>
       </details>
@@ -269,7 +913,7 @@ async function runChecks() {
   }
   const seen = new Set();
   const todo = targets.filter(t => !seen.has(t.path) && seen.add(t.path)).slice(0, 40);
-  let done = 0, ok = 0;
+  let done = 0, ok = 0, unauthorized = 0;
   const row = t => `<div class="route"><span class="method GET">GET</span>
       <span class="path" title="${escapeHtml(t.path)}">${escapeHtml(t.path)}</span>
       <span class="group-badge">${escapeHtml(t.group)}</span>
@@ -285,11 +929,12 @@ async function runChecks() {
     let res = { label: 'timeout', status: 0, ms: Math.round(performance.now() - t0),
                 note: 'no answer in 5s' };
     try {
-      const r = await fetch(t.path, { method: 'GET', signal: ctl.signal });
+      const r = await apiFetch(t.path, { method: 'GET', signal: ctl.signal });
       res = { label: String(r.status), status: r.status,
               ms: Math.round(performance.now() - t0),
-              note: r.ok ? 'ok' : r.statusText };
+              note: r.ok ? 'ok' : (r.status === 401 ? 'token missing or revoked' : r.statusText) };
       if (r.ok) ok++;
+      if (r.status === 401) unauthorized++;
       /* drain a small body so the connection closes cleanly */
       try { await r.text(); } catch (e) { /* ignore */ }
     } catch (e) {
@@ -305,11 +950,18 @@ async function runChecks() {
   await Promise.all(Array.from({ length: 6 }, (_, w) =>
     (async () => { for (let i = w; i < todo.length; i += 6) await worker(todo[i], i); })()));
   badge.textContent = `${todo.length} probed · ${ok} ok`;
+  if (unauthorized) {
+    Diag.push('err', unauthorized + ' route' + (unauthorized > 1 ? 's' : '') + ' returned 401',
+      'Internet access needs a web token. Add ?token=<your-token> to this page URL, or paste the token once on ' +
+      '/profile.html. Then press Refresh. On the LAN these routes answer without a token.');
+  } else if (ok) {
+    Diag.push('ok', 'Checks completed', ok + ' of ' + todo.length + ' GET routes answered successfully.');
+  }
   btn.disabled = false;
 }
 
 function escapeHtml(s) {
-  return s.replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function escapeJs(s) {
   return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/\n/g,'\\n');
@@ -324,10 +976,16 @@ function copyCurl(method, path) {
      only served to hold a stale address. If it is somehow empty, say so rather than
      silently copying a command for the wrong host. */
   const base = location.origin;
-  if (!base) { copyToClipboard('', 'ไม่ทราบที่อยู่เซิร์ฟเวอร์ — เปิดหน้านี้ผ่าน http:// หรือ https:// แล้วลองใหม่'); return; }
+  if (!base) { copyToClipboard('', 'Unknown server address - open this page over http:// or https:// and retry'); return; }
   let cmd = `curl -X ${method} "${base}${path}"`;
   if (method !== 'GET') cmd += ` -H "Content-Type: application/json" -d '{}'`;
   copyToClipboard(cmd, 'curl command copied');
+}
+
+function toggleDesc(btn){
+  var route = btn.closest ? btn.closest('.route') : null;
+  var panel = route && route.nextElementSibling;
+  if (panel && panel.classList && panel.classList.contains('desc')) panel.classList.toggle('open');
 }
 
 function openTester(method, path) {
@@ -352,7 +1010,7 @@ document.getElementById('tRun').addEventListener('click', async () => {
   document.getElementById('tResult').textContent = '';
   const start = Date.now();
   try {
-    const res = await fetch(path, {
+    const res = await apiFetch(path, {
       method,
       headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
       body: body ? JSON.stringify(body) : null
@@ -363,6 +1021,11 @@ document.getElementById('tRun').addEventListener('click', async () => {
     const ms = Date.now() - start;
     document.getElementById('tStatus').textContent = `Status: ${res.status} (${ms}ms)`;
     document.getElementById('tResult').textContent = json ? JSON.stringify(json, null, 2) : text;
+    if (res.status === 401) {
+      Diag.push('err', 'Tester got 401 on ' + path,
+        'The web token was missing, expired or revoked. Add ?token=<your-token> to this page URL, ' +
+        'or paste the token on /profile.html, then retry.');
+    }
     showToast(`Request completed: ${res.status}`, res.ok);
   } catch (e) {
     document.getElementById('tStatus').textContent = 'Error: ' + e.message;
@@ -396,12 +1059,22 @@ document.getElementById('exportMd').addEventListener('click', () => {
   let md = '# API Index\n\n';
   allGroups.forEach(g => {
     md += `## ${g.group} (${g.routes.length} endpoints)\n\n`;
-    md += '| Method | Path |\n|--------|------|\n';
+    md += '| Method | Path | Used for |\n|--------|------|----------|\n';
     g.routes.forEach(r => {
       const [m, p] = r.split(' ');
-      md += `| \`${m}\` | \`${p}\` |\n`;
+      const d = DESCRIPTIONS[m + ' ' + p];
+      md += `| \`${m}\` | \`${p}\` | ${d ? d.use.replace(/\|/g,'\\|') : ''} |\n`;
     });
     md += '\n';
+    g.routes.forEach(r => {
+      const [m, p] = r.split(' ');
+      const d = DESCRIPTIONS[m + ' ' + p];
+      if (!d) return;
+      md += `#### \`${m} ${p}\`\n\n`;
+      md += `- **Used for:** ${d.use}\n`;
+      md += `- **Properties / features:** ${d.features}\n`;
+      md += `- **How to use:** ${d.howto}\n\n`;
+    });
   });
   const blob = new Blob([md], { type: 'text/markdown' });
   downloadBlob(blob, 'api-index.md');
@@ -426,8 +1099,11 @@ function showToast(msg, ok) {
 
 document.getElementById('search').addEventListener('input', render);
 document.getElementById('runChecks').addEventListener('click', runChecks);
-document.getElementById('refreshBtn').addEventListener('click', load);
+document.getElementById('refreshBtn').addEventListener('click', function () { checkAccess(); load(); });
 
+renderPortMap();
+renderFlowTables();
+checkAccess();
 load();
 </script>
 <script src="sara-side.js"></script>

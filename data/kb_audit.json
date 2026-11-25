@@ -1,6 +1,6 @@
-{ "_timesession": "real 2026-10-07T21:12:47.679Z  |  warped 2026-10-07T21:12:48.127Z (+00:00:00.449)  |  5.0x  |  saved 0.449s  |  real 00:00:00.224  |  modelled 00:00:00.673  |  timesession: saved by the session that wrote it",
+{ "_timesession": "real 2026-10-26T15:11:20.854Z  |  warped 2026-10-26T15:13:07.812Z (+00:01:46.959)  |  5.0x  |  saved 106.959s  |  real 00:00:53.479  |  modelled 00:02:40.437  |  timesession: saved by the session that wrote it", 
  "generated": "2026-10-07T21:12:48.114Z",
- "kb_root": "C:\\Users\\User\\whatisthis-knowledge",
+ "kb_root": "F:\\Users\\User\\whatisthis-knowledge",
  "files": [
   {
    "rel": "profile.md",
@@ -132,12 +132,12 @@
   {
    "file": "work.md",
    "line": 14,
-   "token": "joybridge.py"
+   "token": "photalbridge.py"
   },
   {
    "file": "work.md",
    "line": 15,
-   "token": "botjoy-engineer.ps1"
+   "token": "botphotal-engineer.ps1"
   },
   {
    "file": "work.md",
@@ -157,7 +157,7 @@
   {
    "file": "work.md",
    "line": 35,
-   "token": "joyfix.py"
+   "token": "photalfix.py"
   },
   {
    "file": "work.md",
@@ -207,7 +207,7 @@
   {
    "file": "work.md",
    "line": 80,
-   "token": "joyfix.py"
+   "token": "photalfix.py"
   },
   {
    "file": "work.md",
@@ -242,12 +242,12 @@
   {
    "file": "work.md",
    "line": 91,
-   "token": "botjoy-engineer.ps1"
+   "token": "botphotal-engineer.ps1"
   },
   {
    "file": "work.md",
    "line": 91,
-   "token": "agent.joy.tools"
+   "token": "agent.photal.tools"
   },
   {
    "file": "work.md",
@@ -277,7 +277,7 @@
   {
    "file": "work.md",
    "line": 113,
-   "token": "joyfix.py"
+   "token": "photalfix.py"
   },
   {
    "file": "work.md",
@@ -302,7 +302,7 @@
   {
    "file": "work.md",
    "line": 121,
-   "token": "joyfix.py"
+   "token": "photalfix.py"
   },
   {
    "file": "work.md",
@@ -342,7 +342,7 @@
   {
    "file": "work.md",
    "line": 175,
-   "token": "joyfix.py"
+   "token": "photalfix.py"
   },
   {
    "file": "work.md",
@@ -502,7 +502,7 @@
   {
    "file": "knowledge/next-steps.md",
    "line": 110,
-   "token": "agent.joy"
+   "token": "agent.photal"
   },
   {
    "file": "knowledge/next-steps.md",
@@ -1729,7 +1729,7 @@
   {
    "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
    "line": 43,
-   "token": "joybridge.py"
+   "token": "photalbridge.py"
   },
   {
    "file": "knowledge/ubuntu-vm/ubuntu-backup-location.md",
@@ -1889,7 +1889,7 @@
   {
    "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 4,
-   "token": "joybridge.py"
+   "token": "photalbridge.py"
   },
   {
    "file": "knowledge/ubuntu-vm/windows-command-channel.md",
@@ -1929,7 +1929,7 @@
   {
    "file": "knowledge/ubuntu-vm/windows-command-channel.md",
    "line": 156,
-   "token": "botjoy-engineer.ps1"
+   "token": "botphotal-engineer.ps1"
   },
   {
    "file": "knowledge/vmware-ubuntu-desktop.md",

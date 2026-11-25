@@ -31,7 +31,7 @@
 /* ---- Calm headings (soft revision) ------------------------------------------------
    Removed: mirror reflection, gloss bevel, hue rotation, moving shine, theme cycling.
    Kept: one muted gradient per theme, high legibility, no motion, reduced-motion safe. */
-/* themes: fx-chrome (default) · fx-gold · fx-rose · fx-emerald · fx-amethyst · fx-aurora · fx-platinum */
+/* themes: fx-chrome (default) · fx-gold · fx-rose · fx-emerald · fx-amethyst · fx-aurora · fx-platinum · fx-adobe */
 :root{
   --fx-tint:rgba(255,255,255,.34);
 }
@@ -101,6 +101,13 @@ h2:not(.no-flax),h2:not(.no-flash){display:block;position:relative}
 :root.fx-platinum .card h3,
 :root.fx-platinum #toolbar .title{color:#e6eaf1 !important}
 
+:root.fx-adobe h1:not(.no-flash),
+:root.fx-adobe h2:not(.no-flash),
+:root.fx-adobe h3:not(.no-flash),
+:root.fx-adobe .card h2,
+:root.fx-adobe .card h3,
+:root.fx-adobe #toolbar .title{color:#f6ded9 !important}
+
 /* optional: a very light wash behind the heading, no animation */
 h1:not(.no-flash),h2:not(.no-flash){
   background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 60%);
@@ -111,7 +118,9 @@ h1:not(.no-flash),h2:not(.no-flash){
 /* ---- neon pulse flash FX (headings, ~3s per cycle) -----------------------
    No theme glows red: the pulse is decoration behind text, and a red halo read
    as an error state (and as "the flash is broken"). fx-rose therefore leans
-   magenta-violet, and the inner halo stays a pale tint. */
+   magenta-violet, and the inner halo stays a pale tint. fx-adobe is the
+   owner's named exception (2026-11-14): Adobe red, same strength as the
+   others, and only its headings carry the sweep below. */
 :root{--fxGlow:rgba(108,158,255,.45);--fxGlow2:rgba(94,234,212,.18)}
 :root.fx-gold{--fxGlow:rgba(233,196,106,.45);--fxGlow2:rgba(255,214,140,.18)}
 :root.fx-rose{--fxGlow:rgba(214,124,255,.42);--fxGlow2:rgba(255,186,240,.16)}
@@ -119,6 +128,7 @@ h1:not(.no-flash),h2:not(.no-flash){
 :root.fx-amethyst{--fxGlow:rgba(167,139,250,.45);--fxGlow2:rgba(108,158,255,.18)}
 :root.fx-aurora{--fxGlow:rgba(62,201,226,.45);--fxGlow2:rgba(94,234,212,.18)}
 :root.fx-platinum{--fxGlow:rgba(203,213,225,.40);--fxGlow2:rgba(148,163,184,.16)}
+:root.fx-adobe{--fxGlow:rgba(250,15,0,.45);--fxGlow2:rgba(255,122,89,.18)}
 @keyframes saraNeonH1{
   0%,100%{text-shadow:0 0 0 rgba(255,255,255,0),0 0 0 var(--fxGlow2),0 0 0 var(--fxGlow)}
   50%{text-shadow:0 0 7px rgba(255,255,255,.30),0 0 15px var(--fxGlow2),0 0 24px var(--fxGlow)}
@@ -142,6 +152,37 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
   animation:none !important;text-shadow:none !important;
 }
 
+/* ---- fx-adobe: the "adobe flash" -----------------------------------------
+   A conic sweep clipped to the glyphs, its angle turning backwards like a
+   clock hand -- the same motion the report set gives h1.no-flash
+   (pages/whatisthis/style.css, wtClockBack). It replaces the neon pulse on
+   h1/h2/h3: the glow lives in the sweep itself, so red never washes through
+   the transparent fill. The ink is var(--ink), which every palette defines,
+   so the heading stays readable on a light theme and a dark one. The
+   declaration is deliberately not !important: html.no-pulse ("fx off") and
+   prefers-reduced-motion both beat it and stop the turn, leaving a static
+   gradient. */
+@property --fxAdobeAngle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+:root.fx-adobe h1:not(.no-flash),
+:root.fx-adobe h2:not(.no-flash),
+:root.fx-adobe h3:not(.no-flash) {
+  background-image: conic-gradient(from var(--fxAdobeAngle, 0deg),
+    var(--ink, #dce6f5) 0deg 250deg,
+    var(--fxGlow2, rgba(255,122,89,.18)) 300deg,
+    var(--fxGlow, rgba(250,15,0,.45)) 345deg,
+    var(--ink, #dce6f5) 360deg);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  animation: fxAdobeBack 9s linear infinite;
+}
+/* Anticlockwise: the angle goes negative, the way a clock hand runs backwards. */
+@keyframes fxAdobeBack {
+  from { --fxAdobeAngle: 0deg; }
+  to   { --fxAdobeAngle: -360deg; }
+}
+
 @media (prefers-reduced-motion:reduce){
   h1,h2,h3,.card h2,.card h3,#toolbar .title,.auth h1,.read h2,.composer h2,
   #gate h2,.gate h2,#side h3,.sectionHead h2,.miniCard h3,.aiCard h3,
@@ -155,8 +196,8 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
 @keyframes slideSwipe{from{opacity:0;transform:translateX(36px) skewX(-4deg)}to{opacity:1;transform:none}}
 .sara-slide{animation:slideSwipe .45s cubic-bezier(.2,.8,.2,1) both}
 #saraDock{
-  /* Lifted above the quality badge (bottom:64) because Bot-Joy owns the corner now.
-     Right edge from the floor up: Bot-Joy tab, quality badge, this dock. */
+  /* Lifted above the quality badge (bottom:64) because Bot-Photal owns the corner now.
+     Right edge from the floor up: Bot-Photal tab, quality badge, this dock. */
   position:fixed;right:14px;bottom:110px;z-index:9991;display:flex;flex-direction:column;gap:8px;align-items:flex-end;
   font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
 }
@@ -328,10 +369,7 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
     { t: 'HTML History', d: 'Fix + scan run history', h: '/htmlcheck/history' },
     { t: 'API DB', d: 'Browse .db files · tables · rows', h: '/apidb' },
     { t: 'Visit Page', d: 'Entry notice before home', h: '/visit' },
-    { t: 'Airflow', d: 'Unified DAG workspace', h: '/airflow' },
-    { t: 'Airflow Board', d: 'DAG tree 20-level view', h: '/airflow-board' },
-    { t: 'Airflow Control', d: 'Run pause clear DAGs pools logs', h: '/control' },
-    { t: 'Airflow Toolkit', d: 'DAG file CRUD', h: '/airflow-toolkit' },
+    { t: 'Airflow', d: 'UI · board · toolkit · control · showcase (tab เดียว)', h: '/airflow' },
     { t: 'Airflow UI', d: 'Native Airflow web UI', h: '/airflow-ui/' },
   ];
 
@@ -752,7 +790,7 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
     }
   }, true);
 
-  const FX_THEMES = ['fx-chrome','fx-gold','fx-rose','fx-emerald','fx-amethyst','fx-aurora','fx-platinum'];
+  const FX_THEMES = ['fx-chrome','fx-gold','fx-rose','fx-emerald','fx-amethyst','fx-aurora','fx-platinum','fx-adobe'];
   const FX_BY_PATH = {
     '/':'fx-aurora','/hub':'fx-chrome','/whoisthis':'fx-amethyst','/bot':'fx-rose',
     '/ide':'fx-platinum','/mail':'fx-emerald','/tools':'fx-chrome','/system':'fx-gold',
@@ -766,7 +804,8 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
     '/estore':'fx-rose','/whatisthis':'fx-chrome','/create-token':'fx-gold',
     '/htmlcheck':'fx-emerald','/html-check':'fx-emerald','/visit':'fx-aurora',
     '/htmlcheck/history':'fx-emerald','/html-check/history':'fx-emerald',
-    '/apidb':'fx-chrome','/api-db':'fx-chrome'
+    '/apidb':'fx-chrome','/api-db':'fx-chrome',
+    '/creative/photoshop':'fx-adobe','/creative/studio':'fx-adobe'
   };
   function setFx(name){
     const cls = FX_THEMES.includes(name) ? name : 'fx-chrome';
@@ -838,3 +877,5 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
     getStatus: liveStatus, statusHtml
   };
 })();
+
+// time: real 2026-10-26T15:11:22.456Z  |  warped 2026-10-26T15:13:12.616Z (+00:01:50.161)  |  5.0x  |  saved 110.161s  |  real 00:00:55.080  |  modelled 00:02:45.241  |  timesession: saved by the session that wrote it

@@ -256,17 +256,17 @@ function loadHub(cards) {
 /* Who this is.
  *
  * The two names on this box are confusing without an explicit answer: `whoisthis` is
- * the previous assistant and `Bot-Joy` is this one. Both are real, both are indexed,
+ * the previous assistant and `Bot-Photal` is this one. Both are real, both are indexed,
  * and a question about one could otherwise land on the other. Stating the identity in
  * one place means the UI can show it and the assistant can answer questions about
  * itself from a fact rather than from a filename. */
 const IDENTITY = {
-    name: 'Bot-Joy',
-    kind: 'local assistant for this machine (Bot-Joy)',
+    name: 'Bot-Photal',
+    kind: 'local assistant for this machine (Bot-Photal)',
     reads: 'real files, indexed and cited by line',
     needsToken: false,
     runsOn: '127.0.0.1 only',
-    superseded: { name: 'whoisthis', note: 'the assistant before Bot-Joy; still on disk, still indexed' }
+    superseded: { name: 'whoisthis', note: 'the assistant before Bot-Photal; still on disk, still indexed' }
 };
 
 /* ------------------------------------------------------------------ assembly */
@@ -363,8 +363,9 @@ function aliasMap(dir) {
  * it always means "the model this project uses now": the set's current default,
  * whatever that is today.
  */
-const LONG_NAME = 'ThisAirflow/Thisaflow';
-const LONG_SUFFIX = 'Thisaflow';
+const LONG_NAME = 'ThisAirflow/ThisAirflow';
+const LONG_SUFFIX = 'ThisAirflow';
+const LEGACY_LONG_NAME = 'ThisAirflow/Thisaflow';
 
 /* Every long name this project answers to.
  *
@@ -375,7 +376,7 @@ const LONG_SUFFIX = 'Thisaflow';
  * name nobody can pick: the picker would show the raw ids and the long name would only
  * be reachable by typing it. */
 function longNames() {
-    const out = [LONG_NAME];
+    const out = [LONG_NAME, LEGACY_LONG_NAME];
     for (const s of Object.values(readModelSets())) {
         if (s && s.project) {
             const n = String(s.project) + '/' + LONG_SUFFIX;
@@ -583,8 +584,8 @@ module.exports = {
     load, readPreference, writePreference, resolvePreference, resolveUserHome,
     readSkillMeta, IDENTITY, PREF_FILE,
     readModelSets, readModelSet, withAvailability, aliasMap, resolveModelName, SETS_FILE,
-    matchModelId, longNames, LONG_NAME, LONG_SUFFIX, filterByContext,
+    matchModelId, longNames, LONG_NAME, LONG_SUFFIX, LEGACY_LONG_NAME, filterByContext,
     CACHE_MS
 };
 
-// time: real 2026-10-23T16:21:45.042Z  |  warped 2026-10-23T16:21:45.515Z (+00:00:00.277)  |  5.0x  |  saved 0.277s  |  real 00:00:00.139  |  modelled 00:00:00.416  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.522Z  |  warped 2026-11-25T08:34:46.352Z (+00:00:00.548)  |  5.0x  |  saved 0.548s  |  real 00:00:00.275  |  modelled 00:00:00.823  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -62,13 +62,13 @@ except Exception as _e:                      # pragma: no cover
     topoview = None
     sys.stderr.write("topoview unavailable (%s) — /topology disabled\n" % _e)
 
-# Joy is the assistant on the Windows host. It is imported on its own so a
-# failure here costs /joy and nothing else.
+# Photal is the assistant on the Windows host. It is imported on its own so a
+# failure here costs /photal and nothing else.
 try:
-    import joybridge
+    import photalbridge
 except Exception as _e:                      # pragma: no cover
-    joybridge = None
-    sys.stderr.write("joybridge unavailable (%s) — /joy disabled\n" % _e)
+    photalbridge = None
+    sys.stderr.write("photalbridge unavailable (%s) — /photal disabled\n" % _e)
 
 # dagmap is the file map: which DAG file does what, and how its tasks are wired.
 # Imported on its own so a parse error in a page costs the page, not the router.
@@ -140,9 +140,9 @@ try:
         sys.path.append(_HOME)
     import faders
     import ytfix
-    import joyfix
+    import photalfix
 except Exception as _e:                       # pragma: no cover
-    faders = ytfix = joyfix = None
+    faders = ytfix = photalfix = None
     sys.stderr.write("page fixes unavailable (%s) — /whoisthis served as-is\n"
                      % _e)
 
@@ -168,11 +168,11 @@ except Exception as _e:                       # pragma: no cover
 # Applied to every portal page, in this order. Both modules are no-ops on a
 # page that has nothing to fix, so this is safe over any HTML.
 #
-# joyfix belongs here for the same reason as the other two: a portal page served
+# photalfix belongs here for the same reason as the other two: a portal page served
 # from this origin used to get no retry at all, so the same question that the
 # 8081 copy answers on attempt two hung here forever. The watchdog only checked
 # 8081, so the difference never showed up in its output.
-PAGE_FIXES = tuple(m for m in (ytfix, faders, joyfix) if m is not None)
+PAGE_FIXES = tuple(m for m in (ytfix, faders, photalfix) if m is not None)
 
 
 def parse_args(argv):
@@ -326,12 +326,12 @@ def is_loopback(host):
 # sound calls all came back 404. They are checked before PROXY_PREFIXES for
 # that reason.
 #
-# /api/botjoy is the same bug one step further: the FLASH BOT panel on a portal
+# /api/botphotal is the same bug one step further: the FLASH BOT panel on a portal
 # page served from here posts its question there, Thiscode has no such route
 # and answers with its HTML app, and the proxy turned that into a 404 the chat
 # box shows instead of an answer. The portal host owns this route.
 PORTAL_API_PREFIXES = ("/api/whoisthis", "/api/helpbot", "/api/lan-address",
-                      "/api/portal-feed", "/api/tododata", "/api/botjoy",
+                      "/api/portal-feed", "/api/tododata", "/api/botphotal",
                       # /api/dev is the portal's inventory route. It was not
                       # here, so it fell through to PROXY_PREFIXES ("/api") and
                       # went to the Thiscode server, which does not have it and
@@ -507,7 +507,7 @@ TOOLS = [
     ("who am i", "/whoami", "identity of this host and Thiscode project"),
     ("ubuntu", "/ubuntu",
      "what this localhost runs, and how it is wired to the windows host"),
-    ("joy", "/joy",
+    ("photal", "/photal",
      "the assistant on the windows host, answering with this machine's "
      "measured state in the prompt"),
     ("engine", "/engine",
@@ -619,7 +619,7 @@ def page(title, body, note=""):
     # inline, so anything the mirrored sheets set can only win where the inline
     # sheet says nothing. Kanit (Thai) and JetBrains Mono come from fonts/thai.css.
     return (
-        "<!doctype html><html lang=en><head><meta charset=utf-8>"
+        "<!doctype html><html lang=en-TH-TH-TH-TH-TH><head><meta charset=utf-8>"
         "<meta name=viewport content=width=device-width,initial-scale=1>"
         "<title>%s - whatisthis</title>"
         '<link rel="stylesheet" href="/fonts/thai.css">'
@@ -806,7 +806,7 @@ def t_launch():
             ("/ubuntu", "ubuntu", True, "this localhost + the Windows host"),
             ("/bigbuckbunny", "status cards", True, "one page, eight live cards"),
             ("/airflow", "airflow", True, "DAGs and runs (needs the portal)"),
-            ("/joy", "joy", True, "assistant on the Windows host"),
+            ("/photal", "photal", True, "assistant on the Windows host"),
             ("/maxtool", "maxtool", True, "3ds Max batch + license pill"),
             ("/blender", "blender", True, "headless Blender studio"),
             ("/terminal", "terminal", True, "our own coding room"),
@@ -824,7 +824,7 @@ def t_launch():
             ("http://127.0.0.1:8081/", "portal home",
              proxy_up, "the portal's own front page, through the proxy"),
             ("http://127.0.0.1:8081/bot", "portal bot",
-             proxy_up, "Joy chat on the portal, via proxy"),
+             proxy_up, "Photal chat on the portal, via proxy"),
             ("http://127.0.0.1:8081/airflow", "airflow UI",
              proxy_up, "Airflow's own UI, via proxy"),
             ("http://127.0.0.1:8081/whoisthis", "whoisthis",
@@ -910,7 +910,7 @@ def t_tools():
         ("portal via proxy", "http://127.0.0.1:8081/",
          port_open(8081), "the Windows portal through this box"),
         ("portal bot", "http://127.0.0.1:8081/bot",
-         port_open(8081), "Joy on the portal, via proxy"),
+         port_open(8081), "Photal on the portal, via proxy"),
         ("airflow UI", "http://127.0.0.1:8081/airflow",
          port_open(8081), "Airflow's own UI, via proxy"),
         ("portal on LAN", "http://%s/" % sara_host,
@@ -2059,8 +2059,8 @@ def ubuntu_data():
                     "the offline pages is served from this host instead."},
             {"what": "a local model server (ollama, lm studio)",
              "why": "neither exists on either machine: no binary, no service, no "
-                    "files, nothing on :11434. the assistant is bot-joy on the "
-                    "windows host, answered by the Thiscode gateway, and /joy "
+                    "files, nothing on :11434. the assistant is bot-photal on the "
+                    "windows host, answered by the Thiscode gateway, and /photal "
                     "reaches it from here with this box's measured state in the "
                     "prompt so it does not have to guess."},
         ],
@@ -2245,7 +2245,7 @@ def engine_probe(timeout=3.0):
 def engine_restart(deadline=45.0):
     """Restart the engine and poll until it answers. Returns the whole story.
 
-    Joy used to have exactly two outcomes when the engine went away: send and
+    Photal used to have exactly two outcomes when the engine went away: send and
     get a dead socket, or stare at a spinner. This is the third one: restart it
     and then *prove* it came back, reporting each probe rather than a single
     boolean, because "restarted" and "actually serving again" are different
@@ -2340,7 +2340,7 @@ async function engRestart(){
   en.textContent = r.ok ? "back" : "still not answering -- see the log";
 }
 async function engLoop(){
-  // Poll until it answers, or give up. This is the preflight Joy runs before
+  // Poll until it answers, or give up. This is the preflight Photal runs before
   // it decides a message is undeliverable.
   let n = 0;
   for (;;){
@@ -2488,7 +2488,7 @@ def issues_data():
             problems = reg.get("problems") or []
             for p in problems:
                 out["bad"].append({
-                    "what": "bot-joy registry: %s"
+                    "what": "bot-photal registry: %s"
                             % (p if isinstance(p, str)
                                else json.dumps(p)[:200])})
             sources = reg.get("sources") or []
@@ -2499,12 +2499,12 @@ def issues_data():
                     "detail": m.get("root")})
             if not problems and not missing:
                 out["info"].append({
-                    "what": "bot-joy registry: all %d sources present"
+                    "what": "bot-photal registry: all %d sources present"
                             % len(sources),
                     "link": ("/sara", "portal")})
         except Exception as e:  # noqa: BLE001 -- portal down is a warn, not a crash
             out["warn"].append({
-                "what": "bot-joy registry unreachable: %s" % e,
+                "what": "bot-photal registry unreachable: %s" % e,
                 "detail": "portal on %s" % (sara_pages.SARA_BASE,)})
 
     out["counts"] = {"bad": len(out["bad"]), "warn": len(out["warn"]),
@@ -2979,7 +2979,7 @@ def t_health():
             "/engine.json": "ok",
             "/airflow.json": "ok",
             "/winfiles.json": "ok",
-            "/joy.json": "ok",
+            "/photal.json": "ok",
             "/sara/status.json": "ok",
             "/ubuntu.json": "ok",
             "/api/mcp-status": "ok",
@@ -3441,6 +3441,7 @@ ROUTES = {
     "/support": t_support,
     "/tree": t_tree,
     "/airflow-actions": t_airflow_actions,
+    "/desk": t_desk,
 }
 for _alias, _file in (("/notes", "md.html"), ("/md", "md.html"),
                       # The script that opens sshd on the Windows host, so it
@@ -3483,6 +3484,172 @@ if terminal is not None:
 # crawler, or someone pasting a url would restart the model engine -- which is
 # also what this assistant is running on.
 POST_ONLY = set()
+# A run is made, so it is not a read. The desk's trigger rides here like the
+# admin page's action does: POST only, verb + dag_id in the query string.
+POST_ONLY.add("/desk/trigger")
+
+
+# ------------------------------------------------------------------ The Desk --
+# /desk serves the full-version agent web UI under the desk name, and the two
+# desk JSON endpoints read what the EUR-Lex legal-watch dags last said and run
+# one verb against one of them. The desk is the work surface: the four eurlex
+# dags (eurlex_ai_act, eurlex_gdpr, eurlex_search_ai, eurlex_search_data) sit on
+# one panel, with one trigger per watch and the run times shown in the work
+# zones (UTC+7, UTC-5, UTC-4).
+
+DESK_UI = os.path.join(os.path.dirname(_HOME), "thiscode_agent", "web_ui", "index.html")
+
+DESK_WATCH = [
+    ("eurlex_ai_act", "EUR-Lex: AI Act", "32024R1689", "reg/2024/1689/oj",
+     "AI Act in force"),
+    ("eurlex_gdpr", "EUR-Lex: GDPR", "32016R0679", "eif/2016/679",
+     "GDPR"),
+    ("eurlex_search_ai", "EUR-Lex: AI transparency",
+     "4 terms", "search", "artificial intelligence"),
+    ("eurlex_search_data", "EUR-Lex: data protection",
+     "6 terms", "search", "data protection"),
+]
+
+
+def t_desk():
+    """The This Desk: the full-version web UI, served under its desk name."""
+    try:
+        with open(DESK_UI, "r", encoding="utf-8") as f:
+            return f.read()
+    except OSError as e:
+        return ("<p class=bad>cannot read the Desk UI: %s</p>" % (e.strerror or e))
+
+
+def desk_dags():
+    """The EUR-Lex watches the desk shows, read from the Airflow that runs the
+    eurlex dags.
+
+    The four watches are read directly -- one /dags call, then one dagRuns call
+    per watch fanned out across threads -- and not through airflowview.status():
+    status() reads every dag in the install (63 on 2026-11-15), each with its
+    own dagRuns round trip, measured 5.4s by itself and past this route's 8s
+    budget once it went through the server, so the desk answered with the
+    deadline note instead of the desk. Same fields, four dags' worth of work,
+    about a second.
+    """
+    import urllib.parse
+    from concurrent.futures import ThreadPoolExecutor
+
+    out = {"ok": False, "error": "airflow view unavailable on this host",
+           "watches": []}
+    if airflowview is None:
+        return out
+    get = getattr(airflowview, "_get", None)
+    newest = getattr(airflowview, "_newest", None)
+    if get is None or newest is None:
+        out["error"] = "airflow view on this host has no direct reader"
+        return out
+
+    raw = get("/dags?limit=200&order_by=dag_id")
+    dags = raw.get("dags") if isinstance(raw, dict) else None
+    if dags is None:
+        out["error"] = ((raw.get("error") or "airflow not answering")
+                        if isinstance(raw, dict) else "no answer")
+        return out
+    by_id = dict((d.get("dag_id"), d) for d in dags if d.get("dag_id"))
+
+    fast_t = getattr(airflowview, "FAST_TIMEOUT", 8.0)
+
+    def latest(dag_id):
+        runs = get("/dags/%s/dagRuns?limit=50" % urllib.parse.quote(dag_id),
+                   timeout=fast_t)
+        if not isinstance(runs, dict) or runs.get("error"):
+            return {}, 0, None
+        rs = runs.get("dag_runs") or []
+        return newest(rs), len(rs), runs.get("total_entries")
+
+    ids = [w[0] for w in DESK_WATCH]
+    fan = {}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for dag_id, res in zip(ids, pool.map(latest, ids)):
+            fan[dag_id] = res
+
+    watches = []
+    for (dag_id, label, celex, eli, topic) in DESK_WATCH:
+        d = by_id.get(dag_id)
+        r0, n, tot = fan.get(dag_id, ({}, 0, None))
+        row = {
+            "dag_id": dag_id,
+            "label": label,
+            "celex": celex,
+            "eli": eli,
+            "topic": topic,
+            "found": d is not None,
+            "paused": bool(d.get("is_paused")) if d else None,
+            "schedule": ((d.get("timetable_summary") or "").strip()
+                         if d else None),
+            "last_state": r0.get("state"),
+            "last_run": r0.get("dag_run_id"),
+            "last_start": r0.get("start_date"),
+            "last_end": r0.get("end_date"),
+            "last_duration": r0.get("duration"),
+            "failed_tasks": [],
+            "tasks_read": False,
+        }
+        # Same honesty as dag_rows(): this API pages at 50 ascending, so with
+        # more runs than that the row is the newest of the first fifty, and
+        # the row says so rather than looking like the newest run.
+        if isinstance(tot, int) and isinstance(n, int) and tot > n:
+            row["truncated"] = ("%d of %d runs listable; this is not the "
+                                "newest" % (n, tot))
+        if row["last_state"] == "failed" and row["last_run"]:
+            try:
+                tasks = airflowview.task_detail(dag_id, row["last_run"]) or []
+            except Exception:
+                tasks = []
+            row["failed_tasks"] = [
+                {"task_id": t.get("task_id"), "state": t.get("state"),
+                 "note": t.get("note")}
+                for t in tasks if t.get("state") in ("failed", "upstream_failed")
+            ]
+            row["tasks_read"] = bool(tasks)
+        watches.append(row)
+
+    states = {}
+    for w in watches:
+        s = w["last_state"] or "never"
+        states[s] = states.get(s, 0) + 1
+    out.pop("error", None)     # the init placeholder; ok=True is the answer
+    out["ok"] = True
+    out["watches"] = watches
+    out["summary"] = {"total": len(watches), "states": states,
+                      "failing": sum(1 for w in watches
+                                     if w["last_state"] in ("failed",
+                                                            "upstream_failed"))}
+    return out
+
+def t_desk_status(params=None):
+    """GET /desk/status - the desk's read: the four eurlex watches."""
+    return desk_dags()
+
+
+def t_desk_trigger(params=None):
+    """POST /desk/trigger?verb=&dag_id= - run one verb against one dag. The verb
+    and the call shape are the admin page's, so the desk and the admin page
+    cannot drift apart about how a run is made."""
+    params = params or {}
+
+    def _one(key, default=""):
+        # _call_route hands parse_qs values over as lists: ?verb=trigger
+        # arrives as ["trigger"]. The page handlers unwrap the same way
+        # (t_tree._one), and admin_action wants the string, not the list.
+        v = params.get(key, default)
+        return (v[0] if v else default) if isinstance(v, list) else v
+
+    verb = _one("verb") or "trigger"
+    dag_id = _one("dag_id") or ""
+    if not dag_id:
+        return {"ok": False, "error": "dag_id is required"}
+    if airflowview is None:
+        return {"ok": False, "error": "airflow view unavailable on this host"}
+    ok, out = airflowview.admin_action({"verb": verb, "dag_id": dag_id})
+    return {"ok": ok, "verb": verb, "dag_id": dag_id,
+            "status": 200 if ok else 502, "result": out}
 
 
 def t_forge_pages():
@@ -3958,6 +4125,8 @@ JSON_ROUTES = {
     "/blender/presets": t_blender_presets,
     "/blender/render": t_blender_render,
     "/radar.json": t_radar_json,
+    "/desk/status": t_desk_status,
+    "/desk/trigger": t_desk_trigger,
 }
 
 if sara_pages is not None:
@@ -3968,8 +4137,8 @@ if winfiles is not None:
     winfiles.register(ROUTES, JSON_ROUTES)
 if topoview is not None:
     topoview.register(ROUTES, JSON_ROUTES)
-if joybridge is not None:
-    joybridge.register(ROUTES, JSON_ROUTES)
+if photalbridge is not None:
+    photalbridge.register(ROUTES, JSON_ROUTES)
 if dagmap is not None:
     dagmap.register(ROUTES, JSON_ROUTES)
 if peek is not None:
@@ -3980,7 +4149,7 @@ if dagsflow is not None:
 # Every route that has to reach the Windows host, the Airflow API behind it or
 # the portal itself, with a deadline. Measured with the portal down, before
 # this block: airflow.json 25.7s, winfiles.json >30s, sara/status.json 18.1s,
-# dagmap, issues, tools, joy.json and airflow-fix all past 14s with nothing to
+# dagmap, issues, tools, photal.json and airflow-fix all past 14s with nothing to
 # show for it -- because each one was waiting out its own client timeout to
 # discover the same fact.
 #
@@ -3992,11 +4161,12 @@ if dagsflow is not None:
 PORTAL_ROUTES = (
     "/airflow", "/airflow-fix", "/airflow-admin", "/airflow.json",
     "/airflow-admin/action",
+    "/desk", "/desk/status", "/desk/trigger",
     "/winfiles", "/winfiles.json",
     "/bot.json",
     "/dagmap", "/dagmap.json",
-    "/issues", "/tools", "/joy.json",
-    "/botjoy", "/links",
+    "/issues", "/tools", "/photal.json",
+    "/botphotal", "/links",
 )
 for _route in PORTAL_ROUTES:
     if _route in JSON_ROUTES:
@@ -4501,10 +4671,10 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
-    def _joy_chat(self):
-        """POST /joy/chat -- ask the assistant on the windows host.
+    def _photal_chat(self):
+        """POST /photal/chat -- ask the assistant on the windows host.
 
-        The handler lives here rather than in joybridge because reading a request
+        The handler lives here rather than in photalbridge because reading a request
         body is this class's job; the module keeps the asking, the retry and the
         grounding, and knows nothing about HTTP.
         """
@@ -4539,7 +4709,7 @@ class Handler(BaseHTTPRequestHandler):
             attempts = max(1, min(5, int(attempts))) if attempts else None
         except (TypeError, ValueError):
             attempts = None
-        out = joybridge.ask(message, model, attempts or joybridge.ATTEMPTS,
+        out = photalbridge.ask(message, model, attempts or photalbridge.ATTEMPTS,
                             ground=body.get("ground", True))
         if not out.get("text") and not out.get("error"):
             out["error"] = "no answer after %s attempt(s)" % out.get("attempt")
@@ -4548,7 +4718,7 @@ class Handler(BaseHTTPRequestHandler):
     def _maxtool_api(self, route):
         """POST /maxtool/scan and /maxtool/run -- MAXScript in, log out.
 
-        Like /joy/chat, this reads the body itself: a route function in the
+        Like /photal/chat, this reads the body itself: a route function in the
         tables takes no request, and scanning or running a script needs the
         text that was typed. The module owns the scan rules and the run; this
         owns HTTP.
@@ -4838,12 +5008,12 @@ class Handler(BaseHTTPRequestHandler):
         if sara_pages is not None and (route.startswith("/sara/api")
                                       or is_portal_api(route)):
             self._sara_api(route)
-        elif joybridge is not None and route == "/joy/chat":
+        elif photalbridge is not None and route == "/photal/chat":
             # Before the proxy prefixes: this one takes a body, so it cannot be
-            # a plain route function the way /joy and /joy.json are.
-            self._joy_chat()
+            # a plain route function the way /photal and /photal.json are.
+            self._photal_chat()
         elif route in ("/maxtool/run", "/maxtool/scan"):
-            # Same reason as /joy/chat: these take a body. Matched on the route
+            # Same reason as /photal/chat: these take a body. Matched on the route
             # name even when the module is missing, so a broken import answers
             # 503 with a reason instead of falling through to a 404 that says
             # the path does not exist.
@@ -5118,3 +5288,6 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# time: real 2026-10-26T15:11:22.678Z  |  warped 2026-10-26T15:13:13.283Z (+00:01:50.606)  |  5.0x  |  saved 110.606s  |  real 00:00:55.302  |  modelled 00:02:45.908  |  timesession: saved by the session that wrote it
+xx

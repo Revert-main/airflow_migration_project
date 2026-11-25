@@ -5,7 +5,7 @@
   "os": "Microsoft Windows 11 Pro Insider Preview 10.0.29695 (10.0.29695)",
   "tools": {
     "node": "v26.10.0",
-    "python": "3.14.7 (project venv: C:\\Users\\User\\airflow_migration_project\\.venv)",
+    "python": "3.14.7 (project venv: F:\\Users\\User\\airflow_migration_project\\.venv)",
     "python_system": "3.14.7",
     "powershell": "7.6.8",
     "opencode": "v2.1.4",

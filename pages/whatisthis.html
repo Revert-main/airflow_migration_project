@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -10,9 +10,6 @@
 window.RufflePlayer = { config: { autoplay: "on", unmuteOverlay: "hidden", letterbox: "#04060d", splashScreen: false } };
 </script>
 <meta name="description" content="SARA home · triple TZ clocks · Infinity AI · modules · live board">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#04060d;--panel:#0b1122;--side:#080d1a;--line:#27375c;
@@ -20,9 +17,9 @@ window.RufflePlayer = { config: { autoplay: "on", unmuteOverlay: "hidden", lette
   --green:#3ff5a7;--red:#ff5f6d;--yellow:#ffd23f;--cyan:#3ef2e2;
   --metal1:#d7e9ff;--metal2:#6aa8ff;--metal3:#1f4fb3;
   --chrome:linear-gradient(180deg,#ffffff 0%,#eaf4ff 36%,#8fc2ff 50%,#ffffff 57%,#5aa2ff 80%,#dfeeff 100%);
-  --font-ui:'Chakra Petch','Segoe UI','Kanit','Leelawadee UI','Noto Sans Thai',system-ui,sans-serif;
-  --font-display:'Orbitron','Chakra Petch','Kanit','Leelawadee UI','Noto Sans Thai',sans-serif;
-  --font-mono:'Share Tech Mono',Consolas,'Kanit','Leelawadee UI','Noto Sans Thai',monospace;
+  --font-ui:'Ubuntu Mono','Kanit',monospace;
+  --font-display:'Ubuntu Mono','Kanit',monospace;
+  --font-mono:'Ubuntu Mono','Kanit',monospace;
   --hard:3px 3px 0 rgba(0,0,0,.65);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1352,7 +1349,7 @@ footer{
 }
 footer b{color:var(--sk-text) !important;font-weight:500 !important}
 </style>
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <a class="skipLink" href="#modules">ข้ามไปยังเครื่องมือ · skip to tools</a>
 <a class="skipLink alt" href="#localGuide">คู่มือ local html</a>
@@ -1982,6 +1979,27 @@ function setMsg(el, text, cls){
   el.textContent = text || '';
   el.className = 'msg' + (cls ? ' '+cls : '');
 }
+/* The profile group is declared for this page in /api/settings/schema, so the
+   name shown here has to come from it. The home page signs in with mail_session,
+   which /api/settings now accepts as an identity; fallback is the mail account's
+   own display_name, then the email itself. */
+async function applyProfile(email, fallbackName, extra){
+  try{
+    const p = await api('/api/settings/profile');
+    const v = (p && p.values) || {};
+    const name = String(v.display_name || '').trim() || String(fallbackName || '').trim();
+    $('okWho').textContent = name ? name + ' · ' + email : email;
+    const bits = [p.owner || email];
+    if (name) bits.push('profile: ' + name);
+    if (extra) bits.push(extra);
+    bits.push('session active');
+    $('okMeta').textContent = bits.join(' · ');
+  }catch(e){
+    const name = String(fallbackName || '').trim();
+    $('okWho').textContent = name ? name + ' · ' + email : email;
+    $('okMeta').textContent = (name ? name + ' · ' : '') + (extra ? extra + ' · ' : '') + 'session active · profile unavailable';
+  }
+}
 async function finishSession(d){
   session = d.session;
   localStorage.setItem('mailSession', d.session);
@@ -1989,6 +2007,7 @@ async function finishSession(d){
   $('okMeta').textContent = (d.display_name ? d.display_name + ' · ' : '') + 'session active · expires ' + (d.expires_at || '').slice(0,10);
   show('ok');
   toast('signed in', 'ok');
+  await applyProfile(d.email, d.display_name, d.expires_at ? 'expires ' + d.expires_at.slice(0,10) : '');
 }
 async function doLogin(){
   const email = normEmail($('email').value);
@@ -2025,8 +2044,10 @@ async function boot(){
     const d = await api('/mail/api/bootstrap');
     if (d.logged_in && d.email){
       $('okWho').textContent = d.email;
-      $('okMeta').textContent = 'session active · inbox ' + ((d.counts&&d.counts.inbox)||0);
+      const inbox = ((d.counts&&d.counts.inbox)||0);
+      $('okMeta').textContent = 'session active · inbox ' + inbox;
       show('ok');
+      applyProfile(d.email, d.display_name, 'inbox ' + inbox);
     } else {
       session = '';
       localStorage.removeItem('mailSession');
@@ -2425,8 +2446,8 @@ boot();
     'celery_smoke_test': { s:'@daily', t:['work'], e:[] },
     'example_migration_dag': { s:'@daily', t:['sample_task','print_message'], e:[['print_message','sample_task']] },
     'expert_random_pipeline_v3': { s:'@daily', t:['fetch_source_configs','extract_data','transform_data','load_to_warehouse'], e:[['fetch_source_configs','extract_data'],['extract_data','transform_data'],['transform_data','load_to_warehouse']] },
-    'infinity_botjoy_knowledge': { s:'@daily', t:['check_portal','find_missing_sources','reindex','check_memory'], e:[['check_portal','check_memory'],['reindex','check_memory'],['find_missing_sources','check_memory']] },
-    'infinity_botjoy_studio': { s:'@daily', t:['prepare','do_brief','do_storyboard','do_plan','do_graph','do_code','summarise'], e:[['prepare','do_brief'],['prepare','do_storyboard'],['do_brief','do_storyboard'],['prepare','do_plan'],['do_brief','do_plan'],['prepare','do_graph'],['do_brief','do_graph'],['prepare','do_code'],['do_plan','do_code'],['do_plan','summarise'],['do_brief','summarise'],['do_storyboard','summarise'],['prepare','summarise'],['do_graph','summarise'],['do_code','summarise']] },
+    'infinity_botphotal_knowledge': { s:'@daily', t:['check_portal','find_missing_sources','reindex','check_memory'], e:[['check_portal','check_memory'],['reindex','check_memory'],['find_missing_sources','check_memory']] },
+    'infinity_botphotal_studio': { s:'@daily', t:['prepare','do_brief','do_storyboard','do_plan','do_graph','do_code','summarise'], e:[['prepare','do_brief'],['prepare','do_storyboard'],['do_brief','do_storyboard'],['prepare','do_plan'],['do_brief','do_plan'],['prepare','do_graph'],['do_brief','do_graph'],['prepare','do_code'],['do_plan','do_code'],['do_plan','summarise'],['do_brief','summarise'],['do_storyboard','summarise'],['prepare','summarise'],['do_graph','summarise'],['do_code','summarise']] },
     'infinity_chat_bridge': { s:'@daily', t:['drain_queue'], e:[] },
     'infinity_code_quality_gate': { s:'@daily', t:['dag_syntax_gate','dag_compatibility_scan','security_audit'], e:[] },
     'infinity_dagbag_live': { s:'@daily', t:['build_dagbag','check_health_dag_parsed','check_quality_dag_parsed','check_inventory_dag_parsed'], e:[] },
@@ -2441,7 +2462,7 @@ boot();
   const DS_LABEL = {
     airflow_migration_automation:'migration automation', celery_smoke_test:'celery smoke',
     example_migration_dag:'example migration', expert_random_pipeline_v3:'expert pipeline',
-    infinity_botjoy_knowledge:'botjoy knowledge', infinity_botjoy_studio:'botjoy studio',
+    infinity_botphotal_knowledge:'botphotal knowledge', infinity_botphotal_studio:'botphotal studio',
     infinity_chat_bridge:'chat bridge', infinity_code_quality_gate:'code quality gate',
     infinity_dagbag_live:'dagbag live', infinity_file_inventory:'file inventory',
     infinity_gcs_deploy:'gcs deploy', infinity_pg_backup:'pg backup',
@@ -2449,18 +2470,18 @@ boot();
     infinity_wsl_health:'wsl health', mep_prototype_maintenance_v1:'mep maintenance'
   };
   const DS_TAG_OVR = {
-    infinity_botjoy_knowledge:['botjoy','knowledge','health'],
+    infinity_botphotal_knowledge:['botphotal','knowledge','health'],
     infinity_system_health:['infinity','health','monitoring'],
     infinity_sync:['infinity','sync','powershell'],
     infinity_code_quality_gate:['infinity','quality','security']
   };
   function dsDur(id){ let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0; return (0.6 + (h % 26) / 10).toFixed(1) + 's'; }
-  const DS_ORDER = ['infinity_botjoy_knowledge','infinity_botjoy_studio','infinity_pg_backup','expert_random_pipeline_v3','infinity_wsl_health','infinity_system_health','infinity_sync','infinity_code_quality_gate','infinity_gcs_deploy','infinity_file_inventory','mep_prototype_maintenance_v1','example_migration_dag','infinity_dagbag_live','infinity_chat_bridge','airflow_migration_automation','celery_smoke_test'];
+  const DS_ORDER = ['infinity_botphotal_knowledge','infinity_botphotal_studio','infinity_pg_backup','expert_random_pipeline_v3','infinity_wsl_health','infinity_system_health','infinity_sync','infinity_code_quality_gate','infinity_gcs_deploy','infinity_file_inventory','mep_prototype_maintenance_v1','example_migration_dag','infinity_dagbag_live','infinity_chat_bridge','airflow_migration_automation','celery_smoke_test'];
   const DS_DAGS = DS_ORDER.map(function(id){
     const s = DS_SHAPES[id];
     return {
       label: DS_LABEL[id] || id, id: id, sched: s.s,
-      owner: id.indexOf('botjoy') !== -1 ? 'botjoy' : 'sarah_ai',
+      owner: id.indexOf('botphotal') !== -1 ? 'botphotal' : 'sarah_ai',
       tags: DS_TAG_OVR[id] || ['real dag', 'dags/'],
       tasks: s.t.map(function(tid){ return { id: tid, dur: dsDur(tid) }; }),
       edges: s.e
@@ -2851,3 +2872,6 @@ boot();
 </html>
 
 <!-- time: real 2026-10-05T15:03:21.790Z  |  warped 2026-10-05T15:03:22.466Z (+00:00:00.676)  |  5.0x  |  saved 0.676s  |  real 00:00:00.169  |  modelled 00:00:00.845  |  timesession: saved by the session that wrote it -->
+
+<!-- time: real 2026-10-26T15:11:22.682Z  |  warped 2026-10-26T15:13:13.294Z (+00:01:50.612)  |  5.0x  |  saved 110.612s  |  real 00:00:55.306  |  modelled 00:02:45.918  |  timesession: saved by the session that wrote it -->
+

@@ -507,6 +507,15 @@ nav.crumb {
   background: var(--bg); border-bottom: 1px solid var(--line);
   margin: -28px -22px 18px; padding: 14px 22px 11px;
 }
+/* The -22px horizontal margins above exist to cancel <main>'s 22px padding
+   (main: padding 28px 22px 72px) so the sticky bar bleeds edge to edge.
+   Pages that put <nav class="crumb"> straight into <body> have no padding to
+   cancel, so the margins push the bar 22px past the viewport and the page
+   scrolls sideways — measured exactly 22px on origins, lanapi, diagrams and
+   notifications (scrollWidth 1302 vs clientWidth 1280). Inside <main> this
+   selector does not match and nothing changes. The vertical margin is left
+   alone: position:sticky clamps the bar to top:0 anyway (measured top=0). */
+body > nav.crumb { margin-left: 0; margin-right: 0; }
 table th { top: var(--crumb-h); }
 
 /* The masthead: what this folder is on the left, what the measurements say

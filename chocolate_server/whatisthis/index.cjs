@@ -3,15 +3,16 @@
 /**
  * whatisthis — the assistant surface.
  *
- * Routes live under /api/wt so nothing collides with the older /api/botjoy block,
+ * Routes live under /api/wt so nothing collides with the older /api/botphotal block,
  * and the page is /whatisthis. Registered from server.cjs like the other modules and
  * handed its paths in, so the same file runs whether this is the dev portal or the
- * installed service under C:\Program Files\whatisthis.
+ * installed service under F:\Program Files\whatisthis.
  */
 
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const http = require('http');
 
 const knowledge = require('./knowledge.cjs');
 const brain = require('./brain.cjs');
@@ -215,7 +216,7 @@ function register(o) {
     if (configInfo.error) {
         const w = 'whatisthis: ' + configInfo.file + ' ignored — ' + configInfo.error;
         console.warn(w);
-        if (ledger) ledger('BOTJOY', 'WARN', w);
+        if (ledger) ledger('BOTPHOTAL', 'WARN', w);
     }
 
     pageGet('/health', fileAuth, async (req, res) => {
@@ -223,7 +224,7 @@ function register(o) {
             const p = await brain.cachedPlan();
             res.json({
                 ok: true,
-                name: 'Bot-Joy',
+                name: 'Bot-Photal',
                 index: summary,
                 indexDir: dataDir,
                 config: configInfo,
@@ -633,10 +634,10 @@ function register(o) {
         try {
             const r = await ensureIndex(true, dataDir);
             brain.invalidate();
-            ledger('BOTJOY', 'OK', 'reindex ' + manifest.docCount + ' chunks in ' + r.ms + 'ms');
+            ledger('BOTPHOTAL', 'OK', 'reindex ' + manifest.docCount + ' chunks in ' + r.ms + 'ms');
             res.json({ ok: true, chunks: manifest.docCount, ms: r.ms, summary });
         } catch (e) {
-            ledger('BOTJOY', 'FAIL', 'reindex ' + e.message);
+            ledger('BOTPHOTAL', 'FAIL', 'reindex ' + e.message);
             res.status(500).json({ ok: false, error: e.message });
         }
     });
@@ -845,7 +846,7 @@ function register(o) {
                     ms: Date.now() - t0,
                     firstTokenMs: r.ms || null
                 });
-                    ledger('BOTJOY', 'PARTIAL', q.slice(0, 60) + ' -> ' + (r.error || 'cut off'));
+                    ledger('BOTPHOTAL', 'PARTIAL', q.slice(0, 60) + ' -> ' + (r.error || 'cut off'));
                     return res.end();
                 }
                 send('error', { error: r.error, tried: r.tried || null });
@@ -892,10 +893,10 @@ function register(o) {
                 ms: Date.now() - t0,
                 firstTokenMs: r.ms || null
             });
-            ledger('BOTJOY', 'OK', q.slice(0, 60) + ' -> ' + r.from + ' ' + (r.ms || 0) + 'ms');
+            ledger('BOTPHOTAL', 'OK', q.slice(0, 60) + ' -> ' + r.from + ' ' + (r.ms || 0) + 'ms');
             res.end();
         } catch (e) {
-            ledger('BOTJOY', 'FAIL', e.message);
+            ledger('BOTPHOTAL', 'FAIL', e.message);
             try {
                 res.write('event: error\ndata: ' + JSON.stringify({ error: e.message }) + '\n\n');
             } catch (x) { /* already gone */ }
@@ -921,7 +922,7 @@ function register(o) {
             let recall = { turns: [], scanned: 0, terms: [] };
             if (b.useMemory !== false && memory) {
                 try { recall = memory.recall(q, { k: b.recallK ? Math.min(+b.recallK || 6, 12) : 6 }); }
-                catch (e) { ledger('BOTJOY', 'WARN', 'recall failed: ' + e.message); }
+                catch (e) { ledger('BOTPHOTAL', 'WARN', 'recall failed: ' + e.message); }
             }
 
             const r = await answerer.answer({
@@ -959,7 +960,7 @@ function register(o) {
                 memory.append({ role: 'assistant', text: r.answer, from: r.from, model: r.model, cites: r.citations });
             }
 
-            ledger('BOTJOY', 'OK', q.slice(0, 60) + ' -> ' + r.from + ' ' + (r.ms || 0) + 'ms');
+            ledger('BOTPHOTAL', 'OK', q.slice(0, 60) + ' -> ' + r.from + ' ' + (r.ms || 0) + 'ms');
             res.json(Object.assign({
                 ms: Date.now() - t0,
                 memory: {
@@ -972,7 +973,7 @@ function register(o) {
                 }
             }, r));
         } catch (e) {
-            ledger('BOTJOY', 'FAIL', e.message);
+            ledger('BOTPHOTAL', 'FAIL', e.message);
             res.status(500).json({ ok: false, error: e.message });
         }
     });
@@ -999,7 +1000,7 @@ function register(o) {
             if (!memory) return res.status(503).json({ ok: false, error: 'memory not initialised' });
             const day = String(((req.body || {}).day) || '').slice(0, 10);
             const r = memory.forget(day);
-            ledger('BOTJOY', r.ok ? 'OK' : 'WARN', 'memory forget ' + day + (r.ok ? '' : ' — ' + r.error));
+            ledger('BOTPHOTAL', r.ok ? 'OK' : 'WARN', 'memory forget ' + day + (r.ok ? '' : ' — ' + r.error));
             res.status(r.ok ? 200 : 400).json(r);
         } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
     });
@@ -1008,7 +1009,7 @@ function register(o) {
         try {
             if (!memory) return res.status(503).json({ ok: false, error: 'memory not initialised' });
             const r = memory.prune(req.body || {});
-            ledger('BOTJOY', 'OK', 'memory prune removed ' + (r.removed || []).length);
+            ledger('BOTPHOTAL', 'OK', 'memory prune removed ' + (r.removed || []).length);
             res.json(Object.assign({ health: memory.health() }, r));
         } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
     });
@@ -1057,7 +1058,7 @@ function register(o) {
     pageGet('/studio/run', fileAuth, (req, res) => {
         try {
             const runId = String(req.query.run || 'adhoc').replace(/[:+]/g, '_');
-            const dir = path.join(dataDir, '..', 'botjoy_studio', runId);
+            const dir = path.join(dataDir, '..', 'botphotal_studio', runId);
             const done = {};
             for (const s of studio.STAGES) {
                 try {
@@ -1125,7 +1126,7 @@ function register(o) {
 
             /* What is already in this run, read from disk, so the page can be resumed
                after a restart and the DAG can retry a single stage. */
-            const runDir = path.join(dataDir, '..', 'botjoy_studio', String(b.run || 'adhoc').replace(/[:+]/g, '_'));
+            const runDir = path.join(dataDir, '..', 'botphotal_studio', String(b.run || 'adhoc').replace(/[:+]/g, '_'));
             const readStage = (id) => {
                 try { return JSON.parse(fs.readFileSync(path.join(runDir, id + '.json'), 'utf8')); }
                 catch (e) { return null; }
@@ -1211,10 +1212,10 @@ function register(o) {
                 out.savedTo = path.join(runDir, stage + '.json');
             } catch (e) { out.savedTo = null; }
 
-            ledger('BOTJOY-STUDIO', out.ok ? 'OK' : 'FAIL', stage + ' ' + out.ms + 'ms' + (out.error ? ' — ' + out.error : ''));
+            ledger('BOTPHOTAL-STUDIO', out.ok ? 'OK' : 'FAIL', stage + ' ' + out.ms + 'ms' + (out.error ? ' — ' + out.error : ''));
             res.json(out);
         } catch (e) {
-            ledger('BOTJOY-STUDIO', 'FAIL', e.message);
+            ledger('BOTPHOTAL-STUDIO', 'FAIL', e.message);
             res.status(500).json({ ok: false, error: e.message });
         }
     });
@@ -1244,23 +1245,35 @@ function register(o) {
     /* The three files the portal's own injector would have added, added here
        because this module does not go through the injector.
        Measured before this change (2026-10-08): /assistant answered 200 with
-       thai-text.css present but sara-theme, responsive.css and botjoy.js all
+       thai-text.css present but sara-theme, responsive.css and botphotal.js all
        absent, because withThaiText below is the only injection this route gets --
        server.cjs wraps res.sendFile, and this handler calls res.send.
 
        Consequences of leaving it that way, all three real:
          - no responsive.css means the page gets none of the breakpoints or the
            opt-in motion classes the other 77 pages get
-         - no botjoy.js means no bot: the arms and the greeting never exist here,
+         - no botphotal.js means no bot: the arms and the greeting never exist here,
            which is also why #bjBot could not be found on this page
          - no theme means the page carries its own styling and is not restyled
            when the portal theme changes
 
-       Order matters and is why this list is not just the injector's: botjoy.js is
+       Order matters and is why this list is not just the injector's: botphotal.js is
        last, and responsive.css last of all, so the motion classes win the cascade
        over the theme's fixed declarations, same order as server.cjs. Each is
        guarded by the same "already present" test, so a page that links one itself
        is left alone. */
+    /* Every HTML page on this origin must carry the language bar. The portal's
+       injector does this for its own pages; the whatisthis module has its own
+       send path, so it needs the same small injection here. */
+    const withI18n = (html) => {
+        if (html.indexOf('/i18n.js') !== -1) return html;
+        const tag = '<script src="/i18n.js"></script>';
+        if (/<\/body>/i.test(html))
+            return html.replace(/<\/body>(?![\s\S]*<\/body>)/i, tag + '\n</body>');
+        if (/<\/html>/i.test(html))
+            return html.replace(/<\/html>(?![\s\S]*<\/html>)/i, tag + '\n</html>');
+        return html + '\n' + tag;
+    };
     const withThaiText = (html) => {
         if (!/thai-text\.css/.test(html)) {
             const css = '<link rel="stylesheet" href="/thai-text.css">';
@@ -1282,30 +1295,331 @@ function register(o) {
                 ? html.replace(/<\/head>/i, tag + '\n</head>')
                 : html + '\n' + tag;
         }
-        /* Bot-Joy last: it mounts a floating orb and must find the document ready,
+        /* Bot-Photal last: it mounts a floating orb and must find the document ready,
            and it is the piece most likely to fail loudly, so it goes where a
            failure is easy to see rather than blocking the stylesheets above. */
-        if (html.indexOf('/pages/botjoy.js') === -1 &&
-            !/name="botjoy"\s+content="off"/i.test(html)) {
-            const js = '<script src="/pages/botjoy.js" defer></script>';
+        if (html.indexOf('/pages/botphotal.js') === -1 &&
+            !/name="botphotal"\s+content="off"/i.test(html)) {
+            const js = '<script src="/pages/botphotal.js" defer></script>';
             html = /<\/body>/i.test(html)
                 ? html.replace(/<\/body>/i, js + '\n</body>')
                 : html + '\n' + js;
         }
-        return html;
+        return withI18n(html);
     };
     const sendHtml = (res, file) => {
         try { res.send(withThaiText(fs.readFileSync(file, 'utf8'))); }
         catch (e) { res.status(404).send(path.basename(file) + ' not found'); }
     };
 
+    /* Duo panel surface: /wtagent/duo/* and /api/wt/duo/* front screensys on
+       loopback 127.0.0.1:8097 - the program that carries duo's eyes/hands
+       transport. The mount strips its prefix before forwarding, so the
+       workbench can ask for /status and get screensys's real /status. The
+       general /wtagent -> :8192 forwarding below is registered later and
+       stays the catch-all for the rest. */
+    const DUO_UPSTREAM = { host: '127.0.0.1', port: 8097 };
+    const duoWhoami = (req, res) => {
+        try {
+            const idPath = 'C:\\duo\\IDENTITY.md';
+            const id = fs.existsSync(idPath) ? fs.readFileSync(idPath, 'utf8') : '';
+            const jPath = 'C:\\duo\\duo.json';
+            const j = fs.existsSync(jPath) ? (JSON.parse(fs.readFileSync(jPath, 'utf8')) || {}) : {};
+            res.json({ ok: true, id: { home: 'C:\\duo', ...(j.identity || {}) }, identity_md: id });
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    };
+    const duoRecall = (req, res) => {
+        try {
+            const memPath = 'C:\\memory\\ledger.jsonl';
+            let lines = [];
+            if (fs.existsSync(memPath)) {
+                lines = fs.readFileSync(memPath, 'utf8').split(/\r?\n/).filter(Boolean).slice(-20);
+            }
+            const knowledge = [];
+            for (const f of ['people.md', 'devices.md', 'lessons.md', 'worklog.md']) {
+                const p = 'C:\\knowledge\\' + f;
+                knowledge.push({ file: f, bytes: fs.existsSync(p) ? fs.statSync(p).size : 0 });
+            }
+            res.json({ ok: true, ledger_tail: lines, knowledge: knowledge });
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    };
+    const duoProxy = (req, res) => {
+        /* Prefix already stripped by app.use; screensys serves /status,
+           /config and /console at these exact paths. */
+        const upPath = String(req.url || '/');
+        const headers = Object.assign({}, req.headers, {
+            host: DUO_UPSTREAM.host + ':' + DUO_UPSTREAM.port
+        });
+        delete headers['accept-encoding'];
+        delete headers['connection'];
+        let payload = null;
+        if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)
+                && Object.keys(req.body).length) {
+            payload = Buffer.from(JSON.stringify(req.body));
+            headers['content-type'] = 'application/json';
+            headers['content-length'] = String(payload.length);
+        }
+        const up = http.request({
+            host: DUO_UPSTREAM.host, port: DUO_UPSTREAM.port,
+            path: upPath, method: req.method, headers
+        }, (upRes) => {
+            /* Node reports any exception thrown in this callback as the opaque
+               "Parse Error: User callback error". Log the real stack so a header
+               or stream fault is diagnosable from the service log. */
+            try {
+                const rh = Object.assign({}, upRes.headers);
+                delete rh['transfer-encoding'];
+                delete rh['connection'];
+                delete rh['keep-alive'];
+                delete rh['content-encoding'];
+                delete rh['content-length'];
+                res.writeHead(upRes.statusCode || 502, rh);
+                upRes.pipe(res);
+            } catch (e) {
+                console.error('duo proxy response error: ' + ((e && e.stack) || e));
+                if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+                try { res.end(JSON.stringify({ ok: false, error: 'duo response: ' + e.message })); } catch (_) { /* gone */ }
+            }
+        });
+        up.on('error', (e) => {
+            console.error('duo proxy error: ' + ((e && e.stack) || e));
+            if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'duo upstream: ' + e.message }));
+        });
+        if (payload) up.end(payload);
+        else req.pipe(up);
+    };
+    /* Two mounts, one implementation. /wtagent/duo is the standalone service's
+       surface; /api/wt/duo is the portal's own registerWhatIsThis prefix. The
+       workbench uses the latter because /wtagent on port 80 belongs to the
+       terminal backend (:8192), which has no duo routes and let the call hang. */
+    for (const base of ['/wtagent/duo', '/api/wt/duo']) {
+        app.get(base + '/whoami', fileAuth, duoWhoami);
+        app.get(base + '/recall', fileAuth, duoRecall);
+        app.use(base, fileAuth, duoProxy);
+    }
+
+    /* The coding workbench lives in the thiscode_agent FastAPI app. Rather than
+       duplicate its endpoints, forward the /wtagent prefix to that backend and let
+       the page at /assistant call it on the same origin. fileAuth keeps the same
+       gate the rest of the portal uses; the upstream itself is loopback-only. */
+    const WTAGENT_UPSTREAM = { host: '127.0.0.1', port: 8192 };
+    app.use('/wtagent', fileAuth, (req, res) => {
+        const headers = Object.assign({}, req.headers, {
+            host: WTAGENT_UPSTREAM.host + ':' + WTAGENT_UPSTREAM.port
+        });
+        delete headers['accept-encoding'];
+        delete headers['connection'];
+        /* server.cjs already ran express.json(), so the raw request stream is
+           consumed. Re-serialise the parsed body instead of piping an ended
+           stream -- otherwise FastAPI waits for a body that never arrives and
+           every POST through this proxy times out. */
+        let payload = null;
+        if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)
+                && Object.keys(req.body).length) {
+            payload = Buffer.from(JSON.stringify(req.body));
+            headers['content-type'] = 'application/json';
+            headers['content-length'] = String(payload.length);
+        }
+        const up = http.request({
+            host: WTAGENT_UPSTREAM.host,
+            port: WTAGENT_UPSTREAM.port,
+            path: req.url || '/',
+            method: req.method,
+            headers
+        }, (upRes) => {
+            const rh = Object.assign({}, upRes.headers);
+            delete rh['transfer-encoding'];
+            delete rh['connection'];
+            delete rh['keep-alive'];
+            delete rh['content-encoding'];
+            delete rh['content-length'];
+            res.writeHead(upRes.statusCode || 502, rh);
+            upRes.pipe(res);
+        });
+        up.on('error', (e) => {
+            /* Node reports an exception thrown inside the 'response' callback as
+               "Parse Error: User callback error", which hides the real stack. */
+            console.error('wtagent proxy error: ' + ((e && e.stack) || e));
+            if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'wtagent upstream: ' + e.message }));
+        });
+        if (payload) up.end(payload);
+        else req.pipe(up);
+    });
+
+    /* Mode-chat is its own Flask server on 8022: it owns the dev/test/prod/build
+       modes, generate/start/status/logs and the generated file tree. The chat
+       session bar calls it on this origin, so forward /modechat/* here. The body
+       is re-serialised the same way /wtagent does it: express.json() has already
+       consumed the raw request stream, and piping an ended stream makes the
+       upstream wait for a body that never arrives. */
+    const MODECHAT_UPSTREAM = { host: '127.0.0.1', port: 8022 };
+    app.use('/modechat', fileAuth, (req, res) => {
+        const headers = Object.assign({}, req.headers, {
+            host: MODECHAT_UPSTREAM.host + ':' + MODECHAT_UPSTREAM.port
+        });
+        delete headers['accept-encoding'];
+        delete headers['connection'];
+        let payload = null;
+        if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)
+                && Object.keys(req.body).length) {
+            payload = Buffer.from(JSON.stringify(req.body));
+            headers['content-type'] = 'application/json';
+            headers['content-length'] = String(payload.length);
+        }
+        const up = http.request({
+            host: MODECHAT_UPSTREAM.host,
+            port: MODECHAT_UPSTREAM.port,
+            path: req.url || '/',
+            method: req.method,
+            headers
+        }, (upRes) => {
+            const rh = Object.assign({}, upRes.headers);
+            delete rh['transfer-encoding'];
+            delete rh['connection'];
+            delete rh['keep-alive'];
+            delete rh['content-encoding'];
+            delete rh['content-length'];
+            res.writeHead(upRes.statusCode || 502, rh);
+            upRes.pipe(res);
+        });
+        up.on('error', (e) => {
+            if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'modechat upstream: ' + e.message }));
+        });
+        if (payload) up.end(payload);
+        else req.pipe(up);
+    });
+
+    /* The runtime deck reads the bot's own inventory (agents, MCP status,
+       model list, Thiscode PID) from the Mint front door. On this origin those
+       /api/* paths belong to the portal, so forward them to Mint under a
+       separate prefix. GET only: the UI never writes through this route. */
+    const WTMINT_HOST = '192.168.108.128';
+    const WTMINT_PORT = 8080;
+    app.use('/wtmint', fileAuth, (req, res) => {
+        const headers = Object.assign({}, req.headers, {
+            host: WTMINT_HOST + ':' + WTMINT_PORT
+        });
+        delete headers['accept-encoding'];
+        delete headers['connection'];
+        const up = http.request({
+            host: WTMINT_HOST,
+            port: WTMINT_PORT,
+            path: req.url || '/',
+            method: 'GET',
+            headers
+        }, (upRes) => {
+            const rh = Object.assign({}, upRes.headers);
+            delete rh['transfer-encoding'];
+            delete rh['connection'];
+            delete rh['content-encoding'];
+            delete rh['content-length'];
+            res.writeHead(upRes.statusCode || 502, rh);
+            upRes.pipe(res);
+        });
+        up.on('error', (e) => {
+            if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ ok:false, error:'wtmint upstream: ' + e.message }));
+        });
+        up.end();
+    });
+
+    const CODING_UI = 'D:\\part2\\thiscode_agent\\web_ui\\index.html';
+    const CODING_UI_DIR = path.dirname(CODING_UI);
+    /* Workfiles -> assistant hand-off (2026-11-25). The workfiles page writes a
+       one-shot record to localStorage['wt_handoff'] before navigating here. A tiny
+       boot script consumes it and prefills the composer; the user still presses
+       Send. Kept in the serve hook so the large D: workbench file stays untouched. */
+    const HANDOFF_BOOT = '<script>(function(){try{var k="wt_handoff",raw=localStorage.getItem(k);if(!raw)return;localStorage.removeItem(k);var h=JSON.parse(raw);if(!h||!h.path)return;var ta=document.getElementById("input");if(!ta)return;ta.value="Read file "+h.path+" and explain or summarise it:\\n\\n"+String(h.text||"").slice(0,12000);ta.focus();try{ta.dispatchEvent(new Event("input",{bubbles:true}));}catch(e){}}catch(e){}})();<\/script>';
+    const codingUiHtml = () => {
+        if (!fs.existsSync(CODING_UI)) return null;
+        const html = fs.readFileSync(CODING_UI, 'utf8');
+        const i = html.lastIndexOf('</body>');
+        return i >= 0 ? html.slice(0, i) + HANDOFF_BOOT + html.slice(i) : html + HANDOFF_BOOT;
+    };
     const pageFile = path.join(__dirname, 'pages', 'wt-assistant.html');
     const fallbackPage = pagesDir ? path.join(pagesDir, 'wt-assistant.html') : null;
     app.get('/assistant', fileAuth, (req, res) => {
+        /* The coding workbench is the canonical index.html. It carries its own
+           theme and opts out of the portal injector, so send it untouched apart
+           from the one-shot workfiles hand-off boot script. The language bar and
+           its injected CSS are intentionally excluded here: the workbench owns
+           its own UI and must not receive /i18n.js. */
+        try {
+            const html = codingUiHtml();
+            if (html) return res.type('html').send(html);
+        } catch (e) { /* fall back to the legacy page */ }
         if (fs.existsSync(pageFile)) return sendHtml(res, pageFile);
         /* An older host that predates the module folder still has its own copy. */
         if (fallbackPage && fs.existsSync(fallbackPage)) return sendHtml(res, fallbackPage);
         res.status(404).send('wt-assistant.html not found');
+    });
+/* Deep links: one stable URL per panel.
+     *
+     * A bot should not have to load /assistant and then click its way to a
+     * function. Each panel gets its own address, so /assistant/extensions
+     * opens Extensions directly. The portal serves the same index.html for
+     * every one of them and the page reads location.pathname on boot to pick
+     * the panel, which keeps the panel list in one place (PANELS in the page)
+     * instead of two lists that can drift apart.
+     *
+     * Registered before /assistant/:panel because Express matches in
+     * registration order, and "_panels" would otherwise be read as a panel id. */
+    const PANEL_PATHS = ['chat', 'runtime', 'models', 'studio', 'airflow', 'control', 'deploy', 'profile',
+        'case', 'aflowui', 'shifts', 'bot', 'duo', 'plan', 'guide', 'tools', 'skills',
+        'plugins', 'extensions', 'calc', 'resources', 'files', 'settings'];
+
+    const sendCodingUi = (res) => {
+        /* The coding workbench is the canonical index.html. It carries its own
+           theme and opts out of the portal injector, so send it untouched apart
+           from the one-shot workfiles hand-off boot script. The language bar and
+           its injected CSS are intentionally excluded here: the workbench owns
+           its own UI and must not receive /i18n.js. */
+        try {
+            const html = codingUiHtml();
+            if (html) return res.type('html').send(html);
+        } catch (e) { /* fall back to the legacy page */ }
+        if (fs.existsSync(pageFile)) return sendHtml(res, pageFile);
+        /* An older host that predates the module folder still has its own copy. */
+        if (fallbackPage && fs.existsSync(fallbackPage)) return sendHtml(res, fallbackPage);
+        res.status(404).send('wt-assistant.html not found');
+    };
+
+    /* Serve static assets that sit next to the coding workbench (logo.svg, etc.)
+       so /assistant/logo.svg resolves on this origin instead of 404/falling through
+       to the portal logo. Dotfiles and path escapes are rejected. */
+    const sendCodingAsset = (name, res) => {
+        const safe = String(name || '').toLowerCase();
+        if (!/^(logo\.svg|favicon\.ico|logo\.png)$/.test(safe)) return res.status(400).end();
+        const file = path.resolve(CODING_UI_DIR, safe);
+        if (!file.startsWith(CODING_UI_DIR + path.sep)) return res.status(400).end();
+        if (!fs.existsSync(file)) return res.status(404).end();
+        return res.sendFile(file);
+    };
+    app.get('/assistant/logo.svg', fileAuth, (req, res) => sendCodingAsset('logo.svg', res));
+    app.get('/assistant/favicon.ico', fileAuth, (req, res) => sendCodingAsset('favicon.ico', res));
+    app.get('/assistant/logo.png', fileAuth, (req, res) => sendCodingAsset('logo.png', res));
+
+    app.get('/assistant/_panels', fileAuth, (req, res) => {
+        /* The machine-readable index: a bot asks here what it can open
+           instead of scraping the page for links. */
+        res.json({ base: '/assistant', count: PANEL_PATHS.length,
+            panels: PANEL_PATHS.map(function (p) {
+                return { id: p, url: '/assistant/' + p };
+            }) });
+    });
+
+    app.get('/assistant/:panel', fileAuth, (req, res) => {
+        const panel = String(req.params.panel || '').toLowerCase();
+        if (PANEL_PATHS.indexOf(panel) < 0) {
+            /* A wrong path is a client mistake, not a server fault, and the
+               list comes back so the caller can correct itself in one hop. */
+            return res.status(404).json({ ok: false, error: 'unknown panel',
+                panel: panel, panels: PANEL_PATHS });
+        }
+        sendCodingUi(res);
     });
     app.get('/wt', fileAuth, (req, res) => res.redirect(302, '/assistant'));
 
@@ -1381,4 +1695,4 @@ function register(o) {
 
 module.exports = { registerWhatIsThis: register, PREFIX, PAGE };
 
-// time: real 2026-10-23T16:21:45.013Z  |  warped 2026-10-23T16:21:45.429Z (+00:00:00.220)  |  5.0x  |  saved 0.220s  |  real 00:00:00.110  |  modelled 00:00:00.331  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.429Z  |  warped 2026-11-25T08:34:46.073Z (+00:00:00.362)  |  5.0x  |  saved 0.362s  |  real 00:00:00.181  |  modelled 00:00:00.543  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

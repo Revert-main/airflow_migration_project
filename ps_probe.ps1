@@ -47,7 +47,7 @@ function Get-Drive {
 }
 
 # --- the things this project actually depends on --------------------------
-$project = 'C:\Users\User\airflow_migration_project'
+$project = 'F:\Users\User\airflow_migration_project'
 function Measure-Tree {
     param([string]$Path)
     if (-not (Test-Path $Path)) {

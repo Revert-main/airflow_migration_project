@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.513Z  |  warped 2026-10-26T15:13:12.789Z (+00:01:50.276)  |  5.0x  |  saved 110.276s  |  real 00:00:55.137  |  modelled 00:02:45.414  |  timesession: saved by the session that wrote it",
   "exported_at": "2026-10-14T15:33:41.551077+07:00",
   "plan_file": "/home/mint/whatisthis/edges.json",
   "state_db": "/home/mint/whatisthis/snap/flow.db",
@@ -264,7 +264,7 @@
       "seconds": 0.67,
       "waited_s": 0.0,
       "at": "2026-10-14T15:33:41.519741+07:00",
-      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
+      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
     },
     {
       "run_id": "flow-20261014-153310",
@@ -286,7 +286,7 @@
       "seconds": 0.54,
       "waited_s": 0.0,
       "at": "2026-10-14T15:33:40.764229+07:00",
-      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Joy, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144145 b\n"
+      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Photal, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144145 b\n"
     },
     {
       "run_id": "flow-20261014-153310",
@@ -363,7 +363,7 @@
       "seconds": 0.67,
       "waited_s": 0.0,
       "at": "2026-10-14T11:14:17.952232+07:00",
-      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
+      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
     },
     {
       "run_id": "flow-20261014-111341",
@@ -385,7 +385,7 @@
       "seconds": 0.48,
       "waited_s": 0.0,
       "at": "2026-10-14T11:14:17.203393+07:00",
-      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Joy, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144145 b\n"
+      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Photal, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144145 b\n"
     },
     {
       "run_id": "flow-20261014-111341",
@@ -462,7 +462,7 @@
       "seconds": 0.74,
       "waited_s": 0.0,
       "at": "2026-10-14T10:24:20.135569+07:00",
-      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
+      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
     },
     {
       "run_id": "flow-20261014-102402",
@@ -484,7 +484,7 @@
       "seconds": 0.59,
       "waited_s": 0.0,
       "at": "2026-10-14T10:24:19.292106+07:00",
-      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Joy, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144145 b\n"
+      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Photal, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144145 b\n"
     },
     {
       "run_id": "flow-20261014-102402",
@@ -561,7 +561,7 @@
       "seconds": 0.77,
       "waited_s": 0.0,
       "at": "2026-10-14T09:52:51.108266+07:00",
-      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
+      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
     },
     {
       "run_id": "flow-20261014-095233",
@@ -583,7 +583,7 @@
       "seconds": 0.59,
       "waited_s": 0.0,
       "at": "2026-10-14T09:52:50.303713+07:00",
-      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Joy, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144144 b\n"
+      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Photal, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144144 b\n"
     },
     {
       "run_id": "flow-20261014-095233",
@@ -660,7 +660,7 @@
       "seconds": 0.75,
       "waited_s": 0.0,
       "at": "2026-10-14T09:21:19.161331+07:00",
-      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
+      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
     },
     {
       "run_id": "flow-20261014-092106",
@@ -682,7 +682,7 @@
       "seconds": 0.56,
       "waited_s": 0.0,
       "at": "2026-10-14T09:21:18.343867+07:00",
-      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Joy, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144145 b\n"
+      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Photal, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144145 b\n"
     },
     {
       "run_id": "flow-20261014-092106",
@@ -759,7 +759,7 @@
       "seconds": 0.79,
       "waited_s": 0.0,
       "at": "2026-10-14T08:50:11.557965+07:00",
-      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
+      "detail": "hains: 219 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        245 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
     },
     {
       "run_id": "flow-20261014-084959",
@@ -781,7 +781,7 @@
       "seconds": 0.54,
       "waited_s": 0.0,
       "at": "2026-10-14T08:50:10.718578+07:00",
-      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Joy, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144072 b\n"
+      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Photal, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  144072 b\n"
     },
     {
       "run_id": "flow-20261014-084959",
@@ -858,7 +858,7 @@
       "seconds": 0.77,
       "waited_s": 0.0,
       "at": "2026-10-14T08:46:24.606368+07:00",
-      "detail": "hains: 218 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        244 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
+      "detail": "hains: 218 edges | 103 shared target(s): 1 sdp, 0 two writers, 102 hub\n        244 chain(s), 0 with a cycle, 80 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n<unknown>:3456: SyntaxWarning: invalid escape sequence '\\ '\n<unknown>:2: SyntaxWarning: invalid escape sequence '\\s'\n"
     },
     {
       "run_id": "flow-20261014-084610",
@@ -880,7 +880,7 @@
       "seconds": 0.59,
       "waited_s": 0.0,
       "at": "2026-10-14T08:46:23.687615+07:00",
-      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Joy, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  143474 b\n"
+      "detail": " load-bearing.\n  ? Should a DAG-to-DAG edge exist at all?\n    DAGs here are scheduled independently and call shared helpers rather than each other. If two DAGs are meant to run in order, the order lives in the schedule, not in the code, and this graph cannot see it.\n  ? Is airflow_snapshot.json one file or two?\n    It exists at ~/airflow_snapshot.json and at whatisthis/airflow_snapshot.json, same bytes. serve.py publishes the second. Nobody has said which one is the original, so an edit to either may be lost.\nnotify_mcp.py:2: SyntaxWarning: invalid escape sequence '\\s'\n  \"\"\"System notification/alert MCP — send alerts to Photal, terminal, log, webhook.\nwhatisthis_web.py:3456: SyntaxWarning: invalid escape sequence '\\ '\n  \"\"\"Public config endpoint - no auth required.\n  snap/link.json  143474 b\n"
     },
     {
       "run_id": "flow-20261014-084610",

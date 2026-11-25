@@ -150,11 +150,20 @@ try {
     # opencode service port instead: it binds dynamic (measured 49374) and is the
     # gateway server.cjs would find itself if OPENCODE_GATEWAY_PORT were unset
     # (openCodeManagedPort). 4097 only survives when neither exists.
-    $svc = Get-CimInstance Win32_Process -Filter "Name='opencode.exe'" | Where-Object { $_.CommandLine -like '*serve*--service*' }
     $mp = 0
-    if ($svc) {
-        $l = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.OwningProcess -eq $svc.ProcessId } | Select-Object -First 1
-        if ($l) { $mp = $l.LocalPort }
+    # WSL opencode serves from inside the VM: there is no Windows opencode.exe
+    # process to find, so the process-name lookup below always misses it and the
+    # portal used to fall back to dead 4097 (every botphotal probe then retried
+    # forever — measured 2026-11-23). Probe the managed port directly first.
+    if (Get-NetTCPConnection -LocalPort 49374 -State Listen -ErrorAction SilentlyContinue) {
+        $mp = 49374
+    }
+    if ($mp -eq 0) {
+        $svc = Get-CimInstance Win32_Process -Filter "Name='opencode.exe'" | Where-Object { $_.CommandLine -like '*serve*--service*' }
+        if ($svc) {
+            $l = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.OwningProcess -eq $svc.ProcessId } | Select-Object -First 1
+            if ($l) { $mp = $l.LocalPort }
+        }
     }
     $env:OPENCODE_GATEWAY_PORT = if ($mp -gt 0) { "$mp" } else { '4097' }
     Diag ('fallback gateway port = ' + $env:OPENCODE_GATEWAY_PORT + ' (managed=' + $mp + ')')
@@ -188,17 +197,13 @@ try {
     Diag ('firewall rule step failed: ' + $_.Exception.Message)
 }
 
-# --- LAN door for code-server (added 2026-11-13) ---
-# /vscode embeds the real VS Code (code-server) running inside WSL on
-# 127.0.0.1:8090. VirtioProxy mirrors loopback only, so a LAN browser can
-# never reach a WSL loopback bind directly; the same netsh portproxy pattern
-# as 8088 -> 8081 gives it a LAN door: 0.0.0.0:8095 -> 127.0.0.1:8090, and
-# the WSL relay carries the last hop. Idempotent — netsh has no "add if
-# missing", so the exact target row is matched, a stale 8095 entry (wrong
-# target) is replaced, and the result is verified by re-reading the table.
-# Needs the elevated token this task already runs with: the same reason the
-# mint firewall rule above lives here. The page falls back to "LAN door not
-# open yet" (desktop launcher still works) if this step is skipped.
+# --- DISABLED 2026-11-23: 8095 is the portal /vscode management page --------
+# The old raw portproxy 0.0.0.0:8095 -> 127.0.0.1:8090 made both ports show
+# the editor and exposed code-server without the portal's auth. 8095 is now
+# served by vscode_page_8095_proxy.cjs (portal :80 /vscode); code-server stays
+# local only on 127.0.0.1:8090. The old block is kept below as history but is
+# guarded off so a restart cannot silently re-add the portproxy.
+if ($false) {
 try {
     $pf = (netsh interface portproxy show v4tov4) -join "`n"
     if ($pf -match '0\.0\.0\.0\s+8095\s+127\.0\.0\.1\s+8090') {
@@ -241,6 +246,7 @@ try {
 } catch {
     Diag ('firewall rule 8095 step failed: ' + $_.Exception.Message)
 }
+} # end disabled 8095 portproxy block
 
 # --- give the host its memory back (added 2026-11-10) ---
 # Windows had 0.55-1.1 GB free of 15.8 while 1.2-1.7 GB sat in Memory

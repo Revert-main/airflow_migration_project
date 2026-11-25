@@ -1,7 +1,10 @@
 const $ = id => document.getElementById(id);
-/* two modes only, and the same key the portal language bar uses (saraLang) */
+/* Three modes with Thai primary, on the same key the portal language bar uses
+   (saraLang). saraLangVer = '2' marks the one-time move to Thai — the contract
+   with i18n.js, which boots after this file and must reach the same answer. */
 const LANG_KEY = 'saraLang';
-const LABELS = { en: 'English', both: 'English · ไทย' };
+const LANG_VER = '2';
+const LABELS = { th: 'ไทย', en: 'English', both: 'ไทย · EN' };
 
 const GUIDE_CHAPTERS = [
   { slug: 'choose',     num: 1,  th: 'เลือกเครื่องมือให้ตรงงาน', en: 'Pick the right tool',       sub: 'งาน → เครื่องมือ → คู่มือ' },
@@ -19,7 +22,13 @@ const GUIDE_CHAPTERS = [
   { slug: 'maintainer', num: 13, th: 'สำหรับผู้ดูแล',            en: 'For maintainers',          sub: 'check · restart · verify' },
   { slug: 'security',   num: 14, th: 'ความปลอดภัยและ token',    en: 'Security and tokens',      sub: 'auth · scan · html check' },
   { slug: 'endpoints',  num: 15, th: 'ตาราง endpoint',           en: 'Endpoint summary',         sub: 'method · path · auth · purpose' },
-  { slug: 'faq',        num: 16, th: 'ถาม-ตอบ / แก้ปัญหา',      en: 'FAQ / troubleshooting',    sub: 'status · 401 · token · tips' }
+  { slug: 'faq',        num: 16, th: 'ถาม-ตอบ / แก้ปัญหา',      en: 'FAQ / troubleshooting',    sub: 'status · 401 · token · tips' },
+  /* added 2026-11-17: pages that had no chapter of their own */
+  { slug: 'time',       num: 17, th: 'เวลาและความคืบหน้า',       en: 'Time and progress',        sub: '/time · /timestamp · /tododata' },
+  { slug: 'vpn',        num: 18, th: 'VPN (Tailscale)',          en: 'VPN (Tailscale)',          sub: 'tailnet · connect · peers' },
+  { slug: 'media',      num: 19, th: 'มีเดีย บอท และ dashboard', en: 'Media, bots and dashboard', sub: '/photo · /botflow · /bot-vscode · /dashboard' },
+  { slug: 'account',    num: 20, th: 'บัญชีและการตั้งค่า',       en: 'Account and settings',     sub: '/settings · /profile · token ของฉัน' },
+  { slug: 'showcase',   num: 21, th: 'ตัวอย่าง DAG และคู่มือ',   en: 'DAG showcase and manuals', sub: '/airflow-showcase · /docs-manual' }
 ];
 
 (function initToken() {
@@ -31,34 +40,51 @@ const GUIDE_CHAPTERS = [
   }
 })();
 
+/* What language to start in. Before saraLangVer existed the system wrote its own
+   default on every boot, so a stored value never meant "chosen" — migrate once to
+   Thai, then read normally from then on. */
+function storedLang() {
+  let ver = null;
+  try { ver = localStorage.getItem('saraLangVer'); } catch (e) {}
+  if (ver !== LANG_VER) {
+    try { localStorage.setItem('saraLang', 'th'); } catch (e) {}
+    try { localStorage.setItem('saraLangVer', LANG_VER); } catch (e) {}
+    try { localStorage.setItem('guideLang', 'th'); } catch (e) {}
+    return 'th';
+  }
+  return localStorage.getItem(LANG_KEY) || localStorage.getItem('guideLang') || 'th';
+}
+
 function setLang(l) {
-  if (l === 'th') l = 'both';                 /* retired mode, folded into EN·TH */
-  if (!LABELS[l]) l = 'both';
+  if (!LABELS[l]) l = 'th';
   document.body.setAttribute('data-lang', l);
-  localStorage.setItem(LANG_KEY, l);
-  document.documentElement.lang = 'en';
+  try {
+    localStorage.setItem(LANG_KEY, l);
+    localStorage.setItem(LANG_VER, LANG_VER);
+    localStorage.setItem('guideLang', l);
+  } catch (e) {}
+  /* Thai is the primary code: only a pure-English page declares lang="en" */
+  document.documentElement.lang = (l === 'en') ? 'en' : 'th';
   const lab = $('langLabel');
   if (lab) lab.textContent = LABELS[l];
-  ['btnEN', 'btnBOTH'].forEach((id, i) => {
+  ['btnTH', 'btnEN', 'btnBOTH'].forEach((id, i) => {
     const el = $(id);
-    if (el) el.classList.toggle('active', l === ['en', 'both'][i]);
+    if (el) el.classList.toggle('active', l === ['th', 'en', 'both'][i]);
   });
-  const th = $('btnTH');
-  if (th) th.style.display = 'none';          /* the third button is gone */
-  try { localStorage.setItem('guideLang', l); } catch (e) {}
   if (window.SARA_I18N && window.SARA_I18N.setMode) {
     try { window.SARA_I18N.setMode(l); } catch (e) {}
   }
   buildMiniToc();
   filterToc();
 }
-setLang(localStorage.getItem(LANG_KEY) || localStorage.getItem('guideLang') || 'both');
+setLang(storedLang());
 
 document.addEventListener('keydown', (e) => {
   if (e.altKey) {
     const k = e.key.toLowerCase();
     if (k === 'e') { e.preventDefault(); setLang('en'); }
-    if (k === 't' || k === 'b') { e.preventDefault(); setLang('both'); }
+    if (k === 't') { e.preventDefault(); setLang('th'); }
+    if (k === 'b') { e.preventDefault(); setLang('both'); }
     return;
   }
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -138,21 +164,32 @@ function buildMiniToc() {
   }
 }
 
+/* The index carries one .toc grid per group; a chapter card is hidden on its own,
+   and a group whose cards are all gone hides with them so the heading never sits
+   above an empty grid. */
 function filterToc() {
   const box = $('tocSearch');
-  const grid = document.querySelector('.toc');
+  const grids = Array.from(document.querySelectorAll('.toc'));
   const cnt = $('tocCount');
-  if (!box || !grid) return;
+  if (!box || !grids.length) return;
   const q = box.value.trim().toLowerCase();
-  const cards = Array.from(grid.children);
-  let shown = 0;
-  cards.forEach(a => {
-    const hay = (a.getAttribute('data-hay') || '') + ' ' + a.textContent.toLowerCase();
-    const hit = !q || hay.indexOf(q) >= 0;
-    a.classList.toggle('hide', !hit);
-    if (hit) shown++;
+  let shown = 0, total = 0;
+  grids.forEach(grid => {
+    const cards = Array.from(grid.children);
+    cards.forEach(a => {
+      total++;
+      const hay = (a.getAttribute('data-hay') || '') + ' ' + a.textContent.toLowerCase();
+      const hit = !q || hay.indexOf(q) >= 0;
+      a.classList.toggle('hide', !hit);
+      if (hit) shown++;
+    });
+    const group = grid.closest('.idxGroup');
+    if (group) group.classList.toggle('hide', !cards.some(a => !a.classList.contains('hide')));
   });
-  if (cnt) cnt.textContent = q ? (shown + ' / ' + cards.length + ' chapters') : (cards.length + ' chapters');
+  if (cnt) {
+    const noun = document.body.getAttribute('data-lang') === 'en' ? 'chapters' : 'บท';
+    cnt.textContent = q ? (shown + ' / ' + total + ' ' + noun) : (total + ' ' + noun);
+  }
 }
 
 (function initTocFilter() {

@@ -60,6 +60,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
  background:var(--panel2);border-radius:999px;padding:5px 12px;font-size:12px}
 .toc a:hover{border-color:var(--acc)}
 .signin{color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:14px}
+/* Per-group back-links: which page actually consumes this group's values. */
+.plinks{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.plinks .cap{font-size:11px;color:var(--dim)}
+.plink{color:var(--acc);text-decoration:none;border:1px solid var(--line);
+  background:var(--panel2);border-radius:999px;padding:3px 11px;font-size:11px}
+.plink:hover{border-color:var(--acc)}
+button.reset{background:transparent;color:var(--warn);border:1px solid var(--warn)}
+.modebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  border:1px solid var(--line);border-radius:8px;padding:9px 13px;margin:0 0 14px;
+  font-size:12px;background:var(--panel2)}
+.modebar b{color:var(--acc)}
 
 /* ---- WHATISTHIS | THISGOOD PRESENT brand band ----
    The page used to open on a bare "ตั้งค่า" heading, which gave no hint of which
@@ -88,6 +99,8 @@ html[data-theme=light] .brand .ascii{opacity:.75}
   .brand .meta{text-align:left}
 }
 </style>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script><link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="fonts/jbmono.css">
 </head>
 <body>
 
@@ -117,6 +130,8 @@ html[data-theme=light] .brand .ascii{opacity:.75}
 <p class="sub">
   แยกเป็นกลุ่มหัวข้อ บันทึกแยกต่อผู้ใช้ ไม่แตะการตั้งค่าของ server
   เก็บที่ <code>E:\sara_memory\users\&lt;email&gt;\settings\</code> ไฟล์เดียวต่อหนึ่งกลุ่ม
+  ทุกกลุ่มมีค่าเริ่มต้น และมีลิงก์กลับหน้าที่ใช้ค่านั้นจริง
+  ยังไม่ล็อกอินก็ปรับได้ — ค่าเก็บใน <code>localStorage</code> ของเบราว์เซอร์นั้น ๆ
 </p>
 
 <div id="who" class="card"></div>
@@ -126,6 +141,7 @@ html[data-theme=light] .brand .ascii{opacity:.75}
 
 <script>
 const API = '/api/settings';
+const LS_PREFIX = 'sara.settings.';
 let schema = null, me = null;
 
 const esc = s => String(s == null ? '' : s)
@@ -145,6 +161,23 @@ async function j(path, opts) {
   return { status: r.status, body: b };
 }
 
+/* localStorage fallback. The user may not be signed in, but a browser can still
+   hold per-group values that this page honours. Server values always win when
+   signed in — this only fills the gap when the API returns 401. */
+function lsGet(gid) {
+  try {
+    const raw = localStorage.getItem(LS_PREFIX + gid);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function lsSet(gid, values) {
+  try { localStorage.setItem(LS_PREFIX + gid, JSON.stringify(values)); }
+  catch (e) { /* private mode / quota — the caller shows a warning */ }
+}
+function lsClear(gid) {
+  try { localStorage.removeItem(LS_PREFIX + gid); } catch (e) {}
+}
+
 async function load() {
   const s = await j(API + '/schema');
   if (!s.body || !s.body.ok) { say('ไม่สามารถอ่านรายการกลุ่มได้', 'err'); return; }
@@ -154,13 +187,13 @@ async function load() {
   if (d.status === 401 || !d.body || !d.body.ok) {
     me = null;
     who.innerHTML = '<div class="signin">ยังไม่ได้เข้าสู่ระบบ — '
-      + 'ค่าที่บันทึกต้องผูกกับบัญชี เพื่อไม่ให้ค่าของคนหนึ่งไปตีความกับอีกคน '
-      + 'เข้าที่ <a href="/portal">หน้า portal</a> แล้วกลับมาที่นี่</div>';
+      + 'ปรับค่าได้ทันทีและเห็นผลในหน้านี้ แต่ค่าจะเก็บใน <b>localStorage ของเบราว์เซอร์นี้เท่านั้น</b> '
+      + 'ไม่ได้ผูกกับบัญชี ถ้าต้องการให้ทุกเครื่องใช้ค่าเดียวกัน ให้เข้าที่ '
+      + '<a href="/portal">หน้า portal</a> ก่อน</div>';
+    render(null, true);   /* localStorage mode */
     const bm0 = document.getElementById('brandMeta');
-    if (bm0) bm0.innerHTML = 'signed out &middot; ' + (schema ? schema.groups.length : 0)
-      + ' groups listed &middot; saving needs a login';
-    document.getElementById('toc').innerHTML = '';
-    document.getElementById('groups').innerHTML = '';
+    if (bm0) bm0.innerHTML = 'signed out &middot; localStorage mode &middot; '
+      + (schema ? schema.groups.length : 0) + ' groups';
     return;
   }
   me = d.body;
@@ -170,8 +203,6 @@ async function load() {
   who.innerHTML = '<div><b>' + esc(me.owner) + '</b> ' + rolePill
     + '  <span class="mono">' + esc(me.dir) + '</span></div>';
 
-  /* The brand band carries the same facts as the identity card below it, so the
-     header says who you are and where this landed without a second round trip. */
   const groups = (schema && schema.groups) || [];
   const owned = groups.filter(g => g.owner_only).length;
   const bm = document.getElementById('brandMeta');
@@ -181,80 +212,115 @@ async function load() {
       + groups.length + ' groups (' + owned + ' owner-only)<br>'
       + '<span class="mono">' + esc(((schema && schema.storage) || {}).root || me.dir) + '</span>';
   }
-
-  render(me.settings || {});
+  render(me.settings || {}, false);   /* server mode */
 }
 
-function field(f, value, enabled) {
-  const v = value == null ? '' : value;
+function field(f, value, enabled, def) {
+  /* Fall back to the schema default when nothing has ever been saved for this
+     key, so a fresh account does not render a wall of empty boxes. */
+  const v = (value === undefined || value === null) ? (def === undefined ? '' : def) : value;
   const dis = enabled ? '' : ' disabled';
+  const defLine = (def !== undefined && def !== '' && def !== null)
+    ? '<div class="hint">ค่าเริ่มต้น: <code>' + esc(String(def)) + '</code></div>' : '';
   if (f.t === 'toggle') {
     return '<div class="f"><label class="sw"><input type="checkbox" data-k="' + esc(f.k)
       + '"' + (v ? ' checked' : '') + dis + '> ' + esc(f.label) + '</label>'
-      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + '</div>';
+      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + defLine + '</div>';
   }
   if (f.t === 'select') {
     const opts = (f.options || []).map(o =>
       '<option' + (String(o) === String(v) ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
     return '<div class="f"><label>' + esc(f.label) + '</label>'
       + '<select data-k="' + esc(f.k) + '"' + dis + '>' + opts + '</select>'
-      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + '</div>';
+      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + defLine + '</div>';
   }
   if (f.t === 'textarea') {
     return '<div class="f"><label>' + esc(f.label) + '</label>'
       + '<textarea data-k="' + esc(f.k) + '"' + dis + '>' + esc(v) + '</textarea>'
-      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + '</div>';
+      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + defLine + '</div>';
   }
   if (f.t === 'number') {
-    // min/max/step come straight from the schema, so the browser refuses an
-    // out-of-range value before the request is even made -- the server
-    // validates the same bounds again, because the page is not the only client.
     let num = '';
     if (typeof f.min === 'number') num += ' min="' + f.min + '"';
     if (typeof f.max === 'number') num += ' max="' + f.max + '"';
     num += f.int ? ' step="1"' : ' step="any"';
     return '<div class="f"><label>' + esc(f.label) + '</label>'
       + '<input type="number" data-k="' + esc(f.k) + '" value="' + esc(v) + '"' + num + dis + '>'
-      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + '</div>';
+      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + defLine + '</div>';
   }
   return '<div class="f"><label>' + esc(f.label) + '</label>'
     + '<input type="text" data-k="' + esc(f.k) + '" value="' + esc(v) + '"' + dis + '>'
-    + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + '</div>';
+    + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + defLine + '</div>';
 }
 
-function render(saved) {
+function defaultsFor(g) {
+  const d = {};
+  (g.fields || []).forEach(f => { if (f.def !== undefined) d[f.k] = f.def; });
+  return d;
+}
+
+function render(saved, localMode) {
   const owner = me && me.role === 'owner';
   document.getElementById('toc').innerHTML = schema.groups.map(g =>
     '<a href="#g-' + esc(g.id) + '">' + esc(g.label)
     + (g.owner_only ? ' 🔒' : '') + '</a>').join('');
 
   document.getElementById('groups').innerHTML = schema.groups.map(g => {
-    const locked = g.owner_only && !owner;
-    const vals = (saved[g.id] && saved[g.id].values) || {};
-    const upd = saved[g.id] && saved[g.id].updated;
-    const inputs = g.fields.map(f => field(f, vals[f.k], !locked)).join('');
+    const locked = !localMode && g.owner_only && !owner;
+    const vals = (saved && saved[g.id] && saved[g.id].values) || (localMode ? lsGet(g.id) : {});
+    const upd = saved && saved[g.id] && saved[g.id].updated;
+    const defs = defaultsFor(g);
+    const inputs = g.fields.map(f => field(f, vals[f.k], !locked, defs[f.k])).join('');
+    const links = (g.forPages || []).map(p =>
+      '<a class="plink" href="' + esc(p.href) + '">' + esc(p.label) + '</a>').join('');
     return '<section class="group' + (locked ? ' locked' : '') + '" id="g-' + esc(g.id) + '">'
       + '<div class="gh"><h3>' + esc(g.label) + '</h3>'
       + (g.owner_only
-          ? '<span class="pill ' + (owner ? 'owner' : 'no') + '">'
-            + (owner ? 'เจ้าของแก้ได้' : 'เจ้าของเท่านั้น') + '</span>'
+          ? '<span class="pill ' + (owner || localMode ? 'owner' : 'no') + '">'
+            + (localMode ? 'local' : (owner ? 'เจ้าของแก้ได้' : 'เจ้าของเท่านั้น')) + '</span>'
           : '')
-      + '<button class="ghost" data-save="' + esc(g.id) + '"' + (locked ? ' disabled' : '') + '>บันทึกกลุ่มนี้</button>'
+      + '<button class="ghost" data-save="' + esc(g.id) + '"' + (locked ? ' disabled' : '') + '>'
+      + (localMode ? 'บันทึกในเบราว์เซอร์' : 'บันทึกกลุ่มนี้') + '</button>'
+      + '<button class="ghost reset" data-reset="' + esc(g.id) + '">ค่าเริ่มต้น</button>'
       + '</div>'
       + (g.note ? '<div class="gnote">' + esc(g.note) + '</div>' : '')
       + inputs
       + '<div class="mono" style="margin-top:10px">'
-      + (upd ? 'บันทึกล่าสุด ' + esc(upd) : 'ยังไม่ได้บันทึก')
+      + (localMode
+          ? (Object.keys(vals).length ? 'มีค่าในเบราว์เซอร์นี้' : 'ยังไม่มีค่าในเบราว์เซอร์นี้')
+          : (upd ? 'บันทึกล่าสุด ' + esc(upd) : 'ยังไม่ได้บันทึก'))
       + (locked ? ' · กลุ่มนี้เปิดให้แก้ได้เฉพาะเจ้าของ' : '')
-      + '</div></section>';
+      + '</div>'
+      + (links ? '<div class="plinks"><span class="cap">กลับไปหน้าที่ใช้ค่านี้:</span>' + links + '</div>' : '')
+      + '</section>';
   }).join('');
 
   document.querySelectorAll('[data-save]').forEach(b => {
-    b.onclick = () => saveGroup(b.dataset.save, b);
+    b.onclick = () => saveGroup(b.dataset.save, b, localMode);
+  });
+  document.querySelectorAll('[data-reset]').forEach(b => {
+    b.onclick = () => resetGroup(b.dataset.reset);
   });
 }
 
-async function saveGroup(id, btn) {
+/* Reset one group's inputs back to the schema defaults, without saving. The
+   user still has to press save, so an accidental click loses nothing. */
+function resetGroup(id) {
+  const g = schema.groups.find(x => x.id === id);
+  if (!g) return;
+  const sec = document.getElementById('g-' + id);
+  const defs = defaultsFor(g);
+  g.fields.forEach(f => {
+    const el = sec.querySelector('[data-k="' + esc(f.k) + '"]');
+    if (!el) return;
+    const d = defs[f.k];
+    if (el.type === 'checkbox') el.checked = !!d;
+    else el.value = (d === undefined || d === null) ? '' : String(d);
+  });
+  say('ตั้งค่าในแบบฟอร์มกลุ่ม "' + id + '" กลับเป็นค่าเริ่มต้นแล้ว — ยังไม่ได้บันทึก กดบันทึกเพื่อให้คงอยู่', 'ok');
+}
+
+async function saveGroup(id, btn, localMode) {
   const sec = document.getElementById('g-' + id);
   const values = {};
   sec.querySelectorAll('[data-k]').forEach(el => {
@@ -265,6 +331,15 @@ async function saveGroup(id, btn) {
   });
   const old = btn.textContent;
   btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+
+  if (localMode) {
+    lsSet(id, values);
+    btn.disabled = false; btn.textContent = old;
+    say('บันทึกกลุ่ม "' + id + '" ลงเบราว์เซอร์นี้แล้ว (localStorage) — ไม่ได้ผูกบัญชี', 'ok');
+    render(null, true);
+    return;
+  }
+
   const r = await j(API + '/' + encodeURIComponent(id), {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -274,7 +349,7 @@ async function saveGroup(id, btn) {
   if (r.body && r.body.ok) {
     say('บันทึกกลุ่ม "' + id + '" แล้ว → ' + r.body.saved, 'ok');
     const d = await j(API);
-    if (d.body && d.body.ok) { me = d.body; render(me.settings || {}); }
+    if (d.body && d.body.ok) { me = d.body; render(me.settings || {}, false); }
   } else {
     const e = (r.body && r.body.error) || ('HTTP ' + r.status);
     say('บันทึกไม่สำเร็จ: ' + e, 'err');
@@ -288,6 +363,6 @@ load();
 .pagenav a{border:1px solid currentColor;border-radius:999px;padding:4px 13px;text-decoration:none;opacity:.65}
 .pagenav a:hover{opacity:1}
 </style>
-<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
+<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a><a href="/workfiles">workfiles</a><a href="/airflow">airflow</a><a href="/tools">tools</a><a href="/system">system</a><a href="/dashboard">dashboard</a></nav>
 </body>
 </html>

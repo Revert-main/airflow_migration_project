@@ -834,7 +834,7 @@ WI,F,1917,Sylvia,105
 WI,F,1917,Myrtle,140
 WI,F,1917,Marguerite,69
 WI,F,1917,Clara,119
-WI,F,1917,Joyce,86
+WI,F,1917,Photalce,86
 WI,F,1917,Viola,145
 WI,F,1917,Alice,374
 WI,F,1917,Shirley,40
@@ -999,3 +999,5 @@ VT,F,1918,Florence,39
 WA,F,1918,Marion,69
 WA,F,1918,Gladys,74
 WI,F,1918,Eleanor,251
+
+// time: real 2026-10-26T15:11:21.568Z  |  warped 2026-10-26T15:13:09.952Z (+00:01:48.385)  |  5.0x  |  saved 108.385s  |  real 00:00:54.192  |  modelled 00:02:42.577  |  timesession: saved by the session that wrote it

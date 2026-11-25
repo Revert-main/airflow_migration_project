@@ -66,4 +66,4 @@ async function get(path) {
   console.log('IDCHAT_UI_OK');
 })().catch(e => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-10-23T16:21:45.333Z  |  warped 2026-10-23T16:21:46.389Z (+00:00:00.860)  |  5.0x  |  saved 0.860s  |  real 00:00:00.430  |  modelled 00:00:01.290  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.388Z  |  warped 2026-11-25T08:34:54.948Z (+00:00:06.278)  |  5.0x  |  saved 6.278s  |  real 00:00:03.140  |  modelled 00:00:09.419  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

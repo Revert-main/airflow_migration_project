@@ -2,7 +2,7 @@
 # Sara local-web · run all (PowerShell 7.x)
 # Copy → paste into PowerShell 7.6.6 → Enter
 # ============================================
-$root = 'C:\Users\User\airflow_migration_project'
+$root = 'F:\Users\User\airflow_migration_project'
 Set-Location $root
 
 Write-Host '=== 1) RESTART SERVER ===' -ForegroundColor Cyan

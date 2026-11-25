@@ -1,8 +1,8 @@
 $ErrorActionPreference = 'Continue'
 $gcloud = 'C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd'
-$activate = 'C:\Users\User\airflow_migration_project\gcs_activate.ps1'
-$doneMarker = 'C:\Users\User\airflow_migration_project\data\gcs_activated.flag'
-$log = 'C:\Users\User\airflow_migration_project\data\gcs_watch.log'
+$activate = 'F:\Users\User\airflow_migration_project\gcs_activate.ps1'
+$doneMarker = 'F:\Users\User\airflow_migration_project\data\gcs_activated.flag'
+$log = 'F:\Users\User\airflow_migration_project\data\gcs_watch.log'
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
 $project = 'gen-lang-client-0774241769'
 

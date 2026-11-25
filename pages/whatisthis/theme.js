@@ -7,7 +7,13 @@
  *
  * The rules it follows:
  *   1. An explicit choice wins. It is stored in localStorage under wt-theme.
- *   2. With no stored choice the machine decides (prefers-color-scheme).
+ *   2. With no stored choice the page is dark. The owner's rule for the portal is
+ *      one theme everywhere (2026-10-27): sara-theme.css paints every other page
+ *      a fixed dark aurora and never follows the OS, so a report page that chose
+ *      light from prefers-color-scheme was the one place the single theme broke
+ *      -- measured on a light-preference browser, the report set came up white
+ *      against a dark portal. The toggle still flips to light and still stores;
+ *      only the no-choice default changed.
  *   3. The attribute is set on <html> as early as possible, because the palette
  *      is applied to the page as it paints and a late switch is a visible flash.
  *      The script is therefore loaded synchronously in <head>, not deferred.
@@ -25,7 +31,10 @@
     try { localStorage.setItem(KEY, v); } catch (e) { /* private mode: the page still works */ }
   }
   function system() {
-    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    /* Dark by default — see rule 2 in the header. Kept as a function (instead of
+       deleting the fallback chain) so current() and the prefers-color-scheme
+       listener below keep working unchanged; it just no longer reports the OS. */
+    return 'dark';
   }
   function current() {
     return root.getAttribute('data-theme') || system();
@@ -35,9 +44,14 @@
     else root.removeAttribute('data-theme');
   }
 
-  /* 1. the attribute, before the page paints */
+  /* 1. the attribute, before the page paints. No stored choice means 'dark',
+     applied as an explicit attribute rather than as "no attribute": the light
+     palette also lives behind `:root:not([data-theme])` inside a
+     prefers-color-scheme:light media query (style.css:64-79), so a missing
+     attribute would still paint light on a light-OS browser. Setting
+     data-theme="dark" blocks that path and the base dark palette wins. */
   var v = stored();
-  apply(v === 'light' || v === 'dark' ? v : null);
+  apply(v === 'light' || v === 'dark' ? v : 'dark');
 
   function label() {
     var t = current();
@@ -72,10 +86,11 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 
-  /* The machine can change its mind while the page is open. */
+  /* The machine can change its mind while the page is open — but with no stored
+     choice the answer is the one-theme default, not the OS (see rule 2). */
   if (window.matchMedia) {
     var mq = window.matchMedia('(prefers-color-scheme: light)');
-    var onChange = function () { if (!stored()) { apply(null); button(); } };
+    var onChange = function () { if (!stored()) { apply('dark'); button(); } };
     if (mq.addEventListener) mq.addEventListener('change', onChange);
     else if (mq.addListener) mq.addListener(onChange);
   }

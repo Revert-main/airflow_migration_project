@@ -14,7 +14,9 @@ Report, do not touch: unit ที่ failed อาจพังเพราะค
 เจ้าของ unit นั้น ไม่ใช่ guard.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import json
@@ -49,7 +51,7 @@ def _alert(text: str) -> None:
     start_date=datetime.datetime(2026, 10, 24),
     catchup=False,
     is_paused_upon_creation=False,
-    max_active_runs=1,
+    max_active_runs=3,
     default_args={"owner": "admin"},
     tags=["guard", "mint", "units"],
 )

@@ -23,4 +23,4 @@ console.log("removed html " + (hs + 1) + ".." + (he + 1));
 fs.writeFileSync(p, lines.join("\n"), "utf8");
 console.log("written");
 
-// time: real 2026-10-23T16:21:45.149Z  |  warped 2026-10-23T16:21:45.837Z (+00:00:00.492)  |  5.0x  |  saved 0.492s  |  real 00:00:00.246  |  modelled 00:00:00.738  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.154Z  |  warped 2026-11-25T08:34:48.246Z (+00:00:01.810)  |  5.0x  |  saved 1.810s  |  real 00:00:00.906  |  modelled 00:00:02.716  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

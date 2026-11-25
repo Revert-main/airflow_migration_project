@@ -14,7 +14,7 @@
  * loud instead of leaving you to wonder.
  *
  * Reading a file is confined to this project's own directories. A tool that will open any
- * path the caller names is a tool that will open C:\Users\User\.ssh\id_ed25519.
+ * path the caller names is a tool that will open F:\Users\User\.ssh\id_ed25519.
  */
 const fs = require('fs');
 const path = require('path');
@@ -221,4 +221,4 @@ module.exports = {
     DEFAULT_WIDTH, DEFAULT_ENCODING, DEFAULT_MAX_CHARS, DEFAULT_MAX_BYTES, ENCODINGS
 };
 
-// time: real 2026-10-23T16:21:45.059Z  |  warped 2026-10-23T16:21:45.566Z (+00:00:00.312)  |  5.0x  |  saved 0.312s  |  real 00:00:00.156  |  modelled 00:00:00.468  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.601Z  |  warped 2026-11-25T08:34:46.587Z (+00:00:00.704)  |  5.0x  |  saved 0.704s  |  real 00:00:00.353  |  modelled 00:00:01.057  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

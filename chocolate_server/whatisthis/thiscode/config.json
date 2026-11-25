@@ -17,7 +17,7 @@
       "auth": {
         "type": "basic",
         "username": "opencode",
-        "passwordFile": "C:\\ProgramData\\whatisthis\\opencode-gateway.pw"
+        "passwordFile": "F:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw"
       },
       "note": "The only remote anything, and it is not remote: the opencode gateway on this machine. On v2.0.32 (measured 2026-10-18) every API path moved under /api and the server sits behind basic auth, so /config/providers answers 200 with the SPA html -- a 200 that is not a catalogue -- and /api/model answers 401 without the password file that data/opencode_serve_guard.ps1 writes. It carried 99 models across five providers on that day: 10 opencode models are free by its own cost record and 89 need a key this box does not have. Those 10 are the ones the model set is built from."
     },
@@ -48,21 +48,22 @@
   },
   "projectDocs": "${WT_PROJECT_DOCS:-.}",
   "defaults": {
-    "model": "opencode/minimax-m3.1-flash-free",
+    "model": "opencode/tidepool-alpha-free",
     "timeoutMs": 600000,
     "maxOutputBytes": 8000000,
     "workdir": "${WT_WORKDIR:-.}"
   },
   "modelSets": {
     "thisgood-free": {
-      "label": "This-Good FREE (3 models, measured 2026-10-22)",
+      "label": "This-Good FREE (4 models, measured 2026-11-25)",
       "models": [
-        "opencode/minimax-m3.1-flash-free",
-        "opencode/beam-free",
-        "opencode/nemotron-3.5-lightning-free"
+        "opencode/tidepool-alpha-free",
+        "opencode/hy4-flash-free",
+        "opencode/iceman-free",
+        "opencode/flint-40b-free"
       ],
       "owner": "free",
-      "description": "The free opencode models this machine can actually answer with, measured 2026-10-22 with `opencode run -m <model>`. The gateway lists 43 models and ten of them are free in its own cost record; of those ten, four answered a real turn and are here. space-bunny-free is out: it is retired from the catalogue, so it is not served at all and a request for it is refused with `Model unavailable`. mimo-v2.6-flash-free, big-pickle, glm-5.3-flash-free, deepseek-v4.1-flash-free and nemotron-3.5-super-vl-free answer `Free usage limit reached`, and longcat-2.5-preview-free answers `Upstream request failed: Endpoint is unavailable`. A listed model is not a working model -- the free quota is per model and it moves: glm-5.3-flash-free answered one turn out of three samples and was out of quota in the other two, so it is named and still not a member. Reachable only through the gateway source above."
+      "description": "Free opencode models re-probed 2026-11-25 with `opencode run --standalone -m <model>`; all four answered `OK` in 8.6-18.3s. Through the 4096 gateway the same day tidepool answered in ~12s while flint started but produced no delta inside 60s, so tidepool is the default and flint is last. longcat-2.5-free, beam-free and nemotron-3.5-lightning-free are no longer in the live catalogue. A listed model is not a working model -- the free quota moves -- so this set is evidence-based, not inferred from a name ending in -free."
     },
     "thisgood-all": {
       "label": "This-Good ALL (43 models, 2026-10-22)",

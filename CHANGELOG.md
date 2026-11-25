@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Bot-Joy / whatisthis.
+All notable changes to Bot-Photal / whatisthis.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/spec/v2.0.0.html).
 
 ## [1.2.0] — 2026-10-12
@@ -91,9 +91,9 @@ The release where the ISO went from "builds and boots" to "installs and runs".
   criterion containing a number passes, because "under 3 seconds" is checkable even though
   it says "fast".
 - Per-stage timeouts, streamed progress and real cancellation in
-  `dags/infinity_botjoy_studio_dag.py` (300/600/600/600/900s). A SIGTERM now kills the
+  `dags/infinity_botphotal_studio_dag.py` (300/600/600/600/900s). A SIGTERM now kills the
   child node process instead of leaving it decoding; a `STOP` file in the run directory
-  cancels without needing a scheduler. `botjoy_studio_run.cjs` reports progress on stderr,
+  cancels without needing a scheduler. `botphotal_studio_run.cjs` reports progress on stderr,
   never stdout, because the DAG parses the last stdout line as the result.
 - `VERSION`, and this file.
 
@@ -130,3 +130,5 @@ wizard.
   memory switch gating both recall and write.
 - El Torito + FAT12 boot image, ISO 9660 + Joliet writer, `install.cmd` → `install.ps1`
   chain, index-only fallback answering with `[file:line]` citations.
+
+<!-- time: real 2026-10-26T15:11:19.070Z  |  warped 2026-10-26T15:13:02.458Z (+00:01:43.389)  |  5.0x  |  saved 103.389s  |  real 00:00:51.694  |  modelled 00:02:35.083  |  timesession: saved by the session that wrote it -->

@@ -218,4 +218,4 @@ agentServer.on('error', (e) => { console.error('agent listen error: ' + e.messag
 agentServer.listen(CFG.port, '0.0.0.0', () => log('agent listening 0.0.0.0:' + CFG.port));
 log('sara-tunnel-server up · tunnels=' + CFG.tunnels.map(t => t.name + ':' + t.publicPort).join(','));
 
-// time: real 2026-10-23T16:21:45.250Z  |  warped 2026-10-23T16:21:46.138Z (+00:00:00.692)  |  5.0x  |  saved 0.692s  |  real 00:00:00.347  |  modelled 00:00:01.039  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.145Z  |  warped 2026-11-25T08:34:51.219Z (+00:00:03.793)  |  5.0x  |  saved 3.793s  |  real 00:00:01.897  |  modelled 00:00:05.690  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

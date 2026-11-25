@@ -4,7 +4,7 @@
    four tabs, and checks that each one actually has content.
    Run: node data/verify_panel_ui.cjs [base] */
 
-const { chromium } = require('C:/Users/User/airflow_migration_project/node_modules/playwright');
+const { chromium } = require('F:/Users/User/airflow_migration_project/node_modules/playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:80';
 
 let pass = 0, fail = 0;
@@ -130,4 +130,4 @@ const ok = (l, c, d) => {
     process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('failed: ' + e.message); process.exit(2); });
 
-// time: real 2026-10-23T16:21:45.349Z  |  warped 2026-10-23T16:21:46.437Z (+00:00:00.893)  |  5.0x  |  saved 0.893s  |  real 00:00:00.446  |  modelled 00:00:01.339  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.565Z  |  warped 2026-11-25T08:34:55.479Z (+00:00:06.632)  |  5.0x  |  saved 6.632s  |  real 00:00:03.317  |  modelled 00:00:09.949  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

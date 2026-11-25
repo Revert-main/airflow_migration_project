@@ -47,7 +47,7 @@ function findUp(name, maxLevels = 6, start = HERE) {
 /* Where the project's own orientation files live.
  *
  * Searched upward first, which is right in the repo and wrong in the install: the installed
- * tree is C:\Program Files\whatisthis\app\whatisthis\thiscode and the docs are three
+ * tree is F:\Program Files\whatisthis\app\whatisthis\thiscode and the docs are three
  * directories away in the repo, not above it. So the first version loaded the knowledge base
  * and silently loaded no project docs at all in production — 28 chunks instead of 81, with
  * an error string in the response that nobody reads unless they go looking.
@@ -72,7 +72,7 @@ function configOf() {
     catch (e) { return {}; }
 }
 
-const KB_DIR = process.env.WT_KB_DIR || 'C:\\Users\\User\\whatisthis-knowledge';
+const KB_DIR = process.env.WT_KB_DIR || 'F:\\Users\\User\\whatisthis-knowledge';
 
 /* Files that are deliberately not quoted, and why — one reason each, because "skipped"
  * with no reason is indistinguishable from a file that could not be read. */
@@ -231,4 +231,4 @@ function render(query, opts = {}) {
 
 module.exports = { load, search, render, splitSections, terms, KB_DIR, KB_SKIP, findUp };
 
-// time: real 2026-10-23T16:21:45.062Z  |  warped 2026-10-23T16:21:45.575Z (+00:00:00.318)  |  5.0x  |  saved 0.318s  |  real 00:00:00.159  |  modelled 00:00:00.477  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.623Z  |  warped 2026-11-25T08:34:46.653Z (+00:00:00.748)  |  5.0x  |  saved 0.748s  |  real 00:00:00.375  |  modelled 00:00:01.123  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

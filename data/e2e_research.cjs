@@ -132,4 +132,4 @@ async function main() {
 
 main().catch((e) => { console.error('FATAL:', e); process.exit(1); });
 
-// time: real 2026-10-23T16:21:45.164Z  |  warped 2026-10-23T16:21:45.881Z (+00:00:00.522)  |  5.0x  |  saved 0.522s  |  real 00:00:00.261  |  modelled 00:00:00.783  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.258Z  |  warped 2026-11-25T08:34:48.560Z (+00:00:02.021)  |  5.0x  |  saved 2.021s  |  real 00:00:01.010  |  modelled 00:00:03.031  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

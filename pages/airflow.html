@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Airflow (local :8091) — SARA Portal</title>
+<title>Airflow — SARA Portal</title>
 <style>
 :root{
   --bg:#0f1218;--panel:#171b24;--side:#12151c;--line:#28303d;--text:#d6dae2;--dim:#828a99;
@@ -67,7 +67,7 @@ body{
 #whoBar h1{font-size:14px;font-weight:600;color:var(--text);letter-spacing:.2px;margin:0;white-space:nowrap}
 #whoBar h1 span{color:var(--cyan);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-weight:600}
 #whoBar .stat{font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;color:var(--cyan);font-size:11px}
-.pane{position:absolute;inset:35px 0 0 0;width:100%;height:100%;border:0;background:#fff;display:none}
+.pane{position:absolute;inset:40px 0 0 0;width:100%;height:100%;border:0;background:#fff;display:none}
 .pane.on{display:block}
 #ui{background:#fff}
 #tabs{
@@ -82,9 +82,9 @@ body{
 #tabs button:hover{color:var(--text);border-color:var(--line);background:var(--panel)}
 #tabs button.on{color:var(--cyan);border-color:rgba(62,201,226,.45);background:rgba(62,201,226,.12)}
 #tabs .sp{flex:1}
-#tabs .hint{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;align-self:center}
+#tabs .hint{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;align-self:center;white-space:nowrap}
 #off{
-  position:absolute;inset:35px 0 0 0;display:flex;align-items:center;justify-content:center;
+  position:absolute;inset:40px 0 0 0;display:flex;align-items:center;justify-content:center;
   padding:24px;z-index:2
 }
 #off .box{
@@ -125,7 +125,7 @@ pre.cmd{
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 
 <div id="bar">
@@ -139,8 +139,10 @@ pre.cmd{
   <nav class="nav">
     <a href="/" >home</a>
     <a href="/hub">hub</a>
-    <a href="/airflow-board">board</a>
-    <a href="/airflow-toolkit">toolkit</a>
+    <a href="/airflow-board" data-pane="board">board</a>
+    <a href="/airflow-toolkit" data-pane="toolkit">toolkit</a>
+    <a href="/control" data-pane="control">control</a>
+    <a href="/airflow-showcase?view=props" data-pane="props">properties</a>
     <a href="/mixed">mixed</a>
     <a href="/guide/airflow">วิธีใช้</a>
     <button id="sbToggle" type="button" title="เครื่องมือ Airflow (Alt+B)">tools</button>
@@ -148,12 +150,12 @@ pre.cmd{
   <div class="sp"></div>
   <div id="status">
     <span class="pill" id="pill"><span class="d"></span><span id="pillTxt">checking</span></span>
-    <span id="addr">portal<span data-host></span> → 127.0.0.1:8091</span>
+    <span id="addr">portal<span data-host></span> → /airflow-ui</span>
   </div>
 </div>
 
 <div id="whoBar">
-  <h1>Airflow <span>:8091</span></h1>
+  <h1>Airflow </h1>
   <span class="hint">portal<span data-host></span> · embedded through the portal proxy</span>
   <span class="sp"></span>
   <span class="hint stat" id="afStat">assets · dags · pools</span>
@@ -164,18 +166,22 @@ pre.cmd{
     <button data-pane="ui" class="on">Airflow UI</button>
     <button data-pane="board">Board</button>
     <button data-pane="toolkit">Toolkit</button>
+    <button data-pane="control">Control</button>
     <button data-pane="showcase">Showcase</button>
+    <button data-pane="props">Properties</button>
     <span class="sp"></span>
-    <span class="hint" id="tabHint">127.0.0.1:8091 via portal proxy</span>
+    <span class="hint" id="tabHint">/airflow-ui via portal proxy</span>
   </div>
   <iframe id="ui" class="pane on" src="/airflow-ui/" title="Airflow UI" allow="clipboard-write"></iframe>
   <iframe id="paneBoard" class="pane" src="/airflow-board" title="Airflow Board"></iframe>
   <iframe id="paneToolkit" class="pane" src="/airflow-toolkit" title="Airflow Toolkit"></iframe>
+  <iframe id="paneControl" class="pane" src="/control" title="Airflow Control"></iframe>
   <iframe id="paneShowcase" class="pane" src="/airflow-showcase" title="Airflow Showcase"></iframe>
+  <iframe id="paneProps" class="pane" src="/airflow-showcase?view=props" title="DAG Properties"></iframe>
   <div id="off">
     <div class="box">
       <h1><span class="d"></span>Airflow api-server is not responding</h1>
-      <p>หน้านี้ฝัง Airflow UI จริงไว้ที่ <code>127.0.0.1:8091</code> ผ่านเซิร์ฟเวอร์ port 80 — เปิดจาก <code><span data-portal></span>/airflow</code> ได้ทุกเครื่องในวงเดียวกัน ต่อเมื่อ Airflow ทำงานอยู่ใน WSL</p>
+      <p>หน้านี้ฝัง Airflow UI จริงไว้ที่ <code><span data-portal></span>/airflow-ui</code> ผ่านเซิร์ฟเวอร์ port 80 — เปิดจาก <code><span data-portal></span>/airflow</code> ได้ทุกเครื่องในวงเดียวกัน ต่อเมื่อ Airflow ทำงานอยู่ใน WSL</p>
       <ol>
         <li>เปิด WSL แล้วรันคำสั่งด้านล่าง</li>
         <li>รอสัก 10–20 วินาทีให้ scheduler เริ่ม</li>
@@ -197,7 +203,7 @@ pre.cmd{
 </div>
 
 <div id="foot">
-  <span>Airflow :8091 · proxied by <code>/airflow-api/*</code> and <code>/airflow-ui/*</code></span>
+  <span>Airflow /airflow-ui · proxied by <code>/airflow-api/*</code> and <code>/airflow-ui/*</code></span>
   <a href="/hub">/hub</a>
   <a href="/guide">คู่มือ</a>
   <span id="footState">—</span>
@@ -211,7 +217,10 @@ pre.cmd{
   var ui = document.getElementById('ui');
   var off = document.getElementById('off');
   var footState = document.getElementById('footState');
-var PANES = { ui: 'ui', board: 'paneBoard', toolkit: 'paneToolkit', showcase: 'paneShowcase' };
+var PANES = { ui: 'ui', board: 'paneBoard', toolkit: 'paneToolkit', control: 'paneControl', showcase: 'paneShowcase', props: 'paneProps' };
+  /* hint must name the real route — '/' + pane key produced /board, /toolkit,
+     /showcase, all of which 404 (the real pages are /airflow-*) */
+  var PANE_HINT = { ui: '/airflow-ui via portal proxy', board: '/airflow-board', toolkit: '/airflow-toolkit', control: '/control', showcase: '/airflow-showcase', props: '/airflow-showcase?view=props' };
   var tabHint = document.getElementById('tabHint');
   var current = 'ui';
   var airState = 'wait';
@@ -225,12 +234,22 @@ var PANES = { ui: 'ui', board: 'paneBoard', toolkit: 'paneToolkit', showcase: 'p
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-pane') === current);
     });
-    if (tabHint) tabHint.textContent = current === 'ui' ? '127.0.0.1:8091 via portal proxy' : '/' + current;
+    if (tabHint) tabHint.textContent = PANE_HINT[current] || PANE_HINT.ui;
     off.style.display = (airState === 'ok') ? 'none' : 'flex';
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
     b.addEventListener('click', function () { showPane(b.getAttribute('data-pane')); });
+  });
+
+  // top nav: board/toolkit/control switch the tab in place instead of
+  // navigating away from this tabbed host (href stays for middle-click)
+  Array.prototype.forEach.call(document.querySelectorAll('#bar nav a[data-pane]'), function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      showPane(a.getAttribute('data-pane'));
+      window.scrollTo(0, 0);
+    });
   });
 
   function set(state, label) {

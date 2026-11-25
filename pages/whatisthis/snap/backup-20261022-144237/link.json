@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.516Z  |  warped 2026-10-26T15:13:12.796Z (+00:01:50.281)  |  5.0x  |  saved 110.281s  |  real 00:00:55.140  |  modelled 00:02:45.421  |  timesession: saved by the session that wrote it",
   "run_at": "2026-10-14T15:33:40.256179+07:00",
   "families": [
     {
@@ -600,9 +600,9 @@
         },
         {
           "src": "portal_proxy.py",
-          "dst": "joyfix.py",
+          "dst": "photalfix.py",
           "kind": "imports",
-          "evidence": "`import joyfix` in portal_proxy.py",
+          "evidence": "`import photalfix` in portal_proxy.py",
           "certainty": "declared",
           "machine": "ubuntu",
           "dst_machine": "ubuntu"
@@ -716,10 +716,10 @@
           "dst_machine": "ubuntu"
         },
         {
-          "src": "botjoy_ui.py",
+          "src": "botphotal_ui.py",
           "dst": "brandart.py",
           "kind": "imports",
-          "evidence": "`import brandart` in botjoy_ui.py",
+          "evidence": "`import brandart` in botphotal_ui.py",
           "certainty": "declared",
           "machine": "ubuntu",
           "dst_machine": "ubuntu"
@@ -878,19 +878,19 @@
           "dst_machine": "ubuntu"
         },
         {
-          "src": "joybridge.py",
+          "src": "photalbridge.py",
           "dst": "airflowview.py",
           "kind": "imports",
-          "evidence": "`import airflowview` in joybridge.py",
+          "evidence": "`import airflowview` in photalbridge.py",
           "certainty": "declared",
           "machine": "ubuntu",
           "dst_machine": "ubuntu"
         },
         {
-          "src": "joybridge.py",
+          "src": "photalbridge.py",
           "dst": "hosts.py",
           "kind": "imports",
-          "evidence": "`import hosts` in joybridge.py",
+          "evidence": "`import hosts` in photalbridge.py",
           "certainty": "declared",
           "machine": "ubuntu",
           "dst_machine": "ubuntu"
@@ -1167,18 +1167,18 @@
         },
         {
           "src": "whatisthis_web.py",
-          "dst": "joybridge.py",
+          "dst": "photalbridge.py",
           "kind": "imports",
-          "evidence": "`import joybridge` in whatisthis_web.py",
+          "evidence": "`import photalbridge` in whatisthis_web.py",
           "certainty": "declared",
           "machine": "ubuntu",
           "dst_machine": "ubuntu"
         },
         {
           "src": "whatisthis_web.py",
-          "dst": "joyfix.py",
+          "dst": "photalfix.py",
           "kind": "imports",
-          "evidence": "`import joyfix` in whatisthis_web.py",
+          "evidence": "`import photalfix` in whatisthis_web.py",
           "certainty": "declared",
           "machine": "ubuntu",
           "dst_machine": "ubuntu"
@@ -1310,7 +1310,7 @@
         "airflowview.py",
         "audit.py",
         "blender_tool.py",
-        "botjoy_ui.py",
+        "botphotal_ui.py",
         "brandart.py",
         "carfix.py",
         "chains.py",
@@ -1338,8 +1338,8 @@
         "hosts.py",
         "hosts_watch.py",
         "jobs.py",
-        "joybridge.py",
-        "joyfix.py",
+        "photalbridge.py",
+        "photalfix.py",
         "link.py",
         "local_capture.py",
         "localhtml_report.py",
@@ -2123,7 +2123,7 @@
         "eurlex_search_updated.py",
         "faders.py",
         "gate.py",
-        "joyfix.py",
+        "photalfix.py",
         "localhtml_report.py",
         "localsync.py",
         "max_fetch.py",
@@ -2151,7 +2151,7 @@
         "airflowview.py",
         "audit.py",
         "blender_tool.py",
-        "botjoy_ui.py",
+        "botphotal_ui.py",
         "brandart.py",
         "chains.py",
         "collect.py",
@@ -2172,7 +2172,7 @@
         "hosts.py",
         "hosts_watch.py",
         "jobs.py",
-        "joybridge.py",
+        "photalbridge.py",
         "link.py",
         "local_capture.py",
         "manifest.py",
@@ -2996,9 +2996,9 @@
     },
     {
       "src": "portal_proxy.py",
-      "dst": "joyfix.py",
+      "dst": "photalfix.py",
       "kind": "imports",
-      "evidence": "`import joyfix` in portal_proxy.py",
+      "evidence": "`import photalfix` in portal_proxy.py",
       "certainty": "declared",
       "machine": "ubuntu",
       "dst_machine": "ubuntu",
@@ -3125,10 +3125,10 @@
       "family": "imports"
     },
     {
-      "src": "botjoy_ui.py",
+      "src": "botphotal_ui.py",
       "dst": "brandart.py",
       "kind": "imports",
-      "evidence": "`import brandart` in botjoy_ui.py",
+      "evidence": "`import brandart` in botphotal_ui.py",
       "certainty": "declared",
       "machine": "ubuntu",
       "dst_machine": "ubuntu",
@@ -3305,20 +3305,20 @@
       "family": "imports"
     },
     {
-      "src": "joybridge.py",
+      "src": "photalbridge.py",
       "dst": "airflowview.py",
       "kind": "imports",
-      "evidence": "`import airflowview` in joybridge.py",
+      "evidence": "`import airflowview` in photalbridge.py",
       "certainty": "declared",
       "machine": "ubuntu",
       "dst_machine": "ubuntu",
       "family": "imports"
     },
     {
-      "src": "joybridge.py",
+      "src": "photalbridge.py",
       "dst": "hosts.py",
       "kind": "imports",
-      "evidence": "`import hosts` in joybridge.py",
+      "evidence": "`import hosts` in photalbridge.py",
       "certainty": "declared",
       "machine": "ubuntu",
       "dst_machine": "ubuntu",
@@ -3626,9 +3626,9 @@
     },
     {
       "src": "whatisthis_web.py",
-      "dst": "joybridge.py",
+      "dst": "photalbridge.py",
       "kind": "imports",
-      "evidence": "`import joybridge` in whatisthis_web.py",
+      "evidence": "`import photalbridge` in whatisthis_web.py",
       "certainty": "declared",
       "machine": "ubuntu",
       "dst_machine": "ubuntu",
@@ -3636,9 +3636,9 @@
     },
     {
       "src": "whatisthis_web.py",
-      "dst": "joyfix.py",
+      "dst": "photalfix.py",
       "kind": "imports",
-      "evidence": "`import joyfix` in whatisthis_web.py",
+      "evidence": "`import photalfix` in whatisthis_web.py",
       "certainty": "declared",
       "machine": "ubuntu",
       "dst_machine": "ubuntu",

@@ -37,7 +37,7 @@ Write-Log "🚀 [POST-RESTART] Starting One-Time System Synchronization..."
 # stray database outside the project.
 Set-Location -LiteralPath $PROJECT_ROOT
 
-# Bare `python` resolves to C:\Python314\python.exe on this machine, not the
+# Bare `python` resolves to F:\Python314\python.exe on this machine, not the
 # project venv that every other script uses.
 $PY = if (Test-Path -LiteralPath $VENV_PYTHON) { $VENV_PYTHON } else { "python" }
 

@@ -72,7 +72,7 @@ const wanted = [
     ['/hub-old', /res\.redirect\(302,\s*'\/hub'\)/],
     ['/mixed', /res\.redirect\(302,\s*'\/hub'\)/],
     ['/all', /res\.redirect\(302,\s*'\/hub'\)/],
-    ['the botjoy entry points', /res\.redirect\(302,\s*'\/hub\?joy=open'\)/]
+    ['the botphotal entry points', /res\.redirect\(302,\s*'\/hub\?photal=open'\)/]
 ];
 for (const [label, re] of wanted) ok(label + ' passes an explicit status', re.test(src));
 
@@ -83,4 +83,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.169Z  |  warped 2026-10-23T16:21:45.895Z (+00:00:00.531)  |  5.0x  |  saved 0.531s  |  real 00:00:00.266  |  modelled 00:00:00.797  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.283Z  |  warped 2026-11-25T08:34:48.633Z (+00:00:02.069)  |  5.0x  |  saved 2.069s  |  real 00:00:01.035  |  modelled 00:00:03.104  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

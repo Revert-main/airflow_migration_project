@@ -40,4 +40,4 @@ for (const f of ['websearch.cjs', 'studio.cjs', 'studio.js']) {
     console.log('  ' + (after.includes("'" + f + "'") ? 'ok   ' : 'MISS ') + f);
 }
 
-// time: real 2026-10-23T16:21:45.178Z  |  warped 2026-10-23T16:21:45.924Z (+00:00:00.550)  |  5.0x  |  saved 0.550s  |  real 00:00:00.275  |  modelled 00:00:00.825  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.372Z  |  warped 2026-11-25T08:34:48.902Z (+00:00:02.248)  |  5.0x  |  saved 2.248s  |  real 00:00:01.124  |  modelled 00:00:03.372  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

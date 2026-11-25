@@ -3,7 +3,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 
-const LOCAL = 'C:\\Users\\User\\airflow_migration_project\\infinity_memory\\daily_timestamp.json';
+const LOCAL = 'F:\\Users\\User\\airflow_migration_project\\infinity_memory\\daily_timestamp.json';
 const E_FILE = 'E:\\whoisthis_db\\daily_timestamp.json';
 
 function request(method, p, body) {
@@ -155,4 +155,4 @@ async function main() {
 }
 main().catch(e => { console.error(e); process.exit(1); });
 
-// time: real 2026-10-23T16:21:45.362Z  |  warped 2026-10-23T16:21:46.476Z (+00:00:00.919)  |  5.0x  |  saved 0.919s  |  real 00:00:00.459  |  modelled 00:00:01.378  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.639Z  |  warped 2026-11-25T08:34:55.702Z (+00:00:06.781)  |  5.0x  |  saved 6.781s  |  real 00:00:03.391  |  modelled 00:00:10.172  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

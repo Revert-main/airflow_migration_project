@@ -134,7 +134,7 @@ function buildFloppyImage(files) {
     b[38] = 0;                                           /* boot signature 0x29 */
     /* The volume label is 11 bytes at offset 39, space-padded, and the version follows
        it at 50. It used to be 8 bytes of label plus 3 of version at 47 — a split that
-       held "BOTJOY" (6 chars) but not "BOTPHOTAL" (9): the version ate the ninth
+       held the old 6-char label but not "BOTPHOTAL" (9): the version ate the ninth
        character and the field read "BOTPHOTA1.0". Both failures are silent: the image
        still boots, and the volume simply shows a nonsense name in Explorer. */
     b.write('BOTPHOTAL  ', 39, 'ascii');
@@ -271,4 +271,4 @@ module.exports = {
     buildCatalog, buildFloppyImage
 };
 
-// time: real 2026-11-05T02:42:42.634Z  |  warped 2026-11-05T02:42:43.454Z (+00:00:00.604)  |  5.0x  |  saved 0.604s  |  real 00:00:00.302  |  modelled 00:00:00.906  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.263Z  |  warped 2026-11-25T08:34:48.574Z (+00:00:02.029)  |  5.0x  |  saved 2.029s  |  real 00:00:01.015  |  modelled 00:00:03.044  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

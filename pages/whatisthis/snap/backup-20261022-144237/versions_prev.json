@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.526Z  |  warped 2026-10-26T15:13:12.828Z (+00:01:50.302)  |  5.0x  |  saved 110.302s  |  real 00:00:55.150  |  modelled 00:02:45.452  |  timesession: saved by the session that wrote it",
   "measured_at": "2026-10-08T09:32:09.240696+07:00",
   "programs": [
     {
@@ -113,7 +113,7 @@
       "imports": [
         "carfix",
         "faders",
-        "joyfix",
+        "photalfix",
         "toolsfix",
         "wtpanel",
         "ytfix"
@@ -157,8 +157,8 @@
         "airflowview",
         "dagmap",
         "faders",
-        "joybridge",
-        "joyfix",
+        "photalbridge",
+        "photalfix",
         "oc_config",
         "sara_pages",
         "winfiles",
@@ -388,9 +388,9 @@
     },
     {
       "version": "a72f443a69e03c40",
-      "name": "joyfix.py",
+      "name": "photalfix.py",
       "locations": [
-        "~/joyfix.py"
+        "~/photalfix.py"
       ],
       "copies": 1,
       "imports": [],
@@ -436,9 +436,9 @@
     },
     {
       "version": "b176bd62a7ba899e",
-      "name": "joybridge.py",
+      "name": "photalbridge.py",
       "locations": [
-        "~/whatisthis/joybridge.py"
+        "~/whatisthis/photalbridge.py"
       ],
       "copies": 1,
       "imports": [
@@ -700,7 +700,7 @@
     },
     {
       "src": "~/portal_proxy.py",
-      "dst": "~/joyfix.py"
+      "dst": "~/photalfix.py"
     },
     {
       "src": "~/portal_proxy.py",
@@ -736,11 +736,11 @@
     },
     {
       "src": "~/whatisthis/whatisthis_web.py",
-      "dst": "~/whatisthis/joybridge.py"
+      "dst": "~/whatisthis/photalbridge.py"
     },
     {
       "src": "~/whatisthis/whatisthis_web.py",
-      "dst": "~/joyfix.py"
+      "dst": "~/photalfix.py"
     },
     {
       "src": "~/whatisthis/whatisthis_web.py",
@@ -799,11 +799,11 @@
       "dst": "~/whatisthis/hosts.py"
     },
     {
-      "src": "~/whatisthis/joybridge.py",
+      "src": "~/whatisthis/photalbridge.py",
       "dst": "~/airflowview.py"
     },
     {
-      "src": "~/whatisthis/joybridge.py",
+      "src": "~/whatisthis/photalbridge.py",
       "dst": "~/whatisthis/hosts.py"
     },
     {

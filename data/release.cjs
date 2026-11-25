@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OUT = process.env.WT_ISO_OUT || 'E:\\whatisthis.iso';
-const NOTE = 'Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x';
+const NOTE = 'Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x';
 const MOD = path.join(__dirname, '..', 'chocolate_server', 'whatisthis');
 
 const steps = [
@@ -106,17 +106,17 @@ const steps = [
        installed express rather than a rule remembered. */
     ['check express 5 redirect', process.execPath,
         [path.join(__dirname, 'express5_redirect_test.cjs')]],
-    /* Bot-Joy runs `opencode run` as a child. The binary was a hardcoded user path, the
+    /* Bot-Photal runs `opencode run` as a child. The binary was a hardcoded user path, the
        model was logged but never passed, the budget was a second disagreeing number, and
        SIGTERM alone left processes behind — none of which throws where anyone sees it. */
-    ['check Bot-Joy runs the model it reports', process.execPath,
-        [path.join(__dirname, 'botjoy_run_test.cjs')]],
+    ['check Bot-Photal runs the model it reports', process.execPath,
+        [path.join(__dirname, 'botphotal_run_test.cjs')]],
     /* A question in a chat window must not become a command: "รันสคริปต์…ให้หน่อย" took
        124s and returned its own tool error, while the same file asked as a question
        returns in seconds. The gateway can abort mid-flight; `run` cannot, so the
        decision has to be made before the spawn. */
     ['check a chat question is not a command', process.execPath,
-        [path.join(__dirname, 'botjoy_chat_only_test.cjs')]],
+        [path.join(__dirname, 'botphotal_chat_only_test.cjs')]],
     /* A set name in the preference is not a model, so it fails the gateway check and gets
      * dropped as unusable — opencode then picks its own default and everything looks
      * healthy. Resolution has to happen before validation, and the sets file has to reach
@@ -124,6 +124,13 @@ const steps = [
      * walk cannot see it. */
     ['check the named model sets', process.execPath,
         [path.join(__dirname, 'model_sets_test.cjs')]],
+    /* The Tools modal painted "no answer" over five healthy POST-only routes
+     * because it probed them with GET, and six tile clicks opened a panel name
+     * no panel owns. Re-read built from the old status object since the fetch
+     * was not awaited, and wtPid walked the process table on every 15 s poll.
+     * All of that passes node --check; this step reads the served copy too. */
+    ['check the assistant modal wiring', process.execPath,
+        [path.join(__dirname, 'modal_interaction_test.cjs')]],
     /* The panel and the answer path have to agree about a name. The stored
      * preference is an alias or a set name as often as it is a model id, and the
      * report compared it raw against a list of model ids -- which an alias never
@@ -222,4 +229,4 @@ if (fs.existsSync(OUT)) {
 }
 process.exit(failed ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.253Z  |  warped 2026-10-23T16:21:46.147Z (+00:00:00.699)  |  5.0x  |  saved 0.699s  |  real 00:00:00.350  |  modelled 00:00:01.049  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.197Z  |  warped 2026-11-25T08:34:51.375Z (+00:00:03.896)  |  5.0x  |  saved 3.896s  |  real 00:00:01.949  |  modelled 00:00:05.845  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

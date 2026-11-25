@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.554Z  |  warped 2026-10-26T15:13:12.910Z (+00:01:50.357)  |  5.0x  |  saved 110.357s  |  real 00:00:55.178  |  modelled 00:02:45.535  |  timesession: saved by the session that wrote it",
   "edges": 216,
   "lines": [
     {
@@ -308,13 +308,13 @@
       "evidence": "`import airflowview` in dagmap.py"
     },
     {
-      "from": "joybridge.py",
+      "from": "photalbridge.py",
       "to": "airflowview.py",
       "kind": "imports",
       "same_kind_family": "import",
       "certainty": "declared",
       "machine": "ubuntu",
-      "evidence": "`import airflowview` in joybridge.py"
+      "evidence": "`import airflowview` in photalbridge.py"
     },
     {
       "from": "topoview.py",
@@ -380,13 +380,13 @@
       "evidence": "`import blender_tool` in whatisthis_web.py"
     },
     {
-      "from": "botjoy_ui.py",
+      "from": "botphotal_ui.py",
       "to": "brandart.py",
       "kind": "imports",
       "same_kind_family": "import",
       "certainty": "declared",
       "machine": "ubuntu",
-      "evidence": "`import brandart` in botjoy_ui.py"
+      "evidence": "`import brandart` in botphotal_ui.py"
     },
     {
       "from": "portal_proxy.py",
@@ -632,13 +632,13 @@
       "evidence": "`import hosts` in desktop_status.py"
     },
     {
-      "from": "joybridge.py",
+      "from": "photalbridge.py",
       "to": "hosts.py",
       "kind": "imports",
       "same_kind_family": "import",
       "certainty": "declared",
       "machine": "ubuntu",
-      "evidence": "`import hosts` in joybridge.py"
+      "evidence": "`import hosts` in photalbridge.py"
     },
     {
       "from": "localsync.py",
@@ -957,30 +957,30 @@
     },
     {
       "from": "whatisthis_web.py",
-      "to": "joybridge.py",
+      "to": "photalbridge.py",
       "kind": "imports",
       "same_kind_family": "import",
       "certainty": "declared",
       "machine": "ubuntu",
-      "evidence": "`import joybridge` in whatisthis_web.py"
+      "evidence": "`import photalbridge` in whatisthis_web.py"
     },
     {
       "from": "portal_proxy.py",
-      "to": "joyfix.py",
+      "to": "photalfix.py",
       "kind": "imports",
       "same_kind_family": "import",
       "certainty": "declared",
       "machine": "ubuntu",
-      "evidence": "`import joyfix` in portal_proxy.py"
+      "evidence": "`import photalfix` in portal_proxy.py"
     },
     {
       "from": "whatisthis_web.py",
-      "to": "joyfix.py",
+      "to": "photalfix.py",
       "kind": "imports",
       "same_kind_family": "import",
       "certainty": "declared",
       "machine": "ubuntu",
-      "evidence": "`import joyfix` in whatisthis_web.py"
+      "evidence": "`import photalfix` in whatisthis_web.py"
     },
     {
       "from": "local_change_watch_dag.py",
@@ -2021,7 +2021,7 @@
       "is_file": true
     },
     {
-      "target": "joybridge.py",
+      "target": "photalbridge.py",
       "verdict": "hub",
       "why": "",
       "incoming": 1,
@@ -2203,7 +2203,7 @@
       "incoming": 5,
       "sources": [
         "dagmap.py",
-        "joybridge.py",
+        "photalbridge.py",
         "topoview.py",
         "whatisthis_web.py",
         "winfiles.py"
@@ -2353,7 +2353,7 @@
         "common.py",
         "dagcheck.py",
         "desktop_status.py",
-        "joybridge.py",
+        "photalbridge.py",
         "localsync.py",
         "netinfo.py",
         "notify_img.py",
@@ -2604,7 +2604,7 @@
       "is_file": true
     },
     {
-      "target": "joyfix.py",
+      "target": "photalfix.py",
       "verdict": "hub",
       "why": "",
       "incoming": 2,
@@ -3179,7 +3179,7 @@
       "why": "",
       "incoming": 1,
       "sources": [
-        "botjoy_ui.py"
+        "botphotal_ui.py"
       ],
       "writers": [],
       "kinds": {
@@ -3914,7 +3914,7 @@
         "start": "whatisthis_web.py",
         "path": [
           "whatisthis_web.py",
-          "joybridge.py",
+          "photalbridge.py",
           "airflowview.py",
           "sara_pages.py",
           "hosts.py"
@@ -4308,7 +4308,7 @@
         "start": "whatisthis_web.py",
         "path": [
           "whatisthis_web.py",
-          "joybridge.py",
+          "photalbridge.py",
           "airflowview.py",
           "windows host reachable (SMB over this-pc)"
         ],
@@ -4320,7 +4320,7 @@
         "start": "whatisthis_web.py",
         "path": [
           "whatisthis_web.py",
-          "joybridge.py",
+          "photalbridge.py",
           "airflowview.py",
           "hosts.py"
         ],
@@ -4948,7 +4948,7 @@
         "start": "whatisthis_web.py",
         "path": [
           "whatisthis_web.py",
-          "joybridge.py",
+          "photalbridge.py",
           "hosts.py"
         ],
         "steps": 2,
@@ -5136,9 +5136,9 @@
         "kind": "leaf"
       },
       {
-        "start": "botjoy_ui.py",
+        "start": "botphotal_ui.py",
         "path": [
-          "botjoy_ui.py",
+          "botphotal_ui.py",
           "brandart.py"
         ],
         "steps": 1,
@@ -5989,10 +5989,10 @@
         "start": "portal_proxy.py",
         "path": [
           "portal_proxy.py",
-          "joyfix.py"
+          "photalfix.py"
         ],
         "steps": 1,
-        "ends_at": "joyfix.py",
+        "ends_at": "photalfix.py",
         "kind": "leaf"
       },
       {
@@ -6289,10 +6289,10 @@
         "start": "whatisthis_web.py",
         "path": [
           "whatisthis_web.py",
-          "joyfix.py"
+          "photalfix.py"
         ],
         "steps": 1,
-        "ends_at": "joyfix.py",
+        "ends_at": "photalfix.py",
         "kind": "leaf"
       },
       {
@@ -6420,7 +6420,7 @@
       "hosts.py",
       "infinity_cache.py",
       "infinity_summary.py",
-      "joyfix.py",
+      "photalfix.py",
       "localsync_client.py",
       "mep_logic_engine.py",
       "nexus_core",

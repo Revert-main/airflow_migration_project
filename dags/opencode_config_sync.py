@@ -9,6 +9,8 @@ This DAG provides:
 
 Run via: airflow dags trigger opencode_config_sync
 """
+__version__ = "1.0.0"
+
 
 from datetime import datetime, timedelta
 import json

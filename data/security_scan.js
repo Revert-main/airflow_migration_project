@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const ROOT = 'C:\\Users\\User\\airflow_migration_project';
+const ROOT = 'F:\\Users\\User\\airflow_migration_project';
 const REPORT = 'E:\\whoisthis_db\\portal\\security_scan.json';
 const QUARANTINE_DIR = path.join(ROOT, 'data', 'quarantine');
 const BASELINE = path.join(ROOT, 'data', 'security_scan_baseline.json');
@@ -478,4 +478,4 @@ function main() {
 
 main();
 
-// time: real 2026-10-23T16:21:45.261Z  |  warped 2026-10-23T16:21:46.172Z (+00:00:00.716)  |  5.0x  |  saved 0.716s  |  real 00:00:00.358  |  modelled 00:00:01.074  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.301Z  |  warped 2026-11-25T08:34:51.687Z (+00:00:04.104)  |  5.0x  |  saved 4.104s  |  real 00:00:02.053  |  modelled 00:00:06.157  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

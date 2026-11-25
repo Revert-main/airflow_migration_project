@@ -64,7 +64,7 @@ async function get(path) {
     ok('H9 home create @sara.com', home.includes('create @sara.com') && !home.includes('btnOutlook') && home.includes('/mail#create'),
       'len=' + home.length);
 
-    ok('H10 oauth_config.json', fs.existsSync('C:\\Users\\User\\airflow_migration_project\\infinity_memory\\oauth_config.json'));
+    ok('H10 oauth_config.json', fs.existsSync('F:\\Users\\User\\airflow_migration_project\\infinity_memory\\oauth_config.json'));
 
     const regHist = await get('/mail/api/create-history?limit=5');
     ok('H11 create-history API', regHist.status === 200 && regHist.body && regHist.body.ok && regHist.body.path && regHist.body.path.includes('E:'),
@@ -81,4 +81,4 @@ async function get(path) {
   process.exit(fail === 0 ? 0 : 1);
 })();
 
-// time: real 2026-10-23T16:21:45.343Z  |  warped 2026-10-23T16:21:46.419Z (+00:00:00.880)  |  5.0x  |  saved 0.880s  |  real 00:00:00.440  |  modelled 00:00:01.320  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.507Z  |  warped 2026-11-25T08:34:55.305Z (+00:00:06.516)  |  5.0x  |  saved 6.516s  |  real 00:00:03.259  |  modelled 00:00:09.775  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

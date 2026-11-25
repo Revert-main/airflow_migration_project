@@ -1,4 +1,4 @@
-$j = Get-Content -LiteralPath 'C:\Users\User\airflow_migration_project\file_inventory.json' -Raw | ConvertFrom-Json
+$j = Get-Content -LiteralPath 'F:\Users\User\airflow_migration_project\file_inventory.json' -Raw | ConvertFrom-Json
 Write-Output '=== META KEYS ==='
 $j.meta.PSObject.Properties | ForEach-Object { Write-Output ($_.Name + '=' + ($_.Value | Out-String).Trim()) }
 Write-Output '=== FILE0 KEYS ==='
@@ -10,4 +10,4 @@ if ($j.PSObject.Properties.Name -contains 'languages') {
     $j.languages | Select-Object -First 5 | ConvertTo-Json -Compress
 } else { Write-Output 'no top-level languages' }
 
-# time: real 2026-10-23T16:21:45.199Z  |  warped 2026-10-23T16:21:45.985Z (+00:00:00.591)  |  5.0x  |  saved 0.591s  |  real 00:00:00.296  |  modelled 00:00:00.887  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:05.594Z  |  warped 2026-11-25T08:34:49.567Z (+00:00:02.692)  |  5.0x  |  saved 2.692s  |  real 00:00:01.346  |  modelled 00:00:04.038  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

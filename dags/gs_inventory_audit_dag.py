@@ -13,7 +13,9 @@ Report, do not touch: inventory สร้างใหม่ด้วย gs_inven
 ไม่ใช่จาก guard นี้.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import collections
 import csv
@@ -60,7 +62,7 @@ def _ext_of(path: str) -> str:
     start_date=datetime.datetime(2026, 10, 24),
     catchup=False,
     is_paused_upon_creation=False,
-    max_active_runs=1,
+    max_active_runs=3,
     default_args={"owner": "admin"},
     tags=["inventory", "audit", "gs"],
 )

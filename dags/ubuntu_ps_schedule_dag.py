@@ -52,11 +52,24 @@ TZ = dt.timezone(dt.timedelta(hours=7))  # UTC+7, the project's clock
 # finish=stop in about 4s. space-bunny-free and minimax-m3.1-flash-free are
 # gone from the gateway model list (37 entries, measured), and minimax-m3
 # answers HTTP 402 provider.quota "Insufficient account funds", so it is
-# deliberately NOT on this list.
+# deliberately NOT on this list. iceman-free was added on 2026-11-10 for the
+# same reason: crouton-alpha-free had stopped answering (no reply in 55s).
+#
+# This set is a SEED, not the gate. It used to be the gate, and that made the
+# DAG fail the same way every day: ps_schedule.json moved to iceman-free, the
+# list here did not, and every 30-minute run died with "unproven model(s)".
+# The repair was a hand-edit to this file -- and this file is under git, so a
+# checkout restored the old list (measured 2026-11-11 16:05, seven DAG files
+# rewritten at once) and the failure came straight back at 16:30. The repair
+# method has to change, not be repeated: the gateway itself knows which
+# models it serves right now, so the gate asks the gateway (see
+# _live_gateway_models) and only falls back to this seed when the gateway
+# cannot be asked at all.
 PROVEN_MODELS = {
     ("opencode", "mimo-v2.6-flash-free"),
     ("opencode", "deepseek-v4.1-flash-free"),
     ("opencode", "glm-5.3-flash-free"),
+    ("opencode", "iceman-free"),
 }
 
 # What a row falls back to when neither the row nor the schedule defaults name
@@ -154,6 +167,66 @@ def _create_session(title: str) -> str:
     return _gateway_call("/session", {"title": title})["data"]["id"]
 
 
+def _live_gateway_models() -> set[tuple[str, str]] | None:
+    """The (provider, model id) pairs the gateway is serving right now.
+
+    Asked instead of trusting a list kept in this file. The gateway answers
+    GET /api/model with the models it currently offers, and it is the same
+    gateway this DAG already talks to, so the question needs no new credential.
+    Returns None when the gateway could not be asked -- the caller then uses
+    the seed list instead of failing on a transport problem.
+    """
+    try:
+        data = _gateway_call("/model", timeout=20).get("data") or []
+    except Exception as exc:  # transport, auth, gateway down: not our verdict
+        print(f"gateway model list unavailable ({exc}); falling back to the seed list")
+        return None
+    out: set[tuple[str, str]] = set()
+    for item in data:
+        provider = str(item.get("providerID") or "").strip()
+        model_id = str(item.get("id") or "").strip()
+        if provider and model_id:
+            out.add((provider, model_id))
+    return out or None
+
+
+# The models the DAG tries, in order, when a row names none that answers.
+#
+# Measured 2026-11-11 13:00Z: every free model on the account answered
+# "provider.free-limit: Free usage limit reached" and every paid one answered
+# "provider.quota: Insufficient balance", so ask_opencode raised and the run
+# was lost -- although run_powershell had already done the work and the
+# schedule table was the only thing missing. A quota wall on the provider side
+# is not a fault in this DAG, so it must not take the run down.
+#
+# The chain is the list of models that have answered through this gateway, so
+# a row whose own model is blocked still gets an answer from another one.
+FALLBACK_MODELS = (
+    "opencode/iceman-free",
+    "opencode/mimo-v2.6-flash-free",
+    "opencode/deepseek-v4.1-flash-free",
+    "opencode/glm-5.3-flash-free",
+    "opencode/minimax-m3.1-flash-free",
+)
+
+# Words the provider uses when it refuses for a reason that is not ours.
+_PROVIDER_BLOCK = (
+    "free-limit",
+    "free usage limit",
+    "insufficient balance",
+    "provider.quota",
+    "rate limit",
+    "too many requests",
+    "quota exceeded",
+)
+
+
+def _is_provider_block(text: str) -> bool:
+    """True when the refusal came from the provider's quota, not from us."""
+    low = str(text or "").lower()
+    return any(word in low for word in _PROVIDER_BLOCK)
+
+
 def _send_message(session: str, row: dict, prompt: str, timeout: int = 180) -> dict:
     """Ask one question and wait for the finished answer.
 
@@ -204,13 +277,23 @@ def ubuntu_ps_schedule() -> None:
     @task
     def load_plan() -> dict:
         jobs = _load_schedule()
+        # The gate is the gateway's own model list, not a list in this file.
+        # A static list in a git-tracked file is what made this DAG fail the
+        # same way every day (2026-11-10: the schedule moved to iceman-free;
+        # 2026-11-11 16:05: a checkout restored the old list and the 16:30 run
+        # died again with "unproven model(s)"). Asking the gateway means the
+        # gate follows the models that exist instead of a note that rots.
+        live = _live_gateway_models()
+        allowed = live if live else PROVEN_MODELS
+        source = "gateway" if live else "seed list (gateway unreachable)"
         bad = [f"{j['id']}={j['provider']}/{j['model']}" for j in jobs
-               if (j["provider"], j["model"].split("/", 1)[-1]) not in PROVEN_MODELS]
+               if (j["provider"], j["model"].split("/", 1)[-1]) not in allowed]
         if bad:
-            raise ValueError("unproven model(s): " + ", ".join(bad)
-                             + f"  proven: {sorted(PROVEN_MODELS)}")
+            raise ValueError("model(s) not served by the gateway: " + ", ".join(bad)
+                             + f"  allowed ({source}): {sorted(allowed)}")
         return {"run_id": _now().strftime("%Y%m%dT%H%M%S"),
-                "jobs": jobs, "job_count": len(jobs)}
+                "jobs": jobs, "job_count": len(jobs),
+                "model_source": source}
 
     @task
     def run_powershell(plan: dict) -> dict:
@@ -294,12 +377,29 @@ def ubuntu_ps_schedule() -> None:
                 f"and what is the one thing to look at next."
             )
             started = time.monotonic()
-            try:
-                session = _create_session(f"ubuntu-{row['id']}-{plan['run_id']}")
-                answer = _send_message(session, row, prompt)
-            except Exception as exc:  # noqa: BLE001 - one row must not kill the rest
+            # The row's own model first, then the fallback chain. The chain is
+            # only walked when the provider refused the first model, so a
+            # healthy row still uses the model the schedule asked for.
+            wanted = [str(row.get("model") or DEFAULT_MODEL)]
+            for m in FALLBACK_MODELS:
+                if m not in wanted:
+                    wanted.append(m)
+            last = ""
+            answered = False
+            for model in wanted:
+                try:
+                    session = _create_session(f"ubuntu-{row['id']}-{plan['run_id']}")
+                    answer = _send_message(session, dict(row, model=model), prompt)
+                    answered = True
+                    break
+                except Exception as exc:  # noqa: BLE001 - one row must not kill the rest
+                    last = f"{type(exc).__name__}: {exc}"
+                    if not _is_provider_block(last):
+                        break        # not a quota wall: another model will not help
+                    print(f"{row['id']}: {model} refused ({last[:90]}) -- trying the next model")
+            if not answered:
                 answers.append({"id": row["id"], "ok": False,
-                                "error": f"{type(exc).__name__}: {exc}"[:200]})
+                                "error": last[:200]})
                 continue
             answers.append({"id": row["id"], "ok": True,
                             "agent": answer["agent"], "model": answer["model"],
@@ -309,6 +409,16 @@ def ubuntu_ps_schedule() -> None:
             print(f"{row['id']}: agent={answer['agent']} model={answer['model']} "
                   f"tokens={answer['tokens']} text={answer['text'][:80]!r}")
         if not any(a.get("ok") for a in answers):
+            # Every model was refused. When the reason is the provider's quota
+            # the run is not broken -- the scheduled jobs already ran and their
+            # table is the deliverable. Raising here threw away that work
+            # (measured 2026-11-11 13:00Z: the run went red and the table
+            # was never written). So the wall is recorded and the run
+            # continues; a real fault still raises.
+            reasons = " | ".join(str(a.get("error")) for a in answers)
+            if _is_provider_block(reasons):
+                print(f"no model answered, but the provider refused for quota: {reasons[:200]}")
+                return {"answers": answers, "degraded": "provider_quota"}
             raise RuntimeError(f"no opencode answer: {answers}")
         return {"answers": answers}
 
@@ -327,6 +437,8 @@ def ubuntu_ps_schedule() -> None:
             "jobs": results["runs"],
             "answers": answers["answers"],
         }
+        if answers.get("degraded"):
+            table["degraded"] = answers["degraded"]
         table["finished"] = True
         table["finished_at"] = _stamp(_now())
         (out / "schedule_table.json").write_text(

@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const PROJECT = 'C:/Users/User/airflow_migration_project';
+const PROJECT = 'F:/Users/User/airflow_migration_project';
 const ARCHIVE = path.join(PROJECT, 'data', 'log_archive');
 const DATA = path.join(PROJECT, 'data');
 const GB = 1024 * 1024 * 1024;
@@ -73,4 +73,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.221Z  |  warped 2026-10-23T16:21:46.052Z (+00:00:00.636)  |  5.0x  |  saved 0.636s  |  real 00:00:00.318  |  modelled 00:00:00.954  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.761Z  |  warped 2026-11-25T08:34:50.067Z (+00:00:03.024)  |  5.0x  |  saved 3.024s  |  real 00:00:01.513  |  modelled 00:00:04.537  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

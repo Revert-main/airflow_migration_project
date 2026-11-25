@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.645Z  |  warped 2026-10-26T15:13:13.183Z (+00:01:50.539)  |  5.0x  |  saved 110.539s  |  real 00:00:55.269  |  modelled 00:02:45.808  |  timesession: saved by the session that wrote it",
   "servers": [
     {
       "name": "thiscode",
@@ -114,7 +114,7 @@
     }
   ],
   "agents": [
-    "joy",
+    "photal",
     "songchang",
     "tglocal",
     "whatisthis"

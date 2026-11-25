@@ -8,16 +8,17 @@
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
-<body data-lang="both">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
 <div id="toolbar">
   <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
   <a class="btn" href="/guide">สารบัญ</a>
   <a class="btn" href="/hub">hub</a>
-  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
-  <button class="btn" id="btnBOTH" onclick="setLang('both')">EN·TH</button>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
   <select id="chapSel" title="go to chapter"></select>
-  <div id="status">● <span id="langLabel">English · ไทย</span></div>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
 </div>
 <div class="wrap">
   <div class="chapNav" id="crumbs"></div>
@@ -38,7 +39,7 @@
         <h3>วิธีใช้งานทีละขั้น</h3>
         <ol>
           <li>เปิด <code>/airflow</code> (การ์ด <b>Airflow Toolkit</b> ใน hub) — ระบบจะ <b>รัน <code>version</code> ให้อัตโนมัติ</b> ทันทีที่เปิดหน้า</li>
-          <li>แถว <b>target · dags folder</b> — ตรวจสอบว่า path ชี้ไปที่โฟลเดอร์ DAG ที่ถูกต้อง (ค่าเริ่มต้น <code>C:\Users\User\airflow_migration_project\dags</code>) ระบบจำค่าไว้ใน localStorage รอบหน้าไม่ต้องพิมพ์ใหม่</li>
+          <li>แถว <b>target · dags folder</b> — ตรวจสอบว่า path ชี้ไปที่โฟลเดอร์ DAG ที่ถูกต้อง (ค่าเริ่มต้น <code>F:\Users\User\airflow_migration_project\dags</code>) ระบบจำค่าไว้ใน localStorage รอบหน้าไม่ต้องพิมพ์ใหม่</li>
           <li>กด <b>version</b> — แสดงเลขเวอร์ชัน (คาดว่า <code>3.3.1</code>) + เวลาที่ใช้</li>
           <li>กด <b>scan dags</b> — ดูการ์ด <b>migration scanner</b>: จำนวนไฟล์ที่สแกน + จำนวน issues + ตาราง findings (ถ้ามี) แถวละ <code>ไฟล์:บรรทัด: [CHECK-ID] คำอธิบาย</code></li>
           <li>กด <b>dagbag</b> — ดูการ์ด <b>DagBag load test</b>: สถิติ dags / import errors + ตารางรายชื่อทุก DAG (สีเขียว) หรือข้อความ error (สีแดง) + กล่อง raw output ด้านล่างไว้ดู traceback เต็ม</li>
@@ -61,7 +62,7 @@
         <h3>Step-by-step</h3>
         <ol>
           <li>Open <code>/airflow</code> (hub card <b>Airflow Toolkit</b>) — the page <b>auto-runs <code>version</code></b> on load.</li>
-          <li>Check the <b>target · dags folder</b> row points at the right DAG folder (default <code>C:\Users\User\airflow_migration_project\dags</code>). The path is remembered in localStorage, so next visit needs no typing.</li>
+          <li>Check the <b>target · dags folder</b> row points at the right DAG folder (default <code>F:\Users\User\airflow_migration_project\dags</code>). The path is remembered in localStorage, so next visit needs no typing.</li>
           <li>Press <b>version</b> — shows the version number (expected <code>3.3.1</code>) plus elapsed time.</li>
           <li>Press <b>scan dags</b> — the <b>migration scanner</b> card shows files scanned, issue count, and a findings table where each row is <code>file:line: [CHECK-ID] description</code>.</li>
           <li>Press <b>dagbag</b> — the <b>DagBag load test</b> card shows dags / import-errors stats, a table of every DAG (green) or error (red), and a raw-output box with the full traceback tail.</li>
@@ -144,7 +145,7 @@ Content-Type: application/json
 
 <span class="c"># scan a folder</span>
 POST /api/airflow/run
-{ "cmd": "scan", "path": "C:\\Users\\User\\airflow_migration_project\\dags" }
+{ "cmd": "scan", "path": "F:\\Users\\User\\airflow_migration_project\\dags" }
 
 <span class="c"># load DagBag (path optional — defaults to project dags/)</span>
 POST /api/airflow/run
@@ -188,7 +189,7 @@ POST /api/airflow/run
     </div>
   </div>
   <div class="pager" id="pager"></div>
-  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · บทที่ 5 จาก 16 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-09-26 · chapter 5 of 16 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 5 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 5 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
 </div>
 <div id="toasts"></div>
 <script src="guide.js"></script>

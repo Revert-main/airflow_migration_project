@@ -1,16 +1,50 @@
 {
   "sets": {
+    "duo-mimo-infinity": {
+      "label": "Duo-Mimo-Infinity",
+      "project": "ThisAirflow",
+      "note": "FIRST set on purpose — the owner's order on 2026-11-16 is that duo-mimo-infinity is the gateway's first value, so it is declared before every other set and readModelSets() hands it out first: Object.entries order is insertion order, so resolveModelName()'s 'first set with a default' fallback and longNames()'s project match both land here before ThisCode. Members are the mimo family plus the three that answered a real turn when this was written. Measured on 2026-11-16 with `opencode run -m <model> \"reply with exactly: pong\" --format json`: mimo-v2.6-flash-free answered three times out of three at 6506 / 3059 / 7113 ms, beam-free 2061 ms, nemotron-3.5-lightning-free 1536 ms, flint-40b-free 1565 ms. This supersedes the 2026-10-22 note in ThisCode that called mimo-v2.6-flash-free a quota refusal — the quota moves, and today it answers every turn, which is what measured means: the list is only as fresh as the last probe. opencode-go/mimo-v2.6-pro and opencode-go/mimo-v2.6-flash are NOT members: both were probed here and returned no text part at all, so they are names on a list rather than answerers, and a member that never answers is a trap with a number next to it.",
+      "default": "opencode/mimo-v2.6-flash-free",
+      "models": [
+        "opencode/mimo-v2.6-flash-free",
+        "opencode/beam-free",
+        "opencode/nemotron-3.5-lightning-free",
+        "opencode/flint-40b-free",
+        "e2e/e2e-qwen"
+      ],
+      "aliases": {
+        "duo-mimo-infinity": "opencode/mimo-v2.6-flash-free",
+        "duo/mimo-infinity": "opencode/mimo-v2.6-flash-free",
+        "Duo-Mimo-Infinity": "opencode/mimo-v2.6-flash-free"
+      },
+      "measured": {
+        "note": "Milliseconds for one real turn, `opencode run -m <model> \"reply with exactly: pong\" --format json`, wall clock around the whole CLI call so it includes startup. Three samples for the default because one sample of a free-quota model is a rumour.",
+        "mimo-v2.6-flash-free": [6506, 3059, 7113],
+        "beam-free": 2061,
+        "nemotron-3.5-lightning-free": 1536,
+        "flint-40b-free": 1565
+      },
+      "wants": {
+        "reasoning": true,
+        "toolcall": true,
+        "attachment": true,
+        "minimumContext": 0,
+        "caveat": "Free quota is per model and moves without warning; three samples say it answered today, not that it answers tomorrow. Re-probe before trusting the order."
+      }
+    },
     "ThisCode": {
       "label": "ThisCode",
       "project": "ThisAirflow",
       "note": "Every free model this machine can actually answer with, in the order measured here on 2026-10-22. The gateway lists 43 models across five providers; 10 of them are free in the gateway's own cost record (input 0, output 0) and the other 33 need a key this box does not have, so they are not members. Of the ten free ones, three answered a real turn and are listed here. The other seven are not: space-bunny-free is retired from the catalogue altogether and a request for it is refused with `Model unavailable` rather than answered; mimo-v2.6-flash-free, big-pickle, glm-5.3-flash-free, deepseek-v4.1-flash-free and nemotron-3.5-super-vl-free answer `Free usage limit reached`, which is a refusal dressed as an answer; longcat-2.5-preview-free's upstream is down (`Upstream request failed: Endpoint is unavailable`); and nemotron-3-ultra-free answered twice out of three samples but spread from 2243 ms to 18542 ms, with one attempt that never came back at all and was killed at 120 s -- a member that hangs one turn in three is not a dependable member, so it is named here and left out. glm-5.3-flash-free is the near miss: it answered one turn out of three samples and was out of quota in the other two, so it is named here and is still not a member -- a member that refuses the turn after the one it answered is a trap with a number next to it. Ordering is measured latency from real `opencode run` turns, so the numbers in `measured` are the evidence and re-probing is what keeps the list honest. The quota is per model and it moves, so a set built on one sample per model calls a model either working or broken depending on which minute the sample landed in.",
-      "default": "opencode/flint-40b-free",
+      "default": "opencode/beam-free",
       "models": [
+        "e2e/e2e-qwen",
         "opencode/beam-free",
         "opencode/nemotron-3.5-lightning-free",
         "opencode/flint-40b-free"
       ],
       "aliases": {
+        "ThisAirflow/e2e-qwen": "e2e/e2e-qwen",
         "ThisAirflow/beam-free": "opencode/beam-free",
         "ThisAirflow/nemotron-3.5-lightning-free": "opencode/nemotron-3.5-lightning-free",
         "ThisAirflow/flint-40b-free": "opencode/flint-40b-free"
@@ -19,7 +53,8 @@
         "note": "Milliseconds of generation time for one real turn on this machine: `opencode run -m <model> \"reply with exactly: pong\" --format json`, one turn per sample, in sequence, and the time read from the session record (GET /api/session/<id>/message) as that assistant message's own created->completed span, which is the model's time without the CLI's startup in it. Three samples per model where the model answered at all, and the median is what is written here. Two things had to be got right for these numbers to mean anything. The model goes in with `-m`: `opencode run <model> \"reply...\"` passes the model id as part of the MESSAGE and leaves the model at the configured default, so every run then answers with the same model and the measurement is a measurement of the default, eleven times over -- and the retired model scores as working, because the default answers perfectly. And the model that answered is read from the server, because the banner on stderr is printed by the timesession wrapper and does not always reach the pipe, which marks a working model as a failure. A sample that hit the free quota, an unavailable model or a dead upstream is not a slow turn, it is no turn, and it is not a number. Re-probe and all of these are stale.",
         "beam-free": 1363,
         "nemotron-3.5-lightning-free": 1773,
-        "flint-40b-free": 1951
+        "flint-40b-free": 1951,
+        "e2e-qwen": 1153
       },
       "wants": {
         "note": "What these members are chosen for, taken from the gateway's own capability flags rather than remembered. Read from GET /api/model on 2026-10-22: two of the three have `capabilities.tools: true` and a reasoningEffort variant (flint-40b-free and beam-free); nemotron-3.5-lightning-free has tools but no reasoning variant and no dial for it; only flint-40b-free takes an image or a video.",

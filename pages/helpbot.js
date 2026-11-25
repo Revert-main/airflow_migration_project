@@ -295,6 +295,8 @@
         } else {
             pos = ytResumeAt;
         }
+        // reduce jitter: clamp pos to int, avoid floating point drift
+        pos = Math.round(pos);
         var playing = false;
         if (ytPlayer && ytPlayer.getPlayerState) {
             try { playing = ytPlayer.getPlayerState() === 1; } catch (e) { playing = ytWasPlaying; }
@@ -309,7 +311,7 @@
             muted: ytMuted,
             pos: pos,
             playing: playing,
-            q: ytQueue.slice(0, 30),
+            q: ytQueue ? ytQueue.slice(0, 30) : [],
             gq: lastMusicQuery,
             t: Date.now()
         };
@@ -334,6 +336,60 @@
             }
         } catch (e) {}
     }
+
+    // --- Realtime Preview Proto ---
+    var replayPreview = false;
+    var previewTimer = null;
+    
+    function startPreviewRealtime() {
+        if (replayPreview) return;
+        replayPreview = true;
+        document.body.style.setProperty('--preview-alpha', '0.1', 'important');
+        previewTimer = setInterval(function() {
+            try {
+                var s = buildMusicState();
+                if (s.id) {
+                    // Send preview state without persisting fully
+                    var previewS = {
+                        id: s.id,
+                        title: s.title,
+                        pos: s.pos,
+                        playing: s.playing,
+                        vol: s.vol,
+                        q: s.q ? s.q.slice(0, 5) : []
+                    };
+                    // Update UI preview classes for live feedback
+                    document.body.classList.add('previewing');
+                    if (window.updatePreview) window.updatePreview(previewS);
+                }
+            } catch (e) {}
+        }, 1000);
+    }
+    
+    function stopPreviewRealtime() {
+        replayPreview = false;
+        if (previewTimer) { clearInterval(previewTimer); previewTimer = null; }
+        document.body.classList.remove('previewing');
+        document.body.style.removeProperty('--preview-alpha', 'important');
+    }
+    
+    // Auto-start preview when music page loads
+    if (window.location.pathname.includes('/whoisthis') || window.location.pathname === '') {
+        // Start preview after page load
+        setTimeout(startPreviewRealtime, 2000);
+    }
+    
+    // Preview UI styles
+    var style = document.createElement('style');
+    style.textContent = `
+        .previewing { animation: pulse-preview 2s ease-in-out infinite; }
+        @keyframes pulse-preview {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.3; }
+        }
+        .hb-tracklist { transition: background .2s; }
+    `;
+    document.head.appendChild(style);
 
     function saveMusicState() {
         try {

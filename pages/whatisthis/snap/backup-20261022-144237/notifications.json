@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.520Z  |  warped 2026-10-26T15:13:12.810Z (+00:01:50.290)  |  5.0x  |  saved 110.290s  |  real 00:00:55.144  |  modelled 00:02:45.434  |  timesession: saved by the session that wrote it",
   "generated": "2026-10-12T09:52:44.910331+07:00",
   "groups": [
     {
@@ -227,7 +227,7 @@
         {
           "name": "a page holding inline JS has no sibling .js to have used",
           "ok": false,
-          "detail": "3 page(s) could have been split into a file that already exists: airflow.html (airflow-client.js, airflow-nav.js); bot.html (botjoy.js); ide.html (ide-icons.js)",
+          "detail": "3 page(s) could have been split into a file that already exists: airflow.html (airflow-client.js, airflow-nav.js); bot.html (botphotal.js); ide.html (ide-icons.js)",
           "severity": "warn",
           "kind": "defect",
           "family": "pages"

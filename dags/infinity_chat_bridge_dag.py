@@ -9,7 +9,9 @@ ReadToEnd() first, which blocks until the child exits, so the timeout never
 fired and a hung command would have pinned a Celery slot forever.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import shutil

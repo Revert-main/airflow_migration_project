@@ -522,4 +522,4 @@ console.log('');
 console.log(fail === 0 ? `  ${pass} passed, 0 failed` : `  ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-10-23T16:21:45.289Z  |  warped 2026-10-23T16:21:46.257Z (+00:00:00.773)  |  5.0x  |  saved 0.773s  |  real 00:00:00.386  |  modelled 00:00:01.159  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.567Z  |  warped 2026-11-25T08:34:52.485Z (+00:00:04.636)  |  5.0x  |  saved 4.636s  |  real 00:00:02.319  |  modelled 00:00:06.955  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

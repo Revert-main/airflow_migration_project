@@ -1,8 +1,8 @@
 $ErrorActionPreference = "Continue"
-$out = "C:\Users\User\airflow_migration_project\data\upgrade_status.txt"
+$out = "F:\Users\User\airflow_migration_project\data\upgrade_status.txt"
 "เริ่ม " + (Get-Date -Format "HH:mm:ss") | Set-Content $out
 
-$root = "C:\Users\User\AppData\Roaming\npm\node_modules\opencode-ai"
+$root = "F:\Users\User\AppData\Roaming\npm\node_modules\opencode-ai"
 $pkg = Join-Path $root "package.json"
 $oldVer = (Get-Content $pkg -Raw | ConvertFrom-Json).version
 "ก่อน: $oldVer" | Add-Content $out
@@ -10,12 +10,12 @@ $oldVer = (Get-Content $pkg -Raw | ConvertFrom-Json).version
 # เก็บ binary เดิมไว้ข้างๆ ก่อน ถ้าใหม่พังจะได้สลับกลับได้ในไม่กี่วินาที
 $exe = Join-Path $root "bin\opencode.exe"
 if (Test-Path $exe) {
-    $keep = "C:\Users\User\airflow_migration_project\data\opencode-$oldVer.exe"
+    $keep = "F:\Users\User\airflow_migration_project\data\opencode-$oldVer.exe"
     Copy-Item $exe $keep -Force
     ("เก็บ binary เดิมไว้ที่ " + $keep) | Add-Content $out
 }
 
-$log = "C:\Users\User\airflow_migration_project\data\npm_upgrade.log"
+$log = "F:\Users\User\airflow_migration_project\data\npm_upgrade.log"
 $o = & npm install -g opencode-ai@1.18.34 2>&1
 ($o | Out-String).Trim() | Add-Content $out
 "npm exit=" + $LASTEXITCODE | Add-Content $out
@@ -29,4 +29,4 @@ $i = Get-Item $exe -ErrorAction SilentlyContinue
 if ($i) { ("binary: " + [math]::Round($i.Length/1MB,1) + " MB  แก้เมื่อ " + $i.LastWriteTime) | Add-Content $out }
 "จบ " + (Get-Date -Format "HH:mm:ss") | Add-Content $out
 
-# time: real 2026-10-23T16:21:45.303Z  |  warped 2026-10-23T16:21:46.299Z (+00:00:00.801)  |  5.0x  |  saved 0.801s  |  real 00:00:00.400  |  modelled 00:00:01.201  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:07.157Z  |  warped 2026-11-25T08:34:54.255Z (+00:00:05.817)  |  5.0x  |  saved 5.817s  |  real 00:00:02.909  |  modelled 00:00:08.726  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

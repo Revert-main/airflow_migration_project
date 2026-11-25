@@ -7,7 +7,7 @@ from datetime import datetime
 # ==========================================
 # GLOBAL CONFIGURATION
 # ==========================================
-PROJECT_ROOT = "C:\\Users\\User\\airflow_migration_project"
+PROJECT_ROOT = "F:\\Users\\User\\airflow_migration_project"
 LOG_FILE = f"{PROJECT_ROOT}\\system_full_auto_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
 
 # Automation Pipeline Definition

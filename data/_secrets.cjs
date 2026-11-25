@@ -42,4 +42,4 @@ function ownerPassword() {
 
 module.exports = { SECRETS_FILE, ownerPassword };
 
-// time: real 2026-10-23T16:21:45.395Z  |  warped 2026-10-23T16:21:46.575Z (+00:00:00.985)  |  5.0x  |  saved 0.985s  |  real 00:00:00.492  |  modelled 00:00:01.477  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.714Z  |  warped 2026-11-25T08:34:46.927Z (+00:00:00.932)  |  5.0x  |  saved 0.932s  |  real 00:00:00.466  |  modelled 00:00:01.398  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

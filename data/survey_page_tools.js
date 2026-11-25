@@ -32,7 +32,7 @@ function ok(n, c, d) {
 }
 
 (async () => {
-  const kit = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\sara-kit.js', 'utf8');
+  const kit = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\sara-kit.js', 'utf8');
   // ambient should be gone
   ok('kit has no saraAmbient inject', !kit.includes("id = 'saraAmbient'") && !kit.includes('saraAmbient'));
   ok('kit has no amesh', !kit.includes('amesh'));
@@ -81,11 +81,11 @@ function ok(n, c, d) {
   console.log('----');
   console.log('PAGES=' + survey.length + ' NO_KIT=' + noKit.length + ' HARD_FAIL=' + need.length);
   fs.writeFileSync(
-    'C:\\Users\\User\\airflow_migration_project\\data\\page_tools_survey.json',
+    'F:\\Users\\User\\airflow_migration_project\\data\\page_tools_survey.json',
     JSON.stringify({ at: new Date().toISOString(), pages: survey, need: need.map(n => n.path) }, null, 2)
   );
   console.log('survey → data/page_tools_survey.json');
   process.exit(0);
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-10-23T16:21:45.284Z  |  warped 2026-10-23T16:21:46.242Z (+00:00:00.763)  |  5.0x  |  saved 0.763s  |  real 00:00:00.381  |  modelled 00:00:01.144  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.537Z  |  warped 2026-11-25T08:34:52.397Z (+00:00:04.578)  |  5.0x  |  saved 4.578s  |  real 00:00:02.289  |  modelled 00:00:06.867  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

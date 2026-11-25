@@ -32,4 +32,4 @@ while ((m = re.exec(html)) !== null) {
 console.log(fail === 0 ? 'WHO_HIS_JS_OK' : 'WHO_HIS_JS_FAIL n=' + fail);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-10-23T16:21:45.145Z  |  warped 2026-10-23T16:21:45.825Z (+00:00:00.484)  |  5.0x  |  saved 0.484s  |  real 00:00:00.242  |  modelled 00:00:00.726  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.122Z  |  warped 2026-11-25T08:34:48.151Z (+00:00:01.747)  |  5.0x  |  saved 1.747s  |  real 00:00:00.874  |  modelled 00:00:02.621  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

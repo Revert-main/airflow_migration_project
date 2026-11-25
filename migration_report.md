@@ -13,7 +13,7 @@ This document records all changes made during the migration to Airflow 3 standar
 | :--- | :--- | :--- | :--- | :--- |
 | migration_automation_dag.py | Imports/Structure | PythonOperator & DAG | @dag & @task (TaskFlow API) | Airflow 3 SDK Modernization |
 | migration_automation_dag.py | Params | schedule_interval='@daily' | schedule='@daily' | Airflow 3 Parameter Standard |
-| migration_automation_dag.py | Path | /Users/User/... | C:\Users\User\... | Windows Path Compatibility |
+| migration_automation_dag.py | Path | /Users/User/... | F:\Users\User\... | Windows Path Compatibility |
 | 	est_buggy_1.py | Import | irflow.utils.task_group | irflow.sdk.definitions.taskgroup | SDK migration |
 | 	est_buggy_1.py | Import | irflow.operators.bash | irflow.providers.standard.operators.bash | Provider path standard |
 | migration_test_buggy.py | Import | irflow.utils.task_group | irflow.sdk.definitions.taskgroup | SDK migration |

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const P = 'C:/Users/User/airflow_migration_project/pages';
+const P = 'F:/Users/User/airflow_migration_project/pages';
 const files = fs.readdirSync(P).filter(f => f.endsWith('.html')).sort();
 const issues = [];
 files.forEach(f => {
@@ -17,4 +17,4 @@ console.log('pages=' + files.length + ' · with missing ids=' + issues.length);
 issues.forEach(i => console.log('  ' + i.f.padEnd(24) + i.missing.join(' ')));
 console.log(issues.length === 0 ? 'ID_AUDIT_CLEAN' : 'ID_ISSUES ' + issues.length);
 
-// time: real 2026-10-23T16:21:45.092Z  |  warped 2026-10-23T16:21:45.666Z (+00:00:00.379)  |  5.0x  |  saved 0.379s  |  real 00:00:00.189  |  modelled 00:00:00.568  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.785Z  |  warped 2026-11-25T08:34:47.139Z (+00:00:01.073)  |  5.0x  |  saved 1.073s  |  real 00:00:00.537  |  modelled 00:00:01.610  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

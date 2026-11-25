@@ -54,7 +54,7 @@ DESCRIPTION = {
     "web.py": ("source", "the report backend on :8099 — static files, two queries, one declared run"),
     "whatisthis_web.py": ("source", "the front door on :8080. Recovered, 118 KB, imports CSS/JS/api from sara_pages and does not get them: /airflow, /hub and /winfiles answer 500"),
     "airflow_snap.py": ("source", "aggregates the Windows host's per-run summaries and groups failures by cause"),
-    "joybridge.py": ("source", "the Joy page, bridged through the portal"),
+    "photalbridge.py": ("source", "the Photal page, bridged through the portal"),
     "airflowview.py": ("source", "the Airflow pages"),
     "winfiles.py": ("source", "the Windows file browser, over SMB"),
     "sara_pages.py": ("source", "the Windows portal as this box reaches it. **Incomplete**: airflowview imports CSS and JS from it and whatisthis_web calls api(); none exist here yet"),
@@ -262,3 +262,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# time: real 2026-10-26T15:11:22.494Z  |  warped 2026-10-26T15:13:12.731Z (+00:01:50.237)  |  5.0x  |  saved 110.237s  |  real 00:00:55.118  |  modelled 00:02:45.355  |  timesession: saved by the session that wrote it

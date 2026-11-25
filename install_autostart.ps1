@@ -23,7 +23,7 @@
 param([switch]$Remove)
 
 $ErrorActionPreference = 'Continue'
-$Project = 'C:\Users\User\airflow_migration_project'
+$Project = 'F:\Users\User\airflow_migration_project'
 $StartScript = Join-Path $Project 'start_all.ps1'
 $WatchScript = Join-Path $Project 'watch_services.ps1'
 

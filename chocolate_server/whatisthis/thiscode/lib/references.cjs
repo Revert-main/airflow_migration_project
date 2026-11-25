@@ -155,4 +155,4 @@ function check(answer) {
 
 module.exports = { list, resolve, check, kindOf, TRUST };
 
-// time: real 2026-10-23T16:21:45.064Z  |  warped 2026-10-23T16:21:45.582Z (+00:00:00.322)  |  5.0x  |  saved 0.322s  |  real 00:00:00.161  |  modelled 00:00:00.483  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.635Z  |  warped 2026-11-25T08:34:46.689Z (+00:00:00.773)  |  5.0x  |  saved 0.773s  |  real 00:00:00.387  |  modelled 00:00:01.160  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,4 +1,6 @@
 """Expert-level Airflow 3.x demo DAG -- TaskFlow API with dynamic mapping."""
+__version__ = "1.0.0"
+
 
 # Refactored by Expert-AI-Engine v1.0
 # Refactor Date: 2026-09-22 03:34:20.063749

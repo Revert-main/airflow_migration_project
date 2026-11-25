@@ -11,7 +11,7 @@ from pathlib import Path
 app = Flask(__name__)
 CORS(app)
 
-PROJECT_ROOT = Path(r'C:\Users\User\airflow_migration_project')
+PROJECT_ROOT = Path(r'F:\Users\User\airflow_migration_project')
 PAGES_FOLDER = PROJECT_ROOT / 'pages'
 UPLOADS_DIR = Path(r'E:\sara_uploads')
 CHAT_HISTORY_DIR = Path(r'E:\sara_memory\chat_history')
@@ -56,11 +56,11 @@ def get_uid():
     except:
         return 0
 
-@app.route('/api/botjoy/health')
+@app.route('/api/botphotal/health')
 def health():
     return jsonify({'ok': True})
 
-@app.route('/api/botjoy/chat', methods=['POST'])
+@app.route('/api/botphotal/chat', methods=['POST'])
 def chat():
     uid = get_uid()
     data = request.get_json(force=True)
@@ -73,7 +73,7 @@ def chat():
         (uid, 'user', message, datetime.utcnow().isoformat())
     )
     db.commit()
-    reply = f"Bot-Joy received: {message}"
+    reply = f"Bot-Photal received: {message}"
     db.execute(
         'INSERT INTO chat_history (uid, role, content, created_at) VALUES (?, ?, ?, ?)',
         (uid, 'bot', reply, datetime.utcnow().isoformat())
@@ -81,7 +81,7 @@ def chat():
     db.commit()
     return jsonify({'ok': True, 'fast': True, 'text': reply})
 
-@app.route('/api/botjoy/upload', methods=['POST'])
+@app.route('/api/botphotal/upload', methods=['POST'])
 def upload():
     data = request.get_json(force=True)
     file_name = data.get('fileName', '')
@@ -99,7 +99,7 @@ def upload():
         full_path.write_bytes(base64.b64decode(content))
     return jsonify({'ok': True, 'path': str(full_path)})
 
-@app.route('/api/botjoy/history')
+@app.route('/api/botphotal/history')
 def history():
     uid = get_uid()
     db = get_db()
@@ -109,7 +109,7 @@ def history():
     ).fetchall()
     return jsonify({'ok': True, 'history': [{'kind': r['role'], 'text': r['content']} for r in reversed(rows)]})
 
-@app.route('/api/botjoy/reset-history', methods=['POST'])
+@app.route('/api/botphotal/reset-history', methods=['POST'])
 def reset_history():
     uid = get_uid()
     db = get_db()
@@ -117,7 +117,7 @@ def reset_history():
     db.commit()
     return jsonify({'ok': True})
 
-@app.route('/api/botjoy/read-file')
+@app.route('/api/botphotal/read-file')
 def read_file():
     file_path = request.args.get('filePath', '')
     if not file_path:
@@ -169,3 +169,5 @@ def serve_pages(path):
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=80, debug=False)
+
+# time: real 2026-10-26T15:11:19.093Z  |  warped 2026-10-26T15:13:02.529Z (+00:01:43.436)  |  5.0x  |  saved 103.436s  |  real 00:00:51.717  |  modelled 00:02:35.153  |  timesession: saved by the session that wrote it

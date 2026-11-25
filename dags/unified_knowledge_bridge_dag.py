@@ -6,7 +6,9 @@ Runs every 2 minutes. Writes to:
 - E:\\airflow_migration_project\\infinity_memory\\knowledge_bridge\\latest.json (merged)
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import json

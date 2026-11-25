@@ -1,9 +1,9 @@
 'use strict';
 const fs = require('fs');
 const files = [
-  'C:\\Users\\User\\airflow_migration_project\\pages\\htmlcheck.html',
-  'C:\\Users\\User\\airflow_migration_project\\pages\\whatisthis.html',
-  'C:\\Users\\User\\airflow_migration_project\\pages\\visit.html'
+  'F:\\Users\\User\\airflow_migration_project\\pages\\htmlcheck.html',
+  'F:\\Users\\User\\airflow_migration_project\\pages\\whatisthis.html',
+  'F:\\Users\\User\\airflow_migration_project\\pages\\visit.html'
 ];
 let bad = 0;
 for (const p of files) {
@@ -23,4 +23,4 @@ for (const p of files) {
 if (bad) process.exit(1);
 console.log('SCRIPT_SYNTAX_OK');
 
-// time: real 2026-10-23T16:21:45.137Z  |  warped 2026-10-23T16:21:45.801Z (+00:00:00.468)  |  5.0x  |  saved 0.468s  |  real 00:00:00.234  |  modelled 00:00:00.702  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.075Z  |  warped 2026-11-25T08:34:48.010Z (+00:00:01.654)  |  5.0x  |  saved 1.654s  |  real 00:00:00.827  |  modelled 00:00:02.481  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

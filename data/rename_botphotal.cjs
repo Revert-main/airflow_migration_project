@@ -9,7 +9,7 @@
    are the things the machine depends on:
 
      /api/wt/*            an API prefix other code calls
-     C:\ProgramData\whatisthis\wt_index   an installed data directory with an index in it
+     F:\ProgramData\whatisthis\wt_index   an installed data directory with an index in it
      the whatisthis service and folder    what the installer registers
      module file names                    what the ISO payload and the imports use
      pages/whatisthis.html                the portal home page, a different file entirely
@@ -120,7 +120,7 @@ console.log('  files changed : ' + filesChanged);
 console.log('  replacements  : ' + rulesHit);
 console.log('');
 console.log('  deliberately NOT renamed, because the machine depends on them:');
-for (const n of ['/api/wt/*', 'C:\\ProgramData\\whatisthis\\', 'the whatisthis service and folder',
+for (const n of ['/api/wt/*', 'F:\\ProgramData\\whatisthis\\', 'the whatisthis service and folder',
     'the whatisthis module folder', 'pages/whatisthis.html (the portal home)', 'the ISO file name']) {
     console.log('    - ' + n);
 }
@@ -128,4 +128,4 @@ console.log('');
 console.log('  the launcher file is still called whatisthis-launcher.js and the page');
 console.log('  wt-assistant.html: the bot has a new name, its files keep theirs.');
 
-// time: real 2026-11-05T02:42:42.756Z  |  warped 2026-11-05T02:42:43.821Z (+00:00:00.849)  |  5.0x  |  saved 0.849s  |  real 00:00:00.424  |  modelled 00:00:01.273  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.203Z  |  warped 2026-11-25T08:34:51.393Z (+00:00:03.909)  |  5.0x  |  saved 3.909s  |  real 00:00:01.955  |  modelled 00:00:05.864  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

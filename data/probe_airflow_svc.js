@@ -12,4 +12,4 @@ wsl('systemctl --user is-active airflow-standalone', 'systemd user service activ
 wsl('systemctl --user list-units --type=service --state=running --no-pager', 'running user services');
 wsl('ps -eo pid,cmd --no-headers', 'processes (airflow lines)');
 
-// time: real 2026-10-23T16:21:45.240Z  |  warped 2026-10-23T16:21:46.108Z (+00:00:00.672)  |  5.0x  |  saved 0.672s  |  real 00:00:00.337  |  modelled 00:00:01.009  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.012Z  |  warped 2026-11-25T08:34:50.822Z (+00:00:03.528)  |  5.0x  |  saved 3.528s  |  real 00:00:01.764  |  modelled 00:00:05.292  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

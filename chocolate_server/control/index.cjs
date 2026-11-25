@@ -2,10 +2,18 @@
 
 const http = require('http');
 const path = require('path');
+const fs = require('fs');
+const { execFileSync } = require('child_process');
 
 const PREFIX = '/api/control';
 const AIRFLOW_BASE = { host: '127.0.0.1', port: 8091 }; // measured 2026-10-16: .23 foreign device, relay answers on localhost
 const MAX_PAGE = 1000;
+
+/* Path to the shared fixer. This is the single real repair tool -- the same file
+   the MCP server (airflow_mcp.py) and the ops tool call, so a rule added there
+   reaches every caller at once. Windows host, so use the Windows path form. */
+const FIX_IMPORT_ERRORS = path.join(__dirname, '..', '..', 'tools', 'airflow_fix_import_errors.py');
+const FIX_PYTHON = path.join(__dirname, '..', '..', '.venv', 'Scripts', 'python.exe');
 
 /* Measured on this box, talking straight at the api-server 100x at 1/s:
      fresh socket per request (Connection: close)  -> 28% read ECONNRESET
@@ -152,74 +160,199 @@ function registerControl(o) {
 
     /* ---------- read ---------- */
 
-    app.get(PREFIX + '/overview', fileAuth, async (req, res) => {
+    /* The assistant panels and the grounding bridge both read /airflow.json.
+       The portal had no handler for it: the request fell through to
+       registerMint's catch-all and answered 503 "mint circuit open" or a
+       200 {ok:false} "no answer in 8s". This route is registered at
+       server.cjs:7209, before express.static (20119) and registerMint
+       (20252), so it wins over every catch-all. The contract is set by
+       loadAirflow (web_ui/index.html:5647): always HTTP 200, success is
+       ok:true with a falsy error, failure is {ok:false, error}. The shape
+       follows airflowview.status() -- health.components.{k}.{status,
+       heartbeat, age_seconds}, summary.{total,active,paused,failing,
+       never,states}, extras.{pools,import_errors}, dags[]. */
+    /* The UI loads this endpoint from three places (loadAirflow, loadAirflowUI,
+       refreshSystemDots). The old live fan-out (65+ per-DAG dagRuns calls)
+       drove api-server RSS 143 -> 390 MB and it stopped answering; even three
+       REST calls killed it while degraded. Everything now comes from the
+       snapshot file with zero REST calls. Cache a successful answer for five
+       seconds so concurrent mounts collapse into one read; failures are never
+       cached. */
+    let airflowJsonCache = null;
+
+    /* Shared reader for the snapshot produced inside WSL by
+       tools/airflow_snapshot_loop.sh. The DB listens on a Unix socket there, and
+       a synchronous wsl.exe spawn from this Windows process measured as a hang;
+       reading the atomically-renamed file is both faster and restart-safe.
+       Stale data is an error, never silently shown as live. */
+    const SNAPSHOT_FILE = path.join(__dirname, '..', '..', 'data', 'airflow_snapshot.json');
+    function readSnapshot() {
+        const st = fs.statSync(SNAPSHOT_FILE);
+        if (Date.now() - st.mtimeMs > 120000) throw new Error('snapshot older than 120s');
+        const snap = JSON.parse(fs.readFileSync(SNAPSHOT_FILE, 'utf8'));
+        if (!snap || snap.ok !== true) throw new Error((snap && snap.error) || 'snapshot not ok');
+        return snap;
+    }
+
+    app.get('/airflow.json', fileAuth, async (req, res) => {
+        const softFail = (label, r) => res.status(200).json({
+            ok: false,
+            error: label + ': ' + ((r && (r.error || ('HTTP ' + r.status))) || 'no answer')
+        });
+        const cached = airflowJsonCache;
+        if (cached && Date.now() - cached.at < 5000) return res.status(200).json(cached.data);
         try {
-            const [health, pools, dags, errors, recent, running] = await Promise.all([
-                af('GET', '/monitor/health'),
-                af('GET', '/pools?limit=' + MAX_PAGE),
-                af('GET', '/dags?limit=' + MAX_PAGE + '&order_by=dag_id'),
-                af('GET', '/importErrors?limit=100'),
-                /* "~/dagRuns" is Airflow's all-DAG form. Asking it once instead of
-                   once per DAG is the difference between 6 upstream calls here and
-                   26 — on a relay that drops ~1 request in 8, that is the whole
-                   difference between a page that loads and a page that errors. */
-                af('GET', '/dags/~/dagRuns?limit=' + MAX_PAGE + '&order_by=-start_date'),
-                af('GET', '/dags/~/dagRuns?limit=100&state=running')
-            ]);
-            const list = (dags.json && dags.json.dags) || [];
-            const lastByDag = {};
-            const runningByDag = {};
-            ((recent.json && recent.json.dag_runs) || []).forEach(x => {
-                if (!lastByDag[x.dag_id]) lastByDag[x.dag_id] = x;
-            });
-            ((running.json && running.json.dag_runs) || []).forEach(x => {
-                runningByDag[x.dag_id] = (runningByDag[x.dag_id] || 0) + 1;
+            /* DAGs + newest runs, import errors, component heartbeats (job
+               table), pool occupancy (task_instance) and the version all come
+               from one DB process refreshed every 10 s inside WSL. Zero REST
+               calls: measured, even three REST calls killed a degraded
+               api-server, while this file read answers in ~6 ms. */
+            let snap;
+            try {
+                snap = readSnapshot();
+            } catch (e) {
+                return softFail('snapshot', { error: e.message });
+            }
+
+            const list = snap.dags || [];
+            const importErrors = snap.import_errors || [];
+            const health = snap.health || { reachable: false, healthy: false,
+                components: {}, unhealthy: ['snapshot'] };
+            const comps = health.components || {};
+            const unhealthy = health.unhealthy || Object.keys(comps)
+                .filter(k => comps[k].status !== 'healthy');
+
+            const states = {};
+            /* The snapshot helper already maps the DB row into the shape the
+               panels read, so pass it through instead of re-deriving fields
+               from a REST run object that no longer exists. */
+            const rows = list.map((d) => {
+                const st = d.last_state || 'never';
+                states[st] = (states[st] || 0) + 1;
+                return {
+                    dag_id: d.dag_id,
+                    display: d.display || d.dag_id,
+                    paused: !!d.paused,
+                    stale: !!d.stale,
+                    schedule: d.schedule || '',
+                    description: d.description || '',
+                    file: d.file || '',
+                    fileloc: d.fileloc || '',
+                    last_state: d.last_state || null,
+                    last_run: d.last_run || null,
+                    last_run_id: d.last_run_id || null,
+                    last_start: d.last_start || null,
+                    last_end: d.last_end || null,
+                    last_note: d.last_note || '',
+                    queued: d.queued || null
+                };
             });
 
-            const paused = list.filter(d => d.is_paused).length;
-            const importErrors = (errors.json && errors.json.import_errors) || [];
-            const runningTotal = Object.keys(runningByDag).reduce((s, k) => s + (runningByDag[k] || 0), 0);
+            const pools = snap.pools || [];
+
+            const payload = {
+                ok: true,
+                error: null,
+                version: snap.version || null,
+                reachable: true,
+                via: AIRFLOW_BASE.host + ':' + AIRFLOW_BASE.port,
+                health: {
+                    reachable: health.reachable !== false,
+                    healthy: Object.keys(comps).length > 0 && unhealthy.length === 0,
+                    components: comps,
+                    unhealthy: unhealthy
+                },
+                summary: {
+                    total: rows.length,
+                    active: rows.filter(r => !r.paused).length,
+                    paused: rows.filter(r => r.paused).length,
+                    failing: rows.filter(r => r.last_state === 'failed').length,
+                    never: rows.filter(r => !r.last_state).length,
+                    states: states
+                },
+                extras: { pools: pools, import_errors: importErrors },
+                actionsAllowed: true,
+                dags: rows,
+                upstream: {
+                    health: 200, version: 200, dags: 200,
+                    pools: 200, errors: 200, via: 'postgres'
+                }
+            };
+            airflowJsonCache = { at: Date.now(), data: payload };
+            res.status(200).json(payload);
+        } catch (e) {
+            res.status(200).json({ ok: false, error: e.message });
+        }
+    });
+
+    /* The ops page, the status sweep and the control UI all read this. It used
+       to fan out six REST calls (including two all-DAG dagRuns reads); under
+       load those calls killed the api-server. The snapshot already carries the
+       same fields, with the REST aliases the pages expect, so this is now a
+       zero-REST read. Writes still go through REST below. */
+    app.get(PREFIX + '/overview', fileAuth, async (req, res) => {
+        try {
+            const snap = readSnapshot();
+            const list = snap.dags || [];
+            const errors = snap.import_errors || [];
+            const runningByDag = snap.running_by_dag || {};
+            const paused = list.filter(d => d.paused).length;
+            /* pages/control.html:248 reads health[k].status for four components;
+               keep that top-level shape alongside the richer health object used
+               by /airflow.json. */
+            const health = {};
+            const comps = (snap.health && snap.health.components) || {};
+            Object.keys(comps).forEach(k => { health[k] = comps[k]; });
 
             res.json({
                 ok: true,
-                health: (health.json || {}),
-                pools: (pools.json && pools.json.pools) || [],
+                health: health,
+                pools: snap.pools || [],
                 dags: list,
-                last_run: lastByDag,
+                last_run: snap.last_run || {},
                 running_by_dag: runningByDag,
-                import_errors: importErrors,
+                import_errors: errors,
                 summary: {
                     total: list.length,
                     active: list.length - paused,
                     paused: paused,
-                    running_runs: runningTotal,
-                    import_errors: importErrors.length
+                    running_runs: Object.keys(runningByDag)
+                        .reduce((s, k) => s + (runningByDag[k] || 0), 0),
+                    import_errors: errors.length
                 },
                 upstream: {
-                    health: health.status, pools: pools.status, dags: dags.status,
-                    errors: errors.status, recent: recent.status, running: running.status
+                    health: 200, pools: 200, dags: 200,
+                    errors: 200, recent: 200, running: 200, via: 'postgres'
                 }
             });
         } catch (e) {
-            res.status(500).json({ ok: false, error: e.message });
+            res.status(200).json({ ok: false, error: e.message });
         }
     });
 
+    /* Zero REST calls. The old route made 67 (one /dags plus one dagRuns per
+       DAG) and repeatedly killed the api-server. A single /dags?limit=1000 was
+       still heavy enough to drop its answer time from 5 ms to 3.5 s, so pause
+       state now comes from the DB snapshot too. The loop refreshes every 3 s
+       (~0.85 s per run), which keeps verify_ops_actions.cjs's 4 s pause test
+       truthful without touching the api-server. */
     app.get(PREFIX + '/dags', fileAuth, async (req, res) => {
         try {
-            const q = '&limit=' + MAX_PAGE + '&order_by=dag_id';
-            const dags = await af('GET', '/dags?' + q.slice(1));
-            if (failed(dags)) return forward(res, dags, 'list dags');
-            const list = (dags.json && dags.json.dags) || [];
-            const last = await Promise.all(list.map(d =>
-                af('GET', '/dags/' + encodeURIComponent(d.dag_id) + '/dagRuns?limit=1&order_by=-start_date')
-                    .then(r => ({ dag_id: d.dag_id, run: (r.json && r.json.dag_runs || [])[0] || null }))
-            ));
-            const map = {};
-            last.forEach(x => { map[x.dag_id] = x.run; });
-            res.json({ ok: true, dags: list, last_run: map, total_entries: dags.json ? dags.json.total_entries : list.length });
+            const snap = readSnapshot();
+            const list = (snap.dags || []).map(d => Object.assign({}, d, {
+                is_paused: d.paused,
+                dag_display_name: d.dag_display_name || d.dag_id,
+                timetable_summary: d.schedule
+            }));
+            res.json({
+                ok: true,
+                dags: list,
+                last_run: snap.last_run || {},
+                total_entries: list.length,
+                upstream: { dags: 200, via: 'postgres' }
+            });
         } catch (e) {
-            res.status(500).json({ ok: false, error: e.message });
+            res.status(200).json({ ok: false, error: e.message });
         }
     });
 
@@ -247,19 +380,54 @@ function registerControl(o) {
         } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
     });
 
-    /* Trigger DAG folder re-parse (clears import errors after fixes) */
+    /* Trigger DAG folder re-parse (clears import errors after fixes).
+       Airflow 3.3.2 has no POST /dagSources/refresh (that route 405s -- measured
+       2026-10-29). What actually works is touching a file in the dags folder:
+       the dag-processor watches mtime and re-parses it (min_file_process_interval
+       = 5s, measured in airflow.cfg). */
     app.post(PREFIX + '/dags/refresh', fileAuth, async (req, res) => {
         try {
-            /* The dag-processor re-reads files when touched; a dummy POST to the
-               internal endpoint forces it. Alternative: touch a file in the dags folder. */
-            const r = await af('POST', '/dagSources/refresh', {});
-            if (failed(r)) {
-                /* Fallback: the dag-processor also watches the folder; touching
-                   any .py file triggers a re-parse. We can't touch from here
-                   without shell access, so just return the attempt result. */
-                return res.json({ ok: true, note: 'dag-processor re-parse attempted (see logs)' });
+            const dagFile = String((req.body || {}).file || 'airflow.cfg.probe');
+            /* Only allow a relative name inside the real dags folder, never an
+               absolute path or ../ escape -- this endpoint is meant to touch one
+               DAG file, not an arbitrary file on disk. */
+            if (!/^[\w.\-]+\.py$/.test(dagFile)) {
+                return bad(res, 'file must be a plain .py name inside dags/');
             }
-            res.json({ ok: true, result: r.json });
+            const dagsFolder = path.join(__dirname, '..', '..', 'dags');
+            const full = path.join(dagsFolder, dagFile);
+            if (!fs.existsSync(full)) return bad(res, dagFile + ' not found in dags/');
+            const now = new Date();
+            fs.utimesSync(full, now, now);
+            ledger('CONTROL_DAGS_REFRESH', 'OK', 'touched ' + dagFile + ' to force re-parse');
+            res.json({ ok: true, touched: dagFile });
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
+
+    /* Detect (dry run) or really repair import errors by running the shared fixer.
+       This is the bot-repair endpoint: it calls the same tools/airflow_fix_import_errors.py
+       the MCP server calls, so both paths stay in lockstep. */
+    app.post(PREFIX + '/import-errors/fix', fileAuth, async (req, res) => {
+        try {
+            const apply = !!(req.body || {}).apply;
+            const args = [FIX_IMPORT_ERRORS, '--json'];
+            if (apply) args.push('--apply');
+            let out;
+            try {
+                out = execFileSync(FIX_PYTHON, args, { encoding: 'utf8', timeout: 300000 });
+            } catch (e) {
+                /* The fixer exits 3 when errors remain after a dry run -- that is
+                   a real report, not a crash. execFileSync throws on non-zero, so
+                   re-read stdout from the thrown error object. */
+                out = (e.stdout || '').trim();
+                if (!out) return res.status(500).json({ ok: false, error: 'fixer produced no output: ' + (e.message || '') });
+            }
+            let report;
+            try { report = JSON.parse(out); }
+            catch (e) { return res.status(500).json({ ok: false, error: 'fixer output was not JSON', raw: out.slice(0, 500) }); }
+            ledger('CONTROL_IMPORT_FIX', apply ? 'APPLY' : 'DRY',
+                   report.files.length + ' file(s), ' + (report.bases[0] && report.bases[0].errors || 0) + ' error(s)');
+            res.json({ ok: true, apply: apply, report: report });
         } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
     });
 

@@ -18,7 +18,9 @@ Factory analogy:
 - master_orchestrator = factory manager (coordinates all three)
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import json

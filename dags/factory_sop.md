@@ -16,7 +16,7 @@
 │  │  (port 80)    │  │  (port 8788) │  │  (port 4096/4097)   │   │
 │  └──────────────┘  └──────────────┘  └──────────────────────┘   │
 └────────────────────────────┬────────────────────────────────────┘
-                             │ VirtioProxy (192.168.1.23)
+                             │ VirtioProxy (192.168.1.10)
 ┌────────────────────────────┴────────────────────────────────────┐
 │                      WSL UBUNTU 26.04                            │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────┐   │
@@ -171,7 +171,7 @@ wsl -d Ubuntu-26.04 --exec bash -c "export XDG_RUNTIME_DIR=/run/user/1000; syste
 
 ### 8.4 Full Restart
 ```powershell
-C:\Users\User\airflow_migration_project\start_all.ps1
+F:\Users\User\airflow_migration_project\start_all.ps1
 ```
 
 ---

@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
+<meta name="botphotal" content="off">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>opencode bot — free unlimited agent</title>
@@ -61,7 +62,7 @@ aside h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <div id="toolbar">
   <div class="title">opencode <span>bot · free unlimited</span></div>
@@ -101,10 +102,19 @@ aside h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--
     </div>
     <h3 style="margin-top:12px">health</h3>
     <div class="kv" id="healthBox"><span class="dim" style="font-size:11px">…</span></div>
-    <h3 style="margin-top:12px">powershell (server)</h3>
-    <textarea id="psCmd" rows="2" placeholder="Get-Date"></textarea>
-    <button class="btn green sm" id="psGo" onclick="runPs()" style="margin-top:6px">run</button>
-    <pre id="psOut" style="margin-top:6px">ready</pre>
+    <h3 style="margin-top:12px">exec (server)</h3>
+    <select id="execMode" style="width:100%;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:4px 6px;font:inherit;font-size:11px;margin-bottom:6px">
+      <option value="command">command (cmd)</option>
+      <option value="ps1" selected>ps1 (PowerShell)</option>
+      <option value="wsl">wsl (Ubuntu-26.04)</option>
+      <option value="mint">mint (remote ssh)</option>
+    </select>
+    <textarea id="psCmd" rows="2" placeholder="command to run on the server"></textarea>
+    <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+      <button class="btn green sm" id="psGo" onclick="runExec()">run</button>
+      <span class="dim" style="font-size:10px">Ctrl+Enter</span>
+    </div>
+    <pre id="psOut" style="margin-top:6px">ready · command|ps1|wsl|mint</pre>
   </aside>
 </div>
 <script>
@@ -462,26 +472,30 @@ async function abortRun(){
   await loadMessages().catch(()=>{});
 }
 
-async function runPs(){
+async function runExec(){
   const cmd = $('psCmd').value.trim();
   if (!cmd) return;
+  const mode = ($('execMode') && $('execMode').value) || 'ps1';
   const out = $('psOut');
-  out.innerHTML = '<span class="meta">running…</span>';
+  out.innerHTML = '<span class="meta">running [' + esc(mode) + ']…</span>';
   try {
-    const r = await fetch(apiUrl('/api/run-ps'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cmd: cmd }) });
+    const r = await fetch(apiUrl('/api/run-exec'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cmd: cmd, mode: mode }) });
     const d = await r.json();
-    if (!r.ok) throw new Error(d.error || r.status);
-    out.innerHTML = '<span class="meta">exit ' + esc(d.exit) + ' · ' + esc(d.ms) + ' ms' + (d.timed_out ? ' · TIMED OUT' : '') + '</span>\n' + (d.out ? esc(d.out) : '<span class="meta">(no output)</span>');
+    if (!r.ok && !d.error) throw new Error(r.status);
+    if (d.error && !d.ok && d.exit === undefined) throw new Error(d.error);
+    const hdr = '[' + esc(d.mode || mode) + '] exit ' + esc(d.exit) + ' · ' + esc(d.ms) + ' ms' + (d.timed_out ? ' · TIMED OUT' : '') + (d.shell ? ' · ' + esc(d.shell) : '');
+    out.innerHTML = '<span class="meta">' + hdr + '</span>\n' + (d.out ? esc(d.out) : '<span class="meta">(no output)</span>') + (d.error && !d.out ? '\n<span class="err">' + esc(d.error) + '</span>' : '');
   } catch(e){
-    out.innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+    out.innerHTML = '<span class="err">[' + esc(mode) + '] ' + esc(e.message) + '</span>';
   }
 }
+function runPs(){ return runExec(); }
 
 $('input').addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); send(); }
 });
 $('psCmd').addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); runPs(); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); runExec(); }
 });
 boot();
 </script>

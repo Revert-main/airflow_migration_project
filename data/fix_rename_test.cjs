@@ -13,8 +13,8 @@ let c = fs.readFileSync(P, 'utf8');
 
 /* 1. the self-description is Thai, so the assertion must look for the Thai sentence */
 c = c.replace(
-    "    ok('the self-description says Bot-Joy', ans.includes('ผมคือ Bot-Joy'), '');",
-    "    ok('the self-description says Bot-Joy', /ผมคือ\\s*Bot-Joy/.test(ans),\n        (ans.match(/.{0,30}Bot-Joy.{0,20}/) || [''])[0].replace(/\\n/g, ' '));");
+    "    ok('the self-description says Bot-Photal', ans.includes('ผมคือ Bot-Photal'), '');",
+    "    ok('the self-description says Bot-Photal', /ผมคือ\\s*Bot-Photal/.test(ans),\n        (ans.match(/.{0,30}Bot-Photal.{0,20}/) || [''])[0].replace(/\\n/g, ' '));");
 
 /* 2. the installer builds the data dir from a variable, so the literal never appears.
       Assert the variable's value instead, which is the thing that actually matters. */
@@ -32,4 +32,4 @@ c = c.replace(
 fs.writeFileSync(P, c);
 console.log('  verify_rename.cjs: 3 assertions corrected');
 
-// time: real 2026-10-23T16:21:45.180Z  |  warped 2026-10-23T16:21:45.930Z (+00:00:00.554)  |  5.0x  |  saved 0.554s  |  real 00:00:00.277  |  modelled 00:00:00.831  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.425Z  |  warped 2026-11-25T08:34:49.059Z (+00:00:02.353)  |  5.0x  |  saved 2.353s  |  real 00:00:01.177  |  modelled 00:00:03.530  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

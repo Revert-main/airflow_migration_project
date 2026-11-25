@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.637Z  |  warped 2026-10-26T15:13:13.160Z (+00:01:50.523)  |  5.0x  |  saved 110.523s  |  real 00:00:55.261  |  modelled 00:02:45.785  |  timesession: saved by the session that wrote it",
   "exported_at": "2026-10-22T04:58:24.666136+07:00",
   "plan_file": "/home/mint/whatisthis/edges.json",
   "state_db": "/home/mint/whatisthis/snap/flow.db",
@@ -264,7 +264,7 @@
       "seconds": 1.37,
       "waited_s": 0.0,
       "at": "2026-10-22T04:58:24.585072+07:00",
-      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
     },
     {
       "run_id": "flow-20261022-045735",
@@ -363,7 +363,7 @@
       "seconds": 0.91,
       "waited_s": 0.0,
       "at": "2026-10-22T04:29:51.304166+07:00",
-      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
     },
     {
       "run_id": "flow-20261022-042735",
@@ -473,7 +473,7 @@
       "seconds": 10.13,
       "waited_s": 0.0,
       "at": "2026-10-22T03:25:14.179502+07:00",
-      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
     },
     {
       "run_id": "flow-20261022-032404",
@@ -572,7 +572,7 @@
       "seconds": 0.82,
       "waited_s": 0.0,
       "at": "2026-10-22T02:54:50.209579+07:00",
-      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
     },
     {
       "run_id": "flow-20261022-025359",
@@ -671,7 +671,7 @@
       "seconds": 0.84,
       "waited_s": 0.0,
       "at": "2026-10-22T02:40:00.730966+07:00",
-      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
     },
     {
       "run_id": "flow-20261022-023914",
@@ -770,7 +770,7 @@
       "seconds": 0.95,
       "waited_s": 0.0,
       "at": "2026-10-22T02:09:57.931520+07:00",
-      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
     },
     {
       "run_id": "flow-20261022-020911",
@@ -869,7 +869,7 @@
       "seconds": 1.57,
       "waited_s": 0.0,
       "at": "2026-10-22T01:56:27.449584+07:00",
-      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  joybridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
+      "detail": "chains: 216 edges | 97 shared target(s): 1 sdp, 0 two writers, 96 hub\n        244 chain(s), 0 with a cycle, 74 orphan(s)\n\nthe ones worth acting on:\n  sdp    winfiles.py                    Ca=6 Ce=2 I=0.25, and it leans on airflowview.py I=0.29\n\nmost depended-on (a hub is healthy, not a fault):\n  jobs.py                        Ca=1   Ce=5   I=0.83\n  topoview.py                    Ca=1   Ce=3   I=0.75\n  dagsflow.py                    Ca=1   Ce=2   I=0.67\n  photalbridge.py                   Ca=1   Ce=2   I=0.67\n  radar.py                       Ca=1   Ce=2   I=0.67\n"
     },
     {
       "run_id": "flow-20261022-015452",

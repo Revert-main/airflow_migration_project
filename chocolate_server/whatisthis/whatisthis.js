@@ -329,12 +329,12 @@ var state = {
             : 'โมเดล: อัตโนมัติ (opencode)';
         /* The first words on the page, and they are a promise about scope rather than a
            feature list: everything is answerable except the deep questions about
-           Bot-Joy herself, for which there is no evidence anywhere. Every question is
+           Bot-Photal herself, for which there is no evidence anywhere. Every question is
            searched in the files here and online at the same time and the two are
            combined, which is what "รู้ทุกเรื่อง" rests on — the local index alone could
            not honestly say it. */
         $('intro').innerHTML =
-            '<b>สวัสดีค่ะ หนู Bot-Joy</b>เองค่ะ ผู้ช่วยสาวประจำเครื่องนี้ ถามอะไรก็ได้ ยกเว้นเรื่องลึกๆ ของหนูเอง — เพราะหนูรู้ทุกเรื่อง ยกเว้นเรื่องตัวหนูค่ะ\n\n' +
+            '<b>สวัสดีค่ะ หนู Bot-Photal</b>เองค่ะ ผู้ช่วยสาวประจำเครื่องนี้ ถามอะไรก็ได้ ยกเว้นเรื่องลึกๆ ของหนูเอง — เพราะหนูรู้ทุกเรื่อง ยกเว้นเรื่องตัวหนูค่ะ\n\n' +
             'ทุกคำถามหนูจะค้น<b>พร้อมกันทั้งในไฟล์ของเครื่องนี้และบนเว็บ</b> แล้วรวมเป็นคำตอบเดียว ' +
             'ในเครื่องนี้หนูคุ้ยไฟล์ไว้ <b>' + (s.documents || 0) + ' ส่วน</b> จาก <b>' +
             ((s.bySource || []).length) + ' ชั้น</b> ตอบพร้อมอ้างอิงชื่อไฟล์และบรรทัด ' +
@@ -591,7 +591,7 @@ var state = {
 
         var node = turn(
             '<div class="a">' +
-            '<div class="meta"><span class="who">Bot-Joy</span>' +
+            '<div class="meta"><span class="who">Bot-Photal</span>' +
             '<span class="chip" data-stage>กำลังค้นหาในดัชนี…</span></div>' +
             '<div class="body"><div class="thinking"><i></i><i></i><i></i> อ่านไฟล์ที่เกี่ยวข้อง</div></div>' +
             '<details class="activity" open><summary>กำลังทำอะไรอยู่…</summary><ul data-activity></ul></details>' +
@@ -1517,4 +1517,4 @@ var state = {
     setTimeout(loadRegistry, 1200);
 })();
 
-// time: real 2026-10-23T16:21:45.077Z  |  warped 2026-10-23T16:21:45.619Z (+00:00:00.346)  |  5.0x  |  saved 0.346s  |  real 00:00:00.174  |  modelled 00:00:00.520  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.678Z  |  warped 2026-11-25T08:34:46.818Z (+00:00:00.858)  |  5.0x  |  saved 0.858s  |  real 00:00:00.430  |  modelled 00:00:01.288  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

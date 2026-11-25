@@ -3,7 +3,7 @@
 Why
 ---
 The DAG files are not on this machine. They sit in
-`C:\\Users\\User\\airflow_migration_project\\dags` on the Windows host, and the
+`F:\\Users\\User\\airflow_migration_project\\dags` on the Windows host, and the
 portal there exposes them through `/api/dagfiles`. That made them invisible from
 here unless you went and opened the portal, which meant the airflow dashboard
 could list sixteen DAGs and say nothing about the code behind them.

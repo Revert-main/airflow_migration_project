@@ -96,7 +96,7 @@ function injectMarker(messages) {
 function loadSkills(force) {
     const now = Date.now();
     if (!force && skillsCache && (now - skillsAt) < 120000) return skillsCache;
-    const root = path.join('C:\\Users\\User\\airflow_migration_project', '.agents', 'skills');
+    const root = path.join('F:\\Users\\User\\airflow_migration_project', '.agents', 'skills');
     const out = [];
     try {
         for (const name of fs.readdirSync(root)) {

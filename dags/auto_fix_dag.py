@@ -12,7 +12,9 @@ Safety:
 - Logs every action taken so the operator can audit what was fixed.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import json

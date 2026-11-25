@@ -20,4 +20,4 @@ for (const [n, v] of checks) {
 console.log(ok ? 'HOME_LINKS_OK' : 'HOME_LINKS_FAIL');
 process.exit(ok ? 0 : 1);
 
-// time: real 2026-10-23T16:21:45.131Z  |  warped 2026-10-23T16:21:45.782Z (+00:00:00.456)  |  5.0x  |  saved 0.456s  |  real 00:00:00.228  |  modelled 00:00:00.684  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.026Z  |  warped 2026-11-25T08:34:47.863Z (+00:00:01.555)  |  5.0x  |  saved 1.555s  |  real 00:00:00.778  |  modelled 00:00:02.334  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -156,7 +156,7 @@ footer b{color:var(--accent);font-weight:600}
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <div id="bar">
   <div class="brand">PS1 <span>· server</span></div>
@@ -231,12 +231,12 @@ footer b{color:var(--accent);font-weight:600}
 
   <h2>ข้อความแนะนำที่ใช้งานได้จริง · try these</h2>
   <div class="cmds">
-    <div class="cmd" data-copy="powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\User\airflow_migration_project\gs_pipeline.ps1 -Mode status -Quiet">
+    <div class="cmd" data-copy="powershell -NoProfile -ExecutionPolicy Bypass -File F:\Users\User\airflow_migration_project\gs_pipeline.ps1 -Mode status -Quiet">
       <span class="where">CMD</span>
       <code>powershell -NoProfile -ExecutionPolicy Bypass -File ...\gs_pipeline.ps1 -Mode status -Quiet</code>
       <button type="button" class="copy">copy</button>
     </div>
-    <div class="cmd" data-copy="powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\User\airflow_migration_project\gs_inventory.ps1 -Mode rebuild -Hash -Quiet">
+    <div class="cmd" data-copy="powershell -NoProfile -ExecutionPolicy Bypass -File F:\Users\User\airflow_migration_project\gs_inventory.ps1 -Mode rebuild -Hash -Quiet">
       <span class="where">CMD</span>
       <code>powershell -NoProfile -ExecutionPolicy Bypass -File ...\gs_inventory.ps1 -Mode rebuild -Hash -Quiet</code>
       <button type="button" class="copy">copy</button>
@@ -313,6 +313,7 @@ footer b{color:var(--accent);font-weight:600}
 </script>
 <script src="sara-side.js"></script>
 <script src="/sara-kit.js"></script>
+<script src="/pages/sara-systems.js" defer></script>
 </body>
 </html>
 

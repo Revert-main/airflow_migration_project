@@ -11,9 +11,9 @@
 # If it did not, every later boot would find 4095 held by an orphan behind a
 # password that died with it.
 $exe   = 'C:\Program Files\nodejs\node.exe'
-$app   = 'C:\Users\User\airflow_migration_project\unified-e2e-gateway.cjs'
-$cwd   = 'C:\Users\User\airflow_migration_project'
-$log   = 'C:\Users\User\airflow_migration_project\data\logs\e2e-gateway-guard.log'
+$app   = 'F:\Users\User\airflow_migration_project\unified-e2e-gateway.cjs'
+$cwd   = 'F:\Users\User\airflow_migration_project'
+$log   = 'F:\Users\User\airflow_migration_project\data\logs\e2e-gateway-guard.log'
 $stamp = { (Get-Date -Format o) }
 
 New-Item -ItemType Directory -Force -Path (Split-Path $log) | Out-Null
@@ -41,4 +41,4 @@ if (Get-NetTCPConnection -State Listen -LocalPort 4098 -ErrorAction SilentlyCont
     }
 }
 
-# time: real 2026-10-23T16:21:45.159Z  |  warped 2026-10-23T16:21:45.866Z (+00:00:00.511)  |  5.0x  |  saved 0.511s  |  real 00:00:00.256  |  modelled 00:00:00.767  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:05.253Z  |  warped 2026-11-25T08:34:48.545Z (+00:00:02.010)  |  5.0x  |  saved 2.010s  |  real 00:00:01.005  |  modelled 00:00:03.015  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

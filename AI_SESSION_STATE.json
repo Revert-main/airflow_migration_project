@@ -1,4 +1,5 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:18.430Z  |  warped 2026-10-26T15:13:00.537Z (+00:01:42.108)  |  5.0x  |  saved 102.108s  |  real 00:00:51.054  |  modelled 00:02:33.162  |  timesession: saved by the session that wrote it",
+    "_verify": "POINT-IN TIME SNAPSHOT 2026-11-20 - verify live before use. The ngrok URL changes on every tunnel restart (current value lives in infinity_memory/ngrok_url.json); PIDs and port states move. Do NOT write these values back into configs or pages.",
     "session_metadata": {
         "project_name": "Airflow Migration Project (Sara-Infinity portal)",
         "last_updated": "2026-10-25T01:00:00+07:00",
@@ -30,8 +31,8 @@
         "opencode_gateway_port": 4096,
         "mint_vm": "REACHABLE - Linux Mint 22.3 (installed 2026-10-09), hostname mint-virtual-machine, 192.168.108.128 on VMware NAT vmnet8; host adapter rebuilt 2026-10-25 (see knowledge 30-knowledge/vmnet8-adapter-recreation.md); channel = ssh ubuntu-vm (key auth); mint sudo password unknown (vm.password is the superseded Ubuntu install's)",
         "airflow_api": "http://127.0.0.1:8091 (WSL2 Ubuntu-26.04, Airflow 3.3.2, Postgres unix-socket metadata DB)",
-        "log_file": "C:\\Users\\User\\airflow_migration_project\\chocolate_server\\logs\\server-235224.out.log",
-        "knowledge_base": "C:\\Users\\User\\whatisthis-knowledge",
+        "log_file": "F:\\Users\\User\\airflow_migration_project\\chocolate_server\\logs\\server-235224.out.log",
+        "knowledge_base": "F:\\Users\\User\\whatisthis-knowledge",
         "disk_free_gb": 27.8,
         "ngrok_url": "https://gloating-parasail-various.ngrok-free.dev",
         "services": {
@@ -48,16 +49,16 @@
         }
     },
     "backups_created": [
-        "C:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs.bak-cjk",
-        "C:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs.bak-ratelimit",
-        "C:\\Users\\User\\airflow_migration_project\\start_all.ps1.bak-port",
-        "C:\\Users\\User\\airflow_migration_project\\chocolate_server\\restart_choco.ps1.bak-port",
-        "C:\\Users\\User\\airflow_migration_project\\chocolate_server\\mint\\index.cjs.bak-ratelimit",
-        "C:\\ProgramData\\whatisthis\\deploy-backup-20261024-224827 (pre-deploy copy of the installed service)"
+        "F:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs.bak-cjk",
+        "F:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs.bak-ratelimit",
+        "F:\\Users\\User\\airflow_migration_project\\start_all.ps1.bak-port",
+        "F:\\Users\\User\\airflow_migration_project\\chocolate_server\\restart_choco.ps1.bak-port",
+        "F:\\Users\\User\\airflow_migration_project\\chocolate_server\\mint\\index.cjs.bak-ratelimit",
+        "F:\\ProgramData\\whatisthis\\deploy-backup-20261024-224827 (pre-deploy copy of the installed service)"
     ],
     "next_steps": [
         "Mint VM: resolved 2026-10-25 - reachable at 192.168.108.128 (VMnet8 rebuilt); open item is only the mint sudo password (needed to mount USB inside the guest for check_both.sh step 2 there; bundle was verified from Windows instead)",
-        "Browser-verify: ISO bootability, Joy elapsed-time counter, outstanding page fixes (see knowledge base 30-knowledge/next-steps.md items 5, 12, 15, 17)",
+        "Browser-verify: ISO bootability, Photal elapsed-time counter, outstanding page fixes (see knowledge base 30-knowledge/next-steps.md items 5, 12, 15, 17)",
         "whatisthis model set: re-probe free models when quota moves; measured medians in model-sets.json are stale by design",
         "Consider re-registering the whatisthis Scheduled Task as SYSTEM fallback (wrapper cmd.exe /c set WT_HOST=0.0.0.0) while the watchdog owns :8788"
     ]

@@ -1,5 +1,5 @@
 const fs = require('fs');
-const html = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\codex.html', 'utf8');
+const html = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\codex.html', 'utf8');
 const m = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!m) { console.error('no inline script'); process.exit(1); }
 const js = m[1];
@@ -12,4 +12,4 @@ try {
   process.exit(1);
 }
 
-// time: real 2026-10-23T16:21:45.122Z  |  warped 2026-10-23T16:21:45.755Z (+00:00:00.437)  |  5.0x  |  saved 0.437s  |  real 00:00:00.219  |  modelled 00:00:00.656  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.958Z  |  warped 2026-11-25T08:34:47.659Z (+00:00:01.419)  |  5.0x  |  saved 1.419s  |  real 00:00:00.710  |  modelled 00:00:02.129  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

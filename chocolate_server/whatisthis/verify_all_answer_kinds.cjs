@@ -35,7 +35,7 @@ const CASES = [
     /* Registry: answered from a folder listing, no model, no deltas. */
     { q: 'มี skill อะไรบ้าง', kind: 'registry', expect: /skill|\.cjs|\.py|\.c/i },
     /* Meta: answered by a fixed function. */
-    { q: 'คุณคือใคร', kind: 'meta', expect: /Bot-Joy|whatisthis|sara|ผู้ช่วย/i }
+    { q: 'คุณคือใคร', kind: 'meta', expect: /Bot-Photal|whatisthis|sara|ผู้ช่วย/i }
 ];
 
 async function askAndRead(page, q, timeoutMs) {
@@ -110,4 +110,4 @@ async function askAndRead(page, q, timeoutMs) {
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-10-23T16:21:45.073Z  |  warped 2026-10-23T16:21:45.607Z (+00:00:00.339)  |  5.0x  |  saved 0.339s  |  real 00:00:00.170  |  modelled 00:00:00.509  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.667Z  |  warped 2026-11-25T08:34:46.785Z (+00:00:00.836)  |  5.0x  |  saved 0.836s  |  real 00:00:00.419  |  modelled 00:00:01.255  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.564Z  |  warped 2026-10-26T15:13:12.942Z (+00:01:50.379)  |  5.0x  |  saved 110.379s  |  real 00:00:55.188  |  modelled 00:02:45.567  |  timesession: saved by the session that wrote it",
   "staged": [
     {
       "at": "2026-10-15T21:21:38+0700",
@@ -131,7 +131,7 @@
     {
       "at": "2026-10-15T21:43:05+0700",
       "bytes": 417,
-      "file": "bots/card_bot_joy.html",
+      "file": "bots/card_bot_photal.html",
       "sha256": "a1d62093eaaffbdd6a218cdc716160563040033b37f1c4d6e1a8e4c9d6f279ba",
       "stage_code": "storage 201",
       "storageId": 2781403963

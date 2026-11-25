@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const bugDb = require('./bug_db.js');
 
-const ROOT = 'C:\\Users\\User\\airflow_migration_project';
+const ROOT = 'F:\\Users\\User\\airflow_migration_project';
 const logLines = [];
 
 function log(s) {
@@ -254,4 +254,4 @@ if (require.main === module) {
 
 module.exports = { autoFix, CHECKS };
 
-// time: real 2026-10-23T16:21:45.101Z  |  warped 2026-10-23T16:21:45.691Z (+00:00:00.394)  |  5.0x  |  saved 0.394s  |  real 00:00:00.198  |  modelled 00:00:00.592  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.828Z  |  warped 2026-11-25T08:34:47.269Z (+00:00:01.160)  |  5.0x  |  saved 1.160s  |  real 00:00:00.580  |  modelled 00:00:01.740  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

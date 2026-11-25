@@ -1,6 +1,6 @@
 'use strict';
 
-/* Is the bot called Bot-Joy now, and are the machine-facing names still intact?
+/* Is the bot called Bot-Photal now, and are the machine-facing names still intact?
    Run: node data/verify_rename.cjs */
 
 const fs = require('fs');
@@ -17,28 +17,28 @@ const ok = (l, c, d) => {
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 
-console.log('=== the bot is called Bot-Joy ===');
+console.log('=== the bot is called Bot-Photal ===');
 {
     const id = read(path.join(MOD, 'registry.cjs'));
-    ok('identity name is Bot-Joy', /name:\s*'Bot-Joy'/.test(id));
+    ok('identity name is Bot-Photal', /name:\s*'Bot-Photal'/.test(id));
 
     const ans = read(path.join(MOD, 'answer.cjs'));
-    ok('the system prompt says Bot-Joy', ans.includes('You are Bot-Joy'), '');
+    ok('the system prompt says Bot-Photal', ans.includes('You are Bot-Photal'), '');
 
     /* The Thai self-description, by label: it has to name the bot, nothing about how it
-       refers to itself. This used to be /ผมคือ\s*Bot-Joy/, which hardcodes one pronoun and
+       refers to itself. This used to be /ผมคือ\s*Bot-Photal/, which hardcodes one pronoun and
        so failed the day the persona was written as หนู instead — a test asserting the
        product's wording rather than the property it names. */
     const selfAt = ans.indexOf('SELF_ANSWER');
     const selfWindow = selfAt === -1 ? '' : ans.slice(selfAt, selfAt + 400);
-    ok('the self-description says Bot-Joy', selfWindow.includes('Bot-Joy'),
+    ok('the self-description says Bot-Photal', selfWindow.includes('Bot-Photal'),
         selfWindow.replace(/\s+/g, ' ').slice(0, 70));
 
     const page = read(path.join(MOD, 'pages', 'wt-assistant.html'));
-    ok('the page speaker label says Bot-Joy', page.includes('>Bot-Joy<'), '');
+    ok('the page speaker label says Bot-Photal', page.includes('>Bot-Photal<'), '');
 
     const client = read(path.join(MOD, 'whatisthis.js'));
-    ok('the client label says Bot-Joy', client.includes('>Bot-Joy<') || client.includes('Bot-Joy'), '');
+    ok('the client label says Bot-Photal', client.includes('>Bot-Photal<') || client.includes('Bot-Photal'), '');
 }
 
 console.log('');
@@ -70,9 +70,9 @@ console.log('');
 console.log('=== the data directory name did not move ===');
 {
     /* the installed copy is the thing that would break, so check what is on disk */
-    const dir = 'C:/ProgramData/whatisthis';
+    const dir = 'F:/ProgramData/whatisthis';
     if (fs.existsSync(dir)) {
-        ok('C:/ProgramData/whatisthis still exists', true);
+        ok('F:/ProgramData/whatisthis still exists', true);
         ok('its index is still there', fs.existsSync(path.join(dir, 'wt_index', 'manifest.json')));
         /* created on the first conversation, not at install time */
         ok('memory is either absent or in the right place',
@@ -88,4 +88,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.354Z  |  warped 2026-10-23T16:21:46.451Z (+00:00:00.902)  |  5.0x  |  saved 0.902s  |  real 00:00:00.451  |  modelled 00:00:01.353  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.591Z  |  warped 2026-11-25T08:34:55.559Z (+00:00:06.686)  |  5.0x  |  saved 6.686s  |  real 00:00:03.343  |  modelled 00:00:10.029  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

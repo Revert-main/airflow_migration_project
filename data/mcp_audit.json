@@ -1,9 +1,9 @@
-{ "_timesession": "real 2026-10-07T21:09:37.731Z  |  warped 2026-10-07T21:09:52.833Z (+00:00:15.104)  |  5.0x  |  saved 15.104s  |  real 00:00:07.551  |  modelled 00:00:22.655  |  timesession: saved by the session that wrote it",
+{ "_timesession": "real 2026-10-26T15:11:20.903Z  |  warped 2026-10-26T15:13:07.958Z (+00:01:47.055)  |  5.0x  |  saved 107.055s  |  real 00:00:53.527  |  modelled 00:02:40.582  |  timesession: saved by the session that wrote it", 
  "generated": "2026-10-07T21:09:52.820Z",
  "servers": [
   {
    "name": "kb",
-   "script": "C:/Users/User/kb_mcp.py",
+   "script": "F:/Users/User/kb_mcp.py",
    "script_exists": true,
    "ok": true,
    "tools": [
@@ -19,7 +19,7 @@
   },
   {
    "name": "thiscode",
-   "script": "C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs",
+   "script": "F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/mcp.cjs",
    "script_exists": true,
    "ok": true,
    "tools": [
@@ -35,7 +35,7 @@
   },
   {
    "name": "vm-files",
-   "script": "C:/Users/User/vm_mcp.py",
+   "script": "F:/Users/User/vm_mcp.py",
    "script_exists": true,
    "ok": true,
    "tools": [
@@ -53,7 +53,7 @@
   },
   {
    "name": "box-state",
-   "script": "C:/Users/User/ops_mcp.py",
+   "script": "F:/Users/User/ops_mcp.py",
    "script_exists": true,
    "ok": true,
    "tools": [
@@ -63,7 +63,7 @@
     "box_airflow",
     "box_winfiles",
     "box_sara",
-    "box_joy",
+    "box_photal",
     "box_all",
     "box_new_page"
    ],
@@ -71,7 +71,7 @@
   },
   {
    "name": "airflow",
-   "script": "C:/Users/User/airflow_mcp.py",
+   "script": "F:/Users/User/airflow_mcp.py",
    "script_exists": true,
    "ok": true,
    "tools": [
@@ -89,7 +89,7 @@
   },
   {
    "name": "dot-files",
-   "script": "C:/Users/User/whatisthis/dot_mcp.py",
+   "script": "F:/Users/User/whatisthis/dot_mcp.py",
    "script_exists": true,
    "ok": true,
    "tools": [
@@ -102,7 +102,7 @@
   },
   {
    "name": "win-code",
-   "script": "C:/Users/User/win_code_mcp.py",
+   "script": "F:/Users/User/win_code_mcp.py",
    "script_exists": true,
    "ok": true,
    "tools": [
@@ -120,7 +120,7 @@
   },
   {
    "name": "win-exec",
-   "script": "C:/Users/User/win_exec_mcp.py",
+   "script": "F:/Users/User/win_exec_mcp.py",
    "script_exists": true,
    "ok": true,
    "tools": [
@@ -134,7 +134,7 @@
   },
   {
    "name": "win-files",
-   "script": "C:/Users/User/win_mcp.py",
+   "script": "F:/Users/User/win_mcp.py",
    "script_exists": true,
    "ok": true,
    "tools": [
@@ -150,7 +150,7 @@
   },
   {
    "name": "work-find",
-   "script": "C:/Users/User/workfind_mcp.py",
+   "script": "F:/Users/User/workfind_mcp.py",
    "script_exists": true,
    "ok": true,
    "tools": [

@@ -12,7 +12,9 @@ Restoring into a scratch database is deliberately not done - that would mutate
 the instance you are trying to protect.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import json

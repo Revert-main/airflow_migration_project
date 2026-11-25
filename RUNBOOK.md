@@ -1,107 +1,107 @@
-# Airflow + Infinity System — Runbook
+﻿# Airflow + Infinity System â€” Runbook
 
-อัปเดต: 2026-09-29 · ผู้ใช้: sarah_ai · เครื่อง: This-Pc (i9-14900K, 32 cores, 15.8 GB RAM)
+à¸­à¸±à¸›à¹€à¸”à¸•: 2026-09-29 Â· à¸œà¸¹à¹‰à¹ƒà¸Šà¹‰: sarah_ai Â· à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡: This-Pc (i9-14900K, 32 cores, 15.8 GB RAM)
 
 ---
 
-## 1. URL สาธารณะ
+## 1. URL à¸ªà¸²à¸˜à¸²à¸£à¸“à¸°
 
-| บริการ | URL | ผู้ดูแล |
+| à¸šà¸£à¸´à¸à¸²à¸£ | URL | à¸œà¸¹à¹‰à¸”à¸¹à¹à¸¥ |
 |---|---|---|
-| Chocolate server (:80) | `https://gloating-parasail-various.ngrok-free.dev` | ngrok + `ngrok_tunnel.py` |
-| Airflow UI | ดูด้วย `.\my_urls.ps1` (เปลี่ยนทุก restart) | cloudflared quick tunnel |
+| Chocolate server (:80) | `https://debating-device-satirical.ngrok-free.dev` | ngrok + `ngrok_tunnel.py` |
+| Airflow UI | à¸”à¸¹à¸”à¹‰à¸§à¸¢ `.\my_urls.ps1` (à¹€à¸›à¸¥à¸µà¹ˆà¸¢à¸™à¸—à¸¸à¸ restart) | cloudflared quick tunnel |
 
-ดู URL ปัจจุบันทั้งหมด (พร้อมเช็คว่าตอบไหม):
+à¸”à¸¹ URL à¸›à¸±à¸ˆà¸ˆà¸¸à¸šà¸±à¸™à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸” (à¸žà¸£à¹‰à¸­à¸¡à¹€à¸Šà¹‡à¸„à¸§à¹ˆà¸²à¸•à¸­à¸šà¹„à¸«à¸¡):
 
 ```powershell
 .\my_urls.ps1 -Check
 ```
 
-> **อย่า revoke ngrok authtoken** — URL ของ chocolate server ผูกกับ session ของ account
-> นี้ ถ้าเปลี่ยน token URL จะเปลี่ยนทันที (เกิดแล้วครั้งหนึ่งเมื่อ 2026-09-28)
+> **à¸­à¸¢à¹ˆà¸² revoke ngrok authtoken** â€” URL à¸‚à¸­à¸‡ chocolate server à¸œà¸¹à¸à¸à¸±à¸š session à¸‚à¸­à¸‡ account
+> à¸™à¸µà¹‰ à¸–à¹‰à¸²à¹€à¸›à¸¥à¸µà¹ˆà¸¢à¸™ token URL à¸ˆà¸°à¹€à¸›à¸¥à¸µà¹ˆà¸¢à¸™à¸—à¸±à¸™à¸—à¸µ (à¹€à¸à¸´à¸”à¹à¸¥à¹‰à¸§à¸„à¸£à¸±à¹‰à¸‡à¸«à¸™à¸¶à¹ˆà¸‡à¹€à¸¡à¸·à¹ˆà¸­ 2026-09-28)
 
 ---
 
-## 2. สถาปัตยกรรม — อ่านส่วนนี้ก่อนแก้อะไร
+## 2. à¸ªà¸–à¸²à¸›à¸±à¸•à¸¢à¸à¸£à¸£à¸¡ â€” à¸­à¹ˆà¸²à¸™à¸ªà¹ˆà¸§à¸™à¸™à¸µà¹‰à¸à¹ˆà¸­à¸™à¹à¸à¹‰à¸­à¸°à¹„à¸£
 
-ระบบรันอยู่ใน **WSL2** ไม่ใช่บน Windows
+à¸£à¸°à¸šà¸šà¸£à¸±à¸™à¸­à¸¢à¸¹à¹ˆà¹ƒà¸™ **WSL2** à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆà¸šà¸™ Windows
 
-| ชั้น | ตำแหน่ง |
+| à¸Šà¸±à¹‰à¸™ | à¸•à¸³à¹à¸«à¸™à¹ˆà¸‡ |
 |---|---|
 | Airflow home | `/home/this-project/airflow` |
 | venv | `/home/this-project/.venvs/airflow-migration-331` |
-| metadata DB | **PostgreSQL 16** · `127.0.0.1:5433` · db/user `airflow` |
-| Postgres binaries | `~/pgsrv/pgserver/pginstall/bin` (ของ `pgserver` — ไม่ใช้ sudo) |
+| metadata DB | **PostgreSQL 16** Â· `127.0.0.1:5433` Â· db/user `airflow` |
+| Postgres binaries | `~/pgsrv/pgserver/pginstall/bin` (à¸‚à¸­à¸‡ `pgserver` â€” à¹„à¸¡à¹ˆà¹ƒà¸Šà¹‰ sudo) |
 | Postgres data | `~/pgdata` |
-| SQLite เก่า | `~/airflow/airflow.db` — ยังอยู่ ใช้ rollback ได้ |
+| SQLite à¹€à¸à¹ˆà¸² | `~/airflow/airflow.db` â€” à¸¢à¸±à¸‡à¸­à¸¢à¸¹à¹ˆ à¹ƒà¸Šà¹‰ rollback à¹„à¸”à¹‰ |
 | DAGs | `/mnt/c/Users/User/airflow_migration_project/dags` |
-| config ที่ใช้งานจริง | `/home/this-project/airflow/airflow.cfg` |
+| config à¸—à¸µà¹ˆà¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¸ˆà¸£à¸´à¸‡ | `/home/this-project/airflow/airflow.cfg` |
 | broker | Redis `localhost:6379` (CeleryExecutor) |
 
-> ⚠️ **`C:\...\airflow_migration_project\airflow.cfg` เป็นไฟล์เก่าที่ใช้ไม่ได้**
-> มันตั้ง LocalExecutor และ path ผิด ห้ามชี้ tooling ไปที่มัน
+> âš ï¸ **`C:\...\airflow_migration_project\airflow.cfg` à¹€à¸›à¹‡à¸™à¹„à¸Ÿà¸¥à¹Œà¹€à¸à¹ˆà¸²à¸—à¸µà¹ˆà¹ƒà¸Šà¹‰à¹„à¸¡à¹ˆà¹„à¸”à¹‰**
+> à¸¡à¸±à¸™à¸•à¸±à¹‰à¸‡ LocalExecutor à¹à¸¥à¸° path à¸œà¸´à¸” à¸«à¹‰à¸²à¸¡à¸Šà¸µà¹‰ tooling à¹„à¸›à¸—à¸µà¹ˆà¸¡à¸±à¸™
 
-> **Airflow 3.3.1 รันบน Windows ไม่ได้** — ต้องการ `os.fork()` และ `signal.setitimer()`
-> `start_airflow.ps1` ถูกปิดไว้แล้ว (exit 1 พร้อมข้อความ) อย่าเอาออก
+> **Airflow 3.3.1 à¸£à¸±à¸™à¸šà¸™ Windows à¹„à¸¡à¹ˆà¹„à¸”à¹‰** â€” à¸•à¹‰à¸­à¸‡à¸à¸²à¸£ `os.fork()` à¹à¸¥à¸° `signal.setitimer()`
+> `start_airflow.ps1` à¸–à¸¹à¸à¸›à¸´à¸”à¹„à¸§à¹‰à¹à¸¥à¹‰à¸§ (exit 1 à¸žà¸£à¹‰à¸­à¸¡à¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡) à¸­à¸¢à¹ˆà¸²à¹€à¸­à¸²à¸­à¸­à¸
 
-### service ทั้ง 6 (systemd)
+### service à¸—à¸±à¹‰à¸‡ 6 (systemd)
 
 ```
 airflow-api-server    :8091     systemctl
 airflow-scheduler              systemctl
 airflow-triggerer              systemctl
 airflow-celery-worker          systemctl
-airflow-dag-processor          systemctl --user   ← ขาดไปตอนแรก ทำให้ DAG ไม่ถูก parse
-airflow-tunnel                 systemctl --user   ← cloudflared
-postgres                      systemctl --user   ← PostgreSQL 16 พอร์ต 5433 (metadata DB)
+airflow-dag-processor          systemctl --user   â† à¸‚à¸²à¸”à¹„à¸›à¸•à¸­à¸™à¹à¸£à¸ à¸—à¸³à¹ƒà¸«à¹‰ DAG à¹„à¸¡à¹ˆà¸–à¸¹à¸ parse
+airflow-tunnel                 systemctl --user   â† cloudflared
+postgres                      systemctl --user   â† PostgreSQL 16 à¸žà¸­à¸£à¹Œà¸• 5433 (metadata DB)
 ```
 
-> **ลำดับสำคัญ:** `postgres` ต้องขึ้นก่อน Airflow ถ้า postgres ไม่ทำงาน Airflow จะ error
-> `restart_airflow.sh` ไม่ได้ start postgres ให้ — ถ้าเจอปัญหาให้รัน `pg_start.sh` ก่อน
+> **à¸¥à¸³à¸”à¸±à¸šà¸ªà¸³à¸„à¸±à¸:** `postgres` à¸•à¹‰à¸­à¸‡à¸‚à¸¶à¹‰à¸™à¸à¹ˆà¸­à¸™ Airflow à¸–à¹‰à¸² postgres à¹„à¸¡à¹ˆà¸—à¸³à¸‡à¸²à¸™ Airflow à¸ˆà¸° error
+> `restart_airflow.sh` à¹„à¸¡à¹ˆà¹„à¸”à¹‰ start postgres à¹ƒà¸«à¹‰ â€” à¸–à¹‰à¸²à¹€à¸ˆà¸­à¸›à¸±à¸à¸«à¸²à¹ƒà¸«à¹‰à¸£à¸±à¸™ `pg_start.sh` à¸à¹ˆà¸­à¸™
 
-`Linger=yes` จึง auto-start โดยไม่ต้อง login
+`Linger=yes` à¸ˆà¸¶à¸‡ auto-start à¹‚à¸”à¸¢à¹„à¸¡à¹ˆà¸•à¹‰à¸­à¸‡ login
 
 ---
 
-## 3. DAG ทั้งหมด (10)
+## 3. DAG à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸” (10)
 
-| DAG | ตาราง | หมายเหตุ |
+| DAG | à¸•à¸²à¸£à¸²à¸‡ | à¸«à¸¡à¸²à¸¢à¹€à¸«à¸•à¸¸ |
 |---|---|---|
 | `airflow_migration_automation` | @daily | |
 | `mep_prototype_maintenance_v1` | @weekly | |
-| `expert_random_pipeline_v3` | @hourly | fail จริง ~10% โดยตั้งใจ (ทดสอบ retry) |
-| `celery_smoke_test` | — | พิสูจน์ว่า Celery path ทำงาน |
+| `expert_random_pipeline_v3` | @hourly | fail à¸ˆà¸£à¸´à¸‡ ~10% à¹‚à¸”à¸¢à¸•à¸±à¹‰à¸‡à¹ƒà¸ˆ (à¸—à¸”à¸ªà¸­à¸š retry) |
+| `celery_smoke_test` | â€” | à¸žà¸´à¸ªà¸¹à¸ˆà¸™à¹Œà¸§à¹ˆà¸² Celery path à¸—à¸³à¸‡à¸²à¸™ |
 | `infinity_system_health` | @daily | **paused** |
 | `infinity_code_quality_gate` | @daily | **paused** |
 | `infinity_sync` | @daily | **paused** |
 | `infinity_file_inventory` | @weekly | **paused** |
-| `infinity_gcs_deploy` | — | **paused ถาวร** จนกว่า GCS billing เปิด |
-| `infinity_chat_bridge` | — | **paused** รันคำสั่ง shell ต้อง trigger เอง |
+| `infinity_gcs_deploy` | â€” | **paused à¸–à¸²à¸§à¸£** à¸ˆà¸™à¸à¸§à¹ˆà¸² GCS billing à¹€à¸›à¸´à¸” |
+| `infinity_chat_bridge` | â€” | **paused** à¸£à¸±à¸™à¸„à¸³à¸ªà¸±à¹ˆà¸‡ shell à¸•à¹‰à¸­à¸‡ trigger à¹€à¸­à¸‡ |
 
-DAG ใหม่ 6 ตัว pause ไว้ทั้งหมดเพื่อไม่ให้กิน resource — trigger เองเมื่อต้องการ
+DAG à¹ƒà¸«à¸¡à¹ˆ 6 à¸•à¸±à¸§ pause à¹„à¸§à¹‰à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”à¹€à¸žà¸·à¹ˆà¸­à¹„à¸¡à¹ˆà¹ƒà¸«à¹‰à¸à¸´à¸™ resource â€” trigger à¹€à¸­à¸‡à¹€à¸¡à¸·à¹ˆà¸­à¸•à¹‰à¸­à¸‡à¸à¸²à¸£
 
-> **DAG ที่ pause จะไม่ถูก schedule แม้ run ถูกสร้างแล้ว** — ต้อง unpause ก่อน
-> (เคยเจอ run ค้าง `queued` เพราะเรื่องนี้)
+> **DAG à¸—à¸µà¹ˆ pause à¸ˆà¸°à¹„à¸¡à¹ˆà¸–à¸¹à¸ schedule à¹à¸¡à¹‰ run à¸–à¸¹à¸à¸ªà¸£à¹‰à¸²à¸‡à¹à¸¥à¹‰à¸§** â€” à¸•à¹‰à¸­à¸‡ unpause à¸à¹ˆà¸­à¸™
+> (à¹€à¸„à¸¢à¹€à¸ˆà¸­ run à¸„à¹‰à¸²à¸‡ `queued` à¹€à¸žà¸£à¸²à¸°à¹€à¸£à¸·à¹ˆà¸­à¸‡à¸™à¸µà¹‰)
 
-### หลักการที่ใช้เขียน DAG ใหม่
+### à¸«à¸¥à¸±à¸à¸à¸²à¸£à¸—à¸µà¹ˆà¹ƒà¸Šà¹‰à¹€à¸‚à¸µà¸¢à¸™ DAG à¹ƒà¸«à¸¡à¹ˆ
 
-1. **ห้ามรายงาน success ลวง** — ทุก task ต้องเช็ค `returncode` แล้ว `raise`
-2. Path ต้อง derive จาก `__file__` (DAG รันใน WSL ส่วนสคริปต์เป็น Windows)
-3. PowerShell ผ่าน interop: ห้ามใช้ `shutil.which("powershell.exe")` เพราะ systemd
-   ตั้ง PATH จำกัด ใช้ absolute path `/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/powershell.exe`
-4. งานต่อเนื่องต้องส่งผลลัพธ์เป็น argument เพื่อสร้าง dependency — **`a() >> b()` ไม่ส่ง XCom**
-5. ใหม่ใช้ SDK: `airflow.sdk.dag`, `airflow.providers.standard.operators.python`
+1. **à¸«à¹‰à¸²à¸¡à¸£à¸²à¸¢à¸‡à¸²à¸™ success à¸¥à¸§à¸‡** â€” à¸—à¸¸à¸ task à¸•à¹‰à¸­à¸‡à¹€à¸Šà¹‡à¸„ `returncode` à¹à¸¥à¹‰à¸§ `raise`
+2. Path à¸•à¹‰à¸­à¸‡ derive à¸ˆà¸²à¸ `__file__` (DAG à¸£à¸±à¸™à¹ƒà¸™ WSL à¸ªà¹ˆà¸§à¸™à¸ªà¸„à¸£à¸´à¸›à¸•à¹Œà¹€à¸›à¹‡à¸™ Windows)
+3. PowerShell à¸œà¹ˆà¸²à¸™ interop: à¸«à¹‰à¸²à¸¡à¹ƒà¸Šà¹‰ `shutil.which("powershell.exe")` à¹€à¸žà¸£à¸²à¸° systemd
+   à¸•à¸±à¹‰à¸‡ PATH à¸ˆà¸³à¸à¸±à¸” à¹ƒà¸Šà¹‰ absolute path `/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/powershell.exe`
+4. à¸‡à¸²à¸™à¸•à¹ˆà¸­à¹€à¸™à¸·à¹ˆà¸­à¸‡à¸•à¹‰à¸­à¸‡à¸ªà¹ˆà¸‡à¸œà¸¥à¸¥à¸±à¸žà¸˜à¹Œà¹€à¸›à¹‡à¸™ argument à¹€à¸žà¸·à¹ˆà¸­à¸ªà¸£à¹‰à¸²à¸‡ dependency â€” **`a() >> b()` à¹„à¸¡à¹ˆà¸ªà¹ˆà¸‡ XCom**
+5. à¹ƒà¸«à¸¡à¹ˆà¹ƒà¸Šà¹‰ SDK: `airflow.sdk.dag`, `airflow.providers.standard.operators.python`
 
 ---
 
-## 4. ข้อจำกัดที่เจอจริง
+## 4. à¸‚à¹‰à¸­à¸ˆà¸³à¸à¸±à¸”à¸—à¸µà¹ˆà¹€à¸ˆà¸­à¸ˆà¸£à¸´à¸‡
 
-### RAM คือคอขวด ไม่ใช่ CPU
+### RAM à¸„à¸·à¸­à¸„à¸­à¸‚à¸§à¸” à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆ CPU
 
-Windows เหลือ RAM ว่าง ~1 GB จาก 15.8 GB ทำให้เกิด
-`0x8007000E (E_OUTOFMEMORY)` — PowerShell สตาร์ทไม่ขึ้น
+Windows à¹€à¸«à¸¥à¸·à¸­ RAM à¸§à¹ˆà¸²à¸‡ ~1 GB à¸ˆà¸²à¸ 15.8 GB à¸—à¸³à¹ƒà¸«à¹‰à¹€à¸à¸´à¸”
+`0x8007000E (E_OUTOFMEMORY)` â€” PowerShell à¸ªà¸•à¸²à¸£à¹Œà¸—à¹„à¸¡à¹ˆà¸‚à¸¶à¹‰à¸™
 
-แก้แล้ว: `.wslconfig` จำกัด WSL ไว้
+à¹à¸à¹‰à¹à¸¥à¹‰à¸§: `.wslconfig` à¸ˆà¸³à¸à¸±à¸” WSL à¹„à¸§à¹‰
 
 ```ini
 [wsl2]
@@ -110,103 +110,103 @@ swap=2GB
 processors=8
 ```
 
-`celery_worker_concurrency` ลดจาก **16 → 4** — 16 คือตัวที่ทำให้ OOM
-(แก้ใน `airflow.cfg` หัดข้อ `worker_concurrency` ใน section `[celery]` แล้ว restart worker)
+`celery_worker_concurrency` à¸¥à¸”à¸ˆà¸²à¸ **16 â†’ 4** â€” 16 à¸„à¸·à¸­à¸•à¸±à¸§à¸—à¸µà¹ˆà¸—à¸³à¹ƒà¸«à¹‰ OOM
+(à¹à¸à¹‰à¹ƒà¸™ `airflow.cfg` à¸«à¸±à¸”à¸‚à¹‰à¸­ `worker_concurrency` à¹ƒà¸™ section `[celery]` à¹à¸¥à¹‰à¸§ restart worker)
 
-> ถ้าจะได้ "ไม่จำกัดจำนวน" จริง ต้องเพิ่ม RAM ของเครื่อง แก้ config ไม่ช่วย
+> à¸–à¹‰à¸²à¸ˆà¸°à¹„à¸”à¹‰ "à¹„à¸¡à¹ˆà¸ˆà¸³à¸à¸±à¸”à¸ˆà¸³à¸™à¸§à¸™" à¸ˆà¸£à¸´à¸‡ à¸•à¹‰à¸­à¸‡à¹€à¸žà¸´à¹ˆà¸¡ RAM à¸‚à¸­à¸‡à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡ à¹à¸à¹‰ config à¹„à¸¡à¹ˆà¸Šà¹ˆà¸§à¸¢
 
-### ข้อจำกัดอื่น
+### à¸‚à¹‰à¸­à¸ˆà¸³à¸à¸±à¸”à¸­à¸·à¹ˆà¸™
 
-- DAGs อยู่บน `/mnt/c` (9p) — ช้ากว่า ext4
-- bundle `refresh_interval` = 60s (เดิม 300s, DAG ใหม่จะไม่โผล่ 5 นาที)
-- **Postgres เป็น user unit** — ถ้า WSL ตายต้องรัน `pg_start.sh` ก่อน Airflow
-- SQLite → Postgres แก้ข้อจำกัด single-writer แล้ว แต่ RAM ยังเป็นเพดานจริง
+- DAGs à¸­à¸¢à¸¹à¹ˆà¸šà¸™ `/mnt/c` (9p) â€” à¸Šà¹‰à¸²à¸à¸§à¹ˆà¸² ext4
+- bundle `refresh_interval` = 60s (à¹€à¸”à¸´à¸¡ 300s, DAG à¹ƒà¸«à¸¡à¹ˆà¸ˆà¸°à¹„à¸¡à¹ˆà¹‚à¸œà¸¥à¹ˆ 5 à¸™à¸²à¸—à¸µ)
+- **Postgres à¹€à¸›à¹‡à¸™ user unit** â€” à¸–à¹‰à¸² WSL à¸•à¸²à¸¢à¸•à¹‰à¸­à¸‡à¸£à¸±à¸™ `pg_start.sh` à¸à¹ˆà¸­à¸™ Airflow
+- SQLite â†’ Postgres à¹à¸à¹‰à¸‚à¹‰à¸­à¸ˆà¸³à¸à¸±à¸” single-writer à¹à¸¥à¹‰à¸§ à¹à¸•à¹ˆ RAM à¸¢à¸±à¸‡à¹€à¸›à¹‡à¸™à¹€à¸žà¸”à¸²à¸™à¸ˆà¸£à¸´à¸‡
 
 ---
 
-## 5. งานที่ยังค้าง
+## 5. à¸‡à¸²à¸™à¸—à¸µà¹ˆà¸¢à¸±à¸‡à¸„à¹‰à¸²à¸‡
 
-### ✅ PostgreSQL migration — เสร็จแล้ว (2026-09-28)
+### âœ… PostgreSQL migration â€” à¹€à¸ªà¸£à¹‡à¸ˆà¹à¸¥à¹‰à¸§ (2026-09-28)
 
-ย้ายจาก SQLite เป็น **PostgreSQL 16** โดยไม่ใช้ sudo ใช้ binary จาก `pgserver`
-(ดาวน์โหลด wheel แล้วรัน `initdb`/`postgres` เป็น user ธรรมดา พอร์ต 5433)
+à¸¢à¹‰à¸²à¸¢à¸ˆà¸²à¸ SQLite à¹€à¸›à¹‡à¸™ **PostgreSQL 16** à¹‚à¸”à¸¢à¹„à¸¡à¹ˆà¹ƒà¸Šà¹‰ sudo à¹ƒà¸Šà¹‰ binary à¸ˆà¸²à¸ `pgserver`
+(à¸”à¸²à¸§à¸™à¹Œà¹‚à¸«à¸¥à¸” wheel à¹à¸¥à¹‰à¸§à¸£à¸±à¸™ `initdb`/`postgres` à¹€à¸›à¹‡à¸™ user à¸˜à¸£à¸£à¸¡à¸”à¸² à¸žà¸­à¸£à¹Œà¸• 5433)
 
-**ผลจริง:** ทดสอบ `infinity_system_health` + `infinity_code_quality_gate` บน Postgres
-ผ่านทั้งคู่ · dag 10 · dag_run 4 · task_instance 12
+**à¸œà¸¥à¸ˆà¸£à¸´à¸‡:** à¸—à¸”à¸ªà¸­à¸š `infinity_system_health` + `infinity_code_quality_gate` à¸šà¸™ Postgres
+à¸œà¹ˆà¸²à¸™à¸—à¸±à¹‰à¸‡à¸„à¸¹à¹ˆ Â· dag 10 Â· dag_run 4 Â· task_instance 12
 
-> ⚠️ **ประวัติ dag_run เดิม 95 รายการไม่ถูกย้าย** — Postgres เริ่มว่าง
-> SQLite เก่ายังอยู่ครบ (`~/airflow/airflow.db`) ถ้าต้องการย้ายกลับ:
+> âš ï¸ **à¸›à¸£à¸°à¸§à¸±à¸•à¸´ dag_run à¹€à¸”à¸´à¸¡ 95 à¸£à¸²à¸¢à¸à¸²à¸£à¹„à¸¡à¹ˆà¸–à¸¹à¸à¸¢à¹‰à¸²à¸¢** â€” Postgres à¹€à¸£à¸´à¹ˆà¸¡à¸§à¹ˆà¸²à¸‡
+> SQLite à¹€à¸à¹ˆà¸²à¸¢à¸±à¸‡à¸­à¸¢à¸¹à¹ˆà¸„à¸£à¸š (`~/airflow/airflow.db`) à¸–à¹‰à¸²à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸¢à¹‰à¸²à¸¢à¸à¸¥à¸±à¸š:
 >
 > ```bash
-> bash ~/pg_rollback_local.sh   # ย้อนกลับ SQLite
+> bash ~/pg_rollback_local.sh   # à¸¢à¹‰à¸­à¸™à¸à¸¥à¸±à¸š SQLite
 > ```
 
-#### ✅ กู้ประวัติกลับแล้ว (2026-09-29)
+#### âœ… à¸à¸¹à¹‰à¸›à¸£à¸°à¸§à¸±à¸•à¸´à¸à¸¥à¸±à¸šà¹à¸¥à¹‰à¸§ (2026-09-29)
 
-ประวัติที่หายไป 95 runs ถูกกู้จาก SQLite เข้า Postgres แล้ว — **dag_run + task_instance เท่านั้น**
-(xcom / log / job / asset ยังไม่กู้ ถ้าต้องการต้องทำแยกอีกชุด)
+à¸›à¸£à¸°à¸§à¸±à¸•à¸´à¸—à¸µà¹ˆà¸«à¸²à¸¢à¹„à¸› 95 runs à¸–à¸¹à¸à¸à¸¹à¹‰à¸ˆà¸²à¸ SQLite à¹€à¸‚à¹‰à¸² Postgres à¹à¸¥à¹‰à¸§ â€” **dag_run + task_instance à¹€à¸—à¹ˆà¸²à¸™à¸±à¹‰à¸™**
+(xcom / log / job / asset à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸à¸¹à¹‰ à¸–à¹‰à¸²à¸•à¹‰à¸­à¸‡à¸à¸²à¸£à¸•à¹‰à¸­à¸‡à¸—à¸³à¹à¸¢à¸à¸­à¸µà¸à¸Šà¸¸à¸”)
 
-| | ก่อน | หลัง |
+| | à¸à¹ˆà¸­à¸™ | à¸«à¸¥à¸±à¸‡ |
 |---|---|---|
 | dag_run | 15 | **106** |
 | task_instance | 100 | **758** |
-| มองเห็นใน UI | 15 | **97** (อีก 9 เป็นของ DAG ที่ถูกย้ายไป `dags_archive/`) |
+| à¸¡à¸­à¸‡à¹€à¸«à¹‡à¸™à¹ƒà¸™ UI | 15 | **97** (à¸­à¸µà¸ 9 à¹€à¸›à¹‡à¸™à¸‚à¸­à¸‡ DAG à¸—à¸µà¹ˆà¸–à¸¹à¸à¸¢à¹‰à¸²à¸¢à¹„à¸› `dags_archive/`) |
 
 ```bash
-# สำรองก่อนเสมอ
+# à¸ªà¸³à¸£à¸­à¸‡à¸à¹ˆà¸­à¸™à¹€à¸ªà¸¡à¸­
 bash wsl_units/pg_backup.sh pre-history-restore
 
 wsl -d Ubuntu-26.04 -e ~/.venvs/airflow-migration-331/bin/python \
   /mnt/c/Users/User/airflow_migration_project/wsl_units/history_restore.py            # dry-run
 wsl -d Ubuntu-26.04 -e ~/.venvs/airflow-migration-331/bin/python \
-  /mnt/c/Users/User/airflow_migration_project/wsl_units/history_restore.py --apply    # เขียนจริง
+  /mnt/c/Users/User/airflow_migration_project/wsl_units/history_restore.py --apply    # à¹€à¸‚à¸µà¸¢à¸™à¸ˆà¸£à¸´à¸‡
 ```
 
-> schema ของสองฝั่ง**ตรงกันหมด** (SQLite เป็น Airflow 3.3.1 อยู่แล้ว) จึงเป็นการ copy ที่ column เหมือนกัน
-> ข้อที่ต้องระวัง:
-> 1. `dag_run.id` ให้ **sequence ของ Postgres ต่อใหม่** ไม่ใช้ id จาก SQLite (max เดิมชนกัน)
-> 2. run ที่ `(dag_id, run_id)` ซ้ำกับของที่มีอยู่แล้ว 4 รายการ → ข้าม ไม่เขียนทับ
-> 3. FK ที่ชี้ไปตารางนอก scope (`backfill_id` `created_dag_version_id` `log_template_id`
->    `dag_version_id` `trigger_id` `*_job_id`) → NULL ไม่ให้ insert พัง
-> 4. `task_instance.id` เป็น hex32 ใน SQLite แต่ Postgres เป็น `uuid` → เติม `-` ให้
-> 5. **run ที่ค้างสถานะ `running` ต้องถูกบังคับเป็น `failed`** — scheduler ที่ยังรันอยู่จะ
->    queue TI ที่เป็น `up_for_retry` จริงๆ ถ้าปล่อยไว้ (เคยมี 1 run + 3 TI)
+> schema à¸‚à¸­à¸‡à¸ªà¸­à¸‡à¸à¸±à¹ˆà¸‡**à¸•à¸£à¸‡à¸à¸±à¸™à¸«à¸¡à¸”** (SQLite à¹€à¸›à¹‡à¸™ Airflow 3.3.1 à¸­à¸¢à¸¹à¹ˆà¹à¸¥à¹‰à¸§) à¸ˆà¸¶à¸‡à¹€à¸›à¹‡à¸™à¸à¸²à¸£ copy à¸—à¸µà¹ˆ column à¹€à¸«à¸¡à¸·à¸­à¸™à¸à¸±à¸™
+> à¸‚à¹‰à¸­à¸—à¸µà¹ˆà¸•à¹‰à¸­à¸‡à¸£à¸°à¸§à¸±à¸‡:
+> 1. `dag_run.id` à¹ƒà¸«à¹‰ **sequence à¸‚à¸­à¸‡ Postgres à¸•à¹ˆà¸­à¹ƒà¸«à¸¡à¹ˆ** à¹„à¸¡à¹ˆà¹ƒà¸Šà¹‰ id à¸ˆà¸²à¸ SQLite (max à¹€à¸”à¸´à¸¡à¸Šà¸™à¸à¸±à¸™)
+> 2. run à¸—à¸µà¹ˆ `(dag_id, run_id)` à¸‹à¹‰à¸³à¸à¸±à¸šà¸‚à¸­à¸‡à¸—à¸µà¹ˆà¸¡à¸µà¸­à¸¢à¸¹à¹ˆà¹à¸¥à¹‰à¸§ 4 à¸£à¸²à¸¢à¸à¸²à¸£ â†’ à¸‚à¹‰à¸²à¸¡ à¹„à¸¡à¹ˆà¹€à¸‚à¸µà¸¢à¸™à¸—à¸±à¸š
+> 3. FK à¸—à¸µà¹ˆà¸Šà¸µà¹‰à¹„à¸›à¸•à¸²à¸£à¸²à¸‡à¸™à¸­à¸ scope (`backfill_id` `created_dag_version_id` `log_template_id`
+>    `dag_version_id` `trigger_id` `*_job_id`) â†’ NULL à¹„à¸¡à¹ˆà¹ƒà¸«à¹‰ insert à¸žà¸±à¸‡
+> 4. `task_instance.id` à¹€à¸›à¹‡à¸™ hex32 à¹ƒà¸™ SQLite à¹à¸•à¹ˆ Postgres à¹€à¸›à¹‡à¸™ `uuid` â†’ à¹€à¸•à¸´à¸¡ `-` à¹ƒà¸«à¹‰
+> 5. **run à¸—à¸µà¹ˆà¸„à¹‰à¸²à¸‡à¸ªà¸–à¸²à¸™à¸° `running` à¸•à¹‰à¸­à¸‡à¸–à¸¹à¸à¸šà¸±à¸‡à¸„à¸±à¸šà¹€à¸›à¹‡à¸™ `failed`** â€” scheduler à¸—à¸µà¹ˆà¸¢à¸±à¸‡à¸£à¸±à¸™à¸­à¸¢à¸¹à¹ˆà¸ˆà¸°
+>    queue TI à¸—à¸µà¹ˆà¹€à¸›à¹‡à¸™ `up_for_retry` à¸ˆà¸£à¸´à¸‡à¹† à¸–à¹‰à¸²à¸›à¸¥à¹ˆà¸­à¸¢à¹„à¸§à¹‰ (à¹€à¸„à¸¢à¸¡à¸µ 1 run + 3 TI)
 >
-> เช็คผลหลังกู้: `history_verify.py` → orphaned TI = 0 · duplicate = 0 · non-terminal run = 0
+> à¹€à¸Šà¹‡à¸„à¸œà¸¥à¸«à¸¥à¸±à¸‡à¸à¸¹à¹‰: `history_verify.py` â†’ orphaned TI = 0 Â· duplicate = 0 Â· non-terminal run = 0
 
-### Airflow offline แล้วกลับมาเอง — เกิดจากอะไร
+### Airflow offline à¹à¸¥à¹‰à¸§à¸à¸¥à¸±à¸šà¸¡à¸²à¹€à¸­à¸‡ â€” à¹€à¸à¸´à¸”à¸ˆà¸²à¸à¸­à¸°à¹„à¸£
 
-WSL ถูกปิด/รีสตาร์ท (`journalctl` มี `-- Boot <uuid> --`) systemd autostart ใหม่ให้ครบ 6 ยูนิต
-**ไม่ใช่** Airflow พังเอง ถ้า `localhost:8091` เข้าไม่ได้ให้เช็ค WSL ก่อน ไม่ใช่ Airflow
+WSL à¸–à¸¹à¸à¸›à¸´à¸”/à¸£à¸µà¸ªà¸•à¸²à¸£à¹Œà¸— (`journalctl` à¸¡à¸µ `-- Boot <uuid> --`) systemd autostart à¹ƒà¸«à¸¡à¹ˆà¹ƒà¸«à¹‰à¸„à¸£à¸š 6 à¸¢à¸¹à¸™à¸´à¸•
+**à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆ** Airflow à¸žà¸±à¸‡à¹€à¸­à¸‡ à¸–à¹‰à¸² `localhost:8091` à¹€à¸‚à¹‰à¸²à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¹ƒà¸«à¹‰à¹€à¸Šà¹‡à¸„ WSL à¸à¹ˆà¸­à¸™ à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆ Airflow
 
-> `/health` ตอบ 404 เสมอใน Airflow 3 — path ที่ถูกคือ `/api/v2/monitor/health`
+> `/health` à¸•à¸­à¸š 404 à¹€à¸ªà¸¡à¸­à¹ƒà¸™ Airflow 3 â€” path à¸—à¸µà¹ˆà¸–à¸¹à¸à¸„à¸·à¸­ `/api/v2/monitor/health`
 
-### system `api` (port 5000) ไม่ได้รันเอง — "โหมด api หายไป"
+### system `api` (port 5000) à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¸£à¸±à¸™à¹€à¸­à¸‡ â€” "à¹‚à¸«à¸¡à¸” api à¸«à¸²à¸¢à¹„à¸›"
 
-`/tools/health` รายงาน `{"port":5000,"service":"api","listening":false}`
-คนละตัวกับ Airflow — `api` เป็น **system** ใน mode-chat ไม่ใช่ mode (`dev/test/prod/build/staging`)
+`/tools/health` à¸£à¸²à¸¢à¸‡à¸²à¸™ `{"port":5000,"service":"api","listening":false}`
+à¸„à¸™à¸¥à¸°à¸•à¸±à¸§à¸à¸±à¸š Airflow â€” `api` à¹€à¸›à¹‡à¸™ **system** à¹ƒà¸™ mode-chat à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆ mode (`dev/test/prod/build/staging`)
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8022/api/chat `
-  -Body (@{ message = "start api dev" } | ConvertTo-Json)   # แก้ message เป็น dev/test/prod/build/staging
+  -Body (@{ message = "start api dev" } | ConvertTo-Json)   # à¹à¸à¹‰ message à¹€à¸›à¹‡à¸™ dev/test/prod/build/staging
 ```
 
-> `api` จะไม่สตาร์ทอัตโนมัติหลัง reboot เหมือน Airflow — ต้องสั่งเองทุกครั้ง
+> `api` à¸ˆà¸°à¹„à¸¡à¹ˆà¸ªà¸•à¸²à¸£à¹Œà¸—à¸­à¸±à¸•à¹‚à¸™à¸¡à¸±à¸•à¸´à¸«à¸¥à¸±à¸‡ reboot à¹€à¸«à¸¡à¸·à¸­à¸™ Airflow â€” à¸•à¹‰à¸­à¸‡à¸ªà¸±à¹ˆà¸‡à¹€à¸­à¸‡à¸—à¸¸à¸à¸„à¸£à¸±à¹‰à¸‡
 
-### assets = 0 — ไม่ใช่บั๊ก
+### assets = 0 â€” à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆà¸šà¸±à¹Šà¸
 
-`asset` ใน Airflow 3 เป็นชื่อที่ **DAG ประกาศเองเท่านั้น** (`@asset` / `Asset` / `AssetAny` / outlet)
-Airflow ไม่สร้างให้เองจากการรัน
+`asset` à¹ƒà¸™ Airflow 3 à¹€à¸›à¹‡à¸™à¸Šà¸·à¹ˆà¸­à¸—à¸µà¹ˆ **DAG à¸›à¸£à¸°à¸à¸²à¸¨à¹€à¸­à¸‡à¹€à¸—à¹ˆà¸²à¸™à¸±à¹‰à¸™** (`@asset` / `Asset` / `AssetAny` / outlet)
+Airflow à¹„à¸¡à¹ˆà¸ªà¸£à¹‰à¸²à¸‡à¹ƒà¸«à¹‰à¹€à¸­à¸‡à¸ˆà¸²à¸à¸à¸²à¸£à¸£à¸±à¸™
 
-| ตรวจแล้ว | ผล |
+| à¸•à¸£à¸§à¸ˆà¹à¸¥à¹‰à¸§ | à¸œà¸¥ |
 |---|---|
-| `dags/*.py` ประกาศ asset | **0 ไฟล์** — ทุกตัวใช้แค่ `schedule=` |
-| ตาราง `asset` / `asset_event` / `asset_alias` | 0 ทั้งหมด |
-| `asset_manager_class` ใน cfg | ปล่อยว่าง (ค่าเริ่มต้น = ปกติ) |
-| SQLite เก่า | มี 35 asset แต่เป็นของ DAG ตัวอย่าง (`s3://bucket/...`, `example_asset`) |
+| `dags/*.py` à¸›à¸£à¸°à¸à¸²à¸¨ asset | **0 à¹„à¸Ÿà¸¥à¹Œ** â€” à¸—à¸¸à¸à¸•à¸±à¸§à¹ƒà¸Šà¹‰à¹à¸„à¹ˆ `schedule=` |
+| à¸•à¸²à¸£à¸²à¸‡ `asset` / `asset_event` / `asset_alias` | 0 à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸” |
+| `asset_manager_class` à¹ƒà¸™ cfg | à¸›à¸¥à¹ˆà¸­à¸¢à¸§à¹ˆà¸²à¸‡ (à¸„à¹ˆà¸²à¹€à¸£à¸´à¹ˆà¸¡à¸•à¹‰à¸™ = à¸›à¸à¸•à¸´) |
+| SQLite à¹€à¸à¹ˆà¸² | à¸¡à¸µ 35 asset à¹à¸•à¹ˆà¹€à¸›à¹‡à¸™à¸‚à¸­à¸‡ DAG à¸•à¸±à¸§à¸­à¸¢à¹ˆà¸²à¸‡ (`s3://bucket/...`, `example_asset`) |
 
-**สรุป: assets = 0 ถูกต้องสำหรับชุด DAG ปัจจุบัน** — ไม่ใช่ของหาย
-ถ้าอยากมี assets จริง ต้องเพิ่ม DAG ที่ประกาศเอง:
+**à¸ªà¸£à¸¸à¸›: assets = 0 à¸–à¸¹à¸à¸•à¹‰à¸­à¸‡à¸ªà¸³à¸«à¸£à¸±à¸šà¸Šà¸¸à¸” DAG à¸›à¸±à¸ˆà¸ˆà¸¸à¸šà¸±à¸™** â€” à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆà¸‚à¸­à¸‡à¸«à¸²à¸¢
+à¸–à¹‰à¸²à¸­à¸¢à¸²à¸à¸¡à¸µ assets à¸ˆà¸£à¸´à¸‡ à¸•à¹‰à¸­à¸‡à¹€à¸žà¸´à¹ˆà¸¡ DAG à¸—à¸µà¹ˆà¸›à¸£à¸°à¸à¸²à¸¨à¹€à¸­à¸‡:
 
 ```python
 from airflow.sdk import Asset
@@ -216,130 +216,130 @@ DAILY_REPORT = Asset("s3://airflow-migration/daily-report")
 def build(): ...
 ```
 
-> `/api/v2/config` ตอบ **403** — `simple_auth_manager` ต้อง login ก่อน ไม่ใช่ config เสีย
-> ดูค่าจริง: `wsl -d Ubuntu-26.04 -e bash -lc "airflow config get-value core dags_folder"`
+> `/api/v2/config` à¸•à¸­à¸š **403** â€” `simple_auth_manager` à¸•à¹‰à¸­à¸‡ login à¸à¹ˆà¸­à¸™ à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆ config à¹€à¸ªà¸µà¸¢
+> à¸”à¸¹à¸„à¹ˆà¸²à¸ˆà¸£à¸´à¸‡: `wsl -d Ubuntu-26.04 -e bash -lc "airflow config get-value core dags_folder"`
 
-### `plugins_folder` ชี้ที่ไม่มีอยู่จริง (แก้แล้ว 2026-09-29)
+### `plugins_folder` à¸Šà¸µà¹‰à¸—à¸µà¹ˆà¹„à¸¡à¹ˆà¸¡à¸µà¸­à¸¢à¸¹à¹ˆà¸ˆà¸£à¸´à¸‡ (à¹à¸à¹‰à¹à¸¥à¹‰à¸§ 2026-09-29)
 
-`airflow.cfg` เขียนว่า `/home/this-project/airflow/plugins` ซึ่ง **ไม่มีโฟลเดอร์**
-2 ยูนิต systemd ทับด้วย env var ทำให้ service ยังทำงานปกติ แต่ `airflow plugins` ที่รันมือ
-โหลดได้ **0 ตัว** แก้ชี้ไปโฟลเดอร์จริงแล้ว (มี backup ก่อนแก้ทุกครั้ง)
+`airflow.cfg` à¹€à¸‚à¸µà¸¢à¸™à¸§à¹ˆà¸² `/home/this-project/airflow/plugins` à¸‹à¸¶à¹ˆà¸‡ **à¹„à¸¡à¹ˆà¸¡à¸µà¹‚à¸Ÿà¸¥à¹€à¸”à¸­à¸£à¹Œ**
+2 à¸¢à¸¹à¸™à¸´à¸• systemd à¸—à¸±à¸šà¸”à¹‰à¸§à¸¢ env var à¸—à¸³à¹ƒà¸«à¹‰ service à¸¢à¸±à¸‡à¸—à¸³à¸‡à¸²à¸™à¸›à¸à¸•à¸´ à¹à¸•à¹ˆ `airflow plugins` à¸—à¸µà¹ˆà¸£à¸±à¸™à¸¡à¸·à¸­
+à¹‚à¸«à¸¥à¸”à¹„à¸”à¹‰ **0 à¸•à¸±à¸§** à¹à¸à¹‰à¸Šà¸µà¹‰à¹„à¸›à¹‚à¸Ÿà¸¥à¹€à¸”à¸­à¸£à¹Œà¸ˆà¸£à¸´à¸‡à¹à¸¥à¹‰à¸§ (à¸¡à¸µ backup à¸à¹ˆà¸­à¸™à¹à¸à¹‰à¸—à¸¸à¸à¸„à¸£à¸±à¹‰à¸‡)
 
 ```bash
 wsl -d Ubuntu-26.04 -e ~/.venvs/airflow-migration-331/bin/python \
   /mnt/c/Users/User/airflow_migration_project/wsl_units/airflow_cfg_fix.py
-wsl -d Ubuntu-26.04 -e bash -lc "airflow plugins"   # ต้องเห็น sara_hello / sara_url_demo
+wsl -d Ubuntu-26.04 -e bash -lc "airflow plugins"   # à¸•à¹‰à¸­à¸‡à¹€à¸«à¹‡à¸™ sara_hello / sara_url_demo
 ```
 
-### เพลง YouTube บนหน้า /assistant เล่นไม่ได้ (แก้แล้ว 2026-09-29)
+### à¹€à¸žà¸¥à¸‡ YouTube à¸šà¸™à¸«à¸™à¹‰à¸² /assistant à¹€à¸¥à¹ˆà¸™à¹„à¸¡à¹ˆà¹„à¸”à¹‰ (à¹à¸à¹‰à¹à¸¥à¹‰à¸§ 2026-09-29)
 
-**สาเหตุจริง 3 ชั้น — ไม่ใช่ token และไม่ใช่การกรองภาษา**
+**à¸ªà¸²à¹€à¸«à¸•à¸¸à¸ˆà¸£à¸´à¸‡ 3 à¸Šà¸±à¹‰à¸™ â€” à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆ token à¹à¸¥à¸°à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆà¸à¸²à¸£à¸à¸£à¸­à¸‡à¸ à¸²à¸©à¸²**
 
-1. หน้า `/assistant` **ไม่มีโค้ด YouTube เลย** — ไม่มี `iframe` ไม่มี player
-   ตัวที่เล่นได้จริงอยู่ที่ `chocolate_server/server.cjs` (port 80) **คนละโปรแกรมกัน**
-2. เส้นทาง intent เขียน `เปิดเพลง|ฟังเพลง` **ไม่มีภาษาอังกฤษเลย**
-   → ถามไทยได้ลิงก์ · ถามอังกฤษได้ย่อหน้า · นี่คือเหตุผลที่ "eng ไม่ได้"
-3. แม้แต่ทางที่ผ่าน ก็ตอบเป็นรายชื่อการ์ดของ portal ไม่ใช่วิดีโอที่เล่นได้
+1. à¸«à¸™à¹‰à¸² `/assistant` **à¹„à¸¡à¹ˆà¸¡à¸µà¹‚à¸„à¹‰à¸” YouTube à¹€à¸¥à¸¢** â€” à¹„à¸¡à¹ˆà¸¡à¸µ `iframe` à¹„à¸¡à¹ˆà¸¡à¸µ player
+   à¸•à¸±à¸§à¸—à¸µà¹ˆà¹€à¸¥à¹ˆà¸™à¹„à¸”à¹‰à¸ˆà¸£à¸´à¸‡à¸­à¸¢à¸¹à¹ˆà¸—à¸µà¹ˆ `chocolate_server/server.cjs` (port 80) **à¸„à¸™à¸¥à¸°à¹‚à¸›à¸£à¹à¸à¸£à¸¡à¸à¸±à¸™**
+2. à¹€à¸ªà¹‰à¸™à¸—à¸²à¸‡ intent à¹€à¸‚à¸µà¸¢à¸™ `à¹€à¸›à¸´à¸”à¹€à¸žà¸¥à¸‡|à¸Ÿà¸±à¸‡à¹€à¸žà¸¥à¸‡` **à¹„à¸¡à¹ˆà¸¡à¸µà¸ à¸²à¸©à¸²à¸­à¸±à¸‡à¸à¸¤à¸©à¹€à¸¥à¸¢**
+   â†’ à¸–à¸²à¸¡à¹„à¸—à¸¢à¹„à¸”à¹‰à¸¥à¸´à¸‡à¸à¹Œ Â· à¸–à¸²à¸¡à¸­à¸±à¸‡à¸à¸¤à¸©à¹„à¸”à¹‰à¸¢à¹ˆà¸­à¸«à¸™à¹‰à¸² Â· à¸™à¸µà¹ˆà¸„à¸·à¸­à¹€à¸«à¸•à¸¸à¸œà¸¥à¸—à¸µà¹ˆ "eng à¹„à¸¡à¹ˆà¹„à¸”à¹‰"
+3. à¹à¸¡à¹‰à¹à¸•à¹ˆà¸—à¸²à¸‡à¸—à¸µà¹ˆà¸œà¹ˆà¸²à¸™ à¸à¹‡à¸•à¸­à¸šà¹€à¸›à¹‡à¸™à¸£à¸²à¸¢à¸Šà¸·à¹ˆà¸­à¸à¸²à¸£à¹Œà¸”à¸‚à¸­à¸‡ portal à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆà¸§à¸´à¸”à¸µà¹‚à¸­à¸—à¸µà¹ˆà¹€à¸¥à¹ˆà¸™à¹„à¸”à¹‰
 
-`websearch.cjs` ยัง hardcode `accept-language: th,en;q=0.9` → ผลลัพธ์เอนไทยเสมอ
+`websearch.cjs` à¸¢à¸±à¸‡ hardcode `accept-language: th,en;q=0.9` â†’ à¸œà¸¥à¸¥à¸±à¸žà¸˜à¹Œà¹€à¸­à¸™à¹„à¸—à¸¢à¹€à¸ªà¸¡à¸­
 
-> ไม่เกี่ยวกับ token ที่เอาออก — ไม่เคยมี YouTube key ในระบบนี้ตั้งแต่แรก
-> (`websearch.cjs` ระบุไว้ว่า "No API key, and that is a deliberate constraint")
+> à¹„à¸¡à¹ˆà¹€à¸à¸µà¹ˆà¸¢à¸§à¸à¸±à¸š token à¸—à¸µà¹ˆà¹€à¸­à¸²à¸­à¸­à¸ â€” à¹„à¸¡à¹ˆà¹€à¸„à¸¢à¸¡à¸µ YouTube key à¹ƒà¸™à¸£à¸°à¸šà¸šà¸™à¸µà¹‰à¸•à¸±à¹‰à¸‡à¹à¸•à¹ˆà¹à¸£à¸
+> (`websearch.cjs` à¸£à¸°à¸šà¸¸à¹„à¸§à¹‰à¸§à¹ˆà¸² "No API key, and that is a deliberate constraint")
 
-**แก้แล้ว**
+**à¹à¸à¹‰à¹à¸¥à¹‰à¸§**
 
-| ไฟล์ | อะไรที่เพิ่ม |
+| à¹„à¸Ÿà¸¥à¹Œ | à¸­à¸°à¹„à¸£à¸—à¸µà¹ˆà¹€à¸žà¸´à¹ˆà¸¡ |
 |---|---|
-| `websearch.cjs` | `youtube()` · `ytOembedOk()` · `looksLikeMusic()` · `detectLang()` · `accept-language` เลือกตามภาษาคำถาม |
-| `answer.cjs` | `musicQuery()` ตัดคำสั่งออก · `resolveMusic()` + cache 5 นาที · route `kind:'music'` · ไม่ให้ model เดาเพลง |
-| `index.cjs` | ส่ง `media` + `musicQuery` ทั้ง stream/non-stream · `SETUP_LABELS_EN` · `SETUP_ZONES` · `ZONES` |
-| `root.cjs` | `musicEnabled` (bool) · `uiLang` (enum both/th/en) · ทุก key มี `zone` |
-| `whatisthis.js` | **`mediaHtml()` + `wireMedia()` = player จริง** · chip บอกที่มา (`เพลงจาก YouTube` / `การเล่นเพลงปิดอยู่`) |
-| `setup.js` | i18n สองภาษา · 6 โซน · select control |
-| `pages/wt-assistant.html` | CSS ของ player (`.media` `.trk` `.player iframe`) |
-| `pages/wt-setup.html` | CSS ของ select + `.zone-head` |
+| `websearch.cjs` | `youtube()` Â· `ytOembedOk()` Â· `looksLikeMusic()` Â· `detectLang()` Â· `accept-language` à¹€à¸¥à¸·à¸­à¸à¸•à¸²à¸¡à¸ à¸²à¸©à¸²à¸„à¸³à¸–à¸²à¸¡ |
+| `answer.cjs` | `musicQuery()` à¸•à¸±à¸”à¸„à¸³à¸ªà¸±à¹ˆà¸‡à¸­à¸­à¸ Â· `resolveMusic()` + cache 5 à¸™à¸²à¸—à¸µ Â· route `kind:'music'` Â· à¹„à¸¡à¹ˆà¹ƒà¸«à¹‰ model à¹€à¸”à¸²à¹€à¸žà¸¥à¸‡ |
+| `index.cjs` | à¸ªà¹ˆà¸‡ `media` + `musicQuery` à¸—à¸±à¹‰à¸‡ stream/non-stream Â· `SETUP_LABELS_EN` Â· `SETUP_ZONES` Â· `ZONES` |
+| `root.cjs` | `musicEnabled` (bool) Â· `uiLang` (enum both/th/en) Â· à¸—à¸¸à¸ key à¸¡à¸µ `zone` |
+| `whatisthis.js` | **`mediaHtml()` + `wireMedia()` = player à¸ˆà¸£à¸´à¸‡** Â· chip à¸šà¸­à¸à¸—à¸µà¹ˆà¸¡à¸² (`à¹€à¸žà¸¥à¸‡à¸ˆà¸²à¸ YouTube` / `à¸à¸²à¸£à¹€à¸¥à¹ˆà¸™à¹€à¸žà¸¥à¸‡à¸›à¸´à¸”à¸­à¸¢à¸¹à¹ˆ`) |
+| `setup.js` | i18n à¸ªà¸­à¸‡à¸ à¸²à¸©à¸² Â· 6 à¹‚à¸‹à¸™ Â· select control |
+| `pages/wt-assistant.html` | CSS à¸‚à¸­à¸‡ player (`.media` `.trk` `.player iframe`) |
+| `pages/wt-setup.html` | CSS à¸‚à¸­à¸‡ select + `.zone-head` |
 
-> **หน้าเว็บต้องมี player ด้วย** — รอบแรกแก้ฝั่ง server อย่างเดียว ได้ `media` กลับมา
-> แต่หน้า `/assistant` ไม่มีโค้ด YouTube เลย พิมพ์แต่ลิงก์ → ถามได้แต่ไม่มีอะไรเล่น
-> ต้องแก้ `whatisthis.js` + `wt-assistant.html` ด้วย ไม่งั้นฝั่ง server ดีแค่ไหว
+> **à¸«à¸™à¹‰à¸²à¹€à¸§à¹‡à¸šà¸•à¹‰à¸­à¸‡à¸¡à¸µ player à¸”à¹‰à¸§à¸¢** â€” à¸£à¸­à¸šà¹à¸£à¸à¹à¸à¹‰à¸à¸±à¹ˆà¸‡ server à¸­à¸¢à¹ˆà¸²à¸‡à¹€à¸”à¸µà¸¢à¸§ à¹„à¸”à¹‰ `media` à¸à¸¥à¸±à¸šà¸¡à¸²
+> à¹à¸•à¹ˆà¸«à¸™à¹‰à¸² `/assistant` à¹„à¸¡à¹ˆà¸¡à¸µà¹‚à¸„à¹‰à¸” YouTube à¹€à¸¥à¸¢ à¸žà¸´à¸¡à¸žà¹Œà¹à¸•à¹ˆà¸¥à¸´à¸‡à¸à¹Œ â†’ à¸–à¸²à¸¡à¹„à¸”à¹‰à¹à¸•à¹ˆà¹„à¸¡à¹ˆà¸¡à¸µà¸­à¸°à¹„à¸£à¹€à¸¥à¹ˆà¸™
+> à¸•à¹‰à¸­à¸‡à¹à¸à¹‰ `whatisthis.js` + `wt-assistant.html` à¸”à¹‰à¸§à¸¢ à¹„à¸¡à¹ˆà¸‡à¸±à¹‰à¸™à¸à¸±à¹ˆà¸‡ server à¸”à¸µà¹à¸„à¹ˆà¹„à¸«à¸§
 
-> ทุก video id ผ่าน **oEmbed ก่อนเสนอ** — ไม่ผ่าน oEmbed คือ embed แล้วขึ้น
-> "Video unavailable" ซึ่งอาการเดียวกับ "สั่งเพลงแล้วไม่มีอะไรเล่น" พอดี
+> à¸—à¸¸à¸ video id à¸œà¹ˆà¸²à¸™ **oEmbed à¸à¹ˆà¸­à¸™à¹€à¸ªà¸™à¸­** â€” à¹„à¸¡à¹ˆà¸œà¹ˆà¸²à¸™ oEmbed à¸„à¸·à¸­ embed à¹à¸¥à¹‰à¸§à¸‚à¸¶à¹‰à¸™
+> "Video unavailable" à¸‹à¸¶à¹ˆà¸‡à¸­à¸²à¸à¸²à¸£à¹€à¸”à¸µà¸¢à¸§à¸à¸±à¸š "à¸ªà¸±à¹ˆà¸‡à¹€à¸žà¸¥à¸‡à¹à¸¥à¹‰à¸§à¹„à¸¡à¹ˆà¸¡à¸µà¸­à¸°à¹„à¸£à¹€à¸¥à¹ˆà¸™" à¸žà¸­à¸”à¸µ
 
-> **ข้อจำกัดที่ยังแก้ไม่ได้:** oEmbed ยืนยันว่าวิดีโอ **มีอยู่และเป็นสาธารณะ** แต่ยืนยันไม่ได้ว่า
-> **เจ้าของอนุญาตให้ฝังหรือไม่** และเช็คแบบไม่ใช้ key ทำไม่ได้ เพราะ YouTube ดึง state ของ player
-> ฝั่ง client — หน้า embed เองไม่มีข้อมูล (ลองแล้ว: `probe_embeddable.cjs`)
-> วิดีโอที่ปิดฝังจะขึ้น "Video unavailable" → หน้าเว็บจึงมีลูกศร **↗ เปิดใน YouTube** เป็นทางออก
+> **à¸‚à¹‰à¸­à¸ˆà¸³à¸à¸±à¸”à¸—à¸µà¹ˆà¸¢à¸±à¸‡à¹à¸à¹‰à¹„à¸¡à¹ˆà¹„à¸”à¹‰:** oEmbed à¸¢à¸·à¸™à¸¢à¸±à¸™à¸§à¹ˆà¸²à¸§à¸´à¸”à¸µà¹‚à¸­ **à¸¡à¸µà¸­à¸¢à¸¹à¹ˆà¹à¸¥à¸°à¹€à¸›à¹‡à¸™à¸ªà¸²à¸˜à¸²à¸£à¸“à¸°** à¹à¸•à¹ˆà¸¢à¸·à¸™à¸¢à¸±à¸™à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¸§à¹ˆà¸²
+> **à¹€à¸ˆà¹‰à¸²à¸‚à¸­à¸‡à¸­à¸™à¸¸à¸à¸²à¸•à¹ƒà¸«à¹‰à¸à¸±à¸‡à¸«à¸£à¸·à¸­à¹„à¸¡à¹ˆ** à¹à¸¥à¸°à¹€à¸Šà¹‡à¸„à¹à¸šà¸šà¹„à¸¡à¹ˆà¹ƒà¸Šà¹‰ key à¸—à¸³à¹„à¸¡à¹ˆà¹„à¸”à¹‰ à¹€à¸žà¸£à¸²à¸° YouTube à¸”à¸¶à¸‡ state à¸‚à¸­à¸‡ player
+> à¸à¸±à¹ˆà¸‡ client â€” à¸«à¸™à¹‰à¸² embed à¹€à¸­à¸‡à¹„à¸¡à¹ˆà¸¡à¸µà¸‚à¹‰à¸­à¸¡à¸¹à¸¥ (à¸¥à¸­à¸‡à¹à¸¥à¹‰à¸§: `probe_embeddable.cjs`)
+> à¸§à¸´à¸”à¸µà¹‚à¸­à¸—à¸µà¹ˆà¸›à¸´à¸”à¸à¸±à¸‡à¸ˆà¸°à¸‚à¸¶à¹‰à¸™ "Video unavailable" â†’ à¸«à¸™à¹‰à¸²à¹€à¸§à¹‡à¸šà¸ˆà¸¶à¸‡à¸¡à¸µà¸¥à¸¹à¸à¸¨à¸£ **â†— à¹€à¸›à¸´à¸”à¹ƒà¸™ YouTube** à¹€à¸›à¹‡à¸™à¸—à¸²à¸‡à¸­à¸­à¸
 
-### จัดอันดับผลลัพธ์เพลง
+### à¸ˆà¸±à¸”à¸­à¸±à¸™à¸”à¸±à¸šà¸œà¸¥à¸¥à¸±à¸žà¸˜à¹Œà¹€à¸žà¸¥à¸‡
 
-`rank()` ใน `websearch.cjs` — เรียง **official > live > lyric > megamix**
-ก่อนมีอันดับนี้ `play shape of you` ได้ Official + **Lyrics อีก 3 อัน** = "สั่งเพลงแล้วได้คาราโอเกะ"
-กรองหลายภาษา เพราะอัปโหลด lyric ชื่อตามภาษาที่ค้น (`lyrics` / `lirik` / `วิดีโอเพลง` / `karaoke`)
+`rank()` à¹ƒà¸™ `websearch.cjs` â€” à¹€à¸£à¸µà¸¢à¸‡ **official > live > lyric > megamix**
+à¸à¹ˆà¸­à¸™à¸¡à¸µà¸­à¸±à¸™à¸”à¸±à¸šà¸™à¸µà¹‰ `play shape of you` à¹„à¸”à¹‰ Official + **Lyrics à¸­à¸µà¸ 3 à¸­à¸±à¸™** = "à¸ªà¸±à¹ˆà¸‡à¹€à¸žà¸¥à¸‡à¹à¸¥à¹‰à¸§à¹„à¸”à¹‰à¸„à¸²à¸£à¸²à¹‚à¸­à¹€à¸à¸°"
+à¸à¸£à¸­à¸‡à¸«à¸¥à¸²à¸¢à¸ à¸²à¸©à¸² à¹€à¸žà¸£à¸²à¸°à¸­à¸±à¸›à¹‚à¸«à¸¥à¸” lyric à¸Šà¸·à¹ˆà¸­à¸•à¸²à¸¡à¸ à¸²à¸©à¸²à¸—à¸µà¹ˆà¸„à¹‰à¸™ (`lyrics` / `lirik` / `à¸§à¸´à¸”à¸µà¹‚à¸­à¹€à¸žà¸¥à¸‡` / `karaoke`)
 
-**6 โซนของหน้าตั้งค่า** — ภาษา · การตอบคำถาม · เสียงและสื่อ · ความจำ · ดัชนีไฟล์ · ระบบ
-ลำดับนี้มาจาก `root.cjs` (`ZONES`) ไม่ได้เขียนในหน้าเว็บ เพิ่ม key ใหม่แล้วเข้าโซนถูกเอง
+**6 à¹‚à¸‹à¸™à¸‚à¸­à¸‡à¸«à¸™à¹‰à¸²à¸•à¸±à¹‰à¸‡à¸„à¹ˆà¸²** â€” à¸ à¸²à¸©à¸² Â· à¸à¸²à¸£à¸•à¸­à¸šà¸„à¸³à¸–à¸²à¸¡ Â· à¹€à¸ªà¸µà¸¢à¸‡à¹à¸¥à¸°à¸ªà¸·à¹ˆà¸­ Â· à¸„à¸§à¸²à¸¡à¸ˆà¸³ Â· à¸”à¸±à¸Šà¸™à¸µà¹„à¸Ÿà¸¥à¹Œ Â· à¸£à¸°à¸šà¸š
+à¸¥à¸³à¸”à¸±à¸šà¸™à¸µà¹‰à¸¡à¸²à¸ˆà¸²à¸ `root.cjs` (`ZONES`) à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¹€à¸‚à¸µà¸¢à¸™à¹ƒà¸™à¸«à¸™à¹‰à¸²à¹€à¸§à¹‡à¸š à¹€à¸žà¸´à¹ˆà¸¡ key à¹ƒà¸«à¸¡à¹ˆà¹à¸¥à¹‰à¸§à¹€à¸‚à¹‰à¸²à¹‚à¸‹à¸™à¸–à¸¹à¸à¹€à¸­à¸‡
 
-ทดสอบ:
+à¸—à¸”à¸ªà¸­à¸š:
 ```powershell
-node chocolate_server\whatisthis\test_music_intent.cjs    # 23 ข้อ
-node chocolate_server\whatisthis\test_setup_lang.cjs      # 30 ข้อ
-node chocolate_server\whatisthis\root.cjs                 # 40 ข้อ
+node chocolate_server\whatisthis\test_music_intent.cjs    # 23 à¸‚à¹‰à¸­
+node chocolate_server\whatisthis\test_setup_lang.cjs      # 30 à¸‚à¹‰à¸­
+node chocolate_server\whatisthis\root.cjs                 # 40 à¸‚à¹‰à¸­
 ```
 
-> **สำคัญ: ต้อง copy ไป `C:\Program Files\whatisthis\app\whatisthis\` แล้ว restart task**
-> ตัวที่รันจริงคือโฟลเดอร์นั้น **ไม่ใช่** โฟลเดอร์โปรเจกต์ — แก้ฝั่งโปรเจกต์อย่างเดียวไม่มีผล
+> **à¸ªà¸³à¸„à¸±à¸: à¸•à¹‰à¸­à¸‡ copy à¹„à¸› `F:\Program Files\whatisthis\app\whatisthis\` à¹à¸¥à¹‰à¸§ restart task**
+> à¸•à¸±à¸§à¸—à¸µà¹ˆà¸£à¸±à¸™à¸ˆà¸£à¸´à¸‡à¸„à¸·à¸­à¹‚à¸Ÿà¸¥à¹€à¸”à¸­à¸£à¹Œà¸™à¸±à¹‰à¸™ **à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆ** à¹‚à¸Ÿà¸¥à¹€à¸”à¸­à¸£à¹Œà¹‚à¸›à¸£à¹€à¸ˆà¸à¸•à¹Œ â€” à¹à¸à¹‰à¸à¸±à¹ˆà¸‡à¹‚à¸›à¸£à¹€à¸ˆà¸à¸•à¹Œà¸­à¸¢à¹ˆà¸²à¸‡à¹€à¸”à¸µà¸¢à¸§à¹„à¸¡à¹ˆà¸¡à¸µà¸œà¸¥
 >
 > ```powershell
 > $s = "chocolate_server\whatisthis"
-> Copy-Item "$s\*.cjs" "C:\Program Files\whatisthis\app\whatisthis\" -Force
-> Copy-Item "$s\*.js" "C:\Program Files\whatisthis\app\whatisthis\" -Force
-> Copy-Item "$s\pages\*.html" "C:\Program Files\whatisthis\app\whatisthis\pages\" -Force
+> Copy-Item "$s\*.cjs" "F:\Program Files\whatisthis\app\whatisthis\" -Force
+> Copy-Item "$s\*.js" "F:\Program Files\whatisthis\app\whatisthis\" -Force
+> Copy-Item "$s\pages\*.html" "F:\Program Files\whatisthis\app\whatisthis\pages\" -Force
 > Stop-ScheduledTask whatisthis; Start-Sleep 3; Start-ScheduledTask whatisthis
 > ```
 
-### เช็คทุกอย่างในคำสั่งเดียว
+### à¹€à¸Šà¹‡à¸„à¸—à¸¸à¸à¸­à¸¢à¹ˆà¸²à¸‡à¹ƒà¸™à¸„à¸³à¸ªà¸±à¹ˆà¸‡à¹€à¸”à¸µà¸¢à¸§
 
 ```powershell
 .\.venv\Scripts\python.exe wsl_units\whatisthis_status.py
 ```
 
-เช็ค HTTP 10 endpoint · systemd 7 unit · port 6 ตัว (แยก WSL / Windows ถูกข้าง)
-ตอนนี้ผ่านหมด
+à¹€à¸Šà¹‡à¸„ HTTP 10 endpoint Â· systemd 7 unit Â· port 6 à¸•à¸±à¸§ (à¹à¸¢à¸ WSL / Windows à¸–à¸¹à¸à¸‚à¹‰à¸²à¸‡)
+à¸•à¸­à¸™à¸™à¸µà¹‰à¸œà¹ˆà¸²à¸™à¸«à¸¡à¸”
 
 
-คำสั่งจัดการ:
+à¸„à¸³à¸ªà¸±à¹ˆà¸‡à¸ˆà¸±à¸”à¸à¸²à¸£:
 
 ```bash
-pg_start.sh              # สตาร์ท postgres (ถ้ายังไม่ขึ้น)
-restart_airflow.sh       # restart Airflow โดยไม่ใช้ sudo (ฆ่า process ให้ systemd ยิงใหม่)
-pg_rollback_local.sh     # ย้อนกลับไปใช้ SQLite
-bash wsl_units/pg_backup.sh <label>   # pg_dump → ~/pgbackup/  (ใช้ก่อนแก้ metadata DB ทุกครั้ง)
+pg_start.sh              # à¸ªà¸•à¸²à¸£à¹Œà¸— postgres (à¸–à¹‰à¸²à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸‚à¸¶à¹‰à¸™)
+restart_airflow.sh       # restart Airflow à¹‚à¸”à¸¢à¹„à¸¡à¹ˆà¹ƒà¸Šà¹‰ sudo (à¸†à¹ˆà¸² process à¹ƒà¸«à¹‰ systemd à¸¢à¸´à¸‡à¹ƒà¸«à¸¡à¹ˆ)
+pg_rollback_local.sh     # à¸¢à¹‰à¸­à¸™à¸à¸¥à¸±à¸šà¹„à¸›à¹ƒà¸Šà¹‰ SQLite
+bash wsl_units/pg_backup.sh <label>   # pg_dump â†’ ~/pgbackup/  (à¹ƒà¸Šà¹‰à¸à¹ˆà¸­à¸™à¹à¸à¹‰ metadata DB à¸—à¸¸à¸à¸„à¸£à¸±à¹‰à¸‡)
 ```
 
-> `pg_counts.sh` / `pg_diagnose.sh` **ไม่มีอยู่จริง** แม้ RUNBOOK เคยบอกว่ามี
-> ใช้ `wsl_units/history_verify.py` แทน (นับ row + เช็ค integrity ในคำสั่งเดียว)
+> `pg_counts.sh` / `pg_diagnose.sh` **à¹„à¸¡à¹ˆà¸¡à¸µà¸­à¸¢à¸¹à¹ˆà¸ˆà¸£à¸´à¸‡** à¹à¸¡à¹‰ RUNBOOK à¹€à¸„à¸¢à¸šà¸­à¸à¸§à¹ˆà¸²à¸¡à¸µ
+> à¹ƒà¸Šà¹‰ `wsl_units/history_verify.py` à¹à¸—à¸™ (à¸™à¸±à¸š row + à¹€à¸Šà¹‡à¸„ integrity à¹ƒà¸™à¸„à¸³à¸ªà¸±à¹ˆà¸‡à¹€à¸”à¸µà¸¢à¸§)
 
-### GCS — ยังใช้ไม่ได้
+### GCS â€” à¸¢à¸±à¸‡à¹ƒà¸Šà¹‰à¹„à¸¡à¹ˆà¹„à¸”à¹‰
 
-`deploy_out\FORCE_LOCAL.txt` ทำให้ทุกอย่างเป็น local · billing ไม่ active
-`infinity_gcs_deploy` จะ **refuse ที่ preflight** จนกว่าจะแก้สองอย่างนี้
+`deploy_out\FORCE_LOCAL.txt` à¸—à¸³à¹ƒà¸«à¹‰à¸—à¸¸à¸à¸­à¸¢à¹ˆà¸²à¸‡à¹€à¸›à¹‡à¸™ local Â· billing à¹„à¸¡à¹ˆ active
+`infinity_gcs_deploy` à¸ˆà¸° **refuse à¸—à¸µà¹ˆ preflight** à¸ˆà¸™à¸à¸§à¹ˆà¸²à¸ˆà¸°à¹à¸à¹‰à¸ªà¸­à¸‡à¸­à¸¢à¹ˆà¸²à¸‡à¸™à¸µà¹‰
 
 ---
 
-## 6. กู้คืนถ้าพัง
+## 6. à¸à¸¹à¹‰à¸„à¸·à¸™à¸–à¹‰à¸²à¸žà¸±à¸‡
 
 ```powershell
-# Airflow ตาย
+# Airflow à¸•à¸²à¸¢
 wsl -d Ubuntu-26.04 -e bash -lc "systemctl restart airflow-{api-server,scheduler,triggerer,celery-worker}; systemctl --user restart airflow-{dag-processor,tunnel}"
 
-# เน็ต WSL ตาย (อาการ: localhost:8091 เข้าไม่ได้)
+# à¹€à¸™à¹‡à¸• WSL à¸•à¸²à¸¢ (à¸­à¸²à¸à¸²à¸£: localhost:8091 à¹€à¸‚à¹‰à¸²à¹„à¸¡à¹ˆà¹„à¸”à¹‰)
 wsl --shutdown
 
-# tunnel ตาย
+# tunnel à¸•à¸²à¸¢
 Restart-ScheduledTask SaraInfinity-Ngrok
 
-# ดู log
+# à¸”à¸¹ log
 wsl -d Ubuntu-26.04 -e bash -lc "journalctl -u airflow-scheduler -n 50 --no-pager"
 wsl -d Ubuntu-26.04 -e bash -lc "journalctl --user -u airflow-dag-processor -n 50 --no-pager"
 Get-Content .\debug.log -Tail 40
@@ -347,83 +347,83 @@ Get-Content .\debug.log -Tail 40
 
 ---
 
-## 7. ไฟล์สำคัญที่ถูกแก้
+## 7. à¹„à¸Ÿà¸¥à¹Œà¸ªà¸³à¸„à¸±à¸à¸—à¸µà¹ˆà¸–à¸¹à¸à¹à¸à¹‰
 
-**DAG (ใหม่)**
+**DAG (à¹ƒà¸«à¸¡à¹ˆ)**
 `dags/infinity_{system_health,code_quality_gate,sync,file_inventory,gcs_deploy,chat_bridge}_dag.py`
 
-**โค้ดระบบ**
-- `nexus_core.py` — whoiswho.json เคยเป็น JSON ผิด + key ผิด ทำให้ class สร้างไม่ได้เลย
-- `mep_logic_engine.py` (ทั้ง root และ `dags/`) — schema path + `cp874` emoji
-- `run_our_chat.ps1` — timeout เคยตาย (ReadToEnd บล็อก) + deadlock 2 pipe
-- `post_restart_sync.ps1` — exit code / CWD / venv / encoding / `$PSHOME`
-- `auto_evolve.ps1` — parse ROOT_MAP ตาม brace depth
-- `infinity_watcher.ps1` — เพิ่ม deadline + เช็ค exit code
-- `gs_pipeline.ps1` — PID hardcode, state JSON ฝังตัวเอง, preflight ไม่เช็ค billing
-- `gcs_activate.ps1` / `gcs_sa_probe.ps1` — ชื่อ bucket ให้ตรงกัน
+**à¹‚à¸„à¹‰à¸”à¸£à¸°à¸šà¸š**
+- `nexus_core.py` â€” whoiswho.json à¹€à¸„à¸¢à¹€à¸›à¹‡à¸™ JSON à¸œà¸´à¸” + key à¸œà¸´à¸” à¸—à¸³à¹ƒà¸«à¹‰ class à¸ªà¸£à¹‰à¸²à¸‡à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¹€à¸¥à¸¢
+- `mep_logic_engine.py` (à¸—à¸±à¹‰à¸‡ root à¹à¸¥à¸° `dags/`) â€” schema path + `cp874` emoji
+- `run_our_chat.ps1` â€” timeout à¹€à¸„à¸¢à¸•à¸²à¸¢ (ReadToEnd à¸šà¸¥à¹‡à¸­à¸) + deadlock 2 pipe
+- `post_restart_sync.ps1` â€” exit code / CWD / venv / encoding / `$PSHOME`
+- `auto_evolve.ps1` â€” parse ROOT_MAP à¸•à¸²à¸¡ brace depth
+- `infinity_watcher.ps1` â€” à¹€à¸žà¸´à¹ˆà¸¡ deadline + à¹€à¸Šà¹‡à¸„ exit code
+- `gs_pipeline.ps1` â€” PID hardcode, state JSON à¸à¸±à¸‡à¸•à¸±à¸§à¹€à¸­à¸‡, preflight à¹„à¸¡à¹ˆà¹€à¸Šà¹‡à¸„ billing
+- `gcs_activate.ps1` / `gcs_sa_probe.ps1` â€” à¸Šà¸·à¹ˆà¸­ bucket à¹ƒà¸«à¹‰à¸•à¸£à¸‡à¸à¸±à¸™
 - `set_runonce.ps1` / `deploy_to_gs.ps1` / `gs_warning_check.ps1` / `gs_inventory.ps1` / `windows_optimizer.ps1`
-- `ngrok_tunnel.py` — ตัด hardcode domain, อ่านจาก `infinity_memory/ngrok_domain.txt` (ถ้ามี)
-- `pages/guide-access.html` — ดึง URL สดจาก `/tools/health` แทน hardcode
+- `ngrok_tunnel.py` â€” à¸•à¸±à¸” hardcode domain, à¸­à¹ˆà¸²à¸™à¸ˆà¸²à¸ `infinity_memory/ngrok_domain.txt` (à¸–à¹‰à¸²à¸¡à¸µ)
+- `pages/guide-access.html` â€” à¸”à¸¶à¸‡ URL à¸ªà¸”à¸ˆà¸²à¸ `/tools/health` à¹à¸—à¸™ hardcode
 
-**ช่วยเหลือ**
-- `my_urls.ps1` — ดู URL ทั้งหมด
-- `airflow_url.ps1` — ดู URL Airflow
-- `wsl_units/` — systemd user units + สคริปต์ติดตั้ง
+**à¸Šà¹ˆà¸§à¸¢à¹€à¸«à¸¥à¸·à¸­**
+- `my_urls.ps1` â€” à¸”à¸¹ URL à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”
+- `airflow_url.ps1` â€” à¸”à¸¹ URL Airflow
+- `wsl_units/` â€” systemd user units + à¸ªà¸„à¸£à¸´à¸›à¸•à¹Œà¸•à¸´à¸”à¸•à¸±à¹‰à¸‡
 
-**หน้าควบคุม Airflow**
-- `chocolate_server/control/index.cjs` — module ใหม่ (`registerControl`), ต่อไปยิง Airflow ผ่าน `af()`
-- `pages/control.html` — หน้า `/control`
-- `data/af_limits_common.sh` — `worker_concurrency` 10000 → 4
-- `data/af_infinity.sh` — ย้าย archive ไป `dags_archive/` และเลิก archive `example_dag.py`
-- `pages/whatisthis.html` / `pages/sara-side.js` / `pages/sara-kit.js` / `pages/airflow-nav.js` — ลิงก์ `/control`
+**à¸«à¸™à¹‰à¸²à¸„à¸§à¸šà¸„à¸¸à¸¡ Airflow**
+- `chocolate_server/control/index.cjs` â€” module à¹ƒà¸«à¸¡à¹ˆ (`registerControl`), à¸•à¹ˆà¸­à¹„à¸›à¸¢à¸´à¸‡ Airflow à¸œà¹ˆà¸²à¸™ `af()`
+- `pages/control.html` â€” à¸«à¸™à¹‰à¸² `/control`
+- `data/af_limits_common.sh` â€” `worker_concurrency` 10000 â†’ 4
+- `data/af_infinity.sh` â€” à¸¢à¹‰à¸²à¸¢ archive à¹„à¸› `dags_archive/` à¹à¸¥à¸°à¹€à¸¥à¸´à¸ archive `example_dag.py`
+- `pages/whatisthis.html` / `pages/sara-side.js` / `pages/sara-kit.js` / `pages/airflow-nav.js` â€” à¸¥à¸´à¸‡à¸à¹Œ `/control`
 
 ---
 
-## 8. whatisthis (ผู้ช่วยของเครื่องนี้) + ไฟล์ ISO
+## 8. whatisthis (à¸œà¸¹à¹‰à¸Šà¹ˆà¸§à¸¢à¸‚à¸­à¸‡à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸™à¸µà¹‰) + à¹„à¸Ÿà¸¥à¹Œ ISO
 
-หน้าใช้งาน  **http://127.0.0.1:8788/assistant**   (หรือ `/assistant` ใน portal)
-ไฟล์ติดตั้ง  **C:\Users\User\Desktop\whatisthis.iso**  (89 MB, เมานต์ได้จริง)
+à¸«à¸™à¹‰à¸²à¹ƒà¸Šà¹‰à¸‡à¸²à¸™  **http://127.0.0.1:8788/assistant**   (à¸«à¸£à¸·à¸­ `/assistant` à¹ƒà¸™ portal)
+à¹„à¸Ÿà¸¥à¹Œà¸•à¸´à¸”à¸•à¸±à¹‰à¸‡  **F:\Users\User\Desktop\whatisthis.iso**  (89 MB, à¹€à¸¡à¸²à¸™à¸•à¹Œà¹„à¸”à¹‰à¸ˆà¸£à¸´à¸‡)
 
-### มันคืออะไร
-อ่านไฟล์จริงทั้งหมดบนเครื่อง (เซิร์ฟเวอร์, หน้าเว็บ, DAG, PowerShell/GS/MS, เอกสาร, โปรเจกต์อื่น)
-มาเก็บเป็นดัชนี แล้วตอบจากของจริง พร้อมอ้างอิงชื่อไฟล์และบรรทัด
-**ไม่ต้องใช้ token** — เข้าใช้ได้เลย และข้อมูลไม่ออกนอกเครื่อง
+### à¸¡à¸±à¸™à¸„à¸·à¸­à¸­à¸°à¹„à¸£
+à¸­à¹ˆà¸²à¸™à¹„à¸Ÿà¸¥à¹Œà¸ˆà¸£à¸´à¸‡à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”à¸šà¸™à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡ (à¹€à¸‹à¸´à¸£à¹Œà¸Ÿà¹€à¸§à¸­à¸£à¹Œ, à¸«à¸™à¹‰à¸²à¹€à¸§à¹‡à¸š, DAG, PowerShell/GS/MS, à¹€à¸­à¸à¸ªà¸²à¸£, à¹‚à¸›à¸£à¹€à¸ˆà¸à¸•à¹Œà¸­à¸·à¹ˆà¸™)
+à¸¡à¸²à¹€à¸à¹‡à¸šà¹€à¸›à¹‡à¸™à¸”à¸±à¸Šà¸™à¸µ à¹à¸¥à¹‰à¸§à¸•à¸­à¸šà¸ˆà¸²à¸à¸‚à¸­à¸‡à¸ˆà¸£à¸´à¸‡ à¸žà¸£à¹‰à¸­à¸¡à¸­à¹‰à¸²à¸‡à¸­à¸´à¸‡à¸Šà¸·à¹ˆà¸­à¹„à¸Ÿà¸¥à¹Œà¹à¸¥à¸°à¸šà¸£à¸£à¸—à¸±à¸”
+**à¹„à¸¡à¹ˆà¸•à¹‰à¸­à¸‡à¹ƒà¸Šà¹‰ token** â€” à¹€à¸‚à¹‰à¸²à¹ƒà¸Šà¹‰à¹„à¸”à¹‰à¹€à¸¥à¸¢ à¹à¸¥à¸°à¸‚à¹‰à¸­à¸¡à¸¹à¸¥à¹„à¸¡à¹ˆà¸­à¸­à¸à¸™à¸­à¸à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡
 
-> ถ้าไม่มีโมเดล AI โหลดอยู่ ระบบ**ยังตอบได้** โดยยกข้อความจริงจากไฟล์มาพร้อมชี้บรรทัด
-> หน้าเว็บจะเขียนกำกับว่า "ตอบจากดัชนี" ไม่ใช่จากโมเดล — ตั้งใจให้ตอบได้เสมอ
+> à¸–à¹‰à¸²à¹„à¸¡à¹ˆà¸¡à¸µà¹‚à¸¡à¹€à¸”à¸¥ AI à¹‚à¸«à¸¥à¸”à¸­à¸¢à¸¹à¹ˆ à¸£à¸°à¸šà¸š**à¸¢à¸±à¸‡à¸•à¸­à¸šà¹„à¸”à¹‰** à¹‚à¸”à¸¢à¸¢à¸à¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡à¸ˆà¸£à¸´à¸‡à¸ˆà¸²à¸à¹„à¸Ÿà¸¥à¹Œà¸¡à¸²à¸žà¸£à¹‰à¸­à¸¡à¸Šà¸µà¹‰à¸šà¸£à¸£à¸—à¸±à¸”
+> à¸«à¸™à¹‰à¸²à¹€à¸§à¹‡à¸šà¸ˆà¸°à¹€à¸‚à¸µà¸¢à¸™à¸à¸³à¸à¸±à¸šà¸§à¹ˆà¸² "à¸•à¸­à¸šà¸ˆà¸²à¸à¸”à¸±à¸Šà¸™à¸µ" à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆà¸ˆà¸²à¸à¹‚à¸¡à¹€à¸”à¸¥ â€” à¸•à¸±à¹‰à¸‡à¹ƒà¸ˆà¹ƒà¸«à¹‰à¸•à¸­à¸šà¹„à¸”à¹‰à¹€à¸ªà¸¡à¸­
 
-### ติดตั้ง (ครั้งเดียว)
+### à¸•à¸´à¸”à¸•à¸±à¹‰à¸‡ (à¸„à¸£à¸±à¹‰à¸‡à¹€à¸”à¸µà¸¢à¸§)
 ```powershell
-# ดับเบิลคลิกที่ไฟล์ ISO แล้วรัน install.cmd
-# หรือบรรทัดนี้:
-Mount-DiskImage C:\Users\User\Desktop\whatisthis.iso
+# à¸”à¸±à¸šà¹€à¸šà¸´à¸¥à¸„à¸¥à¸´à¸à¸—à¸µà¹ˆà¹„à¸Ÿà¸¥à¹Œ ISO à¹à¸¥à¹‰à¸§à¸£à¸±à¸™ install.cmd
+# à¸«à¸£à¸·à¸­à¸šà¸£à¸£à¸—à¸±à¸”à¸™à¸µà¹‰:
+Mount-DiskImage F:\Users\User\Desktop\whatisthis.iso
 powershell -ExecutionPolicy Bypass -File (Get-Volume -DriveLetter I).DriveLetter:\install.ps1
 ```
-ติดตั้งไปที่
-- โปรแกรม  `C:\Program Files\whatisthis`  (รวม node ไปด้วย ไม่ต้องติดตั้งอะไรเพิ่ม)
-- ข้อมูล    `C:\ProgramData\whatisthis`  (ดัชนี + log)
-- เริ่มอัตโนมัติ เป็น **Windows service** ชื่อ `Bot-Joy` (หรือ scheduled task ถ้านโยบายความปลอดภัยบล็อกไฟล์ exe ที่คอมไพล์ใหม่ — ตัวติดตั้งตรวจแล้วสลับให้เอง)
+à¸•à¸´à¸”à¸•à¸±à¹‰à¸‡à¹„à¸›à¸—à¸µà¹ˆ
+- à¹‚à¸›à¸£à¹à¸à¸£à¸¡  `F:\Program Files\whatisthis`  (à¸£à¸§à¸¡ node à¹„à¸›à¸”à¹‰à¸§à¸¢ à¹„à¸¡à¹ˆà¸•à¹‰à¸­à¸‡à¸•à¸´à¸”à¸•à¸±à¹‰à¸‡à¸­à¸°à¹„à¸£à¹€à¸žà¸´à¹ˆà¸¡)
+- à¸‚à¹‰à¸­à¸¡à¸¹à¸¥    `F:\ProgramData\whatisthis`  (à¸”à¸±à¸Šà¸™à¸µ + log)
+- à¹€à¸£à¸´à¹ˆà¸¡à¸­à¸±à¸•à¹‚à¸™à¸¡à¸±à¸•à¸´ à¹€à¸›à¹‡à¸™ **Windows service** à¸Šà¸·à¹ˆà¸­ `Bot-Photal` (à¸«à¸£à¸·à¸­ scheduled task à¸–à¹‰à¸²à¸™à¹‚à¸¢à¸šà¸²à¸¢à¸„à¸§à¸²à¸¡à¸›à¸¥à¸­à¸”à¸ à¸±à¸¢à¸šà¸¥à¹‡à¸­à¸à¹„à¸Ÿà¸¥à¹Œ exe à¸—à¸µà¹ˆà¸„à¸­à¸¡à¹„à¸žà¸¥à¹Œà¹ƒà¸«à¸¡à¹ˆ â€” à¸•à¸±à¸§à¸•à¸´à¸”à¸•à¸±à¹‰à¸‡à¸•à¸£à¸§à¸ˆà¹à¸¥à¹‰à¸§à¸ªà¸¥à¸±à¸šà¹ƒà¸«à¹‰à¹€à¸­à¸‡)
 
-### ใช้งานและดูแล
+### à¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¹à¸¥à¸°à¸”à¸¹à¹à¸¥
 ```powershell
-sc.exe query whatisthis                 # ดูสถานะ service (จะได้ 1060 ถ้าใช้ scheduled task)
-Get-ScheduledTask whatisthis            # ดูสถานะถ้าเป็น scheduled task
+sc.exe query whatisthis                 # à¸”à¸¹à¸ªà¸–à¸²à¸™à¸° service (à¸ˆà¸°à¹„à¸”à¹‰ 1060 à¸–à¹‰à¸²à¹ƒà¸Šà¹‰ scheduled task)
+Get-ScheduledTask whatisthis            # à¸”à¸¹à¸ªà¸–à¸²à¸™à¸°à¸–à¹‰à¸²à¹€à¸›à¹‡à¸™ scheduled task
 Get-ScheduledTask whatisthis | Stop-ScheduledTask
 Start-ScheduledTask whatisthis
-Get-Content C:\ProgramData\whatisthis\logs\service.log -Tail 40
-& 'C:\Program Files\whatisthis\app\node.exe' `
-    'C:\Program Files\whatisthis\app\whatisthis\build_index.cjs' 'C:\ProgramData\whatisthis\wt_index'   # สร้างดัชนีใหม่
+Get-Content F:\ProgramData\whatisthis\logs\service.log -Tail 40
+& 'F:\Program Files\whatisthis\app\node.exe' `
+    'F:\Program Files\whatisthis\app\whatisthis\build_index.cjs' 'F:\ProgramData\whatisthis\wt_index'   # à¸ªà¸£à¹‰à¸²à¸‡à¸”à¸±à¸Šà¸™à¸µà¹ƒà¸«à¸¡à¹ˆ
 ```
 
-> **service หรือ scheduled task?** ดูจากบรรทัด `วิธีเริ่ม` ตอนติดตั้งเสร็จ
-> ปกติจะได้ **Windows service** และเครื่องนี้ก็ใช้ service จริง
-> ถ้าได้ scheduled task แปลว่า service เริ่มไม่ขึ้น ตัวติดตั้งจะพิมพ์เหตุผลจริงไว้ข้างบน
-> (อ่านจาก Code Integrity event ก่อน แล้วค่อยดู log ของ SCM) เพราะสาเหตุคนละแบบต้องแก้คนละทาง:
-> - นโยบาย Application Control บล็อกไฟล์ exe ที่คอมไพล์ใหม่ → ต้องให้ผู้ดูแลระบบอนุญาต
-> - พอร์ต 8788 ถูกจอง → ปิดโปรแกรมที่ใช้พอร์ตนั้น
-> - เริ่มช้ากว่าที่รอ → เพิ่มเวลารอ (ตอนนี้รอสูงสุด 60 วินาทีแล้ว)
+> **service à¸«à¸£à¸·à¸­ scheduled task?** à¸”à¸¹à¸ˆà¸²à¸à¸šà¸£à¸£à¸—à¸±à¸” `à¸§à¸´à¸˜à¸µà¹€à¸£à¸´à¹ˆà¸¡` à¸•à¸­à¸™à¸•à¸´à¸”à¸•à¸±à¹‰à¸‡à¹€à¸ªà¸£à¹‡à¸ˆ
+> à¸›à¸à¸•à¸´à¸ˆà¸°à¹„à¸”à¹‰ **Windows service** à¹à¸¥à¸°à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸™à¸µà¹‰à¸à¹‡à¹ƒà¸Šà¹‰ service à¸ˆà¸£à¸´à¸‡
+> à¸–à¹‰à¸²à¹„à¸”à¹‰ scheduled task à¹à¸›à¸¥à¸§à¹ˆà¸² service à¹€à¸£à¸´à¹ˆà¸¡à¹„à¸¡à¹ˆà¸‚à¸¶à¹‰à¸™ à¸•à¸±à¸§à¸•à¸´à¸”à¸•à¸±à¹‰à¸‡à¸ˆà¸°à¸žà¸´à¸¡à¸žà¹Œà¹€à¸«à¸•à¸¸à¸œà¸¥à¸ˆà¸£à¸´à¸‡à¹„à¸§à¹‰à¸‚à¹‰à¸²à¸‡à¸šà¸™
+> (à¸­à¹ˆà¸²à¸™à¸ˆà¸²à¸ Code Integrity event à¸à¹ˆà¸­à¸™ à¹à¸¥à¹‰à¸§à¸„à¹ˆà¸­à¸¢à¸”à¸¹ log à¸‚à¸­à¸‡ SCM) à¹€à¸žà¸£à¸²à¸°à¸ªà¸²à¹€à¸«à¸•à¸¸à¸„à¸™à¸¥à¸°à¹à¸šà¸šà¸•à¹‰à¸­à¸‡à¹à¸à¹‰à¸„à¸™à¸¥à¸°à¸—à¸²à¸‡:
+> - à¸™à¹‚à¸¢à¸šà¸²à¸¢ Application Control à¸šà¸¥à¹‡à¸­à¸à¹„à¸Ÿà¸¥à¹Œ exe à¸—à¸µà¹ˆà¸„à¸­à¸¡à¹„à¸žà¸¥à¹Œà¹ƒà¸«à¸¡à¹ˆ â†’ à¸•à¹‰à¸­à¸‡à¹ƒà¸«à¹‰à¸œà¸¹à¹‰à¸”à¸¹à¹à¸¥à¸£à¸°à¸šà¸šà¸­à¸™à¸¸à¸à¸²à¸•
+> - à¸žà¸­à¸£à¹Œà¸• 8788 à¸–à¸¹à¸à¸ˆà¸­à¸‡ â†’ à¸›à¸´à¸”à¹‚à¸›à¸£à¹à¸à¸£à¸¡à¸—à¸µà¹ˆà¹ƒà¸Šà¹‰à¸žà¸­à¸£à¹Œà¸•à¸™à¸±à¹‰à¸™
+> - à¹€à¸£à¸´à¹ˆà¸¡à¸Šà¹‰à¸²à¸à¸§à¹ˆà¸²à¸—à¸µà¹ˆà¸£à¸­ â†’ à¹€à¸žà¸´à¹ˆà¸¡à¹€à¸§à¸¥à¸²à¸£à¸­ (à¸•à¸­à¸™à¸™à¸µà¹‰à¸£à¸­à¸ªà¸¹à¸‡à¸ªà¸¸à¸” 60 à¸§à¸´à¸™à¸²à¸—à¸µà¹à¸¥à¹‰à¸§)
 >
-> ถ้าอยากดูเองว่าทำไม ดูตรงนี้:
+> à¸–à¹‰à¸²à¸­à¸¢à¸²à¸à¸”à¸¹à¹€à¸­à¸‡à¸§à¹ˆà¸²à¸—à¸³à¹„à¸¡ à¸”à¸¹à¸•à¸£à¸‡à¸™à¸µà¹‰:
 > ```powershell
 > Get-WinEvent -FilterHashtable @{LogName='Application'; Id=2688} -MaxEvents 5 |
 >   Where-Object Message -like '*whatisthis-service*' | Select-Object -First 1
@@ -431,121 +431,124 @@ Get-Content C:\ProgramData\whatisthis\logs\service.log -Tail 40
 >   Where-Object Message -like '*whatisthis*' | Select-Object -First 1
 > ```
 >
-> **อย่าสรุปว่าโดนบล็อกจากการเรียก exe เองใน shell** — มันคนละ execution context กับ service
-> เคยโดนบล็อกตอนเรียกเอง แต่ service ที่ลงทะเบียนไว้ก็เริ่มปกติดี
+> **à¸­à¸¢à¹ˆà¸²à¸ªà¸£à¸¸à¸›à¸§à¹ˆà¸²à¹‚à¸”à¸™à¸šà¸¥à¹‡à¸­à¸à¸ˆà¸²à¸à¸à¸²à¸£à¹€à¸£à¸µà¸¢à¸ exe à¹€à¸­à¸‡à¹ƒà¸™ shell** â€” à¸¡à¸±à¸™à¸„à¸™à¸¥à¸° execution context à¸à¸±à¸š service
+> à¹€à¸„à¸¢à¹‚à¸”à¸™à¸šà¸¥à¹‡à¸­à¸à¸•à¸­à¸™à¹€à¸£à¸µà¸¢à¸à¹€à¸­à¸‡ à¹à¸•à¹ˆ service à¸—à¸µà¹ˆà¸¥à¸‡à¸—à¸°à¹€à¸šà¸µà¸¢à¸™à¹„à¸§à¹‰à¸à¹‡à¹€à¸£à¸´à¹ˆà¸¡à¸›à¸à¸•à¸´à¸”à¸µ
 
-### ชื่อไฟล์ 8.3 — ถ้าเห็น `KNOWLEDG.CJS` แปลว่ายังไม่ได้คืนชื่อ
-Windows เมานต์ ISO นี้เป็นชื่อแบบ **8.3** เสมอ ไม่ใช่ชื่อจริง เพราะ El Torito catalog ต้องอยู่ที่ LBA 16–17
-และ byte แรกของ descriptor ที่ LBA 17 เป็น `0x01` ซึ่ง**ตรงกับค่าของ Joliet descriptor** พอดี
-โปรแกรมอ่านจึงหยุดที่ LBA 17 แล้วไม่ไปถึงต้นไม้ Joliet ที่มีชื่อเต็ม — ย้าย catalog ไม่ได้ถ้าจะเสียการบูตจาก BIOS
-ตัวติดตั้งจึงคืนชื่อให้หลังคัดลอก โดยใช้ `install\fix_names.ps1` กับแผนที่ `payload.json`
+### à¸Šà¸·à¹ˆà¸­à¹„à¸Ÿà¸¥à¹Œ 8.3 â€” à¸–à¹‰à¸²à¹€à¸«à¹‡à¸™ `KNOWLEDG.CJS` à¹à¸›à¸¥à¸§à¹ˆà¸²à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¸„à¸·à¸™à¸Šà¸·à¹ˆà¸­
+Windows à¹€à¸¡à¸²à¸™à¸•à¹Œ ISO à¸™à¸µà¹‰à¹€à¸›à¹‡à¸™à¸Šà¸·à¹ˆà¸­à¹à¸šà¸š **8.3** à¹€à¸ªà¸¡à¸­ à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆà¸Šà¸·à¹ˆà¸­à¸ˆà¸£à¸´à¸‡ à¹€à¸žà¸£à¸²à¸° El Torito catalog à¸•à¹‰à¸­à¸‡à¸­à¸¢à¸¹à¹ˆà¸—à¸µà¹ˆ LBA 16â€“17
+à¹à¸¥à¸° byte à¹à¸£à¸à¸‚à¸­à¸‡ descriptor à¸—à¸µà¹ˆ LBA 17 à¹€à¸›à¹‡à¸™ `0x01` à¸‹à¸¶à¹ˆà¸‡**à¸•à¸£à¸‡à¸à¸±à¸šà¸„à¹ˆà¸²à¸‚à¸­à¸‡ Joliet descriptor** à¸žà¸­à¸”à¸µ
+à¹‚à¸›à¸£à¹à¸à¸£à¸¡à¸­à¹ˆà¸²à¸™à¸ˆà¸¶à¸‡à¸«à¸¢à¸¸à¸”à¸—à¸µà¹ˆ LBA 17 à¹à¸¥à¹‰à¸§à¹„à¸¡à¹ˆà¹„à¸›à¸–à¸¶à¸‡à¸•à¹‰à¸™à¹„à¸¡à¹‰ Joliet à¸—à¸µà¹ˆà¸¡à¸µà¸Šà¸·à¹ˆà¸­à¹€à¸•à¹‡à¸¡ â€” à¸¢à¹‰à¸²à¸¢ catalog à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¸–à¹‰à¸²à¸ˆà¸°à¹€à¸ªà¸µà¸¢à¸à¸²à¸£à¸šà¸¹à¸•à¸ˆà¸²à¸ BIOS
+à¸•à¸±à¸§à¸•à¸´à¸”à¸•à¸±à¹‰à¸‡à¸ˆà¸¶à¸‡à¸„à¸·à¸™à¸Šà¸·à¹ˆà¸­à¹ƒà¸«à¹‰à¸«à¸¥à¸±à¸‡à¸„à¸±à¸”à¸¥à¸­à¸ à¹‚à¸”à¸¢à¹ƒà¸Šà¹‰ `install\fix_names.ps1` à¸à¸±à¸šà¹à¸œà¸™à¸—à¸µà¹ˆ `payload.json`
 
 ```powershell
-Get-ChildItem 'C:\Program Files\whatisthis\app\whatisthis' -Name   # ต้องเห็น knowledge.cjs ไม่ใช่ KNOWLEDG.CJS
+Get-ChildItem 'F:\Program Files\whatisthis\app\whatisthis' -Name   # à¸•à¹‰à¸­à¸‡à¹€à¸«à¹‡à¸™ knowledge.cjs à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆ KNOWLEDG.CJS
 ```
-ถ้าเห็นชื่อยาว: รัน install.cmd ใหม่ได้เลย ตัวสคริปต์ตรวจว่าคืนชื่อแล้ว แล้วจะไม่แตะต้นไม้เดิม
-(เวอร์ชันก่อนหน้าทำงานผิด: รอบสองหาไฟล์สั้นไม่เจอเลยแล้วสลับต้นไม้ว่างเข้าไป **ลบของที่ใช้ได้ทิ้ง**)
+à¸–à¹‰à¸²à¹€à¸«à¹‡à¸™à¸Šà¸·à¹ˆà¸­à¸¢à¸²à¸§: à¸£à¸±à¸™ install.cmd à¹ƒà¸«à¸¡à¹ˆà¹„à¸”à¹‰à¹€à¸¥à¸¢ à¸•à¸±à¸§à¸ªà¸„à¸£à¸´à¸›à¸•à¹Œà¸•à¸£à¸§à¸ˆà¸§à¹ˆà¸²à¸„à¸·à¸™à¸Šà¸·à¹ˆà¸­à¹à¸¥à¹‰à¸§ à¹à¸¥à¹‰à¸§à¸ˆà¸°à¹„à¸¡à¹ˆà¹à¸•à¸°à¸•à¹‰à¸™à¹„à¸¡à¹‰à¹€à¸”à¸´à¸¡
+(à¹€à¸§à¸­à¸£à¹Œà¸Šà¸±à¸™à¸à¹ˆà¸­à¸™à¸«à¸™à¹‰à¸²à¸—à¸³à¸‡à¸²à¸™à¸œà¸´à¸”: à¸£à¸­à¸šà¸ªà¸­à¸‡à¸«à¸²à¹„à¸Ÿà¸¥à¹Œà¸ªà¸±à¹‰à¸™à¹„à¸¡à¹ˆà¹€à¸ˆà¸­à¹€à¸¥à¸¢à¹à¸¥à¹‰à¸§à¸ªà¸¥à¸±à¸šà¸•à¹‰à¸™à¹„à¸¡à¹‰à¸§à¹ˆà¸²à¸‡à¹€à¸‚à¹‰à¸²à¹„à¸› **à¸¥à¸šà¸‚à¸­à¸‡à¸—à¸µà¹ˆà¹ƒà¸Šà¹‰à¹„à¸”à¹‰à¸—à¸´à¹‰à¸‡**)
 
-### ตั้งค่าให้อ่านโฟลเดอร์อื่น
-แก้ `C:\ProgramData\whatisthis\wt_index\whatisthis.config.json` แล้วกดปุ่ม **reindex** ในหน้า /assistant
-> ตอนติดตั้ง ระบบจะตรวจหาโฟลเดอร์ที่มีอยู่จริงบนเครื่องแล้วเขียนเป็น 13 ชั้นให้เอง
-> (เซิร์ฟเวอร์, หน้าเว็บ, DAG, สคริปต์, เอกสาร, PowerShell, **และทุกโปรเจกต์อื่นในเครื่อง** — ai_studio, build, airflow ฯลฯ)
-> ไฟล์ตั้งค่าเพี้ยน = โปรแกรมจะ**หยุดพร้อมแจ้งข้อผิดพลาด** ไม่ใช่เงียบ ๆ แล้วอ่านผิดที่
+### à¸•à¸±à¹‰à¸‡à¸„à¹ˆà¸²à¹ƒà¸«à¹‰à¸­à¹ˆà¸²à¸™à¹‚à¸Ÿà¸¥à¹€à¸”à¸­à¸£à¹Œà¸­à¸·à¹ˆà¸™
+à¹à¸à¹‰ `F:\ProgramData\whatisthis\wt_index\whatisthis.config.json` à¹à¸¥à¹‰à¸§à¸à¸”à¸›à¸¸à¹ˆà¸¡ **reindex** à¹ƒà¸™à¸«à¸™à¹‰à¸² /assistant
+> à¸•à¸­à¸™à¸•à¸´à¸”à¸•à¸±à¹‰à¸‡ à¸£à¸°à¸šà¸šà¸ˆà¸°à¸•à¸£à¸§à¸ˆà¸«à¸²à¹‚à¸Ÿà¸¥à¹€à¸”à¸­à¸£à¹Œà¸—à¸µà¹ˆà¸¡à¸µà¸­à¸¢à¸¹à¹ˆà¸ˆà¸£à¸´à¸‡à¸šà¸™à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¹à¸¥à¹‰à¸§à¹€à¸‚à¸µà¸¢à¸™à¹€à¸›à¹‡à¸™ 13 à¸Šà¸±à¹‰à¸™à¹ƒà¸«à¹‰à¹€à¸­à¸‡
+> (à¹€à¸‹à¸´à¸£à¹Œà¸Ÿà¹€à¸§à¸­à¸£à¹Œ, à¸«à¸™à¹‰à¸²à¹€à¸§à¹‡à¸š, DAG, à¸ªà¸„à¸£à¸´à¸›à¸•à¹Œ, à¹€à¸­à¸à¸ªà¸²à¸£, PowerShell, **à¹à¸¥à¸°à¸—à¸¸à¸à¹‚à¸›à¸£à¹€à¸ˆà¸à¸•à¹Œà¸­à¸·à¹ˆà¸™à¹ƒà¸™à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡** â€” ai_studio, build, airflow à¸¯à¸¥à¸¯)
+> à¹„à¸Ÿà¸¥à¹Œà¸•à¸±à¹‰à¸‡à¸„à¹ˆà¸²à¹€à¸žà¸µà¹‰à¸¢à¸™ = à¹‚à¸›à¸£à¹à¸à¸£à¸¡à¸ˆà¸°**à¸«à¸¢à¸¸à¸”à¸žà¸£à¹‰à¸­à¸¡à¹à¸ˆà¹‰à¸‡à¸‚à¹‰à¸­à¸œà¸´à¸”à¸žà¸¥à¸²à¸”** à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆà¹€à¸‡à¸µà¸¢à¸š à¹† à¹à¸¥à¹‰à¸§à¸­à¹ˆà¸²à¸™à¸œà¸´à¸”à¸—à¸µà¹ˆ
 
-### ถอนการติดตั้ง
+### à¸–à¸­à¸™à¸à¸²à¸£à¸•à¸´à¸”à¸•à¸±à¹‰à¸‡
 ```powershell
-# ดับเบิลคลิก uninstall.cmd  (หรือ -KeepData เพื่อเก็บดัชนีไว้)
+# à¸”à¸±à¸šà¹€à¸šà¸´à¸¥à¸„à¸¥à¸´à¸ uninstall.cmd  (à¸«à¸£à¸·à¸­ -KeepData à¹€à¸žà¸·à¹ˆà¸­à¹€à¸à¹‡à¸šà¸”à¸±à¸Šà¸™à¸µà¹„à¸§à¹‰)
 ```
 
-### สร้าง ISO ใหม่เอง
+### à¸ªà¸£à¹‰à¸²à¸‡ ISO à¹ƒà¸«à¸¡à¹ˆà¹€à¸­à¸‡
 ```powershell
-# แผ่นต้องถูกถอดออกจากเครื่องก่อนเขียนทับ — build_iso.ps1 ถอดให้เอง
-node data\release.cjs                  # ครบกว่า: stamp → สร้าง ISO → รันทุกชุดทดสอบ
-node data\verify_whatisthis_ui.cjs      # ทดสอบหน้าใช้งานผ่านเบราว์เซอร์จริง
-node data\wt_index_build.cjs            # สร้างดัชนีจากคอมมอนด์ไลน์ + รายงานว่าข้ามอะไรบ้าง
+# à¹à¸œà¹ˆà¸™à¸•à¹‰à¸­à¸‡à¸–à¸¹à¸à¸–à¸­à¸”à¸­à¸­à¸à¸ˆà¸²à¸à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸à¹ˆà¸­à¸™à¹€à¸‚à¸µà¸¢à¸™à¸—à¸±à¸š â€” build_iso.ps1 à¸–à¸­à¸”à¹ƒà¸«à¹‰à¹€à¸­à¸‡
+node data\release.cjs                  # à¸„à¸£à¸šà¸à¸§à¹ˆà¸²: stamp â†’ à¸ªà¸£à¹‰à¸²à¸‡ ISO â†’ à¸£à¸±à¸™à¸—à¸¸à¸à¸Šà¸¸à¸”à¸—à¸”à¸ªà¸­à¸š
+node data\verify_whatisthis_ui.cjs      # à¸—à¸”à¸ªà¸­à¸šà¸«à¸™à¹‰à¸²à¹ƒà¸Šà¹‰à¸‡à¸²à¸™à¸œà¹ˆà¸²à¸™à¹€à¸šà¸£à¸²à¸§à¹Œà¹€à¸‹à¸­à¸£à¹Œà¸ˆà¸£à¸´à¸‡
+node data\wt_index_build.cjs            # à¸ªà¸£à¹‰à¸²à¸‡à¸”à¸±à¸Šà¸™à¸µà¸ˆà¸²à¸à¸„à¸­à¸¡à¸¡à¸­à¸™à¸”à¹Œà¹„à¸¥à¸™à¹Œ + à¸£à¸²à¸¢à¸‡à¸²à¸™à¸§à¹ˆà¸²à¸‚à¹‰à¸²à¸¡à¸­à¸°à¹„à¸£à¸šà¹‰à¸²à¸‡
 ```
 
-> **อย่าเชื่อคำว่า "สำเร็จ" ของ build จนกว่าจะดูไฟล์จริง**
-> เขียนทับ ISO ที่ยัง mount อยู่จะได้ `EBUSY` จาก `writeFileSync` — แต่สคริปต์เดิมไม่เช็ค exit code
-> ก็เลยรันต่อไปตรวจ **ไฟล์เก่า** ด้วย `iso_inspect.cjs` ผ่าน 25/25 แล้วรายงานว่าสำเร็จ
-> ผลคือหลายรอบที่ "สำเร็จ" **ไม่ได้เขียนอะไรลงแผ่นเลย** และไฟล์เท่ากับเดิมทุกไบต์
-> ตอนนี้ `build_iso.ps1` ถอดแผ่นให้ก่อน และ fail ถ้าเขียนไม่สำเร็จ — ตรวจด้วย:
+> **à¸­à¸¢à¹ˆà¸²à¹€à¸Šà¸·à¹ˆà¸­à¸„à¸³à¸§à¹ˆà¸² "à¸ªà¸³à¹€à¸£à¹‡à¸ˆ" à¸‚à¸­à¸‡ build à¸ˆà¸™à¸à¸§à¹ˆà¸²à¸ˆà¸°à¸”à¸¹à¹„à¸Ÿà¸¥à¹Œà¸ˆà¸£à¸´à¸‡**
+> à¹€à¸‚à¸µà¸¢à¸™à¸—à¸±à¸š ISO à¸—à¸µà¹ˆà¸¢à¸±à¸‡ mount à¸­à¸¢à¸¹à¹ˆà¸ˆà¸°à¹„à¸”à¹‰ `EBUSY` à¸ˆà¸²à¸ `writeFileSync` â€” à¹à¸•à¹ˆà¸ªà¸„à¸£à¸´à¸›à¸•à¹Œà¹€à¸”à¸´à¸¡à¹„à¸¡à¹ˆà¹€à¸Šà¹‡à¸„ exit code
+> à¸à¹‡à¹€à¸¥à¸¢à¸£à¸±à¸™à¸•à¹ˆà¸­à¹„à¸›à¸•à¸£à¸§à¸ˆ **à¹„à¸Ÿà¸¥à¹Œà¹€à¸à¹ˆà¸²** à¸”à¹‰à¸§à¸¢ `iso_inspect.cjs` à¸œà¹ˆà¸²à¸™ 25/25 à¹à¸¥à¹‰à¸§à¸£à¸²à¸¢à¸‡à¸²à¸™à¸§à¹ˆà¸²à¸ªà¸³à¹€à¸£à¹‡à¸ˆ
+> à¸œà¸¥à¸„à¸·à¸­à¸«à¸¥à¸²à¸¢à¸£à¸­à¸šà¸—à¸µà¹ˆ "à¸ªà¸³à¹€à¸£à¹‡à¸ˆ" **à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¹€à¸‚à¸µà¸¢à¸™à¸­à¸°à¹„à¸£à¸¥à¸‡à¹à¸œà¹ˆà¸™à¹€à¸¥à¸¢** à¹à¸¥à¸°à¹„à¸Ÿà¸¥à¹Œà¹€à¸—à¹ˆà¸²à¸à¸±à¸šà¹€à¸”à¸´à¸¡à¸—à¸¸à¸à¹„à¸šà¸•à¹Œ
+> à¸•à¸­à¸™à¸™à¸µà¹‰ `build_iso.ps1` à¸–à¸­à¸”à¹à¸œà¹ˆà¸™à¹ƒà¸«à¹‰à¸à¹ˆà¸­à¸™ à¹à¸¥à¸° fail à¸–à¹‰à¸²à¹€à¸‚à¸µà¸¢à¸™à¹„à¸¡à¹ˆà¸ªà¸³à¹€à¸£à¹‡à¸ˆ â€” à¸•à¸£à¸§à¸ˆà¸”à¹‰à¸§à¸¢:
 > ```powershell
 > node -e "const b=require('fs').readFileSync('E:/whatisthis.iso');console.log(b.length)"
 > ```
 
-> `data\iso9660.cjs` คือตัวเขียนไฟล์ ISO 9660 + Joliet ที่เขียนเองใน Node
-> เครื่องนี้ไม่มี `oscdimg` และ WSL ไม่มี sudo ที่จะลง `mkisofs`
+> `data\iso9660.cjs` à¸„à¸·à¸­à¸•à¸±à¸§à¹€à¸‚à¸µà¸¢à¸™à¹„à¸Ÿà¸¥à¹Œ ISO 9660 + Joliet à¸—à¸µà¹ˆà¹€à¸‚à¸µà¸¢à¸™à¹€à¸­à¸‡à¹ƒà¸™ Node
+> à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸™à¸µà¹‰à¹„à¸¡à¹ˆà¸¡à¸µ `oscdimg` à¹à¸¥à¸° WSL à¹„à¸¡à¹ˆà¸¡à¸µ sudo à¸—à¸µà¹ˆà¸ˆà¸°à¸¥à¸‡ `mkisofs`
 >
-> `data\wt_recover_file.cjs` ใช้กู้ไฟล์ใด ๆ กลับจากดัชนีได้ (ต่อชิ้นที่ถูกตัดกลับเข้าที่ตำแหน่งบรรทัดเดิม)
-> มีไว้เพราะเคยเขียนทับ `pages\whatisthis.html` ซึ่ง**คือหน้าแรกของเว็บ** — กู้คืนได้ครบ 2037 บรรทัด
-> **ชื่อไฟล์นั้นถูกจองแล้ว ห้ามใช้ชื่อซ้ำ**
+> `data\wt_recover_file.cjs` à¹ƒà¸Šà¹‰à¸à¸¹à¹‰à¹„à¸Ÿà¸¥à¹Œà¹ƒà¸” à¹† à¸à¸¥à¸±à¸šà¸ˆà¸²à¸à¸”à¸±à¸Šà¸™à¸µà¹„à¸”à¹‰ (à¸•à¹ˆà¸­à¸Šà¸´à¹‰à¸™à¸—à¸µà¹ˆà¸–à¸¹à¸à¸•à¸±à¸”à¸à¸¥à¸±à¸šà¹€à¸‚à¹‰à¸²à¸—à¸µà¹ˆà¸•à¸³à¹à¸«à¸™à¹ˆà¸‡à¸šà¸£à¸£à¸—à¸±à¸”à¹€à¸”à¸´à¸¡)
+> à¸¡à¸µà¹„à¸§à¹‰à¹€à¸žà¸£à¸²à¸°à¹€à¸„à¸¢à¹€à¸‚à¸µà¸¢à¸™à¸—à¸±à¸š `pages\whatisthis.html` à¸‹à¸¶à¹ˆà¸‡**à¸„à¸·à¸­à¸«à¸™à¹‰à¸²à¹à¸£à¸à¸‚à¸­à¸‡à¹€à¸§à¹‡à¸š** â€” à¸à¸¹à¹‰à¸„à¸·à¸™à¹„à¸”à¹‰à¸„à¸£à¸š 2037 à¸šà¸£à¸£à¸—à¸±à¸”
+> **à¸Šà¸·à¹ˆà¸­à¹„à¸Ÿà¸¥à¹Œà¸™à¸±à¹‰à¸™à¸–à¸¹à¸à¸ˆà¸­à¸‡à¹à¸¥à¹‰à¸§ à¸«à¹‰à¸²à¸¡à¹ƒà¸Šà¹‰à¸Šà¸·à¹ˆà¸­à¸‹à¹‰à¸³**
 
 
-`/control` + `/api/control/*` — โมดูลของเราเอง ไม่พึ่ง UI ของ Airflow เลย
-- ไฟล์: `chocolate_server/control/index.cjs` (ลงทะเบียนใน `server.cjs` หลัง `registerRunner`) + `pages/control.html`
-- ใช้ได้: trigger · pause/unpause · bulk · ดู runs → task instances → log · แก้ pool slots · import error · ดู source
+`/control` + `/api/control/*` â€” à¹‚à¸¡à¸”à¸¹à¸¥à¸‚à¸­à¸‡à¹€à¸£à¸²à¹€à¸­à¸‡ à¹„à¸¡à¹ˆà¸žà¸¶à¹ˆà¸‡ UI à¸‚à¸­à¸‡ Airflow à¹€à¸¥à¸¢
+- à¹„à¸Ÿà¸¥à¹Œ: `chocolate_server/control/index.cjs` (à¸¥à¸‡à¸—à¸°à¹€à¸šà¸µà¸¢à¸™à¹ƒà¸™ `server.cjs` à¸«à¸¥à¸±à¸‡ `registerRunner`) + `pages/control.html`
+- à¹ƒà¸Šà¹‰à¹„à¸”à¹‰: trigger Â· pause/unpause Â· bulk Â· à¸”à¸¹ runs â†’ task instances â†’ log Â· à¹à¸à¹‰ pool slots Â· import error Â· à¸”à¸¹ source
 
-### `worker_concurrency` = 4 (ห้ามตั้ง 10000)
+### `worker_concurrency` = 4 (à¸«à¹‰à¸²à¸¡à¸•à¸±à¹‰à¸‡ 10000)
 
-ตั้ง `celery.worker_concurrency` = 10000 แล้ว **worker crash-loop** ด้วย `OSError(24) 'Too many open files'`
-เพราะ celery.prefork fork process จริง 10000 ตัวตอน start (ยูนิตมี `LimitNOFILESoft=1024`)
-อาการที่เห็น: task ค้างที่ `queued` ทุกตัว เพราะไม่มี worker มาดึง — เช็คด้วย
-`systemctl status airflow-celery-worker` เห็น `activating (auto-restart)`
-เครื่องนี้ RAM จริง ~3.9 GB (`.wslconfig` `memory=4GB`) และ 16 ก็ OOM มาแล้ว จึงใช้ **4**
+à¸•à¸±à¹‰à¸‡ `celery.worker_concurrency` = 10000 à¹à¸¥à¹‰à¸§ **worker crash-loop** à¸”à¹‰à¸§à¸¢ `OSError(24) 'Too many open files'`
+à¹€à¸žà¸£à¸²à¸° celery.prefork fork process à¸ˆà¸£à¸´à¸‡ 10000 à¸•à¸±à¸§à¸•à¸­à¸™ start (à¸¢à¸¹à¸™à¸´à¸•à¸¡à¸µ `LimitNOFILESoft=1024`)
+à¸­à¸²à¸à¸²à¸£à¸—à¸µà¹ˆà¹€à¸«à¹‡à¸™: task à¸„à¹‰à¸²à¸‡à¸—à¸µà¹ˆ `queued` à¸—à¸¸à¸à¸•à¸±à¸§ à¹€à¸žà¸£à¸²à¸°à¹„à¸¡à¹ˆà¸¡à¸µ worker à¸¡à¸²à¸”à¸¶à¸‡ â€” à¹€à¸Šà¹‡à¸„à¸”à¹‰à¸§à¸¢
+`systemctl status airflow-celery-worker` à¹€à¸«à¹‡à¸™ `activating (auto-restart)`
+à¹€à¸„à¸£à¸·à¹ˆà¸­à¸‡à¸™à¸µà¹‰ RAM à¸ˆà¸£à¸´à¸‡ ~3.9 GB (`.wslconfig` `memory=4GB`) à¹à¸¥à¸° 16 à¸à¹‡ OOM à¸¡à¸²à¹à¸¥à¹‰à¸§ à¸ˆà¸¶à¸‡à¹ƒà¸Šà¹‰ **4**
 
-"ไม่จำกัด" ที่มีผลจริงคือฝั่ง scheduler: `parallelism` / `max_active_tasks_per_dag` / `max_active_runs_per_dag` = 10000
-และ `default_pool` slots = -1 (คงอยู่ใน DB จึงรอด restart) — worker pool เป็น OS process จริง จำกัดได้แค่นั้น
-แก้ที่ `data/af_limits_common.sh` (`af_unlimited`) เป็นตัวเดียว ไม่งั้นสคริปต์อื่นจะเขียนทับกลับเป็น 10000
+"à¹„à¸¡à¹ˆà¸ˆà¸³à¸à¸±à¸”" à¸—à¸µà¹ˆà¸¡à¸µà¸œà¸¥à¸ˆà¸£à¸´à¸‡à¸„à¸·à¸­à¸à¸±à¹ˆà¸‡ scheduler: `parallelism` / `max_active_tasks_per_dag` / `max_active_runs_per_dag` = 10000
+à¹à¸¥à¸° `default_pool` slots = -1 (à¸„à¸‡à¸­à¸¢à¸¹à¹ˆà¹ƒà¸™ DB à¸ˆà¸¶à¸‡à¸£à¸­à¸” restart) â€” worker pool à¹€à¸›à¹‡à¸™ OS process à¸ˆà¸£à¸´à¸‡ à¸ˆà¸³à¸à¸±à¸”à¹„à¸”à¹‰à¹à¸„à¹ˆà¸™à¸±à¹‰à¸™
+à¹à¸à¹‰à¸—à¸µà¹ˆ `data/af_limits_common.sh` (`af_unlimited`) à¹€à¸›à¹‡à¸™à¸•à¸±à¸§à¹€à¸”à¸µà¸¢à¸§ à¹„à¸¡à¹ˆà¸‡à¸±à¹‰à¸™à¸ªà¸„à¸£à¸´à¸›à¸•à¹Œà¸­à¸·à¹ˆà¸™à¸ˆà¸°à¹€à¸‚à¸µà¸¢à¸™à¸—à¸±à¸šà¸à¸¥à¸±à¸šà¹€à¸›à¹‡à¸™ 10000
 
-### `read ECONNRESET` + api-server 500 (Windows ↔ WSL)
+### `read ECONNRESET` + api-server 500 (Windows â†” WSL)
 
-**ต้นเหตุจริงอยู่ที่ TCP loopback ไม่ใช่แค่ relay ของ Airflow** — วัดได้ด้วย `node data\probe_relay.cjs`
-ยิงตรง `127.0.0.1:5433` 20 ครั้ง **สำเร็จ 7 ล้ม 13** แต่ผ่าน Unix socket **สำเร็จ 10/10**
-แปลว่า Postgres ไม่ได้พัง — ทาง TCP ที่ WSL relay ส่งผ่านมาพัง และ Airflow เดิมยิง DB ผ่านทางนั้น
-อาการที่เห็นคือ api-server ตอบ 500 ด้วย `_handle_dbapi_exception_noconnection` (ดู `journalctl -u airflow-api-server`)
+**à¸•à¹‰à¸™à¹€à¸«à¸•à¸¸à¸ˆà¸£à¸´à¸‡à¸­à¸¢à¸¹à¹ˆà¸—à¸µà¹ˆ TCP loopback à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆà¹à¸„à¹ˆ relay à¸‚à¸­à¸‡ Airflow** â€” à¸§à¸±à¸”à¹„à¸”à¹‰à¸”à¹‰à¸§à¸¢ `node data\probe_relay.cjs`
+à¸¢à¸´à¸‡à¸•à¸£à¸‡ `127.0.0.1:5433` 20 à¸„à¸£à¸±à¹‰à¸‡ **à¸ªà¸³à¹€à¸£à¹‡à¸ˆ 7 à¸¥à¹‰à¸¡ 13** à¹à¸•à¹ˆà¸œà¹ˆà¸²à¸™ Unix socket **à¸ªà¸³à¹€à¸£à¹‡à¸ˆ 10/10**
+à¹à¸›à¸¥à¸§à¹ˆà¸² Postgres à¹„à¸¡à¹ˆà¹„à¸”à¹‰à¸žà¸±à¸‡ â€” à¸—à¸²à¸‡ TCP à¸—à¸µà¹ˆ WSL relay à¸ªà¹ˆà¸‡à¸œà¹ˆà¸²à¸™à¸¡à¸²à¸žà¸±à¸‡ à¹à¸¥à¸° Airflow à¹€à¸”à¸´à¸¡à¸¢à¸´à¸‡ DB à¸œà¹ˆà¸²à¸™à¸—à¸²à¸‡à¸™à¸±à¹‰à¸™
+à¸­à¸²à¸à¸²à¸£à¸—à¸µà¹ˆà¹€à¸«à¹‡à¸™à¸„à¸·à¸­ api-server à¸•à¸­à¸š 500 à¸”à¹‰à¸§à¸¢ `_handle_dbapi_exception_noconnection` (à¸”à¸¹ `journalctl -u airflow-api-server`)
 
-แก้ที่ `data/af_limits_common.sh` (`af_db_pool` ซึ่ง `af_unlimited` เรียกใช้) — ค่าเดียวคุมทั้งระบบ:
-- `sql_alchemy_conn` → `postgresql+psycopg2://airflow:airflow@/airflow?host=/tmp&port=5433` (Unix socket)
-  **ต้องมี `port=5433`** ไม่งั้น psycopg2 ไปหา `.s.PGSQL.5432` แล้ว api-server crash-loop
-- `sql_alchemy_pool_size=5` / `sql_alchemy_max_overflow=5` — 5 ตัวบริการเคยขอได้ 90+ ต่อตัว
-  ท่วม `max_connections=100` ของ Postgres
+à¹à¸à¹‰à¸—à¸µà¹ˆ `data/af_limits_common.sh` (`af_db_pool` à¸‹à¸¶à¹ˆà¸‡ `af_unlimited` à¹€à¸£à¸µà¸¢à¸à¹ƒà¸Šà¹‰) â€” à¸„à¹ˆà¸²à¹€à¸”à¸µà¸¢à¸§à¸„à¸¸à¸¡à¸—à¸±à¹‰à¸‡à¸£à¸°à¸šà¸š:
+- `sql_alchemy_conn` â†’ `postgresql+psycopg2://airflow:airflow@/airflow?host=/tmp&port=5433` (Unix socket)
+  **à¸•à¹‰à¸­à¸‡à¸¡à¸µ `port=5433`** à¹„à¸¡à¹ˆà¸‡à¸±à¹‰à¸™ psycopg2 à¹„à¸›à¸«à¸² `.s.PGSQL.5432` à¹à¸¥à¹‰à¸§ api-server crash-loop
+- `sql_alchemy_pool_size=5` / `sql_alchemy_max_overflow=5` â€” 5 à¸•à¸±à¸§à¸šà¸£à¸´à¸à¸²à¸£à¹€à¸„à¸¢à¸‚à¸­à¹„à¸”à¹‰ 90+ à¸•à¹ˆà¸­à¸•à¸±à¸§
+  à¸—à¹ˆà¸§à¸¡ `max_connections=100` à¸‚à¸­à¸‡ Postgres
 - `pool_pre_ping=True` + `pool_recycle=1800`
-- `api.max_page_limit` = **1000** ไม่ใช่ `-1` — ค่า `-1` ทำให้ api-server กิน RAM **1 GB** (ตอนนี้ 263 MB)
+- `api.max_page_limit` = **1000** à¹„à¸¡à¹ˆà¹ƒà¸Šà¹ˆ `-1` â€” à¸„à¹ˆà¸² `-1` à¸—à¸³à¹ƒà¸«à¹‰ api-server à¸à¸´à¸™ RAM **1 GB** (à¸•à¸­à¸™à¸™à¸µà¹‰ 263 MB)
 
-ผลวัดจริงหลังแก้: latency กลาง **41ms → 12ms** · 500/DB error **0** · โหลด 500 request ไม่มี error เลย
+à¸œà¸¥à¸§à¸±à¸”à¸ˆà¸£à¸´à¸‡à¸«à¸¥à¸±à¸‡à¹à¸à¹‰: latency à¸à¸¥à¸²à¸‡ **41ms â†’ 12ms** Â· 500/DB error **0** Â· à¹‚à¸«à¸¥à¸” 500 request à¹„à¸¡à¹ˆà¸¡à¸µ error à¹€à¸¥à¸¢
 
-> `af_set` ใน `af_limits_common.sh` ต้อง escape `&` ในค่าก่อนแทนด้วย sed
-> ไม่งั้น `&port=5433` จะถูก sed แปลงเป็น "ข้อความทั้งหมดที่ match" แล้ว conn string พังเงียบ ๆ
+> `af_set` à¹ƒà¸™ `af_limits_common.sh` à¸•à¹‰à¸­à¸‡ escape `&` à¹ƒà¸™à¸„à¹ˆà¸²à¸à¹ˆà¸­à¸™à¹à¸—à¸™à¸”à¹‰à¸§à¸¢ sed
+> à¹„à¸¡à¹ˆà¸‡à¸±à¹‰à¸™ `&port=5433` à¸ˆà¸°à¸–à¸¹à¸ sed à¹à¸›à¸¥à¸‡à¹€à¸›à¹‡à¸™ "à¸‚à¹‰à¸­à¸„à¸§à¸²à¸¡à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸”à¸—à¸µà¹ˆ match" à¹à¸¥à¹‰à¸§ conn string à¸žà¸±à¸‡à¹€à¸‡à¸µà¸¢à¸š à¹†
 
-### retry ที่ชั้นเรา (ยังต้องมี เพราะ relay ยังทิ้ง TCP จริง)
+### retry à¸—à¸µà¹ˆà¸Šà¸±à¹‰à¸™à¹€à¸£à¸² (à¸¢à¸±à¸‡à¸•à¹‰à¸­à¸‡à¸¡à¸µ à¹€à¸žà¸£à¸²à¸° relay à¸¢à¸±à¸‡à¸—à¸´à¹‰à¸‡ TCP à¸ˆà¸£à¸´à¸‡)
 
-วัดตรง api-server 100 ครั้ง ทีละ 1 วิ
-1. **socket ใหม่ทุกครั้ง (`Connection: close`) reset 28%** · **pooled keep-alive reset 8%** · **pooled + retry = ~0%**
-   → ใช้ **keep-alive agent** ที่ pool ไว้ ห้ามใช้ `agent: false` (แก้ผิดทาง ทำให้ reset แย่กว่าเดิม 3 เท่า)
-   agent อยู่ที่ `AF_AGENT` ใน `chocolate_server/control/index.cjs` และ `AIRFLOW_AGENT` ใน `server.cjs`
-2. retry + exponential backoff 5 ครั้ง — เขียนซ้ำได้เพราะทุก write idempotent
-   - pause / pool slots / run state / task state = PATCH ที่กำหนดค่าสมบูรณ์
-   - delete ถือว่า 404 = สำเร็จ (ถูกลบไปแล้ว)
-   - trigger กำหนด `dag_run_id` เอง → retry แล้ว Airflow ไม่สร้าง run ซ้ำ แล้ว `reconcileTrigger()` อ่าน run นั้นกลับมาเป็นคำตอบ
-3. 5xx/429 ก็ retry สั้น ๆ 2 ครั้ง (เคยเป็นอาการ DB หลุด) แต่ **4xx ไม่ retry** เพราะเป็นคำตอบจริงจาก Airflow
-4. `/api/control/overview` ใช้ `GET /dags/~/dagRuns` (all-DAG form) ครั้งเดียวแทนการวนทีละ DAG → 6 upstream calls แทน 26
+à¸§à¸±à¸”à¸•à¸£à¸‡ api-server 100 à¸„à¸£à¸±à¹‰à¸‡ à¸—à¸µà¸¥à¸° 1 à¸§à¸´
+1. **socket à¹ƒà¸«à¸¡à¹ˆà¸—à¸¸à¸à¸„à¸£à¸±à¹‰à¸‡ (`Connection: close`) reset 28%** Â· **pooled keep-alive reset 8%** Â· **pooled + retry = ~0%**
+   â†’ à¹ƒà¸Šà¹‰ **keep-alive agent** à¸—à¸µà¹ˆ pool à¹„à¸§à¹‰ à¸«à¹‰à¸²à¸¡à¹ƒà¸Šà¹‰ `agent: false` (à¹à¸à¹‰à¸œà¸´à¸”à¸—à¸²à¸‡ à¸—à¸³à¹ƒà¸«à¹‰ reset à¹à¸¢à¹ˆà¸à¸§à¹ˆà¸²à¹€à¸”à¸´à¸¡ 3 à¹€à¸—à¹ˆà¸²)
+   agent à¸­à¸¢à¸¹à¹ˆà¸—à¸µà¹ˆ `AF_AGENT` à¹ƒà¸™ `chocolate_server/control/index.cjs` à¹à¸¥à¸° `AIRFLOW_AGENT` à¹ƒà¸™ `server.cjs`
+2. retry + exponential backoff 5 à¸„à¸£à¸±à¹‰à¸‡ â€” à¹€à¸‚à¸µà¸¢à¸™à¸‹à¹‰à¸³à¹„à¸”à¹‰à¹€à¸žà¸£à¸²à¸°à¸—à¸¸à¸ write idempotent
+   - pause / pool slots / run state / task state = PATCH à¸—à¸µà¹ˆà¸à¸³à¸«à¸™à¸”à¸„à¹ˆà¸²à¸ªà¸¡à¸šà¸¹à¸£à¸“à¹Œ
+   - delete à¸–à¸·à¸­à¸§à¹ˆà¸² 404 = à¸ªà¸³à¹€à¸£à¹‡à¸ˆ (à¸–à¸¹à¸à¸¥à¸šà¹„à¸›à¹à¸¥à¹‰à¸§)
+   - trigger à¸à¸³à¸«à¸™à¸” `dag_run_id` à¹€à¸­à¸‡ â†’ retry à¹à¸¥à¹‰à¸§ Airflow à¹„à¸¡à¹ˆà¸ªà¸£à¹‰à¸²à¸‡ run à¸‹à¹‰à¸³ à¹à¸¥à¹‰à¸§ `reconcileTrigger()` à¸­à¹ˆà¸²à¸™ run à¸™à¸±à¹‰à¸™à¸à¸¥à¸±à¸šà¸¡à¸²à¹€à¸›à¹‡à¸™à¸„à¸³à¸•à¸­à¸š
+3. 5xx/429 à¸à¹‡ retry à¸ªà¸±à¹‰à¸™ à¹† 2 à¸„à¸£à¸±à¹‰à¸‡ (à¹€à¸„à¸¢à¹€à¸›à¹‡à¸™à¸­à¸²à¸à¸²à¸£ DB à¸«à¸¥à¸¸à¸”) à¹à¸•à¹ˆ **4xx à¹„à¸¡à¹ˆ retry** à¹€à¸žà¸£à¸²à¸°à¹€à¸›à¹‡à¸™à¸„à¸³à¸•à¸­à¸šà¸ˆà¸£à¸´à¸‡à¸ˆà¸²à¸ Airflow
+4. `/api/control/overview` à¹ƒà¸Šà¹‰ `GET /dags/~/dagRuns` (all-DAG form) à¸„à¸£à¸±à¹‰à¸‡à¹€à¸”à¸µà¸¢à¸§à¹à¸—à¸™à¸à¸²à¸£à¸§à¸™à¸—à¸µà¸¥à¸° DAG â†’ 6 upstream calls à¹à¸—à¸™ 26
 
-> `wsl_units/restart_airflow.sh` ฆ่าด้วย SIGTERM แล้วถ้ายังไม่ตายให้ SIGKILL ต่อ
-> เพราะ api-server เคยกลืน SIGTERM แล้วยังวิ่งด้วย config เก่า ดูเหมือน "แก้แล้วไม่มีผล"
+> `wsl_units/restart_airflow.sh` à¸†à¹ˆà¸²à¸”à¹‰à¸§à¸¢ SIGTERM à¹à¸¥à¹‰à¸§à¸–à¹‰à¸²à¸¢à¸±à¸‡à¹„à¸¡à¹ˆà¸•à¸²à¸¢à¹ƒà¸«à¹‰ SIGKILL à¸•à¹ˆà¸­
+> à¹€à¸žà¸£à¸²à¸° api-server à¹€à¸„à¸¢à¸à¸¥à¸·à¸™ SIGTERM à¹à¸¥à¹‰à¸§à¸¢à¸±à¸‡à¸§à¸´à¹ˆà¸‡à¸”à¹‰à¸§à¸¢ config à¹€à¸à¹ˆà¸² à¸”à¸¹à¹€à¸«à¸¡à¸·à¸­à¸™ "à¹à¸à¹‰à¹à¸¥à¹‰à¸§à¹„à¸¡à¹ˆà¸¡à¸µà¸œà¸¥"
 
-### เช็คงาน
+### à¹€à¸Šà¹‡à¸„à¸‡à¸²à¸™
 
 ```powershell
-node data\verify_control_page.cjs      # ต้องจบ OK
-node data\verify_control_tools.cjs     # ต้องจบ all 10 steps ok
-node data\verify_pages_clean.cjs       # ไม่มี console error / 4xx / ลิงก์ตาย
-node data\probe_relay.cjs              # วัดอัตรา ECONNRESET ของ relay เอง
-wsl -d Ubuntu-26.04 -e journalctl -u airflow-api-server --since "-5 min" --no-pager | grep -c OperationalError   # ต้องเป็น 0
+node data\verify_control_page.cjs      # à¸•à¹‰à¸­à¸‡à¸ˆà¸š OK
+node data\verify_control_tools.cjs     # à¸•à¹‰à¸­à¸‡à¸ˆà¸š all 10 steps ok
+node data\verify_pages_clean.cjs       # à¹„à¸¡à¹ˆà¸¡à¸µ console error / 4xx / à¸¥à¸´à¸‡à¸à¹Œà¸•à¸²à¸¢
+node data\probe_relay.cjs              # à¸§à¸±à¸”à¸­à¸±à¸•à¸£à¸² ECONNRESET à¸‚à¸­à¸‡ relay à¹€à¸­à¸‡
+wsl -d Ubuntu-26.04 -e journalctl -u airflow-api-server --since "-5 min" --no-pager | grep -c OperationalError   # à¸•à¹‰à¸­à¸‡à¹€à¸›à¹‡à¸™ 0
 ```
 
-## 9. Airflow Control (หน้าควบคุมของเราเอง)
+## 9. Airflow Control (à¸«à¸™à¹‰à¸²à¸„à¸§à¸šà¸„à¸¸à¸¡à¸‚à¸­à¸‡à¹€à¸£à¸²à¹€à¸­à¸‡)
 
-`/control` + `/api/control/*` — โมดูลของเราเอง ไม่พึ่ง UI ของ Airflow เลย
-- ไฟล์: `chocolate_server/control/index.cjs` (ลงทะเบียนใน `server.cjs` หลัง `registerRunner`) + `pages/control.html`
-- ใช้ได้: trigger · pause/unpause · bulk · ดู runs → task instances → log · แก้ pool slots · import error · ดู source
+`/control` + `/api/control/*` â€” à¹‚à¸¡à¸”à¸¹à¸¥à¸‚à¸­à¸‡à¹€à¸£à¸²à¹€à¸­à¸‡ à¹„à¸¡à¹ˆà¸žà¸¶à¹ˆà¸‡ UI à¸‚à¸­à¸‡ Airflow à¹€à¸¥à¸¢
+- à¹„à¸Ÿà¸¥à¹Œ: `chocolate_server/control/index.cjs` (à¸¥à¸‡à¸—à¸°à¹€à¸šà¸µà¸¢à¸™à¹ƒà¸™ `server.cjs` à¸«à¸¥à¸±à¸‡ `registerRunner`) + `pages/control.html`
+- à¹ƒà¸Šà¹‰à¹„à¸”à¹‰: trigger Â· pause/unpause Â· bulk Â· à¸”à¸¹ runs â†’ task instances â†’ log Â· à¹à¸à¹‰ pool slots Â· import error Â· à¸”à¸¹ source
+
+<!-- time: real 2026-10-26T15:11:22.703Z  |  warped 2026-10-26T15:13:13.357Z (+00:01:50.655)  |  5.0x  |  saved 110.655s  |  real 00:00:55.327  |  modelled 00:02:45.982  |  timesession: saved by the session that wrote it -->
+

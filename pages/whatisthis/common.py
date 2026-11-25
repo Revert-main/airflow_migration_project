@@ -351,7 +351,7 @@ def page(title: str, subtitle: str, body: str, footer: str) -> str:
     purpose is to say what is wrong must not depend on JavaScript to say it.
     """
     return """<!doctype html>
-<html lang="en">
+<html lang="en-TH">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

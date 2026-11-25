@@ -22,7 +22,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const KB = process.env.KB_ROOT || path.join(process.env.USERPROFILE, 'whatisthis-knowledge');
-const PROJECT = 'C:\\Users\\User\\airflow_migration_project';
+const PROJECT = 'F:\\Users\\User\\airflow_migration_project';
 const HOME = process.env.USERPROFILE;
 
 function kbFiles() {
@@ -106,7 +106,7 @@ function checkPaths(files) {
                 const use = cit ? cit[1] : c;
                 /* A bare filename inside a file that lives under knowledge/ubuntu-vm/
                    belongs to the VM even without a ~/ prefix. gate.py, ytfix.py and
-                   joybridge.py are all VM files the base records from the Windows side,
+                   photalbridge.py are all VM files the base records from the Windows side,
                    where no amount of searching can find them. */
                 if (rel.indexOf('knowledge/ubuntu-vm/') === 0 && use.indexOf('/') < 0 && !/^[A-Za-z]:/.test(use)) {
                     const k = rel + ':' + c;
@@ -231,4 +231,4 @@ function main() {
 }
 main();
 
-// time: real 2026-10-23T16:21:45.093Z  |  warped 2026-10-23T16:21:45.668Z (+00:00:00.380)  |  5.0x  |  saved 0.380s  |  real 00:00:00.190  |  modelled 00:00:00.570  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.790Z  |  warped 2026-11-25T08:34:47.156Z (+00:00:01.085)  |  5.0x  |  saved 1.085s  |  real 00:00:00.542  |  modelled 00:00:01.627  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

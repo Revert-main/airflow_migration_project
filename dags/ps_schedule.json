@@ -8,7 +8,7 @@
   },
   "defaults": {
     "agent": "build",
-    "model": "opencode/mimo-v2.6-flash-free",
+    "model": "opencode/crouton-alpha-free",
     "provider": "opencode"
   },
   "jobs": [
@@ -19,7 +19,7 @@
       "label": "morning host probe",
       "enabled": true,
       "agent": "build",
-      "model": "opencode/mimo-v2.6-flash-free",
+      "model": "opencode/crouton-alpha-free",
       "provider": "opencode"
     },
     {
@@ -29,7 +29,7 @@
       "label": "system health pulse (nexus_core.py)",
       "enabled": true,
       "agent": "build",
-      "model": "opencode/mimo-v2.6-flash-free",
+      "model": "opencode/crouton-alpha-free",
       "provider": "opencode",
       "note": "was infinity_system_health_dag.py, a DAG file, which no runner can execute: exit 127"
     },
@@ -46,7 +46,7 @@
       "label": "gs deploy preflight (read-only mode)",
       "enabled": true,
       "agent": "plan",
-      "model": "opencode/mimo-v2.6-flash-free",
+      "model": "opencode/crouton-alpha-free",
       "provider": "opencode"
     },
     {
@@ -56,7 +56,7 @@
       "label": "project file inventory",
       "enabled": false,
       "agent": "explore",
-      "model": "opencode/mimo-v2.6-flash-free",
+      "model": "opencode/crouton-alpha-free",
       "provider": "opencode"
     },
     {
@@ -66,7 +66,7 @@
       "label": "evening host probe",
       "enabled": true,
       "agent": "build",
-      "model": "opencode/mimo-v2.6-flash-free",
+      "model": "opencode/crouton-alpha-free",
       "provider": "opencode"
     },
     {
@@ -76,7 +76,7 @@
       "label": "nightly summary probe",
       "enabled": true,
       "agent": "summary",
-      "model": "opencode/mimo-v2.6-flash-free",
+      "model": "opencode/crouton-alpha-free",
       "provider": "opencode"
     }
   ]

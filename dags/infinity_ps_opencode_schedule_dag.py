@@ -13,13 +13,18 @@ produced.
 Written in English like every other file in this project.
 """
 
-from __future__ import annotations
 
+from __future__ import annotations
+__version__ = "1.0.0"
+
+import base64
 import datetime as dt
 import json
 import os
 import subprocess
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from airflow.sdk import dag, task
@@ -45,12 +50,125 @@ FFMPEG_GLOBS = (
     "Gyan.FFmpeg_Microsoft.Winget*/ffmpeg-*/bin/ffmpeg.exe",
 )
 
-# The one provider/model pair measured to answer. space-bunny-free is the
-# default working model on this gateway (measured 2026-10-23).
-PROVEN_MODELS = {("opencode", "space-bunny-free"),
-                 ("opencode", "mimo-v2.6-flash-free")}  # mimo measured answering 2026-10-24
+# Seed list, used only when the gateway cannot be asked for its live model
+# list (see _live_gateway_models). The schedule file moved to
+# crouton-alpha-free on 2026-11-09; mimo-v2.6-flash-free hit free-tier 429 on
+# the same date and is kept here only as a last resort, never as a default.
+# A static list alone rots after a git checkout, so load_plan asks the gateway
+# first and falls back to this set only on a transport failure.
+PROVEN_MODELS = {
+    ("opencode", "crouton-alpha-free"),
+    ("opencode", "iceman-free"),
+    ("opencode", "space-bunny-free"),
+    ("opencode", "deepseek-v4.1-flash-free"),
+    ("opencode", "glm-5.3-flash-free"),
+    ("opencode", "mimo-v2.6-flash-free"),
+}
+
+# Model used when neither the row nor the schedule default names one.
+DEFAULT_MODEL = "opencode/iceman-free"
+
+
+# Gateway client: every route lives under /api and behind HTTP Basic
+# (measured 2026-11-09: POST /session answers 405 because the SPA owns that
+# path now, POST /api/session answers 200 with {"data": {"id": ...}}).
+# Same working pattern as ubuntu_ps_schedule (fixed 2026-10-24).
+GATEWAY_BASE = "http://127.0.0.1:4096/api"
+GATEWAY_USER = "opencode"
+GATEWAY_TOKEN_FILE = Path("/mnt/c/ProgramData/whatisthis/opencode-gateway.pw")
+
+
+def _gateway_auth() -> str:
+    """The gateway password: env var first, then the serve-guard's file."""
+    token = os.environ.get("OPENCODE_GATEWAY_TOKEN", "").strip()
+    if token:
+        return token
+    token = GATEWAY_TOKEN_FILE.read_text(encoding="ascii").strip()
+    if not token:
+        raise RuntimeError(f"gateway token missing: {GATEWAY_TOKEN_FILE} is empty")
+    return token
+
+
+def _gateway_call(path: str, payload: dict | None = None, timeout: int = 30) -> dict:
+    """One authenticated gateway call: GET when payload is None, POST otherwise."""
+    body = None if payload is None else json.dumps(payload).encode()
+    basic = base64.b64encode(f"{GATEWAY_USER}:{_gateway_auth()}".encode()).decode()
+    req = urllib.request.Request(
+        GATEWAY_BASE + path, data=body,
+        headers={"Content-Type": "application/json", "Authorization": f"Basic {basic}"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read() or b"{}")
+
+
+def _create_session(title: str) -> str:
+    """A gateway session that carries one job's question."""
+    return _gateway_call("/session", {"title": title})["data"]["id"]
+
+
+def _live_gateway_models() -> set[tuple[str, str]] | None:
+    """(provider, model id) pairs the gateway serves right now, or None.
+
+    A static list in a git-tracked DAG rots: a checkout restored an old list
+    on 2026-11-11 and the run failed with "unproven model(s)". Asking the
+    gateway keeps the gate in step with the models that actually exist.
+    None means the gateway could not be asked, so the caller uses the seed.
+    """
+    try:
+        data = _gateway_call("/model", timeout=20).get("data") or []
+    except Exception as exc:  # transport/auth/gateway down: not our verdict
+        print(f"gateway model list unavailable ({exc}); falling back to seed")
+        return None
+    out = {(str(i.get("providerID") or "").strip(), str(i.get("id") or "").strip())
+           for i in data}
+    out.discard(("", ""))
+    return out or None
+
+
+def _gateway_ask(session: str, row: dict, prompt: str, timeout: int = 180) -> dict:
+    """Set agent/model on the session, post the question, poll for finish."""
+    provider, _, model = str(row.get("model", DEFAULT_MODEL)).partition("/")
+    _gateway_call(f"/session/{session}/agent", {"agent": row.get("agent", "build")})
+    _gateway_call(f"/session/{session}/model",
+                  {"model": {"providerID": provider or "opencode", "id": model}})
+    _gateway_call(f"/session/{session}/prompt", {"text": prompt})
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        time.sleep(4)
+        messages = _gateway_call(f"/session/{session}/message?limit=50")["data"]
+        assistant = next((m for m in messages if m.get("type") == "assistant"), None)
+        if assistant is None or not assistant.get("finish"):
+            continue
+        if assistant["finish"] == "error":
+            err = assistant.get("error") or {}
+            raise RuntimeError(f"{err.get('type', 'model error')}: {err.get('message', '')}")
+        text = " ".join(p.get("text", "") for p in assistant.get("content", [])
+                        if p.get("type") == "text").strip()
+        tokens = assistant.get("tokens") or {}
+        model_ref = assistant.get("model") or {}
+        return {"agent": assistant.get("agent"),
+                "model": f"{model_ref.get('providerID')}/{model_ref.get('id')}",
+                "tokens": sum(v for v in tokens.values() if isinstance(v, int)),
+                "text": text}
+    raise RuntimeError(f"no gateway answer within {timeout}s")
+
 
 TZ = dt.timezone(dt.timedelta(hours=7))  # UTC+7, the project's clock
+
+
+def _probe_error(stage: str, proc) -> str:
+    """Say what actually went wrong when the probe did not run.
+
+    The probe is a .ps1 reached from WSL over the interop channel. When that
+    channel is down the script never starts and the task dies with rc=1,
+    which reads exactly like a failed measurement. It is not one: the host
+    was never measured. The message says so.
+    """
+    err = (proc.stderr or "")[:400]
+    if "UtilAcceptVsock" in err or "WSL (" in err:
+        return (f"{stage}: the host probe never ran - WSL interop is unreachable "
+                f"({err.strip()[:220]}). Transport fault on the Windows side, "
+                f"not a failed measurement.")
+    return f"{stage} failed rc={proc.returncode}: {err}"
 
 
 def _now() -> dt.datetime:
@@ -119,7 +237,7 @@ def _load_schedule() -> list[dict]:
             continue
         job = dict(row)
         job["agent"] = row.get("agent", defaults.get("agent", "build"))
-        job["model"] = row.get("model", defaults.get("model", "opencode/minimax-m3.1-flash-free"))
+        job["model"] = row.get("model", defaults.get("model", DEFAULT_MODEL))
         job["provider"] = row.get("provider", defaults.get("provider", "opencode"))
         job["scheduled_at"] = _stamp(when)
         due.append(job)
@@ -137,7 +255,11 @@ def _load_schedule() -> list[dict]:
     tags=["infinity", "powershell", "opencode", "schedule"],
     default_args={
         "owner": "whatisthis",
-        "retries": 1,
+        # 3, not 1: the probe runs a Windows .ps1 over the WSL interop
+        # channel, and that channel drops by itself now and then (measured
+        # 2026-11-10: "UtilAcceptVsock:281: accept4 failed 110"). The run
+        # should absorb the blip instead of going red for a host fault.
+        "retries": 3,
         "retry_delay": dt.timedelta(minutes=3),
     },
     doc_md=__doc__,
@@ -147,21 +269,25 @@ def infinity_ps_opencode_schedule() -> None:
     def load_plan() -> dict:
         """Read the schedule, keep only what is due, and check the models."""
         jobs = _load_schedule()
+        live = _live_gateway_models()
+        allowed = live if live else PROVEN_MODELS
+        source = "gateway" if live else "seed list (gateway unreachable)"
         bad = []
         for job in jobs:
             key = (job["provider"], job["model"].split("/", 1)[-1])
-            if key not in PROVEN_MODELS:
+            if key not in allowed:
                 bad.append(f"{job['id']}={job['provider']}/{job['model']}")
         if bad:
             raise ValueError(
-                "these jobs name a model that has not been proven to answer: "
+                "these jobs name a model not served by the gateway: "
                 + ", ".join(bad)
-                + f"  proven: {sorted(PROVEN_MODELS)}"
+                + f"  allowed ({source}): {sorted(allowed)}"
             )
         return {
             "run_id": dt.datetime.now(TZ).strftime("%Y%m%dT%H%M%S"),
             "jobs": jobs,
             "job_count": len(jobs),
+            "model_source": source,
         }
 
     @task
@@ -180,7 +306,7 @@ def infinity_ps_opencode_schedule() -> None:
             timeout=300,
         )
         if proc.returncode != 0:
-            raise RuntimeError(f"probe_before failed rc={proc.returncode}: {proc.stderr[:400]}")
+            raise RuntimeError(_probe_error("probe_before", proc))
         data = json.loads(target.read_text(encoding="utf-8-sig"))
         return {
             "path": str(target),
@@ -255,19 +381,14 @@ def infinity_ps_opencode_schedule() -> None:
         """Hand each script's output to opencode, with the row's own agent and
         model, and record the answer and its token cost.
 
-        Talks to opencode through the Mint front door
-        (http://192.168.108.128:8080, which proxies /api and /session to the
-        engine on This-Project). 127.0.0.1:4096 inside this WSL has nothing
-        listening (measured 2026-10-11: connection refused both ways), so the
-        front-door address is fixed rather than discovered. Mint moved to the
-        Hyper-V default switch on 2026-10-21, so the old 192.168.108.128
-        answers nothing. Each call retries because the model answer can take
-        minutes.
+        Talks to the gateway directly (http://127.0.0.1:4096/api, Basic auth
+        from the serve-guard's password file) with the v2 session flow:
+        create session, set agent/model, post /prompt, poll GET /message
+        until finish. POST /session answers 405 now that the SPA owns that
+        path (measured 2026-11-09), so the /api prefix and the object shape
+        are both required. Each call retries because the model answer can
+        take minutes.
         """
-        import urllib.error
-        import urllib.request
-
-        base = "http://192.168.108.128:8080"
         answers = []
         for row in results["runs"]:
             prompt = (
@@ -279,16 +400,10 @@ def infinity_ps_opencode_schedule() -> None:
                 f"Answer in at most three lines: did it do what its label claims, "
                 f"and what is the one thing to look at next."
             )
-            body = json.dumps({
-                "title": f"schedule-{row['id']}-{plan['run_id']}",
-            }).encode()
             session = None
             for attempt in range(3):
-                req = urllib.request.Request(f"{base}/session", data=body,
-                                             headers={"Content-Type": "application/json"})
                 try:
-                    with urllib.request.urlopen(req, timeout=20) as resp:
-                        session = json.loads(resp.read()).get("id")
+                    session = _create_session(f"schedule-{row['id']}-{plan['run_id']}")
                     break
                 except Exception as exc:  # noqa: BLE001
                     print(f"{row['id']}: session try {attempt + 1}/3: {exc}")
@@ -297,48 +412,26 @@ def infinity_ps_opencode_schedule() -> None:
                 answers.append({"id": row["id"], "ok": False,
                                 "error": "session failed after 3 tries"})
                 continue
-
-            provider, _, model = row.get("model", "opencode/minimax-m3.1-flash-free").partition("/")
-            model = model or "minimax-m3.1-flash-free"
-            payload = json.dumps({
-                "model": {"providerID": provider, "modelID": model},
-                "agent": row["agent"],
-                "parts": [{"type": "text", "text": prompt}],
-            }).encode()
-            req = urllib.request.Request(f"{base}/session/{session}/message",
-                                         data=payload,
-                                         headers={"Content-Type": "application/json"})
             started = time.monotonic()
-            msg = None
-            for attempt in range(2):
-                try:
-                    with urllib.request.urlopen(req, timeout=180) as resp:
-                        msg = json.loads(resp.read())
-                    break
-                except Exception as exc:  # noqa: BLE001
-                    print(f"{row['id']}: message try {attempt + 1}/2: {exc}")
-                    time.sleep(10)
-            if msg is None:
+            try:
+                got = _gateway_ask(session, row, prompt)
+                answers.append({
+                    "id": row["id"],
+                    "ok": True,
+                    "agent": got.get("agent"),
+                    "model": got.get("model"),
+                    "session": session,
+                    "tokens": got.get("tokens"),
+                    "ms": int((time.monotonic() - started) * 1000),
+                    "error": None,
+                    "text": (got.get("text") or "")[:600],
+                })
+            except Exception as exc:  # noqa: BLE001
+                print(f"{row['id']}: ask failed: {exc}")
                 answers.append({"id": row["id"], "ok": False,
-                                "error": "message failed after 2 tries"})
-                continue
-            info = msg.get("info", {})
-            text = " ".join(p.get("text", "") for p in msg.get("parts", [])
-                            if p.get("type") == "text").strip()
-            err = (info.get("error") or {}).get("data", {}).get("message")
-            answers.append({
-                "id": row["id"],
-                "ok": not err,
-                "agent": info.get("agent"),
-                "model": f"{info.get('providerID')}/{info.get('modelID')}",
-                "session": session,
-                "tokens": (info.get("tokens") or {}).get("total"),
-                "ms": int((time.monotonic() - started) * 1000),
-                "error": err,
-                "text": text[:600],
-            })
-            print(f"{row['id']}: agent={info.get('agent')} tokens={(info.get('tokens') or {}).get('total')} "
-                  f"err={err}")
+                                "session": session, "error": str(exc)[:300],
+                                "ms": int((time.monotonic() - started) * 1000),
+                                "text": ""})
         # Only fail when jobs actually ran and opencode failed for all of them.
         # any() over an empty list is False, so guarding on "answers" first keeps
         # the no-work case green while still catching a genuine outage: when the
@@ -361,7 +454,7 @@ def infinity_ps_opencode_schedule() -> None:
             timeout=300,
         )
         if proc.returncode != 0:
-            raise RuntimeError(f"probe_after failed rc={proc.returncode}: {proc.stderr[:400]}")
+            raise RuntimeError(_probe_error("probe_after", proc))
         data = json.loads(target.read_text(encoding="utf-8-sig"))
         return {
             "path": str(target),
@@ -445,7 +538,7 @@ def infinity_ps_opencode_schedule() -> None:
             "measured_at": before["measured_at"],
             "finished_at": _stamp(finished),
             "agent": first.get("agent", "build"),
-            "model": first.get("model", "opencode/minimax-m3.1-flash-free"),
+            "model": first.get("model", DEFAULT_MODEL),
             "ps_script": first.get("script", PROBE),
             "probe_script": PROBE,
             "ps_exit": first.get("exit", 0),
@@ -471,19 +564,45 @@ def infinity_ps_opencode_schedule() -> None:
         bundle_file = out / "bundle.json"
         bundle_file.write_text(json.dumps(bundle, indent=2), encoding="utf-8")
 
+        # Visual evidence is helpful but not worth failing the whole measured
+        # run for: the probes, the PowerShell jobs and the opencode answers above
+        # already completed and their results are in the bundle. A missing
+        # renderer (node/ps_visual.cjs/ffmpeg or a runtime error) must be
+        # reported, not turned into an endless retry that keeps the DAG run stuck.
+        # Measured 2026-11-10: a render failure left capture_visual up_for_retry
+        # (try 4, max_tries 3) while the run stayed "running" with all earlier
+        # stages successful.
+        render_error = None
         if not os.path.exists(NODE):
-            raise FileNotFoundError(f"node not found at {NODE}")
-        visual_dir = _win(out)
-        proc = _run(
-            [NODE, _win(VISUAL_RENDERER), _win(bundle_file), visual_dir, _ffmpeg() or ""],
-            cwd=PROJECT_ROOT,
-            timeout=600,
-        )
-        if proc.returncode != 0:
-            raise RuntimeError(f"ps_visual.cjs failed rc={proc.returncode}: {proc.stderr[:600]}")
+            render_error = f"node not found at {NODE}"
+        elif not os.path.exists(VISUAL_RENDERER):
+            render_error = f"visual renderer not found at {VISUAL_RENDERER}"
+        else:
+            visual_dir = _win(out)
+            try:
+                proc = _run(
+                    [NODE, _win(VISUAL_RENDERER), _win(bundle_file), visual_dir, _ffmpeg() or ""],
+                    cwd=PROJECT_ROOT,
+                    timeout=600,
+                )
+                if proc.returncode != 0:
+                    render_error = f"ps_visual.cjs failed rc={proc.returncode}: {(proc.stderr or proc.stdout or '')[:600]}"
+            except Exception as exc:  # noqa: BLE001 - render is best-effort
+                render_error = f"{type(exc).__name__}: {exc}"
 
         produced = sorted(p.name for p in out.glob("*.png")) + \
             sorted(p.name for p in out.glob("*.gif"))
+        if render_error:
+            print(f"visual render skipped: {render_error}")
+            # keep the evidence that matters: the bundle and probe outputs
+            return {
+                "run_dir": str(out),
+                "artifacts": produced,
+                "stages": stages,
+                "bundle": str(bundle_file),
+                "render_error": render_error,
+                "note": "core run completed; visual rendering failed and was recorded instead of retried",
+            }
         print(f"visuals in {out}: {produced}")
         return {
             "run_dir": str(out),

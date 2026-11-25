@@ -3,7 +3,9 @@
 # Why a portproxy and not just a firewall rule: measured 2026-10-07, WSL's
 # 0.0.0.0:8081 appears on the Windows host as `dllhost` listening on both
 # 127.0.0.1:8081 and 0.0.0.0:8081, but a request to the LAN address
-# 192.168.1.23:8081 still timed out after the firewall rule was in place.
+# 192.168.1.10:8081 still timed out after the firewall rule was in place
+# (192.168.1.10 as measured 2026-11-06; the address was 192.168.1.23 on
+# 2026-10-07 when this measurement was taken).
 # networkingMode=VirtioProxy mirrors loopback only; the 0.0.0.0 bind is real but
 # nothing forwards non-loopback traffic into the distro. A firewall rule alone
 # therefore cannot do this job, which is the whole reason this script exists.

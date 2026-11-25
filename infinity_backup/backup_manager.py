@@ -5,7 +5,7 @@ from datetime import datetime
 
 class InfinityBackup:
     def __init__(self):
-        self.root_dir = r"C:\Users\User\airflow_migration_project"
+        self.root_dir = r"F:\Users\User\airflow_migration_project"
         self.backup_dir = os.path.join(self.root_dir, "infinity_backup")
         self.critical_files = [
             os.path.join(self.root_dir, "infinity_memory", "infinity_memory.json"),

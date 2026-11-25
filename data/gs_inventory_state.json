@@ -1,26 +1,26 @@
 {
-    "mode":  "rebuild",
-    "ok":  true,
-    "file_count":  1014,
-    "total_size":  112853041,
-    "text_files":  1000,
-    "binary_files":  14,
-    "languages":  33,
-    "extensions":  117,
-    "top_language":  "python",
-    "top_ext":  ".py",
-    "hash":  true,
-    "duration_ms":  6030,
-    "outputs":  [
-                    "C:\\Users\\User\\airflow_migration_project\\file_inventory.json",
-                    "C:\\Users\\User\\airflow_migration_project\\file_inventory.csv",
-                    "C:\\Users\\User\\airflow_migration_project\\file_inventory.md"
-                ],
-    "dual_time":  {
-                      "utc_minus_4":  "2026-10-24 11:41:11 UTC-4",
-                      "utc_plus_7":  "2026-10-24 22:41:11 UTC+7",
-                      "utc_minus_5":  "2026-10-24 10:41:11 UTC-5",
-                      "iso":  "2026-10-24T15:41:11.6314685Z",
-                      "epoch":  "1792856471.63147"
-                  }
+  "mode": "scan",
+  "ok": true,
+  "file_count": 1680,
+  "total_size": 452448544,
+  "text_files": 1663,
+  "binary_files": 17,
+  "languages": 40,
+  "extensions": 184,
+  "top_language": "python",
+  "top_ext": ".py",
+  "hash": false,
+  "duration_ms": 31408,
+  "outputs": [
+    "F:\\Users\\User\\airflow_migration_project\\file_inventory.json",
+    "F:\\Users\\User\\airflow_migration_project\\file_inventory.csv",
+    "F:\\Users\\User\\airflow_migration_project\\file_inventory.md"
+  ],
+  "dual_time": {
+    "utc_minus_4": "2026-11-16 21:46:29 UTC-4",
+    "iso": "2026-11-17T01:46:29.4882789Z",
+    "utc_plus_7": "2026-11-17 08:46:29 UTC+7",
+    "epoch": "1794879989.48828",
+    "utc_minus_5": "2026-11-16 20:46:29 UTC-5"
+  }
 }

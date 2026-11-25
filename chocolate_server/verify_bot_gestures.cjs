@@ -1,8 +1,8 @@
 /* Verify the bot arm gestures and the responsive layer, headless.
-   Written 2026-10-07 after the gesture work in pages/responsive.css + pages/botjoy.js.
+   Written 2026-10-07 after the gesture work in pages/responsive.css + pages/botphotal.js.
 
    What it checks, and why each one matters:
-     1. /responsive.css and /botjoy.js are reachable (they are static, so a stale
+     1. /responsive.css and /botphotal.js are reachable (they are static, so a stale
         copy here means the edit never landed).
      2. #bjBot exists and its arms are laid out with a real box -- a rule that
         parses but computes to width 0 or gets clipped by an ancestor is the
@@ -18,11 +18,11 @@
    Run: node verify_bot_gestures.cjs [url]
    Exit 0 = all checks passed, 1 = at least one failed, 2 = the script itself broke. */
 
-const PW = 'C:/Users/User/airflow_migration_project/node_modules/playwright';
+const PW = 'F:/Users/User/airflow_migration_project/node_modules/playwright';
 const { chromium } = require(PW);
 
 const URL = process.argv[2] || 'http://127.0.0.1/ops.html';
-const OUT = 'C:/Users/User/AppData/Local/Temp/opencode';
+const OUT = 'F:/Users/User/AppData/Local/Temp/opencode';
 
 const results = [];
 function check(name, ok, detail) {
@@ -61,7 +61,7 @@ function check(name, ok, detail) {
       /* 1. assets */
       const assets = await page.evaluate(async () => {
         const out = {};
-        for (const u of ['/responsive.css', '/botjoy.js']) {
+        for (const u of ['/responsive.css', '/botphotal.js']) {
           try {
             const r = await fetch(u, { cache: 'no-store' });
             const t = await r.text();
@@ -73,9 +73,9 @@ function check(name, ok, detail) {
       check(vp.name + ': /responsive.css 200 + gesture css',
         assets['/responsive.css'].status === 200 && assets['/responsive.css'].hasArms,
         assets['/responsive.css'].status + ' ' + assets['/responsive.css'].bytes + 'b arms=' + assets['/responsive.css'].hasArms);
-      check(vp.name + ': /botjoy.js 200 + gesture wiring',
-        assets['/botjoy.js'].status === 200 && assets['/botjoy.js'].hasArms,
-        assets['/botjoy.js'].status + ' ' + assets['/botjoy.js'].bytes + 'b arms=' + assets['/botjoy.js'].hasArms);
+      check(vp.name + ': /botphotal.js 200 + gesture wiring',
+        assets['/botphotal.js'].status === 200 && assets['/botphotal.js'].hasArms,
+        assets['/botphotal.js'].status + ' ' + assets['/botphotal.js'].bytes + 'b arms=' + assets['/botphotal.js'].hasArms);
 
       /* 2 + 3. the bot, laid out */
       await page.waitForTimeout(1200);
@@ -118,7 +118,7 @@ function check(name, ok, detail) {
       });
 
       if (!bot.present) {
-        check(vp.name + ': #bjBot exists', false, 'not found -- is botjoy.js loaded on this page?');
+        check(vp.name + ': #bjBot exists', false, 'not found -- is botphotal.js loaded on this page?');
       } else {
         check(vp.name + ': #bjBot present', true, 'class="' + bot.cls + '"');
         check(vp.name + ': 2 arms + 2 forearms', bot.armCount === 2 && bot.foreCount === 2,
@@ -183,3 +183,5 @@ function check(name, ok, detail) {
   console.error('FATAL: ' + (e && e.stack ? e.stack : e));
   process.exit(2);
 });
+
+// time: real 2026-10-26T15:11:19.097Z  |  warped 2026-10-26T15:13:02.541Z (+00:01:43.444)  |  5.0x  |  saved 103.444s  |  real 00:00:51.721  |  modelled 00:02:35.165  |  timesession: saved by the session that wrote it

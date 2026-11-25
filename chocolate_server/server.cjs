@@ -12,9 +12,10 @@ const os = require('os');
 const http = require('http');
 const zlib = require('zlib');   /* file_token payloads arrive zlib-compressed for
                                    some DAGs — advDecodeFileToken inflates them */
-const { exec, execSync, spawn, spawnSync } = require('child_process');
+const { exec, execFile, execSync, spawn, spawnSync } = require('child_process');
 const cors = require('cors');
 const https = require('https');
+const dgram = require('dgram');
 
 const app = express();
 // Support nip.io and local domain access (*.nip.io, *.local)
@@ -30,8 +31,11 @@ app.set('trust proxy', true);
 const PORT = process.env.PORT ? (parseInt(process.env.PORT, 10) || 80) : 80;
 // PORT is overridable so one payload runs on Windows (:80) and on
 // Mint without root (:8080 via PORT=8080). Default stays 80.
-const PROJECT_ROOT = 'C:\\Users\\User\\airflow_migration_project';
-const INFINITY_MEMORY_ROOT = 'E:\\airflow_migration_project\\infinity_memory';
+const PROJECT_ROOT = 'F:\\Users\\User\\airflow_migration_project';
+// The live ledger (ngrok_url.json, choco_bridge_ledger.json, web tokens) is on F:,
+// the old C: drive moved there. E:\airflow_migration_project is a stale mirror with
+// no ngrok_url.json -- reading it made /tools/health report an empty ngrok_url.
+const INFINITY_MEMORY_ROOT = path.join(PROJECT_ROOT, 'infinity_memory');
 const PAGES_FOLDER = path.join(PROJECT_ROOT, 'pages');
 const WORKFLOW_FOLDER = path.join(PAGES_FOLDER, 'workflowder');
 const API_FOLDER = path.join(PROJECT_ROOT, 'infinity_api');
@@ -113,35 +117,65 @@ const { registerWhatIsThis } = require('./whatisthis/index.cjs');
 const { registerRunner } = require('./runner/index.cjs');
 const { registerControl } = require('./control/index.cjs');
 const { registerOps } = require('./ops/index.cjs');
-const { registerTruth } = require('./truth/index.cjs');
+const { registerTruth, shiftOf, appendNote, pushShiftNotification } = require('./truth/index.cjs');
 const { registerLocal } = require('./local/index.cjs');
-const { registerMint } = require('./mint/index.cjs');
+const { registerShiftBot } = require('./shiftbot/index.cjs');
+const { registerMint, forwardPost } = require('./mint/index.cjs');
 const { validateGroup } = require('./settings_validate.cjs');
 console.log('[server] loading thiscode...');
 const { registerThisCode } = require('./whatisthis/thiscode/server.cjs');
 console.log('[server] thiscode loaded');
 const SRC_FOLDERS = ['dags', 'infinity_api', 'infinity_core', 'chocolate_server', 'mep_proto'];
 
-function getLocalIP() {
-    /* Prefer the real Wi-Fi LAN, 192.168.1.x (192.168.1.10 on Kruaphinai5G).
-       Before 2026-10-16 this returned the first non-internal IPv4 — a stale
-       adapter. From 2026-10-16 it preferred 192.168.108.x, but that is the
-       VMware VMnet8 host adapter: only VMs can route to it, so LAN clients
-       hitting the health page saw an IP they cannot reach. The VMware range
-       stays as a fallback for VM-only operation. */
+/* Which address is the LAN IP is a property of the CURRENT routing table,
+   not of a hardcoded prefix. The old code preferred 192.168.1.x (Kruaphinai5G)
+   and fell back to VMware VMnet8 192.168.108.x; after the LAN moved to
+   192.168.137.x the health page kept handing pages the VMware address, so every
+   "open on this host" link pointed at an adapter LAN clients cannot route to.
+   A UDP connect is a pure route lookup (no packet is sent): the local address
+   the OS selects is the one a browser on the LAN actually reaches. Refresh it
+   periodically, and fall back to a fresh adapter scan so a DHCP change is
+   visible immediately rather than at the next refresh. */
+function scanRealIPv4s() {
     const nets = os.networkInterfaces();
-    let fallback = '127.0.0.1';
-    let vmnet = '';
+    const found = [];
     for (const name of Object.keys(nets)) {
-        for (const net of nets[name]) {
-            if (net.family === 'IPv4' && !net.internal) {
-                if (net.address.indexOf('192.168.1.') === 0) return net.address;
-                if (net.address.indexOf('192.168.108.') === 0 && !vmnet) vmnet = net.address;
-                if (fallback === '127.0.0.1') fallback = net.address;
-            }
+        if (/vmware|wsl|docker|hyper-v|virtual/i.test(name)) continue;
+        for (const net of nets[name] || []) {
+            if (net.family !== 'IPv4' || net.internal) continue;
+            const a = net.address;
+            if (a === '127.0.0.1' || a.startsWith('169.254.')) continue;
+            found.push(a);
         }
     }
-    return vmnet || fallback;
+    return found;
+}
+
+let ROUTED_LOCAL_IP = '';
+function refreshRoutedIP() {
+    try {
+        const s = dgram.createSocket('udp4');
+        let done = false;
+        const finish = (ip) => {
+            if (done) return;
+            done = true;
+            try { s.close(); } catch (e) { /* already closed */ }
+            if (ip && ip !== '0.0.0.0' && !ip.startsWith('127.')) ROUTED_LOCAL_IP = ip;
+        };
+        s.on('error', () => finish(''));
+        s.connect(53, '8.8.8.8', () => {
+            try { finish(s.address().address); } catch (e) { finish(''); }
+        });
+        setTimeout(() => finish(''), 2000);
+    } catch (e) { /* keep the last good value */ }
+}
+refreshRoutedIP();
+setInterval(refreshRoutedIP, 30000).unref();
+
+function getLocalIP() {
+    const real = scanRealIPv4s();
+    if (!real.length) return ROUTED_LOCAL_IP || '127.0.0.1';
+    return real.includes(ROUTED_LOCAL_IP) ? ROUTED_LOCAL_IP : real[0];
 }
 
 [PAGES_FOLDER, WORKFLOW_FOLDER, WORKSPACE,
@@ -179,6 +213,29 @@ function ledger(action, status, details) {
 }
 
 app.use(cors());
+
+/* TEMPORARY live access log — added 2026-11-14 to watch a real browser open /vscode.
+   Delete this whole block when the check is done; it appends one line per request
+   and never holds a file handle open (appendFileSync per request, best-effort). */
+const LIVE_LOG = path.join(__dirname, 'logs', 'access-live.log');
+app.use((req, res, next) => {
+    const t0 = Date.now();
+    res.on('finish', () => {
+        try {
+            const line = [
+                new Date().toISOString(),
+                req.method,
+                req.originalUrl || req.url,
+                res.statusCode,
+                (Date.now() - t0) + 'ms',
+                String((req.headers && req.headers.referer) || '-').slice(0, 120)
+            ].join(' | ') + '\n';
+            fs.appendFileSync(LIVE_LOG, line, 'utf8');
+        } catch (e) { /* best-effort */ }
+    });
+    next();
+});
+/* ---- end temporary live access log ---- */
 /* One loopback identity for browser state. `localhost` and `127.0.0.1` are different
    origins to a browser, so the same person would otherwise get two guest cookies, two
    localStorage histories, and two Photal conversations. Keep `localhost` as the address
@@ -453,6 +510,17 @@ function pageAllowedForCaller(req) {
        kind of guess that leaves a gate open. */
     if (!req) return false;
     if (isLanCaller(req)) return true;
+    /* A logged-in session counts as the credential for pages, exactly as it
+       does for fileAuth: the sara_user cookie was minted by /api/user/login,
+       /api/user/register or a social login, so identity is already proven.
+       The home page mints mail_session instead, through /mail/api/login; that
+       is the same proof of identity and now counts too, so a person signed in
+       on the home page can open /settings even from outside the LAN.
+       This is what lets the owner read every page from the internet with no
+       web token in the URL. sessionUser and mailSessionEmail are function
+       declarations further down; declarations hoist. */
+    try { if (sessionUser(req)) return true; } catch (e) { /* fall through */ }
+    try { if (mailSessionEmail(req)) return true; } catch (e) { /* fall through */ }
     const cookies = parseWebCookies(req);
     const t = (req.headers['x-web-token'] || req.query.token ||
                cookies.sara_web_token || '').toString();
@@ -498,12 +566,12 @@ function pageAllowedForCaller(req) {
                 if (!/thai-text\.css/.test(html)) {
                     const ttCss = '<link rel="stylesheet" href="/thai-text.css">';
                     html = /<\/head>/i.test(html)
-                        ? html.replace(/<\/head>/i, ttCss + '\n</head>')
+                        ? html.replace(/<\/head>(?![\s\S]*<\/head>)/i, ttCss + '\n</head>')
                         : ttCss + '\n' + html;
                 }
                 if (!/thai-text\.js/.test(html)) {
                     html = /<\/body>/i.test(html)
-                        ? html.replace(/<\/body>/i, '<script src="/thai-text.js"></script>\n</body>')
+                        ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script src="/thai-text.js"></script>\n</body>')
                         : html + '\n<script src="/thai-text.js"></script>';
                 }
                 /* token-boot localStorage wipe CANCELLED by owner (2026-10-15): every
@@ -519,22 +587,22 @@ function pageAllowedForCaller(req) {
                     '<link rel="apple-touch-icon" href="/infinity.svg">' +
                     '<meta name="theme-color" content="#0b0e14">\n';
                 if (html.indexOf('rel="icon"') === -1 && html.indexOf("rel='icon'") === -1) {
-                    if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, iconBoot + '</head>');
+                    if (/<\/head>/i.test(html)) html = html.replace(/<\/head>(?![\s\S]*<\/head>)/i, iconBoot + '</head>');
                     else html = iconBoot + html;
                 }
                 if (html.indexOf('/helpbot.js') === -1) {
-                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/helpbot.js"></script>\n</body>');
-                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, '<script src="/helpbot.js"></script>\n</html>');
+                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script src="/helpbot.js"></script>\n</body>');
+                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, '<script src="/helpbot.js"></script>\n</html>');
                     else html += '\n<script src="/helpbot.js"></script>';
                 }
                 /* The oc-chat popup was removed: no page should inject it anymore. */
                 if (html.indexOf('/sara-kit.js') === -1) {
-                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/sara-kit.js"></script>\n</body>');
-                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, '<script src="/sara-kit.js"></script>\n</html>');
+                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script src="/sara-kit.js"></script>\n</body>');
+                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, '<script src="/sara-kit.js"></script>\n</html>');
                     else html += '\n<script src="/sara-kit.js"></script>';
                 }
-                if (html.indexOf('/i18n.js') === -1) {                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/i18n.js"></script>\n</body>');
-                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, '<script src="/i18n.js"></script>\n</html>');
+                if (html.indexOf('/i18n.js') === -1) {                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script src="/i18n.js"></script>\n</body>');
+                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, '<script src="/i18n.js"></script>\n</html>');
                     else html += '\n<script src="/i18n.js"></script>';
                 }
                 /* Last on purpose: responsive.css carries the layout and the
@@ -551,9 +619,9 @@ function pageAllowedForCaller(req) {
                     if (ownTheme && href === '/pages/sara-theme.css') return;
                     if (html.indexOf(href) === -1) {
                         const tag = '<link rel="stylesheet" href="' + href + '">';
-                        if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, tag + '\n</head>');
-                        else if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, tag + '\n</body>');
-                        else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, tag + '\n</html>');
+                        if (/<\/head>/i.test(html)) html = html.replace(/<\/head>(?![\s\S]*<\/head>)/i, tag + '\n</head>');
+                        else if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, tag + '\n</body>');
+                        else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, tag + '\n</html>');
                         else html += '\n' + tag;
                     }
                 });
@@ -564,13 +632,13 @@ function pageAllowedForCaller(req) {
    that. The stylesheets above carry the palettes themselves. */
                                 if (html.indexOf('/pages/theme-picker.js') === -1) {
                     const tag = '<script src="/pages/theme-picker.js"></script>';
-                    if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, tag + '\n</head>');
-                    else if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, tag + '\n</body>');
+                    if (/<\/head>/i.test(html)) html = html.replace(/<\/head>(?![\s\S]*<\/head>)/i, tag + '\n</head>');
+                    else if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, tag + '\n</body>');
                     else html += '\n' + tag;
                 }
                 if (html.indexOf('/sara-account.js') === -1) {
-                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/pages/sara-account.js"></script>\n</body>');
-                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, '<script src="/pages/sara-account.js"></script>\n</html>');
+                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script src="/pages/sara-account.js"></script>\n</body>');
+                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, '<script src="/pages/sara-account.js"></script>\n</html>');
                     else html += '\n<script src="/pages/sara-account.js"></script>';
                 }
                 /* Bot-Photal is the helper on every page: a modal that talks to the same
@@ -581,19 +649,19 @@ function pageAllowedForCaller(req) {
                     !/name="botphotal"\s+content="off"/i.test(html) &&
                     !/name="whatisthis"\s+content="off"/i.test(html)) {
                     const bjTag = '<script src="/pages/botphotal.js" defer></script>';
-                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, bjTag + '\n</body>');
-                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, bjTag + '\n</html>');
+                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, bjTag + '\n</body>');
+                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, bjTag + '\n</html>');
                     else html += '\n' + bjTag;
                 }
                 if (html.indexOf('/sara-feed.js') === -1) {
                     const feedTag = '<script src="/pages/sara-feed.js" defer></script>';
-                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, feedTag + '\n</body>');
-                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, feedTag + '\n</html>');
+                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, feedTag + '\n</body>');
+                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, feedTag + '\n</html>');
                     else html += '\n' + feedTag;
                 }
                 if (html.indexOf('/quality-kit.js') === -1) {
-                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, '<script src="/quality-kit.js" defer></script>\n</body>');
-                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, '<script src="/quality-kit.js" defer></script>\n</html>');
+                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script src="/quality-kit.js" defer></script>\n</body>');
+                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, '<script src="/quality-kit.js" defer></script>\n</html>');
                     else html += '\n<script src="/quality-kit.js" defer></script>';
                 }
                 /* Full DAG properties on EVERY portal page, the same way the quality
@@ -607,8 +675,8 @@ function pageAllowedForCaller(req) {
                     !/name=['"]dagprops['"]\s+content=['"]off['"]/i.test(html)) {
                     const dpTag = '<script src="/pages/dag-properties.js" defer></script>' +
                         '<script src="/pages/dag-advisor.js" defer></script>';
-                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, dpTag + '\n</body>');
-                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, dpTag + '\n</html>');
+                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, dpTag + '\n</body>');
+                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, dpTag + '\n</html>');
                     else html += '\n' + dpTag;
                 }
                 // Injected HTML is generated per request, so it must never be served
@@ -763,6 +831,11 @@ app.get('/api', (req, res) => {
             ['opencode', 'POST /opencode-api/session/{id}/message'],
             ['opencode', 'POST /opencode-api/session/{id}/prompt_async'],
             ['opencode', 'GET /opencode-api/session/{id}/message'],
+            ['opencode', 'GET /opencode-api/api/mcp'],
+            ['opencode', 'GET /opencode-api/api/skill'],
+            ['opencode', 'GET /opencode-api/api/plugin'],
+            ['opencode', 'GET /opencode-api/api/provider'],
+            ['opencode', 'GET /opencode-api/api/config'],
             ['botphotal', 'GET /api/botphotal/health'],
             ['botphotal', 'GET /api/botphotal/context'],
             ['botphotal', 'POST /api/botphotal/chat'],
@@ -976,8 +1049,8 @@ app.get('/api/servers', fileAuth, async (req, res) => {
     }
 });
 
-/* ================= GEMINI SKILLS — live catalog from C:\Users\User\.gemini + sync into .agents ================= */
-const GEMINI_SKILLS_DIR = 'C:\\Users\\User\\.gemini\\skills';
+/* ================= GEMINI SKILLS — live catalog from F:\Users\User\.gemini + sync into .agents ================= */
+const GEMINI_SKILLS_DIR = 'F:\\Users\\User\\.gemini\\skills';
 const AGENTS_SKILLS_DIR = path.join(PROJECT_ROOT, '.agents', 'skills');
 
 function geminiSkillParse(dir, file) {
@@ -1254,15 +1327,16 @@ function logUsage(req, action, detail, extra) {
 
 function loadOAuthConfig() {
     try {
-        if (!fs.existsSync(OAUTH_CONFIG_FILE)) return { google: {}, microsoft: {}, consent: oauthConsentDefaults() };
+        if (!fs.existsSync(OAUTH_CONFIG_FILE)) return { github: {}, google: {}, microsoft: {}, consent: oauthConsentDefaults() };
         const j = JSON.parse(fs.readFileSync(OAUTH_CONFIG_FILE, 'utf8'));
         return {
+            github: j.github || j.gh || {},
             google: j.google || {},
             microsoft: j.microsoft || j.outlook || {},
             consent: Object.assign(oauthConsentDefaults(), j.consent || {})
         };
     } catch (e) {
-        return { google: {}, microsoft: {}, consent: oauthConsentDefaults() };
+        return { github: {}, google: {}, microsoft: {}, consent: oauthConsentDefaults() };
     }
 }
 function oauthConsentDefaults() {
@@ -1282,6 +1356,7 @@ function oauthReady(cfg) {
     const googleOk = !!(cfg.google && cfg.google.client_id && cfg.google.client_secret
         && /\.apps\.googleusercontent\.com$/i.test(String(cfg.google.client_id).trim()));
     return {
+        github: !!(cfg.github && cfg.github.client_id && cfg.github.client_secret),
         google: googleOk,
         microsoft: !!(cfg.microsoft && cfg.microsoft.client_id && cfg.microsoft.client_secret)
     };
@@ -1340,7 +1415,7 @@ function oauthTakeState(state, provider) {
 async function oauthPostJson(url, body) {
     const r = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
         body: new URLSearchParams(body).toString()
     });
     const j = await r.json().catch(() => ({}));
@@ -2383,7 +2458,7 @@ function _whoHitScore(h, terms){
     try {
         var p=String(h.path||''); var src=String(h.source||''); var txt=String(h.text||'');
         var s=Number(h.score||0);
-        if (/LOCALHOST_MAP|RUNBOOK|AGENTS|README|name-ban-joy/i.test(p)) s+=8;
+        if (/LOCALHOST_MAP|RUNBOOK|AGENTS|README|name-ban-photal/i.test(p)) s+=8;
         if (/docs|dags|server|live/i.test(src)) s+=4;
         if (/\.py$|\.cjs$|\.js$|\.md$|\.cfg$|\.json$/i.test(p) && !/i18n\.js$/i.test(p)) s+=2;
         if (/i18n\.js$/i.test(p)) s-=10;
@@ -2482,7 +2557,7 @@ async function whoGroundedReply(message, pageCtx){
 
         // file & project locations
         if (isPaths){
-            var proj = PROJECT_ROOT || 'C:\\Users\\User\\airflow_migration_project';
+            var proj = PROJECT_ROOT || 'F:\\Users\\User\\airflow_migration_project';
             lines.push((lines.length?'\n':'')+'ตำแหน่งไฟล์/โปรเจกต์ (ของจริง)');
             lines.push('- โปรเจกต์ Windows (หลัก): '+proj+'  (chocolate_server/, pages/, dags/, data/, deploy_out/, thisgood/)');
             lines.push('- Portal server: '+path.join(proj,'chocolate_server','server.cjs')+'  (:80; restart: schtasks /End + /Run choco-restart)');
@@ -2491,7 +2566,7 @@ async function whoGroundedReply(message, pageCtx){
             lines.push('- DAGs (ที่ Airflow ใช้): '+path.join(proj,'dags')+'  (= /mnt/c/Users/User/airflow_migration_project/dags ใน WSL)');
             lines.push('- Airflow cfg LIVE (WSL): \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\airflow\\airflow.cfg (Postgres 5433, api 8091)');
             lines.push('- WSL home/เครื่องมือ: \\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project (portal_proxy.py 8081, localsync.py 8092, restart_airflow.sh)');
-            lines.push('- KB/ดัชนี: C:\\Users\\User\\whatisthis-knowledge และ BM25 index C:\\ProgramData\\whatisthis\\wt_index');
+            lines.push('- KB/ดัชนี: F:\\Users\\User\\whatisthis-knowledge และ BM25 index F:\\ProgramData\\whatisthis\\wt_index');
             try {
                 var probes=[['server.cjs',path.join(proj,'chocolate_server','server.cjs')],['airflow_showcase.html',path.join(proj,'pages','airflow_showcase.html')],['showcase catalog',path.join(proj,'pages','showcase','catalog.json')],['dags dir',path.join(proj,'dags')]];
                 var ex=probes.map(function(p){ try{return p[0]+': '+(fs.existsSync(p[1])?'มี':'ไม่พบ');}catch(e){return p[0]+': ?';}}).join(' | ');
@@ -3246,6 +3321,209 @@ app.get('/api/whoisthis/music/random', fileAuth, (req, res) => {
     }
 });
 
+/* ---- smart recommendations (2026-11-20 upgrade) --------------------------
+   The old "random" path only shuffled the flat track list, so every press of
+   🎲 handed back the same catalog in a new order. This scores instead:
+     · time-of-day mood seed   · never-played bonus (discover)
+     · recently-played penalty · stale-play bonus (not heard for days)
+     · overplay damping        · jitter (big for random, small for auto)
+   `reason` is what the card shows, so the list explains itself.             */
+function timeOfDaySeed(hour) {
+    if (hour >= 5 && hour < 11) return { key: 'morning', tags: ['chill', 'acoustic', 'pop', 'feelgood'] };
+    if (hour >= 11 && hour < 17) return { key: 'afternoon', tags: ['pop', 'upbeat', 'focus', 'dance'] };
+    if (hour >= 17 && hour < 22) return { key: 'evening', tags: ['chill', 'lofi', 'thai', 'acoustic'] };
+    return { key: 'night', tags: ['chill', 'night', 'lofi', 'slow'] };
+}
+
+/* Which zone a track belongs to. Signals, in order: explicit tags, then the
+   script used in the query/title (Thai / kana+kanji / hangul), then western
+   genre tags. Anything unmarked comes back as 'global' — neutral filler, so a
+   zone filter can top up instead of returning an empty rail.               */
+const REGION_TAGS = {
+    th: ['thai', 'thailand', 'luktung', 'tpop', 'thai indie'],
+    jp: ['jpop', 'japan', 'japanese', 'anime', 'manga', 'jrock', 'vocaloid'],
+    kr: ['kpop', 'korean', 'korea', 'kdrama'],
+    west: ['pop', 'rock', 'edm', 'hiphop', 'rnb', 'jazz', 'classical', 'country',
+           'metal', 'dance', 'indie', 'chart', 'hits', 'synthwave', 'festival', 'workout']
+};
+const REGION_LABEL = { th: 'ไทย', jp: 'ญี่ปุ่น', kr: 'เกาหลี', west: 'ตะวันตก', global: 'สากล' };
+
+function detectRegions(r) {
+    const tags = String(r.tags || '').toLowerCase();
+    const text = String(r.query || '') + ' ' + String(r.title || '');
+    const found = new Set();
+    const hasTag = (k) => REGION_TAGS[k].some(t => tags.split(/[,\s|/]+/).includes(t));
+    if (hasTag('th') || /[\u0E00-\u0E7F]/.test(text)) found.add('th');
+    if (hasTag('jp') || /[\u3040-\u30FF\u3400-\u9FFF]/.test(text)) found.add('jp');
+    if (hasTag('kr') || /[\uAC00-\uD7AF]/.test(text)) found.add('kr');
+    if (!found.size && hasTag('west')) found.add('west');
+    if (!found.size) found.add('global');
+    return found;
+}
+
+app.get('/api/whoisthis/music/smart', fileAuth, (req, res) => {
+    try {
+        const db = musicDb();
+        if (!db) return res.status(404).json({ error: 'music DB not found — run music_skills_seed.py' });
+        const mode = String(req.query.mode || 'auto').slice(0, 20);
+        const region = String(req.query.region || '').slice(0, 12);   /* th|jp|kr|west|'' = ทั้งหมด */
+        const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 24, 1), 60);
+        const exclude = new Set(String(req.query.exclude || '').split(',').map(s => s.trim()).filter(Boolean));
+        /* Rows with no video_id cannot be excluded by id -- they are the 40
+           query-only tracks -- so their phrase is excluded by name instead. */
+        const excludeQ = new Set(String(req.query.excludeq || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
+        const now = new Date();
+        const hour = now.getHours();
+        const tod = timeOfDaySeed(hour);
+
+        const MODE_SEEDS = {
+            auto: tod.tags,
+            chill: ['chill', 'lofi', 'acoustic', 'slow'],
+            night: ['chill', 'night', 'lofi', 'slow'],
+            focus: ['focus', 'instrumental', 'lofi', 'study'],
+            upbeat: ['upbeat', 'dance', 'pop', 'party'],
+            random: []
+        };
+        const seeds = MODE_SEEDS[mode] || MODE_SEEDS.auto;
+
+        const rows = db.prepare(
+            'SELECT id, video_id, title, query, tags, play_count, last_played_at, channel FROM tracks'
+        ).all();
+        /* last 40 plays — anything in here is "just heard" */
+        const recent = db.prepare('SELECT video_id, query FROM play_log ORDER BY id DESC LIMIT 40').all();
+        const recentIds = new Set(recent.map(r => r.video_id).filter(Boolean));
+        const recentQ = new Set(recent.map(r => r.query).filter(Boolean));
+        const plays = db.prepare('SELECT COUNT(*) AS c FROM play_log').get().c;
+        db.close();
+        if (!rows.length) return res.status(404).json({ error: 'empty tracks table' });
+
+        const items = rows.map(r => {
+            const tags = String(r.tags || '').toLowerCase().split(/[,\s|/]+/).filter(Boolean);
+            const text = (String(r.query || '') + ' ' + String(r.title || '')).toLowerCase();
+            const zones = detectRegions(r);
+            let score = 0;
+            const hits = [];
+            for (const s of seeds) {
+                if (tags.some(t => t === s || t.includes(s))) { score += 3; hits.push(s); }
+                else if (text.includes(s)) { score += 1.5; hits.push(s); }
+            }
+            const fresh = !(r.play_count || 0);
+            const justHeard = recentIds.has(r.video_id) || recentQ.has(r.query);
+            const pc = r.play_count || 0;
+            const ageDays = r.last_played_at ? (now - new Date(r.last_played_at)) / 86400000 : 99;
+            if (fresh) score += 2.5;
+            if (justHeard) score -= 6; else score += 2;
+            if (ageDays > 3) score += 1.5;
+            score -= Math.min(pc, 12) * 0.15;            /* damp overplayed tracks */
+            if (r.video_id) score += 3.5;                /* a playable clip beats a query-only row */
+            const jitter = mode === 'random' ? Math.random() * 8 : Math.random() * 2.5;
+            score += jitter;
+            if (exclude.has(r.video_id)) score -= 100;
+            if (excludeQ.has(String(r.query || '').trim().toLowerCase())) score -= 100;
+            const inZone = !region || zones.has(region) || zones.has('global');
+            if (region && zones.has(region)) score += 6;        /* zone match boosts */
+            else if (region && !zones.has('global')) score -= 12;
+
+            let reason;
+            if (justHeard) reason = 'เพิ่งฟังไป';
+            else if (mode === 'random') reason = fresh ? 'สุ่ม · ใหม่สำหรับคุณ' : 'สุ่ม · เปลี่ยนบรรยากาศ';
+            else if (hits.length) reason = 'เข้ากับ' + (mode === 'auto' ? 'ช่วง ' + tod.key : mode) + ' · ' + hits.slice(0, 2).join(', ');
+            else if (fresh) reason = 'ยังไม่เคยเล่น · มาแรง';
+            else if (ageDays > 3) reason = 'ไม่ได้ฟังนานแล้ว';
+            else reason = 'สไตล์ของคุณ';
+            if (region && zones.has(region)) reason = 'โซน' + REGION_LABEL[region] + ' · ' + reason;
+
+            return {
+                video_id: r.video_id || '',
+                thumb: r.video_id ? 'https://i.ytimg.com/vi/' + r.video_id + '/default.jpg' : '',
+                title: r.title || r.query,
+                query: r.query || '',
+                tags: r.tags || '',
+                channel: r.channel || '',
+                zone: Array.from(zones).map(z => REGION_LABEL[z] || z).join('/'),
+                in_zone: inZone,
+                play_count: pc,
+                score: Math.round(score * 100) / 100,
+                reason
+            };
+        }).filter(x => x.score > -50);
+
+        /* zone first (so a country filter never drowns in filler), then score */
+        items.sort((a, b) => (Number(b.in_zone) - Number(a.in_zone)) || (b.score - a.score));
+        const picks = items.slice(0, limit);
+
+        try {
+            const d2 = musicDb();
+            if (d2) {
+                d2.prepare('INSERT INTO recommendations (from_query, to_query, score, reason, created_at) VALUES (?,?,?,?,?)')
+                    .run((region ? region + '/' : '') + mode, picks[0] ? picks[0].title : null, picks[0] ? picks[0].score : 0,
+                        'smart · ' + mode + ' · ' + tod.key + (region ? ' · zone ' + region : ''), now.toISOString());
+                d2.close();
+            }
+        } catch (e) { /* soft */ }
+
+        res.json({
+            ok: true,
+            skill: 'music-smart',
+            mode,
+            region: region || null,
+            tod: tod.key,
+            limit,
+            count: picks.length,
+            play_log: plays,
+            items: picks,
+            dual_time: dualNow()
+        });
+    } catch (e) {
+        res.status(400).json({ error: e.message });
+    }
+});
+
+/* Thumbnail proxy: a dead video id makes i.ytimg.com answer 404 and the browser
+   logs a console error even when <img onerror> swaps in a placeholder. This
+   route answers 200 always — real bytes when they exist, a tiny SVG when they
+   do not — and caches both outcomes so a broken id is only probed once.      */
+const YT_THUMB_TTL_OK = 6 * 3600 * 1000;
+const YT_THUMB_TTL_BAD = 24 * 3600 * 1000;
+const ytThumbCache = new Map();
+const YT_THUMB_PH = Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="36">' +
+    '<rect width="64" height="36" rx="7" fill="#161628"/>' +
+    '<text x="32" y="24" font-size="15" text-anchor="middle" fill="#7a7690">♪</text></svg>');
+
+function ytThumbFetch(id) {
+    return new Promise((resolve) => {
+        https.get('https://i.ytimg.com/vi/' + id + '/default.jpg', { timeout: 12000 }, (r) => {
+            if (r.statusCode !== 200) { r.resume(); return resolve(null); }
+            const chunks = [];
+            r.on('data', d => chunks.push(d));
+            r.on('end', () => resolve({ buf: Buffer.concat(chunks), type: 'image/jpeg' }));
+            r.on('error', () => resolve(null));
+        }).on('error', () => resolve(null)).on('timeout', function () { this.destroy(); resolve(null); });
+    });
+}
+
+app.get('/api/whoisthis/thumb/:id', fileAuth, async (req, res) => {
+    try {
+        const id = String(req.params.id || '');
+        if (!/^[A-Za-z0-9_-]{6,20}$/.test(id)) return res.status(400).end();
+        const now = Date.now();
+        let entry = ytThumbCache.get(id);
+        if (!entry || now - entry.ts > (entry.ok ? YT_THUMB_TTL_OK : YT_THUMB_TTL_BAD)) {
+            const got = await ytThumbFetch(id);
+            entry = got ? { ok: true, buf: got.buf, type: got.type, ts: now }
+                        : { ok: false, buf: YT_THUMB_PH, type: 'image/svg+xml', ts: now };
+            ytThumbCache.set(id, entry);
+        }
+        res.set('Content-Type', entry.type);
+        res.set('Cache-Control', 'public, max-age=3600');
+        return res.send(entry.buf);
+    } catch (e) {
+        res.set('Content-Type', 'image/svg+xml');
+        return res.send(YT_THUMB_PH);
+    }
+});
+
 app.post('/api/whoisthis/music/seed', fileAuth, (req, res) => {
     try {
         const py = VENV_PY || 'python';
@@ -3569,7 +3847,93 @@ app.post('/api/whoisthis/music/resolve-one', fileAuth, async (req, res) => {
         if (!query) return res.status(400).json({ error: 'query required' });
         const hit = await resolveYtVideoId(query, 8);
         if (!hit) return res.json({ ok: false, error: 'no embeddable video', query, dual_time: dualNow() });
+        rememberTrackVideoId(query, hit.id);
         res.json({ ok: true, query, video_id: hit.id, title: hit.title, dual_time: dualNow() });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+/* ---- fill video_id for query-only tracks (2026-11-20) -------------------
+   40 of the 156 rows in `tracks` have no video_id -- they are search phrases
+   ("rain piano relaxing"), not clips. Every recommendation card built from one
+   of those rows showed a note placeholder instead of art, and clicking it had
+   to search YouTube again on the spot. Resolving once and writing the id back
+   means the cost is paid a single time per row, from then on instant.        */
+function rememberTrackVideoId(query, videoId) {
+    const q = String(query || '').trim().slice(0, 200);
+    const v = String(videoId || '').trim();
+    if (!q || !v) return false;
+    try {
+        const db = musicDb();
+        if (!db) return false;
+        try {
+            const r = db.prepare(
+                "UPDATE tracks SET video_id = ? WHERE query = ? AND (video_id IS NULL OR video_id = '')"
+            ).run(v, q);
+            return (r.changes || 0) > 0;
+        } finally { db.close(); }
+    } catch (e) { return false; }
+}
+
+const ytResolveCache = new Map();          // query -> { id, ts }
+const YT_RESOLVE_TTL = 6 * 3600e3;         // a search result is stale after 6 h
+
+app.post('/api/whoisthis/music/resolve-many', fileAuth, async (req, res) => {
+    try {
+        const raw = (req.body && req.body.queries) || [];
+        const queries = [...new Set(Array.isArray(raw) ? raw : [])]
+            .map(q => String(q || '').trim().slice(0, 200)).filter(Boolean).slice(0, 24);
+        if (!queries.length) return res.status(400).json({ error: 'queries[] required' });
+
+        const hits = {};
+        const misses = [];
+        /* cheapest source first: ids already sitting in the tracks table */
+        try {
+            const db = musicDb();
+            if (db) {
+                try {
+                    const sel = db.prepare(
+                        "SELECT video_id FROM tracks WHERE query = ? AND video_id IS NOT NULL AND video_id <> '' LIMIT 1"
+                    );
+                    for (const q of queries) {
+                        const row = sel.get(q);
+                        if (row && row.video_id) hits[q] = row.video_id;
+                    }
+                } finally { db.close(); }
+            }
+        } catch (e) { /* soft: fall through to searching */ }
+
+        const todo = queries.filter(q => !hits[q]);
+        /* A resolve is a YouTube search plus an oEmbed probe per candidate
+           (~1-3 s each measured). Four at a time keeps a 24-card refresh inside
+           a few seconds instead of a minute, and the deadline stops one slow
+           query from holding the whole page hostage. */
+        const deadline = Date.now() + 20000;
+        let next = 0;
+        const worker = async () => {
+            while (next < todo.length && Date.now() < deadline) {
+                const q = todo[next++];
+                const cached = ytResolveCache.get(q);
+                let vid = (cached && (Date.now() - cached.ts) < YT_RESOLVE_TTL) ? cached.id : null;
+                if (!vid) {
+                    const hit = await resolveYtVideoId(q, 6);
+                    vid = hit ? hit.id : null;
+                    if (vid) ytResolveCache.set(q, { id: vid, ts: Date.now() });
+                }
+                if (vid) hits[q] = vid; else misses.push(q);
+            }
+        };
+        await Promise.all([0, 1, 2, 3].map(() => worker()));
+
+        const found = Object.keys(hits);
+        for (const q of found) rememberTrackVideoId(q, hits[q]);
+
+        res.json({
+            ok: true, hits, misses,
+            resolved: found.length, searched: todo.length,
+            dual_time: dualNow()
+        });
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
@@ -3599,7 +3963,16 @@ function ensurePlaylistTables(db) {
         );
         CREATE INDEX IF NOT EXISTS idx_pl_items_pid ON playlist_items(playlist_id, pos);
     `);
+    /* owner scoping (2026-11-20): playlists belong to a user id. SQLite fills
+       pre-existing rows with the column default, so old playlists land on the
+       default owner without a data migration. */
+    const cols = db.prepare('PRAGMA table_info(playlists)').all().map(c => c.name);
+    if (cols.indexOf('user_id') === -1) {
+        db.exec("ALTER TABLE playlists ADD COLUMN user_id TEXT DEFAULT 'whatisthis@sara.com'");
+    }
 }
+
+const PLAYLIST_DEFAULT_USER = 'whatisthis@sara.com';
 
 function openPlaylistDb() {
     const db = musicDb();
@@ -3609,7 +3982,7 @@ function openPlaylistDb() {
 }
 
 function playlistRow(db, id) {
-    return db.prepare('SELECT id, name, note, created_at, updated_at FROM playlists WHERE id = ?').get(id);
+    return db.prepare('SELECT id, name, note, user_id, created_at, updated_at FROM playlists WHERE id = ?').get(id);
 }
 
 function playlistItems(db, id) {
@@ -3623,15 +3996,18 @@ app.get('/api/whoisthis/playlists', fileAuth, (req, res) => {
         const db = openPlaylistDb();
         if (!db) return res.status(404).json({ error: 'music_skills.db not found' });
         try {
+            /* ?user=whatisthis@sara.com → only that owner's playlists */
+            const user = String((req.query && req.query.user) || '').trim().slice(0, 120);
             const rows = db.prepare(`
-                SELECT p.id, p.name, p.note, p.created_at, p.updated_at,
+                SELECT p.id, p.name, p.note, p.user_id, p.created_at, p.updated_at,
                        COUNT(i.id) AS count
                 FROM playlists p
                 LEFT JOIN playlist_items i ON i.playlist_id = p.id
+                ${user ? 'WHERE p.user_id = ?' : ''}
                 GROUP BY p.id
                 ORDER BY p.updated_at DESC, p.id DESC
-            `).all();
-            res.json({ ok: true, playlists: rows, dual_time: dualNow() });
+            `).all(...(user ? [user] : []));
+            res.json({ ok: true, playlists: rows, user: user || null, dual_time: dualNow() });
         } finally { db.close(); }
     } catch (e) {
         res.status(400).json({ error: e.message });
@@ -3645,16 +4021,17 @@ app.post('/api/whoisthis/playlists', fileAuth, (req, res) => {
         try {
             const name = String((req.body && req.body.name) || '').trim().slice(0, 80);
             const note = String((req.body && req.body.note) || '').slice(0, 300);
+            const user = String((req.body && req.body.user) || PLAYLIST_DEFAULT_USER).trim().slice(0, 120) || PLAYLIST_DEFAULT_USER;
             if (!name) return res.status(400).json({ error: 'name required' });
             const now = new Date().toISOString();
             const existing = db.prepare('SELECT id FROM playlists WHERE name = ?').get(name);
             let id;
             if (existing) {
                 id = existing.id;
-                db.prepare('UPDATE playlists SET note = ?, updated_at = ? WHERE id = ?').run(note, now, id);
+                db.prepare('UPDATE playlists SET note = ?, updated_at = ?, user_id = ? WHERE id = ?').run(note, now, user, id);
             } else {
-                const r = db.prepare('INSERT INTO playlists (name, note, created_at, updated_at) VALUES (?,?,?,?)')
-                    .run(name, note, now, now);
+                const r = db.prepare('INSERT INTO playlists (name, note, user_id, created_at, updated_at) VALUES (?,?,?,?,?)')
+                    .run(name, note, user, now, now);
                 id = Number(r.lastInsertRowid);
             }
             res.json({ ok: true, playlist: playlistRow(db, id), dual_time: dualNow() });
@@ -3790,6 +4167,172 @@ app.post('/api/whoisthis/playlists/:id/import', fileAuth, (req, res) => {
         } finally { db.close(); }
     } catch (e) {
         res.status(400).json({ error: e.message });
+    }
+});
+
+/* ---- YouTube playlist import → user playlists (channel @sarut0052) ----
+   Both routes scrape public YouTube pages server-side (no API key): the page
+   ships ytInitialData as JSON and the new UI encodes entries as
+   lockupViewModel { contentType, contentId, metadata...title.content }.      */
+const YT_DEFAULT_CHANNEL = '@sarut0052';
+const YT_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const YT_PLAYLIST_CAP = 150;   /* playlist_items hard cap */
+
+function ytFetch(url) {
+    return new Promise((resolve, reject) => {
+        const req = https.get(url, {
+            headers: { 'user-agent': YT_UA, 'accept-language': 'en-US,en;q=0.9' },
+            timeout: 25000
+        }, (r) => {
+            let s = '';
+            r.setEncoding('utf8');
+            r.on('data', d => {
+                s += d;
+                if (s.length > 8e6) { try { req.destroy(); } catch (_) {} reject(new Error('youtube page too large')); }
+            });
+            r.on('end', () => resolve({ status: r.statusCode, html: s }));
+        });
+        req.on('timeout', () => { try { req.destroy(); } catch (_) {} reject(new Error('youtube timeout')); });
+        req.on('error', reject);
+    });
+}
+
+function ytInitialData(html) {
+    const m = html.match(/var ytInitialData = (\{[\s\S]*?\});<\/script>/)
+           || html.match(/ytInitialData"\s*=\s*(\{[\s\S]*?\});/);
+    if (!m) return null;
+    try { return JSON.parse(m[1]); } catch (e) { return null; }
+}
+
+function ytLockups(html) {
+    const j = ytInitialData(html);
+    if (!j) return [];
+    const out = [];
+    const seen = new Set();
+    (function walk(o, depth) {
+        if (!o || typeof o !== 'object' || depth > 60) return;
+        if (Array.isArray(o)) { for (const x of o) walk(x, depth + 1); return; }
+        if (o.lockupViewModel) {
+            const L = o.lockupViewModel;
+            const md = L.metadata && L.metadata.lockupMetadataViewModel;
+            const rows = md && md.metadata && md.metadata.contentMetadataViewModel && md.metadata.contentMetadataViewModel.metadataRows
+                ? md.metadata.contentMetadataViewModel.metadataRows
+                    .map(r => (r.metadataParts || [])
+                        .map(p => (p.text && (p.text.content || (p.text.runs || []).map(x => x.text).join(''))) || '')
+                        .join(' ')).join(' | ')
+                : '';
+            if (L.contentId && !seen.has(L.contentId)) {
+                seen.add(L.contentId);
+                out.push({ ct: L.contentType || '', cid: L.contentId, title: (md && md.title && md.title.content) || '', rows });
+            }
+        }
+        for (const k in o) walk(o[k], depth + 1);
+    })(j, 0);
+    return out;
+}
+
+/* list every playlist of a YouTube channel (titles + ids, nothing written) */
+app.post('/api/whoisthis/youtube/discover', fileAuth, async (req, res) => {
+    try {
+        let channel = String((req.body && req.body.channel) || YT_DEFAULT_CHANNEL).trim();
+        if (!/^@[\w.\-]{1,60}$/.test(channel)) channel = YT_DEFAULT_CHANNEL;
+        const { status, html } = await ytFetch('https://www.youtube.com/' + channel + '/playlists');
+        if (status !== 200) return res.status(502).json({ error: 'youtube http ' + status });
+        const lists = ytLockups(html)
+            .filter(l => l.ct === 'LOCKUP_CONTENT_TYPE_PLAYLIST')
+            .map(l => ({ yt_id: l.cid, title: l.title || l.cid, meta: l.rows }));
+        if (!lists.length) return res.status(502).json({ error: 'no playlists parsed (youtube layout changed?)' });
+        res.json({ ok: true, channel, count: lists.length, playlists: lists });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+/* pull one YouTube playlist's videos into a playlist owned by `user` */
+app.post('/api/whoisthis/youtube/import', fileAuth, async (req, res) => {
+    try {
+        const b = req.body || {};
+        const ytId = String(b.yt_id || '').trim();
+        if (!/^[A-Za-z0-9_-]{6,64}$/.test(ytId)) return res.status(400).json({ error: 'bad yt_id' });
+        const user = String(b.user || PLAYLIST_DEFAULT_USER).trim().slice(0, 120) || PLAYLIST_DEFAULT_USER;
+        const wantName = String(b.name || '').trim().slice(0, 80);
+        const ytUrl = 'https://www.youtube.com/playlist?list=' + ytId;
+        let got = await ytFetch(ytUrl);
+        /* YouTube throttles bursty playlist reads (502/429) — one retry with a
+           pause recovers the occasional miss without failing the whole import */
+        if (got.status !== 200) {
+            await new Promise(r => setTimeout(r, 900));
+            got = await ytFetch(ytUrl);
+        }
+        const status = got.status;
+        const html = got.html;
+        if (status !== 200) return res.status(502).json({ error: 'youtube http ' + status });
+        let vids = ytLockups(html)
+            .filter(l => l.ct === 'LOCKUP_CONTENT_TYPE_VIDEO' && l.cid)
+            .map(l => ({ video_id: l.cid, title: (l.title || l.cid).slice(0, 300) }));
+        if (!vids.length) {
+            await new Promise(r => setTimeout(r, 900));
+            const again = await ytFetch(ytUrl);
+            vids = ytLockups(again.html)
+                .filter(l => l.ct === 'LOCKUP_CONTENT_TYPE_VIDEO' && l.cid)
+                .map(l => ({ video_id: l.cid, title: (l.title || l.cid).slice(0, 300) }));
+        }
+        if (!vids.length) return res.status(502).json({ error: 'no videos parsed (youtube layout changed?)' });
+
+        const db = openPlaylistDb();
+        if (!db) return res.status(404).json({ error: 'music_skills.db not found' });
+        try {
+            const tag = 'youtube:' + ytId;
+            const now = new Date().toISOString();
+            let pl = db.prepare('SELECT id, name FROM playlists WHERE note LIKE ?').get('%' + tag + '%');
+            let name = wantName || ('YouTube ' + ytId.slice(0, 10));
+            if (!pl) {
+                /* name is UNIQUE — fall back to a suffix if it is already taken */
+                let candidate = name.slice(0, 80);
+                if (db.prepare('SELECT id FROM playlists WHERE name = ?').get(candidate)) {
+                    candidate = (name.slice(0, 66) + ' · ' + ytId.slice(-8)).slice(0, 80);
+                    let n = 2;
+                    while (db.prepare('SELECT id FROM playlists WHERE name = ?').get(candidate)) {
+                        candidate = (name.slice(0, 60) + ' · ' + ytId.slice(-6) + ' #' + n).slice(0, 80);
+                        n += 1;
+                    }
+                }
+                const r = db.prepare('INSERT INTO playlists (name, note, user_id, created_at, updated_at) VALUES (?,?,?,?,?)')
+                    .run(candidate, tag + ' · ' + user, user, now, now);
+                pl = { id: Number(r.lastInsertRowid), name: candidate };
+            } else {
+                /* re-import: keep the caller's title in sync when it is free */
+                if (wantName && wantName !== pl.name &&
+                    !db.prepare('SELECT id FROM playlists WHERE name = ? AND id != ?').get(wantName, pl.id)) {
+                    db.prepare('UPDATE playlists SET name = ?, updated_at = ? WHERE id = ?').run(wantName, now, pl.id);
+                    pl.name = wantName;
+                } else {
+                    db.prepare('UPDATE playlists SET updated_at = ? WHERE id = ?').run(now, pl.id);
+                }
+            }
+
+            const cur = db.prepare('SELECT COUNT(*) AS c FROM playlist_items WHERE playlist_id = ?').get(pl.id).c;
+            const ins = db.prepare(
+                'INSERT INTO playlist_items (playlist_id, n, video_id, title, query, tags, pos, created_at) VALUES (?,?,?,?,?,?,?,?)'
+            );
+            let pos = db.prepare('SELECT COALESCE(MAX(pos), -1) AS m FROM playlist_items WHERE playlist_id = ?').get(pl.id).m;
+            let added = 0;
+            let capped = false;
+            for (const v of vids) {
+                if (cur + added >= YT_PLAYLIST_CAP) { capped = true; break; }
+                const dup = db.prepare('SELECT id FROM playlist_items WHERE playlist_id = ? AND video_id = ?').get(pl.id, v.video_id);
+                if (dup) continue;
+                pos += 1;
+                ins.run(pl.id, null, v.video_id, v.title, '', 'youtube', pos, now);
+                added += 1;
+            }
+            db.prepare('UPDATE playlists SET updated_at = ? WHERE id = ?').run(now, pl.id);
+            const count = db.prepare('SELECT COUNT(*) AS c FROM playlist_items WHERE playlist_id = ?').get(pl.id).c;
+            const row = playlistRow(db, pl.id);
+            res.json({ ok: true, playlist: row, yt_id: ytId, parsed: vids.length, added, capped, count, dual_time: dualNow() });
+        } finally { db.close(); }
+    } catch (e) {
+        res.status(500).json({ error: e.message });
     }
 });
 
@@ -4093,6 +4636,328 @@ app.get('/ide', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'id
    and not a chat surface. The file existed without a route, so /vscode 404'd
    even though the page itself was complete. */
 app.get('/vscode', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'vscode.html')));
+
+/* --- VM & Mint Manager (/vmmint, added 2026-11-19) ------------------------------
+ * Manages VMware Workstation VMs: list (vmrun), start/poweroff/suspend/reset/
+ * deleteVM, and create — clone an existing template VM to K:\VMware\VMs, or
+ * clone the Mint template (D:\VMware\VMs\Ubuntu-26.04-Desktop\Ubuntu-26.04-Desktop.vmx)
+ * to K:\VMware\Mints\<name> as a new Mint. Mutations are owner-or-loopback,
+ * same gate as /vscode/open. */
+const VMRUN_EXE = (() => {
+    for (const p of ['C:\\Program Files\\VMware\\VMware Workstation\\vmrun.exe', 'C:\\Program Files (x86)\\VMware\\VMware Workstation\\vmrun.exe'])
+        if (fs.existsSync(p)) return p;
+    return null;
+})();
+const K_DRIVE = 'K:';
+// Mint guest creds for runScriptInGuest (user-ordered 2026-11-19, AGENTS.md: id "mint", password "Mint1234")
+const MINT_GUEST_USER = 'mint';
+const MINT_GUEST_PASS = 'Mint1234';
+const VM_MINT_TPL = 'D:\\VMware\\VMs\\Ubuntu-26.04-Desktop\\Ubuntu-26.04-Desktop.vmx';
+const VM_K_VMS_ROOT = path.join(K_DRIVE, 'VMware', 'VMs');
+const VM_K_MINTS_ROOT = path.join(K_DRIVE, 'VMware', 'Mints');
+function vmMintA(args) {
+    const out = execSync(`"${VMRUN_EXE}" ${args}`, { encoding: 'utf8', timeout: 120000, windowsHide: true });
+    return String(out || '');
+}
+function vmMintListVMs(){
+    const runningSet = new Set(
+        vmMintA('-T ws list').split('\n').map(l => l.trim().toLowerCase()).filter(l => l.endsWith('.vmx')));
+    const vms = [];
+    for (const root of [VM_K_VMS_ROOT, VM_K_MINTS_ROOT, 'D:\\VMware\\VMs']) {
+        try { for (const d of fs.readdirSync(root, { withFileTypes: true })) {
+            if (!d.isDirectory()) continue;
+            const vmx = path.join(root, d.name, d.name + '.vmx');
+            if (fs.existsSync(vmx)) vms.push({ name: d.name, vmx, running: runningSet.has(vmx.toLowerCase()) });
+        } } catch (_) {}
+    }
+    return vms.sort((a, b) => a.name.localeCompare(b.name));
+}
+function vmMintDiskFreeK(){
+    const out = execSync('"C:\\Windows\\System32\\fsutil.exe" volume diskfree K:', { encoding: 'utf8' });
+    const parse = s => { const m = /([\d,]+)/u.exec(s || ''); return m ? Number(m[1].replace(/,/g, '')) : null; };
+    const total = parse(/Total bytes\s*:\s*([\d,]+)/u.exec(out) && /Total bytes\s*:\s*([\d,]+)/u.exec(out)[1]);
+    const free = parse(/Total free bytes\s*:\s*([\d,]+)/u.exec(out) && /Total free bytes\s*:\s*([\d,]+)/u.exec(out)[1]);
+    const gb = x => x === null ? null : Math.round(x / 1073741824);
+    return { total: gb(total), free: gb(free), used: (total !== null && free !== null) ? gb(total - free) : null };
+}
+app.get('/vmmint', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'vmmint.html')));
+app.get('/api/vmmint/status', fileAuth, (req, res) => {
+    try { res.json({ ok: true, vms: vmMintListVMs() }); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/api/vmmint/space', fileAuth, (req, res) => {
+    try { res.json({ ok: true, ...vmMintDiskFreeK() }); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- PODSCAN: one stability snapshot for the whole pod fleet -------------------
+ * The Mint guest already owns the authoritative pod/PID inventory at /pods.json
+ * (22 Mint + 51 Windows listeners with PIDs) and the e2e channel ledger with
+ * measured ms vs budget_ms. This route reads it through the Mint front door and
+ * adds the two things the inventory has no field for: the model each bot side is
+ * actually using, and the live session it is bound to. Everything is read-only;
+ * nothing here mutates a pod, a session or a task. */
+const PODSCAN_MINT_BASE = String(process.env.PODSCAN_MINT_BASE || 'http://192.168.108.128:18080');
+function podscanStability(check) {
+    const status = String((check && check.status) || '').toUpperCase();
+    const ms = Number((check && check.ms) || 0);
+    const budget = Number((check && check.budget_ms) || 3000) || 3000;
+    const ratio = ms / budget;
+    if (status === 'FAIL' || ratio > 1) return { level: 'fail', label: 'ล้มเหลว', ratio: Math.round(ratio * 100) / 100 };
+    if (status === 'WARN' || ratio > 0.6) return { level: 'warn', label: 'ช้า / เฝ้าระวัง', ratio: Math.round(ratio * 100) / 100 };
+    if (status === 'PASS' && ratio <= 0.35) return { level: 'excellent', label: 'เสถียรสูง', ratio: Math.round(ratio * 100) / 100 };
+    return { level: 'ok', label: 'เสถียร', ratio: Math.round(ratio * 100) / 100 };
+}
+function podscanModelView(label, r) {
+    const d = (r && r.data) || {};
+    return {
+        label,
+        reachable: !!(r && r.ok),
+        ms: (r && r.ms) || 0,
+        model: d.model || null,
+        provider: d.provider || null,
+        backend: d.backend || null,
+        session: d.session || null,
+        version: d.version || null,
+        note: d.modelNote || null
+    };
+}
+app.get('/podscan', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'podscan.html')));
+app.get('/api/podscan', fileAuth, async (req, res) => {
+    const t0 = Date.now();
+    const base = PODSCAN_MINT_BASE.replace(/\/$/, '');
+    try {
+        const [inv, winHealth, mintHealth, winModels, mintModels, winSessions, mintSessions] = await Promise.all([
+            fetchJsonTimeout(base + '/pods.json', 15000),
+            fetchJsonTimeout('http://127.0.0.1:80/api/botphotal/health', 8000),
+            fetchJsonTimeout(base + '/api/botphotal/health', 15000),
+            fetchJsonTimeout('http://127.0.0.1:80/api/botphotal/models', 8000),
+            fetchJsonTimeout(base + '/api/botphotal/models', 15000),
+            fetchJsonTimeout('http://127.0.0.1:80/api/botphotal/sessions', 8000),
+            fetchJsonTimeout(base + '/api/botphotal/sessions', 15000)
+        ]);
+        const data = (inv && inv.data) || {};
+        const channels = [];
+        const groups = (data.channels && data.channels.groups) || [];
+        for (const g of groups) {
+            for (const c of (g.checks || [])) {
+                channels.push({ group: g.group, name: c.name, status: c.status, ms: c.ms,
+                    budget_ms: c.budget_ms, detail: c.detail, stability: podscanStability(c) });
+            }
+        }
+        const counts = { excellent: 0, ok: 0, warn: 0, fail: 0 };
+        for (const c of channels) counts[c.stability.level] = (counts[c.stability.level] || 0) + 1;
+        const sessions = (x) => {
+            const d = (x && x.data) || {};
+            const list = Array.isArray(d.sessions) ? d.sessions : [];
+            return { ok: !!(x && x.ok), live: d.live || null,
+                items: list.slice(0, 25).map(s => ({ id: s.id, title: s.title, updated: s.updated })) };
+        };
+        const result = {
+            ok: true,
+            generated: new Date().toISOString(),
+            ms: Date.now() - t0,
+            source: { inventory: base + '/pods.json', policy: 'read-only' },
+            mint: {
+                pods: (data.mint && data.mint.pods) || [],
+                count: (data.mint && data.mint.count) || 0,
+                with_pid: (data.mint && data.mint.with_pid) || 0,
+                scanned: (data.mint && data.mint.scanned) || null,
+                stale: !!(data.mint && data.mint.stale),
+                ms: (data.mint && data.mint.ms) || 0
+            },
+            windows: {
+                pods: (data.windows && data.windows.pods) || [],
+                count: (data.windows && data.windows.count) || 0,
+                with_pid: (data.windows && data.windows.with_pid) || 0,
+                scanned: (data.windows && data.windows.scanned) || null,
+                stale: !!(data.windows && data.windows.stale),
+                ms: (data.windows && data.windows.ms) || 0
+            },
+            channels: {
+                checks: channels,
+                counts,
+                total: channels.length,
+                score: channels.length ? Math.round(((counts.excellent + counts.ok) / channels.length) * 100) : null,
+                reported: (data.channels && data.channels.counts) || {}
+            },
+            tasks: { ok: !!(data.tasks && data.tasks.ok), count: (data.tasks && data.tasks.count) || 0,
+                open: (data.tasks && data.tasks.open) || 0, machines: (data.tasks && data.tasks.machines) || [],
+                statuses: (data.tasks && data.tasks.statuses) || [] },
+            bots: {
+                windows: { ...podscanModelView('windows', winHealth),
+                    models: ((winModels && winModels.data && winModels.data.models) || []).slice(0, 30),
+                    sessions: sessions(winSessions) },
+                mint: { ...podscanModelView('mint', mintHealth),
+                    models: ((mintModels && mintModels.data && mintModels.data.models) || []).slice(0, 30),
+                    sessions: sessions(mintSessions) }
+            }
+        };
+        ledger('PODSCAN', 'SUCCESS', 'mint=' + result.mint.count + ' windows=' + result.windows.count + ' score=' + result.channels.score);
+        res.json(result);
+    } catch (e) {
+        ledger('PODSCAN', 'ERROR', String((e && e.message) || '').slice(0, 200));
+        res.status(500).json({ ok: false, error: (e && e.message) || String(e), ms: Date.now() - t0 });
+    }
+});
+app.get('/api/vmmint/templates', fileAuth, (req, res) => {
+    try {
+        const tpls = [];
+        for (const root of ['D:\\VMware\\VMs', VM_K_VMS_ROOT, VM_K_MINTS_ROOT]) {
+            try { for (const d of fs.readdirSync(root, { withFileTypes: true })) {
+                const vmx = path.join(root, d.name, d.name + '.vmx');
+                if (d.isDirectory() && fs.existsSync(vmx)) tpls.push({ name: d.name, vmx, root });
+            } } catch (_) {}
+        }
+        res.json({ ok: true, templates: tpls });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/vmmint/mint', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const b = req.body || {};
+        const name = String(b.name || '').trim() || ('Mint-' + (Math.floor(Math.random() * 900) + 2));
+        if (!fs.existsSync(VM_MINT_TPL)) return res.status(400).json({ ok: false, error: 'Mint template not found: ' + VM_MINT_TPL });
+        const dst = path.join(VM_K_MINTS_ROOT, name, name + '.vmx');
+        if (fs.existsSync(dst)) return res.status(409).json({ ok: false, error: 'ชื่อนี้มีอยู่แล้ว: ' + name });
+        fs.mkdirSync(path.dirname(dst), { recursive: true });
+        const out = vmMintA(`-T ws clone "${VM_MINT_TPL}" "${dst}" full`);
+        ledger('VMMINT_MINT', 'SUCCESS', name);
+        res.json({ ok: true, name, vmx: dst, out: String(out || '').slice(0, 400) });
+    } catch (e) {
+        ledger('VMMINT_MINT', 'ERROR', String((e && e.message) || '').slice(0, 300));
+        res.status(500).json({ ok: false, error: (e && e.message) || String(e) });
+    }
+});
+app.post('/api/vmmint/clone', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const b = req.body || {};
+        const src = String(b.src || '').trim();
+        const name = String(b.name || '').trim();
+        if (!src || !name) return res.status(400).json({ ok: false, error: 'ต้องกรอก src และ name' });
+        const dst = path.join(VM_K_VMS_ROOT, name, name + '.vmx');
+        if (fs.existsSync(dst)) return res.status(409).json({ ok: false, error: 'ชื่อนี้มีอยู่แล้ว: ' + name });
+        fs.mkdirSync(path.dirname(dst), { recursive: true });
+        const out = vmMintA(`-T ws clone "${src}" "${dst}" full`);
+        ledger('VMMINT_CLONE', 'SUCCESS', name);
+        res.json({ ok: true, name, vmx: dst, out: String(out || '').slice(0, 400) });
+    } catch (e) {
+        ledger('VMMINT_CLONE', 'ERROR', String((e && e.message) || '').slice(0, 300));
+        res.status(500).json({ ok: false, error: (e && e.message) || String(e) });
+    }
+});
+/* Job Dispatcher — run a small job on the host (windows) and/or on a Mint VM
+ * (via vmrun runScriptInGuest on a running Mint). Mutations are owner-only.
+ * Registered BEFORE /api/vmmint/:action because Express matches first. */
+app.post('/api/vmmint/job', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    try {
+        const b = req.body || {};
+        const target = String(b.target || 'both').trim();
+        const cmd = String(b.cmd || '').trim();
+        if (!cmd) return res.status(400).json({ ok: false, error: 'cmd required' });
+        if (target !== 'windows' && target !== 'mint' && target !== 'both')
+            return res.status(400).json({ ok: false, error: 'target must be windows|mint|both' });
+        if (cmd.length > 20000) return res.status(400).json({ ok: false, error: 'cmd too long' });
+
+        const runWindows = () => new Promise(res => {
+            const t0 = Date.now();
+            exec(cmd, { shell: true, timeout: 45000, windowsHide: true }, (err, stdout, stderr) => {
+                res({ host: 'windows', ok: !err, exit: err ? 1 : 0, stdout: String(stdout || ''), stderr: String(stderr || ''), ms: Date.now() - t0 });
+            });
+        });
+        const runMintOn = (vmx, name) => new Promise(res => {
+            const t0 = Date.now();
+            const c = `"${VMRUN_EXE}" -T ws -gu ${JSON.stringify(MINT_GUEST_USER)} -gp ${JSON.stringify(MINT_GUEST_PASS)} runScriptInGuest "${vmx}" /bin/bash ${JSON.stringify(cmd)}`;
+            exec(c, { shell: true, timeout: 90000, windowsHide: true }, (err, stdout, stderr) => {
+                res({ host: 'mint:' + name, ok: !err, exit: err ? 1 : 0, stdout: String(stdout || ''), stderr: String(stderr || ''), ms: Date.now() - t0 });
+            });
+        });
+        const mints = vmMintListVMs().filter(v => v.running);
+        const results = { target };
+        if (target === 'windows' || target === 'both') results.windows = await runWindows();
+        if (target === 'mint' || target === 'both') {
+            const tried = [];
+            let mintRes = null;
+            for (const m of mints) {
+                const r = await runMintOn(m.vmx, m.name);
+                tried.push({ name: m.name, ok: r.ok });
+                mintRes = r;
+                if (r.ok) break;
+            }
+            if (!mintRes && mints.length) mintRes = { host: 'mint', ok: false, exit: -1, stdout: '', stderr: 'no running Mint VM', ms: 0 };
+            results.mint = mintRes;
+            results.mint_tried = tried;
+        }
+        ledger('VMINT_DISPATCH', 'SUCCESS', cmd);
+        res.json(results);
+    } catch (e) {
+        res.status(500).json({ ok: false, error: e.message });
+    }
+});
+
+app.post('/api/vmmint/:action', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const action = String(req.params.action || '').trim();
+        const vmx = String(((req.body || {}).vmx) || '').trim();
+        const cmds = { start: 'start', poweroff: 'stop', suspend: 'suspend', reset: 'reset', delete: 'deleteVM' };
+        const cmd = cmds[action];
+        if (!cmd || !vmx) return res.status(400).json({ ok: false, error: 'action/vmx ไม่ถูกต้อง' });
+        const out = vmMintA(`-T ws ${cmd} "${vmx}"`);
+        ledger('VMMINT_' + action.toUpperCase(), 'SUCCESS', vmx);
+        res.json({ ok: true, action, vmx, out: String(out || '').slice(0, 400) });
+    } catch (e) {
+        ledger('VMMINT_ACTION', 'ERROR', action + ' ' + vmx + ' ' + String((e && e.message) || ''));
+        res.status(500).json({ ok: false, error: (e && e.message) || String(e) });
+    }
+});
+
+/* VSCODE0_LOCALHOST_UI relay (added 2026-11-17, moved 2026-11-23): the
+   standardized program (storage on K: + explorer + animation pipeline + VS Code
+   doors) runs loopback-only on 127.0.0.1:8098. It moved off 8097 in 2026-11-25
+   because screensys (duo's eyes/hands transport) owns 8097. These two
+   aliases give Windows AND Mint one door through port 80 under the program's
+   own name — no extra firewall hole, no admin. Canonical:
+   /VSCODE0_LOCALHOST_UI, short: /vscode0. */
+const VSCODE0_UPSTREAM = { host: '127.0.0.1', port: 8098 };
+function vscode0Relay(req, res) {
+    const prefixes = ['/VSCODE0_LOCALHOST_UI', '/vscode0'];
+    let rest = String(req.originalUrl || '/');
+    for (const p of prefixes) {
+        if (rest === p) { rest = '/'; break; }
+        if (rest.startsWith(p + '/')) { rest = rest.slice(p.length); break; }
+    }
+    const headers = Object.assign({}, req.headers, {
+        host: VSCODE0_UPSTREAM.host + ':' + VSCODE0_UPSTREAM.port
+    });
+    delete headers['content-length'];
+    delete headers['content-encoding'];
+    delete headers['accept-encoding'];
+    const up = http.request({
+        host: VSCODE0_UPSTREAM.host, port: VSCODE0_UPSTREAM.port,
+        path: rest, method: req.method, headers
+    }, (upRes) => {
+        const rh = Object.assign({}, upRes.headers);
+        delete rh['transfer-encoding'];
+        delete rh['content-encoding'];
+        res.writeHead(upRes.statusCode || 502, rh);
+        upRes.pipe(res);
+    });
+    up.on('error', (e) => {
+        if (!res.headersSent) {
+            res.status(503).json({ ok: false, error: 'VSCODE0_LOCALHOST_UI offline (127.0.0.1:8098): ' + e.message });
+        }
+    });
+    /* express.json already consumed JSON bodies - re-serialize them. Raw
+       bodies (uploads) were never read and pipe through untouched. */
+    const ct = String(req.headers['content-type'] || '');
+    if (req.body && typeof req.body === 'object' && Object.keys(req.body).length && /json/i.test(ct)) {
+        const b = Buffer.from(JSON.stringify(req.body));
+        up.setHeader('content-length', b.length);
+        up.end(b);
+    } else {
+        req.pipe(up);
+    }
+}
+['/VSCODE0_LOCALHOST_UI', '/vscode0'].forEach((p) => app.use(p, fileAuth, vscode0Relay));
 
 app.get('/ide/tree', fileAuth, (req, res) => {
     try {
@@ -4552,6 +5417,9 @@ function saveTokens(list) {
 }
 
 const SESSION_COOKIE = 'sara_user';
+/* One persistent web-token cookie. Login writes it once and the browser keeps
+   it; the token record in web_tokens.json never expires. */
+const WEB_COOKIE_MAX_AGE = 630720000;
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000;
 function hashPass(pw, salt) {
     return require('crypto').scryptSync(String(pw), String(salt), 32, { N: 16384, r: 8, p: 1 }).toString('hex');
@@ -4669,6 +5537,18 @@ function sessionUser(req) {
 function setSessionCookie(res, sid) {
     res.setHeader('Set-Cookie', SESSION_COOKIE + '=' + encodeURIComponent(sid) + '; Path=/; Max-Age=' +
         Math.floor(SESSION_TTL_MS / 1000) + '; HttpOnly; SameSite=Lax');
+}
+/* Login writes both cookies in ONE Set-Cookie header. A second setHeader()
+   would overwrite the session cookie and silently log the user out. */
+function setLoginCookies(res, sid, tokenValue) {
+    const t = String(tokenValue || '');
+    if (!t) return setSessionCookie(res, sid);
+    res.setHeader('Set-Cookie', [
+        SESSION_COOKIE + '=' + encodeURIComponent(sid) + '; Path=/; Max-Age=' +
+            Math.floor(SESSION_TTL_MS / 1000) + '; HttpOnly; SameSite=Lax',
+        'sara_web_token=' + encodeURIComponent(t) + '; Path=/; Max-Age=' +
+            WEB_COOKIE_MAX_AGE + '; SameSite=Lax'
+    ]);
 }
 function ownerTokens(email) {
     const mail = normEmail(email);
@@ -4793,6 +5673,15 @@ function mintToken(name, owner) {
     ledger('WEB_TOKEN_CREATE', 'SUCCESS', (owner ? owner + ' · ' : '') + rec.name + ' -> ' + token.slice(0, 10) + '...');
     return rec;
 }
+/* The single canonical web token. A reset leaves exactly one active token;
+   every login returns this one value and stores it in one persistent cookie. */
+function primaryWebToken() {
+    const list = loadTokens();
+    const live = list.filter(t => t.active && t.token);
+    if (live.length) return live.find(t => t.name === 'main') || live[0];
+    const rec = mintToken('main', null);
+    return rec;
+}
 /* Stable, non-reversible key for a token: lets the UI point at a token to
    revoke it without the server ever handing the secret back out. sha256 of the
    token, first 16 hex — you cannot recover the token from the id, but the same
@@ -4824,23 +5713,13 @@ function tokenView(t) {
 
 // Ensure a default LAN token exists (runs at startup)
 function ensureLanToken() {
+    // One canonical token only. The old build added 'lan-default' and an empty
+    // 'primary-open' record on every cold start, which reopened the reset and
+    // left internet callers with two usable credentials. Reset now means one.
     try {
-        const list = loadTokens();
-        const hasLan = list.some(t => t.name === 'lan-default' && t.active);
-        if (!hasLan) {
-            const token = 'sara-lan-' + crypto.randomBytes(16).toString('hex').slice(0, 28);
-            const rec = { token, name: 'lan-default', created: new Date().toISOString(), active: true, root: true };
-            list.push(rec);
-            saveTokens(list);
-            ledger('WEB_TOKEN', 'AUTO_CREATE', 'lan-default -> ' + token.slice(0, 12) + '...');
-        }
-        // Also ensure DEFAULT_WEB_TOKEN exists as primary-open
-        const hasPrimary = list.some(t => t.token === DEFAULT_WEB_TOKEN && t.active);
-        if (!hasPrimary) {
-            const rec = { token: DEFAULT_WEB_TOKEN, name: 'primary-open', created: new Date().toISOString(), active: true, root: true };
-            list.push(rec);
-            saveTokens(list);
-            ledger('WEB_TOKEN', 'AUTO_CREATE', 'primary-open ensured');
+        if (!loadTokens().some(t => t.active && t.token)) {
+            const rec = mintToken('main', null);
+            ledger('WEB_TOKEN', 'AUTO_CREATE', 'single primary token ensured -> ' + rec.token.slice(0, 10) + '...');
         }
     } catch (e) { /* best effort */ }
 }
@@ -4939,7 +5818,7 @@ function isLanCaller(req) {
 function lanOnlyReply(req, res, dest) {
     const wantsHtml = String(req.headers.accept || '').includes('text/html');
     if (wantsHtml) {
-        const html = '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">' +
+        const html = '<!DOCTYPE html>\n<html lang="en-TH"><head><meta charset="utf-8">' +
             '<meta name="viewport" content="width=device-width,initial-scale=1">' +
             '<title>LAN only</title><style>' +
             ':root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--text:#ccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--border:#3c3c3c}' +
@@ -5006,7 +5885,7 @@ function sendTokenDenied(req, res, reason) {
           '</div>'
         : '';
     const html = '<!DOCTYPE html>\n' +
-        '<html lang="en"><head><meta charset="utf-8">' +
+        '<html lang="en-TH"><head><meta charset="utf-8">' +
         '<meta name="viewport" content="width=device-width,initial-scale=1">' +
         '<title>Token required</title><style>' +
         ':root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--text:#ccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--border:#3c3c3c}' +
@@ -5107,7 +5986,7 @@ function fileAuth(req, res, next) {
             req.webToken = rec;
             if (rec.token === PUBLIC_ACCESS_TOKEN) req.webTokenIsPublic = true;
             if (cookies.sara_web_token !== t) {
-                res.setHeader('Set-Cookie', 'sara_web_token=' + encodeURIComponent(t) + '; Path=/; Max-Age=31536000; SameSite=Lax');
+                res.setHeader('Set-Cookie', 'sara_web_token=' + encodeURIComponent(t) + '; Path=/; Max-Age=' + WEB_COOKIE_MAX_AGE + '; SameSite=Lax');
             }
             return next();
         }
@@ -5126,6 +6005,168 @@ function fileAuth(req, res, next) {
     sendTokenDenied(req, res, 'token required from internet');
 }
 
+
+/* Upload route needs to be reachable from a FRESH internet browser that has no
+   token yet -- that is the whole point of pasting one in. fileAuth would 401 at
+   the edge before the handler ever reads the body. This variant sets up the same
+   request context but skips the token wall; the handler still proves possession
+   by matching the posted token against the active record before writing. */
+function fileAuthUpload(req, res, next) {
+    if (!req.portalUser) {
+        const sess = sessionUser(req);
+        if (sess) { req.portalUser = sess.user; req.portalSession = sess.sid; }
+    }
+    if (!req.webToken) {
+        req.webToken = req.portalUser
+            ? { token: null, name: req.portalUser.email, owner: req.portalUser.email, via: 'login' }
+            : { token: null, name: 'open', owner: 'open', via: 'open' };
+    }
+    req.portalRole = roleOf(req.portalUser);
+    return next();
+}
+
+/* ==== social login: GitHub - Google - Live Mail (Microsoft) ================
+   Sign-in for the portal (not the mail app): the callback mints the same
+   sara_user session /api/user/login mints, so fileAuth and the page gate
+   treat it identically - an owner account reaches every route with no web
+   token anywhere. Credentials live in oauth_config.json beside the mail
+   OAuth ones; a provider with an empty client_id is simply not offered.
+   Errors redirect to /profile?oauth_error=... and never carry a secret. */
+const OAUTH_LOGIN_PROVIDERS = {
+    github: {
+        label: 'GitHub',
+        authorize: 'https://github.com/login/oauth/authorize',
+        token: 'https://github.com/login/oauth/access_token',
+        scope: 'read:user user:email',
+        profile: async (at) => {
+            const h = {
+                Authorization: 'Bearer ' + at,
+                Accept: 'application/vnd.github+json',
+                'User-Agent': 'sara-infinity-portal'
+            };
+            const u = await oauthGetJson('https://api.github.com/user', h);
+            let email = String(u.email || '').trim().toLowerCase();
+            if (!email) {
+                try {
+                    const es = await oauthGetJson('https://api.github.com/user/emails', h);
+                    const list = Array.isArray(es) ? es : [];
+                    const hit = list.find(e => e.primary && e.verified) || list.find(e => e.verified);
+                    if (hit) email = String(hit.email).trim().toLowerCase();
+                } catch (e) { /* scope or visibility hid the emails; fall through */ }
+            }
+            return { email: email, name: u.name || u.login || '' };
+        }
+    },
+    google: {
+        label: 'Google',
+        authorize: 'https://accounts.google.com/o/oauth2/v2/auth',
+        token: 'https://oauth2.googleapis.com/token',
+        scope: 'openid email profile',
+        profile: async (at) => {
+            const u = await oauthGetJson('https://openidconnect.googleapis.com/v1/userinfo',
+                { Authorization: 'Bearer ' + at });
+            return { email: String(u.email || '').trim().toLowerCase(), name: u.name || '' };
+        }
+    },
+    microsoft: {
+        label: 'Live Mail',
+        authorize: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
+        token: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
+        scope: 'openid email profile',
+        profile: async (at) => {
+            const u = await oauthGetJson('https://graph.microsoft.com/oidc/userinfo',
+                { Authorization: 'Bearer ' + at });
+            return { email: String(u.email || '').trim().toLowerCase(), name: u.name || '' };
+        }
+    }
+};
+function oauthLoginBase(req) {
+    // honours X-Forwarded-Proto/Host through trust proxy, so behind ngrok this
+    // is the public https URL and on the LAN it is the plain http one
+    return (req.protocol || 'http') + '://' + (req.headers.host || 'localhost');
+}
+function oauthLoginReady(id, cfg) {
+    const r = oauthReady(cfg);
+    if (id === 'github') return !!r.github;
+    if (id === 'google') return !!r.google;
+    if (id === 'microsoft') return !!r.microsoft;
+    return false;
+}
+app.get('/api/auth/providers', (req, res) => {
+    const cfg = loadOAuthConfig();
+    res.json({
+        ok: true,
+        providers: Object.keys(OAUTH_LOGIN_PROVIDERS)
+            .filter(id => oauthLoginReady(id, cfg))
+            .map(id => ({ id: id, label: OAUTH_LOGIN_PROVIDERS[id].label, url: '/api/auth/' + id }))
+    });
+});
+app.get('/api/auth/:prov', (req, res) => {
+    const id = String(req.params.prov || '').toLowerCase();
+    const P = OAUTH_LOGIN_PROVIDERS[id];
+    if (!P) return res.status(404).json({ ok: false, error: 'unknown login provider' });
+    const cfg = loadOAuthConfig();
+    if (!oauthLoginReady(id, cfg)) {
+        return res.status(501).json({
+            ok: false,
+            error: id + ' login not configured yet - fill client_id + client_secret in infinity_memory/oauth_config.json'
+        });
+    }
+    const state = oauthPutState(id);
+    const qs = new URLSearchParams({
+        client_id: String(cfg[id].client_id).trim(),
+        redirect_uri: oauthLoginBase(req) + '/api/auth/' + id + '/callback',
+        response_type: 'code',
+        scope: P.scope,
+        state: state
+    });
+    if (id === 'google') { qs.set('access_type', 'offline'); qs.set('prompt', 'select_account'); }
+    res.redirect(P.authorize + '?' + qs.toString());
+});
+app.get('/api/auth/:prov/callback', async (req, res) => {
+    const id = String(req.params.prov || '').toLowerCase();
+    const P = OAUTH_LOGIN_PROVIDERS[id];
+    const bail = (msg) => {
+        try { res.redirect('/profile?oauth_error=' + encodeURIComponent(String(msg).slice(0, 200))); }
+        catch (e) { /* headers already sent */ }
+    };
+    if (!P) return bail('unknown login provider');
+    if (!oauthTakeState(req.query.state, id)) return bail('login state expired - try again');
+    if (req.query.error) return bail('provider said: ' + String(req.query.error_description || req.query.error));
+    const code = String(req.query.code || '');
+    const cfg = loadOAuthConfig();
+    if (!code || !oauthLoginReady(id, cfg)) return bail('missing code or provider not configured');
+    try {
+        const c = cfg[id];
+        const tok = await oauthPostJson(P.token, {
+            client_id: String(c.client_id).trim(),
+            client_secret: String(c.client_secret).trim(),
+            code: code,
+            redirect_uri: oauthLoginBase(req) + '/api/auth/' + id + '/callback',
+            grant_type: 'authorization_code'
+        });
+        const at = tok.access_token;
+        if (!at) return bail('token exchange failed');
+        const prof = await P.profile(at);
+        if (!prof.email) return bail(id + ' account has no verified email');
+        let u = findUser(prof.email);
+        if (!u) {
+            const out = createUser(prof.email, prof.name || prof.email.split('@')[0],
+                crypto.randomBytes(24).toString('hex') + 'Aa1!');
+            if (out.err) return bail(out.err);
+            u = out.user;
+            try { primaryWebToken(); } catch (e) { /* the single token is a convenience */ }
+            ledger('USER_REGISTER', 'OAUTH_' + id.toUpperCase(), prof.email);
+        }
+        const sid = startSession(prof.email);
+        setLoginCookies(res, sid, primaryWebToken().token);
+        ledger('WEB_TOKEN_AUTH', 'OAUTH_' + id.toUpperCase(), prof.email);
+        res.redirect('/profile?login_token=1');
+    } catch (e) {
+        // message only - never the code, token or secret
+        bail('oauth error: ' + String((e && e.message) || e));
+    }
+});
 app.get('/api/access-info', (req, res) => {
     const ip = clientIp(req);
     res.json({
@@ -5269,15 +6310,11 @@ const OPENCODE_PROVIDER = 'opencode';
    comes in. minimax-m3.1-flash-free answers (1.2-1.5s here) and costs nothing, so
    it is the pinned default now. The resolver below still prefers this exact id when
    the gateway serves it, and falls back to any free model when it does not. */
-/* 2026-10-25: minimax-m3.1-flash-free has now dropped off the gateway's own
-   /api/model list too, so the pin never matched and the resolver silently fell
-   back to the first free model — botphotal health reported
-   "configured default … is not in the gateway model list" while actually talking
-   to opencode/flint-40b-free. Pin what is served: no behaviour changes (it is the
-   model in use since 2026-10-21), but the configured default and the served one
-   now agree and the note goes back to "configured default". AI_FIX_MODEL below
-   still names minimax — it is a separate feature, not botphotal's. */
-const OPENCODE_MODEL_ID = 'flint-40b-free';
+/* 2026-11-25: flint-40b-free is still in the gateway catalogue but a real turn
+   through 4096 produced no delta inside 60s, while tidepool-alpha-free answered
+   in ~12s. Pin the one that actually completes; the catalogue alone is not a
+   Prometheus of service. AI_FIX_MODEL below is a separate feature. */
+const OPENCODE_MODEL_ID = 'tidepool-alpha-free';
 const OPENCODE_OC = (() => {
     const p = path.join(process.env.APPDATA || '', 'npm', 'opencode.cmd');
     try { return fs.existsSync(p) ? p : 'opencode'; } catch (e) { return 'opencode'; }
@@ -5318,12 +6355,21 @@ let openCodeCredCache = { at: 0, url: null, port: 0, auth: null };
    password is simply wrong and every probe answers 401 — which the health check
    reads as "gateway dead" even though it is alive and serving. Measured 2026-10-31:
    4096 answers 200 with the guard password and 401 with the managed one. */
-const OPENCODE_GUARD_PW = 'C:\\ProgramData\\whatisthis\\opencode-gateway.pw';
+/* The guard file in ProgramData is ACL-locked to its installing owner, so the
+ * portal process cannot read it. The guard copies the same value into the
+ * project's data directory; try that first, then the original. Never log it. */
+const OPENCODE_GUARD_PW = [
+    'F:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw',
+    'F:\\ProgramData\\whatisthis\\opencode-gateway.pw'
+];
 function openCodeGuardAuth() {
-    try {
-        const pw = fs.readFileSync(OPENCODE_GUARD_PW, 'utf8').trim();
-        return pw ? 'Basic ' + Buffer.from('opencode:' + pw).toString('base64') : null;
-    } catch (e) { return null; }
+    for (const file of OPENCODE_GUARD_PW) {
+        try {
+            const pw = fs.readFileSync(file, 'utf8').trim();
+            if (pw) return 'Basic ' + Buffer.from('opencode:' + pw).toString('base64');
+        } catch (e) { /* try the next source */ }
+    }
+    return null;
 }
 function openCodeServiceCreds(force) {
     if (!OPENCODE_SERVICE_REG) return openCodeCredCache;
@@ -5567,6 +6613,17 @@ function ocCbRecordSuccess() {
 
 function ocCbRecordFailure() {
     ocCbFailures++;
+    if (ocCbState === 'half-open') {
+        // A failed half-open probe must go back to 'open' with a fresh reset
+        // window. Without this the state sticks at 'half-open' forever and
+        // ocCbAllowRequest() rejects every request until process restart
+        // (measured 2026-11-14: gateway answered 200 directly while the portal
+        // returned 503 "circuit open" indefinitely after log line 33).
+        ocCbState = 'open';
+        ocCbOpenAt = Date.now();
+        console.log('[ocFetch] probe failed -> circuit OPEN again (reset ' + OC_CIRCUIT_RESET_MS + 'ms)');
+        return;
+    }
     if (ocCbFailures >= OC_CIRCUIT_THRESHOLD && ocCbState === 'closed') {
         ocCbState = 'open';
         ocCbOpenAt = Date.now();
@@ -5678,6 +6735,61 @@ function ocFetch(method, p, body, timeoutMs) {
 const OPENCODE_MODEL_PREF = ['opencode', 'anthropic'];
 let opencodeModelCache = { at: 0, id: null, providerID: null, note: '' };
 
+/* The FIRST model this portal asks the gateway for, read from model-sets.json
+   instead of being hardcoded here.
+
+   The owner's order (2026-11-16) is that duo-mimo-infinity is the gateway's first
+   value, and a set declared in a JSON file is only "first" if something actually
+   reads the file — Object.entries preserves insertion order, so the first key with
+   a non-empty models array is the first set, and that is what this returns. A
+   constant here would have made the file's order decorative: the portal would have
+   kept answering with flint-40b-free while model-sets.json claimed otherwise, which
+   is the same failure as a preference that reads honoured and does nothing.
+
+   Degrades to the old constant rather than to null: an unreadable or missing sets
+   file must not stop the portal from having a default model. 15s cache because
+   every chat turn calls this and reading a file per turn is a syscall for nothing —
+   long enough that a set edit lands within one refresh, short enough that a change
+   shows up without a restart. */
+const MODEL_SETS_FILE = path.join(__dirname, 'whatisthis', 'model-sets.json');
+let firstSetCache = { at: 0, set: null, model: null };
+function firstSetEntry() {
+    if (Date.now() - firstSetCache.at < 15000 && firstSetCache.model) return firstSetCache;
+    let set = null, model = null;
+    try {
+        const raw = JSON.parse(fs.readFileSync(MODEL_SETS_FILE, 'utf8'));
+        const sets = (raw && raw.sets) || {};
+        for (const name of Object.keys(sets)) {
+            const s = sets[name] || {};
+            const models = Array.isArray(s.models) ? s.models.map(String).filter(Boolean) : [];
+            if (!models.length) continue;              /* an empty set is not a choice */
+            set = name;
+            model = (models.indexOf(String(s.default)) !== -1) ? String(s.default) : models[0];
+            break;                                      /* first set wins, by declaration order */
+        }
+    } catch (e) { /* unreadable: fall through to the constant */ }
+    firstSetCache = {
+        at: Date.now(),
+        set: set,
+        model: model || (OPENCODE_PROVIDER + '/' + OPENCODE_MODEL_ID)
+    };
+    return firstSetCache;
+}
+function firstSetModel() { return firstSetEntry().model; }
+/* Drops both caches. A POST that changes the set or the preference must not make
+   the next caller wait 15s/60s to see it — a setting that takes a minute to take
+   effect reads as a setting that did not work. */
+function bustModelCaches() {
+    firstSetCache = { at: 0, set: null, model: null };
+    opencodeModelCache = { at: 0, id: null, providerID: null, note: '' };
+    /* botphotalModelCache is declared further down the file (a `let`, so in the
+       temporal dead zone until then). Route handlers only ever run after the module
+       has finished evaluating, so this is fine in practice — but a cache-bust helper
+       that can throw a ReferenceError if someone calls it early is a trap. Guard it
+       rather than depend on call order. */
+    try { botphotalModelCache = { at: 0, ids: [] }; } catch (e) { /* not declared yet */ }
+}
+
 function opencodeGatewayModels(timeoutMs) {
     /* v2 route is /api/provider and the payload is {data:[…]}, not the v1
        {providers:{id:{models:{}}}} this used to walk. Rewritten to the v2 shape;
@@ -5696,7 +6808,13 @@ async function opencodeResolveModel() {
        Studio is disabled in opencode's config now, so that branch could only ever
        produce a model the backend refuses. Reading the gateway's own list is the only
        source that cannot disagree with it. */
-    let picked = { id: OPENCODE_MODEL_ID, providerID: OPENCODE_PROVIDER, note: 'configured default' };
+    /* The first name tried is the FIRST SET'S default from model-sets.json
+       (duo-mimo-infinity -> opencode/mimo-v2.6-flash-free), not the hardcoded
+       constant. The constant stays as the last resort when the file is unreadable.
+       This is what makes "the gateway's first value is duo-mimo-infinity" true at
+       request time rather than only true in the file. */
+    const FIRST = firstSetModel();
+    let picked = { id: FIRST, providerID: FIRST.split('/')[0] || OPENCODE_PROVIDER, note: 'first model set → ' + FIRST };
     const providers = (await opencodeGatewayModels(4000).catch(() => null)) || [];
     const byId = {};
     providers.forEach(p => { byId[p.id] = p; });
@@ -5714,17 +6832,25 @@ async function opencodeResolveModel() {
         if (!p) continue;
         const ids = served[want] || [];
         if (!ids.length) continue;
-        const pref = ids.find(i => i.toLowerCase() === OPENCODE_MODEL_ID.toLowerCase())
+        /* The first set's default wins if this provider serves it — that is the
+           whole point of reading the set. The hardcoded constant and the "any free
+           model" fallback stay underneath it so a set whose model has dropped off
+           the gateway degrades to a working answer instead of a rejected request. */
+        const pref = ids.find(i => i.toLowerCase() === FIRST.split('/').pop().toLowerCase())
+            || ids.find(i => i.toLowerCase() === OPENCODE_MODEL_ID.toLowerCase())
             || ids.find(i => /free/i.test(i))
             || ids[0];
-        picked = { id: want + '/' + pref, providerID: want, note: 'gateway provider ' + want + ' → ' + pref };
+        const via = (pref.toLowerCase() === FIRST.split('/').pop().toLowerCase())
+            ? 'first model set → '
+            : 'gateway provider ' + want + ' → ';
+        picked = { id: want + '/' + pref, providerID: want, note: via + pref };
         break;
     }
     if (picked.providerID === OPENCODE_PROVIDER && served[OPENCODE_PROVIDER]
-        && !served[OPENCODE_PROVIDER].some(i => i === OPENCODE_MODEL_ID)) {
-        /* The configured default is not actually served any more. Say so in the note
+        && !served[OPENCODE_PROVIDER].some(i => i === picked.id.split('/').pop())) {
+        /* The model we picked is not actually served any more. Say so in the note
            rather than silently sending a model the gateway will reject. */
-        picked.note = 'configured default ' + OPENCODE_MODEL_ID + ' is not in the gateway model list';
+        picked.note = 'picked ' + picked.id + ' is not in the gateway model list';
     }
     opencodeModelCache = { at: Date.now(), id: picked.id, providerID: picked.providerID, note: picked.note };
     return opencodeModelCache;
@@ -5735,7 +6861,7 @@ function openCodeShapeBody(bare, body) {
         ? Object.assign({}, body) : {};
 
     /* v2 scopes every location-scoped route to a directory. Without it a session is
-       created against C:\Users\User and then cannot be found again by a page asking
+       created against F:\Users\User and then cannot be found again by a page asking
        for the project — which is exactly the symptom that looks like "sessions
        randomly disappear". Only fill it in when the caller did not send one. */
     if (!b.location && typeof b.directory === 'string') b.location = { directory: b.directory };
@@ -6228,6 +7354,24 @@ registerTruth({
     ocFetch: ocFetch,
     ledger: ledger
 });
+
+/* ---- shiftbot: detect page/port/path drift, then scan drives for the file ----
+   The action is deliberately wired with the host's own scanner and the shifts
+   ledger, so it reports real paths and leaves a bot-readable alert instead of
+   another green panel built on stale constants. */
+registerShiftBot({
+    app: app,
+    fileAuth: fileAuth,
+    ownerOnly: workfilesOwnerOnly,
+    ledger: ledger,
+    workIndex: workIndex,
+    shiftOf: shiftOf,
+    appendNote: appendNote,
+    pushShiftNotification: pushShiftNotification,
+    projectRoot: PROJECT_ROOT,
+    pagesDir: PAGES_FOLDER
+});
+
 registerLocal({
     app: app,
     fileAuth: fileAuth,
@@ -6511,7 +7655,7 @@ app.delete('/api/dagfiles', fileAuth, async (req, res) => {
 });
 
 /* ================= AIRFLOW PLUGINS =================
-   The plugins folder is C:\Users\User\airflow_migration_project\plugins, which WSL imports
+   The plugins folder is F:\Users\User\airflow_migration_project\plugins, which WSL imports
    as /mnt/c/Users/User/airflow_migration_project/plugins (wired via
    AIRFLOW__CORE__PLUGINS_FOLDER in airflow-standalone.service). Because it lives on the
    Windows side, plugins can be dropped in from Explorer, uploaded from the portal UI, or
@@ -6752,6 +7896,49 @@ app.get('/api/airflow/plugins/template', fileAuth, (req, res) => {
     res.json({ ok: true, name: 'sara_hello_plugin.py', content: AF_PLUGIN_TEMPLATE });
 });
 
+/* Portal Bridge — lets tools on the Airflow UI (port 8091) connect to the
+ * portal on the Windows host (:80). Read-only, LAN/loopback (fileAuth, same as
+ * every other portal API). Data: portal root status, /tools/health, /api/servers
+ * LAN address, and the local VM+Mint management page — so the Airflow side can
+ * query the portal and VM/Mint systems without typing URLs by hand. */
+app.get('/api/airflow/portal_bridge', fileAuth, async (req, res) => {
+    try {
+        const call = async (url) => {
+            try {
+                const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
+                return { ok: r.ok, status: r.status, url: url };
+            } catch (e) {
+                return { ok: false, error: (e && e.message) || String(e), url: url };
+            }
+        };
+        const root = await call('http://127.0.0.1:80/');
+        const health = await call('http://127.0.0.1/tools/health');
+        let serversOk = false, lan = null;
+        try {
+            const sr = await fetch('http://127.0.0.1/api/servers', { signal: AbortSignal.timeout(6000) });
+            const sj = await sr.json();
+            serversOk = !!(sj && sj.ok);
+            const src = (sj && sj.sources && sj.sources.chocolate) || {};
+            if (src.local_ip) lan = 'http://' + src.local_ip + '/';
+        } catch (e) { serversOk = false; }
+        res.json({
+            ok: root.ok && health.ok && serversOk,
+            portal_url: 'http://127.0.0.1/',
+            portal_root: root,
+            tools_health: health,
+            servers: { ok: serversOk, url: 'http://127.0.0.1/api/servers' },
+            portal_lan: lan,
+            mint: 'http://127.0.0.1/vmmint',
+            dual_time: dualNow()
+        });
+    } catch (e) {
+        res.status(500).json({ ok: false, error: e.message });
+    }
+});
+
+/* Job Dispatcher — run a small job on the host (windows) and/or on a Mint VM
+ * (via vmrun runScriptInGuest on a running Mint). Read+write: owner-only like
+ * the other vmmint mutations (it writes files in the guest). */
 app.get('/hub', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'index.html')));
 app.get('/profile', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'profile.html')));
 app.get('/hub-old', fileAuth, (req, res) => res.redirect(302, '/hub'));
@@ -9208,6 +10395,17 @@ app.get('/mail/api/bootstrap', (req, res) => {
             db = mailOpen();
             const total = Number(db.prepare('SELECT COUNT(*) n FROM mail_accounts').get().n || 0);
             const email = mailSessionEmail(req);
+            /* The home page used to lose the name shown at login on every reload:
+               bootstrap returned the email but not display_name. Returning it here
+               lets the page keep the mail name as a fallback until a profile value
+               has been saved through /api/settings/profile. */
+            let displayName = null;
+            if (email) {
+                try {
+                    const acct = db.prepare('SELECT display_name FROM mail_accounts WHERE email = ?').get(email);
+                    displayName = acct ? acct.display_name : null;
+                } catch (e) { /* soft: bootstrap still works without the name */ }
+            }
             res.json({
                 ok: true,
                 domain: MAIL_DOMAIN,
@@ -9216,6 +10414,7 @@ app.get('/mail/api/bootstrap', (req, res) => {
                 accounts: total,
                 logged_in: !!email,
                 email: email || null,
+                display_name: displayName,
                 counts: email ? mailCounts(email) : null,
                 dual_time: typeof dualNow === 'function' ? dualNow() : null
             });
@@ -9804,9 +11003,20 @@ const TOOLS_PORT_CHECKS = [
     { port: 80, service: 'chocolate_server' },
     { port: 2121, service: 'ftp' },
     { port: 4040, service: 'ngrok inspector' },
-    { port: 8022, service: 'mode_chat' },
     { port: 5000, service: 'api' },
-    { port: 8000, service: 'control panel' }
+    { port: 8000, service: 'control panel' },
+    { port: 8022, service: 'mode_chat' },
+    { port: 8090, service: 'code-server (loopback)' },
+    { port: 8091, service: 'airflow api' },
+    { port: 8092, service: 'localsync' },
+    { port: 8095, service: 'vscode page proxy' },
+    { port: 8096, service: 'public bridge' },
+    { port: 8098, service: 'vscode0 localhost ui' },
+    { port: 8097, service: 'screensys (duo eyes/hands)' },
+    { port: 8192, service: 'wtagent' },
+    { port: 8788, service: 'whatisthis' },
+    { port: 9931, service: 'llama.cpp' },
+    { port: 11434, service: 'ollama' }
 ];
 const TOOLS_LOG_MAP = {
     gs: path.join(PROJECT_ROOT, 'data', 'gs_pipeline.log'),
@@ -10437,10 +11647,18 @@ function longcatAsk(question) {
 }
 
 // ---- AI auto-fix: after each scan, spawn opencode (mimo free) to fix pages/*, then re-scan ----
-/* 2026-10-21: mimo is out of free quota -- still in the catalogue, but every call
-   answers "Free usage limit reached", which is the same failure as a model that is
-   not listed at all. minimax-m3.1-flash-free answers and costs nothing. */
-const AI_FIX_MODEL = 'opencode/minimax-m3.1-flash-free';
+/* 2026-11-20: minimax-m3.1-flash-free was removed from the gateway catalogue
+   (measured: `/opencode/models` no longer lists it; every call returns
+   "Model unavailable" and times out after 300s). big-pickle is present and a
+   real `opencode run -m opencode/big-pickle` completion answered PONG. When
+   localhost_sentry owns repair (SENTRY_OWNS_FIX=1), the sentry is the dispatcher
+   and this built-in fixer stands down so two agents never edit the same file. */
+const AI_FIX_MODEL = 'opencode/big-pickle';
+// Default ON: localhost_sentry is installed as the repair dispatcher. The portal
+// keeper does not pass SENTRY_OWNS_FIX, so a default-off flag would never take
+// effect after a supervised restart and both fixers would edit pages/ at once.
+// Set SENTRY_OWNS_FIX=0 only to hand repair back to this built-in fixer.
+const SENTRY_OWNS_FIX = process.env.SENTRY_OWNS_FIX !== '0';
 const AI_FIX_PROMPT = path.join(PROJECT_ROOT, 'data', 'tmp', 'aifix_prompt.txt');
 const AI_FIX_OC = (() => {
     const p = path.join(process.env.APPDATA || '', 'npm', 'opencode.cmd');
@@ -10456,6 +11674,7 @@ let aiFixLast = null;
 function maybeAutoAiFix(trigger, rep, hist) {
     try {
         if (String(trigger) === 'aifix') return;
+        if (SENTRY_OWNS_FIX) return; // localhost_sentry is the repair dispatcher; stand down
         if (aiFixRunning) return;
         const openN = (hist && hist.open != null) ? Number(hist.open) : 0;
         const errors = rep ? Number(rep.errors || 0) : 0;
@@ -12611,6 +13830,16 @@ function workReqIsLoopback(req) {
 function workfilesOwnerOnly(req, res, next) {
     if (WORKFILES_ALLOW_ANON) return next();
     if (req.portalRole === ROLE_OWNER) return next();
+    /* 2026-11-23: an ACTIVE web token is the bot key. fileAuth already validated it
+       against web_tokens.json, so a token holder gets the drive access that previously
+       only worked because the tunnel proxies from 127.0.0.1 -- now explicitly, from any
+       route in. The synthetic 'open' identity is NOT a token: anonymous LAN callers still
+       need the local rule below. Mutating calls are audited in the ledger. */
+    if (req.webToken && req.webToken.token && req.webToken.owner !== 'open') {
+        ledger('WORKFILES_TOKEN', req.method === 'GET' ? 'READ' : 'WRITE',
+               String(req.webToken.name || 'bot') + ' ' + req.method + ' ' + req.path);
+        return next();
+    }
     if (workReqIsLoopback(req)) return next();
     /* Two real ways in: an owner login, or this machine. fileAuth's token gate is
        active again (2026-10-07), so req.webToken now reflects a real token rather
@@ -12640,14 +13869,16 @@ function workFileRoots() {
     return list;
 }
 function workFileRootsUncached() {
-    /* Live enumeration, not a hardcoded list: a drive that appears later should be picked
-       up without editing anything. Only fixed, non-removable, ready drives qualify. */
+    /* 2026-11-23: every ready drive with a volume, not DriveType=3 only. This machine
+       has C:-M:; the fixed-disk filter hid G:/H: (removable) and I:-M: (mapped/virtual),
+       so "see the whole machine" was false. Size>0 drops empty card readers and the
+       unmounted DVD. Every letter is still checked with existsSync below. */
     const out = [];
     let letters = [];
     try {
         const wmi = require('child_process');
         const raw = wmi.execFileSync('powershell.exe', ['-NoProfile', '-Command',
-            'Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | Select-Object -ExpandProperty DeviceID'
+            'Get-CimInstance Win32_LogicalDisk | Where-Object { $_.Size -gt 0 } | Select-Object -ExpandProperty DeviceID'
         ], { encoding: 'utf8', timeout: 8000 });
         letters = String(raw).split(/\r?\n/).map(s => s.trim().replace(/\\$/, '')).filter(s => /^[A-Za-z]:$/.test(s));
     } catch (e) { /* fall back to the letters the OS reports as ready */ }
@@ -12668,7 +13899,7 @@ function workFileRootsUncached() {
        existsSync probe cannot hang, so the list is never empty while any fixed
        drive exists. */
     if (!letters.length) {
-        letters = ['C:', 'D:', 'E:', 'F:', 'G:', 'H:'].filter(l => {
+        letters = 'CDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => c + ':').filter(l => {
             try { return fs.existsSync(l + path.sep); } catch (e) { return false; }
         });
     }
@@ -12676,6 +13907,29 @@ function workFileRootsUncached() {
         try { if (fs.existsSync(l + '\\')) out.push(l.toUpperCase()); } catch (e) { /* skip */ }
     }
     return out;
+}
+/* 2026-11-17: the Ubuntu work directory joins the /workfiles scan. */
+const WSL_SEP = String.fromCharCode(92);
+const WORK_WSL_UNC = String.fromCharCode(92, 92) + 'wsl.localhost' + WSL_SEP + 'Ubuntu-26.04' + WSL_SEP + 'home' + WSL_SEP + 'this-project';
+let workWslRootsCache = { at: 0, list: [] };
+function workFileWslRoots() {
+    if (workWslRootsCache.list.length && Date.now() - workWslRootsCache.at < 300000) return workWslRootsCache.list;
+    workWslRootsCache = { at: Date.now(), list: [WORK_WSL_UNC] };
+    return workWslRootsCache.list;
+}
+function wfNorm(p) {
+    let s = String(p || '').trim().toLowerCase();
+    s = s.split(WSL_SEP).join('/');
+    while (s.length > 1 && s.charAt(s.length - 1) == '/') s = s.slice(0, -1);
+    return s;
+}
+function workFileRootError(abs) {
+    const drive = String(abs || '').slice(0, 2).toUpperCase();
+    if (workFileRoots().indexOf(drive) >= 0) return null;
+    const norm = wfNorm(abs);
+    const p = wfNorm(WORK_WSL_UNC);
+    if (norm === p || norm.slice(0, p.length + 1) === p + '/') return null;
+    return 'drive not allowed';
 }
 function workIsRealWork(file, size) {
     const norm = String(file).replace(/\\/g, '/').toLowerCase();
@@ -12722,13 +13976,27 @@ function workSemaphore(max) {
     return (fn) => new Promise((resolve, reject) => { queue.push({ fn, resolve, reject }); next(); });
 }
 const WORK_SCAN_CONCURRENCY = 32;
+/* 2026-11-23: a fast default and an opt-in full walk. The old index walked up to
+   200000 files across 13 drives with no deadline; Cloudflare cut /api/workfiles at
+   524 after ~125 s, so the index was unreachable through the public URL. Priority
+   roots (project, sara_memory, whoisthis_db) are walked first, so the bounded scan
+   still contains the work people actually wrote. ?full=1 keeps the exhaustive walk
+   for a local, unproxied caller. */
+const WORK_SCAN_MS = 12000;
+const WORK_SCAN_FULL_MS = 180000;
 async function workWalk(root, acc, depth, state, counter, gate) {
     if (depth > WORK_MAX_DEPTH || state.stopped) return;
+    if (state.deadline && Date.now() >= state.deadline) {
+        state.timedOut = true; state.stopped = true; return;
+    }
     let entries = [];
     try { entries = await gate(() => fsp.readdir(root, { withFileTypes: true })); } catch (e) { return; }
     const subdirs = [];
     for (const ent of entries) {
         if (state.stopped) return;
+        if (state.deadline && (counter.n & 63) === 0 && Date.now() >= state.deadline) {
+            state.timedOut = true; state.stopped = true; return;
+        }
         const full = path.join(root, ent.name);
         if (ent.isDirectory()) {
             if (WORK_SKIP_DIR.test(ent.name)) continue;
@@ -12773,7 +14041,9 @@ async function workWalk(root, acc, depth, state, counter, gate) {
     }
 }
 let workIndexCache = { at: 0, data: null, building: false, pending: null };
-function workIndex(force) {
+function workIndex(force, limit, full) {
+    if (limit == null || isNaN(limit)) limit = WORK_MAX_FILES;
+    const budgetMs = full ? WORK_SCAN_FULL_MS : WORK_SCAN_MS;
     /* Always a promise. The cached branch used to hand back the data object itself, and
        the route then called .then on it — so the second visitor of the minute got
        "workIndex(...).then is not a function" instead of their file list. */
@@ -12788,7 +14058,8 @@ function workIndex(force) {
     workIndexCache.pending = (async () => {
 const roots = workFileRoots();
         const acc = [];
-        const state = { truncated: false, stopped: false };
+        const state = { truncated: false, stopped: false,
+                        deadline: Date.now() + budgetMs, timedOut: false };
         const started = Date.now();
         const seen = new Set();
         /* One semaphore shared by the whole scan, so every drive's walks draw from the same
@@ -12828,6 +14099,9 @@ const roots = workFileRoots();
         for (const r of roots) {
             try { await pushRoot(r + '\\', r); } catch (e) { /* keep going */ }
         }
+        for (const r of workFileWslRoots()) {
+            try { await pushRoot(WORK_WSL_UNC, WORK_WSL_UNC); } catch (e) { /* keep going */ }
+        }
         acc.sort((a, b) => String(b.mtime).localeCompare(String(a.mtime)));
         const data = {
             ok: true,
@@ -12835,10 +14109,13 @@ const roots = workFileRoots();
             perDrive: perDrive,
             count: acc.length,
             truncated: state.truncated,
+            partial: state.timedOut,
+            budget_ms: budgetMs,
+            elapsed_ms: Date.now() - started,
             limit: WORK_MAX_FILES,
             perRootLimit: WORK_MAX_FILES,
             ms: Date.now() - started,
-            files: acc,
+            files: (limit == null ? acc : acc.slice(0, limit)),
             dual_time: dualNow()
         };
         workIndexCache.data = data;
@@ -12859,11 +14136,10 @@ app.get('/api/workfiles/browse', fileAuth, workfilesOwnerOnly, (req, res) => {
         let p = String(req.query.path || '').trim();
         if (!p) p = 'C:\\';
         if (p.includes('..')) return res.status(400).json({ ok: false, error: 'path blocked' });
-        if (/^\\\\/.test(p)) return res.status(400).json({ ok: false, error: 'unc path blocked' });
         const abs = path.resolve(p);
-        const drive = abs.slice(0, 2).toUpperCase();
         const roots = workFileRoots();
-        if (roots.indexOf(drive) < 0) return res.status(400).json({ ok: false, error: 'drive not allowed' });
+        const rootErr = workFileRootError(abs);
+        if (rootErr) return res.status(400).json({ ok: false, error: rootErr });
         let st;
         try { st = fs.statSync(abs); } catch (e) { return res.json({ ok: false, missing: true, error: 'ไม่พบโฟลเดอร์' }); }
         if (!st.isDirectory()) return res.status(400).json({ ok: false, error: 'ไม่ใช่โฟลเดอร์' });
@@ -12929,9 +14205,110 @@ app.get('/api/workfiles/browse', fileAuth, workfilesOwnerOnly, (req, res) => {
     }
 });
 
+/* ---- Mint VM workfiles (2026-11-25) -------------------------------------------
+ * A read-only view of files on the Mint VM (192.168.108.128), reached the same way
+ * the exec runner reaches it: WSL -> ssh mint (BatchMode key auth). Nothing here
+ * writes to Mint. Both the path and the remote program are base64-wrapped, so no
+ * caller string is ever spliced into a shell; the remote Python refuses `..`,
+ * paths outside ROOTS, and secret-file names before it touches the filesystem.
+ * Owner-only, the same gate as every other workfiles route. */
+const MINT_WF_PY = String.raw`import sys, os, base64, json, datetime
+def emit(o):
+    sys.stdout.write(json.dumps(o))
+def secret(n):
+    x = n.lower()
+    if x in ('id_rsa','id_ed25519','id_dsa','id_ecdsa'): return True
+    if x.endswith('.pem') or x.endswith('.key') or x.endswith('.pfx'): return True
+    return x.startswith('.') and any(k in x for k in ('token','key','secret','pass','cred','env','auth'))
+try:
+    action = sys.argv[1]
+    path = base64.b64decode(sys.argv[2]).decode('utf-8')
+except Exception:
+    emit({'ok': False, 'error': 'bad request'}); raise SystemExit
+ROOTS = ['/home/mint', '/tmp', '/srv', '/var/www']
+if '..' in path.split('/') or not path.startswith('/') or not any(path == r or path.startswith(r + '/') for r in ROOTS):
+    emit({'ok': False, 'error': 'path blocked', 'roots': ROOTS}); raise SystemExit
+if action == 'browse':
+    if not os.path.exists(path):
+        emit({'ok': False, 'missing': True, 'error': 'not found'}); raise SystemExit
+    if not os.path.isdir(path):
+        emit({'ok': False, 'error': 'not a directory'}); raise SystemExit
+    dirs = []; files = []
+    for name in sorted(os.listdir(path)):
+        if secret(name): continue
+        full = os.path.join(path, name)
+        try: st = os.stat(full)
+        except Exception: continue
+        isdir = os.path.isdir(full)
+        row = {'name': name, 'path': full, 'size': 0 if isdir else st.st_size,
+               'mtime': datetime.datetime.utcfromtimestamp(st.st_mtime).isoformat() + 'Z', 'dir': isdir}
+        (dirs if isdir else files).append(row)
+    emit({'ok': True, 'path': path, 'parent': os.path.dirname(path), 'roots': ROOTS,
+          'dirs': dirs[:2000], 'files': files[:2000], 'truncated': len(files) > 2000})
+elif action == 'read':
+    if not os.path.isfile(path):
+        emit({'ok': False, 'error': 'not a file'}); raise SystemExit
+    size = os.path.getsize(path)
+    if size > 512 * 1024:
+        emit({'ok': False, 'error': 'file too large (max 512 KB)', 'size': size}); raise SystemExit
+    data = open(path, 'rb').read()
+    if b'\x00' in data[:4096]:
+        emit({'ok': False, 'binary': True, 'error': 'binary file', 'size': size}); raise SystemExit
+    text = data.decode('utf-8', 'replace')
+    emit({'ok': True, 'path': path, 'name': os.path.basename(path), 'text': text[:200000],
+          'size': size, 'truncated': len(text) > 200000,
+          'ext': os.path.splitext(path)[1].lower(), 'encoding': 'utf-8'})
+else:
+    emit({'ok': False, 'error': 'unknown action'})
+`;
+
+function mintWorkfileCall(action, arg, cb) {
+    const py = Buffer.from(MINT_WF_PY, 'utf8').toString('base64');
+    const a = Buffer.from(String(arg || ''), 'utf8').toString('base64');
+    const remote = "printf %s '" + py + "' | base64 -d | python3 - '" + action + "' '" + a + "'";
+    const outer = Buffer.from(remote, 'utf8').toString('base64');
+    const sshCmd = "printf %s '" + outer + "' | base64 -d | bash";
+    const args = ['-d', 'Ubuntu-26.04', '--exec', 'ssh', '-o', 'BatchMode=yes',
+        '-o', 'ConnectTimeout=8', '-o', 'StrictHostKeyChecking=accept-new', 'mint', sshCmd];
+    /* runChild waits for 'close', which fires only when every inherited stdio pipe
+       closes. A killed wsl.exe can leave ssh/python grandchildren holding those pipes,
+       so the callback would never run and the HTTP request would hang forever. A hard
+       watchdog answers the caller no matter what the child tree does. */
+    let done = false;
+    const finish = (err, j) => { if (done) return; done = true; cb(err, j); };
+    const watchdog = setTimeout(() => finish(new Error('mint workfile timed out')), 30000);
+    runChild('wsl', args, 25000, (err, r) => {
+        if (err) return finish(err);
+        let j;
+        const i = r.out.indexOf('{');
+        try { j = JSON.parse(i >= 0 ? r.out.slice(i) : r.out); }
+        catch (e) { return finish(new Error('mint parse failed: ' + r.out.slice(0, 200))); }
+        clearTimeout(watchdog);
+        finish(null, j);
+    });
+}
+
+app.get('/api/workfiles/mint/browse', fileAuth, workfilesOwnerOnly, (req, res) => {
+    const p = String(req.query.path || '').trim();
+    if (p.length > 1000) return res.status(400).json({ ok: false, error: 'path too long' });
+    mintWorkfileCall('browse', p || '/home/mint', (err, j) => {
+        if (err) return res.status(502).json({ ok: false, error: err.message });
+        res.json(j);
+    });
+});
+app.get('/api/workfiles/mint/read', fileAuth, workfilesOwnerOnly, (req, res) => {
+    const p = String(req.query.path || '').trim();
+    if (p.length > 1000) return res.status(400).json({ ok: false, error: 'path too long' });
+    mintWorkfileCall('read', p, (err, j) => {
+        if (err) return res.status(502).json({ ok: false, error: err.message });
+        res.json(j);
+    });
+});
+
 app.get('/api/workfiles', fileAuth, workfilesOwnerOnly, (req, res) => {
     try {
-        workIndex(String(req.query.refresh || '') === '1').then(d => res.json(d)).catch(e => res.status(500).json({ ok: false, error: e.message }));
+        workIndex(String(req.query.refresh || '') === '1', parseInt(req.query.limit, 10),
+                  String(req.query.full || '') === '1').then(d => res.json(d)).catch(e => res.status(500).json({ ok: false, error: e.message }));
     } catch (e) {
         res.status(400).json({ error: e.message });
     }
@@ -12944,10 +14321,9 @@ app.get('/api/workfiles/read', fileAuth, workfilesOwnerOnly, (req, res) => {
            enumerated, so neither "..", nor an absolute path elsewhere, nor a UNC path can
            reach outside. */
         if (p.includes('..')) return res.status(400).json({ ok: false, error: 'path blocked' });
-        if (/^\\\\/.test(p)) return res.status(400).json({ ok: false, error: 'unc path blocked' });
         const abs = path.resolve(p);
-        const root = abs.slice(0, 2).toUpperCase();
-        if (workFileRoots().indexOf(root) < 0) return res.status(400).json({ ok: false, error: 'drive not allowed' });
+        const rootErr = workFileRootError(abs);
+        if (rootErr) return res.status(400).json({ ok: false, error: rootErr });
         if (!fs.existsSync(abs)) return res.json({ ok: false, missing: true, error: 'not found' });
         const st = fs.statSync(abs);
         if (!st.isFile()) return res.status(400).json({ ok: false, error: 'not a file' });
@@ -13038,10 +14414,9 @@ app.post('/api/workfiles/save', fileAuth, workfilesOwnerOnly, (req, res) => {
         const raw = String(b.path || '').trim();
         if (!raw) return res.status(400).json({ ok: false, error: 'path required' });
         if (raw.includes('..')) return res.status(400).json({ ok: false, error: 'path blocked' });
-        if (/^\\\\/.test(raw)) return res.status(400).json({ ok: false, error: 'unc path blocked' });
         const abs = path.resolve(raw);
-        const drive = abs.slice(0, 2).toUpperCase();
-        if (workFileRoots().indexOf(drive) < 0) return res.status(400).json({ ok: false, error: 'drive not allowed' });
+        const rootErr = workFileRootError(abs);
+        if (rootErr) return res.status(400).json({ ok: false, error: rootErr });
         let secret = false;
         try { secret = workIsSecretFile(abs); } catch (e) { /* name-only check, cannot throw in practice */ }
         if (secret) return res.status(403).json({ ok: false, error: 'ไฟล์นี้เป็นไฟล์รับรอง/คีย์ จึงไม่บันทึก', blocked: true });
@@ -13148,9 +14523,8 @@ app.post('/api/workfiles/save', fileAuth, workfilesOwnerOnly, (req, res) => {
  */
 function workWriteGuard(abs) {
     if (abs.includes('..')) return 'path blocked';
-    if (/^\\\\/.test(abs)) return 'unc path blocked';
-    const root = abs.slice(0, 2).toUpperCase();
-    if (workFileRoots().indexOf(root) < 0) return 'drive not allowed';
+    const rootErr = workFileRootError(abs);
+    if (rootErr) return rootErr;
     try { if (workIsSecretFile(abs)) return 'ไฟล์นี้เป็นไฟล์รับรอง/คีย์ จึงแก้ไขไม่ได้'; }
     catch (e) { /* name-only check */ }
     if (/\.bak-\d{8}-\d{6}/.test(path.basename(abs))) return 'refusing to touch a backup file — work on the original instead';
@@ -13242,10 +14616,9 @@ app.post('/api/workfiles/ai', fileAuth, workfilesOwnerOnly, (req, res) => {
         const raw = String(b.path || '').trim();
         if (!raw) return res.status(400).json({ ok: false, error: 'path required' });
         if (raw.includes('..')) return res.status(400).json({ ok: false, error: 'path blocked' });
-        if (/^\\\\/.test(raw)) return res.status(400).json({ ok: false, error: 'unc path blocked' });
         const abs = path.resolve(raw);
-        const root = abs.slice(0, 2).toUpperCase();
-        if (workFileRoots().indexOf(root) < 0) return res.status(400).json({ ok: false, error: 'drive not allowed' });
+        const rootErr = workFileRootError(abs);
+        if (rootErr) return res.status(400).json({ ok: false, error: rootErr });
         try { if (workIsSecretFile(abs)) return res.status(403).json({ ok: false, error: 'ไฟล์นี้เป็นไฟล์รับรอง/คีย์ จึงตรวจไม่ได้', blocked: true }); }
         catch (e) { /* name-only check */ }
 
@@ -13290,10 +14663,9 @@ function workSafePath(p) {
     p = String(p || '').trim();
     if (!p) return { error: 'path required' };
     if (p.includes('..')) return { error: 'path blocked' };
-    if (/^\\\\/.test(p)) return { error: 'unc path blocked' };
     const abs = path.resolve(p);
-    const root = abs.slice(0, 2).toUpperCase();
-    if (workFileRoots().indexOf(root) < 0) return { error: 'drive not allowed' };
+    const rootErr = workFileRootError(abs);
+    if (rootErr) return { error: rootErr };
     if (!fs.existsSync(abs)) return { error: 'not found', missing: true };
     if (workIsSecretFile(abs)) return { error: 'ไฟล์นี้เป็นไฟล์รับรอง/คีย์ จึงไม่แสดงผล', secret: true };
     return { abs: abs };
@@ -14614,7 +15986,7 @@ app.post('/api/user/register', (req, res) => {
     if (out.err) return res.status(400).json({ ok: false, error: out.err });
     const sid = startSession(email);
     setSessionCookie(res, sid);
-    const tok = mintToken(name || email.split('@')[0], email);
+    const tok = primaryWebToken();
     ledger('USER_REGISTER', 'SUCCESS', email);
     res.json({ ok: true, user: publicUser(out.user), token: tok.token, mem: MEM_ROOT });
 });
@@ -14642,9 +16014,10 @@ app.post('/api/user/login', (req, res) => {
         return res.status(401).json({ ok: false, error: 'email or password wrong' });
     }
     const sid = startSession(email);
-    setSessionCookie(res, sid);
+    const tok = primaryWebToken();
+    setLoginCookies(res, sid, tok.token);
     ledger('USER_LOGIN', 'SUCCESS', email);
-    res.json({ ok: true, user: publicUser(u), mem: MEM_ROOT });
+    res.json({ ok: true, user: publicUser(u), mem: MEM_ROOT, token: tok.token });
 });
 
 app.post('/api/user/logout', (req, res) => {
@@ -14761,7 +16134,7 @@ const SETTINGS_GROUPS = [
       forPages: [{ href: '/airflow', label: 'หน้า Airflow' }],
       fields: [
           { k: 'dags_folder', t: 'text', maxLen: 260, dir: true, label: 'โฟลเดอร์ DAG',
-            def: '/mnt/c/Users/User/airflow_migration_project/dags' },
+            def: 'F:\\Users\\User\\airflow_migration_project\\dags' },
           { k: 'default_owner', t: 'text', maxLen: 80, label: 'เจ้าของ DAG เริ่มต้น', def: 'sara' },
           { k: 'max_active_runs', t: 'number', min: 1, max: 1000, int: true, label: 'จำนวน run สูงสุด', def: 4 },
           { k: 'scheduler_watch', t: 'toggle', label: 'เฝ้าดู scheduler', def: true },
@@ -14839,21 +16212,37 @@ function writeSettingsGroup(email, groupId, values, who) {
 
    Unlike fileAuth (which is a gate — pass/fail), settings are per-account, so
    this must produce an identity. Order matches the rest of the portal:
-     1. a logged-in session  -> that account, its real role
-     2. a valid web token    -> the token's owner account; holding the owner's
-                                token is owner-level, from any machine/IP
-     3. neither              -> null (401). Anonymous has no account to own
-                                settings, exactly as before.
+     1. a portal session       -> that account, its real role
+     2. a mail session         -> the account signed in on the home page
+     3. a valid web token      -> the token's owner account; holding the owner's
+                                 token is owner-level, from any machine/IP
+     4. neither                -> null (401). Anonymous has no account to own
+                                 settings, exactly as before.
 
    Before 2026-10-30 only (1) existed, so a token holder on another machine got
    401 and the page dropped to localStorage-only mode — saving was impossible off
    the host. The web token is the same credential fileAuth already trusts for
    every other route (including /api/run which spawns processes), so extending it
    to settings is consistent and no new privilege: a token minted by a member
-   still yields member perms, only an owner's token yields owner perms. */
+   still yields member perms, only an owner's token yields owner perms.
+
+   The mail session was added 2026-11-25 because the home page signs in through
+   /mail/api/login (mail_session + x-mail-session) while /settings used to trust
+   only sara_user or a web token. A person who signed in on the home page was
+   therefore still anonymous to settings, so the profile group declared for "/"
+   could never be read or saved by the very login that page uses. Accepting the
+   mail session gives the same identity to both pages; it still only reaches this
+   caller's own settings directory, never server configuration. */
 function settingsIdentity(req) {
     const sess = sessionUser(req);
     if (sess) return { email: sess.user.email, role: roleOf(sess.user), via: 'login' };
+    const mailEmail = mailSessionEmail(req);
+    if (mailEmail) {
+        const email = normEmail(mailEmail);
+        let rec = null;
+        try { rec = (loadUsers().users || []).find(x => normEmail(x.email) === email); } catch (e) { /* soft */ }
+        return { email, role: roleOf(rec || { email }), via: 'mail' };
+    }
     const cookies = parseWebCookies(req);
     const t = (req.headers['x-web-token'] || req.query.token || cookies.sara_web_token || '').toString();
     if (t) {
@@ -14974,6 +16363,14 @@ const LOCALHOST_COMMANDS = {
     'chocolate:stop': 'schtasks /End /TN choco-restart',
     'airflow:start': 'wsl -d Ubuntu-26.04 -e bash -lc "systemctl start airflow-api-server airflow-scheduler airflow-triggerer airflow-celery-worker"',
     'airflow:stop': 'wsl -d Ubuntu-26.04 -e bash -lc "systemctl stop airflow-api-server airflow-scheduler airflow-triggerer airflow-celery-worker"',
+    /* code-server (the real VS Code in the browser) is a *user* unit of the WSL
+       user, so --user is required -- `systemctl start code-server` finds no such
+       system unit (measured 2026-11-15: system unit inactive, user unit active,
+       FragmentPath ~/.config/systemd/user/code-server.service). It carries
+       Restart=on-failure, so a clean stop stays stopped and start brings it back;
+       never taskkill the node tree, that is what on-failure would resurrect. */
+    'vscode:start': 'wsl -d Ubuntu-26.04 -e bash -lc "systemctl --user start code-server"',
+    'vscode:stop': 'wsl -d Ubuntu-26.04 -e bash -lc "systemctl --user stop code-server"',
     'amd-llm:start': 'powershell -NoProfile -ExecutionPolicy Bypass -File "' + AMD_LLM_SCRIPT + '" Start -ModelPath "D:\\thisgood\\models\\thisgood-v4-koa.gguf"',
     'amd-llm:stop': 'powershell -NoProfile -ExecutionPolicy Bypass -File "' + AMD_LLM_SCRIPT + '" Stop'
 };
@@ -15179,6 +16576,388 @@ app.get('/api/user/me', (req, res) => {
     });
 });
 
+/* ---- owner profile facts for the shared profile block (2026-11-25) -------
+ * /api/user/me describes the CALLER, so a loopback visitor with no session sees
+ * no account at all and /api/user/tokens is 401. The profile page needs the
+ * machine owner's non-secret facts even on a fresh browser. This door is
+ * owner-or-loopback (workfilesOwnerOnly) and deliberately returns names,
+ * counts and dates ONLY: no session id, password hash, salt, token, token
+ * hint or provider value ever crosses it. */
+app.get('/api/profile/owner', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const email = Array.from(OWNER_EMAILS)[0] || 'whatisthis@sara.com';
+        const db = loadUsers();
+        const u = (db.users || []).find(x => normEmail(x.email) === normEmail(email)) || null;
+        const sessions = (db.sessions || []).filter(s => normEmail(s.email) === normEmail(email));
+        const now = Date.now();
+        const tokens = ownerTokens(email) || [];
+        const providers = loadProviderTokens().filter(r => normEmail(r.owner) === normEmail(email) && r.value);
+        res.json({
+            ok: true,
+            account: u ? {
+                email: u.email,
+                name: u.name || null,
+                role: u.role || roleOf(u),
+                created: u.created || null,
+                last_login: u.last_login || null
+            } : null,
+            sessions: {
+                total: sessions.length,
+                active: sessions.filter(s => !s.expires || Number(s.expires) > now).length
+            },
+            tokens: { total: tokens.length, active: tokens.filter(t => t.active).length,
+                      names: tokens.map(t => t.name) },
+            providers: providers.map(r => r.provider),
+            user_count: (db.users || []).length,
+            mem_root: MEM_ROOT,
+            lan: isPrivateAddr(clientIp(req))
+        });
+    } catch (e) {
+        res.status(500).json({ ok: false, error: e.message });
+    }
+});
+
+/* ==== /api/user · /api/model · /api/owner ================================
+   Three doors into one server, named by WHO is asking rather than by what the
+   route touches. They exist because the same three questions used to be answered
+   in three different places: "who am I" lived only in /api/user/me, "which model
+   answers" was spread across model-sets.json, a preference file and the gateway's
+   own /api/model, and "what can I do" was implicit in SERVER_AFFECTING — a list
+   nobody could read without opening the source.
+
+   The rule each door enforces:
+     /api/user   anyone with a session, and guests too — it only ever describes
+                 the CALLER. No other account's data crosses it.
+     /api/model  read for anyone past fileAuth (the model list is not a secret —
+                 /api/botphotal/models already publishes it); WRITE is owner-only,
+                 because the default model is global state and a member changing
+                 it would change what every other user's chat answers with.
+     /api/owner  owner only, both methods. It is the one door that reports on
+                 other accounts and on the server itself.
+
+   Every answer is measured at request time: the gateway is asked, not remembered,
+   so a gateway that is down says so instead of returning last week's list. */
+
+const MODEL_PREF_FILE = path.join(INFINITY_MEMORY_ROOT, 'memory', 'model-preference.json');
+
+function readModelPreference() {
+    try {
+        const raw = JSON.parse(fs.readFileSync(MODEL_PREF_FILE, 'utf8'));
+        return (raw && typeof raw.modelId === 'string') ? raw.modelId : null;
+    } catch (e) { return null; }
+}
+function writeModelPreference(modelId) {
+    try {
+        fs.mkdirSync(path.dirname(MODEL_PREF_FILE), { recursive: true });
+        fs.writeFileSync(MODEL_PREF_FILE,
+            JSON.stringify({ modelId: modelId || null, at: Date.now() }, null, 2), 'utf8');
+        return true;
+    } catch (e) { return false; }
+}
+
+/* The sets file, read the same way registry.cjs reads it: first key with a
+   non-empty models array is first, and a default that is not a member falls back
+   to models[0]. Duplicated rather than required from registry.cjs because that
+   module pulls in the whole index at load time and this route only needs a dozen
+   lines of it — a route that can take the portal down with it is the wrong way
+   to share a dozen lines. */
+function readSetsForApi() {
+    try {
+        const raw = JSON.parse(fs.readFileSync(MODEL_SETS_FILE, 'utf8'));
+        const sets = (raw && raw.sets) || {};
+        return Object.keys(sets).map((name) => {
+            const s = sets[name] || {};
+            const models = Array.isArray(s.models) ? s.models.map(String).filter(Boolean) : [];
+            if (!models.length) return null;
+            const out = {
+                name,
+                label: String(s.label || name),
+                project: s.project ? String(s.project) : null,
+                default: (models.indexOf(String(s.default)) !== -1) ? String(s.default) : models[0],
+                models,
+                /* Aliases are carried because resolveStoredModel needs them and
+                   because a caller setting a preference by alias has no other way
+                   to see that the alias exists. */
+                aliases: (s.aliases && typeof s.aliases === 'object') ? s.aliases : {},
+                note: String(s.note || '').slice(0, 400)
+            };
+            return out;
+        }).filter(Boolean);
+    } catch (e) { return []; }
+}
+
+/* A stored preference can be a set name, an alias, or a plain id — resolve all
+   three the way registry.resolvePreference does, so one name means one model in
+   every place that reads it. */
+function resolveStoredModel(stored, sets) {
+    if (!stored) return null;
+    const list = sets || readSetsForApi();
+    const set = list.find(s => s.name === stored);
+    if (set) return set.default;
+    for (const s of list) {
+        if (s.aliases && Object.prototype.hasOwnProperty.call(s.aliases, stored)) {
+            return String(s.aliases[stored]);
+        }
+    }
+    return stored;
+}
+
+app.get('/api/user', (req, res) => {
+    /* Deliberately no fileAuth: it answers only about the caller, so a guest gets
+       a truthful "you are a guest" instead of a token wall. Everything that could
+       name another account lives behind requireSession further down. */
+    const sess = sessionUser(req);
+    const role = sess ? roleOf(sess.user) : null;
+    const isOwn = !!sess;
+    res.json({
+        ok: true,
+        service: 'user',
+        logged_in: isOwn,
+        user: isOwn ? publicUser(sess.user) : null,
+        role,
+        lan: isPrivateAddr(clientIp(req)),
+        /* The permission contract, stated rather than implied. This is the answer
+           to "full rights" for the owner: reach written down, not implied. */
+        permissions: role === ROLE_OWNER
+            ? {
+                level: ROLE_OWNER,
+                everything: true,
+                can: ['server-affecting routes', 'SQL', 'console', 'processes', 'services',
+                    'project files', 'FTP', 'token mint/revoke', 'role changes',
+                    'model default', 'read and write anywhere the handlers allow']
+            }
+            : role === ROLE_MEMBER
+                ? {
+                    level: ROLE_MEMBER,
+                    everything: false,
+                    can: ['read every GET route', 'write inside own sandbox',
+                        'own chat history', 'own per-user mem', 'own provider tokens'],
+                    cannot: SERVER_AFFECTING.map(re => String(re)).slice(0, 12),
+                    cannot_note: 'list truncated to 12; the full list is SERVER_AFFECTING in server.cjs'
+                }
+                : {
+                    level: 'guest',
+                    everything: false,
+                    can: ['LAN reads', 'login / register'],
+                    note: 'from the internet a route needs an active web token'
+                },
+        endpoints: {
+            self: 'GET /api/user/me',
+            register: 'POST /api/user/register',
+            login: 'POST /api/user/login',
+            logout: 'POST /api/user/logout',
+            role: 'POST /api/user/role (owner)',
+            tokens: 'GET/POST /api/user/token',
+            model: 'GET /api/model · POST /api/model (owner)',
+            owner: 'GET /api/owner · POST /api/owner (owner)'
+        },
+        counts: { users: loadUsers().users.length, my_tokens: isOwn ? ownerTokens(sess.user.email).length : 0 }
+    });
+});
+
+app.get('/api/model', fileAuth, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const t0 = Date.now();
+    const sets = readSetsForApi();
+    const first = firstSetEntry();
+    const stored = readModelPreference();
+    const resolvedStored = resolveStoredModel(stored, sets);
+
+    /* The gateway is asked live. A remembered list is the failure this route
+       exists to avoid: the whole point is that the portal and the gateway cannot
+       disagree about what is served. */
+    const gw = await ocFetch('GET', '/api/model', null, 8000);
+    const list = (gw.status === 200 && gw.json && Array.isArray(gw.json.data)) ? gw.json.data : [];
+    const ids = list.map(m => (m.providerID || '') + '/' + (m.modelID || m.id || '')).filter(x => x.indexOf('/') > 0);
+    const served = new Set(ids);
+
+    const resolved = await opencodeResolveModel().catch(() => null);
+    const prefHonoured = !!(resolvedStored && served.has(resolvedStored));
+
+    res.json({
+        ok: gw.status === 200,
+        ms: Date.now() - t0,
+        gateway: {
+            base: 'http://127.0.0.1:' + OPENCODE_PORT,
+            status: gw.status,
+            error: gw.error || (gw.status === 200 ? null : 'HTTP ' + gw.status),
+            models: ids.length
+        },
+        /* The answer to "gateway's first value is duo-mimo-infinity": which set is
+           declared first, what it resolves to, and whether the gateway actually
+           serves that model right now. */
+        first: {
+            set: first.set,
+            model: first.model,
+            served: served.has(first.model),
+            source: MODEL_SETS_FILE
+        },
+        preference: {
+            stored,
+            resolves_to: resolvedStored,
+            honoured: prefHonoured,
+            stale: !!resolvedStored && !prefHonoured,
+            file: MODEL_PREF_FILE
+        },
+        /* What the next chat turn will actually use, from the live resolver. */
+        effective: resolved,
+        sets: sets.map(s => Object.assign({ first: s.name === first.set }, s, {
+            available: s.models.filter(m => served.has(m)),
+            missing: s.models.filter(m => !served.has(m))
+        })),
+        models: ids
+    });
+});
+
+app.post('/api/model', fileAuth, (req, res) => {
+    /* Owner only. fileAuth already refuses a member's mutating call to a route
+       outside SANDBOXABLE, but a LAN guest reaches fileAuth without a role at
+       all, so the check has to be here too — and it has to name the reason. */
+    const sess = requireSession(req, res);
+    if (!sess) return;
+    if (!isOwner(sess.user)) {
+        ledger('MODEL_SET', 'DENY', sess.user.email + ' tried to change the global model default');
+        return res.status(403).json({ ok: false, error: 'owner only: the default model is global state' });
+    }
+    const want = String((req.body || {}).model || (req.body || {}).modelId || '').trim();
+    if (!want) return res.status(400).json({ ok: false, error: 'model required' });
+
+    const sets = readSetsForApi();
+    const setNames = sets.map(s => s.name);
+    const isSet = setNames.indexOf(want) !== -1;
+    const resolved = resolveStoredModel(want, sets);
+
+    /* Validate against the LIVE gateway list when it answers. When it does not,
+       save anyway rather than block: refusing to store a setting because a probe
+       timed out is a worse failure than storing a model that turns out to be gone
+       — the next GET reports it as stale, which is the honest place for that. */
+    ocFetch('GET', '/api/model', null, 6000).then((gw) => {
+        const list = (gw.status === 200 && gw.json && Array.isArray(gw.json.data)) ? gw.json.data : null;
+        const ids = list ? list.map(m => (m.providerID || '') + '/' + (m.modelID || m.id || '')) : null;
+        if (ids && ids.indexOf(resolved) === -1 && !isSet) {
+            return res.status(400).json({
+                ok: false,
+                error: 'not served by the gateway',
+                model: resolved,
+                hint: 'pass a set name (' + setNames.join(', ') + ') or a served id'
+            });
+        }
+        if (!writeModelPreference(want)) {
+            return res.status(500).json({ ok: false, error: 'could not write ' + MODEL_PREF_FILE });
+        }
+        bustModelCaches();
+        ledger('MODEL_SET', 'SUCCESS', sess.user.email + ' -> ' + want + ' (resolves to ' + resolved + ')');
+        res.json({
+            ok: true,
+            stored: want,
+            resolves_to: resolved,
+            set: isSet ? want : null,
+            gateway_checked: !!ids,
+            first_model_after_bust: firstSetModel()
+        });
+    }).catch((e) => {
+        if (!writeModelPreference(want)) {
+            return res.status(500).json({ ok: false, error: 'could not write ' + MODEL_PREF_FILE });
+        }
+        bustModelCaches();
+        ledger('MODEL_SET', 'SUCCESS (gateway unchecked)', sess.user.email + ' -> ' + want + ' · ' + e.message);
+        res.json({ ok: true, stored: want, resolves_to: resolved, gateway_checked: false });
+    });
+});
+
+app.get('/api/owner', fileAuth, (req, res) => {
+    const sess = sessionUser(req);
+    if (!sess) return res.status(401).json({ ok: false, error: 'login first' });
+    if (!isOwner(sess.user)) {
+        ledger('OWNER_API', 'DENY', sess.user.email + ' read attempt');
+        return res.status(403).json({ ok: false, error: 'owner only', role: roleOf(sess.user) });
+    }
+    const users = loadUsers().users || [];
+    const tokens = loadTokens();
+    const sets = readSetsForApi();
+    const first = firstSetEntry();
+    res.json({
+        ok: true,
+        owner: publicUser(sess.user),
+        /* Full reach, stated. */
+        permissions: { everything: true, level: ROLE_OWNER },
+        accounts: {
+            count: users.length,
+            owners: users.filter(u => roleOf(u) === ROLE_OWNER).map(u => u.email),
+            members: users.filter(u => roleOf(u) !== ROLE_OWNER).length
+        },
+        tokens: {
+            /* tokenView never carries the secret — the list is safe to hand back
+               and the revoke-by-id route needs exactly this shape. */
+            count: tokens.length,
+            active: tokens.filter(t => t.active).length,
+            list: tokens.map(tokenView)
+        },
+        model: {
+            first_set: first.set,
+            first_model: first.model,
+            stored: readModelPreference(),
+            sets: sets.map(s => s.name)
+        },
+        server: {
+            pid: process.pid,
+            uptime_s: Math.round(process.uptime()),
+            node: process.version,
+            project_root: PROJECT_ROOT
+        },
+        reach: {
+            server_affecting_routes: SERVER_AFFECTING.length,
+            sandboxable_routes: SANDBOXABLE.length,
+            note: 'owner bypasses both lists; member is held by them'
+        }
+    });
+});
+
+app.post('/api/owner', fileAuth, (req, res) => {
+    const sess = requireSession(req, res);
+    if (!sess) return;
+    if (!isOwner(sess.user)) {
+        ledger('OWNER_API', 'DENY', sess.user.email + ' action attempt');
+        return res.status(403).json({ ok: false, error: 'owner only' });
+    }
+    /* A short allowlist rather than an open dispatcher: an owner API that will run
+       any string a page sends is one XSS away from being a shell. Actions are
+       named, each does one thing, and each is ledgered. */
+    const action = String((req.body || {}).action || '').trim();
+    if (action === 'refresh-model') {
+        bustModelCaches();
+        ledger('OWNER_API', 'REFRESH_MODEL', sess.user.email);
+        return res.json({ ok: true, action, first_model: firstSetModel() });
+    }
+    if (action === 'set-model') {
+        const want = String((req.body || {}).model || '').trim();
+        if (!want) return res.status(400).json({ ok: false, error: 'model required' });
+        if (!writeModelPreference(want)) return res.status(500).json({ ok: false, error: 'write failed' });
+        bustModelCaches();
+        ledger('OWNER_API', 'SET_MODEL', sess.user.email + ' -> ' + want);
+        return res.json({ ok: true, action, stored: want, first_model: firstSetModel() });
+    }
+    if (action === 'set-role') {
+        const email = String((req.body || {}).email || '').toLowerCase().trim();
+        const role = String((req.body || {}).role || '').trim();
+        if (role !== ROLE_OWNER && role !== ROLE_MEMBER) {
+            return res.status(400).json({ ok: false, error: 'role must be owner or member' });
+        }
+        const db = loadUsers();
+        const u = (db.users || []).find(x => x.email === email);
+        if (!u) return res.status(404).json({ ok: false, error: 'user not found' });
+        u.role = role;
+        saveUsers(db);
+        ledger('OWNER_API', 'SET_ROLE', sess.user.email + ' -> ' + email + ' = ' + role);
+        return res.json({ ok: true, action, email, role });
+    }
+    res.status(400).json({
+        ok: false,
+        error: 'unknown action',
+        allowed: ['refresh-model', 'set-model', 'set-role']
+    });
+});
+
 /* ---- reverse geocode, for "where am I" ----
  * The browser gives coordinates; coordinates alone are not something a person can read
  * or act on. This turns them into a place name so Photal can answer with the weather, the
@@ -15258,7 +17037,7 @@ app.post('/api/portal-sync/run', fileAuth, async (req, res) => {
 app.post('/api/user/token', (req, res) => {
     const sess = sessionUser(req);
     if (!sess) return res.status(401).json({ ok: false, error: 'login first' });
-    const rec = mintToken(req.body.name || sess.user.name, sess.user.email);
+    const rec = primaryWebToken();
     res.json({ ok: true, token: rec.token, name: rec.name, owner: rec.owner, created: rec.created, mem: TOKENS });
 });
 
@@ -15392,7 +17171,7 @@ app.post('/token/new', (req, res) => {
     }
     const name = String((req.body && req.body.name) || (sess ? sess.user.name : 'web-user') || 'web-user').slice(0, 40);
     if (!name.trim()) return res.status(400).json({ error: 'empty name' });
-    const rec = mintToken(name.trim(), sess ? sess.user.email : null);
+    const rec = primaryWebToken();
     res.json({ ok: true, token: rec.token, name: rec.name, owner: rec.owner, created: rec.created, store: TOKENS });
 });
 
@@ -15410,6 +17189,65 @@ app.get('/token/list', (req, res) => {
     }
     const all = loadTokens();
     res.json({ tokens: all.slice().reverse().map(tokenView), count: all.length, scope: 'all' });
+});
+
+/* One place to read the single canonical token after a signed-in login.
+   Used by the post-login toast on /whoisthis?login_token=1. Session only. */
+app.get('/api/user/web-token', (req, res) => {
+    const sess = sessionUser(req);
+    if (!sess) return res.status(401).json({ ok: false, error: 'login first' });
+    const tok = primaryWebToken();
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true, token: tok.token, name: tok.name, created: tok.created });
+});
+/* Post a token in (paste or file) to make it THE single credential.
+   From another browser/machine the user only has the value, not the two files;
+   this writes web_tokens.json as one 'main' record and mirrors the same value
+   into exec_token.txt, so web, exec and the browser cookie stay in lockstep.
+   Caller must hold the current token or be a signed-in owner. */
+app.post('/api/user/web-token/upload', fileAuthUpload, (req, res) => {
+    const raw = String((req.body && (req.body.token || req.body.value)) || '').trim();
+    const tok = raw.replace(/\s+/g, '');
+    if (!/^sara-[0-9a-f]{20,64}$/i.test(tok)) {
+        return res.status(400).json({ ok: false, error: 'token must look like sara-<hex>' });
+    }
+    const sess = sessionUser(req);
+    // fileAuth short-circuits on LAN before parsing the header, so req.webToken
+    // is a placeholder there. Trust LAN, an owner session, a token fileAuth
+    // already validated, or a body token that matches the current active one.
+    const holdsToken = !!(req.webToken && req.webToken.token);
+    const bodyIsCurrent = !!loadTokens().find(r => r.token === tok && r.active);
+    const allowed = isLanCaller(req) || holdsToken || bodyIsCurrent ||
+        !!(sess && req.portalRole === ROLE_OWNER);
+    if (!allowed) {
+        return res.status(403).json({
+            ok: false,
+            error: 'sign in as owner, upload from LAN, or send the current token as x-web-token'
+        });
+    }
+    try {
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const backup = TOKENS + '.bak-upload-' + stamp;
+        fs.copyFileSync(TOKENS, backup);
+        const rec = {
+            token: tok, name: 'main', created: new Date().toISOString(),
+            active: true, owner: null, root: true
+        };
+        saveTokens([rec]);
+        try { fs.writeFileSync(EXEC_TOKEN_FILE, tok, 'utf8'); }
+        catch (e) { ledger('WEB_TOKEN_UPLOAD', 'EXEC_MIRROR_FAIL', e.message); }
+        res.setHeader('Set-Cookie', 'sara_web_token=' + encodeURIComponent(tok) +
+            '; Path=/; Max-Age=' + WEB_COOKIE_MAX_AGE + '; SameSite=Lax');
+        ledger('WEB_TOKEN_UPLOAD', 'SUCCESS', 'main -> ' + tok.slice(5, 11) + '...' + tok.slice(-4));
+        res.set('Cache-Control', 'no-store');
+        res.json({
+            ok: true, name: 'main', token: tok,
+            hint: tok.slice(0, 9) + '...' + tok.slice(-4),
+            backup: path.basename(backup), tokens: 1
+        });
+    } catch (e) {
+        return res.status(400).json({ ok: false, error: e.message });
+    }
 });
 
 app.get('/token/check', (req, res) => {
@@ -16507,13 +18345,15 @@ app.post('/api/code/toai', fileAuth, async (req, res) => {
     }
 });
 
-// ---- Airflow toolkit (E:\airflow_venv) · JS runner · sample CSV ----
-const AF_VENV_PY = 'E:\\airflow_venv\\Scripts\\python.exe';
-const AF_AIRFLOW_EXE = 'E:\\airflow_venv\\Scripts\\airflow.exe';
-const AF_SCANNER = 'E:\\github_extract\\airflow_migration_project\\airflow_migration_scanner.py';
-const AF_DAGBAG = 'E:\\github_extract\\check_dagbag.py';
+// ---- Airflow toolkit - paths resolved by the reactive file guard ----
+const AF_GUARD = require('./airflow_file_guard');
+const AF_PATHS = AF_GUARD.resolvePaths();
+const AF_VENV_PY = AF_PATHS.venv_python;
+const AF_AIRFLOW_EXE = AF_PATHS.airflow_exe;
+const AF_SCANNER = AF_PATHS.scanner;
+const AF_DAGBAG = AF_PATHS.dagbag;
 const AF_DEFAULT_DAGS = path.join(PROJECT_ROOT, 'dags');
-const USA_NAMES_CSV = 'E:\\github_extract\\airflow_migration_project\\data\\usa_names.csv';
+const USA_NAMES_CSV = AF_PATHS.sample_csv;
 const RUNJS_DIR = path.join(PROJECT_ROOT, 'data', 'tmp');
 let afBusy = false;
 
@@ -16555,8 +18395,10 @@ app.post('/api/airflow/run', fileAuth, (req, res) => {
         if (afBusy) return res.status(409).json({ error: 'airflow command already running' });
         let bin, args, timeout;
         if (cmd === 'version') {
-            if (!fs.existsSync(AF_AIRFLOW_EXE)) throw new Error('airflow.exe missing: ' + AF_AIRFLOW_EXE);
-            bin = AF_AIRFLOW_EXE; args = ['version']; timeout = 30000;
+            if (!fs.existsSync(AF_VENV_PY)) throw new Error('venv python missing: ' + AF_VENV_PY);
+            // The pip-generated airflow.exe breaks when the venv moves; the
+            // module entry point survives. python -m airflow is the stable door.
+            bin = AF_VENV_PY; args = ['-m', 'airflow', 'version']; timeout = 60000;
         } else {
             const dags = afValidateDags(body.path);
             const script = cmd === 'scan' ? AF_SCANNER : AF_DAGBAG;
@@ -16592,7 +18434,10 @@ app.post('/api/airflow/run', fileAuth, (req, res) => {
             });
         });
     } catch (e) {
-        res.status(400).json({ error: e.message });
+        // REACTIVE: a failed toolkit call triggers the file guard.
+        let diagnosis = null;
+        try { diagnosis = AF_GUARD.diagnose(); } catch (guardErr) {}
+        res.status(400).json({ error: e.message, diagnosis });
     }
 });
 
@@ -16704,6 +18549,9 @@ app.get('/api/data/usa-names', fileAuth, (req, res) => {
 
 app.get('/airflow', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow.html')));
 app.get('/airflow-toolkit', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_toolkit.html')));
+/* Alias: the underscore spelling is how people type it from the dispatcher docs.
+   Keep both spellings serving the same page so neither is a dead 404. */
+app.get('/airflow_toolkit', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_toolkit.html')));
 app.get('/airflow-board', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_board.html')));
 app.get('/airflow-showcase', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_showcase.html')));
 app.get('/showcase', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'showcase', 'index.html')));
@@ -17396,7 +19244,7 @@ const ADV_FLEET_SOURCE = [
     'from airflow.sdk import DAG, task',
     '',
     'API = "http://127.0.0.1:8091/api/v2"',
-    'OUT_DIR = "/mnt/c/Users/User/airflow_migration_project/infinity_memory/dag_scanner/watchdog"',
+    'OUT_DIR = "F:\\Users\\User\\airflow_migration_project\\infinity_memory\\dag_scanner\\watchdog"',
     'WINDOW = 20',
     'PASS_BAR = 0.9',
     '',
@@ -17542,8 +19390,8 @@ app.post('/api/workbench/validate', fileAuth, (req, res) => {
         if (!raw) return res.status(400).json({ ok: false, error: 'path required' });
         if (raw.includes('..') || /^\\\\/.test(raw)) return res.status(400).json({ ok: false, error: 'path blocked' });
         const abs = path.resolve(raw);
-        const drive = abs.slice(0, 2).toUpperCase();
-        if (workFileRoots().indexOf(drive) < 0) return res.status(400).json({ ok: false, error: 'drive not allowed' });
+        const rootErr = workFileRootError(abs);
+        if (rootErr) return res.status(400).json({ ok: false, error: rootErr });
         if (!fs.existsSync(abs)) return res.status(404).json({ ok: false, error: 'not found' });
         const chk = advSyntaxCheck([abs]);
         const syntax = chk == null ? { checked: false, ok: true, note: 'interpreter unavailable — gate skipped' }
@@ -18179,14 +20027,26 @@ app.post('/api/airflow/file-token/reparse', fileAuth, async (req, res) => {
    Any inbound Authorization header is dropped: SimpleAuthManager answers 401 for
    credentials it cannot verify, which would break the call. */
 const AIRFLOW_API_PREFIX = '/airflow-api';
-/* Single target: the WSL Airflow api-server on the Windows-side relay.
-   Measured 2026-10-16: 192.168.1.10.nip.io resolved to a foreign DHCP device (port 8091 closed, all 5 read retries hung); 127.0.0.1:8091 answers 200 in 20 ms from this host. The localhost/mint fallback chain stays removed. */
+/* Primary: WSL Airflow api-server on the Windows loopback relay.
+   Fallback: WSL2 VirtioProxy gives the distro this host's LAN IP, so the same
+   api-server is reachable directly at <lan-ip>:8091 (measured 5/5 200 while
+   the relay intermittently drops sockets). The retry loop already hops to the
+   next upstream on a dead socket; this second entry makes that hop useful.
+   Stale targets stay removed: 192.168.1.10.nip.io was a foreign DHCP device,
+   192.168.108.128 was the Mint VM subnet with no route from Windows. */
+const WSL_DIRECT_IP = (() => {
+    try {
+        for (const addrs of Object.values(require('os').networkInterfaces())) {
+            for (const a of addrs || []) {
+                if (a.family === 'IPv4' && !a.internal && /^192\.168\.1\./.test(a.address)) return a.address;
+            }
+        }
+    } catch (_) {}
+    return '127.0.0.1';
+})();
 const AIRFLOW_UPSTREAMS = [
-    { host: '127.0.0.1', port: 8091, label: 'wsl-relay' }
-    /* 192.168.108.128 (mint-airflow) removed 2026-10-24: no route from Windows
-       to the Mint VM's subnet (192.168.108.0/24) -- every retry hung the full
-       AIRFLOW_UPSTREAM_TIMEOUT_MS before falling through. The WSL relay is
-       measured healthy and is the only upstream left on purpose. */
+    { host: '127.0.0.1', port: 8091, label: 'wsl-relay' },
+    { host: WSL_DIRECT_IP, port: 8091, label: 'wsl-direct' }
 ];
 /* Pooled keep-alive on purpose. Measured straight at the api-server 100x at 1/s:
    a fresh socket per request (Connection: close) resets 28% of the time, a pooled
@@ -18365,7 +20225,7 @@ app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
                 .replace(/url\((["']?)\/(?!\/)/g, 'url($1' + P);
             if (html.indexOf('/pages/airflow-ui-theme.css') === -1) {
                 const themeTag = '<link rel="stylesheet" href="/pages/airflow-ui-theme.css?v=1">';
-                if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, themeTag + '\n</head>');
+                if (/<\/head>/i.test(html)) html = html.replace(/<\/head>(?![\s\S]*<\/head>)/i, themeTag + '\n</head>');
                 else html = themeTag + html;
             }
             /* Tool sections. /airflow-ui/ is Airflow's own React UI relayed verbatim, so it
@@ -18403,7 +20263,7 @@ app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
             if (html.indexOf('/pages/dag-properties.js') === -1) {
                 const propsTag = '<script src="/pages/dag-properties.js"></script>' +
                     '<script>try{window.DAGProps&&DAGProps.install({base:"/airflow-api"});}catch(e){}</script>';
-                if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, propsTag + '\n</body>');
+                if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, propsTag + '\n</body>');
                 else html += '\n' + propsTag;
             }
             /* The advisor rides along on the relayed Airflow UI too: recommended
@@ -18412,13 +20272,13 @@ app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
                above, so the advisor's own launcher stands down (it checks for it). */
             if (html.indexOf('/pages/dag-advisor.js') === -1) {
                 const advTag = '<script src="/pages/dag-advisor.js"></script>';
-                if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, advTag + '\n</body>');
+                if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, advTag + '\n</body>');
                 else html += '\n' + advTag;
             }
             if (html.indexOf('/pages/botphotal.js') === -1 && html.indexOf('/whatisthis-launcher.js') === -1) {
                 const bjTag = '<script src="/pages/botphotal.js"></script>';
-                if (/<\/body>/i.test(html)) html = html.replace(/<\/body>/i, bjTag + '\n</body>');
-                else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>/i, bjTag + '\n</html>');
+                if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, bjTag + '\n</body>');
+                else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, bjTag + '\n</html>');
                 else html += '\n' + bjTag;
             }
             res.writeHead(upRes.statusCode || 200, Object.assign(cleanUpstreamHeaders(upRes.headers), {
@@ -18602,6 +20462,128 @@ app.use((req, res, next) => {
 app.get('/terminal', fileAuth, (req, res) => {
     const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
     return res.redirect(302, mint + '/terminal');
+});
+
+/* ---- desk: the one mint POST this portal carries ------------------------
+ * The desk page itself is mint's -- proxied below by GET, from the list mint
+ * publishes -- and its Trigger button posts to the origin the page came from,
+ * which on this machine is here. The mint proxy forwards no POST at all,
+ * deliberately, so the internet cannot reach mint's POST_ONLY table through
+ * the tunnel; without this one route the button would 404 on the portal and
+ * only work when the page was opened on mint. fileAuth first (LAN, or a web
+ * token from the internet), then mint's front door, where the desk's verb
+ * dispatcher lives -- one implementation, named here, blanket rule unchanged.
+ * The .catch is not decoration: a rejection that reaches Express as an
+ * unhandled promise kills the process on Node >= 15 (measured 2026-11-16
+ * 00:38:57), so every failure path answers the request instead. */
+app.post('/desk/trigger', fileAuth, (req, res) => {
+    forwardPost(req, res).catch((e) => {
+        console.error('[desk] trigger forward failed: ' + (e && e.stack || e));
+        if (!res.headersSent) {
+            res.status(500).json({ ok: false,
+                                   error: String((e && e.message) || e) });
+        }
+    });
+});
+
+/* ---- /ftp/mint/:op: named POST proxy to Mint's /mintfs write API --------
+ * The /vscode file panel can point at the Windows project (/ftp/*) or at Mint
+ * (/ftp/mint/*). Reads need no route here: GET is auto-forwarded by
+ * registerMint from the list Mint publishes at /forge/routes. POST is never
+ * forwarded by that path (deliberately -- it keeps Mint's POST_ONLY table off
+ * the internet tunnel), so this ONE named route carries the five write verbs.
+ * fileAuth first, then a direct POST to Mint's front door with the JSON body
+ * intact. We do NOT use forwardPost here because it strips Content-Length and
+ * would stream the body chunked, which Mint's Python front door cannot decode.
+ */
+app.post('/ftp/mint/:op', fileAuth, (req, res) => {
+    const op = String(req.params.op || '');
+    if (!['save','new','mkdir','rename','delete'].includes(op)) {
+        return res.status(400).json({ ok: false, error: 'unknown mint op: ' + op });
+    }
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
+    const q = req.originalUrl.indexOf('?');
+    const qs = q >= 0 ? req.originalUrl.slice(q) : '';
+    const target = mint + '/mintfs/' + op + qs;
+    try {
+        const u = new URL(target);
+        const mod = u.protocol === 'https:' ? require('https') : require('http');
+        const headers = { 'x-from-portal': '1', 'accept': 'application/json' };
+        // express.json() already drained the request stream into req.body, so
+        // re-serialize it here (same pattern as vscode0Relay). Params also ride
+        // in the query string, which the page uses for root/path/dir/name.
+        const body = (req.body && typeof req.body === 'object' && Object.keys(req.body).length)
+            ? Buffer.from(JSON.stringify(req.body)) : Buffer.alloc(0);
+        if (body.length) {
+            headers['content-type'] = 'application/json';
+            headers['content-length'] = body.length;
+        }
+        const up = mod.request(u, { method: 'POST', headers: headers, timeout: 20000 }, ur => {
+            const out = [];
+            ur.on('data', c => out.push(c));
+            ur.on('end', () => {
+                const ct = ur.headers['content-type'];
+                if (ct) res.setHeader('content-type', ct);
+                res.status(ur.statusCode || 502).send(Buffer.concat(out));
+            });
+        });
+        up.on('timeout', () => up.destroy(new Error('mint timeout')));
+        up.on('error', e => {
+            if (!res.headersSent) res.status(502).json({ ok: false,
+                error: 'mint unreachable: ' + String((e && e.message) || e) });
+        });
+        if (body.length) up.write(body);
+        up.end();
+    } catch (e) {
+        if (!res.headersSent) res.status(400).json({ ok: false,
+            error: String((e && e.message) || e) });
+    }
+});
+/* ---- /api/mcp-status: the one this box can answer from its own CLI --------
+ * Mint's copy (thisgood/whatisthis-web/whatisthis_web.py:t_mcp_status) is a
+ * static list: it prints every configured server as connected without ever
+ * asking OpenCode. That hid real failures -- measured 2026-11-25, `opencode
+ * mcp list` reported dak-notebook and GitKraken "Request timed out" while the
+ * portal still said failed=[]. The CLI call costs ~1.4s, so a short cache is
+ * enough and the answer is now measured, not assumed. Registered before
+ * registerMint so the local answer wins over the forwarded one. No tokens or
+ * URLs leave this endpoint: only server names and their connection state. */
+let _localMcpStatus = { at: 0, data: null };
+const _LOCAL_MCP_TTL = 10000;
+app.get('/api/mcp-status', (req, res) => {
+    const now = Date.now();
+    if (_localMcpStatus.data && now - _localMcpStatus.at < _LOCAL_MCP_TTL)
+        return res.json(_localMcpStatus.data);
+    /* Call the native .exe, not opencode.cmd: execFile cannot spawn a batch
+       shim without a shell and returned EINVAL (measured 2026-11-25). */
+    const exeList = [
+        path.join(process.env.APPDATA || '', 'npm', 'node_modules', '@opencode', 'cli', 'bin', 'opencode.exe'),
+        'C:\\Users\\This-Project\\AppData\\Roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe',
+    ];
+    const runner = exeList.find((p) => p && fs.existsSync(p)) || 'opencode';
+    execFile(runner, ['mcp', 'list'], { timeout: 20000, windowsHide: true,
+        encoding: 'utf8', maxBuffer: 1024 * 1024 }, (err, stdout, stderr) => {
+        const text = String(stdout || '') + String(stderr || '');
+        const connected = [], failed = [], disabled = [], pending = [];
+        for (const raw of text.split(/\r?\n/)) {
+            const m = raw.match(/^\s*([✓✗○])\s+([A-Za-z0-9_.-]+)\s+(.*)$/);
+            if (!m) continue;
+            const name = m[2], detail = m[3].trim();
+            if (m[1] === '✓') connected.push(name);
+            else if (m[1] === '✗') failed.push({ name, error: detail.replace(/\s+/g, ' ').slice(0, 200) });
+            else if (/disabled/i.test(detail)) disabled.push(name);
+            else pending.push(name);
+        }
+        const data = (connected.length || failed.length || disabled.length || pending.length)
+            ? { ok: failed.length === 0, connected, failed, disabled, pending,
+                raw: 'opencode mcp list (live)', checked_at: new Date().toISOString() }
+            : { ok: false, connected: [], failed: [{ name: 'opencode mcp list',
+                error: String((err && err.message) || 'no parseable output').slice(0, 200) }],
+                disabled: [], pending: [], raw: 'opencode mcp list (error)',
+                checked_at: new Date().toISOString() };
+        _localMcpStatus = { at: Date.now(), data };
+        res.json(data);
+    });
 });
 
 registerMint(app);
@@ -18815,10 +20797,10 @@ const CODE_SERVER_LOOP_PORT = 8090;   /* what code-server itself binds, loopback
    profile has never been opened. Existence is checked, not assumed: E: and the
    WSL UNC root come and go. */
 const VSCODE_SEEDS = [
-    'C:\\Users\\User\\airflow_migration_project',
-    'C:\\Users\\User\\airflow_migration_project\\chocolate_server',
-    'C:\\Users\\User\\airflow_migration_project\\bot_vscode_sim',
-    'C:\\Users\\User\\whatisthis-knowledge',
+    'F:\\Users\\User\\airflow_migration_project',
+    'F:\\Users\\User\\airflow_migration_project\\chocolate_server',
+    'F:\\Users\\User\\airflow_migration_project\\bot_vscode_sim',
+    'F:\\Users\\User\\whatisthis-knowledge',
     '\\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project',
     '\\\\wsl.localhost\\Ubuntu-26.04\\home\\this-project\\whatisthis',
     'E:\\whoisthis_db'
@@ -18915,7 +20897,18 @@ app.post('/api/vscode/open', fileAuth, workfilesOwnerOnly, (req, res) => {
     try {
         const b = req.body || {};
         const uri = String(b.uri || '').trim();
-        const p = String(b.path || '').trim();
+        const p0 = String(b.path || '').trim();
+        /* The account toolbar cannot know APPDATA, so it sends a name RELATIVE
+           to VS Code's own user folder and the server resolves it here. Any
+           other relative form is rejected below exactly as before. */
+        const vu = String(b.vscode_user || '').trim();
+        let p = p0;
+        if (vu) {
+            if (!/^[A-Za-z0-9._-]+(?:[\\/][A-Za-z0-9._-]+)*$/.test(vu)) {
+                return res.status(400).json({ ok: false, error: 'bad vscode_user' });
+            }
+            p = path.join(process.env.APPDATA || '', 'Code', 'User', vu);
+        }
         if (!uri && !p) return res.status(400).json({ ok: false, error: 'path or uri required' });
         if (!fs.existsSync(CODE_EXE)) return res.status(400).json({ ok: false, error: 'Code.exe not found', exe: CODE_EXE });
         let args = [];
@@ -18981,6 +20974,674 @@ app.get('/api/vscode/status', fileAuth, (req, res) => {
         } else finish();
     });
 });
+
+/* ---- VS Code account — the sign-in email, read out of the app itself ----
+ *
+ * There is no `code` subcommand that prints "you are signed in as …" and
+ * settings.json does not hold the identity either. The email lives in VS Code's
+ * own state database, %APPDATA%\Code\User\globalStorage\state.vscdb, table
+ * ItemTable — one row per extension/state key. This route opens that file with
+ * node:sqlite in readOnly mode (so a VS Code holding the write lock is never
+ * disturbed, and nothing here can ever write back) and returns only the
+ * substrings that match an email pattern. Tokens and passwords cannot leak:
+ * the extraction IS the regex, and no other field of the row is returned.
+ *
+ * Keys whose values are full of email-shaped strings that are NOT a login are
+ * excluded by name (mcpToolCache stores tool-call examples, recently.opened
+ * stores paths). Measured 2026-11-14. */
+const VSCODE_STATE_DB = path.join(process.env.APPDATA || '', 'Code', 'User', 'globalStorage', 'state.vscdb');
+const VSCODE_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const VSCODE_EMAIL_NOISE = /(mcpToolCache|recently\.opened|recentlyOpened|example\.(com|org|net)|noreply@)/i;
+/* __$__targetStorageMarker is Settings Sync's per-account STORAGE marker: it
+   lists "microsoft-<address>" keys it created, which are storage ids, not
+   logins. Showing them invented four extra accounts that no one signed in
+   with. Measured 2026-11-14. */
+const VSCODE_EMAIL_NOISE_KEYS = /^__\$__targetStorageMarker$/;
+const VSCODE_EMAIL_FILE_TAIL = /\.(png|jpe?g|svg|gif|js|mjs|css|html?|json|txt|md|ya?ml|py|ts|tsx|jsx|cjs|ini|cfg|log|exe|dll|bak)$/i;
+/* Which key a mail came from decides how the page labels it. Ordered: the
+   strongest signal first, so the primary card can just take the top hit. */
+const VSCODE_ACCOUNT_SOURCES = [
+    { re: /(ms-vscode\.remote-server-microsoft|vscode\.microsoft-authentication|microsoft-authentication)/i, provider: 'Microsoft', rank: 0 },
+    { re: /(github|gh-copilot)/i, provider: 'GitHub', rank: 1 },
+    { re: /gitlens/i, provider: 'GitLens', rank: 2 },
+    { re: /(sync|SettingsSync)/i, provider: 'Settings Sync', rank: 3 },
+    { re: /(email|account|auth|login|identity|session|user)/i, provider: 'Account', rank: 4 }
+];
+function vscodeAccountSourceOf(key) {
+    for (const s of VSCODE_ACCOUNT_SOURCES) if (s.re.test(key)) return s;
+    return { provider: 'Other', rank: 9 };
+}
+function vscodeAccountScan() {
+    if (!fs.existsSync(VSCODE_STATE_DB)) return { ok: false, error: 'state.vscdb not found', db: VSCODE_STATE_DB };
+    let db;
+    try {
+        db = new DatabaseSync(VSCODE_STATE_DB, { readOnly: true });
+        const rows = db.prepare('SELECT key, value FROM ItemTable').all();
+        const byEmail = new Map();      /* email -> { email, provider, rank, keys:[] } */
+        let syncProvider = null, syncAccount = null, rowCount = 0;
+        for (const r of rows) {
+            rowCount++;
+            const key = String(r.key || '');
+            if (VSCODE_EMAIL_NOISE.test(key)) continue;
+            if (VSCODE_EMAIL_NOISE_KEYS.test(key)) continue;
+            const v = r.value;
+            let s = '';
+            if (typeof v === 'string') s = v;
+            else if (v instanceof Uint8Array) s = Buffer.from(v).toString('utf8');
+            else if (v != null) s = String(v);
+            if (!s) continue;
+            if (/^userDataSyncAccountProvider$/i.test(key)) syncProvider = s.slice(0, 60);
+            if (/^userDataSyncAccountPreference$/i.test(key)) {
+                /* {"account":{"id":"…","email":"…"}} — pull the email out of it,
+                   never the whole blob, so an id token stays on disk. */
+                const m = /"email"\s*:\s*"([^"]+)"/.exec(s);
+                syncAccount = (m && m[1]) || null;
+            }
+            const found = s.match(VSCODE_EMAIL_RE) || [];
+            const src = vscodeAccountSourceOf(key);
+            for (const raw of found) {
+                const email = raw.replace(/[.,;:]+$/, '');
+                if (email.length > 120) continue;
+                if (VSCODE_EMAIL_FILE_TAIL.test(email)) continue;
+                if (!email.includes('.')) continue;
+                const hit = byEmail.get(email) || { email: email, provider: src.provider, rank: src.rank, keys: [] };
+                if (src.rank < hit.rank) { hit.provider = src.provider; hit.rank = src.rank; }
+                if (!hit.keys.includes(key)) hit.keys.push(key);
+                byEmail.set(email, hit);
+            }
+        }
+        const accounts = Array.from(byEmail.values()).sort((a, b) => (a.rank - b.rank) || a.email.localeCompare(b.email));
+        let mtime = null, size = null;
+        try { const st = fs.statSync(VSCODE_STATE_DB); mtime = st.mtime; size = st.size; } catch (e) {}
+        return {
+            ok: true, db: VSCODE_STATE_DB, db_mtime: mtime, db_size: size, rows: rowCount,
+            primary: accounts.length ? accounts[0].email : null,
+            primary_provider: accounts.length ? accounts[0].provider : null,
+            accounts: accounts,
+            sync: { provider: syncProvider, account: syncAccount || (accounts.length ? accounts[0].email : null) },
+            dual_time: dualNow()
+        };
+    } catch (e) {
+        return { ok: false, error: e.message, db: VSCODE_STATE_DB };
+    } finally {
+        try { if (db) db.close(); } catch (e) {}
+    }
+}
+app.get('/api/vscode/account', fileAuth, (req, res) => {
+    const out = vscodeAccountScan();
+    if (!out.ok) return res.status(out.error === 'state.vscdb not found' ? 404 : 500).json(out);
+    res.json(out);
+});
+
+/* Install / uninstall a real extension through the real CLI. Same gate as
+   /api/vscode/open: a button on a page must not become "any LAN visitor can
+   change this machine's VS Code". The id is validated against a strict pattern
+   BEFORE it reaches the shell, so nothing in it can be interpreted as syntax. */
+const EXT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9][A-Za-z0-9-]*)+$/;
+app.post('/api/vscode/extensions', fileAuth, workfilesOwnerOnly, (req, res) => {
+    const b = req.body || {};
+    const op = String(b.op || '');
+    const id = String(b.id || '').trim();
+    if (op !== 'install' && op !== 'uninstall') return res.status(400).json({ ok: false, error: 'op must be install or uninstall' });
+    if (!EXT_ID_RE.test(id) || id.length > 140) return res.status(400).json({ ok: false, error: 'bad extension id' });
+    if (!fs.existsSync(CODE_BIN)) return res.status(400).json({ ok: false, error: 'code CLI not found', bin: CODE_BIN });
+    const flag = op === 'install' ? '--install-extension' : '--uninstall-extension';
+    exec(`"${CODE_BIN}" ${flag} "${id}"`, { shell: true, timeout: 120000, maxBuffer: 4 * 1024 * 1024, windowsHide: true }, (err, stdout, stderr) => {
+        const out = String(stdout || '') + String(stderr || '');
+        /* The list cache is now wrong — drop it so the next read is live. */
+        VSCODE_EXT_CACHE = { at: 0, list: null, version: VSCODE_EXT_CACHE.version, vAt: VSCODE_EXT_CACHE.vAt };
+        if (err && !/is already installed|uninstalled/i.test(out)) {
+            ledger('VSCODE_EXT_' + op.toUpperCase(), 'ERROR', id + ' :: ' + out.slice(0, 300));
+            return res.status(500).json({ ok: false, error: out.slice(0, 600) || err.message });
+        }
+        ledger('VSCODE_EXT_' + op.toUpperCase(), 'SUCCESS', id);
+        res.json({ ok: true, op: op, id: id, output: out.slice(0, 1200), dual_time: dualNow() });
+    });
+});
+
+/* ---- Design — J:\design_bot, mirrored into pages/creative (added 2026-11-14) ----
+ *
+ * The design bot lives OUTSIDE the portal tree (J:\design_bot) but the pages are
+ * served from pages/creative. This route reads both directories straight off disk
+ * and compares them file by file, so the page shows which copy is actually newer
+ * instead of assuming the mirror is current. */
+const DESIGN_BOT_DIR = 'J:\\design_bot';
+const DESIGN_MIRROR_DIR = path.join(PAGES_FOLDER, 'creative');
+const ADOBE_PORTABLE_DIR = 'J:\\Adobe Photoshop 2022';
+function designListDir(dir) {
+    const out = new Map();
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return out; }
+    for (const d of entries) {
+        if (!d.isFile()) continue;
+        try {
+            const st = fs.statSync(path.join(dir, d.name));
+            out.set(d.name, { name: d.name, size: st.size, mtime: st.mtime });
+        } catch (e) { /* unreadable entry — skip it, the table shows the gap */ }
+    }
+    return out;
+}
+app.get('/api/design/bot', fileAuth, (req, res) => {
+    try {
+        const src = designListDir(DESIGN_BOT_DIR);
+        const mir = designListDir(DESIGN_MIRROR_DIR);
+        const names = Array.from(new Set([...src.keys(), ...mir.keys()])).sort((a, b) => a.localeCompare(b));
+        const files = names.map((n) => {
+            const a = src.get(n) || null, b = mir.get(n) || null;
+            let state = 'mirror-only';
+            if (a && !b) state = 'source-only';
+            else if (a && b) state = (a.size === b.size) ? 'same' : (a.mtime > b.mtime ? 'source-newer' : 'mirror-newer');
+            return {
+                name: n,
+                source: a ? { size: a.size, mtime: a.mtime } : null,
+                mirror: b ? { size: b.size, mtime: b.mtime } : null,
+                state: state
+            };
+        });
+        const adobeExe = path.join(ADOBE_PORTABLE_DIR, 'Photoshop.exe');
+        const adobeBak = path.join(ADOBE_PORTABLE_DIR, 'Photoshop.exe.bak');
+        const stat = (p) => { try { const st = fs.statSync(p); return { exists: true, size: st.size, mtime: st.mtime }; } catch (e) { return { exists: false, size: 0, mtime: null }; } };
+        res.json({
+            ok: true,
+            source_dir: DESIGN_BOT_DIR, mirror_dir: DESIGN_MIRROR_DIR,
+            source_exists: fs.existsSync(DESIGN_BOT_DIR), mirror_exists: fs.existsSync(DESIGN_MIRROR_DIR),
+            files: files,
+            counts: {
+                source: src.size, mirror: mir.size,
+                same: files.filter(f => f.state === 'same').length,
+                differs: files.filter(f => f.state !== 'same' && f.source && f.mirror).length,
+                missing: files.filter(f => !f.source || !f.mirror).length
+            },
+            adobe: {
+                dir: ADOBE_PORTABLE_DIR, exists: fs.existsSync(ADOBE_PORTABLE_DIR),
+                wired: false,   /* never true while the running binary is unsigned */
+                exe: stat(adobeExe), bak: stat(adobeBak)
+            },
+            dual_time: dualNow()
+        });
+    } catch (e) {
+        res.status(400).json({ ok: false, error: e.message });
+    }
+});
+
+/* Authenticode check for the two Photoshop binaries. Cached for an hour because
+   it costs a PowerShell spawn, and the answer cannot change without a file
+   swap. This is what the page's "why there is no launch button" note rests on. */
+let ADOBE_SIG_CACHE = { at: 0, data: null };
+app.get('/api/design/signature', fileAuth, (req, res) => {
+    if (ADOBE_SIG_CACHE.data && (Date.now() - ADOBE_SIG_CACHE.at < 3600 * 1000)) {
+        return res.json(Object.assign({}, ADOBE_SIG_CACHE.data, { cached: true }));
+    }
+    const files = [path.join(ADOBE_PORTABLE_DIR, 'Photoshop.exe'), path.join(ADOBE_PORTABLE_DIR, 'Photoshop.exe.bak')];
+    const list = files.map(f => "'" + f.replace(/'/g, "''") + "'").join(',');
+    const ps = [
+        /* The module is not auto-loaded in a -NonInteractive process spawned by
+           node; without this Import-Module line Get-AuthenticodeSignature answers
+           "module could not be loaded" and stdout stays empty. Measured 2026-11-14. */
+        'Import-Module Microsoft.PowerShell.Security',
+        '$out = @()',
+        'foreach ($f in @(' + list + ')) {',
+        '  if (Test-Path -LiteralPath $f) {',
+        '    $s = Get-AuthenticodeSignature -LiteralPath $f',
+        '    $i = Get-Item -LiteralPath $f',
+        '    $subj = $null; if ($s.SignerCertificate) { $subj = $s.SignerCertificate.Subject }',
+        '    $out += [pscustomobject]@{ file=$f; exists=$true; length=$i.Length; status=$s.Status.ToString(); signer=$subj; message=$s.StatusMessage }',
+        '  } else { $out += [pscustomobject]@{ file=$f; exists=$false; length=0; status=\'NotFound\'; signer=$null; message=\'file missing\' } }',
+        '}',
+        '$out | ConvertTo-Json -Compress'
+        /* Joined with NEWLINES, not '; ': a ';' straight after '{' makes the
+           whole -Command script a parse error, PowerShell exits 0 with an empty
+           stdout, and the route answered "no answer from PowerShell" while the
+           identical script written on separate lines worked. Measured 2026-11-14. */
+    ].join('\n');
+    require('child_process').execFile('powershell.exe',
+        ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', ps],
+        { timeout: 30000, windowsHide: true, maxBuffer: 1 << 20 },
+        (err, stdout) => {
+            let rows = [];
+            try { rows = JSON.parse(String(stdout || '[]').trim() || '[]'); } catch (e) { rows = []; }
+            if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+            const data = {
+                ok: !err && rows.length > 0,
+                dir: ADOBE_PORTABLE_DIR, wired: false,
+                files: rows,
+                signed: rows.filter(r => r.status === 'Valid').length,
+                error: err ? String(err.message).slice(0, 300) : (rows.length ? null : 'no answer from PowerShell'),
+                checked_at: new Date().toISOString()
+            };
+            if (data.ok) ADOBE_SIG_CACHE = { at: Date.now(), data: data };
+            res.json(data);
+        });
+});
+
+/* Open a folder in Explorer — the design section's "ดูโฟลเดอร์" button. Only the
+   design bot's own directory is reachable: a general-purpose open would let a
+   page button pop arbitrary folders on the desk. */
+app.post('/api/design/reveal', fileAuth, workfilesOwnerOnly, (req, res) => {
+    const want = String((req.body || {}).dir || DESIGN_BOT_DIR);
+    const target = path.resolve(want);
+    const allowed = [path.resolve(DESIGN_BOT_DIR), path.resolve(DESIGN_MIRROR_DIR)];
+    if (!allowed.some(a => target === a || target.startsWith(a + path.sep))) {
+        return res.status(400).json({ ok: false, error: 'dir outside the design folders' });
+    }
+    if (!fs.existsSync(target)) return res.status(404).json({ ok: false, error: 'not found', dir: target });
+    try {
+        const child = spawn('explorer.exe', [target], { detached: true, stdio: 'ignore', windowsHide: false });
+        child.unref();
+        ledger('DESIGN_REVEAL', 'SUCCESS', target);
+        res.json({ ok: true, dir: target, pid: child.pid });
+    } catch (e) {
+        ledger('DESIGN_REVEAL', 'ERROR', e.message);
+        res.status(500).json({ ok: false, error: e.message });
+    }
+});
+
+/* ---- Creative pages — the real tools sitting on J:\ (added 2026-11-14) ----
+ *
+ * photoshop.html used to be a launcher that pointed at a third-party editor and
+ * embedded it, which pulled that site's advertising and tracker stack into this
+ * portal. The replacement is an inventory of what is ACTUALLY on this machine,
+ * with a signature verdict per executable — because two of the Adobe binaries
+ * on J: are not what their names claim, and a button that launches a patched
+ * binary is not a feature.
+ *
+ * Verdicts measured 2026-11-14 with Get-AuthenticodeSignature:
+ *   3ds Max 2026      Valid, CN="Autodesk, Inc."                 -> offered
+ *   Photoshop.exe     NotSigned                                  -> listed, refused
+ *   Illustrator.exe   HashMismatch (Adobe signer, body edited)   -> listed, refused
+ *
+ * The inventory route caches for an hour (a signature cannot change while the
+ * portal runs, and PowerShell costs 1-3s per file). The LAUNCH route does NOT
+ * trust that cache: it re-verifies the file at the moment of launch and refuses
+ * anything whose signature is not Valid. That is what makes "no pirated software"
+ * a property of the code instead of a promise in a comment. */
+const CREATIVE_J_TOOLS = [
+    { id: 'max3ds', label: '3ds Max 2026', kind: '3d',
+      exe: 'J:\\Program Files\\3ds Max 2026\\3dsmax.exe',
+      note: 'โมเดล 3 มิติ ทัศนียภาพ แอนิเมชัน' },
+    { id: 'photoshop', label: 'Adobe Photoshop 2022', kind: 'image',
+      exe: 'J:\\Adobe Photoshop 2022\\Photoshop.exe',
+      note: 'ตรวจพบว่าไบนารีไม่มีลายเซ็น — เครื่องนี้มีของจริง (.bak) ค้างอยู่ แต่การลง Photoshop ต้องมาพร้อมสิทธิ์ที่ถูกต้อง' },
+    { id: 'illustrator', label: 'Adobe Illustrator 2022', kind: 'vector',
+      exe: 'J:\\Adobe Illustrator 2022\\Support Files\\Contents\\Windows\\Illustrator.exe',
+      note: 'ลายเซ็นไม่ตรง (HashMismatch) — ไฟล์ถูกแก้หลังเซ็น จึงไม่เปิดให้จากหน้านี้' }
+];
+/* Our own apps, which live on J: as source and are served by the portal from
+   pages/creative. No signature to check: these are files we wrote. */
+const CREATIVE_OURS = [
+    { id: 'studio', label: 'Studio', note: 'หน้ารวมเครื่องมือออกแบบ', url: '/creative/studio.html', src: 'studio.html' },
+    { id: 'paint', label: 'Paint', note: 'วาด/ระบาย เลเยอร์ แปรง ข้อความ export PNG JPEG WebP SVG', url: '/creative/paint.html', src: 'paint.html' },
+    { id: 'photo', label: 'Retouch', note: 'ครอป หมุน ปรับแสง/สี ตัดขอบ', url: '/creative/photo.html', src: 'photo.html' },
+    { id: 'vector', label: 'Vector', note: 'วาดเวกเตอร์ เส้น รูปทรง export SVG', url: '/creative/vector.html', src: 'vector.html' }
+];
+let CREATIVE_SIG_CACHE = { at: 0, rows: null };
+function creativeVerifySignature(exe, cb) {
+    const ps = [
+        'Import-Module Microsoft.PowerShell.Security',
+        "$s = Get-AuthenticodeSignature -LiteralPath '" + String(exe).replace(/'/g, "''") + "'",
+        "$subj = $null; if ($s.SignerCertificate) { $subj = $s.SignerCertificate.Subject }",
+        "$o = [pscustomobject]@{ status = $s.Status.ToString(); signer = $subj }",
+        '$o | ConvertTo-Json -Compress'
+        /* Newlines, not '; ': a ';' immediately after a block opener makes the
+           whole -Command a parse error and PowerShell exits 0 with empty stdout.
+           Measured 2026-11-14. */
+    ].join('\n');
+    execFile('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', ps],
+        { timeout: 30000, windowsHide: true, maxBuffer: 1 << 20 },
+        (err, stdout) => {
+            let j = null;
+            try { j = JSON.parse(String(stdout || '').trim()); } catch (e) { j = null; }
+            if (!j || !j.status) return cb(new Error(err ? String(err.message).slice(0, 200) : 'no answer from PowerShell'));
+            cb(null, j);
+        });
+}
+app.get('/api/creative/jtools', fileAuth, (req, res) => {
+    const cached = CREATIVE_SIG_CACHE.rows && (Date.now() - CREATIVE_SIG_CACHE.at < 3600 * 1000);
+    const build = (rows) => ({
+        ok: true,
+        cached: !!cached,
+        tools: rows,
+        ours: CREATIVE_OURS.map((o) => Object.assign({}, o, {
+            source_exists: (function () { try { return fs.existsSync(path.join(DESIGN_BOT_DIR, o.src)); } catch (e) { return false; } })()
+        })),
+        checked_at: new Date().toISOString(),
+        dual_time: dualNow()
+    });
+    if (cached) return res.json(build(CREATIVE_SIG_CACHE.rows));
+    const pending = CREATIVE_J_TOOLS.map((t) => new Promise((resolve) => {
+        const exists = (function () { try { return fs.existsSync(t.exe); } catch (e) { return false; } })();
+        if (!exists) return resolve(Object.assign({}, t, { exists: false, status: 'NotFound', signer: null, launchable: false }));
+        creativeVerifySignature(t.exe, (err, sig) => {
+            const status = err ? 'Unknown' : sig.status;
+            resolve(Object.assign({}, t, {
+                exists: true,
+                status: status,
+                signer: err ? null : sig.signer,
+                /* The single rule that decides the button: only a signature that
+                   verifies gets a launch control on the page. */
+                launchable: status === 'Valid',
+                verify_error: err ? String(err.message).slice(0, 200) : null
+            }));
+        });
+    }));
+    Promise.all(pending).then((rows) => {
+        CREATIVE_SIG_CACHE = { at: Date.now(), rows: rows };
+        res.json(build(rows));
+    }).catch((e) => res.status(500).json({ ok: false, error: e.message }));
+});
+app.post('/api/creative/launch', fileAuth, workfilesOwnerOnly, (req, res) => {
+    const id = String((req.body || {}).id || '');
+    const tool = CREATIVE_J_TOOLS.find((t) => t.id === id);
+    if (!tool) return res.status(400).json({ ok: false, error: 'unknown tool' });
+    if (!fs.existsSync(tool.exe)) return res.status(404).json({ ok: false, error: 'not found', exe: tool.exe });
+    /* Fresh verification, every time. The inventory cache is only for display;
+       this is the gate, so a stale or wrong cache can never start a binary. */
+    creativeVerifySignature(tool.exe, (err, sig) => {
+        if (err || !sig) {
+            ledger('CREATIVE_LAUNCH', 'ERROR', id + ' :: ' + (err ? err.message : 'no signature answer'));
+            return res.status(500).json({ ok: false, error: 'cannot verify signature: ' + (err ? err.message : 'no answer') });
+        }
+        if (sig.status !== 'Valid') {
+            ledger('CREATIVE_LAUNCH', 'REFUSED', id + ' :: ' + sig.status);
+            return res.status(403).json({
+                ok: false, id: id, status: sig.status, signer: sig.signer || null,
+                error: 'signature is ' + sig.status + ' — this portal launches only binaries whose signature verifies'
+            });
+        }
+        try {
+            const child = spawn(tool.exe, [], {
+                detached: true, stdio: 'ignore', windowsHide: false,
+                cwd: path.dirname(tool.exe)
+            });
+            child.unref();
+            ledger('CREATIVE_LAUNCH', 'SUCCESS', id + ' pid=' + child.pid);
+            res.json({ ok: true, id: id, pid: child.pid, exe: tool.exe, signer: sig.signer });
+        } catch (e) {
+            ledger('CREATIVE_LAUNCH', 'ERROR', id + ' :: ' + e.message);
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+});
+
+/* ---- OpenCode — status for the /vscode page (added 2026-11-14) ----
+   The page talks to the gateway through the existing /opencode-api proxy for
+   session writes; this route exists only for the facts that have no proxied
+   read: the CLI version and a single rounded status object. It uses the same
+   ocFetch + credential helper the proxy uses, so it cannot drift from what the
+   proxy would send. */
+/* The CLI version never changes while the portal is running, so it is spawned
+   ONCE and answered from a cache. This used to be execSync() inside the handler,
+   and that was a defect: execSync blocks the whole event loop for as long as the
+   child runs. Measured 2026-11-14 on a cold start — `opencode --version` is 139ms
+   idle but rode to 8+ seconds while the page's other calls were in flight, and
+   for those seconds NOTHING was served: a plain static .woff2 took 14.6s and
+   /api/vscode/account took 14.2s, both waiting on this one line. Async exec lets
+   the loop keep serving, and the cache means the spawn happens at most once an
+   hour. */
+let OPENCODE_CLI_CACHE = { at: 0, val: null };
+function openCodeCliVersion(cb) {
+    if (OPENCODE_CLI_CACHE.val && (Date.now() - OPENCODE_CLI_CACHE.at) < 3600 * 1000) {
+        return cb(OPENCODE_CLI_CACHE.val);
+    }
+    exec('"' + OPENCODE_OC + '" --version', { timeout: 15000, windowsHide: true, maxBuffer: 1 << 20 }, (e, so) => {
+        const v = (!e && String(so || '').trim().split(/\r?\n/)[0]) || null;
+        if (v) OPENCODE_CLI_CACHE = { at: Date.now(), val: v };
+        cb(v);
+    });
+}
+
+app.get('/api/vscode/opencode', fileAuth, (req, res) => {
+    Promise.all([
+        ocFetch('GET', '/api/info', null, 3000),
+        ocFetch('GET', '/api/session', null, 3000),
+        ocFetch('GET', '/api/model', null, 3000)
+    ]).then(function (parts) {
+        const info = parts[0], sess = parts[1], models = parts[2];
+        const inf = (info && info.json) || {};
+        /* v2 wraps list answers in {data:[...]} — a bare Array.isArray() on the raw
+           body always came back false, so both counts read 0 while the gateway was
+           perfectly healthy (measured 2026-11-14). The /opencode-api proxy unwraps
+           this for pages; ocFetch speaks raw v2, so unwrap it here too. */
+        const unwrap = function (o) {
+            if (Array.isArray(o)) return o;
+            if (o && Array.isArray(o.data)) return o.data;
+            if (o && Array.isArray(o.models)) return o.models;
+            return [];
+        };
+        const sessArr = unwrap(sess && sess.json);
+        const mdlArr = unwrap(models && models.json);
+        /* cli arrives through a callback, not a local: the version is spawned
+           asynchronously so this handler never blocks the event loop. */
+        openCodeCliVersion(function (cli) {
+            res.json({
+                ok: true,
+                version: inf.version || null,
+                hostname: inf.hostname || null,
+                urls: Array.isArray(inf.urls) ? inf.urls : [],
+                gateway_port: OPENCODE_UPSTREAM.port,
+                gateway_up: !!(info && info.status === 200),
+                sessions: sessArr.length,
+                models: mdlArr.length,
+                cli_version: cli,
+                dual_time: dualNow()
+            });
+        });
+    }).catch(function (e) {
+        res.status(500).json({ ok: false, error: e.message });
+    });
+});
+
+/* ---- Inkscape — install status for the /vscode page (added 2026-11-14) ----
+ *
+ * The page's design section needs to know whether Inkscape is really on the
+ * machine, not whether a download was attempted. This route checks the two
+ * locations winget and the MSI actually use, and runs `inkscape --version` for
+ * the number to display — an install that reports a path but no version is a
+ * broken install, and both facts are returned so the page can say which.
+ *
+ * It also reports whether the VS Code SVG extension (jock.svg) is installed,
+ * because the point of the section is the pairing: edit SVG in VS Code, open
+ * the same file in Inkscape. The extension answer comes from the same
+ * `code --list-extensions` cache the extensions toolbar uses, so the two
+ * cannot disagree. */
+const INKSCAPE_CANDIDATES = [
+    path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Inkscape', 'bin', 'inkscape.exe'),
+    path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Inkscape', 'bin', 'inkscape.exe')
+];
+const INKSCAPE_SVG_EXT = 'jock.svg';
+/* The version string cannot change while the portal runs, and spawning
+   Inkscape costs ~1.5s even though the command is trivial (measured 2026-11-14).
+   Cache it so a page reload answers in milliseconds instead of paying that on
+   every load. Async exec either way, so nothing here ever blocks the loop. */
+let INKSCAPE_VER_CACHE = { at: 0, val: null };
+app.get('/api/vscode/inkscape', fileAuth, (req, res) => {
+    const exe = INKSCAPE_CANDIDATES.find((p) => { try { return fs.existsSync(p); } catch (e) { return false; } }) || null;
+    const extList = (VSCODE_EXT_CACHE.list || []);
+    const svgExt = extList.find((e) => e && e.id === INKSCAPE_SVG_EXT) || null;
+    const base = {
+        ok: true,
+        installed: !!exe,
+        exe: exe,
+        svg_ext_id: INKSCAPE_SVG_EXT,
+        svg_ext_installed: !!svgExt,
+        svg_ext_version: svgExt ? svgExt.version : null,
+        ext_cache_fresh: !!(VSCODE_EXT_CACHE.list && (Date.now() - VSCODE_EXT_CACHE.at < 15 * 60 * 1000)),
+        dual_time: dualNow()
+    };
+    if (!exe) { base.version = null; base.cli_ok = false; return res.json(base); }
+    const fill = function (line, cliOk, cliErr) {
+        base.version = line;
+        base.cli_ok = cliOk;
+        if (cliErr) base.cli_error = cliErr;
+        res.json(base);
+    };
+    if (INKSCAPE_VER_CACHE.val && (Date.now() - INKSCAPE_VER_CACHE.at) < 3600 * 1000) {
+        return fill(INKSCAPE_VER_CACHE.val, true, null);
+    }
+    exec(`"${exe}" --version`, { shell: true, timeout: 30000, windowsHide: true, maxBuffer: 1 << 20 }, (err, stdout) => {
+        const line = String(stdout || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean)[0] || null;
+        if (!err && line) INKSCAPE_VER_CACHE = { at: Date.now(), val: line };
+        fill(line, !err && !!line, err ? String(err.message || '').slice(0, 200) : null);
+    });
+});
+/* ---- /api/vscode/monitoring (added 2026-11-20, fixed 2026-11-20) -----
+ * GET  /api/vscode/monitoring — system monitoring data for VSCode panel.
+ * LAN callers pass via isLanChecker in fileAuth; no web token required on LAN.
+ * Returns JSON: system (mem/CPU/drives), services, gs_pipeline, mode_chat, ps_probe.
+ */
+/* GS pipeline check: async and cached.
+   Measured 2026-11-20: the first version of this route called execFileSync on
+   pwsh, which parks the whole event loop for up to 20s per call -- and the
+   VSCode panel calls this route every 30s. The portal then answered /tools/health
+   in the gaps while /vscode, /localhtml and /api/vscode/* all timed out. The
+   file already carries this warning at the /api/localhost/run route ("async
+   spawn -- spawnSync would block :80 and deadlock child HTTP probes"), so the
+   rule is: one check in flight at a time, everyone else reads the cache. */
+let GS_MON_CACHE = { at: 0, running: false, last_run: 'pending', exit: null, script: null };
+function gsMonRun(gsScript) {
+    if (GS_MON_CACHE.running) return;
+    GS_MON_CACHE.running = true;
+    execFile('pwsh', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', gsScript, '-Mode', 'check', '-Quiet'],
+        { timeout: 20000, windowsHide: true }, (err) => {
+            GS_MON_CACHE = {
+                at: Date.now(),
+                running: false,
+                last_run: err ? 'error' : 'success',
+                exit: err ? (err && err.code != null ? err.code : 1) : 0,
+                script: gsScript
+            };
+        });
+}
+app.get('/api/vscode/monitoring', fileAuth, async (req, res) => {
+    const fsMod = require('fs');
+    const osMod = require('os');
+    const httpMod = require('http');
+    const pathMod = require('path');
+    const { execFileSync } = require('child_process');
+    const PROJECT_ROOT_MON = 'F:\\Users\\User\\airflow_migration_project';
+    try {
+        const totalMem = osMod.totalmem();
+        const freeMem = osMod.freemem();
+        const memUsage = totalMem > 0 ? Math.round((1 - freeMem / totalMem) * 100) : 0;
+
+        const driveStatus = [];
+        for (const d of ['C', 'D', 'E', 'F']) {
+            const root = d + ':\\';
+            try {
+                if (typeof fsMod.statfsSync === 'function') {
+                    const s = fsMod.statfsSync(root);
+                    const total = Number(s.blocks) * Number(s.bsize);
+                    const free = Number(s.bavail != null ? s.bavail : s.bfree) * Number(s.bsize);
+                    if (total > 0) {
+                        const usedPct = Math.round((1 - free / total) * 100);
+                        driveStatus.push({
+                            drive: d,
+                            free: Math.round(free / 1073741824) + ' GB',
+                            total: Math.round(total / 1073741824) + ' GB',
+                            usage: usedPct + '%'
+                        });
+                        continue;
+                    }
+                }
+            } catch (e) { /* fall through */ }
+            try {
+                if (fsMod.existsSync(root)) driveStatus.push({ drive: d, free: 'N/A', total: 'N/A', usage: 'N/A' });
+            } catch (e2) { /* skip missing drive */ }
+        }
+
+        const checkService = (port, urlPath, timeoutMs) => new Promise((resolve) => {
+            const r = httpMod.request({ hostname: '127.0.0.1', port, path: urlPath, method: 'GET', timeout: timeoutMs || 4000 }, (resp) => {
+                resp.resume();
+                resolve({ status: resp.statusCode, healthy: resp.statusCode >= 200 && resp.statusCode < 400, up: resp.statusCode >= 200 && resp.statusCode < 500 });
+            });
+            r.on('timeout', () => { try { r.destroy(); } catch (e) {} resolve({ status: 'timeout', healthy: false, up: false }); });
+            r.on('error', (e) => resolve({ status: 'unreachable', healthy: false, up: false, error: String(e && e.code || e && e.message || e) }));
+            r.end();
+        });
+
+        const [portal, whatisthis, modeChatSvc, infinityApi] = await Promise.all([
+            checkService(80, '/tools/health', 5000),
+            checkService(8788, '/assistant', 5000),
+            checkService(8022, '/api/status', 5000),
+            checkService(5000, '/status', 5000),
+        ]);
+
+        // GS pipeline: prefer project root script, fall back to dags/
+        const gsCandidates = [
+            pathMod.join(PROJECT_ROOT_MON, 'gs_pipeline.ps1'),
+            pathMod.join(PROJECT_ROOT_MON, 'dags', 'gs_pipeline.ps1'),
+        ];
+        const gsScript = gsCandidates.find((p) => { try { return fsMod.existsSync(p); } catch (e) { return false; } }) || null;
+        if (gsScript) {
+            GS_MON_CACHE.script = gsScript;
+            const stale = (Date.now() - (GS_MON_CACHE.at || 0)) > 30000;
+            if (stale && !GS_MON_CACHE.running) gsMonRun(gsScript);
+        }
+        const gsResult = {
+            last_run: GS_MON_CACHE.last_run,
+            exit: GS_MON_CACHE.exit,
+            script: GS_MON_CACHE.script,
+            fresh_ms: GS_MON_CACHE.at ? (Date.now() - GS_MON_CACHE.at) : null,
+            running: GS_MON_CACHE.running
+        };
+
+        // PS probe: latest result from deploy_out/ps_runs
+        let psProbeResult = { last_run: 'pending', latest: null };
+        try {
+            const runsDir = pathMod.join(PROJECT_ROOT_MON, 'deploy_out', 'ps_runs');
+            if (fsMod.existsSync(runsDir)) {
+                const dirs = fsMod.readdirSync(runsDir, { withFileTypes: true })
+                    .filter((d) => d.isDirectory()).map((d) => d.name).sort().reverse();
+                if (dirs.length > 0) {
+                    const latestDir = pathMod.join(runsDir, dirs[0]);
+                    let reportFile = null;
+                    const files = fsMod.readdirSync(latestDir).filter((f) => f.endsWith('.json'));
+                    reportFile = files.sort().reverse()[0] || null;
+                    psProbeResult.latest = dirs[0];
+                    psProbeResult.report = reportFile ? pathMod.join(latestDir, reportFile) : latestDir;
+                    psProbeResult.last_run = 'success';
+                }
+            }
+        } catch (e) { psProbeResult.error = String(e && e.message || e); }
+
+        const vscodeStatus = { loop_up: false, public_up: false };
+        try {
+            const loop = await checkService(8090, '/', 2500);
+            const pub = await checkService(8095, '/', 2500);
+            vscodeStatus.loop_up = !!loop.up;
+            vscodeStatus.public_up = !!pub.up;
+            vscodeStatus.loop_status = loop.status;
+            vscodeStatus.public_status = pub.status;
+        } catch (e) { /* keep defaults */ }
+
+        res.json({
+            ok: true,
+            system: {
+                hostname: osMod.hostname(),
+                mem_percent: memUsage,
+                mem_free_gb: Math.round(freeMem / 1073741824 * 10) / 10,
+                mem_total_gb: Math.round(totalMem / 1073741824 * 10) / 10,
+                cpu_count: (osMod.cpus() || []).length,
+                drives: driveStatus
+            },
+            services: {
+                portal,
+                whatisthis,
+                mode_chat: modeChatSvc,
+                infinity_api: infinityApi
+            },
+            vscode: vscodeStatus,
+            gs_pipeline: gsResult,
+            mode_chat: modeChatSvc,
+            ps_probe: psProbeResult,
+            timestamp: new Date().toISOString()
+        });
+    } catch (e) {
+        res.status(500).json({ ok: false, error: String(e && e.message || e), stack: String(e && e.stack || '').slice(0, 400) });
+    }
+});
+
+
 
 /* The 404/500 handlers and the bind-failure note live here, directly above
    app.listen, AFTER every route — including the /api/vscode/* block above.
@@ -19058,4 +21719,4 @@ _server.on('listening', () => {
     }, 15 * 60 * 1000).unref();
 });
 
-// time: real 2026-11-05T02:42:42.910Z  |  warped 2026-11-05T02:42:44.284Z (+00:00:01.158)  |  5.0x  |  saved 1.158s  |  real 00:00:00.578  |  modelled 00:00:01.736  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.985Z  |  warped 2026-11-25T08:34:56.740Z (+00:00:07.473)  |  5.0x  |  saved 7.473s  |  real 00:00:03.737  |  modelled 00:00:11.211  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -3,7 +3,7 @@
 # Agent: Sarah-Omni-Sync [FLASH MODE]
 
 ## 🛠️ 1. LOCAL STAGE (The Forge)
-*   **Environment:** `C:\Users\User\airflow_migration_project`
+*   **Environment:** `F:\Users\User\airflow_migration_project`
 *   **Action:** Refactor legacy DAGs $\rightarrow$ AF3 Standard.
 *   **Validation:** `airflow_migration_scanner.py` $\rightarrow$ (Target: 0 Issues).
 *   **State Store:** `migration_state.db` $\rightarrow$ `migration_logs/*.json`.

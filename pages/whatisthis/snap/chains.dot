@@ -45,7 +45,7 @@ digraph programs {
   "auto_evolve.ps1" [style=filled,fillcolor="#11141c"];
   "auto_fix_dag.py" [style=filled,fillcolor="#11141c"];
   "blender_tool.py" [style=filled,fillcolor="#11141c"];
-  "botjoy_ui.py" [style=filled,fillcolor="#11141c"];
+  "botphotal_ui.py" [style=filled,fillcolor="#11141c"];
   "brandart.py" [style=filled,fillcolor="#11141c"];
   "carfix.py" [style=filled,fillcolor="#11141c"];
   "chains.py" [style=filled,fillcolor="#11141c"];
@@ -91,8 +91,8 @@ digraph programs {
   "infinity_system_health_dag.py" [style=filled,fillcolor="#11141c"];
   "infinity_wsl_health_dag.py" [style=filled,fillcolor="#11141c"];
   "jobs.py" [style=filled,fillcolor="#11141c"];
-  "joybridge.py" [style=filled,fillcolor="#11141c"];
-  "joyfix.py" [style=filled,fillcolor="#11141c"];
+  "photalbridge.py" [style=filled,fillcolor="#11141c"];
+  "photalfix.py" [style=filled,fillcolor="#11141c"];
   "knowledge.html" [style=filled,fillcolor="#11141c"];
   "knowledge/fix-index.json" [style=filled,fillcolor="#11141c"];
   "knowledge/notes.json" [style=filled,fillcolor="#11141c"];
@@ -231,7 +231,7 @@ digraph programs {
   "infinity_code_quality_gate_dag.py" -> "airflow_migration_scanner.py" [label="calls",style=dashed,color=#7c8499];
   "migration_automation_dag.py" -> "airflow_migration_scanner.py" [label="calls",style=dashed,color=#7c8499];
   "dagmap.py" -> "airflowview.py" [label="imports",style=dashed,color=#7c8499];
-  "joybridge.py" -> "airflowview.py" [label="imports",style=dashed,color=#7c8499];
+  "photalbridge.py" -> "airflowview.py" [label="imports",style=dashed,color=#7c8499];
   "topoview.py" -> "airflowview.py" [label="imports",style=dashed,color=#7c8499];
   "whatisthis_web.py" -> "airflowview.py" [label="imports",style=dashed,color=#7c8499];
   "winfiles.py" -> "airflowview.py" [label="imports",style=dashed,color=#7c8499];
@@ -239,7 +239,7 @@ digraph programs {
   "infinity_sync_dag.py" -> "auto_evolve.ps1" [label="calls",style=dashed,color=#7c8499];
   "jobs.py" -> "blender_tool.py" [label="imports",style=dashed,color=#7c8499];
   "whatisthis_web.py" -> "blender_tool.py" [label="imports",style=dashed,color=#7c8499];
-  "botjoy_ui.py" -> "brandart.py" [label="imports",style=dashed,color=#7c8499];
+  "botphotal_ui.py" -> "brandart.py" [label="imports",style=dashed,color=#7c8499];
   "portal_proxy.py" -> "carfix.py" [label="imports",style=dashed,color=#7c8499];
   "selftest.py" -> "chains.py" [label="imports",style=dashed,color=#7c8499];
   "airflow_snap.py" -> "common.py" [label="imports",style=dashed,color=#7c8499];
@@ -267,7 +267,7 @@ digraph programs {
   "common.py" -> "hosts.py" [label="imports",style=dashed,color=#7c8499];
   "dagcheck.py" -> "hosts.py" [label="imports",style=dashed,color=#7c8499];
   "desktop_status.py" -> "hosts.py" [label="imports",style=dashed,color=#7c8499];
-  "joybridge.py" -> "hosts.py" [label="imports",style=dashed,color=#7c8499];
+  "photalbridge.py" -> "hosts.py" [label="imports",style=dashed,color=#7c8499];
   "localsync.py" -> "hosts.py" [label="imports",style=dashed,color=#7c8499];
   "netinfo.py" -> "hosts.py" [label="imports",style=dashed,color=#7c8499];
   "notify_img.py" -> "hosts.py" [label="imports",style=dashed,color=#7c8499];
@@ -303,9 +303,9 @@ digraph programs {
   "whatisthis_maintenance_dag.py" -> "infinity_summary.py" [label="imports",style=dashed,color=#7c8499];
   "windows_ubuntu_bridge_dag.py" -> "infinity_summary.py" [label="imports",style=dashed,color=#7c8499];
   "whatisthis_web.py" -> "jobs.py" [label="imports",style=dashed,color=#7c8499];
-  "whatisthis_web.py" -> "joybridge.py" [label="imports",style=dashed,color=#7c8499];
-  "portal_proxy.py" -> "joyfix.py" [label="imports",style=dashed,color=#7c8499];
-  "whatisthis_web.py" -> "joyfix.py" [label="imports",style=dashed,color=#7c8499];
+  "whatisthis_web.py" -> "photalbridge.py" [label="imports",style=dashed,color=#7c8499];
+  "portal_proxy.py" -> "photalfix.py" [label="imports",style=dashed,color=#7c8499];
+  "whatisthis_web.py" -> "photalfix.py" [label="imports",style=dashed,color=#7c8499];
   "knowledge.html" -> "knowledge/fix-index.json" [label="reads",style=dashed,color=#7c8499];
   "knowledge.html" -> "knowledge/notes.json" [label="reads",style=dashed,color=#7c8499];
   "local_change_watch_dag.py" -> "localsync_client.py" [label="imports",style=dashed,color=#7c8499];

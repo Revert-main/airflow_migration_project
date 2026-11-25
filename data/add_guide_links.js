@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const dir = path.join('C:\\Users\\User\\airflow_migration_project', 'pages');
+const dir = path.join('F:\\Users\\User\\airflow_migration_project', 'pages');
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort();
 const GUIDE_TXT = 'วิธีใช้งาน';
 const out = [];
@@ -120,4 +120,4 @@ const skip = out.filter(x => x[1].startsWith('SKIP')).length;
 const bad = out.filter(x => !x[1].startsWith('OK') && !x[1].startsWith('SKIP')).length;
 console.log('DONE ok=' + ok + ' skip=' + skip + ' problem=' + bad);
 
-// time: real 2026-10-23T16:21:45.083Z  |  warped 2026-10-23T16:21:45.639Z (+00:00:00.361)  |  5.0x  |  saved 0.361s  |  real 00:00:00.180  |  modelled 00:00:00.541  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.741Z  |  warped 2026-11-25T08:34:47.008Z (+00:00:00.986)  |  5.0x  |  saved 0.986s  |  real 00:00:00.493  |  modelled 00:00:01.479  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

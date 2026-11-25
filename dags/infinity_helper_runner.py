@@ -33,7 +33,9 @@ on the @hourly schedule while it is being looked at. Unpause after `list` looks
 right.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import json

@@ -8,7 +8,9 @@ The cache is file-backed (not in-memory) so it survives across task retries
 and DagBag re-parses. One file per endpoint under infinity_memory/knowledge_bridge/cache/.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import json
 import time

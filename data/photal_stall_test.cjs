@@ -4,7 +4,7 @@
    two-minute ceiling -- a turn that outlives its launcher is the normal case here. */
 let chromium;
 try { ({ chromium } = require('playwright')); }
-catch (e) { ({ chromium } = require('C:/Users/User/airflow_migration_project/node_modules/playwright')); }
+catch (e) { ({ chromium } = require('F:/Users/User/airflow_migration_project/node_modules/playwright')); }
 const path=require('path'), fs=require('fs');
 const OUT = path.join(process.env.USERPROFILE,'airflow_migration_project','data','photal_shots');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -39,4 +39,4 @@ const say = (...a) => console.log(new Date().toISOString().slice(11,19), ...a);
     say('done');
 })().catch(e => { say('FATAL ' + String(e.stack||e).slice(0,300)); process.exit(1); });
 
-// time: real 2026-11-05T02:42:42.730Z  |  warped 2026-11-05T02:42:43.744Z (+00:00:00.798)  |  5.0x  |  saved 0.798s  |  real 00:00:00.398  |  modelled 00:00:01.196  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.912Z  |  warped 2026-11-25T08:34:50.522Z (+00:00:03.329)  |  5.0x  |  saved 3.329s  |  real 00:00:01.664  |  modelled 00:00:04.993  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

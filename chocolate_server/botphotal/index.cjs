@@ -66,6 +66,87 @@ const SNAPSHOT_TTL_MS = 45000;
 const AIRFLOW_BASE = { host: '127.0.0.1', port: 8091 };
 const READABLE_EXT = ['.txt', '.js', '.html', '.css', '.json', '.py', '.md', '.csv', '.xml', '.yml', '.yaml'];
 
+/* ---------- persistent modal memory ----------
+ * The gateway session holds one conversation; this file is what Photal carries
+ * into the NEXT one: the panels/tools she has actually seen someone use in the
+ * /assistant modal and anything they explicitly told her to remember. Plain JSON
+ * so a person can read it, and temp+rename so a crash cannot leave a half file.
+ * Kept small on purpose — it is re-sent on every turn, not a search index. */
+const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
+const MODAL_MEMORY_FILE = path.join(PROJECT_ROOT, 'infinity_memory', 'botphotal_modal_memory.json');
+const MODAL_MEMORY_CAP = 60;
+/* Mirror of PANEL_PATHS in chocolate_server/whatisthis/index.cjs:1480. The live
+ * catalog route reads /assistant/_panels; this is only the offline fallback. */
+const PANEL_IDS = ['chat', 'runtime', 'models', 'studio', 'airflow', 'control', 'deploy', 'profile', 'case', 'aflowui',
+    'shifts', 'bot', 'plan', 'guide', 'tools', 'skills', 'plugins', 'extensions',
+    'calc', 'resources', 'files', 'settings'];
+
+function cleanMemoryText(s) {
+    return String(s || '')
+        .replace(/\b(sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{12,}|Bearer\s+\S+)\b/gi, '[redacted]')
+        .replace(/\s+/g, ' ').trim().slice(0, 240);
+}
+
+function readModalMemory() {
+    try {
+        const v = JSON.parse(fs.readFileSync(MODAL_MEMORY_FILE, 'utf8'));
+        return Array.isArray(v) ? v.slice(-MODAL_MEMORY_CAP) : [];
+    } catch (e) { return []; }
+}
+
+function writeModalMemory(all) {
+    fs.mkdirSync(path.dirname(MODAL_MEMORY_FILE), { recursive: true });
+    const tmp = MODAL_MEMORY_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(all.slice(-MODAL_MEMORY_CAP), null, 2));
+    fs.renameSync(tmp, MODAL_MEMORY_FILE);
+}
+
+function appendModalMemory(entry, ledgerFn) {
+    const e = {
+        at: new Date().toISOString(),
+        kind: String((entry && entry.kind) || 'usage'),
+        text: cleanMemoryText(entry && entry.text),
+        panels: ((entry && entry.panels) || []).slice(0, 6),
+        tools: ((entry && entry.tools) || []).slice(0, 6)
+    };
+    const all = readModalMemory().concat(e).slice(-MODAL_MEMORY_CAP);
+    try {
+        writeModalMemory(all);
+        if (ledgerFn) ledgerFn('BOTPHOTAL', 'MODAL_MEMORY_ADD', e.kind + ' ' + e.text.slice(0, 80));
+    } catch (err) {
+        if (ledgerFn) ledgerFn('BOTPHOTAL', 'MODAL_MEMORY_FAIL', err.message);
+    }
+    return all;
+}
+
+/* What to infer from a turn without storing the whole conversation. A panel or
+ * tool only becomes memory when the person actually names one, or when they say
+ * "จำ..." — a casual "hi" must not fill the memory file with noise. */
+function learnFromTurn(text, page, ctx) {
+    const t = String(text || '');
+    const hay = (t + ' ' + String(page || '') + ' ' + String(ctx || '')).toLowerCase();
+    const panels = PANEL_IDS.filter(id =>
+        hay.indexOf('/assistant/' + id) >= 0 ||
+        (hay.indexOf(id) >= 0 && /\bpanel\b|แพนเนล|หน้า|เปิด|เปิดใช้งาน/.test(hay))
+    ).slice(0, 6);
+    const tools = ['mcp', 'tool', 'tools', 'skill', 'calc', 'terminal', 'files',
+        'settings', 'model', 'โมเดล', 'เครื่องมือ'].filter(k => hay.indexOf(k) >= 0).slice(0, 6);
+    const explicit = /(จำ|จดไว้|remember|learn this|record that)/i.test(t);
+    if (!explicit && !panels.length && !tools.length) return null;
+    return { kind: explicit ? 'note' : 'usage', text: cleanMemoryText(t), panels: panels, tools: tools };
+}
+
+function modalMemoryText(entries, limit) {
+    const rows = (entries || []).slice(-(limit || 6));
+    if (!rows.length) return '';
+    return '[PHOTAL MEMORY — learned in this modal]\n' + rows.map(r =>
+        '- ' + String(r.at || '').slice(0, 16).replace('T', ' ') + ' ' + (r.kind || 'usage') +
+        ': ' + (r.text || '') +
+        (r.panels && r.panels.length ? ' [panels: ' + r.panels.join(', ') + ']' : '') +
+        (r.tools && r.tools.length ? ' [tools: ' + r.tools.join(', ') + ']' : '')
+    ).join('\n');
+}
+
 /**
  * Register every /api/botphotal route.
  * Everything the module needs from the host server is injected, so this file owns
@@ -332,6 +413,96 @@ function registerBotPhotal(o) {
         catch (e) { res.json({ ok: false, error: e.message }); }
     });
 
+    /* ---------- the /assistant catalog, imported into this modal ----------
+     * Read from the live surfaces rather than copied into this file: the panel
+     * list already lives in index.cjs, the skill/model/settings lists in the
+     * FastAPI backend, and the MCP server list in the gateway. Each probe is
+     * bounded and optional — a down backend leaves one section empty instead
+     * of taking the chat down with it. */
+    function portalJson(p, ms) {
+        return new Promise((resolve) => {
+            const req = http.request({
+                host: '127.0.0.1', port: 80, path: p, method: 'GET', timeout: ms || 2500
+            }, (up) => {
+                const chunks = []; let len = 0;
+                up.on('data', (c) => { len += c.length; if (len < 400000) chunks.push(c); else up.destroy(); });
+                up.on('end', () => {
+                    try { resolve({ ok: true, json: JSON.parse(Buffer.concat(chunks).toString('utf8')) }); }
+                    catch (e) { resolve({ ok: false, error: 'bad json from ' + p }); }
+                });
+            });
+            req.on('timeout', () => { req.destroy(); resolve({ ok: false, error: 'timeout ' + p }); });
+            req.on('error', (e) => resolve({ ok: false, error: e.message }));
+            req.end();
+        });
+    }
+
+    app.get(PREFIX + '/catalog', fileAuth, async (req, res) => {
+        ensureGuestId(req, res);
+        try {
+            const t0 = Date.now();
+            const [p, s, m, st, mc] = await Promise.all([
+                portalJson('/assistant/_panels'),
+                portalJson('/wtagent/skills'),
+                portalJson('/wtagent/models'),
+                portalJson('/wtagent/settings'),
+                portalJson('/opencode-api/api/mcp')
+            ]);
+            const panels = (p.ok && Array.isArray(p.json.panels))
+                ? p.json.panels.map(x => ({ id: x.id, url: x.url }))
+                : PANEL_IDS.map(id => ({ id: id, url: '/assistant/' + id }));
+            const tools = (s.ok && Array.isArray(s.json))
+                ? s.json.slice(0, 40).map(x => ({
+                    id: x.skill_id || x.name, name: x.name,
+                    description: String(x.description || '').slice(0, 140)
+                })) : [];
+            const models = (m.ok && Array.isArray(m.json))
+                ? m.json.slice(0, 40).map(x => ({
+                    id: x.model_id || x.id, name: x.name || x.model_id,
+                    supports_tools: !!x.supports_tools
+                })) : [];
+            const mcp = (mc.ok && Array.isArray(mc.json.data))
+                ? mc.json.data.map(x => ({ name: x.name, status: (x.status && x.status.status) || 'unknown' })) : [];
+            /* Keys only. Settings values can carry endpoints and credentials;
+             * a chat panel has no reason to display them. */
+            const settings = (st.ok && st.json && st.json.settings)
+                ? Object.keys(st.json.settings).slice(0, 60) : [];
+            res.json({
+                ok: true, at: new Date().toISOString(), ms: Date.now() - t0,
+                panels: panels, tools: tools, models: models, mcp: mcp, settings: settings,
+                errors: [p, s, m, st, mc].filter(x => !x.ok).map(x => x.error)
+            });
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
+
+    /* Photal's long memory. The UI writes a note here; every modal-related turn
+     * also leaves a compact usage record, so she learns which panels the person
+     * keeps opening instead of being told the same thing each session. */
+    app.get(PREFIX + '/memory', fileAuth, (req, res) => {
+        ensureGuestId(req, res);
+        const entries = readModalMemory();
+        res.json({ ok: true, count: entries.length, entries: entries });
+    });
+
+    app.post(PREFIX + '/memory', fileAuth, (req, res) => {
+        ensureGuestId(req, res);
+        try {
+            const text = cleanMemoryText((req.body || {}).text);
+            if (!text) return res.status(400).json({ ok: false, error: 'empty memory' });
+            const all = appendModalMemory({ kind: 'note', text: text }, ledger);
+            res.json({ ok: true, count: all.length, text: text });
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
+
+    app.post(PREFIX + '/memory/reset', fileAuth, (req, res) => {
+        ensureGuestId(req, res);
+        try {
+            writeModalMemory([]);
+            ledger('BOTPHOTAL', 'MODAL_MEMORY_RESET', 'cleared');
+            res.json({ ok: true, count: 0 });
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
+
     /* Photal's web access. Returns a small, prompt-shaped result set rather than a raw engine
    dump: the model only needs titles and snippets, and a page of raw HTML results would
    cost more tokens than the answer is worth. */
@@ -388,7 +559,15 @@ app.get(PREFIX + '/web', fileAuth, async (req, res) => {
  * 2026-10-21: mimo is out of free quota -- it is still in the catalogue, but every
  * call answers "Free usage limit reached", which is the same failure as a model
  * that is not there. minimax-m3.1-flash-free answers and costs nothing. */
-const RUN_MODEL = process.env.BOTPHOTAL_RUN_MODEL || 'e2e/e2e-merged';
+/* Which model actually answers, measured 2026-11-25: e2e/e2e-merged and
+ * opencode/minimax-m3.1-flash-free both return "Model unavailable" through
+ * `opencode run`, while big-pickle and deepseek-v4.1-flash-free answer pong.
+ * The picker may still choose another model; the list below is the fallback
+ * chain so a dead catalogue entry no longer turns a chat turn into a 503. */
+const FALLBACK_MODELS = String(process.env.BOTPHOTAL_RUN_MODELS ||
+    'opencode/big-pickle,opencode/deepseek-v4.1-flash-free')
+    .split(',').map(s => s.trim()).filter(Boolean);
+const RUN_MODEL = process.env.BOTPHOTAL_RUN_MODEL || FALLBACK_MODELS[0];
 const E2E_GATEWAY_URL = process.env.BOTPHOTAL_E2E_URL || 'http://127.0.0.1:4098/v1/chat/completions';
 const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000', 10);
     const runBudgetMs = () => {
@@ -425,9 +604,10 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000',
             return '[earlier in this conversation]\n' + ctx;
         } catch (e) { return ''; }
     }
-    function runDirect(promptText) {
+    function runDirect(promptText, modelWanted) {
         const task = runChain.then(() => new Promise(async (resolve) => {
             const t0 = Date.now();
+            const model = modelWanted || RUN_MODEL;
             let child = null, out = '', done = false;
             const finish = (ok, text, error) => {
                 if (done) return; done = true;
@@ -445,7 +625,7 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000',
                     }
                     if (child) child.kill('SIGKILL');
                 } catch (e) {}
-                resolve({ ok: ok, text: text || '', error: error || null, ms: Date.now() - t0 });
+                resolve({ ok: ok, text: text || '', error: error || null, ms: Date.now() - t0, model: model });
             };
             const budget = runBudgetMs();
             const timer = setTimeout(() => finish(false, '', 'model timeout after ' + Math.round(budget / 1000) + 's'), budget);
@@ -457,7 +637,9 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000',
                e2e/ollama models, but the merge gateway answers on loopback with no
                quota. Tried before the CLI because it is the same model, faster, and
                does not spend free-tier. On any failure, fall through to opencode run. */
-            if (!process.env.BOTPHOTAL_SKIP_E2E) {
+            /* Only the e2e model lives on that gateway. Trying it for every
+             * turn cost ~10s of two failed calls before the CLI even started. */
+            if (model.indexOf('e2e/') === 0 && !process.env.BOTPHOTAL_SKIP_E2E) {
               try {
                 const eres = await fetch(E2E_GATEWAY_URL, {
                   method: 'POST',
@@ -484,7 +666,7 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000',
                        config pointed at a CPU-only model, Photal timed out on a turn it had
                        already decided was a 7-second one — and reported a model it had not
                        asked. The declared model is now the model that runs. */
-                    ['run', promptText, '-m', RUN_MODEL],
+                    ['run', promptText, '-m', model],
                     { cwd: path.resolve(__dirname, '..', '..'), windowsHide: true,
                       /* stdin closed on purpose: a child that finds a pipe for stdin may
                          sit waiting for input that will never come. stdout/stderr piped
@@ -513,6 +695,19 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000',
         /* The chain itself must never reject, or every later turn inherits the failure. */
         runChain = task.catch(() => {});
         return task;
+    }
+
+    /* Try the model the picker asked for, then the verified fallbacks. One dead
+     * catalogue entry is no longer a 503, and the answer reports the model that
+     * actually spoke rather than the one that was requested. */
+    async function runModels(prompt, models) {
+        let last = null;
+        for (const m of models) {
+            const r = await runDirect(prompt, m);
+            if (r.ok) return r;
+            last = r;
+        }
+        return last || { ok: false, error: 'no model configured', model: null, ms: 0 };
     }
 
     app.post(PREFIX + '/chat', fileAuth, async (req, res) => {
@@ -554,19 +749,29 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000',
                when the model was told up front that this was a chat turn. */
             const chatOnly = isQuestion(text);
             const footer = engTurn ? footerFor(await snapshotNow(), req, text) : '';
+            /* Read before the run, written only after an answer: a failed turn
+             * must not teach her something the model never confirmed. */
+            const modalMem = readModalMemory();
+            const learned = learnFromTurn(text, page, ctx);
             const runPrompt =
-                buildTurnPrompt(text, { noTools: chatOnly }) + '\n\n' +
+                buildTurnPrompt(text, { noTools: chatOnly, memory: modalMem }) + '\n\n' +
                 (runHistoryContext(body.hsid) ? runHistoryContext(body.hsid) + '\n\n' : '') +
                 (ctx ? ctx + '\n\n' : '') +
                 (page && engTurn ? '[the user is looking at ' + page + ']\n' : '') +
                 (footer ? footer + '\n\n' : '') +
                 'User: ' + text;
-            const direct = await runDirect(runPrompt);
+            const wantedModel = /^[A-Za-z0-9_./-]{1,80}$/.test(String(body.model || ''))
+                ? String(body.model).trim() : '';
+            const models = [];
+            if (wantedModel) models.push(wantedModel);
+            FALLBACK_MODELS.forEach(function (m) { if (models.indexOf(m) < 0) models.push(m); });
+            const direct = await runModels(runPrompt, models);
             if (direct.ok) {
-                ledger('BOTPHOTAL', 'RUN_DIRECT', RUN_MODEL + ' ' + direct.ms + 'ms');
+                if (learned) appendModalMemory(learned, ledger);
+                ledger('BOTPHOTAL', 'RUN_DIRECT', direct.model + ' ' + direct.ms + 'ms');
                 return res.json({
                     ok: true, fast: true, text: direct.text,
-                    model: RUN_MODEL, mode: 'run', ms: Date.now() - t0
+                    model: direct.model, requested: wantedModel || null, mode: 'run', ms: Date.now() - t0
                 });
             }
             ledger('BOTPHOTAL', 'RUN_DIRECT_FAIL', direct.error || 'unknown');
@@ -587,13 +792,14 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000',
                 /* One more attempt, but only when the first failed FAST. A timeout
                    means the model is slow and working, and sending the same long
                    question again just doubles the wait for the same answer. */
-                const retry = direct.ms < 20000 ? await runDirect(runPrompt) : null;
+                const retry = direct.ms < 20000 ? await runModels(runPrompt, models.slice(1)) : null;
                 const final = retry || direct;
                 if (final.ok) {
-                    ledger('BOTPHOTAL', 'RUN_DIRECT_RETRY', RUN_MODEL + ' ' + final.ms + 'ms');
+                    if (learned) appendModalMemory(learned, ledger);
+                    ledger('BOTPHOTAL', 'RUN_DIRECT_RETRY', final.model + ' ' + final.ms + 'ms');
                     return res.json({
-                        ok: true, fast: true, text: final.text, model: RUN_MODEL,
-                        mode: 'run', retried: !!retry, ms: Date.now() - t0
+                        ok: true, fast: true, text: final.text, model: final.model,
+                        requested: wantedModel || null, mode: 'run', retried: !!retry, ms: Date.now() - t0
                     });
                 }
                 ledger('BOTPHOTAL', 'RUN_DIRECT_FAIL2', final.error || 'unknown');

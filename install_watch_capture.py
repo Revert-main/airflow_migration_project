@@ -14,7 +14,7 @@ library call, so it runs.
 
 Run it with:
 
-    C:\\Python314\\python.exe -u install_watch_capture.py
+    F:\\Python314\\python.exe -u install_watch_capture.py
 
 Stop it with install_watch/stop.txt (any content), or after WATCH_MAX_SECONDS.
 """
@@ -28,7 +28,7 @@ try:
     from PIL import Image, ImageDraw, ImageFont, ImageGrab
 except ImportError as exc:  # pragma: no cover - reported to the log instead
     sys.exit("install_watch_capture: Pillow missing (%s)\n"
-             "  run:  C:\\Python314\\python.exe -m pip install pillow" % exc)
+             "  run:  F:\\Python314\\python.exe -m pip install pillow" % exc)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "install_watch")

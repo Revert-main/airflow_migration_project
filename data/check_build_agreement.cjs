@@ -59,10 +59,10 @@ ok('the catalog writes a floppy device entry', /MEDIA\.FLOPPY/.test(iso) || /FLO
 /* The ID string is not fixed-length and not a Microsoft signature; what matters is that
    it is written at 0x04, where the specification puts it, and that the key bytes at
    0x1E follow it. */
-ok('the catalog writes its ID string at offset 4', /write\('Bot-Joy', 4/.test(el));
+ok('the catalog writes its ID string at offset 4', /write\('Bot-Photal', 4/.test(el));
 ok('the catalog signature is written after the ID string', /0x1E\] = 0x55/.test(el));
 
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.118Z  |  warped 2026-10-23T16:21:45.743Z (+00:00:00.430)  |  5.0x  |  saved 0.430s  |  real 00:00:00.215  |  modelled 00:00:00.645  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.935Z  |  warped 2026-11-25T08:34:47.591Z (+00:00:01.375)  |  5.0x  |  saved 1.375s  |  real 00:00:00.687  |  modelled 00:00:02.062  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

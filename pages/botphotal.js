@@ -2430,6 +2430,24 @@ async function abortRun() {
             '#bjSessPanel button:hover{border-color:#5eead4;color:#5eead4}',
             '#bjSessPanel #bjSessDel:hover{border-color:#ff8b8b;color:#ff8b8b}',
             '#bjSessPanel .snote{font-size:10.5px;color:#6f7a8f}',
+            /* Toolbox: the /assistant panel, tool, MCP, settings and memory
+               catalog, brought into the chat modal. A click fills the composer;
+               it never sends on the person's behalf. */
+            '#bjToolPanel{border-bottom:1px solid #262c3a;background:#0d1117;padding:8px 10px;display:flex;flex-direction:column;gap:7px;max-height:280px;overflow-y:auto}',
+            '#bjToolPanel.hide{display:none}',
+            '#bjToolPanel .trow{display:flex;gap:5px;flex-wrap:wrap;position:sticky;top:-8px;background:#0d1117;padding-bottom:4px;z-index:1}',
+            '#bjToolPanel .trow button{flex:none;padding:3px 9px;font-size:10.5px;border-radius:999px;border:1px solid #2a3142;background:#171b26;color:#cfd6e6;cursor:pointer}',
+            '#bjToolPanel .trow button.on{background:#5eead4;border-color:#5eead4;color:#06251f;font-weight:700}',
+            '#bjToolPanel .tlist{display:flex;flex-direction:column;gap:5px}',
+            '#bjToolPanel .titem{display:flex;gap:7px;align-items:baseline;width:100%;text-align:left;padding:6px 8px;border:1px solid #2a3142;background:#141927;color:#cfd6e6;border-radius:7px;cursor:pointer;font-size:11px}',
+            '#bjToolPanel .titem:hover{border-color:#5eead4;color:#5eead4}',
+            '#bjToolPanel .titem b{font-weight:600;color:#9fd8cf;flex:none}',
+            '#bjToolPanel .titem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#7c8499}',
+            '#bjToolPanel .tnote{font-size:10.5px;color:#6f7a8f;line-height:1.5}',
+            '#bjToolPanel .tmem{display:flex;gap:6px;border-top:1px solid #262c3a;padding-top:7px}',
+            '#bjToolPanel .tmem input{flex:1;min-width:0;background:#0b0e14;color:#e6e9f2;border:1px solid #262c3a;border-radius:7px;padding:4px 7px;font:inherit;font-size:11px}',
+            '#bjToolPanel .tmem button{flex:none;padding:4px 9px;font-size:11px;border-radius:7px;border:1px solid #2a3142;background:#171b26;color:#cfd6e6;cursor:pointer}',
+            '#bjToolPanel .tmem button:hover{border-color:#5eead4;color:#5eead4}',
             '#bjMsgs{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px;display:flex;flex-direction:column;gap:10px;' +
             'scrollbar-width:thin;scrollbar-color:#2f3a4a #10141c}',
             '#bjMsgs::-webkit-scrollbar{width:10px}',
@@ -2631,7 +2649,8 @@ async function abortRun() {
                the close button off screen) or squeezed every other control until its label
                broke onto two lines. Down here there is a whole row for it. */
             '<select id="bjModel" title="เลือกโมเดล opencode"></select>' +
-            '<button id="bjSessBtn" type="button" title="session — คลิกเพื่อจัดการ">session</button></div>' +
+            '<button id="bjSessBtn" type="button" title="session — คลิกเพื่อจัดการ">session</button>' +
+            '<button id="bjToolBtn" type="button" title="panel / tool / MCP / settings จาก /assistant">toolbox</button></div>' +
             '<div id="bjSessPanel" class="hide">' +
             '<div class="srow"><input id="bjSessName" maxlength="80" placeholder="ตั้งชื่อ session นี้…" />' +
             '<button id="bjSessSave" type="button" title="บันทึกชื่อ">save</button></div>' +
@@ -2639,6 +2658,17 @@ async function abortRun() {
             '<button id="bjSessOpen" type="button">เปิด</button>' +
             '<button id="bjSessDel" type="button" title="ลบ session ที่เลือก">ลบ</button></div>' +
             '<div class="snote" id="bjSessNote"></div></div>' +
+            '<div id="bjToolPanel" class="hide">' +
+            '<div class="trow">' +
+            '<button type="button" data-t="panels" class="on">panels</button>' +
+            '<button type="button" data-t="tools">tools</button>' +
+            '<button type="button" data-t="mcp">MCP</button>' +
+            '<button type="button" data-t="settings">settings</button>' +
+            '<button type="button" data-t="memory">memory</button></div>' +
+            '<div class="tlist" id="bjToolList"><div class="tnote">กำลังโหลด catalog จาก /assistant…</div></div>' +
+            '<div class="tmem"><input id="bjMemIn" maxlength="220" placeholder="ให้หนูจำไว้ว่า…" />' +
+            '<button id="bjMemAdd" type="button">จำ</button>' +
+            '<button id="bjMemClear" type="button" title="ล้างความจำที่เรียนรู้ไว้">ล้าง</button></div></div>' +
             '<div id="bjChatView" style="display:flex;flex-direction:column;flex:1;min-height:0">' +
             '<div id="bjBody"><div id="bjMsgs"></div>' +
             '<button id="bjDown" type="button" title="เลื่อนลงล่างสุด" aria-label="เลื่อนลงล่างสุด">&#8595;<span class="n"></span></button></div>' +
@@ -2773,6 +2803,138 @@ async function abortRun() {
         });
         $('bjStop').addEventListener('click', abortRun);
         $('bjNew').addEventListener('click', newChat);
+        /* ---- toolbox: the /assistant catalog, imported into this modal ----
+         * Nothing here sends a message by itself. A click writes the ready
+         * question into the composer so the person stays in control of the turn. */
+        var toolCatalog = null;
+        var toolTab = 'panels';
+        function bjFill(text) {
+            var inp = $('bjIn');
+            if (!inp) return;
+            setTab('chat');
+            inp.value = text;
+            inp.focus();
+            try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+            status('ใส่คำถามไว้แล้ว — กด send เพื่อถามจ้า');
+        }
+        async function loadToolCatalog() {
+            var list = $('bjToolList');
+            if (!list) return;
+            try {
+                var r = await fetch('/api/botphotal/catalog', { credentials: 'same-origin' });
+                var j = await r.json();
+                if (!j || !j.ok) throw new Error((j && j.error) || 'catalog unavailable');
+                toolCatalog = j;
+                renderToolTab();
+            } catch (e) {
+                list.innerHTML = '<div class="tnote">โหลด catalog ไม่ได้: ' + esc(e.message) + '</div>';
+            }
+        }
+        function renderToolTab() {
+            var list = $('bjToolList');
+            if (!list || !toolCatalog) return;
+            var rows = [];
+            if (toolTab === 'panels') {
+                rows = (toolCatalog.panels || []).map(function (x) {
+                    return { label: x.id, sub: 'เปิด ' + x.url,
+                        q: 'เปิด ' + x.url + ' แล้วอธิบายว่าทำอะไรได้บ้าง' };
+                });
+            } else if (toolTab === 'tools') {
+                rows = (toolCatalog.tools || []).map(function (x) {
+                    return { label: x.id, sub: x.description || x.name || '',
+                        q: 'อธิบายเครื่องมือ ' + x.id + ' ใน /assistant/tools แล้วบอกวิธีเรียกใช้' };
+                });
+            } else if (toolTab === 'mcp') {
+                rows = (toolCatalog.mcp || []).map(function (x) {
+                    return { label: x.name, sub: 'MCP · ' + x.status,
+                        q: 'ใช้ MCP ' + x.name + ' ตรวจสอบงานที่เกี่ยวข้องตอนนี้' };
+                });
+            } else if (toolTab === 'settings') {
+                rows = (toolCatalog.settings || []).map(function (k) {
+                    return { label: k, sub: 'setting',
+                        q: 'อธิบายค่า setting ' + k + ' ใน /assistant/settings ว่าควรปรับอะไรได้บ้าง' };
+                });
+            } else {
+                rows = (toolCatalog.memory || []).slice().reverse().map(function (m) {
+                    return { label: (m.kind || 'usage') + ' · ' + String(m.at || '').slice(5, 16),
+                        sub: m.text || '',
+                        q: 'จากที่จำไว้เมื่อ ' + String(m.at || '').slice(0, 16) + ': ' + (m.text || '') };
+                });
+            }
+            if (!rows.length) {
+                list.innerHTML = '<div class="tnote">' +
+                    (toolTab === 'memory' ? 'ยังไม่มีความจำ — พิมพ์ด้านล่างแล้วกด จำ'
+                        : 'ไม่มีรายการในหมวดนี้ (backend อาจยังไม่ตอบ)') + '</div>';
+                return;
+            }
+            list.innerHTML = rows.map(function (x, i) {
+                return '<button type="button" class="titem" data-i="' + i + '"><b>' +
+                    esc(x.label) + '</b><span>' + esc(x.sub) + '</span></button>';
+            }).join('');
+            list.onclick = function (e) {
+                var b = e.target && e.target.closest ? e.target.closest('.titem') : null;
+                if (!b) return;
+                var row = rows[Number(b.getAttribute('data-i'))];
+                if (row) bjFill(row.q);
+            };
+        }
+        async function loadToolMemory() {
+            try {
+                var r = await fetch('/api/botphotal/memory', { credentials: 'same-origin' });
+                var j = await r.json();
+                toolCatalog = toolCatalog || {};
+                toolCatalog.memory = (j && j.entries) || [];
+                if (toolTab === 'memory') renderToolTab();
+            } catch (e) { /* the rest of the toolbox still works without memory */ }
+        }
+        async function addToolMemory() {
+            var inp = $('bjMemIn');
+            var text = inp ? inp.value.trim() : '';
+            if (!text) { status('พิมพ์สิ่งที่ให้จำก่อนจ้า'); return; }
+            try {
+                var r = await fetch('/api/botphotal/memory', {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text })
+                });
+                var j = await r.json();
+                if (!j || !j.ok) throw new Error((j && j.error) || 'save failed');
+                inp.value = '';
+                status('จำไว้แล้วจ้า (' + j.count + ' รายการ)');
+                await loadToolMemory();
+            } catch (e) { status('บันทึกความจำไม่ได้: ' + e.message); }
+        }
+        async function clearToolMemory() {
+            if (!window.confirm('ล้างความจำที่เรียนรู้ไว้ทั้งหมด?')) return;
+            try {
+                var r = await fetch('/api/botphotal/memory/reset', { method: 'POST', credentials: 'same-origin' });
+                var j = await r.json();
+                status('ล้างความจำแล้วจ้า (' + (j && j.count || 0) + ' รายการ)');
+                await loadToolMemory();
+            } catch (e) { status('ล้างไม่ได้: ' + e.message); }
+        }
+        $('bjToolBtn').addEventListener('click', function () {
+            var p = $('bjToolPanel');
+            var closed = p.classList.toggle('hide');
+            this.classList.toggle('on', !closed);
+            if (!closed) {
+                if (!toolCatalog) loadToolCatalog().catch(function () {});
+                loadToolMemory().catch(function () {});
+            }
+        });
+        $('bjToolPanel').addEventListener('click', function (e) {
+            var b = e.target && e.target.closest ? e.target.closest('.trow button') : null;
+            if (!b) return;
+            toolTab = b.getAttribute('data-t') || 'panels';
+            var self = this;
+            Array.prototype.forEach.call(self.querySelectorAll('.trow button'), function (x) {
+                x.classList.toggle('on', x === b);
+            });
+            if (toolTab === 'memory') loadToolMemory().catch(function () {});
+            else renderToolTab();
+        });
+        $('bjMemAdd').addEventListener('click', addToolMemory);
+        $('bjMemClear').addEventListener('click', clearToolMemory);
         $('bjSessBtn').addEventListener('click', function () {
             var p = $('bjSessPanel');
             /* classList.toggle returns true when the class was ADDED, i.e. when the panel
@@ -2793,7 +2955,7 @@ async function abortRun() {
             var id = sel && sel.value;
             if (!id) { status('ยังไม่มีห้องให้เปิดจ้า'); return; }
             var row = sessList.find(function (s) { return s.id === id; });
-            var name = row ? String(row.title || '').replace(/^[Bb]ot-[Jj]oy\s+/, '') : id;
+            var name = row ? String(row.title || '').replace(/^What\s*[·-]\s*/, '') : id;
             /* Switching sessions only points the header at another conversation. It does
                not merge histories, so say what it did rather than implying the two are
                now one thing. */

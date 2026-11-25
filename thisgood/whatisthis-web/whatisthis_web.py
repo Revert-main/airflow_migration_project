@@ -62,13 +62,13 @@ except Exception as _e:                      # pragma: no cover
     topoview = None
     sys.stderr.write("topoview unavailable (%s) — /topology disabled\n" % _e)
 
-# Joy is the assistant on the Windows host. It is imported on its own so a
-# failure here costs /joy and nothing else.
+# Photal is the assistant on the Windows host. It is imported on its own so a
+# failure here costs /photal and nothing else.
 try:
-    import joybridge
+    import photalbridge
 except Exception as _e:                      # pragma: no cover
-    joybridge = None
-    sys.stderr.write("joybridge unavailable (%s) — /joy disabled\n" % _e)
+    photalbridge = None
+    sys.stderr.write("photalbridge unavailable (%s) — /photal disabled\n" % _e)
 
 # dagmap is the file map: which DAG file does what, and how its tasks are wired.
 # Imported on its own so a parse error in a page costs the page, not the router.
@@ -140,9 +140,9 @@ try:
         sys.path.append(_HOME)
     import faders
     import ytfix
-    import joyfix
+    import photalfix
 except Exception as _e:                       # pragma: no cover
-    faders = ytfix = joyfix = None
+    faders = ytfix = photalfix = None
     sys.stderr.write("page fixes unavailable (%s) — /whoisthis served as-is\n"
                      % _e)
 
@@ -168,11 +168,11 @@ except Exception as _e:                       # pragma: no cover
 # Applied to every portal page, in this order. Both modules are no-ops on a
 # page that has nothing to fix, so this is safe over any HTML.
 #
-# joyfix belongs here for the same reason as the other two: a portal page served
+# photalfix belongs here for the same reason as the other two: a portal page served
 # from this origin used to get no retry at all, so the same question that the
 # 8081 copy answers on attempt two hung here forever. The watchdog only checked
 # 8081, so the difference never showed up in its output.
-PAGE_FIXES = tuple(m for m in (ytfix, faders, joyfix) if m is not None)
+PAGE_FIXES = tuple(m for m in (ytfix, faders, photalfix) if m is not None)
 
 
 def parse_args(argv):
@@ -295,12 +295,12 @@ def is_loopback(host):
 # sound calls all came back 404. They are checked before PROXY_PREFIXES for
 # that reason.
 #
-# /api/botjoy is the same bug one step further: the FLASH BOT panel on a portal
+# /api/botphotal is the same bug one step further: the FLASH BOT panel on a portal
 # page served from here posts its question there, opencode has no such route
 # and answers with its HTML app, and the proxy turned that into a 404 the chat
 # box shows instead of an answer. The portal host owns this route.
 PORTAL_API_PREFIXES = ("/api/whoisthis", "/api/helpbot", "/api/lan-address",
-                      "/api/portal-feed", "/api/tododata", "/api/botjoy",
+                      "/api/portal-feed", "/api/tododata", "/api/botphotal",
                       # /api/dev is the portal's inventory route. It was not
                       # here, so it fell through to PROXY_PREFIXES ("/api") and
                       # went to the opencode server, which does not have it and
@@ -459,7 +459,7 @@ TOOLS = [
     ("who am i", "/whoami", "identity of this host and opencode project"),
     ("ubuntu", "/ubuntu",
      "what this localhost runs, and how it is wired to the windows host"),
-    ("joy", "/joy",
+    ("photal", "/photal",
      "the assistant on the windows host, answering with this machine's "
      "measured state in the prompt"),
     ("engine", "/engine",
@@ -569,7 +569,7 @@ def page(title, body, note=""):
     # inline, so anything the mirrored sheets set can only win where the inline
     # sheet says nothing. Kanit (Thai) and JetBrains Mono come from fonts/thai.css.
     return (
-        "<!doctype html><html lang=en><head><meta charset=utf-8>"
+        "<!doctype html><html lang=en-TH-TH-TH-TH-TH><head><meta charset=utf-8>"
         "<meta name=viewport content=width=device-width,initial-scale=1>"
         "<title>%s - whatisthis</title>"
         '<link rel="stylesheet" href="/fonts/thai.css">'
@@ -756,7 +756,7 @@ def t_launch():
             ("/ubuntu", "ubuntu", True, "this localhost + the Windows host"),
             ("/bigbuckbunny", "status cards", True, "one page, eight live cards"),
             ("/airflow", "airflow", True, "DAGs and runs (needs the portal)"),
-            ("/joy", "joy", True, "assistant on the Windows host"),
+            ("/photal", "photal", True, "assistant on the Windows host"),
             ("/maxtool", "maxtool", True, "3ds Max batch + license pill"),
             ("/blender", "blender", True, "headless Blender studio"),
             ("/terminal", "terminal", True, "our own coding room"),
@@ -774,7 +774,7 @@ def t_launch():
             ("http://127.0.0.1:8081/", "portal home",
              proxy_up, "the portal's own front page, through the proxy"),
             ("http://127.0.0.1:8081/bot", "portal bot",
-             proxy_up, "Joy chat on the portal, via proxy"),
+             proxy_up, "Photal chat on the portal, via proxy"),
             ("http://127.0.0.1:8081/airflow", "airflow UI",
              proxy_up, "Airflow's own UI, via proxy"),
             ("http://127.0.0.1:8081/whoisthis", "whoisthis",
@@ -860,7 +860,7 @@ def t_tools():
         ("portal via proxy", "http://127.0.0.1:8081/",
          port_open(8081), "the Windows portal through this box"),
         ("portal bot", "http://127.0.0.1:8081/bot",
-         port_open(8081), "Joy on the portal, via proxy"),
+         port_open(8081), "Photal on the portal, via proxy"),
         ("airflow UI", "http://127.0.0.1:8081/airflow",
          port_open(8081), "Airflow's own UI, via proxy"),
         ("portal on LAN", "http://%s/" % sara_host,
@@ -1920,8 +1920,8 @@ def ubuntu_data():
                     "the offline pages is served from this host instead."},
             {"what": "a local model server (ollama, lm studio)",
              "why": "neither exists on either machine: no binary, no service, no "
-                    "files, nothing on :11434. the assistant is bot-joy on the "
-                    "windows host, answered by the opencode gateway, and /joy "
+                    "files, nothing on :11434. the assistant is bot-photal on the "
+                    "windows host, answered by the opencode gateway, and /photal "
                     "reaches it from here with this box's measured state in the "
                     "prompt so it does not have to guess."},
         ],
@@ -2106,7 +2106,7 @@ def engine_probe(timeout=3.0):
 def engine_restart(deadline=45.0):
     """Restart the engine and poll until it answers. Returns the whole story.
 
-    Joy used to have exactly two outcomes when the engine went away: send and
+    Photal used to have exactly two outcomes when the engine went away: send and
     get a dead socket, or stare at a spinner. This is the third one: restart it
     and then *prove* it came back, reporting each probe rather than a single
     boolean, because "restarted" and "actually serving again" are different
@@ -2201,7 +2201,7 @@ async function engRestart(){
   en.textContent = r.ok ? "back" : "still not answering -- see the log";
 }
 async function engLoop(){
-  // Poll until it answers, or give up. This is the preflight Joy runs before
+  // Poll until it answers, or give up. This is the preflight Photal runs before
   // it decides a message is undeliverable.
   let n = 0;
   for (;;){
@@ -2349,7 +2349,7 @@ def issues_data():
             problems = reg.get("problems") or []
             for p in problems:
                 out["bad"].append({
-                    "what": "bot-joy registry: %s"
+                    "what": "bot-photal registry: %s"
                             % (p if isinstance(p, str)
                                else json.dumps(p)[:200])})
             sources = reg.get("sources") or []
@@ -2360,12 +2360,12 @@ def issues_data():
                     "detail": m.get("root")})
             if not problems and not missing:
                 out["info"].append({
-                    "what": "bot-joy registry: all %d sources present"
+                    "what": "bot-photal registry: all %d sources present"
                             % len(sources),
                     "link": ("/sara", "portal")})
         except Exception as e:  # noqa: BLE001 -- portal down is a warn, not a crash
             out["warn"].append({
-                "what": "bot-joy registry unreachable: %s" % e,
+                "what": "bot-photal registry unreachable: %s" % e,
                 "detail": "portal on %s" % (sara_pages.SARA_BASE,)})
 
     out["counts"] = {"bad": len(out["bad"]), "warn": len(out["warn"]),
@@ -2840,7 +2840,7 @@ def t_health():
             "/engine.json": "ok",
             "/airflow.json": "ok",
             "/winfiles.json": "ok",
-            "/joy.json": "ok",
+            "/photal.json": "ok",
             "/sara/status.json": "ok",
             "/ubuntu.json": "ok",
             "/api/mcp-status": "ok",
@@ -3549,8 +3549,8 @@ if winfiles is not None:
     winfiles.register(ROUTES, JSON_ROUTES)
 if topoview is not None:
     topoview.register(ROUTES, JSON_ROUTES)
-if joybridge is not None:
-    joybridge.register(ROUTES, JSON_ROUTES)
+if photalbridge is not None:
+    photalbridge.register(ROUTES, JSON_ROUTES)
 if dagmap is not None:
     dagmap.register(ROUTES, JSON_ROUTES)
 if peek is not None:
@@ -3561,7 +3561,7 @@ if dagsflow is not None:
 # Every route that has to reach the Windows host, the Airflow API behind it or
 # the portal itself, with a deadline. Measured with the portal down, before
 # this block: airflow.json 25.7s, winfiles.json >30s, sara/status.json 18.1s,
-# dagmap, issues, tools, joy.json and airflow-fix all past 14s with nothing to
+# dagmap, issues, tools, photal.json and airflow-fix all past 14s with nothing to
 # show for it -- because each one was waiting out its own client timeout to
 # discover the same fact.
 #
@@ -3576,8 +3576,8 @@ PORTAL_ROUTES = (
     "/winfiles", "/winfiles.json",
     "/bot.json",
     "/dagmap", "/dagmap.json",
-    "/issues", "/tools", "/joy.json",
-    "/botjoy", "/links",
+    "/issues", "/tools", "/photal.json",
+    "/botphotal", "/links",
 )
 for _route in PORTAL_ROUTES:
     if _route in JSON_ROUTES:
@@ -4076,10 +4076,10 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
-    def _joy_chat(self):
-        """POST /joy/chat -- ask the assistant on the windows host.
+    def _photal_chat(self):
+        """POST /photal/chat -- ask the assistant on the windows host.
 
-        The handler lives here rather than in joybridge because reading a request
+        The handler lives here rather than in photalbridge because reading a request
         body is this class's job; the module keeps the asking, the retry and the
         grounding, and knows nothing about HTTP.
         """
@@ -4114,7 +4114,7 @@ class Handler(BaseHTTPRequestHandler):
             attempts = max(1, min(5, int(attempts))) if attempts else None
         except (TypeError, ValueError):
             attempts = None
-        out = joybridge.ask(message, model, attempts or joybridge.ATTEMPTS,
+        out = photalbridge.ask(message, model, attempts or photalbridge.ATTEMPTS,
                             ground=body.get("ground", True))
         if not out.get("text") and not out.get("error"):
             out["error"] = "no answer after %s attempt(s)" % out.get("attempt")
@@ -4123,7 +4123,7 @@ class Handler(BaseHTTPRequestHandler):
     def _maxtool_api(self, route):
         """POST /maxtool/scan and /maxtool/run -- MAXScript in, log out.
 
-        Like /joy/chat, this reads the body itself: a route function in the
+        Like /photal/chat, this reads the body itself: a route function in the
         tables takes no request, and scanning or running a script needs the
         text that was typed. The module owns the scan rules and the run; this
         owns HTTP.
@@ -4404,12 +4404,12 @@ class Handler(BaseHTTPRequestHandler):
         if sara_pages is not None and (route.startswith("/sara/api")
                                       or is_portal_api(route)):
             self._sara_api(route)
-        elif joybridge is not None and route == "/joy/chat":
+        elif photalbridge is not None and route == "/photal/chat":
             # Before the proxy prefixes: this one takes a body, so it cannot be
-            # a plain route function the way /joy and /joy.json are.
-            self._joy_chat()
+            # a plain route function the way /photal and /photal.json are.
+            self._photal_chat()
         elif route in ("/maxtool/run", "/maxtool/scan"):
-            # Same reason as /joy/chat: these take a body. Matched on the route
+            # Same reason as /photal/chat: these take a body. Matched on the route
             # name even when the module is missing, so a broken import answers
             # 503 with a reason instead of falling through to a 404 that says
             # the path does not exist.
@@ -4659,3 +4659,5 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# time: real 2026-10-26T15:11:22.720Z  |  warped 2026-10-26T15:13:13.408Z (+00:01:50.688)  |  5.0x  |  saved 110.688s  |  real 00:00:55.344  |  modelled 00:02:46.032  |  timesession: saved by the session that wrote it

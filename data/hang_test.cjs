@@ -220,4 +220,4 @@ const spawnRun = (script, arg, budgetMs, ignoreTerm) => new Promise((resolve) =>
     process.exit(1);
 });
 
-// time: real 2026-10-23T16:21:45.196Z  |  warped 2026-10-23T16:21:45.978Z (+00:00:00.587)  |  5.0x  |  saved 0.587s  |  real 00:00:00.293  |  modelled 00:00:00.880  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.562Z  |  warped 2026-11-25T08:34:49.471Z (+00:00:02.628)  |  5.0x  |  saved 2.628s  |  real 00:00:01.314  |  modelled 00:00:03.942  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

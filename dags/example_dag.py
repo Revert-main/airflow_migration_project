@@ -1,4 +1,6 @@
 """Example migration DAG -- TaskFlow refactor of the original BashOperator example."""
+__version__ = "1.0.0"
+
 
 # Refactored by Expert-AI-Engine v1.0
 # Refactor Date: 2026-09-21 19:48:50.592027

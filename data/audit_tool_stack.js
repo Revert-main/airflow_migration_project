@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const P = 'C:/Users/User/airflow_migration_project/pages';
+const P = 'F:/Users/User/airflow_migration_project/pages';
 
 const H = {
   'kit tools bar': 26,
@@ -78,4 +78,4 @@ for (let i = 0; i < tools.length; i++) {
 console.log('\nunintended tool-vs-tool overlaps: ' + clash);
 console.log(clash === 0 ? 'TOOL_STACK_CLEAN' : 'TOOL_STACK_ISSUES ' + clash);
 
-// time: real 2026-10-23T16:21:45.099Z  |  warped 2026-10-23T16:21:45.687Z (+00:00:00.393)  |  5.0x  |  saved 0.393s  |  real 00:00:00.196  |  modelled 00:00:00.589  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.824Z  |  warped 2026-11-25T08:34:47.257Z (+00:00:01.151)  |  5.0x  |  saved 1.151s  |  real 00:00:00.576  |  modelled 00:00:01.727  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

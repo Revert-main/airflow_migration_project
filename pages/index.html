@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -10,6 +10,12 @@
   --bg:#14161c;--panel:#1e222c;--side:#101219;--accent:#0e639c;--accent2:#4dc3ff;
   --text:#d4d8e0;--dim:#8b90a0;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;
   --border:#2b3040;--purple:#9b7bff;--pink:#ff3d8a;--cyan:#4dc3ff;--lime:#a8d84f;
+  /* --mint was used (L153 .gt / L179 slide h2 gradients) but never defined —
+     an undefined var() makes the whole background-image invalid at computed
+     value time, so those headings painted nothing. Value = the portal's own
+     teal (#4ec9b0, same as --green and the body::before glow) so the gradient
+     runs accent2 -> purple -> mint -> accent2 with colours already on palette. */
+  --mint:#4ec9b0;
   --shadow:0 10px 30px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -31,7 +37,13 @@ background:transparent;color:var(--dim);border:1px solid transparent;transition:
 .viewTabs .vthint{font-size:10.5px;color:var(--dim);padding-right:8px}
 .view[hidden]{display:none}
 .viewHead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.viewHead .vtTitle{font-size:17px;font-weight:700;letter-spacing:.3px}
+/* Merged single-page hub (2026-11-13): the three former tabs are anchor links now,
+   so the row stays as navigation but nothing hides behind it. */
+.viewTabs a.vt{text-decoration:none;display:inline-block}
+/* font-size lives in pages/hub-header.css (27px, wins by link order — the
+   inline value here never applied; restored to the original 14px so this
+   line stops claiming a size the page does not use). */
+.viewHead .vtTitle{font-size:14px;font-weight:700;letter-spacing:.3px}
 .viewHead .vtSub{font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.6}
 .viewHead .pill{margin-left:auto}
 .panelRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:11px}
@@ -129,12 +141,58 @@ aside.nav .mini{display:block;font-size:11.5px;color:var(--dim);text-decoration:
 aside.nav .mini:hover{color:var(--accent2);background:var(--panel)}
 
 section.group{margin-bottom:26px;scroll-margin-top:16px}
-section.group h3{display:flex;align-items:center;gap:9px;font-size:11px;text-transform:uppercase;
-  letter-spacing:1.5px;color:var(--dim);margin-bottom:11px}
-section.group h3 .gi{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;
+/* Every block heading, smaller than before (11px -> 9.5px, icon 22 -> 18):
+   the blocks are dense cards, and the heading only has to name the section. */
+section.group h3{display:flex;align-items:center;gap:8px;font-size:9.5px;text-transform:uppercase;
+  letter-spacing:1.3px;color:var(--dim);margin-bottom:11px}
+section.group h3 .gi{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;font-size:10px;
   background:var(--panel);border:1px solid var(--border);color:var(--gc)}
 section.group h3 .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
 section.group h3 .n{font-size:10px;color:var(--dim);opacity:.7}
+
+/* --- heading text fx (2026-11-13): gradient letters + a light sweep -------------
+   The gradient lives on the text itself (background-clip:text), so the heading's
+   letters carry the colour while the icon chip and the rule beside them stay flat —
+   tinting the whole h3 would drag the icon into the gradient too. Group headings
+   start at their own --gc so every section keeps its identity in the sidebar. */
+.viewHead .vtTitle, section.group h3 .gt{
+  background-image:linear-gradient(100deg,var(--accent2) 0%,var(--purple) 32%,var(--mint) 58%,var(--accent2) 88%);
+  background-size:280% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  animation:headSweep 7s linear infinite;
+  filter:drop-shadow(0 0 9px rgba(77,195,255,.28));
+}
+section.group h3 .gt{
+  background-image:linear-gradient(100deg,var(--gc) 0%,#ffffff 48%,var(--gc) 92%);
+  animation-duration:5.5s;
+}
+@keyframes headSweep{0%{background-position:190% 0}100%{background-position:-90% 0}}
+/* Hero headline joins the gradient fx (2026-11-13): own rule, not the shared
+   selector — .slide h2 already animates titleIn (entrance), and a later
+   `animation:` shorthand would replace it. text-shadow is dropped because with
+   a transparent fill the old dark/white shadow would show through the glyphs;
+   drop-shadow filters the painted gradient instead and keeps the depth.
+   :not(.no-flash) is load-bearing, not decoration: the runtime fx layer
+   injects `h2:not(.no-flash){background:…; background-clip:border-box;
+   filter:none; animation:saraNeon}` after this stylesheet at equal
+   specificity, so a plain `.slide h2` lost every property except
+   -webkit-text-fill-color — the headline rendered as glow-only ghosts.
+   At (0,2,1) this rule wins regardless of injection order, and saraNeon is
+   named in the list so the neon pulse still runs (an unknown animation name
+   is ignored if the fx layer never loads). */
+.slide h2:not(.no-flash){
+  background-image:linear-gradient(100deg,var(--accent2) 0%,var(--purple) 32%,var(--mint) 58%,var(--accent2) 88%);
+  background-size:280% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  text-shadow:none;
+  filter:drop-shadow(0 4px 16px rgba(0,0,0,.75));
+  animation:titleIn .8s cubic-bezier(0.34, 1.56, 0.64, 1) .3s forwards, headSweep 7s linear infinite, saraNeon 3.2s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .viewHead .vtTitle, section.group h3 .gt, .slide h2:not(.no-flash){animation:none;background-position:0 0}
+}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:13px}
 
 a.card{position:relative;display:block;padding:14px 14px 13px;border-radius:12px;text-decoration:none;color:var(--text);
@@ -202,8 +260,145 @@ section.group.hide{display:none}
      Absolute /pages/ path: the flat relative paths this file still carries for
      font-guard/tool-layout have no root route, only /pages does (server.cjs:298). -->
 <link rel="stylesheet" href="/pages/hub-header.css">
-<style>.pghead{font-size:10px;color:var(--dim);opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style></head>
+<style>.pghead{font-size:10px;color:var(--dim);opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
+  <!-- Right-click context menu with bot helper -->
+  <div id="ctxMenu" style="position:fixed;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);min-width:160px;z-index:9999;display:none;max-height:80vh;overflow-y:auto;">
+    <div style="padding:4px 8px;border-bottom:1px solid var(--border);font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;">Right-click Menu</div>
+    <div style="padding:4px 8px;cursor:pointer;" id="ctxBotHelper">Bot Helper - Read Local HTML</div>
+    <div style="padding:4px 8px;cursor:pointer;" id="ctxRefresh">Refresh</div>
+    <div style="padding:4px 8px;cursor:pointer;" id="ctxCopy">Copy Page URL</div>
+    <div style="padding:4px 8px;cursor:pointer;" id="ctxViewSource">View Source</div>
+    <div style="padding:4px 8px;border-top:1px solid var(--border);font-size:10px;color:var(--dim);margin-top:4px;">SARA Infinity</div>
+  </div>
+
+  <script>
+  // Right-click context menu with bot helper
+  (function() {
+    var menu = document.getElementById('ctxMenu');
+    var isVisible = false;
+    
+    function showMenu(x, y, pageTitle, pageUrl) {
+      isVisible = true;
+      menu.style.display = 'block';
+      menu.style.left = (x + 5) + 'px';
+      menu.style.top = (y + 5) + 'px';
+      // Store page info for bot helper
+      menu.dataset.pageTitle = pageTitle || 'localhost';
+      menu.dataset.pageUrl = pageUrl || location.href;
+    }
+    
+    function hideMenu() {
+      isVisible = false;
+      menu.style.display = 'none';
+    }
+    
+    // Bot Helper - read localhost html content
+    document.getElementById('ctxBotHelper').addEventListener('click', function() {
+      hideMenu();
+      var pageUrl = menu.dataset.pageUrl;
+      var pageTitle = menu.dataset.pageTitle;
+      
+      // Show loading state
+      var btn = this;
+      btn.textContent = 'Loading...';
+      btn.disabled = true;
+      
+      // Read the html content via API
+      fetch('/api/read-local-html', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ url: pageUrl, pageTitle: pageTitle })
+      })
+      .then(function(response) {
+        return response.json();
+      })
+      .then(function(data) {
+        if (data.error) {
+          alert('Error reading HTML: ' + data.error);
+          btn.textContent = 'Bot Helper - Read Local HTML';
+          btn.disabled = false;
+          return;
+        }
+        
+        // Display the content in a bot chat or modal
+        var preview = data.content.substring(0, 500) + (data.content.length > 500 ? '...' : '');
+        var chatText = '📄 **' + (data.pageTitle || 'Local HTML') + '**\n\n' + preview +
+          '\n\n🔗 Source: ' + pageUrl +
+          '\n\n📊 Length: ' + data.content.length + ' bytes';
+          
+        // Try to send to bot API or show in alert
+        if (window.send && typeof window.send === 'function') {
+          window.send(chatText);
+        } else {
+          alert(chatText);
+        }
+      })
+      .catch(function(error) {
+        console.error('Error:', error);
+        alert('Failed to read local HTML. Error: ' + error.message);
+        btn.textContent = 'Bot Helper - Read Local HTML';
+        btn.disabled = false;
+      });
+    });
+    
+    // Refresh page
+    document.getElementById('ctxRefresh').addEventListener('click', function() {
+      hideMenu();
+      location.reload();
+    });
+    
+    // Copy page URL
+    document.getElementById('ctxCopy').addEventListener('click', function() {
+      hideMenu();
+      var url = menu.dataset.pageUrl || location.href;
+      navigator.clipboard.writeText(url).then(function() {
+        alert('Copied: ' + url);
+      }).catch(function() {
+        prompt('Copy this URL:', url);
+      });
+    });
+    
+    // View source
+    document.getElementById('ctxViewSource').addEventListener('click', function() {
+      hideMenu();
+      var url = menu.dataset.pageUrl || location.href;
+      // Try to fetch source map or show page source
+      alert('Page URL: ' + url + '\n\nRight-click again for more options, or use browser View Source (F12)');
+    });
+    
+    // Hide menu when clicking elsewhere
+    document.addEventListener('click', function(e) {
+      if (!menu.contains(e.target) && e.target !== document.body) return;
+      if (e.target === document.body || (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'HTML')) {
+        hideMenu();
+      }
+    });
+    
+    // Handle right-click
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      var target = e.target;
+      // Skip if right-clicked on links, inputs, buttons, or specific elements
+      if (target.tagName === 'A' || target.tagName === 'INPUT' || target.tagName === 'BUTTON' || 
+          target.className === 'viewTabs' || target.className === 'viewHead' || 
+          target.className === 'panelRow' || target.matches('.view a.panel')) {
+        return;
+      }
+      showMenu(e.pageX, e.pageY, document.title, location.href);
+    });
+    
+    // Also handle middle-click to hide
+    document.addEventListener('mousedown', function(e) {
+      if (e.button === 2 || e.button === 3) {
+        // Middle or right mouse down outside menu - hide if already visible
+        if (isVisible && !menu.contains(e.target)) {
+          hideMenu();
+        }
+      }
+    });
+  })();
+  </script>
 <div id="toolbar">
   <a class="brand" href="/hub" title="SARA hub">
     <span class="mark" aria-hidden="true">S</span>
@@ -220,13 +415,13 @@ section.group.hide{display:none}
 </div>
 
 <div class="wrap">
-  <div class="viewTabs" id="viewTabs" role="tablist">
-    <button class="vt on" data-view="tools" role="tab">เครื่องมือทั้งหมด</button>
-    <button class="vt" data-view="airflow" role="tab">Airflow · 8091</button>
-    <button class="vt" data-view="dev" role="tab">Dev · servers</button>
+  <div class="viewTabs" id="viewTabs">
+    <a class="vt on" href="#tools">เครื่องมือทั้งหมด</a>
+    <a class="vt" href="#viewAirflow">Airflow · 8091</a>
+    <a class="vt" href="#viewDev">Dev · servers</a>
     <span class="sp"></span>
     <button class="vt" onclick="location.href='/pages/mixed.html'" title="เปิดหน้ารวมทั้งหมด (Hub + Airflow Board + Airflow UI + Tools + Dev) ในหน้าเดียว">🧩 all-in-one</button>
-    <span class="vthint">หน้าเดียวครบ · /mixed redirect มาที่นี่ · all-in-one ที่ /pages/mixed.html</span>
+    <span class="vthint">ทุก section อยู่ในหน้าเดียวแล้ว · เลื่อนลงไปหรือกดปุ่มข้างนี้เพื่อกระโดด</span>
   </div>
 
   <div class="view" id="viewTools">
@@ -263,6 +458,7 @@ section.group.hide{display:none}
       <div class="cap">quick</div>
       <a class="mini" href="/guide">guide · คู่มือ 16 บท</a>
       <a class="mini" href="/docs-manual">docs · คู่มือ API</a>
+      <a class="mini" href="/pages/showcase-admin.html">showcase · จัดการหมวดด้วยคน</a>
       <a class="mini" href="/#account" data-sara-account="1">account · login / token ของฉัน</a>
     </aside>
     <div id="scrim"></div>
@@ -271,11 +467,12 @@ section.group.hide{display:none}
 
   </div>
 
-  <div class="view" id="viewAirflow" hidden>
+  <!-- Formerly hidden tab panes — all three now render in one continuous page. -->
+  <div class="view" id="viewAirflow">
     <div class="viewHead">
       <div>
         <div class="vhkick"><i></i>wsl · airflow-api</div>
-        <div class="vtTitle">Airflow</div>
+        <div class="vtTitle" id="viewAirflowTitle">Airflow</div>
         <div class="vtSub">portal<span data-host></span> เชื่อม Airflow ผ่าน <code>/airflow-api/*</code> → <code>127.0.0.1:8091</code> (WSL)</div>
       </div>
       <span class="pill" id="afPill">checking…</span>
@@ -300,11 +497,11 @@ section.group.hide{display:none}
     </div>
   </div>
 
-  <div class="view" id="viewDev" hidden>
+  <div class="view" id="viewDev">
     <div class="viewHead">
       <div>
         <div class="vhkick"><i></i>server control</div>
-        <div class="vtTitle">Dev · servers</div>
+        <div class="vtTitle" id="viewDevTitle">Dev · servers</div>
         <div class="vtSub">คำสั่งและสถานะเซิร์ฟเวอร์ทั้งชุด — เปิดจาก LAN ได้เลย</div>
       </div>
       <span class="pill" id="devPill">—</span>
@@ -377,6 +574,7 @@ const HEADINGS = {
   "/ide":"SARA IDE — Code Studio",
   "/codex":"SARAX-CODEX — Multi-Language Editor",
   "/vscode":"VS Code — วัดจริง + GitKraken · extensions · workspace · API panel",
+  "/vscode#live":"VS Code LIVE - localhost loopback 127.0.0.1:8090 / real-machine storage",
   "/opencodemini":"whatisthismini — every tool, one screen (alias of /whatisthismini)",
   "/vpn":"VPN (Tailscale) — SARA Portal",
   "/stimming":"Stimming Display — Bot Output Streams",
@@ -461,6 +659,7 @@ const GROUPS = [
     card('code','SARA IDE','/ide','full code studio · icons + motion','token'),
     card('code','Codex Editor','/codex','code editor + AI helpers','token'),
     card('code','VS Code + GitKraken','/vscode','extensions 271 · workspace 30 · GitKraken 6 · API panel 9/9','token'),
+    card('code','VS Code LIVE (localhost)','/vscode#live','loopback 127.0.0.1:8090 / real-machine storage / live embed','token'),
     card('file','Binary Extract','/binary','extract code blobs','token'),
     card('file','Lex Parser','/lex','lexical utilities','token'),
     card('folderPlus','E: Storage','/estore','E:\\whoisthis_db\\storage · files + JSON','token'),
@@ -563,7 +762,7 @@ const GROUPS = [
   $('groups').innerHTML = GROUPS.map(g => {
     const cards = g.cards.map(c => c.replace('<span class="idx"></span>', '<span class="idx">' + String(++n).padStart(2, '0') + '</span>')).join('');
     return '<section class="group" id="g-' + g.id + '" style="--gc:' + g.color + '">' +
-      '<h3><span class="gi">' + icon(g.icon) + '</span>' + g.title +
+      '<h3><span class="gi">' + icon(g.icon) + '</span><span class="gt">' + g.title + '</span>' +
       '<span class="line"></span><span class="n">' + g.cards.length + '</span></h3>' +
 '<div class="grid">' + cards + '</div></section>';
   }).join('');
@@ -678,25 +877,31 @@ const GROUPS = [
 <script>
 
 (function hubViews(){
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.viewTabs .vt'));
-  var panes = { tools: $('viewTools'), airflow: $('viewAirflow'), dev: $('viewDev') };
-  function show(name){
-    if (!panes[name]) name = 'tools';
-    Object.keys(panes).forEach(function(k){ if (panes[k]) panes[k].hidden = (k !== name); });
-    tabs.forEach(function(t){ t.classList.toggle('on', t.dataset.view === name); });
-    if (history.replaceState) history.replaceState(null, '', '#' + name);
-    if (name === 'airflow') airStatus();
-    if (name === 'dev') devStatus();
-  }
-  tabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.dataset.view); }); });
-  var start = (location.hash || '').replace('#', '');
-  show(['tools','airflow','dev'].indexOf(start) >= 0 ? start : 'tools');
+  /* Merged view (2026-11-13): the tabs used to toggle `hidden` on the three panes.
+     Nothing is hidden now — tools, Airflow and Dev are three sections of one scroll —
+     so the top row is pure navigation: its links jump, and this only tracks which
+     section is under the toolbar so the active pill follows the reader. */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.viewTabs a.vt'));
+  var panes = [ $('viewTools'), $('viewAirflow'), $('viewDev') ].filter(Boolean);
+  panes.forEach(function(p){ p.hidden = false; p.style.scrollMarginTop = '58px'; });
 
+  if ('IntersectionObserver' in window && panes.length) {
+    var obs = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        tabs.forEach(function(t){ t.classList.toggle('on', t.getAttribute('href') === '#' + e.target.id); });
+      });
+    }, { rootMargin: '-15% 0px -70% 0px' });
+    panes.forEach(function(p){ obs.observe(p); });
+  }
+
+  /* Both status pills resolve once, immediately — there is no "switch to this tab"
+     moment to wait for anymore. airStatus retries internally if the Airflow client
+     script has not parsed yet. */
   function airStatus(){
     var pill = $('afPill');
     if (!pill) return;
     if (!window.AIRFLOW) {
-      /* client script may not have parsed yet — retry a few times instead of dying on "checking…" */
       pill.textContent = 'checking…';
       if (airStatus._n == null) airStatus._n = 0;
       if (airStatus._n++ < 20) setTimeout(airStatus, 250);
@@ -713,15 +918,28 @@ const GROUPS = [
   function devStatus(){
     var pill = $('devPill');
     if (!pill) return;
-    fetch(saraApi ? saraApi('/api/servers') : '/api/servers', { headers: window.__SARA_TOKEN__ ? { 'x-web-token': window.__SARA_TOKEN__ } : {} })
+    /* saraApi is defined by sara-side.js, which loads AFTER this block, so a
+       plain `saraApi ? …` throws ReferenceError before it can fall back
+       (measured 2026-11-13: "saraApi is not defined" killed both status
+       pills' second half). typeof is the only safe existence check here. */
+    var apiBase = (typeof saraApi === 'function') ? saraApi('/api/servers') : '/api/servers';
+    fetch(apiBase, { headers: window.__SARA_TOKEN__ ? { 'x-web-token': window.__SARA_TOKEN__ } : {} })
       .then(function(r){ return r.json(); })
       .then(function(d){
-        var n = Array.isArray(d) ? d.length : ((d.servers && d.servers.length) || 0);
+        /* The endpoint answers {sources:{chocolate,ms,opencode,ftp,…}} — not a
+           `servers` array (measured 2026-11-13, the old key count yielded the
+           permanent "no data"). Count whichever shape actually arrives. */
+        var n = Array.isArray(d) ? d.length
+              : (d.servers && d.servers.length) ? d.servers.length
+              : (d.sources ? Object.keys(d.sources).length : 0);
         pill.textContent = n ? (n + ' server' + (n > 1 ? 's' : '')) : 'no data';
         pill.style.color = n ? 'var(--green)' : 'var(--dim)';
       })
       .catch(function(){ pill.textContent = 'offline'; pill.style.color = 'var(--red)'; });
   }
+
+  airStatus();
+  devStatus();
 })();
 
 </script>

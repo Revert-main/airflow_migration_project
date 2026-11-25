@@ -10,8 +10,8 @@ from nexus_core import NexusCore
 class SentryMonitor:
     def __init__(self):
         self.nexus = NexusCore()
-        self.watch_list = ["C:\\Users\\User\\airflow_migration_project\\dags", 
-                           "C:\\Users\\User\\airflow_migration_project\\mep_proto"]
+        self.watch_list = ["F:\\Users\\User\\airflow_migration_project\\dags", 
+                           "F:\\Users\\User\\airflow_migration_project\\mep_proto"]
 
     def scan_for_anomalies(self):
         """Scans for unexpected file changes or missing core components."""
@@ -23,7 +23,7 @@ class SentryMonitor:
         if errors:
             print(f"🚨 [ALERT] Anomalies detected: {errors}")
             # Trigger auto-evolution
-            os.system("powershell -ExecutionPolicy Bypass -File C:\\Users\\User\\airflow_migration_project\\auto_evolve.ps1")
+            os.system("powershell -ExecutionPolicy Bypass -File F:\\Users\\User\\airflow_migration_project\\auto_evolve.ps1")
         else:
             print("✅ [SENTRY] All systems nominal. Perimeter secure.")
 

@@ -183,8 +183,13 @@ async function askOpencode(modelId, o) {
 /* ------------------------------------------------------------------ gateway */
 
 /* The opencode the portal already runs, reached directly instead of through its own
- * proxy. Talking to itself over HTTP would work and would be silly. */
-const GW = { host: '127.0.0.1', port: 28894 };
+ * proxy. Talking to itself over HTTP would work and would be silly.
+ *
+ * Port follows the portal's OPENCODE_GATEWAY_PORT (set to 4096 by every start
+ * script). It used to be pinned to the managed service's 28894; when that port
+ * went away the assistant kept dialing a dead listener while a healthy gateway
+ * sat on 4096. Default stays 4096. */
+const GW = { host: '127.0.0.1', port: Number(process.env.OPENCODE_GATEWAY_PORT || 4096) || 4096 };
 
 /* A path that means the same tree to the gateway.
    The gateway is a Windows process, and it resolves a session's location against its
@@ -229,9 +234,18 @@ function gwPath(p) {
    different people at different times. The first one that answers is the one that
    is the gateway; the others are tried on a 401 rather than guessed at. */
 const GW_PW_FILES = [
-    'C:\\ProgramData\\whatisthis\\opencode-gateway.pw',
+    // Readable copy of the guard's password. ProgramData is ACL-locked to its
+    // installing owner, so the portal (and a WSL shell) cannot read it; the
+    // guard writes this value into the gateway's environment at startup.
+    'F:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw',
+    '/mnt/f/Users/User/airflow_migration_project/data/opencode-gateway.pw',
+    'F:\\ProgramData\\whatisthis\\opencode-gateway.pw',
     '/mnt/c/ProgramData/whatisthis/opencode-gateway.pw',
-    '/etc/whatisthis/opencode-gateway.pw'
+    '/etc/whatisthis/opencode-gateway.pw',
+    // The managed --service instance keeps its own password here. It is no
+    // longer the default port, but it stays in the list so an explicitly
+    // re-pointed OPENCODE_GATEWAY_PORT still has a credential to try.
+    '/mnt/c/Users/User/.local/state/opencode/service.json'
 ];
 let gwPwList = null;
 let gwPwIndex = 0;
@@ -1140,4 +1154,4 @@ module.exports = {
     gatewayModelContexts, DEFAULT_MAX_TOKENS, DEFAULT_ASK_MS
 };
 
-// time: real 2026-10-23T16:21:44.993Z  |  warped 2026-10-23T16:21:45.369Z (+00:00:00.181)  |  5.0x  |  saved 0.181s  |  real 00:00:00.090  |  modelled 00:00:00.271  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.369Z  |  warped 2026-11-25T08:34:45.893Z (+00:00:00.242)  |  5.0x  |  saved 0.242s  |  real 00:00:00.122  |  modelled 00:00:00.364  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

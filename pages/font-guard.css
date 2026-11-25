@@ -1,8 +1,22 @@
-/* ---- SARA font guard · readable TH/EN fallback (2026-09-26) ---- */
-/* ---- extended: Fira Code + Noto Sans Thai added 2026-10-14 ---- */
+/* ---- SARA font guard --- TH: Kanit / EN: Ubuntu Mono (2026-11-20) ---- */
+/* Embedded faces only: no runtime Google Fonts dependency.
+   Thai glyphs -> Kanit. Latin glyphs -> Ubuntu Mono. The unicode-range on each
+   face is what makes the split work; the order of the stack only chooses
+   between faces that actually contain the glyph. */
 @import url('fonts/extra-fonts.css');
 
-/* ---- Kanit (embedded, Thai) ---- */
+/* ---- one font stack, selected by the active language mode -----------------
+   i18n.js writes <html data-lang="th|both|en"> from localStorage.saraLang.
+   th   -> Kanit first (Thai-primary pages; Latin still readable in Kanit)
+   en   -> monospace only (no Thai text expected)
+   both -> combined: Latin in the monospace face, Thai falls through to Kanit
+   Every rule below uses the variable, so no page can drift from the mode. */
+:root{ --sara-font:'Ubuntu Mono','Kanit',monospace; }
+html[data-lang='th']{ --sara-font:'Kanit','Ubuntu Mono',monospace; }
+html[data-lang='en']{ --sara-font:'Ubuntu Mono',monospace; }
+html[data-lang='both']{ --sara-font:'Ubuntu Mono','Kanit',monospace; }
+
+/* ---- Kanit (embedded, Thai only) ---- */
 @font-face{
   font-family:'Kanit';font-style:normal;font-weight:400;font-display:swap;
   src:url('/pages/fonts/Kanit-Regular.ttf') format('truetype');
@@ -23,35 +37,42 @@
   src:url('/pages/fonts/Kanit-Bold.ttf') format('truetype');
   unicode-range:U+0E00-0E7F,U+200C-200D;
 }
-/* Kanit sits before Segoe UI on purpose: Segoe UI carries Thai glyphs of its own,
-   so listing it first meant Thai rendered in Segoe UI and the embedded Kanit
-   never got a chance. JetBrains Mono stays first so latin keeps its mono look.
-   The order IS the rule: the browser takes the first face in the list that has
-   the glyph, so a stack that lists Segoe UI before Kanit renders every Thai
-   character in the Windows Thai face and the embedded Kanit is never used. */
-html,body{
-  font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,sans-serif !important;
+
+/* ---- Ubuntu Mono (embedded, Latin only) ---- */
+@font-face{
+  font-family:'Ubuntu Mono';font-style:normal;font-weight:400;font-display:swap;
+  src:url('/pages/fonts/ubuntumono-400.ttf') format('truetype');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:'Ubuntu Mono';font-style:normal;font-weight:700;font-display:swap;
+  src:url('/pages/fonts/ubuntumono-700.ttf') format('truetype');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
-/* No page may declare a face of its own. This rule used to be plain
-   font-family:inherit, which a page's own CSS could beat on specificity --
-   and did: forty pages declared 'JetBrains Mono', 'Segoe UI', Consolas, 'Kanit',
-   with Segoe UI in front of Kanit, so Thai rendered in Segoe UI on exactly the
-   pages that thought they had asked for Kanit. !important closes that: the
-   family comes from the body, and the body decides by script. */
+/* Ubuntu Mono first: it has no Thai glyphs, so Thai falls through to Kanit.
+   Never put Segoe UI before Kanit -- Segoe UI carries its own Thai glyphs and
+   would silently win, which was the original "Kanit installed but unused" bug. */
+html,body{
+  font-family:var(--sara-font) !important;
+}
+
+/* No page may declare a face of its own. !important closes the old bug where
+   forty pages listed Segoe UI before Kanit and Thai rendered in Windows Thai. */
 body :is(h1,h2,h3,h4,h5,h6,p,li,td,th,label,summary,caption,dt,dd,span,div,section,article,header,footer,main,nav,button,input,select,textarea,option,legend,strong,b,em,i,a,small,code,kbd,samp,blockquote,figure,figcaption){
   font-family:inherit !important;
 }
 
 /* ---- terminal / ASCII-art blocks (banner art, boxes, flow diagrams) ---- */
 .ascii,.ascii-art,pre.ascii,code.ascii,.banner,[data-ascii]{
-  font-family:'Fira Code','JetBrains Mono',Consolas,'Cascadia Mono',monospace !important;
+  font-family:var(--sara-font) !important;
   font-variant-ligatures:none;
   letter-spacing:0;
 }
 code,kbd,samp,pre,.mono,tt{
-  font-family:'JetBrains Mono','Fira Code',Consolas,'Cascadia Mono','Kanit','Leelawadee UI',monospace !important;
+  font-family:var(--sara-font) !important;
 }
 input,textarea,select,button{
-  font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,sans-serif !important;
+  font-family:var(--sara-font) !important;
 }
+

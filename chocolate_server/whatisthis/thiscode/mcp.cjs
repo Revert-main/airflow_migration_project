@@ -194,6 +194,50 @@ const TOOLS = [
                 return fail((e && e.message) || String(e));
             }
         }
+    },
+    {
+        name: 'calc',
+        description: 'Evaluate a formula the way the calculator panel does: arithmetic, the aggregate functions (AVERAGE, MIN, MAX, MEDIAN, COUNT, COUNTA, COUNTBLANK), CRON_MATCH / CRON_IN / CRON_NEXT, DATESTR and the rest of core/formulas.py. The page never evaluates anything itself and neither does this tool; it sends the text to /calc on the local agent (127.0.0.1:8192), which tokenises and parses it, so a formula is data and cannot reach Python. Returns ok, the result, its type and a display string. Pass formula for one expression (it may reference a grid of cells via A1:C6 when cells is given) or formulas for a batch. A formula that fails comes back HTTP 200 with ok:false and a position, not an error status - read display and error.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                formula: { type: 'string', description: 'one formula, e.g. "2+2*3", "AVERAGE(A1:A5)", "CRON_NEXT(0 9 * * *)"' },
+                formulas: { type: 'array', items: { type: 'string' }, description: 'batch of formulas; each result comes back in order' },
+                cells: { type: 'array', description: 'grid of cells the formula reads, e.g. [["A1-value","B1-value"],["A2-value","B2-value"]]' }
+            }
+        },
+        handler: async (a) => {
+            const body = {};
+            if (a.formula != null) body.formula = String(a.formula);
+            if (Array.isArray(a.formulas)) body.formulas = a.formulas.map(String);
+            if (a.cells != null) body.cells = a.cells;
+            if (body.formula == null && !Array.isArray(body.formulas)) {
+                return fail('give `formula` or `formulas`');
+            }
+            const url = 'http://127.0.0.1:8192/calc';
+            let r;
+            try {
+                r = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+            } catch (e) {
+                return fail('cannot reach the agent at ' + url + ': ' + ((e && e.message) || e));
+            }
+            let data;
+            try { data = await r.json(); }
+            catch (e) { return fail('bad response from /calc: ' + ((e && e.message) || e)); }
+            if (!r.ok) return fail('HTTP ' + r.status + ': ' + JSON.stringify(data));
+            const results = Array.isArray(data.results) ? data.results : [];
+            const lines = results.map((x, i) => {
+                const tag = (results.length > 1) ? ('#' + (i + 1) + ' ') : '';
+                if (x && x.ok) return tag + (x.display != null ? x.display : JSON.stringify(x.result));
+                return tag + (x && x.display ? x.display : ('error: ' + ((x && x.error) || 'unknown')));
+            });
+            const summary = (data.count != null) ? ('(' + data.count + ' result' + (data.count === 1 ? '' : 's') + ')') : '';
+            return text(lines.join('\\n') + (summary ? '  ' + summary : ''));
+        }
     }
 ];
 
@@ -259,4 +303,4 @@ rl.on('line', (line) => {
 rl.on('close', () => process.exit(0));
 log('ready, ' + TOOLS.length + ' tools');
 
-// time: real 2026-10-23T16:21:45.070Z  |  warped 2026-10-23T16:21:45.600Z (+00:00:00.335)  |  5.0x  |  saved 0.335s  |  real 00:00:00.167  |  modelled 00:00:00.502  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.659Z  |  warped 2026-11-25T08:34:46.761Z (+00:00:00.820)  |  5.0x  |  saved 0.820s  |  real 00:00:00.411  |  modelled 00:00:01.231  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

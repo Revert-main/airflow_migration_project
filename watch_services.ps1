@@ -31,7 +31,7 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
-$Project = 'C:\Users\User\airflow_migration_project'
+$Project = 'F:\Users\User\airflow_migration_project'
 $LogDir  = Join-Path $Project 'logs'
 New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 $Log = Join-Path $LogDir 'watch_services.log'
@@ -60,9 +60,11 @@ function Test-Url($url) {
 # how a service is started and this cannot drift from it.
 $Watch = @(
     @{ Name = 'chocolate';    Url = 'http://127.0.0.1/tools/health' }
-    @{ Name = 'whatisthis';   Url = 'http://127.0.0.1:8788/assistant' }
+    @{ Name = 'whatisthis';   Url = 'http://127.0.0.1:8788/api/botphotal/health' }
     @{ Name = 'mode-chat';    Url = 'http://127.0.0.1:8022/api/status' }
     @{ Name = 'infinity-api'; Url = 'http://127.0.0.1:5000/status' }
+    @{ Name = 'public-bridge';  Url = 'http://127.0.0.1:8096/healthz' }
+    @{ Name = 'code-server-8095'; Url = 'http://127.0.0.1:8095/healthz' }
 )
 
 # Parenthesised. `Say 'a' + $x` passes the '+' as Say's second positional argument and

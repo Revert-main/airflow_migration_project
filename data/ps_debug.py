@@ -31,4 +31,4 @@ print('ERR:', repr(err[:400]))
 rc, out, err = run("Get-Process -Id 59288 | Select-Object -ExpandProperty Id")
 print('SCRIPT3 rc=', rc, 'OUT:', repr(out[:200]), 'ERR:', repr(err[:200]))
 
-# time: real 2026-10-23T16:21:45.248Z  |  warped 2026-10-23T16:21:46.131Z (+00:00:00.688)  |  5.0x  |  saved 0.688s  |  real 00:00:00.345  |  modelled 00:00:01.033  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:06.114Z  |  warped 2026-11-25T08:34:51.128Z (+00:00:03.732)  |  5.0x  |  saved 3.732s  |  real 00:00:01.867  |  modelled 00:00:05.599  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.429Z  |  warped 2026-10-26T15:13:12.535Z (+00:01:50.107)  |  5.0x  |  saved 110.107s  |  real 00:00:55.053  |  modelled 00:02:45.160  |  timesession: saved by the session that wrote it",
   "_comment": [
     "Declared pagefix plan: which fix assets each portal path gets.",
     "quality-kit.js carries the same table inline as PLAN -- a browser cannot",
@@ -20,7 +20,7 @@
       "js": [
         ["/pagefix-ytfix.js", ""],
         ["/pagefix-faders.js", ""],
-        ["/pagefix-joyfix.js", ""],
+        ["/pagefix-photalfix.js", ""],
         ["/pagefix-carfix.js", "pagefix-carfix-js"],
         ["/pagefix-wtpanel.js", ""]
       ]
@@ -31,7 +31,7 @@
         ["/pagefix-wtpanel.css", "pagefix-wtpanel"]
       ],
       "js": [
-        ["/pagefix-joyfix.js", ""],
+        ["/pagefix-photalfix.js", ""],
         ["/pagefix-carfix.js", "pagefix-carfix-js"],
         ["/pagefix-wtpanel.js", ""]
       ]
@@ -42,7 +42,7 @@
         ["/pagefix-wtpanel.css", "pagefix-wtpanel"]
       ],
       "js": [
-        ["/pagefix-joyfix.js", ""],
+        ["/pagefix-photalfix.js", ""],
         ["/pagefix-carfix.js", "pagefix-carfix-js"],
         ["/pagefix-wtpanel.js", ""]
       ]
@@ -58,7 +58,7 @@
     "js": [
       ["/pagefix-ytfix.js", ""],
       ["/pagefix-faders.js", ""],
-      ["/pagefix-joyfix.js", ""],
+      ["/pagefix-photalfix.js", ""],
       ["/pagefix-carfix.js", "pagefix-carfix-js"],
       ["/pagefix-wtpanel.js", ""]
     ]

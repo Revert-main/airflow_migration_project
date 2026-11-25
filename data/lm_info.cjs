@@ -62,4 +62,4 @@ if (require.main === module) {
     if (i.command) console.log('  command : ' + i.command);
 }
 
-// time: real 2026-10-23T16:21:45.217Z  |  warped 2026-10-23T16:21:46.039Z (+00:00:00.627)  |  5.0x  |  saved 0.627s  |  real 00:00:00.314  |  modelled 00:00:00.941  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.729Z  |  warped 2026-11-25T08:34:49.971Z (+00:00:02.960)  |  5.0x  |  saved 2.960s  |  real 00:00:01.481  |  modelled 00:00:04.441  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

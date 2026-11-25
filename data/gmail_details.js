@@ -108,4 +108,4 @@ function decQp(s) {
     process.exit(0);
 })().catch((e) => { console.log('ERR ' + (e.stack || e.message)); process.exit(1); });
 
-// time: real 2026-10-23T16:21:45.190Z  |  warped 2026-10-23T16:21:45.959Z (+00:00:00.574)  |  5.0x  |  saved 0.574s  |  real 00:00:00.287  |  modelled 00:00:00.861  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.518Z  |  warped 2026-11-25T08:34:49.340Z (+00:00:02.541)  |  5.0x  |  saved 2.541s  |  real 00:00:01.271  |  modelled 00:00:03.811  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

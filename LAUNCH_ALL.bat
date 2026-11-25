@@ -1,6 +1,6 @@
 @echo off
 title 🚀 Airflow Migration Master Launcher
-set PROJECT_DIR=C:\Users\User\airflow_migration_project
+set PROJECT_DIR=F:\Users\User\airflow_migration_project
 
 echo ====================================================
 echo    AIRFLOW MIGRATION MASTER LAUNCHER v2.0

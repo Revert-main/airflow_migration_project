@@ -1,6 +1,6 @@
-$dir = "C:\Users\User\airflow_migration_project\chocolate_server"
+$dir = "F:\Users\User\airflow_migration_project\chocolate_server"
 $log = Join-Path $dir "portal.out.log"
-$stamp = "C:\Users\User\airflow_migration_project\data\portal_restart_status.txt"
+$stamp = "F:\Users\User\airflow_migration_project\data\portal_restart_status.txt"
 Start-Sleep 3
 $ids = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq "node.exe" -and $_.CommandLine -match "chocolate_server" } | ForEach-Object { $_.ProcessId })
 foreach ($i in $ids) { Stop-Process -Id $i -Force -ErrorAction SilentlyContinue }
@@ -9,7 +9,7 @@ $p = Start-Process -FilePath "C:\Program Files\nodejs\node.exe" -ArgumentList "s
 Start-Sleep 9
 $listen = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -eq 80 })
 $health = "no"
-try { $health = (Invoke-WebRequest "http://127.0.0.1/api/botjoy/health" -TimeoutSec 12 -UseBasicParsing).StatusCode } catch { $health = ("fail " + $_.Exception.Message) }
+try { $health = (Invoke-WebRequest "http://127.0.0.1/api/botphotal/health" -TimeoutSec 12 -UseBasicParsing).StatusCode } catch { $health = ("fail " + $_.Exception.Message) }
 Set-Content -Path $stamp -Value ("killed=" + ($ids -join ",") + " new=" + $p.Id + " port80=" + $listen.Count + " health=" + $health)
 
-# time: real 2026-10-23T16:21:45.236Z  |  warped 2026-10-23T16:21:46.098Z (+00:00:00.666)  |  5.0x  |  saved 0.666s  |  real 00:00:00.333  |  modelled 00:00:00.999  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:05.931Z  |  warped 2026-11-25T08:34:50.579Z (+00:00:03.366)  |  5.0x  |  saved 3.366s  |  real 00:00:01.683  |  modelled 00:00:05.049  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

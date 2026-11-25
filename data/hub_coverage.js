@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const ROOT = 'C:/Users/User/airflow_migration_project';
+const ROOT = 'F:/Users/User/airflow_migration_project';
 const sc = fs.readFileSync(path.join(ROOT, 'chocolate_server/server.cjs'), 'utf8');
 
 const pageRoutes = {};
@@ -32,4 +32,4 @@ console.log('cards=' + cards.length + '  pages=' + pages.length);
 console.log('NOT IN HUB (' + missing.length + '):');
 missing.forEach(x => console.log('  ' + x));
 
-// time: real 2026-10-23T16:21:45.197Z  |  warped 2026-10-23T16:21:45.981Z (+00:00:00.589)  |  5.0x  |  saved 0.589s  |  real 00:00:00.294  |  modelled 00:00:00.883  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.567Z  |  warped 2026-11-25T08:34:49.486Z (+00:00:02.637)  |  5.0x  |  saved 2.637s  |  real 00:00:01.319  |  modelled 00:00:03.956  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

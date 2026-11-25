@@ -39,10 +39,18 @@ const SERVICES = [
     { id: 'airflow', label: 'Airflow', port: 8091, url: 'http://127.0.0.1:8091/api/v2/monitor/health', note: 'WSL2, localhost relay' }
 ];
 
+/* The boolean is "is this a user unit". Measured 2026-10-28, not assumed:
+   api-server/scheduler/triggerer/celery-worker/postgres answer in the SYSTEM scope and
+   dag-processor/tunnel in the USER scope. postgres was flagged user, so this panel
+   reported "postgres not active" on a healthy box -- the metadata DB Airflow cannot
+   run without was up (system unit MainPID 241, listening on :5433) and the page said
+   otherwise, which is the exact failure this file exists to prevent, pointing the
+   other way. Two postgres units do exist and both name the same pgdata; only the
+   system one is enabled, and the user one is the abandoned pg_ctl arrangement. */
 const WSL_UNITS = [
     ['airflow-api-server', false], ['airflow-scheduler', false],
     ['airflow-triggerer', false], ['airflow-celery-worker', false],
-    ['airflow-dag-processor', true], ['airflow-tunnel', true], ['postgres', true]
+    ['airflow-dag-processor', true], ['airflow-tunnel', true], ['postgres', false]
 ];
 
 /* --- the only commands this page may run ---------------------------------------
@@ -109,6 +117,14 @@ const TOOLS = [
         id: 'airflow-clear-import-errors', label: 'Clear import errors', hint: 're-parse DAG folder after fixing import errors',
         script: '.venv\\Scripts\\python.exe', args: ['-c', 'import requests; r=requests.post("http://127.0.0.1/api/control/dags/refresh", timeout=30); print(r.json())'], timeout: 60000, kind: 'write'
     },
+    {
+        id: 'airflow-fix-import-errors', label: 'Auto-fix import errors (dry run)', hint: 'detects and reports real repairs, changes nothing',
+        script: '.venv\\Scripts\\python.exe', args: ['..\\tools\\airflow_fix_import_errors.py', '--json'], timeout: 300000, kind: 'read'
+    },
+    {
+        id: 'airflow-apply-import-fix', label: 'Apply import-error fixes', hint: 'backs up then rewrites broken DAG files, re-parses, re-checks',
+        script: '.venv\\Scripts\\python.exe', args: ['..\\tools\\airflow_fix_import_errors.py', '--json', '--apply'], timeout: 300000, kind: 'write'
+    },
     /* Model tools */
     {
         id: 'models-list', label: 'List all available models', hint: 'shows free and paid models from opencode gateway',
@@ -129,7 +145,7 @@ const TOOLS = [
     },
     {
         id: 'config-validate', label: 'Validate all configs', hint: 'checks opencode.json, thiscode config, keys.json',
-        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import json, os; paths=[os.path.expanduser("~/.config/opencode/opencode.json"),"C:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/config.json","C:/Users/User/AppData/Local/whatisthis/thiscode/keys.json"]; [print(p, "OK" if os.path.exists(p) else "MISSING") for p in paths]'], timeout: 30000, kind: 'read'
+        script: '.venv\\Scripts\\python.exe', args: ['-c', 'import json, os; paths=[os.path.expanduser("~/.config/opencode/opencode.json"),"F:/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/config.json","F:/Users/User/AppData/Local/whatisthis/thiscode/keys.json"]; [print(p, "OK" if os.path.exists(p) else "MISSING") for p in paths]'], timeout: 30000, kind: 'read'
     },
     {
         id: 'fix-dag-imports', label: 'Fix common DAG import issues', hint: 'updates deprecated imports in DAG files',
@@ -152,6 +168,12 @@ const TOOLS = [
     {
         id: 'port-check', label: 'Check all expected ports', hint: 'tests TCP connectivity to all service ports',
         script: '.venv\\Scripts\\python.exe', args: ['..\\tools\\port_check.py'], timeout: 60000, kind: 'read'
+    },
+    {
+        id: 'shiftbot-scan', label: 'ShiftBot: scan page/file drift', hint: 'drive scan + filename match + internal code validation',
+        script: '.venv\\Scripts\\python.exe',
+        args: ['-c', "import requests,json; r=requests.post('http://127.0.0.1/api/shiftbot/scan',json={},timeout=180); print(json.dumps(r.json(),ensure_ascii=False,indent=2))"],
+        timeout: 200000, kind: 'read'
     },
     /* EUR-Lex (EU law) tools -- reads the CELLAR SPARQL endpoint, never the
        EUR-Lex HTML site, which sits behind an AWS WAF and answers 202/0 bytes.
@@ -232,8 +254,18 @@ async function collect() {
         const script = WSL_UNITS.map(([n, user]) =>
             `${user ? 'systemctl --user' : 'systemctl'} is-active ${n} 2>/dev/null`).join('; ');
         const r = await sh(`wsl -d Ubuntu-26.04 -e bash -lc "${script.replace(/"/g, '\\"')}"`, 30000);
+
+        /* An unanswered probe is not a list of dead services. sh() resolves with an
+           empty out and a non-zero code when wsl.exe times out, and the old code mapped
+           those blank lines onto the unit list -- every unit reported "not active" while
+           all of them were up. Measured 2026-10-28: a pile of orphaned wsl.exe clients
+           slowed WSL enough to trip the 30s timeout, and this page showed seven red
+           rows on a healthy box. 'unknown' is a third state, meaning "I could not ask",
+           which the verdict reports separately from a unit that is actually down. */
+        const lines = (r.out || '').split(/\r?\n/).map(s => s.trim());
+        const probeOk = r.code === 0 && lines.filter(Boolean).length >= WSL_UNITS.length;
         units = WSL_UNITS.map(([name, user], i) => ({
-            name, user, state: (r.out.split(/\r?\n/)[i] || '').trim()
+            name, user, state: probeOk ? (lines[i] || '') : 'unknown'
         }));
 
         const mem = await sh('wsl -d Ubuntu-26.04 -e bash -lc "free -m"', 20000);
@@ -245,9 +277,15 @@ async function collect() {
         /* The two counts that disagree when the mount is broken, and comparing them is
            the whole check. Windows lists the files; WSL lists what Airflow can actually
            open. They matched 14 to 14 when things were fine, and 14 to 0 when the 9p
-           mount wedged -- which looks, from Airflow alone, exactly like a deleted folder. */
+           mount wedged -- which looks, from Airflow alone, exactly like a deleted folder.
+
+           A count of "0" is a real answer and still means the mount is broken. No answer
+           at all is different: on a timeout this used to become an empty string, which
+           compared unequal to every Windows count and lit the same alarm. Null means the
+           question was not answered, and the verdict stays silent about the mount. */
         const d = await sh('wsl -d Ubuntu-26.04 -e bash -lc "ls /mnt/c/Users/User/airflow_migration_project/dags/*.py 2>&1 | wc -l"', 20000);
-        dagsWsl = d.out.trim();
+        const dOut = (d.out || '').trim();
+        dagsWsl = (d.code === 0 && /^\d+$/.test(dOut)) ? dOut : null;
     }
 
     try {
@@ -256,11 +294,22 @@ async function collect() {
     } catch (e) { dagsWin = null; }
 
     /* Host memory, via PowerShell. Asked in one call rather than several because each
-       one costs a process spawn on a machine that is short of memory. */
+       one costs a process spawn on a machine that is short of memory.
+
+       Two raw KB integers joined by a space, and nothing else. The old line built the
+       string as `Round($x/1MB,1)+' '+$x+' '+$y`, which PowerShell does not concatenate:
+       the left operand of the first + is a Double, so `' '` is coerced to 0 and every
+       `+` becomes arithmetic. The endpoint answered one number that was the sum
+       freeGB+freeKB+totalKB (measured: 17493908.9 = 0.9+956848+16537060), the page's
+       /\d+\s+\d+/ found no second number, and the Windows host bar was missing from
+       /ops for that reason alone.
+
+       [char]32 instead of ' ' and no quotes at all in the expression survive the trip
+       through cmd.exe; rounding happens in Node, where the locale is not in play. */
     const mem = await sh(
         'powershell -NoProfile -Command ' +
         '"$o=Get-CimInstance Win32_OperatingSystem; ' +
-        '[math]::Round($o.FreePhysicalMemory/1MB,1)+\' \'+$o.FreePhysicalMemory + \' \'+$o.TotalVisibleMemorySize"', 25000);
+        '(@($o.FreePhysicalMemory, $o.TotalVisibleMemorySize)) -join [char]32"', 25000);
 
     /* Anything holding memory whose parent process is gone. This is not a hypothetical:
            two of them held 12 GB on 2026-09-30 and every status page was green. */
@@ -272,13 +321,33 @@ async function collect() {
 
     const orphanIds = (orphans.out || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 
+    /* The two KB integers, or null when the answer was not two numbers. The page reads
+       `hostMem`; `hostMemRaw` stays a two-number MB string because that is what every
+       copy of ops.html already parses, and the page must not depend on this module
+       being redeployed in the same instant. Units are MB because the WSL bars come from
+       `free -m` and gb() divides by 1024 -- one unit for the whole memory section. */
+    const kb = (mem.out || '').split(/\s+/).filter(Boolean).map(Number);
+    const hostMem = (kb.length === 2 && kb.every(Number.isFinite) && kb[1] > 0) ? {
+        availKB: kb[0], totalKB: kb[1],
+        availMB: Math.round(kb[0] / 1024 * 10) / 10,
+        totalMB: Math.round(kb[1] / 1024 * 10) / 10,
+        usedMB: Math.round((kb[1] - kb[0]) / 1024 * 10) / 10
+    } : null;
+
     return {
         at: Date.now(),
         services,
         units,
         wsl: { distros, up: hasWsl, mem: wslFree, swap: wslSwap },
-        dags: { windows: dagsWin, wsl: dagsWsl, agree: (dagsWin !== null && String(dagsWsl) === String(dagsWin)) },
-        hostMemRaw: mem.out,
+        /* agree is null, not false, when either side could not be counted: "we do not
+           know" is a different statement from "these disagree", and only the second one
+           is evidence of a broken mount. */
+        dags: {
+            windows: dagsWin, wsl: dagsWsl,
+            agree: (dagsWin !== null && dagsWsl !== null) ? (String(dagsWsl) === String(dagsWin)) : null
+        },
+        hostMem,
+        hostMemRaw: hostMem ? (hostMem.availMB + ' ' + hostMem.totalMB) : '',
         orphanRunners: orphanIds,
         tools: TOOLS.map(t => ({ id: t.id, label: t.label, hint: t.hint, kind: t.kind }))
     };
@@ -288,11 +357,19 @@ async function collect() {
    alphabetical order has made the reader do the arithmetic. */
 function verdict(d) {
     const down = d.services.filter(s => !s.up);
-    const badUnits = d.units.filter(u => u.state !== 'active');
+    /* 'unknown' is not 'down'. A unit whose state we could not read is reported on its
+       own, so a red row always means the thing is actually down. */
+    const badUnits = d.units.filter(u => u.state !== 'active' && u.state !== 'unknown');
+    const unknownUnits = d.units.filter(u => u.state === 'unknown');
     const problems = [];
     if (down.length) problems.push(down.map(s => s.label).join(', ') + ' not answering');
     if (badUnits.length) problems.push(badUnits.map(u => u.name).join(', ') + ' not active');
-    if (d.wsl.up && !d.dags.agree) {
+    if (unknownUnits.length) {
+        problems.push(`could not read state of ${unknownUnits.map(u => u.name).join(', ')} (WSL probe did not answer — not evidence they are down)`);
+    }
+    /* agree===false means both counts landed and differ. agree===null means one side
+       could not be counted, and that must not be reported as a broken /mnt/c mount. */
+    if (d.wsl.up && d.dags.agree === false) {
         problems.push(`dags folder disagrees: windows sees ${d.dags.windows}, WSL sees ${d.dags.wsl} — the /mnt/c mount is broken, Airflow cannot read any DAG`);
     }
     if (d.orphanRunners.length) problems.push(d.orphanRunners.length + ' orphaned model runner(s) holding memory');

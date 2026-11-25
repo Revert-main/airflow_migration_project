@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const PY = 'C:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe';
+const PY = 'F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe';
 const HOME = process.env.USERPROFILE;
 
 /* Every file this session changed, with the parser that decides whether a copy of it is
@@ -30,7 +30,7 @@ const HOME = process.env.USERPROFILE;
 const WATCHED = [
     { p: path.join(__dirname, '..', 'chocolate_server', 'truth', 'index.cjs'), kind: 'js' },
     { p: path.join(__dirname, '..', 'chocolate_server', 'server.cjs'), kind: 'js' },
-    { p: path.join(__dirname, '..', 'pages', 'botjoy.js'), kind: 'js' },
+    { p: path.join(__dirname, '..', 'pages', 'botphotal.js'), kind: 'js' },
     { p: path.join(__dirname, '..', 'pages', 'w.html'), kind: null },
     { p: path.join(__dirname, '..', 'pages', 'truth.html'), kind: null },
     { p: path.join(__dirname, '..', 'pages', 'shifts.html'), kind: null },
@@ -38,8 +38,8 @@ const WATCHED = [
     { p: path.join(__dirname, '..', 'data', 'analyse_work.js'), kind: 'js' },
     { p: path.join(__dirname, '..', 'data', 'audit_mcp.js'), kind: 'js' },
     { p: path.join(__dirname, '..', 'data', 'audit_kb.js'), kind: 'js' },
-    { p: path.join(__dirname, '..', 'data', 'verify_botjoy_ui.cjs'), kind: 'js' },
-    { p: path.join(__dirname, '..', 'data', 'shoot_botjoy.js'), kind: 'js' },
+    { p: path.join(__dirname, '..', 'data', 'verify_botphotal_ui.cjs'), kind: 'js' },
+    { p: path.join(__dirname, '..', 'data', 'shoot_botphotal.js'), kind: 'js' },
     { p: path.join(HOME, 'kb_mcp.py'), kind: 'py' },
     { p: path.join(HOME, 'win_mcp.py'), kind: 'py' },
     { p: path.join(HOME, 'wincheck.py'), kind: 'py' },
@@ -193,4 +193,4 @@ function main() {
 }
 main();
 
-// time: real 2026-10-23T16:21:45.259Z  |  warped 2026-10-23T16:21:46.166Z (+00:00:00.712)  |  5.0x  |  saved 0.712s  |  real 00:00:00.356  |  modelled 00:00:01.068  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.287Z  |  warped 2026-11-25T08:34:51.645Z (+00:00:04.076)  |  5.0x  |  saved 4.076s  |  real 00:00:02.039  |  modelled 00:00:06.115  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

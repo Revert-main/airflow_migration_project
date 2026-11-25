@@ -831,7 +831,7 @@ def render(query=None):
                dags_html))
 
     return (
-        '<!doctype html><html lang=en><head><meta charset=utf-8>'
+        '<!doctype html><html lang=en-TH-TH-TH-TH-TH><head><meta charset=utf-8>'
         '<meta name=viewport content="width=device-width,initial-scale=1">'
         '<meta name=color-scheme content="dark light">'
         '<link rel="stylesheet" href="/fonts/thai.css">'

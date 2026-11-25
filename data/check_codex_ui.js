@@ -1,5 +1,5 @@
 const fs = require('fs');
-const html = fs.readFileSync('C:\\Users\\User\\airflow_migration_project\\pages\\codex.html', 'utf8');
+const html = fs.readFileSync('F:\\Users\\User\\airflow_migration_project\\pages\\codex.html', 'utf8');
 const m = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!m) { console.error('no script'); process.exit(1); }
 const js = m[1];
@@ -81,4 +81,4 @@ console.log('PASS=' + pass + ' FAIL=' + fail);
 if (fail) { console.log('CODEX_UI_FAILED=' + fail); process.exit(1); }
 console.log('CODEX_UI_OK');
 
-// time: real 2026-10-23T16:21:45.124Z  |  warped 2026-10-23T16:21:45.762Z (+00:00:00.443)  |  5.0x  |  saved 0.443s  |  real 00:00:00.221  |  modelled 00:00:00.664  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.968Z  |  warped 2026-11-25T08:34:47.689Z (+00:00:01.439)  |  5.0x  |  saved 1.439s  |  real 00:00:00.720  |  modelled 00:00:02.160  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

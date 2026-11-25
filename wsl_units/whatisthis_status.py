@@ -77,7 +77,7 @@ def lan_token():
     # a sweep aimed at the LAN address would report a healthy whatisthis as DOWN.
     # The file is readable by SYSTEM and Administrators only; if it is missing
     # or unreadable the sweep still runs, and the 403 is then a true reading.
-    path = r"C:\ProgramData\whatisthis\wt_index\lan.token"
+    path = r"F:\ProgramData\whatisthis\wt_index\lan.token"
     try:
         with open(path, "r", encoding="utf-8") as fh:
             return fh.read().strip()
@@ -94,19 +94,30 @@ def check_http():
     if token:
         print("  (sending the whatisthis LAN token on :8788)")
     for label, url, needle in HTTP:
-        try:
-            req = urllib.request.Request(url)
-            if token and ":8788" in url:
-                req.add_header("X-Whatisthis-Token", token)
-            with urllib.request.urlopen(req, timeout=20) as r:
-                body = r.read().decode("utf-8", "replace")
-            ok = needle in body
+        # One retry: the Windows<->WSL loopback relay drops connections in bursts
+        # (measured 8-28% reset depending on socket reuse -- see the control module
+        # notes), so a single attempt reports a healthy service as DOWN. The probe
+        # is a plain GET, replaying it is free.
+        last = None
+        for attempt in (0, 1):
+            try:
+                req = urllib.request.Request(url)
+                if token and ":8788" in url:
+                    req.add_header("X-Whatisthis-Token", token)
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    body = r.read().decode("utf-8", "replace")
+                last = ("ok", r.status, "")
+                break
+            except Exception as exc:
+                last = ("err", type(exc).__name__, str(exc))
+        if last[0] == "ok":
+            ok = needle in (body or "")
             if not ok:
                 bad += 1
-            print(f"  {'ok  ' if ok else 'BAD '} {label:<20} {r.status}  {url}")
-        except Exception as exc:
+            print(f"  {'ok  ' if ok else 'BAD '} {label:<20} {last[1]}  {url}")
+        else:
             bad += 1
-            print(f"  DOWN {label:<20} {type(exc).__name__}: {exc}")
+            print(f"  DOWN {label:<20} {last[1]}: {last[2]}")
     return bad
 
 
@@ -132,9 +143,17 @@ def check_units():
 
 
 def wsl_ports():
-    """Ports listening inside WSL2. Airflow, postgres and redis live here."""
+    """Ports listening inside WSL2. Airflow, postgres and redis live here.
+
+    None means the probe failed (run_wsl prefixes errors with "ERR"), which is
+    not the same as an empty set: see windows_ports() for why the distinction
+    matters.
+    """
     out = run_wsl("ss -tln 2>/dev/null | awk 'NR>1{print $4}' | sed 's/.*://' | sort -un")
-    return {int(x) for x in out.split() if x.isdigit()}
+    if out.startswith("ERR") or not out.strip():
+        return None
+    ports = {int(x) for x in out.split() if x.isdigit()}
+    return ports or None
 
 
 def windows_ports():
@@ -146,14 +165,33 @@ def windows_ports():
     checking only WSL reported three services as missing while every one of them answered
     over HTTP three lines earlier.
     """
-    try:
-        r = subprocess.run(
-            ["powershell", "-NoProfile", "-Command",
-             "Get-NetTCPConnection -State Listen | Select-Object -ExpandProperty LocalPort"],
-            capture_output=True, text=True, timeout=30)
-        return {int(x) for x in r.stdout.split() if x.isdigit()}
-    except Exception:
-        return set()
+    # Returns None when the probe itself failed. An empty set and a failed probe
+    # are different answers: the first means "nothing is listening", the second
+    # means "we do not know". Returning set() for both made a slow powershell
+    # (this box runs ~100 python + 15 node processes, and the probe has to start
+    # a whole powershell) look like three dead services -- the sweep reported
+    # 8788/8022/5000 MISSING while all three answered 200 over HTTP three lines
+    # earlier. A timeout must not be read as a verdict.
+    last_err = ""
+    for attempt in (0, 1):
+        try:
+            r = subprocess.run(
+                ["powershell", "-NoProfile", "-Command",
+                 "Get-NetTCPConnection -State Listen | Select-Object -ExpandProperty LocalPort"],
+                capture_output=True, text=True, timeout=60)
+            ports = {int(x) for x in r.stdout.split() if x.isdigit()}
+            if ports:
+                return ports
+            # An empty answer with a non-zero exit is a failed probe, not an
+            # idle machine: Get-NetTCPConnection raises when the filter is
+            # refused, and that lands on stderr with rc != 0.
+            last_err = (r.stderr or "").strip() or ("rc=" + str(r.returncode))
+        except subprocess.TimeoutExpired:
+            last_err = "timeout after 60s"
+        except Exception as e:
+            last_err = str(e)
+    print(f"  note: windows port probe failed ({last_err}) -- windows ports reported unknown")
+    return None
 
 
 def check_ports():
@@ -173,13 +211,21 @@ def check_ports():
         (5000, "infinity api", "win"),
     ]
     bad = 0
+    unknown_win = in_win is None
+    unknown_wsl = in_wsl is None
     for port, who, side in WANTED:
         have = in_wsl if side == "wsl" else in_win
-        # Checked on the other side as well, so a service that moved is not reported as
-        # missing when it is simply listening somewhere else now.
         also = (in_win if side == "wsl" else in_wsl)
-        good = port in have
-        if not good and port in also:
+        # A probe that failed yields None: "unknown", not "absent". Only an
+        # empty set is a real "nothing listening there".
+        probe_unknown = (unknown_wsl if side == "wsl" else unknown_win)
+        other_unknown = (unknown_win if side == "wsl" else unknown_wsl)
+        if probe_unknown and other_unknown:
+            print(f"  ??   {port:<6} {who:<16} [{side}]  <- UNKNOWN (port probe failed)")
+            bad += 1
+            continue
+        good = (port in have) if have is not None else False
+        if not good and also is not None and port in also:
             good = True
             side += " (other side)"
         # 5000 is a system that has to be started on purpose, so its absence is a note,

@@ -279,4 +279,4 @@ module.exports = new TimeWarp();
 module.exports.TimeWarp = TimeWarp;
 module.exports.MAX_FACTOR = MAX_FACTOR;
 
-// time: real 2026-10-23T16:21:45.295Z  |  warped 2026-10-23T16:21:46.273Z (+00:00:00.782)  |  5.0x  |  saved 0.782s  |  real 00:00:00.392  |  modelled 00:00:01.174  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.608Z  |  warped 2026-11-25T08:34:52.608Z (+00:00:04.718)  |  5.0x  |  saved 4.718s  |  real 00:00:02.360  |  modelled 00:00:07.078  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

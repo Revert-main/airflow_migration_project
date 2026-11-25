@@ -295,3 +295,54 @@ input::placeholder{color:#6b778e !important}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#1e2b41,#16223a);border:2px solid #080c14;border-radius:8px}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#2a3d5c,#1e2f4c)}
 ::selection{background:rgba(62,201,226,.32);color:#fff}
+
+/* Enhanced Airflow UI upgrades */
+[data-testid="header"] {
+  background: linear-gradient(90deg, rgba(13,18,32,0.98) 0%, rgba(7,9,15,0.98) 100%) !important;
+  border-bottom: 1px solid rgba(62,201,226,0.25) !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4) !important;
+}
+
+.chakra-button[data-variant="solid"] {
+  background: linear-gradient(135deg, #3ec9e2 0%, #2bb3cc 100%) !important;
+  color: #07090f !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease !important;
+}
+
+.chakra-button[data-variant="solid"]:hover {
+  background: linear-gradient(135deg, #4fd4ed 0%, #3ec9e2 100%) !important;
+  box-shadow: 0 0 12px rgba(62,201,226,0.4) !important;
+  transform: translateY(-1px) !important;
+}
+
+.chakra-badge[data-status="success"] {
+  background: rgba(61,220,151,0.15) !important;
+  color: #3ddc97 !important;
+  border: 1px solid rgba(61,220,151,0.4) !important;
+}
+
+.chakra-badge[data-status="failed"] {
+  background: rgba(255,107,122,0.15) !important;
+  color: #ff6b7a !important;
+  border: 1px solid rgba(255,107,122,0.4) !important;
+}
+
+.chakra-badge[data-status="running"] {
+  background: rgba(121,184,255,0.15) !important;
+  color: #79b8ff !important;
+  border: 1px solid rgba(121,184,255,0.4) !important;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+#saraAirflowTools {
+  backdrop-filter: blur(12px) saturate(180%) !important;
+  background: linear-gradient(135deg, rgba(18,21,28,0.96) 0%, rgba(13,18,32,0.96) 100%) !important;
+  border: 1px solid rgba(62,201,226,0.3) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(62,201,226,0.1) !important;
+}

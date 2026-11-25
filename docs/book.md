@@ -61,7 +61,7 @@
 ### 2.1 โครงสร้างไฟล์
 
 ```
-C:\Users\User\airflow_migration_project\
+F:\Users\User\airflow_migration_project\
 ├── dags/                          ← DAG files (อยู่บน C:)
 │   ├── unified_knowledge_bridge_dag.py
 │   ├── auto_fix_dag.py
@@ -117,7 +117,7 @@ E:\airflow_migration_project\
 | `logs` | `E:\airflow_migration_project\logs` |
 | `_config_backups` | `E:\airflow_migration_project\airflow\config_backups` |
 
-**หมายเหตุ:** ต้นทางเรียกจาก `C:\Users\User\airflow_migration_project\...` ได้ปกติ แต่ข้อมูลจริงอยู่ `E:\airflow_migration_project\...`
+**หมายเหตุ:** ต้นทางเรียกจาก `F:\Users\User\airflow_migration_project\...` ได้ปกติ แต่ข้อมูลจริงอยู่ `E:\airflow_migration_project\...`
 
 ---
 
@@ -163,8 +163,8 @@ E:\airflow_migration_project\
 | `infinity_pg_backup` | `@daily` | PostgreSQL backup |
 | `infinity_terminal_ui` | `@daily` | Terminal UI state |
 | `infinity_wsl_health` | `@daily` | WSL health |
-| `infinity_botjoy_knowledge` | `@daily` | Knowledge base |
-| `infinity_botjoy_studio` | `@daily` | Bot studio |
+| `infinity_botphotal_knowledge` | `@daily` | Knowledge base |
+| `infinity_botphotal_studio` | `@daily` | Bot studio |
 | `infinity_chat_bridge` | on-demand | Chat command bridge |
 | `infinity_code_ab_bench` | `@daily` | Code A/B benchmark |
 | `infinity_ps_opencode_schedule` | `@daily` | PowerShell schedule |
@@ -265,7 +265,7 @@ L5: Reporting      → สร้าง shift report
 
 ### ผลลัพธ์
 
-- ต้นทางเรียกจาก `C:\Users\User\airflow_migration_project\...` ได้ปกติ
+- ต้นทางเรียกจาก `F:\Users\User\airflow_migration_project\...` ได้ปกติ
 - ข้อมูลจริงอยู่ `E:\airflow_migration_project\...`
 - Symlinks จัดการให้โดยอัตโนมัติ
 
@@ -373,7 +373,7 @@ wsl -d Ubuntu-26.04 --exec bash -c "export XDG_RUNTIME_DIR=/run/user/1000; syste
 wsl -d Ubuntu-26.04 --exec bash -c "export XDG_RUNTIME_DIR=/run/user/1000; systemctl --user start airflow-standalone airflow-scheduler airflow-dag-processor"
 
 # หรือใช้ start_all.ps1
-C:\Users\User\airflow_migration_project\start_all.ps1
+F:\Users\User\airflow_migration_project\start_all.ps1
 ```
 
 ### 10.3 ตรวจสอบ Symlinks
@@ -392,9 +392,11 @@ wsl -d Ubuntu-26.04 --exec bash -c "ls -la /mnt/c/Users/User/airflow_migration_p
 | `dags/infinity_cache.py` | TTL cache helper |
 | `dags/infinity_helpers.py` | Shared step mechanics |
 | `dags/infinity_summary.py` | Result summary helper |
-| `C:\Users\User\whatisthis-knowledge\machine.md` | ข้อมูลเครื่อง |
-| `C:\Users\User\whatisthis-knowledge\work.md` | โปรเจกต์และบทเรียน |
+| `F:\Users\User\whatisthis-knowledge\machine.md` | ข้อมูลเครื่อง |
+| `F:\Users\User\whatisthis-knowledge\work.md` | โปรเจกต์และบทเรียน |
 
 ---
 
 **อัปเดตล่าสุด:** 2026-10-12
+
+<!-- time: real 2026-10-26T15:11:22.299Z  |  warped 2026-10-26T15:13:12.147Z (+00:01:49.848)  |  5.0x  |  saved 109.848s  |  real 00:00:54.923  |  modelled 00:02:44.771  |  timesession: saved by the session that wrote it -->

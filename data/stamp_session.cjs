@@ -27,12 +27,12 @@ const SCOPE_DIRS = [
 ];
 const SCOPE_FILES = [
     'chocolate_server/server.cjs',
-    'dags/infinity_botjoy_studio_dag.py',
-    'dags/infinity_botjoy_knowledge_dag.py'
+    'dags/infinity_botphotal_studio_dag.py',
+    'dags/infinity_botphotal_knowledge_dag.py'
 ];
 
 const SKIP_DIR = new Set(['node_modules', '.git', '__pycache__', '.venv', 'venv',
-    'wt_index', 'log_archive', 'botjoy_studio', '.pytest_cache']);
+    'wt_index', 'log_archive', 'botphotal_studio', '.pytest_cache']);
 const CODE = /\.(cjs|js|py|ps1|sql|html)$/i;
 
 const walk = (p, out) => {
@@ -161,4 +161,4 @@ const FILES = [
     console.log('  start factor : ' + start.running + 'x of a maximum ' + ts.MAX);
 })();
 
-// time: real 2026-10-23T16:21:45.276Z  |  warped 2026-10-23T16:21:46.218Z (+00:00:00.747)  |  5.0x  |  saved 0.747s  |  real 00:00:00.373  |  modelled 00:00:01.120  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.430Z  |  warped 2026-11-25T08:34:52.074Z (+00:00:04.363)  |  5.0x  |  saved 4.363s  |  real 00:00:02.182  |  modelled 00:00:06.545  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

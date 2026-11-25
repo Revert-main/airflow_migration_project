@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
 <meta charset="utf-8">
@@ -67,7 +67,7 @@ td.good{color:var(--green)}
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <div id="toolbar">
   <img class="mk" src="sara-logo.svg" alt="" width="18" height="18">
@@ -110,6 +110,47 @@ td.good{color:var(--green)}
         <b>8081</b> = Windows <code>airflow_migration_project\.venv</code> — AIRFLOW_HOME แยก, 0 DAGs, <b>อย่ายิงไปที่นี่</b> · ตัวที่ portal ใช้จริงคือ <b>8091</b> (WSL)<br>
         <b style="color:var(--yellow)">E:\airflow_venv</b> = Windows-native 3.3.1 — ใช้<b>เฉพาะ</b>การ์ด static checks ด้านล่าง
       </div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>Portal Bridge — เชื่อมต่อกับระบบ :80 <span class="n" id="pbWhen">—</span></h2>
+    <div class="body">
+      <div class="row" style="margin-bottom:6px">
+        <button class="btn green" onclick="loadPortalBridge()">reload</button>
+        <span class="pill" id="pbPill">—</span>
+        <span style="font-size:11px;color:var(--dim);opacity:.75">ตัวต่อส่วนระหว่าง Airflow UI และระบบ :80 — ทุกเครื่องในทีมงานอ่านข้อมูลฝั่งนี้ครบจากตัวเดียว</span>
+      </div>
+      <div class="meta">
+        <b>portal</b><span><code id="pbUrl">—</code></span>
+        <b>root status</b><span id="pbRoot">—</span>
+        <b>tools/health</b><span id="pbHealth">—</span>
+        <b>LAN</b><span><code id="pbLan">—</code></span>
+        <b>vmmint</b><span><code id="pbMint">—</code></span>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <a class="btn cyan" href="/" target="_blank" rel="noopener">Portal :80</a>
+        <a class="btn cyan" href="/vmmint" target="_blank" rel="noopener">/vmmint (VM+Mint)</a>
+        <a class="btn cyan" href="/airflow-ui" target="_blank" rel="noopener">Airflow UI (relay)</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card full">
+    <h2>Job Dispatcher — ส่งงาน Mint + Windows <span class="n" id="dispWhen">—</span></h2>
+    <div class="body">
+      <div class="row" style="margin-bottom:6px">
+        <textarea id="dispCmd" rows="2" style="flex:1;min-width:260px;background:#1c2132;color:#d4d8e0;border:1px solid #3d465c;border-radius:5px;padding:7px 9px;font-size:13px;resize:vertical" placeholder="เช่น: Get-Date > C:\job_dispatch_proof.txt"></textarea>
+        <button class="btn green" onclick="dispatch('both')">ส่ง → ทั้งสอง</button>
+        <button class="btn" onclick="dispatch('windows')">→ Windows</button>
+        <button class="btn cyan" onclick="dispatch('mint')">→ Mint</button>
+        <span class="pill" id="dispPill">—</span>
+      </div>
+      <div class="meta" style="margin-bottom:8px">
+        <b>windows</b><span id="dispWin">—</span>
+        <b>mint status</b><span id="dispMint">—</span>
+      </div>
+      <pre class="out" id="dispOut" style="display:none"></pre>
     </div>
   </div>
 
@@ -230,7 +271,7 @@ td.good{color:var(--green)}
         <label class="btn" for="plFile" style="cursor:pointer">upload from this PC…</label>
         <input type="file" id="plFile" style="display:none" onchange="plUpload(this)">
         <span class="pill" id="plTime"></span>
-        <span style="font-size:11px;color:var(--dim);opacity:.75">plugins folder is <code>C:\Users\User\airflow_migration_project\plugins</code> — drop <code>.py</code> in from Explorer and Airflow imports the same file</span>
+        <span style="font-size:11px;color:var(--dim);opacity:.75">plugins folder is <code>F:\Users\User\airflow_migration_project\plugins</code> — drop <code>.py</code> in from Explorer and Airflow imports the same file</span>
       </div>
       <div class="row">
         <input id="plUrl" placeholder="https://…/my_plugin.py  or  github.com/…/blob/…/my_plugin.py" style="flex:1;min-width:280px;background:#0d1117;color:#d7e3f4;border:1px solid var(--border);border-radius:6px;padding:6px 9px;font:12px 'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace">
@@ -250,6 +291,7 @@ td.good{color:var(--green)}
         <a class="btn" href="/mixed">mixed all-in-one</a>
         <a class="btn" href="/airflow">embedded UI</a>
         <a class="btn" href="/airflow-board">airflow board</a>
+        <a class="btn" href="/airflow-showcase?view=props">dag properties</a>
         <a class="btn" href="/airflow-client.js">client helper (js)</a>
         <a class="btn" href="/guide">วิธีใช้งาน / guide</a>
         <a class="btn" href="/runjs">JS runner</a>
@@ -287,8 +329,87 @@ function toast(msg, kind){
   setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; setTimeout(() => d.remove(), 320); }, 3400);
 }
 
+/* Portal Bridge (added 2026-11-19): connects the Airflow UI (port 8091) to the
+ * portal on the Windows host (:80). Fetches the server's GET /api/airflow/portal_bridge
+ * and paints the status + links. Polls every 20s. */
+let pbBusy = false;
+async function loadPortalBridge(){
+  if (pbBusy) return; pbBusy = true;
+  const pill = $('pbPill');
+  pill.className = 'pill run';
+  try {
+    const r = await fetch(apiUrl('/api/airflow/portal_bridge'), { signal: AbortSignal.timeout(8000) });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error((j && j.error) || 'bridge check failed');
+    $('pbRoot').textContent = j.portal_root && j.portal_root.ok ? ('HTTP ' + j.portal_root.status) : 'fail';
+    $('pbHealth').textContent = j.tools_health && j.tools_health.ok ? ('HTTP ' + j.tools_health.status) : 'fail';
+    $('pbUrl').textContent = location.origin + '/';
+    if (j.portal_lan) $('pbLan').textContent = j.portal_lan;
+    if (j.mint) $('pbMint').textContent = j.mint;
+    const ok = !!j.ok;
+    pill.className = 'pill ' + (ok ? 'pass' : 'warn');
+    pill.textContent = ok ? 'เชื่อมต่อกับ :80 ✓' : 'ไม่เชื่อมต่อ';
+    $('pbWhen').textContent = '· ' + (j.at || new Date().toISOString());
+  } catch (e) {
+    pill.className = 'pill fail';
+    pill.textContent = 'ไม่สามารถเชื่อมต่อได้';
+    toast(e.message, 'err');
+  } finally { pbBusy = false; }
+}
+loadPortalBridge();
+setInterval(loadPortalBridge, 20000);
+
+/* Job Dispatcher (added 2026-11-19): send a small job to Windows (local shell
+ * via server) and/or to Mint (via vmrun runScriptInGuest on a running Mint VM).
+ * Results come back from POST /api/vmmint/dispatch. */
+let dispBusy = false;
+async function dispatch(target){
+  const cmd = ($('dispCmd') ? $('dispCmd').value : '').trim();
+  if (!cmd){ toast('กรอกคำสั่งก่อนส่ง', 'warn'); return; }
+  if (dispBusy){ toast('กำลังส่งแล้ว', 'warn'); return; }
+  dispBusy = true;
+  const pill = $('dispPill'); pill.className = 'pill run'; pill.textContent = 'กำลังส่ง…';
+  const out = $('dispOut'); out.textContent = ''; out.style.display = 'none';
+  try {
+    const r = await fetch(apiUrl('/api/vmmint/job'), { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ target, cmd }) });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+    const L = [];
+    if (j.windows){
+      L.push('### Windows (exit=' + j.windows.exit + ')');
+      if ((j.windows.stdout || '').trim()) L.push('stdout: ' + j.windows.stdout.trim());
+      if ((j.windows.stderr || '').trim()) L.push('stderr: ' + j.windows.stderr.trim());
+      L.push('');
+    }
+    if (j.mint){
+      L.push('### Mint (' + (j.mint.host || '') + ', exit=' + j.mint.exit + ')');
+      if ((j.mint.stdout || '').trim()) L.push('stdout: ' + j.mint.stdout.trim());
+      if ((j.mint.stderr || '').trim()) L.push('stderr: ' + j.mint.stderr.trim());
+      L.push('');
+    }
+    out.style.display = 'block';
+    out.textContent = L.join('\n') || '(no output)';
+    pill.className = 'pill pass'; pill.textContent = 'ส่งแล้ว: ' + (j.target || target);
+    $('dispWhen').textContent = '· ' + (j.at || new Date().toISOString());
+    toast('ส่งงาน ' + (j.target || target) + ' แล้ว', 'ok');
+  } catch (e) {
+    pill.className = 'pill fail'; pill.textContent = 'ส่งไม่สำเร็จ';
+    toast(e.message, 'err');
+  } finally { dispBusy = false; }
+}
+async function loadDispStatus(){
+  try {
+    const r = await fetch(apiUrl('/api/vmmint/status'), { signal: AbortSignal.timeout(6000) });
+    const j = await r.json();
+    const parts = (j.vms || []).map(v => v.name + (v.running ? ':running' : ':stopped'));
+    const d = $('dispMint'); if (d) d.textContent = parts.length ? parts.join(', ') : '(none)';
+  } catch (e) { const d = $('dispMint'); if (d) d.textContent = 'โหลดไม่ได้'; }
+}
+loadDispStatus();
+setInterval(loadDispStatus, 20000);
+
 (function initPath(){
-  const saved = localStorage.getItem('airflowDagsPath') || 'C:\\Users\\User\\airflow_migration_project\\dags';
+  const saved = localStorage.getItem('airflowDagsPath') || 'F:\\Users\\User\\airflow_migration_project\\dags';
   $('dagsPath').value = saved;
   $('dagsPath').addEventListener('change', () => localStorage.setItem('airflowDagsPath', $('dagsPath').value.trim()));
 })();
@@ -416,8 +537,11 @@ async function loadLive(){
     const nPools = pools && pools.total_entries != null ? pools.total_entries : 0;
     const nAst   = asts  ? (asts.total_entries  != null ? asts.total_entries  : (asts.assets || []).length) : 0;
     LIVE = { version: (ver && ver.version) || '—', dags: nDags, errors: nErrs, pools: nPools, assets: nAst };
+    // The version shown is the one /airflow-api just returned. Comparing it to a
+    // version baked into this file (3.3.1) permanently flagged a healthy 3.4.0
+    // as wrong whenever Airflow was upgraded.
     $('mVer').innerHTML = '<span class="ok">' + esc(LIVE.version) + '</span>' +
-      (LIVE.version === '3.3.1' ? '' : ' <span class="bad">≠ 3.3.1</span>');
+      ' <span style="opacity:.55;font-size:10px">live /airflow-api</span>';
     $('mDags').textContent = nDags + (nDags > 20 ? '  (bundled examples included - load_examples=True)' : '');
     $('mErrs').innerHTML = nErrs ? '<span class="bad">' + nErrs + '</span>' : '<span class="ok">0 — healthy</span>';
     $('mPools').textContent = nPools;

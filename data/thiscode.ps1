@@ -1,5 +1,5 @@
 # thiscode — a PowerShell front end.
-#   . C:\Users\User\airflow_migration_project\data\thiscode.ps1
+#   . F:\Users\User\airflow_migration_project\data\thiscode.ps1
 #   tc.ask 'DAG ตัวไหนพังบ้าง'
 #   tc.chat                      # keeps the conversation for you
 #
@@ -104,4 +104,4 @@ function tc.health {
 
 Write-Host 'thiscode loaded. Try: tc.health, tc.models, tc.ask "...", tc.chat, tc.refs' -ForegroundColor Cyan
 
-# time: real 2026-10-23T16:21:45.288Z  |  warped 2026-10-23T16:21:46.254Z (+00:00:00.770)  |  5.0x  |  saved 0.770s  |  real 00:00:00.385  |  modelled 00:00:01.156  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:06.561Z  |  warped 2026-11-25T08:34:52.467Z (+00:00:04.624)  |  5.0x  |  saved 4.624s  |  real 00:00:02.313  |  modelled 00:00:06.937  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

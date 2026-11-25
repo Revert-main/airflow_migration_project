@@ -1,112 +1,231 @@
 <!doctype html>
-<html lang="en">
+<html lang="th" data-lang="both" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Paint Studio</title>
-<!--
-  paint.html -- the first front end over core.js.
-
-  Nothing about layers, undo or saving is implemented here; it is all in the
-  engine. This file is deliberately only the parts that are genuinely about
-  painting: the tool strip, the canvas view, the layer list and the colour
-  picker. That is the test of whether the engine is real -- if a second app can
-  be written without touching it, the split was correct.
--->
-<link rel="stylesheet" href="/responsive.css">
+<title>Infinity Paint</title>
 <style>
-  :root {
-    --bg: #14161a;
-    --panel: #1c1f25;
-    --panel-2: #23262e;
-    --line: #31353f;
-    --text: #e6e8ec;
-    --dim: #8d93a1;
-    --accent: #4a9eff;
-    --danger: #ff5f56;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; height: 100vh; display: flex; flex-direction: column;
-    background: var(--bg); color: var(--text);
-    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-    overflow: hidden;
-  }
-  header {
-    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
-    background: var(--panel); border-bottom: 1px solid var(--line); flex: 0 0 auto;
-  }
-  header h1 { font-size: 14px; margin: 0 12px 0 0; font-weight: 600; letter-spacing: .2px; }
-  button, select, input[type=number] {
-    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
-    border-radius: 5px; padding: 5px 9px; font: inherit; cursor: pointer;
-  }
-  button:hover { border-color: #4a505e; }
-  button.on { background: var(--accent); border-color: var(--accent); color: #06121f; font-weight: 600; }
-  button.danger:hover { border-color: var(--danger); color: var(--danger); }
-  input[type=number] { width: 62px; cursor: text; }
-  .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
-  .grow { flex: 1 1 auto; }
-  main { flex: 1 1 auto; display: flex; min-height: 0; }
-  /* Tools are a vertical strip on the left, the way a paint program does it,
-     so the muscle memory transfers from anything else the user has used. */
-  #tools {
-    width: 54px; flex: 0 0 auto; background: var(--panel);
-    border-right: 1px solid var(--line); padding: 6px; display: flex;
-    flex-direction: column; gap: 5px; align-items: center;
-  }
-  #tools button { width: 40px; height: 34px; padding: 0; font-size: 15px; }
-  #tools .lbl { font-size: 9px; color: var(--dim); }
-  #stage {
-    flex: 1 1 auto; overflow: auto; display: flex; align-items: center;
-    justify-content: center; padding: 20px;
-    background:
-      repeating-conic-gradient(#1a1d23 0% 25%, #20242b 0% 50%) 50% / 18px 18px;
-  }
-  /* The canvas is shown at fit-scale, but the backing store stays at document
-     resolution. Scaling is presentation only, which keeps brush size honest. */
-  #view { box-shadow: 0 6px 26px rgba(0,0,0,.55); background: #fff; cursor: crosshair; }
-  aside {
-    width: 232px; flex: 0 0 auto; background: var(--panel);
-    border-left: 1px solid var(--line); display: flex; flex-direction: column;
-  }
-  .pane { padding: 10px 12px; border-bottom: 1px solid var(--line); }
-  .pane h2 { font-size: 11px; margin: 0 0 8px; color: var(--dim); text-transform: uppercase; letter-spacing: .7px; }
-  .row { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
-  .row label { color: var(--dim); min-width: 52px; }
-  #layers { flex: 1 1 auto; overflow: auto; margin: 0; padding: 6px; list-style: none; }
-  #layers li {
-    display: flex; align-items: center; gap: 7px; padding: 6px 7px;
-    border: 1px solid transparent; border-radius: 5px; cursor: pointer;
-  }
-  #layers li.on { border-color: var(--accent); background: rgba(74,158,255,.10); }
-  #layers li .nm { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #layers li .vis { width: 20px; }
-  footer {
-    flex: 0 0 auto; padding: 5px 12px; background: var(--panel);
-    border-top: 1px solid var(--line); color: var(--dim); font-size: 11px;
-    display: flex; gap: 16px;
-  }
-  #status.err { color: var(--danger); }
+/* Infinity Architecture -- app screens (paint / vector / photo). */
+:root{
+  --bg:#03050b; --card:rgba(10,17,32,.66); --card2:rgba(13,21,38,.72);
+  --line:rgba(126,160,210,.16); --line2:#27375c;
+  --ink:#dce8ff; --dim:#8fa3c4;
+  --accent:#35a8ff; --cyan:#3ef2e2; --violet:#a78bfa; --magenta:#ff2d95;
+  --here:#3ff5a7; --warn:#ffd23f; --bad:#ff5f6d;
+  --grad:linear-gradient(95deg,var(--cyan),var(--accent) 42%,var(--violet) 72%,var(--magenta));
+  --font:'Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI','Tahoma',sans-serif;
+  --mono:'JetBrains Mono','Fira Code','Consolas','Kanit',monospace;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fc; --card:rgba(255,255,255,.78); --card2:rgba(247,250,255,.85);
+  --line:rgba(39,55,92,.14); --ink:#12203a; --dim:#5a6b86;
+  --accent:#0b57d0; --cyan:#007a7a; --here:#0f8a5f; --warn:#9a6700; --bad:#c62828;
+}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+  font:13.5px/1.5 var(--font);overflow:hidden}
+::selection{background:rgba(53,168,255,.35)}
+
+/* ------------------------------------------ architecture: deep backdrop */
+.arch-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ab-grid{position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(126,160,210,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,160,210,.05) 1px,transparent 1px),
+    linear-gradient(rgba(126,160,210,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,160,210,.028) 1px,transparent 1px);
+  background-size:220px 220px,220px 220px,44px 44px,44px 44px}
+.ab-blob{position:absolute;width:56vmax;height:56vmax;border-radius:50%;
+  filter:blur(90px);opacity:.45;mix-blend-mode:screen}
+.ab-blob.b1{left:-16vmax;top:-24vmax;background:radial-gradient(circle at 35% 35%,rgba(53,168,255,.28),transparent 65%);animation:drift1 46s ease-in-out infinite alternate}
+.ab-blob.b2{right:-18vmax;top:-12vmax;background:radial-gradient(circle at 60% 40%,rgba(167,139,250,.22),transparent 65%);animation:drift2 58s ease-in-out infinite alternate}
+.ab-blob.b3{left:22vmax;bottom:-30vmax;background:radial-gradient(circle at 50% 55%,rgba(255,45,149,.14),transparent 65%);animation:drift3 70s ease-in-out infinite alternate}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(9vmax,6vmax) scale(1.14)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-8vmax,9vmax) scale(.94)}}
+@keyframes drift3{from{transform:translate(0,0)}to{transform:translate(-10vmax,-7vmax)}}
+html[data-theme="light"] .ab-blob{mix-blend-mode:normal;opacity:.3}
+.ab-flow{position:absolute;left:0;right:0;top:44px;width:100%;height:110px;opacity:.3}
+.ab-flow path{stroke:url(#archFlow);stroke-width:1.4;fill:none;stroke-linecap:round;
+  stroke-dasharray:900 1500;animation:flow 14s linear infinite}
+.ab-flow .f2{stroke-width:1;opacity:.5;animation-duration:22s;animation-direction:reverse}
+@keyframes flow{from{stroke-dashoffset:2400}to{stroke-dashoffset:0}}
+header,main,footer{position:relative;z-index:1}
+
+header{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--card);
+  border-bottom:1px solid var(--line);flex:0 0 auto;flex-wrap:wrap;position:relative;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--grad);opacity:.75}
+header h1{font-size:15px;margin:0 8px 0 0;font-weight:600}
+header a.back{color:var(--dim);text-decoration:none;font-size:12px;margin-right:4px}
+header a.back:hover{color:var(--ink)}
+.logo-svg{width:26px;height:26px;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(62,242,226,.4))}
+button,select,input,textarea{font:inherit;background:var(--card2);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12.5px;
+  transition:border-color .25s,box-shadow .25s,transform .25s}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.on{background:var(--accent);border-color:var(--accent);color:#04121f;font-weight:600;
+  box-shadow:0 4px 16px rgba(53,168,255,.4)}
+button.danger:hover{border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.sep{width:1px;height:20px;background:var(--line);margin:0 4px;flex:0 0 auto}
+.grow{flex:1 1 auto}
+.langbtns button{font-family:var(--mono);font-size:11px;padding:4px 10px}
+.langbtns button.active{color:var(--accent);border-color:var(--accent)}
+
+main{flex:1 1 auto;display:flex;min-height:0;position:relative;z-index:1}
+#tools{display:flex;flex-direction:column;gap:4px;padding:10px 8px;border-right:1px solid var(--line);
+  background:var(--card);flex:0 0 auto;overflow-y:auto;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#tools button{width:44px;height:38px;padding:0;font-size:15px}
+#tools button.on{box-shadow:0 4px 18px rgba(53,168,255,.5),inset 0 0 0 1px rgba(255,255,255,.25)}
+#tools .lbl{font-size:9px;color:var(--dim);text-align:center;display:block;font-family:var(--mono);letter-spacing:.06em}
+#stage{flex:1 1 auto;display:flex;align-items:center;justify-content:center;padding:14px;min-width:0;
+  background:radial-gradient(760px 380px at 50% 0%,rgba(53,168,255,.07),transparent 62%)}
+#view{box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px rgba(126,160,210,.22);border-radius:6px;touch-action:none;cursor:crosshair}
+#view.painting{cursor:none}
+#drop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;color:var(--dim);text-align:center;padding:24px;cursor:pointer;
+  border:1px dashed rgba(88,168,255,.4);border-radius:14px;margin:24px;background:rgba(10,17,32,.35);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#drop:hover{border-color:var(--accent)}
+aside{width:252px;flex:0 0 auto;border-left:1px solid var(--line);background:var(--card);
+  display:flex;flex-direction:column;min-height:0;overflow-y:auto;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+aside .pane{padding:12px;border-bottom:1px solid var(--line)}
+aside h2{font-size:11px;margin:0 0 8px;color:var(--dim);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.row label{font-size:12px;color:var(--dim);min-width:48px}
+textarea{width:100%;min-height:56px;resize:vertical;font-size:13px}
+input[type=color]{width:46px;height:28px;padding:0;border:1px solid var(--line);background:none;border-radius:6px}
+input[type=number]{width:64px}
+input[type=range]{flex:1;accent-color:var(--accent)}
+#layers{list-style:none;margin:0;padding:4px;overflow-y:auto;flex:1 1 auto}
+#layers li{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;cursor:pointer;font-size:12.5px;
+  transition:background .2s}
+#layers li:hover{background:rgba(53,168,255,.06)}
+#layers li.on{background:linear-gradient(90deg,rgba(53,168,255,.14),rgba(167,139,250,.08))}
+#layers li .vis{flex:0 0 auto;width:30px;padding:2px 0;font-size:10.5px;font-family:var(--mono)}
+#layers li .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+footer{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--card);
+  border-top:1px solid var(--line);flex:0 0 auto;font-size:12px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#status{color:var(--dim)}
+#status.err{color:var(--bad)}
+#engine{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.04em}
+
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(126,160,210,.28);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(126,160,210,.5);background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+
+.lang-th,.lang-en{display:none}
+html[data-lang="th"] .lang-th{display:inline}
+html[data-lang="en"] .lang-en{display:inline}
+html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
+@media(max-width:900px){aside{width:190px}#tools{position:fixed;left:0;top:52px;bottom:44px;z-index:5}}
+@media (prefers-reduced-motion:reduce){
+  .ab-blob,.ab-flow path{animation:none}
+}
 </style>
+<link rel="stylesheet" href="/pages/font-guard.css">
+<link rel="stylesheet" href="/pages/fonts/jbmono.css">
 </head>
 <body>
+<div class="arch-bg" aria-hidden="true"><div class="ab-grid"></div><div class="ab-blob b1"></div><div class="ab-blob b2"></div><div class="ab-blob b3"></div><svg class="ab-flow" viewBox="0 0 1440 130" preserveAspectRatio="none"><defs><linearGradient id="archFlow" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3ef2e2"/><stop offset="45%" stop-color="#35a8ff"/><stop offset="72%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#ff2d95"/></linearGradient></defs><path d="M-20 70 C 200 20, 420 115, 720 65 S 1240 25, 1460 70"/><path class="f2" d="M-20 95 C 220 45, 460 130, 760 88 S 1260 48, 1460 92"/></svg></div>
 
 <header>
-  <h1>Paint Studio</h1>
-  <button id="new">New</button>
-  <button id="open">Open</button>
-  <button id="save">Save</button>
+  <a class="back" href="/creative/studio.html">← <span class="lang-en">Studio</span><span class="lang-th">สตูดิโอ</span></a><a class="back" href="/creative/vector.html"><span class="lang-en">Vector</span><span class="lang-th">เวกเตอร์</span></a><a class="back" href="/creative/photo.html"><span class="lang-en">Retouch</span><span class="lang-th">ปรับแต่ง</span></a>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="logo-svg" role="img" aria-label="SARA Infinity">
+  <defs>
+    <linearGradient id="infG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff"/>
+      <stop offset="45%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#ff2d95"/>
+    </linearGradient>
+    <linearGradient id="infGlow" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity=".9"/>
+      <stop offset="50%" stop-color="#c4b5fd" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#ff2d95" stop-opacity=".9"/>
+    </linearGradient>
+    <radialGradient id="infBg" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#151a28"/>
+      <stop offset="100%" stop-color="#070a10"/>
+    </radialGradient>
+    <filter id="infBlur" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="infSoft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feColorMatrix in="b" type="matrix"
+        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .75 0"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#infBg)" stroke="url(#infG)" stroke-width="1.4" opacity=".98"/>
+  <rect x="5" y="5" width="54" height="54" rx="13" fill="none" stroke="#00f0ff" stroke-opacity=".12" stroke-width="1"/>
+
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#infSoft)">
+    <path d="M32 32
+      C32 22.5 25.5 17.5 19.5 20.5
+      C13.5 23.5 13.5 40.5 19.5 43.5
+      C25.5 46.5 32 41.5 32 32
+      C32 22.5 38.5 17.5 44.5 20.5
+      C50.5 23.5 50.5 40.5 44.5 43.5
+      C38.5 46.5 32 41.5 32 32 Z"
+      stroke="url(#infGlow)" stroke-width="4.2" opacity=".35"/>
+    <path d="M32 32
+      C32 22.5 25.5 17.5 19.5 20.5
+      C13.5 23.5 13.5 40.5 19.5 43.5
+      C25.5 46.5 32 41.5 32 32
+      C32 22.5 38.5 17.5 44.5 20.5
+      C50.5 23.5 50.5 40.5 44.5 43.5
+      C38.5 46.5 32 41.5 32 32 Z"
+      stroke="url(#infG)" stroke-width="2.6"/>
+  </g>
+
+  <circle cx="19.5" cy="32" r="2.1" fill="#00f0ff" filter="url(#infBlur)">
+    <animate attributeName="r" values="1.8;2.6;1.8" dur="2.4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".85;1;.85" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="44.5" cy="32" r="2.1" fill="#ff2d95" filter="url(#infBlur)">
+    <animate attributeName="r" values="1.8;2.6;1.8" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".85;1;.85" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="32" cy="32" r="1.6" fill="#e8e8ec" opacity=".95"/>
+
+  <path d="M14 14h6M14 14v6M50 14h-6M50 14v6M14 50h6M14 50v-6M50 50h-6M50 50v-6"
+    stroke="#00f0ff" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M28 10.5h8M28 53.5h8" stroke="#a78bfa" stroke-opacity=".35" stroke-width="1" stroke-linecap="round"/>
+</svg>
+
+  <h1><span class="lang-en">Infinity Paint</span><span class="lang-th">วาดภาพ Infinity</span></h1>
+  <button id="new"><span class="lang-en">New</span><span class="lang-th">ใหม่</span></button>
+  <button id="open"><span class="lang-en">Open</span><span class="lang-th">เปิด</span></button>
+  <button id="save"><span class="lang-en">Save</span><span class="lang-th">บันทึก</span></button>
   <span class="sep"></span>
-  <button id="undo">Undo</button>
-  <button id="redo">Redo</button>
+  <button id="undo"><span class="lang-en">Undo</span><span class="lang-th">ย้อน</span></button>
+  <button id="redo"><span class="lang-en">Redo</span><span class="lang-th">ทำซ้ำ</span></button>
   <span class="sep"></span>
-  <button id="png">Export PNG</button>
-  <button id="svg">Export SVG</button>
+  <button id="png">PNG</button>
+  <button id="svg">SVG</button>
+  <input type="file" id="imgfile" accept="image/*" hidden>
+  <button id="addimg"><span class="lang-en">Image</span><span class="lang-th">รูป</span></button>
   <span class="grow"></span>
-  <label style="color:var(--dim)">W</label><input type="number" id="docw" value="1280" min="1" max="8000">
-  <label style="color:var(--dim)">H</label><input type="number" docht="" id="docht" value="720" min="1" max="8000">
-  <button id="resize">Resize</button>
+  <label style="color:var(--dim);font-size:12px">W</label><input type="number" id="docw" value="1280" min="1" max="8000">
+  <label style="color:var(--dim);font-size:12px">H</label><input type="number" id="docht" value="720" min="1" max="8000">
+  <button id="resize"><span class="lang-en">Resize</span><span class="lang-th">ย่อ/ขยาย</span></button>
+  <span class="langbtns"><button data-l="en">EN</button><button data-l="th">TH</button><button data-l="both" class="active">EN-TH</button></span>
+  <button id="themeBtn"><span class="lang-en">theme</span><span class="lang-th">โทน</span></button>
 </header>
 
 <main>
@@ -114,25 +233,31 @@
   <div id="stage"><canvas id="view"></canvas></div>
   <aside>
     <div class="pane">
-      <h2>Brush</h2>
-      <div class="row"><label>Size</label><input type="range" id="size" min="1" max="120" value="14" style="flex:1"></div>
-      <div class="row"><label>Flow</label><input type="range" id="flow" min="1" max="100" value="100" style="flex:1"></div>
-      <div class="row"><label>Colour</label><input type="color" id="colour" value="#1c1f25" style="width:44px;height:26px;padding:0;border:1px solid var(--line);background:none"></div>
+      <h2><span class="lang-en">Brush</span><span class="lang-th">พู่กัน</span></h2>
+      <div class="row"><label><span class="lang-en">Size</span><span class="lang-th">ขนาด</span></label><input type="range" id="size" min="1" max="120" value="14"></div>
+      <div class="row"><label><span class="lang-en">Flow</span><span class="lang-th">หนักเบา</span></label><input type="range" id="flow" min="1" max="100" value="100"></div>
+      <div class="row"><label><span class="lang-en">Colour</span><span class="lang-th">สี</span></label><input type="color" id="colour" value="#1c1f25"></div>
     </div>
     <div class="pane">
-      <h2>Document</h2>
-      <div class="row"><span style="color:var(--dim)">Size</span><span id="dims" class="grow"></span></div>
-      <div class="row"><span style="color:var(--dim)">Layers</span><span id="layercount" class="grow"></span></div>
+      <h2><span class="lang-en">Retouch</span><span class="lang-th">ผิวเนียน/ซ่อม</span></h2>
+      <div class="row"><label><span class="lang-en">Amount</span><span class="lang-th">แรง</span></label><input type="range" id="retouch-amount" min="0" max="100" value="50"></div>
+      <div class="row"><label><span class="lang-en">Radius</span><span class="lang-th">รัศมี</span></label><input type="range" id="retouch-radius" min="2" max="40" value="10"></div>
+      <p style="margin:0;color:var(--dim);font-size:11.5px"><span class="lang-en">Smooth drags over the active layer; Heal clicks it. Both keep texture (frequency separation).</span><span class="lang-th">Smooth ลากบนชั้นที่เลือก Heal คลิก — ผิวเดิมไม่ลูบจนเลือน</span></p>
+    </div>
+    <div class="pane">
+      <h2><span class="lang-en">Document</span><span class="lang-th">เอกสาร</span></h2>
+      <div class="row"><span style="color:var(--dim)"><span class="lang-en">Size</span><span class="lang-th">ขนาด</span></span><span id="dims" class="grow"></span></div>
+      <div class="row"><span style="color:var(--dim)"><span class="lang-en">Layers</span><span class="lang-th">ชั้น</span></span><span id="layercount" class="grow"></span></div>
     </div>
     <ul id="layers"></ul>
     <div class="pane" style="border-top:1px solid var(--line);border-bottom:none">
       <div class="row">
-        <button id="addlayer" class="grow">Add layer</button>
-        <button id="dellayer" class="danger">Delete</button>
+        <button id="addlayer" style="flex:1"><span class="lang-en">Add layer</span><span class="lang-th">เพิ่มชั้น</span></button>
+        <button id="dellayer" class="danger"><span class="lang-en">Delete</span><span class="lang-th">ลบ</span></button>
       </div>
       <div class="row">
-        <button id="up" class="grow">Raise</button>
-        <button id="down" class="grow">Lower</button>
+        <button id="up" style="flex:1"><span class="lang-en">Raise</span><span class="lang-th">ยกขึ้น</span></button>
+        <button id="down" style="flex:1"><span class="lang-en">Lower</span><span class="lang-th">ลดลง</span></button>
       </div>
     </div>
   </aside>
@@ -145,6 +270,7 @@
 </footer>
 
 <script src="/creative/core.js"></script>
+<script src="/creative/retouch.js"></script>
 <script>
 (function () {
   'use strict';
@@ -154,6 +280,7 @@
     document.getElementById('status').className = 'err';
     return;
   }
+  document.getElementById('logo').innerHTML = LOGO;
 
   var view = document.getElementById('view');
   var vctx = view.getContext('2d');
@@ -166,19 +293,21 @@
     colour: '#1c1f25',
     drawing: false,
     last: null,
-    // The stroke is drawn on a scratch canvas and only merged into the layer
-    // on pointerup. Without it every move would force a full layer snapshot
-    // and the undo stack would fill with one entry per mouse event.
     scratch: null,
     sctx: null,
     saved: false
   };
 
   var doc = null;
+  var RT = C.Retouch || null;
 
   function say(msg, isError) {
     statusEl.textContent = msg;
     statusEl.className = isError ? 'err' : '';
+  }
+  function L(en, th) {
+    var l = document.documentElement.getAttribute('data-lang') || 'both';
+    return l === 'th' ? th : (l === 'en' ? en : (en + ' / ' + th));
   }
 
   /* ------------------------------------------------------------ document */
@@ -191,8 +320,6 @@
     ctx.fillRect(0, 0, w, h);
     doc.addLayer(base, 0);
     doc.history.clear();
-    // One entry for the starting state, so the very first undo has somewhere
-    // to land instead of doing nothing and looking broken.
     doc.commit('New document');
     state.saved = true;
     listen();
@@ -242,8 +369,6 @@
   function renderLayers() {
     var ul = document.getElementById('layers');
     ul.textContent = '';
-    // Top of the stack first, matching how every paint program shows it, so
-    // the list reads the same way round as the canvas.
     for (var i = doc.layers.length - 1; i >= 0; i--) {
       (function (layer, index) {
         var li = document.createElement('li');
@@ -295,8 +420,6 @@
     state.scratch.width = doc.width;
     state.scratch.height = doc.height;
     state.sctx = state.scratch.getContext('2d');
-    // Start from what is already on the layer, so a stroke on a non-empty
-    // layer does not erase everything around it.
     state.sctx.drawImage(layer.canvas, 0, 0);
     return true;
   }
@@ -312,8 +435,6 @@
     ctx.lineJoin = 'round';
 
     if (state.tool === 'eraser') {
-      // Eraser as a paint stroke in the background colour would be wrong on a
-      // transparent layer, so it clears pixels directly.
       ctx.globalCompositeOperation = 'destination-out';
       ctx.strokeStyle = 'rgba(0,0,0,1)';
       ctx.fillStyle = 'rgba(0,0,0,1)';
@@ -324,8 +445,6 @@
       ctx.lineTo(p.x, p.y);
       ctx.stroke();
     } else if (state.tool === 'rect' || state.tool === 'ellipse') {
-      // Shapes are previewed by clearing and redrawing on each move, so the
-      // user sees the shape grow rather than a pile of shapes.
       ctx.globalCompositeOperation = 'source-over';
       ctx.clearRect(0, 0, state.scratch.width, state.scratch.height);
       ctx.drawImage(doc.activeLayer().canvas, 0, 0);
@@ -344,12 +463,40 @@
     }
     state.last = p;
 
-    // Preview the scratch over the composite without committing it.
     vctx.clearRect(0, 0, view.width, view.height);
     vctx.drawImage(doc.flatten(), 0, 0);
     vctx.globalAlpha = 0.85;
     vctx.drawImage(state.scratch, 0, 0);
     vctx.globalAlpha = 1;
+  }
+
+  function retouchAt(p, dragEnd) {
+    if (!RT) { say('retouch.js failed to load', true); return; }
+    var layer = doc.activeLayer();
+    if (!layer || !layer.canvas) { say('select a raster layer first', true); return; }
+    if (state.tool === 'smooth') {
+      if (!beginScratch()) return;
+      RT.smooth(state.scratch, {
+        amount: document.getElementById('retouch-amount').value / 100,
+        radius: document.getElementById('retouch-radius').value | 0
+      });
+      var ctx = layer.canvas.getContext('2d');
+      ctx.clearRect(0, 0, doc.width, doc.height);
+      ctx.drawImage(state.scratch, 0, 0);
+      state.scratch = null;
+      state.sctx = null;
+      doc.commit('Smooth');
+      state.saved = false;
+      renderCanvas();
+      say('smoothed');
+    } else if (state.tool === 'heal') {
+      RT.heal(layer.canvas, p.x, p.y,
+              document.getElementById('retouch-radius').value | 0);
+      doc.commit('Heal');
+      state.saved = false;
+      renderCanvas();
+      say('healed');
+    }
   }
 
   function onDown(ev) {
@@ -360,12 +507,12 @@
       return;
     }
     if (state.tool === 'text') { placeText(toDoc(ev)); return; }
+    if (state.tool === 'smooth') { retouchAt(toDoc(ev), false); return; }
+    if (state.tool === 'heal') { retouchAt(toDoc(ev), true); return; }
     if (!beginScratch()) return;
     state.drawing = true;
     state.last = toDoc(ev);
     view.setPointerCapture(ev.pointerId);
-    // A click with no movement still deserves one undo step, so seed it here
-    // rather than waiting for a pointermove that may never come.
     strokeTo(state.last);
     ev.preventDefault();
   }
@@ -381,6 +528,7 @@
     state.drawing = false;
     try { view.releasePointerCapture(ev.pointerId); } catch (e) { /* already gone */ }
     var layer = doc.activeLayer();
+    if (!layer || !layer.canvas) return;
     var ctx = layer.canvas.getContext('2d');
     ctx.clearRect(0, 0, doc.width, doc.height);
     ctx.drawImage(state.scratch, 0, 0);
@@ -394,7 +542,7 @@
   }
 
   function placeText(p) {
-    var text = window.prompt('Text for this layer');
+    var text = window.prompt(L('Text for this layer', 'ข้อความสำหรับชั้นนี้'));
     if (!text) return;
     var layer = new C.Layer({
       name: text.slice(0, 18) || 'Text',
@@ -425,7 +573,9 @@
     { id: 'line',    label: 'Line',   glyph: 'L' },
     { id: 'rect',    label: 'Rect',   glyph: 'R' },
     { id: 'ellipse', label: 'Circle', glyph: 'O' },
-    { id: 'text',    label: 'Text',   glyph: 'T' }
+    { id: 'text',    label: 'Text',   glyph: 'T' },
+    { id: 'smooth',  label: 'Smooth', glyph: 'S' },
+    { id: 'heal',    label: 'Heal',   glyph: 'H' }
   ];
   TOOLS.forEach(function (t) {
     C.ToolRegistry.register({
@@ -446,13 +596,14 @@
       b.onclick = function () { C.ToolRegistry.get(t.id).onDown(); };
       box.appendChild(b);
     });
+    box.appendChild(Object.assign(document.createElement('span'), { className: 'lbl', textContent: state.tool }));
   }
 
   /* ------------------------------------------------------------ actions */
 
   document.getElementById('new').onclick = function () {
-    if (newDoc(document.getElementById('docw').value | 0,
-               document.getElementById('docht').value | 0)) return;
+    newDoc(document.getElementById('docw').value | 0,
+           document.getElementById('docht').value | 0);
   };
   document.getElementById('resize').onclick = function () {
     doc.width  = Math.max(1, document.getElementById('docw').value | 0);
@@ -478,9 +629,6 @@
     say('exported PNG');
   };
   document.getElementById('svg').onclick = function () {
-    // SVG only makes sense when the document holds real geometry. The engine
-    // refuses a raster-only document rather than silently emitting a bitmap in
-    // an SVG wrapper, so that refusal is surfaced rather than swallowed.
     try {
       C.Exporter.download('paint-export.svg', C.Exporter.svg(doc), 'image/svg+xml');
       say('exported SVG');
@@ -509,6 +657,32 @@
       }
     });
   };
+  document.getElementById('addimg').onclick = function () {
+    document.getElementById('imgfile').click();
+  };
+  document.getElementById('imgfile').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        if (img.width > doc.width || img.height > doc.height) {
+          doc.width = img.width;
+          doc.height = img.height;
+          document.getElementById('docw').value = doc.width;
+          document.getElementById('docht').value = doc.height;
+        }
+        var layer = new C.Layer({ name: f.name, kind: C.LayerKind.RASTER,
+                                  width: doc.width, height: doc.height, dataUrl: reader.result });
+        doc.addLayer(layer);
+        renderAll();
+        say('image layer added');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
   document.getElementById('addlayer').onclick = function () {
     var n = doc.layers.length + 1;
     doc.addLayer(new C.Layer({ name: 'Layer ' + n, kind: C.LayerKind.RASTER,
@@ -523,37 +697,50 @@
     renderLayers();
   };
   document.getElementById('up').onclick = function () {
+    if (doc.activeIndex >= doc.layers.length - 1) return;
     doc.moveLayer(doc.activeIndex, doc.activeIndex + 1);
     renderCanvas(); renderLayers();
   };
   document.getElementById('down').onclick = function () {
+    if (doc.activeIndex <= 0) return;
     doc.moveLayer(doc.activeIndex, doc.activeIndex - 1);
     renderCanvas(); renderLayers();
   };
-
-  document.getElementById('size').oninput  = function () { state.size = +this.value; };
-  document.getElementById('flow').oninput  = function () { state.flow = +this.value / 100; };
-  document.getElementById('colour').oninput = function () { state.colour = this.value; };
+  document.getElementById('size').addEventListener('input', function () { state.size = this.value | 0; });
+  document.getElementById('flow').addEventListener('input', function () { state.flow = (this.value | 0) / 100; });
+  document.getElementById('colour').addEventListener('input', function () { state.colour = this.value; });
 
   view.addEventListener('pointerdown', onDown);
   view.addEventListener('pointermove', onMove);
   view.addEventListener('pointerup', onUp);
   view.addEventListener('pointercancel', onUp);
-  window.addEventListener('resize', function () { if (doc) { fit(); renderCanvas(); } });
+  window.addEventListener('resize', function () { if (doc) fit(); });
 
-  // Ctrl+Z / Ctrl+Shift+Z, because that is what every other paint program uses
-  // and muscle memory beats a menu here.
-  window.addEventListener('keydown', function (e) {
-    if (!(e.ctrlKey || e.metaKey)) return;
-    var k = e.key.toLowerCase();
-    if (k === 'z') {
-      e.preventDefault();
-      (e.shiftKey ? document.getElementById('redo') : document.getElementById('undo')).click();
-    }
+  document.getElementById('engine').textContent = 'core.js v' + C.version + ' · Infinity Paint';
+
+  /* language + theme */
+  function setLang(l) {
+    document.documentElement.setAttribute('data-lang', l);
+    try { localStorage.setItem('saraLang', l); } catch (e) {}
+    var bs = document.querySelectorAll('.langbtns button');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].getAttribute('data-l') === l);
+  }
+  document.querySelectorAll('.langbtns button').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-l')); });
+  });
+  try { var s = localStorage.getItem('saraLang'); if (s) setLang(s); } catch (e) {}
+  var rootEl = document.documentElement;
+  (function initTheme() {
+    var v = null;
+    try { v = localStorage.getItem('wt-theme'); } catch (e) {}
+    rootEl.setAttribute('data-theme', v === 'light' || v === 'dark' ? v : 'dark');
+  })();
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var next = rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    rootEl.setAttribute('data-theme', next);
+    try { localStorage.setItem('wt-theme', next); } catch (e) {}
   });
 
-  document.getElementById('engine').textContent = 'engine v' + C.version;
-  renderTools();
   newDoc(1280, 720);
 })();
 </script>

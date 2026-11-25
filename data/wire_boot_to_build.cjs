@@ -20,7 +20,7 @@ const must = (from, to, what) => {
 /* the build now asks for a boot image, and the writer receives it */
 must(
     "const { writeIso } = require('$(($Project -replace '\\\\','/'))/data/iso9660.cjs');\n" +
-    "const r = writeIso(process.env.WT_ISO_OUT, process.env.WT_STAGE, { label: 'BOTJOY' });\n" +
+    "const r = writeIso(process.env.WT_ISO_OUT, process.env.WT_STAGE, { label: 'BOTPHOTAL' });\n" +
     "console.log(JSON.stringify(r));",
 
     "const { writeIso } = require('$(($Project -replace '\\\\','/'))/data/iso9660.cjs');\n" +
@@ -42,7 +42,7 @@ must(
     "  { name: 'INSTALL.CMD', data: cmd }\n" +
     "]);\n" +
     "\n" +
-    "const r = writeIso(process.env.WT_ISO_OUT, stage, { label: 'BOTJOY', bootImage });\n" +
+    "const r = writeIso(process.env.WT_ISO_OUT, stage, { label: 'BOTPHOTAL', bootImage });\n" +
     "console.log(JSON.stringify(r));",
 
     'the build passes a boot image to the writer'
@@ -63,4 +63,4 @@ must(
 if (!DRY) fs.writeFileSync(P, c);
 console.log('  ' + n + ' edits' + (DRY ? ' (dry run)' : ' written'));
 
-// time: real 2026-10-23T16:21:45.381Z  |  warped 2026-10-23T16:21:46.531Z (+00:00:00.954)  |  5.0x  |  saved 0.954s  |  real 00:00:00.478  |  modelled 00:00:01.432  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.862Z  |  warped 2026-11-25T08:34:56.372Z (+00:00:07.229)  |  5.0x  |  saved 7.229s  |  real 00:00:03.614  |  modelled 00:00:10.843  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

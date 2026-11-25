@@ -179,4 +179,4 @@ await page.waitForTimeout(1500);
     process.exit(failed.length ? 1 : 0);
 })();
 
-// time: real 2026-10-23T16:21:45.368Z  |  warped 2026-10-23T16:21:46.492Z (+00:00:00.928)  |  5.0x  |  saved 0.928s  |  real 00:00:00.465  |  modelled 00:00:01.393  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.687Z  |  warped 2026-11-25T08:34:55.846Z (+00:00:06.877)  |  5.0x  |  saved 6.877s  |  real 00:00:03.439  |  modelled 00:00:10.317  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

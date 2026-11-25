@@ -24,13 +24,13 @@
 <text x="24" y="228" fill="#e6e9f2" font-size="11">faders.py</text>
 <rect x="214" y="216" width="46" height="11" fill="#5eead4" opacity="0.75"/>
 <text x="266" y="225" fill="#7c8499" font-size="10">Ca=2 I=0.00</text>
-<text x="24" y="250" fill="#e6e9f2" font-size="11">joyfix.py</text>
+<text x="24" y="250" fill="#e6e9f2" font-size="11">photalfix.py</text>
 <rect x="214" y="238" width="46" height="11" fill="#5eead4" opacity="0.75"/>
 <text x="266" y="247" fill="#7c8499" font-size="10">Ca=2 I=0.00</text>
 <text x="560" y="82" fill="#e6e9f2" font-size="12">longest chains, and where each stops</text>
 <text x="560" y="92" fill="#e6e9f2" font-size="10">selftest.py &#8594; chains.py &#8594; versions.py &#8594; windows host rea</text>
 <text x="576" y="105" fill="#fbbf24" font-size="9">ends: windows host reachable (SMB over smbclient)</text>
-<text x="560" y="122" fill="#e6e9f2" font-size="10">whatisthis_web.p &#8594; joybridge.py &#8594; airflowview.py &#8594; windows host rea</text>
+<text x="560" y="122" fill="#e6e9f2" font-size="10">whatisthis_web.p &#8594; photalbridge.py &#8594; airflowview.py &#8594; windows host rea</text>
 <text x="576" y="135" fill="#fbbf24" font-size="9">ends: windows host reachable (SMB over this-pc)</text>
 <text x="560" y="152" fill="#e6e9f2" font-size="10">airflow_snap.py &#8594; common.py &#8594; windows host rea</text>
 <text x="576" y="165" fill="#fbbf24" font-size="9">ends: windows host reachable (SMB over smbclient)</text>
@@ -57,3 +57,5 @@
 <text x="900" y="202" fill="#fbbf24" font-size="9">from this box</text>
 <text x="24" y="880" fill="#7c8499" font-size="10">one row per edge is in 02-chains-rows.svg &#183; regenerate: chains.py --svg</text>
 </svg>
+
+<!-- time: real 2026-10-26T16:54:44.456Z  |  warped 2026-10-26T16:54:44.519Z (+00:00:00.057)  |  5.0x  |  saved 0.057s  |  real 00:00:00.028  |  modelled 00:00:00.086  |  timesession: saved by the session that wrote it -->

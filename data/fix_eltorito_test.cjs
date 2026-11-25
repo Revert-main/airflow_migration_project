@@ -19,8 +19,8 @@ const edits = [
     /* the volume label is the raw 11-byte field: the name is 8 padded, the extension is
        3, and padding spaces are part of the field. Trimming only the first part left the
        extension's spaces attached, so the comparison could never match. */
-    ["    ok('entry 0 is the volume label', name(0) === 'BOTJOY   INF', name(0));",
-     "    ok('entry 0 is the volume label', name(0) === 'BOTJOY   INF', name(0));\n    ok('the label entry has the volume attribute', root[0 * 32 + 11] === 0x08,\n        '0x' + root[11].toString(16));"],
+    ["    ok('entry 0 is the volume label', name(0) === 'BOTPHOTAL   INF', name(0));",
+     "    ok('entry 0 is the volume label', name(0) === 'BOTPHOTAL   INF', name(0));\n    ok('the label entry has the volume attribute', root[0 * 32 + 11] === 0x08,\n        '0x' + root[11].toString(16));"],
 ];
 
 for (const [from, to] of edits) {
@@ -31,4 +31,4 @@ for (const [from, to] of edits) {
 fs.writeFileSync(P, c);
 console.log('  ' + n + ' of ' + edits.length + ' assertions corrected');
 
-// time: real 2026-10-23T16:21:45.174Z  |  warped 2026-10-23T16:21:45.912Z (+00:00:00.542)  |  5.0x  |  saved 0.542s  |  real 00:00:00.272  |  modelled 00:00:00.814  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.345Z  |  warped 2026-11-25T08:34:48.820Z (+00:00:02.193)  |  5.0x  |  saved 2.193s  |  real 00:00:01.097  |  modelled 00:00:03.290  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

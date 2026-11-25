@@ -64,7 +64,7 @@ setInterval(() => {
 
 /**
  * Append a message to a stimming stream.
- * @param {string} streamId - Unique stream identifier (e.g., 'bot:joy', 'dag:sync', 'system:health')
+ * @param {string} streamId - Unique stream identifier (e.g., 'bot:photal', 'dag:sync', 'system:health')
  * @param {object} message - Message object
  * @param {string} message.type - 'info' | 'debug' | 'warn' | 'error' | 'metric' | 'progress' | 'heartbeat'
  * @param {string} message.text - Human-readable text
@@ -331,4 +331,4 @@ module.exports = {
     unsubscribe
 };
 
-// time: real 2026-10-23T16:21:45.066Z  |  warped 2026-10-23T16:21:45.588Z (+00:00:00.326)  |  5.0x  |  saved 0.326s  |  real 00:00:00.163  |  modelled 00:00:00.489  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.645Z  |  warped 2026-11-25T08:34:46.720Z (+00:00:00.794)  |  5.0x  |  saved 0.794s  |  real 00:00:00.397  |  modelled 00:00:01.191  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

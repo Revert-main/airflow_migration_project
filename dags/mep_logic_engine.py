@@ -1,4 +1,6 @@
 """MEP prototype logic engine -- parses the MEP schema and triggers maintenance work."""
+__version__ = "1.0.0"
+
 
 # Created: 2026-09-21 22:05:00 (UTC+7)
 # Purpose: Core Logic Engine for MEP Prototype system. Parses schemas and triggers maintenance.

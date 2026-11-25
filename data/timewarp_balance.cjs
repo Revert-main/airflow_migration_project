@@ -49,4 +49,4 @@ const end = realPerf() + 2000;
     }
 })();
 
-// time: real 2026-10-23T16:21:45.296Z  |  warped 2026-10-23T16:21:46.276Z (+00:00:00.784)  |  5.0x  |  saved 0.784s  |  real 00:00:00.393  |  modelled 00:00:01.177  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.615Z  |  warped 2026-11-25T08:34:52.631Z (+00:00:04.734)  |  5.0x  |  saved 4.734s  |  real 00:00:02.368  |  modelled 00:00:07.102  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -3,7 +3,7 @@
 /* Does the browser actually see text appear before the answer is finished?
    Run: node data/wt_stream_ui.cjs [base] [question] */
 
-const { chromium } = require('C:/Users/User/airflow_migration_project/node_modules/playwright');
+const { chromium } = require('F:/Users/User/airflow_migration_project/node_modules/playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:80';
 const Q = process.argv[3] || 'worker_concurrency อยู่ไฟล์ไหน';
 
@@ -57,4 +57,4 @@ const Q = process.argv[3] || 'worker_concurrency อยู่ไฟล์ไห�
     await browser.close();
 })().catch(e => { console.error('failed: ' + e.message); process.exit(2); });
 
-// time: real 2026-10-23T16:21:45.388Z  |  warped 2026-10-23T16:21:46.553Z (+00:00:00.969)  |  5.0x  |  saved 0.969s  |  real 00:00:00.485  |  modelled 00:00:01.454  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.958Z  |  warped 2026-11-25T08:34:56.660Z (+00:00:07.421)  |  5.0x  |  saved 7.421s  |  real 00:00:03.711  |  modelled 00:00:11.131  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

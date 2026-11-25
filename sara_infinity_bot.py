@@ -28,7 +28,7 @@ def dual_ts(now=None):
 class SaraInfinity:
     def __init__(self):
         self.name = "Sara Infinity (Ultra Intelligence Edition)"
-        self.project_root = r"C:\Users\User\airflow_migration_project"
+        self.project_root = r"F:\Users\User\airflow_migration_project"
         self.memory_file = os.path.join(self.project_root, "sara_memory.json")
         self.memory = self.load_memory()
 

@@ -19,9 +19,11 @@
 - thisgood → งานทั่วไป, memory, ระบบ
 - whatisthis → งานหนัก Windows, portal, Max, Airflow
 - songchang → สั่งงาน Windows/portal ผ่าน task
-- joy → ระบบแชทบอท
+- photal → ระบบแชทบอท
 
 ## หมายเหตุ
 - ใช้ skill maxscript-3dsmax เมื่อเกี่ยวกับ 3ds Max
 - FreeCamera ไม่ใช่ Camera, render outputFile ทุกเฟรม
 - ห้ามจีน, ห้าม secrets
+
+<!-- time: real 2026-10-26T15:11:19.609Z  |  warped 2026-10-26T15:13:04.076Z (+00:01:44.468)  |  5.0x  |  saved 104.468s  |  real 00:00:52.233  |  modelled 00:02:36.701  |  timesession: saved by the session that wrote it -->

@@ -14,7 +14,9 @@ makes it safe to run alongside the live Airflow instance.
 Results are written to infinity_memory/dag_scanner/latest.json and latest.md.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import ast
 import datetime
@@ -123,7 +125,7 @@ def _scan_all() -> dict:
     start_date=datetime.datetime(2026, 1, 1),
     schedule="*/10 * * * *",
     catchup=False,
-    max_active_runs=1,
+    max_active_runs=3,
     tags=["scanner", "quality", "dags", "audit"],
     default_args={"owner": "sarah_ai", "retries": 1, "retry_delay": datetime.timedelta(minutes=2)},
     doc_md=__doc__,

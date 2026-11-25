@@ -1,6 +1,6 @@
 /* dot-toolbar.js - the floating toolbar any page can wear.
  *
- * Written 2026-10-14 by joy/dot as the "build it for real, immediately"
+ * Written 2026-10-14 by photal/dot as the "build it for real, immediately"
  * half of the toolbar bot: one file, no build, no framework. Drop
  * <script src="/pages/dot-toolbar.js"></script> into any page and a compact
  * dark toolbar appears bottom-right: live health chip (measured, never a
@@ -59,3 +59,5 @@
       chip.innerHTML = '<b>down</b> portal';
     });
 })();
+
+// time: real 2026-10-26T15:11:22.388Z  |  warped 2026-10-26T15:13:12.412Z (+00:01:50.025)  |  5.0x  |  saved 110.025s  |  real 00:00:55.012  |  modelled 00:02:45.037  |  timesession: saved by the session that wrote it

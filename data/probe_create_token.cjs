@@ -22,7 +22,7 @@ const BASE = 'http://127.0.0.1';
   });
 
   // real tokens on disk (never printed in full)
-  const tokPath = 'C:/Users/User/airflow_migration_project/infinity_memory/web_tokens.json';
+  const tokPath = 'F:/Users/User/airflow_migration_project/infinity_memory/web_tokens.json';
   let real = [];
   try { real = JSON.parse(fs.readFileSync(tokPath, 'utf8')); } catch (e) {}
   const realList = Array.isArray(real) ? real : (real.tokens || Object.values(real || {}));
@@ -45,4 +45,4 @@ const BASE = 'http://127.0.0.1';
   await browser.close();
 })();
 
-// time: real 2026-10-23T16:21:45.240Z  |  warped 2026-10-23T16:21:46.110Z (+00:00:00.675)  |  5.0x  |  saved 0.675s  |  real 00:00:00.337  |  modelled 00:00:01.012  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.033Z  |  warped 2026-11-25T08:34:50.883Z (+00:00:03.568)  |  5.0x  |  saved 3.568s  |  real 00:00:01.785  |  modelled 00:00:05.354  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

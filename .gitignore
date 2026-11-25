@@ -10,6 +10,12 @@
 **/*.token
 **/*.pem
 **/*.key
+**/opencode-gateway.pw
+data/opencode-xdg/
+data/opencode-home/
+.env
+.env.*
+!.env.example
 chocolate_server/E*sara_memory/
 chocolate_server/E*sara_sync/
 chocolate_server/E*sara_uploads/
@@ -51,6 +57,7 @@ chocolate_server/logs/
 
 # --- runtime state, not source ---
 infinity_memory/
+generated_modes/
 __pycache__/
 *.pyc
 *.pyo
@@ -77,3 +84,10 @@ desktop.ini
 .opencode/
 
 .commitmsg
+
+# --- node tooling caches (dev noise, cannot be source) ---
+.npm
+.eslintcache
+coverage/
+.nyc_output
+*.tgz

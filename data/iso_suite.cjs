@@ -36,4 +36,4 @@ for (const s of SUITES) {
 console.log('\n' + (failed ? failed + ' suite(s) failed' : 'all ' + SUITES.length + ' suites passed'));
 process.exit(failed ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.210Z  |  warped 2026-10-23T16:21:46.020Z (+00:00:00.615)  |  5.0x  |  saved 0.615s  |  real 00:00:00.307  |  modelled 00:00:00.922  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.669Z  |  warped 2026-11-25T08:34:49.792Z (+00:00:02.842)  |  5.0x  |  saved 2.842s  |  real 00:00:01.421  |  modelled 00:00:04.263  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Bot-Joy studio — the five things the assistant was asked to be able to do.
+ * Bot-Photal studio — the five things the assistant was asked to be able to do.
  *
  *   1. เขียนโค้ด          write code
  *   2. เขียนกราฟโปรแกรม   draw a program graph (nodes and edges, from prose or from code)
@@ -74,7 +74,7 @@ for (let i = 0; i < STAGES.length; i++) STAGE_INDEX[STAGES[i].id] = i;
    being confidently wrong about everything. */
 const PROMPTS = {
     brief: [
-        'You are Bot-Joy studio, turning a request into something buildable.',
+        'You are Bot-Photal studio, turning a request into something buildable.',
         'Reply with JSON only, no prose, no code fence.',
         'Schema: {"summary":string,"goal":string,"audience":string,"constraints":[string],"done_when":[string]}',
         '',
@@ -88,7 +88,7 @@ const PROMPTS = {
     ].join('\n'),
 
     storyboard: [
-        'You are Bot-Joy studio, writing the shot list before anything is filmed or rendered.',
+        'You are Bot-Photal studio, writing the shot list before anything is filmed or rendered.',
         'Reply with JSON only.',
         'Schema: {"title":string,"lengthSeconds":number,"shots":[{"n":number,"seconds":number,',
         '"visual":string,"onScreenText":string,"voiceover":string,"asset":string,"note":string}]}',
@@ -103,7 +103,7 @@ const PROMPTS = {
     ].join('\n'),
 
     plan: [
-        'You are Bot-Joy studio, laying out a plan before real work starts.',
+        'You are Bot-Photal studio, laying out a plan before real work starts.',
         'Reply with JSON only.',
         'Schema: {"summary":string,',
         '"steps":[{"n":number,"title":string,"detail":string,"needs":[string],"produces":string,',
@@ -124,7 +124,7 @@ const PROMPTS = {
     ].join('\n'),
 
     graph: [
-        'You are Bot-Joy studio, drawing a program as a graph.',
+        'You are Bot-Photal studio, drawing a program as a graph.',
         'Reply with JSON only.',
         'Schema: {"title":string,"kind":string,',
         '"nodes":[{"id":string,"label":string,"type":string,"detail":string,"file":string}],',
@@ -141,7 +141,7 @@ const PROMPTS = {
     ].join('\n'),
 
     code: [
-        'You are Bot-Joy studio, writing the real code after the plan exists.',
+        'You are Bot-Photal studio, writing the real code after the plan exists.',
         'Reply with JSON only.',
         'Schema: {"summary":string,"language":string,',
         '"files":[{"path":string,"purpose":string,"content":string}],',
@@ -482,4 +482,4 @@ module.exports = {
     findInIndex, verifyFiles
 };
 
-// time: real 2026-10-23T16:21:45.050Z  |  warped 2026-10-23T16:21:45.539Z (+00:00:00.293)  |  5.0x  |  saved 0.293s  |  real 00:00:00.147  |  modelled 00:00:00.440  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.545Z  |  warped 2026-11-25T08:34:46.421Z (+00:00:00.595)  |  5.0x  |  saved 0.595s  |  real 00:00:00.297  |  modelled 00:00:00.892  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

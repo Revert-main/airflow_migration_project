@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
 <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -52,14 +52,14 @@
 </style>
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
 <div class="wrap">
   <h1>PYTHON &amp; TOOL CONSOLE</h1>
   <div class="sub">portal APIs + opencode gateway &middot; same-origin, no key needed &middot; Chocolate Server :80</div>
 
   <div class="bar">
-    <span class="pill">python <b>C:\Python314</b> <span class="ok">3.14.7</span></span>
+    <span class="pill">python <b>F:\Python314</b> <span class="ok">3.14.7</span></span>
     <span class="pill">pip <b>26.2.1</b> &middot; 24 packages</span>
     <span class="pill" id="pGateway">gateway <b>checking</b>&hellip;</span>
     <span class="pill" id="pApi">api <b>checking</b>&hellip;</span>
@@ -204,7 +204,7 @@
     try {
       const r = await fetch('/opencode-api/agent', { credentials: 'same-origin' });
       const j = await r.json();
-      const pick = ['whatisthis', 'joy', 'general', 'explore', 'build'].filter(function (n) {
+      const pick = ['whatisthis', 'what', 'general', 'explore', 'build'].filter(function (n) {
         return j.some(function (a) { return a.name === n; });
       });
       const names = pick.length ? pick : j.map(function (a) { return a.name; });
@@ -213,7 +213,7 @@
       }).join('');
       if (pick.length) {
         $('chatHint').innerHTML = 'agents on this gateway: <b>' + esc(names.join(', ')) + '</b><br>' +
-          'note: <b>joy</b> only appears here if opencode exposes it; if it is missing from the list, ' +
+          'note: <b>what</b> only appears here if opencode exposes it; if it is missing from the list, ' +
           'the agent definition in opencode.json is not being loaded by the serving instance.';
       }
     } catch (e) {
@@ -336,3 +336,5 @@
 <nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a></nav>
 </body>
 </html>
+
+<!-- time: real 2026-10-26T15:11:22.450Z  |  warped 2026-10-26T15:13:12.599Z (+00:01:50.150)  |  5.0x  |  saved 110.150s  |  real 00:00:55.074  |  modelled 00:02:45.224  |  timesession: saved by the session that wrote it -->

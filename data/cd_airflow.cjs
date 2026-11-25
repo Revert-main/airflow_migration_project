@@ -107,7 +107,7 @@ if (!file) {
 
 const isPy = /\.py$/i.test(file);
 const cmd = isPy
-    ? (process.env.WT_PYTHON || 'C:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe')
+    ? (process.env.WT_PYTHON || 'F:\\Users\\User\\airflow_migration_project\\.venv\\Scripts\\python.exe')
     : process.execPath;
 const cmdArgs = isPy ? [file, ...args] : [file, ...args];
 
@@ -219,4 +219,4 @@ child.on('exit', (code, signal) => {
     process.exit(keepGoing ? 0 : (code === null ? 1 : code));
 });
 
-// time: real 2026-10-23T16:21:45.116Z  |  warped 2026-10-23T16:21:45.737Z (+00:00:00.425)  |  5.0x  |  saved 0.425s  |  real 00:00:00.213  |  modelled 00:00:00.638  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.915Z  |  warped 2026-11-25T08:34:47.529Z (+00:00:01.332)  |  5.0x  |  saved 1.332s  |  real 00:00:00.667  |  modelled 00:00:01.999  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

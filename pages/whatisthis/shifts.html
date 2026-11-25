@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-lang="both">
+<html lang="en-TH" data-lang="both">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -788,7 +788,7 @@ body>.lineart-bg{z-index:0}
         </div>
       </div>
       <div class="muted" style="margin-top:10px; font:12px var(--font-mono); border-top:1px solid var(--line); padding-top:10px;">
-        อ้างอิงการทำงานจริง: <code>/api/truth/shifts</code> · <code>POST /api/truth/note</code> · <code>/api/truth/notifications</code> · log <code>E:\sara_memory\memory\log\YYYY-MM-DD.jsonl</code> · URL นำทาง <code>http://192.168.1.10/shifts?date=YYYY-MM-DD</code> (ตั้ง <code>PORTAL_PUBLIC_BASE</code> ได้)
+        อ้างอิงการทำงานจริง: <code>/api/truth/shifts</code> · <code>POST /api/truth/note</code> · <code>/api/truth/notifications</code> · log <code>E:\sara_memory\memory\log\YYYY-MM-DD.jsonl</code> · URL นำทาง <code>http://THIS-HOST/shifts?date=YYYY-MM-DD</code> (ตั้ง <code>PORTAL_PUBLIC_BASE</code> ได้)
       </div>
     </div>
   </div>
@@ -814,7 +814,7 @@ body>.lineart-bg{z-index:0}
 <div class="panel" id="readonlyBanner" hidden style="border-color:rgba(63,245,167,.45); background:linear-gradient(90deg,rgba(63,245,167,.10),rgba(53,168,255,.05));">
 <div style="font:700 13px var(--font-mono); color:var(--here); margin-bottom:6px;">BOT-ONLY / READ-ONLY MODE</div>
 <div class="muted" style="font-size:13px;">UI นี้เป็นโหมดดูอย่างเดียว (ป้องกันการเขียนด้วยมือ). <b>บอท/ระบบ</b> ยังคงบันทึกได้ผ่าน <code>POST /api/truth/note</code> (server UTC+7 เลือกกะอัตโนมัติ, append-only). ใช้ <code>?mode=readonly</code> หรือ <code>?mode=normal</code> (local override) / ตั้ง server <code>SHIFTS_UI_MODE=readonly</code>.</div>
-<div class="usage-code" style="min-height:auto;margin-top:8px;">curl -s -X POST http://192.168.1.10/api/truth/note -H "Content-Type: application/json" -d '{"text":"[bot] result","kind":"work","source":"my-bot","run_id":"...","host":"..."}'</div>
+<div class="usage-code" style="min-height:auto;margin-top:8px;">curl -s -X POST http://THIS-HOST/api/truth/note -H "Content-Type: application/json" -d '{"text":"[bot] result","kind":"work","source":"my-bot","run_id":"...","host":"..."}'</div>
 </div>
 <section class="sec" id="sec-record">
 <div class="sec-head"><h2><span class="lang-en">Record</span><span class="lang-th">บันทึก</span></h2><span class="sec-tag">WRITE · UTC+7</span></div>
@@ -876,9 +876,9 @@ body>.lineart-bg{z-index:0}
 
 URL ที่ใช้ได้จริง:
 - http://127.0.0.1/shifts
-- http://192.168.1.10/shifts
+- http://THIS-HOST/shifts
 - http://127.0.0.1/whatisthis/shifts.html
-- http://192.168.1.10/whatisthis/shifts.html</pre>
+- http://THIS-HOST/whatisthis/shifts.html</pre>
           </div>
           <div>
             <div class="usage-label">ผลลัพธ์ที่จะออกมา</div>
@@ -952,7 +952,7 @@ curl -s -X POST http://127.0.0.1/api/truth/note \
 Invoke-RestMethod -Method Post http://127.0.0.1/api/truth/note -ContentType application/json -Body (@{text='job ok';kind='work';source='windows-bot';run_id=$env:RUN_ID;host=$env:COMPUTERNAME}|ConvertTo-Json -Depth 4)
 
 # curl (Linux/Mint/cron)
-curl -s -X POST http://192.168.1.10/api/truth/note -H "Content-Type: application/json" -d '{"text":"task done","kind":"work","source":"mint-cron","run_id":"..."}'
+curl -s -X POST http://THIS-HOST/api/truth/note -H "Content-Type: application/json" -d '{"text":"task done","kind":"work","source":"mint-cron","run_id":"..."}'
 
 # Airflow/MCP/tool: เรียก HTTP endpoint เดียวกันหลัง task สำเร็จ/ล้มเหลว พร้อม source/run_id
 # ผลลัพธ์: {"ok":true,"written":{...source,run_id...},"bucket":{date,shift,window},"notification":{...},"schema":{...}}</pre>
@@ -1010,8 +1010,8 @@ Invoke-RestMethod -Method Post `
           <div>
             <div class="usage-label">ผลลัพธ์ที่จะออกมา (วัดจริงได้)</div>
             <pre class="usage-code">notification มี URL นำทางเบราว์เซอร์จริง:
-  "url":"http://192.168.1.10/shifts?date=YYYY-MM-DD&amp;shift=HH:00"
-  "portal_base":"http://192.168.1.10" (ตั้ง PORTAL_PUBLIC_BASE ได้)
+  "url":"http://THIS-HOST/shifts?date=YYYY-MM-DD&amp;shift=HH:00"
+  "portal_base":"http://THIS-HOST" (ตั้ง PORTAL_PUBLIC_BASE ได้)
 
 delivery.windows: {"ok":true,"channel":"windows-toast","url":"..."}
   (toast มี URL ในข้อความ; การกด toast แล้วเปิด URL ขึ้นกับ Windows handler)
@@ -1173,14 +1173,14 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1/api/truth/note" -ContentTy
         <div class="usage-grid">
           <div>
             <div class="usage-label">curl / Airflow / cron</div>
-            <pre class="usage-code">curl -s -X POST http://192.168.1.10/api/truth/note -H "Content-Type: application/json" -d "{\"text\":\"[dag] task ok\",\"kind\":\"work\",\"source\":\"airflow\",\"run_id\":\"$RUN_ID\",\"host\":\"wsl\"}"
+            <pre class="usage-code">curl -s -X POST http://THIS-HOST/api/truth/note -H "Content-Type: application/json" -d "{\"text\":\"[dag] task ok\",\"kind\":\"work\",\"source\":\"airflow\",\"run_id\":\"$RUN_ID\",\"host\":\"wsl\"}"
 
 # Airflow Python task:
-# requests.post("http://192.168.1.10/api/truth/note", json={
+# requests.post("http://THIS-HOST/api/truth/note", json={
 #   "text":"...", "kind":"work", "source":"airflow",
 #   "run_id": context["run_id"], "agent": context["task"].task_id
 # })
-# Mint VM: POST same endpoint to 192.168.1.10</pre>
+# Mint VM: POST same endpoint to THIS-HOST</pre>
           </div>
           <div>
             <div class="usage-label">ทิป</div>
@@ -1277,7 +1277,7 @@ Invoke-RestMethod -Method Post -Uri "http://127.0.0.1/api/truth/note" -ContentTy
     <div class="usage-grid">
       <div>
         <div class="usage-label">สถาปัตยกรรม/ไฟล์จริง</div>
-        <pre class="usage-code">UI: C:\Users\User\airflow_migration_project\pages\whatisthis\shifts.html
+        <pre class="usage-code">UI: F:\Users\User\airflow_migration_project\pages\whatisthis\shifts.html
 Route /shifts: chocolate_server\truth\index.cjs -> pages\whatisthis\shifts.html
 API/Auth: GET/POST /api/truth/* (fileAuth) ใน chocolate_server\truth\index.cjs
 Log: E:\sara_memory\memory\log\YYYY-MM-DD.jsonl (append-only, UTF-8)
@@ -2188,7 +2188,7 @@ Web notification ยังทำงานผ่าน polling ถ้า browser 
       cs.textContent =
         'Live (วัดจาก API): ' + (now.date || '-') + ' ' + (now.shift || '-') + ' (' + (now.window || '-') + ') UTC+7 · log days=' + days + ' · entries=' + total + ' · today=' + todayEntries + '\n' +
         'ระบบ: บันทึกรายวัน (server clock ตัดสินวัน UTC+7, append-only JSONL ต่อวัน), UI+API ใช้งานจริง, แจ้งเตือนมี URL นำทาง (Windows/Mint/Web), ตารางซ่อมธงแดงเมื่อซ้ำหลายวัน, auto-refresh 60s/15s\n' +
-        'Log dir: ' + (payload.log_dir || 'E:\\sara_memory\\memory\\log') + ' · Portal URL base แนะนำ: http://192.168.1.10 (PORTAL_PUBLIC_BASE)';
+        'Log dir: ' + (payload.log_dir || 'E:\\sara_memory\\memory\\log') + ' · Portal URL base: ' + location.origin + ' (use the host you opened this page on)';
     }
     setKpi('kpiApi', 'OK');
     setKpi('kpiToday', String(todayEntries));

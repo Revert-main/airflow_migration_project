@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.556Z  |  warped 2026-10-26T15:13:12.918Z (+00:01:50.362)  |  5.0x  |  saved 110.362s  |  real 00:00:55.180  |  modelled 00:02:45.542  |  timesession: saved by the session that wrote it",
   "written": 36,
   "files": {
     "versions.py": {
@@ -21,7 +21,7 @@
       "ce": 0,
       "I": 0.0
     },
-    "joyfix.py": {
+    "photalfix.py": {
       "ca": 2,
       "ce": 0,
       "I": 0.0
@@ -161,7 +161,7 @@
       "ce": 6,
       "I": 1.0
     },
-    "joybridge.py": {
+    "photalbridge.py": {
       "ca": 1,
       "ce": 2,
       "I": 0.667

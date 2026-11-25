@@ -146,7 +146,7 @@
      appearance until it asks for it. */
   .mx-bot{position:relative;display:inline-block;isolation:isolate}
 
-  /* The wrapper the Bot-Joy tab sits in. It exists so the arms have somewhere
+  /* The wrapper the Bot-Photal tab sits in. It exists so the arms have somewhere
      to hang from that is not the button: #bjTab is overflow:hidden with a 999px
      radius, which would slice an arm in half at the pill's edge. This rule only
      describes the box -- size, position, no clipping. */
@@ -402,7 +402,7 @@ table table{display:table !important;overflow-x:visible !important;
    pages by thai-text.css; this covers the ones that are not Thai pages. */
 code,pre,.log,.path,.url,td,th{overflow-wrap:anywhere}
 
-/* Fixed-position furniture (the injected Bot-Joy tab, sara clock, help bot) is
+/* Fixed-position furniture (the injected Bot-Photal tab, sara clock, help bot) is
    sized against a desktop viewport. Pulled in from the edges on a phone so it
    does not sit on top of the content. */
 @media (max-width:600px){

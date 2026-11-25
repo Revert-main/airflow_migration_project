@@ -186,3 +186,5 @@ function portalIsUp() {
     console.log(e.stack);
     process.exit(1);
 });
+
+// time: real 2026-11-25T08:34:05.733Z  |  warped 2026-11-25T08:34:49.985Z (+00:00:02.970)  |  5.0x  |  saved 2.970s  |  real 00:00:01.485  |  modelled 00:00:04.455  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -4,40 +4,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GUIDE — วิธีใช้งาน / How to use</title>
+<title>GUIDE — คู่มือใช้งาน / How to use</title>
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
-<body data-lang="both">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
 <div id="toolbar">
-  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <div class="title">GUIDE <span>คู่มือใช้งาน / how to use</span></div>
   <a class="btn" href="/guide">สารบัญ</a>
   <a class="btn" href="/hub">hub</a>
-  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
-  <button class="btn" id="btnBOTH" onclick="setLang('both')">EN·TH</button>
-  <div id="status">● <span id="langLabel">English · ไทย</span></div>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
 </div>
 <div class="wrap">
-  <div class="card"><h2><span class="lang inl th">คู่มือการใช้งาน portal</span><span class="lang inl en">Portal usage guide</span><a class="anchor" href="#top" id="top">top ↑</a></h2>
+
+  <div class="card idxHero">
     <div class="body">
-      <div class="lang th"><div class="lead">คู่มือแบ่งเป็น <b>16 บท</b> — หน้าละบท อ่านง่ายกว่ายิ่งขุด · ถ้ายังไม่รู้จะใช้อะไร เริ่มที่ <a href="/guide/choose">บทที่ 1 · เลือกเครื่องมือให้ตรงงาน</a></div><p>สลับภาษาด้วยปุ่ม <b>ไทย / EN / TH+EN</b> (ลัดคีย์ <code>Alt+T</code> · <code>Alt+E</code> · <code>Alt+B</code>) · ในหน้าบทกด <code>[</code> / <code>]</code> เพื่อไปบทก่อนหน้า/ถัดไป · เปิดด้วย <code>?token=…</code> แล้วระบบจำ token ให้ทุกบท</p></div><div class="lang en"><div class="lead">The guide is split into <b>16 chapters</b> — one topic per page. Not sure what to open? Start with <a href="/guide/choose">chapter 1 · pick the right tool</a>.</div><p>Switch language with the <b>ไทย / EN / TH+EN</b> buttons (<code>Alt+T</code> · <code>Alt+E</code> · <code>Alt+B</code>) · inside a chapter press <code>[</code> / <code>]</code> for previous/next · open with <code>?token=…</code> and the token is stored for every chapter.</p></div>
+      <div class="kicker">SARA PORTAL · OFFICIAL GUIDE</div>
+      <h1 class="idxTitle"><span class="lang inl th">คู่มือใช้งาน portal</span><span class="lang inl en">Portal user guide</span><span class="idxSub">GUIDE · 21 CHAPTERS · THAI PRIMARY</span></h1>
+      <div class="lang th"><div class="lead">คู่มือแบ่งเป็น <b>21 บท</b> — หน้าละบท อ่านง่ายกว่ายิ่งขุด · ภาษาไทยเป็นภาษาหลัก ส่วนอังกฤษเป็นตัวรองแสดงคู่กัน · ถ้ายังไม่รู้จะใช้อะไร เริ่มที่ <a href="/guide/choose">บทที่ 1 · เลือกเครื่องมือให้ตรงงาน</a></div></div>
+      <div class="lang en"><div class="lead">The guide is split into <b>21 chapters</b> — one topic per page. Thai is the primary language, English shown alongside it. Not sure what to open? Start with <a href="/guide/choose">chapter 1 · pick the right tool</a>.</div></div>
       <div class="stats">
-        <div class="stat"><div class="k">chapters</div><div class="v">16</div></div>
-        <div class="stat"><div class="k">languages</div><div class="v">TH + EN</div></div>
-        <div class="stat"><div class="k">updated</div><div class="v">2026-09-26</div></div>
+        <div class="stat"><div class="k">chapters</div><div class="v">21</div></div>
+        <div class="stat"><div class="k">languages</div><div class="v">ไทย + EN</div></div>
+        <div class="stat"><div class="k">updated</div><div class="v">2026-11-17</div></div>
         <div class="stat"><div class="k">server</div><div class="v">:80</div></div>
       </div>
-      <div class="lang th"><h3>สารบัญ</h3></div>
-      <div class="lang en"><h3>Table of contents</h3></div>
-      <div id="tocFind"><input id="tocSearch" type="text" placeholder="ค้นหาบท / filter — เช่น mail, token, dag, เมล" autocomplete="off"><span id="tocCount"></span></div>
-      <div class="toc"><a href="/guide/choose" data-hay="งาน → เครื่องมือ → คู่มือที่ต้องอ่าน เลือกเครื่องมือให้ตรงงาน pick the right tool choose"><span class="n">01</span><span class="lang inl th">เลือกเครื่องมือให้ตรงงาน</span><span class="lang inl en">Pick the right tool</span><span class="sub">งาน → เครื่องมือ → คู่มือที่ต้องอ่าน</span></a><a href="/guide/hub" data-hay="7 groups · filter · slideshow · token bar วิธีใช้หน้า hub using the hub hub"><span class="n">02</span><span class="lang inl th">วิธีใช้หน้า hub</span><span class="lang inl en">Using the hub</span><span class="sub">7 groups · filter · slideshow · token bar</span></a><a href="/guide/access" data-hay="lan · internet · token เข้าใช้ portal access the portal access"><span class="n">03</span><span class="lang inl th">เข้าใช้ portal</span><span class="lang inl en">Access the portal</span><span class="sub">LAN · Internet · token</span></a><a href="/guide/dashboards" data-hay="/ops · /console · /system · /tools ops dashboards ops dashboards dashboards"><span class="n">04</span><span class="lang inl th">Ops dashboards</span><span class="lang inl en">Ops dashboards</span><span class="sub">/ops · /console · /system · /tools</span></a><a href="/guide/airflow" data-hay="version · scan · dagbag airflow toolkit airflow toolkit airflow"><span class="n">05</span><span class="lang inl th">Airflow Toolkit</span><span class="lang inl en">Airflow Toolkit</span><span class="sub">version · scan · DagBag</span></a><a href="/guide/runjs" data-hay="run node · 5s timeout js runner js runner runjs"><span class="n">06</span><span class="lang inl th">JS Runner</span><span class="lang inl en">JS Runner</span><span class="sub">run node · 5s timeout</span></a><a href="/guide/csv" data-hay="usa_names.csv · group · chart csv demo ที่ /apidb csv demo in /apidb csv"><span class="n">07</span><span class="lang inl th">CSV demo ที่ /apidb</span><span class="lang inl en">CSV demo in /apidb</span><span class="sub">usa_names.csv · group · chart</span></a><a href="/guide/ai" data-hay="opencode · bot · chat · gallery ai และแชต ai and chat ai"><span class="n">08</span><span class="lang inl th">AI และแชต</span><span class="lang inl en">AI and chat</span><span class="sub">opencode · bot · chat · gallery</span></a><a href="/guide/gateway" data-hay="/opencode · /opencode/chat · /stack opencode gateway + stack opencode gateway + stack gateway"><span class="n">09</span><span class="lang inl th">opencode gateway + stack</span><span class="lang inl en">opencode gateway + stack</span><span class="sub">/opencode · /opencode/chat · /stack</span></a><a href="/guide/files" data-hay="files · ftp · ide · estore · apidb ไฟล์และโค้ด files and code files"><span class="n">10</span><span class="lang inl th">ไฟล์และโค้ด</span><span class="lang inl en">Files and code</span><span class="sub">files · ftp · ide · estore · apidb</span></a><a href="/guide/deploy" data-hay="gs · ps1 · ms · airflow · memory deploy และข้อมูล deploy and data deploy"><span class="n">11</span><span class="lang inl th">Deploy และข้อมูล</span><span class="lang inl en">Deploy and data</span><span class="sub">gs · ps1 · ms · airflow · memory</span></a><a href="/guide/mail" data-hay="inbox · outbox · gateway · isp ระบบเมล mail system mail"><span class="n">12</span><span class="lang inl th">ระบบเมล</span><span class="lang inl en">Mail system</span><span class="sub">inbox · outbox · gateway · ISP</span></a><a href="/guide/maintainer" data-hay="check · restart · verify สำหรับผู้ดูแล for maintainers maintainer"><span class="n">13</span><span class="lang inl th">สำหรับผู้ดูแล</span><span class="lang inl en">For maintainers</span><span class="sub">check · restart · verify</span></a><a href="/guide/security" data-hay="auth · scan · html check ความปลอดภัยและ token security and tokens security"><span class="n">14</span><span class="lang inl th">ความปลอดภัยและ token</span><span class="lang inl en">Security and tokens</span><span class="sub">auth · scan · html check</span></a><a href="/guide/endpoints" data-hay="get/post · auth · purpose ตาราง endpoint endpoint summary endpoints"><span class="n">15</span><span class="lang inl th">ตาราง endpoint</span><span class="lang inl en">Endpoint summary</span><span class="sub">GET/POST · auth · purpose</span></a><a href="/guide/faq" data-hay="status · 401 · token · tips ถาม-ตอบ / แก้ปัญหา faq / troubleshooting faq"><span class="n">16</span><span class="lang inl th">ถาม-ตอบ / แก้ปัญหา</span><span class="lang inl en">FAQ / troubleshooting</span><span class="sub">status · 401 · token · tips</span></a></div>
-      <div class="lang th"><div class="note">ℹ️ ทุกบทใช้ระบบ token เดียวกับ portal — LAN ฟรี · จากอินเทอร์เน็ตต้องมี token (ดู <a href="/guide/access">บทที่ 3</a>) · ความปลอดภัยที่ <a href="/guide/security">บทที่ 14</a></div></div>
-      <div class="lang en"><div class="note">ℹ️ Every chapter uses the portal token system — free on LAN, token required from the Internet (see <a href="/guide/access">chapter 3</a>) · security in <a href="/guide/security">chapter 14</a></div></div>
-      <div class="quickRow"><a href="/guide/choose">เลือกเครื่องมือ</a><a href="/hub">/hub</a><a href="/ops">/ops</a><a href="/docs-manual">/docs-manual</a><a href="/#account" data-sara-account="1">/#account</a></div>
+      <div class="idxCta">
+        <a class="primary" href="/guide/choose">▶ เริ่มที่บทที่ 1 · Pick the right tool</a>
+        <a href="/hub">เปิด /hub · ศูนย์รวมทุกหน้า</a>
+        <a href="/guide/endpoints">ตาราง endpoint</a>
+        <a href="/guide/faq">เจอปัญหา? / FAQ</a>
+      </div>
+      <div class="langChips">
+        <span class="cap">language · ภาษา</span>
+        <span class="chip"><b>Alt+T</b> ไทย</span>
+        <span class="chip"><b>Alt+E</b> EN</span>
+        <span class="chip"><b>Alt+B</b> สองภาษา</span>
+        <span class="chip"><b>/</b> ค้นหาบท</span>
+        <span class="chip"><b>[</b> <b>]</b> เปลี่ยนบท</span>
+      </div>
     </div>
   </div>
-  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · portal SARA · ดูหน้าทั้งหมดที่ <a href="/hub">/hub</a></span><span class="lang en">Guide 2026-09-26 · SARA portal · every page at <a href="/hub">/hub</a></span></div>
+
+  <div id="tocFind"><input id="tocSearch" type="text" placeholder="ค้นหาบท / filter — เช่น mail, vpn, เวลา, token" autocomplete="off"><span id="tocCount"></span></div>
+
+  <div class="idxGroups">
+
+    <section class="idxGroup">
+      <div class="idxGH"><span class="ghn">กลุ่ม 1</span><span class="lang inl ght th">เริ่มต้น</span><span class="lang inl ght en">Getting started</span><span class="ghc"><span class="lang inl th">3 บท</span><span class="lang inl en">3 chapters</span></span></div>
+      <div class="toc">
+        <a href="/guide/choose" data-hay="งาน → เครื่องมือ → คู่มือที่ต้องอ่าน เลือกเครื่องมือให้ตรงงาน pick the right tool choose เริ่มต้น"><span class="n">01</span><span class="lang inl th">เลือกเครื่องมือให้ตรงงาน</span><span class="lang inl en">Pick the right tool</span><span class="sub">งาน → เครื่องมือ → คู่มือที่ต้องอ่าน</span><span class="paths">/hub · /ops · /console</span></a>
+        <a href="/guide/hub" data-hay="7 groups · filter · slideshow · token bar วิธีใช้หน้า hub using the hub hub ศูนย์รวม"><span class="n">02</span><span class="lang inl th">วิธีใช้หน้า hub</span><span class="lang inl en">Using the hub</span><span class="sub">7 groups · filter · slideshow · token bar</span><span class="paths">/hub</span></a>
+        <a href="/guide/access" data-hay="lan · internet · token เข้าใช้ portal access the portal access สร้างโทเคน"><span class="n">03</span><span class="lang inl th">เข้าใช้ portal</span><span class="lang inl en">Access the portal</span><span class="sub">LAN · Internet · token</span><span class="paths">/create-token · ?token=</span></a>
+      </div>
+    </section>
+
+    <section class="idxGroup">
+      <div class="idxGH"><span class="ghn">กลุ่ม 2</span><span class="lang inl ght th">เครื่องมือและแดชบอร์ด</span><span class="lang inl ght en">Tools and dashboards</span><span class="ghc"><span class="lang inl th">5 บท</span><span class="lang inl en">5 chapters</span></span></div>
+      <div class="toc">
+        <a href="/guide/dashboards" data-hay="/ops · /console · /system · /tools ops dashboards สถานะเซิร์ฟเวอร์ แดชบอร์ด"><span class="n">04</span><span class="lang inl th">Ops dashboards</span><span class="lang inl en">Ops dashboards</span><span class="sub">/ops · /console · /system · /tools</span><span class="paths">/ops · /console · /tools</span></a>
+        <a href="/guide/airflow" data-hay="version · scan · dagbag airflow toolkit airflow ดีเอจี"><span class="n">05</span><span class="lang inl th">Airflow Toolkit</span><span class="lang inl en">Airflow Toolkit</span><span class="sub">version · scan · DagBag</span><span class="paths">/airflow · /airflow-board · /control</span></a>
+        <a href="/guide/showcase" data-hay="airflow-showcase · docs-manual ตัวอย่างดีเอจี คู่มือ api showcase dag docs"><span class="n">21</span><span class="lang inl th">ตัวอย่าง DAG และคู่มือ</span><span class="lang inl en">DAG showcase and manuals</span><span class="sub">/airflow-showcase · /docs-manual · /api-docs</span><span class="paths">/airflow-showcase · /docs-manual</span></a>
+        <a href="/guide/runjs" data-hay="run node · 5s timeout js runner js runner runjs รันโค้ด"><span class="n">06</span><span class="lang inl th">JS Runner</span><span class="lang inl en">JS Runner</span><span class="sub">run node · 5s timeout</span><span class="paths">/runjs</span></a>
+        <a href="/guide/csv" data-hay="usa_names.csv · group · chart csv demo ที่ /apidb csv demo in /apidb csv ตารางข้อมูล"><span class="n">07</span><span class="lang inl th">CSV demo ที่ /apidb</span><span class="lang inl en">CSV demo in /apidb</span><span class="sub">usa_names.csv · group · chart</span><span class="paths">/apidb</span></a>
+      </div>
+    </section>
+
+    <section class="idxGroup">
+      <div class="idxGH"><span class="ghn">กลุ่ม 3</span><span class="lang inl ght th">AI และแชต</span><span class="lang inl ght en">AI and chat</span><span class="ghc"><span class="lang inl th">2 บท</span><span class="lang inl en">2 chapters</span></span></div>
+      <div class="toc">
+        <a href="/guide/ai" data-hay="whoisthis · opencode · bot · chat · idchat · gallery ai และแชต ai and chat ปัญญาประดิษฐ์ แชท"><span class="n">08</span><span class="lang inl th">AI และแชต</span><span class="lang inl en">AI and chat</span><span class="sub">10 หน้า: whoisthis · opencode · bot · chat · gallery</span><span class="paths">/whoisthis · /opencode/bot · /idchat</span></a>
+        <a href="/guide/gateway" data-hay="/opencode · /opencode/chat · /stack opencode gateway + stack เกตเวย์ โมเดล"><span class="n">09</span><span class="lang inl th">opencode gateway + stack</span><span class="lang inl en">opencode gateway + stack</span><span class="sub">/opencode · /opencode/chat · /stack</span><span class="paths">/opencode · /stack</span></a>
+      </div>
+    </section>
+
+    <section class="idxGroup">
+      <div class="idxGH"><span class="ghn">กลุ่ม 4</span><span class="lang inl ght th">ไฟล์ ข้อมูล และ deploy</span><span class="lang inl ght en">Files, data and deploy</span><span class="ghc"><span class="lang inl th">4 บท</span><span class="lang inl en">4 chapters</span></span></div>
+      <div class="toc">
+        <a href="/guide/files" data-hay="files · ftp · ide · estore · apidb ไฟล์และโค้ด files and code แก้โค้ด ค้นไฟล์"><span class="n">10</span><span class="lang inl th">ไฟล์และโค้ด</span><span class="lang inl en">Files and code</span><span class="sub">files · ftp · ide · estore · apidb</span><span class="paths">/files · /ftp · /ide · /estore</span></a>
+        <a href="/guide/deploy" data-hay="gs · ps1 · ms · dev · memory deploy และข้อมูล deploy and data ปรับใช้ ข้อมูล"><span class="n">11</span><span class="lang inl th">Deploy และข้อมูล</span><span class="lang inl en">Deploy and data</span><span class="sub">gs · ps1 · ms · airflow · memory</span><span class="paths">/gs · /ps1 · /dev · /memory</span></a>
+        <a href="/guide/mail" data-hay="inbox · outbox · gateway · isp ระบบเมล mail system อีเมล จดหมาย"><span class="n">12</span><span class="lang inl th">ระบบเมล</span><span class="lang inl en">Mail system</span><span class="sub">inbox · outbox · gateway · ISP</span><span class="paths">/mail</span></a>
+        <a href="/guide/time" data-hay="/time · /timestamp · /tododata เวลา นาฬิกา เขตเวลา ความคืบหน้า time progress timestamp tododata"><span class="n">17</span><span class="lang inl th">เวลาและความคืบหน้า</span><span class="lang inl en">Time and progress</span><span class="sub">/time · /timestamp · /tododata</span><span class="paths">/time · /timestamp · /tododata</span></a>
+      </div>
+    </section>
+
+    <section class="idxGroup">
+      <div class="idxGH"><span class="ghn">กลุ่ม 5</span><span class="lang inl ght th">เครือข่าย บัญชี และหน้าเสริม</span><span class="lang inl ght en">Network, account and extras</span><span class="ghc"><span class="lang inl th">3 บท</span><span class="lang inl en">3 chapters</span></span></div>
+      <div class="toc">
+        <a href="/guide/vpn" data-hay="/vpn tailscale tailnet เชื่อมต่อจากที่อื่น vpn network เครือข่ายส่วนตัว"><span class="n">18</span><span class="lang inl th">VPN (Tailscale)</span><span class="lang inl en">VPN (Tailscale)</span><span class="sub">tailnet · connect · peers · เข้า portal จากที่ไหนก็ได้</span><span class="paths">/vpn</span></a>
+        <a href="/guide/account" data-hay="/settings · /profile · token ของฉัน บัญชีและการตั้งค่า account settings โปรไฟล์ แจ้งเตือน"><span class="n">20</span><span class="lang inl th">บัญชีและการตั้งค่า</span><span class="lang inl en">Account and settings</span><span class="sub">/settings · /profile · token ของฉัน</span><span class="paths">/settings · /profile · /#account</span></a>
+        <a href="/guide/media" data-hay="/photo · /botflow · /bot-vscode · /dashboard มีเดีย บอท กล้อง photobooth botflow bot-vscode dashboard"><span class="n">19</span><span class="lang inl th">มีเดีย บอท และ dashboard</span><span class="lang inl en">Media, bots and dashboard</span><span class="sub">/photo · /botflow · /bot-vscode · /dashboard</span><span class="paths">/photo · /botflow · /dashboard</span></a>
+      </div>
+    </section>
+
+    <section class="idxGroup">
+      <div class="idxGH"><span class="ghn">กลุ่ม 6</span><span class="lang inl ght th">ดูแล ตรวจ และแก้ปัญหา</span><span class="lang inl ght en">Maintain, audit and troubleshoot</span><span class="ghc"><span class="lang inl th">4 บท</span><span class="lang inl en">4 chapters</span></span></div>
+      <div class="toc">
+        <a href="/guide/maintainer" data-hay="check · restart · verify สำหรับผู้ดูแล for maintainers ผู้ดูแลระบบ คำสั่ง"><span class="n">13</span><span class="lang inl th">สำหรับผู้ดูแล</span><span class="lang inl en">For maintainers</span><span class="sub">check · restart · verify</span><span class="paths">/ops · /console · /maintainer commands</span></a>
+        <a href="/guide/security" data-hay="auth · scan · html check ความปลอดภัยและ token security and tokens โทเคน สแกน"><span class="n">14</span><span class="lang inl th">ความปลอดภัยและ token</span><span class="lang inl en">Security and tokens</span><span class="sub">auth · scan · html check</span><span class="paths">/security-scan · /htmlcheck</span></a>
+        <a href="/guide/endpoints" data-hay="method · path · auth · purpose ตาราง endpoint endpoint summary api รายการเส้นทาง"><span class="n">15</span><span class="lang inl th">ตาราง endpoint</span><span class="lang inl en">Endpoint summary</span><span class="sub">method · path · auth · purpose</span><span class="paths">/api-docs · /api/*</span></a>
+        <a href="/guide/faq" data-hay="status · 401 · token · tips ถาม-ตอบ แก้ปัญหา faq troubleshooting ปัญหาที่พบบ่อย"><span class="n">16</span><span class="lang inl th">ถาม-ตอบ / แก้ปัญหา</span><span class="lang inl en">FAQ / troubleshooting</span><span class="sub">status · 401 · token · tips</span><span class="paths">/bugs · /guide/faq</span></a>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="lang th"><div class="note">ℹ️ ทุกบทใช้ระบบ token เดียวกับ portal — LAN ฟรี · จากอินเทอร์เน็ตต้องมี token (ดู <a href="/guide/access">บทที่ 3</a>) · ความปลอดภัยที่ <a href="/guide/security">บทที่ 14</a> · เพจที่ยังไม่มีบทของตัวเองถูกเพิ่มเป็นบท 17–21 เมื่อ 2026-11-17</div></div>
+  <div class="lang en"><div class="note">ℹ️ Every chapter uses the portal token system — free on LAN, token required from the Internet (see <a href="/guide/access">chapter 3</a>) · security in <a href="/guide/security">chapter 14</a> · pages that had no chapter of their own were added as chapters 17–21 on 2026-11-17</div></div>
+  <div class="quickRow"><a href="/guide/choose">เลือกเครื่องมือ</a><a href="/hub">/hub</a><a href="/ops">/ops</a><a href="/docs-manual">/docs-manual</a><a href="/#account" data-sara-account="1">/#account</a><a href="/guide/time">เวลา · /time</a><a href="/guide/vpn">VPN</a></div>
+
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · 21 บท · 6 กลุ่ม · ภาษาไทยเป็นภาษาหลัก · ดูหน้าทั้งหมดที่ <a href="/hub">/hub</a></span><span class="lang en">Guide 2026-11-17 · 21 chapters · 6 groups · Thai primary · every page at <a href="/hub">/hub</a></span></div>
 </div>
 <div id="toasts"></div>
 <script src="guide.js"></script>
@@ -45,5 +125,3 @@
 <script src="/sara-kit.js"></script>
 </body>
 </html>
-
-<!-- time: real 2026-10-05T15:03:21.750Z  |  warped 2026-10-05T15:03:22.266Z (+00:00:00.516)  |  5.0x  |  saved 0.516s  |  real 00:00:00.129  |  modelled 00:00:00.645  |  timesession: saved by the session that wrote it -->

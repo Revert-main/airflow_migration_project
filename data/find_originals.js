@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const P = 'C:/Users/User/airflow_migration_project/pages';
+const P = 'F:/Users/User/airflow_migration_project/pages';
 const targets = ['index.html', 'hub.html', 'airflow.html', 'airflow_board.html', 'mixed.html'];
 
 // ไฟล์ที่อาจมีต้นฉบับที่ถูกต้อง
@@ -15,7 +15,7 @@ function walk(dir, depth) {
     else if (/\.html$|\.bak$|\.orig$/i.test(e.name)) candidates.push(p);
   });
 }
-walk('C:/Users/User/airflow_migration_project', 0);
+walk('F:/Users/User/airflow_migration_project', 0);
 
 targets.forEach(t => {
   const badPath = path.join(P, t);
@@ -32,12 +32,12 @@ targets.forEach(t => {
   }).sort((a, b) => a.v - b.v);
 
   console.log('\n' + t + '  badVowels=' + badCount + '  candidates=' + alts.length);
-  scored.slice(0, 6).forEach(s => console.log('   v=' + String(s.v).padEnd(5) + s.size + '  ' + s.c.replace('C:/Users/User/airflow_migration_project/', '')));
+  scored.slice(0, 6).forEach(s => console.log('   v=' + String(s.v).padEnd(5) + s.size + '  ' + s.c.replace('F:/Users/User/airflow_migration_project/', '')));
 });
 
 console.log('\n--- other places holding these files ---');
 ['infinity_memory', 'data/quarantine', 'data'].forEach(d => {
-  const p = 'C:/Users/User/airflow_migration_project/' + d;
+  const p = 'F:/Users/User/airflow_migration_project/' + d;
   if (!fs.existsSync(p)) return;
   const found = [];
   (function w(dir, depth) {
@@ -49,7 +49,7 @@ console.log('\n--- other places holding these files ---');
       else if (targets.includes(e.name)) found.push(q);
     });
   })(p, 0);
-  if (found.length) found.forEach(x => console.log('  ' + x.replace('C:/Users/User/airflow_migration_project/', '')));
+  if (found.length) found.forEach(x => console.log('  ' + x.replace('F:/Users/User/airflow_migration_project/', '')));
 });
 
-// time: real 2026-10-23T16:21:45.173Z  |  warped 2026-10-23T16:21:45.908Z (+00:00:00.540)  |  5.0x  |  saved 0.540s  |  real 00:00:00.270  |  modelled 00:00:00.810  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.329Z  |  warped 2026-11-25T08:34:48.772Z (+00:00:02.162)  |  5.0x  |  saved 2.162s  |  real 00:00:01.081  |  modelled 00:00:03.243  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

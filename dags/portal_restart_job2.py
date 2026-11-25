@@ -8,6 +8,8 @@ and WSL interop can start a Windows executable directly, so this variant skips
 pwsh entirely and runs node itself. Same rules as the first job: no exception
 may escape at import, and a FLAG file stops a second copy.
 """
+__version__ = "1.0.0"
+
 import os
 import subprocess
 

@@ -82,8 +82,17 @@ function validateField(group, f, v) {
     }
     if (v === '') return null;   /* cleared: skip the format checks below */
     if (f.dir) {
+        /* The settings server is Windows-node, but Airflow and several defaults
+           speak WSL paths (/mnt/c/...). fs.statSync on Windows cannot see /mnt/c,
+           so a WSL default would be rejected as "does not exist" even though the
+           folder is right there. Translate a WSL path to its drive-letter form
+           before the stat; both forms then validate, and the WSL default that
+           matches what Airflow actually uses stays saveable. */
+        let p = v;
+        const m = /^\/mnt\/([A-Za-z])\/(.*)$/.exec(String(v).replace(/\\/g, '/'));
+        if (m) p = m[1].toUpperCase() + ':\\' + m[2].replace(/\//g, '\\');
         let isDir = false;
-        try { isDir = fs.statSync(v).isDirectory(); } catch (e) { isDir = false; }
+        try { isDir = fs.statSync(p).isDirectory(); } catch (e) { isDir = false; }
         if (!isDir) return 'โฟลเดอร์นี้ไม่มีอยู่บนเครื่อง server';
     }
     if (f.url) {

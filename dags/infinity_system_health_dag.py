@@ -5,7 +5,9 @@ Every task raises on a non-zero exit code so the DAG never reports a green
 run while something is actually broken.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import subprocess

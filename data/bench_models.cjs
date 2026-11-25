@@ -8,7 +8,7 @@ const http = require('http');
 
 const GATE = '127.0.0.1';
 const PORT = 4096;
-const PW = fs.readFileSync('C:/ProgramData/whatisthis/opencode-gateway.pw', 'utf8').trim();
+const PW = fs.readFileSync('F:/ProgramData/whatisthis/opencode-gateway.pw', 'utf8').trim();
 const AUTH = 'Basic ' + Buffer.from('opencode:' + PW).toString('base64');
 
 const FREE = [
@@ -178,7 +178,7 @@ function runPrompt(sessionId) {
 
   console.log(`\nreal ${reals.length}/${results.length} answered; rest refused or failed`);
   if (reals.length) console.log('BEST = ' + reals.sort((a, b) => (a.msTotal || 1e9) - (b.msTotal || 1e9))[0].model);
-  fs.writeFileSync('C:/Users/User/AppData/Local/Temp/opencode/bench_result.json', JSON.stringify(results, null, 2));
+  fs.writeFileSync('F:/Users/User/AppData/Local/Temp/opencode/bench_result.json', JSON.stringify(results, null, 2));
 })();
 
-// time: real 2026-10-23T16:21:45.105Z  |  warped 2026-10-23T16:21:45.705Z (+00:00:00.405)  |  5.0x  |  saved 0.405s  |  real 00:00:00.202  |  modelled 00:00:00.607  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.846Z  |  warped 2026-11-25T08:34:47.323Z (+00:00:01.196)  |  5.0x  |  saved 1.196s  |  real 00:00:00.598  |  modelled 00:00:01.794  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

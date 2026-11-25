@@ -4,7 +4,9 @@ Runs file_inventory_checker.py (pure Python, runs natively in WSL) and the
 gs_inventory.ps1 rebuild path through PowerShell interop.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import subprocess

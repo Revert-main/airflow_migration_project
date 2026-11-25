@@ -442,10 +442,12 @@ load();
 <script src="/sara-kit.js"></script>
 <script src="/i18n.js"></script>
 <script src="/pages/sara-account.js"></script>
-<script src="/pages/botjoy.js" defer></script>
+<script src="/pages/botphotal.js" defer></script>
 <script src="/pages/sara-feed.js" defer></script>
 <script src="/quality-kit.js" defer></script>
 </body>
 </html>
 
 <!-- time: real 2026-10-05T15:03:21.701Z  |  warped 2026-10-05T15:03:22.021Z (+00:00:00.320)  |  5.0x  |  saved 0.320s  |  real 00:00:00.080  |  modelled 00:00:00.400  |  timesession: saved by the session that wrote it -->
+
+// time: real 2026-10-26T15:11:22.688Z  |  warped 2026-10-26T15:13:13.314Z (+00:01:50.626)  |  5.0x  |  saved 110.626s  |  real 00:00:55.312  |  modelled 00:02:45.938  |  timesession: saved by the session that wrote it

@@ -14,7 +14,7 @@ const path = require('path');
 
 const FILE = process.argv[2] && !process.argv[2].startsWith('-')
     ? process.argv[2]
-    : path.join(__dirname, 'botjoy_boot.img');
+    : path.join(__dirname, 'botphotal_boot.img');
 const img = fs.readFileSync(FILE);
 
 const bps = img.readUInt16LE(11);
@@ -96,4 +96,4 @@ for (let i = 0; i < rootEntries; i++) {
 console.log('');
 console.log('  ' + live + ' live entries');
 
-// time: real 2026-10-23T16:21:45.171Z  |  warped 2026-10-23T16:21:45.901Z (+00:00:00.535)  |  5.0x  |  saved 0.535s  |  real 00:00:00.268  |  modelled 00:00:00.803  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.293Z  |  warped 2026-11-25T08:34:48.665Z (+00:00:02.090)  |  5.0x  |  saved 2.090s  |  real 00:00:01.045  |  modelled 00:00:03.135  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

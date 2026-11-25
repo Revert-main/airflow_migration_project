@@ -16,7 +16,7 @@ migration_automation_dag.py:2: [AF3-IMPORT] Airflow 3 import may need an SDK or 
 Scanned 5 file(s); found 1 potential migration issue(s).
 [2026-09-21 19:36:17] Triggering: Update Dependencies
 [2026-09-21 19:36:23] COMPLETED: Update Dependencies
-STDOUT: Obtaining file:///C:/Users/User/airflow_migration_project
+STDOUT: Obtaining file:///F:/Users/User/airflow_migration_project
   Installing build dependencies: started
   Installing build dependencies: finished with status 'done'
   Checking if build backend supports build_editable: started
@@ -157,7 +157,7 @@ Building wheels for collected packages: this-project
   Building editable for this-project (pyproject.toml): started
   Building editable for this-project (pyproject.toml): finished with status 'done'
   Created wheel for this-project: filename=this_project-0.1.0-0.editable-py3-none-any.whl size=2742 sha256=a7eba813fd8bfc2f4742350c1d1224b5204c9bd1e4b72c6699e95c39e85a5b4e
-  Stored in directory: C:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-d0azuls5\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
+  Stored in directory: F:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-d0azuls5\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
 Successfully built this-project
 Installing collected packages: this-project
   Attempting uninstall: this-project
@@ -184,7 +184,7 @@ migration_automation_dag.py:2: [AF3-IMPORT] Airflow 3 import may need an SDK or 
 Scanned 5 file(s); found 1 potential migration issue(s).
 [2026-09-21 19:39:17] Triggering: Update Dependencies
 [2026-09-21 19:39:20] COMPLETED: Update Dependencies
-STDOUT: Obtaining file:///C:/Users/User/airflow_migration_project
+STDOUT: Obtaining file:///F:/Users/User/airflow_migration_project
   Installing build dependencies: started
   Installing build dependencies: finished with status 'done'
   Checking if build backend supports build_editable: started
@@ -325,7 +325,7 @@ Building wheels for collected packages: this-project
   Building editable for this-project (pyproject.toml): started
   Building editable for this-project (pyproject.toml): finished with status 'done'
   Created wheel for this-project: filename=this_project-0.1.0-0.editable-py3-none-any.whl size=2742 sha256=e64c9312bdd11adad4d9df938f82e5f3811f5a43be7ac00d39593b0241b3359d
-  Stored in directory: C:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-pkv8h906\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
+  Stored in directory: F:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-pkv8h906\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
 Successfully built this-project
 Installing collected packages: this-project
   Attempting uninstall: this-project
@@ -355,20 +355,20 @@ Scanned 5 file(s); found 1 potential migration issue(s).
 STDOUT: Found 5 DAGs. Starting Expert Refactor...
 
 STDERR: Traceback (most recent call last):
-  File "C:\Users\User\airflow_migration_project\expert_refactor_tool.py", line 46, in <module>
+  File "F:\Users\User\airflow_migration_project\expert_refactor_tool.py", line 46, in <module>
     main()
     ~~~~^^
-  File "C:\Users\User\airflow_migration_project\expert_refactor_tool.py", line 43, in main
+  File "F:\Users\User\airflow_migration_project\expert_refactor_tool.py", line 43, in main
     print(f"\u2705 Refactored: {filename}")
     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Python314\Lib\encodings\cp874.py", line 19, in encode
+  File "F:\Python314\Lib\encodings\cp874.py", line 19, in encode
     return codecs.charmap_encode(input,self.errors,encoding_table)[0]
            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 UnicodeEncodeError: 'charmap' codec can't encode character '\u2705' in position 0: character maps to <undefined>
 
 [2026-09-21 19:46:39] LAUNCHING EXPERT TOOL: Update Dependencies
 [2026-09-21 19:46:44] RESULT [Update Dependencies]
-STDOUT: Obtaining file:///C:/Users/User/airflow_migration_project
+STDOUT: Obtaining file:///F:/Users/User/airflow_migration_project
   Installing build dependencies: started
   Installing build dependencies: finished with status 'done'
   Checking if build backend supports build_editable: started
@@ -509,7 +509,7 @@ Building wheels for collected packages: this-project
   Building editable for this-project (pyproject.toml): started
   Building editable for this-project (pyproject.toml): finished with status 'done'
   Created wheel for this-project: filename=this_project-0.1.0-0.editable-py3-none-any.whl size=2742 sha256=0b1a2ace15c8f9a46527365707a6e73db58680647debf1b210c1c8d393df7869
-  Stored in directory: C:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-s6vlugr8\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
+  Stored in directory: F:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-s6vlugr8\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
 Successfully built this-project
 Installing collected packages: this-project
   Attempting uninstall: this-project
@@ -521,7 +521,7 @@ Successfully installed this-project-0.1.0
 STDERR: 
 [2026-09-21 19:47:01] LAUNCHING EXPERT TOOL: Update Dependencies
 [2026-09-21 19:47:04] RESULT [Update Dependencies]
-STDOUT: Obtaining file:///C:/Users/User/airflow_migration_project
+STDOUT: Obtaining file:///F:/Users/User/airflow_migration_project
   Installing build dependencies: started
   Installing build dependencies: finished with status 'done'
   Checking if build backend supports build_editable: started
@@ -662,7 +662,7 @@ Building wheels for collected packages: this-project
   Building editable for this-project (pyproject.toml): started
   Building editable for this-project (pyproject.toml): finished with status 'done'
   Created wheel for this-project: filename=this_project-0.1.0-0.editable-py3-none-any.whl size=2742 sha256=5919bfac459b3160d1c26afcaacf379db49014693723e456ff64bbd3703fc76e
-  Stored in directory: C:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-4bsx7ze6\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
+  Stored in directory: F:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-4bsx7ze6\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
 Successfully built this-project
 Installing collected packages: this-project
   Attempting uninstall: this-project
@@ -681,7 +681,7 @@ migration_automation_dag.py:2: [AF3-IMPORT] Airflow 3 import may need an SDK or 
 Scanned 5 file(s); found 1 potential migration issue(s).
 [2026-09-21 19:48:37] LAUNCHING EXPERT TOOL: Update Dependencies
 [2026-09-21 19:48:41] RESULT [Update Dependencies]
-STDOUT: Obtaining file:///C:/Users/User/airflow_migration_project
+STDOUT: Obtaining file:///F:/Users/User/airflow_migration_project
   Installing build dependencies: started
   Installing build dependencies: finished with status 'done'
   Checking if build backend supports build_editable: started
@@ -822,7 +822,7 @@ Building wheels for collected packages: this-project
   Building editable for this-project (pyproject.toml): started
   Building editable for this-project (pyproject.toml): finished with status 'done'
   Created wheel for this-project: filename=this_project-0.1.0-0.editable-py3-none-any.whl size=2742 sha256=01c23b5dd643a4d27b7aa2b369f1b1794ba2a8870690413c977bd4c90c091578
-  Stored in directory: C:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-rbyq7wkc\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
+  Stored in directory: F:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-rbyq7wkc\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
 Successfully built this-project
 Installing collected packages: this-project
   Attempting uninstall: this-project
@@ -844,10 +844,10 @@ STDERR:
 [2026-09-21 19:48:50] RESULT [Expert Refactor (REAL)]
 STDOUT: 
 STDERR: Traceback (most recent call last):
-  File "C:\Users\User\airflow_migration_project\expert_refactor_tool.py", line 71, in <module>
+  File "F:\Users\User\airflow_migration_project\expert_refactor_tool.py", line 71, in <module>
     print(engine.run())
     ~~~~~^^^^^^^^^^^^^^
-  File "C:\Python314\Lib\encodings\cp874.py", line 19, in encode
+  File "F:\Python314\Lib\encodings\cp874.py", line 19, in encode
     return codecs.charmap_encode(input,self.errors,encoding_table)[0]
            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 UnicodeEncodeError: 'charmap' codec can't encode character '\u2705' in position 0: character maps to <undefined>
@@ -895,7 +895,7 @@ migration_automation_dag.py:4: [AF3-IMPORT] Airflow 3 import may need an SDK or 
 Scanned 5 file(s); found 1 potential migration issue(s).
 [2026-09-21 19:54:43] EXECUTING: Update Dependencies
 [2026-09-21 19:54:47] DONE [Update Dependencies]
-STDOUT: Obtaining file:///C:/Users/User/airflow_migration_project
+STDOUT: Obtaining file:///F:/Users/User/airflow_migration_project
   Installing build dependencies: started
   Installing build dependencies: finished with status 'done'
   Checking if build backend supports build_editable: started
@@ -1036,7 +1036,7 @@ Building wheels for collected packages: this-project
   Building editable for this-project (pyproject.toml): started
   Building editable for this-project (pyproject.toml): finished with status 'done'
   Created wheel for this-project: filename=this_project-0.1.0-0.editable-py3-none-any.whl size=2742 sha256=8b35265bef82084472a06e12f5e24eb95aea9e7bca2c19be29049ad2031c2c3d
-  Stored in directory: C:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-mcpr5_y5\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
+  Stored in directory: F:\Users\User\AppData\Local\Temp\pip-ephem-wheel-cache-mcpr5_y5\wheels\7a\bb\aa\ccc99c239cb8e1e36a8b5653158b1f261d604bbe244fd7a0ce
 Successfully built this-project
 Installing collected packages: this-project
   Attempting uninstall: this-project

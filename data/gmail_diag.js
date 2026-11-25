@@ -122,4 +122,4 @@ async function bodyOf(c, id) {
     process.exit(0);
 })().catch((e) => { console.log('ERR ' + (e.stack || e.message)); process.exit(1); });
 
-// time: real 2026-10-23T16:21:45.191Z  |  warped 2026-10-23T16:21:45.961Z (+00:00:00.575)  |  5.0x  |  saved 0.575s  |  real 00:00:00.288  |  modelled 00:00:00.863  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.524Z  |  warped 2026-11-25T08:34:49.358Z (+00:00:02.552)  |  5.0x  |  saved 2.552s  |  real 00:00:01.276  |  modelled 00:00:03.828  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -7,9 +7,9 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-const PROJECT = 'C:/Users/User/airflow_migration_project';
+const PROJECT = 'F:/Users/User/airflow_migration_project';
 const ARCHIVE = path.join(PROJECT, 'data', 'log_archive');
-const LOG = 'C:/Users/User/AppData/Local/Temp/opencode/logpart.log';
+const LOG = 'F:/Users/User/AppData/Local/Temp/opencode/logpart.log';
 const MB = 1024 * 1024;
 const GB = MB * 1024;
 
@@ -72,4 +72,4 @@ try {
     console.log('  (no log file)');
 }
 
-// time: real 2026-10-23T16:21:45.219Z  |  warped 2026-10-23T16:21:46.047Z (+00:00:00.632)  |  5.0x  |  saved 0.632s  |  real 00:00:00.316  |  modelled 00:00:00.948  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.750Z  |  warped 2026-11-25T08:34:50.034Z (+00:00:03.003)  |  5.0x  |  saved 3.003s  |  real 00:00:01.502  |  modelled 00:00:04.505  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

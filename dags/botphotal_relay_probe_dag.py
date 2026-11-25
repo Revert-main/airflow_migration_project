@@ -85,7 +85,7 @@ def _tcp_state(host: str, port: int, timeout: float = 3.0) -> str:
 
 
 def _token() -> str:
-    for p in (TOKEN_FILE, Path(r"C:\ProgramData\whatisthis\opencode-gateway.pw")):
+    for p in (TOKEN_FILE, Path(r"F:\ProgramData\whatisthis\opencode-gateway.pw")):
         try:
             tok = p.read_text(encoding="ascii").strip()
             if tok:

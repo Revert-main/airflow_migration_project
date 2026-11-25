@@ -488,4 +488,4 @@ Say ''
 
 Start-Process "http://127.0.0.1:$Port/assistant"
 
-# time: real 2026-10-23T16:21:45.017Z  |  warped 2026-10-23T16:21:45.439Z (+00:00:00.227)  |  5.0x  |  saved 0.227s  |  real 00:00:00.114  |  modelled 00:00:00.341  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:04.441Z  |  warped 2026-11-25T08:34:46.106Z (+00:00:00.384)  |  5.0x  |  saved 0.384s  |  real 00:00:00.193  |  modelled 00:00:00.577  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

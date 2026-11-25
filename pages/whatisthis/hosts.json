@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.489Z  |  warped 2026-10-26T15:13:12.715Z (+00:01:50.227)  |  5.0x  |  saved 110.227s  |  real 00:00:55.113  |  modelled 00:02:45.340  |  timesession: saved by the session that wrote it",
   "why_this_file": "Every address this box uses, in one place. Written 2026-10-08 because nineteen files had 192.168.1.37 written into them and thirteen had 192.168.108.1, which means changing an address meant finding them by hand and hoping the list was complete. Each key can be overridden by an environment variable of the same name, so a one-off change does not need this file edited at all.",
   "addresses": {
     "sara_host": {
@@ -11,7 +11,7 @@
         "sara_pages.py",
         "winfiles.py",
         "wincheck.py",
-        "joybridge.py",
+        "photalbridge.py",
         "wtpanel.py",
         "airflowview.py",
         "localsync.py",
@@ -34,8 +34,8 @@
         "origins.py",
         "portal_proxy.py",
         "dagcmd.py",
-        "joybridge.py",
-        "joyfix.py",
+        "photalbridge.py",
+        "photalfix.py",
         "wtpanel.py",
         "win_exec_mcp.py"
       ],
@@ -60,9 +60,9 @@
       "used_by": [
         "portal_proxy.py",
         "whatisthis_web.py",
-        "joyfix.py",
+        "photalfix.py",
         "dagcmd.py",
-        "joybridge.py",
+        "photalbridge.py",
         "wtpanel.py"
       ],
       "verify": "self"

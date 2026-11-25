@@ -170,4 +170,4 @@ else console.log('  NOT FOUND: rail markup');
 if (!DRY) fs.writeFileSync(P, c);
 console.log('  ' + (DRY ? 'would apply ' : 'applied ') + applied + ' of ' + (edits.length + 1) + ' edits to ' + path.basename(P));
 
-// time: real 2026-10-23T16:21:45.233Z  |  warped 2026-10-23T16:21:46.087Z (+00:00:00.659)  |  5.0x  |  saved 0.659s  |  real 00:00:00.330  |  modelled 00:00:00.989  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.895Z  |  warped 2026-11-25T08:34:50.469Z (+00:00:03.292)  |  5.0x  |  saved 3.292s  |  real 00:00:01.647  |  modelled 00:00:04.940  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

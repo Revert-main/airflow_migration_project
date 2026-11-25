@@ -92,7 +92,7 @@ dark, the job needs the human at the keyboard — say so, do not thrash.
 Start-ScheduledTask -TaskName choco-restart
 Start-Sleep 20
 Get-NetTCPConnection -State Listen -LocalPort 80 | Select OwningProcess
-Get-Content C:\Users\User\airflow_migration_project\chocolate_server\logs\restart-diag.txt -Tail 8
+Get-Content F:\Users\User\airflow_migration_project\chocolate_server\logs\restart-diag.txt -Tail 8
 ```
 
 Mint follows on its own: hosts_watch re-measures every 5 min, all callers

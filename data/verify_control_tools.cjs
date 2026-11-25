@@ -38,21 +38,27 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         const before = await page.$$eval('#dagbody tr', rows => rows.length);
         await page.fill('#q', DAG);
         // the auto-refresh re-renders the table every 5s, so wait for the filter
-        // to actually show up instead of guessing a delay
+        // to actually show up instead of guessing a delay.
+        // 2026-10-30: the filter is a substring match (indexOf by design), and the
+        // watchdog generator has produced watchdog_celery_smoke_test and
+        // watchdog_watchdog_celery_smoke_test -- so "exactly one row" is never true.
+        // Wait for OUR row (data-id === DAG) to be present instead, and scope every
+        // later click to that row so we never press a neighbour's button.
         await page.waitForFunction(d => {
             const rows = Array.from(document.querySelectorAll('#dagbody tr'));
-            return rows.length === 1 && rows[0].getAttribute('data-id') === d;
+            return rows.some(r => r.getAttribute('data-id') === d);
         }, DAG, { timeout: 30000 });
         const filtered = await page.$$eval('#dagbody tr', rows => rows.map(r => r.getAttribute('data-id')));
-        step('filter finds ' + DAG, filtered.length === 1 && filtered[0] === DAG, filtered.join(','));
+        step('filter finds ' + DAG, filtered.indexOf(DAG) !== -1, filtered.join(','));
 
-        await page.click('#dagbody tr button:has-text("run")');
+        const rowSel = '#dagbody tr[data-id="' + DAG + '"]';
+        await page.click(rowSel + ' button:has-text("run")');
         await page.waitForFunction(() => (document.querySelector('#notice') || {}).textContent
             && document.querySelector('#notice').textContent.indexOf('triggered') === 0, null, { timeout: 30000 });
         step('run button reported success', true, await page.textContent('#notice'));
 
         // 2) the new run shows up in the detail drawer
-        await page.click('#dagbody tr button:has-text("runs")');
+        await page.click(rowSel + ' button:has-text("runs")');
         await page.waitForFunction(() => {
             const el = document.querySelector('#detailbody .ri .id');
             return el && el.textContent.indexOf('manual__control_') === 0;
@@ -74,7 +80,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
             if (run.id && run.id !== createdRun) createdRun = run.id;
             if (/^success/.test(run.state) || /^failed/.test(run.state)) break;
             await sleep(3000);
-            await page.click('#dagbody tr button:has-text("runs")');
+            await page.click(rowSel + ' button:has-text("runs")');
             await page.waitForTimeout(1500);
         }
         step('run reached a terminal state via the worker', /^success/.test(run.state), run.state + ' / ' + run.id);
@@ -100,7 +106,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         await page.waitForTimeout(500);
 
         // 6) clear the run from the UI
-        await page.click('#dagbody tr button:has-text("runs")');
+        await page.click(rowSel + ' button:has-text("runs")');
         await page.waitForTimeout(2000);
         await page.click('#detailbody .ri button:has-text("clear")');
         await page.waitForFunction(() => (document.querySelector('#notice') || {}).textContent
@@ -148,4 +154,4 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     process.exit(failed.length ? 1 : 0);
 })();
 
-// time: real 2026-10-23T16:21:45.319Z  |  warped 2026-10-23T16:21:46.345Z (+00:00:00.830)  |  5.0x  |  saved 0.830s  |  real 00:00:00.416  |  modelled 00:00:01.246  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:07.291Z  |  warped 2026-11-25T08:34:54.658Z (+00:00:06.086)  |  5.0x  |  saved 6.086s  |  real 00:00:03.043  |  modelled 00:00:09.129  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

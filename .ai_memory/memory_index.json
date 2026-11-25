@@ -10,7 +10,7 @@
         "google-cloud-auth-verification"
     ],
     "project_context": {
-        "root": "C:\\Users\\User\\airflow_migration_project",
+        "root": "F:\\Users\\User\\airflow_migration_project",
         "target_version": "Airflow 3.3.1",
         "environment": "Local Simulation / GCP MSAA"
     },

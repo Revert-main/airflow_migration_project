@@ -79,4 +79,4 @@ patch('timesession_test.cjs', [
 
 console.log('  ' + n + ' replacements');
 
-// time: real 2026-10-23T16:21:45.185Z  |  warped 2026-10-23T16:21:45.943Z (+00:00:00.562)  |  5.0x  |  saved 0.562s  |  real 00:00:00.282  |  modelled 00:00:00.844  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.459Z  |  warped 2026-11-25T08:34:49.163Z (+00:00:02.423)  |  5.0x  |  saved 2.423s  |  real 00:00:01.211  |  modelled 00:00:03.634  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

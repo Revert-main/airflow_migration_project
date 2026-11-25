@@ -11,7 +11,7 @@
 ## 🛠️ Detailed Task List
 
 ### Phase 1: Analysis
-- [ ] **TASK-01**: Move all source DAGs to `C:\Users\User\airflow_migration_project\dags`
+- [ ] **TASK-01**: Move all source DAGs to `F:\Users\User\airflow_migration_project\dags`
 - [ ] **TASK-02**: Execute `airflow_migration_scanner.py`
 - [ ] **TASK-03**: Review `migration_report.md` and categorize issues (Critical/Warning/Info)
 

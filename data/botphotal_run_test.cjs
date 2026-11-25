@@ -7,7 +7,7 @@
  *
  * The three that actually happened here:
  *
- *   1. OPENCODE_EXE was a hardcoded C:\Users\User\AppData path. Fine on this machine,
+ *   1. OPENCODE_EXE was a hardcoded F:\Users\User\AppData path. Fine on this machine,
  *      nothing anywhere else — and the installed service runs as SYSTEM, whose profile
  *      has no npm prefix at all, so it resolved to a file that is not there.
  *   2. RUN_MODEL was declared and logged, and echoed back to the page as the model that
@@ -107,4 +107,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-11-05T02:42:42.556Z  |  warped 2026-11-05T02:42:43.221Z (+00:00:00.449)  |  5.0x  |  saved 0.449s  |  real 00:00:00.224  |  modelled 00:00:00.673  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:04.868Z  |  warped 2026-11-25T08:34:47.390Z (+00:00:01.240)  |  5.0x  |  saved 1.240s  |  real 00:00:00.620  |  modelled 00:00:01.860  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

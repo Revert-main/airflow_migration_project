@@ -15,7 +15,9 @@ the metadata DB) and its timetable has no `.summary`. Both come from the
 api-server instead, which is also the source the UI reads, so the two agree.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import json

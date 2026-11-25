@@ -1,6 +1,6 @@
 'use strict';
 
-/* A quick start on what Bot-Joy is and what it can do, and nothing that can change.
+/* A quick start on what Bot-Photal is and what it can do, and nothing that can change.
 
    The instinct with a first-run screen is to put buttons on it. That is how you end up
    with a setup wizard that changes the machine before anyone has read what is about to
@@ -128,4 +128,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.265Z  |  warped 2026-10-23T16:21:46.184Z (+00:00:00.724)  |  5.0x  |  saved 0.724s  |  real 00:00:00.362  |  modelled 00:00:01.086  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:06.354Z  |  warped 2026-11-25T08:34:51.848Z (+00:00:04.212)  |  5.0x  |  saved 4.212s  |  real 00:00:02.106  |  modelled 00:00:06.318  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

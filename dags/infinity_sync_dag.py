@@ -8,7 +8,9 @@ Both scripts exit non-zero on failure. The previous versions always printed
 "SUCCESS" regardless, so this DAG would have reported green unconditionally.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import shutil

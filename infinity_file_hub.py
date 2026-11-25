@@ -9,9 +9,9 @@ import json
 from pathlib import Path
 
 class InfinityFileHub:
-    def __init__(self, root_dir="C:\\Users\\User"):
+    def __init__(self, root_dir="F:\\Users\\User"):
         self.root_dir = root_dir
-        self.index_file = os.path.join("C:\\Users\\User\\airflow_migration_project", "file_index.json")
+        self.index_file = os.path.join("F:\\Users\\User\\airflow_migration_project", "file_index.json")
         self.file_types = {
             "images": [".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"],
             "audio": [".mp3", ".wav", ".flac", ".m4a", ".ogg"],
@@ -77,5 +77,5 @@ class InfinityFileHub:
 # Example usage for testing
 if __name__ == "__main__":
     hub = InfinityFileHub()
-    results = hub.scan_pc("C:\\Users\\User\\airflow_migration_project")
+    results = hub.scan_pc("F:\\Users\\User\\airflow_migration_project")
     print(f"Scan Complete! Found: {sum(len(v) for v in results.values())} files.")

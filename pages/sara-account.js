@@ -183,15 +183,34 @@
     return loadMe().then(loadTokens).then(loadProviders).then(render);
   }
 
+  function showToken(t) {
+    var box = document.getElementById('tokenToast');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'tokenToast';
+      box.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:99999;max-width:440px;background:#12231a;border:1px solid #2ea043;color:#d7f5df;padding:14px 16px;border-radius:10px;font:13px/1.6 ui-monospace,monospace;box-shadow:0 10px 34px #000a;';
+      document.body.appendChild(box);
+    }
+    box.innerHTML = '<b>WEB TOKEN - saved in this browser forever</b><br><code style="word-break:break-all">' + esc(t) + '</code><br><small>Copied to clipboard. Use as x-web-token or ?token=.</small>';
+    if (navigator.clipboard) navigator.clipboard.writeText(t).catch(function () { });
+  }
+
   function afterLogin(j, what) {
-    if (!j || !j.ok) return msg((j && j.error) || 'ทำไม่สำเร็จ', 'err');
+    if (!j || !j.ok) return msg((j && j.error) || 'login failed', 'err');
     if (j.token) {
-      msg('สร้างบัญชีสำเร็จ · token แรกของคุณ: ' + j.token, 'ok');
-      if (navigator.clipboard) navigator.clipboard.writeText(j.token).catch(function () { });
+      msg('Logged in. Web token shown in the notification.', 'ok');
+      showToken(j.token);
     } else {
-      msg('เข้าสู่ระบบแล้ว · สวัสดี ' + (j.user && (j.user.name || j.user.email)), 'ok');
+      msg('Logged in as ' + ((j.user && (j.user.name || j.user.email)) || 'user'), 'ok');
     }
     return refresh();
+  }
+
+  if (/[?&]login_token=1/.test(location.search)) {
+    fetch('/api/user/web-token', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.ok && j.token) showToken(j.token); })
+      .catch(function () { });
   }
 
   document.addEventListener('click', function (e) {

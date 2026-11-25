@@ -1,4 +1,4 @@
-{
+{ "_timesession": "real 2026-10-26T15:11:22.511Z  |  warped 2026-10-26T15:13:12.781Z (+00:01:50.271)  |  5.0x  |  saved 110.271s  |  real 00:00:55.135  |  modelled 00:02:45.406  |  timesession: saved by the session that wrote it",
  "airflow_migration_automation": {
   "label": "airflow_migration_automation",
   "schedule": "0 0 * * *",
@@ -289,15 +289,15 @@
   },
   "no_run": true
  },
- "infinity_botjoy_knowledge": {
-  "label": "infinity_botjoy_knowledge",
+ "infinity_botphotal_knowledge": {
+  "label": "infinity_botphotal_knowledge",
   "schedule": "0 0 * * *",
   "paused": false,
-  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_botjoy_knowledge_dag.py",
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_botphotal_knowledge_dag.py",
   "tasks": [
    {
     "task_id": "check_memory",
-    "owner": "botjoy",
+    "owner": "botphotal",
     "trigger_rule": "all_success",
     "retries": 2.0,
     "pool": "default_pool",
@@ -311,7 +311,7 @@
    },
    {
     "task_id": "check_portal",
-    "owner": "botjoy",
+    "owner": "botphotal",
     "trigger_rule": "all_success",
     "retries": 2.0,
     "pool": "default_pool",
@@ -327,7 +327,7 @@
    },
    {
     "task_id": "find_missing_sources",
-    "owner": "botjoy",
+    "owner": "botphotal",
     "trigger_rule": "all_success",
     "retries": 2.0,
     "pool": "default_pool",
@@ -343,7 +343,7 @@
    },
    {
     "task_id": "reindex",
-    "owner": "botjoy",
+    "owner": "botphotal",
     "trigger_rule": "all_success",
     "retries": 2.0,
     "pool": "default_pool",
@@ -379,15 +379,15 @@
    "run_after": "2026-10-08T00:00:00Z"
   }
  },
- "infinity_botjoy_studio": {
-  "label": "infinity_botjoy_studio",
+ "infinity_botphotal_studio": {
+  "label": "infinity_botphotal_studio",
   "schedule": null,
   "paused": false,
-  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_botjoy_studio_dag.py",
+  "fileloc": "/mnt/c/Users/User/airflow_migration_project/dags/infinity_botphotal_studio_dag.py",
   "tasks": [
    {
     "task_id": "do_brief",
-    "owner": "botjoy",
+    "owner": "botphotal",
     "trigger_rule": "all_success",
     "retries": 1.0,
     "pool": "default_pool",
@@ -406,7 +406,7 @@
    },
    {
     "task_id": "do_code",
-    "owner": "botjoy",
+    "owner": "botphotal",
     "trigger_rule": "all_success",
     "retries": 1.0,
     "pool": "default_pool",
@@ -422,7 +422,7 @@
    },
    {
     "task_id": "do_graph",
-    "owner": "botjoy",
+    "owner": "botphotal",
     "trigger_rule": "all_success",
     "retries": 1.0,
     "pool": "default_pool",
@@ -438,7 +438,7 @@
    },
    {
     "task_id": "do_plan",
-    "owner": "botjoy",
+    "owner": "botphotal",
     "trigger_rule": "all_success",
     "retries": 1.0,
     "pool": "default_pool",
@@ -455,7 +455,7 @@
    },
    {
     "task_id": "do_storyboard",
-    "owner": "botjoy",
+    "owner": "botphotal",
     "trigger_rule": "all_success",
     "retries": 1.0,
     "pool": "default_pool",
@@ -471,7 +471,7 @@
    },
    {
     "task_id": "prepare",
-    "owner": "botjoy",
+    "owner": "botphotal",
     "trigger_rule": "all_success",
     "retries": 1.0,
     "pool": "default_pool",
@@ -492,7 +492,7 @@
    },
    {
     "task_id": "summarise",
-    "owner": "botjoy",
+    "owner": "botphotal",
     "trigger_rule": "all_success",
     "retries": 1.0,
     "pool": "default_pool",

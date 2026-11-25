@@ -5,7 +5,9 @@ audit mode. The scanner task fails the run when it reports issues, so a green
 run genuinely means "no known compatibility problems".
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import re

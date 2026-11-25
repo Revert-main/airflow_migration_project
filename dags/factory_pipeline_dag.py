@@ -21,7 +21,9 @@ has not changed since the last run, the layer skips processing and returns
 the cached output.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import json

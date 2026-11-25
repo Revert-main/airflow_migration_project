@@ -1,21 +1,21 @@
 {
  "ok": true,
- "at": "2026-10-25T09:17:00.536359Z",
- "file_count": 1014,
- "inventory_age_days": 0.7,
- "stale": false,
- "dotless_count": 7,
+ "at": "2026-11-15T10:17:00.336300Z",
+ "file_count": 1147,
+ "inventory_age_days": 14.4,
+ "stale": true,
+ "dotless_count": 6,
  "dotless_sample": [
-  "; done",
-  "chocolate_server/6}",
+  "experiments/VERSION",
   "manifests/registry.ollama.ai/library/gemma4/26b",
   "manifests/registry.ollama.ai/library/gemma4/31b-cloud",
   "manifests/registry.ollama.ai/library/qwen3/8b",
   "this_project.egg-info/PKG-INFO",
   "VERSION"
  ],
- "multi_dot_count": 149,
+ "multi_dot_count": 172,
  "multi_dot_sample": [
+  ".foundry/.deployment.json",
   ".opencode/opencode.json.bak-20261014",
   ".opencode/opencode.json.bak-20261014-minifix",
   ".opencode/opencode.json.bak-model-20261021",
@@ -23,9 +23,8 @@
   ".opencode/opencode.json.bak-unlock",
   ".secrets.local.json",
   "auto_runner_server.py.bak-20261016-winrm",
-  "chocolate_server/botjoy/index.cjs.bak-20261014-bunny",
-  "chocolate_server/botjoy/index.cjs.bak-20261015-v2health",
-  "chocolate_server/botjoy/index.cjs.bak-e2ehttp"
+  "chocolate_server/botphotal/index.cjs.bak-20261014-bunny",
+  "chocolate_server/botphotal/index.cjs.bak-20261015-v2health"
  ],
  "binary_exts_seen": [
   ".jpg",
@@ -35,27 +34,27 @@
  "top_exts": [
   [
    ".py",
-   214
+   283
+  ],
+  [
+   ".json",
+   128
   ],
   [
    ".html",
    120
   ],
   [
-   ".json",
-   105
-  ],
-  [
    ".cjs",
-   78
+   80
   ],
   [
    ".md",
-   68
+   70
   ],
   [
    ".ps1",
-   45
+   53
   ],
   [
    ".svg",
@@ -63,7 +62,7 @@
   ],
   [
    ".js",
-   33
+   37
   ],
   [
    ".txt",
@@ -78,7 +77,7 @@
    19
   ],
   [
-   ".bak-repair-20261021-214657",
+   ".css",
    16
   ]
  ]

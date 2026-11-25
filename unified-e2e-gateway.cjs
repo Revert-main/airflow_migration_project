@@ -4,7 +4,7 @@
  *
  *   dual-proxy.cjs      :4097  3-model cross-check, verdict identical/divergent
  *   e2e-merge.cjs       :4098  OpenAI-compatible merge. Provider `e2e` in
- *                              C:\Users\User\.config\opencode\opencode.json
+ *                              F:\Users\User\.config\opencode\opencode.json
  *                              points at http://localhost:4098/v1 and the default
  *                              model is e2e/e2e-merged, so this port must keep
  *                              answering exactly like the old e2e-merge did.
@@ -79,7 +79,7 @@ const PORT_CROSS = 4097;
 const PORT_MERGE = 4098;
 const PORT_UNIFIED = 4099;
 
-const USERPROFILE = process.env.USERPROFILE || 'C:\\Users\\User';
+const USERPROFILE = process.env.USERPROFILE || 'F:\\Users\\User';
 const PROJECT_ROOT = path.join(USERPROFILE, 'airflow_migration_project');
 const OC_CONFIG = path.join(USERPROFILE, '.config', 'opencode', 'opencode.json');
 const OC_CMD = path.join(process.env.APPDATA || '', 'npm', 'opencode.cmd');
@@ -177,7 +177,7 @@ const OC_LOG = path.join(PROJECT_ROOT, 'data', 'logs', 'opencode-api-server.log'
 /* The LAN token lives outside the repository, beside the whatisthis one, for the reason the
  * project's .gitignore gives: it does not ignore infinity_memory, so a secret written there
  * is a secret that gets committed. Generated on first boot, owner-only. */
-const LAN_TOKEN_FILE = 'C:\\ProgramData\\whatisthis\\e2e-lan.token';
+const LAN_TOKEN_FILE = 'F:\\ProgramData\\whatisthis\\e2e-lan.token';
 let ocUrl = '';
 let ocPassword = '';
 let ocProc = null;
@@ -204,7 +204,7 @@ const ocHandlers = new Map();  // sessionID -> Set<fn(ev)>
  * that is not there: it only shows up when a request comes in. */
 const MODELS = [
   { id: 'qwen', kind: 'ollama', providerID: 'ollama', model: 'qwen2.5:7b', url: 'http://127.0.0.1:11434/v1/chat/completions',
-    name: 'qwen2.5:7b' }
+    name: 'qwen2.5:7b', priority: 1, desc: 'Local Ollama Qwen 2.5 7B' }
 ];
 
 /* ---- the LAN gate ----------------------------------------------------------
@@ -970,12 +970,20 @@ function json(res, code, obj) {
 
 function statusObject(port, mode) {
   return {
-    ok: true, gateway: 'unified-e2e', port: port, mode: mode, pid: process.pid,
-    models: MODELS.map(m => m.name),
+    ok: true, 
+    gateway: 'unified-e2e', 
+    version: '1.1-detailed',
+    port: port, 
+    mode: mode, 
+    pid: process.pid,
+    models: MODELS.map(m => ({ id: m.id, name: m.name, kind: m.kind, desc: m.desc || null, priority: m.priority || 0 })),
     stream: ocUp ? 'live' : (ocDegraded ? 'one-shot' : 'starting'),
     lan: { bound: '0.0.0.0', token_required_outside_loopback: true, token_file: LAN_TOKEN_FILE, token_present: !!loadLanToken() },
     oc_api: { url: ocUrl || ('http://' + OC_HOST + ':' + OC_PORT + ' (not chosen yet)'), up: ocUp, degraded: ocDegraded, pid: ocProc ? ocProc.pid : null, sessions: ocHandlers.size },
-    uptime_s: Math.round(process.uptime())
+    uptime_s: Math.round(process.uptime()),
+    memory: { dir: MEMORY_DIR, count: loadIndex().memories.length },
+    timewarp: warp && warp.running ? { running: true, quantum: warp.quantum, detail: warp.detail } : { running: false },
+    timestamp: new Date().toISOString()
   };
 }
 
@@ -1037,18 +1045,21 @@ async function handleCross(req, res) {
 async function handleMerge(payload, extra) {
   const req = ++requestSeq;
   const started = REAL_NOW();
-  log('merge#' + req + ' start prompt_chars=' + promptFrom(payload).length);
+  const promptLen = promptFrom(payload).length;
+  log('merge#' + req + ' start prompt_chars=' + promptLen + ' models=' + MODELS.length);
   const results = await callAll(payload);
   const merged = mergeResults(results);
-  log('merge#' + req + ' done in ' + (REAL_NOW() - started) + 'real_ms ' +
+  const duration = REAL_NOW() - started;
+  log('merge#' + req + ' done in ' + duration + 'real_ms ' +
       (warp && warp.running ? ('stamp=' + warp.stampLocal()) : 'stamp=unwarped') + ' ' +
-      (merged ? ('winner=' + merged.winner.model + ' score=' + merged.winner.score) : 'FAILED') + ' ' +
-      results.map(r => r.model + '=' + (r.ok ? ('ok:' + r.ms + 'ms') : ('fail:' + (r.error || r.status || '')))).join(' '));
+      (merged ? ('winner=' + merged.winner.model + ' score=' + merged.winner.score + ' len=' + (merged.winner.text||'').length) : 'FAILED') + ' ' +
+      results.map(r => r.model + '=' + (r.ok ? ('ok:' + r.ms + 'ms:' + (r.text||'').length) : ('fail:' + (r.error || r.status || '')))).join(' '));
   if (!merged) {
-    return { code: 502, body: { error: 'all models failed', details: results.map(r => ({ model: r.model, ok: r.ok, error: r.error || null, ms: r.ms })) } };
+    return { code: 502, body: { error: 'all models failed', details: results.map(r => ({ model: r.model, ok: r.ok, error: r.error || null, ms: r.ms, text_len: (r.text||'').length })) } };
   }
   const answer = openaiAnswer(merged);
-  if (extra) answer.e2e_merge.memory = extra;
+  if (extra) answer.e2e_merge = Object.assign(answer.e2e_merge || {}, { memory: extra, request_id: req, duration_ms: duration, models_called: results.length });
+  else answer.e2e_merge = Object.assign(answer.e2e_merge || {}, { request_id: req, duration_ms: duration, models_called: results.length });
   return { code: 200, body: answer };
 }
 
@@ -1148,7 +1159,11 @@ function serve(port, mode) {
       if (port === PORT_CROSS) { await handleCross(req, res); return; }
 
       if (port === PORT_MERGE) {
-        if (req.method !== 'POST') { json(res, 405, { error: 'POST a chat body to /v1/chat/completions' }); return; }
+        if (req.method === 'GET' && (pathname === '/v1/models' || pathname === '/models')) {
+          json(res, 200, { object: 'list', data: MODELS.map(m => ({ id: 'e2e/' + m.id, object: 'model', owned_by: 'e2e', created: Math.floor(Date.now()/1000), description: m.desc || m.name })) });
+          return;
+        }
+        if (req.method !== 'POST') { json(res, 405, { error: 'POST a chat body to /v1/chat/completions or GET /v1/models' }); return; }
         const raw = await readBody(req);
         let payload = {};
         try { payload = JSON.parse(raw || '{}'); } catch (e) { json(res, 400, { error: 'bad json' }); return; }

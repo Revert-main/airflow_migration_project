@@ -1,4 +1,6 @@
 """Automated maintenance DAG for the MEP prototype system."""
+__version__ = "1.0.0"
+
 
 # Refactored by Expert-AI-Engine v1.0
 # Refactor Date: 2026-09-22 03:34:20.062842

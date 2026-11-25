@@ -15,9 +15,9 @@ const ok = (what, cond, detail) => {
     else { fail++; console.log('  FAIL  ' + what + (detail !== undefined ? '  [' + detail + ']' : '')); }
 };
 
-const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'botjoy-boot-'));
+const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'botphotal-boot-'));
 fs.writeFileSync(path.join(stage, 'AUTORUN.INF'),
-    '[autorun]\r\nopen=install.cmd\r\nicon=install.ico\r\nlabel=Bot-Joy\r\n', 'ascii');
+    '[autorun]\r\nopen=install.cmd\r\nicon=install.ico\r\nlabel=Bot-Photal\r\n', 'ascii');
 fs.writeFileSync(path.join(stage, 'install.cmd'), '@echo off\r\n', 'ascii');
 
 const bootImage = eltorito.buildFloppyImage([
@@ -125,4 +125,4 @@ console.log('  ' + pass + ' passed, ' + fail + ' failed');
 try { fs.rmSync(stage, { recursive: true, force: true }); } catch (e) { /* best effort */ }
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-10-23T16:21:45.203Z  |  warped 2026-10-23T16:21:45.998Z (+00:00:00.599)  |  5.0x  |  saved 0.599s  |  real 00:00:00.300  |  modelled 00:00:00.900  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.617Z  |  warped 2026-11-25T08:34:49.636Z (+00:00:02.738)  |  5.0x  |  saved 2.738s  |  real 00:00:01.369  |  modelled 00:00:04.107  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

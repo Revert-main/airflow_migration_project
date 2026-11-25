@@ -128,4 +128,4 @@ c = c.replace(
 if (!DRY) fs.writeFileSync(P, c);
 console.log('  ' + (DRY ? 'would patch ' : 'patched ') + path.basename(P) + ' (' + c.length + ' bytes)');
 
-// time: real 2026-10-23T16:21:45.231Z  |  warped 2026-10-23T16:21:46.081Z (+00:00:00.654)  |  5.0x  |  saved 0.654s  |  real 00:00:00.328  |  modelled 00:00:00.982  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-25T08:34:05.875Z  |  warped 2026-11-25T08:34:50.411Z (+00:00:03.254)  |  5.0x  |  saved 3.254s  |  real 00:00:01.627  |  modelled 00:00:04.881  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

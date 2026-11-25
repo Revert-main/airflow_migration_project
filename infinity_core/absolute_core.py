@@ -6,7 +6,7 @@ from datetime import datetime
 
 class SaraAbsoluteCore:
     def __init__(self):
-        self.root_dir = r"C:\Users\User\airflow_migration_project"
+        self.root_dir = r"F:\Users\User\airflow_migration_project"
         self.manifest_path = os.path.join(self.root_dir, "infinity_core", "infinity_manifest.json")
         self.memory_file = os.path.join(self.root_dir, "infinity_memory", "infinity_memory.json")
         self.venv_python = os.path.join(self.root_dir, ".venv", "Scripts", "python.exe")

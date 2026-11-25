@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const PAGES_FOLDER = path.join('C:\\Users\\User\\airflow_migration_project', 'pages');
+const PAGES_FOLDER = path.join('F:\\Users\\User\\airflow_migration_project', 'pages');
 
 const KNOWN_PAGES = [
     { route: '/', file: 'whatisthis.html', name: 'Home', desc: 'landing page' },
@@ -44,7 +44,11 @@ const KNOWN_PAGES = [
     { route: '/timestamp', file: 'timestamp.html', name: 'Daily Timestamp', desc: 'anchor 23:30 UTC+7 · every 24h · jobs + links' },
     { route: '/api/timestamp', file: null, name: 'Daily Timestamp API', desc: 'status JSON · anchor 23:30 UTC+7 every 24h' },
     { route: '/idchat', file: 'idchat.html', name: 'ID Chat', desc: 'search peer IDs · DM · image · camera · voice' },
-    { route: '/chat-id', file: 'idchat.html', name: 'ID Chat alias', desc: 'alias of /idchat' }
+    { route: '/chat-id', file: 'idchat.html', name: 'ID Chat alias', desc: 'alias of /idchat' },
+    { route: '/airflow-showcase', file: 'airflow_showcase.html', name: 'Airflow Showcase (Catalog)', desc: 'React Flow-style showcase: 8 categories (Workflow Automation, AI, Open Source, Developer Tool, Image Processing, Audio, 3D, Upskill Program/Step Model), real reports, Open DAG/Run' },
+    { route: '/airflow-ui', file: null, name: 'Airflow UI (relay)', desc: 'relays Airflow 8091 UI via portal; Showcase link included' },
+    { route: '/api/notify/status', file: null, name: 'Notification status', desc: 'notification dispatcher status (localhost fanout 127.0.0.1,localhost,::1), honors notify toggles' },
+    { route: '/api/notify/test', file: null, name: 'Notification test', desc: 'POST to send a test notification (fanout to all localhost)' }
 ];
 
 const KEY_ENDPOINTS = [
@@ -58,7 +62,29 @@ const KEY_ENDPOINTS = [
     'GET  /api/time                  dual clock JSON',
     'GET  /timestamp                 daily timestamp dashboard (HTML)',
     'GET  /api/timestamp             daily timestamp job status',
-    'POST /files/rebuild             rebuild file inventory index'
+    'POST /files/rebuild             rebuild file inventory index',
+    /* DAG Advisor + workbench surface (2026-10-29) — every helper bot on every
+       page uses these; they are the hands behind "create / fix / certify". */
+    'GET  /api/airflow/connections   LIVE Airflow connections — passwords redacted, extra shown as key names only',
+    'GET  /api/airflow/plugins       LIVE Airflow plugins + plugins/ folder, flags .py files not loaded yet',
+    'GET  /api/dag-versions          per-DAG version registry + changed-since-last-version detection',
+    'POST /api/dag-versions/bump     bump one dag_id or all:true (level major|minor|patch)',
+    'GET  /api/dag-usage?dag_id=     which project files reference this dag_id (line + snippet)',
+    'GET  /api/dag-advisor/scan      DAGs with failed runs or pass rate < 0.9 over the 20-run window',
+    'POST /api/dag-advisor/watchdog  auto-create an observational watchdog DAG for a dag_id or all:true',
+    'GET  /api/dag-advisor/outdated  STALENESS: missed schedule + stuck run/task state + silent scheduler/worker (read-only)',
+    'GET  /api/airflow/file-token?dag_id=  Airflow file_token ATTACHED AUTOMATICALLY (decode + resolve to the real file)',
+    'GET  /api/airflow/file-token?token=   decode + resolve a file_token you already hold (plain + zlib forms)',
+    'GET  /api/airflow/file-token?path=    reverse lookup: a dags//plugins/ file path -> its live file_token',
+    'GET  /api/airflow/file-token?all=1    every DAG file_token, decoded (42 rows today)',
+    'GET  /api/airflow/file-content?dag_id=  the DAG file behind a token (JSON; ?raw=1 for plain text)',
+    'POST /api/airflow/file-token/reparse   PUT parseDagFile/<token> with the token attached for you',
+    'POST /api/workbench/dag         create a new DAG file — no approval queue, syntax-gated first',
+    'POST /api/workbench/page        save a portal page file under pages/ (backup + .py syntax gate)',
+    'POST /api/workbench/validate    certify a file now (batch python compile gate)',
+    'GET  /api/workbench/broken      every broken work file: syntax + live Airflow import errors + reports',
+    'POST /api/workbench/notify-broken  report a broken file -> bot memory, so every machine\'s bots see it',
+    'GET  /api/workbench/audit       recent advisor/workbench actions (JSONL trail)'
 ];
 
 function stripHtml(html) {
@@ -122,7 +148,7 @@ function buildKnowledge(opts) {
     return {
         ok: true,
         updated_at: new Date().toISOString(),
-        project: 'C:\\Users\\User\\airflow_migration_project',
+        project: 'F:\\Users\\User\\airflow_migration_project',
         ports: { chocolate: 80, airflow_api: 8081, console: 8000, mode_chat: 8022, ftp: 2121 },
         pages,
         disk_pages: diskPages,

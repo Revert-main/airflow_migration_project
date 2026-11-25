@@ -8,16 +8,17 @@
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="font-guard.css">
 <link rel="stylesheet" href="tool-layout.css">
-</head>
-<body data-lang="both">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
 <div id="toolbar">
   <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
   <a class="btn" href="/guide">สารบัญ</a>
   <a class="btn" href="/hub">hub</a>
-  <button class="btn cyan" id="btnEN" onclick="setLang('en')">EN</button>
-  <button class="btn" id="btnBOTH" onclick="setLang('both')">EN·TH</button>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
   <select id="chapSel" title="go to chapter"></select>
-  <div id="status">● <span id="langLabel">English · ไทย</span></div>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
 </div>
 <div class="wrap">
   <div class="chapNav" id="crumbs"></div>
@@ -67,9 +68,9 @@ node data/verify_mail_flow.js    <span class="c">// 30 checks · mail regression
 node data/verify_mail_gw.js      <span class="c">// 24 checks · outbound relay to Gmail</span>
 
 <span class="c"># 5) local SMTP tunnel (Python only, run from tunnel/)</span>
-C:\Python314\python.exe tunnel\ctl.py stop   <span class="c">// then start (one call)</span>
-C:\Python314\python.exe tunnel\ctl.py start  <span class="c">// then test (separate call)</span>
-C:\Python314\python.exe tunnel\ctl.py test   <span class="c">// expect: TUNNEL_SMTP_ALL_OK 3/3</span></pre>
+F:\Python314\python.exe tunnel\ctl.py stop   <span class="c">// then start (one call)</span>
+F:\Python314\python.exe tunnel\ctl.py start  <span class="c">// then test (separate call)</span>
+F:\Python314\python.exe tunnel\ctl.py test   <span class="c">// expect: TUNNEL_SMTP_ALL_OK 3/3</span></pre>
 
       <div class="lang th"><h3>ไฟล์ที่เกี่ยวข้องกับ 3 เครื่องมือใหม่</h3></div>
       <div class="lang en"><h3>Files behind the 3 new tools</h3></div>
@@ -99,7 +100,7 @@ C:\Python314\python.exe tunnel\ctl.py test   <span class="c">// expect: TUNNEL_S
     </div>
   </div>
   <div class="pager" id="pager"></div>
-  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · บทที่ 13 จาก 16 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-09-26 · chapter 13 of 16 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 13 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 13 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
 </div>
 <div id="toasts"></div>
 <script src="guide.js"></script>

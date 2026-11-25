@@ -311,12 +311,19 @@ def main(argv=None):
             return 0 if result['found'] else 3
 
         if args.cmd == 'multilookup':
+            # --zones and --lang now combine instead of excluding each other:
+            # a caller can ask for a zone plus one extra language
+            # (--zones eu_core --lang THA). The zone list is copied, because
+            # appending to ZONES['eu_core'] itself would leak the extra
+            # language into every later caller in this process.
             if args.zones:
-                langs = ZONES[args.zones]
-            elif args.langs:
-                langs = [l.upper() for l in args.langs]
+                langs = list(ZONES[args.zones])
             else:
                 langs = ['ENG', 'FRA', 'DEU']  # default eu_core
+            for extra in (args.langs or []):
+                code = extra.upper()
+                if code not in langs:
+                    langs.append(code)
             result = multilookup(args.celex, langs)
             if not args.json:
                 _print_text_result(result)

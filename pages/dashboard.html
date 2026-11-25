@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-TH">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard — SARA Portal</title>
-  <!-- Server auto-injects: theme CSS, Bot-Joy, SARA side rail, helpbot, i18n, tokens, favicon -->
+  <!-- Server auto-injects: theme CSS, Bot-Photal, SARA side rail, helpbot, i18n, tokens, favicon -->
   <link rel="stylesheet" href="font-guard.css">
   <link rel="stylesheet" href="tool-layout.css">
   <link rel="stylesheet" href="sara-theme.css">
@@ -13,7 +13,7 @@
     h1 { font-size: 24px; font-weight: 800; letter-spacing: .5px; line-height: 1.2; margin: 0 0 6px; }
     h2 { font-size: 16px; font-weight: 700; letter-spacing: .3px; }
   </style>
-</head>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
 <body>
   <main class="container" style="padding:2rem; max-width:1200px; margin:0 auto;">
     <header style="margin-bottom:2rem;">
@@ -30,10 +30,10 @@
       </article>
 
       <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
-        <h3 style="color:var(--green); margin-bottom:1rem;">Bot-Joy AI</h3>
+        <h3 style="color:var(--green); margin-bottom:1rem;">What AI</h3>
         <div id="bj-status" class="pill wait">checking…</div>
         <div style="margin-top:1rem; font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace; font-size:12px; color:var(--dim);" id="bj-stats">—</div>
-        <button onclick="var o=document.querySelector('#bj-orb'); o ? o.click() : location.href='/bot'" class="btn" style="margin-top:1rem; padding:0.5rem 1rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text); cursor:pointer;">Open Chat</button>
+        <button onclick="var o=document.querySelector('#bjTab'); o ? o.click() : location.href='/?photal=open'" class="btn" style="margin-top:1rem; padding:0.5rem 1rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text); cursor:pointer;">Open Chat</button>
       </article>
 
       <article style="background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.5rem;">
@@ -69,7 +69,7 @@
         <div style="display:flex; flex-direction:column; gap:0.5rem;">
           <a href="/airflow-toolkit" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">Manage DAGs</a>
           <a href="/airflow-board" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">View Board</a>
-          <a href="/bot" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">Chat with Bot-Joy</a>
+          <a href="/bot" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">Chat with What</a>
           <a href="/memory" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">Memory ∞</a>
           <a href="/console" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">Console</a>
           <a href="/ops" class="btn" style="text-align:center; text-decoration:none; padding:0.75rem; background:var(--side); border:1px solid var(--line); border-radius:6px; color:var(--text);">Ops Panel</a>
@@ -114,9 +114,9 @@
         }
       }
 
-      async function checkBotJoy() {
+      async function checkBotPhotal() {
         try {
-          const res = await fetch('/api/botjoy/health', { credentials: 'same-origin' });
+          const res = await fetch('/api/botphotal/health', { credentials: 'same-origin' });
           const data = await res.json();
           if (data.ok) {
             pill(document.getElementById('bj-status'), 'ok', 'online');
@@ -161,10 +161,10 @@
       }
 
       checkAirflow();
-      checkBotJoy();
+      checkBotPhotal();
       checkOpencode();
       checkSystem();
-      setInterval(() => { checkAirflow(); checkBotJoy(); checkOpencode(); checkSystem(); }, 30000);
+      setInterval(() => { checkAirflow(); checkBotPhotal(); checkOpencode(); checkSystem(); }, 30000);
     })();
   </script>
   <script src="/sara-kit.js"></script>
@@ -178,3 +178,5 @@
 </html>
 
 <!-- time: real 2026-10-05T15:03:21.719Z  |  warped 2026-10-05T15:03:22.111Z (+00:00:00.392)  |  5.0x  |  saved 0.392s  |  real 00:00:00.098  |  modelled 00:00:00.490  |  timesession: saved by the session that wrote it -->
+
+<!-- time: real 2026-10-26T15:11:22.387Z  |  warped 2026-10-26T15:13:12.410Z (+00:01:50.023)  |  5.0x  |  saved 110.023s  |  real 00:00:55.011  |  modelled 00:02:45.034  |  timesession: saved by the session that wrote it -->

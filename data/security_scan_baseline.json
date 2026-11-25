@@ -2,7 +2,7 @@
   "autoruns": [
     {
       "where": "startup-folder",
-      "dir": "C:\\Users\\User\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup",
+      "dir": "F:\\Users\\User\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup",
       "name": "desktop.ini",
       "sha256": "cdb11958506a5ba5478e22ed472fa3ae422fe9916d674f290207e1fc29ae5a76"
     },
@@ -14,7 +14,7 @@
     },
     {
       "where": "HKCU\\Run",
-      "entry": "OneDrive    REG_SZ    \"C:\\Users\\User\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe\" /background"
+      "entry": "OneDrive    REG_SZ    \"F:\\Users\\User\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe\" /background"
     },
     {
       "where": "HKCU\\Run",
@@ -30,11 +30,11 @@
     },
     {
       "where": "HKCU\\Run",
-      "entry": "BingWallpaperDaemon    REG_SZ    C:\\Users\\User\\AppData\\Local\\Temp\\bwpfaf5b592-ab6d-481f-abb0-a779de9e6e7f\\UnInstDaemon.exe"
+      "entry": "BingWallpaperDaemon    REG_SZ    F:\\Users\\User\\AppData\\Local\\Temp\\bwpfaf5b592-ab6d-481f-abb0-a779de9e6e7f\\UnInstDaemon.exe"
     },
     {
       "where": "HKCU\\Run",
-      "entry": "Teams    REG_SZ    \"C:\\Users\\User\\AppData\\Local\\Microsoft\\WindowsApps\\MSTeams_8wekyb3d8bbwe\\ms-teams.exe\" msteams:system-initiated"
+      "entry": "Teams    REG_SZ    \"F:\\Users\\User\\AppData\\Local\\Microsoft\\WindowsApps\\MSTeams_8wekyb3d8bbwe\\ms-teams.exe\" msteams:system-initiated"
     },
     {
       "where": "HKCU\\Run",

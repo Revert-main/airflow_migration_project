@@ -23,7 +23,9 @@ Two hard safety rules in the reaper:
     actually bound to 8022 survives even if the count is wrong.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import json

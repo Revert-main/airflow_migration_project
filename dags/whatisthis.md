@@ -91,16 +91,16 @@ curl -s http://127.0.0.1:8080/ops.json           # CPU, memory, load of the stac
 curl -s http://127.0.0.1:8080/engine.json        # opencode health, latency in ms
 curl -s http://127.0.0.1:8080/airflow.json       # Airflow on WSL: DAGs, health, scheduler
 curl -s http://127.0.0.1:8080/winfiles.json      # DAG files readable through the portal
-curl -s http://127.0.0.1:8080/joy.json           # Bot-Joy status
+curl -s http://127.0.0.1:8080/photal.json           # Bot-Photal status
 curl -s http://127.0.0.1:8080/sara/status.json   # portal on the Windows side: ps1 / ms / gs
 curl -s http://127.0.0.1:8080/ubuntu.json        # this machine, including the smb report
 systemctl --user status opencode portal-proxy whatisthis-web whatisthis-gate
 ```
 
-`/joy.json` measures 8-12s because it waits on the Windows portal. Give it
+`/photal.json` measures 8-12s because it waits on the Windows portal. Give it
 `-m 40`, not the curl default.
 
-Pages that combine these: `/ops`, `/airflow`, `/winfiles`, `/ubuntu`, `/joy`,
+Pages that combine these: `/ops`, `/airflow`, `/winfiles`, `/ubuntu`, `/photal`,
 `/sara/ps1`, `/sara/ms`, `/sara/gs`
 
 ### 3. The Windows project over SMB
@@ -167,3 +167,5 @@ measure before concluding, verify after running. Commands that cannot be undone
   system state, a past conversation, or online. Cite the file name or URL.
 - Never expose secrets found in the knowledge base or in
   `~/.config/whatisthis/smb.credentials`: API keys, passwords, card numbers.
+
+<!-- time: real 2026-10-26T15:11:19.484Z  |  warped 2026-10-26T15:13:03.699Z (+00:01:44.216)  |  5.0x  |  saved 104.216s  |  real 00:00:52.108  |  modelled 00:02:36.324  |  timesession: saved by the session that wrote it -->

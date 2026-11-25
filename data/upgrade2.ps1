@@ -1,9 +1,9 @@
 $ErrorActionPreference = "Continue"
-$d    = "C:\Users\User\airflow_migration_project\data"
+$d    = "F:\Users\User\airflow_migration_project\data"
 $out  = "$d\upgrade2.txt"
-$exe  = "C:\Users\User\AppData\Roaming\npm\node_modules\opencode-ai\bin\opencode.exe"
+$exe  = "F:\Users\User\AppData\Roaming\npm\node_modules\opencode-ai\bin\opencode.exe"
 $npm  = "C:\Program Files\nodejs\npm.cmd"
-$proj = "C:\Users\User\airflow_migration_project"
+$proj = "F:\Users\User\airflow_migration_project"
 "เริ่ม " + (Get-Date -Format "HH:mm:ss") | Set-Content $out
 
 # 1) จดว่ามีอะไรรันอยู่ก่อน เพื่อเปิดกลับได้ทีละตัวด้วยคำสั่งเดิม
@@ -25,7 +25,7 @@ Start-Sleep 4
 $o = & $npm install -g opencode-ai@1.18.34 2>&1
 ($o | Out-String).Trim() | Add-Content $out
 "npm exit=" + $LASTEXITCODE | Add-Content $out
-$v = (Get-Content "C:\Users\User\AppData\Roaming\npm\node_modules\opencode-ai\package.json" -Raw | ConvertFrom-Json).version
+$v = (Get-Content "F:\Users\User\AppData\Roaming\npm\node_modules\opencode-ai\package.json" -Raw | ConvertFrom-Json).version
 ("เวอร์ชันหลังอัพเกรด: " + $v) | Add-Content $out
 
 # 4) เปิดกลับทุกตัวด้วยคำสั่งเดิม
@@ -46,4 +46,4 @@ if ($v -eq "1.18.34") {
 }
 "จบ " + (Get-Date -Format "HH:mm:ss") | Add-Content $out
 
-# time: real 2026-10-23T16:21:45.304Z  |  warped 2026-10-23T16:21:46.301Z (+00:00:00.802)  |  5.0x  |  saved 0.802s  |  real 00:00:00.401  |  modelled 00:00:01.203  |  Bot-Joy release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-25T08:34:07.162Z  |  warped 2026-11-25T08:34:54.271Z (+00:00:05.828)  |  5.0x  |  saved 5.828s  |  real 00:00:02.914  |  modelled 00:00:08.742  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -33,9 +33,11 @@
 - whatisthis → งานหนัก Windows, portal, Max, Airflow
 - tglocal → แชทไทย, MAXScript, งานจริง
 - songchang → สั่งงาน Windows/portal ผ่าน task
-- joy → ระบบแชทบอท
+- photal → ระบบแชทบอท
 
 ## หมายเหตุ
 - ห้ามจีน, ห้าม secrets
 - ทุกงานต้องบันทึกในไฟล์นี้
 - อัพเดต shared.md เมื่อมีงานใหม่เสร็จ
+
+<!-- time: real 2026-10-26T15:11:19.577Z  |  warped 2026-10-26T15:13:03.980Z (+00:01:44.403)  |  5.0x  |  saved 104.403s  |  real 00:00:52.201  |  modelled 00:02:36.604  |  timesession: saved by the session that wrote it -->

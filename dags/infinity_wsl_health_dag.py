@@ -10,7 +10,9 @@ Read-only. It never pauses, triggers, clears or writes anything, so it is safe
 to run as often as you like and safe to leave unpaused.
 """
 
+
 from __future__ import annotations
+__version__ = "1.0.0"
 
 import datetime
 import json
@@ -75,7 +77,7 @@ def _page(path: str, key: str, page_size: int = 100, max_pages: int = 50) -> lis
     schedule="@hourly",
     start_date=datetime.datetime(2026, 1, 1),
     catchup=False,
-    max_active_runs=1,
+    max_active_runs=3,
     tags=["infinity", "health", "monitoring", "airflow"],
     default_args={"owner": "sarah_ai", "retries": 2, "retry_delay": datetime.timedelta(minutes=3)},
     doc_md=__doc__,
