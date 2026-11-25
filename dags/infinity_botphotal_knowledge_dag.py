@@ -23,14 +23,31 @@ __version__ = "1.0.0"
 
 import json
 import os
+import re
 import subprocess
 from datetime import datetime, timedelta
 
 from airflow.sdk import dag, task
 
-PROJECT = "/mnt/c/Users/User/airflow_migration_project"
+# The Windows profile was moved from C: to F:, so /mnt/c/.../airflow_migration_project
+# is a stale partial copy with no data/wt_index_build.cjs. Airflow's own dags_folder is
+# /mnt/f/... (auto_supervisor_dag.py:23 uses the same live root).
+PROJECT = "/mnt/f/Users/User/airflow_migration_project"
 PORTAL = "http://localhost:80"
 OUT = os.path.join(PROJECT, "infinity_memory", "botphotal_knowledge")
+
+# sources.cjs resolves the F:\ roots on the Windows side, so the build must run under
+# the Windows node.exe. The WSL node finds the script but silently indexes only the
+# ~/airflow remnant (194 chunks instead of ~12,400) — a green task with a broken index.
+NODE = "/mnt/c/Program Files/nodejs/node.exe"
+
+
+def _win(path: str) -> str:
+    """A /mnt/<drive>/ path as Windows sees it, for handing to node.exe."""
+    text = str(path)
+    if len(text) > 6 and text.startswith("/mnt/") and text[5].isalpha() and text[6] == "/":
+        return text[5].upper() + ":" + text[6:].replace("/", "\\")
+    return text
 
 
 def _get(path: str, timeout: int = 30) -> dict:
@@ -125,13 +142,24 @@ def infinity_botphotal_knowledge():
             idx = _get("/api/wt/health", timeout=60).get("index") or {}
             return idx.get("builtAt")
 
+        if not os.path.isfile(NODE):
+            raise RuntimeError(f"Windows node.exe not found at {NODE}; cannot build the index")
         before = built()
         r = subprocess.run(
-            ["node", os.path.join(PROJECT, "data", "wt_index_build.cjs")],
+            [NODE, _win(os.path.join(PROJECT, "data", "wt_index_build.cjs"))],
             cwd=PROJECT, capture_output=True, text=True, timeout=600,
         )
         if r.returncode != 0:
             raise RuntimeError(f"reindex failed: {r.stderr[-400:]}")
+        # Guard against a green-but-empty build: the WSL node can exit 0 while indexing
+        # only 194 chunks. A full index here is >12k; refuse to bless a fraction of it.
+        m = re.search(r"chunks\s*:\s*(\d+)", r.stdout)
+        chunks = int(m.group(1)) if m else -1
+        if chunks < 1000:
+            raise RuntimeError(
+                f"reindex reported only {chunks} chunks (expected >1000); "
+                f"refusing to replace a good index with a partial one. stdout: {r.stdout[-400:]}"
+            )
         after = built()
         print(r.stdout[-800:])
         return json.dumps({
