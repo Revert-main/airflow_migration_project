@@ -1514,7 +1514,7 @@ a.lnk:active{transform:translateY(1px)}
    real `code --list-extensions`, and the live editor is code-server — the real
    VS Code — running INSIDE WSL on 127.0.0.1:8090, reached from the browser as:
 
-     loopback viewer  -> http://<host>:8090   (WSL localhost relay, like 8091/8081)
+     loopback viewer  -> http://<host>:8090/vscode   (WSL localhost relay, like 8091/8081)
      LAN / Mint       -> /vscode0 on this portal (:80) -> VSCODE0_LOCALHOST_UI
                            relay to 127.0.0.1:8097. :8095 serves THIS page.
                            The raw editor stays loopback-only (--auth none).
@@ -1546,7 +1546,10 @@ a.lnk:active{transform:translateY(1px)}
     if (!isLoopHost()) return '';
     var port = (STATUS && STATUS.code_server && STATUS.code_server.loop_up)
       ? STATUS.code_server.loop_port : 8090;
-    return location.protocol + '//' + host + ':' + port + '/';
+    /* code-server serves the real workbench under /vscode as well (measured:
+       GET /vscode?folder=... -> 200 with vscode-workbench HTML). Use that path
+       so the live editor URL is http://localhost:8090/vscode. */
+    return location.protocol + '//' + host + ':' + port + '/vscode';
   }
   /* Windows / WSL path -> the path code-server (in WSL) understands. */
   function toLinuxFolder(p){
@@ -2326,7 +2329,7 @@ a.lnk:active{transform:translateY(1px)}
     var host = location.hostname || 'localhost';
     var loop = /^(localhost|127\.0\.0\.1|::1)?$/.test(host);
     if (!loop) { a.textContent = 'VSCODE0 /vscode0'; a.href = '/vscode0'; return; }
-    a.href = location.protocol + '//' + host + ':' + (cs.loop_up ? cs.loop_port : 8090) + '/';
+    a.href = location.protocol + '//' + host + ':' + (cs.loop_up ? cs.loop_port : 8090) + '/vscode';
     if (!cs.loop_up) { a.textContent = 'code-server ยังไม่รัน'; a.removeAttribute('href'); }
   }).catch(function(){});
 
