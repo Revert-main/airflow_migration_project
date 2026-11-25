@@ -1189,6 +1189,17 @@ app.get('/api/helpbot/search', (req, res) => {
         res.status(500).json({ ok: false, error: e.message });
     }
 });
+/* Live PID + server map for both sides. The bot's upgrade-help surface reads this
+   to answer correctly about Windows/WSL and Mint; no secrets are in the file. */
+app.get('/api/server-map', fileAuth, (req, res) => {
+    try {
+        const kb = getHelpKb(req.query.force === '1');
+        res.json({ ok: true, server_map: kb.server_map || null, ports: kb.ports,
+                   updated_at: kb.updated_at });
+    } catch (e) {
+        res.status(500).json({ ok: false, error: e.message });
+    }
+});
 app.post('/api/helpbot/learn', (req, res) => {
     try {
         const kb = getHelpKb(true);

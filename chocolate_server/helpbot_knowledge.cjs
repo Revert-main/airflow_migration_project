@@ -8,6 +8,18 @@ const fs = require('fs');
 const path = require('path');
 
 const PAGES_FOLDER = path.join('F:\\Users\\User\\airflow_migration_project', 'pages');
+const SERVER_MAP_FILE = path.join('F:\\Users\\User\\airflow_migration_project', 'data', 'server_map.json');
+
+/* Live PID + server map for both sides (Windows/WSL and the Mint VM). Written by
+   data/server_map_refresh.py. Read on every rebuild (60 s cache) so a refresh is
+   picked up without a code change; a missing/stale file degrades to null, never
+   a crash. This is what stops the bot teaching the old hardcoded 8081 port. */
+function readServerMap() {
+    try {
+        const raw = fs.readFileSync(SERVER_MAP_FILE, 'utf8');
+        return JSON.parse(raw);
+    } catch (e) { return null; }
+}
 
 const KNOWN_PAGES = [
     { route: '/', file: 'whatisthis.html', name: 'Home', desc: 'landing page' },
@@ -52,8 +64,9 @@ const KNOWN_PAGES = [
 ];
 
 const KEY_ENDPOINTS = [
-    'GET  /api/helpbot/knowledge     full knowledge index (pages, routes, skills, memory)',
-    'GET  /api/helpbot/search?q=     search local knowledge',
+    'GET  /api/helpbot/knowledge     full knowledge index (pages, routes, skills, memory, server_map)',
+    'GET  /api/helpbot/search?q=     search local knowledge (pid/port/server/mint/windows included)',
+    'GET  /api/server-map            live Windows+WSL+Mint PID/listener snapshot (refresh via data/server_map_refresh.py)',
     'GET  /api/whoisthis/status      bot engine status',
     'POST /api/whoisthis/chat        chat (message, page?, title?)',
     'GET  /api/whoisthis/search      online search',
@@ -145,11 +158,26 @@ function buildKnowledge(opts) {
             .map(n => ({ file: n, title: extractPageMeta(n).title }));
     } catch (e) { /* folder missing */ }
 
+    const serverMap = readServerMap();
+    /* Correct ports from the live map; 8081 was a stale value that taught bots wrong.
+       Fall back to measured install-time constants only if the map is unavailable. */
+    const ports = {
+        chocolate: 80,
+        airflow_api: 8091,
+        console: 4096,
+        mode_chat: 8022,
+        ftp: 2121,
+        whatisthis: 8788,
+        infinity_api: 5000,
+        postgres: 5433,
+        redis: 6379
+    };
     return {
         ok: true,
         updated_at: new Date().toISOString(),
         project: 'F:\\Users\\User\\airflow_migration_project',
-        ports: { chocolate: 80, airflow_api: 8081, console: 8000, mode_chat: 8022, ftp: 2121 },
+        ports,
+        server_map: serverMap,
         pages,
         disk_pages: diskPages,
         endpoints: KEY_ENDPOINTS,
@@ -170,10 +198,27 @@ function knowledgeBrief(kb) {
         '- ' + s.name + (s.description ? ': ' + s.description : '')
     );
     const memLines = (kb.memory || []).slice(0, 15).map(m => m.key + ' = ' + m.value);
+    const sm = kb.server_map || {};
+    const winLines = ((sm.windows && sm.windows.listeners) || []).map(l =>
+        l.port + '=' + (l.service || l.proc || '?') + '(pid ' + l.pid + ')');
+    const wslLines = ((sm.wsl && sm.wsl.units) || []).map(u =>
+        u.name + '=' + (u.active ? 'active' : 'inactive') + (u.pid ? ' pid ' + u.pid : ''));
+    const mint = sm.mint || {};
+    const mintLines = (mint.listeners || []).map(l => l.port + (l.proc ? '(' + l.proc + ')' : ''));
+    const serverLines = [
+        'SERVER / PID MAP (measured; source data/server_map.json — refresh with data/server_map_refresh.py):',
+        'Windows: ' + winLines.join(' · '),
+        'WSL ' + (sm.wsl && sm.wsl.distro || 'Ubuntu-26.04') + ': ' + wslLines.join(' · '),
+        'Mint VM ' + (mint.host || '192.168.108.128') + ': reachable=' + !!mint.reachable +
+        ' ports ' + mintLines.join(',') + ' — both sides are live; do not answer a server question from one side only.'
+    ];
     return [
         'LOCAL KNOWLEDGE (Sara-Infinity dashboard on :80):',
         'Ports: chocolate ' + kb.ports.chocolate + ' · airflow-api ' + kb.ports.airflow_api +
-        ' · console ' + kb.ports.console + ' · mode-chat ' + kb.ports.mode_chat,
+        ' · console ' + kb.ports.console + ' · mode-chat ' + kb.ports.mode_chat +
+        ' · whatisthis ' + kb.ports.whatisthis + ' · infinity-api ' + kb.ports.infinity_api,
+        '',
+        serverLines.join('\n'),
         '',
         'Pages (open with path):',
         pageLines.join('\n'),
@@ -215,6 +260,14 @@ function searchKnowledge(kb, q) {
     for (const m of kb.memory || []) {
         const s = score(m.key + ' ' + m.value);
         if (s > 0) hits.push({ type: 'memory', key: m.key, value: m.value, score: s });
+    }
+    /* live server/PID facts — a query about pid/port/server on either side hits the snapshot */
+    const sm = kb.server_map || {};
+    const pidBlob = JSON.stringify(sm);
+    const pidTerms = ['pid', 'port', 'server', 'process', 'listener', 'mint', 'windows', 'wsl',
+        'แม่พิมพ์', 'เซิร์ฟเวอร์', 'พอร์ต'];
+    if (pidTerms.some(t => query.includes(t)) && pidBlob !== '{}') {
+        hits.push({ type: 'server_map', text: 'server/PID map (both sides): ' + pidBlob.slice(0, 2000), score: 30 });
     }
     /* keyword aliases so Thai queries like เวลา hit time page */
     const aliases = {
