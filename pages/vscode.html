@@ -532,9 +532,15 @@ a.lnk:active{transform:translateY(1px)}
 <h3>งานจริงทั้งหมดบนเครื่อง — อ่านจาก VS Code เอง (<span class="mono">workspaceStorage\*\workspace.json</span> + โปรเจกต์หลัก)</h3>
 <div class="toolbar">
   <input type="search" id="wsFilter" class="grow" placeholder="กรอง workspace / path">
+  <select id="wsProfile" title="VS Code user-data profile">
+    <option value="">all profiles</option>
+    <option value="default">default (C: user)</option>
+    <option value="old-F">old-F (F: user)</option>
+  </select>
   <button id="wsReload">⟳ อ่านใหม่</button>
   <span class="dim" id="wsCount" style="font-size:11.5px"></span>
 </div>
+<div class="toolbar"><span class="dim" id="wsProfileStat" style="font-size:11.5px"></span></div>
 <div class="toolbar">
   <input type="text" id="vsOpenPath" class="grow" placeholder="เปิด path เองใน VS Code เช่น F:\Users\User\airflow_migration_project\chocolate_server" style="min-width:340px">
   <button id="vsOpenGo" class="primary">↗ เปิดใน VS Code</button>
@@ -1530,7 +1536,7 @@ a.lnk:active{transform:translateY(1px)}
   var $ = window.$ || function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
     return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]; }); }
-  var WS = [];
+  var WS = [], PROFILES = [];
   var STATUS = null;
   var EXT = [];
 
@@ -1614,20 +1620,29 @@ a.lnk:active{transform:translateY(1px)}
   function renderWs(){
     var grid = $('wsGrid'); if (!grid) return;
     var q = (($('wsFilter') || {}).value || '').trim().toLowerCase();
+    var prof = (($('wsProfile') || {}).value || '').trim();
     var rows = WS.filter(function(w){
+      if (prof && (w.profile || '') !== prof) return false;
       return !q || ((w.name || '') + ' ' + (w.path || '')).toLowerCase().indexOf(q) >= 0;
     });
     grid.innerHTML = rows.map(function(w){
       var when = w.lastOpened ? new Date(w.lastOpened).toLocaleString() : '—';
-      var badge = w.kind === 'wsl' ? '<span class="pill lavp">WSL</span>' : '<span class="pill mintp">local</span>';
+      var badge = w.kind === 'wsl' ? '<span class="pill lavp">WSL</span>'
+                : w.kind === 'virtual' ? '<span class="pill lavp">virtual</span>'
+                : '<span class="pill mintp">local</span>';
       var gone = w.exists ? '' : '<span class="pill off">ไม่พบบนดิสก์</span>';
+      var from = w.profile ? '<span class="pill">' + esc(w.profile) + '</span>' : '';
       return '<div class="wsCard' + (w.exists ? '' : ' gone') + '">' +
-        '<div class="n">' + esc(w.name) + ' ' + badge + gone + '</div>' +
+        '<div class="n">' + esc(w.name) + ' ' + badge + gone + from + '</div>' +
         '<div class="p">' + esc(w.path) + '</div>' +
         '<div class="p">' + (w.source === 'seed' ? 'seed' : 'เปิดล่าสุด') + ' · ' + esc(when) + '</div>' +
         '<div class="acts">' + wsActions(w) + '</div></div>';
     }).join('') || '<div class="dim">ไม่มีรายการที่ตรงเงื่อนไข</div>';
     var c = $('wsCount'); if (c) c.textContent = rows.length + ' / ' + WS.length + ' workspaces';
+    var ps = $('wsProfileStat');
+    if (ps) ps.textContent = PROFILES.length + ' VS Code profiles imported ('
+      + PROFILES.filter(function(p){ return p.profile === 'default'; }).length + ' on C:, '
+      + PROFILES.filter(function(p){ return p.profile === 'old-F'; }).length + ' from old F: user data)';
     var n = $('wsStatNum'); if (n) n.textContent = WS.length;
     var sel = $('vsFolder');
     if (sel && WS.length) {
@@ -1642,6 +1657,7 @@ a.lnk:active{transform:translateY(1px)}
     fetch('/api/vscode/workspaces').then(function(r){ return r.json(); }).then(function(j){
       if (!j.ok) throw new Error(j.error || 'bad answer');
       WS = j.workspaces || [];
+      PROFILES = j.profiles || [];
       renderWs();
       paintStatus();
     }).catch(function(e){
@@ -1780,6 +1796,7 @@ a.lnk:active{transform:translateY(1px)}
   });
   var wr = $('wsReload'); if (wr) wr.addEventListener('click', loadWs);
   var wf = $('wsFilter'); if (wf) wf.addEventListener('input', renderWs);
+  var wpr = $('wsProfile'); if (wpr) wpr.addEventListener('change', renderWs);
   var ef = $('extFilter'); if (ef) ef.addEventListener('input', renderExt);
   var el = $('extLoad'); if (el) el.addEventListener('click', loadExt);
 

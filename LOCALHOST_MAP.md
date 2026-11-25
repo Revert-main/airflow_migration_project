@@ -1124,3 +1124,23 @@ Public URL https://wtassistant2.loca.lt -> portal :80, web token still required
 
 Fallback: cloudflared.exe is still absent from bin\, so the old Cloudflare backup
 cannot be started; wtassistant may be retried later if it frees up.
+## 2026-11-26 â€” localhost /vscode and chat service notes
+
+- `http://localhost:8095/?folder=/mnt/f/Users/User/airflow_migration_project`
+  serves the portal `/vscode` management page through
+  `chocolate_server/vscode_page_8095_proxy.cjs`, not a raw editor relay.
+  The 8095 proxy was wedged (PID 34460 accepted TCP but returned no bytes even
+  for `/healthz`); restarted as PID 44272, `/healthz` 200, page 200.
+- The live editor links in `pages/vscode.html` now use
+  `http://localhost:8090/vscode` (both `liveBase()` and the account toolbar),
+  with `?folder=<linux path>` appended by `liveOpen()`. Rule at line 976 still
+  holds: 8090 = VS Code, 8095 = another page.
+- `GET /api/vscode/workspaces` now imports both VS Code user-data roots
+  (`%APPDATA%\Code\User` and `F:\Users\User\AppData\Roaming\Code\User`),
+  reporting 41 workspaces and 14 profiles with a `profile` label
+  (`default` / `old-F`). `GET /api/vscode/profiles` lists the profiles alone.
+  Old `C:\Users\User\*` recent entries are rewritten to `F:\Users\User\*`
+  only when the moved path exists.
+- whatisthis on 8788 was also wedged (PID 2624 listening, no HTTP answer).
+  Scheduled Task `whatisthis` was stopped and restarted; PID 33608 answers
+  `/api/wt/health` 200 with 12,398 index documents.

@@ -20827,11 +20827,70 @@ function vscodeSeedList() {
         lastOpened: null, source: 'seed'
     }));
 }
+/* VS Code's user data was moved from C: to F: (AGENTS.md). The portal used to
+   read only %APPDATA%, so the 31 real workspace states in the old F: profile
+   were invisible on the localhost page. Import every existing user-data root
+   and label which profile each entry came from. */
+function vscodeUserDataDirs() {
+    const out = [], seen = new Set();
+    const add = (p) => {
+        if (!p) return;
+        const key = path.resolve(p).toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        if (fs.existsSync(p)) out.push(p);
+    };
+    add(path.join(process.env.APPDATA || '', 'Code', 'User'));
+    add('F:\\Users\\User\\AppData\\Roaming\\Code\\User');
+    return out;
+}
+function vscodeProfileOf(userDir) {
+    const app = path.join(process.env.APPDATA || '', 'Code', 'User');
+    return path.resolve(userDir).toLowerCase() === path.resolve(app).toLowerCase()
+        ? 'default' : 'old-F';
+}
+/* C:\Users\User was moved to F:\Users\User. Rewrite an old recent entry only
+   when the moved twin really exists, so dead paths stay visibly dead. */
+function vscodeMovedPath(p) {
+    const m = /^C:\\Users\\User\\(.*)$/i.exec(p);
+    if (!m) return p;
+    const moved = path.join('F:\\Users\\User', m[1]);
+    return fs.existsSync(moved) ? moved : p;
+}
+function vscodeProfiles() {
+    const out = [];
+    for (const userDir of vscodeUserDataDirs()) {
+        const store = path.join(userDir, 'globalStorage', 'storage.json');
+        let names = [];
+        try {
+            const raw = JSON.parse(fs.readFileSync(store, 'utf8'));
+            names = (raw.userDataProfiles || []).map(x => ({ id: x.location, name: x.name }));
+        } catch (e) { /* names are cosmetic; the directories are authoritative */ }
+        const list = [{ id: 'default', name: 'Default', dir: userDir }];
+        const pdir = path.join(userDir, 'profiles');
+        try {
+            for (const d of fs.readdirSync(pdir, { withFileTypes: true })) {
+                if (!d.isDirectory()) continue;
+                const hit = names.find(n => n.id === d.name);
+                list.push({ id: d.name, name: hit ? hit.name : d.name, dir: path.join(pdir, d.name) });
+            }
+        } catch (e) { /* a user data root with no named profiles is fine */ }
+        for (const p of list) {
+            const settings = path.join(p.dir, 'settings.json');
+            out.push({ id: p.id, name: p.name, userdata: userDir, dir: p.dir,
+                settings: fs.existsSync(settings) ? settings : null,
+                settingsBytes: fs.existsSync(settings) ? fs.statSync(settings).size : 0,
+                profile: vscodeProfileOf(userDir) });
+        }
+    }
+    return out;
+}
 function vscodeRecentWorkspaces() {
     const out = [];
-    const root = path.join(process.env.APPDATA || '', 'Code', 'User', 'workspaceStorage');
+    for (const userDir of vscodeUserDataDirs()) {
+    const root = path.join(userDir, 'workspaceStorage');
     let entries = [];
-    try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch (e) { return out; }
+    try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch (e) { continue; }
     for (const d of entries) {
         if (!d.isDirectory()) continue;
         const dir = path.join(root, d.name);
@@ -20842,35 +20901,37 @@ function vscodeRecentWorkspaces() {
         } catch (e) { continue; }   /* an entry without workspace.json is a shell */
         const raw = (meta && (meta.folder || meta.workspace)) || '';
         if (!raw) continue;
-        let e = { name: '', path: '', uri: null, kind: 'local', exists: false, lastOpened: when, source: 'vscode-recent' };
+        let e = { name: '', path: '', uri: null, kind: 'local', exists: false,
+                  lastOpened: when, source: 'vscode-recent',
+                  profile: vscodeProfileOf(userDir), userdata: userDir };
         if (/^file:\/\//i.test(raw)) {
-            /* VS Code writes file:///c%3A/Users/… — lowercase drive, %3A for the
-               colon. Strip the scheme, decode ONCE, unwrap the leading backslash
-               a 4-slash URI can leave, then keep exactly one colon on the drive.
-               An earlier version re-inserted a colon after the already-decoded
-               "c:", producing "c::\Users\…" and exists:false for every local
-               entry (measured 2026-11-13). */
-            let p = decodeURIComponent(raw.replace(/^file:\/\/\/?/i, '')).replace(/\//g, '\\');
-            p = p.replace(/^\\+([A-Za-z]:)/, '$1');
-            if (/^[a-z]:/.test(p)) p = p[0].toUpperCase() + p.slice(1);
+            /* VS Code writes file:///c%3A/Users/… for a local drive and
+               file://host/share/… for UNC. Classify AFTER decoding: the colon
+               is percent-encoded on the wire. An earlier fix consumed the
+               separator along with the drive and returned "F:Users\…"
+               (measured 2026-11-25, exists:false on real folders). */
+            const decoded = decodeURIComponent(raw.replace(/^file:\/\//i, ''));
+            const localDrive = /^\/?[A-Za-z]:(\/|$)/.test(decoded);
+            let p = decoded.replace(/^\/+/, '');
+            if (!localDrive) p = '\\\\' + p;
+            p = p.replace(/\//g, '\\');
+            if (/^[a-z]:/i.test(p)) p = p[0].toUpperCase() + p.slice(1);
+            p = vscodeMovedPath(p);
             e.path = p;
             e.name = vscodeNameOf(e.path);
-            /* exists was never computed for local entries — the literal's false
-               survived all the way to the JSON, so every real folder reported
-               "not on disk" (measured 2026-11-13). Seeds already check; this
-               branch does too now. */
             e.exists = fs.existsSync(e.path);
-        } else if (/^vscode-remote:\/\//i.test(raw)) {
+        } else if (/^vscode-remote:\/\//i.test(raw) || /^vscode-vfs:\/\//i.test(raw)) {
             e.uri = raw;
-            e.kind = 'wsl';
+            e.kind = /^vscode-vfs:/i.test(raw) ? 'virtual' : 'wsl';
             const m = raw.match(/\/([^\/]+)\/?$/);
-            e.name = m ? m[1] : 'remote';
+            e.name = m ? decodeURIComponent(m[1]) : 'remote';
             e.path = raw;
             e.exists = true;   /* the URI is what gets opened; Windows fs cannot see it */
         } else {
-            continue;
+            continue;   /* vscode-userdata: and similar are not workspace folders */
         }
         out.push(e);
+    }
     }
     return out;
 }
@@ -20899,7 +20960,19 @@ app.get('/api/vscode/workspaces', fileAuth, (req, res) => {
             uniq.push(it);
         }
         res.json({ ok: true, count: uniq.length, workspaces: uniq,
+            profiles: vscodeProfiles(),
             exe: fs.existsSync(CODE_EXE) ? CODE_EXE : null, dual_time: dualNow() });
+    } catch (e) {
+        res.status(400).json({ ok: false, error: e.message });
+    }
+});
+/* Every VS Code Windows profile, current and old-F, for the localhost page to
+   list/import. Read-only: it reports what VS Code wrote, never edits user data. */
+app.get('/api/vscode/profiles', fileAuth, (req, res) => {
+    try {
+        const profiles = vscodeProfiles();
+        res.json({ ok: true, count: profiles.length, profiles,
+            userdataDirs: vscodeUserDataDirs() });
     } catch (e) {
         res.status(400).json({ ok: false, error: e.message });
     }
