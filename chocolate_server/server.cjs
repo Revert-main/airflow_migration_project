@@ -124,6 +124,31 @@ const { registerMint, forwardPost } = require('./mint/index.cjs');
 const { validateGroup } = require('./settings_validate.cjs');
 console.log('[server] loading thiscode...');
 const { registerThisCode } = require('./whatisthis/thiscode/server.cjs');
+const saraMerge = require('./sara_merge.cjs');
+const saraKnowledge = require('./sara_knowledge.cjs');
+const saraMemory = require('./sara_memory.cjs');
+const saraSystems = require('./sara_systems.cjs');
+const saraObserve = require('./sara_observe.cjs');
+const saraFind = require('./sara_find.cjs');
+const saraHub = require('./sara_hub.cjs');
+const saraDoctor = require('./sara_doctor.cjs');
+const saraValues = require('./sara_values.cjs');
+const saraForge = require('./sara_forge.cjs');
+const saraWorkbench = require('./sara_workbench.cjs');
+const saraSettings = require('./sara_settings.cjs');
+const saraLearn = require('./sara_learn.cjs');
+const saraFuzzy = require('./sara_fuzzy.cjs');
+const saraWhatisthis = require('./sara_whatisthis.cjs');
+const saraGraphics = require('./sara_graphics.cjs');
+const saraOnline = require('./sara_online.cjs');
+const saraPlan = require('./sara_plan.cjs');
+const saraCapabilities = require('./sara_capabilities.cjs');
+const saraSense = require('./sara_sense.cjs');
+const saraDrive = require('./sara_drive.cjs');
+const saraUpgrade = require('./sara_upgrade.cjs');
+const saraSession = require('./sara_session.cjs');
+const saraAirflowLive = require('./sara_airflow_live.cjs');
+saraDrive.ensure();
 console.log('[server] thiscode loaded');
 const SRC_FOLDERS = ['dags', 'infinity_api', 'infinity_core', 'chocolate_server', 'mep_proto'];
 
@@ -21727,12 +21752,610 @@ app.get('/api/vscode/monitoring', fileAuth, async (req, res) => {
 
 
 
-/* The 404/500 handlers and the bind-failure note live here, directly above
-   app.listen, AFTER every route — including the /api/vscode/* block above.
-   They used to sit higher up (before the vscode block was added), and Express
-   runs middleware in registration order: a catch-all app.use() that answers
-   without calling next() shadows every route registered after it, so the new
-   routes answered 404 while node --check happily passed. Measured 2026-11-13. */
+/* ---- Sara Modal ---------------------------------------------------------
+   One bot surface over surfaces the portal already owns. The e2e gateway's
+   useful part (cross-check scoring) lives in sara_merge.cjs; its three ports,
+   model keys and scheduled task are deliberately NOT recreated here. Every
+   capability below goes through an existing guarded route or helper:
+   assistant answers -> whoChat, online research -> whoWebSearch,
+   code writes -> POST /api/workfiles/save (backup, root and secret gates). */
+app.get('/sara', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'sara.html')));
+/* Sara design page — fixed launch buttons + live vision, inside the same modal. */
+app.get('/design', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'sara_design.html')));
+
+const SARA_SERVICES = {
+    portal: 'http://127.0.0.1/tools/health',
+    whatisthis: 'http://127.0.0.1:8788/api/botphotal/health',
+    modeChat: 'http://127.0.0.1:8022/api/status',
+    infinityApi: 'http://127.0.0.1:5000/status',
+    publicBridge: 'http://127.0.0.1:8096/healthz',
+    vscodeAdmin: 'http://127.0.0.1:8095/healthz',
+    codeServer: 'http://127.0.0.1:8090/vscode'
+};
+
+function saraWithTimeout(promise, ms, label) {
+    let timer;
+    return Promise.race([
+        Promise.resolve(promise).finally(() => clearTimeout(timer)),
+        new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label + ' timed out after ' + ms + 'ms')), ms); })
+    ]);
+}
+
+/* One source of truth for the capability list, shared with the drive snapshot. */
+const SARA_CAPABILITY_LIST = Object.freeze([
+    'assistant', 'web', 'knowledge', 'memory', 'code-write', 'live-status',
+    'e2e-cross-check', 'unlimited', 'multilingual', 'universal-find', 'observe',
+    'systems', 'repair', 'hash', 'hub-runner', 'doctor', 'bot-values', 'forge',
+    'model-knowledge', 'workbench', 'settings', 'knowledge-values',
+    'sara-infinity', 'amd-ram', 'self-learning', 'fuzzy-read',
+    'whatisthis-model-system', 'program-factory', 'ara-identity',
+    'graphics-design', 'machine-vision', 'online-design-reference',
+    'online-research', 'unstick-methods', 'source-credit', 'bigpickle-identity',
+    'plan-memory-nextstep', 'console-audit', 'upgrade-queue',
+    'sara-drive-reader', 'credit-permanent', 'duo-virtual-cursor',
+    'sara-session-ledger', 'advanced-ui-method'
+]);
+
+app.get('/api/sara/status', fileAuth, async (req, res) => {
+    const entries = await Promise.all(Object.entries(SARA_SERVICES).map(async ([name, url]) => {
+        let up = false;
+        try {
+            const r = await fetch(url, { signal: AbortSignal.timeout(4500) });
+            up = r.status < 400;
+            await r.arrayBuffer();
+        } catch (_) { /* down is data, not an exception to surface */ }
+        return [name, up];
+    }));
+    res.json({
+        ok: true,
+        services: Object.fromEntries(entries),
+        capabilities: SARA_CAPABILITY_LIST,
+        merge: { engine: 'sara_merge.cjs', portedFrom: 'unified-e2e-gateway.cjs', externalKeys: false },
+        knowledge: { files: saraKnowledge.sourceCount(), capabilities: saraKnowledge.manifest().length, unlimited: true },
+        memory: { entries: saraMemory.count(), persisted: true },
+        editor: 'http://localhost:8090/vscode',
+        dual_time: dualNow()
+    });
+});
+
+app.get('/api/sara/knowledge', fileAuth, (req, res) => {
+    const q = String((req.query && req.query.q) || '').trim().slice(0, 400);
+    const unlimited = String(req.query && req.query.unlimited || '') === '1';
+    const hits = q ? saraKnowledge.search(q, unlimited ? 100 : 8, { unlimited }) : [];
+    res.json({ ok: true, q, hits, capabilities: saraKnowledge.manifest(), files: saraKnowledge.sourceCount(), unlimited });
+});
+
+/* Personal memory: notes are written under the gitignored infinity_memory
+   directory and recalled by keyword. No token, no embedding service, no port. */
+app.get('/api/sara/memory', fileAuth, (req, res) => {
+    const q = String((req.query && req.query.q) || '').trim().slice(0, 400);
+    const limit = Math.min(Math.max(parseInt(req.query && req.query.limit, 10) || 5, 1), 100);
+    const items = q ? saraMemory.recall(q, limit) : saraMemory.recall('', limit);
+    res.json({ ok: true, q, items, count: saraMemory.count() });
+});
+
+app.post('/api/sara/memory', fileAuth, (req, res) => {
+    const out = saraMemory.add(req.body || {});
+    res.status(out.ok ? 200 : 400).json(Object.assign({ ok: out.ok }, out));
+});
+
+/* Sara's own learned knowledge: fixed fields, secret gate, guarded save only.
+   A learned note can be recalled by keyword and always carries its source. */
+app.get('/api/sara/learn', fileAuth, (req, res) => {
+    const q = String((req.query && req.query.q) || '').trim().slice(0, 400);
+    const limit = Math.min(Math.max(parseInt(req.query && req.query.limit, 10) || 8, 1), 60);
+    res.json({ ok: true, q, items: saraLearn.recall(q, limit), count: saraLearn.count() });
+});
+app.post('/api/sara/learn', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const out = await saraLearn.add(req.body || {});
+    res.status(out.ok ? 200 : (out.blocked ? 400 : 502)).json(out);
+});
+
+/* Add a knowledge source folder/file at runtime; secret-like names are refused. */
+app.post('/api/sara/source', fileAuth, (req, res) => {
+    const out = saraKnowledge.addSource((req.body && req.body.path) || '');
+    res.status(out.ok ? 200 : 400).json(out);
+});
+
+/* Language / code-script detection for arbitrary text, exposed so the modal can
+   show what it read even for a language the server has no model for. */
+app.post('/api/sara/language', fileAuth, (req, res) => {
+    const text = String((req.body && req.body.text) || '').slice(0, 20000);
+    res.json({ ok: true, languages: saraKnowledge.languageReport(text) });
+});
+
+app.post('/api/sara/ask', fileAuth, async (req, res) => {
+    const q = String((req.body && (req.body.question || req.body.q)) || '').trim().slice(0, 4000);
+    if (!q) return res.status(400).json({ ok: false, error: 'question required' });
+    const mode = String((req.body && req.body.mode) || 'auto');
+    /* Owner order 2026-11-26: Sara has no usage charge and no scope limit, so
+       unlimited is the default for auto/unknown modes. Named narrow modes stay
+       available for UI panels that need a fast, single-source answer. An explicit
+       unlimited:false opt-out is honoured; everything else widens every source. */
+    const NARROW_SARA_MODES = new Set(['assistant', 'web', 'knowledge', 'memory', 'capabilities', 'systems', 'files', 'code']);
+    const unlimited = req.body && req.body.unlimited === false ? false
+        : req.body && req.body.unlimited === true ? true
+            : !NARROW_SARA_MODES.has(mode);
+    const want = (name) => unlimited || mode === 'auto' || mode === name;
+    const lang = /[\u0E00-\u0E7F]/.test(q) ? 'th' : 'en';
+    const tasks = [];
+
+    if (want('assistant')) {
+        tasks.push(saraWithTimeout(whoChat(q, { page: '/sara', title: 'Sara Modal' }), 30000, 'assistant')
+            .then(out => out && out.reply ? {
+                source: 'assistant', text: String(out.reply).slice(0, unlimited ? 40000 : 12000), ok: true,
+                meta: String(out.meta || out.source || ''), ms: 0,
+                citations: Array.isArray(out.citations) ? out.citations : []
+            } : { source: 'assistant', text: '', ok: false, error: 'no reply' })
+            .catch(e => ({ source: 'assistant', text: '', ok: false, error: e.message })));
+    }
+
+    if (want('web')) {
+        tasks.push(saraWithTimeout(whoWebSearch('google', q, unlimited ? 12 : 5), 30000, 'web')
+            .then(r => {
+                const items = ((r && r.items) || []).slice(0, unlimited ? 12 : 5);
+                const text = items.map((it, i) =>
+                    '[' + (i + 1) + '] ' + String(it.title || '') + '\n' + String(it.url || '') +
+                    '\n' + String(it.snippet || it.description || '').slice(0, unlimited ? 900 : 300)).join('\n\n');
+                return {
+                    source: 'web', text, ok: items.length > 0, ms: 0,
+                    meta: String((r && r.source) || 'google'),
+                    citations: items.map(it => ({ title: String(it.title || ''), url: String(it.url || '') }))
+                };
+            })
+            .catch(e => ({ source: 'web', text: '', ok: false, error: e.message })));
+    }
+
+    /* Knowledge and personal memory are independent candidates. Searching all
+       indexed code/design/doc files plus the owner's own notes is what makes
+       unlimited different from a fixed topic list. */
+    if (want('knowledge')) {
+        tasks.push(Promise.resolve().then(() => {
+            const hits = saraKnowledge.search(q, unlimited ? 100 : 5, { unlimited });
+            const text = hits.map((h, i) =>
+                '[' + (i + 1) + '] ' + h.source + ':' + h.line + ' ' + JSON.stringify(h.languages || {}) + '\n' + h.text).join('\n\n');
+            return {
+                source: 'knowledge', text, ok: hits.length > 0, ms: 0,
+                meta: hits.length + ' file hits' + (unlimited ? ' (unlimited)' : ''),
+                citations: hits.map(h => ({ title: h.source + ':' + h.line, url: '' }))
+            };
+        }).catch(e => ({ source: 'knowledge', text: '', ok: false, error: e.message })));
+    }
+    if (unlimited || mode === 'memory') {
+        tasks.push(Promise.resolve().then(() => {
+            const notes = saraMemory.recall(q, 100);
+            const text = notes.map((n, i) =>
+                '[' + (i + 1) + '] ' + n.at + ' [' + n.kind + '] ' + n.text).join('\n\n');
+            return {
+                source: 'memory', text, ok: notes.length > 0, ms: 0,
+                meta: notes.length + ' personal notes',
+                citations: []
+            };
+        }).catch(e => ({ source: 'memory', text: '', ok: false, error: e.message })));
+    }
+
+    /* Capability memory is a separate, append-only source: typed questions
+       can now recall what Sara actually learned and mirrored, not just notes. */
+    if (want('capabilities')) {
+        tasks.push(Promise.resolve().then(() => {
+            const items = saraCapabilities.recall(q, 20);
+            const text = items.map((n, i) =>
+                '[' + (i + 1) + '] ' + n.skill + ' [' + n.kind + '] ' + n.text).join('\n\n');
+            return {
+                source: 'capabilities', text, ok: items.length > 0, ms: 0,
+                meta: items.length + ' learned capabilities',
+                citations: []
+            };
+        }).catch(e => ({ source: 'capabilities', text: '', ok: false, error: e.message })));
+    }
+
+    /* The 8091 pod modal is authoritative for questions about this Airflow pod.
+       In unlimited mode web candidates with URLs used to outscore knowledge and
+       answer with unrelated sites, so a relevance-gated local read is added as a
+       priority candidate. It is bounded, synchronous over one small local file,
+       and never touches the WSL UNC share. */
+    if (want('airflow')) {
+        tasks.push(Promise.resolve().then(() => {
+            const hit = saraAirflowLive.answer(q);
+            if (!hit) return { source: 'airflow-live', text: '', ok: false, error: 'not relevant' };
+            return {
+                source: 'airflow-live', text: hit.text, ok: hit.ok !== false,
+                meta: hit.meta || '8091 pod modal', priority: hit.ok !== false,
+                citations: [{ title: 'data/airflow_live/live.conf', url: '' }]
+            };
+        }).catch(e => ({ source: 'airflow-live', text: '', ok: false, error: e.message })));
+    }
+
+    const candidates = await Promise.all(tasks);
+    const merged = saraMerge.mergeCandidates(candidates, { lang });
+    const citations = [];
+    const seen = new Set();
+    for (const c of candidates) {
+        for (const cite of (Array.isArray(c.citations) ? c.citations : [])) {
+            const url = typeof cite === 'string' ? cite : (cite && cite.url);
+            if (url && !seen.has(url)) { seen.add(url); citations.push(typeof cite === 'string' ? { url } : cite); }
+        }
+    }
+    res.json({
+        ok: merged.ok,
+        answer: merged.answer,
+        winner: merged.winner,
+        winnerScore: merged.winnerScore,
+        candidates: merged.candidates,
+        citations: citations.slice(0, unlimited ? 40 : 8),
+        mode,
+        unlimited,
+        languages: saraKnowledge.languageReport(q),
+        knowledgeFiles: saraKnowledge.sourceCount(),
+        memoryCount: saraMemory.count(),
+        capabilityCount: saraCapabilities.count(),
+        dual_time: dualNow()
+    });
+});
+
+app.post('/api/sara/write', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const b = req.body || {};
+    const p = String(b.path || '').trim();
+    const content = typeof b.content === 'string' ? b.content : null;
+    if (!p || content == null) return res.status(400).json({ ok: false, error: 'path and content required' });
+    const forwarded = { path: p, content, via: 'sara-modal' };
+    for (const key of ['create', 'base_mtime', 'force', 'encoding']) {
+        if (b[key] !== undefined) forwarded[key] = b[key];
+    }
+    try {
+        const r = await fetch('http://127.0.0.1:' + PORT + '/api/workfiles/save', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(forwarded),
+            signal: AbortSignal.timeout(30000)
+        });
+        const j = await r.json();
+        res.status(r.status).json(j);
+    } catch (e) {
+        res.status(502).json({ ok: false, error: 'guarded save route failed: ' + e.message });
+    }
+});
+
+/* ---- Sara systems: iso/dll/dev/pyc/gcs/gs/deploy/ms/hashes/map/plan/vscode ----
+   Each entry is backed by a measured file. repair(id) runs only the fixed
+   whitelist command attached to that id; no caller string becomes a command. */
+app.get('/api/sara/systems', fileAuth, (req, res) => {
+    const p = saraSystems.probe();
+    p.plan_tasks = saraSystems.planTasks();
+    res.json(p);
+});
+
+/* Sara's plan system: plan -> memory plan -> next step. Reads are open to the
+   portal; writes go through the guarded workfiles owner gate. No caller path,
+   command or URL is accepted -- only fixed fields. */
+app.get('/api/sara/plan', fileAuth, (req, res) => {
+    res.json(saraPlan.overview());
+});
+app.get('/api/sara/plan/next', fileAuth, (req, res) => {
+    res.json(saraPlan.next());
+});
+app.get('/api/sara/plan/recall', fileAuth, (req, res) => {
+    const q = String((req.query && req.query.q) || '').trim().slice(0, 400);
+    const limit = Math.min(Math.max(parseInt(req.query && req.query.limit, 10) || 8, 1), 60);
+    res.json({ ok: true, q, items: saraPlan.recall(q, limit), count: saraPlan.readAll().length });
+});
+app.post('/api/sara/plan', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const out = await saraPlan.write(req.body || {});
+    res.status(out.ok ? 200 : (out.blocked ? 400 : 502)).json(out);
+});
+
+/* Permanent capability ledger. Append-only with sharding instead of trimming;
+   every record is mirrored to Duo's knowledge folder and the operator's
+   knowledge base so a lost primary can be recovered by either agent. */
+app.get('/api/sara/capabilities', fileAuth, (req, res) => {
+    res.json({ ok: true, count: saraCapabilities.count(), parts: saraCapabilities.parts().map(p => path.basename(p)),
+               mirrors: [saraCapabilities.MIRROR_DUO, saraCapabilities.MIRROR_KB, saraCapabilities.MIRROR_DRIVE].map(p => p.replace(/\\/g, '/')),
+               policy: 'append-only, sharded at 12 MB, no expiry, no trim; mirrors keep Duo, Big Pickle and the C:/sara drive able to recall',
+               limit: 'the guarded save route rejects a part over 16 MB; it never deletes an older record' });
+});
+app.get('/api/sara/capabilities/recall', fileAuth, (req, res) => {
+    const q = String((req.query && req.query.q) || '').trim().slice(0, 400);
+    const limit = Math.min(Math.max(parseInt(req.query && req.query.limit, 10) || 8, 1), 60);
+    res.json({ ok: true, q, items: saraCapabilities.recall(q, limit), count: saraCapabilities.count() });
+});
+app.get('/api/sara/capabilities/recoverable', fileAuth, (req, res) => {
+    const all = saraCapabilities.recoverable();
+    res.json({ ok: true, count: all.length,
+               sources: saraCapabilities.sourceStatus().map(s => s.label),
+               source_status: saraCapabilities.sourceStatus(),
+               items: all.slice(-60) });
+});
+app.post('/api/sara/capabilities', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const out = await saraCapabilities.add(req.body || {});
+    res.status(out.ok ? 200 : (out.blocked ? 400 : 502)).json(out);
+});
+app.post('/api/sara/capabilities/restore', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const out = await saraCapabilities.restore();
+    res.status(out.ok ? 200 : 502).json(out);
+});
+
+/* ---- Sara drive: the full reader for C:\sara -----------------------------
+   One route reads every stored value on Sara's own drive: folder inventory,
+   status snapshot, capability records, settings and portable skills. The
+   caller cannot pass a path or a URL. sync copies live state through the
+   guarded save route and never deletes or trims a file. */
+app.get('/api/sara/drive', fileAuth, (req, res) => {
+    const limit = Math.min(Math.max(parseInt(req.query && req.query.limit, 10) || 60, 1), 400);
+    try { res.json(saraDrive.readAll(limit)); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/sara/drive/sync', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    try {
+        const settingsFile = path.join(__dirname, '..', 'infinity_memory', 'sara_workbench_settings.json');
+        let settingsText = '';
+        try { settingsText = fs.readFileSync(settingsFile, 'utf8'); } catch (_) { /* fresh install */ }
+        const status = {
+            at: new Date().toISOString(), machine: 'THIS-DEKE', owner: 'Sara Infinity',
+            capabilities: SARA_CAPABILITY_LIST,
+            knowledge: { files: saraKnowledge.sourceCount(), capabilities: saraKnowledge.manifest().length, unlimited: true },
+            memory: { entries: saraCapabilities.count(), persisted: true },
+            ledger: { count: saraCapabilities.count(), drive: 'C:/sara/memory/capabilities' },
+            sessions: { usage: saraSession.read().usage, separate_from: 'opencode', paired_with: 'sara' },
+            merge: { engine: 'sara_merge.cjs', externalKeys: false },
+            note: 'Measured snapshot from the live portal; unlimited is scope only.'
+        };
+        const out = await saraDrive.sync({ status, settingsText, parts: saraCapabilities.parts() });
+        res.status(out.ok ? 200 : 502).json(out);
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- Sara upgrade work system --------------------------------------------
+   One fixed route teaches what every console zone and panel does, and keeps a
+   separate, append-only memory for each upgrade task. The caller supplies only
+   title/area/detail/source or a task id; no path, URL, command or script. */
+app.get('/api/sara/upgrade', fileAuth, (req, res) => {
+    try { res.json(saraUpgrade.read()); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/sara/upgrade', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const b = req.body || {};
+    try {
+        let out;
+        if (b.op === 'done') out = await saraUpgrade.done(b.id);
+        else out = await saraUpgrade.add(b);
+        res.status(out.ok ? 200 : (out.blocked || /required|unknown/.test(out.error || '') ? 400 : 502)).json(out);
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- Sara sessions: own ids, separate from OpenCode ---------------------
+   The operator permitted sessions on condition they are a system of their own
+   paired with Sara, not OpenCode session ids. Fixed labels only; each start
+   and stop is one credited record on the Sara drive through the guard. */
+app.get('/api/sara/session', fileAuth, (req, res) => {
+    try { res.json(saraSession.read()); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/sara/session', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const b = req.body || {};
+    try {
+        const out = b.op === 'stop' ? await saraSession.stop(b.id) : await saraSession.start(b);
+        res.status(out.ok ? 200 : (out.blocked || /required|unknown/.test(out.error || '') ? 400 : 502)).json(out);
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+app.post('/api/sara/repair', fileAuth, workfilesOwnerOnly, (req, res) => {
+    const id = String((req.body && req.body.id) || '');
+    const run = !!(req.body && req.body.run === true);
+    saraSystems.repair(id, run, out => {
+        if (out.ran) ledger('SARA_REPAIR', id, 'exit=' + out.exit);
+        res.status(out.ok ? 200 : (out.error && /unknown|not installed/.test(out.error) ? 404 : 400)).json(out);
+    });
+});
+
+app.post('/api/sara/hash', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const out = await saraSystems.hashFile((req.body && req.body.path) || '', (req.body && req.body.algorithm) || 'sha256');
+    res.status(out.ok ? 200 : 400).json(out);
+});
+
+/* ---- eyes: what the engineer is changing right now (read-only) ---- */
+app.get('/api/sara/observe', fileAuth, (req, res) => {
+    saraObserve.snapshot(out => res.json(out));
+});
+
+/* ---- universal find: one query over every local surface ---- */
+app.get('/api/sara/find', fileAuth, (req, res) => {
+    const q = String((req.query && req.query.q) || '').trim().slice(0, 400);
+    const unlimited = String((req.query && req.query.unlimited || '1')) !== '0';
+    res.json(saraFind.find(q, { unlimited }));
+});
+
+/* ---- hub runner: walk every group and every card of /hub for real ---- */
+app.get('/api/hub/groups', fileAuth, (req, res) => {
+    res.json({ ok: true, groups: saraHub.groups().map(g => ({ id: g.id, title: g.title, count: g.count })) });
+});
+
+app.get('/api/hub/run', fileAuth, async (req, res) => {
+    const group = String((req.query && req.query.group) || '');
+    const limit = Math.min(Math.max(parseInt(req.query && req.query.limit, 10) || 0, 0), 120);
+    /* drill=1 also clicks into each topic page and reports inner links and
+       unfinished-work markers; nested=0..3 caps how deep that drill goes. */
+    const drill = String((req.query && req.query.drill || '0')) === '1';
+    const nested = Math.min(Math.max(parseInt(req.query && req.query.nested, 10) || 0, 0), 3);
+    const out = await saraHub.run({ group: group || null, limit: limit || null, drill, nested });
+    res.status(out.ok === false && out.error ? 404 : 200).json(out);
+});
+
+/* Doctor: read-only self-check + design targets. ?deep=1 also walks all hub
+   cards, so the ordinary call stays cheap enough for a panel load. */
+app.get('/api/sara/doctor', fileAuth, async (req, res) => {
+    const deep = String((req.query && req.query.deep || '0')) === '1';
+    try { res.json(await saraDoctor.check({ deep })); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- sense: sight + bot touch + signal/mood + imagination + memory,
+       read concurrently and returned with the source of every value ---- */
+app.get('/api/sara/sense', fileAuth, async (req, res) => {
+    const q = String((req.query && req.query.q) || '').slice(0, 400);
+    try { res.json(await saraSense.snapshot(q)); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- bot values: the real numbers other bots hold, bounded probes ---- */
+app.get('/api/sara/values', fileAuth, async (req, res) => {
+    const raw = String((req.query && req.query.sources || '') || '');
+    /* `ram` is the documented alias for `amd` in sara_values.cjs; both are
+       fixed sources, so asking for one really narrows the probe set. */
+    const allowed = ['airflow', 'assistant', 'duo', 'video', 'online', 'amd', 'ram'];
+    const sources = raw ? raw.split(',').filter(s => allowed.includes(s)) : undefined;
+    try { res.json(await saraValues.snapshot({ sources })); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- typo-tolerant (fuzzy) reading: a misspelled value name still reads ---- */
+app.get('/api/sara/read', fileAuth, async (req, res) => {
+    const q = String((req.query && req.query.q || '') || '').slice(0, 200);
+    try { res.json(await saraValues.read(q, { online_keys: req.query && req.query.online_keys
+        ? String(req.query.online_keys).split(',').filter(Boolean) : undefined })); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+/* Resolve one typed name to a fixed candidate without reading a value. */
+app.get('/api/sara/fuzzy', fileAuth, (req, res) => {
+    const q = String((req.query && req.query.q || '') || '').slice(0, 200);
+    const domain = String((req.query && req.query.domain || '') || 'values');
+    const lists = {
+        values: saraValues.SOURCES.concat(Object.keys(saraValues.ALIASES), Object.keys(saraValues.ONLINE)),
+        models: Object.keys(saraWhatisthis.catalog().aliases).concat(saraWhatisthis.catalog().models),
+        design: Object.keys(saraGraphics.ONLINE)
+    };
+    const choices = lists[domain] || lists.values;
+    res.json({ ok: true, q, domain, result: saraFuzzy.resolve(q, choices, { prefix: true, minDistance: 2 }) });
+});
+
+/* ---- whatisthis: the assistant's one model-calling system ---- */
+app.get('/api/whatisthis/models', fileAuth, (req, res) => {
+    res.json(saraWhatisthis.catalog());
+});
+app.get('/api/whatisthis/resolve', fileAuth, (req, res) => {
+    res.json(saraWhatisthis.resolve(req.query && req.query.name));
+});
+app.post('/api/whatisthis/run', fileAuth, async (req, res) => {
+    const b = req.body || {};
+    const out = await saraWhatisthis.run(b.prompt, b.model);
+    res.status(out.ok ? 200 : (out.error && /required|too long/.test(out.error) ? 400 : 502)).json(out);
+});
+
+/* ---- graphics: local design tools + online references + machine vision ---- */
+app.get('/api/sara/graphics/tools', fileAuth, (req, res) => {
+    res.json({ ok: true, tools: saraGraphics.tools(), at: new Date().toISOString() });
+});
+app.get('/api/sara/graphics/online', fileAuth, (req, res) => {
+    res.json(saraGraphics.online(req.query && req.query.key));
+});
+app.get('/api/sara/graphics/vision', fileAuth, async (req, res) => {
+    res.json(await saraGraphics.vision());
+});
+/* Launch takes a fixed id only. Caller path/argument is impossible by design. */
+app.post('/api/sara/graphics/launch', fileAuth, workfilesOwnerOnly, (req, res) => {
+    const out = saraGraphics.launch((req.body || {}).id);
+    res.status(out.ok ? 200 : (out.error && /unknown tool id/.test(out.error) ? 400 : 502)).json(out);
+});
+app.post('/api/sara/graphics/plan', fileAuth, async (req, res) => {
+    const b = req.body || {};
+    const out = await saraGraphics.plan(b.task, b.key);
+    res.status(out.ok ? 200 : 400).json(out);
+});
+
+/* ---- online research: find a method when stuck, fixed providers only ---- */
+app.get('/api/sara/credits', fileAuth, (req, res) => {
+    res.json(saraOnline.credits());
+});
+app.get('/api/sara/online/providers', fileAuth, (req, res) => {
+    res.json(saraOnline.providers());
+});
+app.get('/api/sara/online/search', fileAuth, async (req, res) => {
+    const q = req.query || {};
+    const out = await saraOnline.search(q.provider, q.q);
+    res.status(out.ok ? 200 : 400).json(out);
+});
+app.post('/api/sara/online/unstick', fileAuth, async (req, res) => {
+    const b = req.body || {};
+    const out = await saraOnline.unstick(b.problem, b.provider);
+    res.status(out.ok ? 200 : 502).json(out);
+});
+
+/* ---- forge: create a program or page through the guarded save route ---- */
+app.get('/api/sara/forge/templates', fileAuth, (req, res) => {
+    res.json({ ok: true, templates: saraForge.templates(),
+               note: 'forge never writes a file itself; /api/workfiles/save does.' });
+});
+
+app.post('/api/sara/forge', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const out = await saraForge.forge({ template: (req.body || {}).template, name: (req.body || {}).name });
+    res.status(out.ok ? 200 : (out.error && /name|template/.test(out.error) ? 400 : 502)).json(out);
+});
+
+/* A forged page needs a real route; only names created under pages/ are served. */
+app.get('/sara-page/:name', fileAuth, (req, res) => {
+    const name = String(req.params.name || '');
+    if (!saraForge.safeName(name)) return res.status(400).json({ ok: false, error: 'bad page name' });
+    const p = path.join(PAGES_FOLDER, name + '.html');
+    if (!fs.existsSync(p) || !fs.statSync(p).isFile()) {
+        return res.status(404).json({ ok: false, error: 'forged page not found' });
+    }
+    res.sendFile(p);
+});
+
+/* The 404/500 handlers live here, directly above app.listen, AFTER every route
+   — including the Sara Modal block above. Express runs middleware in
+   registration order: a catch-all app.use() that answers without calling next()
+   shadows every route registered after it. Measured again 2026-11-26 when the
+   Sara routes answered 404 because this handler sat above them. */
+/* ---- engineer workbench: model facts, all tools, full memory, tasks ---- */
+app.get('/api/sara/workbench/models', fileAuth, (req, res) => {
+    res.json(saraWorkbench.models());
+});
+app.get('/api/sara/workbench/tools', fileAuth, (req, res) => {
+    res.json(saraWorkbench.tools());
+});
+app.get('/api/sara/workbench/memory', fileAuth, (req, res) => {
+    res.json(saraWorkbench.memory());
+});
+app.get('/api/sara/workbench/knowledge', fileAuth, (req, res) => {
+    res.json(saraKnowledge.areas());
+});
+/* Sara Infinity identity. The old /thisgood path stays as a compatibility alias
+   (it now answers with the Infinity identity); no local-model file is read or
+   deleted on disk. */
+app.get('/api/sara/workbench/infinity', fileAuth, (req, res) => {
+    res.json(saraKnowledge.infinity());
+});
+app.get('/api/sara/workbench/thisgood', fileAuth, async (req, res) => {
+    res.json(await saraKnowledge.thisgood());
+});
+app.get('/api/sara/workbench/tasks', fileAuth, (req, res) => {
+    res.json(saraWorkbench.tasks());
+});
+app.post('/api/sara/workbench/tasks', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const out = await saraWorkbench.mutate(req.body || {});
+    res.status(out.ok ? 200 : (out.error && /title|id|op/.test(out.error) ? 400 : 502)).json(out);
+});
+
+/* ---- settings: fixed keys, no secret, guarded write ---- */
+app.get('/api/sara/workbench/settings', fileAuth, (req, res) => {
+    res.json(saraSettings.settings());
+});
+app.post('/api/sara/workbench/settings', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const b = req.body || {};
+    const out = await saraSettings.update(b.key, b.value);
+    res.status(out.ok ? 200 : (out.error === 'unknown key' ? 400 : 502)).json(out);
+});
+
+/* Sara lives inside the assistant modal too. The page itself is forged by
+   Sara through /api/workfiles/save; this route only serves that fixed file. */
+app.get('/assistant/sara', fileAuth, (req, res) => {
+    const p = path.join(PAGES_FOLDER, 'sara_engineer_workbench.html');
+    if (!fs.existsSync(p) || !fs.statSync(p).isFile()) {
+        return res.status(404).json({ ok: false, error: 'workbench page not forged yet' });
+    }
+    res.sendFile(p);
+});
+
 // ---- 404 handler for all other routes (HTML) ----
 app.use((req, res, next) => {
     if (req.accepts('html')) {

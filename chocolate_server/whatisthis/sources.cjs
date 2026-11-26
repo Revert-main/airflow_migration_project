@@ -53,15 +53,24 @@ const PROJECT = firstExisting([
       }
   ];
 
-/* The config that is actually running lives inside WSL and is the single most
-   asked-about file on this box. The Windows copies of airflow.cfg are stale (they
-   still say worker_concurrency = 16), so they are listed first as narrow sources
-   and this one is labelled for what it is. Readable through the \\wsl$ share as
-   long as the distro is running; skipped with a note when it is not. */
-const WSL_LIVE = path.join('\\\\wsl.localhost', 'Ubuntu-26.04', 'home', 'this-project', 'airflow');
-if (fs.existsSync(WSL_LIVE)) {
+/* The running Airflow config is the single most asked-about file on this box.
+   It used to be read through \\wsl.localhost\Ubuntu-26.04\... at require time.
+   That UNC call is synchronous and blocks the whole portal whenever the WSL VM
+   is wedged (measured 2026-11-26: existsSync hung >10s, server.cjs never bound
+   port 80). Controlled localhost modal instead: data/airflow_live/live.conf is
+   generated from the 8091 pod snapshot by data/make_live_modal.cjs and is always
+   on F:, so nothing blocks at require. The Windows config/airflow.cfg is marked
+   STALE in its own header and must never be labelled LIVE. WT_AIRFLOW_LIVE_ROOT
+   can point at a fresh modal when one is exported. No UNC path is touched here. */
+const LIVE_ROOT = process.env.WT_AIRFLOW_LIVE_ROOT
+    || path.join(PROJECT, 'data', 'airflow_live');
+const LIVE_OK = (() => {
+    try { return fs.existsSync(LIVE_ROOT) && fs.statSync(LIVE_ROOT).isDirectory(); }
+    catch (e) { return false; }
+})();
+if (LIVE_OK) {
     sources.push({
-        id: 'live', label: 'LIVE airflow config (wsl)', root: WSL_LIVE,
+        id: 'live', label: 'LIVE airflow pod 8091 (local modal)', root: LIVE_ROOT,
         maxDepth: 2, onlyExt: ['.cfg', '.conf']
     });
 }

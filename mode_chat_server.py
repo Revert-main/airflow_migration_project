@@ -10,6 +10,14 @@ from datetime import datetime, timedelta, timezone
 import psutil
 from flask import Flask, jsonify, request, Response, send_file
 
+# Sara's conversational layer: she is female, charges nothing, is unlimited
+# in scope, and always names Big Pickle as her teacher. Import is guarded so a
+# missing or broken talk module can never take down the command surface.
+try:
+    import sara_talk
+except Exception as _sara_talk_error:  # pragma: no cover - safety net
+    sara_talk = None
+
 app = Flask(__name__)
 
 # Windows root, hardcoded so the copy here behaves the same whatever directory
@@ -873,6 +881,12 @@ def handle_message(text):
             "Commands: list, view generated_modes/" + mode + "/config.json, start all " + mode,
         ])
 
+    # Natural conversation is the last fallback, never a command shadow:
+    # every command branch above has already had its chance to answer.
+    if sara_talk is not None:
+        spoken = sara_talk.reply(msg)
+        if spoken is not None:
+            return spoken
     return f"Unknown command: '{msg}'\n\n{HELP_TEXT}"
 
 

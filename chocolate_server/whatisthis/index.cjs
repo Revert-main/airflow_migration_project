@@ -1533,11 +1533,26 @@ function register(o) {
        boot script consumes it and prefills the composer; the user still presses
        Send. Kept in the serve hook so the large D: workbench file stays untouched. */
     const HANDOFF_BOOT = '<script>(function(){try{var k="wt_handoff",raw=localStorage.getItem(k);if(!raw)return;localStorage.removeItem(k);var h=JSON.parse(raw);if(!h||!h.path)return;var ta=document.getElementById("input");if(!ta)return;ta.value="Read file "+h.path+" and explain or summarise it:\\n\\n"+String(h.text||"").slice(0,12000);ta.focus();try{ta.dispatchEvent(new Event("input",{bubbles:true}));}catch(e){}}catch(e){}})();<\/script>';
+    /* VSCode-style terminal for the chat room, kept as a file instead of a JS
+       string with escaping traps. It calls the existing fileAuth-gated /api/exec
+       and opens through window.wtTerminal or the >_ Terminal button. */
+    const TERMINAL_BOOT_FILE = path.join(__dirname, 'terminal-boot.html');
+    /* One proportional skin, linked instead of inlined: the workbench engine is
+       380 KB and must stay untouched. The portal already serves /pages/*.css. */
+    const ASSISTANT_SKIN_LINK = '<link rel="stylesheet" href="/pages/assistant-pro.css">';
     const codingUiHtml = () => {
         if (!fs.existsSync(CODING_UI)) return null;
-        const html = fs.readFileSync(CODING_UI, 'utf8');
+        let html = fs.readFileSync(CODING_UI, 'utf8');
+        if (html.indexOf('/pages/assistant-pro.css') === -1) {
+            const h = html.lastIndexOf('</head>');
+            html = h >= 0 ? html.slice(0, h) + ASSISTANT_SKIN_LINK + '\n' + html.slice(h)
+                : ASSISTANT_SKIN_LINK + '\n' + html;
+        }
+        let boot = HANDOFF_BOOT;
+        try { if (fs.existsSync(TERMINAL_BOOT_FILE)) boot += fs.readFileSync(TERMINAL_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing terminal boot must not break the assistant page */ }
         const i = html.lastIndexOf('</body>');
-        return i >= 0 ? html.slice(0, i) + HANDOFF_BOOT + html.slice(i) : html + HANDOFF_BOOT;
+        return i >= 0 ? html.slice(0, i) + boot + html.slice(i) : html + boot;
     };
     const pageFile = path.join(__dirname, 'pages', 'wt-assistant.html');
     const fallbackPage = pagesDir ? path.join(pagesDir, 'wt-assistant.html') : null;
@@ -1569,7 +1584,7 @@ function register(o) {
      * registration order, and "_panels" would otherwise be read as a panel id. */
     const PANEL_PATHS = ['chat', 'runtime', 'models', 'studio', 'airflow', 'control', 'deploy', 'profile',
         'case', 'aflowui', 'shifts', 'bot', 'duo', 'plan', 'guide', 'tools', 'skills',
-        'plugins', 'extensions', 'calc', 'resources', 'files', 'settings'];
+        'plugins', 'extensions', 'calc', 'resources', 'files', 'settings', 'sara'];
 
     const sendCodingUi = (res) => {
         /* The coding workbench is the canonical index.html. It carries its own
@@ -1609,6 +1624,19 @@ function register(o) {
             panels: PANEL_PATHS.map(function (p) {
                 return { id: p, url: '/assistant/' + p };
             }) });
+    });
+
+    /* Sara's engineer workbench is a real panel inside the assistant modal.
+       It must be registered BEFORE /assistant/:panel: Express matches in order,
+       and the generic panel handler would otherwise serve the coding shell for
+       /assistant/sara. The page is forged through /api/workfiles/save by the
+       sara tool; this route only serves that one fixed file. */
+    app.get('/assistant/sara', fileAuth, (req, res) => {
+        const p = pagesDir ? path.join(pagesDir, 'sara_engineer_workbench.html') : null;
+        if (!p || !fs.existsSync(p) || !fs.statSync(p).isFile()) {
+            return res.status(404).json({ ok: false, error: 'workbench page not forged yet' });
+        }
+        return res.sendFile(p);
     });
 
     app.get('/assistant/:panel', fileAuth, (req, res) => {
