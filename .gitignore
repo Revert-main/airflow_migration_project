@@ -101,3 +101,4 @@ data/airflow_live/watchdog-state.json
 # --- Playwright MCP page snapshots: captured during verification, not source ---
 .playwright-mcp/
 
+Microsoft.VisualStudio.Services.VSIXPackage
