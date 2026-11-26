@@ -175,6 +175,40 @@ $Services = @(
         Note    = 'long-lived HTTP front for the 20 duo MCP tools (loopback only)'
     }
     @{
+        Name    = 'opencode-gateway'
+        Port    = 4096
+        Url     = 'http://127.0.0.1:4096/'
+        # The desktop parent used to be the only thing that started this service.
+        # When it exited, the bridge config could be updated while the running
+        # gateway kept the old stdio child: measured 2026-11-26, pid 41584 was
+        # created at 17:29 while the config changed at 18:59. A manual restart
+        # fixed it once; putting it in the one service table makes the watchdog
+        # own recovery like every other dependency.
+        Start   = {
+            $exe = 'C:\Users\This-Project\AppData\Roaming\npm\node_modules\@opencode\cli\bin\opencode.exe'
+            if (-not (Test-Path $exe)) {
+                Say '  opencode-gateway: cannot start, opencode.exe is missing'
+                return
+            }
+            $live = @(Get-CimInstance Win32_Process -Filter "Name='opencode.exe'" -ErrorAction SilentlyContinue |
+                      Where-Object { $_.CommandLine -like '*serve --service*' })
+            if ($live.Count -gt 0) {
+                # This block only runs when Test-Ready failed, so these are
+                # hung gateway processes, not healthy ones. Leaving them would
+                # make every watchdog pass report the same failure.
+                Say ("  opencode-gateway: reclaiming non-answering pid {0}" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
+                foreach ($proc in $live) { Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue }
+                Start-Sleep -Seconds 3
+            }
+            $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+            $out = Join-Path $LogDir ("opencode-gateway-{0}.out.log" -f $stamp)
+            $err = Join-Path $LogDir ("opencode-gateway-{0}.err.log" -f $stamp)
+            Start-Process -FilePath $exe -ArgumentList @('serve','--service') -WorkingDirectory 'C:\Program Files\WSL' `
+                          -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err | Out-Null
+        }
+        Note    = 'OpenCode gateway on 4096; restarts the bridge-backed service when its parent exits'
+    }
+    @{
         Name    = 'ngrok-tunnel'
         Port    = 4040
         Url     = 'http://127.0.0.1:4040/api/tunnels'

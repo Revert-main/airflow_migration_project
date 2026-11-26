@@ -72,6 +72,11 @@ $Watch = @(
     # :8193 answers only while the long-lived HTTP front over the same 20
     # handlers is alive, so it belongs in the same watch table as the others.
     @{ Name = 'duo-http'; Url = 'http://127.0.0.1:8193/health' }
+    # UP-0008 follow-up: the gateway is a child of the desktop app, so it can
+    # disappear without the desktop app being restarted. Its 20 duo tools and
+    # the bridge config are useless while it is down. start_all now owns the
+    # fixed start block, so this entry only adds the health signal.
+    @{ Name = 'opencode-gateway'; Url = 'http://127.0.0.1:4096/' }
 )
 
 # Parenthesised. `Say 'a' + $x` passes the '+' as Say's second positional argument and

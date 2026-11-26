@@ -90,7 +90,14 @@ def head_blobs(root: Path, paths: Iterable[str]) -> dict[str, bytes]:
         proc.stdout.read(1)  # trailing newline
         out[path] = payload
     proc.stdin.close()
-    proc.wait(timeout=30)
+    try:
+        proc.wait(timeout=30)
+    finally:
+        # classify() runs several times in one --apply, so leaked pipes from
+        # --batch accumulate and show up as ResourceWarnings under tests.
+        proc.stdout.close()
+        if proc.stderr is not None:
+            proc.stderr.close()
     return out
 
 
@@ -141,6 +148,8 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true", help="restore generated-only files")
     parser.add_argument("--json", action="store_true", help="print the full JSON report")
     parser.add_argument("--root", default=".", help="repository root (default: current directory)")
+    parser.add_argument("--max-passes", type=int, default=4,
+                        help="restore passes when another writer keeps restamping (default: 4)")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -168,14 +177,31 @@ def main() -> int:
         print("dry run: no files changed; pass --apply to restore generated-only files")
         return 0
 
+    # A release gate can still be stamping files while this runs. One pass used
+    # to report clean and then leave a fresh wave of trailers behind. Repeat a
+    # bounded number of times, and fail loudly if a writer is still active.
     restored = 0
-    for path in report["generated_only"]:
-        git(root, "checkout", "--", path)
-        restored += 1
-    after = classify(root)
+    after = report
+    for pass_no in range(1, max(1, args.max_passes) + 1):
+        targets = after["generated_only"]
+        if not targets:
+            break
+        for path in targets:
+            # HEAD, not the index: a staged generated-only change must not
+            # survive through a checkout from the index.
+            git(root, "checkout", "HEAD", "--", path)
+            restored += 1
+        after = classify(root)
+        if after["generated_count"]:
+            print("pass %d: %d new generated-only file(s) appeared; repeating"
+                  % (pass_no, after["generated_count"]))
     print("restored=%d remaining_generated=%d remaining_real=%d"
           % (restored, after["generated_count"], after["real_count"]))
-    return 0 if after["generated_count"] == 0 else 1
+    if after["generated_count"]:
+        print("repo_hygiene error: another writer is still stamping files; "
+              "rerun when the release gate is idle", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
