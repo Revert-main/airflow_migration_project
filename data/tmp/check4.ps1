@@ -31,4 +31,4 @@ P "5. service.log tail (F:\ProgramData\whatisthis\logs\service.log)"
 $sl = 'F:\ProgramData\whatisthis\logs\service.log'
 if (Test-Path $sl) { Get-Content $sl -Tail 25 -ErrorAction SilentlyContinue | ForEach-Object { "  " + $_.TrimEnd() } } else { "  (no service.log)" }
 
-# time: real 2026-11-25T08:34:06.772Z  |  warped 2026-11-25T08:34:53.101Z (+00:00:05.048)  |  5.0x  |  saved 5.048s  |  real 00:00:02.524  |  modelled 00:00:07.572  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.520Z  |  warped 2026-11-26T11:47:42.431Z (+00:00:00.736)  |  5.0x  |  saved 0.736s  |  real 00:00:00.368  |  modelled 00:00:01.104  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

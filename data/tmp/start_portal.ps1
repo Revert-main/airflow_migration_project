@@ -22,4 +22,4 @@ Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
   Where-Object { $_.CommandLine -like '*chocolate_server*server.cjs*' } |
   Select-Object ProcessId, CommandLine | Format-List | Out-String -Width 260
 
-# time: real 2026-11-25T08:34:06.953Z  |  warped 2026-11-25T08:34:53.644Z (+00:00:05.409)  |  5.0x  |  saved 5.409s  |  real 00:00:02.705  |  modelled 00:00:08.114  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.533Z  |  warped 2026-11-26T11:47:42.469Z (+00:00:00.761)  |  5.0x  |  saved 0.761s  |  real 00:00:00.381  |  modelled 00:00:01.142  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -33,4 +33,4 @@ foreach($r in @('G:\usb','C:\memory','E:\agent_memory','E:\sara_memory','F:\sara
   }
 }
 
-# time: real 2026-11-25T08:34:06.743Z  |  warped 2026-11-25T08:34:53.013Z (+00:00:04.988)  |  5.0x  |  saved 4.988s  |  real 00:00:02.495  |  modelled 00:00:07.483  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.519Z  |  warped 2026-11-26T11:47:42.428Z (+00:00:00.734)  |  5.0x  |  saved 0.734s  |  real 00:00:00.367  |  modelled 00:00:01.101  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

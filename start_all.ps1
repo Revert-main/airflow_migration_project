@@ -161,6 +161,20 @@ $Services = @(
         Note    = 'thiscode_agent backend for /assistant: calc, settings, models, files (loopback only)'
     }
     @{
+        Name    = 'duo-http'
+        Port    = 8193
+        Url     = 'http://127.0.0.1:8193/health'
+        # UP-0008: the 20 duo tools used to live only in a stdio child of
+        # opencode serve, so they died with that session. This is a thin HTTP
+        # front over the SAME HANDLERS table in C:\duo\mcp\server.py -- no tool
+        # logic is copied here. System Python is enough: both files are pure
+        # standard library, and the watchdog now owns recovery for both.
+        Exe     = 'F:\Python314\python.exe'
+        Args    = 'C:\duo\http_server.py'
+        Dir     = 'C:\duo'
+        Note    = 'long-lived HTTP front for the 20 duo MCP tools (loopback only)'
+    }
+    @{
         Name    = 'ngrok-tunnel'
         Port    = 4040
         Url     = 'http://127.0.0.1:4040/api/tunnels'

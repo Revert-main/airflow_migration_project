@@ -48,4 +48,4 @@ foreach ($u in @('airflow-api-server','postgres')) {
   "  $u=" + (($o4 -join ' ') -replace "`0", '').Trim()
 }
 
-# time: real 2026-11-25T08:34:06.883Z  |  warped 2026-11-25T08:34:53.434Z (+00:00:05.269)  |  5.0x  |  saved 5.269s  |  real 00:00:02.635  |  modelled 00:00:07.904  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.527Z  |  warped 2026-11-26T11:47:42.452Z (+00:00:00.750)  |  5.0x  |  saved 0.750s  |  real 00:00:00.375  |  modelled 00:00:01.125  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

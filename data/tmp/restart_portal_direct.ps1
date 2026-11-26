@@ -18,4 +18,4 @@ for ($i = 0; $i -lt 30; $i++) {
 "portal_ok=$ok"
 Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -match 'chocolate_server.server\.cjs' } | Select-Object ProcessId,CommandLine | Format-Table -AutoSize | Out-String
 
-# time: real 2026-11-25T08:34:06.939Z  |  warped 2026-11-25T08:34:53.601Z (+00:00:05.381)  |  5.0x  |  saved 5.381s  |  real 00:00:02.691  |  modelled 00:00:08.072  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.532Z  |  warped 2026-11-26T11:47:42.466Z (+00:00:00.758)  |  5.0x  |  saved 0.758s  |  real 00:00:00.380  |  modelled 00:00:01.138  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

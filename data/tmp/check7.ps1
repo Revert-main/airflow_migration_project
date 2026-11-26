@@ -9,4 +9,4 @@ if ($par) {
   if ($par.CommandLine) { "  cmd=" + $par.CommandLine.Substring(0, [Math]::Min(150, $par.CommandLine.Length)) }
 } else { "  parent not found PID=" + $ppid }
 
-# time: real 2026-11-25T08:34:06.797Z  |  warped 2026-11-25T08:34:53.177Z (+00:00:05.099)  |  5.0x  |  saved 5.099s  |  real 00:00:02.549  |  modelled 00:00:07.648  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.522Z  |  warped 2026-11-26T11:47:42.436Z (+00:00:00.739)  |  5.0x  |  saved 0.739s  |  real 00:00:00.370  |  modelled 00:00:01.109  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

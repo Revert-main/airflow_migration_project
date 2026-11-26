@@ -17,7 +17,7 @@
       "auth": {
         "type": "basic",
         "username": "opencode",
-        "passwordFile": "F:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw"
+        "passwordFile": "F:\\ProgramData\\whatisthis\\opencode-gateway.pw"
       },
       "note": "The only remote anything, and it is not remote: the opencode gateway on this machine. On v2.0.32 (measured 2026-10-18) every API path moved under /api and the server sits behind basic auth, so /config/providers answers 200 with the SPA html -- a 200 that is not a catalogue -- and /api/model answers 401 without the password file that data/opencode_serve_guard.ps1 writes. It carried 99 models across five providers on that day: 10 opencode models are free by its own cost record and 89 need a key this box does not have. Those 10 are the ones the model set is built from."
     },

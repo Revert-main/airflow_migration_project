@@ -13283,3 +13283,48 @@ Notes: vmrun creds mint/Mint1234, each op ~22s; elevated PS needs UAC Yes, parse
 [2026-11-26T03:17:26.667Z] [WARN] [notify-dispatcher] memory_high:97.9%
 [2026-11-26T03:27:25.105Z] [WARN] [notify-dispatcher] memory_high:96.6%
 [2026-11-26T03:50:48.191Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-26T04:05:44.492Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T04:05:44.894Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-11-26T04:10:27.670Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T04:10:29.718Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-11-26T04:25:12.297Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-11-26T04:37:24.200Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T04:37:24.641Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-11-26T04:52:19.854Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-11-26T04:56:14.264Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-11-26T05:11:14.854Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T05:11:17.554Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-11-26T05:26:06.995Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-11-26T05:41:10.544Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-26T05:56:07.903Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-11-26T06:11:07.043Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-11-26T06:26:07.268Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-11-26T06:41:07.103Z] [WARN] [notify-dispatcher] memory_high:91.6%
+[2026-11-26T06:56:07.114Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-11-26T07:11:10.364Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-11-26T07:26:07.473Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-11-26T07:41:07.668Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-11-26T07:56:07.090Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-11-26T08:11:07.292Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-11-26T08:26:07.399Z] [WARN] [notify-dispatcher] memory_high:87.9%
+[2026-11-26T08:41:09.821Z] [WARN] [notify-dispatcher] memory_high:91.2%
+[2026-11-26T08:56:07.109Z] [WARN] [notify-dispatcher] memory_high:88.5%
+[2026-11-26T09:11:09.241Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-11-26T09:26:07.088Z] [WARN] [notify-dispatcher] memory_high:90.9%
+[2026-11-26T09:41:08.857Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-11-26T09:56:07.131Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-11-26T10:11:07.251Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-26T10:26:00.590Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T10:26:01.957Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-26T10:29:35.374Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T10:29:35.820Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-11-26T10:34:20.069Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-11-26T10:49:11.957Z] [WARN] [notify-dispatcher] memory_high:90.2%
+[2026-11-26T11:04:15.626Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-11-26T11:15:26.033Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T11:15:26.040Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-11-26T11:16:19.832Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-11-26T11:31:15.476Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-11-26T11:46:11.953Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-11-26T12:01:49.994Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T12:01:52.170Z] [WARN] [notify-dispatcher] memory_high:93.9%

@@ -23,4 +23,4 @@ $all | ForEach-Object { if ($_ -imatch 'wsl|relay|forward') { "  " + $_.TrimEnd(
 $sh = & net share 2>&1
 $sh | ForEach-Object { if ($_ -match 'users') { "  " + $_.TrimEnd() } }
 
-# time: real 2026-11-25T08:34:06.700Z  |  warped 2026-11-25T08:34:52.884Z (+00:00:04.902)  |  5.0x  |  saved 4.902s  |  real 00:00:02.452  |  modelled 00:00:07.354  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.516Z  |  warped 2026-11-26T11:47:42.418Z (+00:00:00.727)  |  5.0x  |  saved 0.727s  |  real 00:00:00.364  |  modelled 00:00:01.091  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

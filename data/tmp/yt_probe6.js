@@ -27,4 +27,4 @@ https.get(url, { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; 
   });
 }).on('error', e => console.log('ERR', e.message));
 
-// time: real 2026-11-25T08:34:07.099Z  |  warped 2026-11-25T08:34:54.081Z (+00:00:05.700)  |  5.0x  |  saved 5.700s  |  real 00:00:02.851  |  modelled 00:00:08.551  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-26T11:47:41.546Z  |  warped 2026-11-26T11:47:42.507Z (+00:00:00.786)  |  5.0x  |  saved 0.786s  |  real 00:00:00.394  |  modelled 00:00:01.180  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -12,4 +12,4 @@ try {
   ("FAIL: " + $_.Exception.Message) | Out-File -LiteralPath $log -Encoding utf8 -Force
 }
 
-# time: real 2026-11-25T08:34:06.860Z  |  warped 2026-11-25T08:34:53.364Z (+00:00:05.222)  |  5.0x  |  saved 5.222s  |  real 00:00:02.612  |  modelled 00:00:07.835  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.526Z  |  warped 2026-11-26T11:47:42.447Z (+00:00:00.746)  |  5.0x  |  saved 0.746s  |  real 00:00:00.374  |  modelled 00:00:01.120  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

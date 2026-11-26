@@ -55,4 +55,4 @@ if ($found.Count -eq 0) { "    (none found)" } else { $found | ForEach-Object { 
 P "6. K:\VMware\Mints top-level files"
 Get-ChildItem 'K:\VMware\Mints' -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { "  $($_.Name) ($($_.Length)b)" }
 
-# time: real 2026-11-25T08:34:06.721Z  |  warped 2026-11-25T08:34:52.947Z (+00:00:04.945)  |  5.0x  |  saved 4.945s  |  real 00:00:02.473  |  modelled 00:00:07.418  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.518Z  |  warped 2026-11-26T11:47:42.423Z (+00:00:00.730)  |  5.0x  |  saved 0.730s  |  real 00:00:00.366  |  modelled 00:00:01.096  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

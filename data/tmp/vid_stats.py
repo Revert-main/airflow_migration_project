@@ -14,4 +14,4 @@ for r in c.execute("SELECT id, title, video_id FROM tracks WHERE video_id IS NOT
     print('  ', r)
 c.close()
 
-# time: real 2026-11-25T08:34:06.998Z  |  warped 2026-11-25T08:34:53.778Z (+00:00:05.499)  |  5.0x  |  saved 5.499s  |  real 00:00:02.750  |  modelled 00:00:08.249  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.536Z  |  warped 2026-11-26T11:47:42.479Z (+00:00:00.768)  |  5.0x  |  saved 0.768s  |  real 00:00:00.384  |  modelled 00:00:01.152  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

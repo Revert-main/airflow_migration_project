@@ -14,4 +14,4 @@ if (Test-Path $log) {
 $p = 'F:\Users\User\airflow_migration_project\data\opencode-home'
 "exists: $(Test-Path $p)"
 
-# time: real 2026-11-25T08:34:06.838Z  |  warped 2026-11-25T08:34:53.300Z (+00:00:05.180)  |  5.0x  |  saved 5.180s  |  real 00:00:02.590  |  modelled 00:00:07.770  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.524Z  |  warped 2026-11-26T11:47:42.442Z (+00:00:00.743)  |  5.0x  |  saved 0.743s  |  real 00:00:00.372  |  modelled 00:00:01.115  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

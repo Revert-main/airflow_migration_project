@@ -37,4 +37,4 @@ try {
   "  HTTP $($r.StatusCode)"; ($r.Content | ConvertFrom-Json) | ConvertTo-Json -Depth 3 | ForEach-Object { "  " + $_.TrimEnd() }
 } catch { "  FAIL: $($_.Exception.Message.Substring(0, [Math]::Min(150, $_.Exception.Message.Length)))" }
 
-# time: real 2026-11-25T08:34:06.823Z  |  warped 2026-11-25T08:34:53.255Z (+00:00:05.151)  |  5.0x  |  saved 5.151s  |  real 00:00:02.576  |  modelled 00:00:07.726  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.523Z  |  warped 2026-11-26T11:47:42.439Z (+00:00:00.741)  |  5.0x  |  saved 0.741s  |  real 00:00:00.371  |  modelled 00:00:01.112  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

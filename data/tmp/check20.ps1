@@ -20,4 +20,4 @@ Remove-Item $dst -ErrorAction SilentlyContinue
 & $vmrun -T ws -gu mint -gp Mint1234 copyFileFromGuestToHost $vmx '/tmp/ubuntu_final_proof.txt' $dst 2>&1 | ForEach-Object { "  copy: " + $_.TrimEnd() + " exit=$LASTEXITCODE" }
 if (Test-Path $dst) { Get-Content $dst | ForEach-Object { "  proof: $_" } } else { "  proof file missing" }
 
-# time: real 2026-11-25T08:34:06.728Z  |  warped 2026-11-25T08:34:52.970Z (+00:00:04.960)  |  5.0x  |  saved 4.960s  |  real 00:00:02.481  |  modelled 00:00:07.441  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.518Z  |  warped 2026-11-26T11:47:42.425Z (+00:00:00.732)  |  5.0x  |  saved 0.732s  |  real 00:00:00.366  |  modelled 00:00:01.098  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -7,4 +7,4 @@ Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
 Get-NetTCPConnection -LocalPort 2121,2122,2123,2124 -State Listen -ErrorAction SilentlyContinue |
   Select-Object LocalAddress, LocalPort, OwningProcess | Format-Table | Out-String
 
-# time: real 2026-11-25T08:34:06.831Z  |  warped 2026-11-25T08:34:53.279Z (+00:00:05.167)  |  5.0x  |  saved 5.167s  |  real 00:00:02.583  |  modelled 00:00:07.750  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.524Z  |  warped 2026-11-26T11:47:42.441Z (+00:00:00.741)  |  5.0x  |  saved 0.741s  |  real 00:00:00.372  |  modelled 00:00:01.113  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

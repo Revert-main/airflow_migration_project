@@ -20,4 +20,4 @@ foreach($r in $roots){
   }
 }
 
-# time: real 2026-11-25T08:34:06.967Z  |  warped 2026-11-25T08:34:53.687Z (+00:00:05.439)  |  5.0x  |  saved 5.439s  |  real 00:00:02.720  |  modelled 00:00:08.158  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.534Z  |  warped 2026-11-26T11:47:42.472Z (+00:00:00.763)  |  5.0x  |  saved 0.763s  |  real 00:00:00.382  |  modelled 00:00:01.145  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

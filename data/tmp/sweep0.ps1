@@ -11,4 +11,4 @@ foreach($d in (Get-PSDrive -PSProvider FileSystem | Sort-Object Name)){
   Get-ChildItem $d.Root -Directory -ErrorAction SilentlyContinue | Select-Object -First 20 | ForEach-Object { "    $($_.Name)" }
 }
 
-# time: real 2026-11-25T08:34:06.960Z  |  warped 2026-11-25T08:34:53.664Z (+00:00:05.423)  |  5.0x  |  saved 5.423s  |  real 00:00:02.712  |  modelled 00:00:08.135  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.534Z  |  warped 2026-11-26T11:47:42.471Z (+00:00:00.761)  |  5.0x  |  saved 0.761s  |  real 00:00:00.382  |  modelled 00:00:01.143  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

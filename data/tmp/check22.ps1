@@ -40,4 +40,4 @@ foreach($p in @('G:\usb\tododata-plan.md','E:\tododata-plan.md','F:\Users\User\a
   } else { "  $p MISSING" }
 }
 
-# time: real 2026-11-25T08:34:06.736Z  |  warped 2026-11-25T08:34:52.993Z (+00:00:04.976)  |  5.0x  |  saved 4.976s  |  real 00:00:02.488  |  modelled 00:00:07.464  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-26T11:47:41.519Z  |  warped 2026-11-26T11:47:42.427Z (+00:00:00.732)  |  5.0x  |  saved 0.732s  |  real 00:00:00.367  |  modelled 00:00:01.099  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

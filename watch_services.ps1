@@ -68,6 +68,10 @@ $Watch = @(
     # /assistant panels are only a shell without this backend: Calc, Settings,
     # models and files all proxy here. Watch the answer, not the port.
     @{ Name = 'wtagent'; Url = 'http://127.0.0.1:8192/health' }
+    # UP-0008: the stdio-only duo MCP child died with its opencode session.
+    # :8193 answers only while the long-lived HTTP front over the same 20
+    # handlers is alive, so it belongs in the same watch table as the others.
+    @{ Name = 'duo-http'; Url = 'http://127.0.0.1:8193/health' }
 )
 
 # Parenthesised. `Say 'a' + $x` passes the '+' as Say's second positional argument and
