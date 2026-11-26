@@ -94,3 +94,7 @@ desktop.ini
 coverage/
 .nyc_output
 *.tgz
+
+# --- Sara watchdog runtime state (rewritten every tick, not source) ---
+data/airflow_live/watchdog-state.json
+
