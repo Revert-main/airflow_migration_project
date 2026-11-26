@@ -168,6 +168,7 @@ const saraAgentsRules = require('./sara_agents_rules.cjs');
 const saraCode = require('./sara_code.cjs');
 const saraWorknote = require('./sara_worknote.cjs');
 const saraSelfupdate = require('./sara_selfupdate.cjs');
+const saraToolRegistry = require('./sara_toolregistry.cjs');
 const lanIp = require('../data/lan_ip.cjs');
 const saraLanIp = require('./sara_lan_ip.cjs');
 /* One screen switch shared by the owner's button and a bot, so a bot press
@@ -22278,6 +22279,26 @@ app.post('/api/sara/upgrade', fileAuth, workfilesOwnerOnly, async (req, res) => 
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
+/* ---- Sara tool registry: call or enable a tool BY ID only ----------------
+   The catalog is frozen in sara_toolregistry.cjs. A caller cannot supply a URL,
+   a path, a command or a script. Reads are fixed routes; writes need an enabled
+   tool plus the owner guard. Enabling previews until apply:true is sent. */
+app.get('/api/sara/toolregistry', fileAuth, (req, res) => {
+    try { res.json(saraToolRegistry.status()); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/sara/toolregistry', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const b = req.body || {};
+    try {
+        let out;
+        if (b.op === 'enable') out = await saraToolRegistry.enable(b);
+        else if (b.op === 'disable') out = await saraToolRegistry.disable(b);
+        else if (b.op === 'call') out = await saraToolRegistry.call(b.id, b.input);
+        else out = { ok: false, error: 'op must be enable, disable or call' };
+        res.status(out.ok ? 200 : (out.blocked || /required|unknown|not enabled/.test(out.error || '') ? 400 : 502)).json(out);
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 /* ---- Sara sessions: own ids, separate from OpenCode ---------------------
    The operator permitted sessions on condition they are a system of their own
    paired with Sara, not OpenCode session ids. Fixed labels only; each start
@@ -22624,3 +22645,5 @@ _server.on('listening', () => {
         try { scheduleExternalIndex(); } catch (e) { ledger('FILE_INDEX', 'TIMER_ERROR', e.message); }
     }, 15 * 60 * 1000).unref();
 });
+
+// time: real 2026-11-26T13:10:50.371Z  |  warped 2026-11-26T13:10:52.732Z (+00:00:01.522)  |  5.0x  |  saved 1.522s  |  real 00:00:00.760  |  modelled 00:00:02.282  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

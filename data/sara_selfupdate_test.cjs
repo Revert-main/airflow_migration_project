@@ -62,15 +62,17 @@ ok('worknote never calls a shell', !/child_process|execSync|spawn\(/.test(wn));
 ok('worknote carries no banned name', noBanned(wn));
 
 /* ---- self-update: fixed manifest, dry-run default, single-use nonce ------ */
-ok('self-update manifest has five fixed ids', selfupdate.MANIFEST_IDS.length === 5 &&
+ok('self-update manifest has seven fixed ids', selfupdate.MANIFEST_IDS.length === 7 &&
    selfupdate.MANIFEST_IDS.indexOf('settings-widget') !== -1 &&
-   selfupdate.MANIFEST_IDS.indexOf('smart-input') !== -1);
+   selfupdate.MANIFEST_IDS.indexOf('smart-input') !== -1 &&
+   selfupdate.MANIFEST_IDS.indexOf('toolregistry') !== -1 &&
+   selfupdate.MANIFEST_IDS.indexOf('tool-status') !== -1);
 const first = selfupdate.status();
 ok('status returns ok', first.ok === true);
 ok('version is a sha256 digest', /^[0-9a-f]{64}$/.test(first.version));
 ok('confirmation nonce is 32 hex characters', /^[0-9a-f]{32}$/.test(first.confirmation_nonce));
 ok('nonce lifetime is ten minutes', selfupdate.NONCE_TTL_MS === 600000);
-ok('status lists every manifest file', first.files.length === 5);
+ok('status lists every manifest file', first.files.length === 7);
 ok('dry-run is the default', first.dry_run === true);
 ok('an elevated install is still required', first.requires_elevated_install === true);
 ok('install hint is the operator script', first.install_hint === 'data/deploy_installed.ps1');
@@ -91,7 +93,7 @@ ok('a wrong nonce wrote nothing', stageHashes() === before);
 const confirmed = selfupdate.status();
 const applied = selfupdate.apply({ apply: true, confirmation_nonce: confirmed.confirmation_nonce });
 ok('a confirmed apply succeeds', applied.ok === true && applied.dry_run === false);
-ok('all five files were staged', applied.staged.length === 5);
+ok('all seven files were staged', applied.staged.length === 7);
 ok('every staged file was hash verified', applied.staged.every(function (f) {
     return f.verified === true && f.sha256 && fs.existsSync(f.destination) && sha256(f.destination) === f.sha256;
 }));
@@ -128,6 +130,7 @@ const surfaces = [
 surfaces.forEach(function (rel) {
     ok('settings widget included in ' + rel, read(rel).indexOf('/pages/sara-settings-widget.js') !== -1);
     ok('smart input included in ' + rel, read(rel).indexOf('/pages/sara-smart-input.js') !== -1);
+    ok('tool status included in ' + rel, read(rel).indexOf('/pages/sara-tool-status.js') !== -1);
 });
 const wjs = read('pages/sara-settings-widget.js');
 ok('widget reads the fast settings mirror', wjs.indexOf("'/api/sara/settings'") !== -1);
@@ -168,4 +171,4 @@ liveStatus().then(function (live) {
     process.exitCode = 1;
 });
 
-// time: real 2026-11-26T12:47:47.387Z  |  warped 2026-11-26T12:47:48.288Z (+00:00:00.716)  |  5.0x  |  saved 0.716s  |  real 00:00:00.358  |  modelled 00:00:01.074  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-26T13:10:50.174Z  |  warped 2026-11-26T13:10:52.139Z (+00:00:01.125)  |  5.0x  |  saved 1.125s  |  real 00:00:00.563  |  modelled 00:00:01.688  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

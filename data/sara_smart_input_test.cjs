@@ -84,8 +84,9 @@ async function main() {
     const su = read('chocolate_server/sara_selfupdate.cjs');
     ok('self-update manifest carries the smart input', su.includes("id: 'smart-input'"));
     const sut = read('data/sara_selfupdate_test.cjs');
-    ok('self-update regression counts five manifest files',
-       sut.includes('length === 5') && sut.includes("indexOf('smart-input') !== -1"));
+    ok('self-update regression counts seven manifest files',
+       sut.includes('length === 7') && sut.includes("indexOf('smart-input') !== -1") &&
+       sut.includes("indexOf('toolregistry') !== -1"));
 
     ['pages/sara_engineer_workbench.html', 'chocolate_server/templates/engineer-workbench.html'].forEach(rel => {
         ok('workbench placeholder is English in ' + rel,
@@ -199,3 +200,5 @@ main().catch(e => {
     console.error('FAIL ' + (e && e.message ? e.message : e));
     process.exitCode = 1;
 });
+
+// time: real 2026-11-26T13:10:50.175Z  |  warped 2026-11-26T13:10:52.142Z (+00:00:01.127)  |  5.0x  |  saved 1.127s  |  real 00:00:00.564  |  modelled 00:00:01.691  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
