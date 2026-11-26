@@ -34,6 +34,34 @@ ok('failed candidate is ranked last', merged.candidates[merged.candidates.length
 ok('failed merge has no winner', merge.mergeCandidates([], {}).ok === false);
 ok('nested JSON is penalised', merge.scoreCandidate({ source: 'j', text: '{"winner":"x","e2e_merge":1} More text here', ok: true }).score < 2);
 
+/* Relevance gate: web still searched in unlimited mode, but it must not win
+   with length + citations when it shares no term with the question. */
+const qGate = { lang: 'en', question: 'Who are you and what is your name' };
+const groundedQ = merge.mergeCandidates([
+    { source: 'assistant', text: 'I am Sara, an assistant on this machine.\n- identity: Sara', ok: true,
+      citations: [{ url: 'http://local/doc' }] },
+    { source: 'web', text: 'Login - EasyCars\nhttps://my.easycars.net.au/app/Login\nRegister an account or sign in to manage your fleet today.\n- fleet - login - account', ok: true,
+      citations: [{ url: 'http://example.test' }] }
+], qGate);
+ok('unrelated web no longer wins an identity question', groundedQ.winner === 'assistant');
+const relGround = merge.scoreCandidate({ source: 'a', text: 'sara identity assistant name', ok: true }, qGate).score;
+const relWeb = merge.scoreCandidate({ source: 'w', text: 'easycars login fleet sign in', ok: true }, qGate).score;
+ok('relevant text scores above unrelated text', relGround > relWeb);
+ok('no question keeps the old length/citation behaviour',
+   merge.scoreCandidate({ source: 'w', text: 'easycars login fleet '.repeat(12), ok: true,
+     citations: [{ url: 'http://example.test' }] }, {}).score === 2);
+
+/* A priority lesson (learned route) beats a long generic file-index hit. This
+   is the scoring half of the taught-lesson fix; the read-only merge lives in
+   server.cjs and is verified over HTTP separately. */
+const lessonVsIndex = merge.mergeCandidates([
+    { source: 'knowledge', text: 'hit: fix_names.ps1\n'.repeat(200), ok: true,
+      citations: [{ url: '' }, { url: '' }, { url: '' }] },
+    { source: 'learned', text: '[1] Python - f-string\nprint(f"Hello {name}")', ok: true,
+      priority: true, meta: '2 title/tag term matches' }
+], { lang: 'en', question: 'How do I use a Python f-string?' });
+ok('taught lesson outranks a generic file hit', lessonVsIndex.winner === 'learned');
+
 ok('knowledge reader sees knowledge base, docs and code/design files', knowledge.sourceCount() > 100);
 ok('capability manifest is present', knowledge.manifest().length >= 12);
 const hits = knowledge.search('port 8090 code-server vscode', 6);

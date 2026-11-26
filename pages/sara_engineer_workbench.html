@@ -133,11 +133,11 @@
       <input id="setTimeout" type="number" min="1000" max="60000" step="1000" style="width:105px">
       <button id="setSave" class="ok">save all</button><span class="hint" id="setMsg"></span>
     </div>
-    <div class="hint"><label><input id="setDeep" type="checkbox"> deep doctor</label>
-      <label><input id="setSara" type="checkbox"> /sara panel</label>
-      <label><input id="setHub" type="checkbox"> /hub panel</label>
-      <label><input id="setAssistant" type="checkbox"> /assistant panel</label><br>
-      owner_first is locked true — the safety invariant cannot be turned off.</div>
+    <div class="hint"><label><input id="setDeep" type="checkbox"> deep doctor</label></div>
+    <div id="setPanels" class="hint"></div>
+    <div class="hint">One toggle per /assistant panel, rendered from the fixed keys the
+      settings route returns — no panel is left out. owner_first is locked true —
+      the safety invariant cannot be turned off.</div>
   </div>
 
   <div class="panel">
@@ -390,20 +390,35 @@
       $('codeMsg').textContent=j.ok?'saved with backup + guards':'blocked: '+(j.error||'unknown');
     }).catch(function(e){$('codeMsg').textContent='error: '+e.message;});};
 
+  /* One toggle per panel, built from the keys the route returns. A key is
+     data, not markup: the id is derived from the fixed key list so a new panel
+     setting appears here without editing this file again. */
+  function panelSettingIds(keys){return (keys||[]).filter(function(k){return /^panel_/.test(k);});}
+  function renderPanelToggles(keys,settings){
+    var box=$('setPanels');box.innerHTML='';
+    panelSettingIds(keys).forEach(function(k){
+      var lab=document.createElement('label');lab.style.marginRight='10px';
+      var cb=document.createElement('input');cb.type='checkbox';cb.id='set_'+k;
+      cb.checked=settings[k]!==false;
+      lab.appendChild(cb);lab.appendChild(document.createTextNode(' '+k.replace(/^panel_/,'')+' '));
+      box.appendChild(lab);
+    });
+  }
   function loadSettings(){return getJSON('/api/sara/workbench/settings').then(function(j){
-    var s=j.settings||{};$('setLang').value=s.language||'th';$('setMode').value=s.answer_mode||'unlimited';
+    var s=j.settings||{};window.__saraSettingKeys=j.keys||[];
+    $('setLang').value=s.language||'th';$('setMode').value=s.answer_mode||'unlimited';
     $('setTimeout').value=s.probe_timeout_ms||12000;$('setDeep').checked=!!s.deep_doctor;
-    $('setSara').checked=s.panel_sara!==false;$('setHub').checked=s.panel_hub!==false;
-    $('setAssistant').checked=s.panel_assistant!==false;});}
+    renderPanelToggles(j.keys,s);});}
   $('setSave').onclick=function(){
     var pairs=[['language',$('setLang').value],['answer_mode',$('setMode').value],
-      ['probe_timeout_ms',Number($('setTimeout').value)],['deep_doctor',$('setDeep').checked],
-      ['panel_sara',$('setSara').checked],['panel_hub',$('setHub').checked],
-      ['panel_assistant',$('setAssistant').checked]];
+      ['probe_timeout_ms',Number($('setTimeout').value)],['deep_doctor',$('setDeep').checked]];
+    panelSettingIds((window.__saraSettingKeys||[])).forEach(function(k){
+      var el=$('set_'+k);if(el)pairs.push([k,el.checked]);});
     $('setMsg').textContent='saving through guard…';
     Promise.all(pairs.map(function(p){return postJSON('/api/sara/workbench/settings',{key:p[0],value:p[1]});}))
       .then(function(rs){var bad=rs.filter(function(r){return !r.ok;});
-        $('setMsg').textContent=bad.length?'blocked: '+bad[0].error:'saved '+rs.length+' fixed keys';})
+        $('setMsg').textContent=bad.length?'blocked: '+bad[0].error:'saved '+rs.length+' fixed keys';
+        return loadSettings();})
       .catch(function(e){$('setMsg').textContent='error: '+e.message;});};
 
   function loadLearned(q){return getJSON('/api/sara/learn?q='+encodeURIComponent(q||'')).then(function(j){

@@ -1,5 +1,5 @@
 {
- "at": "2026-11-25T13:03:31.519995Z",
+ "at": "2026-11-26T03:19:14.486045Z",
  "host": "mint",
  "failed_units": [
   "e2e-check.service",
@@ -8,8 +8,8 @@
  ],
  "mem": {
   "total_mb": 4864,
-  "used_mb": 3894,
-  "avail_mb": 970
+  "used_mb": 3718,
+  "avail_mb": 1146
  },
  "usb": {
   "mounted": false

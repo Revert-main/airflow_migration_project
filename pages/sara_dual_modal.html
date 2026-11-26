@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sara dual modal - paired with duo on 8095</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#0d1117;color:#c9d1d9;font:14px/1.5 ui-sans-serif,system-ui,sans-serif}
+  .wrap{max-width:1200px;margin:0 auto;padding:20px 18px 50px}
+  h1{font-size:19px;color:#79c0ff;margin:0 0 4px}
+  h2{font-size:14px;margin:0 0 8px;color:#7ee787}
+  .hint{color:#8b949e;font-size:12px;margin:0 0 12px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:900px){.cols{grid-template-columns:1fr}}
+  .card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px}
+  .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+  input,select,button,textarea{font:inherit;background:#21262d;color:#c9d1d9;border:1px solid #30363d;border-radius:6px}
+  input,select,button{padding:6px 10px}
+  button{cursor:pointer}
+  button.ok{color:#7ee787;border-color:#2ea043}
+  textarea{width:100%;box-sizing:border-box;min-height:90px;padding:10px;font:13px/1.5 ui-monospace,monospace;resize:vertical}
+  pre{background:#0b0f14;border:1px solid #30363d;border-radius:6px;padding:10px;overflow:auto;max-height:330px;white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,monospace}
+  code{color:#a5d6ff}
+  .tag{color:#7ee787}.warn{color:#d29922}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ea043;margin-right:5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sara dual modal <span class="tag">paired with Duo</span></h1>
+  <p class="hint">Modal port <b>8095</b> (proxies portal :80). 8091 is refused on this host today.
+     Sara on the left, Duo mirror on the right. <b>One shared action journal</b> - every Sara action
+     is appended there and the Duo side reads the same lines. Memory stays in its original files;
+     nothing here rewrites it.</p>
+
+  <div class="cols">
+    <div class="card">
+      <h2><span class="dot"></span>Sara - learn then ask (Python / shell, EN then TH)</h2>
+      <div class="row">
+        <button id="teach-en" class="ok">teach EN (Python/shell)</button>
+        <button id="teach-th" disabled>teach TH (verify EN first)</button>
+        <span class="hint" id="lmsg">stage 1: English</span>
+      </div>
+      <div class="row">
+        <input id="q" size="42" placeholder="Ask a question (EN or TH)">
+        <select id="mode"><option value="auto">auto (unlimited)</option><option value="knowledge">knowledge</option></select>
+        <button id="ask" class="ok">ask</button>
+      </div>
+      <pre id="saraout">No action yet.</pre>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>Duo mirror - shared journal (read only)</h2>
+      <div class="row">
+        <button id="refresh">refresh</button>
+        <label><input type="checkbox" id="live" checked> live (2s)</label>
+        <span class="hint" id="jmsg">waiting for actions</span>
+      </div>
+      <pre id="duoout">Loading journal...</pre>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2 class="tag">Rules (measured on this box)</h2>
+    <ul class="hint" style="padding-left:18px">
+      <li>One journal: <code>C:/sara/memory/notes/sara_probe_actions.jsonl</code>, appended through the guarded <code>/api/workfiles/save</code> route.</li>
+      <li>Lessons append through <code>/api/sara/learn</code>; the route attaches permanent credit <b>Big Pickle (opencode/big-pickle)</b>, commissioned by owner THIS-DEKE.</li>
+      <li>Unlimited means all sources are searched; an unrelated web hit no longer wins because answers are scored against the question terms.</li>
+      <li>Taught lessons are read back by the answer engine through a read-only merge - memory files are not moved or overwritten.</li>
+      <li>owner_first stays true; this modal never changes it.</li>
+    </ul>
+  </div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var JOURNAL='C:/sara/memory/notes/sara_probe_actions.jsonl';
+  var CREDIT='Big Pickle (opencode/big-pickle)';
+  var EN=[
+    {kind:'lesson',title:'Python - f-string (en)',text:'Python f-strings format values inline: name = "Sara"\nprint(f"Hello {name}")\nUse an f prefix before the quotes and put expressions inside braces.',source:'sara-copycode-en',tags:['python','stage1','fstring']},
+    {kind:'lesson',title:'Python - list comprehension (en)',text:'A list comprehension builds a list in one line: squares = [n*n for n in range(5)]\nAdd if to filter: [n for n in xs if n > 0].',source:'sara-copycode-en',tags:['python','stage1','comprehension']},
+    {kind:'lesson',title:'Python - try/except (en)',text:'Handle errors explicitly:\ntry:\n    value = int(text)\nexcept ValueError:\n    value = 0\nCatch the specific exception, not bare except.',source:'sara-copycode-en',tags:['python','stage1','errors']},
+    {kind:'lesson',title:'Shell - pipes and redirection (en)',text:'A pipe sends stdout to the next command: grep ERROR log.txt | head -20\nIn PowerShell: Get-Content log.txt | Select-String ERROR\n> writes stdout, >> appends.',source:'sara-copycode-en',tags:['shell','stage1','pipes']},
+    {kind:'lesson',title:'Shell - exit status (en)',text:'In bash, $? is the last exit status; zero means success. In PowerShell, $LASTEXITCODE holds the native command status. Check it after every command that can fail.',source:'sara-copycode-en',tags:['shell','stage1','exitcode']}
+  ];
+  var TH=[
+    {kind:'lesson',title:'Python - f-string (th)',text:'\u0E01\u0E32\u0E23\u0E43\u0E58\u0E37\u0E2D\u0E0B\u0E04\u0E48\u0E32\u0E17\u0E34\u0E48\u0E01\u0E2A\u0E32\u0E19 Python: print(f"Hello {name}")\n\u0E43\u0E0A\u0E49 f \u0E44\u0E27\u0E48\u0E19\u0E04\u0E4D\u0E32\u0E21\u0E2B\u0E21\u0E32\u0E22 \u0E41\u0E25\u0E30\u0E43\u0E0A\u0E49 {} \u0E2A\u0E33\u0E25\u0E31\u0E7A\u0E04\u0E48\u0E32',source:'sara-copycode-th',tags:['python','thai','stage2','fstring']},
+    {kind:'lesson',title:'Shell - pipe (th)',text:'\u0E17\u0E48\u0E2D pipe \u0E2A\u0E48\u0E07\u0E1C\u0E25\u0E01\u0E2B\u0E49\u0E2D\u0E07\u0E44\u0E1B\u0E17\u0E48\u0E2A\u0E2D\u0E07: grep ERROR log.txt | head -20\n\u0E43\u0E19 PowerShell: Get-Content log.txt | Select-String ERROR',source:'sara-copycode-th',tags:['shell','thai','stage2','pipes']}
+  ];
+  var enOk=false;
+  function $(id){return document.getElementById(id);}
+  function say(id,m){$(id).textContent=m;}
+  function post(p,b){return fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.json();});}
+  function get(p){return fetch(p).then(function(r){return r.json();});}
+
+  /* The SAME guarded append route used by sara_probe.cjs. One surface only. */
+  function journal(rec){
+    var u='/api/workfiles/read?path='+encodeURIComponent(JOURNAL)+'&browse=1';
+    return get(u).then(function(j){
+      var lines=(j.missing||!j.ok)?[]:String(j.text||'').split('\n').filter(Boolean);
+      if(lines.length>10000) return {ok:false,error:'journal cap'};
+      var line=JSON.stringify(Object.assign({at:new Date().toISOString(),actor:'sara-dual',credit:CREDIT},rec));
+      return post('/api/workfiles/save',{path:JOURNAL,content:lines.concat([line]).join('\n')+'\n',create:'1'});
+    });
+  }
+  function teach(list,stage){
+    var i=0,total=0;
+    function next(){
+      if(i>=list.length){
+        journal({action:'dual-teach',stage:stage,count:total,note:'Sara taught; Duo mirror sees this line'}).then(function(){
+          /* Stage gate: Thai is only unlocked after the English lessons are
+             actually read back, not merely after a teach button was clicked. */
+          if(stage==='English'){
+            return get('/api/sara/learn?q=sara-copycode-en&limit=20').then(function(j){
+              var items=(j&&j.items)||[];
+              enOk=items.length>0;
+              $('teach-th').disabled=!enOk;
+              say('lmsg',enOk?('stage 1 verified: '+items.length+' lessons; Thai unlocked'):'stage 1 verification failed');
+              say('saraout',JSON.stringify({action:'teach',stage:stage,taught:total,
+                verified:enOk,lessons:items.length,shared:true},null,2));
+              return refresh();
+            });
+          }
+          return refresh();
+        }).then(function(){
+          if(stage!=='English') say('saraout',JSON.stringify({action:'teach',stage:stage,
+            taught:total,shared:true},null,2));
+        });
+        return;
+      }
+      post('/api/sara/learn',list[i]).then(function(j){if(j.ok)total++;i++;next();})
+        .catch(function(){i++;next();});
+    }
+    say('lmsg','teaching '+stage+'...');next();
+  }
+  function ask(){
+    var q=$('q').value.trim();
+    if(!q){say('saraout','question required');return;}
+    post('/api/sara/ask',{question:q,mode:$('mode').value}).then(function(j){
+      var a=String(j.answer||'');
+      var out={ok:!!j.ok,question:q,winner:j.winner||null,unlimited:!!j.unlimited,
+        answer:a.slice(0,1200),citations:(j.citations||[]).slice(0,3)};
+      say('saraout',JSON.stringify(out,null,2));
+      return journal({action:'dual-ask',question:q.slice(0,120),winner:j.winner||null,
+        answer_len:a.length,shared:true});
+    }).then(function(){refresh();}).catch(function(e){say('saraout','error: '+e.message);});
+  }
+  function refresh(){
+    return get('/api/workfiles/read?path='+encodeURIComponent(JOURNAL)+'&browse=1').then(function(j){
+      if(!j.ok){say('duoout',JSON.stringify(j,null,2));return;}
+      var lines=String(j.text||'').split('\n').filter(Boolean).slice(-14);
+      var shown=lines.map(function(x){
+        try{var o=JSON.parse(x);return '['+(o.at||'').replace('T',' ').slice(0,19)+'] '+
+          String(o.actor||'?')+' '+String(o.action||'?')+' ok='+(o.ok!==false);}
+        catch(_){return String(x).slice(0,140);}
+      }).join('\n');
+      say('duoout',shown||'(journal empty)');
+      say('jmsg',lines.length+' recent lines, shared');
+    }).catch(function(e){say('duoout','error: '+e.message);});
+  }
+
+  $('teach-en').onclick=function(){$('teach-th').disabled=true;teach(EN,'English');};
+  $('teach-th').onclick=function(){
+    if(!$('teach-th').disabled){teach(TH,'Thai');}
+  };
+  $('ask').onclick=ask;
+  $('refresh').onclick=refresh;
+  $('q').onkeydown=function(e){if(e.key==='Enter')ask();};
+  setInterval(function(){if($('live').checked)refresh();},2000);
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -256,6 +256,14 @@ body #hubStatus::before{
   box-shadow:0 16px 38px rgba(0,0,0,.34);
   scroll-margin-top:84px;
 }
+/* /hub#tool and /hub#tools sit under a sticky toolbar. Measured in a real 1920x1080
+   render: the toolbar is 54px tall, so 72px leaves 18px of breathing room and the
+   heading is never covered. Without an offset the browser lands under the bar. */
+body #tool,
+body #tools,
+body .vtTitle{
+  scroll-margin-top:72px;
+}
 /* left accent rail + a faint top hairline, both behind the content */
 .viewHead::before{
   content:'';
@@ -698,6 +706,65 @@ body .view[hidden]{display:none}
    otherwise. The side nav drops by the same amount, desktop only — under 900px
    it is a fixed drawer and the inline rule sets top:0 there. */
 section.group{scroll-margin-top:84px}
+/* Even vertical rhythm between group channels: 30px, identical for every
+   section regardless of card count (measured in the 1920x1080 render). */
+body section.group + section.group{margin-top:30px}
+body section.group{margin-bottom:0}
+
+/* ---------------------------------------------------------------------------
+   7a. Group heading channels (design-system pass)
+   ---------------------------------------------------------------------------
+   Measured in a real 1920x1080 render: all 10 headings were left=603px,
+   font-size 9.5px, and -webkit-text-fill-color transparent — one thin, faint
+   strip, no visual slot per section. Each heading now owns a tinted channel:
+   a persistent background rail in the group's own --gc, readable solid text,
+   and a count badge. `body` + !important wins over the theme injector.
+   --------------------------------------------------------------------------- */
+body section.group h3{
+  position:relative;
+  display:flex;align-items:center;gap:10px;
+  width:100%;
+  min-height:36px;
+  /* Rhythm in px, not em: heading -> cards 14px, section -> next section 30px.
+     A fixed rhythm keeps the channels aligned when card counts differ. */
+  margin:0 0 14px;
+  padding:6px 12px 6px 10px;
+  font-size:12px;font-weight:700;letter-spacing:.6px;
+  text-transform:uppercase;
+  color:var(--text) !important;
+  border:1px solid color-mix(in srgb,var(--gc) 42%,transparent) !important;
+  border-left:3px solid var(--gc) !important;
+  border-radius:9px;
+  background:linear-gradient(95deg,color-mix(in srgb,var(--gc) 17%,transparent),transparent 78%) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 12px rgba(0,0,0,.18);
+}
+body section.group h3 .gt{
+  -webkit-text-fill-color:currentColor !important;
+  color:var(--text) !important;
+  background:none !important;
+  animation:none !important;
+  filter:none !important;
+  letter-spacing:.6px;
+}
+body section.group h3 .gi{
+  width:22px;height:22px;flex:none;
+  border-color:color-mix(in srgb,var(--gc) 55%,transparent);
+  color:var(--gc);
+  font-size:12px;
+}
+body section.group h3 .line{
+  height:2px;border-radius:2px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--gc) 55%,transparent),transparent);
+}
+body section.group h3 .n{
+  min-width:22px;text-align:center;
+  padding:1px 6px;border-radius:999px;
+  font-size:11px;font-weight:700;
+  color:var(--gc);
+  background:color-mix(in srgb,var(--gc) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--gc) 34%,transparent);
+  opacity:1;
+}
 @media (min-width:901px){
   aside.nav{top:62px}
 }

@@ -1,0 +1,410 @@
+<script>
+/* Duo mode boot -- appended to the coding workbench by index.cjs.
+ *
+ * Adds duo mode INSIDE the chat panel: a split screen with the chat on the
+ * left and a duo pane on the right, one shared question/answer thread, and a
+ * screen switch that lives on the portal (GET/POST /api/duo/screen) so a bot
+ * can press it and every open browser follows.
+ *
+ * /assistant/duo is a real deep link, but it runs here: show('duo') is wrapped
+ * to open chat with duo mode on instead of the plain duo section.
+ *
+ * The workbench on D: is 383 KB and is replaced by the installer, so this
+ * lives in its own appended file, same pattern as assistant_ok_boot.html.
+ * Every string is ASCII; Thai is written only with \uXXXX escapes. */
+(function () {
+  'use strict';
+  if (window.__wtDuoModeBoot) return;
+  window.__wtDuoModeBoot = true;
+
+  var JOURNAL = 'C:/sara/memory/notes/sara_probe_actions.jsonl';
+  var CSS_ID = 'wtDuoModeCss';
+  var lastScreen = null;
+  var paneBusy = false;
+
+  function $(id) { return document.getElementById(id); }
+  function getJson(p) {
+    return fetch(p).then(function (r) { return r.json(); });
+  }
+  function postJson(p, body) {
+    return fetch(p, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function hhmm(iso) {
+    var s = String(iso || '').replace('T', ' ').slice(0, 19);
+    return s || '--:--:--';
+  }
+
+  /* ---------------------------------------------------------------- style */
+  function ensureCss() {
+    if ($(CSS_ID)) return;
+    var st = document.createElement('style');
+    st.id = CSS_ID;
+    st.textContent = [
+      '#chat.wt-duo-on{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-content:start}',
+      '#chat.wt-duo-on.wt-duo-only{grid-template-columns:minmax(0,1fr)}',
+      '#chat.wt-duo-on>.wt-duo-left{min-width:0;display:flex;flex-direction:column;gap:10px}',
+      '#chat.wt-duo-on.wt-duo-only>.wt-duo-left{display:none}',
+      '#chat.wt-duo-on>.wt-duo-right{min-width:0}',
+      '#wtDuoPane{border:1px solid #2a3240;border-radius:8px;background:#12161d;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}',
+      '#wtDuoPane .wt-duo-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap}',
+      '#wtDuoPane .wt-duo-title{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#93a1b3}',
+      '#wtDuoPane button{font:inherit;font-size:12px;padding:4px 9px;border:1px solid #2a3240;border-radius:6px;background:#171c24;color:#e6edf5;cursor:pointer}',
+      '#wtDuoPane button:hover{border-color:#58a6ff}',
+      '#wtDuoPane button.on{background:#1f6feb;border-color:#1f6feb}',
+      '#wtDuoPane .wt-duo-state{font-size:11px;color:#93a1b3;margin-left:auto}',
+      '#wtDuoPane .wt-duo-status{font:11px ui-monospace,Menlo,Consolas,monospace;color:#9ecbff;white-space:pre-wrap;overflow-wrap:anywhere}',
+      '#wtDuoPane .wt-duo-thread{border:1px solid #2a3240;border-radius:6px;padding:7px;height:210px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:12px}',
+      '#wtDuoPane .wt-duo-msg{border:1px solid #2a3240;border-radius:6px;padding:6px 8px;white-space:pre-wrap;overflow-wrap:anywhere}',
+      '#wtDuoPane .wt-duo-msg.sara{background:#131c28;border-color:#2f4a6b}',
+      '#wtDuoPane .wt-duo-msg.duo{background:#161b22}',
+      '#wtDuoPane .wt-duo-msg .who{font-size:10px;color:#93a1b3;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}',
+      '#wtDuoPane .wt-duo-ask{display:flex;gap:6px;flex-wrap:wrap}',
+      '#wtDuoPane .wt-duo-ask input{flex:1;min-width:150px;font:inherit;font-size:12px;padding:5px 8px;border:1px solid #2a3240;border-radius:6px;background:#171c24;color:#e6edf5}',
+      '#wtDuoPane .wt-duo-note{font-size:11px;color:#93a1b3}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  /* ------------------------------------------------------- screen state */
+  function applyScreen(screen) {
+    ensureCss();
+    var chat = $('chat');
+    if (!chat) return;
+    if (screen === 'chat') { splitOff(); lastScreen = screen; return; }
+    splitOn(screen === 'duo' ? 'duo' : 'split');
+    lastScreen = screen;
+    paintToggle(screen);
+    refreshPane();
+  }
+
+  function splitOn(mode) {
+    var chat = $('chat');
+    if (!chat) return null;
+    var left = chat.querySelector('.wt-duo-left');
+    if (!left) {
+      left = document.createElement('div');
+      left.className = 'wt-duo-left';
+      /* Move the panel's own children into the left cell once; teardown puts
+         them back in order, so the workbench never loses its markup. */
+      while (chat.firstChild) left.appendChild(chat.firstChild);
+      chat.appendChild(left);
+      var pane = document.createElement('div');
+      pane.id = 'wtDuoPane';
+      pane.className = 'wt-duo-right';
+      chat.appendChild(pane);
+    }
+    chat.classList.add('wt-duo-on');
+    if (mode === 'duo') chat.classList.add('wt-duo-only');
+    else chat.classList.remove('wt-duo-only');
+    return $('wtDuoPane');
+  }
+
+  function splitOff() {
+    var chat = $('chat');
+    if (!chat) return;
+    chat.classList.remove('wt-duo-on', 'wt-duo-only');
+    var left = chat.querySelector('.wt-duo-left');
+    if (left) {
+      var kids = Array.prototype.slice.call(left.children);
+      for (var i = 0; i < kids.length; i++) chat.insertBefore(kids[i], left);
+      if (left.parentNode) left.parentNode.removeChild(left);
+    }
+    var pane = $('wtDuoPane');
+    if (pane && pane.parentNode) pane.parentNode.removeChild(pane);
+  }
+
+  function setScreen(screen, by) {
+    return postJson('/api/duo/screen', { screen: screen, by: by || 'owner' })
+      .then(function (j) {
+        var next = (j && j.state && j.state.screen) || screen;
+        if (j && j.ok === false) {
+          note(j.error || 'switch refused');
+          if (j.state && j.state.screen) next = j.state.screen;
+        }
+        applyScreen(next);
+        return j;
+      })
+      .catch(function (e) { note('switch failed: ' + e.message); });
+  }
+
+  /* ------------------------------------------------------- chat toolbar */
+  function ensureToolbar() {
+    var chat = $('chat');
+    if (!chat) return null;
+    var bar = chat.querySelector('.toolbar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'toolbar';
+      chat.insertBefore(bar, chat.firstChild);
+    }
+    if (bar.querySelector('[data-wt-duo-mode]')) return bar;
+    var b = document.createElement('button');
+    b.dataset.wtDuoMode = '1';
+    b.style.cssText = 'padding:6px 12px;margin-left:6px';
+    b.textContent = 'Duo mode: off';
+    b.title = 'Split the chat with the duo pane; the switch is stored on the portal so a bot can press it too';
+    b.onclick = function () {
+      var cur = lastScreen || 'chat';
+      var next = cur === 'chat' ? 'split' : (cur === 'split' ? 'duo' : 'chat');
+      setScreen(next, 'owner');
+    };
+    bar.appendChild(b);
+    return bar;
+  }
+
+  function paintToggle(screen) {
+    var bar = ensureToolbar();
+    if (!bar) return;
+    var b = bar.querySelector('[data-wt-duo-mode]');
+    if (!b) return;
+    b.textContent = 'Duo mode: ' + screen;
+    b.className = (screen === 'chat') ? '' : 'primary';
+  }
+
+  function note(text) {
+    var pane = $('wtDuoPane');
+    if (!pane) return;
+    var n = pane.querySelector('.wt-duo-note');
+    if (n) n.textContent = String(text || '');
+  }
+
+  /* ---------------------------------------------------------- duo pane */
+  function buildPane() {
+    var pane = splitOn('split');
+    if (!pane || pane.dataset.built === '1') return pane;
+    pane.innerHTML = [
+      '<div class="wt-duo-head">',
+      '  <span class="wt-duo-title">Duo mode</span>',
+      '  <button data-wt-screen="chat">Chat</button>',
+      '  <button data-wt-screen="split">Split</button>',
+      '  <button data-wt-screen="duo">Duo</button>',
+      '  <span class="wt-duo-state">reading screen state&hellip;</span>',
+      '</div>',
+      '<div class="wt-duo-status">reading duo backend&hellip;</div>',
+      '<div class="wt-duo-thread"></div>',
+      '<div class="wt-duo-ask">',
+      '  <input data-wt-q placeholder="Ask Sara - she reads memory, knowledge, web and answers">',
+      '  <button data-wt-ask class="primary">Ask</button>',
+      '</div>',
+      '<div class="wt-duo-ask">',
+      '  <input data-wt-dq placeholder="Reply as Duo - written to the shared journal">',
+      '  <button data-wt-dreply>Send as Duo</button>',
+      '</div>',
+      '<div class="wt-duo-note"></div>'
+    ].join('');
+    pane.dataset.built = '1';
+
+    var buttons = pane.querySelectorAll('[data-wt-screen]');
+    for (var i = 0; i < buttons.length; i++) {
+      (function (btn) {
+        btn.onclick = function () { setScreen(btn.getAttribute('data-wt-screen'), 'owner'); };
+      })(buttons[i]);
+    }
+    pane.querySelector('[data-wt-ask]').onclick = askSara;
+    pane.querySelector('[data-wt-dreply]').onclick = replyDuo;
+    pane.querySelector('[data-wt-q]').onkeydown = function (e) {
+      if (e.key === 'Enter') askSara();
+    };
+    pane.querySelector('[data-wt-dq]').onkeydown = function (e) {
+      if (e.key === 'Enter') replyDuo();
+    };
+    return pane;
+  }
+
+  function refreshPane() {
+    var pane = buildPane();
+    if (!pane || paneBusy) return;
+    paneBusy = true;
+    var stateEl = pane.querySelector('.wt-duo-state');
+    var statusEl = pane.querySelector('.wt-duo-status');
+    var threadEl = pane.querySelector('.wt-duo-thread');
+
+    Promise.all([
+      getJson('/api/duo/screen').catch(function () { return null; }),
+      getJson('/api/wt/duo/status').catch(function () { return null; }),
+      getJson('/api/workfiles/read?path=' + encodeURIComponent(JOURNAL) + '&browse=1')
+        .catch(function () { return null; })
+    ]).then(function (r) {
+      var screen = (r[0] && r[0].screen) || lastScreen || 'chat';
+      if (stateEl) {
+        stateEl.textContent = 'screen: ' + screen +
+          (r[0] && r[0].by ? ' · by ' + r[0].by : '');
+      }
+      var buttons = pane.querySelectorAll('[data-wt-screen]');
+      for (var i = 0; i < buttons.length; i++) {
+        var on = buttons[i].getAttribute('data-wt-screen') === screen;
+        if (on) buttons[i].classList.add('on'); else buttons[i].classList.remove('on');
+      }
+      paintToggle(screen);
+
+      if (statusEl) {
+        var d = r[1] || {};
+        statusEl.textContent = 'backend ' + (d.port || '8097') +
+          ' · ok=' + (d.ok === true) +
+          ' · in_use=' + (d.in_use === true) +
+          ' · who=' + (d.who || '-') +
+          ' · actions=' + (d.actions == null ? '-' : d.actions) +
+          ' · frame_age_s=' + (d.frame_age_s == null ? '-' : d.frame_age_s) +
+          ' · machine=' + (d.machine || '-');
+      }
+      if (threadEl) threadEl.innerHTML = threadHtml(r[2]);
+      paneBusy = false;
+    }).catch(function () { paneBusy = false; });
+  }
+
+  function threadHtml(res) {
+    if (!res || res.ok === false) {
+      return '<div class="wt-duo-msg">journal not readable yet</div>';
+    }
+    var lines = String(res.text || '').split('\n').filter(Boolean);
+    var shown = [];
+    for (var i = lines.length - 1; i >= 0 && shown.length < 30; i--) {
+      var o = null;
+      try { o = JSON.parse(lines[i]); } catch (e) { continue; }
+      if (!o) continue;
+      var action = String(o.action || '');
+      if (action !== 'duo-ask' && action !== 'duo-answer' &&
+          action.indexOf('ask') < 0 && action.indexOf('answer') < 0) continue;
+      shown.unshift(o);
+    }
+    if (!shown.length) {
+      return '<div class="wt-duo-msg">No questions yet. Ask Sara above, or reply as Duo; both sides read this one journal.</div>';
+    }
+    return shown.map(function (o) {
+      var action = String(o.action || '');
+      if (action === 'duo-answer') {
+        return '<div class="wt-duo-msg duo"><div class="who">Duo · ' + hhmm(o.at) + '</div>' +
+          esc(o.text || '') + '</div>';
+      }
+      var head = '<div class="who">Sara · ' + hhmm(o.at) +
+        (o.winner ? ' · ' + esc(o.winner) : '') + '</div>';
+      var body = '';
+      if (o.question) body += esc(String(o.question));
+      if (o.answer) body += (body ? '\n\n' : '') + esc(String(o.answer).slice(0, 900));
+      if (!body) body = esc(JSON.stringify(o).slice(0, 400));
+      return '<div class="wt-duo-msg sara">' + head + body + '</div>';
+    }).join('');
+  }
+
+  /* ------------------------------------------------- journal read/write */
+  function journalRead() {
+    return getJson('/api/workfiles/read?path=' + encodeURIComponent(JOURNAL) + '&browse=1')
+      .then(function (j) {
+        if (!j || j.ok === false || j.missing) return [];
+        return String(j.text || '').split('\n').filter(Boolean);
+      })
+      .catch(function () { return []; });
+  }
+
+  function journalAppend(rec) {
+    return journalRead().then(function (lines) {
+      if (lines.length > 10000) throw new Error('journal cap');
+      var line = JSON.stringify({
+        at: new Date().toISOString(), actor: 'duo-mode',
+        credit: 'Big Pickle (opencode/big-pickle)'
+      });
+      /* The record itself is merged into the wrapper so the actor and credit
+         stay on every line, same shape as the dual modal. */
+      var merged = JSON.parse(line);
+      for (var k in rec) if (Object.prototype.hasOwnProperty.call(rec, k)) merged[k] = rec[k];
+      return postJson('/api/workfiles/save', {
+        path: JOURNAL,
+        content: lines.concat([JSON.stringify(merged)]).join('\n') + '\n',
+        create: '1'
+      });
+    });
+  }
+
+  /* ------------------------------------------------------- Q&A between */
+  function askSara() {
+    var pane = $('wtDuoPane');
+    if (!pane) return;
+    var input = pane.querySelector('[data-wt-q]');
+    var q = String(input && input.value || '').trim();
+    if (!q) { note('question required'); return; }
+    if (input) input.value = '';
+    note('Sara is answering…');
+    postJson('/api/sara/ask', { question: q, mode: 'unlimited' })
+      .then(function (j) {
+        var answer = String((j && j.answer) || (j && j.error) || '');
+        note((j && j.ok !== false ? 'answered by ' : 'failed: ') + ((j && j.winner) || 'none'));
+        return journalAppend({
+          action: 'duo-ask', actor: 'sara', question: q.slice(0, 400),
+          winner: (j && j.winner) || null, answer: answer.slice(0, 2000), shared: true
+        });
+      })
+      .then(refreshPane)
+      .catch(function (e) { note('ask failed: ' + e.message); });
+  }
+
+  function replyDuo() {
+    var pane = $('wtDuoPane');
+    if (!pane) return;
+    var input = pane.querySelector('[data-wt-dq]');
+    var text = String(input && input.value || '').trim();
+    if (!text) { note('reply required'); return; }
+    if (input) input.value = '';
+    journalAppend({ action: 'duo-answer', actor: 'duo', text: text.slice(0, 2000), shared: true })
+      .then(function () { note('reply written to the shared journal'); return refreshPane(); })
+      .catch(function (e) { note('reply failed: ' + e.message); });
+  }
+
+  /* -------------------------------------------------- /assistant/duo */
+  function wrapShow() {
+    if (window.__wtShowWrapped) return;
+    var original = window.show;
+    if (typeof original !== 'function') return;
+    window.show = function (name) {
+      if (name === 'duo') {
+        /* Duo runs inside chat, per the operator's order: one surface, split
+           screen, instead of a second standalone panel. */
+        original('chat');
+        setScreen('split', 'link');
+        return;
+      }
+      return original.apply(this, arguments);
+    };
+    window.__wtShowWrapped = true;
+  }
+
+  function boot() {
+    ensureCss();
+    wrapShow();
+    ensureToolbar();
+    var path = String(location.pathname || '');
+    if (/\/assistant\/duo\/?$/.test(path)) {
+      try { if (typeof window.show === 'function') window.show('chat'); } catch (e) { /* no shell */ }
+      setScreen('split', 'link');
+    } else {
+      getJson('/api/duo/screen').then(function (j) {
+        applyScreen((j && j.screen) || 'chat');
+      }).catch(function () { applyScreen('chat'); });
+    }
+    /* A bot press lands in the same state file, so this poll is what makes a
+       bot's switch visible in the owner's browser. Re-adding the button after
+       a panel re-render is idempotent. */
+    setInterval(function () {
+      ensureToolbar();
+      if (lastScreen && lastScreen !== 'chat') refreshPane();
+      else paintToggle(lastScreen || 'chat');
+    }, 4000);
+    setInterval(function () {
+      getJson('/api/duo/screen').then(function (j) {
+        if (!j || !j.ok || !j.screen) return;
+        if (j.screen !== lastScreen) applyScreen(j.screen);
+      }).catch(function () { /* portal busy; keep the last state */ });
+    }, 2000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>

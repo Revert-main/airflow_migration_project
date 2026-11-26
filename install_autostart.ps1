@@ -4,15 +4,17 @@
 #  Two tasks, because they answer different questions:
 #
 #    SaraInfinity-StartAll    at boot, once.  "Is everything up after a reboot?"
-#    SaraInfinity-Watchdog    every 60s,       "Is everything still up?"
+#    SaraInfinity-Watchdog    at logon, one long-lived loop.  "Is everything still up?"
 #
 #  Both are deliberately the thin scripts already in the project rather than a copy of
 #  the logic. A scheduled task that carries its own copy of the service list is a second
 #  list, and the day a port changes one of them is wrong and the other is not.
 #
-#  -Once is what the watchdog task runs at startup: it checks, starts anything down, and
-#  exits. The watchdog role belongs to the boot task, which starts at boot, so there is
-#  no window where the box is up and unwatched.
+#  The watcher is ONE persistent process, not a one-shot on a 1-minute repetition.
+#  Measured 2026-11-26: the -Once task spawned a fresh slow PowerShell every minute
+#  (39 s just to reach its first log line), and stopping that task killed every
+#  service its start_all.ps1 child had spawned. StartAll still runs at boot, so
+#  there is no unwatched window. The loop writes a 5-minute heartbeat to its log.
 #
 #  Run once to install, and again after changing anything it calls:
 #     .\install_autostart.ps1
@@ -64,21 +66,20 @@ Write-Host "  $StartTask  -> at startup, start_all.ps1 -Quiet" -ForegroundColor 
 
 # 2. keep them up
 $watchAction = New-ScheduledTaskAction -Execute 'C:\Program Files\PowerShell\7\pwsh.exe' `
-    -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$WatchScript`" -Once" `
+    -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$WatchScript`" -IntervalSec 60 -Quiet" `
     -WorkingDirectory $Project
-# One pass per trigger, not one perpetual loop: an infinite watcher stays in
-# Task Scheduler as Running forever, so every later trigger is refused and there is
-# no clean way to tell a healthy watcher from a stuck one. A one-minute one-shot
-# checks, repairs, reaps, exits, and leaves a successful Last Result behind it.
-$watchTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) `
-    -RepetitionInterval (New-TimeSpan -Minutes 1) -RepetitionDuration (New-TimeSpan -Days 3650)
+# One long-lived watcher, not a one-minute one-shot. A -Once repetition restarts
+# PowerShell every minute and any Stop-ScheduledTask kills the whole service tree
+# it spawned. The loop stays Running by design; its 5-minute heartbeat in
+# watch_services.log is the health signal, not the Task Scheduler state.
+$watchTrigger = New-ScheduledTaskTrigger -AtLogOn -User ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name)
 $watchSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
     -StartWhenAvailable -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 2) `
     -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
 Register-ScheduledTask -TaskName $WatchTask -Action $watchAction -Trigger $watchTrigger `
     -Settings $watchSettings -Description 'Sara Infinity: watchdog, restarts any service that stops answering' `
     -Force | Out-Null
-Write-Host "  $WatchTask  -> every minute, watch_services.ps1" -ForegroundColor Green
+Write-Host "  $WatchTask  -> at logon, long-lived watch_services.ps1 -IntervalSec 60" -ForegroundColor Green
 
 # ---------------------------------------------------------------------------
 Write-Host ''
@@ -94,5 +95,5 @@ foreach ($n in @($StartTask, $WatchTask)) {
 Write-Host ''
 Write-Host 'test them now:' -ForegroundColor Cyan
 Write-Host "  Start-ScheduledTask $StartTask" -ForegroundColor DarkGray
-Write-Host "  Start-ScheduledTask $WatchTask   # runs in the background; Stop-ScheduledTask to stop" -ForegroundColor DarkGray
+Write-Host "  Start-ScheduledTask $WatchTask   # long-lived loop; Stop-ScheduledTask to stop" -ForegroundColor DarkGray
 Write-Host "  Get-Content .\logs\watch_services.log -Tail 20" -ForegroundColor DarkGray

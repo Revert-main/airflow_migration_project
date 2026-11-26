@@ -98,3 +98,6 @@ coverage/
 # --- Sara watchdog runtime state (rewritten every tick, not source) ---
 data/airflow_live/watchdog-state.json
 
+# --- Playwright MCP page snapshots: captured during verification, not source ---
+.playwright-mcp/
+

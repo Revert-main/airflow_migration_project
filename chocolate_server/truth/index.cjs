@@ -280,7 +280,15 @@ const SHIFT_NOTIFY_MAX = 80;
 const SHIFT_NOTIFY_STATE = path.join(LOG_DIR, '.shift-notify-state.json');
 
 function portalBase() {
-    const raw = String(process.env.PORTAL_PUBLIC_BASE || process.env.SHIFTS_PORTAL_BASE || process.env.WT_HOST || '192.168.1.10').trim();
+    /* Prefer an explicit override; otherwise measure the current LAN address.
+       A static literal used to point shift links at another device when DHCP
+       changed the host address (measured 2026-11-26: 192.168.1.71, not the
+       192.168.1.10 written in AGENTS.md). */
+    const configured = process.env.PORTAL_PUBLIC_BASE || process.env.SHIFTS_PORTAL_BASE || process.env.WT_HOST;
+    const measured = configured ? null : (function () {
+        try { return require('../data/lan_ip.cjs').current(); } catch (e) { return null; }
+    })();
+    const raw = String(configured || (measured && measured.ip) || '127.0.0.1').trim();
     if (/^https?:\/\//i.test(raw)) return raw.replace(/\/+$/, '');
     return 'http://' + raw.replace(/\/+$/, '');
 }

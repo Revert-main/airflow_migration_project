@@ -511,6 +511,7 @@ a.lnk:active{transform:translateY(1px)}
 </div>
 
 <div class="toolbar">
+  <button class="primary" id="saraModalBtn" title="Sara Modal — assistant + web + code-write in one floating panel">🤖 Sara Modal</button>
   <button class="primary" id="vsLiveBtn">▶ เปิด VS Code จริงในหน้านี้</button>
   <button id="vsDeskBtn">↗ เปิด VS Code desktop</button>
   <button id="vsSrvBtn" title="สั่ง systemctl --user stop/start code-server ใน WSL (ฝั่ง server จริง ไม่ใช่แค่ปิดแท็บ)">⏻ ปิด code-server (server)</button>
@@ -3272,6 +3273,39 @@ function loadMonitoring() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMonitoring);
 else loadMonitoring();
 setInterval(loadMonitoring, 30000);
+</script>
+
+<!-- Sara Modal: one floating bot over the VS Code workbench. The iframe is the
+     same /sara page the portal serves on its own, so there is only one code path
+     for chat, web research, guarded file writes and live service status. -->
+<div id="saraShell" style="display:none;position:fixed;right:18px;bottom:18px;width:min(94vw,1080px);height:min(88vh,760px);z-index:9999;background:#0e1116;border:1px solid #3d4756;border-radius:10px;box-shadow:0 18px 60px #000a;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#1b2230;border-bottom:1px solid #3d4756;color:#e6edf5;font:12px system-ui">
+    <span>Sara Modal</span>
+    <span style="flex:1"></span>
+    <button id="saraPop" title="open in a full tab" style="background:transparent;border:1px solid #3d4756;color:#e6edf5;border-radius:5px;cursor:pointer">↗ tab</button>
+    <button id="saraClose" title="close" style="background:transparent;border:1px solid #3d4756;color:#e6edf5;border-radius:5px;cursor:pointer">✕</button>
+  </div>
+  <iframe id="saraFrame" title="Sara Modal" src="about:blank" style="width:100%;height:calc(100% - 34px);border:0;display:block"></iframe>
+</div>
+<script>
+(function () {
+  var shell = document.getElementById('saraShell');
+  var frame = document.getElementById('saraFrame');
+  var open = function () {
+    if (!frame.src || frame.src === 'about:blank') frame.src = '/sara?embed=1';
+    shell.style.display = '';
+  };
+  var close = function () { shell.style.display = 'none'; };
+  document.getElementById('saraModalBtn').addEventListener('click', open);
+  document.getElementById('saraClose').addEventListener('click', close);
+  document.getElementById('saraPop').addEventListener('click', function () { window.open('/sara', '_blank'); });
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.saraModal === 'close') close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && shell.style.display !== 'none') close();
+  });
+})();
 </script>
 
 </body>

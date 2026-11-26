@@ -13105,3 +13105,179 @@ Notes: vmrun creds mint/Mint1234, each op ~22s; elevated PS needs UAC Yes, parse
 [2026-11-25T12:34:59.384Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
 [2026-11-25T12:34:59.386Z] [WARN] [notify-dispatcher] memory_high:89.5%
 [2026-11-25T12:49:59.685Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-11-25T13:04:59.434Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-11-25T13:19:59.389Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T13:19:59.402Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T13:19:59.404Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T13:19:59.406Z] [WARN] [notify-dispatcher] memory_high:86.0%
+[2026-11-25T13:34:59.433Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-11-25T13:49:59.543Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T13:49:59.764Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T13:49:59.771Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T14:04:59.405Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-11-25T14:20:00.732Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-11-25T14:26:13.395Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-11-25T14:41:06.351Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-11-25T14:56:18.738Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-25T14:56:21.476Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-11-25T15:11:05.210Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T15:11:05.225Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T15:11:05.226Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T15:11:05.228Z] [WARN] [notify-dispatcher] memory_high:89.0%
+[2026-11-25T15:26:05.296Z] [WARN] [notify-dispatcher] memory_high:90.5%
+[2026-11-25T15:41:05.286Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T15:41:05.466Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T15:41:05.467Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T15:41:05.469Z] [WARN] [notify-dispatcher] memory_high:88.8%
+[2026-11-25T15:56:05.230Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-11-25T16:11:07.989Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T16:11:08.014Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T16:11:08.016Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-11-25T16:26:06.882Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T16:26:06.900Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-11-25T16:37:55.756Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-11-25T16:39:53.855Z] [WARN] [notify-dispatcher] memory_high:90.5%
+[2026-11-25T16:47:46.099Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-11-25T17:02:37.952Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-11-25T17:17:37.993Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-11-25T17:32:43.143Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-25T17:32:43.220Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-11-25T17:47:47.999Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-11-25T18:02:47.792Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-11-25T18:17:43.279Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T18:17:43.455Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T18:17:43.457Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T18:17:43.458Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-11-25T18:32:43.099Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-11-25T18:47:43.113Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-11-25T19:02:43.163Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-11-25T19:17:43.901Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-11-25T19:25:21.828Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T19:25:21.836Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T19:25:21.838Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T19:25:21.840Z] [WARN] [notify-dispatcher] memory_high:85.1%
+[2026-11-25T19:27:16.311Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T19:27:16.314Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T19:27:16.316Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T19:27:16.317Z] [WARN] [notify-dispatcher] memory_high:86.9%
+[2026-11-25T19:34:34.295Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T19:34:34.306Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T19:34:34.308Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T19:40:40.077Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T19:40:40.081Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T19:40:40.083Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T19:40:40.086Z] [WARN] [notify-dispatcher] memory_high:85.2%
+[2026-11-25T19:44:32.904Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T19:44:33.618Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T19:44:33.620Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T19:44:33.622Z] [WARN] [notify-dispatcher] memory_high:86.1%
+[2026-11-25T19:51:45.963Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T19:51:45.968Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T19:51:45.970Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T19:51:45.972Z] [WARN] [notify-dispatcher] memory_high:86.3%
+[2026-11-25T20:03:45.763Z] [WARN] [notify-dispatcher] memory_high:90.6%
+[2026-11-25T20:08:13.587Z] [WARN] [notify-dispatcher] memory_high:87.2%
+[2026-11-25T20:23:13.324Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T20:23:13.332Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T20:23:13.334Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T20:43:31.612Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T20:43:31.960Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T20:43:31.961Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T20:43:31.962Z] [WARN] [notify-dispatcher] memory_high:85.3%
+[2026-11-25T20:53:21.234Z] [WARN] [notify-dispatcher] memory_high:91.6%
+[2026-11-25T20:57:32.666Z] [WARN] [notify-dispatcher] memory_high:90.0%
+[2026-11-25T21:05:31.700Z] [WARN] [notify-dispatcher] memory_high:88.2%
+[2026-11-25T21:09:56.490Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-11-25T21:16:29.058Z] [WARN] [notify-dispatcher] memory_high:88.2%
+[2026-11-25T21:19:26.562Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-11-25T21:25:57.111Z] [WARN] [notify-dispatcher] memory_high:87.5%
+[2026-11-25T21:40:48.917Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-11-25T21:48:13.448Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T21:48:13.452Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T21:48:13.453Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T21:48:13.455Z] [WARN] [notify-dispatcher] memory_high:89.2%
+[2026-11-25T21:51:58.271Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T21:51:58.562Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T21:51:58.563Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T21:51:58.564Z] [WARN] [notify-dispatcher] memory_high:87.2%
+[2026-11-25T21:55:41.813Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-11-25T22:09:06.120Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-11-25T22:14:02.388Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-11-25T22:14:02.398Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-11-25T22:23:47.045Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-25T22:28:34.709Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-11-25T22:43:26.674Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-11-25T22:58:27.362Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-11-25T23:13:26.727Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-25T23:13:26.745Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-25T23:13:26.747Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-25T23:13:26.750Z] [WARN] [notify-dispatcher] memory_high:89.4%
+[2026-11-25T23:28:29.254Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-11-25T23:33:55.069Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-25T23:43:12.395Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-11-25T23:47:32.479Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-11-25T23:51:33.957Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-25T23:52:39.796Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-11-26T00:07:35.844Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T00:07:35.903Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-11-26T00:29:59.765Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T00:29:59.772Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-11-26T00:34:15.190Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T00:34:15.197Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-11-26T00:34:15.201Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-11-26T00:36:41.459Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T00:36:41.464Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-11-26T00:45:47.682Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T00:45:47.733Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-11-26T00:48:40.608Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T00:48:53.522Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-11-26T00:56:15.449Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T00:56:15.457Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-11-26T01:02:53.860Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T01:02:53.869Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-26T01:18:45.449Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-26T01:18:45.620Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-26T01:18:45.622Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-26T01:31:04.677Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-26T01:31:04.693Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-26T01:31:04.696Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-26T01:31:04.698Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-11-26T01:45:56.655Z] [WARN] [notify-dispatcher] memory_high:87.3%
+[2026-11-26T01:50:32.841Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-26T01:50:33.309Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-26T01:50:33.312Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-26T01:50:33.314Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-11-26T01:56:14.554Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-26T01:56:14.558Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-26T01:56:14.561Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-26T01:56:14.562Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-11-26T01:59:02.975Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-26T01:59:02.979Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-26T01:59:02.980Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-26T01:59:02.981Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-11-26T02:00:39.610Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-26T02:00:39.625Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-26T02:00:39.626Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-26T02:00:39.628Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-11-26T02:04:55.020Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-26T02:04:55.405Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-26T02:04:55.407Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-26T02:04:55.407Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-11-26T02:05:46.977Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-26T02:05:47.103Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-26T02:05:47.105Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-26T02:05:47.107Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-11-26T02:06:23.467Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-26T02:06:23.472Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-26T02:06:23.474Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-26T02:06:23.476Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-11-26T02:21:15.533Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-11-26T02:29:34.105Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T02:29:35.088Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-11-26T02:36:01.482Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T02:36:01.494Z] [WARN] [notify-dispatcher] memory_high:99.7%
+[2026-11-26T02:50:51.027Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-11-26T02:55:42.009Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T02:55:43.910Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-26T03:02:34.671Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-11-26T03:17:26.667Z] [WARN] [notify-dispatcher] memory_high:97.9%

@@ -1404,12 +1404,35 @@ function register(o) {
        the page at /assistant call it on the same origin. fileAuth keeps the same
        gate the rest of the portal uses; the upstream itself is loopback-only. */
     const WTAGENT_UPSTREAM = { host: '127.0.0.1', port: 8192 };
+    /* Compatibility shim for one fixed call the workbench makes: it POSTs to
+       /scan/ports/windows while the FastAPI backend declares that route GET.
+       Translate only the four known machine ids, then let the normal proxy
+       forward it; no caller-supplied URL or command is accepted. */
+    app.post('/wtagent/scan/ports/:machine', fileAuth, (req, res, next) => {
+        const machine = String((req.params && req.params.machine) || '');
+        if (!/^(windows|wsl|ubuntu|mint)$/i.test(machine)) {
+            return res.status(400).json({ ok: false, error: 'unknown machine' });
+        }
+        req.method = 'GET';
+        req.url = '/wtagent/scan/ports/' + machine;
+        return next();
+    });
     app.use('/wtagent', fileAuth, (req, res) => {
         const headers = Object.assign({}, req.headers, {
             host: WTAGENT_UPSTREAM.host + ':' + WTAGENT_UPSTREAM.port
         });
         delete headers['accept-encoding'];
         delete headers['connection'];
+        /* The workbench's api() helper sets Content-Type on every call, including
+           GETs with no body. uvicorn/h11 intermittently rejected those forwarded
+           GETs as "Invalid HTTP request received" (400), so the panel showed a
+           console error even though the same GET answered 200 when retried.
+           A GET/HEAD has no JSON payload by definition: drop the body headers. */
+        if (req.method === 'GET' || req.method === 'HEAD') {
+            delete headers['content-type'];
+            delete headers['content-length'];
+            delete headers['transfer-encoding'];
+        }
         /* server.cjs already ran express.json(), so the raw request stream is
            consumed. Re-serialise the parsed body instead of piping an ended
            stream -- otherwise FastAPI waits for a body that never arrives and
@@ -1498,6 +1521,14 @@ function register(o) {
        separate prefix. GET only: the UI never writes through this route. */
     const WTMINT_HOST = '192.168.108.128';
     const WTMINT_PORT = 8080;
+    /* The workbench asks Mint for its agent and server facts at /api/info and
+       /api/agent. Those names belong to the portal here, so the first fetch got
+       a 404 and only the fallback reached Mint. Forward these two fixed GET
+       paths to the same guarded Mint prefix; no caller-supplied path is used. */
+    app.get(['/api/info', '/api/agent'], (req, res, next) => {
+        req.url = '/wtmint' + (req.path || '/');
+        return next();
+    });
     app.use('/wtmint', fileAuth, (req, res) => {
         const headers = Object.assign({}, req.headers, {
             host: WTMINT_HOST + ':' + WTMINT_PORT
@@ -1537,6 +1568,17 @@ function register(o) {
        string with escaping traps. It calls the existing fileAuth-gated /api/exec
        and opens through window.wtTerminal or the >_ Terminal button. */
     const TERMINAL_BOOT_FILE = path.join(__dirname, 'terminal-boot.html');
+    /* 2026-11-26: every panel gets one explicit accept button, Settings gets
+       the 13 measured best defaults, Calc gets server-evaluated advanced
+       formulas, and the linked systems card proves portal/pod/wtagent/gateway
+       are alive. Kept as a file, appended like the terminal boot, so the 380 KB
+       workbench stays untouched and an installer overwrite cannot lose it. */
+    const ASSISTANT_OK_BOOT_FILE = path.join(__dirname, 'assistant_ok_boot.html');
+    /* Duo mode runs INSIDE the chat panel: split screen, one shared
+       question/answer thread, and a screen switch stored on the portal so a
+       bot can press it. Appended last so its show() wrapper sees the shell's
+       own deep-link call first and can turn /assistant/duo into chat+split. */
+    const DUO_MODE_BOOT_FILE = path.join(__dirname, 'assistant_duo_boot.html');
     /* One proportional skin, linked instead of inlined: the workbench engine is
        380 KB and must stay untouched. The portal already serves /pages/*.css. */
     const ASSISTANT_SKIN_LINK = '<link rel="stylesheet" href="/pages/assistant-pro.css">';
@@ -1551,6 +1593,10 @@ function register(o) {
         let boot = HANDOFF_BOOT;
         try { if (fs.existsSync(TERMINAL_BOOT_FILE)) boot += fs.readFileSync(TERMINAL_BOOT_FILE, 'utf8'); }
         catch (e) { /* a missing terminal boot must not break the assistant page */ }
+        try { if (fs.existsSync(ASSISTANT_OK_BOOT_FILE)) boot += fs.readFileSync(ASSISTANT_OK_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing OK boot must not break the assistant page */ }
+        try { if (fs.existsSync(DUO_MODE_BOOT_FILE)) boot += fs.readFileSync(DUO_MODE_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing duo boot must not break the assistant page */ }
         const i = html.lastIndexOf('</body>');
         return i >= 0 ? html.slice(0, i) + boot + html.slice(i) : html + boot;
     };
@@ -1624,6 +1670,29 @@ function register(o) {
             panels: PANEL_PATHS.map(function (p) {
                 return { id: p, url: '/assistant/' + p };
             }) });
+    });
+
+    /* Dual modal: /assistant/sara/dual. Sara and the paired Duo terminal read
+       ONE action journal; Sara's actions here are copied to that journal so
+       both sides know at once. Registered before the generic panel handler. */
+    app.get('/assistant/sara/dual', fileAuth, (req, res) => {
+        const p = pagesDir ? path.join(pagesDir, 'sara_dual_modal.html') : null;
+        if (!p || !fs.existsSync(p) || !fs.statSync(p).isFile()) {
+            return res.status(404).json({ ok: false, error: 'dual modal page not forged yet' });
+        }
+        return res.sendFile(p);
+    });
+
+    /* Isolated code page: /assistant/sara/copycode. Sara writes code here into
+       C:/sara/memory/copycode/ only, through the same guarded save route; no
+       project file is edited. Registered before /assistant/:panel so the deep
+       link is not swallowed by the generic panel handler. */
+    app.get('/assistant/sara/copycode', fileAuth, (req, res) => {
+        const p = pagesDir ? path.join(pagesDir, 'sara_copycode.html') : null;
+        if (!p || !fs.existsSync(p) || !fs.statSync(p).isFile()) {
+            return res.status(404).json({ ok: false, error: 'copycode page not forged yet' });
+        }
+        return res.sendFile(p);
     });
 
     /* Sara's engineer workbench is a real panel inside the assistant modal.

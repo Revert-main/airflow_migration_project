@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-TH">
+<html lang="th" data-lang="th" data-theme="dark">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -16,7 +16,19 @@
      teal (#4ec9b0, same as --green and the body::before glow) so the gradient
      runs accent2 -> purple -> mint -> accent2 with colours already on palette. */
   --mint:#4ec9b0;
+  /* Portal design language (30-knowledge/portal-design-language.md): the shared
+     semantic tokens were missing, so skins had no --here/--warn/--bad to use
+     and gradient text painted nothing. Added from the house palette, no emoji. */
+  --here:#4ec9b0; --warn:#dcdcaa; --bad:#f48771;
+  --grad:linear-gradient(95deg,var(--cyan),var(--accent) 42%,var(--purple) 72%,var(--pink));
+  --radius:11px;
+  --font:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,sans-serif;
+  --mono:'JetBrains Mono','Fira Code','Consolas',monospace;
   --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+html[data-theme="light"]{
+  --bg:#f4f7fc; --panel:#ffffff; --text:#12203a; --dim:#5a6b86;
+  --border:rgba(39,55,92,.16); --here:#0f8a5f; --warn:#9a6700; --bad:#c62828;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -420,7 +432,7 @@ section.group.hide{display:none}
     <a class="vt" href="#viewAirflow">Airflow · 8091</a>
     <a class="vt" href="#viewDev">Dev · servers</a>
     <span class="sp"></span>
-    <button class="vt" onclick="location.href='/pages/mixed.html'" title="เปิดหน้ารวมทั้งหมด (Hub + Airflow Board + Airflow UI + Tools + Dev) ในหน้าเดียว">🧩 all-in-one</button>
+    <button class="vt" onclick="location.href='/pages/mixed.html'" title="เปิดหน้ารวมทั้งหมด (Hub + Airflow Board + Airflow UI + Tools + Dev) ในหน้าเดียว">all-in-one</button>
     <span class="vthint">ทุก section อยู่ในหน้าเดียวแล้ว · เลื่อนลงไปหรือกดปุ่มข้างนี้เพื่อกระโดด</span>
   </div>
 
@@ -428,6 +440,9 @@ section.group.hide{display:none}
   <div class="viewHead">
     <div>
       <div class="vhkick"><i></i>sara portal · index</div>
+      <!-- /hub#tool (singular) is a documented shorthand; keep it as an alias
+           of #tools so the browser lands on the same heading for both forms. -->
+      <span id="tool" aria-hidden="true"></span>
       <div class="vtTitle" id="tools">เครื่องมือทั้งหมด</div>
       <div class="vtSub">ทุกหน้าและทุกเครื่องมือของระบบในที่เดียว — ค้นหาได้ด้านล่าง · คลิกการ์ดเพื่อเปิด · หัวข้อนี้คือปลายทางของ <code>/hub#tools</code></div>
       <div class="vhchips">
@@ -703,7 +718,9 @@ const GROUPS = [
     card('lock','Create Token','/create-token','create web token','lan'),
     card('book','Docs Manual','/docs-manual','manual · 34 groups','open')
   ]},
-  { id: 'media', title: 'Media & Tools', icon: 'image', color: 'var(--pink)', cards: [
+  /* Second media group: id must be unique. Two sections shared id=g-media, so
+     a deep link always landed on the first one and the second was unreachable. */
+  { id: 'mediatools', title: 'Media & Tools', icon: 'image', color: 'var(--pink)', cards: [
     card('image','Flash Photobooth','/photobooth','FX camera — one-tap shoot','token'),
     card('msg','Resume Chat','/resume-chat','reopen the last session of opencode · whoisthis · bot · idchat','token'),
     card('spark','WhoisThis','/whatisthis','whoisthis AI page','token'),
@@ -766,6 +783,32 @@ const GROUPS = [
       '<span class="line"></span><span class="n">' + g.cards.length + '</span></h3>' +
 '<div class="grid">' + cards + '</div></section>';
   }).join('');
+
+  /* Native hash scrolling runs before this innerHTML exists, so /hub#g-ai used
+     to land at scrollY=0 while its heading sat 1000px down. Re-apply the anchor
+     after render and keep later hash changes working on the generated sections. */
+  function landHash() {
+    var id = (location.hash || '').replace(/^#/, '');
+    if (!/^g-/.test(id)) return;
+    var target = document.getElementById(id);
+    if (!target) return;
+    /* Two frames: the first lets layout settle after innerHTML, the second
+       lands after the theme injector has repainted the heading channel. */
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        var t = document.getElementById(id);
+        if (!t) return;
+        /* Compute the landing explicitly: the sticky toolbar is 54px and the
+           channel needs 18px of air. scrollIntoView() used section.group's
+           84px margin and left the heading 448px down the viewport. */
+        var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - 72;
+        window.scrollTo(0, Math.max(0, y));
+      });
+    });
+  }
+  landHash();
+  window.addEventListener('hashchange', landHash);
+  window.addEventListener('load', landHash);
 
   $('navLinks').innerHTML = GROUPS.map(g =>
     '<a href="#g-' + g.id + '" data-g="' + g.id + '"><span class="bul" style="color:' + g.color + '"></span>' +
@@ -982,5 +1025,63 @@ const GROUPS = [
 </script>
 </body>
 </html>
+
+<!-- Hub runner: walk every group/topic on this page with a real HTTP probe.
+     Results come from /api/hub/run, which parses THIS file's GROUPS array, so
+     the runner can never test a page that the hub does not link. -->
+<script>
+(function () {
+  function bar(id, html) {
+    var host = document.querySelector('#g-' + id);
+    if (!host) return;
+    var el = host.querySelector('.hubRun');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'hubRun';
+      el.style.cssText = 'font:11.5px ui-monospace,monospace;padding:5px 9px;margin:0 0 8px;border:1px solid #2a3240;border-radius:6px;background:#0e1116;color:#93a1b3';
+      var h3 = host.querySelector('h3');
+      if (h3 && h3.nextSibling) host.insertBefore(el, h3.nextSibling); else host.appendChild(el);
+    }
+    el.innerHTML = html;
+  }
+  window.hubRun = async function (group) {
+    var groups = group ? [group] : Array.prototype.map.call(document.querySelectorAll('#groups .group'),
+      function (g) { return g.id.replace(/^g-/, ''); });
+    for (var i = 0; i < groups.length; i++) {
+      var id = groups[i];
+      bar(id, '⏳ walking ' + id + ' …');
+      try {
+        var r = await fetch('/api/hub/run?drill=1&nested=2&group=' + encodeURIComponent(id), { headers: window.__SARA_TOKEN__ ? { 'x-web-token': window.__SARA_TOKEN__ } : {} });
+        var j = await r.json();
+        var g = (j.groups || [])[0] || {};
+        var inner = g.inner || { work: 0, links: 0, nested: 0 };
+        bar(id, '<span style="color:' + (g.ok ? '#3fb950' : '#f85149') + '">' + (g.ok ? '✓' : '✕') + '</span> ' +
+          id + ' · ' + g.up + '/' + g.total + ' pages up · ' + g.down + ' down · avg ' + g.avg_ms + 'ms' +
+          '<br><span style="color:#dcdcaa">↳ inside: ' + inner.links + ' links · ' + inner.work + ' pending signals · ' + inner.nested + ' sub-pages walked</span>');
+      } catch (e) { bar(id, '✕ ' + id + ' error: ' + e.message); }
+    }
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    var host = document.getElementById('stats');
+    if (!host) return;
+    var b = document.createElement('button');
+    b.textContent = '▶ ไล่ทำงานทุก group';
+    b.title = 'Walk every group and card on /hub with a real HTTP probe';
+    b.style.cssText = 'margin-left:10px;padding:5px 10px;border:1px solid #3d4756;border-radius:6px;background:#1f6feb;color:#fff;cursor:pointer;font:inherit';
+    b.onclick = function () { window.hubRun(); };
+    host.appendChild(b);
+  });
+})();
+</script>
+
+<!-- Bot systems now live on /assistant/sara (the typed workbench). /hub is a
+     launcher: one card links there instead of duplicating doctor/values/forge. -->
+<div class="panelRow" id="botCapLink" style="margin:0 0 14px">
+  <a class="panel" href="/assistant/sara" style="display:flex;align-items:center;gap:12px;text-decoration:none">
+    <span class="pi" style="font-size:20px">◈</span>
+    <span><b>Bot systems · what is really usable</b><br>
+      <small style="color:var(--dim)">typed chat · sense · doctor · values · guarded forge → /assistant/sara</small></span>
+  </a>
+</div>
 
 <!-- time: real 2026-10-05T15:03:21.760Z  |  warped 2026-10-05T15:03:22.316Z (+00:00:00.556)  |  5.0x  |  saved 0.556s  |  real 00:00:00.139  |  modelled 00:00:00.695  |  timesession: saved by the session that wrote it -->

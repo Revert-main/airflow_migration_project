@@ -149,6 +149,11 @@ const saraUpgrade = require('./sara_upgrade.cjs');
 const saraSession = require('./sara_session.cjs');
 const saraAirflowLive = require('./sara_airflow_live.cjs');
 const saraAgentsRules = require('./sara_agents_rules.cjs');
+const lanIp = require('../data/lan_ip.cjs');
+const saraLanIp = require('./sara_lan_ip.cjs');
+/* One screen switch shared by the owner's button and a bot, so a bot press
+   moves every open browser instead of only the tab that pressed it. */
+const duoScreen = require('./duo_screen.cjs');
 saraDrive.ensure();
 console.log('[server] thiscode loaded');
 const SRC_FOLDERS = ['dags', 'infinity_api', 'infinity_core', 'chocolate_server', 'mep_proto'];
@@ -2534,7 +2539,7 @@ async function whoGroundedReply(message, pageCtx){
                 var cat=JSON.parse(fs.readFileSync(catPath,'utf8'));
                 var cats=(cat.categories||[]), sum=cat.summary||{};
                 lines.push('Airflow Showcase (React Flow-style, แสดงผลจริง)');
-                lines.push('- เปิดหน้า: /airflow-showcase (default Catalog) — ใช้ได้ที่ :80, :8081, :8088, http://this-pc/airflow-showcase, http://192.168.1.10/airflow-showcase');
+                lines.push('- เปิดหน้า: /airflow-showcase (default Catalog) — ใช้ได้ที่ :80, :8081, :8088, http://this-pc/airflow-showcase, '+(lanIp.url(80) ? lanIp.url(80)+'/airflow-showcase' : '(LAN IP ไม่พร้อม)'));
                 lines.push('- หมวด: '+sum.total+' (ok '+sum.ok+', missing '+sum.missing+') — '+cats.map(function(c){return c.title+'['+(c.verdict||'?')+']';}).join(', '));
                 lines.push('- catalog API: /pages/showcase/catalog.json (200, ข้อมูลจริง)');
                 var up=cats.find(function(c){return /upskill/i.test(c.key||'')||/Upskill/i.test(c.title||'');});
@@ -2575,14 +2580,14 @@ async function whoGroundedReply(message, pageCtx){
         if (isToken||isAccess){
             lines.push((lines.length?'\n':'')+'การเข้าถึง (localhost:80 / ทุกเครื่อง LAN เดียวกัน)');
             lines.push('- สาเหตุ "token required from internet": เดิมถือ request ที่มี forwarded header = internet เสมอ; แก้แล้วเชื่อ client IP จาก forwarded เฉพาะเมื่อ peer ตรง ๆ เป็น local proxy ที่เชื่อถือได้ (loopback/เครื่องเอง) → LAN/WiFi/localhost ไม่โดนบังคับ token; peer remote (ngrok/tunnel) ยังต้อง token (ปลอดภัย). ครอบคลุม LAN รวม 100.64/10.');
-            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://192.168.1.10/ (แนะนำ IP). :80 ฟัง 0.0.0.0 + ไฟร์วอลล์ "Portal HTTP 80 LAN (LocalSubnet, Domain/Private/Public)" Allow TCP 80.');
+            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ '+(lanIp.url(80) || '(LAN IP ไม่พร้อม)')+' (แนะนำ IP, อ่านจาก default route ตอนนี้). :80 ฟัง 0.0.0.0 + ไฟร์วอลล์ "Portal HTTP 80 LAN (LocalSubnet, Domain/Private/Public)" Allow TCP 80.');
             lines.push('- showcase: :80/:8081/:8088/airflow-showcase; catalog /pages/showcase/catalog.json; step model /pages/showcase/upskill/report.json');
             metaBits.push('access/token/LAN grounded');
         }
 
         // ports & services
         if (isPorts){
-            lines.push((lines.length?'\n':'')+'พอร์ต/บริการหลักบนเครื่องนี้ (192.168.1.10, อ้างอิง LOCALHOST_MAP/AGENTS + สถานะจริง)');
+            lines.push((lines.length?'\n':'')+'พอร์ต/บริการหลักบนเครื่องนี้ ('+((lanIp.current()||{}).ip || 'LAN IP ไม่พร้อม')+', อ่านจาก default route ตอนนี้ + สถานะจริง)');
             lines.push('- :80  (0.0.0.0) chocolate_server/portal (node, Express) — เว็บหลัก + showcase + /airflow-ui relay; LAN/WiFi เข้าได้ (ไฟร์วอลล์ LocalSubnet)');
             lines.push('- :8081 (localhost) portal_proxy.py — proxy portal + inject page-fix; upstream ของ 8088');
             lines.push('- :8088 (0.0.0.0 → 127.0.0.1:8081, netsh portproxy + firewall) — ประตู LAN เข้าหน้า proxy/portal (:8088/whoisthis, /airflow-showcase)');
@@ -21797,6 +21802,14 @@ const SARA_CAPABILITY_LIST = Object.freeze([
     'sara-session-ledger', 'advanced-ui-method'
 ]);
 
+/* Current LAN address, measured from the default route at request time.
+   No caller-supplied host and no saved literal: this is the source Sara and
+   the portal UI use when they need a link another device can actually open. */
+app.get('/api/system/lan-ip', fileAuth, (req, res) => {
+    const v = lanIp.current(String(req.query && req.query.refresh || '') === '1');
+    res.json({ ok: !!v, value: v, note: v ? 'measured from default route' : 'measurement unavailable' });
+});
+
 app.get('/api/sara/status', fileAuth, async (req, res) => {
     const entries = await Promise.all(Object.entries(SARA_SERVICES).map(async ([name, url]) => {
         let up = false;
@@ -21935,6 +21948,56 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
         }).catch(e => ({ source: 'memory', text: '', ok: false, error: e.message })));
     }
 
+    /* Learned lessons (Python/shell and everything else taught through
+       /api/sara/learn) live in a DIFFERENT file from sara_modal_memory.json.
+       Without this candidate a lesson could be stored and recalled but never
+       reached the answer engine -- measured 2026-11-26: 23 notes, memoryCount
+       0, and an f-string question answered by an unrelated file hit. This is a
+       READ-ONLY merge: the learn route stays the one guarded write path. A
+       title/tag term match makes the lesson priority so generic 20 KB file
+       hits cannot outvote what Sara was actually taught. */
+    if (unlimited || mode === 'memory' || mode === 'assistant') {
+        tasks.push(Promise.resolve().then(() => {
+            const notes = saraLearn.recall(q, 20);
+            if (!notes.length) return { source: 'learned', text: '', ok: false, error: 'no learned note' };
+            const stop = new Set(['the', 'and', 'for', 'with', 'are', 'was', 'were', 'this',
+                'that', 'what', 'who', 'how', 'does', 'do', 'is', 'in', 'on', 'of', 'to',
+                'a', 'an', 'my', 'your', 'from', 'can']);
+            const found = String(q || '').toLowerCase().match(/[a-z][a-z0-9_-]{2,}|[\u0E00-\u0E7F]{2,}/g) || [];
+            const keys = [...new Set(found.filter(t => !stop.has(t)))].slice(0, 12);
+            if (!keys.length) return { source: 'learned', text: '', ok: false, error: 'no distinctive terms' };
+            const scored = notes.map(n => {
+                const hay = (String(n.title || '') + ' ' + (Array.isArray(n.tags) ? n.tags.join(' ') : '')).toLowerCase();
+                return { n, hit: keys.filter(k => hay.includes(k)).length };
+            }).filter(x => x.hit > 0).sort((a, b) => b.hit - a.hit);
+            if (!scored.length) return { source: 'learned', text: '', ok: false, error: 'no lesson matches the question' };
+            /* The same lesson can be taught from both pages; append-only memory
+               keeps both copies, so collapse them here instead of answering
+               twice. Dedupe is read-only -- nothing is deleted from the log. */
+            const seen = new Set();
+            const picked = [];
+            /* One copy was taught with real newlines, another with a literal
+               "\\n" sequence; normalise both before comparing. */
+            const norm = s => String(s || '').replace(/\\n/g, '\n').replace(/\\r/g, '\n')
+                .replace(/\s+/g, ' ').trim();
+            for (const x of scored) {
+                const key = norm(x.n.title) + '|' + norm(x.n.text).slice(0, 80);
+                if (seen.has(key)) continue;
+                seen.add(key);
+                picked.push(x);
+                if (picked.length >= 5) break;
+            }
+            const text = picked.map((x, i) =>
+                '[' + (i + 1) + '] ' + String(x.n.title || '') + ' [' + String(x.n.kind || '') + '] ' +
+                String(x.n.text || '')).join('\n\n');
+            return {
+                source: 'learned', text, ok: true, priority: true,
+                meta: scored[0].hit + ' title/tag term match(es); ' + notes.length + ' notes recalled',
+                citations: []
+            };
+        }).catch(e => ({ source: 'learned', text: '', ok: false, error: e.message })));
+    }
+
     /* Capability memory is a separate, append-only source: typed questions
        can now recall what Sara actually learned and mirrored, not just notes. */
     if (want('capabilities')) {
@@ -21983,11 +22046,31 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
         }).catch(e => ({ source: 'agents-rules', text: '', ok: false, error: e.message })));
     }
 
+    /* Current LAN IP is measured, never recalled from stale docs. A relevance
+       gate keeps ordinary chat on the normal sources. */
+    tasks.push(Promise.resolve().then(() => {
+        const hit = saraLanIp.answer(q);
+        if (!hit) return { source: 'lan-ip', text: '', ok: false, error: 'not relevant' };
+        return {
+            source: 'lan-ip', text: hit.text, ok: hit.ok !== false,
+            meta: hit.meta || 'live LAN IP', priority: hit.ok !== false,
+            citations: [{ title: 'data/lan_ip.cjs (live measurement)', url: '' }]
+        };
+    }).catch(e => ({ source: 'lan-ip', text: '', ok: false, error: e.message })));
+
     const candidates = await Promise.all(tasks);
-    const merged = saraMerge.mergeCandidates(candidates, { lang });
+    /* Pass the question so the scorer can rank candidates by term overlap.
+       All sources are still queried (unlimited); an unrelated web hit simply
+       stops outscoring a grounded local answer. */
+    const merged = saraMerge.mergeCandidates(candidates, { lang, question: q });
     const citations = [];
     const seen = new Set();
-    for (const c of candidates) {
+    /* Citations belong to the answer that won. Aggregating every candidate's
+       links made a taught lesson appear to cite unrelated dictionary pages. */
+    const citePool = merged.winner === 'web' || merged.winner === 'knowledge'
+        ? candidates
+        : candidates.filter(c => c && c.source === merged.winner);
+    for (const c of citePool) {
         for (const cite of (Array.isArray(c.citations) ? c.citations : [])) {
             const url = typeof cite === 'string' ? cite : (cite && cite.url);
             if (url && !seen.has(url)) { seen.add(url); citations.push(typeof cite === 'string' ? { url } : cite); }
@@ -22152,6 +22235,22 @@ app.post('/api/sara/session', fileAuth, workfilesOwnerOnly, async (req, res) => 
     try {
         const out = b.op === 'stop' ? await saraSession.stop(b.id) : await saraSession.start(b);
         res.status(out.ok ? 200 : (out.blocked || /required|unknown/.test(out.error || '') ? 400 : 502)).json(out);
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ---- Duo screen switch: chat / split / duo --------------------------------
+   The state lives on the portal, not in the page, so the owner's button and a
+   bot press the same route and every open browser follows. A non-owner press
+   is refused with 409 while the owner's hands are on the machine; the caller
+   waits instead of forcing it. No path, URL or command is accepted. */
+app.get('/api/duo/screen', fileAuth, (req, res) => {
+    try { res.json(Object.assign({ ok: true, screens: duoScreen.SCREENS }, duoScreen.read())); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/duo/screen', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    try {
+        const out = await duoScreen.set(req.body || {});
+        res.status(out.ok ? 200 : (out.http_status || (out.blocked ? 400 : 502))).json(out);
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 

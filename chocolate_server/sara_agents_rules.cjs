@@ -39,7 +39,7 @@ function collectSecrets(raw) {
 const RELEVANT = new RegExp([
   'agents\\.md', 'project rules?', 'name ban', 'banned name', 'shift record',
   'shift log', 'privateonly', 'lan.only', 'machine access', 'verify commands?',
-  'startup', 'deployment', 'this machine', 'architecture', 'airflow control',
+  'startup', 'deployment', 'architecture', 'airflow control', 'project rules',
   '\\u0E01\\u0E0E\\u0E40\\u0E02\\u0E37\\u0E49\\u0E2B\\u0E2A\\u0E4D\\u0E1A\\u0E31\\u0E19', /* กฎ */
   '\\u0E04\\u0E33\\u0E2A\\u0E31\\u0E19',                                  /* คำสั่ง */
   '\\u0E40\\u0E0E\\u0E27\\u0E21\\u0E31\\u0E15\\u0E23\\u0E32\\u0E22'      /* เครื่อง */

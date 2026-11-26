@@ -72,13 +72,16 @@ $Services = @(
         Name    = 'whatisthis'
         Port    = 8788
         Url     = 'http://127.0.0.1:8788/api/botphotal/health'
-        Start   = {
-            # A Windows service, not a bare process. The installed copy at
-            # F:\Program Files\whatisthis is the live one, so starting a second process
-            # from the project would fight it for the port and confuse the source of truth.
-            $t = Get-ScheduledTask whatisthis -ErrorAction SilentlyContinue
-            if ($t -and $t.State -ne 'Running') { Start-ScheduledTask whatisthis }
-        }
+        # Launched directly, not through the whatisthis scheduled task. Measured on
+        # 2026-11-26: the task-launched node stalled before main() -- no "starting
+        # whatisthis" line in service.log, CPU 0.06 s, no listener -- even after the
+        # wrapper was switched to the system node. The identical script launched by
+        # this path bound :8788 and answered health in 7 s. The scheduled task is
+        # disabled so a logon cannot start a competing copy; this launcher and the
+        # watchdog now own recovery for this service.
+        Exe     = 'C:\Program Files\nodejs\node.exe'
+        Args    = (Join-Path $Project 'chocolate_server\whatisthis\standalone.cjs')
+        Dir     = (Join-Path $Project 'chocolate_server\whatisthis')
         Note    = 'assistant + /setup'
     }
     @{
@@ -127,6 +130,35 @@ $Services = @(
                           -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err | Out-Null
         }
         Note    = 'LAN view of the portal /vscode management page; code-server stays on local 127.0.0.1:8090'
+    }
+    @{
+        Name    = 'wtagent'
+        Port    = 8192
+        Url     = 'http://127.0.0.1:8192/health'
+        Start   = {
+            # The /assistant workbench, its Calc (core/formulas.py), Settings and
+            # model calls all proxy here. On 2026-11-26 it was down while the
+            # portal was healthy, so every panel looked alive but no formula or
+            # setting worked. Restart only this backend, never a second copy of
+            # the portal, and keep it loopback-only like the original install.
+            $live = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
+                      Where-Object { $_.CommandLine -match 'uvicorn\s+api\.server:app' -and $_.CommandLine -match '8192' })
+            if ($live.Count -gt 0) {
+                Say ("  wtagent: already running (pid {0}) -- not starting another" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
+                return
+            }
+            $wd = 'D:\part2\thiscode_agent'
+            if (-not (Test-Path (Join-Path $wd 'api\server.py'))) {
+                Say '  wtagent: backend source missing at D:\part2\thiscode_agent'
+                return
+            }
+            $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+            $out = Join-Path $LogDir ("wtagent-{0}.out.log" -f $stamp)
+            $err = Join-Path $LogDir ("wtagent-{0}.err.log" -f $stamp)
+            Start-Process -FilePath $VenvPy -ArgumentList @('-m','uvicorn','api.server:app','--host','127.0.0.1','--port','8192','--log-level','info') `
+                          -WorkingDirectory $wd -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err | Out-Null
+        }
+        Note    = 'thiscode_agent backend for /assistant: calc, settings, models, files (loopback only)'
     }
     @{
         Name    = 'ngrok-tunnel'
@@ -197,7 +229,44 @@ function Start-ServiceProcess($svc) {
         Say ("  {0}: localtunnel keeper started" -f $svc.Name)
         return
     }
-    # A scheduled task takes its own route; it has no Exe/Args to spawn.
+    # A scheduled task takes its own route; it has no Exe/Args to spawn. It can
+    # still hang: on 2026-11-26 the whatisthis task reported Running for over
+    # 30 minutes while its node owned :8788 and never answered HTTP. The old
+    # Start block saw "Running" and did nothing, so auto_supervisor reported
+    # "still down" every five minutes. Stop that hung task instance before the
+    # start block, then let the fixed task action create a fresh one.
+    if ($svc.Start -and $svc.Port -gt 0 -and (Port-InUse $svc.Port)) {
+        $task = Get-ScheduledTask -TaskName $svc.Name -ErrorAction SilentlyContinue
+        $ti = Get-ScheduledTaskInfo -TaskName $svc.Name -ErrorAction SilentlyContinue
+        $taskAgeSec = if ($ti -and $ti.LastRunTime) { (Get-Date) - $ti.LastRunTime | ForEach-Object { $_.TotalSeconds } } else { 0 }
+        # Grace period matters: this service can need over a minute to load its
+        # index on this box. Killing a task 20 s into startup just resets the
+        # clock, and a watchdog that retries every 90 s can keep :8788 down
+        # forever. Only an instance that has had 3 minutes and still owns the
+        # port with no HTTP answer is genuinely hung.
+        if ($task -and $task.State -eq 'Running' -and $taskAgeSec -gt 180) {
+            Say ("  {0}: reclaiming hung scheduled task holding :{1} (age {2}s)" -f $svc.Name, $svc.Port, [int]$taskAgeSec)
+            Stop-ScheduledTask -TaskName $svc.Name -ErrorAction SilentlyContinue
+            $taskUntil = (Get-Date).AddSeconds(8)
+            while ((Get-Date) -lt $taskUntil) {
+                $task = Get-ScheduledTask -TaskName $svc.Name -ErrorAction SilentlyContinue
+                if (-not $task -or $task.State -ne 'Running') { break }
+                Start-Sleep -Milliseconds 300
+            }
+            Start-Sleep -Milliseconds 800
+        }
+        # Belt for the case where the task stopped but its child node survived
+        # and still owns the port. Only this service's fixed script is matched.
+        if (Port-InUse $svc.Port -and $svc.Name -eq 'whatisthis') {
+            $stuck = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+                       Where-Object { $_.CommandLine -match 'whatisthis[\\/]standalone\.cjs' })
+            foreach ($proc in $stuck) {
+                Say ("  {0}: reclaiming :{1} from hung pid {2}" -f $svc.Name, $svc.Port, $proc.ProcessId)
+                Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue
+            }
+            if ($stuck.Count) { Start-Sleep -Milliseconds 800 }
+        }
+    }
     if ($svc.Start) { & $svc.Start; return }
 
     if (-not (Test-Path $svc.Exe)) {

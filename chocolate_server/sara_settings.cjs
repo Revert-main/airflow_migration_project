@@ -14,16 +14,31 @@ const FILE = path.join(ROOT, 'infinity_memory', 'sara_workbench_settings.json');
 const MIRROR_DRIVE = 'C:\\sara\\settings\\sara_workbench_settings.json';
 const SAVE = 'http://127.0.0.1:80/api/workfiles/save';
 
-const DEFAULTS = Object.freeze({
+/* One boolean setting per assistant panel. IDs mirror PANEL_PATHS in
+   chocolate_server/whatisthis/index.cjs; each key is `panel_<id>`. Keeping the
+   list here lets the workbench render a toggle for every panel from the keys
+   the settings route already returns, so no panel is silently left out. */
+const PANEL_IDS = Object.freeze([
+    'chat', 'runtime', 'models', 'studio', 'airflow', 'control', 'deploy', 'profile',
+    'case', 'aflowui', 'shifts', 'bot', 'duo', 'plan', 'guide', 'tools', 'skills',
+    'plugins', 'extensions', 'calc', 'resources', 'files', 'settings', 'sara'
+]);
+function panelKeys() { return PANEL_IDS.map(function (id) { return 'panel_' + id; }); }
+
+const BASE_DEFAULTS = Object.freeze({
     language: 'th',
     answer_mode: 'unlimited',
     probe_timeout_ms: 12000,
     deep_doctor: false,
-    owner_first: true,
-    panel_sara: true,
-    panel_hub: true,
-    panel_assistant: true
+    owner_first: true
 });
+/* Legacy aliases retained so older callers that still read panel_hub /
+   panel_assistant keep getting a boolean. They are not counted among the 24
+   per-panel settings. */
+const LEGACY_FLAGS = Object.freeze(['panel_hub', 'panel_assistant']);
+const DEFAULTS = Object.freeze(Object.assign({}, BASE_DEFAULTS,
+    panelKeys().reduce(function (o, k) { o[k] = true; return o; }, {}),
+    LEGACY_FLAGS.reduce(function (o, k) { o[k] = true; return o; }, {})));
 
 const SECRETISH = /token|password|secret|api[_-]?key|credential/i;
 
@@ -41,7 +56,7 @@ function validate(key, value) {
     if (key === 'probe_timeout_ms' && (!Number.isInteger(value) || value < 1000 || value > 60000)) {
         return 'timeout must be 1000..60000 ms';
     }
-    const flags = ['deep_doctor', 'owner_first', 'panel_sara', 'panel_hub', 'panel_assistant'];
+    const flags = ['deep_doctor', 'owner_first'].concat(panelKeys(), LEGACY_FLAGS);
     if (flags.includes(key) && typeof value !== 'boolean') return key + ' must be boolean';
     return null;
 }
@@ -99,4 +114,4 @@ async function update(key, value) {
     return out;
 }
 
-module.exports = { keys, validate, settings, update, DEFAULTS };
+module.exports = { keys, validate, settings, update, DEFAULTS, PANEL_IDS, panelKeys };

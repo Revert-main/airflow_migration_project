@@ -65,6 +65,9 @@ $Watch = @(
     @{ Name = 'infinity-api'; Url = 'http://127.0.0.1:5000/status' }
     @{ Name = 'public-bridge';  Url = 'http://127.0.0.1:8096/healthz' }
     @{ Name = 'code-server-8095'; Url = 'http://127.0.0.1:8095/healthz' }
+    # /assistant panels are only a shell without this backend: Calc, Settings,
+    # models and files all proxy here. Watch the answer, not the port.
+    @{ Name = 'wtagent'; Url = 'http://127.0.0.1:8192/health' }
 )
 
 # Parenthesised. `Say 'a' + $x` passes the '+' as Say's second positional argument and
@@ -108,28 +111,35 @@ while ($true) {
         } catch { Say ('reaper failed: ' + $_.Exception.Message) }
     }
 
-    foreach ($s in $Watch) {
-        if (Test-Url $s.Url) { continue }
-
-        Say ("DOWN  {0}  ({1})  -- restarting" -f $s.Name, $s.Url)
+    # One launcher call per pass, not one per down service. start_all.ps1 walks the
+    # whole service table every time, so three down services used to mean three full
+    # repair rounds in a row -- and each round could kill a service the previous
+    # round had just brought back. Collect the failures first, then repair once.
+    $down = @($Watch | Where-Object { -not (Test-Url $_.Url) })
+    if ($down.Count) {
+        $names = ($down | ForEach-Object { $_.Name }) -join ', '
+        Say ("DOWN  {0}  -- restarting" -f $names)
         & (Join-Path $Project 'start_all.ps1') -Quiet -ReadyTimeoutSec $ReadyTimeoutSec | Out-Null
 
         # Wait for the answer, not for the port. Restarting and declaring victory
         # immediately is how a watchdog ends up reporting "restarted" every minute for a
         # service that never comes back.
         $until = (Get-Date).AddSeconds($ReadyTimeoutSec)
-        $ok = $false
+        $still = @()
         while ((Get-Date) -lt $until) {
-            if (Test-Url $s.Url) { $ok = $true; break }
+            $still = @($down | Where-Object { -not (Test-Url $_.Url) })
+            if (-not $still.Count) { break }
             Start-Sleep -Seconds 3
         }
-        if ($ok) {
-            Say ("BACK  {0}  answered again after {1}s" -f $s.Name, [int]$ReadyTimeoutSec)
+        if ($still.Count) {
+            Say ("STILL DOWN  {0}  after {1}s  -- will try again next pass" -f (($still | ForEach-Object { $_.Name }) -join ', '), $ReadyTimeoutSec)
         } else {
-            Say ("STILL DOWN  {0}  after {1}s  -- will try again next pass" -f $s.Name, $ReadyTimeoutSec)
+            Say ("BACK  {0}  answered again after {1}s" -f $names, [int]$ReadyTimeoutSec)
         }
     }
 
-    if ($pass % 60 -eq 0) { Say ("still watching -- pass {0}, nothing down" -f $pass) }
+    # A heartbeat every 5 minutes makes a stuck watcher visible in the log. The old
+    # once-an-hour line could leave a wedged process looking healthy for 59 minutes.
+    if ($pass % 5 -eq 0) { Say ("still watching -- pass {0}, nothing down" -f $pass) }
     Start-Sleep -Seconds $IntervalSec
 }

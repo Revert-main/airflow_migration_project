@@ -1,0 +1,450 @@
+<script>
+/* Assistant OK boot -- appended to the coding workbench by index.cjs.
+ *
+ * The workbench file on D: is 383 KB and is replaced by the installer, so the
+ * integration layer lives here. It adds one explicit accept button to every
+ * panel, applies the measured best defaults, keeps advanced formulas ready to
+ * run, and copies every acceptance into the one Sara/Duo action journal.
+ * Every string is ASCII; Thai is written only with \uXXXX escapes.
+ */
+(function () {
+  'use strict';
+  if (window.__wtAssistantOkBoot) return;
+  window.__wtAssistantOkBoot = true;
+
+  var CREDIT = 'Big Pickle (opencode/big-pickle)';
+  var JOURNAL = 'C:/sara/memory/notes/sara_probe_actions.jsonl';
+  var ACCEPTED_KEY = 'wt_assistant_panel_accepted_v1';
+  var PANELS = [
+    ['chat', 'Chat'], ['duo', 'Duo'], ['runtime', 'Runtime'], ['models', 'Models'],
+    ['studio', 'Studio'], ['airflow', 'Airflow'], ['control', 'Control Kit'],
+    ['profile', 'Profile'], ['deploy', 'Deploy'], ['case', 'Case'],
+    ['aflowui', 'Airflow UI'], ['shifts', 'Shifts'], ['bot', 'Bot'], ['plan', 'Plan'],
+    ['guide', 'Plan Guide'], ['tools', 'Tools'], ['skills', 'Skills'],
+    ['plugins', 'Plugins'], ['extensions', 'Extensions'], ['calc', 'Calc'],
+    ['resources', 'Resources'], ['files', 'Files'], ['settings', 'Settings']
+  ];
+  /* Verified against GET /wtagent/settings on 2026-11-26: these are the 13
+     editable keys the backend actually accepts. Nothing secret is here. */
+  var BEST_SETTINGS = {
+    'api.enabled': true,
+    'api.rate_limit': 1000,
+    'bootstrap.auto_update': true,
+    'bootstrap.memory_tier': 'warm',
+    'bootstrap.update_channel': 'stable',
+    'cross_machine.sync_enabled': true,
+    'cross_machine.sync_interval': 60,
+    'scanner.deep_scan': true,
+    'scanner.include_hidden': true,
+    'scanner.scan_interval': 30,
+    'security.api_key_required': true,
+    'security.hidden_access_enabled': true,
+    'security.safe_mode_enabled': true
+  };
+  var READY_FORMULAS = [
+    { label: 'SUM(A1:A3)', formula: 'SUM(A1:A3)', expect: '60' },
+    { label: 'AVERAGE(A1:C6)', formula: 'AVERAGE(A1:C6)', expect: '20' },
+    { label: 'BITAND(12,10)', formula: 'BITAND(12,10)', expect: '8' },
+    { label: 'BIN(255)', formula: 'BIN(255)', expect: '11111111' },
+    { label: 'IF nested', formula: 'IF(SUM(A1:A3)>50,"high","low")', expect: 'high' }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function accepted() {
+    try { return JSON.parse(localStorage.getItem(ACCEPTED_KEY) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function markAccepted(id) {
+    var a = accepted();
+    a[id] = new Date().toISOString();
+    try { localStorage.setItem(ACCEPTED_KEY, JSON.stringify(a)); } catch (e) {}
+  }
+  function send(method, path, body) {
+    return fetch(path, {
+      method: method, headers: { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    }).then(function (r) { return r.json(); });
+  }
+  function post(path, body) { return send('POST', path, body); }
+  function put(path, body) { return send('PUT', path, body); }
+  function getJson(path) { return fetch(path).then(function (r) { return r.json(); }); }
+
+  /* The workbench renderer reads first.kind, but the FastAPI calc route
+     returns first.type, so every successful formula printed "type: undefined".
+     Override only that renderer here: the 383 KB workbench on D: stays
+     installer-owned and this boot layer survives its replacement. */
+  window.calcShow = function (res) {
+    var box = $('calcResult');
+    if (!box) return;
+    box.classList.remove('ok', 'bad');
+    var first = (res && res.results && res.results[0]) || null;
+    if (!first) {
+      box.classList.add('bad');
+      box.textContent = 'no result';
+      return;
+    }
+    var note = document.createElement('span');
+    note.className = 'k';
+    if (first.ok) {
+      box.classList.add('ok');
+      box.textContent = String(first.display);
+      note.textContent = 'type: ' + (first.type || first.kind || 'unknown');
+    } else {
+      box.classList.add('bad');
+      box.textContent = '#ERROR: ' + (first.error || 'unknown error');
+      note.textContent = (first.position === null || first.position === undefined)
+        ? '' : 'at character ' + first.position;
+    }
+    box.appendChild(note);
+  };
+
+  /* One journal, the same surface the Duo terminal tails. Never a second
+     write path, never a rewritten memory file. */
+  function journal(rec) {
+    var u = '/api/workfiles/read?path=' + encodeURIComponent(JOURNAL) + '&browse=1';
+    return getJson(u).then(function (j) {
+      var lines = (j && !j.missing && j.ok && j.text) ? String(j.text).split('\n').filter(Boolean) : [];
+      if (lines.length > 10000) return { ok: false, error: 'journal cap' };
+      var line = JSON.stringify(Object.assign({
+        at: new Date().toISOString(), actor: 'sara-assistant', credit: CREDIT
+      }, rec));
+      return post('/api/workfiles/save', {
+        path: JOURNAL, content: lines.concat([line]).join('\n') + '\n', create: '1'
+      });
+    });
+  }
+  /* Sara follows the work: one concise lesson per accepted panel, appended
+     through the guarded learn route (it attaches the permanent credit). */
+  function teach(id, label, detail) {
+    return post('/api/sara/learn', {
+      kind: 'lesson',
+      title: 'Assistant panel accepted: ' + label,
+      text: 'Panel ' + id + ' was accepted and made ready on this machine. ' + String(detail || ''),
+      source: 'sara-assistant-panels',
+      tags: ['assistant', 'panel', id]
+    });
+  }
+  /* Full-system learning. Work that arrives from other servers reaches Duo
+     through the same append-only journal, so Sara reads its tail, asks herself
+     across every source (unlimited), then writes one compact lesson through the
+     guarded learn route. No caller-supplied path, URL or command is involved. */
+  var LEARN_KEY = 'wt_sara_full_learn_v1';
+  function journalTail() {
+    var u = '/api/workfiles/read?path=' + encodeURIComponent(JOURNAL) + '&browse=1';
+    return getJson(u).then(function (j) {
+      var lines = (j && j.ok && j.text) ? String(j.text).split('\n').filter(Boolean) : [];
+      return lines.slice(-8).map(function (line) {
+        try {
+          var r = JSON.parse(line);
+          return [r.actor || '?', r.action || r.panel || '?', r.panel || ''].join(':');
+        } catch (e) { return 'unparsed'; }
+      }).join(' | ');
+    }).catch(function () { return ''; });
+  }
+  function learnAllWork(auto) {
+    return Promise.all([
+      journalTail(),
+      post('/api/sara/ask', {
+        question: 'Summarise the current state of this machine and the latest work shared with Duo by other servers: panels, settings, Calc, portal 80, pod 8095, wtagent 8192 and the opencode service behind 49374.',
+        mode: 'auto', unlimited: true
+      })
+    ]).then(function (parts) {
+      var ans = parts[1] || {};
+      var winner = String(ans.winner || 'none');
+      var answer = String(ans.answer || '').slice(0, 4000);
+      var n = Array.isArray(ans.candidates) ? ans.candidates.length : 0;
+      var text = 'Shared work tail: ' + (parts[0] || 'empty') + '\n' +
+        'Asked unlimited across ' + n + ' candidate sources; winner: ' + winner + '.\n' +
+        answer + '\nCredit: ' + CREDIT;
+      return post('/api/sara/learn', {
+        kind: 'lesson', title: 'Full-system assistant work capture (' + winner + ')',
+        text: text, source: 'sara-full-system',
+        tags: ['assistant', 'full-system', 'duo', 'cross-server', winner]
+      });
+    }).then(function (r) {
+      return journal({ action: 'sara-learn-all', panel: 'settings', winner: (r && r.ok) ? 'saved' : 'failed',
+        auto: !!auto, shared: true }).then(function () {
+          if (!auto) toast('Sara learned all sources; Duo mirror updated');
+          return r;
+        });
+    }).catch(function (e) {
+      if (!auto) toast('full learn failed: ' + e.message, true);
+      return { ok: false, error: e.message };
+    });
+  }
+  function maybeAutoLearn() {
+    var day = new Date().toISOString().slice(0, 10);
+    var last = '';
+    try { last = localStorage.getItem(LEARN_KEY) || ''; } catch (e) {}
+    if (last === day) return;
+    learnAllWork(true).then(function (r) {
+      if (r && r.ok !== false) { try { localStorage.setItem(LEARN_KEY, day); } catch (e) {} }
+    });
+  }
+  /* One fixed probe per system. Every command and path below is a constant in
+     this file: the page never accepts a path, URL or command from a caller.
+     /api/exec is the portal's existing fileAuth-gated runner; WSL and Mint use
+     its fixed wsl/mint modes, never a raw shell from the browser. */
+  var SYSTEMS = [
+    { id: 'wsl', label: 'WSL Ubuntu-26.04', mode: 'wsl',
+      cmd: 'echo WSL_OK; uptime -p; uname -r' },
+    { id: 'smb', label: 'SMB / Windows files', path: '/winfiles.json' },
+    { id: 'airflow', label: 'Airflow (WSL API)', path: '/airflow-api/version' },
+    { id: 'ps', label: 'PowerShell Windows', mode: 'ps1',
+      cmd: '$PSVersionTable.PSVersion.ToString(); (Get-CimInstance Win32_OperatingSystem).Caption' },
+    { id: 'ubuntu', label: 'Ubuntu host services', path: '/api/servers' },
+    { id: 'mint', label: 'Ubuntu Mint VM', mode: 'mint',
+      cmd: 'echo MINT_OK; hostname; uptime -p' }
+  ];
+  function systemSummary(s, j) {
+    if (s.path === '/winfiles.json') {
+      return j && j.reachable ? j.files + ' files, ' + j.dag_ids + ' DAG ids in ' + j.folder
+        : ((j && j.error) || 'unreachable');
+    }
+    if (s.path === '/airflow-api/version') return 'Airflow REST ' + ((j && j.version) || '?');
+    if (s.path === '/api/servers') {
+      var c = (j && j.sources && j.sources.chocolate) || {};
+      return (c.hostname || '?') + ' ' + (c.local_ip || '') + ' ' + (c.mem || '') +
+        ' | pages=' + ((j && j.counts && j.counts.pages) || '?');
+    }
+    return String((j && j.out) || (j && j.error) || '').trim().slice(0, 500);
+  }
+  function probeSystem(s) {
+    if (s.path) {
+      return getJson(s.path).then(function (j) {
+        return { id: s.id, label: s.label, ok: j && j.ok !== false,
+                 detail: systemSummary(s, j) };
+      }).catch(function (e) {
+        return { id: s.id, label: s.label, ok: false, detail: e.message };
+      });
+    }
+    return post('/api/exec', { mode: s.mode, cmd: s.cmd, timeout_ms: 12000 })
+      .then(function (j) {
+        return { id: s.id, label: s.label, ok: !!(j && j.ok), detail: systemSummary(s, j) };
+      }).catch(function (e) {
+        return { id: s.id, label: s.label, ok: false, detail: e.message };
+      });
+  }
+  function systemsCard() {
+    if ($('wtSystems') || !$('settings')) return;
+    var card = document.createElement('div');
+    card.id = 'wtSystems';
+    card.className = 'card';
+    card.style.marginTop = '14px';
+    var html = '<h3>Full-system bridge <span class="n">fixed probes</span></h3>' +
+      '<p>WSL, SMB, Airflow, PowerShell Windows, the Ubuntu host and the Mint VM are ' +
+      'read through fixed portal routes. No path, URL or command is typed here.</p>' +
+      '<div class="field">';
+    SYSTEMS.forEach(function (s) {
+      html += '<button class="ghost" data-sys="' + s.id + '">' + s.label + '</button>';
+    });
+    html += '</div><div class="field" style="margin-top:8px">' +
+      '<button class="primary" id="wtSysAll">Run all + let Sara learn</button></div>' +
+      '<div class="out" id="wtSystemsOut">not probed yet</div>';
+    card.innerHTML = html;
+    $('settings').appendChild(card);
+    SYSTEMS.forEach(function (s) {
+      card.querySelector('[data-sys="' + s.id + '"]').onclick = function () {
+        var box = $('wtSystemsOut');
+        box.textContent = s.label + ': probing...';
+        probeSystem(s).then(function (r) {
+          box.textContent = r.label + ': ' + (r.ok ? 'OK' : 'DOWN') + '\n' + r.detail;
+          return journal({ action: 'system-probe', system: s.id, ok: r.ok, shared: true });
+        });
+      };
+    });
+    $('wtSysAll').onclick = function () {
+      var box = $('wtSystemsOut');
+      box.textContent = 'probing ' + SYSTEMS.length + ' systems...';
+      return Promise.all(SYSTEMS.map(probeSystem)).then(function (rows) {
+        box.textContent = rows.map(function (r) {
+          return (r.ok ? 'OK   ' : 'DOWN ') + r.label + ' - ' + r.detail;
+        }).join('\n');
+        var text = rows.map(function (r) {
+          return r.label + ': ' + (r.ok ? 'OK' : 'DOWN') + ' - ' + r.detail;
+        }).join('\n') + '\nCredit: ' + CREDIT;
+        return Promise.all([
+          post('/api/sara/learn', {
+            kind: 'lesson', title: 'Full-system assistant probe (6 systems)',
+            text: text, source: 'sara-full-system',
+            tags: ['assistant', 'wsl', 'smb', 'airflow', 'powershell', 'ubuntu', 'mint']
+          }),
+          journal({ action: 'system-probe-all', systems: SYSTEMS.length,
+                    ok: rows.filter(function (r) { return r.ok; }).length, shared: true })
+        ]);
+      }).then(function () { toast('All systems probed; Sara learned the results'); })
+        .catch(function (e) { toast('system probe failed: ' + e.message, true); });
+    };
+  }
+  function toast(text, bad) {
+    var box = $('wtOkToast');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'wtOkToast';
+      box.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:99999;max-width:420px;' +
+        'padding:10px 14px;border-radius:8px;background:#10213a;color:#d7e6ff;' +
+        'border:1px solid #2ea043;font:12px/1.5 ui-monospace,monospace;box-shadow:0 6px 22px #0008';
+      document.body.appendChild(box);
+    }
+    box.style.borderColor = bad ? '#d29922' : '#2ea043';
+    box.textContent = text;
+    setTimeout(function () { if (box.parentNode && box.textContent === text) box.textContent = ''; }, 9000);
+  }
+
+  function applyBestSettings() {
+    /* Measured 2026-11-26: the wtagent route is PUT-only (POST -> 405). */
+    return put('/wtagent/settings', { settings: BEST_SETTINGS }).then(function (r) {
+      var bad = Object.keys((r && r.rejected) || {});
+      var good = Object.keys((r && r.applied) || {});
+      if (typeof loadSettings === 'function') loadSettings();
+      toast('Settings: ' + good.length + ' values applied' + (bad.length ? ', rejected: ' + bad.join(', ') : ''));
+      return { ok: bad.length === 0, applied: good.length, rejected: bad };
+    }).catch(function (e) {
+      toast('Settings failed: ' + e.message, true);
+      return { ok: false, error: e.message };
+    });
+  }
+
+  function readyCalc() {
+    /* This boot is appended after the workbench script, so its DOMContentLoaded
+       handler can run first and leave the grid unbuilt. Build it here when
+       absent; otherwise keep whatever the user already typed. */
+    if (typeof calcBuildGrid === 'function' &&
+        !document.querySelector('#calcGrid input[data-cell]')) calcBuildGrid();
+    var input = $('calcInput');
+    if (input) input.value = READY_FORMULAS[4].formula;
+    /* Fill any empty A1:A3 so the ready formulas return exactly the measured
+       values on a fresh profile. */
+    [10, 20, 30].forEach(function (v, i) {
+      var cell = $('cellA' + (i + 1));
+      if (cell && !cell.value) cell.value = String(v);
+    });
+    if (typeof calcRun === 'function') calcRun();
+    if (!$('wtReadyFormulas') && $('calc')) {
+      var card = document.createElement('div');
+      card.id = 'wtReadyFormulas';
+      card.className = 'card';
+      card.style.marginTop = '12px';
+      card.innerHTML = '<h3>Ready formulas <span class="n">measured</span></h3>' +
+        '<p>Each button loads and evaluates a working advanced formula. ' +
+        'The engine is the server-side core/formulas.py; the page never calls eval().</p>';
+      var row = document.createElement('div');
+      row.className = 'field';
+      READY_FORMULAS.forEach(function (f) {
+        var b = document.createElement('button');
+        b.className = 'ghost';
+        b.textContent = f.label + ' = ' + f.expect;
+        b.title = f.formula;
+        b.onclick = function () {
+          if (typeof calcPreset === 'function') calcPreset(f.formula);
+          else if ($('calcInput')) { $('calcInput').value = f.formula; }
+        };
+        row.appendChild(b);
+      });
+      card.appendChild(row);
+      $('calc').appendChild(card);
+    }
+    return { ok: true, ready: READY_FORMULAS.length };
+  }
+
+  function integrationCard() {
+    if ($('wtIntegration') || !$('settings')) return;
+    var card = document.createElement('div');
+    card.id = 'wtIntegration';
+    card.className = 'card';
+    card.style.marginTop = '14px';
+    card.innerHTML = '<h3>Linked systems <span class="n">live</span></h3>' +
+      '<p>Portal 80, pod 8095, wtagent 8192 and the opencode service behind 49374 ' +
+      'are read through this origin. No second origin, no typed token.</p>' +
+      '<div class="out" id="wtLinkOut">not read yet</div>' +
+      '<div class="field"><button class="ghost" id="wtLinkRefresh">refresh links</button>' +
+      '<button class="primary" id="wtLinkLearn">Sara learns this work</button></div>';
+    $('settings').appendChild(card);
+    $('wtLinkRefresh').onclick = refreshLinks;
+    $('wtLinkLearn').onclick = function () { return learnAllWork(false); };
+  }
+  function refreshLinks() {
+    var box = $('wtLinkOut');
+    if (!box) return;
+    box.textContent = 'reading...';
+    Promise.all([
+      getJson('/tools/health').then(function (j) { return 'portal=' + (j.ok ? 'up' : 'down'); }).catch(function () { return 'portal=down'; }),
+      getJson('/assistant/_panels').then(function (j) { return 'assistant=' + (j.count || 0) + ' panels'; }).catch(function () { return 'assistant=down'; }),
+      getJson('/wtagent/health').then(function (j) { return 'wtagent=' + (j.status || 'up'); }).catch(function () { return 'wtagent=down'; }),
+      getJson('/api/servers').then(function (j) {
+        var o = (j.sources && j.sources.opencode) || {};
+        return 'opencode=' + (o.healthy ? 'up' : 'down') + ' v' + (o.version || '?') + ' (service 49374 / gateway 4096)';
+      }).catch(function () { return 'opencode=down'; })
+    ]).then(function (parts) {
+      box.textContent = parts.filter(Boolean).join('  |  ') + '\n' +
+        'pod 8095 serves this workbench; /wtagent/* and /api/* are same-origin here.';
+    }).catch(function (e) { box.textContent = 'read failed: ' + e.message; });
+  }
+
+  function accept(id, label) {
+    var detail = '';
+    var work;
+    if (id === 'settings') {
+      work = applyBestSettings().then(function (r) {
+        detail = 'Best settings applied: ' + r.applied + ' keys.';
+        return r;
+      });
+    } else if (id === 'calc') {
+      work = Promise.resolve(readyCalc());
+      detail = 'Advanced formulas are loaded and evaluated on the server.';
+    } else if (id === 'duo' || id === 'settings') {
+      work = Promise.resolve({ ok: true });
+    } else {
+      work = Promise.resolve({ ok: true });
+      detail = 'Panel is open and usable with the existing guarded routes.';
+    }
+    return work.then(function (r) {
+      markAccepted(id);
+      var btn = document.querySelector('[data-wt-ok="' + id + '"]');
+      if (btn) { btn.textContent = 'OK - ready'; btn.dataset.wtState = 'ready'; }
+      return Promise.all([
+        teach(id, label, detail + ' Credit: ' + CREDIT),
+        journal({ action: 'panel-accept', panel: id, label: label,
+          result: (r && r.ok) !== false, shared: true })
+      ]);
+    }).then(function () {
+      toast(label + ' - accepted; Sara learned it and Duo saw it');
+      return true;
+    }).catch(function (e) { toast(label + ' failed: ' + e.message, true); return false; });
+  }
+
+  function addButtons() {
+    PANELS.forEach(function (p) {
+      var id = p[0], label = p[1];
+      var sec = $(id);
+      if (!sec || sec.querySelector('[data-wt-ok="' + id + '"]')) return;
+      var bar = sec.querySelector('.toolbar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'toolbar';
+        sec.insertBefore(bar, sec.firstChild);
+      }
+      var b = document.createElement('button');
+      b.className = 'primary';
+      b.dataset.wtOk = id;
+      b.style.cssText = 'padding:7px 14px;margin-left:6px';
+      b.textContent = accepted()[id] ? 'OK - ready' : ('OK / \u0E15\u0E01\u0E25\u0E07');
+      b.onclick = function () { accept(id, label); };
+      bar.appendChild(b);
+    });
+  }
+
+  function boot() {
+    addButtons();
+    readyCalc();
+    integrationCard();
+    systemsCard();
+    refreshLinks();
+    maybeAutoLearn();
+    /* Re-add after a panel re-render; the guard makes this idempotent. */
+    setInterval(addButtons, 4000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
