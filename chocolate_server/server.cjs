@@ -152,6 +152,8 @@ const saraValues = require('./sara_values.cjs');
 const saraForge = require('./sara_forge.cjs');
 const saraWorkbench = require('./sara_workbench.cjs');
 const saraSettings = require('./sara_settings.cjs');
+const saraEngineerDefaults = require('./sara_engineer_defaults.cjs');
+const saraMeasure = require('./sara_measure.cjs');
 const saraLearn = require('./sara_learn.cjs');
 const saraFuzzy = require('./sara_fuzzy.cjs');
 const saraWhatisthis = require('./sara_whatisthis.cjs');
@@ -22574,6 +22576,20 @@ app.post('/api/sara/workbench/settings', fileAuth, workfilesOwnerOnly, async (re
     const out = await saraSettings.update(b.key, b.value);
     if (out.ok) saraWorknote.note('settings');
     res.status(out.ok ? 200 : (out.error === 'unknown key' ? 400 : 502)).json(out);
+});
+
+/* ---- engineer defaults + detailed measurement ----
+   The page reads its effective defaults from here, so a control cannot drift
+   away from the value the server will honour. The measurement door accepts a
+   fixed group or probe id only: sara_measure owns every target URL. */
+app.get('/api/sara/workbench/defaults', fileAuth, (req, res) => {
+    res.json(saraEngineerDefaults.catalog());
+});
+app.get('/api/sara/workbench/measure', fileAuth, async (req, res) => {
+    const q = req.query || {};
+    const out = await saraMeasure.run({ group: q.group, id: q.id,
+        timeoutMs: q.timeout, concurrency: q.concurrency });
+    res.status(out.accepted ? 200 : 400).json(out);
 });
 
 /* Sara lives inside the assistant modal too. The page itself is forged by

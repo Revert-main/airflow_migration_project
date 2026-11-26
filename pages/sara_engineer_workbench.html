@@ -36,6 +36,9 @@
   pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Consolas,monospace;color:#9ecbff;
     background:#0b111b;border:1px solid var(--line);border-radius:7px;padding:9px 10px;margin:6px 0 0}
   .hint{color:var(--dim);font-size:12px}.warn{color:var(--bad)}.good{color:var(--ok)}
+  .ms-nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+  .ms-nav a{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:#111823}
+  .ms-ok{color:var(--ok)}.ms-bad{color:var(--bad)}.ms-chip{color:var(--hot)}
   table{border-collapse:collapse;width:100%;font-size:12px}
   td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
   th{color:var(--dim);font-weight:600}
@@ -46,6 +49,39 @@
 <body>
 <h1>sara_engineer_workbench · Sara engineer workbench</h1>
 <div class="hint">The workbench Sara built through the guarded save route. Read-only probes, fixed actions, no secret value, no push.</div>
+<nav class="ms-nav" aria-label="workbench sections">
+  <a href="#measurePanel">00 · defaults + measurement</a><a href="#chatPanel">chat</a>
+  <a href="#sensePanel">sense</a><a href="#panelModels">models</a><a href="#panelTools">tools</a>
+  <a href="#panelSettings">settings</a><a href="#panelDoctor">doctor</a>
+</nav>
+
+<!-- Engineer defaults and the detailed measurement runner. Every control here
+     is applied from the server catalogue on load; the runner accepts only a
+     fixed group or probe id, so the page cannot turn into an open proxy. -->
+<div class="panel" id="measurePanel">
+  <h2>00 · Engineer defaults + detailed measurement</h2>
+  <div class="bar">
+    <label for="msGroup">group</label>
+    <select id="msGroup" aria-label="measurement group">
+      <option value="core">core</option><option value="deps">deps</option><option value="full">full</option>
+    </select>
+    <label for="msTimeout">timeout ms</label>
+    <input id="msTimeout" type="number" min="1000" max="60000" step="1000" value="8000" style="width:105px">
+    <label for="msConcurrency">workers</label>
+    <input id="msConcurrency" type="number" min="1" max="8" step="1" value="4" style="width:70px">
+    <button id="msRun" class="ok">⟳ measure now</button>
+    <button id="msApply">apply defaults to controls</button>
+    <span class="hint" id="msMsg"></span>
+  </div>
+  <div class="hint" id="msSummary">Not measured yet.</div>
+  <table id="msTable"><tr><td class="hint">choose a group and press measure</td></tr></table>
+  <details style="margin-top:8px">
+    <summary class="hint">Effective default catalogue (<span id="msCount">0</span> keys) — object, control, value, reason, source</summary>
+    <table id="msDefaults"></table>
+  </details>
+  <div class="hint">Bounded per probe, four workers, zero retries: a failed dependency is shown as failed,
+    never hidden. Nothing is written to disk, so measuring cannot move the release tree.</div>
+</div>
 
 <!-- Design budget comes from Sara's AMD/RAM value source, not a guess. The
      RX 7600 service is probed with a bounded timeout; a down service is shown
@@ -62,8 +98,8 @@
 <div class="panel" id="chatPanel">
   <h2>0b · Ask Sara (typed, typo-tolerant)</h2>
   <div class="bar">
-    <input id="chatQ" placeholder="Ask in any language or paste code - e.g. design budget" style="flex:1">
-    <select id="chatMode"><option value="auto">auto</option><option value="unlimited">unlimited</option><option value="code">code</option></select>
+    <input id="chatQ" aria-label="question for Sara" placeholder="Ask in any language or paste code - e.g. design budget" style="flex:1">
+    <select id="chatMode" aria-label="answer mode"><option value="auto">auto</option><option value="unlimited">unlimited</option><option value="code">code</option></select>
     <button id="chatSend" class="ok">send ↵</button>
     <span class="hint" id="chatMsg"></span>
   </div>
@@ -81,7 +117,7 @@
 </div>
 
 <div class="grid">
-  <div class="panel">
+  <div class="panel" id="panelModels">
     <h2>1 · Model knowledge from the other models</h2>
     <div class="bar"><button id="mLoad" class="model">⟳ read the registry</button>
       <button id="mAsk" class="model">test other models (real ask)</button>
@@ -91,7 +127,7 @@
     <div class="hint">A model set is data, not an opinion. The ask test records which sources really answered.</div>
   </div>
 
-  <div class="panel">
+  <div class="panel" id="panelTools">
     <h2>2 · Every tool Sara can read</h2>
     <div class="bar"><button id="tLoad">⟳ read tool catalogs</button><span class="hint" id="tMsg"></span></div>
     <table id="tTable"><tr><td class="hint">loading…</td></tr></table>
@@ -125,12 +161,12 @@
     <textarea id="codeText" placeholder="Code is written only by /api/workfiles/save — backup + secret deny-list + root gate + syntax gate."></textarea>
   </div>
 
-  <div class="panel">
+  <div class="panel" id="panelSettings">
     <h2>7 · Settings (fixed keys, no secrets)</h2>
     <div class="bar">
-      <select id="setLang"><option value="th">th</option><option value="en">en</option></select>
-      <select id="setMode"><option value="unlimited">unlimited</option><option value="auto">auto</option></select>
-      <input id="setTimeout" type="number" min="1000" max="60000" step="1000" style="width:105px">
+      <select id="setLang" aria-label="language"><option value="th">th</option><option value="en">en</option></select>
+      <select id="setMode" aria-label="saved answer mode"><option value="unlimited">unlimited</option><option value="auto">auto</option></select>
+      <input id="setTimeout" aria-label="probe timeout milliseconds" type="number" min="1000" max="60000" step="1000" style="width:105px">
       <button id="setSave" class="ok">save all</button><span class="hint" id="setMsg"></span>
     </div>
     <div class="hint"><label><input id="setDeep" type="checkbox"> deep doctor</label></div>
@@ -189,7 +225,7 @@
   </div>
 
   <div class="panel" style="grid-column:1/-1">
-    <h2>14 · Plan → memory plan → next step</h2>
+    <h2>13a · Plan → memory plan → next step</h2>
     <div class="bar"><select id="plKind"><option value="plan">plan</option><option value="memory-plan">memory plan</option><option value="next-step">next step</option></select>
       <input id="plGoal" placeholder="goal (plan only)" style="width:220px">
       <input id="plSource" placeholder="source / credit" style="width:160px" value="sara-modal">
@@ -266,7 +302,7 @@
     <div class="hint">Fixed questions only - this panel never accepts a path or URL. Every answer is read live from the guarded routes and credited to the teacher.</div>
   </div>
 
-  <div class="panel" style="grid-column:1/-1">
+  <div class="panel" style="grid-column:1/-1" id="panelDoctor">
     <h2>13 · Doctor — design targets beside measured values</h2>
     <div class="bar"><button id="dRun" class="ok">🩺 run full self-check</button><span class="hint" id="dMsg"></span></div>
     <table id="dTable"></table>
@@ -287,6 +323,52 @@
     return x.credit&&x.credit.text;}).filter(Boolean).join(' | ');}
   function rows(items){return items.map(function(r){return '<tr>'+r.map(function(c){
     return '<td>'+esc(c)+'</td>';}).join('')+'</tr>';}).join('');}
+
+  /* Engineer defaults: the server is the single source. The same values drive
+     the catalogue table and the controls, so a control cannot disagree with
+     what the guard will accept. This is a view-only apply; persistence still
+     goes through the owner-only settings save button. */
+  function applyEngineerDefaults(j){var v=j.values||{};
+    function set(id,val){var el=$(id);if(el&&val!==undefined&&val!==null)el.value=String(val);}
+    set('chatMode',v.chat_mode);set('setLang',v.language);set('setMode',v.answer_mode);
+    set('setTimeout',v.probe_timeout_ms);set('rProvider',v.online_provider);
+    set('gKey',v.graphics_key);set('plSource',v.plan_source);
+    set('msGroup',v.measure_group);set('msTimeout',v.measure_timeout_ms);
+    set('msConcurrency',v.measure_concurrency);
+    if($('setDeep'))$('setDeep').checked=!!v.deep_doctor;
+    if($('codePath')&&!$('codePath').value)$('codePath').placeholder=v.code_path_placeholder||'data/name.cjs';
+  }
+  function loadEngineerDefaults(){return getJSON('/api/sara/workbench/defaults').then(function(j){
+    window.__saraEngineerDefaults=j;applyEngineerDefaults(j);
+    $('msCount').textContent=String(j.count||0);
+    $('msDefaults').innerHTML='<tr><th>object</th><th>control / key</th><th>effective default</th>'+
+      '<th>why</th><th>source</th></tr>'+rows((j.entries||[]).map(function(e){
+        return [e.object,e.id,String(e.value),e.why,e.source];}));
+    $('msMsg').textContent=j.profile.id+' · '+j.count+' fixed values';return j;
+  }).catch(function(e){$('msMsg').textContent='error: '+e.message;throw e;});}
+  $('msApply').onclick=function(){var j=window.__saraEngineerDefaults;
+    if(!j){$('msMsg').textContent='defaults not loaded yet';return;}
+    applyEngineerDefaults(j);
+    $('msMsg').textContent='controls reset to '+j.profile.id+' (view only; settings save persists fixed keys)';};
+
+  /* Detailed measurement. Only the fixed group, timeout and worker count come
+     from the page; sara_measure owns every target URL and rejects a new one. */
+  function runMeasurement(){var g=$('msGroup').value,t=$('msTimeout').value,c=$('msConcurrency').value;
+    $('msRun').disabled=true;$('msMsg').textContent='measuring '+g+'…';
+    var q='?group='+encodeURIComponent(g)+'&timeout='+encodeURIComponent(t)+
+          '&concurrency='+encodeURIComponent(c);
+    return getJSON('/api/sara/workbench/measure'+q).then(function(j){var s=j.summary||{};
+      $('msSummary').textContent=(s.passed||0)+'/'+(s.total||0)+' probes ok · wall '+s.wall_ms+
+        ' ms · mean '+s.mean_ms+' ms · p50 '+s.p50_ms+' ms · p95 '+s.p95_ms+
+        ' ms · max '+s.max_ms+' ms · '+s.bytes+' B · slowest '+(s.slowest||'-');
+      $('msTable').innerHTML='<tr><th>probe</th><th>route</th><th>http</th><th>ms</th>'+
+        '<th>bytes</th><th>detail</th></tr>'+rows((j.probes||[]).map(function(p){
+          return [p.id,p.route,p.http==null?'-':p.http,p.ms,p.bytes,
+            (p.ok?'ok ':'FAIL ')+JSON.stringify(p.detail||{})];}));
+      $('msMsg').textContent=j.ok?'measured '+g:'blocked: '+j.error;return j;
+    }).catch(function(e){$('msMsg').textContent='error: '+e.message;throw e;})
+      .finally(function(){$('msRun').disabled=false;});}
+  $('msRun').onclick=function(){runMeasurement().catch(function(){});};
 
   // AMD/RAM: a fixed source read through Sara's bounded value route. The
   // decoration budget follows what is actually free, so a down GPU service
@@ -344,7 +426,7 @@
       $('mTable').innerHTML='<tr><th>set / model</th><th>default</th><th>project</th><th>models / alias</th></tr>'+rows(out);
     }).catch(function(e){$('mMsg').textContent='error: '+e.message;});};
   $('mAsk').onclick=function(){$('mMsg').textContent='asking…';
-    postJSON('/api/sara/ask',{q:'Give one concrete design rule for an engineer workbench page.',mode:'auto',unlimited:true})
+    postJSON('/api/sara/ask',{question:'Give one concrete design rule for an engineer workbench page.',mode:'auto',unlimited:true})
       .then(function(j){var c=(j.candidates||[]).map(function(x){
           return x.source+' '+(x.ok?'ok':'fail')+' '+(x.ms||0)+'ms';}).join(' · ');
         $('mMsg').textContent='answered by real sources';
@@ -669,6 +751,8 @@
   ssLoad();
   loadLearned('').catch(function(e){$('learnMsg').textContent=e.message;});
   loadSettings().catch(function(e){$('setMsg').textContent='error: '+e.message;});
+  /* The measurement itself is a page read: bounded, one group, auto core. */
+  loadEngineerDefaults().then(function(){return runMeasurement();}).catch(function(){});
 })();
 </script>
 <script src="/pages/sara-settings-widget.js" defer></script>

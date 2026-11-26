@@ -170,6 +170,12 @@ const steps = [
      * the kind of fault that looks like working software. */
     ['check thiscode', process.execPath,
         [path.join(__dirname, 'thiscode_test.cjs')]],
+    /* The engineer workbench now serves its own defaults and a bounded
+       measurement runner. A control that drifts from the catalogue, or a
+       runner that accepts a caller URL, would turn a read-only panel into an
+       open proxy; this step guards both and measures the live portal once. */
+    ['check the engineer workbench', process.execPath,
+        [path.join(__dirname, 'sara_engineer_test.cjs')]],
     ['check the stamps', process.execPath,
         [path.join(__dirname, 'stamp_scope.cjs')]],
     /* The last step, and the one that explains the others. A file that changed while
