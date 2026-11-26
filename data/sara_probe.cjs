@@ -251,7 +251,7 @@ async function speakExam(index, answer) {
     return { ok: true, action: 'speak-exam', prompt_index: i, prompt, voice, audio,
         tts_ok: ttsOk,
         tts_note: ttsOk ? 'female Thai voice rendered'
-            : 'audio unavailable (edge-tts websocket to Microsoft blocked on this host); '
+            : 'audio unavailable (Microsoft Thai voice backend returned no audio); '
               + 'the typed-answer exam still runs, but no sound was produced',
         detected, graded: { ok: !!graded.ok, answer: String(graded.answer || '').slice(0, 600),
             winner: graded.winner || null, source: graded.winner || null, web: !!graded.web },

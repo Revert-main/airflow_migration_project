@@ -130,8 +130,11 @@
           <td>Another writer changed the file between write and read.</td>
           <td>Read back first, merge by hand in the editor, then write and verify again (two-writer rule).</td></tr>
       <tr><td>Spoken exam has no sound</td>
-          <td>edge-tts <code>ws_connect</code> to Microsoft is blocked on this host (HTTP 500).</td>
-          <td>Report <code>tts_ok=false</code> honestly; grading from typed answers still works.</td></tr>
+          <td><code>edge-tts</code> below 7.3.0 sends a v1 <code>Sec-MS-GEC</code> token that Microsoft rejects with 403;
+              on 7.3.1 the Thai voice backend sometimes emits no audio when rate or pitch is nonzero.</td>
+          <td>Pin <code>edge-tts==7.3.1</code>, keep neutral <code>+0%/+0Hz</code> defaults, and retry once on
+              <code>NoAudioReceived</code>. Report <code>tts_ok=false</code> honestly if it still fails;
+              grading from typed answers works.</td></tr>
       <tr><td>Knowledge work log will not append</td>
           <td>The file is ACL-locked for the current profile.</td>
           <td>Use a guarded route or report the block; never claim the log was written.</td></tr>

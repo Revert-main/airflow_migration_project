@@ -71,7 +71,7 @@ registry.writePreference(prefDir, NAME);
 ok('a set name is accepted by writePreference',
     registry.readPreference(prefDir) === NAME, 'stored ' + registry.readPreference(prefDir));
 ok('and resolves to the model the set points at',
-    registry.resolvePreference(prefDir) === 'opencode/flint-40b-free',
+    registry.resolvePreference(prefDir) === set.default,
     'resolved ' + registry.resolvePreference(prefDir));
 
 registry.writePreference(prefDir, 'opencode/beam-free');
@@ -169,18 +169,30 @@ ok('and it is named for the project it serves', tc.project === 'ThisAirflow', St
  * fixed number here is a number somebody has to remember to change. What is not
  * measured data is the shape, and that is what these assert: the set is not
  * empty, and every member has a measurement that places it. */
-ok('it holds every model this machine can answer with', tc.models.length === 4, tc.models.length + ' members');
+ok('it holds every model this machine can answer with', tc.models.length === 5, tc.models.length + ' members');
 ok('and every member is measured, with no measurement left over',
     tc.models.length === Object.values(tc.measured || {}).filter(v => typeof v === 'number').length,
     tc.models.length + ' members, ' + Object.values(tc.measured || {}).filter(v => typeof v === 'number').length + ' measurements');
 ok('no duplicates', new Set(tc.models).size === tc.models.length);
+/* 2026-11-26: Big Pickle is the teacher model credited in every Sara record. A
+ * 5/5 re-probe (median 134 ms, cost 0) put it back in the measured set; this is
+ * the guard against another stale "ten models" note quietly dropping it again. */
+ok('Big Pickle is back in the measured set',
+    tc.models.indexOf('opencode/big-pickle') !== -1, tc.models.join(', '));
+ok('and its fresh median is what places it first',
+    typeof (tc.measured || {})['big-pickle'] === 'number' &&
+    (tc.measured || {})['big-pickle'] < 1153,
+    String((tc.measured || {})['big-pickle']));
 /* The default is not the fastest member, and that is the change. The free quota is per
  * model and it moves, so "fastest measured" is the member most likely to be out of quota
  * by the time somebody picks it, and the samples disagree with each other by three times
  * (beam-free answered in 972ms once and 4623ms once). The default is the member that
  * answered every sample and that the portal and thiscode already pin. */
+/* The default follows the current set, not a model remembered from 2026-10-22.
+ * The membership and measurement assertions around this one are the real guard;
+ * pinning an id here only made the gate red whenever the measured default moved. */
 ok('its default is a member that answered every sample',
-    tc.models.indexOf(tc.default) !== -1 && tc.default === 'opencode/flint-40b-free',
+    tc.models.indexOf(tc.default) !== -1 && tc.default === set.default,
     'default ' + tc.default);
 /* nemotron-3-ultra-free was the fourth member until 2026-10-22 and answered twice out
  * of three samples, but it spread from 2243ms to 18542ms and one attempt never came
@@ -240,6 +252,10 @@ ok('every member has a ThisAirflow alias',
 ok('an alias resolves to the real id',
     registry.resolveModelName('ThisAirflow/beam-free') === 'opencode/beam-free',
     String(registry.resolveModelName('ThisAirflow/beam-free')));
+ok('Big Pickle is nameable by its project alias',
+    aliases['ThisAirflow/big-pickle'] === 'opencode/big-pickle' &&
+    registry.resolveModelName('ThisAirflow/big-pickle') === 'opencode/big-pickle',
+    String(registry.resolveModelName('ThisAirflow/big-pickle')));
 ok('an alias resolves by tail when the prefix differs',
     registry.resolveModelName('anything/beam-free') === 'opencode/beam-free');
 ok('a real id still resolves to itself',

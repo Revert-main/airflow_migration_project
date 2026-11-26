@@ -110,8 +110,10 @@ const idx = fs.readFileSync(
     path.join(__dirname, '..', 'chocolate_server', 'botphotal', 'index.cjs'), 'utf8');
 ok('index.cjs asks isQuestion before spawning',
     /isQuestion\(text\)/.test(idx));
+/* The turn prompt later gained a memory slot; the guard still has to be the
+ * `noTools` value handed to buildTurnPrompt, whatever else the options carry. */
 ok('and passes it into the prompt',
-    /buildTurnPrompt\(text,\s*\{\s*noTools: chatOnly\s*\}\)/.test(idx));
+    /buildTurnPrompt\(text,\s*\{\s*noTools:\s*chatOnly\s*,/.test(idx));
 
 console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');

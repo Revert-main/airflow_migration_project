@@ -296,14 +296,14 @@ ok('every source listed is one that answered, measured 2026-10-18',
     cfg.sources.map(s => s.id).join(','));
 ok('the local one is a model this box runs itself, on the port that answers',
     cfg.sources.some(s => s.port === 8181 && s.modelsPath === '/v1/models'));
-/* 2026-10-21: space-bunny-free was retired from the catalogue, so it is not "a model
-   the machine can serve" any more -- the gateway does not list it at all, and a request
-   for it is answered by the default instead, which is how a dead model looks healthy.
-   minimax-m3.1-flash-free replaced it and answers a real turn in 1.2-1.5s here. The name
-   is written out because a default nobody checks is a default that drifts onto a model
-   the machine cannot serve. */
+/* A default nobody checks drifts onto a model the machine cannot serve. Config
+   carries the re-probe as a set: check the default against that measured set instead
+   of a model name remembered from 2026-10-21 (minimax, since retired). */
+const freeSet = cfg.modelSets && cfg.modelSets['thisgood-free'];
 ok('the default model is one the machine can serve',
-    cfg.defaults.model === 'opencode/minimax-m3.1-flash-free');
+    !!freeSet && freeSet.models.indexOf(cfg.defaults.model) === 0 &&
+    cfg.defaults.model === 'opencode/tidepool-alpha-free',
+    cfg.defaults.model);
 ok('the probe prompt asks for something trivial',
     /Reply with exactly/.test(cfg.probe.prompt));
 

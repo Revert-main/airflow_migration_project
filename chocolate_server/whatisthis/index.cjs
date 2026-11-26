@@ -194,6 +194,13 @@ function register(o) {
     const pageGet = (p, ...mw) => { app.get(PREFIX + p, ...mw); app.get(PAGE + p, ...mw); };
     const pagePost = (p, ...mw) => { app.post(PREFIX + p, ...mw); app.post(PAGE + p, ...mw); };
 
+    /* The same fake apps above implement get/post but not `use`. Four gate suites
+       (studio, setup, page-api and preference-alias) used to die at register time
+       on the duo/workbench prefix mounts, which read as broken routes even though
+       those suites never call a proxy. Express and standalone.cjs both provide
+       `use`, so this only skips mounts a caller cannot represent. */
+    const mount = typeof app.use === 'function' ? app.use.bind(app) : () => {};
+
     /* Memory lives beside the index, not inside it: the index is a rebuildable cache of
        files on disk, whereas the memory is the only record of what was said here and
        must not be thrown away and rebuilt by a reindex. */
@@ -1396,7 +1403,7 @@ function register(o) {
     for (const base of ['/wtagent/duo', '/api/wt/duo']) {
         app.get(base + '/whoami', fileAuth, duoWhoami);
         app.get(base + '/recall', fileAuth, duoRecall);
-        app.use(base, fileAuth, duoProxy);
+        mount(base, fileAuth, duoProxy);
     }
 
     /* The coding workbench lives in the thiscode_agent FastAPI app. Rather than
@@ -1417,7 +1424,7 @@ function register(o) {
         req.url = '/wtagent/scan/ports/' + machine;
         return next();
     });
-    app.use('/wtagent', fileAuth, (req, res) => {
+    mount('/wtagent', fileAuth, (req, res) => {
         const headers = Object.assign({}, req.headers, {
             host: WTAGENT_UPSTREAM.host + ':' + WTAGENT_UPSTREAM.port
         });
@@ -1478,7 +1485,7 @@ function register(o) {
        consumed the raw request stream, and piping an ended stream makes the
        upstream wait for a body that never arrives. */
     const MODECHAT_UPSTREAM = { host: '127.0.0.1', port: 8022 };
-    app.use('/modechat', fileAuth, (req, res) => {
+    mount('/modechat', fileAuth, (req, res) => {
         const headers = Object.assign({}, req.headers, {
             host: MODECHAT_UPSTREAM.host + ':' + MODECHAT_UPSTREAM.port
         });
@@ -1529,7 +1536,7 @@ function register(o) {
         req.url = '/wtmint' + (req.path || '/');
         return next();
     });
-    app.use('/wtmint', fileAuth, (req, res) => {
+    mount('/wtmint', fileAuth, (req, res) => {
         const headers = Object.assign({}, req.headers, {
             host: WTMINT_HOST + ':' + WTMINT_PORT
         });

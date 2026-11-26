@@ -28,6 +28,22 @@ app.use((req, res, next) => {
     next();
 });
 app.set('trust proxy', true);
+/* Exact /sara is served here, before any middleware can shadow it.
+ * Measured 2026-11-26: `/sara/` and `/sara.html` answered with the compact
+ * English page, but `/sara` answered with the old Python "ps1 / ms / gs"
+ * page and an upstream `server: BaseHTTP/0.6 Python/3.12.3` header. The later
+ * Sara route (see the Sara Modal block) cannot win against an earlier exact
+ * match, so the page is registered at the front instead of duplicating the
+ * logic. Reading the file directly keeps this independent of the sendFile
+ * injector installed much later in the file. */
+app.get('/sara', (req, res) => {
+    try {
+        res.type('html').send(fs.readFileSync(path.join(PAGES_FOLDER, 'sara.html')));
+    } catch (e) {
+        res.status(500).type('html').send('<!doctype html><title>sara</title><p>' +
+            String(e && e.message || e).replace(/[<>&]/g, '') + '</p>');
+    }
+});
 const PORT = process.env.PORT ? (parseInt(process.env.PORT, 10) || 80) : 80;
 // PORT is overridable so one payload runs on Windows (:80) and on
 // Mint without root (:8080 via PORT=8080). Default stays 80.
@@ -149,6 +165,7 @@ const saraUpgrade = require('./sara_upgrade.cjs');
 const saraSession = require('./sara_session.cjs');
 const saraAirflowLive = require('./sara_airflow_live.cjs');
 const saraAgentsRules = require('./sara_agents_rules.cjs');
+const saraCode = require('./sara_code.cjs');
 const lanIp = require('../data/lan_ip.cjs');
 const saraLanIp = require('./sara_lan_ip.cjs');
 /* One screen switch shared by the owner's button and a bot, so a bot press
@@ -4392,7 +4409,10 @@ app.get('/api/whoisthis/tts', fileAuth, async (req, res) => {
         const voice = String(req.query.voice || 'th-TH-PremwadeeNeural').slice(0, 64);
         if (!/^[a-zA-Z0-9\-]+$/.test(voice)) return res.status(400).json({ error: 'bad voice' });
         const rate = String(req.query.rate || '+0%').slice(0, 8);
-        const pitch = String(req.query.pitch || '+4Hz').slice(0, 8);
+        /* Neutral prosody by default: Microsoft's Thai backend returns no audio
+           when rate or pitch is nonzero (measured 2026-11-26). Callers can still
+           request a styled voice explicitly. */
+        const pitch = String(req.query.pitch || '+0Hz').slice(0, 8);
         if (!/^[+-]\d{1,3}%$/.test(rate)) return res.status(400).json({ error: 'bad rate' });
         if (!/^[+-]\d{1,3}Hz$/.test(pitch)) return res.status(400).json({ error: 'bad pitch' });
         const crypto = require('crypto');
@@ -6172,7 +6192,7 @@ app.get('/api/auth/:prov/callback', async (req, res) => {
     const id = String(req.params.prov || '').toLowerCase();
     const P = OAUTH_LOGIN_PROVIDERS[id];
     const bail = (msg) => {
-        try { res.redirect('/profile?oauth_error=' + encodeURIComponent(String(msg).slice(0, 200))); }
+        try { res.redirect(302, '/profile?oauth_error=' + encodeURIComponent(String(msg).slice(0, 200))); }
         catch (e) { /* headers already sent */ }
     };
     if (!P) return bail('unknown login provider');
@@ -6206,7 +6226,7 @@ app.get('/api/auth/:prov/callback', async (req, res) => {
         const sid = startSession(prof.email);
         setLoginCookies(res, sid, primaryWebToken().token);
         ledger('WEB_TOKEN_AUTH', 'OAUTH_' + id.toUpperCase(), prof.email);
-        res.redirect('/profile?login_token=1');
+        res.redirect(302, '/profile?login_token=1');
     } catch (e) {
         // message only - never the code, token or secret
         bail('oauth error: ' + String((e && e.message) || e));
@@ -21768,7 +21788,8 @@ app.get('/api/vscode/monitoring', fileAuth, async (req, res) => {
    capability below goes through an existing guarded route or helper:
    assistant answers -> whoChat, online research -> whoWebSearch,
    code writes -> POST /api/workfiles/save (backup, root and secret gates). */
-app.get('/sara', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'sara.html')));
+/* The /sara page route is registered at the top of this file: an earlier exact
+ * match was shadowing this one and served the Python workbench page instead. */
 /* Sara design page — fixed launch buttons + live vision, inside the same modal. */
 app.get('/design', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'sara_design.html')));
 
@@ -21889,13 +21910,13 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
        unlimited is the default for auto/unknown modes. Named narrow modes stay
        available for UI panels that need a fast, single-source answer. An explicit
        unlimited:false opt-out is honoured; everything else widens every source. */
-    /* Only modes with a real candidate branch may be narrow. 'systems',
-       'files' and 'code' used to be listed here but no branch consumes them,
-       so those calls produced zero candidates and the failure text. They now
-       fall through to unlimited, where the knowledge index covers code and
-       system files. 'airflow' DOES have a want('airflow') branch, so it is
-       included here to keep its fast single-source behaviour. */
-    const NARROW_SARA_MODES = new Set(['assistant', 'web', 'knowledge', 'memory', 'capabilities', 'airflow']);
+    /* Only modes with a real candidate branch may be narrow. 'systems' and
+       'files' still have no branch, so they fall through to unlimited where the
+       knowledge index covers them. 'code' is narrow again since UP-0015 added
+       the want('code') branch below: before it, a code question reached only
+       the unconditional lan-ip candidate and the merge had no usable answer.
+       'airflow' keeps its fast single-source behaviour. */
+    const NARROW_SARA_MODES = new Set(['assistant', 'web', 'knowledge', 'memory', 'capabilities', 'airflow', 'code']);
     const unlimited = req.body && req.body.unlimited === false ? false
         : req.body && req.body.unlimited === true ? true
             : !NARROW_SARA_MODES.has(mode);
@@ -22037,6 +22058,24 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
                 citations: [{ title: 'data/airflow_live/live.conf', url: '' }]
             };
         }).catch(e => ({ source: 'airflow-live', text: '', ok: false, error: e.message })));
+    }
+
+    /* UP-0015: a code question must answer with code, not with the lan-ip-only
+       failure text. Read-only preview of the duo-authored snippet plus the
+       guarded forge templates. It is priority so an explicit code question is
+       not outscored by web links; the write itself still goes through
+       /api/sara/write -> /api/workfiles/save, never through this route. */
+    if (want('code')) {
+        tasks.push(Promise.resolve().then(() => {
+            const hit = saraCode.answer(q, { narrow: mode === 'code' });
+            if (!hit) return { source: 'code', text: '', ok: false, error: 'not relevant' };
+            return {
+                source: 'code', text: hit.text, ok: hit.ok !== false,
+                meta: hit.meta || 'duo-authored code / forge templates',
+                priority: hit.ok !== false,
+                citations: Array.isArray(hit.citations) ? hit.citations : []
+            };
+        }).catch(e => ({ source: 'code', text: '', ok: false, error: e.message })));
     }
 
     /* AGENTS.md is the authoritative project-rule document and is already in

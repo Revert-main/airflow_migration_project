@@ -51,14 +51,17 @@ ok('terminal.cjs itself resolves on this machine',
 console.log('');
 console.log('=== the model that runs is the model that is reported ===');
 const spawnArgs = (SRC.match(/\['run',[^\]]*\]/g) || []).join(' | ');
-ok('the spawn passes -m', /'run',\s*promptText,\s*'-m',\s*RUN_MODEL/.test(SRC), spawnArgs);
+/* runDirect() later gained a per-call override, so the variable handed to
+ * spawn is `model` (`modelWanted || RUN_MODEL`), not RUN_MODEL itself. The
+ * invariant is unchanged: the same local value goes to -m and to the reply. */
+ok('the spawn passes -m', /'run',\s*promptText,\s*'-m',\s*model/.test(SRC), spawnArgs);
 ok('RUN_MODEL is not only logged and echoed',
     (SRC.match(/RUN_MODEL/g) || []).length > 3 &&
-    /'-m',\s*RUN_MODEL/.test(SRC),
+    /const model = modelWanted \|\| RUN_MODEL/.test(SRC),
     'declared, logged, and passed');
 /* The lie this prevented: the response said one model while another answered. */
-const reported = /model: RUN_MODEL/.test(SRC);
-const passed = /'-m',\s*RUN_MODEL/.test(SRC);
+const reported = /model: model/.test(SRC);
+const passed = /'-m',\s*model/.test(SRC);
 ok('the reported model and the asked model cannot disagree', reported && passed);
 
 console.log('');

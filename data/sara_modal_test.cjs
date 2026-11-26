@@ -14,6 +14,7 @@ const systems = require(path.join(ROOT, 'chocolate_server', 'sara_systems.cjs'))
 const find = require(path.join(ROOT, 'chocolate_server', 'sara_find.cjs'));
 const observe = require(path.join(ROOT, 'chocolate_server', 'sara_observe.cjs'));
 const hub = require(path.join(ROOT, 'chocolate_server', 'sara_hub.cjs'));
+const code = require(path.join(ROOT, 'chocolate_server', 'sara_code.cjs'));
 
 let pass = 0;
 function ok(label, cond) {
@@ -61,6 +62,27 @@ const lessonVsIndex = merge.mergeCandidates([
       priority: true, meta: '2 title/tag term matches' }
 ], { lang: 'en', question: 'How do I use a Python f-string?' });
 ok('taught lesson outranks a generic file hit', lessonVsIndex.winner === 'learned');
+
+/* UP-0015: code mode has a real candidate now. The branch is read-only; the
+   write surface stays /api/sara/write -> /api/workfiles/save. */
+const codeHit = code.answer('write code with duo', { narrow: true });
+ok('code branch answers an explicit code question', !!codeHit && codeHit.ok === true);
+ok('code answer contains real authored code', !!codeHit && /duoIdentity/.test(codeHit.text));
+ok('code answer names the guarded write route', !!codeHit && /\/api\/sara\/write/.test(codeHit.text));
+ok('code answer lists the forge templates', !!codeHit && /health-probe/.test(codeHit.text) && /program-factory/.test(codeHit.text));
+ok('code answer cites the authored file', !!codeHit && codeHit.citations.some(c => /sara_duo_authored\.cjs/.test(c.title)));
+ok('code branch stays quiet for unrelated chat', code.answer('what is the weather today') === null);
+ok('code branch ignores ambiguous code compounds', code.answer('what is your code name') === null
+   && code.answer('what is the postal code') === null);
+const namedCode = code.answer('generate a health-probe script');
+ok('named template preview carries real source', !!namedCode && /health-probe/.test(namedCode.text) && /\$sources/.test(namedCode.text));
+const codeMerge = merge.mergeCandidates([
+    { source: 'knowledge', text: 'hit: unrelated file\n'.repeat(100), ok: true,
+      citations: [{ url: '' }, { url: '' }, { url: '' }] },
+    { source: 'code', text: codeHit.text, ok: true, priority: true,
+      citations: [{ title: 'infinity_memory/sara_duo_authored.cjs', url: '' }] }
+], { lang: 'en', question: 'write code with duo' });
+ok('code candidate wins the merge for a code question', codeMerge.winner === 'code');
 
 ok('knowledge reader sees knowledge base, docs and code/design files', knowledge.sourceCount() > 100);
 ok('capability manifest is present', knowledge.manifest().length >= 12);

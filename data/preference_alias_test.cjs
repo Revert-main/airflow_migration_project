@@ -32,11 +32,18 @@ const ok = (l, c, d) => {
 
 const sets = registry.readModelSets();
 const SET = sets['ThisCode'] || { models: [], default: null, aliases: {} };
+/* The long name belongs to the FIRST set of this project, not to ThisCode.
+ * model_sets_test.cjs:246-253 records the owner's 2026-11-16 order and refuses
+ * the other reading, so this gate has to use that same default. */
+const PROJECT_SET = Object.values(sets).find(s => s && s.project === SET.project) || SET;
+const LONG_DEFAULT = PROJECT_SET.default;
 
 /* A stub, not the gateway: the point is what the report does with a name, and a
  * live gateway would make the answer depend on which models are in quota this
- * minute. The stub is the set's own members -- the ids the report has to find. */
+ * minute. The stub is the set's own members plus the long name's target -- the ids
+ * the report has to find. */
 const served = SET.models.slice();
+if (LONG_DEFAULT && served.indexOf(LONG_DEFAULT) === -1) served.push(LONG_DEFAULT);
 brain.gatewayModels = async () => served.slice();
 
 const makeApp = () => {
@@ -98,13 +105,13 @@ const call = async (routes, key, req) => {
     ok('it reports the stored name as written',
         pref.modelId === 'ThisAirflow/Thisaflow', String(pref.modelId));
     ok('and says what the name resolves to',
-        pref.resolvesTo === SET.default, String(pref.resolvesTo));
+        pref.resolvesTo === LONG_DEFAULT, String(pref.resolvesTo));
     ok('and reports it as honoured',
         pref.honoured === true, 'honoured ' + pref.honoured);
     ok('and not as stale',
         pref.stale === false, 'stale ' + pref.stale);
     ok('the model that will answer is the resolved one',
-        pref.effective === SET.default, String(pref.effective));
+        pref.effective === LONG_DEFAULT, String(pref.effective));
 
     console.log('');
     console.log('=== a stored set name is honoured ===');
@@ -138,7 +145,7 @@ const call = async (routes, key, req) => {
     ok('the save answers 200', save.status === 200, JSON.stringify(save.body).slice(0, 160));
     ok('it is applied', save.body.applied === true, JSON.stringify(save.body).slice(0, 160));
     ok('and it says which model the name resolves to',
-        save.body.resolvesTo === SET.default, String(save.body.resolvesTo));
+        save.body.resolvesTo === LONG_DEFAULT, String(save.body.resolvesTo));
     ok('the stored value stays the name, so the panel shows what was chosen',
         registry.readPreference(prefDir) === 'ThisAirflow/Thisaflow',
         String(registry.readPreference(prefDir)));

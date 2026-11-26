@@ -18,7 +18,9 @@
  *
  * The scope is the code the gate reads. The mirrors (bot_vscode_sim, WhoisWho,
  * deploy_out, uploads) are copies and are left out, and so are the directories
- * that hold other people's trees. */
+ * that hold other people's trees. data/opencode-xdg is the live CLI's own XDG home:
+ * its opencode.db/-shm/-wal are written by the gateway on every model call, so they
+ * moved during every gate run and made the last step red without a source change. */
 
 const fs = require('fs');
 const os = require('os');
@@ -31,7 +33,7 @@ const SCOPE = ['chocolate_server', 'pages', 'data', 'dags', 'tools'];
 const SKIP = new Set([
     'node_modules', '.git', '__pycache__', '_backups', 'deploy_out',
     'bot_vscode_sim', 'Whoiswho', 'WhoisWho', 'uploads', '.venv', 'generated_modes',
-    'logs'
+    'logs', 'opencode-xdg'
 ]);
 /* A log file is written by the service that is running, all the time. The portal
  * appends to chocolate_server/logs/*.out.log while the gate runs, so a snapshot
