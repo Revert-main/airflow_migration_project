@@ -43,6 +43,12 @@ const SKIP_EXT = /\.(log|out|txt)$/i;
 /* A runtime-state JSON is written by a background sweep, not by an editor: gs_pipeline_state.json, gs_inventory_state.json and system_guard.json all carry live timestamps / dag counts that a status run rewrites while the gate is open. The gate certifies source, not the machine's pulse -- so a file whose name marks it as state is left out of the snapshot, same as a log.
    mint_status.json is the same kind of file: the Mint bridge pushes it every few minutes, so it moved on every run. A .flag file is a marker the runtime touches, not source. */
 const SKIP_RUNTIME = /(?:_state|_guard)\.json$|^mint_status\.json$|^tool_gaps\.json$|\.flag$/i;
+/* agent_memory/shared.md is the shared notification log, appended by running
+ * bots many times a minute. It moved during the gate on 2026-11-26 and forced
+ * a second attempt even though no source had changed. Like the state JSONs it
+ * is machine pulse, not source; a path test keeps a same-named source file
+ * elsewhere in the tree in scope. */
+const SKIP_PATH = /^data[\\/]agent_memory[\\/]shared\.md$/i;
 
 /* The signature of a file is WHAT IT CONTAINS, not when it was touched.
  * The first version was mtime + size, which reports a change when a file is
@@ -81,6 +87,7 @@ function snapshot() {
                 } else {
                     if (SKIP_EXT.test(ent.name) || SKIP_RUNTIME.test(ent.name)) continue;
                     const p = path.join(dir, ent.name);
+                    if (SKIP_PATH.test(path.relative(ROOT, p))) continue;
                     try {
                         /* bigint: true is not decoration: without it `mtimeNs` is
                            undefined, `st.mtimeNs.toString()` throws, and the catch
@@ -196,4 +203,4 @@ if (mode === 'settle') {
 console.log('  usage: tree_quiet_test.cjs record|check [manifest] | settle [quietMs] [maxWaitMs]');
 process.exit(0);
 
-// time: real 2026-11-25T08:34:07.126Z  |  warped 2026-11-25T08:34:54.162Z (+00:00:05.754)  |  5.0x  |  saved 5.754s  |  real 00:00:02.878  |  modelled 00:00:08.632  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-26T13:13:31.230Z  |  warped 2026-11-26T13:13:32.784Z (+00:00:01.282)  |  5.0x  |  saved 1.282s  |  real 00:00:00.640  |  modelled 00:00:01.922  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
