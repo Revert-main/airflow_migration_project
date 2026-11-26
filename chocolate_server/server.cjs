@@ -148,6 +148,7 @@ const saraDrive = require('./sara_drive.cjs');
 const saraUpgrade = require('./sara_upgrade.cjs');
 const saraSession = require('./sara_session.cjs');
 const saraAirflowLive = require('./sara_airflow_live.cjs');
+const saraAgentsRules = require('./sara_agents_rules.cjs');
 saraDrive.ensure();
 console.log('[server] thiscode loaded');
 const SRC_FOLDERS = ['dags', 'infinity_api', 'infinity_core', 'chocolate_server', 'mep_proto'];
@@ -21964,6 +21965,22 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
                 citations: [{ title: 'data/airflow_live/live.conf', url: '' }]
             };
         }).catch(e => ({ source: 'airflow-live', text: '', ok: false, error: e.message })));
+    }
+
+    /* AGENTS.md is the authoritative project-rule document and is already in
+       the index, but web URLs outscored it in unlimited mode. A relevance-gated
+       direct read is a priority candidate: questions about this project's rules
+       answer from the file itself with file+line attribution and safe output. */
+    if (want('knowledge')) {
+        tasks.push(Promise.resolve().then(() => {
+            const hit = saraAgentsRules.answer(q);
+            if (!hit) return { source: 'agents-rules', text: '', ok: false, error: 'not relevant' };
+            return {
+                source: 'agents-rules', text: hit.text, ok: hit.ok !== false,
+                meta: hit.meta || 'AGENTS.md', priority: hit.ok !== false,
+                citations: [{ title: 'AGENTS.md', url: '' }]
+            };
+        }).catch(e => ({ source: 'agents-rules', text: '', ok: false, error: e.message })));
     }
 
     const candidates = await Promise.all(tasks);
