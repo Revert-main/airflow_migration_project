@@ -12,5 +12,8 @@
   "type": "commonjs",
   "dependencies": {
     "localtunnel": "^2.0.2"
+  },
+  "overrides": {
+    "axios": "^1.21.1"
   }
 }
