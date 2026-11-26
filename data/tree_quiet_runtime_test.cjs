@@ -41,6 +41,10 @@ ok('other runtime status files remain excluded', () => {
     assert.ok(!paths.some(p => /(?:mint_status|tool_gaps)\.json$/.test(p)));
 });
 
+ok('gateway session state is excluded', () => {
+    assert.ok(!paths.some(p => /^data[\\/]opencode-state[\\/]/.test(p)));
+});
+
 ok('real source files are still in the snapshot', () => {
     const wanted = ['data/release.cjs', 'chocolate_server/server.cjs', 'tools/repo_hygiene.py'];
     for (const name of wanted) {
@@ -51,3 +55,5 @@ ok('real source files are still in the snapshot', () => {
 try { fs.unlinkSync(MANIFEST); } catch (_) { /* absent */ }
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
+
+// time: real 2026-11-26T13:26:28.601Z  |  warped 2026-11-26T13:26:29.819Z (+00:00:00.986)  |  5.0x  |  saved 0.986s  |  real 00:00:00.492  |  modelled 00:00:01.478  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

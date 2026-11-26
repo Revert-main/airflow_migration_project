@@ -49,6 +49,10 @@ const SKIP_RUNTIME = /(?:_state|_guard)\.json$|^mint_status\.json$|^tool_gaps\.j
  * is machine pulse, not source; a path test keeps a same-named source file
  * elsewhere in the tree in scope. */
 const SKIP_PATH = /^data[\\/]agent_memory[\\/]shared\.md$/i;
+/* The gateway writes its own session/state files here every time it answers.
+ * It moved during the gate on 2026-11-26 as well, and it is runtime state,
+ * not source. */
+const SKIP_GATEWAY_STATE = /^data[\\/]opencode-state[\\/]/i;
 
 /* The signature of a file is WHAT IT CONTAINS, not when it was touched.
  * The first version was mtime + size, which reports a change when a file is
@@ -87,7 +91,8 @@ function snapshot() {
                 } else {
                     if (SKIP_EXT.test(ent.name) || SKIP_RUNTIME.test(ent.name)) continue;
                     const p = path.join(dir, ent.name);
-                    if (SKIP_PATH.test(path.relative(ROOT, p))) continue;
+                    const rel = path.relative(ROOT, p);
+                    if (SKIP_PATH.test(rel) || SKIP_GATEWAY_STATE.test(rel)) continue;
                     try {
                         /* bigint: true is not decoration: without it `mtimeNs` is
                            undefined, `st.mtimeNs.toString()` throws, and the catch
@@ -203,4 +208,4 @@ if (mode === 'settle') {
 console.log('  usage: tree_quiet_test.cjs record|check [manifest] | settle [quietMs] [maxWaitMs]');
 process.exit(0);
 
-// time: real 2026-11-26T13:13:31.230Z  |  warped 2026-11-26T13:13:32.784Z (+00:00:01.282)  |  5.0x  |  saved 1.282s  |  real 00:00:00.640  |  modelled 00:00:01.922  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-26T13:26:28.602Z  |  warped 2026-11-26T13:26:29.821Z (+00:00:00.988)  |  5.0x  |  saved 0.988s  |  real 00:00:00.493  |  modelled 00:00:01.481  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
