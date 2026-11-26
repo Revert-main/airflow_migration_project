@@ -10,6 +10,16 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { acquire } = require('./release_lock.cjs');
+
+// One writer at a time. The previous collision cost a full 900 s warp budget
+// and left the tree restamped while a second gate was testing it.
+const gateLock = acquire();
+if (!gateLock.ok) {
+    console.log('another release gate is running (pid ' + gateLock.owner + '); refusing to start');
+    process.exit(3);
+}
+process.on('exit', () => gateLock.release());
 
 const OUT = process.env.WT_ISO_OUT || 'E:\\whatisthis.iso';
 const NOTE = 'Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x';
@@ -229,4 +239,4 @@ if (fs.existsSync(OUT)) {
 }
 process.exit(failed ? 1 : 0);
 
-// time: real 2026-11-25T08:34:06.197Z  |  warped 2026-11-25T08:34:51.375Z (+00:00:03.896)  |  5.0x  |  saved 3.896s  |  real 00:00:01.949  |  modelled 00:00:05.845  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-26T13:05:04.377Z  |  warped 2026-11-26T13:05:05.224Z (+00:00:00.642)  |  5.0x  |  saved 0.642s  |  real 00:00:00.321  |  modelled 00:00:00.963  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
