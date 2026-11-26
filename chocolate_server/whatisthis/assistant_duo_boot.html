@@ -178,7 +178,10 @@
 
   /* ---------------------------------------------------------- duo pane */
   function buildPane() {
-    var pane = splitOn('split');
+    /* Do not pass 'split' here: refresh() runs while the screen is 'duo', and
+       calling splitOn('split') would clear wt-duo-only on every poll. Build the
+       pane in the mode that is already applied. */
+    var pane = $('wtDuoPane') || splitOn(lastScreen === 'duo' ? 'duo' : 'split');
     if (!pane || pane.dataset.built === '1') return pane;
     pane.innerHTML = [
       '<div class="wt-duo-head">',
@@ -236,7 +239,7 @@
       var screen = (r[0] && r[0].screen) || lastScreen || 'chat';
       if (stateEl) {
         stateEl.textContent = 'screen: ' + screen +
-          (r[0] && r[0].by ? ' · by ' + r[0].by : '');
+          (r[0] && r[0].by ? ' | by ' + r[0].by : '');
       }
       var buttons = pane.querySelectorAll('[data-wt-screen]');
       for (var i = 0; i < buttons.length; i++) {
@@ -248,12 +251,12 @@
       if (statusEl) {
         var d = r[1] || {};
         statusEl.textContent = 'backend ' + (d.port || '8097') +
-          ' · ok=' + (d.ok === true) +
-          ' · in_use=' + (d.in_use === true) +
-          ' · who=' + (d.who || '-') +
-          ' · actions=' + (d.actions == null ? '-' : d.actions) +
-          ' · frame_age_s=' + (d.frame_age_s == null ? '-' : d.frame_age_s) +
-          ' · machine=' + (d.machine || '-');
+          ' | ok=' + (d.ok === true) +
+          ' | in_use=' + (d.in_use === true) +
+          ' | who=' + (d.who || '-') +
+          ' | actions=' + (d.actions == null ? '-' : d.actions) +
+          ' | frame_age_s=' + (d.frame_age_s == null ? '-' : d.frame_age_s) +
+          ' | machine=' + (d.machine || '-');
       }
       if (threadEl) threadEl.innerHTML = threadHtml(r[2]);
       paneBusy = false;
@@ -281,11 +284,11 @@
     return shown.map(function (o) {
       var action = String(o.action || '');
       if (action === 'duo-answer') {
-        return '<div class="wt-duo-msg duo"><div class="who">Duo · ' + hhmm(o.at) + '</div>' +
+        return '<div class="wt-duo-msg duo"><div class="who">Duo | ' + hhmm(o.at) + '</div>' +
           esc(o.text || '') + '</div>';
       }
-      var head = '<div class="who">Sara · ' + hhmm(o.at) +
-        (o.winner ? ' · ' + esc(o.winner) : '') + '</div>';
+      var head = '<div class="who">Sara | ' + hhmm(o.at) +
+        (o.winner ? ' | ' + esc(o.winner) : '') + '</div>';
       var body = '';
       if (o.question) body += esc(String(o.question));
       if (o.answer) body += (body ? '\n\n' : '') + esc(String(o.answer).slice(0, 900));
@@ -331,7 +334,7 @@
     var q = String(input && input.value || '').trim();
     if (!q) { note('question required'); return; }
     if (input) input.value = '';
-    note('Sara is answering…');
+    note('Sara is answering...');
     postJson('/api/sara/ask', { question: q, mode: 'unlimited' })
       .then(function (j) {
         var answer = String((j && j.answer) || (j && j.error) || '');
