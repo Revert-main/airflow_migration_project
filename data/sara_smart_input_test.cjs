@@ -84,8 +84,8 @@ async function main() {
     const su = read('chocolate_server/sara_selfupdate.cjs');
     ok('self-update manifest carries the smart input', su.includes("id: 'smart-input'"));
     const sut = read('data/sara_selfupdate_test.cjs');
-    ok('self-update regression counts seven manifest files',
-       sut.includes('length === 7') && sut.includes("indexOf('smart-input') !== -1") &&
+    ok('self-update regression counts nine manifest files',
+       sut.includes('length === 9') && sut.includes("indexOf('smart-input') !== -1") &&
        sut.includes("indexOf('toolregistry') !== -1"));
 
     ['pages/sara_engineer_workbench.html', 'chocolate_server/templates/engineer-workbench.html'].forEach(rel => {
@@ -201,4 +201,4 @@ main().catch(e => {
     process.exitCode = 1;
 });
 
-// time: real 2026-11-26T13:10:50.175Z  |  warped 2026-11-26T13:10:52.142Z (+00:00:01.127)  |  5.0x  |  saved 1.127s  |  real 00:00:00.564  |  modelled 00:00:01.691  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-26T13:35:11.167Z  |  warped 2026-11-26T13:35:24.525Z (+00:00:11.138)  |  5.0x  |  saved 11.138s  |  real 00:00:05.570  |  modelled 00:00:16.708  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

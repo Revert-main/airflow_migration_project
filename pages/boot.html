@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System Boot Console - assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1116;--panel:#171c24;--line:#2a3240;--ink:#e6edf5;--dim:#93a1b3;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--accent:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:12px/1.5 system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:12px}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:10px}
+h1{font-size:16px;margin:0}.tag{font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:2px 8px}
+.tag.ready{color:var(--ok);border-color:var(--ok)}.tag.blocked{color:var(--bad);border-color:var(--bad)}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:5px 9px;cursor:pointer}
+button:hover{border-color:var(--accent)}button.primary{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5;cursor:default}
+button.small{font-size:10px;padding:2px 6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:10px}@media(max-width:840px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:10px;margin-bottom:9px}
+.panel h2{font-size:11px;margin:0 0 7px;color:var(--dim);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:9px}
+.step{display:grid;grid-template-columns:22px minmax(0,1fr) 74px auto;gap:7px;align-items:start;border-top:1px solid var(--line);padding:7px 0}
+.step:first-child{border-top:0}.num{color:var(--dim);font-size:10px;text-align:right;padding-top:1px}
+.name{font-weight:600}.meta{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
+.badge{font-size:10px;text-align:center;border-radius:99px;border:1px solid var(--line);padding:1px 5px;color:var(--dim)}
+.badge.ok{color:var(--ok);border-color:var(--ok)}.badge.fail{color:var(--bad);border-color:var(--bad)}
+.badge.checking{color:var(--warn);border-color:var(--warn)}
+.fix{margin-top:4px;font-size:10px;color:var(--warn);overflow-wrap:anywhere}
+ol{margin:0;padding-left:18px}li{margin-bottom:5px}
+.kv{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.kv span:last-child{color:var(--ink)}
+.hint{font-size:10px;color:var(--dim);margin-top:8px}
+code{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>System Boot Console</h1>
+  <span class="tag" id="summaryTag">not run yet</span>
+  <span class="tag">fixed targets only</span>
+  <span class="tag">owner-first</span>
+</header>
+<div class="bar">
+  <button class="primary" id="runBtn">Run boot chain</button>
+  <button id="recheckAllBtn">Recheck every step</button>
+  <span class="hint">Checks run in dependency order. The bot replays them one step at a time below.</span>
+</div>
+<div class="grid">
+  <div>
+    <div class="panel">
+      <h2>Boot chain - critical first</h2>
+      <div id="steps"><div class="meta">Press Run boot chain to measure this box.</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="panel">
+      <h2>Live summary</h2>
+      <div class="kv"><span>Ready</span><span id="ready">-</span></div>
+      <div class="kv"><span>Steps ok</span><span id="okCount">-</span></div>
+      <div><span>Failed</span><span id="badCount">-</span></div>
+      <div class="kv"><span>Critical failed</span><span id="criticalBad">-</span></div>
+      <div class="kv"><span>Measured at</span><span id="at">-</span></div>
+      <div class="hint" id="orderLabel"></div>
+    </div>
+    <div class="panel">
+      <h2>Order of use</h2>
+      <ol>
+        <li>Open <code>/tools/health</code> - the portal must answer first.</li>
+        <li>Open <code>/assistant/boot</code> and run this chain; fix failed critical steps before continuing.</li>
+        <li>Open <code>/assistant/sara</code> - Sara reads the same live tool registry shown here.</li>
+        <li>Open <code>/assistant/control</code> - Airflow DAGs and the DB snapshot come from this box.</li>
+        <li>Open <code>/assistant/chat</code> - ask Sara or switch to Duo/split when hands are free.</li>
+        <li>Open <code>/assistant/models</code> - model aliases resolve through the fixed registry.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h2>Guards</h2>
+      <div class="hint">This console sends no URL, path, command or file content. It only asks for a fixed status snapshot and rechecks a fixed step id. Write actions remain behind the owner guard and the guarded save routes.</div>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var stepsEl = document.getElementById('steps');
+  var runBtn = document.getElementById('runBtn');
+  var allBtn = document.getElementById('recheckAllBtn');
+  var last = null;
+
+  function text(tag, cls, value) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (value !== undefined && value !== null) el.textContent = String(value);
+    return el;
+  }
+
+  function paintSummary(data) {
+    var s = data && data.summary;
+    var tag = document.getElementById('summaryTag');
+    if (!s) {
+      tag.className = 'tag';
+      tag.textContent = 'not run yet';
+      return;
+    }
+    tag.className = 'tag ' + (s.ready ? 'ready' : 'blocked');
+    tag.textContent = s.ready ? 'READY - critical steps ok' : 'BLOCKED - ' + s.criticalFailed + ' critical step(s) failed';
+    document.getElementById('ready').textContent = s.ready ? 'yes' : 'no';
+    document.getElementById('okCount').textContent = s.ok + '/' + s.total;
+    document.getElementById('badCount').textContent = String(s.failed);
+    document.getElementById('criticalBad').textContent = String(s.criticalFailed);
+    document.getElementById('at').textContent = data.at;
+    document.getElementById('orderLabel').textContent = data.order || '';
+  }
+
+  function rowFor(step, index) {
+    var row = text('div', 'step');
+    row.dataset.id = step.id;
+    row.appendChild(text('div', 'num', index + 1));
+    var main = text('div');
+    main.appendChild(text('div', 'name', step.label + (step.critical ? ' *' : '')));
+    var meta = text('div', 'meta', step.group + ' | ' + step.expect + ' | ' + step.url);
+    meta.dataset.role = 'meta';
+    main.appendChild(meta);
+    var detail = text('div', 'meta', step.detail || '');
+    detail.dataset.role = 'detail';
+    main.appendChild(detail);
+    var fix = text('div', 'fix', step.status === 'fail' ? 'Fix: ' + step.fix : '');
+    fix.dataset.role = 'fix';
+    main.appendChild(fix);
+    row.appendChild(main);
+    var badge = text('div', 'badge ' + step.status, step.status.toUpperCase());
+    badge.dataset.role = 'badge';
+    row.appendChild(badge);
+    var btn = text('button', 'small', 'Recheck');
+    btn.type = 'button';
+    btn.addEventListener('click', function () { recheckOne(step.id); });
+    row.appendChild(btn);
+    return row;
+  }
+
+  function render(steps) {
+    stepsEl.textContent = '';
+    steps.forEach(function (step, i) { stepsEl.appendChild(rowFor(step, i)); });
+  }
+
+  function apply(id, result) {
+    if (!last) return;
+    var step = last.steps.find(function (s) { return s.id === id; });
+    if (!step) return;
+    step.status = result.status || (result.result && result.result.status) || 'fail';
+    step.detail = result.detail || (result.result && result.result.detail) || '';
+    step.fix = result.fix || (result.result && result.result.fix) || step.fix;
+    var row = stepsEl.querySelector('[data-id="' + id + '"]');
+    if (!row) return;
+    var badge = row.querySelector('[data-role="badge"]');
+    badge.className = 'badge ' + step.status;
+    badge.textContent = step.status.toUpperCase();
+    row.querySelector('[data-role="detail"]').textContent = step.detail;
+    row.querySelector('[data-role="fix"]').textContent = step.status === 'fail' ? 'Fix: ' + step.fix : '';
+  }
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  async function run() {
+    runBtn.disabled = true;
+    allBtn.disabled = true;
+    try {
+      var response = await fetch('/api/boot/status', { cache: 'no-store' });
+      var data = await response.json();
+      last = data;
+      render(data.steps.map(function (s) {
+        return { id: s.id, label: s.label, group: s.group, critical: s.critical,
+                 url: s.url, expect: s.expect, status: 'pending', detail: '', fix: s.fix };
+      }));
+      for (var i = 0; i < data.steps.length; i++) {
+        var row = stepsEl.querySelector('[data-id="' + data.steps[i].id + '"]');
+        if (row) {
+          var badge = row.querySelector('[data-role="badge"]');
+          badge.className = 'badge checking';
+          badge.textContent = 'CHECKING';
+        }
+        await sleep(140);
+        apply(data.steps[i].id, data.steps[i]);
+      }
+      paintSummary(data);
+    } catch (e) {
+      stepsEl.textContent = 'Boot status failed: ' + e.message;
+    } finally {
+      runBtn.disabled = false;
+      allBtn.disabled = false;
+    }
+  }
+
+  async function recheckOne(id) {
+    var row = stepsEl.querySelector('[data-id="' + id + '"]');
+    if (row) row.querySelector('[data-role="badge"]').className = 'badge checking';
+    try {
+      var response = await fetch('/api/boot/recheck', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id })
+      });
+      var data = await response.json();
+      if (data.result) apply(id, data.result);
+      else if (data.error) stepsEl.textContent = 'Recheck failed: ' + data.error;
+    } catch (e) {
+      if (row) row.querySelector('[data-role="badge"]').className = 'badge fail';
+    }
+  }
+
+  runBtn.addEventListener('click', run);
+  allBtn.addEventListener('click', run);
+  run();
+})();
+</script>
+</body>
+</html>

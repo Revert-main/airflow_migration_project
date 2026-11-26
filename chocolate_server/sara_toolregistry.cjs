@@ -35,6 +35,8 @@ const CREDIT = { source: 'sara-toolregistry', teacher: 'Big Pickle (opencode/big
 const TOOLS = Object.freeze([
     Object.freeze({ id: 'status', label: 'Service status', family: 'portal', access: 'read',
         target: '/api/sara/status', query: [], enabled: true, use: 'Live service and capability status.' }),
+    Object.freeze({ id: 'boot', label: 'Boot chain', family: 'portal', access: 'read',
+        target: '/api/boot/status', query: [], enabled: true, use: 'Ordered step-by-step boot measurement of this box.' }),
     Object.freeze({ id: 'settings', label: 'Settings mirror', family: 'portal', access: 'read',
         target: '/api/sara/settings', query: [], enabled: true, use: 'Fixed settings keys and live values.' }),
     Object.freeze({ id: 'values', label: 'Live values', family: 'portal', access: 'read',

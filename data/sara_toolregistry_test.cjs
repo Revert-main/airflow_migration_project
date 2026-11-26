@@ -48,7 +48,9 @@ function request(method, route, body) {
 
 /* ---- static: frozen catalog, no caller-controlled destination ------------- */
 ok('catalog is frozen', Object.isFrozen(reg.TOOLS));
-ok('catalog has sixteen fixed tools', reg.TOOLS.length === 16);
+ok('catalog has seventeen fixed tools', reg.TOOLS.length === 17);
+ok('the boot chain is a fixed read tool', reg.TOOL_IDS.indexOf('boot') !== -1 &&
+   reg.TOOLS.find(function (t) { return t.id === 'boot'; }).target === '/api/boot/status');
 ok('every tool id is unique', new Set(reg.TOOL_IDS).size === reg.TOOLS.length);
 ok('every target is a fixed portal route', reg.TOOLS.every(function (t) {
     return typeof t.target === 'string' && /^\/api\//.test(t.target);
@@ -187,4 +189,4 @@ console.log('  static PASS ' + pass);
     process.exitCode = 1;
 });
 
-// time: real 2026-11-26T13:10:50.175Z  |  warped 2026-11-26T13:10:52.143Z (+00:00:01.128)  |  5.0x  |  saved 1.128s  |  real 00:00:00.564  |  modelled 00:00:01.692  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-26T13:35:11.167Z  |  warped 2026-11-26T13:35:24.526Z (+00:00:11.140)  |  5.0x  |  saved 11.140s  |  real 00:00:05.570  |  modelled 00:00:16.710  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -24,6 +24,8 @@ const MANIFEST = Object.freeze([
     Object.freeze({ id: 'smart-input', source: 'pages/sara-smart-input.js' }),
     Object.freeze({ id: 'toolregistry', source: 'chocolate_server/sara_toolregistry.cjs' }),
     Object.freeze({ id: 'tool-status', source: 'pages/sara-tool-status.js' }),
+    Object.freeze({ id: 'boot', source: 'chocolate_server/system_boot.cjs' }),
+    Object.freeze({ id: 'boot-page', source: 'pages/boot.html' }),
     Object.freeze({ id: 'server', source: 'chocolate_server/server.cjs' })
 ]);
 

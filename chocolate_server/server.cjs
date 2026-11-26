@@ -169,6 +169,7 @@ const saraCode = require('./sara_code.cjs');
 const saraWorknote = require('./sara_worknote.cjs');
 const saraSelfupdate = require('./sara_selfupdate.cjs');
 const saraToolRegistry = require('./sara_toolregistry.cjs');
+const systemBoot = require('./system_boot.cjs');
 const lanIp = require('../data/lan_ip.cjs');
 const saraLanIp = require('./sara_lan_ip.cjs');
 /* One screen switch shared by the owner's button and a bot, so a bot press
@@ -7446,6 +7447,15 @@ registerLocal({
     fileAuth: fileAuth,
     prefix: '/api/local'
 });
+
+/* ---- System Boot Console ----
+   A fixed, ordered chain measured by system_boot.cjs. The page lives in the
+   assistant family; the route must be registered before registerWhatIsThis so
+   the generic /assistant/:panel handler cannot swallow /assistant/boot. A
+   caller never supplies a target: only a fixed step id can be rechecked. */
+systemBoot.registerBootApi({ app, fileAuth, ownerOnly: workfilesOwnerOnly });
+app.get('/assistant/boot', fileAuth, (req, res) =>
+    res.sendFile(path.join(PAGES_FOLDER, 'boot.html')));
 
 /* ---- whatisthis: the machine's own assistant ----
    Reads the real files on this box into a searchable index and answers from them,
@@ -22646,4 +22656,4 @@ _server.on('listening', () => {
     }, 15 * 60 * 1000).unref();
 });
 
-// time: real 2026-11-26T13:10:50.371Z  |  warped 2026-11-26T13:10:52.732Z (+00:00:01.522)  |  5.0x  |  saved 1.522s  |  real 00:00:00.760  |  modelled 00:00:02.282  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-26T13:35:11.345Z  |  warped 2026-11-26T13:35:25.060Z (+00:00:11.495)  |  5.0x  |  saved 11.495s  |  real 00:00:05.748  |  modelled 00:00:17.243  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
