@@ -1950,9 +1950,30 @@ async function send(overrideText) {
         /* Answer already in hand: the fast backend won the race. */
         if (sent.fast && sent.text) {
             stopTimers(); setBusy(false);
+            /* Never claim the requested model answered when a fallback did.
+             * mimo-v2.6-flash-free is still catalogued but returns free-limit
+             * 429 here; the server reports the model that actually spoke. */
+            if (sent.fallback && sent.requested && sent.model !== sent.requested) {
+                var why = '';
+                var attempts = sent.attempts || [];
+                for (var ai = 0; ai < attempts.length; ai++) {
+                    if (attempts[ai].model === sent.requested) {
+                        why = String(attempts[ai].error || '');
+                        break;
+                    }
+                }
+                var quota = /free[- ]?usage|free[- ]?limit|provider\.free-limit|429/i.test(why);
+                var noteText = '[model fallback] requested ' + sent.requested +
+                    (quota ? ' is out of free quota' : (why ? ' failed: ' + why.slice(0, 160) : ' was unavailable')) +
+                    '; answered by ' + sent.model;
+                addOptimistic('assistant', noteText);
+                status('answered by ' + sent.model + ' (requested ' + sent.requested + ')');
+            } else {
+                status('ตอบแล้วจ้า 💛');
+            }
             addOptimistic('assistant', sent.text);
+            /* The history records the model that spoke, not the one requested. */
             histSave('assistant', sent.text, true, sent.model);
-            status('ตอบแล้วจ้า 💛');
             return;
         }
 

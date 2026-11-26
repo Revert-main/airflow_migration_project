@@ -107,7 +107,29 @@ ok('the > build header is stripped from the answer',
     /charAt\(0\) !== '>'/.test(SRC));
 
 console.log('');
+console.log('=== a fallback never pretends the requested model answered ===');
+ok('runModels keeps failed attempts', /const failures = \[\]/.test(SRC) &&
+    /return Object\.assign\(\{\}, r, \{ failures: failures \}\)/.test(SRC));
+ok('the chat reply reports fallback', /fallback: usedFallback/.test(SRC) &&
+    /attempts: usedFallback \? \(direct\.failures \|\| \[\]\) : \[\]/.test(SRC));
+ok('the browser names the model that spoke', /answered by .* \+ sent\.model/.test(
+    fs.readFileSync(path.join(__dirname, '..', 'pages', 'botphotal.js'), 'utf8')));
+
+const duo = fs.readFileSync(path.join(
+    __dirname, '..', 'chocolate_server', 'whatisthis', 'assistant_duo_boot.html'), 'utf8');
+console.log('');
+console.log('=== the duo pane can ask Photal on one fixed route ===');
+ok('the button exists', /data-wt-askphotal/.test(duo));
+ok('it posts only to the fixed chat route', /postJson\('\/api\/botphotal\/chat'/.test(duo));
+const askBody = (duo.match(/postJson\('\/api\/botphotal\/chat',\s*\{[\s\S]*?\}\)/) || [''])[0];
+ok('no caller URL, path or command is accepted',
+    /hsid: 'duo-pane'/.test(askBody) &&
+    !/\b(url|path|command|script|cmd)\s*:/i.test(askBody), askBody.slice(0, 200));
+ok('the journal keeps the actor', /actor: 'photal'/.test(duo) &&
+    /who === 'photal'/ .test(duo));
+
+console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-11-25T08:34:04.868Z  |  warped 2026-11-25T08:34:47.390Z (+00:00:01.240)  |  5.0x  |  saved 1.240s  |  real 00:00:00.620  |  modelled 00:00:01.860  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-26T23:01:23.728Z  |  warped 2026-11-26T23:01:24.150Z (+00:00:00.253)  |  5.0x  |  saved 0.253s  |  real 00:00:00.126  |  modelled 00:00:00.379  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

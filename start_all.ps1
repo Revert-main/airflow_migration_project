@@ -232,7 +232,7 @@ $Services = @(
 function Test-Ready($svc) {
     if ($svc.Name -eq 'cloudflared-tunnel') {
         $live = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-                  Where-Object { $_.CommandLine -match 'lt\.js.*--subdomain wtassistant2' -or $_.Name -eq 'cloudflared.exe' })
+                  Where-Object { $_.CommandLine -match 'lt\.js.*--subdomain wtassistant2' -or $_.CommandLine -match 'localtunnel_keeper\.cmd' -or $_.Name -eq 'cloudflared.exe' })
         return ($live.Count -gt 0)
     }
     # ngrok-tunnel has TWO shapes of "ready", and only one of them is a port.
@@ -265,7 +265,7 @@ function Port-InUse($port) {
 function Start-ServiceProcess($svc) {
     if ($svc.Name -eq 'cloudflared-tunnel') {
         $live = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-                  Where-Object { $_.CommandLine -match 'lt\.js.*--subdomain wtassistant2' -or $_.Name -eq 'cloudflared.exe' })
+                  Where-Object { $_.CommandLine -match 'lt\.js.*--subdomain wtassistant2' -or $_.CommandLine -match 'localtunnel_keeper\.cmd' -or $_.Name -eq 'cloudflared.exe' })
         if ($live.Count -gt 0) {
             Say ("  {0}: keeper already running (pid {1}) -- not starting another" -f $svc.Name, (( $live | ForEach-Object { $_.ProcessId }) -join ','))
             return

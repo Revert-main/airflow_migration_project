@@ -190,6 +190,7 @@
       '  <button data-wt-screen="chat">Chat</button>',
       '  <button data-wt-screen="split">Split</button>',
       '  <button data-wt-screen="duo">Duo</button>',
+      '  <button data-wt-askphotal>Ask Photal</button>',
       '  <span class="wt-duo-state">reading screen state&hellip;</span>',
       '</div>',
       '<div class="wt-duo-status">reading duo backend&hellip;</div>',
@@ -218,6 +219,7 @@
       })(buttons[i]);
     }
     pane.querySelector('[data-wt-ask]').onclick = askSara;
+    pane.querySelector('[data-wt-askphotal]').onclick = askPhotal;
     pane.querySelector('[data-wt-dreply]').onclick = replyDuo;
     pane.querySelector('[data-wt-q]').onkeydown = function (e) {
       if (e.key === 'Enter') askSara();
@@ -293,7 +295,11 @@
         return '<div class="wt-duo-msg duo"><div class="who">Duo | ' + hhmm(o.at) + '</div>' +
           esc(o.text || '') + '</div>';
       }
-      var head = '<div class="who">Sara | ' + hhmm(o.at) +
+      var who = String(o.actor || 'sara');
+      if (who === 'photal') who = 'Photal';
+      else if (who === 'sara') who = 'Sara';
+      else who = who.charAt(0).toUpperCase() + who.slice(1);
+      var head = '<div class="who">' + esc(who) + ' | ' + hhmm(o.at) +
         (o.winner ? ' | ' + esc(o.winner) : '') + '</div>';
       var body = '';
       if (o.question) body += esc(String(o.question));
@@ -353,6 +359,37 @@
       })
       .then(refreshPane)
       .catch(function (e) { note('ask failed: ' + e.message); });
+  }
+
+  /* Ask Big Pickle through the one fixed chat route. The caller supplies only
+     the question and a fixed model id; no URL, path, command or file name comes
+     from the page, so this button cannot become a write primitive. */
+  function askPhotal() {
+    var pane = $('wtDuoPane');
+    if (!pane) return;
+    var input = pane.querySelector('[data-wt-q]');
+    var q = String(input && input.value || '').trim();
+    if (!q) { note('question required'); return; }
+    if (input) input.value = '';
+    note('Photal is answering...');
+    postJson('/api/botphotal/chat', {
+      message: q.slice(0, 4000),
+      model: 'opencode/big-pickle',
+      hsid: 'duo-pane'
+    }).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.error) || 'chat failed');
+      var answer = String(j.text || '');
+      var credit = ' answered by ' + (j.model || 'unknown model');
+      if (j.fallback && j.requested && j.model !== j.requested) {
+        credit += ' (requested ' + j.requested + ' unavailable)';
+      }
+      note('answered by ' + (j.model || 'unknown model'));
+      return journalAppend({
+        action: 'duo-ask', actor: 'photal', question: q.slice(0, 400),
+        winner: j.model || null, answer: (answer + credit).slice(0, 2000), shared: true
+      });
+    }).then(refreshPane)
+      .catch(function (e) { note('photal failed: ' + e.message); });
   }
 
   function replyDuo() {
@@ -439,3 +476,5 @@
 <!-- time: real 2026-11-26T13:08:29.870Z  |  warped 2026-11-26T13:08:30.179Z (+00:00:00.144)  |  5.0x  |  saved 0.144s  |  real 00:00:00.073  |  modelled 00:00:00.217  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
 
 <!-- time: real 2026-11-26T13:10:49.837Z  |  warped 2026-11-26T13:10:51.128Z (+00:00:00.451)  |  5.0x  |  saved 0.451s  |  real 00:00:00.226  |  modelled 00:00:00.677  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-26T23:01:23.674Z  |  warped 2026-11-26T23:01:23.988Z (+00:00:00.145)  |  5.0x  |  saved 0.145s  |  real 00:00:00.072  |  modelled 00:00:00.217  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

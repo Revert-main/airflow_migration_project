@@ -702,12 +702,18 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000',
      * actually spoke rather than the one that was requested. */
     async function runModels(prompt, models) {
         let last = null;
+        /* Keep the failed attempts on the successful result. The picker may ask
+         * for a model that is still catalogued but out of free quota; without this
+         * list the reply says which model spoke but never why the requested one
+         * did not, and the modal looks like it answered with mimo when it did not. */
+        const failures = [];
         for (const m of models) {
             const r = await runDirect(prompt, m);
-            if (r.ok) return r;
+            if (r.ok) return Object.assign({}, r, { failures: failures });
+            failures.push({ model: m, error: String(r.error || 'unknown').slice(0, 300) });
             last = r;
         }
-        return last || { ok: false, error: 'no model configured', model: null, ms: 0 };
+        return last || { ok: false, error: 'no model configured', model: null, ms: 0, failures: failures };
     }
 
     app.post(PREFIX + '/chat', fileAuth, async (req, res) => {
@@ -769,9 +775,16 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000',
             if (direct.ok) {
                 if (learned) appendModalMemory(learned, ledger);
                 ledger('BOTPHOTAL', 'RUN_DIRECT', direct.model + ' ' + direct.ms + 'ms');
+                /* A fallback is not a silent substitution: the requested model,
+                 * the model that actually spoke, and every failed attempt travel
+                 * with the answer so the page can say what happened. */
+                const usedFallback = !!wantedModel && direct.model !== wantedModel;
                 return res.json({
                     ok: true, fast: true, text: direct.text,
-                    model: direct.model, requested: wantedModel || null, mode: 'run', ms: Date.now() - t0
+                    model: direct.model, requested: wantedModel || null,
+                    fallback: usedFallback,
+                    attempts: usedFallback ? (direct.failures || []) : [],
+                    mode: 'run', ms: Date.now() - t0
                 });
             }
             ledger('BOTPHOTAL', 'RUN_DIRECT_FAIL', direct.error || 'unknown');
