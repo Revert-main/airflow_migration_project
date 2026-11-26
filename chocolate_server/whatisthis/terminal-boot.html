@@ -1,0 +1,114 @@
+<script>
+/* VSCode-style terminal for the /assistant/chat room.
+   Injected by the serve hook so the large D: workbench file is never edited.
+   It uses the portal's existing fileAuth-gated /api/exec (modes command|ps1|wsl|mint).
+   No new shell surface, no path/URL field, no secret is read or echoed by this
+   script beyond the command the operator types themselves. */
+(function () {
+  if (window.__wtTerminalBoot) return;
+  window.__wtTerminalBoot = true;
+  var path = String(location.pathname || '').replace(/\/+$/, '');
+  var inChat = (path === '/assistant' || path === '/assistant/chat');
+  var css = document.createElement('style');
+  css.textContent =
+    '#wtTerm{position:fixed;right:16px;bottom:16px;width:min(760px,92vw);height:min(420px,60vh);' +
+    'background:#0d1117;color:#d6deeb;border:1px solid #30363d;border-radius:8px;z-index:2147483000;' +
+    'display:none;flex-direction:column;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;' +
+    'box-shadow:0 8px 30px rgba(0,0,0,.55)}' +
+    '#wtTerm.on{display:flex}' +
+    '#wtTerm .hd{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#161b22;' +
+    'border-bottom:1px solid #30363d;border-radius:8px 8px 0 0}' +
+    '#wtTerm .hd b{color:#79c0ff;font-weight:600}' +
+    '#wtTerm .hd select,#wtTerm .hd button{background:#21262d;color:#c9d1d9;border:1px solid #30363d;' +
+    'border-radius:4px;padding:3px 8px;font:inherit;cursor:pointer}' +
+    '#wtTerm .hd .sp{flex:1}' +
+    '#wtTerm .out{flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;padding:10px 12px;' +
+    'color:#c9d1d9;user-select:text}' +
+    '#wtTerm .out .cmd{color:#7ee787}' +
+    '#wtTerm .out .meta{color:#8b949e}' +
+    '#wtTerm .out .err{color:#ff7b72}' +
+    '#wtTerm .row{display:flex;align-items:center;gap:6px;padding:6px 12px;border-top:1px solid #30363d}' +
+    '#wtTerm .row .p{color:#7ee787}' +
+    '#wtTerm .row input{flex:1;background:transparent;border:0;outline:0;color:#d6deeb;font:inherit}' +
+    '#wtToggle{position:fixed;right:16px;bottom:16px;z-index:2147483001;background:#21262d;color:#7ee787;' +
+    'border:1px solid #30363d;border-radius:20px;padding:8px 14px;font:13px ui-monospace,monospace;cursor:pointer;' +
+    'box-shadow:0 4px 14px rgba(0,0,0,.4)}';
+  document.head.appendChild(css);
+
+  var toggle = document.createElement('button');
+  toggle.id = 'wtToggle';
+  toggle.textContent = '>_ Terminal';
+  toggle.title = 'VSCode-style terminal (portal exec, owner only)';
+  document.body.appendChild(toggle);
+
+  var term = document.createElement('div');
+  term.id = 'wtTerm';
+  term.innerHTML =
+    '<div class="hd"><b>TERMINAL</b>' +
+      '<select id="wtMode" title="shell mode"><option value="ps1">PowerShell 7</option>' +
+        '<option value="command">cmd</option><option value="wsl">WSL Ubuntu</option>' +
+        '<option value="mint">Mint VM</option></select>' +
+      '<span class="sp"></span><button id="wtClear">clear</button><button id="wtClose">×</button></div>' +
+    '<div class="out" id="wtOut"></div>' +
+    '<div class="row"><span class="p" id="wtPrompt">PS&gt;</span>' +
+      '<input id="wtCmd" autocomplete="off" spellcheck="false" placeholder="type a command, Enter to run"></div>';
+  document.body.appendChild(term);
+
+  var out = term.querySelector('#wtOut');
+  var input = term.querySelector('#wtCmd');
+  var modeSel = term.querySelector('#wtMode');
+  var prompt = term.querySelector('#wtPrompt');
+  var history = [], hIdx = 0;
+  var labels = { ps1: 'PS>', command: 'C>', wsl: '$', mint: 'mint$' };
+
+  function write(text, cls) {
+    var s = document.createElement('span');
+    if (cls) s.className = cls;
+    s.textContent = text;
+    out.appendChild(s);
+    out.scrollTop = out.scrollHeight;
+  }
+  function setOpen(on) {
+    term.classList.toggle('on', !!on);
+    if (on) input.focus();
+  }
+  function clear() { out.textContent = ''; }
+
+  function run(cmd) {
+    cmd = String(cmd || '').trim();
+    if (!cmd) return;
+    history.push(cmd); hIdx = history.length;
+    write(labels[modeSel.value] + ' ' + cmd + '\n', 'cmd');
+    var mode = modeSel.value;
+    write('running (' + mode + ')…\n', 'meta');
+    fetch('/api/exec', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cmd: cmd, mode: mode, timeout_ms: 12000 })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      window.wtTerminalLast = j;
+      if (j.out) write(String(j.out) + '\n');
+      if (j.error) write('error: ' + j.error + '\n', 'err');
+      write('[exit ' + j.exit + ', ' + j.ms + 'ms, ' + (j.shell || mode) + ']\n', 'meta');
+    }).catch(function (e) {
+      write('request failed: ' + e.message + '\n', 'err');
+    });
+  }
+
+  toggle.onclick = function () { setOpen(!term.classList.contains('on')); };
+  term.querySelector('#wtClose').onclick = function () { setOpen(false); };
+  term.querySelector('#wtClear').onclick = clear;
+  modeSel.onchange = function () { prompt.textContent = labels[modeSel.value] || '>'; };
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); var c = input.value; input.value = ''; run(c); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (hIdx > 0) input.value = history[--hIdx] || ''; }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); if (hIdx < history.length - 1) input.value = history[++hIdx] || ''; else { hIdx = history.length; input.value = ''; } }
+    else if (e.key === 'Escape') { setOpen(false); }
+  });
+
+  if (inChat) setOpen(false);
+  window.wtTerminal = { open: function () { setOpen(true); }, run: run, clear: clear,
+                        last: function () { return window.wtTerminalLast || null; },
+                        path: path, in_chat: inChat };
+})();
+</script>

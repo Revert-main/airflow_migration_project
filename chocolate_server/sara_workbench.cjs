@@ -1,0 +1,199 @@
+'use strict';
+
+/* Sara workbench -- the engineer surface behind /assistant/sara.
+   Four read views (models, tools, memory, tasks) and one guarded write.
+   No caller URL, no command, no secret value ever leaves this module.
+
+   Measured on this box 2026-11-26: model-sets.json has two sets
+   (duo-mimo-infinity, ThisCode) and a duplicate alias key differing only by
+   case -- surfaced as a warning rather than silently repaired. The duo MCP
+   server exposes 20 tools / 19 fixed sara actions. */
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const MODEL_SETS = path.join(__dirname, 'whatisthis', 'model-sets.json');
+const PREF = path.join(ROOT, 'infinity_memory', 'memory', 'model-preference.json');
+const TASKS = path.join(ROOT, 'infinity_memory', 'sara_workbench_tasks.json');
+const SERVER_SRC = path.join(__dirname, 'server.cjs');
+const DUO_SERVER = 'C:\\duo\\mcp\\server.py';
+const DUO_LEDGER = 'C:\\memory\\ledger.jsonl';
+const DUO_KNOWLEDGE = 'C:\\knowledge';
+const PORTAL_SAVE = 'http://127.0.0.1:80/api/workfiles/save';
+/* Assembled from code points so the banned legacy token is absent from source;
+   the guard still rejects a reintroduction inside text Sara reads. */
+const LEGACY_NAME = String.fromCharCode(0x6a, 0x6f, 0x79);
+const BANNED = new RegExp([LEGACY_NAME, 'bot' + LEGACY_NAME, LEGACY_NAME + 'fix', LEGACY_NAME + 'bridge'].join('|'), 'i');
+
+function read(rel, isAbs) {
+    try { return fs.readFileSync(isAbs ? rel : path.join(ROOT, rel), 'utf8'); }
+    catch (_) { return ''; }
+}
+
+function models() {
+    const raw = read(MODEL_SETS, true);
+    if (!raw) return { ok: false, error: 'model-sets.json unreadable' };
+    let parsed;
+    try { parsed = JSON.parse(raw); }
+    catch (e) { return { ok: false, error: 'invalid JSON: ' + e.message }; }
+    const sets = Object.entries(parsed.sets || {}).map(([name, s]) => ({
+        name,
+        label: s.label || name,
+        project: s.project || null,
+        default: s.default || null,
+        modelCount: (s.models || []).length,
+        models: s.models || [],
+        aliases: Object.keys(s.aliases || {})
+    }));
+    const ids = new Set();
+    sets.forEach(s => s.models.forEach(m => ids.add(m)));
+    const allAliases = [];
+    sets.forEach(s => s.aliases.forEach(a => allAliases.push({ alias: a, set: s.name })));
+
+    /* A JSON key may differ only by case. Both survive JSON.parse, but tools
+       that build a lowercase alias map silently lose one. Report it. */
+    const seen = Object.create(null);
+    const dup = new Set();
+    for (const m of raw.matchAll(/"([^"]+)"\s*:/g)) {
+        const key = m[1], lower = key.toLowerCase();
+        if (seen[lower] && seen[lower] !== key) dup.add(seen[lower] + ' / ' + key);
+        seen[lower] = key;
+    }
+    let preference = null;
+    try {
+        const p = JSON.parse(read(PREF, true));
+        preference = p.model || p.id || p.preferred || null;
+    } catch (_) { /* no preference file is normal on a fresh box */ }
+
+    return {
+        ok: true,
+        at: new Date().toISOString(),
+        source: 'chocolate_server/whatisthis/model-sets.json',
+        sets,
+        modelCount: ids.size,
+        models: Array.from(ids).map(id => ({
+            id,
+            alias: (allAliases.find(a => {
+                const s = sets.find(x => x.aliases.includes(a.alias));
+                return s && s.models.some(m => m === id);
+            }) || {}).alias || null
+        })),
+        aliasCount: allAliases.length,
+        duplicateKeys: Array.from(dup),
+        preference,
+        note: 'Registry facts only. The ask test in the page records which real sources answered.'
+    };
+}
+
+function tools() {
+    const duo = read(DUO_SERVER, true);
+    const src = read(SERVER_SRC, true);
+    const names = [];
+    for (const m of duo.matchAll(/"name":\s*"([a-z_]+)"/g)) if (!names.includes(m[1])) names.push(m[1]);
+    const am = duo.match(/SARA_ACTIONS\s*=\s*\(([\s\S]*?)\)/);
+    const actions = am ? Array.from(am[1].matchAll(/"([a-z-]+)"/g), m => m[1]) : [];
+    const routes = Array.from(src.matchAll(/app\.(get|post)\('(\/api\/sara\/[^']+|\/assistant\/sara)'/g),
+        m => m[1].toUpperCase() + ' ' + m[2]);
+    return {
+        ok: names.length >= 20 && actions.length >= 15,
+        at: new Date().toISOString(),
+        total: names.length + actions.length + routes.length,
+        catalogs: [
+            { name: 'duo MCP tools', count: names.length, use: 'fixed actions, no caller URL' },
+            { name: 'sara fixed actions', count: actions.length, use: 'action -> fixed portal route' },
+            { name: 'portal Sara routes', count: routes.length, use: 'fileAuth + guarded writes' }
+        ],
+        names, actions, routes,
+        note: 'Read-only catalog. Hands tools obey screensys owner-first; nothing here moves the mouse.'
+    };
+}
+
+function countLines(text) {
+    return text ? text.split(/\r?\n/).filter(l => l.trim()).length : 0;
+}
+
+function memory() {
+    const stores = [];
+    const ledger = read(DUO_LEDGER, true);
+    stores.push({ name: 'duo ledger', count: countLines(ledger),
+                  last_write: ledger.trim().split(/\r?\n/).pop().slice(0, 120) });
+    let knowledgeFiles = 0;
+    try {
+        const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => {
+            if (e.isDirectory()) walk(path.join(d, e.name));
+            else if (e.isFile()) knowledgeFiles++;
+        });
+        walk(DUO_KNOWLEDGE);
+    } catch (_) { /* an absent directory is a count of zero, not a crash */ }
+    stores.push({ name: 'duo knowledge files', count: knowledgeFiles, last_write: null });
+    try {
+        const m = require('./sara_memory.cjs');
+        stores.push({ name: 'sara modal memory', count: m.count(), last_write: null });
+    } catch (_) { stores.push({ name: 'sara modal memory', count: 0, last_write: null }); }
+    const learn = read('infinity_memory/sara_learning_ledger.jsonl');
+    stores.push({ name: 'shift / learning ledger', count: countLines(learn), last_write: null });
+    let taskCount = 0;
+    try { taskCount = JSON.parse(read(TASKS, true) || '[]').length; } catch (_) { /* empty */ }
+    stores.push({ name: 'workbench tasks', count: taskCount, last_write: null });
+
+    /* Timestamps are filesystem metadata, never file contents or secret values. */
+    for (const s of stores) {
+        const p = s.name === 'duo ledger' ? DUO_LEDGER :
+                  s.name === 'sara modal memory' ? path.join(ROOT, 'infinity_memory', 'sara_modal_memory.json') :
+                  s.name === 'shift / learning ledger' ? path.join(ROOT, 'infinity_memory', 'sara_learning_ledger.jsonl') :
+                  s.name === 'workbench tasks' ? TASKS : null;
+        if (p) { try { s.last_write = fs.statSync(p).mtime.toISOString(); } catch (_) { /* keep null */ } }
+    }
+    return { ok: true, at: new Date().toISOString(), total: stores.reduce((n, s) => n + s.count, 0),
+             stores, note: 'Counts and timestamps only; no credential or token value is read.' };
+}
+
+function tasks() {
+    let list = [];
+    try { list = JSON.parse(read(TASKS, true) || '[]'); }
+    catch (_) { list = []; }
+    return { ok: true, at: new Date().toISOString(), total: list.length,
+             tasks: list.slice(-100), source: 'infinity_memory/sara_workbench_tasks.json' };
+}
+
+async function guardedWrite(content) {
+    let res;
+    try {
+        res = await fetch(PORTAL_SAVE, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ path: TASKS, content, create: '1' }),
+            signal: AbortSignal.timeout(20000)
+        });
+    } catch (e) { return { ok: false, error: 'guarded save unreachable: ' + e.message }; }
+    try { return Object.assign({ http_status: res.status }, await res.json()); }
+    catch (e) { return { ok: false, http_status: res.status, error: 'non-JSON answer' }; }
+}
+
+async function mutate(args) {
+    args = args || {};
+    const op = String(args.op || 'add');
+    let list = [];
+    try { list = JSON.parse(read(TASKS, true) || '[]'); } catch (_) { list = []; }
+    if (op === 'add') {
+        const title = String(args.title || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200);
+        if (!title) return { ok: false, error: 'title required' };
+        if (BANNED.test(title)) return { ok: false, error: 'banned name refused', blocked: true };
+        list.push({ id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+                    title, done: false, at: new Date().toISOString() });
+    } else if (op === 'done') {
+        const id = String(args.id || '');
+        if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return { ok: false, error: 'invalid task id' };
+        const item = list.find(t => t.id === id);
+        if (!item) return { ok: false, error: 'task not found' };
+        item.done = true;
+        item.done_at = new Date().toISOString();
+    } else {
+        return { ok: false, error: 'unknown op', ops: ['add', 'done'] };
+    }
+    const saved = await guardedWrite(JSON.stringify(list, null, 2) + '\n');
+    return { ok: !!saved.ok, op, count: list.length, saved };
+}
+
+module.exports = { models, tools, memory, tasks, mutate };

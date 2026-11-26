@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__NAME__ — Sara engineer workbench</title>
+<style>
+  /* Infinity Graphics Lab theme: the same palette as /design so the engineer
+     workbench and the design lab read as one Sara modal. 2D/CSS only: the plan
+     measured free RAM below 4 GB, so no large 3D scene is loaded. */
+  :root{--bg:#0b0f16;--panel:#111823;--line:#1f2b3a;--ink:#e6edf3;--dim:#8b949e;
+        --ok:#7ee787;--hot:#79c0ff;--bad:#ff7b72;--accent:#8957e5}
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,sans-serif;margin:0;padding:18px 22px 28px}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(760px 420px at 10% -6%,rgba(121,192,255,.09),transparent 60%),
+               radial-gradient(680px 400px at 94% 2%,rgba(137,87,229,.09),transparent 62%)}
+  body>*{position:relative;z-index:1}
+  h1{font-size:21px;color:var(--hot);margin:0 0 4px;letter-spacing:.3px}
+  h1::after{content:'';display:block;width:64px;height:2px;margin-top:6px;border-radius:2px;
+    background:linear-gradient(90deg,var(--hot),var(--accent),transparent)}
+  h2{font-size:14px;color:var(--hot);margin:0 0 8px}
+  .panel{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:13px 14px;
+    margin:10px 0;box-shadow:0 8px 24px rgba(0,0,0,.28);transition:border-color .18s ease,transform .18s ease}
+  .panel:hover{border-color:#2e4054;transform:translateY(-1px)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+  .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  button{cursor:pointer;padding:6px 10px;border:1px solid #334155;border-radius:7px;
+    background:#1f6feb;color:#fff;margin:2px 4px 2px 0;font:inherit;transition:filter .15s ease,border-color .15s ease}
+  button:hover{filter:brightness(1.14);border-color:var(--hot)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  button.ok{background:#238636}button.model{background:var(--accent)}
+  input,textarea,select{background:#0b111b;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--hot);box-shadow:0 0 0 2px rgba(121,192,255,.16)}
+  input{min-width:120px}textarea{width:100%;min-height:70px;font:12px ui-monospace,Consolas,monospace}
+  pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Consolas,monospace;color:#9ecbff;
+    background:#0b111b;border:1px solid var(--line);border-radius:7px;padding:9px 10px;margin:6px 0 0}
+  .hint{color:var(--dim);font-size:12px}.warn{color:var(--bad)}.good{color:var(--ok)}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+  th{color:var(--dim);font-weight:600}
+  a{color:var(--hot);text-decoration:none}a:hover{text-decoration:underline}
+  footer{margin-top:18px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:10px}
+</style>
+</head>
+<body>
+<h1>__NAME__ · Sara engineer workbench</h1>
+<div class="hint">The workbench Sara built through the guarded save route. Read-only probes, fixed actions, no secret value, no push.</div>
+
+<!-- Design budget comes from Sara's AMD/RAM value source, not a guess. The
+     RX 7600 service is probed with a bounded timeout; a down service is shown
+     as down so the 2D/vector plan stays honest. -->
+<div class="panel" id="amdPanel">
+  <h2>0 · AMD / RAM design budget (measured live)</h2>
+  <div class="bar"><button id="amdLoad">⟳ read AMD values</button><span class="hint" id="amdMsg"></span></div>
+  <pre id="amdOut"></pre>
+</div>
+
+<!-- Typed interaction: the same ask route /sara uses, now inside the
+     engineer workbench so chat, AMD values, learned capabilities and the
+     guarded tools are one surface. -->
+<div class="panel" id="chatPanel">
+  <h2>0b · Ask Sara (typed, typo-tolerant)</h2>
+  <div class="bar">
+    <input id="chatQ" placeholder="พิมพ์คำถาม — e.g. amd disign budjet" style="flex:1">
+    <select id="chatMode"><option value="auto">auto</option><option value="unlimited">unlimited</option></select>
+    <button id="chatSend" class="ok">send ↵</button>
+    <span class="hint" id="chatMsg"></span>
+  </div>
+  <pre id="chatOut"></pre>
+  <div class="hint" id="chatCredit"></div>
+</div>
+
+<!-- Perception + imagination, read concurrently with memory. The bot's
+     pointer is separate from the owner's mouse; sight stays the full frame. -->
+<div class="panel" id="sensePanel">
+  <h2>0c · Sense — full sight, bot touch, signal, imagination, memory</h2>
+  <div class="bar"><button id="senseRun">⟳ perceive now</button><span class="hint" id="senseMsg"></span></div>
+  <pre id="senseOut"></pre>
+  <div class="hint">Mood is a labelled signal-based readout, not a human feeling.</div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2>1 · Model knowledge from the other models</h2>
+    <div class="bar"><button id="mLoad" class="model">⟳ read the registry</button>
+      <button id="mAsk" class="model">test other models (real ask)</button>
+      <span class="hint" id="mMsg"></span></div>
+    <table id="mTable"><tr><td class="hint">loading…</td></tr></table>
+    <pre id="mAskOut"></pre>
+    <div class="hint">A model set is data, not an opinion. The ask test records which sources really answered.</div>
+  </div>
+
+  <div class="panel">
+    <h2>2 · Every tool Sara can read</h2>
+    <div class="bar"><button id="tLoad">⟳ read tool catalogs</button><span class="hint" id="tMsg"></span></div>
+    <table id="tTable"><tr><td class="hint">loading…</td></tr></table>
+    <div class="hint">Caller supplies a fixed action, never a URL. Hands tools obey the owner-first guard.</div>
+  </div>
+
+  <div class="panel">
+    <h2>3 · Complete memory</h2>
+    <div class="bar"><button id="memLoad">⟳ count all memory stores</button><span class="hint" id="memMsg"></span></div>
+    <table id="memTable"><tr><td class="hint">loading…</td></tr></table>
+    <div class="hint">Counts and timestamps only. No secret, token or credential value is ever shown.</div>
+  </div>
+
+  <div class="panel">
+    <h2>4 · Work system (tasks)</h2>
+    <div class="bar"><input id="taskTitle" placeholder="what needs doing">
+      <button id="taskAdd" class="ok">add through guard</button><button id="taskLoad">⟳ reload</button></div>
+    <div class="hint" id="taskMsg"></div><table id="taskTable"></table>
+  </div>
+
+  <div class="panel">
+    <h2>5 · Live bot values</h2>
+    <div class="bar"><button id="vLoad">⟳ airflow / duo / video / online</button><span class="hint" id="vMsg"></span></div>
+    <pre id="vOut"></pre>
+  </div>
+
+  <div class="panel">
+    <h2>6 · Write code (guarded save)</h2>
+    <div class="bar"><input id="codePath" placeholder="data/name.cjs" style="flex:1">
+      <button id="codeSave" class="ok">save</button><span class="hint" id="codeMsg"></span></div>
+    <textarea id="codeText" placeholder="Code is written only by /api/workfiles/save — backup + secret deny-list + root gate + syntax gate."></textarea>
+  </div>
+
+  <div class="panel">
+    <h2>7 · Settings (fixed keys, no secrets)</h2>
+    <div class="bar">
+      <select id="setLang"><option value="th">th</option><option value="en">en</option></select>
+      <select id="setMode"><option value="unlimited">unlimited</option><option value="auto">auto</option></select>
+      <input id="setTimeout" type="number" min="1000" max="60000" step="1000" style="width:105px">
+      <button id="setSave" class="ok">save all</button><span class="hint" id="setMsg"></span>
+    </div>
+    <div class="hint"><label><input id="setDeep" type="checkbox"> deep doctor</label>
+      <label><input id="setSara" type="checkbox"> /sara panel</label>
+      <label><input id="setHub" type="checkbox"> /hub panel</label>
+      <label><input id="setAssistant" type="checkbox"> /assistant panel</label><br>
+      owner_first is locked true — the safety invariant cannot be turned off.</div>
+  </div>
+
+  <div class="panel">
+    <h2>8 · Sara Infinity + AMD/RAM (this modal)</h2>
+    <div class="bar"><button id="tgLoad" class="model">⟳ read identity + AMD/RAM live</button><span class="hint" id="tgMsg"></span></div>
+    <pre id="tgOut"></pre>
+    <div class="hint">Sara Infinity is this same modal with the retired local-model path removed from knowledge. RAM is measured live; the RX 7600 service is probed honestly (down stays down). No key is read.</div>
+  </div>
+
+  <div class="panel">
+    <h2>9 · All knowledge areas</h2>
+    <div class="bar"><button id="kaLoad">⟳ map every knowledge value</button><span class="hint" id="kaMsg"></span></div>
+    <table id="kaTable"><tr><td class="hint">loading…</td></tr></table>
+    <div class="hint">Real file counts and real headings from every knowledge area. Credential-looking files are never read into a response.</div>
+  </div>
+
+  <div class="panel">
+    <h2>10 · Learn by herself (guarded memory)</h2>
+    <div class="bar"><input id="learnTitle" placeholder="title">
+      <select id="learnKind"><option>fact</option><option>lesson</option><option>decision</option><option>note</option></select>
+      <input id="learnSource" placeholder="source" style="width:110px">
+      <button id="learnAdd" class="ok">save note</button></div>
+    <textarea id="learnText" placeholder="What Sara learned, in her own words. No credential value."></textarea>
+    <div class="bar"><input id="learnQ" placeholder="recall keyword">
+      <button id="learnFind">⟳ recall</button><span class="hint" id="learnMsg"></span></div>
+    <table id="learnTable"></table>
+    <div class="hint">Fixed fields only. Credential-like text is refused; every note goes through /api/workfiles/save with a backup and always carries its source.</div>
+  </div>
+
+  <div class="panel" style="grid-column:1/-1">
+    <h2>11 · Graphics lab — local tools, online references, vision</h2>
+    <div class="bar"><button id="gTools">⟳ local tools</button><button id="gVision">👁 see screen</button>
+      <input id="gKey" placeholder="online key: figma|blender|threejs" style="width:210px">
+      <button id="gOnline">reference</button><input id="gTask" placeholder="design task brief" style="width:230px">
+      <button id="gPlan" class="model">make plan</button><span class="hint" id="gMsg"></span></div>
+    <pre id="gOut"></pre>
+    <div class="hint">Installer-only tools are reported as such. The vision frame is read from screensys :8097 with its real age; no arbitrary URL or program launch is accepted.</div>
+  </div>
+
+  <div class="panel" style="grid-column:1/-1">
+    <h2>12 · Online research — find a method when stuck</h2>
+    <div class="bar"><input id="rProblem" placeholder="what are you stuck on?" style="width:340px">
+      <input id="rProvider" placeholder="bing|wiki" value="bing" style="width:110px">
+      <button id="rSearch">search</button><button id="rUnstick" class="model">find method</button>
+      <button id="rProviders">providers</button><span class="hint" id="rMsg"></span></div>
+    <pre id="rOut"></pre>
+    <div class="hint" id="rCredit">Credits appear here: provider, page, URL and access time for every lead used.</div>
+    <div class="hint">Fixed providers only; no URL is accepted from the page. Result text is untrusted — read it as a lead, then verify with tools and vision before acting.</div>
+  </div>
+
+  <div class="panel" style="grid-column:1/-1">
+    <h2>14 · Plan → memory plan → next step</h2>
+    <div class="bar"><select id="plKind"><option value="plan">plan</option><option value="memory-plan">memory plan</option><option value="next-step">next step</option></select>
+      <input id="plGoal" placeholder="goal (plan only)" style="width:220px">
+      <input id="plSource" placeholder="source / credit" style="width:160px" value="sara-modal">
+      <button id="plSave" class="ok">write through guard</button>
+      <button id="plNext">⟳ next step</button><button id="plRec">⟳ recall plans</button><span class="hint" id="plMsg"></span></div>
+    <textarea id="plText" placeholder="Steps for a plan (one per line), or the memory / next-step text. Fixed fields only: no path, no command, no secret."></textarea>
+    <pre id="plOut"></pre>
+    <div class="hint" id="plCredit">Every record carries its source and is stored under gitignored infinity_memory.</div>
+  </div>
+
+  <div class="panel" style="grid-column:1/-1">
+    <h2>13b · Bot systems — what is really usable (moved from /hub)</h2>
+    <div class="bar"><button id="buLoad" class="ok">⟳ read live capability</button>
+      <button id="buDrill">⟳ measure pending work inside topics</button>
+      <button id="buForge" class="model">create work page through guard</button>
+      <input id="buForgeName" placeholder="page_name"><span class="hint" id="buMsg"></span></div>
+    <pre id="buOut"></pre>
+    <div class="hint">This replaces the old /hub panel: it never accepted a URL or a command.
+      Every count is read live; the forge writes only through /api/workfiles/save.</div>
+  </div>
+
+  <div class="panel" style="grid-column:1/-1">
+    <h2>13c · Sara drive — full memory reader (C:\sara)</h2>
+    <div class="bar"><button id="drvLoad" class="ok">⟳ read every value</button>
+      <button id="drvSync">copy live state through guard</button>
+      <span class="hint" id="drvMsg"></span></div>
+    <pre id="drvOut"></pre>
+    <div class="hint">One fixed route. The caller never supplies a path or a URL. This reads the folder inventory, status snapshot, capability records, settings and portable skills from C:\sara.</div>
+  </div>
+
+  <div class="panel" style="grid-column:1/-1">
+    <h2>13d · Console guide + upgrade work (one memory per task)</h2>
+    <div class="bar"><button id="upLoad" class="ok">⟳ teach me every panel + read queue</button>
+      <input id="upTitle" placeholder="task title" style="width:200px">
+      <select id="upArea"><option value="header">header</option><option value="nav">nav</option><option value="chat">chat</option><option value="prompt">prompt</option><option value="taskbar">taskbar</option><option value="terminal">terminal</option><option value="workbench">workbench</option><option value="memory">memory</option><option value="design">design</option></select>
+      <input id="upDetail" placeholder="what to upgrade (no path or URL)" style="width:230px">
+      <button id="upAdd" class="model">save one memory</button>
+      <input id="upId" placeholder="UP-0001" style="width:90px"><button id="upDone">close task</button>
+      <span class="hint" id="upMsg"></span></div>
+    <pre id="upOut"></pre>
+    <div class="hint">Fixed fields only. Every save appends one record through /api/workfiles/save to C:/sara; closing a task also appends, so history is never edited.</div>
+  </div>
+
+  <div class="panel" style="grid-column:1/-1">
+    <h2>13e · Sara sessions — own ids, separate from OpenCode</h2>
+    <div class="bar"><button id="ssLoad" class="ok">⟳ read session usage</button>
+      <select id="ssLabel"><option value="workbench">workbench</option><option value="chat">chat</option><option value="duo">duo</option><option value="verify">verify</option><option value="upgrade">upgrade</option></select>
+      <input id="ssPurpose" placeholder="purpose (no path or URL)" style="width:230px">
+      <button id="ssStart" class="model">start session</button>
+      <input id="ssId" placeholder="SS-0001" style="width:90px"><button id="ssStop">close session</button>
+      <span class="hint" id="ssMsg"></span></div>
+    <pre id="ssOut"></pre>
+    <div class="hint">Session ids are SS-nnnn, paired with Sara. No OpenCode session id is stored. Each start and stop appends one credited record to C:/sara through the guard.</div>
+  </div>
+
+  <div class="panel" style="grid-column:1/-1">
+    <h2>13 · Doctor — design targets beside measured values</h2>
+    <div class="bar"><button id="dRun" class="ok">🩺 run full self-check</button><span class="hint" id="dMsg"></span></div>
+    <table id="dTable"></table>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function getJSON(url){return fetch(url).then(function(r){return r.text().then(function(t){
+    var j;try{j=JSON.parse(t);}catch(_){throw new Error('HTTP '+r.status+' '+t.slice(0,120));}
+    if(!r.ok&&j.ok!==true)throw new Error(j.error||('HTTP '+r.status));return j;});});}
+  function postJSON(url,body){return fetch(url,{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify(body)}).then(function(r){return r.json();});}
+  function credits(results){return (results||[]).slice(0,3).map(function(x){
+    return x.credit&&x.credit.text;}).filter(Boolean).join(' | ');}
+  function rows(items){return items.map(function(r){return '<tr>'+r.map(function(c){
+    return '<td>'+esc(c)+'</td>';}).join('')+'</tr>';}).join('');}
+
+  // AMD/RAM: a fixed source read through Sara's bounded value route. The
+  // decoration budget follows what is actually free, so a down GPU service
+  // never turns into a claimed 3D capability.
+  function loadAmd(){var url='/api/sara/values?sources=amd';$('amdMsg').textContent='reading host values…';
+    return getJSON(url).then(function(j){var a=(j.values||{}).amd||{};var r=a.ram||{};var s=a.service||{};
+      var free=+r.free_gb||0;var cls=free<4?'warn':'good';
+      $('amdMsg').innerHTML='<span class="'+cls+'">RAM '+esc(r.total_gb)+' GB total · '+esc(free)+
+        ' GB free ('+esc(r.free_pct)+'%) · '+esc((a.gpu||{}).name||'GPU unknown')+
+        ' service '+(s.live?'up':'down')+' on :'+esc(s.port||8180)+'</span>';
+      $('amdOut').textContent=JSON.stringify({sources:j.sources,ram:r,gpu:a.gpu,service:s,note:a.note},null,2);
+      return a;}).catch(function(e){$('amdMsg').textContent='error: '+e.message;});}
+  $('amdLoad').onclick=function(){loadAmd();};
+
+  // Typed interaction stays tied to the measured systems: the answer comes
+  // from /api/sara/ask (assistant + web + knowledge + memory + capabilities)
+  // and a fuzzy resolve reports any typo that was corrected.
+  function askSara(){var q=$('chatQ').value.trim();
+    if(!q){$('chatMsg').textContent='type a question first';return;}
+    $('chatMsg').textContent='asking…';$('chatOut').textContent='';
+    postJSON('/api/sara/ask',{question:q,mode:$('chatMode').value}).then(function(j){
+      $('chatOut').textContent=String(j.answer||j.error||'no answer');
+      $('chatMsg').textContent=(j.ok?'answered':'failed')+' · winner '+esc(j.winner||'-')+
+        ' · '+esc(j.capabilityCount)+' capabilities · '+esc(j.memoryCount)+' notes';
+      $('chatCredit').textContent=(j.candidates||[]).map(function(c){
+        return c.source+':'+(c.meta||c.ok);}).join(' | ');
+      return getJSON('/api/sara/fuzzy?q='+encodeURIComponent(q)).then(function(f){
+        var r=f.result||{};if(r.corrected)$('chatCredit').textContent+=
+          ' · typo corrected: '+esc(r.typed)+' -> '+esc(r.chosen);
+      }).catch(function(){});
+    }).catch(function(e){$('chatMsg').textContent='error: '+e.message;});}
+  $('chatSend').onclick=askSara;
+  $('chatQ').addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();askSara();}});
+
+  function loadSense(){var q=$('chatQ').value.trim();$('senseMsg').textContent='perceiving…';
+    return getJSON('/api/sara/sense?q='+encodeURIComponent(q)).then(function(j){
+      $('senseMsg').textContent=j.concurrent_reads+' reads in '+j.elapsed_ms+' ms · mood '+esc(j.mood.label)+
+        ' · '+(j.imagination.steps||[]).length+' imagined steps';
+      $('senseOut').textContent=JSON.stringify({
+        sight:{frame:j.sight.frame,windows:j.sight.windows.slice(0,3)},
+        touch:j.touch.bot_cursor,signal:{ram:j.signal.ram,gpu:j.signal.gpu,media:j.signal.media},
+        mood:j.mood,imagination:{steps:j.imagination.steps,writes:j.imagination.writes},
+        memory:j.memory.counts,sources:[j.sight.source,j.touch.source,j.signal.source,j.memory.source]
+      },null,2);return j;}).catch(function(e){$('senseMsg').textContent='error: '+e.message;});}
+  $('senseRun').onclick=function(){loadSense();};
+
+  $('mLoad').onclick=function(){$('mMsg').textContent='reading registry…';
+    getJSON('/api/sara/workbench/models').then(function(j){
+      $('mMsg').textContent=j.sets.length+' sets · '+j.modelCount+' models';
+      var out=[['set','default','project','models']];
+      j.sets.forEach(function(s){out.push([s.name,s.default||'-',s.project||'-',s.modelCount]);});
+      if(j.duplicateKeys.length) out.push(['duplicate keys','WARN','',j.duplicateKeys.join(', ')]);
+      j.models.slice(0,12).forEach(function(m){out.push([m.id||m,'','',m.alias||'-']);});
+      $('mTable').innerHTML='<tr><th>set / model</th><th>default</th><th>project</th><th>models / alias</th></tr>'+rows(out);
+    }).catch(function(e){$('mMsg').textContent='error: '+e.message;});};
+  $('mAsk').onclick=function(){$('mMsg').textContent='asking…';
+    postJSON('/api/sara/ask',{q:'Give one concrete design rule for an engineer workbench page.',mode:'auto',unlimited:true})
+      .then(function(j){var c=(j.candidates||[]).map(function(x){
+          return x.source+' '+(x.ok?'ok':'fail')+' '+(x.ms||0)+'ms';}).join(' · ');
+        $('mMsg').textContent='answered by real sources';
+        $('mAskOut').textContent=c+'\n'+String(j.answer||j.text||'').slice(0,1200);
+      }).catch(function(e){$('mMsg').textContent='error: '+e.message;});};
+
+  $('tLoad').onclick=function(){$('tMsg').textContent='reading catalogs…';
+    getJSON('/api/sara/workbench/tools').then(function(j){
+      $('tMsg').textContent=j.total+' fixed tools readable';
+      var out=[['source','count','how it is used']];
+      j.catalogs.forEach(function(c){out.push([c.name,c.count,c.use]);});
+      $('tTable').innerHTML='<tr><th>source</th><th>count</th><th>use</th></tr>'+rows(out);
+    }).catch(function(e){$('tMsg').textContent='error: '+e.message;});};
+
+  $('memLoad').onclick=function(){$('memMsg').textContent='counting…';
+    getJSON('/api/sara/workbench/memory').then(function(j){
+      $('memMsg').textContent=j.total+' stored items';
+      var out=[['store','items','last write']];
+      j.stores.forEach(function(s){out.push([s.name,s.count,s.last_write||'-']);});
+      $('memTable').innerHTML='<tr><th>store</th><th>items</th><th>last write</th></tr>'+rows(out);
+    }).catch(function(e){$('memMsg').textContent='error: '+e.message;});};
+
+  function loadTasks(){return getJSON('/api/sara/workbench/tasks').then(function(j){
+    var out=[['id','title','state']];
+    (j.tasks||[]).forEach(function(t){out.push([t.id,t.title,t.done?'done':'open']);});
+    $('taskTable').innerHTML='<tr><th>id</th><th>title</th><th>state</th></tr>'+rows(out);
+  });}
+  $('taskLoad').onclick=function(){loadTasks().catch(function(e){$('taskMsg').textContent=e.message;});};
+  $('taskAdd').onclick=function(){var title=$('taskTitle').value.trim();if(!title)return;
+    postJSON('/api/sara/workbench/tasks',{op:'add',title:title}).then(function(j){
+      $('taskMsg').textContent=j.ok?'added through guard':'blocked: '+j.error;
+      $('taskTitle').value='';return loadTasks();}).catch(function(e){$('taskMsg').textContent=e.message;});};
+
+  $('vLoad').onclick=function(){$('vMsg').textContent='probing…';
+    getJSON('/api/sara/values?sources=airflow,duo,video,online').then(function(j){var v=j.values||{};
+      $('vMsg').textContent='measured at '+j.at;
+      $('vOut').textContent=JSON.stringify({airflow:v.airflow,duo:v.duo,video:v.video,online:v.online},null,2);
+    }).catch(function(e){$('vMsg').textContent='error: '+e.message;});};
+
+  $('codeSave').onclick=function(){var p=$('codePath').value.trim(),c=$('codeText').value;
+    if(!p)return;var abs=p.startsWith('F:')||p.startsWith('/')?p:'F:/Users/User/airflow_migration_project/'+p;
+    postJSON('/api/workfiles/save',{path:abs,content:c,create:'1'}).then(function(j){
+      $('codeMsg').textContent=j.ok?'saved with backup + guards':'blocked: '+(j.error||'unknown');
+    }).catch(function(e){$('codeMsg').textContent='error: '+e.message;});};
+
+  function loadSettings(){return getJSON('/api/sara/workbench/settings').then(function(j){
+    var s=j.settings||{};$('setLang').value=s.language||'th';$('setMode').value=s.answer_mode||'unlimited';
+    $('setTimeout').value=s.probe_timeout_ms||12000;$('setDeep').checked=!!s.deep_doctor;
+    $('setSara').checked=s.panel_sara!==false;$('setHub').checked=s.panel_hub!==false;
+    $('setAssistant').checked=s.panel_assistant!==false;});}
+  $('setSave').onclick=function(){
+    var pairs=[['language',$('setLang').value],['answer_mode',$('setMode').value],
+      ['probe_timeout_ms',Number($('setTimeout').value)],['deep_doctor',$('setDeep').checked],
+      ['panel_sara',$('setSara').checked],['panel_hub',$('setHub').checked],
+      ['panel_assistant',$('setAssistant').checked]];
+    $('setMsg').textContent='saving through guard…';
+    Promise.all(pairs.map(function(p){return postJSON('/api/sara/workbench/settings',{key:p[0],value:p[1]});}))
+      .then(function(rs){var bad=rs.filter(function(r){return !r.ok;});
+        $('setMsg').textContent=bad.length?'blocked: '+bad[0].error:'saved '+rs.length+' fixed keys';})
+      .catch(function(e){$('setMsg').textContent='error: '+e.message;});};
+
+  function loadLearned(q){return getJSON('/api/sara/learn?q='+encodeURIComponent(q||'')).then(function(j){
+    $('learnMsg').textContent=j.count+' learned notes';
+    var out=[['title','kind','source','text']];
+    (j.items||[]).forEach(function(n){out.push([n.title,n.kind,n.source,String(n.text).slice(0,180)]);});
+    $('learnTable').innerHTML='<tr><th>title</th><th>kind</th><th>source</th><th>text</th></tr>'+rows(out);
+  });}
+  $('learnAdd').onclick=function(){
+    var body={title:$('learnTitle').value.trim(),kind:$('learnKind').value,
+      source:$('learnSource').value.trim()||'workbench',text:$('learnText').value};
+    if(!body.text)return;
+    $('learnMsg').textContent='saving through guard…';
+    postJSON('/api/sara/learn',body).then(function(j){
+      $('learnMsg').textContent=j.ok?'learned '+j.total+' notes':'blocked: '+j.error;
+      if(j.ok){$('learnTitle').value='';$('learnText').value='';return loadLearned('');}
+    }).catch(function(e){$('learnMsg').textContent='error: '+e.message;});};
+  $('learnFind').onclick=function(){loadLearned($('learnQ').value.trim())
+    .catch(function(e){$('learnMsg').textContent='error: '+e.message;});};
+
+  $('tgLoad').onclick=function(){$('tgMsg').textContent='reading…';
+    Promise.all([getJSON('/api/sara/workbench/infinity'),getJSON('/api/sara/values?sources=amd')]).then(function(a){
+      var inf=a[0],v=a[1].values&&a[1].values.amd||{};
+      $('tgMsg').textContent=inf.facts.version+' · RAM '+(v.ram?v.ram.free_gb+'/'+v.ram.total_gb+'GB free':'-')+
+        ' · AMD '+(v.service&&v.service.live?'up':'down');
+      $('tgOut').textContent=JSON.stringify({identity:inf.facts,ram:v.ram,amd_service:v.service},null,2);
+    }).catch(function(e){$('tgMsg').textContent='error: '+e.message;});};
+  $('kaLoad').onclick=function(){$('kaMsg').textContent='mapping…';
+    getJSON('/api/sara/workbench/knowledge').then(function(j){
+      $('kaMsg').textContent=j.total+' files · '+j.areas.length+' areas';
+      var out=[['area','files','headings']];
+      j.areas.forEach(function(a){out.push([a.area,a.files,(a.headings||[]).slice(0,3).join(' · ')]);});
+      $('kaTable').innerHTML='<tr><th>area</th><th>files</th><th>real headings</th></tr>'+rows(out);
+    }).catch(function(e){$('kaMsg').textContent='error: '+e.message;});};
+
+  $('gTools').onclick=function(){getJSON('/api/sara/graphics/tools').then(function(j){
+    $('gMsg').textContent=j.tools.length+' tools · '+j.tools.filter(function(t){return t.installed;}).length+' installed';
+    $('gOut').textContent=JSON.stringify(j.tools,null,2);}).catch(function(e){$('gMsg').textContent='error: '+e.message;});};
+  $('gVision').onclick=function(){$('gMsg').textContent='seeing…';getJSON('/api/sara/graphics/vision').then(function(j){
+    $('gMsg').textContent='frame '+(j.frame.available?(j.frame.bytes+'B'):'none')+' · age '+(j.status.age_s==null?'-':j.status.age_s+'s');
+    $('gOut').textContent=JSON.stringify(j,null,2);}).catch(function(e){$('gMsg').textContent='error: '+e.message;});};
+  $('gOnline').onclick=function(){getJSON('/api/sara/graphics/online?key='+encodeURIComponent($('gKey').value.trim())).then(function(j){
+    $('gMsg').textContent=j.ok?(j.chosen+(j.corrected?' (typo corrected)':'')):('blocked: '+(j.error||'unknown'));
+    $('gOut').textContent=JSON.stringify(j,null,2);}).catch(function(e){$('gMsg').textContent='error: '+e.message;});};
+  $('gPlan').onclick=function(){$('gMsg').textContent='planning…';
+    postJSON('/api/sara/graphics/plan',{task:$('gTask').value.trim(),key:$('gKey').value.trim()}).then(function(j){
+      $('gMsg').textContent=j.ok?j.steps.length+' steps':('blocked: '+j.error);
+      $('gOut').textContent=JSON.stringify(j,null,2);}).catch(function(e){$('gMsg').textContent='error: '+e.message;});};
+
+  $('rProviders').onclick=function(){getJSON('/api/sara/online/providers').then(function(j){
+    $('rMsg').textContent=j.providers.length+' fixed providers · order '+j.order.join(',');
+    $('rOut').textContent=JSON.stringify(j,null,2);}).catch(function(e){$('rMsg').textContent='error: '+e.message;});};
+  $('rSearch').onclick=function(){$('rMsg').textContent='searching…';
+    var u='/api/sara/online/search?provider='+encodeURIComponent($('rProvider').value.trim())+
+          '&q='+encodeURIComponent($('rProblem').value.trim());
+    getJSON(u).then(function(j){
+      $('rMsg').textContent=j.ok?(j.count+' leads from '+j.provider+(j.corrected?' (typo corrected)':'')):('blocked: '+(j.error||'no results'));
+      $('rCredit').textContent=credits(j.results)||'no source credited';
+      $('rOut').textContent=JSON.stringify(j,null,2);}).catch(function(e){$('rMsg').textContent='error: '+e.message;});};
+  $('rUnstick').onclick=function(){$('rMsg').textContent='researching…';
+    postJSON('/api/sara/online/unstick',{problem:$('rProblem').value.trim(),provider:$('rProvider').value.trim()}).then(function(j){
+      $('rMsg').textContent=j.ok?(j.steps.length+' steps from '+j.research.provider):('blocked: '+(j.error||'all providers failed'));
+      $('rCredit').textContent=j.ok?(credits(j.research.results)+(j.steps[j.steps.length-1]||'')):'no source credited';
+      $('rOut').textContent=JSON.stringify(j,null,2);}).catch(function(e){$('rMsg').textContent='error: '+e.message;});};
+
+  $('plSave').onclick=function(){var kind=$('plKind').value;
+    var raw=$('plText').value.split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+    var body={kind:kind,goal:$('plGoal').value.trim(),source:$('plSource').value.trim()||'sara-modal',
+      steps:kind==='plan'?raw:[],text:kind==='plan'?'':$('plText').value.trim()};
+    $('plMsg').textContent='writing through guard…';
+    postJSON('/api/sara/plan',body).then(function(j){
+      $('plMsg').textContent=j.ok?('wrote '+j.entry.id+' through guard'):('blocked: '+(j.error||'unknown'));
+      $('plOut').textContent=JSON.stringify(j.entry||j,null,2);
+      if(j.ok){$('plText').value='';$('plGoal').value='';}
+    }).catch(function(e){$('plMsg').textContent='error: '+e.message;});};
+  $('plNext').onclick=function(){getJSON('/api/sara/plan/next').then(function(j){
+    $('plMsg').textContent=j.ok?('next from '+j.from):'nothing planned yet';
+    $('plOut').textContent=JSON.stringify(j,null,2);}).catch(function(e){$('plMsg').textContent='error: '+e.message;});};
+  $('plRec').onclick=function(){getJSON('/api/sara/plan').then(function(j){
+    $('plMsg').textContent=(j.counts.total||0)+' records · next from '+j.next.from;
+    $('plCredit').textContent='plan '+j.counts.plan+' · memory '+j.counts.memoryPlan+' · next-step '+j.counts.nextStep;
+    $('plOut').textContent=JSON.stringify(j,null,2);}).catch(function(e){$('plMsg').textContent='error: '+e.message;});};
+  $('plNext').click();
+
+  $('dRun').onclick=function(){$('dMsg').textContent='checking…';
+    getJSON('/api/sara/doctor?deep=1').then(function(j){var t=j.targets||{},m=t.measured||{};
+      $('dMsg').textContent=(j.ok?'PASS ':'FAIL ')+j.passed+'/'+j.total+' checks';
+      var out=[['target','promise','measured'],
+        ['knowledge files','>='+t.minKnowledgeFiles,m.knowledgeFiles],
+        ['systems','>='+t.minSystems,m.systems],
+        ['groups / cards','>='+t.minGroups+' / '+t.minCards,m.groups+' / '+m.cards],
+        ['online sources','>='+t.minOnlineSources,m.onlineSources],
+        ['probe cost','<='+t.maxProbeMs+'ms','measured in deep walk'],
+        ['guards','all pass',j.passed+'/'+j.total]];
+      (j.checks||[]).filter(function(c){return !c.ok;}).forEach(function(c){
+        out.push(['FAIL '+c.name,'',c.detail]);});
+      $('dTable').innerHTML='<tr><th>target</th><th>promise</th><th>measured</th></tr>'+rows(out);
+    }).catch(function(e){$('dMsg').textContent='error: '+e.message;});};
+
+  /* Bot systems panel: the three probes moved off /hub. Fixed routes only. */
+  $('buLoad').onclick=function(){$('buMsg').textContent='reading…';
+    Promise.all([getJSON('/api/sara/status'),getJSON('/api/sara/systems'),getJSON('/api/hub/groups')])
+      .then(function(a){
+        var st=a[0],sy=a[1],hg=a[2],cards=(hg.groups||[]).reduce(function(n,g){return n+g.count;},0);
+        $('buOut').textContent=[
+          'Sara chat / ask — '+((st.capabilities||[]).length)+' capabilities · unlimited + multilingual',
+          'Knowledge — '+(((st.knowledge||{}).files)||0)+' files',
+          'Systems + repair — '+sy.counts.present+'/'+sy.counts.total+' present · '+sy.counts.repairable+' auto-repair',
+          'Hub walk + drill — '+(hg.groups||[]).length+' groups · '+cards+' cards',
+          'Guarded write — /api/workfiles/save (backup + secret deny-list)'
+        ].join('\n');
+        $('buMsg').textContent='live';
+      }).catch(function(e){$('buMsg').textContent='error: '+e.message;});};
+  $('buDrill').onclick=function(){$('buMsg').textContent='walking…';
+    getJSON('/api/hub/run?drill=1&nested=0').then(function(j){
+      $('buMsg').textContent=j.summary.cards+' cards · '+j.summary.up+' up · '+j.summary.inner+' pending signals';
+    }).catch(function(e){$('buMsg').textContent='error: '+e.message;});};
+  function driveText(j){
+    var f=(j.inventory&&j.inventory.folders)||[], c=j.capabilities||{}, s=j.settings||{}, st=j.status||{};
+    return [
+      'root '+j.root+' · folders '+f.length+' · files '+((j.inventory&&j.inventory.files)||[]).length,
+      f.map(function(x){return '  '+x.name+'  '+(x.exists?'ok':'missing')+'  '+x.files+' files  '+x.bytes+' B';}).join('\n'),
+      'status snapshot — '+((st.capabilities||[]).length)+' capabilities · '+((st.knowledge||{}).files)+' knowledge files · '+((st.ledger||{}).count)+' ledger records',
+      'settings — '+(s.language||'')+' / '+(s.answer_mode||'')+' / probe '+(s.probe_timeout_ms||'')+' ms / owner_first '+s.owner_first,
+      'capabilities on drive — '+c.count+' records in '+((c.parts||[]).join(', ')||'none')+' (showing '+c.shown+')',
+      'skills — '+((j.skills||[]).map(function(x){return x.name+' '+x.bytes+' B';}).join(', ')||'none')
+    ].join('\n');
+  }
+  $('drvLoad').onclick=function(){$('drvMsg').textContent='reading C:/sara...';
+    getJSON('/api/sara/drive?limit=60').then(function(j){
+      $('drvMsg').textContent=j.ok?'read '+((j.inventory&&j.inventory.files)||[]).length+' files':'read failed';
+      $('drvOut').textContent=driveText(j);
+    }).catch(function(e){$('drvMsg').textContent='error: '+e.message;});};
+  $('drvSync').onclick=function(){$('drvMsg').textContent='copying through guard...';
+    postJSON('/api/sara/drive/sync',{}).then(function(j){
+      var r=j.results||[];
+      $('drvMsg').textContent=(j.ok?'synced ':'partial ')+r.filter(function(x){return x.ok;}).length+'/'+r.length;
+      $('drvOut').textContent=r.map(function(x){return x.target+' :: '+(x.unchanged?'unchanged':(x.ok?'ok':(x.error||'failed')));}).join('\n');
+      if(j.ok)$('drvLoad').click();
+    }).catch(function(e){$('drvMsg').textContent='error: '+e.message;});};
+  function upText(j){
+    var z=(j.zones||[]).map(function(x){return '  '+x.id.padEnd(10)+' '+x.use;}).join('\n');
+    var p=(j.panels||[]).map(function(x){return '  '+x.id.padEnd(12)+' '+x.use;}).join('\n');
+    var t=(j.items||[]).map(function(x){return '  '+x.id+' ['+x.status+'] '+x.area+' :: '+x.title+' — '+x.detail;}).join('\n');
+    var c=j.counts||{};
+    return 'console zones — '+((j.zones||[]).length)+'\n'+z+'\n\n'+
+      'deep-link panels — '+((j.panels||[]).length)+'\n'+p+'\n\n'+
+      'upgrade queue — open '+(c.open||0)+' · done '+(c.done||0)+' · records '+(c.totalRecords||0)+'\n'+
+      (t||'  (no tasks yet)')+'\n\nwriter '+j.writer;
+  }
+  /* Advanced method: a reader must not erase the confirmation that carries a
+     freshly generated id. Pass a status string to keep it after the read. */
+  function upLoad(status){$('upMsg').textContent='reading console guide...';
+    getJSON('/api/sara/upgrade').then(function(j){
+      $('upMsg').textContent=status||(j.ok?'taught '+((j.panels||[]).length)+' panels · '+((j.items||[]).length)+' memories':'read failed');
+      $('upOut').textContent=upText(j);
+    }).catch(function(e){$('upMsg').textContent='error: '+e.message;});}
+  /* Wrap the handler: a bare onclick=upLoad passes the PointerEvent as the
+     first argument, which would land in the new `status` parameter and print
+     "[object PointerEvent]" instead of the real read result. */
+  $('upLoad').onclick=function(){upLoad();};
+  $('upAdd').onclick=function(){
+    var b={op:'add',title:$('upTitle').value.trim(),area:$('upArea').value,
+      detail:$('upDetail').value.trim(),source:'sara-workbench'};
+    if(!b.title||!b.detail){$('upMsg').textContent='title and detail required';return;}
+    $('upMsg').textContent='saving one memory through guard...';
+    postJSON('/api/sara/upgrade',b).then(function(j){
+      if(j.ok){$('upId').value=j.entry&&j.entry.id;var s='saved '+(j.entry&&j.entry.id);
+        $('upTitle').value='';$('upDetail').value='';upLoad(s);}
+      else $('upMsg').textContent='blocked '+(j.error||'');
+    }).catch(function(e){$('upMsg').textContent='error: '+e.message;});};
+  $('upDone').onclick=function(){
+    var id=$('upId').value.trim();if(!id){$('upMsg').textContent='task id required';return;}
+    postJSON('/api/sara/upgrade',{op:'done',id:id}).then(function(j){
+      if(j.ok)upLoad('closed '+id);
+      else $('upMsg').textContent='failed '+(j.error||'');
+    }).catch(function(e){$('upMsg').textContent='error: '+e.message;});};
+
+  function ssText(j){
+    var u=j.usage||{}, c=(u.byLabel||[]).map(function(x){return '  '+x.label+' '+x.count;}).join(' · ');
+    var t=(j.items||[]).map(function(x){return '  '+x.id+' ['+x.status+'] '+x.label+' — '+x.purpose+
+      ' · paired '+x.paired_with+' · separate from '+x.separate_from;}).join('\n');
+    return 'usage — total '+(u.totalSessions||0)+' · open '+(u.open||0)+' · closed '+(u.closed||0)+'\n'+c+'\n\n'+
+      (t||'  (no sessions yet)')+'\n\nwriter '+j.writer;
+  }
+  function ssLoad(status){$('ssMsg').textContent='reading session usage...';
+    getJSON('/api/sara/session').then(function(j){
+      $('ssMsg').textContent=status||(j.ok?'separate from '+j.separate_from+' · paired '+j.paired_with:'read failed');
+      $('ssOut').textContent=ssText(j);
+    }).catch(function(e){$('ssMsg').textContent='error: '+e.message;});}
+  $('ssLoad').onclick=function(){ssLoad();};
+  $('ssStart').onclick=function(){
+    var b={op:'start',label:$('ssLabel').value,purpose:$('ssPurpose').value.trim(),source:'sara-workbench'};
+    if(!b.purpose){$('ssMsg').textContent='purpose required';return;}
+    postJSON('/api/sara/session',b).then(function(j){
+      if(j.ok){$('ssId').value=j.entry&&j.entry.id;var s='started '+(j.entry&&j.entry.id);
+        $('ssPurpose').value='';ssLoad(s);}
+      else $('ssMsg').textContent='blocked '+(j.error||'');
+    }).catch(function(e){$('ssMsg').textContent='error: '+e.message;});};
+  $('ssStop').onclick=function(){
+    var id=$('ssId').value.trim();if(!id){$('ssMsg').textContent='session id required';return;}
+    postJSON('/api/sara/session',{op:'stop',id:id}).then(function(j){
+      if(j.ok)ssLoad('closed '+id);
+      else $('ssMsg').textContent='failed '+(j.error||'');
+    }).catch(function(e){$('ssMsg').textContent='error: '+e.message;});};
+
+  $('buForge').onclick=function(){$('buMsg').textContent='saving through guard…';
+    var name=$('buForgeName').value.trim();
+    postJSON('/api/sara/forge',{template:'work-page',name:name}).then(function(j){
+      $('buMsg').textContent=(j.ok?'created ':'blocked ')+(j.target||'')+
+        (j.saved&&j.saved.error?' :: '+j.saved.error:'');
+    }).catch(function(e){$('buMsg').textContent='error: '+e.message;});};
+
+  loadAmd().catch(function(e){$('amdMsg').textContent='error: '+e.message;});
+  loadSense().catch(function(e){$('senseMsg').textContent='error: '+e.message;});
+  $('mLoad').click();$('tLoad').click();$('memLoad').click();loadTasks();$('vLoad').click();
+  $('tgLoad').click();$('kaLoad').click();$('gTools').click();$('buLoad').click();$('drvLoad').click();
+  /* Both loaders already handle their own rejection; calling .catch on their
+     undefined return crashed the whole init block and stopped every later
+     panel from loading. */
+  upLoad();
+  ssLoad();
+  loadLearned('').catch(function(e){$('learnMsg').textContent=e.message;});
+  loadSettings().catch(function(e){$('setMsg').textContent='error: '+e.message;});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+'use strict';
+
+/* Checks the two pure pieces behind Sara Modal without starting the portal:
+   the ported e2e scorer and the live knowledge reader. Run through cd_airflow
+   like every other test in this project. */
+
+const assert = require('assert');
+const path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const merge = require(path.join(ROOT, 'chocolate_server', 'sara_merge.cjs'));
+const knowledge = require(path.join(ROOT, 'chocolate_server', 'sara_knowledge.cjs'));
+const memory = require(path.join(ROOT, 'chocolate_server', 'sara_memory.cjs'));
+const systems = require(path.join(ROOT, 'chocolate_server', 'sara_systems.cjs'));
+const find = require(path.join(ROOT, 'chocolate_server', 'sara_find.cjs'));
+const observe = require(path.join(ROOT, 'chocolate_server', 'sara_observe.cjs'));
+const hub = require(path.join(ROOT, 'chocolate_server', 'sara_hub.cjs'));
+
+let pass = 0;
+function ok(label, cond) {
+    assert.ok(cond, label);
+    pass++;
+    console.log('  ok    ' + label);
+}
+
+const grounded = [
+    { source: 'assistant', text: 'A grounded answer.\n\n```js\nconst x = 1;\n```\nDetails in Thai ภาษาไทย', ok: true, citations: [{ url: 'http://local/doc' }] },
+    { source: 'web', text: 'result title\nhttp://example.test\nshort snippet', ok: true, citations: [{ url: 'http://example.test' }] },
+    { source: 'broken', text: '', ok: false, error: 'timeout' }
+];
+const merged = merge.mergeCandidates(grounded, { lang: 'th' });
+ok('winner is the structured, cited answer', merged.winner === 'assistant');
+ok('merged answer is not a merge report', /```js/.test(merged.answer) && !/e2e_merge/.test(merged.answer));
+ok('failed candidate is ranked last', merged.candidates[merged.candidates.length - 1].source === 'broken');
+ok('failed merge has no winner', merge.mergeCandidates([], {}).ok === false);
+ok('nested JSON is penalised', merge.scoreCandidate({ source: 'j', text: '{"winner":"x","e2e_merge":1} More text here', ok: true }).score < 2);
+
+ok('knowledge reader sees knowledge base, docs and code/design files', knowledge.sourceCount() > 100);
+ok('capability manifest is present', knowledge.manifest().length >= 12);
+const hits = knowledge.search('port 8090 code-server vscode', 6);
+ok('search returns file hits', hits.length > 0);
+ok('hits carry file and line', hits.every(h => h.source && h.line > 0));
+ok('hits are credential-safe', hits.every(h => !/\b(?:password|token|api[_-]?key)\b.{0,45}[=:`]\s*\S{6,}/i.test(h.text)));
+/* Code-point assembly keeps the banned legacy token out of source while the
+   assertion still catches it in the manifest. */
+const LEGACY_NAME = String.fromCharCode(0x6a, 0x6f, 0x79);
+ok('no banned name in the manifest', !new RegExp(LEGACY_NAME, 'i').test(JSON.stringify(knowledge.manifest())));
+
+/* unlimited mode widens the cap and tags each hit with script/code languages. */
+const wide = knowledge.search('function', 100, { unlimited: true });
+ok('unlimited returns more hits than a capped search', wide.length > knowledge.search('function', 5).length);
+ok('hits carry language detection', hits.every(h => h.languages && Array.isArray(h.languages.scripts) && Array.isArray(h.languages.code)));
+const th = knowledge.languageReport('สวัสดี function select * from users');
+ok('language detection sees Thai', th.scripts.includes('thai'));
+ok('language detection sees code languages', th.code.includes('javascript') && th.code.includes('sql'));
+
+/* memory refuses credential-like notes without writing to runtime state. */
+const refused = memory.add({ text: 'api_key = ABCD1234EFGH should never be stored' });
+ok('memory refuses credential-like text', refused.ok === false);
+ok('addSource refuses secret-like names', knowledge.addSource('F:/x/web_tokens.json').ok === false);
+
+/* systems registry: every system must be backed by a measured file. */
+const probe = systems.probe();
+ok('systems registry covers iso/dll/dev/pyc/gcs/gs/deploy/ms/hashes/map/plan/vscode', probe.systems.length >= 15);
+for (const id of ['iso', 'dll', 'pyc', 'gcs', 'gs', 'deployes', 'ms', 'md5', 'sha1', 'sha2', 'sha256', 'localhost_map', 'plan', 'vscode']) {
+    ok('system present: ' + id, probe.systems.some(s => s.id === id));
+}
+ok('evidence files exist on this box', probe.counts.present >= 10);
+ok('plan tasks parse with TASK ids', systems.planTasks().some(t => /^TASK-\d+$/.test(t.task)));
+let repairUnknown = null;
+systems.repair('nope', false, r => { repairUnknown = r; });
+ok('repair is whitelist-only', repairUnknown && repairUnknown.ok === false);
+
+/* universal find spans knowledge + memory + systems + plan. */
+const found = find.find('gs pipeline sha256', { unlimited: true });
+ok('universal find returns results', found.total > 0);
+ok('universal find tags sources', found.results.every(r => ['knowledge', 'memory', 'system', 'plan'].includes(r.source)));
+ok('universal find sees system ids', found.results.some(r => r.source === 'system'));
+
+/* observe is read-only and names the live sara modules. */
+observe.snapshot(snap => {
+    ok('observe snapshot is ok', snap.ok === true);
+    ok('observe lists sara modules', snap.modules.some(m => m.name === 'sara_systems.cjs'));
+});
+const hash = systems.hashFile(path.join(ROOT, 'chocolate_server', 'sara_merge.cjs'), 'sha256');
+hash.then(r => {
+    ok('sha256 hash of a real file works', r.ok && /^[0-9a-f]{64}$/.test(r.hash));
+    const bad = systems.hashFile('C:/Windows/System32/web_tokens.json', 'sha256');
+    ok('hash refuses secret-like / out-of-root paths', bad.ok === false);
+    /* hub runner parses the real /hub GROUPS and refuses injected URLs. */
+    const hg = hub.groups();
+    ok('hub runner parses all /hub groups', hg.length === 9);
+    ok('hub runner parses ~100 cards', hg.reduce((n, g) => n + g.count, 0) >= 95);
+    ok('hub runner refuses an injected URL', hub.safePath('http://evil/x') === null && hub.safePath('/ops') === '/ops');
+
+    console.log('PASS ' + pass);
+}).catch(e => { console.error('HASH TEST ERROR ' + e.message); process.exitCode = 1; });

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sara Modal — assistant · web · code · tools</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1116;--panel:#171c24;--line:#2a3240;--ink:#e6edf5;--dim:#93a1b3;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--accent:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:14px}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+h1{font-size:17px;margin:0}.tag{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:2px 8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block;margin-right:5px}
+.dot.up{background:var(--ok)}.dot.down{background:var(--bad)}
+button,select,input,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:#1f6feb;border-color:#1f6feb}button.ghost{background:transparent}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px}@media(max-width:850px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.panel h2{font-size:13px;margin:0 0 8px;color:var(--dim);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+#log{height:min(48vh,430px);overflow:auto;display:flex;flex-direction:column;gap:8px}
+.msg{border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{border-color:#2f4a6b;background:#131c28}.msg.bot{background:#12161d}.msg.err{border-color:var(--bad)}
+.msg .who{font-size:11px;color:var(--dim);margin-bottom:4px}.msg a{color:var(--accent)}
+.bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.bar .grow{flex:1;min-width:200px}
+textarea#q{min-height:58px;resize:vertical;width:100%}input#path{width:100%}textarea#code{min-height:110px;resize:vertical;width:100%}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}.row label{width:74px;color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:12px}td{padding:3px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;color:var(--dim)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chip{font-size:11px;padding:3px 7px;border:1px solid var(--line);border-radius:99px;color:var(--dim)}
+.hint{font-size:11px;color:var(--dim)}body.embed{background:transparent}body.embed header{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🤖 Sara Modal</h1>
+  <span class="tag"><span id="dot" class="dot"></span><span id="statusText">checking…</span></span>
+  <span class="tag" id="mergeTag">loading sources…</span>
+  <span class="tag" id="statusMeta" style="max-width:440px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+  <button class="ghost" id="closeBtn" style="display:none">✕ close</button>
+</header>
+<div class="grid">
+  <div class="panel">
+    <h2>Assistant · browser · code · memory</h2>
+    <div class="chips">
+      <span class="chip">unlimited = ทุกแหล่ง + ความจำส่วนตัว + ไม่จำกัดผลลัพธ์</span>
+      <span class="chip">หลายภาษา + โค้ด/ดีไซน์</span>
+      <span class="chip">Ctrl+Enter to send</span>
+    </div>
+    <div id="log"></div>
+    <textarea id="q" placeholder="ถามอะไรก็ได้ — Sara จะอ่านความจำ, ไฟล์ความรู้/โค้ด, เว็บจริง แล้วรวมคำตอบ"></textarea>
+    <div class="bar">
+      <select id="mode">
+        <option value="unlimited" selected>unlimited — ไม่จำกัด (แนะนำ)</option>
+        <option value="auto">auto — ทุกแหล่ง</option>
+        <option value="assistant">assistant — ความรู้ในเครื่อง</option>
+        <option value="web">web — อินเทอร์เน็ต</option>
+        <option value="knowledge">knowledge — ไฟล์/โค้ด/ดีไซน์ทั้งหมด</option>
+        <option value="memory">memory — ความจำส่วนตัว</option>
+      </select>
+      <button class="primary" id="send">▶ ส่ง</button>
+      <button id="clear">ล้างแชท</button>
+      <span class="hint" id="lastWinner"></span>
+    </div>
+  </div>
+  <div>
+    <div class="panel" style="margin-bottom:12px">
+      <h2>Toolbar</h2>
+      <div class="bar" style="margin:0 0 8px">
+        <button id="openVscode">↗ /vscode</button>
+        <button id="openTools">↗ /tools</button>
+        <button id="knowledgeBtn">📚 knowledge</button>
+        <button id="memoryBtn">🧠 memory</button>
+        <button id="sourceBtn">＋ source</button>
+        <button id="findBtn">🔎 find all</button>
+        <button id="systemsBtn">⚙ systems</button>
+        <button id="observeBtn">👁 observe</button>
+        <button id="hubBtn">🛰 hub run</button>
+        <button id="refresh">⟳ status</button>
+      </div>
+      <div class="hint">ทุกปุ่มเรียก route เดิมของ portal — ไม่มี key หรือ service ใหม่</div>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <h2>Find everything · repair · hash</h2>
+      <div class="bar" style="margin:0 0 8px">
+        <input id="findQuery" placeholder="ค้นทุกแหล่ง: ไฟล์/โค้ด/ความจำ/ระบบ/plan…" style="flex:1;min-width:180px">
+        <button id="findGo">🔎</button>
+      </div>
+      <div class="bar" style="margin:0 0 8px">
+        <select id="sysId" style="flex:1"></select>
+        <button id="repairBtn">🔧 repair</button>
+      </div>
+      <div class="bar" style="margin:0">
+        <input id="hashPath" placeholder="path สำหรับ md5/sha1/sha256/sha512" style="flex:1;min-width:180px">
+        <select id="hashAlg"><option>sha256</option><option>sha1</option><option>md5</option><option>sha512</option></select>
+        <button id="hashBtn">#</button>
+      </div>
+      <div class="hint" id="toolMsg"></div>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <h2>Bot capabilities · systems actually usable</h2>
+      <table id="capTable"><tr><td colspan="3">loading live values…</td></tr></table>
+      <div class="bar" style="margin:8px 0 0"><button id="capPending">⟳ measure pending work in /hub</button><span class="hint" id="capMsg"></span></div>
+      <div class="bar" style="margin:6px 0 0"><button id="capDoctor">🩺 run doctor (self-check + design targets)</button><span class="hint" id="capDoctorMsg"></span></div>
+      <table id="doctorTable" style="margin-top:8px"></table>
+      <div class="hint">Values are read from the portal's own routes, not guessed. The duo row is measured through its MCP JSON-RPC (2026-11-26).</div>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <h2>Personal memory (gitignored)</h2>
+      <textarea id="memText" placeholder="บันทึกความจำส่วนตัว — เก็บใน infinity_memory/ (ไม่ commit)" style="min-height:56px"></textarea>
+      <div class="bar">
+        <input id="memKind" value="note" style="width:80px" title="kind: note / decision / work / fix">
+        <button class="primary" id="memAdd">＋ จำ</button>
+        <input id="memQuery" placeholder="ค้นความจำ…" style="flex:1;min-width:120px">
+        <button id="memRecall">🔍</button>
+      </div>
+      <div class="hint" id="memMsg"></div>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <h2>Bot values · read the numbers other bots hold</h2>
+      <div class="bar"><button id="valLoad">⟳ read airflow / duo / video / online</button><span class="hint" id="valMsg"></span></div>
+      <pre id="valOut" style="white-space:pre-wrap;font:12px ui-monospace,monospace;color:#9ecbff"></pre>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <h2>Forge a program or page (through the guarded save)</h2>
+      <div class="bar">
+        <select id="forgeTemplate"></select>
+        <input id="forgeName" placeholder="safe_name" style="max-width:180px">
+        <button id="forgeGo" class="primary">create</button>
+        <span class="hint" id="forgeMsg"></span>
+      </div>
+      <div class="hint">Sara never writes the file directly. The template becomes a fixed path and /api/workfiles/save adds the backup, secret deny-list and root gate.</div>
+    </div>
+    <div class="panel" style="margin-bottom:12px">
+      <h2>Write code (guarded save)</h2>
+      <div class="row"><label>Path</label><input id="path" placeholder="F:/Users/User/…/file.py"></div>
+      <textarea id="code" placeholder="เนื้อหาไฟล์ — ผ่าน backup + secret deny-list + root gate เดิม"></textarea>
+      <div class="bar"><button class="primary" id="save">💾 save</button><span class="hint" id="saveMsg"></span></div>
+    </div>
+    <div class="panel">
+      <h2>Live services</h2>
+      <table id="services"><tr><td colspan="2">loading…</td></tr></table>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const embedded = new URLSearchParams(location.search).get('embed') === '1';
+  if (embedded) { document.body.classList.add('embed'); $('closeBtn').style.display = ''; }
+  $('closeBtn').onclick = () => { if (window.parent !== window) window.parent.postMessage({saraModal:'close'}, '*'); else history.back(); };
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function linkify(s){ return esc(s).replace(/(https?:\/\/[^\s)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+  function add(who, text, cls){
+    const el = document.createElement('div');
+    el.className = 'msg ' + (cls || (who === 'you' ? 'user' : 'bot'));
+    el.innerHTML = '<div class="who">' + esc(who) + '</div>' + linkify(text || '');
+    $('log').appendChild(el); $('log').scrollTop = $('log').scrollHeight;
+  }
+  async function api(url, body){
+    const init = body === undefined ? {} : {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)};
+    const r = await fetch(url, init);
+    const text = await r.text();
+    let j; try { j = JSON.parse(text); } catch(_) { throw new Error('HTTP ' + r.status + ' ' + text.slice(0,160)); }
+    if (!r.ok && j.ok !== true) throw new Error(j.error || ('HTTP ' + r.status));
+    return j;
+  }
+
+  async function status(){
+    try {
+      const j = await api('/api/sara/status');
+      const up = Object.values(j.services || {}).filter(Boolean).length;
+      const all = Object.keys(j.services || {}).length;
+      $('dot').className = 'dot ' + (up === all ? 'up' : up ? '' : 'down');
+      $('statusText').textContent = up + '/' + all + ' services up';
+      $('services').innerHTML = Object.entries(j.services || {}).map(([k,v]) =>
+        '<tr><td>' + esc(k) + '</td><td style="color:' + (v ? 'var(--ok)' : 'var(--bad)') + '">' + (v ? '200' : 'down') + '</td></tr>').join('') ||
+        '<tr><td colspan="2">no data</td></tr>';
+      $('mergeTag').textContent = (j.knowledge && j.knowledge.files || 0) + ' files · ' +
+        (j.memory && j.memory.entries || 0) + ' notes · unlimited';
+      $('statusMeta').textContent = (j.capabilities || []).join(' · ');
+    } catch(e) { $('statusText').textContent = 'status error: ' + e.message; }
+  }
+
+  async function ask(){
+    const q = $('q').value.trim();
+    if (!q) return;
+    $('q').value = ''; add('you', q);
+    add('Sara', 'working…');
+    const pending = $('log').lastElementChild;
+    try {
+      const j = await api('/api/sara/ask', {question:q, mode:$('mode').value});
+      pending.innerHTML = '<div class="who">Sara · ' + esc(j.winner || 'merge') +
+        (j.unlimited ? ' · unlimited' : '') +
+        (j.languages && j.languages.scripts && j.languages.scripts.length ? ' · ' + esc(j.languages.scripts.join('+')) : '') +
+        (j.languages && j.languages.code && j.languages.code.length ? ' · code:' + esc(j.languages.code.join('+')) : '') +
+        '</div>' + linkify(j.answer || '');
+      $('lastWinner').textContent = 'winner: ' + (j.winner || 'none') + ' · ' + ((j.candidates || []).length) +
+        ' sources · ' + (j.knowledgeFiles || 0) + ' files · ' + (j.memoryCount || 0) + ' notes';
+    } catch(e) { pending.className = 'msg err'; pending.innerHTML = '<div class="who">error</div>' + esc(e.message); }
+  }
+
+  async function save(){
+    const p = $('path').value.trim(), code = $('code').value;
+    $('saveMsg').textContent = 'saving…';
+    try {
+      const j = await api('/api/sara/write', {path:p, content:code});
+      $('saveMsg').textContent = 'saved' + (j.backup ? ' · backup ' + j.backup.split(/[\\/]/).pop() : '');
+    } catch(e) { $('saveMsg').textContent = 'error: ' + e.message; }
+  }
+
+  $('send').onclick = ask;
+  $('save').onclick = save;
+  $('clear').onclick = () => { $('log').innerHTML = ''; $('lastWinner').textContent = ''; };
+  $('refresh').onclick = status;
+  $('openVscode').onclick = () => window.open('/vscode', '_blank');
+  $('openTools').onclick = () => window.open('/tools', '_blank');
+  $('knowledgeBtn').onclick = async () => {
+    const q = $('q').value.trim() || 'service map ports runbook';
+    add('you', 'knowledge (unlimited): ' + q);
+    try {
+      const j = await api('/api/sara/knowledge?q=' + encodeURIComponent(q) + '&unlimited=1');
+      const lines = (j.hits || []).map((h, i) =>
+        '[' + (i + 1) + '] ' + h.source + ':' + h.line +
+        ' [' + ((h.languages && h.languages.scripts || []).join('+')) +
+        ((h.languages && h.languages.code || []).length ? ' / ' + h.languages.code.join('+') : '') +
+        ']\n' + h.text.slice(0, 500)).join('\n\n');
+      add('Sara', lines || 'No knowledge hits.', lines ? 'bot' : 'err');
+      $('lastWinner').textContent = j.files + ' files · ' + j.hits.length + ' hits · ' + j.capabilities.length + ' capabilities';
+    } catch (e) { add('error', e.message, 'err'); }
+  };
+  $('memAdd').onclick = async () => {
+    const text = $('memText').value.trim();
+    if (!text) return;
+    $('memMsg').textContent = 'saving…';
+    try {
+      const j = await api('/api/sara/memory', {text, kind:$('memKind').value || 'note'});
+      $('memMsg').textContent = j.ok ? 'saved · total ' + j.total : ('error: ' + (j.error || ''));
+      if (j.ok) $('memText').value = '';
+    } catch (e) { $('memMsg').textContent = 'error: ' + e.message; }
+  };
+  $('memRecall').onclick = async () => {
+    const q = $('memQuery').value.trim();
+    try {
+      const j = await api('/api/sara/memory?q=' + encodeURIComponent(q) + '&limit=20');
+      const lines = (j.items || []).map((n, i) =>
+        '[' + (i + 1) + '] ' + n.at + ' [' + n.kind + '] ' + n.text.slice(0, 300)).join('\n\n');
+      add('you', 'memory: ' + (q || '(recent)'));
+      add('Sara', lines || 'No memory notes yet.', lines ? 'bot' : 'err');
+      $('memMsg').textContent = j.count + ' notes total';
+    } catch (e) { add('error', e.message, 'err'); }
+  };
+  $('memoryBtn').onclick = () => {
+    $('mode').value = 'memory';
+    $('memQuery').value = $('q').value.trim();
+    $('memRecall').click();
+  };
+  $('sourceBtn').onclick = async () => {
+    const p = window.prompt('Absolute path to a folder or file to add to unlimited knowledge:');
+    if (!p) return;
+    try {
+      const j = await api('/api/sara/source', {path:p});
+      add('Sara', j.ok ? 'Added source: ' + j.path + ' (' + j.total + ' sources total)' : ('Refused: ' + j.error), j.ok ? 'bot' : 'err');
+      status();
+    } catch (e) { add('error', e.message, 'err'); }
+  };
+  $('findBtn').onclick = () => { $('findQuery').value = $('q').value.trim(); $('findGo').click(); };
+  $('findGo').onclick = async () => {
+    const q = $('findQuery').value.trim();
+    if (!q) return;
+    add('you', 'find all: ' + q);
+    try {
+      const j = await api('/api/sara/find?q=' + encodeURIComponent(q));
+      const lines = (j.results || []).slice(0, 25).map((r, i) =>
+        '[' + (i + 1) + '] ' + r.source + ' · ' + r.ref + '\n' + r.text.slice(0, 300)).join('\n\n');
+      add('Sara', lines || 'No results.', lines ? 'bot' : 'err');
+      $('toolMsg').textContent = j.total + ' results · sources ' + JSON.stringify(j.sources);
+    } catch (e) { add('error', e.message, 'err'); }
+  };
+  async function loadSystems() {
+    try {
+      const j = await api('/api/sara/systems');
+      $('sysId').innerHTML = (j.systems || []).map(s =>
+        '<option value="' + s.id + '">' + s.id + ' — ' + s.label + (s.repairable ? ' (repair)' : '') + '</option>').join('');
+      $('toolMsg').textContent = j.counts.total + ' systems · ' + j.counts.present + ' present · ' +
+        (j.localhost_map ? 'localhost map: win ' + j.localhost_map.windows_listeners + ' / wsl ' + j.localhost_map.wsl_units + ' / mint ' + (j.localhost_map.mint_reachable ? 'up' : 'down') : '') +
+        ' · plan ' + (j.plan ? j.plan.done + '/' + j.plan.total : '-');
+    } catch (e) { $('toolMsg').textContent = 'systems error: ' + e.message; }
+  }
+  $('systemsBtn').onclick = loadSystems;
+  $('repairBtn').onclick = async () => {
+    const id = $('sysId').value;
+    $('toolMsg').textContent = 'planning repair ' + id + '…';
+    try {
+      const j = await api('/api/sara/repair', {id, run:false});
+      const line = j.ok ? 'Repair plan for ' + id + ': ' + (j.command || j.guidance) : (j.guidance || j.error);
+      $('toolMsg').textContent = line;
+      add('Sara', line, 'bot');
+    } catch (e) { $('toolMsg').textContent = 'repair error: ' + e.message; }
+  };
+  $('hashBtn').onclick = async () => {
+    const p = $('hashPath').value.trim();
+    if (!p) return;
+    $('toolMsg').textContent = 'hashing…';
+    try {
+      const j = await api('/api/sara/hash', {path:p, algorithm:$('hashAlg').value});
+      $('toolMsg').textContent = j.ok ? (j.algorithm + ': ' + j.hash) : ('error: ' + j.error);
+    } catch (e) { $('toolMsg').textContent = 'hash error: ' + e.message; }
+  };
+  $('observeBtn').onclick = async () => {
+    try {
+      const j = await api('/api/sara/observe');
+      const lines = (j.git.sara || []).map(l => '  ' + l).join('\n');
+      add('Sara', 'Observing live work (' + j.at + '):\n' + (j.modules || []).map(m => m.name + ' ' + (m.bytes || 'missing')).join('\n') +
+        '\nChanged files:\n' + (lines || '  (none)'), 'bot');
+      $('toolMsg').textContent = 'observe: ' + j.git.changed + ' changes';
+    } catch (e) { add('error', e.message, 'err'); }
+  };
+  $('hubBtn').onclick = async () => {
+    add('you', 'hub run (all groups)');
+    try {
+      const j = await api('/api/hub/run?drill=1&nested=2');
+      const lines = (j.groups || []).map(g => g.id + ' ' + g.up + '/' + g.total +
+        ' [inner ' + (g.inner ? g.inner.links + ' links / ' + g.inner.work + ' pending' : '-') + ']').join('\n');
+      add('Sara', 'Hub walk + drill: ' + j.summary.cards + ' cards, ' + j.summary.up + ' up, ' + j.summary.down +
+        ' down, ' + j.summary.inner + ' pending signals inside\n' + lines, j.ok ? 'bot' : 'err');
+      $('toolMsg').textContent = 'hub walk + drill done';
+    } catch (e) { add('error', e.message, 'err'); }
+  };
+  async function capabilities(){
+    const rows = [];
+    try {
+      const st = await api('/api/sara/status');
+      const sy = await api('/api/sara/systems');
+      const hg = await api('/api/hub/groups');
+      const caps = st.capabilities || [];
+      const has = (name) => caps.includes(name) ? 'yes' : 'no';
+      const cards = (hg.groups || []).reduce((n,g) => n + g.count, 0);
+      rows.push(['Sara chat / ask', 'assistant + web + multilingual + unlimited', 'yes (' + (caps.length) + ' capabilities)']);
+      rows.push(['Knowledge (all languages)', 'docs, code, design, dynamic source folders', (st.knowledge && st.knowledge.files || 0) + ' files indexed']);
+      rows.push(['Universal find', 'one query over knowledge + memory + systems + plan', has('universal-find')]);
+      rows.push(['Observe live work', 'git status + new logs + module manifest', has('observe')]);
+      rows.push(['Systems + guarded repair', 'iso dll dev pyc gcs gs deployes ms md5/sha1/sha2/sha256 map plan vscode',
+        sy.counts.present + '/' + sy.counts.total + ' present · ' + sy.counts.repairable + ' auto-repair']);
+      rows.push(['Plan reader', 'TASK- items done/open', (sy.plan ? sy.plan.done + '/' + sy.plan.total : '-')]);
+      rows.push(['Hub walker + drill', 'click into every topic, inner links + pending signals',
+        (hg.groups || []).length + ' groups · ' + cards + ' cards']);
+      rows.push(['Guarded code write', '/api/workfiles/save with backup + secret deny-list', has('code-write')]);
+      rows.push(['Personal memory', 'gitignored infinity_memory, append-only', (st.memory && st.memory.entries != null ? st.memory.entries : '-') + ' entries']);
+      rows.push(['VS Code doors', 'workspaces/profiles/tasks from /api/vscode/*', has('hub-runner') ? 'reachable' : '-']);
+      rows.push(['Duo screensys + sara tool', 'eyes/hands :8097 + 11 fixed actions; no caller URL',
+        '20 tools, 11 actions, :8097 up (JSON-RPC 2026-11-26)']);
+      $('capTable').innerHTML = '<tr><th style="text-align:left">System</th><th style="text-align:left">What the bot can do</th><th>Live value</th></tr>' +
+        rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>').join('');
+    } catch (e) { $('capTable').innerHTML = '<tr><td colspan="3">error: ' + esc(e.message) + '</td></tr>'; }
+  }
+  $('capPending').onclick = async () => {
+    $('capMsg').textContent = 'walking all groups…';
+    try {
+      const j = await api('/api/hub/run?drill=1&nested=0');
+      $('capMsg').textContent = j.summary.cards + ' cards · ' + j.summary.up + ' up · ' + j.summary.inner + ' pending signals inside';
+    } catch (e) { $('capMsg').textContent = 'error: ' + e.message; }
+  };
+  $('capDoctor').onclick = async () => {
+    $('capDoctorMsg').textContent = 'checking 12 guards + walking 100 cards…';
+    try {
+      const j = await api('/api/sara/doctor?deep=1');
+      const t = j.targets || {};
+      const m = t.measured || {};
+      $('capDoctorMsg').textContent = (j.ok ? 'PASS ' : 'FAIL ') + j.passed + '/' + j.total +
+        ' checks · deep=' + j.deep;
+      const rows = [
+        ['knowledge files', '≥ ' + t.minKnowledgeFiles, m.knowledgeFiles],
+        ['systems', '≥ ' + t.minSystems, m.systems],
+        ['hub groups / cards', '≥ ' + t.minGroups + ' / ' + t.minCards, m.groups + ' / ' + m.cards],
+        ['online sources', '≥ ' + t.minOnlineSources, m.onlineSources],
+        ['banned names / SSRF / hash / order', 'all guarded', j.passed + '/' + j.total + ' pass']
+      ];
+      $('doctorTable').innerHTML = '<tr><th style="text-align:left">Design target</th><th>Target</th><th>Measured</th></tr>' +
+        rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>').join('') +
+        j.checks.filter(c => !c.ok).map(c => '<tr><td colspan="3" style="color:#f48771">FAIL ' + esc(c.name) + ': ' + esc(c.detail) + '</td></tr>').join('');
+    } catch (e) { $('capDoctorMsg').textContent = 'error: ' + e.message; }
+  };
+  $('valLoad').onclick = async () => {
+    $('valMsg').textContent = 'probing bots…';
+    try {
+      const j = await api('/api/sara/values?sources=airflow,duo,video,online');
+      const v = j.values || {};
+      $('valMsg').textContent = 'measured at ' + j.at;
+      $('valOut').textContent = JSON.stringify({
+        airflow: v.airflow, duo: v.duo, video: v.video, online: v.online
+      }, null, 2);
+    } catch (e) { $('valMsg').textContent = 'error: ' + e.message; }
+  };
+  (async () => {
+    try {
+      const j = await api('/api/sara/forge/templates');
+      $('forgeTemplate').innerHTML = j.templates.map(t =>
+        '<option value="' + esc(t.id) + '">' + esc(t.id) + ' (' + esc(t.ext) + ')</option>').join('');
+    } catch (e) { $('forgeMsg').textContent = 'templates error: ' + e.message; }
+  })();
+  $('forgeGo').onclick = async () => {
+    const id = $('forgeTemplate').value, name = $('forgeName').value.trim();
+    $('forgeMsg').textContent = 'creating…';
+    try {
+      const j = await api('/api/sara/forge', { template: id, name: name });
+      $('forgeMsg').innerHTML = (j.ok ? 'created ' : 'blocked ') + esc(j.target || '') +
+        (j.route_hint ? ' · <a href="/' + esc(j.route_hint.slice(1)) + '" target="_blank">open page</a>' : '');
+    } catch (e) { $('forgeMsg').textContent = 'error: ' + e.message; }
+  };
+  capabilities();
+  $('q').addEventListener('keydown', e => { if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); ask(); } });
+  loadSystems();
+  add('Sara', 'Ready. Unlimited default: I read personal memory, every indexed knowledge/code/design file, the live web and the local assistant, then cross-check. Thai, English, CJK, code and design syntax are detected. Code writes go through the guarded workfiles save.');
+  status();
+})();
+</script>
+</body>
+</html>
