@@ -6,7 +6,11 @@
    function over candidates produced by the portal's own guarded routes, so no
    API key, upstream model, or extra listener is needed for a merge. */
 
-const THAI = /[\u0E00-\u0E7F]/;
+/* One language module for every script: detection, question terms and the
+   answer-language bonus. The old local THAI regex and ASCII+Thai term list
+   left Japanese/Korean/Russian/Arabic questions with zero terms, which made
+   the relevance gate blind for them. */
+const language = require('./sara_language.cjs');
 const STRUCTURE = /```|^\s*[-*]\s|^\s*\d+\.\s/m;
 
 /* Relevance gate (owner order 2026-11-26). Unlimited means every source is
@@ -17,24 +21,8 @@ const STRUCTURE = /```|^\s*[-*]\s|^\s*\d+\.\s/m;
    ASCII words >=3 chars and Thai runs; stopwords are dropped. The gate only
    applies when a question was supplied and has at least one usable term, so
    callers that score bare candidates keep the old behaviour. */
-const STOPWORDS = new Set(['the', 'and', 'for', 'with', 'are', 'was', 'were', 'this',
-    'that', 'what', 'who', 'how', 'why', 'does', 'do', 'is', 'in', 'on', 'of', 'to',
-    'a', 'an', 'my', 'your', 'me', 'you', 'it', 'from', 'can', 'may']);
-function questionTerms(q) {
-    const out = new Set();
-    const all = new Set();
-    const s = String(q || '').toLowerCase();
-    for (const m of s.matchAll(/[a-z][a-z0-9_-]{2,}/g)) {
-        all.add(m[0]);
-        if (!STOPWORDS.has(m[0])) out.add(m[0]);
-    }
-    for (const m of s.matchAll(/[\u0E00-\u0E7F]{2,}/g)) { all.add(m[0]); out.add(m[0]); }
-    /* "Who are you?" is all stopwords; without a fallback the gate goes blind on
-       exactly the measured failure. Keep the raw tokens in that case. */
-    return [...(out.size ? out : all)];
-}
 function relevance(q, text) {
-    const terms = questionTerms(q);
+    const terms = language.questionTerms(q);
     if (!terms.length) return null;
     const hay = String(text || '').toLowerCase();
     let hit = 0;
@@ -68,7 +56,7 @@ function scoreCandidate(candidate, opts) {
     }
 
     if (STRUCTURE.test(text)) score += 2;
-    if (options.lang === 'th' && THAI.test(text)) score += 1;
+    score += language.bonus(options.lang, text);
 
     const citations = Array.isArray(candidate && candidate.citations) ? candidate.citations : [];
     score += Math.min(citations.filter(c => c && c.url).length, 3);

@@ -154,6 +154,9 @@ const saraLanIp = require('./sara_lan_ip.cjs');
 /* One screen switch shared by the owner's button and a bot, so a bot press
    moves every open browser instead of only the tab that pressed it. */
 const duoScreen = require('./duo_screen.cjs');
+/* One language model for every script: the ask route detects the question's
+   script once and the merge scorer uses the same terms and bonus. */
+const saraLanguage = require('./sara_language.cjs');
 saraDrive.ensure();
 console.log('[server] thiscode loaded');
 const SRC_FOLDERS = ['dags', 'infinity_api', 'infinity_core', 'chocolate_server', 'mep_proto'];
@@ -21886,12 +21889,18 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
        unlimited is the default for auto/unknown modes. Named narrow modes stay
        available for UI panels that need a fast, single-source answer. An explicit
        unlimited:false opt-out is honoured; everything else widens every source. */
-    const NARROW_SARA_MODES = new Set(['assistant', 'web', 'knowledge', 'memory', 'capabilities', 'systems', 'files', 'code']);
+    /* Only modes with a real candidate branch may be narrow. 'systems',
+       'files' and 'code' used to be listed here but no branch consumes them,
+       so those calls produced zero candidates and the failure text. They now
+       fall through to unlimited, where the knowledge index covers code and
+       system files. 'airflow' DOES have a want('airflow') branch, so it is
+       included here to keep its fast single-source behaviour. */
+    const NARROW_SARA_MODES = new Set(['assistant', 'web', 'knowledge', 'memory', 'capabilities', 'airflow']);
     const unlimited = req.body && req.body.unlimited === false ? false
         : req.body && req.body.unlimited === true ? true
             : !NARROW_SARA_MODES.has(mode);
     const want = (name) => unlimited || mode === 'auto' || mode === name;
-    const lang = /[\u0E00-\u0E7F]/.test(q) ? 'th' : 'en';
+    const lang = saraLanguage.detect(q).lang;
     const tasks = [];
 
     if (want('assistant')) {
@@ -22086,6 +22095,7 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
         mode,
         unlimited,
         languages: saraKnowledge.languageReport(q),
+        question_language: lang,
         knowledgeFiles: saraKnowledge.sourceCount(),
         memoryCount: saraMemory.count(),
         capabilityCount: saraCapabilities.count(),

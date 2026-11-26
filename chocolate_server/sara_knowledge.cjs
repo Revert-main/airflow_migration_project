@@ -9,6 +9,9 @@
 const fs = require('fs');
 const path = require('path');
 const fuzzy = require('./sara_fuzzy.cjs');
+/* One detector for scripts, code and question terms, shared by the knowledge
+   index, the merge scorer and /api/sara/ask. */
+const language = require('./sara_language.cjs');
 
 const KB_ROOT = 'F:\\Users\\User\\whatisthis-knowledge';
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -155,23 +158,7 @@ function tokensOf(q, unlimited) {
 }
 
 function detect(text) {
-    const s = String(text || '');
-    const scripts = [];
-    if (/[\u0E00-\u0E7F]/.test(s)) scripts.push('thai');
-    if (/[A-Za-z]/.test(s)) scripts.push('latin');
-    if (/[\u4E00-\u9FFF]/.test(s)) scripts.push('cjk');
-    if (/[\u3040-\u30FF]/.test(s)) scripts.push('kana');
-    if (/[\uAC00-\uD7AF]/.test(s)) scripts.push('hangul');
-    if (/[\u0400-\u04FF]/.test(s)) scripts.push('cyrillic');
-    if (/[\u0600-\u06FF]/.test(s)) scripts.push('arabic');
-    const code = [];
-    if (/\b(?:const|let|function|import\s+\w+\s+from|export\s+default)\b/.test(s) || /=>/.test(s)) code.push('javascript');
-    if (/\b(?:def\s+\w+|import\s+\w|async\s+def|from\s+\w+\s+import)\b/.test(s)) code.push('python');
-    if (/\b(?:SELECT|INSERT|UPDATE|CREATE TABLE|WITH)\b/i.test(s)) code.push('sql');
-    if (/<\/?(?:html|div|script|body|table)\b/i.test(s)) code.push('html');
-    if (/\b(?:function\s+\w+\s*\(|@media|display\s*:)\b/.test(s)) code.push('css');
-    if (/^\s*<svg\b/i.test(s)) code.push('svg');
-    return { scripts, code };
+    return language.detect(text);
 }
 
 function search(query, limit, opts) {

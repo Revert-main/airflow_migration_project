@@ -1,7 +1,7 @@
 {
  "schema_version": "1.2",
  "title": "React Flow-style Showcase (Airflow pipelines) — detailed examples with working tools",
- "generated_at": "2026-11-24T03:30:21Z",
+ "generated_at": "2026-11-26T03:33:15Z",
  "categories": [
   {
    "key": "workflow-automation",
@@ -12,7 +12,7 @@
    "web_report": "/pages/showcase/workflow_automation/report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-11-24T02:00:35+00:00",
+   "generated_at": "2026-11-26T02:19:09+00:00",
    "ok": true,
    "description": "Model a task graph, prove it has no cycles, then compute levels, critical path and fan-in/fan-out. Pure Python stdlib, runs offline and writes a real report.",
    "how_it_works": [
@@ -150,7 +150,7 @@
    "web_report": "/pages/showcase/ai/report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-11-24T02:00:35+00:00",
+   "generated_at": "2026-11-26T02:19:08+00:00",
    "ok": true,
    "description": "Deterministic offline text labeling (local-rule-v1). Ranks a 5-sample set by keyword hits with confidence and latency, no external model or network.",
    "how_it_works": [
@@ -421,7 +421,7 @@
    "web_report": "/pages/showcase/developer_tool/report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-11-24T02:00:33+00:00",
+   "generated_at": "2026-11-26T02:19:08+00:00",
    "ok": true,
    "description": "Verify the developer toolchain end to end: interpreter and git versions, Airflow version, then compile, AST-check and run a snippet.",
    "how_it_works": [
@@ -844,7 +844,7 @@
    "web_report": "/pages/showcase/3d/mesh_report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-11-24T02:00:38+00:00",
+   "generated_at": "2026-11-26T02:19:07+00:00",
    "ok": true,
    "description": "Build a torus mesh (STL), measure area/volume/bounding box, and compare against the analytic torus formulas.",
    "how_it_works": [
@@ -997,7 +997,7 @@
    "web_report": "/pages/showcase/upskill/report.json",
    "report_exists": true,
    "verdict": "ok",
-   "generated_at": "2026-11-24T02:00:36+00:00",
+   "generated_at": "2026-11-26T02:19:12+00:00",
    "ok": true,
    "description": "Step-by-step upskill program (Foundations → Practice → Build → …) with goals, activities, evidence and a gate per step.",
    "how_it_works": [

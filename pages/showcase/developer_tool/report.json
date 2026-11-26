@@ -3,7 +3,7 @@
   "category": "Developer Tool",
   "slug": "developer_tool",
   "dag_id": "showcase_developer_tool",
-  "generated_at": "2026-11-24T02:00:33+00:00",
+  "generated_at": "2026-11-26T02:19:08+00:00",
   "verdict": "ok",
   "environment": {
     "tools": {
@@ -35,7 +35,7 @@
     "executable": "/home/this-project/.venvs/airflow-migration-331/bin/python"
   },
   "code_check": {
-    "ms": 0.405,
+    "ms": 6.345,
     "value": 42,
     "ast_ok": true,
     "exec_ok": true,
