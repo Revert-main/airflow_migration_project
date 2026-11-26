@@ -134,4 +134,3 @@ ok('smart input JS parses', (function () {
     try { new Function(sjs); return true; } catch (_) { return false; }
 })());
 console.log('  PASS ' + pass);
-

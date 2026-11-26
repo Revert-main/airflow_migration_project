@@ -199,4 +199,3 @@ main().catch(e => {
     console.error('FAIL ' + (e && e.message ? e.message : e));
     process.exitCode = 1;
 });
-
