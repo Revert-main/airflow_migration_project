@@ -166,6 +166,8 @@ const saraSession = require('./sara_session.cjs');
 const saraAirflowLive = require('./sara_airflow_live.cjs');
 const saraAgentsRules = require('./sara_agents_rules.cjs');
 const saraCode = require('./sara_code.cjs');
+const saraWorknote = require('./sara_worknote.cjs');
+const saraSelfupdate = require('./sara_selfupdate.cjs');
 const lanIp = require('../data/lan_ip.cjs');
 const saraLanIp = require('./sara_lan_ip.cjs');
 /* One screen switch shared by the owner's button and a bot, so a bot press
@@ -5678,6 +5680,7 @@ const SERVER_AFFECTING = [
     /^\/api\/localhost/,
     /^\/api\/process/,
     /^\/api\/opencode\/(run|serve|exec)/,
+    /^\/api\/sara\/selfupdate$/,
     /^\/api\/mail\/(send|outbox)/
 ];
 function isServerAffecting(path) {
@@ -21886,6 +21889,7 @@ app.get('/api/sara/learn', fileAuth, (req, res) => {
 });
 app.post('/api/sara/learn', fileAuth, workfilesOwnerOnly, async (req, res) => {
     const out = await saraLearn.add(req.body || {});
+    if (out.ok && !out.duplicate) saraWorknote.note('learn');
     res.status(out.ok ? 200 : (out.blocked ? 400 : 502)).json(out);
 });
 
@@ -22159,6 +22163,7 @@ app.post('/api/sara/write', fileAuth, workfilesOwnerOnly, async (req, res) => {
             signal: AbortSignal.timeout(30000)
         });
         const j = await r.json();
+        if (j && j.ok) saraWorknote.note('write');
         res.status(r.status).json(j);
     } catch (e) {
         res.status(502).json({ ok: false, error: 'guarded save route failed: ' + e.message });
@@ -22190,6 +22195,7 @@ app.get('/api/sara/plan/recall', fileAuth, (req, res) => {
 });
 app.post('/api/sara/plan', fileAuth, workfilesOwnerOnly, async (req, res) => {
     const out = await saraPlan.write(req.body || {});
+    if (out.ok && !out.duplicate) saraWorknote.note('plan');
     res.status(out.ok ? 200 : (out.blocked ? 400 : 502)).json(out);
 });
 
@@ -22216,6 +22222,7 @@ app.get('/api/sara/capabilities/recoverable', fileAuth, (req, res) => {
 });
 app.post('/api/sara/capabilities', fileAuth, workfilesOwnerOnly, async (req, res) => {
     const out = await saraCapabilities.add(req.body || {});
+    if (out.ok && !out.duplicate) saraWorknote.note('capability');
     res.status(out.ok ? 200 : (out.blocked ? 400 : 502)).json(out);
 });
 app.post('/api/sara/capabilities/restore', fileAuth, workfilesOwnerOnly, async (req, res) => {
@@ -22300,6 +22307,19 @@ app.post('/api/duo/screen', fileAuth, workfilesOwnerOnly, async (req, res) => {
     try {
         const out = await duoScreen.set(req.body || {});
         res.status(out.ok ? 200 : (out.http_status || (out.blocked ? 400 : 502))).json(out);
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* Read status and get a single-use confirmation nonce; apply stays dry-run
+   until apply:true plus that nonce are sent by an owner (or strict loopback). */
+app.get('/api/sara/selfupdate', fileAuth, (req, res) => {
+    try { res.json(saraSelfupdate.status()); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/sara/selfupdate', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const out = saraSelfupdate.apply(req.body || {});
+        res.status(out.ok ? 200 : 400).json(out);
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -22452,6 +22472,7 @@ app.get('/api/sara/forge/templates', fileAuth, (req, res) => {
 
 app.post('/api/sara/forge', fileAuth, workfilesOwnerOnly, async (req, res) => {
     const out = await saraForge.forge({ template: (req.body || {}).template, name: (req.body || {}).name });
+    if (out.ok) saraWorknote.note('forge');
     res.status(out.ok ? 200 : (out.error && /name|template/.test(out.error) ? 400 : 502)).json(out);
 });
 
@@ -22498,6 +22519,9 @@ app.get('/api/sara/workbench/tasks', fileAuth, (req, res) => {
 });
 app.post('/api/sara/workbench/tasks', fileAuth, workfilesOwnerOnly, async (req, res) => {
     const out = await saraWorkbench.mutate(req.body || {});
+    if (out.ok && (out.op === 'add' || out.op === 'done')) {
+        saraWorknote.note(out.op === 'add' ? 'task-add' : 'task-done');
+    }
     res.status(out.ok ? 200 : (out.error && /title|id|op/.test(out.error) ? 400 : 502)).json(out);
 });
 
@@ -22517,6 +22541,7 @@ app.get('/api/sara/workbench/settings', fileAuth, (req, res) => {
 app.post('/api/sara/workbench/settings', fileAuth, workfilesOwnerOnly, async (req, res) => {
     const b = req.body || {};
     const out = await saraSettings.update(b.key, b.value);
+    if (out.ok) saraWorknote.note('settings');
     res.status(out.ok ? 200 : (out.error === 'unknown key' ? 400 : 502)).json(out);
 });
 
@@ -22599,5 +22624,3 @@ _server.on('listening', () => {
         try { scheduleExternalIndex(); } catch (e) { ledger('FILE_INDEX', 'TIMER_ERROR', e.message); }
     }, 15 * 60 * 1000).unref();
 });
-
-// time: real 2026-11-25T08:34:07.985Z  |  warped 2026-11-25T08:34:56.740Z (+00:00:07.473)  |  5.0x  |  saved 7.473s  |  real 00:00:03.737  |  modelled 00:00:11.211  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
