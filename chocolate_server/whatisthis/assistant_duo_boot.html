@@ -68,6 +68,7 @@
       '#wtDuoPane .wt-duo-msg .who{font-size:10px;color:#93a1b3;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}',
       '#wtDuoPane .wt-duo-ask{display:flex;gap:6px;flex-wrap:wrap}',
       '#wtDuoPane .wt-duo-ask input{flex:1;min-width:150px;font:inherit;font-size:12px;padding:5px 8px;border:1px solid #2a3240;border-radius:6px;background:#171c24;color:#e6edf5}',
+      '#wtDuoPane .wt-duo-ask select{font:inherit;font-size:12px;padding:5px 8px;border:1px solid #2a3240;border-radius:6px;background:#171c24;color:#e6edf5}',
       '#wtDuoPane .wt-duo-note{font-size:11px;color:#93a1b3}'
     ].join('\n');
     document.head.appendChild(st);
@@ -195,6 +196,11 @@
       '<div class="wt-duo-thread"></div>',
       '<div class="wt-duo-ask">',
       '  <input data-wt-q placeholder="Ask Sara - she reads memory, knowledge, web and answers">',
+      '  <select data-wt-mode>',
+      '    <option value="unlimited" selected>unlimited</option>',
+      '    <option value="auto">auto</option>',
+      '    <option value="code">code</option>',
+      '  </select>',
       '  <button data-wt-ask class="primary">Ask</button>',
       '</div>',
       '<div class="wt-duo-ask">',
@@ -335,7 +341,8 @@
     if (!q) { note('question required'); return; }
     if (input) input.value = '';
     note('Sara is answering...');
-    postJson('/api/sara/ask', { question: q, mode: 'unlimited' })
+    var modeEl = pane.querySelector('[data-wt-mode]');
+    postJson('/api/sara/ask', { question: q, mode: modeEl ? modeEl.value : 'unlimited' })
       .then(function (j) {
         var answer = String((j && j.answer) || (j && j.error) || '');
         note((j && j.ok !== false ? 'answered by ' : 'failed: ') + ((j && j.winner) || 'none'));

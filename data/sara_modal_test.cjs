@@ -5,6 +5,7 @@
    like every other test in this project. */
 
 const assert = require('assert');
+const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const merge = require(path.join(ROOT, 'chocolate_server', 'sara_merge.cjs'));
@@ -131,6 +132,32 @@ observe.snapshot(snap => {
     ok('observe snapshot is ok', snap.ok === true);
     ok('observe lists sara modules', snap.modules.some(m => m.name === 'sara_systems.cjs'));
 });
+/* UP-0016: code mode is offered on every Sara ask surface, not only /sara.
+   Settings answer_mode is deliberately excluded: the validated keys are
+   auto/unlimited only, so adding code there would be rejected at save time. */
+function selectValues(rel, marker) {
+    const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    const m = html.match(new RegExp('<select[^>]*' + marker + '[^>]*>([\\s\\S]*?)<\\/select>'));
+    return m ? Array.from(m[1].matchAll(/value=["']([^"']+)["']/g), x => x[1]) : null;
+}
+const askSurfaces = [
+    ['pages/sara.html', 'id="mode"'],
+    ['pages/sara_copycode.html', 'id="qmode"'],
+    ['pages/sara_dual_modal.html', 'id="mode"'],
+    ['pages/sara_engineer_workbench.html', 'id="chatMode"'],
+    ['chocolate_server/templates/engineer-workbench.html', 'id="chatMode"'],
+    ['chocolate_server/whatisthis/assistant_duo_boot.html', 'data-wt-mode'],
+];
+for (const [rel, marker] of askSurfaces) {
+    const values = selectValues(rel, marker);
+    ok(rel + ' offers code mode', !!values && values.includes('code'));
+}
+const settingModes = selectValues('pages/sara_engineer_workbench.html', 'id="setMode"');
+ok('settings answer_mode stays auto/unlimited', !!settingModes && settingModes.length === 2
+    && settingModes.includes('auto') && settingModes.includes('unlimited'));
+const duoModes = selectValues('chocolate_server/whatisthis/assistant_duo_boot.html', 'data-wt-mode');
+ok('assistant Duo pane keeps unlimited as default', !!duoModes && duoModes[0] === 'unlimited');
+
 const hash = systems.hashFile(path.join(ROOT, 'chocolate_server', 'sara_merge.cjs'), 'sha256');
 hash.then(r => {
     ok('sha256 hash of a real file works', r.ok && /^[0-9a-f]{64}$/.test(r.hash));
