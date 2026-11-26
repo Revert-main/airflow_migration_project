@@ -237,17 +237,35 @@ function bindParams(req, pattern) {
 
 function makeApp() {
     const routes = [];
+    /* Express accepts an ARRAY of paths in one registration (index.cjs:1528
+       registers ['/api/info', '/api/agent'] that way). The shim used to keep the
+       array as the route pattern, so match() called pattern.split on an array,
+       threw for EVERY request, and :8788 answered 500 on /assistant and /.
+       Expanding at registration keeps one handler chain per path without
+       changing the express-shaped API the assistant module expects. */
+    const add = (method, p, h) => {
+        for (const one of (Array.isArray(p) ? p : [p])) routes.push([method, one, h]);
+    };
     const app = {
-        get: (p, ...h) => routes.push(['GET', p, h]),
-        post: (p, ...h) => routes.push(['POST', p, h]),
+        get: (p, ...h) => add('GET', p, h),
+        post: (p, ...h) => add('POST', p, h),
         /* Express prefix mounts (/wtagent, /modechat, /wtmint, /wtagent/duo).
            The shim used to offer only get/post, so the first app.use in
            index.cjs threw at register time and the service never bound :8788.
            Prefix routes must be consulted in registration order: the specific
            /wtagent/duo mount is registered before the /wtagent catch-all. */
-        use: (p, ...h) => routes.push(['USE', p, h]),
+        use: (p, ...h) => add('USE', p, h),
         handle(req, res) {
-            for (const [method, p, h] of routes) {
+            /* A route cursor, not a plain for-loop: a final handler may take a
+               third `next` argument and rewrite req.url before falling through
+               to a later route. index.cjs:1528 does exactly that to send
+               /api/info and /api/agent to the /wtmint mount. The shim used to
+               call the final handler with only (req, res), so `next` was
+               undefined and both endpoints answered 500. */
+            let cursor = 0;
+            const dispatch = () => {
+            while (cursor < routes.length) {
+                const [method, p, h] = routes[cursor++];
                 if (method !== 'USE' && method !== req.method) continue;
                 req.routePattern = p;
                 const clean = parseUrl(req);
@@ -276,12 +294,13 @@ function makeApp() {
                         const f = mw[i++];
                         return f(req, res2, next);
                     }
-                    return fn(req, res2);
+                    return fn(req, res2, dispatch);
                 };
                 try {
                     return next();
                 } catch (e) {
                     if (!res2.headersSent) res2.status(500).json({ ok: false, error: e.message });
+                    return;
                 } finally {
                     /* Proxy handlers read the stripped req.url synchronously when they
                        build the upstream request; restore it once they have returned. */
@@ -290,6 +309,8 @@ function makeApp() {
             }
             res.writeHead(404, { 'content-type': 'application/json' });
             res.end(JSON.stringify({ ok: false, error: 'no route for ' + (req.url || '/') }));
+            };
+            return dispatch();
         }
     };
     return app;
