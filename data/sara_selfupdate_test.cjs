@@ -8,6 +8,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const http = require('http');
 const ROOT = path.resolve(__dirname, '..');
 const selfupdate = require(path.join(ROOT, 'chocolate_server', 'sara_selfupdate.cjs'));
 const worknote = require(path.join(ROOT, 'chocolate_server', 'sara_worknote.cjs'));
@@ -30,6 +31,26 @@ function stageHashes() {
 }
 function sha256(file) {
     return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+/* The 2026-11-26 readiness pass found the portal still serving a four-file
+   manifest after the five-file manifest had landed on disk. Static checks can
+   never see that: the running process holds the module it loaded at boot. Ask
+   the live route for its version and compare it with the on-disk manifest. */
+function liveStatus() {
+    return new Promise(function (resolve, reject) {
+        const req = http.get({ host: '127.0.0.1', port: 80, path: '/api/sara/selfupdate', timeout: 25000 },
+            function (res) {
+                let text = '';
+                res.setEncoding('utf8');
+                res.on('data', function (c) { text += c; });
+                res.on('end', function () {
+                    if (res.statusCode !== 200) return reject(new Error('HTTP ' + res.statusCode));
+                    try { resolve(JSON.parse(text)); } catch (e) { reject(e); }
+                });
+            });
+        req.on('timeout', function () { req.destroy(new Error('live selfupdate timeout')); });
+        req.on('error', reject);
+    });
 }
 
 /* ---- work notes: fixed text, fixed ops, no request data ------------------ */
@@ -133,4 +154,18 @@ ok('smart input carries no banned name', noBanned(sjs));
 ok('smart input JS parses', (function () {
     try { new Function(sjs); return true; } catch (_) { return false; }
 })());
-console.log('  PASS ' + pass);
+/* ---- live surface: the running portal must hold the same manifest --------- */
+liveStatus().then(function (live) {
+    const disk = selfupdate.preview();
+    ok('live portal serves the on-disk manifest version', live.version === disk.version);
+    ok('live portal lists every manifest file',
+       Array.isArray(live.files) && live.files.length === selfupdate.MANIFEST_IDS.length);
+    ok('live portal includes smart-input',
+       (live.files || []).some(function (f) { return f.id === 'smart-input'; }));
+    console.log('  PASS ' + pass);
+}).catch(function (e) {
+    console.error('  FAIL live self-update check: ' + (e && e.message ? e.message : e));
+    process.exitCode = 1;
+});
+
+// time: real 2026-11-26T12:47:47.387Z  |  warped 2026-11-26T12:47:48.288Z (+00:00:00.716)  |  5.0x  |  saved 0.716s  |  real 00:00:00.358  |  modelled 00:00:01.074  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
