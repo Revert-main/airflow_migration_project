@@ -96,7 +96,9 @@ def head_blobs(root: Path, paths: Iterable[str]) -> dict[str, bytes]:
 
 def classify(root: Path) -> dict:
     """Return a report describing every tracked modified file."""
-    changed = [p for p in git(root, "diff", "--name-only", "-z").split(b"\0") if p]
+    # Compare against HEAD, not just the unstaged index: another session may
+    # have staged a change that still needs classification.
+    changed = [p for p in git(root, "diff", "HEAD", "--name-only", "-z").split(b"\0") if p]
     paths = [p.decode("utf-8", "replace") for p in changed]
     blobs = head_blobs(root, paths)
     generated: list[str] = []
@@ -104,7 +106,12 @@ def classify(root: Path) -> dict:
     binary: list[str] = []
     for path in paths:
         baseline = blobs[path]
-        work = (root / path).read_bytes()
+        work_path = root / path
+        if not work_path.is_file():
+            # A deletion is a real change, never something to restore blindly.
+            real.append({"path": path, "size": 0})
+            continue
+        work = work_path.read_bytes()
         if b"\x00" in baseline or b"\x00" in work:
             binary.append(path)
             continue

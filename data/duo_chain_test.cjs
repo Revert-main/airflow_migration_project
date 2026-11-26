@@ -63,7 +63,7 @@ function bridgeRPC(messages) {
 
 (async () => {
     for (const cfg of CONFIGS) {
-        ok('config exists: ' + path.basename(path.dirname(cfg)) + '/' + path.basename(cfg), () => {
+        ok('config exists: ' + cfg.slice(0, 2) + '/' + path.basename(cfg), () => {
             assert(fs.existsSync(cfg), cfg);
         });
         if (!fs.existsSync(cfg)) continue;
