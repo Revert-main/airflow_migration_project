@@ -15,6 +15,11 @@
 
 const BASE = 'http://127.0.0.1';
 const DEFAULT_TIMEOUT_MS = 7000;
+/* Measured 2026-11-27: /api/sara/status answered in 12838ms once out of six
+ * consecutive direct calls and in 52-83ms on the other five. Sara's own
+ * probe budget is 20000ms. A 7000ms boot budget therefore reported a healthy
+ * Sara module as failed; only this step gets the longer fixed budget. */
+const SARA_TIMEOUT_MS = 20000;
 const crypto = require('crypto');
 
 /* A repair is a FIXED plan keyed by step id. Bounded recheck is the only
@@ -86,7 +91,7 @@ const STEPS = Object.freeze([
     }),
     Object.freeze({
         id: 'sara-status', label: 'Sara status', group: 'sara', critical: true,
-        url: BASE + '/api/sara/status', expect: 'ok',
+        url: BASE + '/api/sara/status', expect: 'ok', timeoutMs: SARA_TIMEOUT_MS,
         fix: 'The Sara module is loaded but status failed; check the portal log and the Sara route registration in server.cjs.'
     }),
     Object.freeze({
@@ -132,6 +137,7 @@ function stepRow(step) {
     return {
         id: step.id, label: step.label, group: step.group,
         critical: step.critical, url: step.url, expect: step.expect,
+        timeout_ms: step.timeoutMs || DEFAULT_TIMEOUT_MS,
         status: 'pending', ms: null, detail: null, fix: step.fix
     };
 }
@@ -140,7 +146,8 @@ async function probe(step) {
     const row = stepRow(step);
     const started = Date.now();
     const controller = new AbortController();
-    const timer = setTimeout(function () { controller.abort(); }, DEFAULT_TIMEOUT_MS);
+    const timeoutMs = step.timeoutMs || DEFAULT_TIMEOUT_MS;
+    const timer = setTimeout(function () { controller.abort(); }, timeoutMs);
     try {
         const response = await fetch(step.url, { signal: controller.signal, redirect: 'manual' });
         const body = await response.text();
@@ -183,7 +190,7 @@ async function probe(step) {
     } catch (e) {
         row.ms = Date.now() - started;
         row.status = 'fail';
-        row.detail = e && e.name === 'AbortError' ? 'timeout after ' + DEFAULT_TIMEOUT_MS + 'ms' : String(e && e.message || e);
+        row.detail = e && e.name === 'AbortError' ? 'timeout after ' + timeoutMs + 'ms' : String(e && e.message || e);
         return row;
     } finally {
         clearTimeout(timer);

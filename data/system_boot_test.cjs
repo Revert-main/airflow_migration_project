@@ -62,6 +62,14 @@ ok('every step has a fixed repair hint', boot.STEPS.every(function (s) {
 ok('the module never reads query values', !/req\.query/.test(read('chocolate_server/system_boot.cjs')));
 ok('the module only reads the step id', /req\.body && req\.body\.id/.test(read('chocolate_server/system_boot.cjs')));
 ok('the module carries no banned name', read('chocolate_server/system_boot.cjs').toLowerCase().indexOf(LEGACY_NAME) === -1);
+ok('Sara status has the measured 20s probe budget',
+   boot.STEPS.find(function (s) { return s.id === 'sara-status'; }).timeoutMs === 20000);
+ok('every other step keeps the fixed 7s budget',
+   boot.STEPS.filter(function (s) { return s.id !== 'sara-status'; })
+              .every(function (s) { return s.timeoutMs === undefined; }));
+ok('probe uses the per-step budget and reports it on timeout',
+   /const timeoutMs = step\.timeoutMs \|\| DEFAULT_TIMEOUT_MS/.test(read('chocolate_server/system_boot.cjs')) &&
+   /'timeout after ' \+ timeoutMs \+ 'ms'/.test(read('chocolate_server/system_boot.cjs')));
 
 /* ---- static: repair plans are frozen, id-keyed and spawn nothing ---------- */
 const bootSrc = read('chocolate_server/system_boot.cjs');
