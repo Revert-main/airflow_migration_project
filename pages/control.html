@@ -152,7 +152,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)
   <div class="card" id="ocCard">
     <h2>opencode assistant
       <div class="r">
-        <span class="pill success">mimo-v2.6-flash-free</span>
+        <span class="pill success">mimo · requested</span>
         <span class="muted" id="ocStatus">ready</span>
         <button class="btn" onclick="ocNew()">new chat</button>
         <button class="btn warn" onclick="ocAbort()">stop</button>
@@ -160,7 +160,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent2)
       </div>
     </h2>
     <div class="body">
-      <div id="ocMsgs"><div class="ocMsg ai">opencode assistant · model mimo-v2.6-flash-free — ถามเรื่อง DAG, source หรือสั่งงานได้เลย</div></div>
+      <div id="ocMsgs"><div class="ocMsg ai">mimo assistant — ask about DAGs, source or the project; the reply names the model that actually answered.</div></div>
       <div id="ocRow">
         <textarea id="ocIn" rows="2" placeholder="ถาม opencode... (Enter ส่ง · Shift+Enter ขึ้นบรรทัดใหม่)"></textarea>
         <button class="btn green" id="ocSend" onclick="ocSend()">send</button>
@@ -519,9 +519,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal
 load();
 /* on by default: a control panel that shows stale state is worse than useless */
 toggleAuto();
-/* ---------- opencode assistant — mimo-v2.6-flash-free (portal /api/model effective, first set duo-mimo-infinity; verified 2026-11-25) ---------- */
-const OC_MODEL = { providerID: 'opencode', modelID: 'mimo-v2.6-flash-free' };
-const oc = { sid: null, busy: false, poll: null, tries: 0 };
+/* ---------- mimo collaborator — one fixed, measured route ----------
+ * The old modal created a gateway session and pinned its model into
+ * /opencode-api/session + prompt_async. Measured 2026-11-27: that path can sit
+ * pending while the same model answers through /api/botphotal/chat in 4.6s
+ * (requested = answered = opencode/mimo-v2.6-flash-free, fallback = false).
+ * This modal now sends only the question text to that fixed route, and prints
+ * which model actually spoke, so a quota fallback is never hidden as mimo. */
+const OC_ROUTE = '/api/botphotal/chat';
+const OC_MODEL = 'opencode/mimo-v2.6-flash-free';
+const oc = { busy: false, seq: 0 };
 
 function ocSay(role, text) {
   const d = document.createElement('div');
@@ -532,59 +539,54 @@ function ocSay(role, text) {
   return d;
 }
 function ocStatus(t) { $('ocStatus').textContent = t; }
-function ocStopPoll() { if (oc.poll) clearInterval(oc.poll); oc.poll = null; oc.busy = false; $('ocSend').disabled = false; }
+function ocStopPoll() { oc.busy = false; $('ocSend').disabled = false; }
 function ocNew() {
-  ocStopPoll(); oc.sid = null;
+  oc.seq++;
+  ocStopPoll();
   $('ocMsgs').innerHTML = '';
-  ocSay('ai', 'new session · model mimo-v2.6-flash-free — ถามเรื่อง DAG, source หรือสั่งงานได้เลย');
+  ocSay('ai', 'new chat · mimo is requested; the reply names the model that actually answered.');
   ocStatus('ready');
 }
 function ocAbort() {
-  if (oc.sid) fetch('/opencode-api/session/' + oc.sid + '/abort', { method: 'POST' }).catch(() => {});
-  ocStopPoll(); ocStatus('aborted');
+  /* No gateway session exists on this route, so there is nothing remote to
+   * abort. Forget the pending reply instead of letting it paint later. */
+  oc.seq++;
+  ocStopPoll(); ocStatus('stopped (no server session on this route)');
 }
 async function ocSend() {
   const text = $('ocIn').value.trim();
   if (!text || oc.busy) return;
+  const seq = ++oc.seq;
   oc.busy = true; $('ocSend').disabled = true;
   $('ocIn').value = '';
   ocSay('user', text);
   const wait = ocSay('wait', 'thinking...');
-  ocStatus('thinking...');
+  ocStatus('asking ' + OC_MODEL);
   try {
-    if (!oc.sid) {
-      const s = await fetch('/opencode-api/session', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ title: 'control . ' + new Date().toISOString().slice(0, 16).replace('T', ' '), model: OC_MODEL })
-      }).then(r => r.json());
-      oc.sid = s.id;
-    }
-    const cur = await fetch('/opencode-api/session/' + oc.sid + '/message?limit=200').then(r => r.json());
-    const before = Array.isArray(cur) ? cur.length : 0;
-    const pr = await fetch('/opencode-api/session/' + oc.sid + '/prompt_async', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ parts: [{ type: 'text', text: text }], model: OC_MODEL })
+    const response = await fetch(OC_ROUTE, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ message: text, model: OC_MODEL, page: 'control' })
     });
-    if (!pr.ok) throw new Error('prompt HTTP ' + pr.status);
-    oc.tries = 0;
-    oc.poll = setInterval(async () => {
-      oc.tries++;
-      if (oc.tries > 180) { wait.remove(); ocSay('err', 'timeout - เปิด full chat แล้วลองใหม่'); ocStopPoll(); ocStatus('timeout'); return; }
-      try {
-        const hist = await fetch('/opencode-api/session/' + oc.sid + '/message?limit=200').then(r => r.json());
-        const arr = Array.isArray(hist) ? hist : [];
-        const last = arr.slice(before).pop();
-        const done = last && last.info && last.info.role === 'assistant' && last.info.time && last.info.time.completed;
-        if (!done) { wait.textContent = 'thinking... ' + oc.tries + 's'; return; }
-        const txt = (last.parts || []).filter(p => p.type === 'text').map(p => p.text).join('\n');
-        wait.remove();
-        ocSay('ai', txt || '(no text)');
-        ocStopPoll(); ocStatus('ready');
-      } catch (e) { /* transient poll error - keep trying */ }
-    }, 1000);
+    const data = await response.json().catch(() => ({}));
+    if (seq !== oc.seq) { wait.remove(); return; }
+    if (!response.ok || !data.ok) {
+      throw new Error((data.error || ('HTTP ' + response.status)) +
+                      (data.detail ? ' — ' + data.detail : ''));
+    }
+    wait.remove();
+    ocSay('ai', data.text || '(no text)');
+    if (data.fallback && data.requested && data.model !== data.requested) {
+      const tried = (data.attempts || []).map(a => a.model + ': ' + a.error).join(' | ');
+      ocSay('err', '[model fallback] requested ' + data.requested + ' — answered by ' +
+                   data.model + (tried ? ' · ' + tried : ''));
+    }
+    ocStatus('answered by ' + (data.model || 'unknown') + ' · ' + (data.ms || 0) + 'ms');
   } catch (e) {
-    wait.remove(); ocSay('err', 'error: ' + e.message);
-    ocStopPoll(); ocStatus('error');
+    if (seq !== oc.seq) { wait.remove(); return; }
+    wait.remove(); ocSay('err', 'error: ' + e.message); ocStatus('error');
+  } finally {
+    if (seq === oc.seq) ocStopPoll();
   }
 }
 document.getElementById('ocIn').addEventListener('keydown', e => {
