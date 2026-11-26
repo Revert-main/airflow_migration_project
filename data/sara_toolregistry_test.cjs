@@ -48,9 +48,14 @@ function request(method, route, body) {
 
 /* ---- static: frozen catalog, no caller-controlled destination ------------- */
 ok('catalog is frozen', Object.isFrozen(reg.TOOLS));
-ok('catalog has seventeen fixed tools', reg.TOOLS.length === 17);
+ok('catalog has eighteen fixed tools', reg.TOOLS.length === 18);
 ok('the boot chain is a fixed read tool', reg.TOOL_IDS.indexOf('boot') !== -1 &&
    reg.TOOLS.find(function (t) { return t.id === 'boot'; }).target === '/api/boot/status');
+ok('boot repair is a fixed write tool, off by default', (function () {
+    var t = reg.TOOLS.find(function (x) { return x.id === 'boot-repair'; });
+    return t && t.target === '/api/boot/repair' && t.method === 'POST' && t.enabled === false &&
+           JSON.stringify(t.body) === JSON.stringify(['id', 'apply', 'confirmation_nonce']);
+})());
 ok('every tool id is unique', new Set(reg.TOOL_IDS).size === reg.TOOLS.length);
 ok('every target is a fixed portal route', reg.TOOLS.every(function (t) {
     return typeof t.target === 'string' && /^\/api\//.test(t.target);
@@ -117,6 +122,8 @@ console.log('  static PASS ' + pass);
     ok('an unknown tool id is blocked locally', unknown.ok === false && unknown.blocked === true);
     const off = await reg.call('note', { text: 'fixed verification text' });
     ok('a disabled write tool is blocked locally', off.ok === false && off.blocked === true);
+    const offRepair = await reg.call('boot-repair', { id: 'sara-status', apply: true });
+    ok('boot repair stays blocked until an owner enables it', offRepair.ok === false && offRepair.blocked === true);
     const smuggle = await reg.call('language', { text: 'see http://example.invalid/path' });
     ok('a URL in a payload is refused', smuggle.ok === false && smuggle.blocked === true);
     const secret = await reg.call('language', { text: 'api_key: abcdefghijklmnop' });
@@ -189,4 +196,4 @@ console.log('  static PASS ' + pass);
     process.exitCode = 1;
 });
 
-// time: real 2026-11-26T13:35:11.167Z  |  warped 2026-11-26T13:35:24.526Z (+00:00:11.140)  |  5.0x  |  saved 11.140s  |  real 00:00:05.570  |  modelled 00:00:16.710  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-26T23:01:23.856Z  |  warped 2026-11-26T23:01:24.534Z (+00:00:00.509)  |  5.0x  |  saved 0.509s  |  real 00:00:00.254  |  modelled 00:00:00.763  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

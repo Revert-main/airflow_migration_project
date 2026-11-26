@@ -75,7 +75,7 @@ code{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
     </div>
     <div class="panel">
       <h2>Guards</h2>
-      <div class="hint">This console sends no URL, path, command or file content. It only asks for a fixed status snapshot and rechecks a fixed step id. Write actions remain behind the owner guard and the guarded save routes.</div>
+      <div class="hint">This console sends no URL, path, command or file content. It only asks for a fixed status snapshot and rechecks a fixed step id. Repair previews a fixed plan; applying a bounded recheck needs the one-time server nonce and the owner guard. Process restarts are reported as owner shell actions, never spawned by this console.</div>
     </div>
   </div>
 </div>
@@ -132,10 +132,17 @@ code{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
     var badge = text('div', 'badge ' + step.status, step.status.toUpperCase());
     badge.dataset.role = 'badge';
     row.appendChild(badge);
+    var actions = text('div');
+    actions.dataset.role = 'actions';
     var btn = text('button', 'small', 'Recheck');
     btn.type = 'button';
     btn.addEventListener('click', function () { recheckOne(step.id); });
-    row.appendChild(btn);
+    actions.appendChild(btn);
+    var fixBtn = text('button', 'small', 'Repair');
+    fixBtn.type = 'button';
+    fixBtn.addEventListener('click', function () { repairPreview(step.id); });
+    actions.appendChild(fixBtn);
+    row.appendChild(actions);
     return row;
   }
 
@@ -205,6 +212,61 @@ code{font-size:10px;color:var(--dim);overflow-wrap:anywhere}
       else if (data.error) stepsEl.textContent = 'Recheck failed: ' + data.error;
     } catch (e) {
       if (row) row.querySelector('[data-role="badge"]').className = 'badge fail';
+    }
+  }
+
+  function showPlan(id, plan, nonce) {
+    var row = stepsEl.querySelector('[data-id="' + id + '"]');
+    if (!row) return;
+    var zone = row.querySelector('[data-role="fix"]');
+    zone.textContent = 'Repair preview: ' + (plan.plan || '') + ' ' + (plan.hint || '');
+    zone.dataset.nonce = nonce || '';
+    zone.dataset.mode = plan.mode || '';
+    if (!plan.automatic) {
+      zone.textContent += ' Owner action required from a shell; this console spawns no process.';
+      return;
+    }
+    var go = text('button', 'small', 'Apply repair');
+    go.type = 'button';
+    go.addEventListener('click', function () { applyRepair(id, nonce); });
+    row.querySelector('[data-role="actions"]').appendChild(go);
+  }
+
+  async function repairPreview(id) {
+    try {
+      var response = await fetch('/api/boot/repair', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id })
+      });
+      var data = await response.json();
+      if (data.ok) showPlan(id, data, data.confirmation_nonce);
+      else if (data.error) stepsEl.textContent = 'Repair preview failed: ' + data.error;
+    } catch (e) {
+      stepsEl.textContent = 'Repair preview failed: ' + e.message;
+    }
+  }
+
+  async function applyRepair(id, nonce) {
+    try {
+      var response = await fetch('/api/boot/repair', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id, apply: true, confirmation_nonce: nonce })
+      });
+      var data = await response.json();
+      var row = stepsEl.querySelector('[data-id="' + id + '"]');
+      if (row) {
+        var zone = row.querySelector('[data-role="fix"]');
+        zone.textContent = data.ok ? 'Repair applied: ' + (data.result && data.result.detail || 'ok')
+                                   : 'Repair refused: ' + (data.error || data.hint || 'failed');
+        delete zone.dataset.nonce;
+      }
+      if (data.result) apply(id, data.result);
+      else if (data.hint && last) {
+        var s = last.steps.find(function (x) { return x.id === id; });
+        if (s) s.fix = data.hint;
+      }
+    } catch (e) {
+      stepsEl.textContent = 'Repair failed: ' + e.message;
     }
   }
 

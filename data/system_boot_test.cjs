@@ -63,6 +63,26 @@ ok('the module never reads query values', !/req\.query/.test(read('chocolate_ser
 ok('the module only reads the step id', /req\.body && req\.body\.id/.test(read('chocolate_server/system_boot.cjs')));
 ok('the module carries no banned name', read('chocolate_server/system_boot.cjs').toLowerCase().indexOf(LEGACY_NAME) === -1);
 
+/* ---- static: repair plans are frozen, id-keyed and spawn nothing ---------- */
+const bootSrc = read('chocolate_server/system_boot.cjs');
+ok('repair catalog is frozen', Object.isFrozen(boot.REPAIRS));
+ok('every step has exactly one fixed repair plan',
+   boot.IDS.every(function (id) { return boot.REPAIRS[id] && typeof boot.REPAIRS[id].plan === 'string'; }) &&
+   Object.keys(boot.REPAIRS).length === boot.IDS.length);
+ok('repairs are only bounded recheck or owner action', Object.keys(boot.REPAIRS).every(function (id) {
+    var r = boot.REPAIRS[id];
+    return (r.mode === 'recheck' && r.auto === true) || (r.mode === 'operator' && r.auto === false);
+}));
+ok('repair attempts and backoff are fixed', boot.REPAIR_ATTEMPTS === 3 && boot.REPAIR_BACKOFF_MS === 300);
+ok('repair never spawns a process or reads a query',
+   !/child_process|spawn\(|exec\(|execFile\(/.test(bootSrc) && !/req\.query/.test(bootSrc));
+ok('repair route keeps the owner guard',
+   bootSrc.indexOf("app.post('/api/boot/repair', fileAuth, ownerOnly") !== -1 &&
+   serverWiring().indexOf('systemBoot.registerBootApi') !== -1);
+ok('repair accepts only id, apply and a server nonce',
+   bootSrc.indexOf('confirmation_nonce') !== -1 && !/req\.body\.(url|path|command|cmd|script|timeout)/.test(bootSrc));
+function serverWiring() { return fs.readFileSync(path.join(ROOT, 'chocolate_server', 'server.cjs'), 'utf8'); }
+
 /* ---- static: page and wiring --------------------------------------------- */
 const page = read('pages/boot.html');
 ok('the boot page is English only', !/[\u0E00-\u0E7F]/.test(page));
@@ -96,8 +116,34 @@ ok('Sara can call the boot chain by id', registry.indexOf("target: '/api/boot/st
        rec.json.result && rec.json.result.status === 'ok');
     const bad = await request('POST', '/api/boot/recheck', { id: '../etc/passwd' });
     ok('an unknown id is refused', bad.json && bad.json.ok === false && /unknown/.test(bad.json.error || ''));
+    const rp = await request('POST', '/api/boot/repair', { id: 'sara-status' });
+    ok('repair previews by id and issues a one-time nonce',
+       rp.status === 200 && rp.json && rp.json.dry_run === true && rp.json.id === 'sara-status' &&
+       typeof rp.json.confirmation_nonce === 'string' && rp.json.mode === 'recheck');
+    const rpBad = await request('POST', '/api/boot/repair', { id: '../etc/passwd' });
+    ok('repair refuses an unknown id', rpBad.json && rpBad.json.ok === false && /unknown/.test(rpBad.json.error || ''));
+    const rpNone = await request('POST', '/api/boot/repair', { id: 'sara-status', apply: true });
+    ok('repair apply without a nonce is refused', rpNone.json && rpNone.json.ok === false &&
+       /nonce/.test(rpNone.json.error || ''));
+    const rpApply = await request('POST', '/api/boot/repair', {
+        id: 'sara-status', apply: true,
+        confirmation_nonce: rp.json.confirmation_nonce
+    });
+    ok('a bounded recheck repairs with the issued nonce',
+       rpApply.status === 200 && rpApply.json.ok === true && rpApply.json.applied === true &&
+       rpApply.json.result && rpApply.json.result.status === 'ok');
+    const rpRetry = await request('POST', '/api/boot/repair', {
+        id: 'sara-status', apply: true,
+        confirmation_nonce: rp.json.confirmation_nonce
+    });
+    ok('the nonce is single use', rpRetry.json && rpRetry.json.ok === false && /nonce/.test(rpRetry.json.error || ''));
+    const rpOp = await request('POST', '/api/boot/repair', { id: 'control-overview' });
+    ok('a process-restart step is previewed as owner action',
+       rpOp.status === 200 && rpOp.json.mode === 'operator' && rpOp.json.automatic === false);
     console.log('\n' + pass + ' checks passed');
 })().catch(function (e) {
     console.error('FAIL ' + e.message);
     process.exitCode = 1;
 });
+
+// time: real 2026-11-26T23:01:23.872Z  |  warped 2026-11-26T23:01:24.582Z (+00:00:00.541)  |  5.0x  |  saved 0.541s  |  real 00:00:00.270  |  modelled 00:00:00.811  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

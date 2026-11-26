@@ -15,6 +15,48 @@
 
 const BASE = 'http://127.0.0.1';
 const DEFAULT_TIMEOUT_MS = 7000;
+const crypto = require('crypto');
+
+/* A repair is a FIXED plan keyed by step id. Bounded recheck is the only
+ * automatic action: it re-probes a known local url a fixed number of times and
+ * never spawns a shell. Steps whose repair needs a process restart stay
+ * operator-only, because a synchronous wsl.exe spawn from this portal was
+ * measured to hang. A caller supplies only a step id and a server-issued
+ * single-use nonce -- never a url, path, command, script or timeout. */
+const REPAIR_ATTEMPTS = 3;
+const REPAIR_BACKOFF_MS = 300;
+const NONCE_TTL_MS = 10 * 60 * 1000;
+
+const REPAIRS = Object.freeze({
+    portal: Object.freeze({ mode: 'operator', auto: false,
+        plan: 'No in-process restart: the portal cannot safely restart itself. Verify node server.cjs from chocolate_server.' }),
+    'airflow-api': Object.freeze({ mode: 'operator', auto: false,
+        plan: 'No spawn from the portal: start the WSL airflow-api-server unit from a shell.' }),
+    'airflow-health': Object.freeze({ mode: 'operator', auto: false,
+        plan: 'No spawn from the portal: check the WSL Postgres and api-server units.' }),
+    'airflow-dags': Object.freeze({ mode: 'operator', auto: false,
+        plan: 'No spawn from the portal: check the WSL scheduler and dag-processor units.' }),
+    'control-overview': Object.freeze({ mode: 'operator', auto: false,
+        plan: 'No spawn from the portal: restart the WSL snapshot loop from a shell; -c works here, -lc was measured to time out.' }),
+    'sara-status': Object.freeze({ mode: 'recheck', auto: true,
+        plan: 'Re-probe the fixed status url up to three times with a fixed 300ms backoff.' }),
+    'sara-toolregistry': Object.freeze({ mode: 'recheck', auto: true,
+        plan: 'Re-probe the fixed tool registry url up to three times with a fixed 300ms backoff.' }),
+    'duo-screen': Object.freeze({ mode: 'recheck', auto: true,
+        plan: 'Re-probe the fixed Duo screen url up to three times with a fixed 300ms backoff.' }),
+    whatisthis: Object.freeze({ mode: 'operator', auto: false,
+        plan: 'No spawn from the portal: start the whatisthis scheduled task from a shell.' }),
+    'mode-chat': Object.freeze({ mode: 'operator', auto: false,
+        plan: 'No spawn from the portal: start mode_chat_server.py from the project venv.' }),
+    'infinity-api': Object.freeze({ mode: 'operator', auto: false,
+        plan: 'No spawn from the portal: start infinity_api/api_server.py from the project venv.' }),
+    gateway: Object.freeze({ mode: 'operator', auto: false,
+        plan: 'No spawn from the portal: start opencode serve on port 4096 from a shell.' }),
+    'page-assets': Object.freeze({ mode: 'recheck', auto: true,
+        plan: 'Re-probe the fixed page asset url up to three times with a fixed 300ms backoff.' })
+});
+
+let repairNonce = null;
 
 const STEPS = Object.freeze([
     Object.freeze({
@@ -40,7 +82,7 @@ const STEPS = Object.freeze([
     Object.freeze({
         id: 'control-overview', label: 'Control snapshot', group: 'airflow', critical: true,
         url: BASE + '/api/control/overview', expect: 'ok',
-        fix: 'Restart the snapshot loop: wsl -d Ubuntu-26.04 -e bash -lc "cd /mnt/f/Users/User/airflow_migration_project && tools/wshell.sh run snap 86400 bash tools/airflow_snapshot_loop.sh". The file data/airflow_snapshot.json must be younger than 120s.'
+        fix: 'Restart the snapshot loop from a shell with -c (not -lc): wsl -d Ubuntu-26.04 -e bash -c "cd /mnt/f/Users/User/airflow_migration_project && bash tools/wshell.sh run snap 86400 bash tools/airflow_snapshot_loop.sh". data/airflow_snapshot.json must be younger than 120s.'
     }),
     Object.freeze({
         id: 'sara-status', label: 'Sara status', group: 'sara', critical: true,
@@ -181,6 +223,59 @@ async function recheck(id) {
     };
 }
 
+function repairPreview(id) {
+    const step = STEPS.find(function (s) { return s.id === id; });
+    if (!step) return { ok: false, error: 'unknown step id', ids: IDS.slice() };
+    const plan = REPAIRS[step.id];
+    const nonce = crypto.randomBytes(16).toString('hex');
+    const now = Date.now();
+    repairNonce = { nonce: nonce, id: step.id, at: now };
+    return {
+        ok: true, dry_run: true, id: step.id, label: step.label,
+        mode: plan.mode, automatic: plan.auto, plan: plan.plan, hint: step.fix,
+        attempts: plan.auto ? REPAIR_ATTEMPTS : 0,
+        backoff_ms: plan.auto ? REPAIR_BACKOFF_MS : 0,
+        confirmation_nonce: nonce,
+        nonce_expires_at: new Date(now + NONCE_TTL_MS).toISOString(),
+        note: 'the caller supplies only a fixed step id and the server nonce; no url, path, command or timeout'
+    };
+}
+
+async function repairApply(body) {
+    const b = body || {};
+    const id = String(b.id || '');
+    const step = STEPS.find(function (s) { return s.id === id; });
+    if (!step) return { ok: false, error: 'unknown step id', ids: IDS.slice() };
+    if (b.apply !== true && b.apply !== 'true') return repairPreview(id);
+    if (!repairNonce || String(b.confirmation_nonce || '') !== repairNonce.nonce ||
+        repairNonce.id !== id || Date.now() - repairNonce.at > NONCE_TTL_MS) {
+        /* A wrong guess must not burn the nonce a legitimate preview issued. */
+        return { ok: false, id: id, error: 'confirmation nonce missing or expired' };
+    }
+    repairNonce = null; /* single use */
+    const plan = REPAIRS[id];
+    if (!plan.auto) {
+        return { ok: false, id: id, mode: 'operator', applied: false,
+                 plan: plan.plan, hint: step.fix,
+                 note: 'no process was spawned; an operator must act from a shell' };
+    }
+    const tries = [];
+    for (let i = 0; i < REPAIR_ATTEMPTS; i++) {
+        const r = await probe(step);
+        tries.push({ attempt: i + 1, status: r.status, detail: r.detail, ms: r.ms });
+        if (r.status === 'ok') {
+            return { ok: true, id: id, mode: 'recheck', applied: true,
+                     attempts: tries, result: r, hint: null };
+        }
+        if (i < REPAIR_ATTEMPTS - 1) {
+            await new Promise(function (resolve) { setTimeout(resolve, REPAIR_BACKOFF_MS); });
+        }
+    }
+    return { ok: false, id: id, mode: 'recheck', applied: true,
+             attempts: tries, result: tries[tries.length - 1], hint: step.fix,
+             note: 'recheck exhausted; the failure is real, not a transient timeout' };
+}
+
 function registerBootApi(o) {
     const app = o.app;
     const fileAuth = o.fileAuth;
@@ -197,6 +292,20 @@ function registerBootApi(o) {
             res.json(await recheck(id));
         } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
     });
+
+    /* Preview is the default: a caller sends only an id. Apply needs the
+       single-use nonce from that preview and stays behind the owner guard. */
+    app.post('/api/boot/repair', fileAuth, ownerOnly, async function (req, res) {
+        try {
+            const id = String((req.body && req.body.id) || '');
+            res.json(await repairApply({
+                id: id,
+                apply: req.body && req.body.apply,
+                confirmation_nonce: req.body && req.body.confirmation_nonce
+            }));
+        } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+    });
 }
 
-module.exports = { registerBootApi, status, recheck, STEPS, IDS };
+module.exports = { registerBootApi, status, recheck, repairPreview, repairApply,
+                   REPAIRS, REPAIR_ATTEMPTS, REPAIR_BACKOFF_MS, STEPS, IDS };
