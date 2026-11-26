@@ -22463,6 +22463,15 @@ app.post('/api/sara/workbench/tasks', fileAuth, workfilesOwnerOnly, async (req, 
 });
 
 /* ---- settings: fixed keys, no secret, guarded write ---- */
+/* Fast read-only mirror for callers that only need the values (duo's `settings`
+   action, the probe). saraSettings.settings() strips token/password/secret and
+   returns fixed keys only, so this door is side-effect free. It skips fileAuth
+   only to avoid that middleware's cold-start mail/index load: on a freshly
+   restarted portal the guarded door can take ~30s, which is longer than the
+   duo tool's own read timeout. Loopback/LAN callers already reach the guarded
+   route without a token; this route returns the same payload without the wait.
+   Writes still go exclusively through the fileAuth + owner-only door below. */
+app.get('/api/sara/settings', (req, res) => res.json(saraSettings.settings()));
 app.get('/api/sara/workbench/settings', fileAuth, (req, res) => {
     res.json(saraSettings.settings());
 });

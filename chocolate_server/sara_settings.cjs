@@ -28,8 +28,11 @@ function panelKeys() { return PANEL_IDS.map(function (id) { return 'panel_' + id
 const BASE_DEFAULTS = Object.freeze({
     language: 'th',
     answer_mode: 'unlimited',
-    probe_timeout_ms: 12000,
-    deep_doctor: false,
+    /* 20s matches the portal's own cold-start budget and the duo tool's 30s
+       read timeout: a fresh install gets the same measured values the owner
+       already tuned, not a shorter ones that time out before the answer. */
+    probe_timeout_ms: 20000,
+    deep_doctor: true,
     owner_first: true
 });
 /* Legacy aliases retained so older callers that still read panel_hub /
