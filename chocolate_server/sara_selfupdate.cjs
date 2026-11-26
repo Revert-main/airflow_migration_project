@@ -21,6 +21,7 @@ const MANIFEST = Object.freeze([
     Object.freeze({ id: 'worknote', source: 'chocolate_server/sara_worknote.cjs' }),
     Object.freeze({ id: 'selfupdate', source: 'chocolate_server/sara_selfupdate.cjs' }),
     Object.freeze({ id: 'settings-widget', source: 'pages/sara-settings-widget.js' }),
+    Object.freeze({ id: 'smart-input', source: 'pages/sara-smart-input.js' }),
     Object.freeze({ id: 'server', source: 'chocolate_server/server.cjs' })
 ]);
 

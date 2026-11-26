@@ -41,14 +41,15 @@ ok('worknote never calls a shell', !/child_process|execSync|spawn\(/.test(wn));
 ok('worknote carries no banned name', noBanned(wn));
 
 /* ---- self-update: fixed manifest, dry-run default, single-use nonce ------ */
-ok('self-update manifest has four fixed ids', selfupdate.MANIFEST_IDS.length === 4 &&
-   selfupdate.MANIFEST_IDS.indexOf('settings-widget') !== -1);
+ok('self-update manifest has five fixed ids', selfupdate.MANIFEST_IDS.length === 5 &&
+   selfupdate.MANIFEST_IDS.indexOf('settings-widget') !== -1 &&
+   selfupdate.MANIFEST_IDS.indexOf('smart-input') !== -1);
 const first = selfupdate.status();
 ok('status returns ok', first.ok === true);
 ok('version is a sha256 digest', /^[0-9a-f]{64}$/.test(first.version));
 ok('confirmation nonce is 32 hex characters', /^[0-9a-f]{32}$/.test(first.confirmation_nonce));
 ok('nonce lifetime is ten minutes', selfupdate.NONCE_TTL_MS === 600000);
-ok('status lists every manifest file', first.files.length === 4);
+ok('status lists every manifest file', first.files.length === 5);
 ok('dry-run is the default', first.dry_run === true);
 ok('an elevated install is still required', first.requires_elevated_install === true);
 ok('install hint is the operator script', first.install_hint === 'data/deploy_installed.ps1');
@@ -69,7 +70,7 @@ ok('a wrong nonce wrote nothing', stageHashes() === before);
 const confirmed = selfupdate.status();
 const applied = selfupdate.apply({ apply: true, confirmation_nonce: confirmed.confirmation_nonce });
 ok('a confirmed apply succeeds', applied.ok === true && applied.dry_run === false);
-ok('all four files were staged', applied.staged.length === 4);
+ok('all five files were staged', applied.staged.length === 5);
 ok('every staged file was hash verified', applied.staged.every(function (f) {
     return f.verified === true && f.sha256 && fs.existsSync(f.destination) && sha256(f.destination) === f.sha256;
 }));
@@ -105,6 +106,7 @@ const surfaces = [
 ];
 surfaces.forEach(function (rel) {
     ok('settings widget included in ' + rel, read(rel).indexOf('/pages/sara-settings-widget.js') !== -1);
+    ok('smart input included in ' + rel, read(rel).indexOf('/pages/sara-smart-input.js') !== -1);
 });
 const wjs = read('pages/sara-settings-widget.js');
 ok('widget reads the fast settings mirror', wjs.indexOf("'/api/sara/settings'") !== -1);
@@ -117,4 +119,19 @@ ok('widget JS parses', (function () {
     try { new Function(wjs); return true; } catch (_) { return false; }
 })());
 
+const sjs = read('pages/sara-smart-input.js');
+ok('smart input uses only the fixed language route',
+   sjs.indexOf("var ROUTE = '/api/sara/language'") !== -1 &&
+   (sjs.match(/fetch\(ROUTE/g) || []).length === 1);
+ok('smart input writes no file and calls no shell',
+   !/api\/sara\/(write|learn|memory|ask)/.test(sjs) &&
+   !/child_process|execSync|spawn\(/.test(sjs));
+ok('smart input adds no microphone',
+   !/getUserMedia|SpeechRecognition|webkitSpeechRecognition/.test(sjs));
+ok('smart input is English only', !/[\u0E00-\u0E7F]/.test(sjs));
+ok('smart input carries no banned name', noBanned(sjs));
+ok('smart input JS parses', (function () {
+    try { new Function(sjs); return true; } catch (_) { return false; }
+})());
 console.log('  PASS ' + pass);
+
