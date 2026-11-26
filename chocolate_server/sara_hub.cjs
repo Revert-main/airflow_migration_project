@@ -79,15 +79,24 @@ const WORK_MARKERS = [
     { id: 'checking', re: /checking[.\u2026]{3}/gi },
     { id: 'broken', re: /\b(?:failed|unreachable|error|exception)\b/gi },
     { id: 'checkbox', re: /\[ \]/g },
-    { id: 'thai-pending', re: /(?:ยังไม่|รอดำเนินการ|ผิดพลาด|ยังทำไม่เสร็จ)/gu }
+    /* Thai escapes keep this file ASCII-quotable. Only actionable "not run"
+       or "not done" states are work; "not have" and "do not know" are prose. */
+    { id: 'thai-pending', re: /(?:\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49(?:\u0E23\u0E31\u0E19|\u0E17\u0E33|\u0E40\u0E2A\u0E23\u0E47\u0E08)|\u0E22\u0E31\u0E07\u0E17\u0E33\u0E44\u0E21\u0E48\u0E40\u0E2A\u0E23\u0E47\u0E08|\u0E23\u0E2D\u0E14\u0E33\u0E40\u0E19\u0E34\u0E19\u0E01\u0E32\u0E23|\u0E1C\u0E34\u0E14\u0E1E\u0E25\u0E32\u0E14)/gu }
 ];
 
-/* Strip script/style/attributes so a JS variable named "error" is not work. */
+/* Strip script/style/attributes so a JS variable named "error" is not work.
+   A select option is a control, not a failure. A real checkbox is carried
+   through tag stripping as a sentinel, then restored after literal "[ ]"
+   keycaps are removed, so only a real checkbox becomes a work marker. */
 function visibleText(html) {
     return String(html || '')
         .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
         .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<option\b[^>]*>[\s\S]*?<\/option>/gi, ' ')
+        .replace(/<input\b[^>]*\btype\s*=\s*["']?checkbox["']?[^>]*>/gi, '@@CB@@')
         .replace(/<[^>]+>/g, ' ')
+        .replace(/\[\s*\]/g, ' ')
+        .replace(/@@CB@@/g, '[ ]')
         .replace(/&nbsp;|&#160;/gi, ' ')
         .replace(/\s+/g, ' ')
         .slice(0, MAX_HTML);
