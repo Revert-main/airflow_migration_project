@@ -172,8 +172,18 @@ const modelKnown = async (bin, id, refresh) => {
 
 /* One run. Resolves, never rejects: a failed agent loop is an answer (the error),
    not a dropped connection. */
-function runOpencode(bin, prompt, model) {
+function runOpencode(bin, prompt, model, timeoutMs) {
     const t0 = Date.now();
+    /* The caller's deadline, when it has one, and never more than this file's own.
+     *
+     * The /assistant workbench budget is 120s end to end and a caller that spawns
+     * this run without a bound would let the child outlive the request that asked
+     * for it: the HTTP caller gives up at its own timeout while the opencode child
+     * keeps holding the account's queue (the leak botphotal already documents).
+     * So the smaller of the two wins, with a 5s floor so a silly value cannot
+     * turn into an instant failure. */
+    const limit = Math.max(5000, Math.min(TERM_TIMEOUT_MS,
+        Number(timeoutMs) > 0 ? Number(timeoutMs) : TERM_TIMEOUT_MS));
     return new Promise((resolve) => {
         const done = (r) => resolve(Object.assign({ ms: Date.now() - t0 }, r));
         /* Run as the profile that owns opencode (see terminalEnv). Only the child's
@@ -216,7 +226,7 @@ function runOpencode(bin, prompt, model) {
                 execFile('taskkill', ['/PID', String(child.pid), '/T', '/F'],
                     { timeout: 5000, windowsHide: true }, () => {});
             } catch (e) { /* no taskkill, or already dead */ }
-        }, TERM_TIMEOUT_MS);
+        }, limit);
         if (hardKill.unref) hardKill.unref();
         let out = '', errText = '', tooBig = false;
         const take = (s) => {
@@ -234,7 +244,7 @@ function runOpencode(bin, prompt, model) {
             if (killed || signal === 'SIGTERM' || signal === 'SIGKILL' || code === null) {
                 return done({
                     ok: false,
-                    error: 'รันเกิน ' + Math.round(TERM_TIMEOUT_MS / 1000) + ' วินาที หนูหยุดให้แล้ว',
+                    error: 'รันเกิน ' + Math.round(limit / 1000) + ' วินาที หนูหยุดให้แล้ว',
                     partial: parseOutput(out).text
                 });
             }
@@ -386,4 +396,4 @@ module.exports = {
     WORKDIR, TERM_TIMEOUT_MS, MAX_PROMPT
 };
 
-// time: real 2026-11-25T08:34:04.555Z  |  warped 2026-11-25T08:34:46.451Z (+00:00:00.615)  |  5.0x  |  saved 0.615s  |  real 00:00:00.307  |  modelled 00:00:00.922  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+

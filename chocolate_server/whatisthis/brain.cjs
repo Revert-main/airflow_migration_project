@@ -152,6 +152,34 @@ async function askOpencode(modelId, o) {
      * *run* is not retried through the CLI: that would be two minutes of waiting for
      * one reply. */
     const budget = Number(o.totalMs) > 0 ? Number(o.totalMs) : DEFAULT_ASK_MS;
+
+    /* Batch callers ask the CLI first; streaming callers keep the gateway first.
+     *
+     * Measured on this box, 2026-11-27, same model (opencode/mimo-v2.6-flash-free),
+     * same prompt ("reply with exactly: PONG"):
+     *   gateway serve path via /wtagent/models/call ...... 60.2s, 120.2s, and a
+     *      120s budget expiry that came back as an error
+     *   `opencode run` via /api/botphotal/chat ............ 6.5s, fast:true
+     * The gateway path never beat its own budget in three attempts, so a caller
+     * that cannot stream gains nothing by waiting for it: it only pays the budget
+     * before falling over. botphotal has recorded the same finding since
+     * 2026-10-04 ("the gateway fallback has never produced a token on any model").
+     *
+     * `first: 'cli'` is opt-in so the popup chat, which renders o.onDelta as the
+     * tokens arrive, is untouched: a batch run prints when it is over, and moving
+     * it in front would replace a live transcript with a spinner. The workbench
+     * sends no onDelta, so it has nothing to lose and 100s to gain.
+     */
+    let cliFail = '';
+    if (o.first === 'cli') {
+        const r0 = await t.runOpencode(bin, prompt, id, budget);
+        const text0 = String(r0.output || '').trim();
+        if (r0.ok && text0) {
+            return { ok: true, text: text0, backend: 'opencode', model: id, askedModel: id, via: 'cli' };
+        }
+        cliFail = String(r0.error || 'opencode run ไม่ตอบ');
+    }
+
     const streamed = await gwAsk(prompt, id, o, budget);
     if (streamed.ok) {
         /* The model the gateway's own record says answered, which is not always the
@@ -170,7 +198,23 @@ async function askOpencode(modelId, o) {
         };
     }
     if (!streamed.retryable) {
-        return { ok: false, error: (streamed.error || 'opencode ไม่ได้ตอบ') + catalogueNote, tried: ['opencode gateway: ' + (streamed.error || 'failed')] };
+        return {
+            ok: false,
+            error: (streamed.error || 'opencode ไม่ได้ตอบ') + catalogueNote,
+            tried: ['opencode gateway: ' + (streamed.error || 'failed')].concat(
+                cliFail ? ['opencode run: ' + cliFail] : [])
+        };
+    }
+
+    /* Already run above when the caller asked for it first: a second attempt
+     * would spend another full budget on the same dead end. */
+    if (o.first === 'cli') {
+        return {
+            ok: false,
+            error: (streamed.error || 'opencode ไม่ได้ตอบ') + catalogueNote,
+            tried: ['opencode gateway: ' + (streamed.error || 'failed'),
+                    'opencode run: ' + (cliFail || 'ไม่ได้ลอง')]
+        };
     }
 
     const r = await t.runOpencode(bin, prompt, id);
@@ -1154,4 +1198,4 @@ module.exports = {
     gatewayModelContexts, DEFAULT_MAX_TOKENS, DEFAULT_ASK_MS
 };
 
-// time: real 2026-11-25T08:34:04.369Z  |  warped 2026-11-25T08:34:45.893Z (+00:00:00.242)  |  5.0x  |  saved 0.242s  |  real 00:00:00.122  |  modelled 00:00:00.364  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+

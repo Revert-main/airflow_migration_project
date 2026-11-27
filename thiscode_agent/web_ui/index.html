@@ -3452,10 +3452,11 @@ const PANEL_GUIDE = {
     api: ['/resources']
   },
   files: {
-    purpose: 'File explorer and editors on the selected server, plus shortcuts into the other tools.',
-    usage: ['Use Up, New folder, Upload and Go to navigate.', 'Open in UI opens a file in the editor.',
-            'Save writes an edit, Reset discards it, Re-read reloads from disk.',
-            'The shortcut buttons open Tasks + runs, chat, plugins, settings, Airflow UI or Case.'],
+    purpose: 'File explorer on the selected server: list, upload, download and delete through the same port and key as the rest of the workbench.',
+    usage: ['Type a path in the path box and press Enter or Go; Up steps one directory.',
+            'Click a directory name to enter it; click Upload and pick a local file to add it here.',
+            'Use Download on a file row to save it, or Delete on a row to remove it (deletion asks twice).',
+            'New folder creates a directory under the current path; the result appears in the output box.'],
     api: ['/files/*', '/wtagent/files/*']
   }
 };
@@ -3466,17 +3467,22 @@ function guideEscape(v){
 }
 
 /* Extract the control inventory from the DOM instead of maintaining a second
-   list. Buttons, selects, inputs and textareas are all included; a panel with
-   no explicit section still reports its card headings so the row is never
-   empty. */
+   list. The boot layer injects one hidden OK button into every panel; it is
+   not a tool, so it is excluded here too. A stat chip keeps its live value in
+   a <b>, so name the chip from its stable .k span. Buttons, selects, inputs
+   and textareas are all included; a panel with no explicit section still
+   reports its card headings so the row is never empty. */
 function guideInventory(id){
   const sec = document.getElementById(id);
   const out = {buttons:[], controls:[], heads:[]};
   if (!sec) return out;
   sec.querySelectorAll('button').forEach(b => {
-    const label = (b.textContent || '').replace(/\s+/g,' ').trim() ||
-                  (b.title || '') || '(unlabelled button)';
-    const act = b.getAttribute('onclick') || '';
+    if (b.hasAttribute('data-wt-ok')) return;
+    const key = b.querySelector('.k');
+    const label = ((key && key.textContent) || b.textContent || b.title || '')
+                  .replace(/\s+/g,' ').trim() || '(unlabelled button)';
+    const act = (b.getAttribute('onclick') || '-')
+                  .replace(/'s-[a-z0-9-]+'/g, "'<session id>'");
     out.buttons.push({label, act});
   });
   sec.querySelectorAll('select, input, textarea').forEach(c => {

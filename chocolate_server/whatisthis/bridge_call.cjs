@@ -68,6 +68,10 @@ async function readStdin() {
         const r = await brain.askOpencode(req.model || '', {
             messages: messages,
             totalMs: seconds * 1000,
+            /* Batch caller: it renders one finished reply, never a delta stream, so
+             * it takes the path measured at 6.5s instead of the gateway path
+             * measured at 60-120s. See the note in brain.askOpencode. */
+            first: 'cli',
         });
         if (r && r.ok) {
             out({
@@ -90,4 +94,4 @@ async function readStdin() {
     }
 })();
 
-// time: real 2026-11-25T08:34:04.375Z  |  warped 2026-11-25T08:34:45.911Z (+00:00:00.255)  |  5.0x  |  saved 0.255s  |  real 00:00:00.128  |  modelled 00:00:00.382  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+

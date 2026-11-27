@@ -1,40 +1,57 @@
 # Tool Plan - every tool, every button, every section (real usage)
 
-Generated from the served UI `D:\part2\thiscode_agent\web_ui\index.html`.
-The button and control inventory is read from the page itself, so a button that
-exists is listed here and a button that is removed disappears on the next build.
-The same data renders live in the app at `/assistant/guide` (panel "Plan Guide").
+Generated from the live DOM of the served UI (the copy the portal reads).
+The button and control inventory is read from the page itself: a button that
+exists is listed here, a button that is removed disappears on the next build.
+The same data renders live in the app at `/assistant/guide` (Plan Guide).
+
+Verified against the served page on 2026-11-27 after the /assistant/chat repair.
 
 ## How to read this
 
 Each panel has: purpose, the order a real user works in, every button with the
-handler it calls, and the inputs/selectors that drive it. Nothing is decorative:
-every handler named here is defined in the page and calls a real endpoint.
+handler it calls, and the inputs/selectors that drive it. Nothing is decorative.
+
+Inventory rules used by this build:
+
+- Buttons with `data-wt-ok` are excluded. The boot layer injects one hidden
+  accept button into every panel; it is not a tool and it used to add a phantom
+  row to all 23 panels.
+- A stat chip (`fps`, `ping`, `loop`, `cpu`, `mem`, `model`) is read from its
+  `.k` key span, never from `textContent`, so live values cannot leak into a
+  label. Its handler column is `-` because it is a readout, not a command.
+- A `-` in the handler column can also mean a listener-bound button: those are
+  listed by their visible label and are driven by delegated handlers in the
+  boot layer, not by an inline `onclick`.
+- Session-scoped handlers are normalised to `<session id>`.
+- Buttons are named by their stable key span when one exists; do not read a
+  live status value as the button name.
 
 | # | Panel | Buttons | Controls |
 |---|---|---|---|
-| 1 | Chat (`chat`) | 31 | 10 |
-| 2 | Runtime (`runtime`) | 4 | 2 |
-| 3 | Models (`models`) | 2 | 5 |
-| 4 | Studio (`studio`) | 7 | 14 |
-| 5 | Airflow (`airflow`) | 1 | 1 |
-| 6 | Case (`case`) | 1 | 0 |
-| 7 | Airflow UI (`aflowui`) | 5 | 1 |
-| 8 | Shifts (`shifts`) | 2 | 0 |
-| 9 | Bot (`bot`) | 3 | 0 |
-| 10 | Plan (`plan`) | 6 | 1 |
-| 11 | Plan Guide (`guide`) | 3 | 1 |
-| 12 | Tools (`tools`) | 6 | 9 |
-| 13 | Skills (`skills`) | 4 | 3 |
-| 14 | Plugins (`plugins`) | 10 | 3 |
-| 15 | Extensions (`extensions`) | 5 | 10 |
-| 16 | Calc (`calc`) | 6 | 6 |
-| 17 | Resources (`resources`) | 1 | 0 |
-| 18 | Files (`files`) | 26 | 13 |
-| 19 | Settings (`settings`) | 2 | 1 |
-| 20 | Control Kit (`control`) | 7 | 2 |
-| 21 | Deploy · GS (`deploy`) | 10 | 4 |
-| 22 | Profile (`profile`) | 3 | 2 |
+| 1 | Chat (`chat`) | 35 | 10 |
+| 2 | Duo (`duo`) | 5 | 0 |
+| 3 | Runtime (`runtime`) | 4 | 2 |
+| 4 | Models (`models`) | 2 | 5 |
+| 5 | Studio (`studio`) | 7 | 14 |
+| 6 | Airflow (`airflow`) | 1 | 1 |
+| 7 | Control Kit (`control`) | 7 | 2 |
+| 8 | Profile (`profile`) | 2 | 13 |
+| 9 | Deploy · GS (`deploy`) | 8 | 0 |
+| 10 | Case (`case`) | 1 | 0 |
+| 11 | Airflow UI (`aflowui`) | 5 | 1 |
+| 12 | Shifts (`shifts`) | 2 | 0 |
+| 13 | Bot (`bot`) | 3 | 0 |
+| 14 | Plan (`plan`) | 6 | 1 |
+| 15 | Plan Guide (`guide`) | 3 | 1 |
+| 16 | Tools (`tools`) | 6 | 9 |
+| 17 | Skills (`skills`) | 4 | 3 |
+| 18 | Plugins (`plugins`) | 10 | 3 |
+| 19 | Extensions (`extensions`) | 5 | 10 |
+| 20 | Calc (`calc`) | 14 | 27 |
+| 21 | Resources (`resources`) | 1 | 0 |
+| 22 | Files (`files`) | 4 | 2 |
+| 23 | Settings (`settings`) | 11 | 14 |
 
 ---
 
@@ -43,13 +60,13 @@ every handler named here is defined in the page and calls a real endpoint.
 **Purpose.** The main room. Every reply uses the model, language, mode, agent and server selected in the runtime row.
 
 **Real usage.**
-1. Pick model / reply / mode / agent / server in the composer row; press scan if the lists are stale.
-2. Type a message and press Enter (Shift+Enter = new line). The reply is appended and saved to the active session.
-3. Use the session bar to keep work separate: New, Rename, Delete, and a per-session mode. Each session stores its own messages.
-4. Press Run mode command (or modes / status / generate) to execute a real mode-chat command through /modechat. The session mode is enforced on commands that take one.
-5. Run code executes POST /exec on the selected server; Save reply to memory stores the last answer.
+1. Pick model / reply / mode / agent / server in the composer-setup row; press scan if the lists are stale.
+2. Type a message and press Enter (Shift+Enter = new line). The reply is appended and saved to localStorage.
+3. Use a chat session from the session strip to keep work separate; each session remembers its own mode and messages.
+4. Press Run mode command to execute a real mode-chat command (modes, generate, start, status, logs) through /modechat.
+5. Use Run code for POST /exec against the selected server, and Save reply to memory to store the last answer.
 
-**Buttons (31).**
+**Buttons (35).**
 
 | Button | Handler / action |
 |---|---|
@@ -58,6 +75,7 @@ every handler named here is defined in the page and calls a real endpoint.
 | ▾ status | `foldChatStat()` |
 | Save reply to memory | `saveLast()` |
 | Clear | `clearChat()` |
+| Duo mode: chat | `-` |
 | + New | `chatNewSession()` |
 | Rename | `chatRenameSession()` |
 | Delete | `chatDeleteSession()` |
@@ -65,29 +83,63 @@ every handler named here is defined in the page and calls a real endpoint.
 | status | `chatModeQuick('status')` |
 | generate | `chatModeQuick('generate')` |
 | Run mode command | `chatModeRun()` |
-| server … | `openModal('server')` |
-| pid … | `openModal('server')` |
-| ver … | `openModal('server')` |
-| status … | `openModal('status')` |
-| init … | `openModal('status')` |
-| tools … | `openModal('tools')` |
-| experiments … | `openModal('experiments')` |
-| fps -- | `-` |
-| ping -- | `-` |
-| loop -- | `-` |
-| cpu -- | `-` |
-| mem -- | `-` |
-| model -- | `-` |
+| Session 1 | `chatSessionSwitch('<session id>')` |
+| server | `openModal('server')` |
+| pid | `openModal('server')` |
+| ver | `openModal('server')` |
+| status | `openModal('status')` |
+| init | `openModal('status')` |
+| tools | `openModal('tools')` |
+| experiments | `openModal('experiments')` |
+| fps | `-` |
+| ping | `-` |
+| loop | `-` |
+| cpu | `-` |
+| mem | `-` |
+| model | `-` |
+| user | `ownerOpen()` |
+| context | `contextManualReset()` |
 | option modal | `openModal('options')` |
 | Run code | `chatRun()` |
 | Hide output | `document.getElementById('codeOut').classList.remove('on')` |
-| button | `foldCodeTools()` |
+| Fold or unfold the code runner | `foldCodeTools()` |
 | scan | `rescanRuntime()` |
 | Send | `send()` |
 
 **Inputs / selectors (10).**
 
 `sessionSel` (select), `sessionMode` (select), `runShell` (select), `codeIn` (textarea), `sendModel` (select), `sendLang` (select), `sendMode` (select), `sendAgent` (select), `sendServer` (select), `input` (textarea)
+
+**Endpoints.** `POST /models/call`, `POST /modechat/api/chat`, `POST /exec`, `/status`
+
+---
+
+## Duo (`duo`)
+
+**Purpose.** The bot-duo screen assistant front: screensys on 127.0.0.1:8097 carries the eyes/hands transport, plus the duo identity/memory roots behind it.
+
+**Real usage.**
+1. Press Check now.
+2. Read the backend-8097 card for ok / storage / ffmpeg / doors state.
+3. Use Whoami and Recall to read the duo identity and memory without leaving the panel.
+
+**Buttons (5).**
+
+| Button | Handler / action |
+|---|---|
+| Check now | `loadDuo()` |
+| Open chat | `show('chat')` |
+| Refresh status | `loadDuo()` |
+| Whoami | `duoWhoami()` |
+| Recall | `duoRecall()` |
+
+**Inputs / selectors (0).**
+
+None.
+
+**Sections.** Duo backend 8097 / Identity / memory whoami + recall
+
+**Endpoints.** `/api/wt/duo/status`, `/api/wt/duo/whoami`, `GET /status on 127.0.0.1:8097 (screensys)`
 
 ---
 
@@ -97,8 +149,8 @@ every handler named here is defined in the page and calls a real endpoint.
 
 **Real usage.**
 1. Press Refresh all.
-2. Read Servers / Channels / Agents / Modes / APIs / Memory store.
-3. Click Windows or Ubuntu to change the server chat uses.
+2. Read Servers / Channels / Agents / Modes / APIs / Memory store cards.
+3. Click Windows or Ubuntu to change the server used by chat.
 4. Save a key=value pair in Memory store to persist it.
 
 **Buttons (4).**
@@ -114,7 +166,9 @@ every handler named here is defined in the page and calls a real endpoint.
 
 `memKey` (input), `memVal` (input)
 
-**Sections.** Servers — / Channels MCP / WSL / SMB / Agents — / Modes — / APIs — / Memory store —
+**Sections.** Servers 2 machines / Channels MCP / WSL / SMB / Agents 11 agents / Modes 6 modes / APIs 59 operations (openapi.json) / Memory store 2 entries returned
+
+**Endpoints.** `/resources`, `/api/info`, `/airflow-api/version`, `/api/mcp-status`, `/winfiles.json`, `POST /memory/search`
 
 ---
 
@@ -138,7 +192,9 @@ every handler named here is defined in the page and calls a real endpoint.
 
 `miProvider` (input), `miId` (input), `miEndpoint` (input), `miEnv` (input), `modelDetail` (select)
 
-**Sections.** Install a model POST /models/install / Model parameters — / Installed inventory —
+**Sections.** Install a model POST /models/install / Model parameters 17 fields / Installed inventory 7 models
+
+**Endpoints.** `/models`, `POST /models/install`
 
 ---
 
@@ -169,6 +225,8 @@ every handler named here is defined in the page and calls a real endpoint.
 
 **Sections.** Music Web Audio synthesis / Singing voice SpeechSynthesis / Lyrics / content POST /models/call / Detailed parameters —
 
+**Endpoints.** `/studio/*`
+
 ---
 
 ## Airflow (`airflow`)
@@ -190,7 +248,100 @@ every handler named here is defined in the page and calls a real endpoint.
 
 `afFilter` (input)
 
-**Sections.** Health — / Summary — / Pools & import errors — / Selected DAG none / DAG inventory —
+**Sections.** Health healthy / 4 components / Summary 66 DAGs / Pools & import errors 4 pools / Selected DAG none / DAG inventory 66 / 66
+
+**Endpoints.** `/airflow-api/*`
+
+---
+
+## Control Kit (`control`)
+
+**Purpose.** The online Control Kit: live Airflow/VM state from this portal and safe public config from the Mint front door on :8080 — the online counterpart of the offline box on /airflow.html.
+
+**Real usage.**
+1. Press Refresh all to read portal, Airflow, bridge and agent state.
+2. Use version / scan / dagbag to run a real Airflow check through POST /api/airflow/run.
+3. Type a command and dispatch it to both, windows or mint through POST /api/vmmint/job.
+4. Read the safe :8080 config keys; tokens and provider keys are deliberately not shown.
+
+**Buttons (7).**
+
+| Button | Handler / action |
+|---|---|
+| Refresh all | `controlKitLoad()` |
+| version | `ckRun('version')` |
+| scan | `ckRun('scan')` |
+| dagbag | `ckRun('dagbag')` |
+| both | `ckDispatch('both')` |
+| windows | `ckDispatch('windows')` |
+| mint | `ckDispatch('mint')` |
+
+**Inputs / selectors (2).**
+
+`ckDagsPath` (input), `ckDispCmd` (input)
+
+**Sections.** Service state / Airflow control / Job dispatcher / Public config from :8080
+
+**Endpoints.** `/api/whoisthis/status`, `/airflow-api/*`, `/api/airflow/portal_bridge`, `/wtagent/health`, `/api/airflow/run`, `/api/vmmint/job`, `/api/config`
+
+---
+
+## Profile (`profile`)
+
+**Purpose.** Mint profile joined to work files: host identity, live localhost listeners, page settings and the tree/blob viewer with real blob values.
+
+**Real usage.**
+1. Press a root chip to list its trees and blobs.
+2. Click a blob row to read its value from /tree.
+3. Open /workfiles to use the same profile block beside the file list.
+
+**Buttons (2).**
+
+| Button | Handler / action |
+|---|---|
+| save profile | `-` |
+| reset | `-` |
+
+**Inputs / selectors (13).**
+
+`pfName` (input), `pfHandle` (input), `pfRole` (input), `pfAvatar` (input), `pfAccent` (select), `pfDensity` (select), `pfFont` (select), `pfRefresh` (select), `pfBio` (textarea), `input` (input), `input` (input), `input` (input), `input` (input)
+
+**Sections.** your profile · this browser (all profile.* settings) / owner account · whatisthis@sara.com / identity of this host / this machine, just now / every localhost live from /localhost.json / settings on the server, from /profile.json / blob tree · mint workfiles
+
+**Endpoints.** `/whoami.json`, `/ubuntu.json`, `/ops.json`, `/engine.json`, `/localhost.json`, `/profile.json`, `/tree`
+
+---
+
+## Deploy · GS (`deploy`)
+
+**Purpose.** GS pipeline and Airflow UI real work values on one screen, with a local deploy action. GS billing is retired; the live target is E:/gs/deploy_out/dags.
+
+**Real usage.**
+1. Press Refresh to read /gs/status and the /airflow-api totals.
+2. Press status, check, deploy or all (local) to call POST /gs/run with target local.
+3. Bring facts into chat sends the measured GS and Airflow values to the composer.
+4. Open Airflow UI to jump into the relayed React UI and use a selected DAG.
+
+**Buttons (8).**
+
+| Button | Handler / action |
+|---|---|
+| Refresh | `deployLoad()` |
+| status | `deployRun('status')` |
+| check | `deployRun('check')` |
+| deploy | `deployRun('deploy')` |
+| all (local) | `deployRun('all')` |
+| Use selected DAG | `useFlowDag()` |
+| Open Airflow UI panel | `show('aflowui')` |
+| Bring facts into chat | `deployIntoChat()` |
+
+**Inputs / selectors (0).**
+
+None.
+
+**Sections.** GS pipeline /gs/status / Airflow UI /airflow-api / Deployed work
+
+**Endpoints.** `/gs/status`, `POST /gs/run`, `/airflow-api/version`, `/airflow-api/dags`, `/airflow-api/importErrors`, `/airflow-api/pools`, `/airflow-api/assets`, `/airflow-api/monitor/health`, `/airflow-ui/dags`
 
 ---
 
@@ -213,7 +364,9 @@ every handler named here is defined in the page and calls a real endpoint.
 
 None.
 
-**Sections.** Case catalog — / Selected case none / Worked examples —
+**Sections.** Case catalog 9 / schema 1.2 / Selected case none / Worked examples —
+
+**Endpoints.** `/case/*`
 
 ---
 
@@ -242,6 +395,8 @@ None.
 
 **Sections.** Relay status /airflow-ui / Embedded Airflow UI
 
+**Endpoints.** `/airflow-api/*`
+
 ---
 
 ## Shifts (`shifts`)
@@ -265,6 +420,8 @@ None.
 None.
 
 **Sections.** Repair queue — / Latest work — / Bot context what chat receives
+
+**Endpoints.** `/shifts/*`
 
 ---
 
@@ -291,6 +448,8 @@ None.
 
 **Sections.** Brain model + channels / Memory where work lives / System sources + repair state
 
+**Endpoints.** `/bot/*`
+
 ---
 
 ## Plan (`plan`)
@@ -300,7 +459,7 @@ None.
 **Real usage.**
 1. Press New for an empty graph, or pick a saved plan in the selector.
 2. Add node, then Connect to join selected nodes; Delete removes a selection.
-3. Save persists the plan. Generate DAG prints Airflow code; it is displayed, not auto-deployed.
+3. Save persists the plan. Generate DAG prints Airflow code in the output pane; it is displayed, not auto-deployed.
 
 **Buttons (6).**
 
@@ -316,6 +475,8 @@ None.
 **Inputs / selectors (1).**
 
 `pipeSel` (select)
+
+**Endpoints.** `GET/POST /pipelines`, `POST /pipelines/dag`
 
 ---
 
@@ -340,6 +501,8 @@ None.
 
 `guideSearch` (input)
 
+**Endpoints.** `none - local DOM inventory`
+
 ---
 
 ## Tools (`tools`)
@@ -349,7 +512,7 @@ None.
 **Real usage.**
 1. Press Scan to list targets.
 2. Select a target, press Go, then Run for a command.
-3. Put stores key=value, Delete removes a key, Backup writes a memory snapshot.
+3. Put stores a key=value, Delete removes a key, Backup writes a memory snapshot.
 
 **Buttons (6).**
 
@@ -368,6 +531,8 @@ None.
 
 **Sections.** Localhost scan / Files / Run command / Memory
 
+**Endpoints.** `/tools/*`, `POST /memory/*`
+
 ---
 
 ## Skills (`skills`)
@@ -377,7 +542,7 @@ None.
 **Real usage.**
 1. Press Refresh to discover skills.
 2. Tick the skills needed.
-3. Install by id, Compose selected to combine them, Run selected to execute.
+3. Install a new skill by id, Compose selected to combine them, Run selected to execute.
 
 **Buttons (4).**
 
@@ -394,6 +559,8 @@ None.
 
 **Sections.** Skill detail
 
+**Endpoints.** `/skills/*`
+
 ---
 
 ## Plugins (`plugins`)
@@ -401,7 +568,7 @@ None.
 **Purpose.** Plugin and zone management plus code/MCP/API scanners and model installation.
 
 **Real usage.**
-1. Scan code, Scan MCP and Scan API discover surfaces.
+1. Use Scan code, Scan MCP and Scan API to discover surfaces.
 2. Create zone groups them.
 3. Add model / Install by id adds a provider, Check verifies it, Refresh model values reloads parameters.
 4. Send plugin runs the selected plugin, List plugins shows what is installed.
@@ -426,6 +593,8 @@ None.
 `plugSkillSel` (select), `plugSendId` (input), `plugZoneName` (input)
 
 **Sections.** Model / Plugin / Scan code / MCP / API / Extra plugins / Create zone / Model values / Updates
+
+**Endpoints.** `/plugins/*`, `/api/mcp-status`
 
 ---
 
@@ -454,6 +623,8 @@ None.
 
 **Sections.** Extensions available on the server / Run an extension / Model providers / Install a model / Generated API
 
+**Endpoints.** `/extensions/*`
+
 ---
 
 ## Calc (`calc`)
@@ -463,24 +634,34 @@ None.
 **Real usage.**
 1. Type a formula or click a sample such as SUM(A1:A3).
 2. Press Evaluate or Compute.
-3. Grid cells A1..C6 hold sample values so range examples return real numbers.
+3. Grid cells A1..C6 are filled with sample values so range examples return real numbers.
 
-**Buttons (6).**
+**Buttons (14).**
 
 | Button | Handler / action |
 |---|---|
 | Clear | `calcClear()` |
 | Evaluate | `calcRun()` |
+| Refresh status | `controlKitLoad()` |
+| Open Control Kit | `show('control')` |
 | Compute | `calcCron()` |
 | SUM(A1:A3) | `calcPreset('SUM(A1:A3)')` |
 | AVERAGE(A1:C6) | `calcPreset('AVERAGE(A1:C6)')` |
 | BITAND(A1, B1) | `calcPreset('BITAND(A1, B1)')` |
+| Optimize cells | `calcOptimize()` |
+| SUM(A1:A3) = 60 | `-` |
+| AVERAGE(A1:C6) = 20 | `-` |
+| BITAND(12,10) = 8 | `-` |
+| BIN(255) = 11111111 | `-` |
+| IF nested = high | `-` |
 
-**Inputs / selectors (6).**
+**Inputs / selectors (27).**
 
-`calcInput` (input), `binDec` (input), `binBits` (select), `cronExpr` (input), `cronCount` (select), `calcFilter` (input)
+`calcInput` (input), `binDec` (input), `binBits` (select), `cronExpr` (input), `cronCount` (select), `cellA1` (input), `cellB1` (input), `cellC1` (input), `cellA2` (input), `cellB2` (input), `cellC2` (input), `cellA3` (input), `cellB3` (input), `cellC3` (input), `cellA4` (input), `cellB4` (input), `cellC4` (input), `cellA5` (input), `cellB5` (input), `cellC5` (input), `cellA6` (input), `cellB6` (input), `cellC6` (input), `optMin` (input), `optMax` (input), `optGoal` (select), `calcFilter` (input)
 
-**Sections.** Binary and bases / Sara time (3 zones) / Cells / Function reference
+**Sections.** Control Kit — live toolbox / Binary and bases / Sara time (3 zones) / Cells / Function reference / Ready formulas measured
+
+**Endpoints.** `POST /wtagent/calc`, `GET /wtagent/calc/functions`
 
 ---
 
@@ -504,19 +685,21 @@ None.
 
 **Sections.** Where the RAM goes / Top consumers / Before you lower a limit
 
+**Endpoints.** `/resources`
+
 ---
 
 ## Files (`files`)
 
-**Purpose.** File explorer and editors on the selected server, plus shortcuts into the other tools.
+**Purpose.** File explorer on the selected server: list, upload, download and delete through the same port and key as the rest of the workbench.
 
 **Real usage.**
-1. Use Up, New folder, Upload and Go to navigate.
-2. Open in UI opens a file in the editor.
-3. Save writes an edit, Reset discards it, Re-read reloads from disk.
-4. The shortcut buttons open Tasks + runs, chat, plugins, settings, Airflow UI or Case.
+1. Type a path in the path box and press Enter or Go; Up steps one directory.
+2. Click a directory name to enter it; click Upload and pick a local file to add it here.
+3. Use Download on a file row to save it, or Delete on a row to remove it (deletion asks twice).
+4. New folder creates a directory under the current path; the result appears in the output box.
 
-**Buttons (26).**
+**Buttons (4).**
 
 | Button | Handler / action |
 |---|---|
@@ -524,34 +707,12 @@ None.
 | New folder | `filesMkdir()` |
 | Upload | `filesPick()` |
 | Go | `filesGo()` |
-| WhatisThis | `toggleMenu(event)` |
-| Start chatting | `welcomeClose()` |
-| Open plugins | `welcomeClose();show('plugins')` |
-| Open settings | `welcomeClose();show('settings')` |
-| ' + escapeHtml(x.name) + ' | `chatSessionSwitch(\'' + escapeHtml(x.id) + '\')` |
-| Open in UI | `openDagUi(\'' + escapeHtml(sel.dag_id) + '\')` |
-| Tasks + runs | `loadDrill(\'' + escapeHtml(sel.dag_id) + '\')` |
-| Ask chat | `askFlow(\'dag\')` |
-| Open DAG in UI | `openDagUi(\'' + escapeHtml(c.dag_id) + '\')` |
-| Ask chat about case | `askFlow(\'case\')` |
-| Save and continue | `-` |
-| Ask later | `-` |
-| button | `closeModal()` |
-| Re-read | `refreshStatus(true);openModal(\'server\')` |
-| Open runtime | `show(\'runtime\');closeModal()` |
-| Re-read | `refreshStatus(true);openModal(\'status\')` |
-| Install | `plugModelInstall()` |
-| Close | `closeModal()` |
-| Save | `wtOptsSave()` |
-| Reset | `wtOptsReset()` |
-| Run | `-` |
-| reload list | `loadExtensions()` |
 
-**Inputs / selectors (13).**
+**Inputs / selectors (2).**
 
-`filePath` (input), `filePicker` (input), `palIn` (input), `storageRootInput` (input), `storageMachineInput` (input), `pmId` (input), `pmProv` (select), `pmName` (input), `pmEp` (input), `pmMid` (input), `optDim` (input), `optCaps` (input), `optMotion` (input)
+`filePath` (input), `filePicker` (input)
 
-**Sections.** WSL Airflow + postgres / VMware VM ' + (v.hot_add === true ? 'memory hot-add on' : 'no hot-add') + ' / Where should this machine keep work data?
+**Endpoints.** `/files/*`, `/wtagent/files/*`
 
 ---
 
@@ -564,204 +725,26 @@ None.
 2. Change only the listed safe keys.
 3. Press Save and confirm the page shows the new values.
 
-**Buttons (2).**
+**Buttons (11).**
 
 | Button | Handler / action |
 |---|---|
 | Reload | `loadSettings()` |
 | Save | `saveSettings()` |
+| refresh links | `-` |
+| Sara learns this work | `-` |
+| WSL Ubuntu-26.04 | `-` |
+| SMB / Windows files | `-` |
+| Airflow (WSL API) | `-` |
+| PowerShell Windows | `-` |
+| Ubuntu host services | `-` |
+| Ubuntu Mint VM | `-` |
+| Run all + let Sara learn | `-` |
 
-**Inputs / selectors (1).**
+**Inputs / selectors (14).**
 
-`logoUpload` (input)
+`input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `logoUpload` (input)
 
-**Sections.** Header logo SVG / Read only
+**Sections.** Header logo SVG / Read only / Linked systems live / Full-system bridge fixed probes
 
----
-
-## Control Kit (`control`) — added 2026-11-25
-
-**Purpose.** The online counterpart of the offline recovery box on the Mint
-`/airflow.html` page. It reads the same facts from this portal's live proxies
-instead of asking a person to run `systemctl` by hand, and it puts the public
-config from the Mint front door on `:8080` to work. Available at
-`/assistant/control`; a live status card also sits in `Calc`.
-
-**Real usage.**
-1. Press Refresh all — portal, Airflow, bridge and agent pills turn green or red;
-   dags / errors / pools / assets are read from `/airflow-api/*`.
-2. Use version / scan / dagbag to run a real check through `POST /api/airflow/run`.
-3. Type a command and press both / windows / mint to dispatch it through
-   `POST /api/vmmint/job` (owner-only).
-4. Read the safe `:8080` config keys. Tokens, `apiKey` and provider URLs are
-   deliberately not rendered in this panel.
-
-**Buttons (7).**
-
-| Button | Handler / action |
-|---|---|
-| Refresh all | `controlKitLoad()` |
-| version | `ckRun('version')` |
-| scan | `ckRun('scan')` |
-| dagbag | `ckRun('dagbag')` |
-| both | `ckDispatch('both')` |
-| windows | `ckDispatch('windows')` |
-| mint | `ckDispatch('mint')` |
-
-**Inputs / selectors (2).**
-
-`ckDagsPath` (input), `ckDispCmd` (input)
-
-**Sections.** Service state / Airflow control / Job dispatcher / Public config from :8080
-
-## Profile (`profile`) — added 2026-11-25
-
-**Purpose.** The Mint `:8080/profile` facts were missing from the Windows portal:
-`:80/profile` owns tokens and accounts, while Mint's page owns host identity,
-live listeners, per-page settings and the tree/blob viewer. One shared block
-(`pages/mint_profile_block.js`) now mounts on `/profile`, `/workfiles` and
-`/assistant/profile`. Every read is same-origin through the existing Mint GET
-proxy; no token is rendered and nothing writes to Mint.
-
-**Real usage.**
-1. Root chips list trees and blobs from `/tree?root=…` (thiscode, whatisthis,
-   airflow dags, knowledge, home, …) — `thiscode` is read from the plain-text
-   `[thiscode]` marker, not from a link, so the current root is always shown.
-2. Clicking a folder row navigates into that path; clicking a blob row reads the
-   real value from the `<pre>` in `/tree?view=blob`. `← root` returns to the top.
-3. The settings card edits and persists all ten local keys: `profile.avatar`,
-   `name`, `handle`, `role`, `bio`, `accent`, `density`, `font`, `refresh`,
-   `panels`; save applies instantly, reset removes all ten.
-4. The owner card shows the safe facts for `whatisthis@sara.com` (name, role,
-   created, last login, session/token/provider counts and token NAMES) from the
-   new loopback-or-owner endpoint `/api/profile/owner`. No session id, hash,
-   salt or token value crosses that door.
-5. `/workfiles` carries the same block beside the file list, so profile data and
-   blob values sit with the work files.
-
-**Buttons (5).** root chips · folder/blob rows · `save profile` · `reset` ·
-`localhost:8080/profile` link
-
-**Inputs / selectors (13).** `data-mint-profile` mount points · `#pfName`,
-`#pfHandle`, `#pfRole`, `#pfAvatar`, `#pfBio`, `#pfAccent`, `#pfDensity`,
-`#pfFont`, `#pfRefresh`, `#pfPanels` · `#mpbBlob` value pane
-
-**Endpoints.** `/api/profile/owner`, `/whoami.json`, `/ubuntu.json`,
-`/ops.json`, `/engine.json`, `/forge/pages`, `/localhost.json`,
-`/profile.json`, `/tree`
-
-**Live check (2026-11-25, jsdom against the running portal).** owner `OK`,
-identity `OK`, glance `8` stat cards, ports `27` rows, config `OK`, roots `8`,
-tree `13` rows, folder navigation `13 → 3` rows, blob value `1.2.0`, save
-`10/10` keys, reset `0/10` keys, JS errors `[]`.
-
-## Deploy · GS (`deploy`) — added 2026-11-25
-
-**Purpose.** One screen for the real values behind GS and the Airflow UI relay.
-It reads `/gs/status` and the `/airflow-api/*` totals and health from the
-same portal, then runs `POST /gs/run` with `target=local`. GS billing is
-retired, so this panel never activates GCS by itself.
-
-**Buttons (10).** Refresh · GS page · Airflow UI · status · check · deploy ·
-all (local) · Use selected DAG · Open Airflow UI panel · Bring facts into chat
-
-**Inputs / selectors (4).** `#dpGs` · `#dpAf` · `#dpWork` · `#dpGsRun`
-
-**Endpoints.** `/gs/status`, `POST /gs/run`, `/airflow-api/version`,
-`/airflow-api/dags`, `/airflow-api/importErrors`, `/airflow-api/pools`,
-`/airflow-api/assets`, `/airflow-api/monitor/health`, `/airflow-ui/dags`
-
-**Live check (2026-11-25).** `/assistant/deploy` 200; `_panels` and the Bot-Photal
-catalog both report 22 panels with `deploy`; GS preflight `warnings=2`, `stale=0`,
-`hash_mismatch=0`; `POST /gs/run {mode:all,target:local}` returned `ok=true`,
-`exit=0`, `75 copied, 0 pruned`; after-deploy `source_py=75`, `dest_py=75`,
-`stale=0`, `hash_mismatch=0`. jsdom against the live portal read GS
-`75 .py / E:\gs\deploy_out\dags / retired`, Airflow `3.4.0 / dags 65 / errors 0 /
-pools 4 / assets 5 / all healthy`, and the chat prefill carried those measured
-values; JS errors `[]`. `verify_botphotal.js` passed `13/13 ALL_PASS`.
-
-## Chat sessions and mode execution (added 2026-11-23)
-
-- The chat room owns named sessions (`tg_sessions_v1`), each with its own
-  `messages` array and a `mode` of dev/test/prod/build.
-- The active session's messages ARE the array the room renders, so there is
-  no second transcript to drift.
-- `Run mode command` POSTs to `/modechat/api/chat` through the portal proxy to
-  the Flask mode-chat server on 127.0.0.1:8022. Commands that take a mode
-  (`generate`, `build`, `start`) inherit the session mode when the user did not
-  type one, so a prod session cannot silently run dev.
-- Verified commands: `modes`, `status`, `generate <mode>`, `start all <mode>`,
-  `logs <system>`.
-
-## Endpoints this plan depends on
-
-- `POST /models/call`
-- `POST /modechat/api/chat`
-- `GET /modechat/api/status`
-- `POST /exec`
-- `/resources`
-- `/models`
-- `POST /wtagent/calc`
-- `/airflow-api/*`
-- `/gs/status`
-- `POST /gs/run`
-- `/pipelines`
-- `POST /pipelines/dag`
-- `/files/*`
-## Live service endpoints (verified 2026-11-25)
-
-The launcher and the watchdog now agree on one set of health URLs. Every URL
-below answered HTTP 200 on 2026-11-25; `start_all.ps1 -Status` printed **all up**.
-Earlier DOWN reports were stale processes holding a port while a keeper kept
-retrying and failing with `EADDRINUSE` - the pages were never missing.
-
-| Service | Port | Health URL | Result |
-|---|---|---|---|
-| chocolate (portal) | 80 | `http://127.0.0.1/tools/health` | 200 |
-| public-bridge | 8096 | `http://127.0.0.1:8096/healthz` | 200 |
-| whatisthis | 8788 | `http://127.0.0.1:8788/api/botphotal/health` | 200 |
-| mode-chat | 8022 | `http://127.0.0.1:8022/api/status` | 200 |
-| infinity-api | 5000 | `http://127.0.0.1:5000/status` | 200 |
-| control-panel | 8000 | `http://127.0.0.1:8000/` | 200 |
-| vscode-page-8095 | 8095 | `http://127.0.0.1:8095/healthz` | 200 |
-| ngrok-tunnel | 4040 | intentionally disabled (quota-blocked `ERR_NGROK_725`) | disabled |
-| cloudflared-tunnel | 0 | live `lt.js --subdomain wtassistant` keeper process | up |
-
-Two URL fixes made this work: `whatisthis` was probed with `/assistant`
-(which hangs; the real route is `/api/botphotal/health`) and
-`vscode-page-8095` was probed with `/` (the proxy now serves a local
-`/healthz`). The tunnel entry checks the localtunnel process because
-`bin\cloudflared.exe` is absent and the old cloudflared keeper could never
-start. `watch_services.ps1` carries the same corrected whatisthis URL so it
-stops relaunching a healthy box.
-
-Public endpoint: `https://wtassistant.loca.lt` -> portal `:80`, held by
-`localtunnel_keeper.cmd`. External calls need a web token and correctly answer
-401 without one. The stale `advantages-feels-harmony-core.trycloudflare.com`
-record in `infinity_memory/public_endpoints.json` (and its three aliases) was
-replaced with the live localtunnel values.
-
-## Verified 2026-11-25 14:24:23 +07:00 - public hostname moved to wtassistant2 (2026-11-25)
-
-Root cause. The fixed localtunnel name wtassistant.loca.lt is no longer claimable:
-three clean single-connection tests (no keeper, no other lt.js) each returned a
-random hostname (dry-puma-39, kind-fly-94, fluffy-kangaroo-57), while a fresh name
-(wtassistant2, wtassistant26, wt-ap-2026) claimed instantly. The keeper retry loop
-could never succeed, so /tools/health through the public name answered 502 and
-start_all.ps1 -Status reported DOWN: cloudflared-tunnel. Two racing keepers
-(a duplicate start) made it worse.
-
-Fix. Switched the fixed subdomain to wtassistant2 in localtunnel_launch.cmd,
-localtunnel_keeper.cmd, localtunnel_control.ps1, start_all.ps1 (process check + note),
-and the four infinity_memory endpoint JSONs. Timestamps refreshed. Backups made with
-.bak-20261125-* suffixes. Historical sections above keep the old name as a dated
-record; this section is the current source of truth.
-
-Verified. Killed the duplicate keeper, left exactly one; it claimed
-https://wtassistant2.loca.lt. localtunnel_control.ps1 -Mode healthy exit 0,
-https://wtassistant2.loca.lt/tools/health -> 200 / 1356 bytes, local portal -> 200.
-Public URL https://wtassistant2.loca.lt -> portal :80, web token still required
-(401 without). start_all.ps1 and localtunnel_control.ps1 parse with 0 errors.
-
-Fallback: cloudflared.exe is still absent from bin\, so the old Cloudflare backup
-cannot be started; wtassistant may be retried later if it frees up.
+**Endpoints.** `/settings`, `POST /settings`
