@@ -108,6 +108,7 @@ ok('language detection sees code languages', th.code.includes('javascript') && t
 const refused = memory.add({ text: 'api_key = ABCD1234EFGH should never be stored' });
 ok('memory refuses credential-like text', refused.ok === false);
 ok('addSource refuses secret-like names', knowledge.addSource('F:/x/web_tokens.json').ok === false);
+ok('addSource refuses paths outside owned roots', knowledge.addSource('C:/Windows/System32').ok === false);
 
 /* systems registry: every system must be backed by a measured file. */
 const probe = systems.probe();
@@ -115,7 +116,9 @@ ok('systems registry covers iso/dll/dev/pyc/gcs/gs/deploy/ms/hashes/map/plan/vsc
 for (const id of ['iso', 'dll', 'pyc', 'gcs', 'gs', 'deployes', 'ms', 'md5', 'sha1', 'sha2', 'sha256', 'localhost_map', 'plan', 'vscode']) {
     ok('system present: ' + id, probe.systems.some(s => s.id === id));
 }
-ok('evidence files exist on this box', probe.counts.present >= 10);
+ok('every system has all of its evidence on this box', probe.systems.every(s => s.present));
+ok('directory evidence counts as present', probe.systems.find(s => s.id === 'dll').present === true);
+ok('knowledge-base plan evidence resolves', probe.systems.find(s => s.id === 'plan').evidence.some(e => e.file === '../whatisthis-knowledge/30-knowledge/next-steps.md' && e.present));
 ok('plan tasks parse with TASK ids', systems.planTasks().some(t => /^TASK-\d+$/.test(t.task)));
 let repairUnknown = null;
 systems.repair('nope', false, r => { repairUnknown = r; });
@@ -171,3 +174,5 @@ hash.then(r => {
 
     console.log('PASS ' + pass);
 }).catch(e => { console.error('HASH TEST ERROR ' + e.message); process.exitCode = 1; });
+
+// time: real 2026-11-27T00:15:48.484Z  |  warped 2026-11-27T00:15:49.143Z (+00:00:00.482)  |  5.0x  |  saved 0.482s  |  real 00:00:00.241  |  modelled 00:00:00.723  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

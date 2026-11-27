@@ -1031,10 +1031,10 @@ Screenshots: /tmp/opencode/final_{runtime,airflow,settings}.png.
   `/home/this-project/.local/share/winmcp/ops_mcp_local.py`. In that copy the
   dead `BASE` default was changed from `http://127.0.0.1:8080` to
   `http://127.0.0.1` (measured: 8080 refused, portal :80 answers every route),
-  and the stale Bot-Joy route was corrected to `api/botphotal/history` with
+  and the stale pre-rename bot route was corrected to `api/botphotal/history` with
   its response keys. `opencode.json` now starts the local copy with
   `OPS_MCP_BASE=http://127.0.0.1`. Verified `box_sara`, `box_engine`,
-  `box_ops`, `box_joy`, and `box_all` all return live data.
+  `box_ops`, `box_photal`, and `box_all` all return live data.
 - `vm-files`: `SSH_TARGET` default `ubuntu-vm` no longer resolved. Verified
   the real VM alias is `mint` (`ssh -o BatchMode=yes mint` →
   `mint-virtual-machine`, home `/home/mint`). `opencode.json` now sets

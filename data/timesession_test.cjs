@@ -10,8 +10,6 @@ const path = require('path');
 const { TimeSession } = require('./timesession.cjs');
 const warp = require('./timewarp.cjs');
 const warpRealNow = () => warp.report().realNow;
-const warp = require('./timewarp.cjs');
-const warpRealNow = () => warp.report().realNow;
 
 const DIR = path.join(os.tmpdir(), 'opencode', 'ts_test');
 fs.rmSync(DIR, { recursive: true, force: true });
@@ -154,4 +152,4 @@ const start = ts.start();
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-11-25T08:34:06.601Z  |  warped 2026-11-25T08:34:52.588Z (+00:00:04.705)  |  5.0x  |  saved 4.705s  |  real 00:00:02.353  |  modelled 00:00:07.058  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-27T00:15:48.503Z  |  warped 2026-11-27T00:15:49.200Z (+00:00:00.520)  |  5.0x  |  saved 0.520s  |  real 00:00:00.260  |  modelled 00:00:00.780  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

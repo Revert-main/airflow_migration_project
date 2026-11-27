@@ -227,7 +227,10 @@ async function restore() {
         if (out.ok && !out.duplicate) restored += 1;
         else errors.push({ skill: r.skill, error: out.error || 'duplicate' });
     }
-    return { ok: true, restored, remaining: recoverable().length - readAll().length, errors };
+    /* A restore that wrote nothing is not a success. The route uses ok to pick
+       its HTTP status, so it must reflect the actual add() results. */
+    return { ok: errors.length === 0, restored,
+             remaining: Math.max(0, recoverable().length - readAll().length), errors };
 }
 
 module.exports = { add, recall, count, readAll, parts, recoverable, sourceStatus, restore, DIR, MIRROR_DUO, MIRROR_KB, MIRROR_DRIVE, KINDS, PART_BYTES };

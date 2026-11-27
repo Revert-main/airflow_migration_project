@@ -87,9 +87,11 @@ function questionTerms(q) {
             if (!STOPWORDS.has(m[0])) out.add(m[0]);
         }
     }
-    /* "Who are you?" is all stopwords; keep the raw tokens so the gate does
-       not go blind on the exact failure it was built to catch. */
-    return [...(out.size ? out : all)];
+    /* Always keep the raw tokens too. "Who are you and what is your name" is
+       almost all stopwords; dropping them made the relevance gate blind on the
+       exact identity question it was built to catch. Content terms stay first
+       so they still rank ahead of the function words. */
+    return [...out, ...[...all].filter(t => !out.has(t))];
 }
 
 /* One point when the candidate is actually written in the question's script.

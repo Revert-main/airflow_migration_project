@@ -87,7 +87,7 @@ function fileInfo(p) {
     if (!st.isFile()) return null;
     let hash = null;
     try {
-      const o  = crypto.createHash('sha256');
+      const o = crypto.createHash('sha256');
       const fd = fs.openSync(p, 'r');
       const buf = Buffer.alloc(1 << 16);
       let n;

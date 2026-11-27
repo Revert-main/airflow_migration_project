@@ -33,8 +33,13 @@ HTTP = [
 # portal and the Airflow bridge are only reachable on 127.0.0.1 -- rewriting
 # those to a LAN address would report a false outage.
 _WT_HOST = os.environ.get('WT_HOST') or '127.0.0.1'
+# :8788 binds 127.0.0.1 only (the token-protected local service). A blanket
+# rewrite sends that probe to the LAN address, where nothing listens, and the
+# sweep reports a healthy service as DOWN. Keep loopback-bound endpoints local.
+LOOPBACK_ONLY = (":8788",)
 if _WT_HOST != '127.0.0.1':
-    HTTP = [(n, u.replace('127.0.0.1', _WT_HOST), e) for (n, u, e) in HTTP]
+    HTTP = [(n, u if any(p in u for p in LOOPBACK_ONLY) else u.replace('127.0.0.1', _WT_HOST), e)
+            for (n, u, e) in HTTP]
 
 UNITS = [
     ("airflow-api-server", "system"),

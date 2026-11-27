@@ -21863,7 +21863,14 @@ app.get('/api/sara/status', fileAuth, async (req, res) => {
     res.json({
         ok: true,
         services: Object.fromEntries(entries),
-        capabilities: SARA_CAPABILITY_LIST,
+        /* The frozen list was a second, stale source of truth (44 entries while
+           the live ledger had 35). Report the recorded skills and expose both
+           counts so a mismatch is visible instead of silent. */
+        capabilities: (() => {
+            const skills = saraCapabilities.readAll().map(r => String(r.skill || '')).filter(Boolean);
+            return skills.length ? skills : SARA_CAPABILITY_LIST;
+        })(),
+        capabilityCounts: { declared: SARA_CAPABILITY_LIST.length, recorded: saraCapabilities.count() },
         merge: { engine: 'sara_merge.cjs', portedFrom: 'unified-e2e-gateway.cjs', externalKeys: false },
         knowledge: { files: saraKnowledge.sourceCount(), capabilities: saraKnowledge.manifest().length, unlimited: true },
         memory: { entries: saraMemory.count(), persisted: true },
@@ -21906,8 +21913,9 @@ app.post('/api/sara/learn', fileAuth, workfilesOwnerOnly, async (req, res) => {
     res.status(out.ok ? 200 : (out.blocked ? 400 : 502)).json(out);
 });
 
-/* Add a knowledge source folder/file at runtime; secret-like names are refused. */
-app.post('/api/sara/source', fileAuth, (req, res) => {
+/* Add a knowledge source folder/file at runtime. Owner only, allowed roots
+   only, secret-like names refused; the module enforces the same on every read. */
+app.post('/api/sara/source', fileAuth, workfilesOwnerOnly, (req, res) => {
     const out = saraKnowledge.addSource((req.body && req.body.path) || '');
     res.status(out.ok ? 200 : 400).json(out);
 });
@@ -22672,4 +22680,4 @@ _server.on('listening', () => {
     }, 15 * 60 * 1000).unref();
 });
 
-// time: real 2026-11-26T13:35:11.345Z  |  warped 2026-11-26T13:35:25.060Z (+00:00:11.495)  |  5.0x  |  saved 11.495s  |  real 00:00:05.748  |  modelled 00:00:17.243  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-27T00:15:48.597Z  |  warped 2026-11-27T00:15:49.484Z (+00:00:00.710)  |  5.0x  |  saved 0.710s  |  real 00:00:00.354  |  modelled 00:00:01.064  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

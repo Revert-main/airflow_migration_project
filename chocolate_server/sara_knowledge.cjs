@@ -64,13 +64,27 @@ const MAX_BYTES = 1024 * 1024;
 function dynamicSources() {
     try {
         const value = JSON.parse(fs.readFileSync(SOURCES_FILE, 'utf8'));
-        return Array.isArray(value) ? value.filter(p => typeof p === 'string' && path.isAbsolute(p)) : [];
+        /* Re-check every stored entry: an older source file may predate the
+           root allowlist, and indexing it would leak the same arbitrary file. */
+        return Array.isArray(value) ? value.filter(p => typeof p === 'string' && path.isAbsolute(p)
+            && !SECRET_NAME.test(path.basename(p)) && allowedSource(p)) : [];
     } catch (_) { return []; }
+}
+
+/* A caller may name a source folder, but only inside roots this box owns.
+   Without this check an HTTP caller could make Sara index and then echo any
+   absolute path on the machine, including one outside the knowledge base. */
+const SOURCE_ROOTS = [PROJECT_ROOT, KB_ROOT, 'C:\\sara', 'C:\\knowledge'].map(p => path.resolve(p));
+function allowedSource(p) {
+    const full = path.resolve(p);
+    return SOURCE_ROOTS.some(root => full === root || full.startsWith(root + path.sep));
 }
 
 function addSource(input) {
     const p = String(input || '').trim();
-    if (!p || !path.isAbsolute(p) || SECRET_NAME.test(path.basename(p))) return { ok: false, error: 'absolute, non-secret path required' };
+    if (!p || !path.isAbsolute(p) || SECRET_NAME.test(path.basename(p)) || !allowedSource(p)) {
+        return { ok: false, error: 'absolute, non-secret path under an allowed root required' };
+    }
     if (!fs.existsSync(p)) return { ok: false, error: 'path does not exist' };
     const list = dynamicSources();
     if (!list.includes(p)) list.push(p);

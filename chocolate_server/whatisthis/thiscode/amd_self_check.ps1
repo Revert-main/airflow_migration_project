@@ -153,7 +153,7 @@ function Run-Check {
         Service         = 'AMD Radeon RX 7600 LLM Service'
         Model           = $metrics
         GPU             = $gpu
-        Process         = if ($proc) @{ PID = $proc.Id; MB = [math]::Round($proc.WorkingSet64/1MB); Start = $proc.StartTime } else @{}
+        Process         = $(if ($proc) { @{ PID = $proc.Id; MB = [math]::Round($proc.WorkingSet64/1MB); Start = $proc.StartTime } } else { @{} })
         Health          = $health
         Port            = $global:Port
         BinDir          = $global:BinDir
@@ -182,7 +182,7 @@ function Monitor-AMDService {
     Write-Log "Starting AMD service monitor (interval: $global:IntervalSec sec)..."
     while ($true) {
         $result = Run-Check
-        $status = if ($result.Health.OK) 'HEALTHY' else 'UNHEALTHY'
+        $status = $(if ($result.Health.OK) { 'HEALTHY' } else { 'UNHEALTHY' })
         Write-Log "Check complete: $status (Models: $($result.Health.Models))"
         Start-Sleep -Seconds $global:IntervalSec
     }
@@ -194,7 +194,7 @@ function Generate-Report {
     $last = $state.LastCheck
     if (-not $last) { Write-Log "No check data yet" 'WARN'; return }
 
-    $up = if ($last.Health.OK) '✅ HEALTHY' else '❌ UNHEALTHY'
+    $up = $(if ($last.Health.OK) { '✅ HEALTHY' } else { '❌ UNHEALTHY' })
     $lines = @(
         "=== AMD SERVICE REPORT ===",
         "Generated: $(Get-Date)",
@@ -209,7 +209,7 @@ function Generate-Report {
     )
     $state.History | Select-Object -Last 10 | ForEach-Object {
         $t = [datetime]$_.Timestamp
-        $s = if ($_.Health.OK) '✅' else '❌'
+        $s = $(if ($_.Health.OK) { '✅' } else { '❌' })
         $lines += "$($t.ToString('HH:mm:ss')) $s Models:$($_.Health.Models) Proc:$($_.Process.MB)MB"
     }
     ($lines -join "`n") | Out-File (Join-Path $LogDir 'amd_service_report.txt') -Encoding UTF8
@@ -238,4 +238,4 @@ switch ($Action.ToLower()) {
     default     { Write-Log "Usage: Check | Repair | Report | Monitor" 'ERROR' }
 }
 
-# time: real 2026-11-25T08:34:04.583Z  |  warped 2026-11-25T08:34:46.534Z (+00:00:00.669)  |  5.0x  |  saved 0.669s  |  real 00:00:00.335  |  modelled 00:00:01.004  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-11-27T00:15:48.352Z  |  warped 2026-11-27T00:15:48.747Z (+00:00:00.219)  |  5.0x  |  saved 0.219s  |  real 00:00:00.109  |  modelled 00:00:00.328  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

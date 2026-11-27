@@ -38,7 +38,7 @@ const REGISTRY = [
     { id: 'sha256', label: 'SHA-256 checksum', scope: 'windows+mint', files: [], hash: 'sha256', repair: 'Compute with the hash route; this is the algorithm used for deployed-file verification.', cmd: null },
     { id: 'localhost_map', label: 'Two-side localhost map', scope: 'windows+wsl+mint', files: ['data/server_map.json', 'data/server_map_refresh.py', 'LOCALHOST_MAP.md'],
       repair: 'Refresh live PID/port state on both sides with data/server_map_refresh.py.', cmd: 'refresh-map' },
-    { id: 'plan', label: 'Migration plan', scope: 'windows', files: ['MIGRATION_PLAN.md', 'RUNBOOK.md', '30-knowledge/next-steps.md'],
+    { id: 'plan', label: 'Migration plan', scope: 'windows', files: ['MIGRATION_PLAN.md', 'RUNBOOK.md', '../whatisthis-knowledge/30-knowledge/next-steps.md'],
       repair: 'Read the plan route; tasks are checkbox items with TASK- ids.', cmd: null },
     { id: 'vscode', label: 'VS Code workbench', scope: 'windows', files: ['pages/vscode.html', 'chocolate_server/vscode_page_8095_proxy.cjs'],
       repair: 'code-server :8090 flaps 1-3 min during a systemd --user restart; it recovers on its own.', cmd: null }
@@ -51,7 +51,9 @@ function scrub(text) {
 }
 
 function exists(rel) {
-    try { return fs.statSync(path.join(ROOT, rel)).isFile(); } catch (_) { return false; }
+    /* Evidence may be a file or a directory (chocolate_server/whatisthis is a
+       directory). isFile() reported a real system as absent. */
+    try { return fs.existsSync(path.join(ROOT, rel)); } catch (_) { return false; }
 }
 
 function readJson(rel) {

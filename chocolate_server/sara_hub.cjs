@@ -118,14 +118,15 @@ function findWork(text) {
 
 async function fetchPage(urlPath, ms) {
     const r = await fetch('http://127.0.0.1:' + PORT + urlPath, {
-        method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(ms || 6000)
+        method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(ms || 6000)
     });
     const text = r.status >= 200 && r.status < 300 ? (await r.text()).slice(0, MAX_HTML) : '';
     return { status: r.status, text };
 }
 
-/* A card is "up" on any 2xx/3xx. A 3xx is a working redirect to a live page. */
-function isUp(status) { return status >= 200 && status < 400; }
+/* Redirects are followed above, so only a final 2xx is proof of a live card.
+   Counting an unfollowed 3xx as up reported redirects to nowhere as healthy. */
+function isUp(status) { return status >= 200 && status < 300; }
 
 async function probeOne(card, drill, nestedLimit) {
     const urlPath = safePath(card.path);
@@ -133,7 +134,7 @@ async function probeOne(card, drill, nestedLimit) {
     const t0 = Date.now();
     try {
         const r = await fetch('http://127.0.0.1:' + PORT + urlPath, {
-            method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(6000)
+            method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(6000)
         });
         const ok = isUp(r.status);
         const text = r.status >= 200 && r.status < 300 ? (await r.text()).slice(0, MAX_HTML) : '';

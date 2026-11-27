@@ -388,6 +388,10 @@ function readBody(req, done) {
             return done();
         }
         const raw = Buffer.concat(chunks).toString('utf8');
+        /* Keep the exact bytes as well as the parsed object. The portal proxy
+         * must forward the original body: the request stream is already drained
+         * here, so re-reading it in a downstream handler never completes. */
+        req.rawBody = raw;
         if (!raw) { req.body = {}; return done(); }
         try { req.body = JSON.parse(raw); }
         catch (e) { req.body = { _raw: raw }; }
@@ -468,31 +472,40 @@ function registerPortalAssets(app, base) {
     /* A call with a body: the widget's POSTs (the chat itself, the history,
      * the session title). The method and the body have to travel, so this is
      * not the GET helper above. */
+    const PROXY_UPSTREAM_TIMEOUT_MS = 30000;
     const proxyCall = (asset) => (req, res) => {
-        const chunks = [];
-        req.on('data', (c) => chunks.push(c));
-        req.on('end', () => {
-            const body = chunks.length ? Buffer.concat(chunks) : null;
-            const headers = {};
-            for (const [k, v] of Object.entries(req.headers)) {
-                if (k === 'host' || k === 'connection' || k === 'content-length' || k === 'accept-encoding') continue;
-                headers[k] = v;
-            }
-            const up = http.request(portalBase + asset, { method: req.method, headers }, (r) => {
-                const out = {};
-                const type = r.headers['content-type'];
-                if (type) out['content-type'] = type;
-                res.writeHead(r.statusCode || 502, out);
-                r.on('data', (chunk) => res.write(chunk));
-                r.on('end', () => res.end());
-            });
-            up.on('error', () => {
-                if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
-                res.end(JSON.stringify({ ok: false, error: 'portal unreachable: ' + asset }));
-            });
-            if (body) up.write(body);
-            up.end();
+        /* readBody() above has already consumed the request stream. Attaching
+         * another 'data'/'end' pair here never fires, so a POST reached no
+         * upstream at all and the caller hung until its own timeout. Forward
+         * the bytes readBody kept, and bound the upstream wait. */
+        if (req.bodyTooLarge) {
+            if (!res.headersSent) res.writeHead(413, { 'content-type': 'application/json' });
+            return res.end(JSON.stringify({ ok: false, error: 'body too large for ' + asset }));
+        }
+        const body = typeof req.rawBody === 'string' ? req.rawBody : '';
+        const headers = {};
+        for (const [k, v] of Object.entries(req.headers)) {
+            if (k === 'host' || k === 'connection' || k === 'content-length' || k === 'accept-encoding') continue;
+            headers[k] = v;
+        }
+        if (body) headers['content-length'] = Buffer.byteLength(body);
+        const up = http.request(portalBase + asset, {
+            method: req.method, headers, timeout: PROXY_UPSTREAM_TIMEOUT_MS
+        }, (r) => {
+            const out = {};
+            const type = r.headers['content-type'];
+            if (type) out['content-type'] = type;
+            res.writeHead(r.statusCode || 502, out);
+            r.on('data', (chunk) => res.write(chunk));
+            r.on('end', () => res.end());
         });
+        up.on('timeout', () => up.destroy(new Error('upstream timeout after ' + PROXY_UPSTREAM_TIMEOUT_MS + 'ms')));
+        up.on('error', (e) => {
+            if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'portal unreachable: ' + asset + ' (' + e.message + ')' }));
+        });
+        if (body) up.write(body);
+        up.end();
     };
 
     /* The widget's routes, on the portal. The list is written out because the
@@ -657,4 +670,4 @@ function main() {
 if (require.main === module) main();
 module.exports = { makeApp, makeRes, match, registerPortalAssets, PORTAL_ASSETS };
 
-// time: real 2026-11-25T08:34:04.541Z  |  warped 2026-11-25T08:34:46.408Z (+00:00:00.585)  |  5.0x  |  saved 0.585s  |  real 00:00:00.293  |  modelled 00:00:00.878  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-27T00:15:48.348Z  |  warped 2026-11-27T00:15:48.735Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.105  |  modelled 00:00:00.315  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

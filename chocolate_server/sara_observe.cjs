@@ -14,7 +14,9 @@ const LOG_DIR = path.join(ROOT, 'logs');
 
 function gitStatus(done) {
     execFile('git.exe', ['-C', ROOT, 'status', '--short'], { timeout: 15000, windowsHide: true, maxBuffer: 1 << 20 },
-        (err, stdout) => done(err ? [] : String(stdout).split(/\r?\n/).filter(Boolean).slice(0, 200)));
+        (err, stdout, stderr) => done(
+            err ? [] : String(stdout).split(/\r?\n/).filter(Boolean).slice(0, 200),
+            err ? String(err.message || stderr || err).slice(0, 300) : null));
 }
 
 function recentLogs(limit) {
@@ -34,8 +36,13 @@ function recentLogs(limit) {
 }
 
 function moduleManifest() {
+    /* Read the directory, do not keep a six-name literal: there are more Sara
+       modules than that, and a stale list makes an observe snapshot look
+       complete while it is blind to most of the code. */
+    let names = [];
+    try { names = fs.readdirSync(__dirname).filter(n => /^sara_.*\.cjs$/.test(n)).sort(); } catch (_) { /* reported as empty */ }
     const out = [];
-    for (const name of ['sara_merge.cjs', 'sara_knowledge.cjs', 'sara_memory.cjs', 'sara_systems.cjs', 'sara_observe.cjs', 'sara_find.cjs']) {
+    for (const name of names) {
         const f = path.join(__dirname, name);
         try {
             const st = fs.statSync(f);
@@ -46,14 +53,18 @@ function moduleManifest() {
 }
 
 function snapshot(done) {
-    gitStatus(changes => {
+    gitStatus((changes, gitError) => {
         const saraChanges = changes.filter(l => /sara|vscode\.html|server\.cjs/.test(l));
+        const logs = recentLogs();
+        let logsError = null;
+        try { fs.accessSync(LOG_DIR); } catch (e) { logsError = 'log directory unreadable: ' + e.code; }
         done({
-            ok: true,
+            ok: !gitError && !logsError,
             at: new Date().toISOString(),
-            git: { changed: changes.length, sara: saraChanges },
+            git: { available: !gitError, error: gitError, changed: changes.length, sara: saraChanges },
             modules: moduleManifest(),
-            logs: recentLogs(),
+            logs,
+            logs_error: logsError,
             note: 'Read-only. This is what the engineer is changing on this box right now.'
         });
     });

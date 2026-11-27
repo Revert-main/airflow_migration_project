@@ -53,6 +53,10 @@ const SKIP_PATH = /^data[\\/]agent_memory[\\/]shared\.md$/i;
  * It moved during the gate on 2026-11-26 as well, and it is runtime state,
  * not source. */
 const SKIP_GATEWAY_STATE = /^data[\\/]opencode-state[\\/]/i;
+/* The restart-safe snapshot loop rewrites this file and its atomic .tmp sibling
+   on its own cadence. It is machine pulse, not source: on 2026-11-27 it was the
+   only reason the release gate retried even though no code had moved. */
+const SKIP_AIRFLOW_SNAPSHOT = /^data[\\/]airflow_snapshot\.json(?:\.tmp)?$/i;
 
 /* The signature of a file is WHAT IT CONTAINS, not when it was touched.
  * The first version was mtime + size, which reports a change when a file is
@@ -92,7 +96,7 @@ function snapshot() {
                     if (SKIP_EXT.test(ent.name) || SKIP_RUNTIME.test(ent.name)) continue;
                     const p = path.join(dir, ent.name);
                     const rel = path.relative(ROOT, p);
-                    if (SKIP_PATH.test(rel) || SKIP_GATEWAY_STATE.test(rel)) continue;
+                    if (SKIP_PATH.test(rel) || SKIP_GATEWAY_STATE.test(rel) || SKIP_AIRFLOW_SNAPSHOT.test(rel)) continue;
                     try {
                         /* bigint: true is not decoration: without it `mtimeNs` is
                            undefined, `st.mtimeNs.toString()` throws, and the catch
@@ -208,4 +212,4 @@ if (mode === 'settle') {
 console.log('  usage: tree_quiet_test.cjs record|check [manifest] | settle [quietMs] [maxWaitMs]');
 process.exit(0);
 
-// time: real 2026-11-26T13:26:28.602Z  |  warped 2026-11-26T13:26:29.821Z (+00:00:00.988)  |  5.0x  |  saved 0.988s  |  real 00:00:00.493  |  modelled 00:00:01.481  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-11-27T00:15:48.539Z  |  warped 2026-11-27T00:15:49.309Z (+00:00:00.593)  |  5.0x  |  saved 0.593s  |  real 00:00:00.296  |  modelled 00:00:00.889  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

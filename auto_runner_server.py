@@ -26,6 +26,12 @@ def write_log(message):
     with open(LOG_FILE, "a", encoding="utf-8") as f:
         f.write(f"[{timestamp}] {message}\n")
 
+@app.get("/health")
+@app.get("/healthz")
+async def health():
+    """The monitor probes /health; the app only had /, so every probe was a 404."""
+    return {"ok": True, "service": "control-panel", "port": 8000}
+
 @app.get("/", response_class=HTMLResponse)
 async def home():
     links = "".join([f'<div style="margin: 10px 0;"><a href="/run/{k}" style="display:block; padding:15px; background:#fff; color:#333; text-decoration:none; border:1px solid #ddd; border-radius:10px; font-weight:bold; font-size: 16px;">⚙️ {v["name"]}</a></div>' for k, v in RUNNERS.items()])
