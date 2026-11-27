@@ -2638,8 +2638,10 @@ async function whoGroundedReply(message, pageCtx){
 
         // live service status: two fixed local reads, no caller URL or path
         if (isServices){
-            var sh = await _whoHttpJson('http://127.0.0.1/api/sara/status', 3500);
-            var hh = await _whoHttpJson('http://127.0.0.1/tools/health', 3500);
+            /* The status route probes seven services with its own 4500 ms budget,
+               so a 3500 ms caller timeout reported a false outage under load. */
+            var sh = await _whoHttpJson('http://127.0.0.1/api/sara/status', 8000);
+            var hh = await _whoHttpJson('http://127.0.0.1/tools/health', 8000);
             lines.push((lines.length?'\n':'')+'Services on this machine (live read at answer time)');
             if (sh && sh.json && sh.json.services){
                 var svc = sh.json.services, keys = Object.keys(svc);
