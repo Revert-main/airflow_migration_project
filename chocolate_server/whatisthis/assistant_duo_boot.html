@@ -361,9 +361,18 @@
       .catch(function (e) { note('ask failed: ' + e.message); });
   }
 
-  /* Ask Big Pickle through the one fixed chat route. The caller supplies only
-     the question and a fixed model id; no URL, path, command or file name comes
-     from the page, so this button cannot become a write primitive. */
+  /* The chat page owns the model choice: setModel() writes localStorage.tg_model
+     and keeps a global modelId. Honour it here so the selector actually reaches
+     this button, and fall back to Big Pickle only when nothing is chosen yet.
+     The model id is still a fixed allow-listed string from the page's own
+     selector, never a URL/path/command, so this cannot become a write primitive. */
+  function photalModel() {
+    var picked = '';
+    try { picked = String(localStorage.getItem('tg_model') || ''); } catch (e) {}
+    if (!picked && typeof modelId === 'string') picked = modelId;
+    return picked || 'opencode/big-pickle';
+  }
+
   function askPhotal() {
     var pane = $('wtDuoPane');
     if (!pane) return;
@@ -371,10 +380,11 @@
     var q = String(input && input.value || '').trim();
     if (!q) { note('question required'); return; }
     if (input) input.value = '';
-    note('Photal is answering...');
+    var model = photalModel();
+    note('Photal is answering with ' + model + '...');
     postJson('/api/botphotal/chat', {
       message: q.slice(0, 4000),
-      model: 'opencode/big-pickle',
+      model: model,
       hsid: 'duo-pane'
     }).then(function (j) {
       if (!j || !j.ok) throw new Error((j && j.error) || 'chat failed');
@@ -383,7 +393,9 @@
       if (j.fallback && j.requested && j.model !== j.requested) {
         credit += ' (requested ' + j.requested + ' unavailable)';
       }
-      note('answered by ' + (j.model || 'unknown model'));
+      note('answered by ' + (j.model || 'unknown model') +
+        (j.fallback && j.requested && j.model !== j.requested
+          ? ' (requested ' + j.requested + ' unavailable)' : ''));
       return journalAppend({
         action: 'duo-ask', actor: 'photal', question: q.slice(0, 400),
         winner: j.model || null, answer: (answer + credit).slice(0, 2000), shared: true
