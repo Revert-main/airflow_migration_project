@@ -1,9 +1,11 @@
 <script>
-/* VSCode-style terminal for the /assistant/chat room.
+/* VSCode-style terminal + topic command chooser for the /assistant/chat room.
    Injected by the serve hook so the large D: workbench file is never edited.
-   It uses the portal's existing fileAuth-gated /api/exec (modes command|ps1|wsl|mint).
-   No new shell surface, no path/URL field, no secret is read or echoed by this
-   script beyond the command the operator types themselves. */
+   Terminal: portal fileAuth-gated /api/exec (modes ps1|command|wsl|mint|chat).
+   Chat: portal fileAuth-gated /api/botphotal/chat (fixed route, fixed model id).
+   The chooser holds only fixed allow-listed prompts grouped under headings; it
+   never accepts a caller-supplied URL, path, command or model. No secret is read
+   or echoed by this script. */
 (function () {
   if (window.__wtTerminalBoot) return;
   window.__wtTerminalBoot = true;
@@ -27,12 +29,34 @@
     '#wtTerm .out .cmd{color:#7ee787}' +
     '#wtTerm .out .meta{color:#8b949e}' +
     '#wtTerm .out .err{color:#ff7b72}' +
+    '#wtTerm .out .chat{color:#79c0ff}' +
     '#wtTerm .row{display:flex;align-items:center;gap:6px;padding:6px 12px;border-top:1px solid #30363d}' +
     '#wtTerm .row .p{color:#7ee787}' +
     '#wtTerm .row input{flex:1;background:transparent;border:0;outline:0;color:#d6deeb;font:inherit}' +
-    '#wtToggle{position:fixed;right:16px;bottom:16px;z-index:2147483001;background:#21262d;color:#7ee787;' +
+    '#wtToggle,#wtTopics{position:fixed;bottom:16px;z-index:2147483001;background:#21262d;color:#7ee787;' +
     'border:1px solid #30363d;border-radius:20px;padding:8px 14px;font:13px ui-monospace,monospace;cursor:pointer;' +
-    'box-shadow:0 4px 14px rgba(0,0,0,.4)}';
+    'box-shadow:0 4px 14px rgba(0,0,0,.4)}' +
+    '#wtToggle{right:16px}' +
+    '#wtTopics{right:112px;color:#79c0ff}' +
+    '#wtPalette{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,92vw);' +
+    'max-height:72vh;display:none;flex-direction:column;background:#0d1117;color:#d6deeb;' +
+    'border:1px solid #30363d;border-radius:10px;z-index:2147483010;' +
+    'box-shadow:0 12px 40px rgba(0,0,0,.6);font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}' +
+    '#wtPalette.on{display:flex}' +
+    '#wtPalette .hd{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#161b22;' +
+    'border-bottom:1px solid #30363d;border-radius:10px 10px 0 0}' +
+    '#wtPalette .hd b{color:#79c0ff;font-weight:600}' +
+    '#wtPalette .hd .sp{flex:1}' +
+    '#wtPalette .hd button{background:#21262d;color:#c9d1d9;border:1px solid #30363d;' +
+    'border-radius:4px;padding:3px 8px;font:inherit;cursor:pointer}' +
+    '#wtPalette .body{overflow:auto;padding:6px 12px 8px}' +
+    '#wtPalette h4{margin:6px 0 4px;color:#7ee787;font-size:12px;letter-spacing:.04em;' +
+    'text-transform:uppercase;border-bottom:1px solid #21262d;padding-bottom:3px}' +
+    '#wtPalette .items{display:flex;flex-wrap:wrap;gap:6px}' +
+    '#wtPalette .items button{background:linear-gradient(180deg,#1b2433,#131a27);color:#d6deeb;' +
+    'border:1px solid #2c3a52;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer;' +
+    'box-shadow:0 3px 10px rgba(0,0,0,.35)}' +
+    '#wtPalette .items button:hover{border-color:#79c0ff;color:#79c0ff}';
   document.head.appendChild(css);
 
   var toggle = document.createElement('button');
@@ -41,25 +65,84 @@
   toggle.title = 'VSCode-style terminal (portal exec, owner only)';
   document.body.appendChild(toggle);
 
+  var topicsBtn = document.createElement('button');
+  topicsBtn.id = 'wtTopics';
+  topicsBtn.textContent = '≡ Commands';
+  topicsBtn.title = 'Topic code commands - opens the chooser and connects to /assistant/chat';
+  document.body.appendChild(topicsBtn);
+
   var term = document.createElement('div');
   term.id = 'wtTerm';
   term.innerHTML =
     '<div class="hd"><b>TERMINAL</b>' +
       '<select id="wtMode" title="shell mode"><option value="ps1">PowerShell 7</option>' +
         '<option value="command">cmd</option><option value="wsl">WSL Ubuntu</option>' +
-        '<option value="mint">Mint VM</option></select>' +
+        '<option value="mint">Mint VM</option><option value="chat">Photal chat</option></select>' +
       '<span class="sp"></span><button id="wtClear">clear</button><button id="wtClose">×</button></div>' +
     '<div class="out" id="wtOut"></div>' +
     '<div class="row"><span class="p" id="wtPrompt">PS&gt;</span>' +
-      '<input id="wtCmd" autocomplete="off" spellcheck="false" placeholder="type a command, Enter to run"></div>';
+      '<input id="wtCmd" autocomplete="off" spellcheck="false" placeholder="command | topics | chat &lt;message&gt; | help"></div>';
   document.body.appendChild(term);
+
+  /* Fixed, topic-grouped prompts. The strings are allow-listed here in the boot
+     file: no user input becomes a route, a path, a command or a model id. */
+  var TOPICS = [
+    { heading: 'Code', items: [
+      'Review the uncommitted changes and list any obvious bugs',
+      'Explain the last git commit in plain language',
+      'Suggest a Node test for the assistant chat page'
+    ] },
+    { heading: 'Airflow', items: [
+      'Check Airflow DAG health and report any failing DAG',
+      'List the DAGs and explain their schedules',
+      'Explain why a WSL Airflow task could be stuck'
+    ] },
+    { heading: 'System', items: [
+      'Check portal and Airflow service health on this machine',
+      'Show the current git branch and working tree status',
+      'Explain the terminal exec shell modes'
+    ] },
+    { heading: 'Chat', items: [
+      'Summarise what you can do on this machine',
+      'Which model are you using right now?',
+      'How do I log work to the shift record?'
+    ] }
+  ];
+
+  var palette = document.createElement('div');
+  palette.id = 'wtPalette';
+  var ph = document.createElement('div');
+  ph.className = 'hd';
+  ph.innerHTML = '<b>TOPIC COMMANDS</b><span class="sp"></span>' +
+                 '<button id="wtPaletteClose" title="close">×</button>';
+  var pb = document.createElement('div');
+  pb.className = 'body';
+  TOPICS.forEach(function (topic) {
+    var h = document.createElement('h4');
+    h.textContent = topic.heading;
+    pb.appendChild(h);
+    var row = document.createElement('div');
+    row.className = 'items';
+    topic.items.forEach(function (prompt) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = prompt;
+      b.title = 'Switch to chat mode and ask Photal';
+      b.addEventListener('click', function () { chooseTopic(prompt); });
+      row.appendChild(b);
+    });
+    pb.appendChild(row);
+  });
+  palette.appendChild(ph);
+  palette.appendChild(pb);
+  document.body.appendChild(palette);
 
   var out = term.querySelector('#wtOut');
   var input = term.querySelector('#wtCmd');
   var modeSel = term.querySelector('#wtMode');
   var prompt = term.querySelector('#wtPrompt');
   var history = [], hIdx = 0;
-  var labels = { ps1: 'PS>', command: 'C>', wsl: '$', mint: 'mint$' };
+  var labels = { ps1: 'PS>', command: 'C>', wsl: '$', mint: 'mint$', chat: 'photal>' };
 
   function write(text, cls) {
     var s = document.createElement('span');
@@ -73,12 +156,78 @@
     if (on) input.focus();
   }
   function clear() { out.textContent = ''; }
+  function paletteOpen(on) {
+    palette.classList.toggle('on', !!on);
+    if (on) { var f = palette.querySelector('.items button'); if (f) f.focus(); }
+  }
+  function updatePrompt() { prompt.textContent = labels[modeSel.value] || '>'; }
+
+  function chatModel() {
+    var picked = '';
+    try { picked = String(localStorage.getItem('tg_model') || ''); } catch (e) {}
+    return picked || 'opencode/big-pickle';
+  }
+  function chatAsk(q) {
+    q = String(q || '').trim();
+    if (!q) { write('usage: chat <message>\n', 'meta'); return; }
+    write('Photal is answering (' + chatModel() + ')… measured turns take 7-190s; please wait.\n', 'meta');
+    fetch('/api/botphotal/chat', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: q.slice(0, 4000), model: chatModel(), hsid: 'terminal-topic' })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      window.wtTerminalLast = j;
+      if (!j || !j.ok) throw new Error((j && j.error) || 'chat failed');
+      write(String(j.text || '') + '\n', 'chat');
+      var credit = 'answered by ' + (j.model || 'unknown model');
+      if (j.fallback && j.requested && j.model !== j.requested) {
+        credit += ' (requested ' + j.requested + ' unavailable)';
+      }
+      write('[' + credit + ']\n', 'meta');
+    }).catch(function (e) {
+      write('chat failed: ' + e.message + '\n', 'err');
+    });
+  }
+
+  /* A topic click always lands in chat mode. Off the chat page we park the fixed
+     prompt and navigate to /assistant/chat, where it runs once on boot. */
+  function runInChatMode(q) {
+    modeSel.value = 'chat';
+    updatePrompt();
+    setOpen(true);
+    write('photal> ' + q + '\n', 'cmd');
+    chatAsk(q);
+  }
+  function chooseTopic(promptText) {
+    paletteOpen(false);
+    if (!inChat) {
+      try { sessionStorage.setItem('wt_pending_topic', String(promptText).slice(0, 4000)); } catch (e) {}
+      location.href = '/assistant/chat';
+      return;
+    }
+    runInChatMode(promptText);
+  }
+
+  function help() {
+    write('commands:\n' +
+      '  topics           open the topic command chooser\n' +
+      '  chat <message>   ask Photal (fixed /api/botphotal/chat)\n' +
+      '  help             this list\n' +
+      '  clear            clear the output\n' +
+      '  <anything else>  runs in the selected shell via /api/exec\n' +
+      'shell modes: ps1, command, wsl, mint, chat\n', 'meta');
+  }
 
   function run(cmd) {
     cmd = String(cmd || '').trim();
     if (!cmd) return;
     history.push(cmd); hIdx = history.length;
     write(labels[modeSel.value] + ' ' + cmd + '\n', 'cmd');
+    var lower = cmd.toLowerCase();
+    if (lower === 'help' || lower === '?') { help(); return; }
+    if (lower === 'topics' || lower === 'cmds') { paletteOpen(true); return; }
+    if (lower === 'chat' || lower.indexOf('chat ') === 0) { chatAsk(cmd.slice(4)); return; }
+    if (modeSel.value === 'chat') { chatAsk(cmd); return; }
     var mode = modeSel.value;
     write('running (' + mode + ')…\n', 'meta');
     fetch('/api/exec', {
@@ -96,19 +245,34 @@
   }
 
   toggle.onclick = function () { setOpen(!term.classList.contains('on')); };
+  topicsBtn.onclick = function () { paletteOpen(!palette.classList.contains('on')); };
+  palette.querySelector('#wtPaletteClose').onclick = function () { paletteOpen(false); };
   term.querySelector('#wtClose').onclick = function () { setOpen(false); };
   term.querySelector('#wtClear').onclick = clear;
-  modeSel.onchange = function () { prompt.textContent = labels[modeSel.value] || '>'; };
+  modeSel.onchange = updatePrompt;
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); var c = input.value; input.value = ''; run(c); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); if (hIdx > 0) input.value = history[--hIdx] || ''; }
     else if (e.key === 'ArrowDown') { e.preventDefault(); if (hIdx < history.length - 1) input.value = history[++hIdx] || ''; else { hIdx = history.length; input.value = ''; } }
     else if (e.key === 'Escape') { setOpen(false); }
   });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && palette.classList.contains('on')) paletteOpen(false);
+  });
 
   if (inChat) setOpen(false);
   window.wtTerminal = { open: function () { setOpen(true); }, run: run, clear: clear,
+                        chat: chatAsk, help: help, topics: function () { paletteOpen(true); },
                         last: function () { return window.wtTerminalLast || null; },
                         path: path, in_chat: inChat };
+
+  /* Consume a prompt parked by a topic click made outside the chat page. */
+  try {
+    var pending = sessionStorage.getItem('wt_pending_topic');
+    if (pending && inChat) {
+      sessionStorage.removeItem('wt_pending_topic');
+      setTimeout(function () { runInChatMode(pending); }, 500);
+    }
+  } catch (e) {}
 })();
 </script>

@@ -27,6 +27,7 @@
   --pro-z-chip: 9000;
   --pro-z-term: 9200;
   --pro-z-term-toggle: 9400;
+  --pro-z-palette: 9600;
   --pro-z-welcome: 10000;
   --pro-z-popup: 12000;
 }
@@ -521,6 +522,29 @@ button.primary:hover:not(:disabled) {
    chip sits left of the settings chip. */
 [data-sara-tool-status] { bottom: 52px !important; right: 348px !important; z-index: var(--pro-z-chip) !important; }
 #sswRoot { bottom: 52px !important; right: 10px !important; z-index: var(--pro-z-chip) !important; }
-#wtToggle { z-index: var(--pro-z-term-toggle) !important; }
+#wtToggle, #wtTopics { z-index: var(--pro-z-term-toggle) !important; }
+/* The palette is a viewport dialog, not a flex child. It sits above the two
+   toggles but below welcome/popup so a deeper dialog can still cover it. */
+#wtPalette {
+  position: fixed !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  max-width: calc(100vw - 32px) !important;
+  max-height: 72vh !important;
+  z-index: var(--pro-z-palette) !important;
+}
+#wtTopics {
+  position: fixed !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  left: auto !important;
+  right: 112px !important;
+  bottom: 16px !important;
+  width: auto !important;
+  max-width: calc(100vw - 130px) !important;
+  font-family: 'Kanit', Consolas, monospace !important;
+  font-size: 11px !important;
+}
 #welcome { z-index: var(--pro-z-welcome) !important; }
 #optMenu, #toolsPopup { z-index: var(--pro-z-popup) !important; }
