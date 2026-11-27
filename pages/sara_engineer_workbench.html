@@ -338,7 +338,12 @@
     if($('setDeep'))$('setDeep').checked=!!v.deep_doctor;
     if($('codePath')&&!$('codePath').value)$('codePath').placeholder=v.code_path_placeholder||'data/name.cjs';
   }
-  function loadEngineerDefaults(){return getJSON('/api/sara/workbench/defaults').then(function(j){
+  function loadEngineerDefaults(){
+    /* Show a loading state before the fetch: the portal can stall a few seconds
+       under background load, and a bare "0 keys" with an empty message reads as a
+       broken catalogue instead of a slow one. */
+    $('msMsg').textContent='loading defaults\u2026';
+    return getJSON('/api/sara/workbench/defaults').then(function(j){
     window.__saraEngineerDefaults=j;applyEngineerDefaults(j);
     $('msCount').textContent=String(j.count||0);
     $('msDefaults').innerHTML='<tr><th>object</th><th>control / key</th><th>effective default</th>'+
@@ -751,8 +756,12 @@
   ssLoad();
   loadLearned('').catch(function(e){$('learnMsg').textContent=e.message;});
   loadSettings().catch(function(e){$('setMsg').textContent='error: '+e.message;});
-  /* The measurement itself is a page read: bounded, one group, auto core. */
-  loadEngineerDefaults().then(function(){return runMeasurement();}).catch(function(){});
+  /* The measurement itself is a page read: bounded, one group, auto core.
+     A failed defaults read must not vanish: surface it so a stall reads as a
+     retryable load, not a permanently empty catalogue. */
+  loadEngineerDefaults().then(function(){return runMeasurement();}).catch(function(e){
+    if($('msMsg') && !$('msMsg').textContent) $('msMsg').textContent='defaults load failed: '+(e&&e.message||e)+' — reload to retry';
+  });
 })();
 </script>
 <script src="/pages/sara-settings-widget.js" defer></script>

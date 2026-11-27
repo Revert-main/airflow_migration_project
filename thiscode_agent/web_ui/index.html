@@ -12,13 +12,13 @@
    through to Kanit while English stops in the monospace. Both are served by
    this portal from /fonts, same origin: no CDN, and no font that disappears
    when the machine is offline. */
-@font-face{font-family:'Kanit';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/files/Kanit-Regular.ttf') format('truetype')}
-@font-face{font-family:'Kanit';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/files/Kanit-Medium.ttf') format('truetype')}
-@font-face{font-family:'Kanit';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/files/Kanit-SemiBold.ttf') format('truetype')}
-@font-face{font-family:'Kanit';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/files/Kanit-Bold.ttf') format('truetype')}
-@font-face{font-family:'JBMono';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/files/jetbrains-mono-latin-400-normal.woff2') format('woff2')}
-@font-face{font-family:'JBMono';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/files/jetbrains-mono-latin-600-normal.woff2') format('woff2')}
-@font-face{font-family:'JBMono';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/files/jetbrains-mono-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'Kanit';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/Kanit-Regular.ttf') format('truetype')}
+@font-face{font-family:'Kanit';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/Kanit-Medium.ttf') format('truetype')}
+@font-face{font-family:'Kanit';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/Kanit-SemiBold.ttf') format('truetype')}
+@font-face{font-family:'Kanit';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/Kanit-Bold.ttf') format('truetype')}
+@font-face{font-family:'JBMono';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'JBMono';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'JBMono';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2')}
 /* ---- SARA font mode: Kanit for Thai, mono for English, combined by default ---- */
 :root{--sara-font:'JBMono','Kanit',ui-monospace,'Cascadia Mono',Consolas,monospace}
 html[data-lang='th']{--sara-font:'Kanit','JBMono',ui-monospace,Consolas,monospace}
