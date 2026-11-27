@@ -1,0 +1,20 @@
+version: 2
+# The three open alerts were created 2026-10-31 and never refreshed: their
+# version_requirement values still name zod 3.24.1 and body-parser 2.3.0 while
+# the tracked manifests now pin 4.6.7 and 2.4.0. There was no Dependabot config
+# at all, so nothing scheduled a rescan. Keep the two manifest-bearing folders
+# in scope so security alerts reflect the committed tree.
+updates:
+  - package-ecosystem: "npm"
+    directory: "/chocolate_server"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "npm"
+    directory: "/js-code-sandbox"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
