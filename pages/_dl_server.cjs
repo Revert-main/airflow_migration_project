@@ -4967,7 +4967,7 @@ function isLanCaller(req) {
 function lanOnlyReply(req, res, dest) {
     const wantsHtml = String(req.headers.accept || '').includes('text/html');
     if (wantsHtml) {
-        const html = '<!DOCTYPE html>\n<html lang="en-TH"><head><meta charset="utf-8">' +
+        const html = '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">' +
             '<meta name="viewport" content="width=device-width,initial-scale=1">' +
             '<title>LAN only</title><style>' +
             ':root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--text:#ccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--border:#3c3c3c}' +
@@ -5034,7 +5034,7 @@ function sendTokenDenied(req, res, reason) {
           '</div>'
         : '';
     const html = '<!DOCTYPE html>\n' +
-        '<html lang="en-TH"><head><meta charset="utf-8">' +
+        '<html lang="en"><head><meta charset="utf-8">' +
         '<meta name="viewport" content="width=device-width,initial-scale=1">' +
         '<title>Token required</title><style>' +
         ':root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--accent:#0e639c;--text:#ccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--border:#3c3c3c}' +

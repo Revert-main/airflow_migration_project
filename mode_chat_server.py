@@ -891,7 +891,7 @@ def handle_message(text):
 
 
 HTML_PAGE = """<!DOCTYPE html>
-<html lang="en-TH">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
