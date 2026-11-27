@@ -21982,6 +21982,12 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
             .then(out => out && out.reply ? {
                 source: 'assistant', text: String(out.reply).slice(0, unlimited ? 40000 : 12000), ok: true,
                 meta: String(out.meta || out.source || ''), ms: 0,
+                /* Only whoGroundedReply (source 'grounded') read the live box for this
+                   question. A generic KB search also says 'grounded' in its meta but
+                   must NOT become priority: a taught lesson should still win then.
+                   Without this, unlimited mode hides the real measurement. */
+                priority: String(out.source || '') === 'grounded'
+                    || /real system data/i.test(String(out.meta || '')),
                 citations: Array.isArray(out.citations) ? out.citations : []
             } : { source: 'assistant', text: '', ok: false, error: 'no reply' })
             .catch(e => ({ source: 'assistant', text: '', ok: false, error: e.message })));
@@ -22160,6 +22166,12 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
     }).catch(e => ({ source: 'lan-ip', text: '', ok: false, error: e.message })));
 
     const candidates = await Promise.all(tasks);
+    /* A grounded answer read live system data for THIS question. Taught notes
+       keep their priority for ordinary questions, but a title/tag overlap must
+       not turn stored history into the answer to a fresh status question. */
+    if (candidates.some(c => c && c.source === 'assistant' && c.priority === true && c.ok !== false)) {
+        for (const c of candidates) if (c && c.source === 'learned') c.priority = false;
+    }
     /* Pass the question so the scorer can rank candidates by term overlap.
        All sources are still queried (unlimited); an unrelated web hit simply
        stops outscoring a grounded local answer. */
