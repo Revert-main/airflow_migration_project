@@ -5,7 +5,8 @@
   "description": "SARA Chocolate Server (Express, port 80) - BOT-VSCODE hub",
   "main": "server.cjs",
   "scripts": {
-    "start": "node server.cjs"
+    "start": "node server.cjs",
+    "test:security": "node ../data/dependency_security_test.cjs"
   },
   "dependencies": {
     "cors": "^2.8.5",
