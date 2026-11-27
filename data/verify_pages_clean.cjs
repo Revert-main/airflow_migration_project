@@ -4,7 +4,16 @@
    a console error, a 4xx/5xx for our own assets, a hardcoded token, or a link
    that points at a route which is not actually served. */
 
-const { chromium } = require('playwright');
+/* This box has Chrome installed but not the full playwright package.
+   playwright-core drives the same Chrome channel without downloading a browser,
+   and is installed offline from the local npm cache. Prefer playwright when a
+   fuller install exists so this verifier works on either machine. */
+let chromium;
+try {
+    ({ chromium } = require('playwright'));
+} catch (e) {
+    ({ chromium } = require('playwright-core'));
+}
 
 const BASE = process.env.CONTROL_BASE || 'http://127.0.0.1';
 const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : ['/hub', '/', '/control'];
@@ -65,4 +74,3 @@ const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : ['/hub', '/
     process.exit(failed ? 1 : 0);
 })();
 
-// time: real 2026-11-25T08:34:07.558Z  |  warped 2026-11-25T08:34:55.459Z (+00:00:06.619)  |  5.0x  |  saved 6.619s  |  real 00:00:03.310  |  modelled 00:00:09.929  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

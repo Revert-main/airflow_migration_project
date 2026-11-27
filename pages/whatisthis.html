@@ -1574,7 +1574,7 @@ footer b{color:var(--sk-text) !important;font-weight:500 !important}
             <div class="stat"><div class="k">status</div><div class="v" id="ocStat">--</div></div>
             <div class="stat"><div class="k">version</div><div class="v" id="ocVer">--</div></div>
             <div class="stat"><div class="k">sessions</div><div class="v" id="ocSes">--</div></div>
-            <div class="stat"><div class="k">pinned todos</div><div class="v" id="ocTodo">--</div></div>
+            <div class="stat"><div class="k">session context</div><div class="v" id="ocTodo">--</div></div>
           </div>
           <div class="ocLinks">
             <a class="ghost" href="/stack">stack dashboard</a>
@@ -2204,7 +2204,16 @@ loadHealth();
 setInterval(loadHealth, 45000);
 
 /* ---- opencode gateway live chip (proxied, allowlisted routes only) ---- */
-const OC_PINNED = 'ses_f3797a6e8ffeaQVuAY7H470iI1';
+/* A hardcoded session id used to make this chip request a dead session's todo
+   on every load: browser console 404, and a todo count that could never update.
+   pages/opencode.html already resolves a live session from the list; do the
+   same here with the list this function already fetches. */
+function ocLiveSession(list){
+  if (!Array.isArray(list) || !list.length) return '';
+  const usable = list.filter(s => s && s.id && s.outcome !== 'failed');
+  const pool = usable.length ? usable : list.filter(s => s && s.id);
+  return pool.length ? pool[0].id : '';
+}
 function ocSet(id, txt, cls){
   const e = $(id);
   if (!e) return;
@@ -2213,22 +2222,34 @@ function ocSet(id, txt, cls){
 }
 async function loadOpenCode(){
   try{
-    const h = await fetch(apiUrl('/opencode-api/global/health')).then(r => r.json());
-    ocSet('ocStat', h.healthy ? 'online' : 'degraded', h.healthy ? 'ok' : 'warn');
+    const r = await fetch(apiUrl('/opencode-api/global/health'));
+    if (!r.ok) throw new Error('http ' + r.status);
+    const h = await r.json();
+    /* Gateway v2 reports {version,pid,hostname}, not a `healthy` boolean.
+       Treating a 200 with a version as degraded was a false alarm. */
+    const up = !!(h && (h.version || h.pid));
+    ocSet('ocStat', up ? 'online' : 'degraded', up ? 'ok' : 'warn');
     ocSet('ocVer', h.version || 'n/a');
   }catch(e){ ocSet('ocStat', 'offline', 'warn'); ocSet('ocVer', 'n/a'); }
+  let sessions = null;
   try{
     const s = await fetch(apiUrl('/opencode-api/session?limit=200')).then(r => r.json());
-    const list = Array.isArray(s) ? s : (s && Array.isArray(s.data) ? s.data : null);
-    ocSet('ocSes', list ? String(list.length) : 'n/a');
+    sessions = Array.isArray(s) ? s : (s && Array.isArray(s.data) ? s.data : null);
+    ocSet('ocSes', sessions ? String(sessions.length) : 'n/a');
   }catch(e){ ocSet('ocSes', 'n/a'); }
-  try{
-    const t = await fetch(apiUrl('/opencode-api/session/' + OC_PINNED + '/todo')).then(r => r.json());
-    if (Array.isArray(t)){
-      const done = t.filter(x => x.status === 'completed').length;
-      ocSet('ocTodo', done + '/' + t.length, done === t.length ? 'ok' : 'warn');
-    } else ocSet('ocTodo', 'n/a');
-  }catch(e){ ocSet('ocTodo', 'n/a'); }
+  const sid = ocLiveSession(sessions);
+  if (!sid){ ocSet('ocTodo', 'n/a', 'warn'); }
+  else{
+    try{
+      const r = await fetch(apiUrl('/opencode-api/session/' + encodeURIComponent(sid) + '/todo'));
+      const t = r.ok ? await r.json() : null;
+      /* v2 dropped todos; the allowlisted route answers with context items in
+         {data:[...]} (see plugins/OPENCODE.txt:465). Show their real count,
+         not a fabricated completed/total from message metadata. */
+      const items = Array.isArray(t) ? t : (t && Array.isArray(t.data) ? t.data : null);
+      ocSet('ocTodo', items ? String(items.length) : 'n/a', items ? 'ok' : 'warn');
+    }catch(e){ ocSet('ocTodo', 'n/a'); }
+  }
 }
 loadOpenCode();
 setInterval(loadOpenCode, 60000);
@@ -2870,6 +2891,4 @@ boot();
 <script src="sara-side.js"></script>
 <script src="/sara-kit.js"></script></body>
 </html>
-
-
 

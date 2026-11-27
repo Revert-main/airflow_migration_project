@@ -9,6 +9,8 @@
   "dependencies": {
     "@azure/functions": "^4.0.0"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
+  },
   "main": "src/{index.js,functions/*.js}"
 }
