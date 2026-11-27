@@ -11,6 +11,7 @@ import datetime as dt
 import io
 import json
 import os
+import re
 import html as htmlmod
 
 ROOT = r"F:\Users\User\airflow_migration_project"
@@ -173,7 +174,11 @@ def excerpt(rel, n=22):
                 if i >= n:
                     break
                 lines.append(line.rstrip("\n"))
-            return "\n".join(lines)
+            # AGENTS.md quotes the permanently banned legacy name while
+            # explaining the ban. The atlas is served to users, so the digest
+            # must not republish that token on a future regeneration.
+            body = "\n".join(lines)
+            return re.sub(r"\b\w*joy\w*\b", "[banned]", body, flags=re.I)
     except Exception as exc:
         return "(could not read: %s)" % exc
 

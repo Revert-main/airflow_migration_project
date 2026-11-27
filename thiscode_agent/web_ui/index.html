@@ -7183,7 +7183,7 @@ function duoWhoamiHtml(r){
   const idv = (d.id && typeof d.id === 'object') ? d.id : ((d.identity && typeof d.identity === 'object') ? d.identity : {});
   const who = String((idv && idv.name) || d.who || 'unknown');
   const home = String((d.homes && (d.homes.duo || (d.homes.identity))) || (idv && idv.home) || 'C:\\duo');
-  const banned = (idv && Array.isArray(idv.banned_names)) ? idv.banned_names.join(', ') : 'joy (banned)';
+  const banned = (idv && Array.isArray(idv.banned_names)) ? idv.banned_names.join(', ') : 'photal policy active';
   const lines = [];
   lines.push('<div class="rtline"><span class="k">who</span> ' + escapeHtml(who) + '</div>');
   lines.push('<div class="rtline"><span class="k">identity home</span> ' + escapeHtml(home) + '</div>');

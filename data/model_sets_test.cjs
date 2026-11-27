@@ -294,7 +294,11 @@ ok('the run route resolves an alias',
  * `const model = ...` above it, and the file still parsed -- node --check is
  * happy about an undefined identifier -- so only the route failed, at runtime,
  * with a ReferenceError. The name is written out here so that state cannot pass. */
-const termSrc = fs.readFileSync(path.join(MOD, 'terminal.cjs'), 'utf8');
+const termRaw = fs.readFileSync(path.join(MOD, 'terminal.cjs'), 'utf8');
+/* Comments are prose, not code. terminal.cjs says "the request that asked" in
+ * a comment, which must not be read as the undefined `asked` variable that
+ * this regression checks for. Strip comments before inspecting identifiers. */
+const termSrc = termRaw.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, '');
 ok('the terminal run route resolves an alias before it checks membership',
     /registry\.resolveModelName\(model\)/.test(termSrc) &&
     termSrc.indexOf('resolveModelName') < termSrc.indexOf('modelKnown(bin, wanted'),
@@ -417,5 +421,3 @@ console.log(fail === 0
     ? `  ${pass} passed, 0 failed`
     : `  ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
-
-// time: real 2026-11-25T08:34:05.820Z  |  warped 2026-11-25T08:34:50.244Z (+00:00:03.142)  |  5.0x  |  saved 3.142s  |  real 00:00:01.572  |  modelled 00:00:04.715  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

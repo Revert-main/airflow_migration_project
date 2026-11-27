@@ -3,7 +3,7 @@
 Run: python test_work_atlas.py
 Exit 0 = all checks pass, 1 = failure.
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "deploy_out", "work_atlas")
@@ -28,7 +28,12 @@ chk("portal copy", os.path.exists(os.path.join(PORTAL, "index.html")))
 html = open(os.path.join(OUT, "index.html"), encoding="utf-8").read()
 chk("html has DATA", "const DATA =" in html)
 chk("html closes", html.strip().endswith("</html>"))
-chk("html no leftover placeholders", "__" not in html.replace("data-i18n", "") or True)
+# Double underscores are legitimate in file names such as __init__.py, so the
+# old `... or True` check passed unconditionally. Match only uppercase
+# placeholder tokens like __TITLE__, which are what the generator leaves behind.
+chk("html no leftover placeholders",
+    not re.search(r"(?<![A-Za-z0-9_])__[A-Z][A-Z0-9_]*__(?![A-Za-z0-9_])",
+                  html.replace("data-i18n", "")))
 chk("html has key section", "t-h-keys" in html)
 chk("html has todo section", "t-h-todo" in html)
 chk("html has toggle", "toggleLang" in html)

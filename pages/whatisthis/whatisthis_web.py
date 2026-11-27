@@ -35,6 +35,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+# Used only when sara_pages could not be imported. It used to be a stale
+# literal that pointed at another device after the Wi-Fi address moved; hosts.py
+# now resolves the default route on Windows and falls back to loopback here.
+try:
+    import hosts as _hosts
+    FALLBACK_HOST = _hosts.get("sara_host") or "127.0.0.1"
+except Exception:
+    FALLBACK_HOST = "127.0.0.1"
+
 try:
     import airflowview
     import sara_pages
@@ -202,7 +211,7 @@ HOST, PORT, UPSTREAM_PORT = parse_args(sys.argv[1:])
 # It used to be this box's own Thiscode on 127.0.0.1:4096. The system's
 # engine is the one on This-Project, and the front door talks to that now, so
 # both machines answer with the same values instead of each with its own.
-# this-pc resolves through /etc/hosts to 192.168.1.10.
+# this-pc resolves through /etc/hosts to the current LAN address.
 ENGINE_HOST = os.environ.get("SARA_ENGINE_HOST", "this-pc")
 UPSTREAM = "http://%s:%d" % (ENGINE_HOST, UPSTREAM_PORT)
 
@@ -353,7 +362,7 @@ PORTAL_API_PREFIXES = ("/api/whoisthis", "/api/helpbot", "/api/lan-address",
                       # proxy turned into "Thiscode has no API endpoint" -- 404
                       # for every source the page loads, so all eight cards
                       # rendered as "did not answer". Measured directly:
-                      # http://192.168.1.10/api/truth answers 200 with data
+                      # the current LAN host answers /api/truth 200 with data
                       # and no token. /api/truth as a prefix also claims
                       # /api/truth/shifts, which the same page requests.
                       "/api/truth",
@@ -794,9 +803,9 @@ def t_launch():
     its description) and the Windows group lists the portal's own pages --
     the complete directory of both localhosts, not just the highlights."""
     try:
-        sara_host = (sara_pages.SARA_HOST if sara_pages else "192.168.1.10")
+        sara_host = (sara_pages.SARA_HOST if sara_pages else FALLBACK_HOST)
     except Exception:
-        sara_host = "192.168.1.10"
+        sara_host = FALLBACK_HOST
     proxy_up = port_open(8081)
     lan_up = port_open(80, sara_host, 1.5)
     groups = [
@@ -899,9 +908,9 @@ def t_tools():
     # All pills are local TCP probes -- fast, and honest when the portal is
     # down instead of linking into a timeout.
     try:
-        sara_host = (sara_pages.SARA_HOST if sara_pages else "192.168.1.10")
+        sara_host = (sara_pages.SARA_HOST if sara_pages else FALLBACK_HOST)
     except Exception:
-        sara_host = "192.168.1.10"
+        sara_host = FALLBACK_HOST
     elsewhere = [
         ("Whatcode hub", "http://%s:4096/hub" % ENGINE_HOST,
          port_open(4096), "agents, models, MCP on this box (Thiscode engine)"),
@@ -1016,7 +1025,7 @@ def _hub_endpoints_section():
     import socket
 
     mint_ip = os.environ.get("SARA_LAN_IP", "192.168.137.106")
-    win_ip = "192.168.1.10"
+    win_ip = FALLBACK_HOST
 
     def tcp(host, port, t=0.5):
         try:
@@ -2020,8 +2029,8 @@ def ubuntu_data():
         "mix": {
             # The portal host comes from the central table (hosts.py via
             # sara_pages), never a literal: 192.168.1.37 died 2026-10-11.
-            "windowsHost": (sara_pages.SARA_HOST if sara_pages else "192.168.1.10"),
-            "windowsUp": port_open(80, (sara_pages.SARA_HOST if sara_pages else "192.168.1.10"), 1.5),
+            "windowsHost": (sara_pages.SARA_HOST if sara_pages else FALLBACK_HOST),
+            "windowsUp": port_open(80, (sara_pages.SARA_HOST if sara_pages else FALLBACK_HOST), 1.5),
             "windowsVia": "the portal on that host, over plain http on :80",
             "airflowSummary": ("answering -- %s dags"
                                % airflowview.dag_count()) if reach
@@ -2865,7 +2874,7 @@ def t_flow():
     cards = [
         ["this box", "http://127.0.0.1:8080", "up", "front door (this page)"],
         ["Thiscode gateway", "http://%s:4096" % ENGINE_HOST, "up", "model engine, /hub, /mcp"],
-        ["portal proxy", "http://127.0.0.1:8081", "up", "Windows portal at 192.168.1.10"],
+        ["portal proxy", "http://127.0.0.1:8081", "up", "Windows portal at the current LAN IP"],
         ["report backend", "http://127.0.0.1:8099", "up", "static files + queries"],
         ["Airflow (WSL)", "via portal", "up", "DAGs, runs, components"],
         ["Thiscode Web UI", "http://127.0.0.1:49374", "up", "pair with Thiscode pair"],
@@ -3009,7 +3018,7 @@ def t_airflow_actions():
     import json
     import os
     
-    PORTAL_BASE = os.environ.get("SARA_BASE", "http://192.168.1.10:80")
+    PORTAL_BASE = os.environ.get("SARA_BASE", "http://%s:80" % FALLBACK_HOST)
     AIRFLOW_API_BASE = "/airflow-api/api/v2"
     
     def http_json(method, path, data=None, timeout=30):
@@ -3911,7 +3920,7 @@ def t_localhost_json():
     mint.sort(key=lambda r: r["port"])
 
     # --- windows: probe the ports that matter from here ---------------------
-    win_host = "192.168.1.10"
+    win_host = FALLBACK_HOST
     win_ports = [
         (25,   "sara-portal ESMTP (chocolate_server)"),
         (80,   "chocolate_server / portal front door"),
@@ -4011,7 +4020,7 @@ def t_public_config():
 import smbclient, json, os
 smbclient.ClientConfig(username='This-Project', password='1')
 try:
-    with smbclient.open_file('smb://192.168.1.10/E/thisgood/config.json', mode='r', encoding='utf-8') as f:
+    with smbclient.open_file('smb://%s/E/thisgood/config.json' % FALLBACK_HOST, mode='r', encoding='utf-8') as f:
         print(f.read())
 except:
     pass
@@ -4038,8 +4047,8 @@ except:
             "whatisthis_web": "http://127.0.0.1:8080",
             "opencode_gateway": "http://%s:4096" % ENGINE_HOST,
             "portal_proxy": "http://127.0.0.1:8081",
-            "windows_portal": "http://192.168.1.10:80",
-            "windows_airflow": "http://192.168.1.10:8091"
+            "windows_portal": "http://%s:80" % FALLBACK_HOST,
+            "windows_airflow": "http://%s:8091" % FALLBACK_HOST
         },
         "note": "Public endpoint - no authentication required. Config sourced from local files."
     }
@@ -5059,7 +5068,7 @@ class Handler(BaseHTTPRequestHandler):
             # callers follow it transparently; _static() is kept above for a
             # manual revert.
             # Use the measured portal address, not a hardcoded one.
-            portal_host = (sara_pages.SARA_HOST if sara_pages else "192.168.1.10")
+            portal_host = (sara_pages.SARA_HOST if sara_pages else FALLBACK_HOST)
             self._send(302, "text/plain; charset=utf-8", b"",
                        {"Location": "http://%s/whatisthis" % portal_host})
         elif route.startswith("/vendor/"):
@@ -5288,6 +5297,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-
-# time: real 2026-10-26T15:11:22.678Z  |  warped 2026-10-26T15:13:13.283Z (+00:01:50.606)  |  5.0x  |  saved 110.606s  |  real 00:00:55.302  |  modelled 00:02:45.908  |  timesession: saved by the session that wrote it
 xx

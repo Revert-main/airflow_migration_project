@@ -31,9 +31,12 @@ the answer is one command rather than a stack of symptoms.
 Read-only apart from nothing: this file opens one JSON file and makes sockets.
 It changes no state, which is why it is safe to run while something is broken.
 """
+import datetime
 import json
 import os
+import re
 import socket
+import subprocess
 import sys
 import time
 import urllib.error
@@ -50,11 +53,74 @@ _found_at = 0.0
 # boot-time addresses forever: re-read the snapshot when the file changed, or
 # when the reading is older than this. Cheap -- one stat per call.
 FOUND_MAX_AGE_S = 120.0
+# A snapshot can be re-read every call and still be weeks out of date. The
+# Windows host moved from 192.168.1.10 to 192.168.1.71 on 2026-11-26 while the
+# 2026-10-22 snapshot kept answering 192.168.1.10 with "verified: true".
+# Anything older than a day is history, not a measurement.
+MEASURED_MAX_AGE_S = 86400.0
+_LIVE = None
+_LIVE_AT = 0.0
 
 # What discover.py measured this cycle. Its own keys mean the peer: the Windows
 # machine has one address that answers and several that are declared, and when
 # the answers disagree the answer that answered is the correct one.
 PEER_KEYS = ("windows_lan", "sara_host", "windows_share")
+
+
+def _snapshot_expired(doc: dict) -> bool:
+    """True when the snapshot's own timestamp is older than a day."""
+    stamp = doc.get("generated")
+    if not stamp:
+        return False
+    try:
+        when = datetime.datetime.fromisoformat(str(stamp))
+    except ValueError:
+        return False
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.timezone.utc)
+    return (now - when).total_seconds() > MEASURED_MAX_AGE_S
+
+
+def live_windows_peer() -> str:
+    """Default-route IPv4 of this Windows host, measured at call time.
+
+    route.exe is used instead of Get-NetRoute: measured on 2026-11-28, the
+    former answered in 169 ms while the latter took about 9 seconds under load.
+    Cached for 10 seconds so a busy web front end does not spawn a process per
+    request. On Linux the table and discover.py remain the source.
+    """
+    global _LIVE, _LIVE_AT
+    if os.name != "nt":
+        return ""
+    now = time.monotonic()
+    if _LIVE is not None and now - _LIVE_AT < 10.0:
+        return _LIVE
+    _LIVE = ""
+    try:
+        out = subprocess.run(
+            ["route.exe", "print", "0.0.0.0"],
+            capture_output=True, text=True, timeout=4
+        ).stdout
+        best = None
+        for line in out.splitlines():
+            p = line.split()
+            if len(p) < 5 or p[0] != "0.0.0.0" or p[1] != "0.0.0.0":
+                continue
+            if p[2] == "0.0.0.0" or not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", p[3]):
+                continue
+            try:
+                metric = int(p[4])
+            except ValueError:
+                continue
+            if best is None or metric < best[0]:
+                best = (metric, p[3])
+        if best:
+            _LIVE = best[1]
+    except (OSError, subprocess.SubprocessError):
+        pass
+    _LIVE_AT = now
+    return _LIVE
 
 
 def found() -> dict:
@@ -85,6 +151,8 @@ def found() -> dict:
                 doc = json.load(fh)
                 _found = doc if isinstance(doc, dict) else {}
         except (OSError, ValueError):
+            _found = {}
+        if isinstance(_found, dict) and _snapshot_expired(_found):
             _found = {}
         _found_mtime = mtime
         _found_at = time.monotonic()
@@ -134,6 +202,12 @@ def get(key: str, default: str | None = None) -> str:
     # Order matters and is the whole design: measured, then environment, then
     # declared. A machine that moved has a measurement and a stale declaration,
     # and the measurement is the one that can be reached.
+    # Only the two Wi-Fi aliases follow the default route. windows_share is a
+    # different NIC on purpose (Hyper-V/VMnet8), so it must not be rewritten.
+    if key in ("windows_lan", "sara_host"):
+        live = live_windows_peer()
+        if live:
+            return live
     m = measured(key)
     if m:
         return m
