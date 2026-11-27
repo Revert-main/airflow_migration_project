@@ -73,6 +73,7 @@
     head.style.cssText = 'width:100%;border:0;background:none;color:#58a6ff;text-align:left;' +
       'padding:0;cursor:pointer;font:11px system-ui,sans-serif';
     head.textContent = 'Sara tools: loading';
+    head.dataset.action = 'toggleToolStatus()';
     var body = document.createElement('div');
     body.setAttribute('data-ts-body', '1');
     body.style.display = 'none';

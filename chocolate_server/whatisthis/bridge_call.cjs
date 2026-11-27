@@ -73,19 +73,28 @@ async function readStdin() {
              * measured at 60-120s. See the note in brain.askOpencode. */
             first: 'cli',
         });
+        /* Carry the id that was asked for AND the one that spoke. Without these,
+           a fallback answer looks like the requested model replied - the silent
+           substitution botphotal already reports and this page must too. */
+        const requested = (r && (r.requested || r.askedModel)) || req.model || '';
+        const model = (r && r.model) || requested;
         if (r && r.ok) {
             out({
                 ok: true,
                 content: String(r.text || ''),
-                model: r.model || req.model || '',
+                model: model,
+                requested: requested,
+                fallback: !!(r && (r.fallback || (requested && model && requested !== model))),
                 via: r.via || 'opencode',
                 partial: r.partial || '',
+                tried: (r && r.tried) || [],
             });
         } else {
             out({
                 ok: false,
                 error: String((r && r.error) || 'opencode did not answer'),
-                model: req.model || '',
+                model: model,
+                requested: requested,
                 tried: (r && r.tried) || [],
             });
         }

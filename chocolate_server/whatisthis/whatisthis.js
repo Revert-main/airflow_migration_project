@@ -552,9 +552,13 @@ var state = {
         if (!el) return;
         if (!m) { el.textContent = ''; el.className = 'wt-model-note'; return; }
         var viaOc = m.viaOpencode;
-        el.className = 'wt-model-note' + (viaOc ? '' : ' warn');
-        el.textContent = 'ตอบโดย: ' + (m.backend || '?') + ' / ' + (m.model || '?') +
-            (viaOc ? '' : '  (โมเดลที่เลือกใช้ไม่ได้ — ตอบจากตัวสำรอง)');
+        var asked = m.requested || m.preferredModel;
+        var spoke = m.model;
+        var changed = !!(asked && spoke && asked !== spoke) || !!m.fallback;
+        el.className = 'wt-model-note' + ((viaOc && !changed) ? '' : ' warn');
+        el.textContent = 'ตอบโดย: ' + (m.backend || '?') + ' / ' + (spoke || '?') +
+            (changed ? '  (ขอ: ' + (asked || '?') + ')' :
+             (viaOc ? '' : '  (โมเดลที่เลือกใช้ไม่ได้ — ตอบจากตัวสำรอง)'));
     }
 
     function loadRegistry() {
@@ -1516,5 +1520,3 @@ var state = {
     setTimeout(loadHealth, 4000);
     setTimeout(loadRegistry, 1200);
 })();
-
-// time: real 2026-11-25T08:34:04.678Z  |  warped 2026-11-25T08:34:46.818Z (+00:00:00.858)  |  5.0x  |  saved 0.858s  |  real 00:00:00.430  |  modelled 00:00:01.288  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

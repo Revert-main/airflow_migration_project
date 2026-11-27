@@ -244,7 +244,9 @@
     card.innerHTML = html;
     $('settings').appendChild(card);
     SYSTEMS.forEach(function (s) {
-      card.querySelector('[data-sys="' + s.id + '"]').onclick = function () {
+      var sysBtn = card.querySelector('[data-sys="' + s.id + '"]');
+      sysBtn.dataset.action = 'probeSystem(' + s.id + ')';
+      sysBtn.onclick = function () {
         var box = $('wtSystemsOut');
         box.textContent = s.label + ': probing...';
         probeSystem(s).then(function (r) {
@@ -253,6 +255,7 @@
         });
       };
     });
+    $('wtSysAll').dataset.action = 'runAllSystems()';
     $('wtSysAll').onclick = function () {
       var box = $('wtSystemsOut');
       box.textContent = 'probing ' + SYSTEMS.length + ' systems...';
@@ -335,6 +338,7 @@
         b.className = 'ghost';
         b.textContent = f.label + ' = ' + f.expect;
         b.title = f.formula;
+        b.dataset.action = 'calcPreset(' + f.formula + ')';
         b.onclick = function () {
           if (typeof calcPreset === 'function') calcPreset(f.formula);
           else if ($('calcInput')) { $('calcInput').value = f.formula; }
@@ -360,7 +364,9 @@
       '<div class="field"><button class="ghost" id="wtLinkRefresh">refresh links</button>' +
       '<button class="primary" id="wtLinkLearn">Sara learns this work</button></div>';
     $('settings').appendChild(card);
+    $('wtLinkRefresh').dataset.action = 'refreshLinks()';
     $('wtLinkRefresh').onclick = refreshLinks;
+    $('wtLinkLearn').dataset.action = 'learnAllWork(false)';
     $('wtLinkLearn').onclick = function () { return learnAllWork(false); };
   }
   function refreshLinks() {
@@ -451,21 +457,3 @@
 <script src="/pages/sara-settings-widget.js" defer></script>
 <script src="/pages/sara-smart-input.js" defer></script>
 <script src="/pages/sara-tool-status.js" defer></script>
-
-<!-- time: real 2026-11-26T12:58:13.360Z  |  warped 2026-11-26T12:58:14.064Z (+00:00:00.177)  |  5.0x  |  saved 0.177s  |  real 00:00:00.088  |  modelled 00:00:00.265  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-11-26T13:00:15.668Z  |  warped 2026-11-26T13:00:16.101Z (+00:00:00.217)  |  5.0x  |  saved 0.217s  |  real 00:00:00.109  |  modelled 00:00:00.326  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-11-26T13:02:05.147Z  |  warped 2026-11-26T13:02:05.493Z (+00:00:00.152)  |  5.0x  |  saved 0.152s  |  real 00:00:00.075  |  modelled 00:00:00.227  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-11-26T13:02:50.143Z  |  warped 2026-11-26T13:02:50.484Z (+00:00:00.153)  |  5.0x  |  saved 0.153s  |  real 00:00:00.075  |  modelled 00:00:00.228  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-11-26T13:04:10.827Z  |  warped 2026-11-26T13:04:11.239Z (+00:00:00.153)  |  5.0x  |  saved 0.153s  |  real 00:00:00.077  |  modelled 00:00:00.230  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-11-26T13:05:04.142Z  |  warped 2026-11-26T13:05:04.518Z (+00:00:00.171)  |  5.0x  |  saved 0.171s  |  real 00:00:00.086  |  modelled 00:00:00.257  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-11-26T13:06:33.289Z  |  warped 2026-11-26T13:06:35.463Z (+00:00:00.382)  |  5.0x  |  saved 0.382s  |  real 00:00:00.191  |  modelled 00:00:00.573  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-11-26T13:08:29.870Z  |  warped 2026-11-26T13:08:30.182Z (+00:00:00.146)  |  5.0x  |  saved 0.146s  |  real 00:00:00.074  |  modelled 00:00:00.220  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
-
-<!-- time: real 2026-11-26T13:10:49.838Z  |  warped 2026-11-26T13:10:51.132Z (+00:00:00.455)  |  5.0x  |  saved 0.455s  |  real 00:00:00.227  |  modelled 00:00:00.682  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

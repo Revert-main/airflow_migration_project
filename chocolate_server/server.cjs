@@ -21666,6 +21666,29 @@ function gsMonRun(gsScript) {
             };
         });
 }
+/* CPU load cannot be read from a single os.cpus() snapshot: its times are
+ * cumulative. Sampling once a second from a timer (never inside the request,
+ * which is async and shares this event loop with every portal route) keeps a
+ * fresh delta ready before the first caller arrives. The first answer has no
+ * previous sample to subtract, so it reports null rather than a made-up 0. */
+const MON_CPU = { idle: 0, total: 0, at: 0, pct: null };
+function monSampleCpu() {
+    let idle = 0, total = 0;
+    for (const c of (os.cpus() || [])) {
+        const t = c.times || {};
+        idle += Number(t.idle) || 0;
+        total += (Number(t.user) || 0) + (Number(t.nice) || 0) + (Number(t.sys) || 0) +
+                 (Number(t.idle) || 0) + (Number(t.irq) || 0);
+    }
+    if (MON_CPU.at && total > MON_CPU.total) {
+        const dTotal = total - MON_CPU.total;
+        const pct = Math.round((1 - (idle - MON_CPU.idle) / dTotal) * 100);
+        MON_CPU.pct = Math.max(0, Math.min(100, pct));
+    }
+    MON_CPU.idle = idle; MON_CPU.total = total; MON_CPU.at = Date.now();
+}
+monSampleCpu();
+setInterval(monSampleCpu, 1000).unref();
 app.get('/api/vscode/monitoring', fileAuth, async (req, res) => {
     const fsMod = require('fs');
     const osMod = require('os');
@@ -21772,6 +21795,7 @@ app.get('/api/vscode/monitoring', fileAuth, async (req, res) => {
             ok: true,
             system: {
                 hostname: osMod.hostname(),
+                cpu_percent: MON_CPU.pct,
                 mem_percent: memUsage,
                 mem_free_gb: Math.round(freeMem / 1073741824 * 10) / 10,
                 mem_total_gb: Math.round(totalMem / 1073741824 * 10) / 10,
@@ -22679,5 +22703,3 @@ _server.on('listening', () => {
         try { scheduleExternalIndex(); } catch (e) { ledger('FILE_INDEX', 'TIMER_ERROR', e.message); }
     }, 15 * 60 * 1000).unref();
 });
-
-// time: real 2026-11-27T00:15:48.597Z  |  warped 2026-11-27T00:15:49.484Z (+00:00:00.710)  |  5.0x  |  saved 0.710s  |  real 00:00:00.354  |  modelled 00:00:01.064  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

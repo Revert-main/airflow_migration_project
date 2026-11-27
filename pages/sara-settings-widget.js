@@ -68,6 +68,7 @@
     panels.style.cssText = 'max-height:160px;overflow:auto;margin:4px 0';
     var save = document.createElement('button');
     save.id = 'sswSave';
+    save.dataset.action = 'saveChangedKeys()';
     save.textContent = 'save changed keys';
     save.addEventListener('click', saveChanged);
     var msg = document.createElement('span');

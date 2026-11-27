@@ -5,7 +5,7 @@ The button and control inventory is read from the page itself: a button that
 exists is listed here, a button that is removed disappears on the next build.
 The same data renders live in the app at `/assistant/guide` (Plan Guide).
 
-Verified against the served page on 2026-11-27 after the /assistant/chat repair.
+Verified against the served page on 2026-11-27 after the handler/action audit.
 
 ## How to read this
 
@@ -15,14 +15,13 @@ handler it calls, and the inputs/selectors that drive it. Nothing is decorative.
 Inventory rules used by this build:
 
 - Buttons with `data-wt-ok` are excluded. The boot layer injects one hidden
-  accept button into every panel; it is not a tool and it used to add a phantom
-  row to all 23 panels.
+  accept button into every panel; it is not a tool.
 - A stat chip (`fps`, `ping`, `loop`, `cpu`, `mem`, `model`) is read from its
   `.k` key span, never from `textContent`, so live values cannot leak into a
   label. Its handler column is `-` because it is a readout, not a command.
-- A `-` in the handler column can also mean a listener-bound button: those are
-  listed by their visible label and are driven by delegated handlers in the
-  boot layer, not by an inline `onclick`.
+- A button wired in JavaScript reports its real action: an inline `onclick`,
+  a `data-action` declared where the listener is bound, or the assigned
+  `element.onclick` source. Listener-bound buttons are no longer shown as `-`.
 - Session-scoped handlers are normalised to `<session id>`.
 - Buttons are named by their stable key span when one exists; do not read a
   live status value as the button name.
@@ -75,7 +74,7 @@ Inventory rules used by this build:
 | ▾ status | `foldChatStat()` |
 | Save reply to memory | `saveLast()` |
 | Clear | `clearChat()` |
-| Duo mode: chat | `-` |
+| Duo mode: chat | `toggleDuoScreen()` |
 | + New | `chatNewSession()` |
 | Rename | `chatRenameSession()` |
 | Delete | `chatDeleteSession()` |
@@ -299,12 +298,12 @@ None.
 
 | Button | Handler / action |
 |---|---|
-| save profile | `-` |
-| reset | `-` |
+| save profile | `saveProfile()` |
+| reset | `resetProfile()` |
 
 **Inputs / selectors (13).**
 
-`pfName` (input), `pfHandle` (input), `pfRole` (input), `pfAvatar` (input), `pfAccent` (select), `pfDensity` (select), `pfFont` (select), `pfRefresh` (select), `pfBio` (textarea), `input` (input), `input` (input), `input` (input), `input` (input)
+`pfName` (input), `pfHandle` (input), `pfRole` (input), `pfAvatar` (input), `pfAccent` (select), `pfDensity` (select), `pfFont` (select), `pfRefresh` (select), `pfBio` (textarea), `identity` (input), `glance` (input), `ports` (input), `cfg` (input)
 
 **Sections.** your profile · this browser (all profile.* settings) / owner account · whatisthis@sara.com / identity of this host / this machine, just now / every localhost live from /localhost.json / settings on the server, from /profile.json / blob tree · mint workfiles
 
@@ -649,15 +648,15 @@ None.
 | AVERAGE(A1:C6) | `calcPreset('AVERAGE(A1:C6)')` |
 | BITAND(A1, B1) | `calcPreset('BITAND(A1, B1)')` |
 | Optimize cells | `calcOptimize()` |
-| SUM(A1:A3) = 60 | `-` |
-| AVERAGE(A1:C6) = 20 | `-` |
-| BITAND(12,10) = 8 | `-` |
-| BIN(255) = 11111111 | `-` |
-| IF nested = high | `-` |
+| SUM(A1:A3) = 60 | `calcPreset(SUM(A1:A3))` |
+| AVERAGE(A1:C6) = 20 | `calcPreset(AVERAGE(A1:C6))` |
+| BITAND(12,10) = 8 | `calcPreset(BITAND(12,10))` |
+| BIN(255) = 11111111 | `calcPreset(BIN(255))` |
+| IF nested = high | `calcPreset(IF(SUM(A1:A3)>50,"high","low"))` |
 
 **Inputs / selectors (27).**
 
-`calcInput` (input), `binDec` (input), `binBits` (select), `cronExpr` (input), `cronCount` (select), `cellA1` (input), `cellB1` (input), `cellC1` (input), `cellA2` (input), `cellB2` (input), `cellC2` (input), `cellA3` (input), `cellB3` (input), `cellC3` (input), `cellA4` (input), `cellB4` (input), `cellC4` (input), `cellA5` (input), `cellB5` (input), `cellC5` (input), `cellA6` (input), `cellB6` (input), `cellC6` (input), `optMin` (input), `optMax` (input), `optGoal` (select), `calcFilter` (input)
+`calcInput` (input), `binDec` (input), `binBits` (select), `cronExpr` (input), `cronCount` (select), `A1` (input), `B1` (input), `C1` (input), `A2` (input), `B2` (input), `C2` (input), `A3` (input), `B3` (input), `C3` (input), `A4` (input), `B4` (input), `C4` (input), `A5` (input), `B5` (input), `C5` (input), `A6` (input), `B6` (input), `C6` (input), `optMin` (input), `optMax` (input), `optGoal` (select), `calcFilter` (input)
 
 **Sections.** Control Kit — live toolbox / Binary and bases / Sara time (3 zones) / Cells / Function reference / Ready formulas measured
 
@@ -731,20 +730,22 @@ None.
 |---|---|
 | Reload | `loadSettings()` |
 | Save | `saveSettings()` |
-| refresh links | `-` |
-| Sara learns this work | `-` |
-| WSL Ubuntu-26.04 | `-` |
-| SMB / Windows files | `-` |
-| Airflow (WSL API) | `-` |
-| PowerShell Windows | `-` |
-| Ubuntu host services | `-` |
-| Ubuntu Mint VM | `-` |
-| Run all + let Sara learn | `-` |
+| refresh links | `refreshLinks()` |
+| Sara learns this work | `learnAllWork(false)` |
+| WSL Ubuntu-26.04 | `probeSystem(wsl)` |
+| SMB / Windows files | `probeSystem(smb)` |
+| Airflow (WSL API) | `probeSystem(airflow)` |
+| PowerShell Windows | `probeSystem(ps)` |
+| Ubuntu host services | `probeSystem(ubuntu)` |
+| Ubuntu Mint VM | `probeSystem(mint)` |
+| Run all + let Sara learn | `runAllSystems()` |
 
 **Inputs / selectors (14).**
 
-`input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `input` (input), `logoUpload` (input)
+`api.enabled` (input), `api.rate_limit` (input), `bootstrap.auto_update` (input), `bootstrap.memory_tier` (input), `bootstrap.update_channel` (input), `cross_machine.sync_enabled` (input), `cross_machine.sync_interval` (input), `scanner.deep_scan` (input), `scanner.include_hidden` (input), `scanner.scan_interval` (input), `security.api_key_required` (input), `security.hidden_access_enabled` (input), `security.safe_mode_enabled` (input), `logoUpload` (input)
 
 **Sections.** Header logo SVG / Read only / Linked systems live / Full-system bridge fixed probes
 
 **Endpoints.** `/settings`, `POST /settings`
+
+---

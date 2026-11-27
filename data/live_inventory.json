@@ -1,0 +1,1378 @@
+{
+  "generated": "2026-11-27T17:41:00.802Z",
+  "panels": {
+    "chat": {
+      "label": "Chat",
+      "inv": {
+        "buttons": [
+          {
+            "label": "tools",
+            "act": "foldChatTools()"
+          },
+          {
+            "label": "upper",
+            "act": "foldChatUpper()"
+          },
+          {
+            "label": "▾ status",
+            "act": "foldChatStat()"
+          },
+          {
+            "label": "Save reply to memory",
+            "act": "saveLast()"
+          },
+          {
+            "label": "Clear",
+            "act": "clearChat()"
+          },
+          {
+            "label": "Duo mode: chat",
+            "act": "toggleDuoScreen()"
+          },
+          {
+            "label": "+ New",
+            "act": "chatNewSession()"
+          },
+          {
+            "label": "Rename",
+            "act": "chatRenameSession()"
+          },
+          {
+            "label": "Delete",
+            "act": "chatDeleteSession()"
+          },
+          {
+            "label": "modes",
+            "act": "chatModeQuick('modes')"
+          },
+          {
+            "label": "status",
+            "act": "chatModeQuick('status')"
+          },
+          {
+            "label": "generate",
+            "act": "chatModeQuick('generate')"
+          },
+          {
+            "label": "Run mode command",
+            "act": "chatModeRun()"
+          },
+          {
+            "label": "Session 1",
+            "act": "chatSessionSwitch('<session id>')"
+          },
+          {
+            "label": "server",
+            "act": "openModal('server')"
+          },
+          {
+            "label": "pid",
+            "act": "openModal('server')"
+          },
+          {
+            "label": "ver",
+            "act": "openModal('server')"
+          },
+          {
+            "label": "status",
+            "act": "openModal('status')"
+          },
+          {
+            "label": "init",
+            "act": "openModal('status')"
+          },
+          {
+            "label": "tools",
+            "act": "openModal('tools')"
+          },
+          {
+            "label": "experiments",
+            "act": "openModal('experiments')"
+          },
+          {
+            "label": "fps",
+            "act": "-"
+          },
+          {
+            "label": "ping",
+            "act": "-"
+          },
+          {
+            "label": "loop",
+            "act": "-"
+          },
+          {
+            "label": "cpu",
+            "act": "-"
+          },
+          {
+            "label": "mem",
+            "act": "-"
+          },
+          {
+            "label": "model",
+            "act": "-"
+          },
+          {
+            "label": "user",
+            "act": "ownerOpen()"
+          },
+          {
+            "label": "context",
+            "act": "contextManualReset()"
+          },
+          {
+            "label": "option modal",
+            "act": "openModal('options')"
+          },
+          {
+            "label": "Run code",
+            "act": "chatRun()"
+          },
+          {
+            "label": "Hide output",
+            "act": "document.getElementById('codeOut').classList.remove('on')"
+          },
+          {
+            "label": "Fold or unfold the code runner",
+            "act": "foldCodeTools()"
+          },
+          {
+            "label": "scan",
+            "act": "rescanRuntime()"
+          },
+          {
+            "label": "Send",
+            "act": "send()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "sessionSel",
+            "tag": "select"
+          },
+          {
+            "label": "sessionMode",
+            "tag": "select"
+          },
+          {
+            "label": "runShell",
+            "tag": "select"
+          },
+          {
+            "label": "codeIn",
+            "tag": "textarea"
+          },
+          {
+            "label": "sendModel",
+            "tag": "select"
+          },
+          {
+            "label": "sendLang",
+            "tag": "select"
+          },
+          {
+            "label": "sendMode",
+            "tag": "select"
+          },
+          {
+            "label": "sendAgent",
+            "tag": "select"
+          },
+          {
+            "label": "sendServer",
+            "tag": "select"
+          },
+          {
+            "label": "input",
+            "tag": "textarea"
+          }
+        ],
+        "heads": []
+      }
+    },
+    "duo": {
+      "label": "Duo",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Check now",
+            "act": "loadDuo()"
+          },
+          {
+            "label": "Open chat",
+            "act": "show('chat')"
+          },
+          {
+            "label": "Refresh status",
+            "act": "loadDuo()"
+          },
+          {
+            "label": "Whoami",
+            "act": "duoWhoami()"
+          },
+          {
+            "label": "Recall",
+            "act": "duoRecall()"
+          }
+        ],
+        "controls": [],
+        "heads": [
+          "Duo backend 8097",
+          "Identity / memory whoami + recall"
+        ]
+      }
+    },
+    "runtime": {
+      "label": "Runtime",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Refresh all",
+            "act": "loadConsole(true)"
+          },
+          {
+            "label": "Windows",
+            "act": "setServer('windows')"
+          },
+          {
+            "label": "Ubuntu",
+            "act": "setServer('ubuntu')"
+          },
+          {
+            "label": "Save",
+            "act": "memStore()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "memKey",
+            "tag": "input"
+          },
+          {
+            "label": "memVal",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "Servers 2 machines",
+          "Channels MCP / WSL / SMB",
+          "Agents 11 agents",
+          "Modes 6 modes",
+          "APIs 59 operations (openapi.json)",
+          "Memory store 2 entries returned"
+        ]
+      }
+    },
+    "models": {
+      "label": "Models",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Reload",
+            "act": "loadModels()"
+          },
+          {
+            "label": "Install model",
+            "act": "modelInstall()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "miProvider",
+            "tag": "input"
+          },
+          {
+            "label": "miId",
+            "tag": "input"
+          },
+          {
+            "label": "miEndpoint",
+            "tag": "input"
+          },
+          {
+            "label": "miEnv",
+            "tag": "input"
+          },
+          {
+            "label": "modelDetail",
+            "tag": "select"
+          }
+        ],
+        "heads": [
+          "Install a model POST /models/install",
+          "Model parameters 17 fields",
+          "Installed inventory 18 models"
+        ]
+      }
+    },
+    "studio": {
+      "label": "Studio",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Play",
+            "act": "musicPlay()"
+          },
+          {
+            "label": "Stop",
+            "act": "musicStop()"
+          },
+          {
+            "label": "Export WAV",
+            "act": "musicExport()"
+          },
+          {
+            "label": "Sing / speak",
+            "act": "voiceSpeak()"
+          },
+          {
+            "label": "Stop",
+            "act": "speechSynthesis.cancel()"
+          },
+          {
+            "label": "Generate with model",
+            "act": "lyricsGenerate()"
+          },
+          {
+            "label": "Use as voice text",
+            "act": "lyricsToVoice()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "muTempo",
+            "tag": "input"
+          },
+          {
+            "label": "muKey",
+            "tag": "select"
+          },
+          {
+            "label": "muScale",
+            "tag": "select"
+          },
+          {
+            "label": "muBars",
+            "tag": "input"
+          },
+          {
+            "label": "muWave",
+            "tag": "select"
+          },
+          {
+            "label": "muGain",
+            "tag": "input"
+          },
+          {
+            "label": "voVoice",
+            "tag": "select"
+          },
+          {
+            "label": "voRate",
+            "tag": "input"
+          },
+          {
+            "label": "voPitch",
+            "tag": "input"
+          },
+          {
+            "label": "voVol",
+            "tag": "input"
+          },
+          {
+            "label": "voText",
+            "tag": "input"
+          },
+          {
+            "label": "lyTheme",
+            "tag": "input"
+          },
+          {
+            "label": "lyMood",
+            "tag": "select"
+          },
+          {
+            "label": "lyLines",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "Music Web Audio synthesis",
+          "Singing voice SpeechSynthesis",
+          "Lyrics / content POST /models/call",
+          "Detailed parameters —"
+        ]
+      }
+    },
+    "airflow": {
+      "label": "Airflow",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Refresh",
+            "act": "loadAirflow()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "afFilter",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "Health healthy / 4 components",
+          "Summary 66 DAGs",
+          "Pools & import errors 4 pools",
+          "Selected DAG none",
+          "DAG inventory 66 / 66"
+        ]
+      }
+    },
+    "control": {
+      "label": "Control Kit",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Refresh all",
+            "act": "controlKitLoad()"
+          },
+          {
+            "label": "version",
+            "act": "ckRun('version')"
+          },
+          {
+            "label": "scan",
+            "act": "ckRun('scan')"
+          },
+          {
+            "label": "dagbag",
+            "act": "ckRun('dagbag')"
+          },
+          {
+            "label": "both",
+            "act": "ckDispatch('both')"
+          },
+          {
+            "label": "windows",
+            "act": "ckDispatch('windows')"
+          },
+          {
+            "label": "mint",
+            "act": "ckDispatch('mint')"
+          }
+        ],
+        "controls": [
+          {
+            "label": "ckDagsPath",
+            "tag": "input"
+          },
+          {
+            "label": "ckDispCmd",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "Service state",
+          "Airflow control",
+          "Job dispatcher",
+          "Public config from :8080"
+        ]
+      }
+    },
+    "profile": {
+      "label": "Profile",
+      "inv": {
+        "buttons": [
+          {
+            "label": "save profile",
+            "act": "saveProfile()"
+          },
+          {
+            "label": "reset",
+            "act": "resetProfile()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "pfName",
+            "tag": "input"
+          },
+          {
+            "label": "pfHandle",
+            "tag": "input"
+          },
+          {
+            "label": "pfRole",
+            "tag": "input"
+          },
+          {
+            "label": "pfAvatar",
+            "tag": "input"
+          },
+          {
+            "label": "pfAccent",
+            "tag": "select"
+          },
+          {
+            "label": "pfDensity",
+            "tag": "select"
+          },
+          {
+            "label": "pfFont",
+            "tag": "select"
+          },
+          {
+            "label": "pfRefresh",
+            "tag": "select"
+          },
+          {
+            "label": "pfBio",
+            "tag": "textarea"
+          },
+          {
+            "label": "identity",
+            "tag": "input"
+          },
+          {
+            "label": "glance",
+            "tag": "input"
+          },
+          {
+            "label": "ports",
+            "tag": "input"
+          },
+          {
+            "label": "cfg",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "your profile · this browser (all profile.* settings)",
+          "owner account · whatisthis@sara.com",
+          "identity of this host",
+          "this machine, just now",
+          "every localhost live from /localhost.json",
+          "settings on the server, from /profile.json",
+          "blob tree · mint workfiles"
+        ]
+      }
+    },
+    "deploy": {
+      "label": "Deploy · GS",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Refresh",
+            "act": "deployLoad()"
+          },
+          {
+            "label": "status",
+            "act": "deployRun('status')"
+          },
+          {
+            "label": "check",
+            "act": "deployRun('check')"
+          },
+          {
+            "label": "deploy",
+            "act": "deployRun('deploy')"
+          },
+          {
+            "label": "all (local)",
+            "act": "deployRun('all')"
+          },
+          {
+            "label": "Use selected DAG",
+            "act": "useFlowDag()"
+          },
+          {
+            "label": "Open Airflow UI panel",
+            "act": "show('aflowui')"
+          },
+          {
+            "label": "Bring facts into chat",
+            "act": "deployIntoChat()"
+          }
+        ],
+        "controls": [],
+        "heads": [
+          "GS pipeline /gs/status",
+          "Airflow UI /airflow-api",
+          "Deployed work"
+        ]
+      }
+    },
+    "case": {
+      "label": "Case",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Refresh",
+            "act": "loadCase()"
+          }
+        ],
+        "controls": [],
+        "heads": [
+          "Case catalog 9 / schema 1.2",
+          "Selected case none",
+          "Worked examples —"
+        ]
+      }
+    },
+    "aflowui": {
+      "label": "Airflow UI",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Toggle embed",
+            "act": "toggleUiFrame()"
+          },
+          {
+            "label": "Open DAG",
+            "act": "openDagUi()"
+          },
+          {
+            "label": "Use selected DAG",
+            "act": "useFlowDag()"
+          },
+          {
+            "label": "Ask chat about state",
+            "act": "askFlow('airflow')"
+          },
+          {
+            "label": "Back to Airflow",
+            "act": "show('airflow')"
+          }
+        ],
+        "controls": [
+          {
+            "label": "uiDag",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "Relay status /airflow-ui",
+          "Embedded Airflow UI"
+        ]
+      }
+    },
+    "shifts": {
+      "label": "Shifts",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Refresh",
+            "act": "loadShifts()"
+          },
+          {
+            "label": "Ask chat about the queue",
+            "act": "askFlow('repair')"
+          }
+        ],
+        "controls": [],
+        "heads": [
+          "Repair queue —",
+          "Latest work —",
+          "Bot context what chat receives"
+        ]
+      }
+    },
+    "bot": {
+      "label": "Bot",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Check now",
+            "act": "loadBotCare()"
+          },
+          {
+            "label": "Open repair queue",
+            "act": "show('shifts')"
+          },
+          {
+            "label": "Open models",
+            "act": "show('models')"
+          }
+        ],
+        "controls": [],
+        "heads": [
+          "Brain model + channels",
+          "Memory where work lives",
+          "System sources + repair state"
+        ]
+      }
+    },
+    "plan": {
+      "label": "Plan",
+      "inv": {
+        "buttons": [
+          {
+            "label": "New",
+            "act": "pipeCreate()"
+          },
+          {
+            "label": "Add node",
+            "act": "pipeAddNode()"
+          },
+          {
+            "label": "Connect",
+            "act": "connectMode()"
+          },
+          {
+            "label": "Delete",
+            "act": "pipeDelete()"
+          },
+          {
+            "label": "Save",
+            "act": "pipeSave()"
+          },
+          {
+            "label": "Generate DAG",
+            "act": "pipeDag()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "pipeSel",
+            "tag": "select"
+          }
+        ],
+        "heads": []
+      }
+    },
+    "guide": {
+      "label": "Plan Guide",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Rebuild plan",
+            "act": "renderGuide()"
+          },
+          {
+            "label": "Expand all",
+            "act": "guideExpandAll(true)"
+          },
+          {
+            "label": "Collapse all",
+            "act": "guideExpandAll(false)"
+          }
+        ],
+        "controls": [
+          {
+            "label": "guideSearch",
+            "tag": "input"
+          }
+        ],
+        "heads": []
+      }
+    },
+    "tools": {
+      "label": "Tools",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Scan",
+            "act": "runScan()"
+          },
+          {
+            "label": "Go",
+            "act": "runFile()"
+          },
+          {
+            "label": "Run",
+            "act": "runCmd()"
+          },
+          {
+            "label": "Put",
+            "act": "runMemPut()"
+          },
+          {
+            "label": "Delete",
+            "act": "runMemDel()"
+          },
+          {
+            "label": "Backup",
+            "act": "runMemBackup()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "scanDeep",
+            "tag": "input"
+          },
+          {
+            "label": "tfPath",
+            "tag": "input"
+          },
+          {
+            "label": "fileAct",
+            "tag": "select"
+          },
+          {
+            "label": "cmdIn",
+            "tag": "input"
+          },
+          {
+            "label": "shellSel",
+            "tag": "select"
+          },
+          {
+            "label": "memPutKey",
+            "tag": "input"
+          },
+          {
+            "label": "memPutVal",
+            "tag": "input"
+          },
+          {
+            "label": "memPutTier",
+            "tag": "select"
+          },
+          {
+            "label": "memDelKey",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "Localhost scan",
+          "Files",
+          "Run command",
+          "Memory"
+        ]
+      }
+    },
+    "skills": {
+      "label": "Skills",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Install",
+            "act": "skillInstall()"
+          },
+          {
+            "label": "Compose selected",
+            "act": "skillCompose()"
+          },
+          {
+            "label": "Run selected",
+            "act": "skillRunTicked()"
+          },
+          {
+            "label": "Refresh",
+            "act": "loadSkills()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "skillNewId",
+            "tag": "input"
+          },
+          {
+            "label": "skillCompName",
+            "tag": "input"
+          },
+          {
+            "label": "skillRunParams",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "Skill detail"
+        ]
+      }
+    },
+    "plugins": {
+      "label": "Plugins",
+      "inv": {
+        "buttons": [
+          {
+            "label": "+ Add model",
+            "act": "openModal('addModel')"
+          },
+          {
+            "label": "Open Extensions",
+            "act": "show('extensions')"
+          },
+          {
+            "label": "Scan code",
+            "act": "plugScanCode()"
+          },
+          {
+            "label": "Scan MCP",
+            "act": "plugScanMcp()"
+          },
+          {
+            "label": "Scan API",
+            "act": "plugScanApi()"
+          },
+          {
+            "label": "List plugins",
+            "act": "plugListSkills()"
+          },
+          {
+            "label": "Send plugin",
+            "act": "plugSend()"
+          },
+          {
+            "label": "Create zone",
+            "act": "plugZoneCreate()"
+          },
+          {
+            "label": "Refresh model values",
+            "act": "plugRefreshModels()"
+          },
+          {
+            "label": "Check",
+            "act": "updCheck()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "plugSkillSel",
+            "tag": "select"
+          },
+          {
+            "label": "plugSendId",
+            "tag": "input"
+          },
+          {
+            "label": "plugZoneName",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "Model / Plugin",
+          "Scan code / MCP / API",
+          "Extra plugins",
+          "Create zone",
+          "Model values",
+          "Updates"
+        ]
+      }
+    },
+    "extensions": {
+      "label": "Extensions",
+      "inv": {
+        "buttons": [
+          {
+            "label": "↻ Reload",
+            "act": "loadExtensions()"
+          },
+          {
+            "label": "Execute",
+            "act": "extRun()"
+          },
+          {
+            "label": "Install by id",
+            "act": "extInstall()"
+          },
+          {
+            "label": "Install",
+            "act": "extModelInstall()"
+          },
+          {
+            "label": "Generate",
+            "act": "apiGenerate()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "extSel",
+            "tag": "select"
+          },
+          {
+            "label": "extCfg",
+            "tag": "textarea"
+          },
+          {
+            "label": "exId",
+            "tag": "input"
+          },
+          {
+            "label": "exProv",
+            "tag": "select"
+          },
+          {
+            "label": "exName",
+            "tag": "input"
+          },
+          {
+            "label": "exEp",
+            "tag": "input"
+          },
+          {
+            "label": "exMid",
+            "tag": "input"
+          },
+          {
+            "label": "apiName",
+            "tag": "input"
+          },
+          {
+            "label": "apiPath",
+            "tag": "input"
+          },
+          {
+            "label": "apiHandler",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "Extensions available on the server",
+          "Run an extension",
+          "Model providers",
+          "Install a model",
+          "Generated API"
+        ]
+      }
+    },
+    "calc": {
+      "label": "Calc",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Clear",
+            "act": "calcClear()"
+          },
+          {
+            "label": "Evaluate",
+            "act": "calcRun()"
+          },
+          {
+            "label": "Refresh status",
+            "act": "controlKitLoad()"
+          },
+          {
+            "label": "Open Control Kit",
+            "act": "show('control')"
+          },
+          {
+            "label": "Compute",
+            "act": "calcCron()"
+          },
+          {
+            "label": "SUM(A1:A3)",
+            "act": "calcPreset('SUM(A1:A3)')"
+          },
+          {
+            "label": "AVERAGE(A1:C6)",
+            "act": "calcPreset('AVERAGE(A1:C6)')"
+          },
+          {
+            "label": "BITAND(A1, B1)",
+            "act": "calcPreset('BITAND(A1, B1)')"
+          },
+          {
+            "label": "Optimize cells",
+            "act": "calcOptimize()"
+          },
+          {
+            "label": "SUM(A1:A3) = 60",
+            "act": "calcPreset(SUM(A1:A3))"
+          },
+          {
+            "label": "AVERAGE(A1:C6) = 20",
+            "act": "calcPreset(AVERAGE(A1:C6))"
+          },
+          {
+            "label": "BITAND(12,10) = 8",
+            "act": "calcPreset(BITAND(12,10))"
+          },
+          {
+            "label": "BIN(255) = 11111111",
+            "act": "calcPreset(BIN(255))"
+          },
+          {
+            "label": "IF nested = high",
+            "act": "calcPreset(IF(SUM(A1:A3)>50,\"high\",\"low\"))"
+          }
+        ],
+        "controls": [
+          {
+            "label": "calcInput",
+            "tag": "input"
+          },
+          {
+            "label": "binDec",
+            "tag": "input"
+          },
+          {
+            "label": "binBits",
+            "tag": "select"
+          },
+          {
+            "label": "cronExpr",
+            "tag": "input"
+          },
+          {
+            "label": "cronCount",
+            "tag": "select"
+          },
+          {
+            "label": "A1",
+            "tag": "input"
+          },
+          {
+            "label": "B1",
+            "tag": "input"
+          },
+          {
+            "label": "C1",
+            "tag": "input"
+          },
+          {
+            "label": "A2",
+            "tag": "input"
+          },
+          {
+            "label": "B2",
+            "tag": "input"
+          },
+          {
+            "label": "C2",
+            "tag": "input"
+          },
+          {
+            "label": "A3",
+            "tag": "input"
+          },
+          {
+            "label": "B3",
+            "tag": "input"
+          },
+          {
+            "label": "C3",
+            "tag": "input"
+          },
+          {
+            "label": "A4",
+            "tag": "input"
+          },
+          {
+            "label": "B4",
+            "tag": "input"
+          },
+          {
+            "label": "C4",
+            "tag": "input"
+          },
+          {
+            "label": "A5",
+            "tag": "input"
+          },
+          {
+            "label": "B5",
+            "tag": "input"
+          },
+          {
+            "label": "C5",
+            "tag": "input"
+          },
+          {
+            "label": "A6",
+            "tag": "input"
+          },
+          {
+            "label": "B6",
+            "tag": "input"
+          },
+          {
+            "label": "C6",
+            "tag": "input"
+          },
+          {
+            "label": "optMin",
+            "tag": "input"
+          },
+          {
+            "label": "optMax",
+            "tag": "input"
+          },
+          {
+            "label": "optGoal",
+            "tag": "select"
+          },
+          {
+            "label": "calcFilter",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "Control Kit — live toolbox",
+          "Binary and bases",
+          "Sara time (3 zones)",
+          "Cells",
+          "Function reference",
+          "Ready formulas measured"
+        ]
+      }
+    },
+    "resources": {
+      "label": "Resources",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Refresh",
+            "act": "resLoad()"
+          }
+        ],
+        "controls": [],
+        "heads": [
+          "Where the RAM goes",
+          "Top consumers",
+          "Before you lower a limit"
+        ]
+      }
+    },
+    "files": {
+      "label": "Files",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Up",
+            "act": "filesUp()"
+          },
+          {
+            "label": "New folder",
+            "act": "filesMkdir()"
+          },
+          {
+            "label": "Upload",
+            "act": "filesPick()"
+          },
+          {
+            "label": "Go",
+            "act": "filesGo()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "filePath",
+            "tag": "input"
+          },
+          {
+            "label": "filePicker",
+            "tag": "input"
+          }
+        ],
+        "heads": []
+      }
+    },
+    "settings": {
+      "label": "Settings",
+      "inv": {
+        "buttons": [
+          {
+            "label": "Reload",
+            "act": "loadSettings()"
+          },
+          {
+            "label": "Save",
+            "act": "saveSettings()"
+          },
+          {
+            "label": "refresh links",
+            "act": "refreshLinks()"
+          },
+          {
+            "label": "Sara learns this work",
+            "act": "learnAllWork(false)"
+          },
+          {
+            "label": "WSL Ubuntu-26.04",
+            "act": "probeSystem(wsl)"
+          },
+          {
+            "label": "SMB / Windows files",
+            "act": "probeSystem(smb)"
+          },
+          {
+            "label": "Airflow (WSL API)",
+            "act": "probeSystem(airflow)"
+          },
+          {
+            "label": "PowerShell Windows",
+            "act": "probeSystem(ps)"
+          },
+          {
+            "label": "Ubuntu host services",
+            "act": "probeSystem(ubuntu)"
+          },
+          {
+            "label": "Ubuntu Mint VM",
+            "act": "probeSystem(mint)"
+          },
+          {
+            "label": "Run all + let Sara learn",
+            "act": "runAllSystems()"
+          }
+        ],
+        "controls": [
+          {
+            "label": "api.enabled",
+            "tag": "input"
+          },
+          {
+            "label": "api.rate_limit",
+            "tag": "input"
+          },
+          {
+            "label": "bootstrap.auto_update",
+            "tag": "input"
+          },
+          {
+            "label": "bootstrap.memory_tier",
+            "tag": "input"
+          },
+          {
+            "label": "bootstrap.update_channel",
+            "tag": "input"
+          },
+          {
+            "label": "cross_machine.sync_enabled",
+            "tag": "input"
+          },
+          {
+            "label": "cross_machine.sync_interval",
+            "tag": "input"
+          },
+          {
+            "label": "scanner.deep_scan",
+            "tag": "input"
+          },
+          {
+            "label": "scanner.include_hidden",
+            "tag": "input"
+          },
+          {
+            "label": "scanner.scan_interval",
+            "tag": "input"
+          },
+          {
+            "label": "security.api_key_required",
+            "tag": "input"
+          },
+          {
+            "label": "security.hidden_access_enabled",
+            "tag": "input"
+          },
+          {
+            "label": "security.safe_mode_enabled",
+            "tag": "input"
+          },
+          {
+            "label": "logoUpload",
+            "tag": "input"
+          }
+        ],
+        "heads": [
+          "Header logo SVG",
+          "Read only",
+          "Linked systems live",
+          "Full-system bridge fixed probes"
+        ]
+      }
+    }
+  }
+}

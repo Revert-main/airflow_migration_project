@@ -1,0 +1,395 @@
+{
+  "generated": "2026-11-27T17:41:00.814Z",
+  "panels": [
+    [
+      "chat",
+      "Chat"
+    ],
+    [
+      "duo",
+      "Duo"
+    ],
+    [
+      "runtime",
+      "Runtime"
+    ],
+    [
+      "models",
+      "Models"
+    ],
+    [
+      "studio",
+      "Studio"
+    ],
+    [
+      "airflow",
+      "Airflow"
+    ],
+    [
+      "control",
+      "Control Kit"
+    ],
+    [
+      "profile",
+      "Profile"
+    ],
+    [
+      "deploy",
+      "Deploy · GS"
+    ],
+    [
+      "case",
+      "Case"
+    ],
+    [
+      "aflowui",
+      "Airflow UI"
+    ],
+    [
+      "shifts",
+      "Shifts"
+    ],
+    [
+      "bot",
+      "Bot"
+    ],
+    [
+      "plan",
+      "Plan"
+    ],
+    [
+      "guide",
+      "Plan Guide"
+    ],
+    [
+      "tools",
+      "Tools"
+    ],
+    [
+      "skills",
+      "Skills"
+    ],
+    [
+      "plugins",
+      "Plugins"
+    ],
+    [
+      "extensions",
+      "Extensions"
+    ],
+    [
+      "calc",
+      "Calc"
+    ],
+    [
+      "resources",
+      "Resources"
+    ],
+    [
+      "files",
+      "Files"
+    ],
+    [
+      "settings",
+      "Settings"
+    ]
+  ],
+  "guide": {
+    "chat": {
+      "purpose": "The main room. Every reply uses the model, language, mode, agent and server selected in the runtime row.",
+      "usage": [
+        "Pick model / reply / mode / agent / server in the composer-setup row; press scan if the lists are stale.",
+        "Type a message and press Enter (Shift+Enter = new line). The reply is appended and saved to localStorage.",
+        "Use a chat session from the session strip to keep work separate; each session remembers its own mode and messages.",
+        "Press Run mode command to execute a real mode-chat command (modes, generate, start, status, logs) through /modechat.",
+        "Use Run code for POST /exec against the selected server, and Save reply to memory to store the last answer."
+      ],
+      "api": [
+        "POST /models/call",
+        "POST /modechat/api/chat",
+        "POST /exec",
+        "/status"
+      ]
+    },
+    "runtime": {
+      "purpose": "Live state of both machines, the MCP/WSL/SMB channels, agents, modes, APIs and the memory store.",
+      "usage": [
+        "Press Refresh all.",
+        "Read Servers / Channels / Agents / Modes / APIs / Memory store cards.",
+        "Click Windows or Ubuntu to change the server used by chat.",
+        "Save a key=value pair in Memory store to persist it."
+      ],
+      "api": [
+        "/resources",
+        "/api/info",
+        "/airflow-api/version",
+        "/api/mcp-status",
+        "/winfiles.json",
+        "POST /memory/search"
+      ]
+    },
+    "models": {
+      "purpose": "Installed models with their real parameters, and the form that installs a new model spec.",
+      "usage": [
+        "Press Reload.",
+        "Pick a model in Model parameters to inspect capability flags and context.",
+        "To add one: fill Provider / Model ID / Endpoint / API key env, then Install model."
+      ],
+      "api": [
+        "/models",
+        "POST /models/install"
+      ]
+    },
+    "studio": {
+      "purpose": "Voice studio: play/stop generated audio, export WAV, sing or speak text through the selected model.",
+      "usage": [
+        "Type or paste text into Use as voice text.",
+        "Press Generate with model.",
+        "Press Play, Sing / speak, Stop or Export WAV on the result."
+      ],
+      "api": [
+        "/studio/*"
+      ]
+    },
+    "airflow": {
+      "purpose": "Airflow 3 state on WSL: DAG health, import errors, pools and trigger controls.",
+      "usage": [
+        "Press Refresh.",
+        "Pick a DAG; the choice is shared with Case, Airflow UI and chat through FLOW.",
+        "Use the DAG actions to pause, unpause or trigger a real run."
+      ],
+      "api": [
+        "/airflow-api/*"
+      ]
+    },
+    "control": {
+      "purpose": "The online Control Kit: live Airflow/VM state from this portal and safe public config from the Mint front door on :8080 — the online counterpart of the offline box on /airflow.html.",
+      "usage": [
+        "Press Refresh all to read portal, Airflow, bridge and agent state.",
+        "Use version / scan / dagbag to run a real Airflow check through POST /api/airflow/run.",
+        "Type a command and dispatch it to both, windows or mint through POST /api/vmmint/job.",
+        "Read the safe :8080 config keys; tokens and provider keys are deliberately not shown."
+      ],
+      "api": [
+        "/api/whoisthis/status",
+        "/airflow-api/*",
+        "/api/airflow/portal_bridge",
+        "/wtagent/health",
+        "/api/airflow/run",
+        "/api/vmmint/job",
+        "/api/config"
+      ]
+    },
+    "profile": {
+      "purpose": "Mint profile joined to work files: host identity, live localhost listeners, page settings and the tree/blob viewer with real blob values.",
+      "usage": [
+        "Press a root chip to list its trees and blobs.",
+        "Click a blob row to read its value from /tree.",
+        "Open /workfiles to use the same profile block beside the file list."
+      ],
+      "api": [
+        "/whoami.json",
+        "/ubuntu.json",
+        "/ops.json",
+        "/engine.json",
+        "/localhost.json",
+        "/profile.json",
+        "/tree"
+      ]
+    },
+    "deploy": {
+      "purpose": "GS pipeline and Airflow UI real work values on one screen, with a local deploy action. GS billing is retired; the live target is E:/gs/deploy_out/dags.",
+      "usage": [
+        "Press Refresh to read /gs/status and the /airflow-api totals.",
+        "Press status, check, deploy or all (local) to call POST /gs/run with target local.",
+        "Bring facts into chat sends the measured GS and Airflow values to the composer.",
+        "Open Airflow UI to jump into the relayed React UI and use a selected DAG."
+      ],
+      "api": [
+        "/gs/status",
+        "POST /gs/run",
+        "/airflow-api/version",
+        "/airflow-api/dags",
+        "/airflow-api/importErrors",
+        "/airflow-api/pools",
+        "/airflow-api/assets",
+        "/airflow-api/monitor/health",
+        "/airflow-ui/dags"
+      ]
+    },
+    "case": {
+      "purpose": "Case files: verdicts and their linked DAGs, used as data context for chat and Plan.",
+      "usage": [
+        "Press Refresh.",
+        "Select a case; selected_case and case_verdict travel with every chat call.",
+        "Open the selected DAG in the UI from the row action."
+      ],
+      "api": [
+        "/case/*"
+      ]
+    },
+    "aflowui": {
+      "purpose": "Embedded Airflow UI relay for the currently selected DAG.",
+      "usage": [
+        "Pick a DAG in Airflow or Case first.",
+        "Press Toggle embed if the frame is hidden.",
+        "Use Open DAG or Use selected DAG, then Ask chat about state to inject live state into the room."
+      ],
+      "api": [
+        "/airflow-api/*"
+      ]
+    },
+    "plan": {
+      "purpose": "Real pipeline designer: nodes and edges are stored server-side and generate valid Airflow Python.",
+      "usage": [
+        "Press New for an empty graph, or pick a saved plan in the selector.",
+        "Add node, then Connect to join selected nodes; Delete removes a selection.",
+        "Save persists the plan. Generate DAG prints Airflow code in the output pane; it is displayed, not auto-deployed."
+      ],
+      "api": [
+        "GET/POST /pipelines",
+        "POST /pipelines/dag"
+      ]
+    },
+    "guide": {
+      "purpose": "This screen: a generated plan of every panel, section, button and control, in real usage order.",
+      "usage": [
+        "Type in the filter to narrow tools or buttons.",
+        "Expand all to see every control, Collapse all to scan panel names.",
+        "Press Rebuild plan after the page changes; the inventory is re-read from the DOM."
+      ],
+      "api": [
+        "none - local DOM inventory"
+      ]
+    },
+    "tools": {
+      "purpose": "Direct tool runner: scan, run commands, put/delete memory keys and back up memory.",
+      "usage": [
+        "Press Scan to list targets.",
+        "Select a target, press Go, then Run for a command.",
+        "Put stores a key=value, Delete removes a key, Backup writes a memory snapshot."
+      ],
+      "api": [
+        "/tools/*",
+        "POST /memory/*"
+      ]
+    },
+    "skills": {
+      "purpose": "Install and compose skills, then run the selected ones as one real operation.",
+      "usage": [
+        "Press Refresh to discover skills.",
+        "Tick the skills needed.",
+        "Install a new skill by id, Compose selected to combine them, Run selected to execute."
+      ],
+      "api": [
+        "/skills/*"
+      ]
+    },
+    "plugins": {
+      "purpose": "Plugin and zone management plus code/MCP/API scanners and model installation.",
+      "usage": [
+        "Use Scan code, Scan MCP and Scan API to discover surfaces.",
+        "Create zone groups them.",
+        "Add model / Install by id adds a provider, Check verifies it, Refresh model values reloads parameters.",
+        "Send plugin runs the selected plugin, List plugins shows what is installed."
+      ],
+      "api": [
+        "/plugins/*",
+        "/api/mcp-status"
+      ]
+    },
+    "extensions": {
+      "purpose": "Extension inventory: reload, execute, install by id or from a spec, and generate scaffolding.",
+      "usage": [
+        "Press Reload.",
+        "Execute runs the selected extension.",
+        "Install by id or Install adds one; Generate creates scaffolding."
+      ],
+      "api": [
+        "/extensions/*"
+      ]
+    },
+    "shifts": {
+      "purpose": "The bot repair queue: what is broken, what was attempted and what is queued.",
+      "usage": [
+        "Press Refresh.",
+        "Read the queue rows and their state.",
+        "Ask chat about the queue injects the live list into the room."
+      ],
+      "api": [
+        "/shifts/*"
+      ]
+    },
+    "bot": {
+      "purpose": "The bot itself: brain (model + channels), memory location and system repair state.",
+      "usage": [
+        "Press Check now.",
+        "Read Brain and Memory cards to see which model and store are active.",
+        "Open repair queue or Open models to act on a finding."
+      ],
+      "api": [
+        "/bot/*"
+      ]
+    },
+    "duo": {
+      "purpose": "The bot-duo screen assistant front: screensys on 127.0.0.1:8097 carries the eyes/hands transport, plus the duo identity/memory roots behind it.",
+      "usage": [
+        "Press Check now.",
+        "Read the backend-8097 card for ok / storage / ffmpeg / doors state.",
+        "Use Whoami and Recall to read the duo identity and memory without leaving the panel."
+      ],
+      "api": [
+        "/api/wt/duo/status",
+        "/api/wt/duo/whoami",
+        "GET /status on 127.0.0.1:8097 (screensys)"
+      ]
+    },
+    "settings": {
+      "purpose": "Safe, editable settings. The API key is rotated by api_keygen.py, never typed into this form.",
+      "usage": [
+        "Press Reload.",
+        "Change only the listed safe keys.",
+        "Press Save and confirm the page shows the new values."
+      ],
+      "api": [
+        "/settings",
+        "POST /settings"
+      ]
+    },
+    "calc": {
+      "purpose": "The real formula engine: 138 functions in 7 groups, evaluated on the server.",
+      "usage": [
+        "Type a formula or click a sample such as SUM(A1:A3).",
+        "Press Evaluate or Compute.",
+        "Grid cells A1..C6 are filled with sample values so range examples return real numbers."
+      ],
+      "api": [
+        "POST /wtagent/calc",
+        "GET /wtagent/calc/functions"
+      ]
+    },
+    "resources": {
+      "purpose": "Raw process and guest resources behind the workbench.",
+      "usage": [
+        "Press Refresh.",
+        "Use the process list to confirm which listener owns a port before restarting anything."
+      ],
+      "api": [
+        "/resources"
+      ]
+    },
+    "files": {
+      "purpose": "File explorer on the selected server: list, upload, download and delete through the same port and key as the rest of the workbench.",
+      "usage": [
+        "Type a path in the path box and press Enter or Go; Up steps one directory.",
+        "Click a directory name to enter it; click Upload and pick a local file to add it here.",
+        "Use Download on a file row to save it, or Delete on a row to remove it (deletion asks twice).",
+        "New folder creates a directory under the current path; the result appears in the output box."
+      ],
+      "api": [
+        "/files/*",
+        "/wtagent/files/*"
+      ]
+    }
+  }
+}

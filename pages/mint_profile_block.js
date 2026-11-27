@@ -232,6 +232,7 @@
       $('mpbPorts').parentNode.style.display = shown.indexOf('ports') >= 0 ? '' : 'none';
       $('mpbConfig').parentNode.style.display = shown.indexOf('cfg') >= 0 ? '' : 'none';
     }
+    $('pfSave').dataset.action = 'saveProfile()';
     $('pfSave').addEventListener('click', function () {
       function val(id) { return $(id).value.trim(); }
       var avatar = val('pfAvatar');
@@ -255,6 +256,7 @@
       fillPrefs();
       $('pfStatus').textContent = 'saved · ' + PREF_KEYS.filter(function (k) { return lsGet(k, '') !== ''; }).length + '/10 keys set';
     });
+    $('pfReset').dataset.action = 'resetProfile()';
     $('pfReset').addEventListener('click', function () {
       PREF_KEYS.forEach(lsDel);
       fillPrefs();

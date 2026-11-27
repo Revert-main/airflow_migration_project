@@ -2807,7 +2807,19 @@ async function send(){
       temperature: 0.7
     });
     const reply = extractText(out) || '(empty reply)';
-    push('assistant', reply);
+    const replyNode = push('assistant', reply);
+    /* A free-tier model can run out of quota mid-session. The bridge then
+       answers with a verified fallback model and reports both ids. Without
+       this note the page credited the requested model with a reply it never
+       produced - a silent substitution. Show requested vs actual on the reply. */
+    const asked = out && (out.requested || out.askedModel);
+    const spoke = out && out.model;
+    if (asked && spoke && asked !== spoke){
+      const note = el('div', '', 'model: requested ' + asked + ' -> answered by ' +
+        spoke + (out.fallback ? ' (fallback)' : ''));
+      note.style.cssText = 'margin-top:6px;font-size:11px;color:#e3b341;opacity:.9';
+      replyNode.appendChild(note);
+    }
     sessionPush('assistant', reply);
     contextPaint(wire.concat([{role:'assistant', content:reply}]));
     try { localStorage.setItem('tg_chat', JSON.stringify(msgs)); } catch (e) {}
@@ -3481,14 +3493,32 @@ function guideInventory(id){
     const key = b.querySelector('.k');
     const label = ((key && key.textContent) || b.textContent || b.title || '')
                   .replace(/\s+/g,' ').trim() || '(unlabelled button)';
-    const act = (b.getAttribute('onclick') || '-')
-                  .replace(/'s-[a-z0-9-]+'/g, "'<session id>'");
+    /* A working button can be bound three ways: inline onclick, a JS-assigned
+       onclick, or addEventListener. The first two are visible on the element;
+       injected panels declare the third with data-action when they bind it.
+       Without this, the plan guide reports '-' for buttons that do real work. */
+    let act = b.getAttribute('data-action') || b.getAttribute('onclick') || '';
+    if (!act && typeof b.onclick === 'function') {
+      const src = String(b.onclick).replace(/\s+/g, ' ').trim();
+      const named = src.match(/function\s+([A-Za-z_$][\w$]*)/);
+      act = named ? named[1] + '()' : 'element.onclick: ' + src.slice(0, 80);
+    }
+    act = (act || '-').replace(/'s-[a-z0-9-]+'/g, "'<session id>'");
     out.buttons.push({label, act});
   });
   sec.querySelectorAll('select, input, textarea').forEach(c => {
     if (c.type === 'hidden') return;
-    const label = c.id || c.name || c.getAttribute('placeholder') || c.getAttribute('title') || c.tagName.toLowerCase();
-    out.controls.push({label, tag:c.tagName.toLowerCase()});
+    /* Generated controls often have no id/name: the settings grid uses
+       data-key and the calc grid uses data-cell. Show the identity the user
+       actually sees instead of thirteen identical 'input' rows. */
+    const d = c.dataset || {};
+    const near = (c.labels && c.labels[0] && c.labels[0].textContent) ||
+                 (c.parentElement && c.parentElement.textContent) || '';
+    const label = d.key || d.cell || d.for || c.id || c.name ||
+                  c.getAttribute('placeholder') || c.getAttribute('title') ||
+                  c.getAttribute('aria-label') || String(near).replace(/\s+/g,' ').trim() ||
+                  c.tagName.toLowerCase();
+    out.controls.push({label:String(label).replace(/\s+/g,' ').trim(), tag:c.tagName.toLowerCase()});
   });
   sec.querySelectorAll('h3').forEach(h => out.heads.push((h.textContent||'').replace(/\s+/g,' ').trim()));
   return out;
@@ -8036,6 +8066,7 @@ try{ refreshStatus(true); } catch (e){}
     const btn = document.createElement('button');
     btn.id = 'cmdToggle';
     btn.type = 'button';
+    btn.dataset.action = 'toggleCommandPanel()';
     btn.title = 'Collapse / expand command panel';
     btn.setAttribute('aria-label','Toggle command panel');
     btn.textContent = '❯';
@@ -8055,6 +8086,7 @@ try{ refreshStatus(true); } catch (e){}
     const btn = document.createElement('button');
     btn.id = 'navToggle';
     btn.type = 'button';
+    btn.dataset.action = 'toggleNavigation()';
     btn.title = 'Collapse / expand navigation';
     btn.setAttribute('aria-label','Toggle navigation');
     btn.textContent = '☰';
@@ -8115,17 +8147,35 @@ try{ refreshStatus(true); } catch (e){}
   }, 1000);
 
   let lastPing = null;
-  let sysInfo = {cpu:null, mem:null};
+  let sysInfo = {cpu:null, mem:null, source:''};
+  let lastSysProbe = 0;
   async function probeSystem(){
+    /* refreshStatus is polled by several panels; this route probes four local
+       services, so share one measurement across callers for 10s. */
+    const now = Date.now();
+    if(now - lastSysProbe < 10000) return;
+    lastSysProbe = now;
     try{
-      let ops = null;
-      try { ops = await fetchJson('/ops.json'); } catch(_){ ops = null; }
-      if(ops){
-        const cpu = ops.cpu_percent ?? ops.cpu ?? ops.cpu_usage ?? null;
-        const mem = ops.mem_percent ?? ops.memory_percent ?? ops.mem ?? null;
-        sysInfo.cpu = (cpu !== null && cpu !== undefined) ? Number(cpu) : null;
-        sysInfo.mem = (mem !== null && mem !== undefined) ? Number(mem) : null;
-      }
+      /* The served page lives on :80, where /ops.json is Mint's inventory and
+         has no cpu/mem fields. The portal's /api/vscode/monitoring carries this
+         host's real numbers under `system`. Read both in parallel: whichever
+         answers wins, so a chip is never blank because one probe came back
+         first. 8s, because that route probes four local services itself. */
+      const [mon, ops] = await Promise.all([
+        fetchJson('/api/vscode/monitoring', 8000).catch(_ => null),
+        fetchJson('/ops.json').catch(_ => null)
+      ]);
+      const sys = (mon && mon.system) ? mon.system : {};
+      const pct = v => (v === null || v === undefined || v === '' ||
+                        !isFinite(Number(v))) ? null : Number(v);
+      const cpu = sys.cpu_percent !== undefined ? sys.cpu_percent
+                : ops && (ops.cpu_percent ?? ops.cpu ?? ops.cpu_usage);
+      const mem = sys.mem_percent !== undefined ? sys.mem_percent
+                : ops && (ops.mem_percent ?? ops.memory_percent ?? ops.mem);
+      sysInfo.cpu = pct(cpu);
+      sysInfo.mem = pct(mem);
+      sysInfo.source = (sys.cpu_percent !== undefined || sys.mem_percent !== undefined)
+                     ? 'monitoring' : (ops ? 'ops' : 'none');
     }catch(_){}
   }
 
@@ -8171,10 +8221,32 @@ try{ refreshStatus(true); } catch (e){}
     };
   }
 
+  /* Boot can call refreshStatus before this IIFE installs the wrapper above,
+     so probe here too: otherwise cpu/mem stay N/A until somebody clicks.
+     The monitoring route probes four local services, so refresh it every
+     fourth 3s tick (12s), not on every frame. */
+  (async function bootMetrics(){
+    try{
+      /* The wrapper measures ping too, so use it when it exists. */
+      if(typeof window.refreshStatus === 'function') await window.refreshStatus();
+      else await probeSystem();
+    }catch(_){}
+    const tb = document.getElementById('tbState');
+    const connected = !!(tb && tb.classList.contains('ok'));
+    renderMetrics(connected, !!(typeof modelId !== 'undefined' && modelId));
+  })();
+  let metricTicks = 0;
   setInterval(function(){
     const tb = document.getElementById('tbState');
     const connected = !!(tb && tb.classList.contains('ok'));
     renderMetrics(connected, !!(typeof modelId !== 'undefined' && modelId));
+    if((++metricTicks % 4) === 0){
+      probeSystem().then(function(){
+        const tb2 = document.getElementById('tbState');
+        renderMetrics(!!(tb2 && tb2.classList.contains('ok')),
+                      !!(typeof modelId !== 'undefined' && modelId));
+      }).catch(function(){});
+    }
   }, 3000);
 
   setTimeout(function(){

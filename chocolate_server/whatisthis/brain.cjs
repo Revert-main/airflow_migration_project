@@ -170,14 +170,54 @@ async function askOpencode(modelId, o) {
      * it in front would replace a live transcript with a spinner. The workbench
      * sends no onDelta, so it has nothing to lose and 100s to gain.
      */
+    /* Batch callers that opt into `first: 'cli'` also get the fallback chain
+     * botphotal has used since 2026-10. Measured here on 2026-11-27: a free-tier
+     * model out of quota fails `opencode run` in 3.5s with provider.free-limit,
+     * while the gateway then spends 120s before returning the same PONG. A FAST
+     * CLI failure is a model problem, not a slow answer, so the next verified
+     * model is tried before the gateway is ever consulted. A slow failure (the
+     * deadline fired) skips the chain: the model was working and a second run
+     * would only double the wait. The default list is the one botphotal proves
+     * answers on this account; WTASK_CLI_FALLBACK_MODELS overrides it. */
+    const fallbackList = String(process.env.WTASK_CLI_FALLBACK_MODELS ||
+        process.env.BOTPHOTAL_RUN_MODELS ||
+        'opencode/big-pickle,opencode/deepseek-v4.1-flash-free')
+        .split(',').map(s => s.trim()).filter(s => t.validModelShape(s));
+
     let cliFail = '';
+    let cliTried = [];
     if (o.first === 'cli') {
-        const r0 = await t.runOpencode(bin, prompt, id, budget);
-        const text0 = String(r0.output || '').trim();
-        if (r0.ok && text0) {
-            return { ok: true, text: text0, backend: 'opencode', model: id, askedModel: id, via: 'cli' };
+        const cliStart = Date.now();
+        const attempt = async (model) => {
+            const left = Math.max(5000, budget - (Date.now() - cliStart));
+            const r = await t.runOpencode(bin, prompt, model, left);
+            return { r, text: String(r.output || '').trim() };
+        };
+        const first = await attempt(id);
+        cliTried.push(id);
+        if (first.r.ok && first.text) {
+            return { ok: true, text: first.text, backend: 'opencode', model: id, askedModel: id, via: 'cli' };
         }
-        cliFail = String(r0.error || 'opencode run ไม่ตอบ');
+        cliFail = String(first.r.error || 'opencode run ไม่ตอบ');
+        const elapsed = Date.now() - cliStart;
+        const fastFailure = elapsed < 20000 && !/รันเกิน/.test(cliFail);
+        if (fastFailure) {
+            for (const alt of fallbackList) {
+                if (alt === id || cliTried.indexOf(alt) !== -1) continue;
+                const next = await attempt(alt);
+                cliTried.push(alt);
+                if (next.r.ok && next.text) {
+                    /* The model that actually spoke travels with the answer, so the
+                       page can say what happened instead of crediting the requested
+                       model with a reply it never produced. */
+                    return {
+                        ok: true, text: next.text, backend: 'opencode',
+                        model: alt, askedModel: id, requested: id, fallback: true,
+                        via: 'cli', tried: cliTried.slice()
+                    };
+                }
+            }
+        }
     }
 
     const streamed = await gwAsk(prompt, id, o, budget);

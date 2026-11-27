@@ -845,6 +845,8 @@ function register(o) {
                     deadline: !!r.deadline,
                     model: r.model || null,
                     backend: r.backend || null,
+                    requested: r.requested || null,
+                    fallback: !!r.fallback,
                     citations: r.citations || [],
                     web: r.web || null,
                     localCount: r.localCount || 0,
@@ -871,6 +873,10 @@ function register(o) {
                 from: r.from,
                 backend: r.backend,
                 model: r.model,
+                /* Requested vs actual: the bridge reports both when a free-tier
+                   model falls back, so the page can name the substitution. */
+                requested: r.requested || null,
+                fallback: !!r.fallback,
                 /* True only when the chosen opencode model actually answered. brain.ask
                    falls back to a local backend when it cannot, and without this flag the
                    page cannot tell "you got your chosen model" from "you got something
@@ -1798,5 +1804,3 @@ function register(o) {
 }
 
 module.exports = { registerWhatIsThis: register, PREFIX, PAGE };
-
-// time: real 2026-11-25T08:34:04.429Z  |  warped 2026-11-25T08:34:46.073Z (+00:00:00.362)  |  5.0x  |  saved 0.362s  |  real 00:00:00.181  |  modelled 00:00:00.543  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

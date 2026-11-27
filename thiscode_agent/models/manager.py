@@ -441,10 +441,21 @@ class SynthetixModelManager:
         if r is None:
             return {'error': 'opencode bridge is not installed on this machine'}
         if r.get('error'):
-            return {'error': str(r['error'])}
+            return {
+                'error': str(r['error']),
+                'model': r.get('model') or model.model_id,
+                'requested': r.get('requested') or model.model_id,
+                'tried': r.get('tried', []),
+            }
+        # Carry requested-vs-actual reporting from the bridge. The page must
+        # say which model really answered when a free-tier fallback fires;
+        # dropping these fields here made /models/call credit the requested id.
         return {
             'content': r.get('content', ''),
             'model': r.get('model') or model.model_id,
+            'requested': r.get('requested') or model.model_id,
+            'fallback': bool(r.get('fallback', False)),
+            'tried': r.get('tried', []),
             'ok': r.get('ok', True),
             'via': r.get('via', 'opencode'),
         }
