@@ -28,7 +28,7 @@ Inventory rules used by this build:
 
 | # | Panel | Buttons | Controls |
 |---|---|---|---|
-| 1 | Chat (`chat`) | 35 | 10 |
+| 1 | Chat (`chat`) | 38 | 10 |
 | 2 | Duo (`duo`) | 5 | 0 |
 | 3 | Runtime (`runtime`) | 4 | 2 |
 | 4 | Models (`models`) | 2 | 5 |
@@ -63,9 +63,9 @@ Inventory rules used by this build:
 2. Type a message and press Enter (Shift+Enter = new line). The reply is appended and saved to localStorage.
 3. Use a chat session from the session strip to keep work separate; each session remembers its own mode and messages.
 4. Press Run mode command to execute a real mode-chat command (modes, generate, start, status, logs) through /modechat.
-5. Use Run code for POST /exec against the selected server, and Save reply to memory to store the last answer.
+5. Use Run code for POST /wtagent/exec against the selected server, and Save reply to memory to store the last answer.
 
-**Buttons (35).**
+**Buttons (38).**
 
 | Button | Handler / action |
 |---|---|
@@ -103,13 +103,16 @@ Inventory rules used by this build:
 | Hide output | `document.getElementById('codeOut').classList.remove('on')` |
 | Fold or unfold the code runner | `foldCodeTools()` |
 | scan | `rescanRuntime()` |
+| New chat | `chatClear()` |
+| Recall memory | `chatRecall()` |
+| Command panel | `cmdToggle()` |
 | Send | `send()` |
 
 **Inputs / selectors (10).**
 
 `sessionSel` (select), `sessionMode` (select), `runShell` (select), `codeIn` (textarea), `sendModel` (select), `sendLang` (select), `sendMode` (select), `sendAgent` (select), `sendServer` (select), `input` (textarea)
 
-**Endpoints.** `POST /models/call`, `POST /modechat/api/chat`, `POST /exec`, `/status`
+**Endpoints.** `POST /wtagent/models/call`, `POST /modechat/api/chat`, `POST /wtagent/exec`, `/wtagent/status`
 
 ---
 
@@ -165,9 +168,9 @@ None.
 
 `memKey` (input), `memVal` (input)
 
-**Sections.** Servers 2 machines / Channels MCP / WSL / SMB / Agents 11 agents / Modes 6 modes / APIs 59 operations (openapi.json) / Memory store 2 entries returned
+**Sections.** Servers 2 machines / Channels MCP / WSL / SMB / Agents 11 agents / Modes 6 modes / APIs 60 operations (openapi.json) / Memory store 2 entries returned
 
-**Endpoints.** `/resources`, `/api/info`, `/airflow-api/version`, `/api/mcp-status`, `/winfiles.json`, `POST /memory/search`
+**Endpoints.** `/wtagent/resources`, `/api/info`, `/airflow-api/version`, `/api/mcp-status`, `/winfiles.json`, `POST /wtagent/memory/search`
 
 ---
 
@@ -191,9 +194,9 @@ None.
 
 `miProvider` (input), `miId` (input), `miEndpoint` (input), `miEnv` (input), `modelDetail` (select)
 
-**Sections.** Install a model POST /models/install / Model parameters 17 fields / Installed inventory 7 models
+**Sections.** Install a model POST /models/install / Model parameters 17 fields / Installed inventory 18 models
 
-**Endpoints.** `/models`, `POST /models/install`
+**Endpoints.** `/wtagent/models`, `POST /wtagent/models/install`
 
 ---
 
@@ -475,7 +478,7 @@ None.
 
 `pipeSel` (select)
 
-**Endpoints.** `GET/POST /pipelines`, `POST /pipelines/dag`
+**Endpoints.** `/wtagent/pipelines`, `POST /wtagent/pipeline/create`, `POST /wtagent/pipeline/save`, `POST /wtagent/pipeline/generate-dag`
 
 ---
 
@@ -684,7 +687,7 @@ None.
 
 **Sections.** Where the RAM goes / Top consumers / Before you lower a limit
 
-**Endpoints.** `/resources`
+**Endpoints.** `/wtagent/resources`
 
 ---
 
@@ -723,6 +726,7 @@ None.
 1. Press Reload.
 2. Change only the listed safe keys.
 3. Press Save and confirm the page shows the new values.
+4. Use the linked-system buttons to probe WSL, SMB, Airflow, PowerShell, the Ubuntu host and Mint.
 
 **Buttons (11).**
 
@@ -732,12 +736,12 @@ None.
 | Save | `saveSettings()` |
 | refresh links | `refreshLinks()` |
 | Sara learns this work | `learnAllWork(false)` |
-| WSL Ubuntu-26.04 | `probeSystem(wsl)` |
+| WSL Ubuntu-26.04 (Airflow health) | `probeSystem(wsl)` |
 | SMB / Windows files | `probeSystem(smb)` |
 | Airflow (WSL API) | `probeSystem(airflow)` |
 | PowerShell Windows | `probeSystem(ps)` |
 | Ubuntu host services | `probeSystem(ubuntu)` |
-| Ubuntu Mint VM | `probeSystem(mint)` |
+| Ubuntu Mint VM (VMware state) | `probeSystem(mint)` |
 | Run all + let Sara learn | `runAllSystems()` |
 
 **Inputs / selectors (14).**
@@ -746,6 +750,6 @@ None.
 
 **Sections.** Header logo SVG / Read only / Linked systems live / Full-system bridge fixed probes
 
-**Endpoints.** `/settings`, `POST /settings`
+**Endpoints.** `/wtagent/settings`, `POST /wtagent/settings`, `/winfiles.json`, `/airflow-api/monitor/health`, `/api/vmmint/status`, `POST /api/exec`
 
 ---

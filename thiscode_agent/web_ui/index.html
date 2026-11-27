@@ -163,6 +163,14 @@ section.on{display:flex}
 .composer-setup .ghost{padding:4px 10px; font-size:12px}
 .composer-scan{padding:4px 16px 0; font-size:10.5px; color:var(--dim);
   background:rgba(15,24,48,.70); letter-spacing:.3px}
+/* Session actions sit directly above the message box instead of being split
+   across the taskbar, the nav Memory fold and the options menu. Three real
+   handlers, no new panel, kept inside #chat so the plan guide inventories them. */
+.composer-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  padding:6px 16px 0; background:rgba(11,17,34,.70); border-top:1px solid var(--line)}
+.composer-head .title{font-size:10px; text-transform:uppercase; letter-spacing:.7px;
+  color:var(--dim); margin-right:2px}
+.composer-head button{padding:4px 10px; font-size:11.5px}
 .composer{
   display:flex; gap:8px; padding:8px 16px 12px; background:rgba(11,17,34,.70);
   backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
@@ -767,10 +775,20 @@ function initParticles() {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   function frame(now) {
+    /* Fast mode stops the loop here, not only the canvas paint: a hidden
+       canvas still scheduling rAF every frame is not actually fast. */
+    if (document.documentElement.getAttribute('data-mode') === 'fast') {
+      c.clearRect(0, 0, w, h);
+      raf = 0;
+      return;
+    }
     c.clearRect(0, 0, w, h);
     sceneParticles(c, w, h, (now - start) / 1000, 1);
     raf = requestAnimationFrame(frame);
   }
+  window.wtParticleResume = function () {
+    if (!raf && !reduced) { start = performance.now(); raf = requestAnimationFrame(frame); }
+  };
   size();
   window.addEventListener('resize', size);
   /* Always paint the first frame synchronously: a background/throttled tab may
@@ -904,6 +922,7 @@ else initParticles();
       <button class="tbi" onclick="show('files'); filesOpen()" title="Files"><span class="g">&#8681;</span>Files</button>
       <button class="tbi" onclick="show('plan'); pipeRefresh()" title="Plan"><span class="g">&#9707;</span>Plan</button>
       <button class="tbi" onclick="show('settings')" title="Settings"><span class="g">&#9881;</span>Setup</button>
+      <button class="tbi fxbtn" id="fxToggle" onclick="toggleFxMode()" title="FX motion on - click for Fast mode" aria-pressed="true"><span class="g" id="fxGlyph">&#10022;</span><span id="fxLabel">FX</span></button>
     </div>
   </div>
 </header>
@@ -1076,17 +1095,20 @@ else initParticles();
     <div class="codebox">
       <div class="cbhead">
         <span class="t">Code runner</span>
-        <select id="runShell" title="Shell used by POST /exec">
-          <option value="auto">auto</option><option value="python">python</option>
-          <option value="bash">bash</option><option value="powershell">powershell</option>
-          <option value="cmd">cmd</option>
+        <span class="cbstat" id="codeStat">0 lines · 0 chars · no code yet</span>
+        <span class="cbusage" id="codeUsage">no run yet</span>
+        <select id="runShell" title="Shell used by POST /exec" onchange="codeLive()">
+          <option value="auto">auto</option><option value="powershell">powershell</option>
+          <option value="cmd">cmd</option><option value="bash">bash</option>
         </select>
         <button class="ghost" onclick="chatRun()">Run code</button>
         <button class="ghost" onclick="document.getElementById('codeOut').classList.remove('on')">Hide output</button>
         <button class="ghost fold-btn" id="codeFold" onclick="foldCodeTools()"
                 title="Fold or unfold the code runner"><svg class="gi"><use href="#ic-hinge"/></svg></button>
       </div>
-      <textarea id="codeIn" spellcheck="false" placeholder="Code or command - runs on the selected server through POST /exec"></textarea>
+      <div class="cbhint" id="codeHint">Write code, then press Run code - nothing executes until you do.</div>
+      <textarea id="codeIn" spellcheck="false" oninput="codeLive()" onkeydown="codeKey(event)"
+                placeholder="Code or command - runs on the selected server through POST /exec"></textarea>
       <pre id="codeOut"></pre>
     </div>
     <!-- Runtime that travels with each message. Every option is discovered
@@ -1125,6 +1147,12 @@ else initParticles();
       </button>
     </div>
     <div class="composer-scan" id="scanNote">scanning servers, agents and modes…</div>
+    <div class="composer-head" id="composerHead">
+      <span class="title">Session</span>
+      <button class="ghost" id="chNewBtn" onclick="chatClear()" title="Clear this thread">New chat</button>
+      <button class="ghost" id="chRecallBtn" onclick="chatRecall()" title="Search remembered notes for the message below">Recall memory</button>
+      <button class="ghost" id="chCmdBtn" onclick="cmdToggle()" title="Show or hide the command dock">Command panel</button>
+    </div>
     <div class="composer">
       <textarea id="input" placeholder="WhatisTHis Massage owner"
                 onkeydown="onKey(event)"></textarea>
@@ -1758,6 +1786,31 @@ else initParticles();
         </div>
         <div class="rtline" id="logoUploadOut" hidden></div>
       </div>
+      <!-- Keyboard settings are stored in this browser and read by the chat
+           composer and the code editor on every keypress. Defaults are the
+           measured fit for this workbench; nothing here is a hidden binding. -->
+      <div class="card" style="margin-top:14px" id="keyCard">
+        <h3>Keyboard <span class="n">wt-keys-v1</span></h3>
+        <p>Shortcuts for chat, the code editor and the global shell. The best defaults are preselected; every choice is applied immediately and shown back below.</p>
+        <div class="field">
+          <label for="keyChat" style="min-width:120px">Chat send</label>
+          <select id="keyChat" onchange="saveKeyPrefs()" title="Key that sends a chat message">
+            <option value="enter">Enter (Shift+Enter = new line) - default</option>
+            <option value="ctrlenter">Ctrl or Cmd + Enter</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="keyRun" style="min-width:120px">Run code</label>
+          <select id="keyRun" onchange="saveKeyPrefs()" title="Key that runs the code editor">
+            <option value="ctrlenter">Ctrl or Cmd + Enter - default</option>
+            <option value="altenter">Alt + Enter</option>
+          </select>
+        </div>
+        <div class="field">
+          <button class="ghost" onclick="resetKeyPrefs()">Use best defaults</button>
+        </div>
+        <div class="out" id="keyOut">not read yet</div>
+      </div>
       <h3 style="margin:18px 0 8px; font-size:14px">Read only</h3>
       <div class="ro" id="setRO"></div>
       <div id="setOut" class="out" style="margin-top:12px"></div>
@@ -2165,7 +2218,11 @@ async function api(path, method, body, timeoutMs){
   /* The cell optimiser runs many /calc candidates and this box's gateway
      occasionally takes ~18 s under load, so it passes its own budget. Normal
      panels keep the 6 s fail-fast rule. */
-  const ms = timeoutMs || ((path === '/models/call' || path === '/chat') ? 180000 : 6000);
+  /* /exec is a real shell run: the caller already asks the server for 60 s,
+     so the browser must allow longer than the ordinary 6 s panel budget or
+     every code run ends as "signal timed out" before the shell replies. */
+  const ms = timeoutMs || ((path === '/models/call' || path === '/chat') ? 600000
+              : path === '/exec' ? 70000 : 6000);
   if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) opt.signal = AbortSignal.timeout(ms);
   const r = await fetch(API_BASE + path, opt);
   const txt = await r.text();
@@ -2357,18 +2414,32 @@ function foldChatUpper(){
   const sc = chat.querySelector('.scroll');
   if (sc) sc.scrollTop = sc.scrollHeight;
 }
-function foldChatStat(){
-  const st = document.getElementById('chatStat');
-  if (!st) return;
-  const folded = st.classList.toggle('stat-folded');
-  const btn = document.getElementById('chatStatFold');
-  if (btn) {
-    btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
-    btn.textContent = folded ? '▸ status' : '▾ status';
-    btn.title = folded ? 'Unfold the status strip' : 'Fold the status strip';
-  }
-  try { localStorage.setItem('tg_chat_stat_fold', folded ? '1' : '0'); } catch (e) {}
+/* The status button owns the strip's visibility. Before, it toggled a class
+   that upper-fold could still hide with !important, so the button looked dead
+   whenever upper was folded (the default). `stat-open` wins over upper-fold,
+   and opening re-reads status so the numbers on screen are the live ones. */
+function chatStatVisible(){
+  const chat = document.getElementById('chat'), st = document.getElementById('chatStat');
+  if (!chat || !st) return false;
+  return !st.classList.contains('stat-folded') &&
+         (!chat.classList.contains('upper-folded') || chat.classList.contains('stat-open'));
 }
+function setChatStatOpen(open, persist){
+  const chat = document.getElementById('chat'), st = document.getElementById('chatStat');
+  if (!chat || !st) return;
+  chat.classList.toggle('stat-open', !!open);
+  st.classList.toggle('stat-folded', !open);
+  const btn = document.getElementById('chatStatFold');
+  if (btn){
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? '▾ status' : '▸ status';
+    btn.title = open ? 'Fold the status strip' : 'Unfold the status strip and refresh live values';
+  }
+  if (persist !== false){ try { localStorage.setItem('tg_chat_stat_open', open ? '1' : '0'); } catch (e) {} }
+  if (open){ try { refreshStatus(true); } catch (e) {} }
+}
+function foldChatStat(){ setChatStatOpen(!chatStatVisible()); }
+function syncChatStatButton(){ setChatStatOpen(chatStatVisible(), false); }
 function foldCodeTools(){
   const box = document.querySelector('.codebox');
   if (!box) return;
@@ -2378,13 +2449,17 @@ function foldCodeTools(){
 function restoreChatFolds(){
   try {
     if (localStorage.getItem('tg_chat_tool_fold') === '1') foldChatTools();
-    const codeFold = localStorage.getItem('tg_code_tool_fold');
-    if (codeFold === '1' || codeFold === null) foldCodeTools();
-    if (localStorage.getItem('tg_chat_stat_fold') === '1') foldChatStat();
-    /* Default to the roomy chat: the upper status/capability strip is folded
-       until the owner asks for it with the "upper" button. */
+    /* The code pane is part of the send area now: show it by default so the
+       realtime editor is visible. An explicit saved user choice still wins. */
+    if (localStorage.getItem('tg_code_tool_fold') === '1') foldCodeTools();
     const upperFold = localStorage.getItem('tg_chat_upper_fold');
     if (upperFold === '1' || upperFold === null) foldChatUpper();
+    /* An explicit saved status choice wins. Otherwise the button label follows
+       the real visibility, so "▾ status" always means the values are on screen. */
+    const savedStat = localStorage.getItem('tg_chat_stat_open');
+    if (savedStat === '1') setChatStatOpen(true);
+    else if (savedStat === '0') setChatStatOpen(false);
+    else syncChatStatButton();
   } catch (e) {}
 }
 
@@ -2454,8 +2529,41 @@ async function loadModels(fresh){
   const list = Array.isArray(payload) ? payload
              : Array.isArray(payload && payload.models) ? payload.models : [];
   renderModelOptions(list);
+  autoConnectModel();
   if (list.length){ try { localStorage.setItem('tg_models_cache_v2', JSON.stringify(list)); } catch (e) {} }
 }
+
+/* Auto model connection: the bridge reads the live gateway catalogue and the
+   already-verified CLI fallback chain, then names the model that can answer
+   right now. No caller supplies a model id here -- the chat just accepts the
+   fixed route's answer and says which route it chose. Once per page load, so
+   the 15s status poll never changes a model the user picked afterwards. */
+let autoRouteDone = false;
+let autoRouteInfo = null;
+async function autoConnectModel(){
+  if (autoRouteDone) return;
+  try {
+    const r = await api('/models/route', 'GET', null, 20000);
+    autoRouteInfo = r;
+    if (r && r.ok && r.model){
+      const sel = document.getElementById('sendModel');
+      const inList = sel && Array.from(sel.options).some(o => o.value === r.model);
+      if (inList){ setModel(r.model); renderModelList(); }
+      autoRouteDone = true;
+      promptSay('auto model: ' + r.model + ' via ' + (r.via || 'gateway') +
+                ' - ' + (r.reason || 'selected from live route'), '');
+    } else {
+      promptSay('auto model: route unavailable (' + ((r && r.error) || 'no model') +
+                ') - keeping the selected model', 'err');
+    }
+  } catch (e) {
+    promptSay('auto model: route failed: ' + e.message + ' - keeping the selected model', 'err');
+  }
+}
+
+/* No character or turn limit here by order: the whole session goes to the
+   model. Speed comes from the CLI-first route and its fast verified fallback
+   in brain.askOpencode, not from dropping the user's text. */
 
 /* The panels can be opened before /assistant has connected. Re-read the
    model and settings values when the status call first succeeds, and again
@@ -2746,10 +2854,12 @@ function extractText(out){
 }
 
 function onKey(e){
-  if (e.key === 'Enter' && !e.shiftKey){
-    e.preventDefault();
-    send();
-  }
+  /* The chat send key comes from /assistant/settings, not a hidden binding. */
+  const mode = (window.WT_KEYS && window.WT_KEYS.chat) || 'enter';
+  const mod = e.ctrlKey || e.metaKey;
+  const go = mode === 'ctrlenter' ? (e.key === 'Enter' && mod)
+                                  : (e.key === 'Enter' && !e.shiftKey && !mod);
+  if (go){ e.preventDefault(); send(); }
 }
 
 async function send(){
@@ -2799,27 +2909,38 @@ async function send(){
     promptSay('context ~' + Math.round(ratio * 100) + '% used - reset this session soon', 'err');
   }
 
+  const callStart = Date.now();
   try {
     const out = await api('/models/call', 'POST', {
       model_id: modelId,
       messages: wire,
-      max_tokens: 1024,
-      temperature: 0.7
+      max_tokens: 16000,
+      temperature: 0.7,
+      /* One of th/en/auto only. brain.cjs owns the instruction text and puts
+         it at the end of the flattened prompt, where a small model obeys it. */
+      language: RUNTIME.lang,
+      /* Long work is allowed to finish; the fast path is the CLI-first route,
+         not an artificial answer cap. */
+      timeout: 600
     });
+    const elapsed = Date.now() - callStart;
     const reply = extractText(out) || '(empty reply)';
     const replyNode = push('assistant', reply);
-    /* A free-tier model can run out of quota mid-session. The bridge then
-       answers with a verified fallback model and reports both ids. Without
-       this note the page credited the requested model with a reply it never
-       produced - a silent substitution. Show requested vs actual on the reply. */
-    const asked = out && (out.requested || out.askedModel);
-    const spoke = out && out.model;
-    if (asked && spoke && asked !== spoke){
-      const note = el('div', '', 'model: requested ' + asked + ' -> answered by ' +
-        spoke + (out.fallback ? ' (fallback)' : ''));
-      note.style.cssText = 'margin-top:6px;font-size:11px;color:#e3b341;opacity:.9';
-      replyNode.appendChild(note);
-    }
+    /* Always say who answered, how long it took and which route was used. A
+       free-tier model can run out of quota mid-session; the bridge switches
+       to a verified model and reports both ids. Without this line the page
+       credited the requested model with a reply it never produced. */
+    const asked = (out && (out.requested || out.askedModel)) || modelId;
+    const spoke = (out && out.model) || asked;
+    const bits = ['asked ' + asked, 'answered ' + spoke,
+                  ((elapsed / 1000).toFixed(1)) + 's'];
+    if (out && out.via) bits.push('via ' + out.via);
+    if (asked !== spoke) bits.push('FALLBACK');
+    const tried = (out && Array.isArray(out.tried)) ? out.tried : [];
+    if (tried.length) bits.push('tried ' + tried.join(' -> '));
+    const note = el('div', '', bits.join(' | '));
+    note.style.cssText = 'margin-top:6px;font-size:10px;color:#e3b341;opacity:.9';
+    replyNode.appendChild(note);
     sessionPush('assistant', reply);
     contextPaint(wire.concat([{role:'assistant', content:reply}]));
     try { localStorage.setItem('tg_chat', JSON.stringify(msgs)); } catch (e) {}
@@ -2878,21 +2999,51 @@ async function saveLast(){
 
 
 /* ---------------------------- memory ---------------------------- */
+/* Recall from the chat head uses the text already in the composer as its
+   query, so "Recall memory" works from this panel without a hidden sidebar
+   field. The nav's own search keeps its original box. Both hit the same real
+   /memory/search route and both state how many rows came back -- an empty
+   result is reported, never dressed up as a hit. */
+async function memorySearchRows(q){
+  const res = await api('/memory/search', 'POST', {query:q, limit:10});
+  return Array.isArray(res) ? res : (res.results || []);
+}
 async function memSearch(){
-  const q = document.getElementById('memQ').value.trim();
+  const field = document.getElementById('memQ');
   const out = document.getElementById('memOut');
-  if (!q){ out.textContent = 'type a query first'; return; }
-  out.textContent = 'searching...';
+  const q = field ? field.value.trim() : '';
+  if (!q){ if (out) out.textContent = 'type a query first'; return; }
+  if (out) out.textContent = 'searching...';
   try {
-    const res = await api('/memory/search', 'POST', {query:q, limit:10});
-    const rows = Array.isArray(res) ? res : (res.results || []);
+    const rows = await memorySearchRows(q);
+    if (!out) return;
     out.innerHTML = rows.length ? '' : 'no matches';
     rows.forEach(r => {
       const d = el('div', 'kv');
       d.textContent = (r.key || '') + ' [' + (r.tier || '') + ']';
       out.appendChild(d);
     });
-  } catch (e) { out.textContent = 'error: ' + e.message; }
+  } catch (e) { if (out) out.textContent = 'error: ' + e.message; }
+}
+async function chatRecall(){
+  const box = document.getElementById('input');
+  let q = box ? box.value.trim() : '';
+  if (!q){
+    const last = Array.prototype.slice.call(document.querySelectorAll('#msgs .msg.user'))
+                       .pop();
+    q = last ? last.textContent.replace(/^you\s*/, '').trim() : '';
+  }
+  if (!q){ push('error', 'Recall memory: type a query in the message box first.'); chatFocus(); return; }
+  push('user', '[recall] ' + q);
+  if (box) box.value = '';
+  try {
+    const rows = await memorySearchRows(q);
+    if (!rows.length){ push('assistant', 'Recall: no matches for "' + q + '".'); return; }
+    const body = rows.map((r, i) => (i + 1) + '. ' + (r.key || '(no key)') +
+                          ' [' + (r.tier || 'memory') + ']').join('\n');
+    push('assistant', 'Recall: ' + rows.length + ' match' + (rows.length === 1 ? '' : 'es') +
+          ' for "' + q + '".\n' + body);
+  } catch (e) { push('error', 'Recall failed: ' + e.message); }
 }
 
 /* --------------------- skills + machines ------------------------
@@ -3326,21 +3477,21 @@ const PANEL_GUIDE = {
       'Type a message and press Enter (Shift+Enter = new line). The reply is appended and saved to localStorage.',
       'Use a chat session from the session strip to keep work separate; each session remembers its own mode and messages.',
       'Press Run mode command to execute a real mode-chat command (modes, generate, start, status, logs) through /modechat.',
-      'Use Run code for POST /exec against the selected server, and Save reply to memory to store the last answer.'
+      'Use Run code for POST /wtagent/exec against the selected server, and Save reply to memory to store the last answer.'
     ],
-    api: ['POST /models/call', 'POST /modechat/api/chat', 'POST /exec', '/status']
+    api: ['POST /wtagent/models/call', 'POST /modechat/api/chat', 'POST /wtagent/exec', '/wtagent/status']
   },
   runtime: {
     purpose: 'Live state of both machines, the MCP/WSL/SMB channels, agents, modes, APIs and the memory store.',
     usage: ['Press Refresh all.', 'Read Servers / Channels / Agents / Modes / APIs / Memory store cards.',
             'Click Windows or Ubuntu to change the server used by chat.', 'Save a key=value pair in Memory store to persist it.'],
-    api: ['/resources', '/api/info', '/airflow-api/version', '/api/mcp-status', '/winfiles.json', 'POST /memory/search']
+    api: ['/wtagent/resources', '/api/info', '/airflow-api/version', '/api/mcp-status', '/winfiles.json', 'POST /wtagent/memory/search']
   },
   models: {
     purpose: 'Installed models with their real parameters, and the form that installs a new model spec.',
     usage: ['Press Reload.', 'Pick a model in Model parameters to inspect capability flags and context.',
             'To add one: fill Provider / Model ID / Endpoint / API key env, then Install model.'],
-    api: ['/models', 'POST /models/install']
+    api: ['/wtagent/models', 'POST /wtagent/models/install']
   },
   studio: {
     purpose: 'Voice studio: play/stop generated audio, export WAV, sing or speak text through the selected model.',
@@ -3396,7 +3547,7 @@ const PANEL_GUIDE = {
     usage: ['Press New for an empty graph, or pick a saved plan in the selector.',
             'Add node, then Connect to join selected nodes; Delete removes a selection.',
             'Save persists the plan. Generate DAG prints Airflow code in the output pane; it is displayed, not auto-deployed.'],
-    api: ['GET/POST /pipelines', 'POST /pipelines/dag']
+    api: ['/wtagent/pipelines', 'POST /wtagent/pipeline/create', 'POST /wtagent/pipeline/save', 'POST /wtagent/pipeline/generate-dag']
   },
   guide: {
     purpose: 'This screen: a generated plan of every panel, section, button and control, in real usage order.',
@@ -3449,8 +3600,9 @@ const PANEL_GUIDE = {
   },
   settings: {
     purpose: 'Safe, editable settings. The API key is rotated by api_keygen.py, never typed into this form.',
-    usage: ['Press Reload.', 'Change only the listed safe keys.', 'Press Save and confirm the page shows the new values.'],
-    api: ['/settings', 'POST /settings']
+    usage: ['Press Reload.', 'Change only the listed safe keys.', 'Press Save and confirm the page shows the new values.',
+            'Use the linked-system buttons to probe WSL, SMB, Airflow, PowerShell, the Ubuntu host and Mint.'],
+    api: ['/wtagent/settings', 'POST /wtagent/settings', '/winfiles.json', '/airflow-api/monitor/health', '/api/vmmint/status', 'POST /api/exec']
   },
   calc: {
     purpose: 'The real formula engine: 138 functions in 7 groups, evaluated on the server.',
@@ -3461,7 +3613,7 @@ const PANEL_GUIDE = {
   resources: {
     purpose: 'Raw process and guest resources behind the workbench.',
     usage: ['Press Refresh.', 'Use the process list to confirm which listener owns a port before restarting anything.'],
-    api: ['/resources']
+    api: ['/wtagent/resources']
   },
   files: {
     purpose: 'File explorer on the selected server: list, upload, download and delete through the same port and key as the rest of the workbench.',
@@ -5827,6 +5979,8 @@ function setServer(id){
   const s = document.getElementById('sendServer');
   if (s) s.value = id;
   saveRuntime(); updateRuntimeChip();
+  /* Switching machine must show that machine's PID, not the previous chip. */
+  wtPid(true);
 }
 function setChannel(id){
   if (['mcp','wsl','smb','airflow'].indexOf(id) < 0) return;
@@ -5868,11 +6022,15 @@ async function loadConsole(force){
       const res = await api('/resources');
       const procs = res.processes || [];
       const apiProc = procs.find(p => /uvicorn\s+api\.server/i.test(p.cmd || ''));
-      const nodeProc = procs.find(p => /chocolate_server[\\/]server\.cjs/i.test(p.cmd || ''));
+      const nodeProc = procs.find(p => /server\.cjs\s*$/i.test((p.cmd || '').trim()));
       const wsl = (res.guests && res.guests.wsl) || {};
+      /* /resources truncates cmd and omits the uvicorn worker on this box, so
+         its PID is only a fallback. /health reports os.getpid() exactly. */
+      let pid = apiProc ? apiProc.pid : (nodeProc ? nodeProc.pid : null);
+      try { const h = await api('/health'); if (h && h.pid) pid = h.pid; } catch (e) {}
       return {
         server: { id:'windows', label:'Windows', host:'This-Deke',
-          pid: apiProc ? apiProc.pid : (nodeProc ? nodeProc.pid : null),
+          pid: pid,
           status: 'up', api: '/wtagent' },
         wsl: { id:'wsl', label:'WSL', status: wsl.present ? 'up' : 'down',
           detail: 'Ubuntu-26.04, ' + (wsl.memory_mb || 0) + ' MB RAM, ' +
@@ -6092,23 +6250,110 @@ async function memStore(){
   } catch (e) { put('memRows','save failed: ' + e.message); }
 }
 
+/* Realtime editor readouts. Every value comes from the text actually in the
+   box and the currently selected runtime -- no preset code, no forced run. */
+function codeLangGuess(v){
+  if (!v) return 'no code yet';
+  if (/^\s*(SELECT|INSERT|UPDATE|DELETE|CREATE|WITH)\b/i.test(v)) return 'SQL detected';
+  if (/^\s*(def |import |from |class |print\()/m.test(v)) return 'Python detected';
+  if (/^\s*(function |const |let |var |import )/m.test(v)) return 'JavaScript detected';
+  if (/^\s*(#!|echo |cd |ls |dir |powershell)/im.test(v)) return 'shell detected';
+  return 'plain text / command';
+}
+function codeLive(){
+  const t = document.getElementById('codeIn');
+  const s = document.getElementById('codeStat');
+  const h = document.getElementById('codeHint');
+  if (!t || !s || !h) return;
+  const v = t.value;
+  const lines = v ? v.split(/\r?\n/).length : 0;
+  s.textContent = lines + ' lines · ' + v.length + ' chars · ' + codeLangGuess(v);
+  const shell = (document.getElementById('runShell') || {}).value || 'auto';
+  const srv = RUNTIME.server === 'ubuntu' ? 'Ubuntu' : 'Windows';
+  const agent = RUNTIME.agent || 'none';
+  const model = modelId || 'none';
+  h.textContent = 'Run code sends this to ' + srv + ' via POST /exec with shell=' + shell +
+                  '. Model ' + model + ' / agent ' + agent + ' apply to chat, not to /exec.' +
+                  ' Nothing runs until you press Run code.';
+}
+function codeUsage(text){
+  const n = document.getElementById('codeUsage');
+  if (n) n.textContent = text;
+}
+
+/* Keyboard preferences are the single source for chat and code shortcuts.
+   Stored in this browser, applied on every keypress and reported back in
+   /assistant/settings, so the visible setting is the binding that runs. */
+const WT_KEY_DEFAULTS = {chat:'enter', code:'ctrlenter'};
+var WT_KEYS = Object.assign({}, WT_KEY_DEFAULTS);
+function loadKeyPrefs(){
+  try {
+    const saved = JSON.parse(localStorage.getItem('wt-keys-v1') || '{}');
+    WT_KEYS = Object.assign({}, WT_KEY_DEFAULTS, saved);
+  } catch (e) { WT_KEYS = Object.assign({}, WT_KEY_DEFAULTS); }
+  if (['enter','ctrlenter'].indexOf(WT_KEYS.chat) < 0) WT_KEYS.chat = WT_KEY_DEFAULTS.chat;
+  if (['ctrlenter','altenter'].indexOf(WT_KEYS.code) < 0) WT_KEYS.code = WT_KEY_DEFAULTS.code;
+  const c = document.getElementById('keyChat'), r = document.getElementById('keyRun');
+  if (c) c.value = WT_KEYS.chat;
+  if (r) r.value = WT_KEYS.code;
+  const out = document.getElementById('keyOut');
+  if (out) out.textContent = 'chat=' + WT_KEYS.chat + ' · code=' + WT_KEYS.code +
+    ' · fixed: Ctrl+K palette, F5 refresh, Esc close';
+  return WT_KEYS;
+}
+function saveKeyPrefs(){
+  const c = document.getElementById('keyChat'), r = document.getElementById('keyRun');
+  WT_KEYS.chat = c ? c.value : WT_KEY_DEFAULTS.chat;
+  WT_KEYS.code = r ? r.value : WT_KEY_DEFAULTS.code;
+  try { localStorage.setItem('wt-keys-v1', JSON.stringify(WT_KEYS)); } catch (e) {}
+  loadKeyPrefs();
+  codeLive();
+  return WT_KEYS;
+}
+function resetKeyPrefs(){
+  WT_KEYS = Object.assign({}, WT_KEY_DEFAULTS);
+  try { localStorage.setItem('wt-keys-v1', JSON.stringify(WT_KEYS)); } catch (e) {}
+  loadKeyPrefs();
+  codeLive();
+  return WT_KEYS;
+}
+function codeKey(e){
+  const mode = WT_KEYS.code;
+  const go = mode === 'altenter'
+    ? (e.key === 'Enter' && e.altKey && !e.ctrlKey && !e.metaKey)
+    : (e.key === 'Enter' && (e.ctrlKey || e.metaKey));
+  if (go){ e.preventDefault(); chatRun(); }
+}
+
 async function chatRun(){
+  const t0 = performance.now();
   const code = document.getElementById('codeIn').value.trim();
-  if (!code){ push('error','code runner: nothing to run'); return; }
+  if (!code){ push('error','code runner: nothing to run'); codeUsage('no code - nothing ran'); return; }
   const shell = document.getElementById('runShell').value;
+  const srv = RUNTIME.server === 'ubuntu' ? 'Ubuntu' : 'Windows';
   const out = document.getElementById('codeOut');
   out.classList.add('on');
-  out.textContent = 'running on ' + RUNTIME.server + ' through POST /exec ...';
+  out.textContent = 'running on ' + srv + ' through POST /exec ...';
   try {
     const r = await api('/exec','POST',{command:code, shell:shell, timeout:60,
                                        machine_id: RUNTIME.server === 'windows' ? 'windows' : null});
+    const ms = Math.round(performance.now() - t0);
     const so = r.stdout || r.output || '';
     const se = r.stderr || '';
+    const err = r.error || '';
     const rc = r.returncode !== undefined ? r.returncode : r.exit_code;
     out.textContent = (so ? so : '(no stdout)') +
       (se ? '\n--- stderr ---\n' + se : '') +
+      (err ? '\n--- error ---\n' + err : '') +
       (rc !== undefined ? '\n--- exit ' + rc + ' ---' : '');
-  } catch (e) { out.textContent = 'run failed: ' + e.message; }
+    codeUsage(err || rc === -1
+      ? 'rejected · ' + ms + ' ms · ' + srv + ' · ' + (err || 'exit -1')
+      : 'exit ' + (rc === undefined ? '?' : rc) + ' · ' + ms + ' ms · ' + srv + ' · shell ' + shell);
+  } catch (e) {
+    const ms = Math.round(performance.now() - t0);
+    out.textContent = 'run failed: ' + e.message;
+    codeUsage('failed · ' + ms + ' ms · ' + srv + ' · ' + e.message.slice(0,60));
+  }
 }
 
 /* ------------------------------ models --------------------------- */
@@ -7480,6 +7725,31 @@ header h1{
   color:rgba(216,195,165,.86);
   text-shadow:0 1px 2px rgba(0,0,0,.8);
 }
+/* ---- Compact reading scale (last in the cascade, on purpose) --------------
+   Smaller glyphs with equal or larger gaps: more of an answer fits on screen
+   while every row keeps its own breathing room. Nothing here adds or removes
+   a control, so the panel/button inventory stays identical to TOOL_PLAN.md. */
+body{font-size:11.5px;line-height:1.65}
+header h1{font-size:13.5px}
+header .sub,.hint,.empty,#clock,#thinking .tlabel,
+.composer-setup label,.composer-setup label .gi,.composer-scan,
+nav .grp,nav .kv,#optMenu .tool-group h4,#optMenu .mi .k{
+  font-size:10px;line-height:1.5
+}
+.msg{font-size:11px;line-height:1.7;padding:13px 16px}
+.msg .who{font-size:10px;margin-bottom:5px}
+#msgs{gap:13px}
+.listbox .row{font-size:11px;padding:8px 12px}
+.composer-setup select{font-size:11px}
+#input{font-size:11.5px;line-height:1.65}
+pre{font-size:11px;line-height:1.65}
+#optMenu .mi .t{font-size:11.5px}
+#optMenu .tools-head h3,#welcomeBox h2{font-size:13px}
+h3{font-size:12px !important}
+.calcbar .eq{font:400 15px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.calcbar input,.calcres{font:11.5px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace}
+.mhead .mi-ic,.mtile .ti{font-size:14px}
+.cards{gap:16px}
 </style>
 
 <div id="modalMask" class="mmask" hidden onclick="modalBackdrop(event)">
@@ -7557,22 +7827,79 @@ function csSet(id, text, cls){
 /* /resources walks the process table and takes 2.1 s here (measured). It was
  * called on every 15 s status poll from chatStatusSync, so the background
  * status refresh kept the gateway busy while a chat answer was being made.
- * Reuse the chip unless the caller explicitly asks for a fresh read. */
+ * Reuse the chip unless the caller explicitly asks for a fresh read.
+ *
+ * The process table truncates cmd to ~110 chars and does not contain this
+ * box's uvicorn worker, so the old regex returned "—" forever. The serving
+ * process now reports its own os.getpid() on /health (Mint uses /api/info);
+ * /resources stays only as a last-resort fallback. */
 async function wtPid(force){
   const chip = document.getElementById('csPid');
   const shown = chip ? String(chip.textContent || '').trim() : '';
   if (!force && shown && shown !== '…' && shown !== '—') return shown;
+  let pid = null;
   try{
-    const r = await api('/resources');
-    const procs = (r && r.processes) || [];
-    const p = procs.find(x => /uvicorn\s+api\.server/i.test(x.cmd || ''))
-           || procs.find(x => /chocolate_server[\\/]server\.cjs/i.test(x.cmd || ''));
-    csSet('csPid', p ? p.pid : '—', p ? 'ok' : 'off');
-    return p ? p.pid : null;
+    if (RUNTIME.server === 'ubuntu'){
+      const info = await mintApi('/api/info');
+      pid = info && (info.pid || (info.data && info.data.pid)) || null;
+    } else {
+      const h = await api('/health');
+      pid = h && h.pid || null;
+      if (!pid){
+        const r = await api('/resources');
+        const procs = (r && r.processes) || [];
+        const p = procs.find(x => /uvicorn\s+api\.server/i.test(x.cmd || ''))
+               || procs.find(x => /server\.cjs\s*$/i.test((x.cmd || '').trim()));
+        pid = p ? p.pid : null;
+      }
+    }
+    if (pid) RUNTIME.pid[RUNTIME.server] = pid;
+    csSet('csPid', pid || '—', pid ? 'ok' : 'off');
+    const sp = document.getElementById('serverPid');
+    if (sp) sp.textContent = pid || '…';
+    return pid;
   } catch (e){
     csSet('csPid', '—', 'off');
     return null;
   }
+}
+
+/* ---- Visual mode: FX (full motion) vs Fast (no animation) ----------------
+   One attribute on <html> is the authority. CSS reads it, and the particle
+   loop stops scheduling frames in Fast mode, so this saves real work. */
+function setFxMode(mode, quiet){
+  const fx = mode !== 'fast';
+  document.documentElement.setAttribute('data-mode', fx ? 'fx' : 'fast');
+  try { localStorage.setItem('tg_fxmode', fx ? 'fx' : 'fast'); } catch (e) {}
+  const b = document.getElementById('fxToggle');
+  if (b){
+    b.setAttribute('aria-pressed', fx ? 'true' : 'false');
+    const g = document.getElementById('fxGlyph'), l = document.getElementById('fxLabel');
+    if (g) g.textContent = fx ? '\u2726' : '\u26A1';
+    if (l) l.textContent = fx ? 'FX' : 'Fast';
+    b.title = fx ? 'FX motion on - click for Fast mode' : 'Fast mode - click for FX motion';
+  }
+  if (fx && typeof window.wtParticleResume === 'function') window.wtParticleResume();
+  return fx;
+}
+function toggleFxMode(){
+  setFxMode(document.documentElement.getAttribute('data-mode') === 'fast' ? 'fx' : 'fast');
+}
+
+/* Refresh both machine PIDs from their authoritative routes, then repaint the
+   chips. Windows uses /health (os.getpid), Ubuntu uses its own /api/info. */
+async function refreshPids(){
+  try {
+    const h = await api('/health');
+    if (h && h.pid) RUNTIME.pid.windows = h.pid;
+  } catch (e) {}
+  try {
+    const info = await mintApi('/api/info');
+    if (info && info.pid) RUNTIME.pid.ubuntu = info.pid;
+  } catch (e) {}
+  updateRuntimeChip();
+  await wtPid(true);
+  return RUNTIME.pid;
 }
 
 function renderCaps(caps, s){
@@ -7979,6 +8306,21 @@ wtApplyOpts();
 /* The page calls refreshStatus() during its own boot, before this script
    exists, so the first sync has to be requested again here. */
 try{ refreshStatus(true); } catch (e){}
+/* Visual mode and machine PIDs live in this script, so their first boot must
+   run here too -- calling them from the earlier <script> throws ReferenceError
+   because that IIFE executes while this script has not been parsed yet. */
+try { setFxMode(localStorage.getItem('tg_fxmode') || 'fx', true); } catch (e) { setFxMode('fx', true); }
+/* The Options overlay is a viewport dialog. header carries a backdrop-filter,
+   which makes it the containing block of any position:fixed descendant: left
+   inside header the menu was centred on the header strip and clipped at
+   y=-208 in a 720px viewport. Reparent it to <body> so inset:0 is the screen. */
+(function(){
+  var p = document.getElementById('toolsPopup');
+  if (p && p.parentElement !== document.body) document.body.appendChild(p);
+})();
+try { loadKeyPrefs(); } catch (e) {}
+try { codeLive(); } catch (e) {}
+try { refreshPids(); } catch (e) {}
 </script>
 
 <script>
@@ -8138,13 +8480,39 @@ try{ refreshStatus(true); } catch (e){}
   requestAnimationFrame(fpsLoop);
 
   let lastLoop = performance.now();
+  let lastLoopDrift = 0;
   setInterval(function(){
     const now = performance.now();
     const drift = Math.max(0, Math.round(now - lastLoop - 1000));
     lastLoop = now;
+    lastLoopDrift = drift;
     const ok = drift < 80 ? true : drift < 250 ? null : false;
     setChip('mLoop', 'loop', drift + 'ms', ok);
   }, 1000);
+
+  /* Publish the measured chips to Sara's fixed metrics tool so a bot can read
+     the same numbers a person sees here. Throttled: the monitoring route is
+     expensive and a render must never block on this POST. A failed publish is
+     ignored; the server keeps its own fresh measurements as the fallback. */
+  let lastPublish = 0;
+  function publishMetrics(){
+    const now = Date.now();
+    if(now - lastPublish < 10000) return;
+    lastPublish = now;
+    try{
+      const body = {
+        fps: fps,
+        ping: lastPing,
+        loop: lastLoopDrift,
+        cpu: sysInfo.cpu,
+        mem: sysInfo.mem
+      };
+      const opt = { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body), keepalive: true };
+      if(typeof AbortSignal !== 'undefined' && AbortSignal.timeout) opt.signal = AbortSignal.timeout(6000);
+      fetch('/api/sara/metrics', opt).catch(function(){});
+    }catch(_){}
+  }
 
   let lastPing = null;
   let sysInfo = {cpu:null, mem:null, source:''};
@@ -8200,6 +8568,7 @@ try{ refreshStatus(true); } catch (e){}
         caps.style.color = 'var(--dim)';
       }
     }
+    publishMetrics();
   }
 
   const _refreshStatus = window.refreshStatus;

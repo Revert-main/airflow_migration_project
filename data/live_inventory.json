@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-27T17:41:00.802Z",
+  "generated": "2026-11-27T19:16:39.8030728Z",
   "panels": {
     "chat": {
       "label": "Chat",
@@ -142,6 +142,18 @@
             "act": "rescanRuntime()"
           },
           {
+            "label": "New chat",
+            "act": "chatClear()"
+          },
+          {
+            "label": "Recall memory",
+            "act": "chatRecall()"
+          },
+          {
+            "label": "Command panel",
+            "act": "cmdToggle()"
+          },
+          {
             "label": "Send",
             "act": "send()"
           }
@@ -259,7 +271,7 @@
           "Channels MCP / WSL / SMB",
           "Agents 11 agents",
           "Modes 6 modes",
-          "APIs 59 operations (openapi.json)",
+          "APIs 60 operations (openapi.json)",
           "Memory store 2 entries returned"
         ]
       }
@@ -1280,7 +1292,7 @@
             "act": "learnAllWork(false)"
           },
           {
-            "label": "WSL Ubuntu-26.04",
+            "label": "WSL Ubuntu-26.04 (Airflow health)",
             "act": "probeSystem(wsl)"
           },
           {
@@ -1300,7 +1312,7 @@
             "act": "probeSystem(ubuntu)"
           },
           {
-            "label": "Ubuntu Mint VM",
+            "label": "Ubuntu Mint VM (VMware state)",
             "act": "probeSystem(mint)"
           },
           {
