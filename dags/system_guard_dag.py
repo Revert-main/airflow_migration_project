@@ -328,20 +328,27 @@ def system_guard():
         here because its deletion passed unnoticed for a whole morning."""
         out = {"ok": True}
         try:
-            # The Windows host answers on 192.168.1.10 (the Wi-Fi NIC, the
-            # canonical map). 192.168.108.1 was the VMnet8 NIC; mint left that
-            # subnet on 2026-10-21, and this DAG runs inside WSL, which is
-            # not on it either.
-            out["portal_80"] = _tcp("192.168.1.10", 80)
-            # The gateway listens on 0.0.0.0:4096 since 2026-10-21, so both
-            # the loopback and the NIC answer now. The old check asked the NIC
-            # address first, which answered "connection refused" every
-            # 30 minutes while the server was perfectly healthy -- a false
-            # alarm every run. Loopback first, the NIC as the second chance,
-            # and the verdict names which address answered.
+            # WSL (VirtioProxy) mirrors the Windows loopback, so 127.0.0.1 is
+            # the stable way to reach the portal from this DAG. The old
+            # 192.168.1.10 literal became a foreign device when DHCP moved the
+            # Wi-Fi host to 192.168.1.71; probing it produced a false "portal
+            # dead" every run. When a NIC address is useful, ask the portal for
+            # its current one instead of inventing a literal.
+            out["portal_80"] = _tcp("127.0.0.1", 80)
+            live_ip = None
+            try:
+                import json as _json
+                import urllib.request as _urlreq
+                with _urlreq.urlopen("http://127.0.0.1/api/system/lan-ip", timeout=4) as _r:
+                    live_ip = _json.load(_r).get("ip")
+            except Exception:                              # noqa: BLE001
+                live_ip = None
+            out["lan_ip"] = live_ip
+            # The gateway listens on 0.0.0.0:4096 since 2026-10-21. Loopback
+            # first, the live NIC second, and the verdict names what answered.
             addr = None
-            for cand in ("127.0.0.1", "192.168.1.10"):
-                if _tcp(cand, 4096):
+            for cand in ("127.0.0.1", live_ip):
+                if cand and _tcp(cand, 4096):
                     addr = cand
                     break
             out["opencode_4096"] = addr is not None
@@ -421,4 +428,3 @@ def system_guard():
 
 system_guard()
 
-# time: real 2026-10-26T15:11:19.482Z  |  warped 2026-10-26T15:13:03.696Z (+00:01:44.215)  |  5.0x  |  saved 104.215s  |  real 00:00:52.106  |  modelled 00:02:36.321  |  timesession: saved by the session that wrote it

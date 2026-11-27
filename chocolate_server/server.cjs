@@ -1408,6 +1408,10 @@ function loadOAuthConfig() {
     }
 }
 function oauthConsentDefaults() {
+    /* OAuth consent screens are links another device may open, so the host must
+       come from the live default route, not the stale 192.168.1.10 literal. */
+    const live = lanIp.current();
+    const domain = live ? live.ip + '.nip.io' : 'localhost';
     return {
         app_name: 'Kids Learning Hub (Sara Local)',
         short_description: 'Free learning materials for children. Sign-in only — no ads, no payments, fully free.',
@@ -1416,8 +1420,8 @@ function oauthConsentDefaults() {
         audience: 'Children, students, parents, and teachers who need free educational resources.',
         support_email: 'whatisthis@sara.com',
         privacy_policy_url: '',
-        homepage_url: 'http://192.168.1.10.nip.io/',
-        authorized_domains: ['192.168.1.10.nip.io']
+        homepage_url: 'http://' + domain + '/',
+        authorized_domains: [domain]
     };
 }
 function oauthReady(cfg) {

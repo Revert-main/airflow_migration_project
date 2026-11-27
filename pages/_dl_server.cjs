@@ -10,6 +10,9 @@ const fs = require('fs');
 const fsp = fs.promises;
 const os = require('os');
 const http = require('http');
+/* OAuth consent links are opened on another device, so the host must be the
+   live default-route IP, not the stale 192.168.1.10.nip.io literal. */
+const lanIp = require('../data/lan_ip.cjs');
 const zlib = require('zlib');   /* file_token payloads arrive zlib-compressed for
                                    some DAGs — advDecodeFileToken inflates them */
 const { exec, execFile, execSync, spawn, spawnSync } = require('child_process');
@@ -1289,6 +1292,8 @@ function loadOAuthConfig() {
     }
 }
 function oauthConsentDefaults() {
+    const live = lanIp.current();
+    const domain = live ? live.ip + '.nip.io' : 'localhost';
     return {
         app_name: 'Kids Learning Hub (Sara Local)',
         short_description: 'Free learning materials for children. Sign-in only — no ads, no payments, fully free.',
@@ -1297,8 +1302,8 @@ function oauthConsentDefaults() {
         audience: 'Children, students, parents, and teachers who need free educational resources.',
         support_email: 'whatisthis@sara.com',
         privacy_policy_url: '',
-        homepage_url: 'http://192.168.1.10.nip.io/',
-        authorized_domains: ['192.168.1.10.nip.io']
+        homepage_url: 'http://' + domain + '/',
+        authorized_domains: [domain]
     };
 }
 function oauthReady(cfg) {
@@ -19613,4 +19618,4 @@ _server.on('listening', () => {
     }, 15 * 60 * 1000).unref();
 });
 
-// time: real 2026-11-14T01:08:36.772Z  |  warped 2026-11-14T01:08:36.846Z (+00:00:00.063)  |  5.0x  |  saved 0.063s  |  real 00:00:00.032  |  modelled 00:00:00.095  |  timesession: saved by the session that wrote it
+

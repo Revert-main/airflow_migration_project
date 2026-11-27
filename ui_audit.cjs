@@ -8,7 +8,11 @@ catch (e) {
 }
 
 const MINT = 'http://192.168.108.128:8080';
-const PORTAL = 'http://192.168.1.10';
+/* The Windows portal moved from the 192.168.1.10 literal after DHCP changed
+   the Wi-Fi host. Read it from the default route at audit time; fall back to
+   loopback when the measurement fails so a missing NIC cannot break the run. */
+const lanIp = require('./data/lan_ip.cjs');
+const PORTAL = lanIp.url(80) || 'http://127.0.0.1';
 
 const PAGES = [
   [MINT, '/hub'], [MINT, '/ops'], [MINT, '/airflow'], [MINT, '/photal'],

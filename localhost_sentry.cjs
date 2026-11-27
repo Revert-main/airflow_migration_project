@@ -35,6 +35,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
+/* Ledger entries must name the host as it is now, not the stale 192.168.1.10
+   literal (DHCP moved Wi-Fi to 192.168.1.71). */
+const lanIp = require('./data/lan_ip.cjs');
 
 const ROOT = __dirname;
 const PORTAL = (process.env.LOCALHOST_SENTRY_PORTAL || 'http://127.0.0.1').replace(/\/+$/, '');
@@ -205,7 +208,7 @@ function announce(problem) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 text: body.slice(0, 1200), kind: 'work', source: 'localhost-sentry',
-                actor: 'localhost-sentry', agent: 'what + whatisthis', host: '192.168.1.10',
+                actor: 'localhost-sentry', agent: 'what + whatisthis', host: (lanIp.current() || {}).ip || 'unknown',
                 meta: { problem_id: problem.id, source_page: problem.source, agent: problem.agent },
             }),
         }).catch(e => log('ledger write failed:', e.message));
