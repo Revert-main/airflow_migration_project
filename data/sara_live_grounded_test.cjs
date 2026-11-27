@@ -11,7 +11,8 @@
  * What this guards: a grounded answer that read THIS machine must outrank both
  * a 100-hit knowledge search (unlimited/auto mode) and a taught lesson whose
  * title happens to match. A taught lesson must still win when no live source
- * answered, so the fix must not make 'learned' useless. */
+ * answered, so the fix must not make 'learned' useless. Service-status questions
+ * in English and Thai must read the portal's own status routes, not recall. */
 
 const assert = require('assert');
 const http = require('http');
@@ -68,6 +69,22 @@ function groundedMeta(r) {
         ok(mode + ': winner meta names real system data', /real system data/.test(groundedMeta(r)));
         ok(mode + ': answer carries the measured LAN IP', !!(r.json && String(r.json.answer).includes(live.ip)));
         ok(mode + ': answer names the live portal port', /:80\b/.test(String(r.json && r.json.answer)));
+    }
+
+    /* Service-status questions must also read the two fixed local routes in
+       both languages. The Thai question is written with escapes so this source
+       stays ASCII; it means "services on this machine". */
+    const services = [
+        { tag: 'services-en', q: 'Which Sara services are currently OK according to the live portal status route?' },
+        { tag: 'services-th', q: '\u0E1A\u0E23\u0E34\u0E01\u0E32\u0E23\u0E43\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E19\u0E35\u0E49' }
+    ];
+    for (const s of services) {
+        const r = await ask(s.q, 'assistant');
+        ok(s.tag + ': portal answers', r.status === 200 && !!(r.json && r.json.ok));
+        ok(s.tag + ': live grounded answer wins', r.json.winner === 'assistant');
+        ok(s.tag + ': winner meta names the services read', /services live grounded/.test(groundedMeta(r)));
+        ok(s.tag + ': answer reports measured service counts', /Sara services OK: \d+\/\d+/.test(String(r.json.answer)));
+        ok(s.tag + ': answer reports the measured host', /- host /.test(String(r.json.answer)));
     }
 
     const lesson = await ask(LESSON_Q, 'assistant');

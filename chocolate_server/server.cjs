@@ -2560,7 +2560,16 @@ async function whoGroundedReply(message, pageCtx){
         var isPorts=/พอร์ต|port\b|8088|8081|8092|4096|5433|6379|8788|8022|5000|4196|8793|8794|\b80\b/.test(m) && /คือ|ทำอะไร|ใช้อะไร|อะไร|ไหน|ทำงาน|listen|เปิด|หน้าที่|ต่าง|ต่างกัน|เปรียบเทียบ|แต่ละ|แยก|เทียบ|ยังไง/.test(m);
         var isPaths=/ไฟล์|อยู่ไหน|path|ที่อยู่|โฟลเดอร์|folder|โปรเจกต์|project|โครงสร้าง|structure|server\.cjs|dags?\b|airflow\.cfg|helpbot|notify_mcp|knowledge/.test(m) && /อยู่ไหน|path|ที่ไหน|ไหน|คืออะไร|มีอะไร|โครงสร้าง|structure|อยู่ที่|เจอ/.test(m);
 
-        if (!(isShowcase||isUpskill||isNotify||isToken||isAccess||isAirflow||is8091||isPorts||isPaths)) return null;
+        /* Service-status questions (English or Thai) get a fresh read of the
+           portal's own status routes, not a taught note. Thai keywords are
+           escapes so the source stays ASCII. The more specific grounded
+           branches above keep their own answers. */
+        var servicesWord = /(?:\u0E1A\u0E23\u0E34\u0E01\u0E32\u0E23|\u0E2A\u0E16\u0E32\u0E19\u0E30|\bservices?\b|\bstatus\b|\bhealth\b|\bhealthy\b|\brunning\b|\bonline\b)/;
+        var servicesSubject = /(?:sara|portal|system|machine|server|box|everything|\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07)/;
+        var isServices = servicesWord.test(m) && servicesSubject.test(m)
+            && !isAirflow && !isPorts && !isNotify && !isAccess && !isShowcase && !isUpskill
+            && portHits === 0;
+        if (!(isShowcase||isUpskill||isNotify||isToken||isAccess||isAirflow||is8091||isPorts||isPaths||isServices)) return null;
 
         // showcase / upskill
         if (isShowcase||isUpskill||is8091){
@@ -2625,6 +2634,32 @@ async function whoGroundedReply(message, pageCtx){
             lines.push('- :8092 localsync.py (localhost) — sync portal/DAG; มี X-Localsync-Token, ห้าม forward ออก LAN');
             lines.push('- :4096 opencode gateway (localhost) · :8022 mode-chat · :5000 infinity API · :8788 whatisthis installed · :5433 Postgres metadata (localhost) · :6379 Redis broker (localhost) · :8793/:8794 airflow serve-logs (localhost)');
             metaBits.push('ports/services grounded');
+        }
+
+        // live service status: two fixed local reads, no caller URL or path
+        if (isServices){
+            var sh = await _whoHttpJson('http://127.0.0.1/api/sara/status', 3500);
+            var hh = await _whoHttpJson('http://127.0.0.1/tools/health', 3500);
+            lines.push((lines.length?'\n':'')+'Services on this machine (live read at answer time)');
+            if (sh && sh.json && sh.json.services){
+                var svc = sh.json.services, keys = Object.keys(svc);
+                var good = keys.filter(function(k){ return svc[k] === true; });
+                var bad = keys.filter(function(k){ return svc[k] !== true; });
+                lines.push('- Sara services OK: '+good.length+'/'+keys.length+(bad.length?('; down: '+bad.join(', ')):'; none down'));
+                lines.push('- '+keys.map(function(k){ return k+'='+(svc[k]===true?'OK':'DOWN'); }).join(' | '));
+                if (sh.json.capabilityCounts) lines.push('- capabilities: '+sh.json.capabilityCounts.recorded+' recorded / '+sh.json.capabilityCounts.declared+' declared');
+            } else {
+                lines.push('- /api/sara/status unavailable ('+(sh && (sh.error || sh.status) || 'no json')+')');
+            }
+            if (hh && hh.json && hh.json.health){
+                var hl = hh.json.health, ports = hh.json.ports || [];
+                lines.push('- host '+hl.hostname+' · LAN '+hl.local_ip+' · uptime '+hl.uptime_h+'h · free RAM '+hl.mem_free_gb+' GB');
+                lines.push('- listening: '+ports.filter(function(p){ return p.listening === true; }).map(function(p){ return p.port+' ('+p.service+')'; }).join(', '));
+            } else {
+                lines.push('- /tools/health unavailable ('+(hh && (hh.error || hh.status) || 'no json')+')');
+            }
+            lines.push('- measured from GET /api/sara/status and GET /tools/health on 127.0.0.1');
+            metaBits.push('services live grounded');
         }
 
         // file & project locations
