@@ -93,6 +93,13 @@ const steps = [
        page tomorrow is otherwise untested here. */
     ['check the page API', process.execPath,
         [path.join(__dirname, 'page_api_test.cjs')]],
+    /* Six faults in the chat wiring passed node --check and every existing suite:
+       a download link outside API_BASE, a calc field the engine stopped emitting,
+       a page route nobody registered, a stale MCP failure, a duplicate favicon,
+       and a plan that did not know about Sara. These guards are offline so they
+       travel with the release; the live measurements are in assistant_live_check. */
+    ['check the assistant repair guards', process.execPath,
+        [path.join(__dirname, 'assistant_repair_test.cjs')]],
     /* The composer streams, and the installed service is standalone.cjs, not express.
        Its response shim had no writeHead/write/end, so every streamed answer hung and
        logged FATAL while the portal worked — the page's primary path, broken exactly

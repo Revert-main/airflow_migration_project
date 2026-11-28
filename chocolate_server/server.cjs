@@ -783,11 +783,8 @@ app.get('/favicon.svg', (req, res) => {
     res.type('image/svg+xml');
     res.sendFile(path.join(PAGES_FOLDER, 'infinity.svg'));
 });
-app.get('/favicon.ico', (req, res) => {
-    res.setHeader('Cache-Control', 'public, max-age=86400');
-    res.type('image/svg+xml');
-    res.sendFile(path.join(PAGES_FOLDER, 'infinity.svg'));
-});
+/* The second /favicon.ico registration here was unreachable: Express had
+   already answered with the fallback at line 479. Kept one handler only. */
 const BG_SNAKE_SVG = 'E:\\whoisthis_db\\portal\\bg_infinity_snake.svg';
 app.get('/bg/infinity-snake.svg', (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=3600');
@@ -20696,15 +20693,50 @@ app.get('/api/mcp-status', (req, res) => {
             else if (/disabled/i.test(detail)) disabled.push(name);
             else pending.push(name);
         }
-        const data = (connected.length || failed.length || disabled.length || pending.length)
-            ? { ok: failed.length === 0, connected, failed, disabled, pending,
-                raw: 'opencode mcp list (live)', checked_at: new Date().toISOString() }
-            : { ok: false, connected: [], failed: [{ name: 'opencode mcp list',
-                error: String((err && err.message) || 'no parseable output').slice(0, 200) }],
-                disabled: [], pending: [], raw: 'opencode mcp list (error)',
-                checked_at: new Date().toISOString() };
-        _localMcpStatus = { at: Date.now(), data };
-        res.json(data);
+        /* The CLI reads the background opencode server's cached connection
+         * state for the caller's directory; it does not dial again. Measured
+         * 2026-11-28: a session opened at 08:26 while duo-http was down still
+         * reported 'failed' at 08:46, although :8193/health had answered with
+         * 20 tools since 08:32. `--standalone` is not a cure -- it reports
+         * "No MCP servers configured". So one live health check is allowed to
+         * overturn a CLI failure, and the response says which source won. */
+        const checkDuo = () => new Promise((resolve) => {
+            const idx = failed.findIndex(f => f.name === 'duo');
+            if (idx === -1) return resolve(false);
+            let done = false;
+            const settle = (rescued) => { if (!done) { done = true; resolve(rescued); } };
+            try {
+                const req = http.get('http://127.0.0.1:8193/health', (r) => {
+                    let body = '';
+                    r.on('data', (chunk) => { body += chunk; });
+                    r.on('end', () => {
+                        let d = null;
+                        try { d = JSON.parse(body); } catch (_) {}
+                        const live = r.statusCode === 200 && d && d.ok === true && Number(d.tools || 0) > 0;
+                        if (live) {
+                            failed.splice(idx, 1);
+                            if (connected.indexOf('duo') === -1) connected.push('duo');
+                        }
+                        settle(!!live);
+                    });
+                });
+                req.on('error', () => settle(false));
+                req.setTimeout(2000, () => req.destroy());
+            } catch (_) { settle(false); }
+        });
+        checkDuo().then((rescued) => {
+            const data = (connected.length || failed.length || disabled.length || pending.length)
+                ? { ok: failed.length === 0, connected, failed, disabled, pending,
+                    raw: rescued ? 'opencode mcp list (live) + duo-http /health'
+                                 : 'opencode mcp list (live)',
+                    checked_at: new Date().toISOString() }
+                : { ok: false, connected: [], failed: [{ name: 'opencode mcp list',
+                    error: String((err && err.message) || 'no parseable output').slice(0, 200) }],
+                    disabled: [], pending: [], raw: 'opencode mcp list (error)',
+                    checked_at: new Date().toISOString() };
+            _localMcpStatus = { at: Date.now(), data };
+            res.json(data);
+        });
     });
 });
 

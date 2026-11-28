@@ -112,7 +112,7 @@ Inventory rules used by this build:
 
 `sessionSel` (select), `sessionMode` (select), `runShell` (select), `codeIn` (textarea), `sendModel` (select), `sendLang` (select), `sendMode` (select), `sendAgent` (select), `sendServer` (select), `input` (textarea)
 
-**Endpoints.** `POST /wtagent/models/call`, `POST /modechat/api/chat`, `POST /wtagent/exec`, `/wtagent/status`
+**Endpoints.** `POST /wtagent/models/call`, `POST /modechat/api/chat`, `POST /wtagent/exec`, `/wtagent/status`, `/wtagent/models/route`
 
 ---
 
@@ -227,7 +227,7 @@ None.
 
 **Sections.** Music Web Audio synthesis / Singing voice SpeechSynthesis / Lyrics / content POST /models/call / Detailed parameters —
 
-**Endpoints.** `/studio/*`
+**Endpoints.** `POST /wtagent/models/call`
 
 ---
 
@@ -368,7 +368,7 @@ None.
 
 **Sections.** Case catalog 9 / schema 1.2 / Selected case none / Worked examples —
 
-**Endpoints.** `/case/*`
+**Endpoints.** `/pages/showcase/catalog.json`
 
 ---
 
@@ -423,7 +423,7 @@ None.
 
 **Sections.** Repair queue — / Latest work — / Bot context what chat receives
 
-**Endpoints.** `/shifts/*`
+**Endpoints.** `/wtmint/api/assistant-care`
 
 ---
 
@@ -450,7 +450,7 @@ None.
 
 **Sections.** Brain model + channels / Memory where work lives / System sources + repair state
 
-**Endpoints.** `/bot/*`
+**Endpoints.** `/wtmint/api/assistant-care`
 
 ---
 
@@ -596,7 +596,7 @@ None.
 
 **Sections.** Model / Plugin / Scan code / MCP / API / Extra plugins / Create zone / Model values / Updates
 
-**Endpoints.** `/plugins/*`, `/api/mcp-status`
+**Endpoints.** `/wtagent/skills`, `/wtagent/tools`, `/wtagent/models/install`, `/api/mcp-status`
 
 ---
 
@@ -625,7 +625,7 @@ None.
 
 **Sections.** Extensions available on the server / Run an extension / Model providers / Install a model / Generated API
 
-**Endpoints.** `/extensions/*`
+**Endpoints.** `/wtagent/skills`, `POST /wtagent/skills/execute`
 
 ---
 
@@ -750,6 +750,20 @@ None.
 
 **Sections.** Header logo SVG / Read only / Linked systems live / Full-system bridge fixed probes
 
-**Endpoints.** `/wtagent/settings`, `POST /wtagent/settings`, `/winfiles.json`, `/airflow-api/monitor/health`, `/api/vmmint/status`, `POST /api/exec`
+**Endpoints.** `/wtagent/settings`, `PUT /wtagent/settings`, `/winfiles.json`, `/airflow-api/monitor/health`, `/api/vmmint/status`, `POST /api/exec`
+
+---
+
+## Standalone surfaces (not PANELS tabs)
+
+These are served as their own pages by `chocolate_server/whatisthis/index.cjs` and
+advertised by `/assistant/_panels`, but they are not sections inside `/assistant/chat`,
+so the live guide inventory has no panel row for them. Open them by URL.
+
+| Surface | URL |
+|---|---|
+| Sara engineer workbench | `/assistant/sara` |
+| Sara and Duo paired modal | `/assistant/sara/dual` |
+| Sara isolated code page | `/assistant/sara/copycode` |
 
 ---

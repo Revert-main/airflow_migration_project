@@ -1430,6 +1430,22 @@ function register(o) {
         req.url = '/wtagent/scan/ports/' + machine;
         return next();
     });
+    /* The workbench calls GET /models/route once on every load to adopt the
+     * model its owner chose. No backend ever declared it, so the call fell
+     * through to FastAPI and 404'd on every page load (measured 2026-11-28).
+     * Answer it here, where the preference, the alias resolution and the
+     * gateway check already live, instead of inventing a second resolver in
+     * the Python service. Registered before the generic mount below. */
+    app.get('/wtagent/models/route', fileAuth, async (req, res) => {
+        try {
+            const model = await preferredModel();
+            if (!model) return res.json({ ok: false, error: 'no usable model preference' });
+            return res.json({ ok: true, model, via: 'preference',
+                reason: 'model saved in the registry preference' });
+        } catch (e) {
+            return res.json({ ok: false, error: String((e && e.message) || e) });
+        }
+    });
     mount('/wtagent', fileAuth, (req, res) => {
         const headers = Object.assign({}, req.headers, {
             host: WTAGENT_UPSTREAM.host + ':' + WTAGENT_UPSTREAM.port

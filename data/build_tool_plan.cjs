@@ -80,6 +80,26 @@ for (const p of panels) {
   L.push('');
 }
 
+/* Sara is a separate forged page, not a section of the chat shell. The portal
+ * lists it in /assistant/_panels and gives it three real routes, but a DOM
+ * inventory of PANELS cannot see it. Without this block the plan says 23 tools
+ * while the machine advertises 24, and a reader has no way to find the extra
+ * surface. This list lives in the generator so regenerating keeps it. */
+L.push('## Standalone surfaces (not PANELS tabs)');
+L.push('');
+L.push('These are served as their own pages by `chocolate_server/whatisthis/index.cjs` and');
+L.push('advertised by `/assistant/_panels`, but they are not sections inside `/assistant/chat`,');
+L.push('so the live guide inventory has no panel row for them. Open them by URL.');
+L.push('');
+L.push('| Surface | URL |');
+L.push('|---|---|');
+L.push('| Sara engineer workbench | `/assistant/sara` |');
+L.push('| Sara and Duo paired modal | `/assistant/sara/dual` |');
+L.push('| Sara isolated code page | `/assistant/sara/copycode` |');
+L.push('');
+L.push('---');
+L.push('');
+
 const text = L.join('\n').replace(/\n+$/, '\n');
 if (/[\u0E00-\u0E7F]/.test(text)) throw new Error('Thai script found in generated plan');
 fs.writeFileSync(path.join(root, 'TOOL_PLAN.md'), text, 'utf8');

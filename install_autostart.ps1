@@ -4,17 +4,20 @@
 #  Two tasks, because they answer different questions:
 #
 #    SaraInfinity-StartAll    at boot, once.  "Is everything up after a reboot?"
-#    SaraInfinity-Watchdog    at logon, one long-lived loop.  "Is everything still up?"
+#    SaraInfinity-Watchdog    at logon, one long-lived loop with a 1-minute retry net.
+#                             "Is everything still up?"
 #
 #  Both are deliberately the thin scripts already in the project rather than a copy of
 #  the logic. A scheduled task that carries its own copy of the service list is a second
 #  list, and the day a port changes one of them is wrong and the other is not.
 #
-#  The watcher is ONE persistent process, not a one-shot on a 1-minute repetition.
-#  Measured 2026-11-26: the -Once task spawned a fresh slow PowerShell every minute
-#  (39 s just to reach its first log line), and stopping that task killed every
-#  service its start_all.ps1 child had spawned. StartAll still runs at boot, so
-#  there is no unwatched window. The loop writes a 5-minute heartbeat to its log.
+#  The watcher is ONE persistent process. Measured 2026-11-26: a -Once task spawned
+#  a fresh slow PowerShell every minute (39 s just to reach its first log line), and
+#  stopping that task killed every service its start_all.ps1 child had spawned. The
+#  logon trigger therefore has a 1-minute repetition only as a recovery net: with
+#  MultipleInstances IgnoreNew it cannot start a second watcher while the loop is
+#  alive. Measured 2026-11-28: the loop exited on 2026-11-27 and nothing retried until
+#  the next logon, leaving :8192 down all day. The loop writes a 5-minute heartbeat.
 #
 #  Run once to install, and again after changing anything it calls:
 #     .\install_autostart.ps1
@@ -73,6 +76,11 @@ $watchAction = New-ScheduledTaskAction -Execute 'C:\Program Files\PowerShell\7\p
 # it spawned. The loop stays Running by design; its 5-minute heartbeat in
 # watch_services.log is the health signal, not the Task Scheduler state.
 $watchTrigger = New-ScheduledTaskTrigger -AtLogOn -User ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name)
+# Recovery net, not a second watcher: IgnoreNew below keeps the long-lived loop as
+# the only instance. It must live in the task definition, or a reinstall silently
+# removes the retry that brought :8192 back on 2026-11-28.
+$watchTrigger.Repetition.Interval = (New-TimeSpan -Minutes 1)
+$watchTrigger.Repetition.StopAtDurationEnd = $false
 $watchSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
     -StartWhenAvailable -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 2) `
     -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
@@ -91,6 +99,13 @@ foreach ($n in @($StartTask, $WatchTask)) {
     Write-Host ("  {0,-24} state={1,-9} enabled={2}" -f $n, $t.State, $t.Settings.Enabled) -ForegroundColor Gray
     Write-Host ("      {0}" -f $a.Substring(0, [Math]::Min(120, $a.Length))) -ForegroundColor DarkGray
 }
+
+# A green registration is not enough: the retry net is the part that was missing.
+$watchNow = Get-ScheduledTask $WatchTask -ErrorAction SilentlyContinue
+$rep = ''
+if ($watchNow -and $watchNow.Triggers.Count -gt 0) { $rep = [string]$watchNow.Triggers[0].Repetition.Interval }
+if ($rep -eq 'PT1M') { Write-Host '  watchdog retry net PT1M confirmed' -ForegroundColor Green }
+else { Write-Host "  watchdog retry net MISSING (interval='$rep') -- a stopped loop will not retry" -ForegroundColor Red }
 
 Write-Host ''
 Write-Host 'test them now:' -ForegroundColor Cyan

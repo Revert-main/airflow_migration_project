@@ -64,6 +64,67 @@ const ok = (label, condition, detail) => {
     ok('the client stopped early as instructed', stream.stopped === true);
     ok('the stream carried events', stream.events.length > 0, stream.events.length);
 
+    /* The 2026-11-28 repair pass changed wiring that only HTTP can prove: the
+       strings on the served page, the advertised panel count, and the routes
+       added or rescued. All are read-only GETs, including one 2 KB download of
+       this project's README, so the check leaves no state behind. */
+    const path = require('path');
+    const base = client.baseUrl.replace(/\/$/, '');
+    const get = async (url, ms) => {
+        const r = await fetch(base + url, { signal: AbortSignal.timeout(ms || 20000) });
+        const text = await r.text();
+        let json = null;
+        try { json = JSON.parse(text); } catch (_) {}
+        return { status: r.status, text, json, type: r.headers.get('content-type') || '' };
+    };
+
+    try {
+        const page = await get('/assistant/chat');
+        ok('the served chat page answers', page.status === 200, page.status);
+        ok('the served download goes through API_BASE', page.text.includes("API_BASE + '/files/download?path='"));
+        ok('the served calc reads the engine field', page.text.includes('first.type || first.kind'));
+        ok('the served policy text is current', page.text.includes('photal policy active'));
+    } catch (e) { ok('the served chat page is reachable', false, e.message); }
+
+    try {
+        const panels = await get('/assistant/_panels');
+        /* The endpoint sends [{id,url}], not bare ids. Reading it as strings
+           made a healthy 24-panel page look like it had lost Sara. */
+        const ids = (panels.json && Array.isArray(panels.json.panels))
+            ? panels.json.panels.map((p) => (p && p.id) || p) : [];
+        ok('the panel list answers', panels.status === 200 && ids.length === 24,
+            panels.status + ' panels=' + ids.length);
+        ok('the panel list includes the Sara surface', ids.indexOf('sara') !== -1, ids.join(','));
+    } catch (e) { ok('the panel list is reachable', false, e.message); }
+
+    try {
+        const route = await get('/wtagent/models/route');
+        ok('the models route resolves the preference',
+            route.status === 200 && route.json && route.json.ok === true
+            && typeof route.json.model === 'string' && route.json.model.length > 0,
+            route.status + ' ' + (route.json && route.json.model));
+    } catch (e) { ok('the models route is reachable', false, e.message); }
+
+    try {
+        const mcp = await get('/api/mcp-status', 40000);
+        ok('MCP status is healthy on this box',
+            mcp.status === 200 && mcp.json && mcp.json.ok === true && (mcp.json.failed || []).length === 0,
+            mcp.status + ' ' + (mcp.json && mcp.json.raw));
+    } catch (e) { ok('MCP status is reachable', false, e.message); }
+
+    try {
+        const fav = await get('/favicon.ico');
+        ok('the single favicon handler still answers', fav.status === 200, fav.status);
+    } catch (e) { ok('the favicon route is reachable', false, e.message); }
+
+    try {
+        const file = path.join(__dirname, '..', 'README.md');
+        const dl = await get('/wtagent/files/download?path=' + encodeURIComponent(file));
+        ok('download resolves through /wtagent',
+            dl.status === 200 && dl.type.indexOf('octet-stream') !== -1 && dl.text.length > 0,
+            dl.status + ' ' + dl.type + ' ' + dl.text.length);
+    } catch (e) { ok('download is reachable', false, e.message); }
+
     console.log('');
     console.log('PASS ' + pass + '   FAIL ' + fail);
     process.exit(fail ? 1 : 0);

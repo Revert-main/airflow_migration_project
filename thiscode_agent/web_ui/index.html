@@ -4272,7 +4272,9 @@ function calcShow(res){
   if (first.ok){
     box.classList.add('ok');
     box.textContent = String(first.display);
-    note.textContent = 'type: ' + first.kind;
+    /* The calc engine emits `type`; `kind` was the older field name. Reading
+       only `kind` printed "type: undefined" until a boot fragment patched it. */
+    note.textContent = 'type: ' + (first.type || first.kind || 'unknown');
   } else {
     box.classList.add('bad');
     box.textContent = '#ERROR: ' + (first.error || 'unknown error');
@@ -4889,7 +4891,10 @@ function filesDownload(path){
   // A plain link, so the browser saves the bytes itself and the page never
   // has to hold a whole file in memory.
   const a = document.createElement('a');
-  a.href = '/files/download?path=' + encodeURIComponent(path);
+  /* Every other file call goes through API_BASE, and the only download
+     implementation is the FastAPI route behind /wtagent. A bare /files/download
+     lands on the portal's static /files handler and answers 404. */
+  a.href = API_BASE + '/files/download?path=' + encodeURIComponent(path);
   a.download = '';
   document.body.appendChild(a);
   a.click();

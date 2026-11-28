@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-27T17:41:00.814Z",
+  "generated": "2026-11-27T18:12:35.854Z",
   "panels": [
     [
       "chat",
@@ -102,13 +102,14 @@
         "Type a message and press Enter (Shift+Enter = new line). The reply is appended and saved to localStorage.",
         "Use a chat session from the session strip to keep work separate; each session remembers its own mode and messages.",
         "Press Run mode command to execute a real mode-chat command (modes, generate, start, status, logs) through /modechat.",
-        "Use Run code for POST /exec against the selected server, and Save reply to memory to store the last answer."
+        "Use Run code for POST /wtagent/exec against the selected server, and Save reply to memory to store the last answer."
       ],
       "api": [
-        "POST /models/call",
+        "POST /wtagent/models/call",
         "POST /modechat/api/chat",
-        "POST /exec",
-        "/status"
+        "POST /wtagent/exec",
+        "/wtagent/status",
+        "/wtagent/models/route"
       ]
     },
     "runtime": {
@@ -120,12 +121,12 @@
         "Save a key=value pair in Memory store to persist it."
       ],
       "api": [
-        "/resources",
+        "/wtagent/resources",
         "/api/info",
         "/airflow-api/version",
         "/api/mcp-status",
         "/winfiles.json",
-        "POST /memory/search"
+        "POST /wtagent/memory/search"
       ]
     },
     "models": {
@@ -136,8 +137,8 @@
         "To add one: fill Provider / Model ID / Endpoint / API key env, then Install model."
       ],
       "api": [
-        "/models",
-        "POST /models/install"
+        "/wtagent/models",
+        "POST /wtagent/models/install"
       ]
     },
     "studio": {
@@ -148,7 +149,7 @@
         "Press Play, Sing / speak, Stop or Export WAV on the result."
       ],
       "api": [
-        "/studio/*"
+        "POST /wtagent/models/call"
       ]
     },
     "airflow": {
@@ -225,7 +226,7 @@
         "Open the selected DAG in the UI from the row action."
       ],
       "api": [
-        "/case/*"
+        "/pages/showcase/catalog.json"
       ]
     },
     "aflowui": {
@@ -247,8 +248,10 @@
         "Save persists the plan. Generate DAG prints Airflow code in the output pane; it is displayed, not auto-deployed."
       ],
       "api": [
-        "GET/POST /pipelines",
-        "POST /pipelines/dag"
+        "/wtagent/pipelines",
+        "POST /wtagent/pipeline/create",
+        "POST /wtagent/pipeline/save",
+        "POST /wtagent/pipeline/generate-dag"
       ]
     },
     "guide": {
@@ -294,7 +297,9 @@
         "Send plugin runs the selected plugin, List plugins shows what is installed."
       ],
       "api": [
-        "/plugins/*",
+        "/wtagent/skills",
+        "/wtagent/tools",
+        "/wtagent/models/install",
         "/api/mcp-status"
       ]
     },
@@ -306,7 +311,8 @@
         "Install by id or Install adds one; Generate creates scaffolding."
       ],
       "api": [
-        "/extensions/*"
+        "/wtagent/skills",
+        "POST /wtagent/skills/execute"
       ]
     },
     "shifts": {
@@ -317,7 +323,7 @@
         "Ask chat about the queue injects the live list into the room."
       ],
       "api": [
-        "/shifts/*"
+        "/wtmint/api/assistant-care"
       ]
     },
     "bot": {
@@ -328,7 +334,7 @@
         "Open repair queue or Open models to act on a finding."
       ],
       "api": [
-        "/bot/*"
+        "/wtmint/api/assistant-care"
       ]
     },
     "duo": {
@@ -349,11 +355,16 @@
       "usage": [
         "Press Reload.",
         "Change only the listed safe keys.",
-        "Press Save and confirm the page shows the new values."
+        "Press Save and confirm the page shows the new values.",
+        "Use the linked-system buttons to probe WSL, SMB, Airflow, PowerShell, the Ubuntu host and Mint."
       ],
       "api": [
-        "/settings",
-        "POST /settings"
+        "/wtagent/settings",
+        "PUT /wtagent/settings",
+        "/winfiles.json",
+        "/airflow-api/monitor/health",
+        "/api/vmmint/status",
+        "POST /api/exec"
       ]
     },
     "calc": {
@@ -375,7 +386,7 @@
         "Use the process list to confirm which listener owns a port before restarting anything."
       ],
       "api": [
-        "/resources"
+        "/wtagent/resources"
       ]
     },
     "files": {
