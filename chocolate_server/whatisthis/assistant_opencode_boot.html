@@ -1,0 +1,55 @@
+<script>
+/* OpenCode panel -- appended to the coding workbench by index.cjs.
+ *
+ * The four old standalone pages (/opencode, /opencode/chat, /opencode/bot and
+ * /bot) are retired. This boot adds ONE panel with three isolated surfaces
+ * (chat, sessions, memory) to the existing workbench shell. Keeping the whole
+ * integration in this injected file means the installer-owned engine on D:
+ * stays byte-for-byte untouched.
+ * All literals are ASCII; Thai stays base64-encoded inside the panel page. */
+(function () {
+  'use strict';
+  if (window.__wtOpencodeBoot) return;
+  window.__wtOpencodeBoot = true;
+
+  function boot() {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') return;
+
+    if (typeof PANELS !== 'undefined' && PANELS &&
+        !PANELS.some(function (p) { return p[0] === 'opencode'; })) {
+      PANELS.push(['opencode', 'OpenCode']);
+    }
+
+    if (!document.getElementById('navOpencode')) {
+      var b = document.createElement('button');
+      b.id = 'navOpencode';
+      b.setAttribute('onclick', "show('opencode')");
+      b.textContent = 'OpenCode';
+      nav.appendChild(b);
+    }
+
+    if (!document.getElementById('opencode')) {
+      var s = document.createElement('section');
+      s.id = 'opencode';
+      var f = document.createElement('iframe');
+      f.src = '/pages/opencode-panel.html';
+      f.title = 'OpenCode workbench';
+      f.style.cssText = 'flex:1;width:100%;min-height:0;border:0;background:#0d1117';
+      s.appendChild(f);
+      main.appendChild(s);
+    }
+
+    /* The engine booted at </script> before this appended file ran, so it saw
+       no 'opencode' in PANELS and opened chat. Re-run the deep link now that
+       the section exists; show() itself is null-safe and sets the URL. */
+    if (/\/assistant\/opencode\/?$/.test(String(location.pathname || ''))) {
+      try { window.show('opencode'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>

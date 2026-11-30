@@ -1,0 +1,81 @@
+<script>
+/* Sara Modal in the assistant chat panel -- the same floating surface the
+   VS Code workbench already uses, now available where chat actually happens.
+   The iframe is /sara?embed=1, so there is one code path for asking, web
+   research, guarded writes and live service status. Injected here because the
+   installer-owned 435 KB workbench on D: must stay untouched.
+   ASCII-only source; no Thai literals in this file. */
+(function () {
+  'use strict';
+  if (window.__wtSaraModalBoot) return;
+  window.__wtSaraModalBoot = true;
+
+  function boot() {
+    var chat = document.getElementById('chat');
+    var strip = document.getElementById('chatToolStrip');
+    if (!chat || !strip || document.getElementById('wtSaraModalBtn')) return;
+
+    var btn = document.createElement('button');
+    btn.id = 'wtSaraModalBtn';
+    btn.className = 'ghost';
+    btn.type = 'button';
+    btn.title = 'Sara Modal - assistant + web + code-write in one floating panel';
+    btn.textContent = 'Sara Modal';
+    btn.addEventListener('click', function () {
+      var frame = document.getElementById('wtSaraFrame');
+      if (frame && (!frame.src || frame.src === 'about:blank')) frame.src = '/sara?embed=1';
+      var shell = document.getElementById('wtSaraShell');
+      if (shell) shell.style.display = '';
+    });
+    strip.appendChild(btn);
+
+    var shell = document.createElement('div');
+    shell.id = 'wtSaraShell';
+    shell.style.cssText = 'display:none;position:fixed;right:18px;bottom:18px;' +
+      'width:min(94vw,1080px);height:min(88vh,760px);z-index:9999;background:#0e1116;' +
+      'border:1px solid #3d4756;border-radius:10px;box-shadow:0 18px 60px #000a;overflow:hidden';
+    var bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 10px;' +
+      'background:#1b2230;border-bottom:1px solid #3d4756;color:#e6edf5;font:12px system-ui';
+    var title = document.createElement('span');
+    title.textContent = 'Sara Modal';
+    var spacer = document.createElement('span');
+    spacer.style.cssText = 'flex:1';
+    var pop = document.createElement('button');
+    pop.type = 'button';
+    pop.textContent = 'tab';
+    pop.title = 'open in a full tab';
+    pop.style.cssText = 'background:transparent;border:1px solid #3d4756;color:#e6edf5;' +
+      'border-radius:5px;cursor:pointer';
+    pop.addEventListener('click', function () { window.open('/sara', '_blank'); });
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = 'x';
+    close.title = 'close';
+    close.style.cssText = pop.style.cssText;
+    close.addEventListener('click', function () { shell.style.display = 'none'; });
+    bar.appendChild(title);
+    bar.appendChild(spacer);
+    bar.appendChild(pop);
+    bar.appendChild(close);
+    var frame = document.createElement('iframe');
+    frame.id = 'wtSaraFrame';
+    frame.title = 'Sara Modal';
+    frame.src = 'about:blank';
+    frame.style.cssText = 'width:100%;height:calc(100% - 34px);border:0;display:block';
+    shell.appendChild(bar);
+    shell.appendChild(frame);
+    document.body.appendChild(shell);
+
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.saraModal === 'close') shell.style.display = 'none';
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && shell.style.display !== 'none') shell.style.display = 'none';
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>

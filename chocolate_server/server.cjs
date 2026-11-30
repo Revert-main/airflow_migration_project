@@ -157,6 +157,9 @@ const saraMeasure = require('./sara_measure.cjs');
 const saraLearn = require('./sara_learn.cjs');
 const saraFuzzy = require('./sara_fuzzy.cjs');
 const saraWhatisthis = require('./sara_whatisthis.cjs');
+/* Independent cross-model answers: Duo can call /api/sara/compare directly, and
+   /api/sara/ask uses the same judgement for its general model candidate. */
+const saraModelForum = require('./sara_model_forum.cjs');
 const saraGraphics = require('./sara_graphics.cjs');
 const saraOnline = require('./sara_online.cjs');
 const saraPlan = require('./sara_plan.cjs');
@@ -169,8 +172,10 @@ const saraAirflowLive = require('./sara_airflow_live.cjs');
 const saraAgentsRules = require('./sara_agents_rules.cjs');
 const saraCode = require('./sara_code.cjs');
 const saraWorknote = require('./sara_worknote.cjs');
+const saraDuoIdentity = require('./sara_duo_identity.cjs');
 const saraSelfupdate = require('./sara_selfupdate.cjs');
 const saraToolRegistry = require('./sara_toolregistry.cjs');
+const saraMetrics = require('./sara_metrics.cjs');
 const systemBoot = require('./system_boot.cjs');
 const lanIp = require('../data/lan_ip.cjs');
 const saraLanIp = require('./sara_lan_ip.cjs');
@@ -271,28 +276,11 @@ function ledger(action, status, details) {
 
 app.use(cors());
 
-/* TEMPORARY live access log — added 2026-11-14 to watch a real browser open /vscode.
-   Delete this whole block when the check is done; it appends one line per request
-   and never holds a file handle open (appendFileSync per request, best-effort). */
-const LIVE_LOG = path.join(__dirname, 'logs', 'access-live.log');
-app.use((req, res, next) => {
-    const t0 = Date.now();
-    res.on('finish', () => {
-        try {
-            const line = [
-                new Date().toISOString(),
-                req.method,
-                req.originalUrl || req.url,
-                res.statusCode,
-                (Date.now() - t0) + 'ms',
-                String((req.headers && req.headers.referer) || '-').slice(0, 120)
-            ].join(' | ') + '\n';
-            fs.appendFileSync(LIVE_LOG, line, 'utf8');
-        } catch (e) { /* best-effort */ }
-    });
-    next();
-});
-/* ---- end temporary live access log ---- */
+/* The temporary live access log (added 2026-11-14, "delete this whole block when the
+   check is done") is GONE — removed 2026-11-30. It ran appendFileSync on every single
+   request and reached 431 MB on a machine already down to 1% free RAM, so the log meant
+   to explain a slow page was itself costing the page its margin. The real per-request
+   record lives in the ledger entry above; nothing here writes per request any more. */
 /* One loopback identity for browser state. `localhost` and `127.0.0.1` are different
    origins to a browser, so the same person would otherwise get two guest cookies, two
    localStorage histories, and two Photal conversations. Keep `localhost` as the address
@@ -6063,6 +6051,12 @@ function fileAuth(req, res, next) {
     }
     req.webTokenIsPublic = true;
 
+    /* Genuine Sara <-> Duo fusion: the duo MCP sends its live identity on every
+       Sara call. Validate it against duo.json and let the Sara write handlers
+       credit Duo as the actor instead of an anonymous loopback caller. */
+    const duoClaim = saraDuoIdentity.fromHeader(req.headers['x-duo-identity']);
+    if (duoClaim) req.duoIdentity = duoClaim;
+
     req.portalRole = roleOf(req.portalUser);
     if (req.portalRole === ROLE_MEMBER) {
         req.portalSandboxRoot = memberRoot(req.portalUser.email);
@@ -7234,9 +7228,17 @@ function opencodeProxy(req, res) {
 ensureOpenCode();
 setInterval(ensureOpenCode, 60000);
 
-app.get('/opencode', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'opencode.html')));
-app.get('/opencode/chat', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'opencode_chat.html')));
-app.get('/opencode/bot', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'opencode_bot.html')));
+/* 2026-11-30: these four pages were merged into the /assistant/opencode workbench
+ * panel. Keep the old addresses as permanent bookmarks: redirect with the query
+ * string intact so ?ses= and ?token= deep links still land on the right surface.
+ * The /bot/api/* JSON routes below stay exactly where they are. */
+const opencodePanelRedirect = (req, res) => {
+    const q = req.originalUrl.indexOf('?');
+    res.redirect(302, '/assistant/opencode' + (q >= 0 ? req.originalUrl.slice(q) : ''));
+};
+app.get('/opencode', fileAuth, opencodePanelRedirect);
+app.get('/opencode/chat', fileAuth, opencodePanelRedirect);
+app.get('/opencode/bot', fileAuth, opencodePanelRedirect);
 app.use(OPENCODE_PREFIX, fileAuth, opencodeProxy);
 
 /* ---- Bot-Photal modal history on E:\ ----
@@ -9124,7 +9126,7 @@ async function botHandleCommand(raw) {
     return botSmartReply(text);
 }
 
-app.get('/bot', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'bot.html')));
+app.get('/bot', fileAuth, opencodePanelRedirect);
 
 app.get('/bot/api/history', fileAuth, (req, res) => {
     try {
@@ -18482,7 +18484,14 @@ function runChild(bin, args, timeoutMs, cb) {
     const finish = (err, r) => { if (done) return; done = true; cb(err, r); };
     let child;
     try {
-        child = spawn(bin, args, { cwd: PROJECT_ROOT, windowsHide: true, env: process.env });
+        /* UTF-8 child env: python must write utf-8, and spawn must decode the
+           pipe as utf8 instead of leaving Buffer concatenation to the caller. */
+        const childEnv = Object.assign({}, process.env, {
+            PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8', PYTHONDONTWRITEBYTECODE: '1',
+            LANG: process.env.LANG || 'C.UTF-8', LC_ALL: process.env.LC_ALL || 'C.UTF-8',
+            WT_SESSION_CODEPAGE: '65001',
+        });
+        child = spawn(bin, args, { cwd: PROJECT_ROOT, windowsHide: true, env: childEnv, encoding: 'utf8' });
     } catch (e) {
         return finish(e);
     }
@@ -18598,10 +18607,15 @@ function _execRunner(req, res, forceMode) {
             bin = PS_EXE; args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', wrapped];
             shellLabel = PS_EXE; shellVer = PS_EXE.includes('pwsh') ? 'PowerShell 7+' : 'Windows PowerShell 5.1';
         } else if (mode === 'command') {
-            bin = process.env.ComSpec || 'cmd.exe'; args = ['/d', '/s', '/c', cmd];
-            shellLabel = bin; shellVer = 'cmd.exe';
+            /* cmd.exe cannot be trusted for UTF-8 here: chcp does not reach the
+               pipe that spawn() wires up, so Thai came back as ??. PowerShell is
+               the UTF-8 path (same wrapper the ps1 mode uses) and is used for
+               command mode too, so every exec mode speaks utf-8. */
+            const wrapped = '$OutputEncoding=[Console]::OutputEncoding=[System.Text.UTF8Encoding]::new(); $InputEncoding=[Console]::InputEncoding=[System.Text.UTF8Encoding]::new(); ' + cmd;
+            bin = PS_EXE; args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', wrapped];
+            shellLabel = PS_EXE; shellVer = PS_EXE.includes('pwsh') ? 'PowerShell 7+' : 'Windows PowerShell 5.1';
         } else if (mode === 'wsl') {
-            bin = 'wsl'; args = ['-d', 'Ubuntu-26.04', '--exec', 'bash', '-lc', cmd];
+            bin = '/mnt/c/Windows/System32/wsl.exe'; args = ['-d', 'Ubuntu-26.04', '--exec', 'bash', '-lc', cmd];
             shellLabel = 'wsl -d Ubuntu-26.04 bash'; shellVer = 'WSL Ubuntu-26.04';
         } else { /* mint: run remotely via WSL -> ssh mint (BatchMode key auth from WSL works on this host) */
             const b64 = Buffer.from(cmd, 'utf8').toString('base64');
@@ -20935,16 +20949,17 @@ try {
  *   GET  /api/vscode/extensions — `code --list-extensions --show-versions`,
  *        cached: the CLI spawns a full CLI shim and takes seconds.
  *   GET  /api/vscode/status — desktop install + whether code-server (the real
- *        VS Code in a browser, 127.0.0.1:8090 behind the 8095 portproxy) answers.
+ *        VS Code in a browser, 127.0.0.1:8090) and the admin-page proxy
+ *        (0.0.0.0:8095 -> :80/vscode) answer.
  *
- * The page embeds the live editor in an iframe pointed at <host>:8095 — not at a
- * portal subpath — because code-server emits root-absolute /static/… asset URLs
- * and would need HTML rewriting to live under a prefix. portproxy (0.0.0.0:8095
- * -> 127.0.0.1:8090) is plain TCP, so its WebSocket upgrade passes untouched;
- * that is also why the portal itself needs no 'upgrade' handler for this. */
+ * The page's live panel can load two sources: the editor at <host>:8090 and the
+ * management page at <host>:8095. Neither is served under a portal subpath:
+ * code-server emits root-absolute /static/… asset URLs and would need HTML
+ * rewriting to live under a prefix. Keep the roles separate — 8090 = editor,
+ * 8095 = management page — so the portal itself needs no 'upgrade' handler. */
 const CODE_EXE = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Microsoft VS Code', 'Code.exe');
 const CODE_BIN = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Microsoft VS Code', 'bin', 'code.cmd');
-const CODE_SERVER_HOST_PORT = 8095;   /* what a browser reaches (portproxy listener) */
+const CODE_SERVER_HOST_PORT = 8095;   /* admin-page proxy listener, NOT the editor */
 const CODE_SERVER_LOOP_PORT = 8090;   /* what code-server itself binds, loopback only */
 
 /* The project roots that must always appear, even on a machine whose VS Code
@@ -21972,8 +21987,16 @@ app.get('/api/sara/status', fileAuth, async (req, res) => {
         knowledge: { files: saraKnowledge.sourceCount(), capabilities: saraKnowledge.manifest().length, unlimited: true },
         memory: { entries: saraMemory.count(), persisted: true },
         editor: 'http://localhost:8090/vscode',
+        identity: saraDuoIdentity.fused(),
         dual_time: dualNow()
     });
+});
+
+/* The single identity door: Sara's working surface reports that it is Duo,
+   with the same name, aliases and homes. Read-only, so it cannot be used to
+   claim or change identity. */
+app.get('/api/sara/identity', fileAuth, (req, res) => {
+    res.json(saraDuoIdentity.fused());
 });
 
 app.get('/api/sara/knowledge', fileAuth, (req, res) => {
@@ -21993,7 +22016,7 @@ app.get('/api/sara/memory', fileAuth, (req, res) => {
 });
 
 app.post('/api/sara/memory', fileAuth, (req, res) => {
-    const out = saraMemory.add(req.body || {});
+    const out = saraMemory.add(req.body || {}, req.duoIdentity);
     res.status(out.ok ? 200 : 400).json(Object.assign({ ok: out.ok }, out));
 });
 
@@ -22005,7 +22028,7 @@ app.get('/api/sara/learn', fileAuth, (req, res) => {
     res.json({ ok: true, q, items: saraLearn.recall(q, limit), count: saraLearn.count() });
 });
 app.post('/api/sara/learn', fileAuth, workfilesOwnerOnly, async (req, res) => {
-    const out = await saraLearn.add(req.body || {});
+    const out = await saraLearn.add(req.body || {}, req.duoIdentity);
     if (out.ok && !out.duplicate) saraWorknote.note('learn');
     res.status(out.ok ? 200 : (out.blocked ? 400 : 502)).json(out);
 });
@@ -22023,6 +22046,40 @@ app.post('/api/sara/language', fileAuth, (req, res) => {
     const text = String((req.body && req.body.text) || '').slice(0, 20000);
     res.json({ ok: true, languages: saraKnowledge.languageReport(text) });
 });
+
+/* Sara's own state as grounding for the general model answer. A raw model
+   cannot know which panels the owner enabled, which language Sara is using or
+   what Sara already learned on this box. These sources are fixed-key and
+   secret-free by construction (sara_settings.cjs refuses token/password keys),
+   so passing them into the prompt makes the answer a Sara answer instead of a
+   generic sentence with a model name attached. */
+function saraGroundingContext(q) {
+    const parts = [];
+    try {
+        const s = saraSettings.settings().settings || {};
+        const keys = saraSettings.panelKeys();
+        const on = keys.filter(k => s[k] === true).map(k => k.replace(/^panel_/, ''));
+        const off = keys.filter(k => s[k] === false).map(k => k.replace(/^panel_/, ''));
+        parts.push('Sara settings: language=' + s.language + ', answer_mode=' + s.answer_mode +
+            ', probe_timeout_ms=' + s.probe_timeout_ms + ', deep_doctor=' + s.deep_doctor +
+            ', owner_first=' + s.owner_first + '; panels enabled=' + on.join(',') +
+            '; panels disabled=' + (off.join(',') || 'none'));
+    } catch (e) { /* a broken settings file must not block the answer */ }
+    try {
+        const caps = saraCapabilities.recall(q, 5).map(x =>
+            String(x.skill || '') + ' [' + String(x.kind || '') + ']: ' + String(x.text || '')).join(' | ');
+        if (caps) parts.push('Sara learned capabilities: ' + caps.slice(0, 1200));
+    } catch (e) { /* optional source */ }
+    try {
+        const notes = saraMemory.recall(q, 5).map(x => String(x.text || '')).join(' | ');
+        if (notes) parts.push('Sara memory: ' + notes.slice(0, 1200));
+    } catch (e) { /* optional source */ }
+    try {
+        const lessons = saraLearn.recall(q, 5).map(x => String(x.text || x.title || '')).join(' | ');
+        if (lessons) parts.push('Sara learned lessons: ' + lessons.slice(0, 1200));
+    } catch (e) { /* optional source */ }
+    return parts.join('\n').slice(0, 2400);
+}
 
 app.post('/api/sara/ask', fileAuth, async (req, res) => {
     const q = String((req.body && (req.body.question || req.body.q)) || '').trim().slice(0, 4000);
@@ -22234,6 +22291,36 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
         };
     }).catch(e => ({ source: 'lan-ip', text: '', ok: false, error: e.message })));
 
+    /* The owner's standing order: Sara answers ANY topic with the project's
+       long model name. The fixed candidates above cover their own domains;
+       this one is the general answerer and is resolved through the real
+       whatisthis model system, never a hardcoded model string. A failure is
+       reported as a failed candidate, so a dead gateway falls back to the
+       honest file/web answer instead of inventing a reply. */
+    if (unlimited || mode === 'auto' || mode === 'assistant') {
+        const grounding = saraGroundingContext(q);
+        tasks.push(saraWithTimeout(
+            saraModelForum.compare(
+                'You are Sara, the assistant of this machine. Use the grounded values below ' +
+                'when they are relevant, and say so when an answer comes from them.\n' +
+                (grounding ? 'GROUNDING read live from this box:\n' + grounding + '\n\n' : '') +
+                'Answer the question directly and briefly.\nQuestion: ' + q,
+                null, { question: q, lang, timeoutMs: 40000, includeText: false }),
+            120000, 'model')
+            .then(out => {
+                const votes = (out && out.models || []).map(m =>
+                    m.model + ':' + (m.ok ? 'ok' : 'fail')).join(',');
+                if (!out || !out.ok) return { source: 'model', text: '', ok: false,
+                    error: String((out && out.error) || 'no forum answer'), forum: out || null };
+                return {
+                    source: 'model', text: String(out.answer || '').slice(0, 12000), ok: true,
+                    meta: 'forum winner=' + String(out.winner || '?') + ' [' + votes + ']',
+                    citations: [], ms: Number(out.ms) || 0, forum: out
+                };
+            })
+            .catch(e => ({ source: 'model', text: '', ok: false, error: e.message })));
+    }
+
     const candidates = await Promise.all(tasks);
     /* A grounded answer read live system data for THIS question. Taught notes
        keep their priority for ordinary questions, but a title/tag overlap must
@@ -22241,6 +22328,12 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
     if (candidates.some(c => c && c.source === 'assistant' && c.priority === true && c.ok !== false)) {
         for (const c of candidates) if (c && c.source === 'learned') c.priority = false;
     }
+    /* The model answer wins general questions, but a measured local answer
+       (live Airflow/LAN IP/agents rules/taught lesson) must keep winning its
+       own domain: a generated sentence is not a measurement. */
+    const modelAnswer = candidates.find(c => c && c.source === 'model');
+    const measured = candidates.some(c => c && c !== modelAnswer && c.priority === true && c.ok !== false);
+    if (modelAnswer) modelAnswer.priority = !!(modelAnswer.ok && !measured);
     /* Pass the question so the scorer can rank candidates by term overlap.
        All sources are still queried (unlimited); an unrelated web hit simply
        stops outscoring a grounded local answer. */
@@ -22263,6 +22356,7 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
         answer: merged.answer,
         winner: merged.winner,
         winnerScore: merged.winnerScore,
+        answer_model: modelAnswer && modelAnswer.ok ? modelAnswer.meta : null,
         candidates: merged.candidates,
         citations: citations.slice(0, unlimited ? 40 : 8),
         mode,
@@ -22324,7 +22418,7 @@ app.get('/api/sara/plan/recall', fileAuth, (req, res) => {
     res.json({ ok: true, q, items: saraPlan.recall(q, limit), count: saraPlan.readAll().length });
 });
 app.post('/api/sara/plan', fileAuth, workfilesOwnerOnly, async (req, res) => {
-    const out = await saraPlan.write(req.body || {});
+    const out = await saraPlan.write(req.body || {}, req.duoIdentity);
     if (out.ok && !out.duplicate) saraWorknote.note('plan');
     res.status(out.ok ? 200 : (out.blocked ? 400 : 502)).json(out);
 });
@@ -22408,6 +22502,22 @@ app.post('/api/sara/upgrade', fileAuth, workfilesOwnerOnly, async (req, res) => 
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
+/* ---- Sara chat metrics: one fixed read tool for fps/ping/loop/cpu/mem/model
+   Four values are probed live on the server; fps comes from the browser
+   snapshot that /assistant/chat publishes here. The read route has no caller
+   input, and the publish route accepts six bounded numbers only, so no URL,
+   path, command or secret crosses either route. */
+app.get('/api/sara/metrics', fileAuth, async (req, res) => {
+    try { res.json(await saraMetrics.measure()); }
+    catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.post('/api/sara/metrics', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    try {
+        const out = await saraMetrics.publish(req.body || {});
+        res.status(out.ok ? 200 : 502).json(out);
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 /* ---- Sara tool registry: call or enable a tool BY ID only ----------------
    The catalog is frozen in sara_toolregistry.cjs. A caller cannot supply a URL,
    a path, a command or a script. Reads are fixed routes; writes need an enabled
@@ -22436,10 +22546,40 @@ app.get('/api/sara/session', fileAuth, (req, res) => {
     try { res.json(saraSession.read()); }
     catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+/* Search / scan the own session ledger. `create=1` is owner-only because it
+   appends a credited session through /api/workfiles/save; plain scan is read. */
+app.get('/api/sara/session/scan', fileAuth, async (req, res) => {
+    try {
+        const q = req.query.q || req.query.query || '';
+        const create = String(req.query.create || '') === '1';
+        if (create && !(req.portalRole === ROLE_OWNER || workReqIsLoopback(req))) {
+            return res.status(403).json({ ok: false, error: 'owner only for session create', needRole: ROLE_OWNER });
+        }
+        const out = await saraSession.scanOrCreate(q, {
+            limit: parseInt(req.query.limit, 10) || 60,
+            create,
+            label: req.query.label,
+            purpose: req.query.purpose,
+            source: req.query.source || 'sara-scan'
+        });
+        res.json(out);
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+app.get('/api/sara/session/search', fileAuth, (req, res) => {
+    try {
+        const q = req.query.q || req.query.query || '';
+        res.json(saraSession.search(q, { limit: parseInt(req.query.limit, 10) || 60 }));
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
 app.post('/api/sara/session', fileAuth, workfilesOwnerOnly, async (req, res) => {
     const b = req.body || {};
     try {
-        const out = b.op === 'stop' ? await saraSession.stop(b.id) : await saraSession.start(b);
+        let out;
+        if (b.op === 'stop') out = await saraSession.stop(b.id);
+        else if (b.op === 'scan' || b.op === 'scan-create') out = await saraSession.scanOrCreate(b.q || b.query || '', Object.assign({}, b, { create: b.op === 'scan-create' || b.create === true || b.create === '1' }));
+        else if (b.op === 'search') out = saraSession.search(b.q || b.query || b.text || '', b);
+        else if (b.op === 'auto-start') out = await saraSession.autoStart(b);
+        else out = await saraSession.start(b);
         res.status(out.ok ? 200 : (out.blocked || /required|unknown/.test(out.error || '') ? 400 : 502)).json(out);
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -22575,6 +22715,27 @@ app.post('/api/whatisthis/run', fileAuth, async (req, res) => {
     res.status(out.ok ? 200 : (out.error && /required|too long/.test(out.error) ? 400 : 502)).json(out);
 });
 
+/* ---- Sara's independent cross-model answer (Duo calls this directly) ----
+   One prompt goes to several distinct models in parallel and Sara's own
+   scorer picks the answer. A caller may name models, but every name still has
+   to resolve through the registry, so this is not an arbitrary command path. */
+app.post('/api/sara/compare', fileAuth, async (req, res) => {
+    const b = req.body || {};
+    const prompt = String(b.prompt || b.question || b.q || '').trim();
+    if (!prompt) return res.status(400).json({ ok: false, error: 'prompt required' });
+    const out = await saraModelForum.compare(prompt, b.models, {
+        question: String(b.question || prompt),
+        lang: b.lang,
+        timeoutMs: b.timeoutMs,
+        includeText: b.includeText !== false
+    });
+    res.status(out.ok ? 200 : 502).json(out);
+});
+app.get('/api/sara/forum', fileAuth, (req, res) => {
+    res.json({ ok: true, defaultModels: saraModelForum.DEFAULT_MODELS,
+               members: saraModelForum.members().map(m => ({ typed: m.typed, model: m.model })) });
+});
+
 /* ---- graphics: local design tools + online references + machine vision ---- */
 app.get('/api/sara/graphics/tools', fileAuth, (req, res) => {
     res.json({ ok: true, tools: saraGraphics.tools(), at: new Date().toISOString() });
@@ -22668,11 +22829,12 @@ app.get('/api/sara/workbench/tasks', fileAuth, (req, res) => {
     res.json(saraWorkbench.tasks());
 });
 app.post('/api/sara/workbench/tasks', fileAuth, workfilesOwnerOnly, async (req, res) => {
-    const out = await saraWorkbench.mutate(req.body || {});
-    if (out.ok && (out.op === 'add' || out.op === 'done')) {
-        saraWorknote.note(out.op === 'add' ? 'task-add' : 'task-done');
+    const out = await saraWorkbench.mutate(req.body || {}, req.duoIdentity);
+    if (out.ok && (out.op === 'add' || out.op === 'done' || out.op === 'edit')) {
+        saraWorknote.note(out.op === 'add' ? 'task-add' : out.op === 'done' ? 'task-done' : 'task-edit');
     }
-    res.status(out.ok ? 200 : (out.error && /title|id|op/.test(out.error) ? 400 : 502)).json(out);
+    /* `nothing to edit` is a 400, not a 502: the request was well-formed but changed nothing. */
+    res.status(out.ok ? 200 : (out.error && /title|id|op|nothing to edit/.test(out.error) ? 400 : 502)).json(out);
 });
 
 /* ---- settings: fixed keys, no secret, guarded write ---- */
@@ -22788,3 +22950,5 @@ _server.on('listening', () => {
         try { scheduleExternalIndex(); } catch (e) { ledger('FILE_INDEX', 'TIMER_ERROR', e.message); }
     }, 15 * 60 * 1000).unref();
 });
+
+// time: real 2026-11-28T12:28:11.060Z  |  warped 2026-11-28T12:28:12.306Z (+00:00:00.984)  |  5.0x  |  saved 0.984s  |  real 00:00:00.492  |  modelled 00:00:01.476  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

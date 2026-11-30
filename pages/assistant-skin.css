@@ -1,0 +1,1680 @@
+/* ===========================================================================
+   /assistant UNIFIED SKIN - merged 2026-11-30.
+
+   This file replaces assistant-pro.css + assistant-aurora.css + assistant-portal.css
+   as the single stylesheet injected by ASSISTANT_SKIN_LINKS in
+   chocolate_server/whatisthis/index.cjs. The three layers are concatenated in
+   their original link order (pro -> aurora -> portal), so the cascade that was
+   measured on the live page is reproduced exactly: on equal specificity the
+   later layer wins, and portal's :root token remaps repaint the pro/aurora
+   rules with the hub palette. The original header of each layer is kept below
+   for provenance.
+
+   Two changes were made while merging:
+     1. portal's `filter: hue-rotate(150deg)` rule on the welcome banner canvas
+        is OMITTED - the hourglass must keep its original sand gold
+        (rgba(255,200,87,...) drawn by initBanner, workbench 7683-7701).
+     2. a FIXES section is appended at the end (see its own comment) for the
+        command palette, the welcome banner font/padding drift and the mint
+        blocks that sit after </html> in the served page.
+
+   The four mint <style> blocks served AFTER </html> win equal-specificity
+   ties by order; every contested selector below therefore carries the
+   `#welcome ` prefix to raise specificity to (2,1,0) against their (1,1,0),
+   which works from the head link regardless of document order.
+   =========================================================================== */
+
+/* ═══════════════════ LAYER 1: pro (correctness: WCAG, stacking, scale) ═══════════════════ */
+/* /assistant proportional skin — Sara design-system pass, 2026-11-26.
+ *
+ * Applied as one linked stylesheet so the 380 KB workbench file keeps its own
+ * engine untouched. Every value below came from a measured 1920x1080 render
+ * (innerWidth 1896, innerHeight 988) and the WCAG 2.2 AA contrast baseline:
+ * https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
+ *
+ * Bugs corrected: 9.5px status text, 9px chevrons, gradient-clipped thinking
+ * text that computed fully transparent, the terminal button spanning the whole
+ * viewport at x=-16, and uneven vertical bands in the chat shell. */
+
+:root {
+  --pro-bg: #04060d;
+  --pro-panel: rgba(14, 22, 39, .82);
+  --pro-line: rgba(126, 160, 210, .22);
+  --pro-ink: #e6edf7;
+  --pro-dim: #a9bad4;
+  --pro-accent: #5b8cff;
+  --pro-here: #3ff5a7;
+  --pro-gap: 18px;
+  /* One stacking scale for every injected overlay. The global rule
+     `body > :not(#particleBG){position:relative;z-index:1}` outranks a bare #id,
+     so each viewport layer must carry its own !important position + z-index.
+     Order: background < app chrome < read-only chips < terminal < dialogs. */
+  --pro-z-bg: 0;
+  --pro-z-chrome: 1;
+  --pro-z-chip: 9000;
+  --pro-z-term: 9200;
+  --pro-z-term-toggle: 9400;
+  --pro-z-palette: 9600;
+  --pro-z-welcome: 10000;
+  --pro-z-popup: 12000;
+}
+
+html, body { background: var(--pro-bg) !important; }
+
+/* Proportion: 16px outer, 12px inner, all in px so two tabs at different
+   widths keep the same rhythm. Thai reads in Kanit first; code stays mono. */
+body {
+  font-family: 'Kanit', 'JBMono', 'Noto Sans Thai', Consolas, monospace !important;
+  /* Compact reading scale: smaller glyphs, more line room. The extra space is
+     around the text, not inside it, so a long reply stays easy to scan. */
+  font-size: 11.5px !important;
+  line-height: 1.65 !important;
+  color: var(--pro-ink) !important;
+}
+header {
+  padding: 12px 20px 10px !important;
+  gap: 14px !important;
+  border-bottom: 1px solid var(--pro-line) !important;
+}
+header h1 {
+  color: var(--pro-ink) !important;
+  -webkit-text-fill-color: var(--pro-ink) !important;
+  background: none !important;
+  font-size: 13.5px !important;
+  letter-spacing: .2px !important;
+}
+header .sub, #stateChip, .hint, .cap .cd { color: var(--pro-dim) !important; }
+nav {
+  width: 236px !important;
+  padding: 18px !important;
+  border-right: 1px solid var(--pro-line) !important;
+}
+main { gap: var(--pro-gap) !important; padding: 10px 0 !important; }
+/* #chat sits inside <main>, which already starts below the sticky header.
+   Forcing `top` on a static flex item moved it UP into the header, so the
+   measured fix is to leave its position to the flex column. */
+#taskbar { height: 48px !important; padding: 0 16px !important; gap: 10px !important; }
+#prompt { padding: 10px 18px !important; min-height: 38px !important; }
+
+/* Readable minimums: WCAG 2.2 AA needs 4.5:1 for text under 24px, so these
+   labels are solid ink on a solid panel instead of 9px dim text. */
+.cap .st {
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+  padding: 3px 7px !important;
+  color: var(--pro-here) !important;
+  background: rgba(63, 245, 167, .12) !important;
+  border: 1px solid rgba(63, 245, 167, .30) !important;
+}
+.cap.off .st {
+  color: #ffb4b4 !important;
+  background: rgba(255, 95, 109, .12) !important;
+  border-color: rgba(255, 95, 109, .30) !important;
+}
+.roll > summary .chev {
+  font-size: 10px !important;
+  color: var(--pro-ink) !important;
+}
+.roll .body .hint { font-size: 10.5px !important; color: var(--pro-dim) !important; }
+
+/* The thinking label was clipped to a gradient whose computed fill was
+   rgba(0,0,0,0): it measured transparent in a real render. Keep the motion on
+   the dots only, never on the words. */
+#thinking .tlabel {
+  background: none !important;
+  color: var(--pro-ink) !important;
+  -webkit-text-fill-color: var(--pro-ink) !important;
+  font-size: 10.5px !important;
+  animation: none !important;
+}
+#thinking .tlabel .dots b {
+  color: var(--pro-accent) !important;
+  -webkit-text-fill-color: var(--pro-accent) !important;
+  opacity: .75 !important;
+}
+
+/* The injected terminal button inherited a 100vw rule and landed at x=-16.
+   Constrain it to its own content and keep the 16px inset on the right. */
+#wtToggle {
+  position: fixed !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  left: auto !important;
+  right: 16px !important;
+  bottom: 16px !important;
+  width: auto !important;
+  max-width: calc(100vw - 32px) !important;
+  font-family: 'Kanit', Consolas, monospace !important;
+  font-size: 11px !important;
+}
+#wtTerm { right: 16px !important; bottom: 62px !important; }
+
+/* Focus ring and reduced motion, per the portal design authority. */
+:focus-visible { outline: 2px solid var(--pro-accent) !important; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  #thinking .tlabel .dots b { animation: none !important; opacity: 1 !important; }
+}
+
+/* ---- Compact chat scale -------------------------------------------------
+   The workbench's own stylesheet has no !important on these, so this linked
+   skin is the single authority: smaller text, larger line box and wider gaps.
+   Adding no controls keeps the panel/button inventory equal to TOOL_PLAN.md. */
+#msgs { gap: 13px !important; }
+#msgs .msg {
+  font-size: 11px !important;
+  line-height: 1.7 !important;
+  padding: 13px 16px !important;
+}
+#msgs .msg .who { font-size: 10px !important; margin-bottom: 5px !important; }
+textarea#input { font-size: 11.5px !important; line-height: 1.65 !important; }
+.listbox .row { font-size: 11px !important; padding: 8px 12px !important; }
+.composer-setup label, .composer-scan, header .sub, #clock { font-size: 10px !important; }
+.composer-setup select { font-size: 11px !important; }
+pre { font-size: 11px !important; line-height: 1.65 !important; }
+h3 { font-size: 12px !important; }
+.cards { gap: 16px !important; }
+
+/* ---- Standard control skin: nav, server, visual mode --------------------
+   These groups had no rules at all in the workbench stylesheet and rendered
+   as browser-default 2px outset buttons at 13.333px. This is a CSS-only skin:
+   the visible labels stay exactly "Windows" / "Ubuntu", so the panel/button
+   inventory behind TOOL_PLAN.md does not change. */
+
+/* 1. Navigation chevrons. Two borders on a rotated square make a crisp
+   currentColor chevron at any DPI; the 13px text glyph is suppressed. */
+#mainTb .nhbtn {
+  position: relative !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  width: 26px !important; height: 26px !important;
+  padding: 0 !important; margin: 0 !important;
+  font-size: 0 !important; line-height: 0 !important;
+  color: var(--pro-ink) !important;
+  background: rgba(14, 22, 39, .9) !important;
+  border: 1px solid var(--pro-line) !important;
+  border-radius: 7px !important;
+  cursor: pointer !important;
+  transition: background .16s ease, border-color .16s ease,
+              transform .16s ease, box-shadow .16s ease !important;
+}
+#mainTb .nhbtn::before {
+  content: '' !important;
+  width: 8px !important; height: 8px !important;
+  box-sizing: border-box !important;
+  border: 2px solid transparent !important;
+  transform: rotate(45deg) !important;
+}
+#mainTb #navFwd::before {
+  border-top-color: currentColor !important;
+  border-right-color: currentColor !important;
+  margin-left: -2px !important;
+}
+#mainTb #navBack::before {
+  border-bottom-color: currentColor !important;
+  border-left-color: currentColor !important;
+  margin-right: -2px !important;
+}
+#mainTb .nhbtn:not(:disabled):hover {
+  background: rgba(91, 140, 255, .18) !important;
+  border-color: rgba(91, 140, 255, .55) !important;
+  transform: translateY(-1px) !important;
+}
+#mainTb .nhbtn:disabled {
+  opacity: .34 !important;
+  cursor: not-allowed !important;
+}
+#mainTb .nhbtn:disabled:hover {
+  background: rgba(14, 22, 39, .9) !important;
+  border-color: var(--pro-line) !important;
+  transform: none !important;
+}
+
+/* 2. Server bar + the two machine buttons. Segmented pill, one status dot
+   per platform, a distinct active fill; no label or attribute is rewritten. */
+#serverBar {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 3px 5px 3px 9px !important;
+  background: rgba(9, 15, 28, .82) !important;
+  border: 1px solid var(--pro-line) !important;
+  border-radius: 999px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+}
+#serverBar .sb-label {
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  letter-spacing: .14em !important;
+  color: var(--pro-dim) !important;
+  padding-right: 2px !important;
+}
+#serverBar .sb-pid {
+  font-family: 'JBMono', Consolas, monospace !important;
+  font-size: 10px !important;
+  color: var(--pro-dim) !important;
+  padding: 0 8px 0 4px !important;
+  white-space: nowrap !important;
+}
+#serverBar .sb-pid b { color: var(--pro-here) !important; font-weight: 600 !important; }
+#serverBar button, .srvbtn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  padding: 6px 11px !important;
+  margin: 0 !important;
+  color: var(--pro-dim) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  cursor: pointer !important;
+  transition: color .16s ease, background .16s ease,
+              border-color .16s ease, box-shadow .16s ease !important;
+}
+#serverBar button::before, .srvbtn::before {
+  content: '' !important;
+  width: 6px !important; height: 6px !important;
+  border-radius: 50% !important;
+  background: currentColor !important;
+  opacity: .45 !important;
+  transition: opacity .16s ease, box-shadow .16s ease !important;
+}
+#srvWin::before, #csrvWin::before { background: #4aa8ff !important; }
+#srvUbu::before, #csrvUbu::before { background: #ff9f43 !important; }
+#serverBar button:hover, .srvbtn:hover {
+  color: var(--pro-ink) !important;
+  background: rgba(126, 160, 210, .10) !important;
+}
+#serverBar button.on, .srvbtn.on {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, rgba(91, 140, 255, .32),
+                                       rgba(63, 245, 167, .16)) !important;
+  border-color: rgba(91, 140, 255, .55) !important;
+  box-shadow: 0 0 0 1px rgba(91, 140, 255, .12),
+              0 4px 14px rgba(24, 64, 150, .28) !important;
+}
+#serverBar button.on::before, .srvbtn.on::before {
+  opacity: 1 !important;
+  box-shadow: 0 0 8px currentColor !important;
+}
+
+/* 3. Fast / FX. `data-mode` on <html> is the single authority; the JS mode
+   switch also stops the particle rAF loop in Fast, not just the canvas paint. */
+#mainTb .fxbtn {
+  font-size: 10px !important;
+  letter-spacing: .04em !important;
+  color: var(--pro-here) !important;
+  border-color: rgba(63, 245, 167, .32) !important;
+  background: rgba(63, 245, 167, .08) !important;
+}
+#mainTb .fxbtn[aria-pressed="false"] {
+  color: var(--pro-dim) !important;
+  border-color: var(--pro-line) !important;
+  background: transparent !important;
+}
+@keyframes proActivePulse {
+  0%, 100% { box-shadow: 0 0 8px currentColor; }
+  50%      { box-shadow: 0 0 8px currentColor, 0 0 0 4px rgba(91, 140, 255, .16); }
+}
+html[data-mode="fx"] #serverBar button.on::before,
+html[data-mode="fx"] .srvbtn.on::before {
+  animation: proActivePulse 2.4s ease-in-out infinite !important;
+}
+html[data-mode="fast"] #particleBG { display: none !important; }
+html[data-mode="fast"] *,
+html[data-mode="fast"] *::before,
+html[data-mode="fast"] *::after {
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-mode="fx"] #serverBar button.on::before,
+  html[data-mode="fx"] .srvbtn.on::before { animation: none !important; }
+  #mainTb .nhbtn { transition: none !important; }
+}
+
+/* ---- Chat as a code-writing surface ------------------------------------
+   The send area owns a realtime code editor. No new button or select is added:
+   the already-discovered model / language / mode / agent / server controls
+   stay in the composer and remain visible when the upper strip is folded. */
+#chat.upper-folded > .composer-setup { display: flex !important; }
+#chat > .composer-setup, #chat > .composer {
+  border-top: 1px solid var(--pro-line) !important;
+}
+#chat > .codebox {
+  border: 1px solid var(--pro-line) !important;
+  border-radius: 10px !important;
+  background: rgba(9, 15, 28, .55) !important;
+}
+#chat .cbhead { flex-wrap: wrap !important; gap: 6px 10px !important; }
+#chat .cbstat, #chat .cbusage {
+  font-family: 'JBMono', Consolas, monospace !important;
+  font-size: 10px !important;
+  color: var(--pro-dim) !important;
+  white-space: nowrap !important;
+}
+#chat .cbusage {
+  color: var(--pro-here) !important;
+  padding: 2px 7px !important;
+  border: 1px solid rgba(63, 245, 167, .28) !important;
+  border-radius: 999px !important;
+  background: rgba(63, 245, 167, .08) !important;
+}
+#chat .cbhint {
+  font-size: 10px !important;
+  line-height: 1.45 !important;
+  color: var(--pro-dim) !important;
+  padding: 0 2px 6px !important;
+}
+#chat textarea#codeIn {
+  min-height: 62px !important;
+  max-height: 180px !important;
+  font-family: 'JBMono', Consolas, monospace !important;
+  font-size: 11px !important;
+  line-height: 1.6 !important;
+  border-color: var(--pro-line) !important;
+  border-radius: 8px !important;
+}
+#chat textarea#codeIn:focus {
+  border-color: rgba(91, 140, 255, .55) !important;
+  box-shadow: 0 0 0 3px rgba(91, 140, 255, .10) !important;
+}
+#chat .composer-setup label { text-transform: none !important; letter-spacing: 0 !important; }
+
+/* ---- Send button lives inside the message frame ------------------------
+   The composer is the frame: one bordered textarea with a compact Send chip
+   seated inside its right edge. No extra element and no label change, so the
+   generated button inventory stays identical. */
+#chat > .composer {
+  position: relative !important;
+  display: block !important;
+  padding: 8px 16px 12px !important;
+}
+#chat textarea#input {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-height: 58px !important;
+  padding: 10px 88px 10px 12px !important;
+}
+#chat #sendBtn {
+  position: absolute !important;
+  right: 26px !important;
+  bottom: 16px !important;
+  width: auto !important;
+  min-width: 52px !important;
+  height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 10px !important;
+  line-height: 26px !important;
+  border-radius: 7px !important;
+  box-shadow: 0 2px 10px rgba(24, 64, 150, .35) !important;
+}
+
+/* ---- Options dialog is a viewport overlay, not an inline panel ----------
+   The workbench reparents #toolsPopup to <body>, but the global rule
+   `body > :not(#particleBG){position:relative;z-index:1}` outranks the plain
+   `#toolsPopup` id rule (1,0,1 vs 1,0,0) and dragged it back into flow, so the
+   menu landed at y=913 in a 720px viewport. Force the fixed viewport box here. */
+#toolsPopup {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 12000 !important;
+  display: none;
+}
+#toolsPopup.on { display: flex !important; }
+
+/* ---- Welcome is a viewport dialog, not a flex child --------------------
+   The same `body > :not(#particleBG)` rule also forced #welcome to relative,
+   so it joined the body column, pushed the taskbar up to y=235 and overflowed
+   the viewport by 173px. Keep both overlays out of layout flow. */
+#welcome {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 80 !important;
+}
+#welcome:not(.on) { display: none !important; }
+#welcome.on { display: flex !important; }
+
+/* ---- Status strip is owned by its own button ---------------------------
+   The single `upper` fold hides #chatStat with !important. A person who opens
+   the status strip explicitly must see it even while upper stays folded, so
+   the stat-open class carries its own winning declaration. */
+#chat.upper-folded.stat-open > #chatStat { display: flex !important; }
+
+/* An opened status strip must not push the composer off the chat panel. It
+   wrapped to 129px (measured) inside a 437px panel, so the textarea landed at
+   y=608..668 and covered the prompt strip at 632..672. Keep every chip live
+   and readable, but lay them out as one horizontally scrollable row. */
+#chatStat {
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  max-height: 40px !important;
+}
+
+/* ---- Frames for the unframed work bands --------------------------------
+   Measured: #chat, its toolbar / session / status / message bands and the
+   command dock all computed border:0, while the composer, prompt and taskbar
+   already had one. Adjacent unframed bands read as one blur, so checking the
+   result of a run meant guessing where one piece ended. Give the chat shell
+   one outer frame and each band a single shared separator; no new elements,
+   no label changes, and the existing 437px height stays because the workbench
+   already sets box-sizing:border-box globally. */
+#chat {
+  border: 1px solid var(--pro-line) !important;
+  border-radius: 10px !important;
+  background: var(--pro-panel) !important;
+  box-shadow: var(--frame-shadow) !important;
+}
+#chat > .toolbar, #sessionBar, #sessionChips, #chatStat, #chat > .scroll {
+  border-bottom: 1px solid var(--pro-line) !important;
+}
+#cmdBody {
+  border: 1px solid var(--pro-line) !important;
+  border-radius: 8px !important;
+}
+
+/* ---- Button chrome: gradient + shadow on every button -------------------
+   One shared surface so no button looks unfinished. `background-image` layers
+   over each control's own background-color, so the existing ink colour -- and
+   therefore the WCAG AA contrast measured above -- is untouched. primary gets
+   a stronger blue ramp; every other button gets a quiet steel ramp. No new
+   element, no label change, so the generated inventory is unaffected. */
+:root {
+  --pro-btn-grad: linear-gradient(180deg, rgba(120,160,240,.26) 0%, rgba(40,60,110,.12) 55%, rgba(8,14,28,.30) 100%);
+  --pro-btn-grad-hot: linear-gradient(180deg, rgba(140,185,255,.40) 0%, rgba(55,95,180,.22) 55%, rgba(10,18,36,.36) 100%);
+  --pro-btn-sh: 0 3px 12px rgba(2,6,18,.45), inset 0 1px 0 rgba(255,255,255,.10);
+  --pro-btn-sh-hot: 0 8px 20px rgba(20,70,160,.38), 0 2px 8px rgba(2,6,18,.45), inset 0 1px 0 rgba(255,255,255,.16);
+}
+button {
+  background-image: var(--pro-btn-grad) !important;
+  box-shadow: var(--pro-btn-sh) !important;
+  transition: filter .15s ease, box-shadow .15s ease, transform .12s ease !important;
+}
+button:hover:not(:disabled) {
+  background-image: var(--pro-btn-grad-hot) !important;
+  box-shadow: var(--pro-btn-sh-hot) !important;
+  filter: brightness(1.06);
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none !important; }
+button.primary {
+  background-image: linear-gradient(135deg, #5b8cff 0%, #3e6be0 100%) !important;
+}
+button.primary:hover:not(:disabled) {
+  background-image: linear-gradient(135deg, #7ba2ff 0%, #4a7cf0 100%) !important;
+}
+
+/* ---- Command panel rollouts must keep their natural height --------------
+   `#cmdBody` is a flex column with `overflow-y:auto`, but its `.roll` children
+   defaulted to `flex:0 1 auto` and were squeezed below their content. The
+   `overflow:hidden` on `.roll` then clipped the lower buttons, and the next
+   roll painted over them (measured: Run tests / Type-check / Upload covered).
+   Stop the shrink and let #cmdBody scroll instead. */
+#cmdBody { min-height: 0 !important; }
+#cmdBody > .roll { flex: 0 0 auto !important; }
+
+/* ---- Duo split stays inside the chat panel ------------------------------
+   `align-content:start` sized the grid rows to content (2095px in a 437px
+   panel), so both cells spilled over the prompt and taskbar. Force one row
+   that fills the panel and give each cell its own scroll. */
+#chat.wt-duo-on { min-height: 0 !important; overflow: hidden !important; grid-template-rows: minmax(0,1fr) !important; align-content: stretch !important; }
+#chat.wt-duo-on > .wt-duo-left, #chat.wt-duo-on > #wtDuoPane { min-height: 0 !important; overflow: auto !important; }
+#chat.wt-duo-on > .wt-duo-left { display: flex !important; flex-direction: column !important; }
+
+/* ---- Overlay stacking: one scale, no surprises --------------------------
+   THE terminal overflow root cause: `body > :not(#particleBG){position:relative;
+   z-index:1}` (specificity 1,1,1) outranks a bare `#wtTerm` (1,0,0), so the
+   terminal-boot.html `position:fixed` was overridden to `relative`. With
+   `right:16px` on a relative box the pane slid to x=-16 and hung off the left
+   edge. Pin position explicitly at !important and put every injected layer on
+   the declared scale so painting order is decided in one place, not by whoever
+   happens to inject last. */
+#wtTerm {
+  position: fixed !important;
+  left: auto !important;
+  right: 16px !important;
+  bottom: 62px !important;
+  z-index: var(--pro-z-term) !important;
+  max-width: calc(100vw - 32px) !important;
+}
+/* Two read-only chips share the prompt band (no controls), parked apart so
+   neither covers the Terminal toggle at bottom-right. Side by side: the tool
+   chip sits left of the settings chip. */
+[data-sara-tool-status] { bottom: 52px !important; right: 348px !important; z-index: var(--pro-z-chip) !important; }
+#sswRoot { bottom: 52px !important; right: 10px !important; z-index: var(--pro-z-chip) !important; }
+#wtToggle, #wtTopics { z-index: var(--pro-z-term-toggle) !important; }
+/* The palette is a viewport dialog, not a flex child. It sits above the two
+   toggles but below welcome/popup so a deeper dialog can still cover it. */
+#wtPalette {
+  position: fixed !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  max-width: calc(100vw - 32px) !important;
+  max-height: 72vh !important;
+  z-index: var(--pro-z-palette) !important;
+}
+#wtTopics {
+  position: fixed !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  left: auto !important;
+  right: 112px !important;
+  bottom: 16px !important;
+  width: auto !important;
+  max-width: calc(100vw - 130px) !important;
+  font-family: 'Kanit', Consolas, monospace !important;
+  font-size: 11px !important;
+}
+#welcome { z-index: var(--pro-z-welcome) !important; }
+#optMenu, #toolsPopup { z-index: var(--pro-z-popup) !important; }
+
+/* ---- Dock key/value blocks (Inspect Status, Utils About) --------------
+   cmdInspectFill() in the workbench writes <span class=k>/<span class=v>
+   pairs into #cmdStatus and #cmdAbout. The workbench only styles .kv inside
+   nav, so without these two rules the fill rendered as one run-on line and
+   the label could not be told apart from the value. Two columns, the label
+   fixed, the value allowed to wrap: a long user agent stays inside the
+   dock instead of pushing it wider. */
+#cmdBody .kv {
+  display: grid !important;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 3px 8px !important;
+  align-items: baseline;
+  font-size: 10.5px !important;
+  line-height: 1.5 !important;
+  padding: 2px 0 6px !important;
+}
+#cmdBody .kv .k {
+  color: var(--pro-dim) !important;
+  font-weight: 600 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#cmdBody .kv .v {
+  color: var(--pro-ink) !important;
+  font-family: 'JBMono', Consolas, monospace !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ═══════════════════ LAYER 2: aurora (finish: hero, column, motion) ═══════════════════ */
+
+/* /assistant "Infinity Aurora" design layer - 2026-11-28.
+ *
+ * LAYER CONTRACT
+ * --------------
+ * Linked immediately AFTER /pages/assistant-pro.css by codingUiHtml() in
+ * chocolate_server/whatisthis/index.cjs, so on equal specificity this file
+ * wins. Every override below therefore carries !important - the same house
+ * rule assistant-pro.css uses - because three style blocks are injected into
+ * <body> after both links (index.html lines 7280 / 7550 / 7750) and would
+ * otherwise beat a plain declaration regardless of link order.
+ *
+ * WHAT THIS PASS IS FOR
+ * ---------------------
+ * assistant-pro.css is the correctness layer: WCAG AA minimums, overlay
+ * stacking, the bugs found in a real render. This file is the finish layer:
+ * a centred hero header, a centred reading column, a real empty state for the
+ * transcript, depth on every surface, and motion that is short enough to feel
+ * instant. It adds NO element, NO id, NO button - only pseudo-elements - so
+ * the generated button inventory in TOOL_PLAN.md is untouched.
+ *
+ * MEASURED BASELINE, 1920x1080, kept unchanged by this pass
+ * ---------------------------------------------------------
+ *   header height 130px · #chat y=140 · #taskbar height 48px
+ *   #wtToggle right inset 16px · nav 236px · #cmd 266px
+ * These are the numbers UP-0004 re-measures; the grid header below is built
+ * to hold them (see the min-height on .head-top).
+ *
+ * Colour: every text value here was checked against its own background at
+ * 4.5:1 or better (WCAG 2.2 AA, https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+ */
+
+/* ---- 0. Tokens ------------------------------------------------------- */
+:root {
+  --au-ink: #eaf2ff;
+  --au-dim: #a9bad4;
+  --au-accent: #5b8cff;
+  --au-accent-2: #7ee8ff;
+  --au-good: #3ff5a7;
+  --au-warn: #ffd23f;
+  --au-bad: #ff6b7a;
+  --au-violet: #9d7bff;
+  --au-hair: rgba(126, 160, 210, .24);
+  --au-hair-soft: rgba(126, 160, 210, .14);
+  --au-r: 18px;
+  --au-r-sm: 12px;
+  /* One shadow language: lift from the page, then an inset top light so every
+     surface reads as a pane with a thickness instead of a flat rectangle. */
+  --au-sh-1: 0 10px 30px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .055);
+  --au-sh-2: 0 24px 64px rgba(0, 0, 0, .46), inset 0 1px 0 rgba(255, 255, 255, .07);
+  --au-glow: 0 0 0 1px rgba(91, 140, 255, .16), 0 14px 40px rgba(24, 64, 150, .34);
+}
+
+/* ---- 1. Ambient backdrop --------------------------------------------
+   Sits above the rolling-code layer (#wtFx, z-index -1) and below the
+   particle canvas (z-index 0, later in tree order), so the aurora lights the
+   room without ever covering a control. Two glows only: the page already has
+   motion of its own and a third would read as noise. */
+body::before {
+  content: '' !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background:
+    radial-gradient(1100px 620px at 50% -22%, rgba(91, 140, 255, .22), transparent 62%),
+    radial-gradient(900px 560px at 108% 104%, rgba(157, 123, 255, .16), transparent 60%),
+    radial-gradient(760px 520px at -12% 92%, rgba(63, 245, 167, .10), transparent 62%) !important;
+}
+/* Vignette: pushes the corners back so the centred content is the brightest
+   part of the screen. Alpha kept low enough that a chip at the edge still
+   clears AA against it. */
+body::after {
+  content: '' !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  background: radial-gradient(130% 96% at 50% 42%, transparent 58%, rgba(2, 4, 10, .46) 100%) !important;
+}
+
+/* ---- 2. Hero header, centred ----------------------------------------
+   Measured before this pass: .brand spanned x=70..1416 with its text left of
+   centre by 217px, because it was a flex item between a 38px logo and a 472px
+   control cluster. Three equal columns put the title on the viewport axis
+   while the logo and the controls stay pinned to the edges. */
+.head-top {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  column-gap: 16px !important;
+  /* 52px is the measured .head-top height; the grid would otherwise collapse
+     to the 38px logo and drag the header - and #chat - up by 14px. */
+  min-height: 52px !important;
+}
+.head-top > .wtlogo { grid-column: 1 !important; justify-self: start !important; }
+.head-top > .brand  { grid-column: 2 !important; text-align: center !important; min-width: 0 !important; }
+.head-top > .head-right { grid-column: 3 !important; justify-self: end !important; margin-left: 0 !important; }
+
+header {
+  background:
+    radial-gradient(760px 150px at 50% -58%, rgba(91, 140, 255, .38), transparent 70%),
+    linear-gradient(180deg, rgba(17, 28, 56, .94), rgba(8, 13, 26, .92)) !important;
+  box-shadow: 0 1px 0 rgba(126, 160, 210, .26), 0 22px 48px rgba(0, 0, 0, .42) !important;
+  border-bottom: 1px solid var(--au-hair) !important;
+}
+header .wtlogo {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(126, 160, 210, .40) !important;
+  box-shadow: 0 0 0 4px rgba(91, 140, 255, .10), 0 8px 20px rgba(0, 0, 0, .42) !important;
+}
+header h1 {
+  justify-content: center !important;
+  font-size: 15px !important;
+  /* line-height holds the 20px title box, so the header stays 130px tall. */
+  line-height: 1.35 !important;
+  color: var(--au-ink) !important;
+  -webkit-text-fill-color: var(--au-ink) !important;
+  text-shadow: 0 0 26px rgba(91, 140, 255, .40) !important;
+}
+header h1 .sub { color: #9fc0ea !important; font-weight: 500 !important; }
+header h1 .ver { border-color: rgba(126, 160, 210, .40) !important; background: rgba(20, 31, 58, .8) !important; }
+/* The two description lines are the widest text on the page (890px natural);
+   centred inside the middle column they read as a tagline instead of a wall. */
+header .brand > .sub {
+  max-width: 940px !important;
+  margin: 0 auto !important;
+  text-align: center !important;
+  color: #93a9cc !important;
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+}
+header .head-tools {
+  border-top: 1px solid var(--au-hair-soft) !important;
+  background: linear-gradient(180deg, rgba(9, 15, 28, .40), rgba(9, 15, 28, 0)) !important;
+  border-radius: 0 0 var(--au-r) var(--au-r) !important;
+}
+#stateChip { border-color: rgba(126, 160, 210, .34) !important; background: rgba(20, 31, 58, .78) !important; }
+#stateChip.ok { box-shadow: 0 0 16px rgba(63, 245, 167, .22) !important; border-color: rgba(63, 245, 167, .45) !important; }
+#stateChip.bad { box-shadow: 0 0 16px rgba(255, 107, 122, .22) !important; border-color: rgba(255, 107, 122, .45) !important; }
+
+/* ---- 3. Side rails --------------------------------------------------- */
+nav {
+  background: linear-gradient(180deg, rgba(13, 21, 40, .88), rgba(9, 15, 28, .88)) !important;
+  border-right: 1px solid var(--au-hair) !important;
+  box-shadow: inset -1px 0 0 rgba(0, 0, 0, .30) !important;
+}
+nav .grp {
+  color: #7f97bd !important;
+  letter-spacing: .14em !important;
+  font-size: 10px !important;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .5) !important;
+}
+nav button { position: relative !important; border-radius: var(--au-r-sm) !important; }
+nav button:hover {
+  background: linear-gradient(90deg, rgba(91, 140, 255, .16), rgba(91, 140, 255, .04)) !important;
+  border-color: rgba(91, 140, 255, .30) !important;
+  transform: translateX(2px) !important;
+}
+nav button.on {
+  background: linear-gradient(90deg, rgba(91, 140, 255, .26), rgba(91, 140, 255, .06)) !important;
+  border-color: rgba(91, 140, 255, .48) !important;
+  color: #dce9ff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 8px 20px rgba(24, 64, 150, .30) !important;
+}
+/* The active rail item gets a lit edge, so the eye finds the current panel
+   without reading the label. Pseudo-element: no new node, no inventory change. */
+nav button.on::after {
+  content: '' !important;
+  position: absolute !important;
+  left: -1px !important;
+  top: 18% !important;
+  height: 64% !important;
+  width: 3px !important;
+  border-radius: 0 3px 3px 0 !important;
+  background: linear-gradient(180deg, var(--au-accent), var(--au-good)) !important;
+  box-shadow: 0 0 12px rgba(91, 140, 255, .8) !important;
+}
+#cmd {
+  background: linear-gradient(180deg, rgba(13, 21, 40, .88), rgba(9, 15, 28, .88)) !important;
+  border-left: 1px solid var(--au-hair) !important;
+  box-shadow: inset 1px 0 0 rgba(0, 0, 0, .30) !important;
+}
+
+/* ---- 4. Panels and surfaces ----------------------------------------- */
+#chat {
+  border: 1px solid var(--au-hair) !important;
+  border-radius: var(--au-r) !important;
+  /* Rounded corners only read if the bands inside are clipped to them.
+     overflow:clip keeps the clip but makes #chat non-scrollable: a focused
+     composer used to scroll the whole chat (scrollTop 303 at 390x844) and
+     pull the toolbar geometry up into the header. */
+  overflow: clip !important;
+  background: linear-gradient(180deg, rgba(17, 26, 48, .88), rgba(11, 17, 33, .92)) !important;
+  box-shadow: var(--au-sh-2) !important;
+}
+#chat > .toolbar, #chat > .sessionbar, #chat > .sessionchips,
+#chat > #chatStat, #chat > .composer-setup, #chat > .composer, #chat > .codebox {
+  background: linear-gradient(180deg, rgba(12, 19, 37, .78), rgba(10, 16, 31, .90)) !important;
+  border-color: var(--au-hair-soft) !important;
+}
+/* One lit hairline under every band separator, instead of a flat grey line. */
+#chat > .toolbar, #chat > .sessionbar, #chat > #chatStat, #chat > .composer-setup {
+  border-bottom: 1px solid var(--au-hair-soft) !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .28) !important;
+}
+.card {
+  background: linear-gradient(180deg, rgba(18, 28, 52, .84), rgba(12, 19, 36, .88)) !important;
+  border: 1px solid var(--au-hair-soft) !important;
+  border-radius: var(--au-r) !important;
+  box-shadow: var(--au-sh-1) !important;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease !important;
+}
+.card:hover {
+  border-color: rgba(91, 140, 255, .34) !important;
+  box-shadow: var(--au-sh-2), 0 0 0 1px rgba(91, 140, 255, .12) !important;
+  transform: translateY(-2px) !important;
+}
+.card h3 {
+  color: #dfeaff !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+  text-shadow: 0 0 20px rgba(91, 140, 255, .30) !important;
+}
+.listbox, .out, .resguest, .calcgroup {
+  background: linear-gradient(180deg, rgba(16, 25, 47, .82), rgba(11, 17, 33, .86)) !important;
+  border: 1px solid var(--au-hair-soft) !important;
+  border-radius: var(--au-r-sm) !important;
+  box-shadow: var(--au-sh-1) !important;
+}
+#optMenu, #palBox, #welcomeBox, .mbox {
+  background: linear-gradient(180deg, rgba(18, 28, 52, .96), rgba(11, 17, 33, .97)) !important;
+  border: 1px solid rgba(126, 160, 210, .32) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, .66), inset 0 1px 0 rgba(255, 255, 255, .08) !important;
+}
+#welcomeBox h2 { color: var(--au-ink) !important; text-shadow: 0 0 24px rgba(91, 140, 255, .35) !important; }
+
+/* ---- 5. The centred reading column ----------------------------------- */
+/* The transcript is the reason the screen exists; at 1340px wide a reply at
+   820px sat hard left with a 500px void beside it. One centred column fixes
+   the void and keeps the eye on the middle of the room. */
+#msgs {
+  width: 100% !important;
+  max-width: 1160px !important;
+  margin: 0 auto !important;
+}
+#msgs .msg {
+  border-radius: 16px !important;
+  box-shadow: var(--au-sh-1) !important;
+  transition: transform .16s ease, box-shadow .16s ease !important;
+}
+#msgs .msg:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .40), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
+}
+#msgs .msg.user {
+  background: linear-gradient(135deg, rgba(44, 80, 156, .96), rgba(26, 44, 92, .96)) !important;
+  border-color: rgba(126, 176, 255, .42) !important;
+  box-shadow: 0 12px 30px rgba(20, 48, 120, .40), inset 0 1px 0 rgba(255, 255, 255, .12) !important;
+}
+#msgs .msg.assistant {
+  background: linear-gradient(180deg, rgba(20, 31, 56, .94), rgba(13, 20, 38, .94)) !important;
+  border-color: rgba(126, 160, 210, .24) !important;
+}
+#msgs .msg.user .who { text-align: right !important; color: #a9c8f5 !important; }
+#msgs .msg .who { color: #8fb4e8 !important; letter-spacing: .12em !important; font-size: 9.5px !important; }
+#msgs .msg.error {
+  background: linear-gradient(135deg, rgba(74, 28, 36, .96), rgba(46, 20, 26, .96)) !important;
+  border-color: rgba(255, 107, 122, .45) !important;
+}
+#msgs .msg:last-child { animation: auMsgIn .18s ease-out !important; }
+@keyframes auMsgIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Empty state: a blank 1340x600 rectangle is the least interesting thing the
+   product can show. Pseudo-elements only - #msgs is still the same node, so
+   the button inventory and the panel contract do not move. */
+#msgs:empty {
+  display: grid !important;
+  place-content: center !important;
+  place-items: center !important;
+  gap: 20px !important;
+  min-height: min(46vh, 420px) !important;
+  border: 1px solid rgba(126, 160, 210, .22) !important;
+  border-radius: 22px !important;
+  text-align: center !important;
+  background:
+    radial-gradient(120% 88% at 50% 0%, rgba(91, 140, 255, .20), transparent 62%),
+    radial-gradient(80% 60% at 50% 110%, rgba(157, 123, 255, .14), transparent 64%),
+    linear-gradient(180deg, rgba(17, 27, 51, .70), rgba(11, 17, 33, .40)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 30px 80px rgba(0, 0, 0, .38) !important;
+  animation: auHeroIn .34s cubic-bezier(.2, .7, .3, 1) !important;
+}
+#msgs:empty::before {
+  content: 'Ask SARA anything' !important;
+  font-size: clamp(24px, 2.6vw, 36px) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: .01em !important;
+  /* Fallback first: if background-clip:text is unavailable the words are
+     solid ink, never transparent (the failure mode documented for the
+     thinking label in assistant-pro.css). */
+  color: var(--au-ink) !important;
+  text-shadow: 0 8px 40px rgba(91, 140, 255, .35) !important;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  #msgs:empty::before {
+    background: linear-gradient(96deg, #ffffff 0%, #9fc0ff 40%, #7ee8ff 72%, #3ff5a7 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    text-shadow: none !important;
+  }
+}
+#msgs:empty::after {
+  content: 'Memory · Assistant · Airflow · Code — one continuous loop' !important;
+  font-size: 12.5px !important;
+  line-height: 1.6 !important;
+  color: var(--au-dim) !important;
+  padding: 9px 22px !important;
+  border: 1px solid rgba(126, 160, 210, .26) !important;
+  border-radius: 999px !important;
+  background: rgba(16, 25, 47, .72) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 26px rgba(0, 0, 0, .30) !important;
+}
+@keyframes auHeroIn {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+/* The hero is centred in the space it actually has, not pinned under the
+   session strip: with a 600px transcript band a 420px card left a 180px void
+   below it. :has() is progressive - a browser without it keeps the card at the
+   top, which is the behaviour this rule replaces, never a broken layout. */
+#chat > .scroll:has(> #msgs:empty) {
+  display: grid !important;
+  place-content: center !important;
+}
+
+/* Every other panel: one centred column, so a table or card grid never hugs
+   the rail on one side and the dock on the other. */
+section > .scroll { padding: 20px 24px !important; }
+section > .scroll > * { max-width: 1440px; margin-left: auto; margin-right: auto; }
+
+/* ---- 6. Composer ----------------------------------------------------- */
+#chat > .composer {
+  background: linear-gradient(180deg, rgba(11, 17, 33, .72), rgba(9, 15, 28, .92)) !important;
+  border-top: 1px solid var(--au-hair) !important;
+}
+#chat textarea#input {
+  background: linear-gradient(180deg, rgba(21, 32, 60, .92), rgba(13, 20, 38, .94)) !important;
+  border-radius: 14px !important;
+  font-size: 12.5px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 12px 30px rgba(0, 0, 0, .30) !important;
+}
+#chat textarea#input::placeholder { color: #8096ba !important; opacity: 1 !important; }
+#chat textarea#input:focus {
+  border-color: rgba(91, 140, 255, .72) !important;
+  box-shadow: 0 0 0 4px rgba(91, 140, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .08), 0 14px 36px rgba(24, 64, 150, .38) !important;
+}
+#chat #sendBtn {
+  background-image: linear-gradient(135deg, #6ea0ff 0%, #3e6be0 100%) !important;
+  border-radius: 10px !important;
+  font-weight: 650 !important;
+  letter-spacing: .04em !important;
+  box-shadow: 0 8px 20px rgba(43, 96, 220, .50) !important;
+}
+#chat .composer:focus-within #sendBtn {
+  box-shadow: 0 10px 26px rgba(43, 96, 220, .62), 0 0 0 3px rgba(91, 140, 255, .26) !important;
+  filter: brightness(1.06) !important;
+}
+
+/* ---- 7. Bands, taskbar, prompt --------------------------------------- */
+#prompt {
+  background: linear-gradient(180deg, rgba(12, 19, 37, .88), rgba(9, 15, 28, .94)) !important;
+  border-top: 1px solid var(--au-hair) !important;
+  color: var(--au-dim) !important;
+}
+#taskbar {
+  background: linear-gradient(180deg, rgba(23, 34, 58, .90), rgba(11, 17, 31, .94)) !important;
+  border-top: 1px solid rgba(126, 160, 210, .30) !important;
+  box-shadow: 0 -14px 36px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
+}
+#tbItems button {
+  border-radius: 9px !important;
+  transition: background .15s ease, color .15s ease, transform .15s ease !important;
+}
+#tbItems button:hover { transform: translateY(-1px) !important; color: var(--au-ink) !important; }
+#tbItems button.on {
+  background: linear-gradient(180deg, rgba(91, 140, 255, .30), rgba(91, 140, 255, .10)) !important;
+  border-color: rgba(91, 140, 255, .42) !important;
+  color: #dce9ff !important;
+  box-shadow: inset 0 2px 0 var(--au-accent), 0 6px 16px rgba(24, 64, 150, .38) !important;
+}
+#clock { color: #9db4d8 !important; }
+#tbState.ok { box-shadow: 0 0 14px rgba(63, 245, 167, .22) !important; border-color: rgba(63, 245, 167, .45) !important; }
+#tbState.bad { box-shadow: 0 0 14px rgba(255, 107, 122, .22) !important; border-color: rgba(255, 107, 122, .45) !important; }
+
+/* Reserved right dock for the floating layer. Measured 1920x1080 before this
+   rule: #wtToggle (1817..1904) sat on top of #tbState (1783..1855) and #clock
+   (1865..1904) - both were painted over and could not be clicked at all -
+   #wtTopics covered the tail of #tbItems and #wsTabs, and #sswRoot
+   (1777..1910) covered #promptWhere. The floating chips are deliberately
+   parked on these two bands, and their right insets (16px / 112px, plus the
+   348px and 10px on the prompt band) are the UP-0004 invariant, so the fix is
+   to reserve their column inside the band rather than move the layer.
+   300px on the taskbar clears topics-at-180px-plus-inset; 572px on the prompt
+   band clears the leftmost chip, which is fixed at right:348 with a 216px
+   measured width. The bands still read as full-width strips because the
+   reserved column is where the floating chips already sit. */
+#taskbar { padding-right: 300px !important; }
+#wtTopics {
+  max-width: 180px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+#prompt { padding-right: 572px !important; }
+
+/* ---- 8. Controls, chips, tables -------------------------------------- */
+button.ghost, #taskbar .start, .tbi, .chatstat .cs, .tag, .sessionchips .chip {
+  border-radius: 10px !important;
+}
+.chatstat .cs {
+  background: linear-gradient(180deg, rgba(19, 29, 54, .92), rgba(13, 20, 38, .92)) !important;
+  border-color: var(--au-hair-soft) !important;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease !important;
+}
+.chatstat .cs:hover {
+  border-color: rgba(91, 140, 255, .55) !important;
+  box-shadow: 0 0 0 3px rgba(91, 140, 255, .14) !important;
+  transform: translateY(-1px) !important;
+}
+.chatstat .cs b { color: var(--au-ink) !important; }
+.chatstat .cs.ok b { color: var(--au-good) !important; }
+.chatstat .cs .k { color: #7f97bd !important; }
+.tag { border-color: rgba(126, 160, 210, .30) !important; background: rgba(20, 31, 58, .80) !important; }
+.tag.on { box-shadow: 0 0 12px rgba(63, 245, 167, .20) !important; border-color: rgba(63, 245, 167, .45) !important; }
+.sessionchips .chip { background: linear-gradient(180deg, rgba(19, 29, 54, .92), rgba(13, 20, 38, .92)) !important; }
+.sessionchips .chip.on {
+  color: #dce9ff !important;
+  border-color: rgba(91, 140, 255, .55) !important;
+  box-shadow: 0 0 0 3px rgba(91, 140, 255, .16) !important;
+}
+table.tbl th { color: #8fb0d8 !important; border-bottom-color: rgba(126, 160, 210, .34) !important; }
+table.tbl tr:hover td { background: rgba(91, 140, 255, .10) !important; }
+.listbox .row { transition: background .15s ease !important; }
+.listbox .row:hover { background: rgba(91, 140, 255, .10) !important; }
+#cmdTabs button.on {
+  background: linear-gradient(180deg, rgba(91, 140, 255, .26), rgba(91, 140, 255, .08)) !important;
+  color: #dce9ff !important;
+  box-shadow: inset 0 2px 0 var(--au-accent) !important;
+}
+.roll > summary:hover { background: rgba(91, 140, 255, .12) !important; }
+
+/* ---- 9. Scrollbars, selection, focus --------------------------------- */
+* { scrollbar-width: thin !important; scrollbar-color: rgba(126, 160, 210, .50) transparent !important; }
+::-webkit-scrollbar { width: 10px !important; height: 10px !important; }
+::-webkit-scrollbar-track { background: transparent !important; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(126, 160, 210, .62), rgba(91, 140, 255, .50)) !important;
+  border-radius: 999px !important;
+  border: 2px solid transparent !important;
+  background-clip: padding-box !important;
+}
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, rgba(150, 185, 235, .80), rgba(91, 140, 255, .66)) !important; background-clip: padding-box !important; }
+::selection { background: rgba(91, 140, 255, .42) !important; color: #ffffff !important; }
+:focus-visible { outline: 2px solid #7ba2ff !important; outline-offset: 2px !important; }
+
+/* ---- 10. Motion ------------------------------------------------------
+   One panel entrance, one message entrance, both under 200ms. assistant-pro
+   already zeroes every animation in data-mode=fast and under
+   prefers-reduced-motion; these declarations are re-stated here so this
+   layer cannot outlive the accessibility switch it did not write. */
+section.on { animation: auPanelIn .20s cubic-bezier(.2, .7, .3, 1) !important; }
+@keyframes auPanelIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  section.on, #msgs .msg:last-child, #msgs:empty { animation: none !important; }
+  .card:hover, #msgs .msg:hover, nav button:hover, #tbItems button:hover, .chatstat .cs:hover { transform: none !important; }
+}
+html[data-mode="fast"] section.on,
+html[data-mode="fast"] #msgs .msg:last-child,
+html[data-mode="fast"] #msgs:empty { animation: none !important; }
+
+/* ---- 11. Narrow viewports -------------------------------------------
+   The centred grid header needs 472px of room on the right for the server
+   bar; below that the three columns would squeeze it into two rows. Fall
+   back to the flow layout before that happens. */
+@media (max-width: 1440px) {
+  .head-top { display: flex !important; }
+  .head-top > .brand { text-align: left !important; }
+  header h1 { justify-content: flex-start !important; }
+  header .brand > .sub { margin: 0 !important; text-align: left !important; }
+  #msgs { max-width: 100% !important; }
+}
+
+
+/* ---- 12. Phone layout (max-width: 700px) ------------------------------
+   Measured at 390x844 before this block: three columns left #chat 2px wide
+   (nav 86 + two 18px gaps + #cmd 266), so #chat > .toolbar wrapped to 600px
+   tall and spilled up into the header while the composer fell off the bottom;
+   #prompt reached 590px because the 572px reservation is only correct at
+   >=701px, where the fixed chips fit on screen (tool-status at right:348,
+   216px wide, measured l=1356 at 1920; #sswRoot at right:10, 133px wide).
+   Below 701px the stack changes instead of squeezing: nav becomes a
+   horizontal scrolling strip, chat keeps the room, the command dock sits
+   underneath it, and the two terminal pills move into a double-height
+   taskbar so the prompt line is free of floating chips. */
+@media (max-width: 700px) {
+  /* Both prompt-band chips are unreachable here: the tool-status strip is
+     pinned at right:348 (off-screen below 564px viewport) and the settings
+     widget would eat the rest of the line. Settings is still one nav click
+     away and the Setup toolbar button; the tool counter is a readout. */
+  [data-sara-tool-status], #sswRoot { display: none !important; }
+  #prompt { padding-right: 14px !important; }
+
+  /* Terminal pills: upper half of a double-height taskbar, clear of the
+     panel switcher on the lower half. */
+  #wtTopics, #wtToggle { bottom: 50px !important; }
+  #wtTerm { bottom: 96px !important; }
+  #taskbar {
+    height: 84px !important;
+    align-items: flex-end !important;
+    padding: 0 10px 8px 16px !important;
+  }
+  #tbItems { min-width: 0 !important; }
+
+  /* The two header description paragraphs are editorial, not controls. */
+  header .brand > .sub { display: none !important; }
+
+  /* Three columns cannot fit 390px - stack them. */
+  main { flex-direction: column !important; gap: 6px !important; }
+  nav {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-height: none !important;
+    padding: 6px 8px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--line) !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+  }
+  nav::-webkit-scrollbar { display: none !important; }
+  nav button {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  #chat { flex: 1 1 auto !important; min-height: 0 !important; }
+  #cmd {
+    flex: 0 0 170px !important;
+    width: 100% !important;
+    border-left: 0 !important;
+    border-top: 1px solid var(--line) !important;
+  }
+}
+
+
+/* ---- 12b. Phone layout, second pass (same breakpoint) -----------------
+   Measured after 12: nav itself became a row but its buttons live inside
+   .nav-group-body wrappers, which stayed block and kept the 850px vertical
+   stack (nav box 232..1095, pushing #chat to a 2px sliver at y=1101); and
+   .head-right is flex:0 0 auto, so it never shrank - #optBtn sat at
+   x=395..471 for 81px of document overflow. Both wrappers join the row and
+   head-right shrinks/wraps like the rest of the header. */
+@media (max-width: 700px) {
+  .head-right { flex: 1 1 auto !important; min-width: 0 !important; }
+  nav .nav-group-body {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+}
+
+
+/* ---- 12c. Phone layout, third pass (same breakpoint) ------------------
+   Measured after 12b: #chat had only 167px left (nav 89 + #cmd 170 +
+   gaps) while its wrapped toolbar alone measured 168px, so the whole chat
+   scrolled (scrollTop 303) and the toolbar geometry landed at y=65,
+   overlapping #mainTb. The chat toolbar becomes one horizontally scrolling
+   row (5 buttons, ~50px instead of 168px wrapped) and the h1 tagline -
+   editorial text - drops so the header keeps a single brand row. */
+@media (max-width: 700px) {
+  header h1 span.sub { display: none !important; }
+  #chat > .toolbar {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    min-width: 0 !important;
+    scrollbar-width: none !important;
+  }
+  #chat > .toolbar::-webkit-scrollbar { display: none !important; }
+}
+
+
+/* ---- 12d. Phone layout, fourth pass (same breakpoint) ------------------
+   Measured after 12c: nav was healthy at 89px until POST /scan/ports/windows
+   answered (636 rows at one probe, 1023 at another) - the explorer tree in
+   nav's last group body rendered every listening port, nav is sized to its
+   content down here (flex:0 0 auto, overflow-y:hidden), and nav grew to
+   42,256px while #chat was squeezed to 2px. The JS in loadSide() now caps
+   the list and starts the tree collapsed on phones; these rules are the
+   structural backstop: group labels and bodies keep their content width
+   instead of shrinking to zero, and a body can never be taller than the
+   strip allows - any future list scrolls inside its own box. */
+@media (max-width: 700px) {
+  nav .grp {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  nav #navToggle { width: auto !important; flex: 0 0 auto !important; }
+  nav .nav-group-body {
+    flex: 0 0 auto !important;
+    max-height: 148px !important;
+    overflow: auto !important;
+    scrollbar-width: thin !important;
+  }
+  nav .nav-group-body > * { flex: 0 0 auto !important; }
+}
+
+/* ═══════════════════ LAYER 3: portal alignment (hub palette) ═══════════════════ */
+/* hue-rotate rule (portal lines 218-223) deliberately NOT copied: sand stays gold. */
+
+/* /assistant portal-alignment skin - 2026-11-30.
+ *
+ * LAYER CONTRACT
+ * --------------
+ * Third link in ASSISTANT_SKIN_LINKS (chocolate_server/whatisthis/index.cjs),
+ * after assistant-pro.css and assistant-aurora.css: on equal specificity this
+ * file wins the link order. Every rule still carries !important because three
+ * plain <style> blocks sit in <body> AFTER both links (workbench index.html
+ * style blocks at 7579 / 7849 / 10250) and a plain declaration loses to them
+ * regardless of link order. pro.css is the correctness layer (WCAG, stacking),
+ * aurora.css is the finish layer (hero, column, motion), this file is the
+ * portal-alignment layer: /assistant must read as the same product as /hub.
+ *
+ * WHY THIS PASS EXISTS (owner brief, 2026-11-30)
+ * ----------------------------------------------
+ * Measured side by side: /assistant ran a navy #04060d canvas, steel-blue
+ * #5b8cff accents, 18px radii and a teal #5eead4 welcome theme with an amber
+ * hourglass FX, while /hub runs charcoal #14161c, cyan #4dc3ff, 11px radii and
+ * one gradient language. The welcome banner collided green-over-pink (pink
+ * #ff4f9b base rule at workbench 601/7597 under the teal !important at 10256,
+ * plus amber sand drawn by the banner canvas). The brief:
+ *   1. one palette everywhere - hub tokens fed through every pro/au consumer;
+ *   2. no green-over-pink collision - welcome theme and banner FX join the
+ *      same cyan family, decorative magenta leaves the gradient;
+ *   3. a reflective effect system - gloss sweep, inset top-light, glass blur,
+ *      the animated hub hairline;
+ *   4. the important headings get one treatment - hub kickers and gradient
+ *      titles on h1, welcome h2, section h3 and rail group labels.
+ *
+ * Reference: pages/index.html :root (measured hub tokens, lines 9-28) and
+ * 30-knowledge/portal-design-language.md. Semantics are unchanged: --here
+ * green = pass, --warn = caution, --bad = refused. Green never decorates.
+ */
+
+/* ---- 1. Tokens: the hub palette, fed through every consumer -------------
+ * The pro and au layers read their own variables everywhere, so redefining
+ * those variables here repaints ~90% of the page without touching a single
+ * component rule. Hub values are copied verbatim from pages/index.html:9-28. */
+:root {
+  /* portal variables, for anything already speaking the portal dialect */
+  --bg: #14161c;
+  --panel: #1e222c;
+  --side: #101219;
+  --accent: #0e639c;
+  --accent2: #4dc3ff;
+  --text: #d4d8e0;
+  --dim: #8b90a0;
+  --green: #4ec9b0;
+  --red: #f48771;
+  --yellow: #dcdcaa;
+  --border: #2b3040;
+  --purple: #9b7bff;
+  --pink: #ff3d8a;
+  --cyan: #4dc3ff;
+  --lime: #a8d84f;
+  --here: #4ec9b0;
+  --warn: #dcdcaa;
+  --bad: #f48771;
+  /* Hub gradient minus the magenta stop: decorative pink next to the green
+     status colour was the collision the owner reported. Violet stays, so the
+     ramp still reads cyan -> blue -> violet like the hub headings. */
+  --grad: linear-gradient(95deg, var(--cyan), var(--accent) 42%, var(--purple) 72%);
+  --radius: 11px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+
+  /* assistant-pro consumers (assistant-pro.css:17-30, 462-467) */
+  --pro-bg: #14161c;
+  --pro-panel: rgba(30, 34, 44, .86);
+  --pro-line: rgba(43, 48, 64, .95);
+  --pro-ink: #d4d8e0;
+  --pro-dim: #8b90a0;
+  --pro-accent: #4dc3ff;
+  --pro-here: #4ec9b0;
+  --pro-gap: 16px;
+  --pro-btn-grad: linear-gradient(180deg, rgba(77, 195, 255, .16) 0%, rgba(14, 99, 156, .10) 55%, rgba(16, 18, 25, .30) 100%);
+  --pro-btn-grad-hot: linear-gradient(180deg, rgba(77, 195, 255, .32) 0%, rgba(14, 99, 156, .20) 55%, rgba(16, 18, 25, .36) 100%);
+  --pro-btn-sh: 0 3px 12px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .10);
+  --pro-btn-sh-hot: 0 8px 20px rgba(14, 99, 156, .38), 0 2px 8px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .16);
+
+  /* assistant-aurora consumers (assistant-aurora.css:34-51) */
+  --au-ink: #d4d8e0;
+  --au-dim: #8b90a0;
+  --au-accent: #4dc3ff;
+  --au-accent-2: #4dc3ff;
+  --au-good: #4ec9b0;
+  --au-warn: #dcdcaa;
+  --au-bad: #f48771;
+  --au-violet: #9b7bff;
+  --au-hair: rgba(43, 48, 64, .95);
+  --au-hair-soft: rgba(43, 48, 64, .60);
+  --au-r: 11px;
+  --au-r-sm: 8px;
+  --au-sh-1: 0 10px 30px rgba(0, 0, 0, .40), inset 0 1px 0 rgba(255, 255, 255, .05);
+  --au-sh-2: 0 24px 64px rgba(0, 0, 0, .50), inset 0 1px 0 rgba(255, 255, 255, .07);
+  --au-glow: 0 0 0 1px rgba(77, 195, 255, .18), 0 14px 40px rgba(14, 99, 156, .30);
+}
+
+/* ---- 2. Canvas: hub charcoal and the hub's own three glows ------------- */
+html, body { background: #14161c !important; }
+/* Same three radials the hub paints on body::before (pages/index.html:36-39),
+   recoloured from aurora's steel-blue pair so both pages light the room the
+   same way. Aurora's positions are replaced, its z-index contract (fixed,
+   z 0, pointer-events none) is kept. */
+body::before {
+  background:
+    radial-gradient(900px 500px at 12% -8%, rgba(77, 195, 255, .10), transparent 60%),
+    radial-gradient(760px 460px at 92% 4%, rgba(155, 123, 255, .10), transparent 62%),
+    radial-gradient(700px 700px at 50% 108%, rgba(78, 201, 176, .06), transparent 60%) !important;
+}
+body::after {
+  background: radial-gradient(130% 96% at 50% 42%, transparent 58%, rgba(10, 12, 18, .50) 100%) !important;
+}
+
+/* ---- 3. Type: mono first, Kanit for Thai - the hub's exact behaviour ----
+ * hub body (pages/index.html:35) leads with the mono face and lets Thai fall
+ * through to Kanit; the workbench defines the same typeface as 'JBMono'
+ * (identical woff2 files, family name only differs), so this stack renders
+ * pixel-equal to the hub while staying inside the fonts this page defines. */
+body {
+  font-family: 'JBMono', 'Kanit', 'Noto Sans Thai', 'Segoe UI', 'Leelawadee UI', Tahoma, monospace !important;
+}
+
+/* ---- 4. Header: hub chrome, animated hairline, one gradient title ------ */
+header {
+  background: linear-gradient(180deg, rgba(22, 24, 32, .97), rgba(16, 18, 25, .94)) !important;
+  box-shadow: 0 1px 0 rgba(43, 48, 64, .9), 0 22px 48px rgba(0, 0, 0, .45) !important;
+  border-bottom: 1px solid #2b3040 !important;
+  position: relative !important;
+}
+/* The hub's sliding hairline (pages/index.html:74-77), moved under the
+   header: the same "the portal is alive" signal, one gradient vocabulary.
+   header carries no other pseudo-element in pro/aurora, so ::after is free. */
+header::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: -1px !important;
+  height: 1px !important;
+  background: linear-gradient(90deg, transparent, #4dc3ff, #9b7bff, transparent) !important;
+  opacity: .55 !important;
+  animation: ptSlideLine 7s linear infinite !important;
+  pointer-events: none !important;
+}
+@keyframes ptSlideLine {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+/* One gradient title, hub-style. The h1 owns two spans (.sub, .ver): the
+   inherited transparent text-fill would hide them, so each span paints its
+   own fill back (aurora.css:122-123 measured colours). */
+header h1 {
+  background: var(--grad) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+}
+header h1 .sub {
+  color: #8b90a0 !important;
+  -webkit-text-fill-color: #8b90a0 !important;
+}
+header h1 .ver {
+  color: #4dc3ff !important;
+  -webkit-text-fill-color: #4dc3ff !important;
+}
+/* The three-line editorial paragraph under the title is gone at every width:
+   the hub has no such block and the header measured 130px because of it.
+   Aurora already hides it below 701px (assistant-aurora.css phone pass);
+   this extends the same decision to the desktop, where it read as a wall. */
+header .brand > .sub { display: none !important; }
+header .head-tools {
+  border-top: 1px solid rgba(43, 48, 64, .6) !important;
+  background: linear-gradient(180deg, rgba(16, 18, 25, .40), rgba(16, 18, 25, 0)) !important;
+}
+
+/* ---- 5. Welcome dialog: one cyan family, gloss, hub buttons ------------
+ * The collision: base rules paint the ASCII banner pink (workbench 601 and
+ * 7601, #ff4f9b) while the last body style block paints it teal #5eead4
+ * (!important, workbench 10256) and the hourglass canvas lays amber sand on
+ * top. Three colour systems in one box. Everything here joins the cyan ramp:
+ * teal text -> #4dc3ff, amber sand -> hue-shifted to azure by a CSS filter
+ * on the canvas (the canvas paints programmatically; a filter is the only
+ * way to recolor it without touching the workbench engine). */
+#welcomeBox {
+  background: linear-gradient(180deg, rgba(30, 34, 44, .97), rgba(16, 18, 25, .98)) !important;
+  border: 1px solid rgba(77, 195, 255, .35) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, .66), inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 1px rgba(77, 195, 255, .10) !important;
+  backdrop-filter: blur(10px) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+/* Reflective sweep: a fixed light band across the glass, the "สะท้อน" pass.
+   welcomeBox owns no pseudo-element in any layer, so ::before is free. */
+#welcomeBox::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, .05) 45%, rgba(255, 255, 255, .11) 50%, rgba(255, 255, 255, .05) 55%, transparent 68%) !important;
+}
+#welcomeBox h2 {
+  background: var(--grad) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+  letter-spacing: .5px !important;
+}
+#welcomeBox .subline, #welcomeBox .subline .ver, #welcomeBox .subline #welcomeVer {
+  color: #8b90a0 !important;
+}
+#welcomeBox .banner {
+  color: #4dc3ff !important;
+  text-shadow: 0 0 7px rgba(77, 195, 255, .5) !important;
+}
+#welcomeBox .actions .primary {
+  background: linear-gradient(135deg, #4dc3ff, #0e639c) !important;
+  border: 1px solid rgba(255, 255, 255, .2) !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px rgba(14, 99, 156, .40) !important;
+}
+#welcomeBox .actions .primary:hover:not(:disabled) {
+  filter: brightness(1.1) !important;
+  transform: translateY(-2px) !important;
+}
+#welcomeBox .actions .ghost {
+  background: rgba(77, 195, 255, .10) !important;
+  border: 1px solid rgba(77, 195, 255, .45) !important;
+  color: #4dc3ff !important;
+}
+#welcomeBox .actions .ghost:hover:not(:disabled) {
+  background: rgba(77, 195, 255, .18) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* ---- 6. Reflective system: gloss on every pane -------------------------
+ * One vocabulary: inset top-light says "this surface has thickness", the
+ * blur says "the room is behind it", the sweep says "light moves across it".
+ * Pseudo budget: #chat and #taskbar own none in any layer; the panel sweep
+ * reuses #welcomeBox's pattern only where a pseudo is still free. */
+#chat, #cmd {
+  background: linear-gradient(180deg, rgba(30, 34, 44, .88), rgba(16, 18, 25, .90)) !important;
+  backdrop-filter: blur(8px) !important;
+}
+#chat {
+  border: 1px solid rgba(43, 48, 64, .95) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 30px rgba(0, 0, 0, .40) !important;
+}
+#cmd {
+  border-left: 1px solid #2b3040 !important;
+  box-shadow: inset 1px 0 0 rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+}
+#optMenu, #palBox, .mbox {
+  background: linear-gradient(180deg, rgba(30, 34, 44, .97), rgba(16, 18, 25, .98)) !important;
+  border-color: rgba(43, 48, 64, .95) !important;
+}
+/* Selection and focus join the accent, both hub-visible states. */
+::selection { background: rgba(77, 195, 255, .30) !important; }
+:focus-visible { outline: 2px solid #4dc3ff !important; outline-offset: 2px !important; }
+
+/* ---- 7. Rail: hub cards with the cyan edge, hub tab for the active one --
+ * hub a.panel (pages/index.html:62-67): flat panel, 3px cyan left edge,
+ * lift on hover. aurora's steel-blue hover/active tints (rgba(91,140,255,.x),
+ * assistant-aurora.css:156-167) are replaced by the hub cyan on the same
+ * properties; the .on::after lit edge keeps its geometry, only its gradient
+ * joins the palette (au vars already remapped above). */
+nav button {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .01)) !important;
+  border: 1px solid #2b3040 !important;
+  border-left: 3px solid #4dc3ff !important;
+  border-radius: 11px !important;
+  transition: transform .16s, box-shadow .16s, background .16s !important;
+}
+nav button:hover {
+  background: linear-gradient(160deg, rgba(77, 195, 255, .10), rgba(77, 195, 255, .03)) !important;
+  border-color: #0e639c !important;
+  border-left-color: #4dc3ff !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .40) !important;
+}
+nav button.on {
+  background: linear-gradient(180deg, #0e639c, #0b4d7a) !important;
+  border-color: rgba(255, 255, 255, .14) !important;
+  border-left-color: #4dc3ff !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 8px 20px rgba(14, 99, 156, .35) !important;
+}
+/* Gloss sweep on hover. nav button's ::after belongs to .on (aurora:169),
+   ::before is free on every state. */
+nav button::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .10) 48%, transparent 62%) !important;
+  opacity: 0 !important;
+  transition: opacity .25s ease !important;
+}
+nav button:hover::before { opacity: 1 !important; }
+
+/* ---- 8. Important headings: one kicker + gradient treatment ------------
+ * Hub kickers (pages/index.html:99 .slide .kick, :489 .vhkick): small,
+ * uppercase, wide tracking, cyan, faint glow. Section titles (h3) get the
+ * gradient only where the heading is plain text plus a pseudo arrow - the
+ * arrow repaints its own fill so the inherited transparent cannot eat it. */
+.cap, nav .grp, .vtkick {
+  color: #4dc3ff !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1.6px !important;
+  font-size: 10.5px !important;
+}
+.card > h3 {
+  color: #d4d8e0 !important;
+  -webkit-text-fill-color: #d4d8e0 !important;
+  letter-spacing: .4px !important;
+  border-bottom: 1px solid rgba(43, 48, 64, .9) !important;
+  box-shadow: none !important;
+}
+.card > h3::before {
+  color: #4dc3ff !important;
+  -webkit-text-fill-color: #4dc3ff !important;
+}
+
+/* ---- 9. Taskbar, composer, primary button: the hub's own chrome -------- */
+#taskbar {
+  background: rgba(16, 18, 25, .96) !important;
+  border-top: 1px solid #2b3040 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+}
+#input {
+  background: rgba(16, 18, 25, .90) !important;
+  border-color: #2b3040 !important;
+}
+#input:focus-within {
+  border-color: rgba(77, 195, 255, .55) !important;
+  box-shadow: 0 0 0 3px rgba(77, 195, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+}
+button.primary {
+  background: linear-gradient(135deg, #4dc3ff, #0e639c) !important;
+  color: #fff !important;
+}
+button.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #63cdff, #0e639c) !important;
+  filter: brightness(1.08) !important;
+}
+
+/* ---- 10. Motion: everything this layer added dies with the a11y switch --
+ * Restated after aurora's section 10 so this layer cannot outlive the
+ * accessibility switch it did not write (same house rule as aurora:474). */
+@media (prefers-reduced-motion: reduce) {
+  header::after, nav button::before { animation: none !important; transition: none !important; }
+  nav button:hover, #welcomeBox .actions .primary:hover:not(:disabled),
+  #welcomeBox .actions .ghost:hover:not(:disabled) { transform: none !important; }
+}
+html[data-mode="fast"] header::after,
+html[data-mode="fast"] nav button::before { animation: none !important; transition: none !important; }
+html[data-mode="fast"] nav button:hover { transform: none !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   FIXES - the last word of the one-file skin (2026-11-30).
+
+   Injected in <head>, so these apply BEFORE the workbench boots: initBanner()
+   reads the banner's computed style at boot, and the values here are the same
+   values that remain after every later layer parses - one set of numbers, no
+   init-vs-final drift. Specificity does the rest against the mint blocks that
+   are served after </html>.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Command palette (Ctrl+K). Root cause: workbench index.html:30 gives every
+   direct body child `position:relative; z-index:1` at specificity (1,0,1),
+   which beats the engine's own `#pal{position:fixed; z-index:60}` at
+   (1,0,0) - both non-important, so specificity decides and the palette was
+   laid IN FLOW (measured: box y=324 h=422, bottom 746 > viewport 720 ->
+   overflow). !important is order-independent across importance levels, so
+   this beats the body rule whatever its specificity. z-index follows the pro
+   scale: above the prompt chips (9000), below welcome (10000), matching the
+   comment the engine writes for #wtPalette. */
+#pal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: var(--pro-z-palette) !important;
+}
+
+/* Welcome banner: ONE monospace family for canvas and DOM, and one padding.
+   initBanner() (workbench index.html:7651-7718) measures U+2588 (full block)
+   on the canvas to get the column advance, while the DOM row it aligns with
+   renders U+2500 (box line) - the engine blanks the blocks to spaces before
+   painting the DOM. Under the th stack (index.html:24) Kanit supplies the
+   block and JBMono the line, so the two advances differ (canvas 8.459px vs
+   DOM 6.623px -> ~78.8px of drift per row) and the art tears.
+   Measured on this Windows box at 11px (GDI+, System.Drawing):
+     Consolas      block=line=6.048   (0.55em, both glyphs native)
+     Cascadia Mono block=line=6.445   (0.5857em, both glyphs native)
+     JetBrains Mono block=8.083 line=7.793 - NOT equal, rejected
+   so the stack leads with Consolas and falls back to Cascadia Mono before
+   the generic family. Padding is pinned to the FINAL value (8px 10px, the
+   number the mint layer used to apply only after parse): the canvas origin
+   is read from computed padding at init, when the engine's own 12px 14px
+   would otherwise still be in force - a 4px + 4px offset between the drawn
+   art and its own text. */
+#welcome #welcomeBox .banner {
+  font-family: Consolas, 'Cascadia Mono', monospace !important;
+  font-size: 11px !important;
+  line-height: 1.65 !important;
+  letter-spacing: 0 !important;
+  padding: 8px 10px !important;
+  color: #4dc3ff !important;
+  text-shadow: 0 0 7px rgba(77, 195, 255, .5) !important;
+}
+
+/* Title: gradient-clipped text. A text-shadow under a transparent fill
+   paints a ghost blur behind the letters, and the mint layer's green glow
+   must not survive - both are neutralised here. */
+#welcome #welcomeBox h2 {
+  background: var(--grad) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+  letter-spacing: .5px !important;
+}
+
+/* Subline: hub dim grey, no mint glow - so title / subline / banner / buttons
+   read as four clearly separated colours. */
+#welcome #welcomeBox .subline,
+#welcome #welcomeBox .subline .ver,
+#welcome #welcomeBox .subline #welcomeVer {
+  color: #8b90a0 !important;
+  text-shadow: none !important;
+}

@@ -59,6 +59,15 @@ function resolve(typed) {
     }
     const longHit = fuzzy.resolve(raw, c.longNames.length ? c.longNames : ['__none__'], { prefix: true });
     if (longHit.ok) {
+        /* The long name is NOT a set id: readModelSet() only matches set keys,
+           so asking it for `ThisAirflow/ThisAirflow` returned null and the
+           answer fell through to a fuzzy match over raw model ids, which
+           rejected the alias ("too different to correct safely"). The registry
+           already owns this mapping -- use it before any set lookup. */
+        const named = registry.resolveModelName ? registry.resolveModelName(longHit.chosen) : null;
+        if (named && named !== longHit.chosen) return { ok: true, typed: raw, model: named,
+                                          via: longHit.corrected ? 'long-name-typo' : 'long-name',
+                                          corrected: !!longHit.corrected };
         const set2 = registry.readModelSet ? registry.readModelSet(longHit.chosen) : null;
         if (set2 && set2.default) return { ok: true, typed: raw, model: set2.default,
                                           via: longHit.corrected ? 'long-name-typo' : 'long-name',
@@ -80,7 +89,7 @@ function resolve(typed) {
     return { ok: true, typed: raw, model, via: hit.corrected ? 'typo' : 'exact', corrected: !!hit.corrected };
 }
 
-async function run(prompt, typedModel) {
+async function run(prompt, typedModel, timeoutMs) {
     const p = String(prompt || '').trim();
     if (!p) return { ok: false, error: 'prompt required' };
     if (p.length > 4000) return { ok: false, error: 'prompt too long (max 4000)' };
@@ -91,7 +100,7 @@ async function run(prompt, typedModel) {
     if (!await terminal.modelKnown(bin, r.model, false) && !await terminal.modelKnown(bin, r.model, true)) {
         return { ok: false, error: 'model not served by opencode models', model: r.model };
     }
-    const out = await terminal.runOpencode(bin, p, r.model);
+    const out = await terminal.runOpencode(bin, p, r.model, timeoutMs);
     return Object.assign({ resolved: r }, out);
 }
 

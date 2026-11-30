@@ -3,9 +3,10 @@
     "duo-mimo-infinity": {
       "label": "Duo-Mimo-Infinity",
       "project": "ThisAirflow",
-      "note": "FIRST set on purpose — the owner's order on 2026-11-16 is that duo-mimo-infinity is the gateway's first value, so it is declared before every other set and readModelSets() hands it out first: Object.entries order is insertion order, so resolveModelName()'s 'first set with a default' fallback and longNames()'s project match both land here before ThisCode. Members are the mimo family plus the three that answered a real turn when this was written. Measured on 2026-11-16 with `opencode run -m <model> \"reply with exactly: pong\" --format json`: mimo-v2.6-flash-free answered three times out of three at 6506 / 3059 / 7113 ms, beam-free 2061 ms, nemotron-3.5-lightning-free 1536 ms, flint-40b-free 1565 ms. This supersedes the 2026-10-22 note in ThisCode that called mimo-v2.6-flash-free a quota refusal — the quota moves, and today it answers every turn, which is what measured means: the list is only as fresh as the last probe. opencode-go/mimo-v2.6-pro and opencode-go/mimo-v2.6-flash are NOT members: both were probed here and returned no text part at all, so they are names on a list rather than answerers, and a member that never answers is a trap with a number next to it.",
-      "default": "opencode/mimo-v2.6-flash-free",
+      "note": "FIRST set on purpose — the owner's order on 2026-11-16 is that duo-mimo-infinity is the gateway's first value, so it is declared before every other set and readModelSets() hands it out first: Object.entries order is insertion order, so resolveModelName()'s 'first set with a default' fallback and longNames()'s project match both land here before ThisCode. Members are the mimo family plus the three that answered a real turn when this was written. Measured on 2026-11-16 with `opencode run -m <model> \"reply with exactly: pong\" --format json`: mimo-v2.6-flash-free answered three times out of three at 6506 / 3059 / 7113 ms, beam-free 2061 ms, nemotron-3.5-lightning-free 1536 ms, flint-40b-free 1565 ms. This supersedes the 2026-10-22 note in ThisCode that called mimo-v2.6-flash-free a quota refusal — the quota moves, and today it answers every turn, which is what measured means: the list is only as fresh as the last probe. opencode-go/mimo-v2.6-pro and opencode-go/mimo-v2.6-flash are NOT members: both were probed here and returned no text part at all, so they are names on a list rather than answerers, and a member that never answers is a trap with a number next to it. Re-probed 2026-11-30: mimo-v2.6-flash-free now returns provider.free-limit HTTP 429 (retryAfter ~15h) on a real `opencode run`, while big-pickle, flint-40b-free and beam-free each produced a text part in the same probe. The default moved to big-pickle; the long name ThisAirflow/ThisAirflow follows the first project set's default by design, so it moves with the model that actually answers instead of staying pinned to an exhausted quota.",
+      "default": "opencode/big-pickle",
       "models": [
+        "opencode/big-pickle",
         "opencode/mimo-v2.6-flash-free",
         "opencode/beam-free",
         "opencode/nemotron-3.5-lightning-free",
@@ -13,9 +14,9 @@
         "e2e/e2e-qwen"
       ],
       "aliases": {
-        "duo-mimo-infinity": "opencode/mimo-v2.6-flash-free",
-        "duo/mimo-infinity": "opencode/mimo-v2.6-flash-free",
-        "Duo-Mimo-Infinity": "opencode/mimo-v2.6-flash-free"
+        "duo-mimo-infinity": "opencode/big-pickle",
+        "duo/mimo-infinity": "opencode/big-pickle",
+        "Duo-Mimo-Infinity": "opencode/big-pickle"
       },
       "measured": {
         "note": "Milliseconds for one real turn, `opencode run -m <model> \"reply with exactly: pong\" --format json`, wall clock around the whole CLI call so it includes startup. Three samples for the default because one sample of a free-quota model is a rumour.",

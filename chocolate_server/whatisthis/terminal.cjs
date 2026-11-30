@@ -115,9 +115,27 @@ let modelCache = { at: 0, list: null };
    model the run then rejects as unknown, or hides one the run would accept. */
 function terminalEnv() {
     try {
+        const fs = require('fs');
         const found = userInstall();
-        const mine = String(process.env.USERPROFILE || '').toLowerCase();
+        const currentHome = String(process.env.USERPROFILE || process.env.HOME || '');
+        const mine = currentHome.toLowerCase();
         if (found && found.home.toLowerCase() !== mine) {
+            /* 2026-11-30: the installing profile has model.json and locks but NO
+               service.json, and its .local tree is ACL-denied to the portal
+               account (Copy-Item -> "Access is denied"), so the CLI handshake
+               fails and `opencode models` reports zero models -- every run is
+               then rejected as "not served" even though the gateway answers
+               200 with 19 models. When the running profile owns a live service
+               registration, use it unchanged: measured 20 models there,
+               including the model this alias resolves to. Do not redirect XDG
+               in that branch -- the Windows CLI reads ~/.local/state, so the
+               redirected root was never consulted. */
+            const installReg = path.join(found.home, '.local', 'state', 'opencode', 'service.json');
+            const currentReg = currentHome ?
+                path.join(currentHome, '.local', 'state', 'opencode', 'service.json') : '';
+            if (!fs.existsSync(installReg) && currentReg && fs.existsSync(currentReg)) {
+                return process.env;
+            }
             /* The installing user's HOME points at F:\Users\User\.local, which
              * the portal account cannot write. opencode first died before a
              * model with PermissionDenied: FileSystem.open(log) (XDG_DATA_HOME
@@ -396,4 +414,4 @@ module.exports = {
     WORKDIR, TERM_TIMEOUT_MS, MAX_PROMPT
 };
 
-
+// time: real 2026-11-28T12:28:10.682Z  |  warped 2026-11-28T12:28:11.175Z (+00:00:00.230)  |  5.0x  |  saved 0.230s  |  real 00:00:00.114  |  modelled 00:00:00.344  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

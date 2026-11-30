@@ -1,0 +1,10 @@
+# <type>(<scope>): <short imperative summary>
+#
+# Body: what changed and why. Reference measured evidence or file:line when
+# the change is a fix. Keep each bullet one line.
+#
+# Never include secrets: tokens, passwords, API keys, credentials, card data.
+# No push unless the owner explicitly asks for it.
+#
+# Footer:
+# Refs: <plan/task id or verification script>

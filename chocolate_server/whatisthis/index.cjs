@@ -1608,16 +1608,56 @@ function register(o) {
        bot can press it. Appended last so its show() wrapper sees the shell's
        own deep-link call first and can turn /assistant/duo into chat+split. */
     const DUO_MODE_BOOT_FILE = path.join(__dirname, 'assistant_duo_boot.html');
-    /* One proportional skin, linked instead of inlined: the workbench engine is
-       380 KB and must stay untouched. The portal already serves /pages/*.css. */
-    const ASSISTANT_SKIN_LINK = '<link rel="stylesheet" href="/pages/assistant-pro.css">';
+    /* 2026-11-30: the retired /opencode*, /bot pages live inside ONE workbench
+       panel. The boot appends its nav button and section after the engine has
+       parsed, so the 435 KB D: file stays installer-owned. */
+    const OPENCODE_PANEL_BOOT_FILE = path.join(__dirname, 'assistant_opencode_boot.html');
+    /* Sara Modal lives in the chat panel now (it used to be a VS Code-only
+       floating iframe). One shared /sara?embed=1 surface, no second chat engine. */
+    const SARA_MODAL_BOOT_FILE = path.join(__dirname, 'assistant_sara_modal_boot.html');
+    /* Two proportional skins, linked instead of inlined: the workbench engine
+       is 380 KB and must stay untouched. The portal already serves /pages/*.css.
+       Order is load-bearing - both files override with !important and tie on
+       specificity, so the later link wins: assistant-pro carries the measured
+       bug fixes and the WCAG minimums, assistant-aurora carries the finish
+       pass on top of them. */
+    /* 2026-11-30: the three skin layers were merged into ONE stylesheet.
+       assistant-skin.css concatenates pro -> aurora -> portal in this same
+       order (so the measured cascade is reproduced exactly: portal's token
+       remaps still win the tie against aurora on equal specificity) and ends
+       with a FIXES section for the command palette, the welcome banner
+       font/padding drift and the mint blocks served after </html>. One link,
+       one file, no layer can be loaded out of order again. */
+    const ASSISTANT_SKIN_LINKS = [
+        '<link rel="stylesheet" href="/pages/assistant-skin.css">'
+    ];
+    /* The workbench opts out of the portal injector on purpose, but Thai
+       rendering is a text fix, not a theme: without this pair Thai labels keep
+       Latin letter-spacing and vowels/tone marks break. Inject only this pair -
+       never i18n, botphotal or theme CSS, which the workbench owns itself. */
+    const withThaiTextOnly = (html) => {
+        if (!/thai-text\.css/.test(html)) {
+            const css = '<link rel="stylesheet" href="/thai-text.css">';
+            html = /<\/head>/i.test(html)
+                ? html.replace(/<\/head>(?![\s\S]*<\/head>)/i, css + '\n</head>')
+                : css + '\n' + html;
+        }
+        if (!/thai-text\.js/.test(html)) {
+            const js = '<script src="/thai-text.js"></script>';
+            html = /<\/body>/i.test(html)
+                ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, js + '\n</body>')
+                : html + '\n' + js;
+        }
+        return html;
+    };
     const codingUiHtml = () => {
         if (!fs.existsSync(CODING_UI)) return null;
         let html = fs.readFileSync(CODING_UI, 'utf8');
-        if (html.indexOf('/pages/assistant-pro.css') === -1) {
+        const missing = ASSISTANT_SKIN_LINKS.filter(function (l) { return html.indexOf(l) === -1; });
+        if (missing.length) {
             const h = html.lastIndexOf('</head>');
-            html = h >= 0 ? html.slice(0, h) + ASSISTANT_SKIN_LINK + '\n' + html.slice(h)
-                : ASSISTANT_SKIN_LINK + '\n' + html;
+            html = h >= 0 ? html.slice(0, h) + missing.join('\n') + '\n' + html.slice(h)
+                : missing.join('\n') + '\n' + html;
         }
         let boot = HANDOFF_BOOT;
         try { if (fs.existsSync(TERMINAL_BOOT_FILE)) boot += fs.readFileSync(TERMINAL_BOOT_FILE, 'utf8'); }
@@ -1626,8 +1666,13 @@ function register(o) {
         catch (e) { /* a missing OK boot must not break the assistant page */ }
         try { if (fs.existsSync(DUO_MODE_BOOT_FILE)) boot += fs.readFileSync(DUO_MODE_BOOT_FILE, 'utf8'); }
         catch (e) { /* a missing duo boot must not break the assistant page */ }
+        try { if (fs.existsSync(OPENCODE_PANEL_BOOT_FILE)) boot += fs.readFileSync(OPENCODE_PANEL_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing opencode panel boot must not break the assistant page */ }
+        try { if (fs.existsSync(SARA_MODAL_BOOT_FILE)) boot += fs.readFileSync(SARA_MODAL_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing Sara Modal boot must not break the assistant page */ }
         const i = html.lastIndexOf('</body>');
-        return i >= 0 ? html.slice(0, i) + boot + html.slice(i) : html + boot;
+        const withBoot = i >= 0 ? html.slice(0, i) + boot + html.slice(i) : html + boot;
+        return withThaiTextOnly(withBoot);
     };
     const pageFile = path.join(__dirname, 'pages', 'wt-assistant.html');
     const fallbackPage = pagesDir ? path.join(pagesDir, 'wt-assistant.html') : null;
@@ -1659,7 +1704,7 @@ function register(o) {
      * registration order, and "_panels" would otherwise be read as a panel id. */
     const PANEL_PATHS = ['chat', 'runtime', 'models', 'studio', 'airflow', 'control', 'deploy', 'profile',
         'case', 'aflowui', 'shifts', 'bot', 'duo', 'plan', 'guide', 'tools', 'skills',
-        'plugins', 'extensions', 'calc', 'resources', 'files', 'settings', 'sara'];
+        'plugins', 'extensions', 'calc', 'resources', 'files', 'settings', 'sara', 'opencode'];
 
     const sendCodingUi = (res) => {
         /* The coding workbench is the canonical index.html. It carries its own
@@ -1685,7 +1730,16 @@ function register(o) {
         if (!/^(logo\.svg|favicon\.ico|logo\.png)$/.test(safe)) return res.status(400).end();
         const file = path.resolve(CODING_UI_DIR, safe);
         if (!file.startsWith(CODING_UI_DIR + path.sep)) return res.status(400).end();
-        if (!fs.existsSync(file)) return res.status(404).end();
+        if (!fs.existsSync(file)) {
+            /* 2026-11-30: the workbench directory ships only logo.svg, so the
+               implicit browser request for /assistant/favicon.ico answered 404
+               while every other portal origin answered 200. Redirect to the
+               portal's own favicon instead of 404 - one asset, one answer,
+               and no second copy of a binary to keep in sync. */
+            if (safe === 'favicon.ico') return res.redirect(302, '/favicon.ico');
+            if (safe === 'logo.png') return res.redirect(302, '/assistant/logo.svg');
+            return res.status(404).end();
+        }
         return res.sendFile(file);
     };
     app.get('/assistant/logo.svg', fileAuth, (req, res) => sendCodingAsset('logo.svg', res));
@@ -1747,6 +1801,54 @@ function register(o) {
         }
         sendCodingUi(res);
     });
+    /* POST /assistant/chat — agentic chat output on the assistant origin.
+       The GET deep link /assistant/chat serves the page; this POST returns the
+       answer. The body may be a raw ChatRequest ({messages:[...], model_id,
+       max_tokens, temperature, allow_tools, max_turns}) or a shorthand
+       ({message|prompt|text|input|q}); it is normalised and forwarded to the
+       wtagent backend on 127.0.0.1:8192 /chat, re-serialised because
+       express.json() has already consumed the stream. Response is JSON. */
+    app.post('/assistant/chat', fileAuth, (req, res) => {
+        const body = (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) ? req.body : {};
+        let payload = body;
+        const hasMessages = Array.isArray(body.messages) && body.messages.length > 0;
+        if (!hasMessages) {
+            const shorthand = [
+                body.message, body.prompt, body.text, body.input, body.q,
+                (typeof req.body === 'string' ? req.body : null)
+            ].filter(v => v != null && String(v).trim() !== '')[0];
+            const text = String(shorthand == null ? '' : shorthand).trim();
+            payload = Object.assign({}, body);
+            delete payload.message; delete payload.prompt; delete payload.text;
+            delete payload.input; delete payload.q;
+            payload.messages = [{ role: 'user', content: text }];
+        }
+        const data = Buffer.from(JSON.stringify(payload));
+        const up = http.request({
+            host: WTAGENT_UPSTREAM.host,
+            port: WTAGENT_UPSTREAM.port,
+            path: '/chat',
+            method: 'POST',
+            headers: {
+                'content-type': 'application/json',
+                'content-length': String(data.length),
+                'host': WTAGENT_UPSTREAM.host + ':' + WTAGENT_UPSTREAM.port
+            }
+        }, (upRes) => {
+            const rh = Object.assign({}, upRes.headers);
+            delete rh['transfer-encoding']; delete rh['connection'];
+            delete rh['keep-alive']; delete rh['content-encoding']; delete rh['content-length'];
+            res.writeHead(upRes.statusCode || 502, rh);
+            upRes.pipe(res);
+        });
+        up.on('error', (e) => {
+            console.error('assistant/chat proxy error: ' + ((e && e.stack) || e));
+            if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'wtagent upstream: ' + e.message }));
+        });
+        up.end(data);
+    });
+
     app.get('/wt', fileAuth, (req, res) => res.redirect(302, '/assistant'));
 
     /* The Thai-text fix, served here as well as from the portal.
@@ -1820,3 +1922,5 @@ function register(o) {
 }
 
 module.exports = { registerWhatIsThis: register, PREFIX, PAGE };
+
+// time: real 2026-11-28T12:28:10.668Z  |  warped 2026-11-28T12:28:11.132Z (+00:00:00.202)  |  5.0x  |  saved 0.202s  |  real 00:00:00.100  |  modelled 00:00:00.302  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
