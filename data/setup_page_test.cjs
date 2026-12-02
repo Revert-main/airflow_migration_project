@@ -82,7 +82,7 @@ console.log('=== it tells the truth ===');
 const rootMod = fs.readFileSync(path.join(MOD, 'root.cjs'), 'utf8');
 const claims = [
     [/8788/, /port: \{ type: 'int', min: 1, max: 65535, def: 8788/.test(rootMod), 'the port'],
-    [/127\.0\.0\.1/, /host: \{ type: 'str', def: '127\.0\.0\.1'/.test(rootMod), 'local only'],
+    [/0\.0\.0\.0/, /host: \{ type: 'str', def: '0\.0\.0\.0'/.test(rootMod), 'all interfaces'],
     [/5x|5×/, /warpFactor: \{ type: 'int', min: 1, max: 5, def: 5/.test(rootMod), 'the warp factor'],
     [/ProgramData/i, /ProgramData/.test(standalone), 'where data lives']
 ];
@@ -128,4 +128,4 @@ console.log('');
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-11-25T08:34:06.354Z  |  warped 2026-11-25T08:34:51.848Z (+00:00:04.212)  |  5.0x  |  saved 4.212s  |  real 00:00:02.106  |  modelled 00:00:06.318  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-02T20:45:45.523Z  |  warped 2026-12-02T20:45:48.044Z (+00:00:00.981)  |  5.0x  |  saved 0.981s  |  real 00:00:00.490  |  modelled 00:00:01.471  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

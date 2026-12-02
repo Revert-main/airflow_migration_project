@@ -31,7 +31,7 @@ New-Item -ItemType Directory -Path (Join-Path $app 'whatisthis\pages') -Force | 
 Copy-Item $NodeExe (Join-Path $app 'node.exe') -Force
 Say ('  node.exe            ' + [math]::Round((Get-Item $NodeExe).Length / 1MB, 1) + ' MB')
 
-foreach ($f in @('standalone.cjs', 'index.cjs', 'knowledge.cjs', 'sources.cjs', 'brain.cjs', 'answer.cjs', 'build_index.cjs', 'write_config.cjs', 'memory.cjs', 'registry.cjs', 'websearch.cjs', 'studio.cjs', 'root.cjs', 'attach.cjs', 'terminal.cjs')) {
+foreach ($f in @('standalone.cjs', 'index.cjs', 'knowledge.cjs', 'sources.cjs', 'brain.cjs', 'answer.cjs', 'build_index.cjs', 'write_config.cjs', 'memory.cjs', 'registry.cjs', 'websearch.cjs', 'studio.cjs', 'root.cjs', 'attach.cjs', 'terminal.cjs', 'status_probe.cjs', 'notification_settings.cjs')) {
     Copy-Item (Join-Path $Mod $f) (Join-Path $app "whatisthis\$f") -Force
 }
 Copy-Item (Join-Path $Mod 'whatisthis.js') (Join-Path $app 'whatisthis\whatisthis.js') -Force
@@ -387,4 +387,4 @@ Say ''
 
 if (-not $KeepStage) { Remove-Item $Stage -Recurse -Force -ErrorAction SilentlyContinue }
 
-# time: real 2026-11-25T08:34:04.901Z  |  warped 2026-11-25T08:34:47.489Z (+00:00:01.306)  |  5.0x  |  saved 1.306s  |  real 00:00:00.653  |  modelled 00:00:01.959  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-02T20:45:45.368Z  |  warped 2026-12-02T20:45:47.579Z (+00:00:00.671)  |  5.0x  |  saved 0.671s  |  real 00:00:00.335  |  modelled 00:00:01.006  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

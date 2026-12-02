@@ -30,7 +30,7 @@ console.log('=== defaults ===');
 const s0 = fresh();
 ok('a fresh root answers for every key', Object.keys(s0.all()).length === Object.keys(KEYS).length);
 ok('the port is 8788', s0.get('port') === 8788);
-ok('the host is loopback', s0.get('host') === '127.0.0.1');
+ok('the host is all interfaces', s0.get('host') === '0.0.0.0');
 ok('the warp is wanted by default', s0.get('warpFactor') === 5, s0.get('warpFactor'));
 ok('there are no problems with nothing configured', s0.notes.length === 0, s0.notes.join('; '));
 ok('nothing is locked', s0.locked().length === 0);
@@ -108,4 +108,4 @@ console.log('  ' + pass + ' passed, ' + fail + ' failed');
 try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* best effort */ }
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-11-25T08:34:06.378Z  |  warped 2026-11-25T08:34:51.920Z (+00:00:04.260)  |  5.0x  |  saved 4.260s  |  real 00:00:02.130  |  modelled 00:00:06.390  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-02T20:45:45.525Z  |  warped 2026-12-02T20:45:48.049Z (+00:00:00.984)  |  5.0x  |  saved 0.984s  |  real 00:00:00.492  |  modelled 00:00:01.476  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
