@@ -105,7 +105,7 @@ Pages that combine these: `/ops`, `/airflow`, `/winfiles`, `/ubuntu`, `/photal`,
 
 ### 3. The Windows project over SMB
 
-`this-pc` resolves to `192.168.1.10`. It is the same physical Windows machine
+`this-pc` resolves to `192.168.1.23`. It is the same physical Windows machine
 as the portal at `192.168.1.37`, on two networks. The portal opens only `dags`
 and `retired`; SMB reaches the whole project.
 

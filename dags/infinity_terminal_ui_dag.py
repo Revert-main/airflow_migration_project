@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.240256
 """A UI for the terminal: Airflow runs commands, this page shows them.
 
 One DAG, `infinity_terminal_ui`, holds no logic of its own. It reads a command

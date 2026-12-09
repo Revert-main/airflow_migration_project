@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.094802
 """Auto-fix DAG — reads the knowledge bridge and repairs what is down.
 
 Runs every 5 minutes. Reads infinity_memory/knowledge_bridge/latest.json,

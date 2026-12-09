@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.236111
 """Shared step mechanics for DAGs on this box: plain functions, no registry.
 
 This replaces plugins/infinity_actions. The division of labour it was built on

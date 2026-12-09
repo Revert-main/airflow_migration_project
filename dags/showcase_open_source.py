@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.252443
 """Open Source showcase: inventory open-source components and license markers.
 
 Pure stdlib. Scans real project files (package.json deps, requirements markers,

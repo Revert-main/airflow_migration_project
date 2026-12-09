@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.096929
 """botphotal_relay_probe - prove the studio can reach a model gateway, before
 do_brief dies trying.
 

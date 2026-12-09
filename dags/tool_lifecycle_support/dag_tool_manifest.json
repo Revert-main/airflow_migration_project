@@ -6,7 +6,7 @@
   },
   "generated_at": "2026-11-08T13:37:23Z",
   "measured_on": {
-    "host": "192.168.1.10",
+    "host": "192.168.1.23",
     "airflow_version": "3.3.2",
     "dag_root_py_count": 111,
     "note": "Complete baseline seeded 2026-11-08 from dags/*.py (real files). current_version=tracked baseline unless file defines __version__ (checker reports observed_file_version). available_version set only when an upgrade is staged. Updated 2026-11-08: added ctl + io_contract support modules; complete."

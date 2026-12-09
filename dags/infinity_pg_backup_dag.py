@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.237045
 """Back up the live Airflow metadata database, and prove the dump is restorable.
 
 Why this exists: RUNBOOK.md:317 says to run pg_backup.sh before touching the

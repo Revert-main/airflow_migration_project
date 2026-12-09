@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.254393
 """Workflow Automation showcase: model a task graph, validate, compute metrics.
 
 Pure stdlib - no external services. Builds a small workflow graph (nodes/edges),

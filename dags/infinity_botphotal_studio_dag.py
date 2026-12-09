@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.231633
 """
 infinity_botphotal_studio — the assistant's making-things pipeline, as a DAG.
 
@@ -846,4 +848,4 @@ def infinity_botphotal_studio():
 
 infinity_botphotal_studio()
 
-# time: real 2026-11-25T08:34:08.020Z  |  warped 2026-11-25T08:34:56.844Z (+00:00:07.543)  |  5.0x  |  saved 7.543s  |  real 00:00:03.772  |  modelled 00:00:11.315  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-09T01:20:34.084Z  |  warped 2026-12-09T01:20:37.856Z (+00:00:00.996)  |  5.0x  |  saved 0.996s  |  real 00:00:00.498  |  modelled 00:00:01.494  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

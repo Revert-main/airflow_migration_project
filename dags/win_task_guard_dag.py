@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.260423
 """win_task_guard - เฝ้าดู scheduled tasks ฝั่ง Windows ที่พังแล้วไม่มีใครรู้
 
 Why this DAG exists (measured 2026-10-24):

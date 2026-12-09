@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.102658
 #!/usr/bin/env python3
 """EUR-Lex data protection / privacy search monitor.
 

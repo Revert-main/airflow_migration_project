@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.247022
 """3D showcase: generate a binary STL torus, parse it back, prove the math.
 
 Pure stdlib — no ffmpeg, no third-party libs:

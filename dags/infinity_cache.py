@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.233020
 """TTL cache for the unified knowledge bridge.
 
 Avoids re-probing every endpoint on every 2-minute tick. Each probe result

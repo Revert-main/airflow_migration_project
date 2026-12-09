@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:32.939226
 """admin_data_report: publish the admin-zone data that the system actually runs on.
 
 The Admin zone (Connections / Variables / Pools / Plugins / Providers /

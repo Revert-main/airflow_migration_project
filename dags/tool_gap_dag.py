@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.255694
 """tool_gap — the drift detector for the self-extending tool system.
 
 What it is for

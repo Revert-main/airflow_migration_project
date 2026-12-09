@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.257413
 """Tool lifecycle check - continuous version/upgrade planning + I/O/display reports.
 
 Runs the shared framework in `dags/tool_lifecycle.py` (no extra deps) to:

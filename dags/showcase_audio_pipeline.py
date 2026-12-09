@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.248501
 """Audio showcase: generate a real tone, analyse it, sweep local media.
 
 Three roots feed one report:

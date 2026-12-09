@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.238539
 """Infinity sync DAG - project structure reconciliation.
 
 Runs auto_evolve.ps1 (ROOT_MAP integrity) and post_restart_sync.ps1 (pulse

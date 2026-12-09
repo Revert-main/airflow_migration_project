@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.240679
 """Live Airflow metadata health - reads the real Postgres through the api-server.
 
 Why this exists: `infinity_system_health` checks Windows-side paths declared in

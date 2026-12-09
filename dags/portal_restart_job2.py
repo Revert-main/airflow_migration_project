@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.245786
 #!/usr/bin/env python3
 """portal_restart_job2.py -- second attempt at bringing :80 back, without pwsh.
 

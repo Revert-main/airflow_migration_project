@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.098335
 """DAG health scanner — scans all DAG files for common problems.
 
 Runs every 10 minutes. Parses every .py file in the dags/ directory and

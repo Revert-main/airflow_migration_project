@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.250673
 """Showcase generated example: Compute the Fibonacci series to n=20.
 
 Written by fleet_curator -- a self-extending example. Pure stdlib; writes a

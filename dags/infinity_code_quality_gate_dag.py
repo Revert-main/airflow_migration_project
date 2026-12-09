@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.234073
 """Code quality gate - Airflow 3 compatibility scan and security audit.
 
 Runs airflow_migration_scanner.py over the DAG folder, then file_guard.py in

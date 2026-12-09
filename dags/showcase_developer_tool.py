@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.249034
 """Developer Tool showcase: environment & code-health diagnostics.
 
 Pure stdlib (+ safe subprocess probes with timeouts). Collects real tool/runtime

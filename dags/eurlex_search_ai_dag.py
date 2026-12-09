@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.101992
 #!/usr/bin/env python3
 """EUR-Lex AI-related search monitor.
 

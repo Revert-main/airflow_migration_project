@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.244295
 """mint_unit_guard - อ่านสะพานสถานะฝั่ง Mint แล้วฟ้องเมื่อ unit พัง/ข้อมูลเก่า
 
 Why this DAG exists (measured 2026-10-24):

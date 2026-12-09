@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.099682
 """dl3ds_watch: watch the 3ds Max 2026 installer download and say when it is ready.
 
 The download runs on the Ubuntu box, not here. `~/dl3dsmax.py run` under the

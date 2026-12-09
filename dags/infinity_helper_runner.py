@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.236473
 """Runner DAG: one DAG that calls a shared helper by name.
 
 This is the entry point that survives the move away from the actions registry.

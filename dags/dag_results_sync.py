@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.098975
 """DAG results sync: publish each DAG's own work file for the results page.
 
 Every DAG in this project writes its result somewhere under deploy_out/. The

@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.257019
 """Control tool for DAG tool lifecycle: check, stage/bump upgrades, sync support files.
 
 Modifies only manifest metadata (JSON). Never auto-applies code upgrades.

@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.255061
 """system_guard - the two-machine guardian, written fresh 2026-10-14 by photal/dot.
 
 Why this DAG exists (every check is a failure that actually happened today):

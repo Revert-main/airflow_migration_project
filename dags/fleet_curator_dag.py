@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.105150
 """fleet_curator: the fleet that extends itself.
 
 No orchestration vendor ships this: a DAG whose real job is to make the

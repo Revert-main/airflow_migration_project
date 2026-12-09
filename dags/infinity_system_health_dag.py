@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.239313
 """System health DAG - checks that the declared project resources actually exist.
 
 Wraps nexus_core.py (whoiswho.json pulse check) and sentry_monitor.py.

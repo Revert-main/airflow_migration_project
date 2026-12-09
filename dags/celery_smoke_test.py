@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.097757
 """Temporary end-to-end proof that a task actually executes on the Celery pool.
 
 If this DAG run reaches SUCCESS, the CeleryExecutor path is fully working: scheduler

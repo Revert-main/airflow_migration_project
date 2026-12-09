@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.100343
 #!/usr/bin/env python3
 """EUR-Lex AI Act (32024R1689) daily monitor.
 

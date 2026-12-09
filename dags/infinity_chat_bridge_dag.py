@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.233571
 """Chat bridge DAG - drain the !command queue via run_our_chat.ps1.
 
 On-demand only (schedule=None): it executes shell commands pulled off the chat

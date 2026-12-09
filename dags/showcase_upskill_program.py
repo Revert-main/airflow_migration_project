@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.253824
 """Upskill Program showcase: a real step-model learning program with gates.
 
 Pure stdlib. Defines an upskill program as an explicit STEP MODEL (ordered

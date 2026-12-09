@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.256544
 """Tool lifecycle framework for DAG jobs on this box: versioning, continuous
 upgrade planning, and standardized input/output/display contracts.
 

@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.251949
 """Image Processing showcase: source frame, thumbnails, per-image pixel stats.
 
 Real ffmpeg work over the Windows interop mount (the pattern proven in

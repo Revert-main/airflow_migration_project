@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.253266
 """Showcase sync: copy fresh deploy_out reports to pages/showcase.
 
 Runs Daily 10:30 Bangkok (03:30 UTC) and on demand. It never rewrites the

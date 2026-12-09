@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.105858
 """fleet_pass_rate_report: one pass-rate verdict for every DAG in the fleet.
 
 Thirty per-DAG watchdogs used to do this job -- one Airflow DAG per target,

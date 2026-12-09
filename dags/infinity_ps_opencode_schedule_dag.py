@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.237605
 """Auto-run PowerShell on a schedule, hand each result to opencode, prove it.
 
 Reads dags/ps_schedule.json (UTC+7 clock times, one row per job, each row

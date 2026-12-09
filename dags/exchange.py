@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.103726
 #!/usr/bin/env python3
 """One write path into the two-tier exchange, plus the copy that survives a tier.
 

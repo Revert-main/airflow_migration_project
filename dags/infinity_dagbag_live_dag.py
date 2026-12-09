@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.234525
 """Parse every DAG with the same Airflow that runs them, and publish the result as an Asset.
 
 Why this exists: the Toolkit page's `scan` and `dagbag` buttons shell out to

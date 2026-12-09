@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.259258
 """whatisthis_maintenance — the manual sweep, made automatic.
 
 What this replaces: three investigations that were each done by hand and each

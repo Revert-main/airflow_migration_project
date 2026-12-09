@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.106310
 """gs_inventory_audit - อ่าน file_inventory.csv แล้วฟ้องเรื่องสุขภาพ inventory
 
 Why this DAG exists (measured 2026-10-24):

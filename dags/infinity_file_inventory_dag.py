@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.235026
 """File inventory DAG - rebuild the project file catalogue.
 
 Runs file_inventory_checker.py (pure Python, runs natively in WSL) and the

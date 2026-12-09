@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.095762
 """Auto supervisor — one brain watching the whole box, fixing what it can.
 
 Runs every 5 minutes. It does NOT replace human judgment:
@@ -79,6 +81,23 @@ def _http(url: str, timeout: float = 8.0, expect: str | None = None) -> bool:
         return False
 
 
+def _http_probe(url: str, expect: str | None = None, tries: int = 3) -> bool:
+    """A single transient timeout must not be read as 'service is down'.
+
+    Measured 2026-11-29: the supervisor declared whatisthis/infinity-api down
+    on one failed read, then its own restart path failed too, 200+ times in two
+    days, while a direct check from the same box answered HTTP 200. Retry with
+    a short pause so the verdict is stable before anything is restarted.
+    """
+    for i in range(tries):
+        if _http(url, timeout=5.0, expect=expect):
+            return True
+        if i + 1 < tries:
+            import time
+            time.sleep(1.5)
+    return False
+
+
 def _log_shift(text: str, kind: str = "work") -> None:
     try:
         import urllib.request as u
@@ -100,21 +119,31 @@ def auto_supervisor() -> None:
     def check_windows() -> dict:
         checks = {
             "chocolate": ("http://127.0.0.1/tools/health", '"ok":true'),
-            "whatisthis": ("http://127.0.0.1:8788/assistant", "Bot-Photal"),
+            # Measured 2026-12-09: /assistant does NOT contain "Bot-Photal"
+            # (page has lowercase meta name="botphotal"/"whatisthis" and title
+            # "WhatisThis"). The wrong expect made this probe fail forever, so
+            # start_all.ps1 was called every run and its reclaim path killed a
+            # healthy :8788 listener in a restart loop (service.log: new pid
+            # every 2-4 min, EADDRINUSE FATALs). "whatisthis" is in the page.
+            "whatisthis": ("http://127.0.0.1:8788/assistant", "whatisthis"),
             "mode-chat": ("http://127.0.0.1:8022/api/status", '"modes"'),
             "infinity-api": ("http://127.0.0.1:5000/status", '"status"'),
         }
         down = []
         for name, (url, expect) in checks.items():
-            if not _http(url, expect=expect):
+            if not _http_probe(url, expect=expect):
                 down.append(name)
         action = ""
         if down:
             try:
+                # No cwd= here on purpose: the 9p /mnt/f mount can blink out at
+                # exactly this moment (1666 ENOENT failures Nov 21-29), and
+                # PowerShell is given the script by its absolute Windows path
+                # via _win_path anyway, so a chdir adds risk and no value.
                 proc = subprocess.run(
                     [PWSH, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
                      "-File", _win_path(PROJECT / "start_all.ps1"), "-Quiet"],
-                    capture_output=True, text=True, timeout=120, cwd=str(PROJECT),
+                    capture_output=True, text=True, timeout=120,
                 )
                 action = f"start_all exit={proc.returncode}"
             except Exception as e:
@@ -122,7 +151,7 @@ def auto_supervisor() -> None:
             # re-check
             still = []
             for name, (url, expect) in checks.items():
-                if not _http(url, expect=expect):
+                if not _http_probe(url, expect=expect):
                     still.append(name)
             if not still:
                 _log_shift(f"auto-supervisor: restarted {','.join(down)} -> up ({action})", "fix")
@@ -137,6 +166,9 @@ def auto_supervisor() -> None:
         if ok:
             return {"ok": True}
         # API down: ask systemd to bring it back by killing the PIDs (Restart=always).
+        # Measured: MainPID can read 0 while the API server is hung, which used
+        # to log "killed PIDs []" and leave the stall in place. Fall back to the
+        # process name so the repair never silently does nothing.
         restarted = []
         for unit in ("airflow-api-server", "airflow-scheduler", "airflow-triggerer", "airflow-celery-worker"):
             try:
@@ -148,8 +180,22 @@ def auto_supervisor() -> None:
                     restarted.append(unit)
             except Exception as e:
                 print(f"kill {unit} failed: {e}", flush=True)
-        _log_shift(f"auto-supervisor: WSL Airflow unreachable -> killed PIDs {restarted}", "fix")
-        return {"ok": False, "restarted": restarted}
+        if not restarted:
+            try:
+                out = subprocess.run(["pgrep", "-f", "^airflow api_server"],
+                                     capture_output=True, text=True, timeout=10)
+                for pid in (out.stdout or "").split():
+                    subprocess.run(["kill", pid.strip()], timeout=10)
+                    restarted.append(f"api_server:{pid.strip()}")
+            except Exception as e:
+                print(f"pgrep fallback failed: {e}", flush=True)
+        # A repair is only a repair when the check passes afterwards.
+        import time
+        time.sleep(8)
+        recovered = _http("http://127.0.0.1:8091/api/v2/version", timeout=10)
+        _log_shift(f"auto-supervisor: WSL Airflow unreachable -> killed {restarted}, "
+                   f"recovered={recovered}", "fix")
+        return {"ok": recovered, "restarted": restarted}
 
     @task
     def check_resources() -> dict:
@@ -311,7 +357,7 @@ if ($killed.Count) { Write-Output ($killed -join ',') }
             proc = subprocess.run(
                 [PWSH, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
                  "-File", _win_path(trim), "-Quiet"],
-                capture_output=True, text=True, timeout=180, cwd=str(PROJECT))
+                capture_output=True, text=True, timeout=180)
         except Exception as e:
             return {"ok": False, "error": str(e)[:150]}
         out = (proc.stdout or "").strip()

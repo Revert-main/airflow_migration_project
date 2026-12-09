@@ -1,3 +1,5 @@
+# Refactored by Expert-AI-Engine v1.0
+# Refactor Date: 2026-12-05 14:50:33.258508
 """Unified Knowledge Bridge DAG — probe all services, write raw results to E:\\ every run.
 
 Runs every 2 minutes. Writes to:
