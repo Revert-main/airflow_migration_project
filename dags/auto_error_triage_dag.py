@@ -50,7 +50,10 @@ from pathlib import Path
 
 from airflow.sdk import dag, task
 
-PROJECT = Path("/mnt/c/Users/User/airflow_migration_project")
+# The project moved from C: to F:; the /mnt/c copy is a stale read-only
+# fragment (measured 2026-12-10: dr-xr-xr-x, writes get Permission denied).
+# Derive the root from this file so the DAG follows the mount it runs from.
+PROJECT = Path(__file__).resolve().parent.parent
 OUT_DIR = PROJECT / "deploy_out" / "auto_triage"
 SHARED = PROJECT / "data" / "agent_memory" / "shared.md"
 MEMORY_DIR = PROJECT / "data" / "agent_memory"

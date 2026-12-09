@@ -34,17 +34,23 @@ from airflow.sdk import dag, task
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = PROJECT_ROOT / "deploy_out" / "showcase" / "audio"
 
+# The Windows profile moved from C: to F: (measured 2026-12-10: the winget
+# build is at /mnt/f/.../Gyan.FFmpeg.../ffmpeg-9.0.2-full_build/bin, and the
+# /mnt/c copy of the profile is gone), so F: is tried first.
 FFMPEG_GLOBS = (
+    "/mnt/f/Users/User/AppData/Local/Microsoft/WinGet/Packages/"
+    "Gyan.FFmpeg_Microsoft.Winget*/ffmpeg-*/bin/ffmpeg.exe",
     "/mnt/c/Users/User/AppData/Local/Microsoft/WinGet/Packages/"
     "Gyan.FFmpeg_Microsoft.Winget*/ffmpeg-*/bin/ffmpeg.exe",
 )
 
 # Shallow roots only, entry budget enforced: a full C: sweep measured out at
 # over a minute on this box (2026-10-31), so the scan stops early by design.
+# Measured 2026-12-10: /mnt/c/Users/User/Music does not exist anymore and
+# the stale C: project copy is read-only, so both roots moved to F:.
 MEDIA_ROOTS = (
-    "/mnt/c/Users/User/Music",
     "/mnt/e/whoisthis_db",
-    "/mnt/c/Users/User/airflow_migration_project/deploy_out",
+    "/mnt/f/Users/User/airflow_migration_project/deploy_out",
 )
 MEDIA_EXTS = {".mp3", ".wav", ".flac", ".ogg", ".m4a"}
 SCAN_BUDGET = 4000
@@ -56,6 +62,8 @@ def _win(path: Path) -> str:
     text = str(path)
     if text.startswith("/mnt/c/"):
         return "C:" + text[len("/mnt/c"):].replace("/", "\\")
+    if text.startswith("/mnt/f/"):
+        return "F:" + text[len("/mnt/f"):].replace("/", "\\")
     if text.startswith("/mnt/e/"):
         return "E:" + text[len("/mnt/e"):].replace("/", "\\")
     return text

@@ -28,6 +28,7 @@ import datetime
 import json
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from airflow.sdk import dag, task
 
@@ -35,8 +36,12 @@ from infinity_summary import FAIL, PASS, WARN, summarise
 
 API_BASE = "http://127.0.0.1:8091/api/v2"
 PORTAL_BASE = "http://192.168.108.1"
-DAGS_DIR = "/mnt/c/Users/User/airflow_migration_project/dags"
-REPORTS_DIR = "/mnt/c/Users/User/airflow_migration_project/deploy_out/showcase"
+# The project moved from C: to F:; the /mnt/c copy is a stale read-only
+# fragment (measured 2026-12-10). Derive from this file so the DAG follows
+# the mount it is parsed from.
+_PROJECT = Path(__file__).resolve().parent.parent
+DAGS_DIR = str(_PROJECT / "dags")
+REPORTS_DIR = str(_PROJECT / "deploy_out" / "showcase")
 
 # The template bank. Each template is one small self-contained DAG body:
 # {slug, title, stamp} filled into the same skeleton. The skeleton matters

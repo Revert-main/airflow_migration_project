@@ -31,9 +31,12 @@ from airflow.sdk import dag, task
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = PROJECT_ROOT / "deploy_out" / "showcase" / "image"
 
-# /mnt/c glob, converted to a Windows path when handed to the exe: a Windows
-# ffmpeg cannot resolve /mnt/c. Same pattern as infinity_ps_opencode_schedule_dag.
+# The exe glob is /mnt/f (profile moved C: -> F:, measured 2026-12-10);
+# converted to a Windows path when handed to the exe: a Windows ffmpeg cannot
+# resolve /mnt/f. Same pattern as infinity_ps_opencode_schedule_dag.
 FFMPEG_GLOBS = (
+    "/mnt/f/Users/User/AppData/Local/Microsoft/WinGet/Packages/"
+    "Gyan.FFmpeg_Microsoft.Winget*/ffmpeg-*/bin/ffmpeg.exe",
     "/mnt/c/Users/User/AppData/Local/Microsoft/WinGet/Packages/"
     "Gyan.FFmpeg_Microsoft.Winget*/ffmpeg-*/bin/ffmpeg.exe",
 )
@@ -42,10 +45,12 @@ THUMB_WIDTHS = (320, 160, 80)
 
 
 def _win(path: Path) -> str:
-    """A /mnt/c path as Windows sees it, for handing to a Windows exe."""
+    """A /mnt path as Windows sees it, for handing to a Windows exe."""
     text = str(path)
     if text.startswith("/mnt/c/"):
         return "C:" + text[len("/mnt/c"):].replace("/", "\\")
+    if text.startswith("/mnt/f/"):
+        return "F:" + text[len("/mnt/f"):].replace("/", "\\")
     return text
 
 
