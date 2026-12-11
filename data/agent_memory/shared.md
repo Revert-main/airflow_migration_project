@@ -13,9 +13,9 @@
 - **Model สำรอง**: Flash (default), Bunny, Spark-modal, Teerak
 - **v3**: ถอดถาวรแล้ว (เพื่อประหยัดแรม)
 - **opencode**: รันบน Windows (PID 16032, 33512) model=minimax-m3.1-flash-free
-- **WinRM**: เปิดบน 192.168.1.10:5985 (สำหรับสั่งงานจาก Mint)
+- **WinRM**: เปิดบน 192.168.1.23:5985 (สำหรับสั่งงานจาก Mint)
 - **SSH**: เปิดบน Mint (user tglocal, sudo)
-- **SMB**: \\192.168.1.10\users\User\airflow_migration_project
+- **SMB**: \\192.168.1.23\users\User\airflow_migration_project
 
 ## โครงสร้าง Agent
 - **LongCat/opencode Zen** = CEO หลัก (สั่งงาน, ประสาน, ตัดสินใจ)
@@ -37,7 +37,7 @@
 ## งานที่ทำล่าสุด
 - อัพเดต LongCat 2.5 Preview Free เป็น CEO
 - เปิดสิทธิ์ opencode, whatisthis, airflow_migration_project (FullControl)
-- เปิด WinRM บน 192.168.1.10 (สำหรับสั่งงานจาก Mint)
+- เปิด WinRM บน 192.168.1.23 (สำหรับสั่งงานจาก Mint)
 - เปิด SSH บน Mint (user tglocal, sudo)
 - ถอด v3 ถาวร (kill llama-server, แรม 1.1→2.7GB)
 - ลบ task ThisGoodGPU ถาวร (ไม่มี auto-start เหลือ :8181)
@@ -51,8 +51,8 @@
 - ห้ามลด memsize VM Mint (ฆ่า session)
 - ห้ามลบ snapshot (C: เหลือ 27GB)
 - 6.5GB บน Mint = opencode 1.6GB + Firefox 1.8GB + desktop
-- WSL IP: 192.168.1.10 (mirrored networking, เปลี่ยนจาก 192.168.1.21)
-- Windows host: 192.168.1.10 (VMnet8), 192.168.144.1 (VMnet1), 192.168.1.10 (Wi-Fi 2)
+- WSL IP: 192.168.1.23 (mirrored networking, เปลี่ยนจาก 192.168.1.21)
+- Windows host: 192.168.1.23 (VMnet8), 192.168.144.1 (VMnet1), 192.168.1.23 (Wi-Fi 2)
 - Mint IP: 192.168.108.128
 - ไฟล์ gguf ทั้งหมด 17.45GB อยู่ครบ (ไม่ลบตามสั่ง)
 
@@ -60,8 +60,8 @@
 - Blueprint: `D:\thisgood\BLUEPRINT.md`
 - Agents guide: `F:\Users\User\OneDrive\agents-guide.md`
 - Mode chat: http://127.0.0.1:8022/api/chat
-- Portal: http://192.168.1.10:80
-- Airflow API: http://192.168.1.10:8082/airflow-api
+- Portal: http://192.168.1.23:80
+- Airflow API: http://192.168.1.23:8082/airflow-api
 - ngrok: tunnel สาธารณะ
 - whatisthis app: F:\Program Files\whatisthis\app\
 - opencode config: F:\Users\User\.config\opencode\opencode.json
@@ -13328,3 +13328,3792 @@ Notes: vmrun creds mint/Mint1234, each op ~22s; elevated PS needs UAC Yes, parse
 [2026-11-26T11:46:11.953Z] [WARN] [notify-dispatcher] memory_high:92.7%
 [2026-11-26T12:01:49.994Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
 [2026-11-26T12:01:52.170Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-11-26T12:16:34.229Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-11-26T12:31:33.520Z] [WARN] [notify-dispatcher] memory_high:90.7%
+[2026-11-26T12:37:29.071Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-11-26T12:52:20.642Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-11-26T13:00:53.765Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-11-26T13:02:43.881Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-11-26T13:11:55.402Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T13:11:55.448Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-11-26T13:26:48.829Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-11-26T13:42:38.787Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T13:42:38.826Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-11-26T13:50:43.492Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T13:50:43.651Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-11-26T14:05:37.417Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-26T14:20:38.811Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-11-26T14:35:30.926Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-11-26T15:05:30.937Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-11-26T15:20:31.392Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-11-26T15:50:30.935Z] [WARN] [notify-dispatcher] memory_high:87.8%
+[2026-11-26T16:05:31.749Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-11-26T16:20:32.062Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-11-26T16:35:31.027Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-11-26T16:50:31.404Z] [WARN] [notify-dispatcher] memory_high:87.9%
+[2026-11-26T17:05:30.939Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-26T17:20:31.177Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-11-26T17:35:31.037Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-11-26T17:50:30.991Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-11-26T18:05:30.949Z] [WARN] [notify-dispatcher] memory_high:86.6%
+[2026-11-26T18:20:30.971Z] [WARN] [notify-dispatcher] memory_high:86.1%
+[2026-11-26T18:35:31.029Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-11-26T18:50:31.035Z] [WARN] [notify-dispatcher] memory_high:86.9%
+[2026-11-26T19:05:31.009Z] [WARN] [notify-dispatcher] memory_high:90.0%
+[2026-11-26T19:20:31.025Z] [WARN] [notify-dispatcher] memory_high:85.7%
+[2026-11-26T19:35:31.105Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-11-26T19:50:31.827Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-11-26T20:05:31.438Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-11-26T20:20:31.556Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-11-26T20:35:31.761Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-11-26T20:50:31.912Z] [WARN] [notify-dispatcher] memory_high:88.5%
+[2026-11-26T21:05:31.761Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-11-26T21:20:31.875Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-26T21:35:31.774Z] [WARN] [notify-dispatcher] memory_high:86.5%
+[2026-11-26T21:50:31.826Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-11-26T22:05:31.773Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-11-26T22:15:36.601Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-26T22:15:36.654Z] [WARN] [notify-dispatcher] memory_high:88.0%
+[2026-11-26T22:17:17.274Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-11-26T22:32:13.034Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-11-26T22:55:43.146Z] [WARN] [notify-dispatcher] memory_high:86.8%
+[2026-11-26T23:19:42.044Z] [WARN] [notify-dispatcher] memory_high:87.9%
+[2026-11-26T23:25:41.277Z] [WARN] [notify-dispatcher] memory_high:85.3%
+[2026-11-26T23:28:03.764Z] [WARN] [notify-dispatcher] memory_high:85.9%
+[2026-11-27T00:06:13.305Z] [WARN] [notify-dispatcher] memory_high:87.5%
+[2026-11-27T00:36:05.315Z] [WARN] [notify-dispatcher] memory_high:86.5%
+[2026-11-27T00:51:05.328Z] [WARN] [notify-dispatcher] memory_high:88.0%
+[2026-11-27T01:06:05.714Z] [WARN] [notify-dispatcher] memory_high:89.8%
+[2026-11-27T01:36:05.339Z] [WARN] [notify-dispatcher] memory_high:87.8%
+[2026-11-27T01:51:05.465Z] [WARN] [notify-dispatcher] memory_high:85.4%
+[2026-11-27T02:36:05.340Z] [WARN] [notify-dispatcher] memory_high:85.8%
+[2026-11-27T02:51:05.347Z] [WARN] [notify-dispatcher] memory_high:85.6%
+[2026-11-27T03:51:05.412Z] [WARN] [notify-dispatcher] memory_high:87.1%
+[2026-11-27T04:06:05.397Z] [WARN] [notify-dispatcher] memory_high:86.9%
+[2026-11-27T04:21:05.393Z] [WARN] [notify-dispatcher] memory_high:85.3%
+[2026-11-27T04:36:05.406Z] [WARN] [notify-dispatcher] memory_high:87.1%
+[2026-11-27T05:06:05.421Z] [WARN] [notify-dispatcher] memory_high:91.6%
+[2026-11-27T05:21:05.425Z] [WARN] [notify-dispatcher] memory_high:89.8%
+[2026-11-27T05:36:05.438Z] [WARN] [notify-dispatcher] memory_high:89.7%
+[2026-11-27T05:51:05.430Z] [WARN] [notify-dispatcher] memory_high:88.4%
+[2026-11-27T06:06:05.449Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-11-27T06:21:05.451Z] [WARN] [notify-dispatcher] memory_high:91.4%
+[2026-11-27T06:36:05.458Z] [WARN] [notify-dispatcher] memory_high:87.7%
+[2026-11-27T06:51:05.460Z] [WARN] [notify-dispatcher] memory_high:86.5%
+[2026-11-27T08:06:05.492Z] [WARN] [notify-dispatcher] memory_high:87.7%
+[2026-11-27T09:36:05.690Z] [WARN] [notify-dispatcher] memory_high:85.3%
+[2026-11-27T09:51:05.530Z] [WARN] [notify-dispatcher] memory_high:85.2%
+[2026-11-27T10:36:05.560Z] [WARN] [notify-dispatcher] memory_high:90.0%
+[2026-11-27T10:51:05.568Z] [WARN] [notify-dispatcher] memory_high:86.4%
+[2026-11-27T11:21:05.572Z] [WARN] [notify-dispatcher] memory_high:85.1%
+[2026-11-27T12:06:05.609Z] [WARN] [notify-dispatcher] memory_high:87.7%
+[2026-11-27T12:21:05.613Z] [WARN] [notify-dispatcher] memory_high:85.6%
+[2026-11-27T12:36:05.645Z] [WARN] [notify-dispatcher] memory_high:88.7%
+[2026-11-27T12:51:05.622Z] [WARN] [notify-dispatcher] memory_high:86.4%
+[2026-11-27T13:06:07.795Z] [WARN] [notify-dispatcher] memory_high:87.6%
+[2026-11-27T13:36:07.806Z] [WARN] [notify-dispatcher] memory_high:86.3%
+[2026-11-27T13:51:07.820Z] [WARN] [notify-dispatcher] memory_high:85.1%
+[2026-11-27T14:06:07.813Z] [WARN] [notify-dispatcher] memory_high:87.5%
+[2026-11-27T14:36:07.842Z] [WARN] [notify-dispatcher] memory_high:88.4%
+[2026-11-27T14:51:07.840Z] [WARN] [notify-dispatcher] memory_high:87.8%
+[2026-11-27T15:06:07.847Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-27T15:21:07.868Z] [WARN] [notify-dispatcher] memory_high:90.3%
+[2026-11-27T15:36:07.904Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-11-27T15:51:08.747Z] [WARN] [notify-dispatcher] memory_high:87.4%
+[2026-11-27T16:06:08.012Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-11-27T16:21:08.899Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-11-27T16:36:09.241Z] [WARN] [notify-dispatcher] memory_high:89.2%
+[2026-11-27T16:51:07.966Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-11-27T17:06:07.982Z] [WARN] [notify-dispatcher] memory_high:90.4%
+[2026-11-27T17:16:40.018Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-11-27T17:31:31.950Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-11-27T17:46:31.924Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-11-27T18:01:31.975Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-27T18:02:17.623Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-27T18:02:17.628Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-11-27T18:03:38.342Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-11-27T18:18:30.758Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-11-27T18:33:30.356Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-11-27T18:48:30.355Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-11-27T19:03:30.359Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-11-27T19:18:30.450Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-11-27T19:33:30.813Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-11-27T19:48:31.037Z] [WARN] [notify-dispatcher] memory_high:91.0%
+[2026-11-27T20:03:30.416Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-11-27T20:18:32.623Z] [WARN] [notify-dispatcher] memory_high:88.5%
+[2026-11-27T20:33:30.819Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-11-27T20:48:44.265Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-27T20:48:44.320Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-11-27T20:57:33.406Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-11-27T20:58:23.068Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-11-27T21:13:13.921Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-11-27T21:14:35.937Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-11-27T21:17:31.254Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-11-27T21:32:26.546Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-11-27T21:47:22.590Z] [WARN] [notify-dispatcher] memory_high:88.2%
+[2026-11-27T22:02:22.598Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-11-27T22:17:22.642Z] [WARN] [notify-dispatcher] memory_high:89.7%
+[2026-11-27T22:32:22.607Z] [WARN] [notify-dispatcher] memory_high:90.0%
+[2026-11-27T22:47:23.274Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-27T23:02:22.613Z] [WARN] [notify-dispatcher] memory_high:87.3%
+[2026-11-28T08:16:51.280Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-11-28T08:31:43.284Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-11-28T08:46:43.295Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-11-28T08:55:06.251Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-11-28T09:07:24.966Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-11-28T09:22:16.958Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-11-28T09:37:16.969Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-11-28T09:41:24.092Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-28T09:56:16.072Z] [WARN] [notify-dispatcher] memory_high:87.5%
+[2026-11-28T10:11:16.090Z] [WARN] [notify-dispatcher] memory_high:89.0%
+[2026-11-28T10:26:16.103Z] [WARN] [notify-dispatcher] memory_high:90.9%
+[2026-11-28T10:41:16.087Z] [WARN] [notify-dispatcher] memory_high:88.5%
+[2026-11-28T10:56:16.123Z] [WARN] [notify-dispatcher] memory_high:88.1%
+[2026-11-28T11:11:16.137Z] [WARN] [notify-dispatcher] memory_high:86.9%
+[2026-11-28T11:26:16.143Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-11-28T11:41:16.150Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-11-28T11:56:19.378Z] [WARN] [notify-dispatcher] memory_high:91.1%
+[2026-11-28T12:10:12.865Z] [WARN] [notify-dispatcher] memory_high:90.7%
+[2026-11-28T12:25:00.736Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-11-28T12:40:02.735Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-11-28T12:55:01.907Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-11-28T13:10:13.274Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-28T13:25:18.154Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-28T13:25:18.423Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-11-28T13:40:13.363Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-11-28T14:12:25.506Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-28T14:12:25.791Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-28T14:12:25.794Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-28T16:44:49.468Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-28T16:44:49.638Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-11-28T16:59:34.324Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-28T17:14:34.624Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-11-28T17:29:36.815Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-11-28T17:44:34.148Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-11-28T18:14:34.256Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-11-28T18:29:34.425Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-11-28T18:44:35.561Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-11-28T18:59:36.518Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-11-28T19:14:34.415Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-11-28T19:29:34.502Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-28T19:44:34.442Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-11-28T19:59:34.706Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-11-28T20:14:34.425Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-11-28T20:29:34.522Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-11-28T20:44:40.150Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-28T20:44:41.458Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-28T20:59:34.484Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-11-28T21:29:35.289Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-11-28T21:44:35.364Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-28T21:59:38.456Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-11-28T22:14:34.488Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-11-28T22:29:34.601Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-11-28T22:44:34.533Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-11-28T22:59:56.785Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-11-28T23:14:56.359Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-11-28T23:29:56.032Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-11-28T23:44:55.837Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-11-28T23:59:55.839Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-11-29T00:15:01.723Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-11-29T00:29:56.193Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-11-29T00:44:56.542Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-11-29T00:59:55.908Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-11-29T01:14:56.193Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-11-29T01:29:55.799Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-11-29T01:44:55.975Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-11-29T01:59:55.927Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-11-29T02:14:57.486Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-11-29T02:29:55.922Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-11-29T02:45:07.401Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-11-29T03:00:24.884Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T03:00:24.978Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-11-29T03:15:10.663Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-11-29T03:30:06.412Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-11-29T03:45:07.079Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-11-29T04:00:11.607Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T04:15:11.097Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-11-29T04:30:11.983Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T04:30:12.057Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-11-29T04:45:14.009Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-11-29T05:00:06.561Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-11-29T05:15:10.096Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-29T05:30:11.235Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-11-29T05:45:16.447Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-11-29T06:00:19.202Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-11-29T06:15:18.005Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-11-29T06:30:25.419Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T06:30:25.498Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-11-29T06:45:22.496Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-29T07:15:21.717Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T07:15:22.182Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-11-29T07:30:25.925Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-11-29T07:45:23.046Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-11-29T08:00:35.774Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-29T08:21:04.605Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T08:21:07.207Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-11-29T08:21:07.208Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-11-29T08:35:51.705Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-11-29T08:50:51.798Z] [WARN] [notify-dispatcher] memory_high:91.6%
+[2026-11-29T09:05:52.166Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-11-29T09:20:53.141Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-11-29T09:35:57.607Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T09:35:57.638Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-11-29T09:50:57.166Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-11-29T10:05:51.658Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-29T10:21:02.214Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T10:21:02.240Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-11-29T10:35:56.151Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-11-29T10:50:54.001Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-11-29T11:06:00.183Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T11:06:18.459Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-11-29T11:20:54.982Z] [WARN] [notify-dispatcher] memory_high:90.0%
+[2026-11-29T11:35:56.337Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-11-29T11:50:53.829Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-11-29T12:20:54.264Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-11-29T12:35:56.471Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-11-29T12:50:58.766Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T12:50:58.789Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-29T13:05:54.613Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-11-29T13:20:54.804Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-11-29T13:36:00.202Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-11-29T13:50:54.511Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-11-29T14:05:55.736Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-29T14:21:00.913Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T14:21:02.695Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-11-29T14:35:56.792Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-11-29T14:50:53.995Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-11-29T15:05:58.062Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-11-29T15:21:01.584Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T15:21:01.729Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-11-29T15:35:58.258Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-11-29T15:50:53.977Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-11-29T16:05:53.924Z] [WARN] [notify-dispatcher] memory_high:91.6%
+[2026-11-29T16:20:54.582Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-11-29T16:35:53.898Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-11-29T16:50:56.292Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-11-29T17:05:59.129Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T17:05:59.187Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-11-29T17:20:59.930Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-29T17:36:00.180Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T17:36:00.282Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-11-29T17:50:59.580Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-11-29T18:06:00.371Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-11-29T18:20:56.693Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-11-29T18:35:53.932Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-29T18:35:53.952Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-29T18:35:53.953Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-11-29T18:50:58.001Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-11-29T19:05:57.598Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-11-29T19:24:04.579Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-11-29T19:39:04.089Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T19:39:04.235Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-11-29T19:53:55.472Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-11-29T20:09:08.628Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T20:09:08.709Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-11-29T20:24:05.706Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-11-29T20:53:57.855Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-11-29T21:09:00.569Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-29T21:17:50.951Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-11-29T21:23:43.925Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-29T21:36:09.896Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-11-29T21:51:02.251Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-11-29T22:06:06.849Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T22:06:06.970Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-11-29T22:27:54.901Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T22:27:56.407Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-11-29T22:29:25.880Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T22:29:26.258Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-29T22:44:13.578Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-11-29T22:59:10.080Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-11-29T23:09:53.401Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-11-29T23:14:32.994Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T23:14:34.486Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-11-29T23:27:36.372Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T23:27:37.223Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-11-29T23:37:05.038Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-29T23:37:06.960Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-11-29T23:51:46.702Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-11-30T00:06:45.111Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-11-30T00:12:28.921Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-30T00:12:28.940Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-30T00:12:28.941Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T00:16:03.590Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T00:16:03.629Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T00:16:03.631Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-11-30T00:31:11.842Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-11-30T00:39:55.845Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T00:39:55.855Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T00:39:55.858Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-11-30T00:54:31.872Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-11-30T01:09:31.891Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-11-30T01:24:31.868Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T01:24:31.880Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-11-30T01:36:47.439Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T01:36:47.782Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T01:36:47.786Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-11-30T01:46:29.435Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T01:46:29.620Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-30T01:48:48.081Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T01:48:48.095Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T01:48:48.097Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-11-30T02:03:29.509Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-11-30T02:18:26.151Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-11-30T02:33:24.146Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T02:33:24.157Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-11-30T02:48:32.579Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-11-30T03:03:35.493Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T03:03:35.510Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T03:03:35.511Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-11-30T03:18:38.310Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-30T03:33:31.316Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-11-30T03:48:36.002Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T03:48:36.013Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-11-30T04:03:39.476Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-11-30T04:18:43.668Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T04:18:43.678Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-11-30T04:33:36.304Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-11-30T04:48:38.394Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-11-30T05:03:36.046Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T05:03:36.055Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-11-30T05:18:36.343Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-11-30T05:34:00.705Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T05:34:00.731Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-11-30T05:48:48.051Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-11-30T06:03:57.954Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T06:03:57.973Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-11-30T06:19:01.351Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T06:19:01.393Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-11-30T06:33:05.467Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T06:33:07.612Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T06:33:07.672Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-11-30T06:47:33.699Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-11-30T07:03:22.167Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T07:03:22.863Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T07:03:22.864Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-11-30T07:18:42.687Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-11-30T07:33:26.207Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T07:33:26.258Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T07:33:26.260Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-11-30T07:48:22.585Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-11-30T08:05:53.286Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T08:05:53.768Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T08:05:53.776Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-11-30T08:19:02.645Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-11-30T08:33:51.823Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T08:33:51.837Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T08:33:51.839Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-11-30T08:41:30.447Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T08:41:30.456Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-11-30T08:53:56.491Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T08:53:56.498Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-11-30T08:53:56.502Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-11-30T08:58:37.726Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T08:58:37.735Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T08:58:37.737Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-11-30T09:13:15.850Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-11-30T09:14:40.449Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T09:14:40.456Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T09:14:40.458Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-11-30T09:14:40.463Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-30T09:19:58.418Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T09:19:58.778Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T09:19:58.780Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-11-30T09:34:49.657Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-11-30T09:49:50.098Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-11-30T10:04:54.385Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T10:04:54.793Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T10:04:54.794Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-11-30T10:19:50.652Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-11-30T10:32:15.590Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T10:32:15.605Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-30T10:36:36.448Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T10:36:36.459Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-11-30T10:51:06.232Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-11-30T11:06:01.991Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T11:06:02.034Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-11-30T11:13:20.314Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T11:13:21.216Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T11:13:21.218Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-11-30T11:28:02.022Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-11-30T11:47:05.697Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T11:47:08.581Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T11:47:08.923Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-11-30T12:02:04.655Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-11-30T12:16:55.177Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-11-30T12:29:42.932Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T12:29:47.302Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T12:29:47.304Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-11-30T12:44:18.350Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-11-30T12:50:07.030Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T12:50:07.098Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T12:50:07.102Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-11-30T13:04:28.174Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-11-30T13:20:14.963Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T13:20:15.031Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T13:20:15.033Z] [WARN] [notify-dispatcher] memory_high:99.7%
+[2026-11-30T13:38:47.533Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T13:38:49.612Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T13:38:49.615Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-11-30T13:42:34.767Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T13:42:34.927Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T13:42:34.929Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-11-30T13:50:11.333Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T13:50:11.346Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T13:50:11.348Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-11-30T13:51:33.760Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T13:51:33.771Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T13:51:33.774Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-11-30T14:06:14.515Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-11-30T14:21:17.207Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-11-30T14:37:23.092Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T14:37:23.107Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-11-30T14:42:26.068Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T14:42:27.348Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T14:42:27.350Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-11-30T14:56:55.099Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-11-30T15:14:03.000Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T15:14:04.723Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T15:14:04.733Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-11-30T15:24:34.950Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-30T15:24:35.000Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-30T15:24:35.003Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T15:24:36.353Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-11-30T15:41:40.899Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T15:41:40.950Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T15:41:40.955Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-11-30T15:58:02.665Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-11-30T16:12:05.691Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T16:12:05.832Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-11-30T16:27:24.621Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-11-30T16:35:27.558Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-30T16:35:46.258Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-30T16:35:46.260Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T17:01:48.232Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T17:01:48.239Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-11-30T17:02:42.181Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T17:02:42.205Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-11-30T17:02:42.208Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-11-30T17:17:34.413Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T17:17:34.939Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-11-30T17:32:35.440Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-30T17:47:32.016Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T17:47:32.023Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-11-30T18:02:37.770Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T18:02:39.840Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-11-30T18:17:37.979Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T18:17:38.649Z] [WARN] [notify-dispatcher] memory_high:88.5%
+[2026-11-30T18:32:34.717Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-11-30T18:47:39.591Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T18:47:39.669Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T18:47:39.674Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-11-30T19:02:55.431Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-11-30T19:17:54.287Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T19:17:54.540Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T19:17:54.570Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-11-30T19:32:49.266Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-11-30T19:32:49.647Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-11-30T19:32:49.732Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-11-30T19:49:26.901Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T19:49:27.777Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T19:49:27.784Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-11-30T20:04:26.320Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-11-30T20:19:08.718Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-11-30T20:34:35.640Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T20:34:37.258Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T20:34:37.269Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-11-30T20:49:08.066Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-11-30T21:04:06.094Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-11-30T21:19:16.711Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T21:19:16.736Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T21:19:16.738Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-11-30T21:34:11.317Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-11-30T21:49:48.401Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T21:49:49.649Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T21:49:49.729Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-11-30T22:05:27.335Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-11-30T22:22:02.658Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T22:22:05.000Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T22:22:05.008Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-11-30T22:36:04.644Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-11-30T22:51:03.273Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-11-30T23:15:35.786Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T23:15:35.827Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-11-30T23:15:35.831Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T23:15:35.833Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-11-30T23:28:26.020Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-11-30T23:46:55.267Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-11-30T23:46:55.364Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-11-30T23:46:55.365Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-01T00:02:32.718Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-01T00:18:44.799Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-01T00:18:44.826Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T00:18:44.829Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-01T00:35:54.554Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-01T02:30:04.821Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T02:30:04.996Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T02:30:05.010Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-01T03:02:05.833Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T03:02:05.878Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T03:02:05.881Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-01T03:18:36.309Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-01T03:36:07.936Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T03:36:07.959Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T03:36:07.962Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-01T03:52:58.456Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-01T04:10:41.697Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T04:10:41.739Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-01T04:39:22.903Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T04:39:22.920Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-01T04:50:38.338Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-01T05:05:52.699Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T05:05:52.713Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-01T05:22:05.145Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T06:08:19.235Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T06:08:19.245Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T06:08:19.247Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-01T06:19:44.571Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-01T06:35:26.599Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-01T06:51:49.856Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T06:51:49.880Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T06:51:49.882Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-01T07:05:23.263Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-01T07:21:43.542Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-01T07:36:43.149Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T07:36:43.204Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-01T07:57:47.779Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-01T07:57:47.794Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-01T08:16:48.313Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T08:16:48.589Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-01T08:29:16.161Z] [WARN] [notify-dispatcher] memory_high:99.8%
+[2026-12-01T09:02:35.606Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T09:07:05.622Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-01T09:07:10.714Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-01T09:07:10.716Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T09:12:26.616Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T09:12:26.621Z] [WARN] [notify-dispatcher] memory_high:88.5%
+[2026-12-01T09:12:26.625Z] [WARN] [notify-dispatcher] memory_high:88.6%
+[2026-12-01T09:27:23.906Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T09:27:23.978Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-01T09:42:22.823Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-01T09:57:33.226Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T09:57:34.633Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T09:57:34.642Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-01T10:12:23.845Z] [WARN] [notify-dispatcher] memory_high:99.8%
+[2026-12-01T10:31:08.967Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T10:31:15.510Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-01T10:31:15.533Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-01T10:31:15.547Z] [INFO] [notify-dispatcher] service_timeout:proxy-8081
+[2026-12-01T10:31:15.556Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-01T10:44:57.930Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T10:59:59.210Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-01T11:14:55.561Z] [WARN] [notify-dispatcher] memory_high:90.9%
+[2026-12-01T11:30:00.516Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T11:30:00.865Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T11:30:00.868Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-01T11:44:59.278Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-01T11:46:15.133Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T11:46:15.137Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-01T12:01:13.579Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-01T12:16:12.921Z] [WARN] [notify-dispatcher] memory_high:89.7%
+[2026-12-01T12:31:12.819Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T12:31:12.823Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-01T12:46:30.430Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T12:46:31.685Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-01T13:01:25.506Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T13:01:25.526Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-01T13:16:25.147Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-01T13:31:25.120Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-01T13:47:04.701Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T13:47:04.743Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T13:47:04.744Z] [WARN] [notify-dispatcher] memory_high:90.7%
+[2026-12-01T14:01:52.459Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-01T14:16:49.678Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-01T14:31:53.063Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T14:31:53.492Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T14:31:53.578Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-01T14:46:47.360Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-01T15:01:47.584Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-01T15:16:47.397Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T15:16:47.403Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-01T15:31:47.335Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-01T15:46:47.352Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-01T16:01:47.501Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T16:01:47.515Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-01T16:16:48.094Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-01T16:31:47.426Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-01T16:46:48.547Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T16:46:48.553Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-01T17:01:52.720Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T17:01:52.873Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-01T17:16:47.666Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-01T17:31:51.273Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T17:31:51.290Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-01T17:46:49.467Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-01T18:02:11.689Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T18:02:11.727Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T18:02:11.729Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-01T18:17:14.497Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-01T18:32:20.782Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T18:32:21.068Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T18:32:21.070Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-01T18:47:12.061Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-01T18:50:43.498Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T18:50:43.505Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-01T19:05:40.418Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T19:05:40.882Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-01T19:35:41.802Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T19:35:43.167Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T19:35:43.169Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-01T19:50:36.189Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-01T20:05:35.842Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-01T20:20:41.115Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T20:20:41.394Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-01T20:35:36.110Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-01T20:50:38.343Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-01T21:05:51.956Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T21:05:52.001Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T21:05:52.002Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-01T21:20:40.202Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-01T21:36:05.995Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T21:36:06.089Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T21:36:06.091Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-01T21:50:57.814Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-01T22:05:57.748Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-01T22:20:57.219Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T22:20:57.228Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-01T22:36:01.096Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-01T22:51:05.412Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T22:51:05.429Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-01T23:06:05.183Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-01T23:18:54.775Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-01T23:18:55.302Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-01T23:18:55.304Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T23:22:40.589Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T23:22:40.599Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-01T23:37:24.641Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-01T23:51:23.001Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-01T23:51:23.005Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T23:51:23.008Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-01T23:53:19.323Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-01T23:53:19.358Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-02T00:07:10.213Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T00:07:10.218Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-02T00:25:27.135Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T00:25:27.900Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-02T00:37:43.952Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-02T00:37:44.362Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-02T00:37:44.369Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T00:37:44.371Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-02T00:52:49.882Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-02T01:08:29.769Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T01:08:30.258Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T01:08:30.271Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-02T01:23:47.237Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-02T01:38:51.517Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T01:38:51.590Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T01:38:51.592Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-02T01:53:47.850Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-02T02:08:55.697Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T02:08:55.741Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T02:08:55.750Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-02T02:24:20.881Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-02T02:39:43.876Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T02:39:43.903Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T02:39:43.906Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-02T02:54:44.765Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-02T03:09:39.738Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-02T03:24:45.428Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T03:24:45.512Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T03:24:45.526Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-02T03:39:48.448Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-02T03:54:47.563Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T03:54:47.593Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T03:54:47.598Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-02T04:09:42.718Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-02T04:26:10.780Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T04:26:11.770Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-02T04:26:11.798Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-02T04:26:15.347Z] [INFO] [notify-dispatcher] service_timeout:proxy-8081
+[2026-12-02T04:26:15.368Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-02T04:40:46.535Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-02T04:55:36.681Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T04:55:36.734Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-02T05:10:31.812Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-02T05:10:31.864Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-02T05:10:31.865Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-02T05:25:31.425Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-02T05:41:00.638Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T05:41:00.849Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T05:41:00.920Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-02T05:55:53.080Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-02T06:11:05.134Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T06:11:05.832Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T06:11:05.836Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-02T06:26:18.458Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-02T06:41:06.380Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T06:41:06.847Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T06:41:06.862Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-02T06:56:06.633Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-02T07:11:31.411Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T07:11:32.218Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T07:11:32.227Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-02T07:26:19.336Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-02T07:41:16.875Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-02T07:56:37.952Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T07:56:38.015Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T07:56:38.017Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-02T08:11:37.344Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-02T08:26:48.369Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-02T08:26:48.472Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-02T08:26:48.477Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T08:26:48.483Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-02T08:56:48.523Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-02T08:56:48.621Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-02T08:56:48.632Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T08:56:48.633Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-02T09:11:48.343Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-02T09:27:00.141Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-02T09:27:00.283Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-02T09:27:00.285Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T09:27:00.287Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-02T09:42:07.854Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T09:42:08.074Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-02T09:57:05.313Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T09:57:05.398Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-02T10:12:07.445Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-02T10:27:07.203Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T10:27:07.239Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T10:27:07.241Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-02T10:42:14.728Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-02T10:57:53.124Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T10:57:53.848Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T10:57:53.899Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-02T11:08:30.254Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-02T11:08:30.303Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-02T11:08:30.309Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T11:14:58.082Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T11:14:58.086Z] [WARN] [notify-dispatcher] memory_high:87.2%
+[2026-12-02T11:44:50.268Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-02T11:59:50.425Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T11:59:50.434Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-02T12:14:50.195Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-02T12:29:50.211Z] [WARN] [notify-dispatcher] memory_high:89.2%
+[2026-12-02T12:44:50.250Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T12:44:50.259Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-02T12:59:51.003Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-02T13:14:50.102Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-02T13:29:59.764Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T13:29:59.835Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T13:29:59.875Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-02T13:44:55.073Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-02T13:59:52.455Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-02T14:14:52.464Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T14:14:52.471Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-02T14:29:52.504Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-02T14:44:52.521Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T14:44:52.524Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-02T14:59:52.497Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-02T15:14:52.500Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-02T15:29:52.498Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T15:29:52.500Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-02T15:44:52.542Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-02T15:59:52.525Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T15:59:52.528Z] [WARN] [notify-dispatcher] memory_high:89.7%
+[2026-12-02T16:14:54.324Z] [WARN] [notify-dispatcher] memory_high:86.1%
+[2026-12-02T16:29:53.643Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T16:29:53.649Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-02T16:44:53.036Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-02T16:59:59.490Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T17:00:00.752Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T17:00:00.753Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-02T17:14:52.607Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-02T17:29:52.626Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-02T17:45:43.591Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T17:45:43.654Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-02T18:00:43.733Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T18:00:46.726Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-02T18:06:15.306Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T18:06:15.313Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-02T18:06:15.317Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-02T18:21:07.545Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-02T18:36:07.812Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-02T18:37:18.062Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T18:37:18.065Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-02T18:52:11.252Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-02T19:07:09.949Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-02T19:22:10.076Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T19:22:10.086Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-02T19:37:10.221Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-02T19:52:10.074Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-02T20:07:10.015Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T20:07:10.022Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-02T20:22:10.895Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-02T20:37:10.049Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T20:37:10.055Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-02T21:07:10.611Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T21:07:10.634Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-02T21:13:57.702Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T21:13:57.706Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-02T21:28:52.168Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-02T21:43:49.742Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-02T21:59:11.524Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-02T21:59:11.535Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T21:59:11.539Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-02T22:35:27.085Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-02T22:35:27.618Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-02T22:35:27.620Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T22:35:27.624Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-02T22:50:07.157Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-02T23:05:39.772Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-02T23:05:40.482Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-02T23:05:40.485Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T23:05:40.486Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-02T23:18:33.043Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-02T23:18:48.720Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-02T23:18:50.083Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T23:18:53.917Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-02T23:33:39.187Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-02T23:49:02.124Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-02T23:49:02.690Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-02T23:49:02.692Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-02T23:49:02.694Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-02T23:49:02.695Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-03T00:11:55.979Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T00:12:02.818Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T00:12:02.819Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T00:12:02.820Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-03T00:26:26.687Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-03T00:42:12.286Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T00:42:15.028Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T00:42:15.044Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T00:42:15.048Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-03T01:09:15.291Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T01:09:22.849Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T01:10:59.254Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T01:11:03.146Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-03T01:18:39.770Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-03T01:18:40.505Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-03T01:35:34.250Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-03T01:53:23.455Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T01:53:24.620Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T01:53:24.838Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T01:53:25.411Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-03T02:10:58.444Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-03T02:19:14.117Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T02:19:21.710Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T02:19:21.714Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T02:19:21.719Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-03T02:33:41.019Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-03T02:49:05.111Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-03T03:05:00.895Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T03:05:02.135Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T03:05:02.494Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T03:05:03.536Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-03T03:23:44.731Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T03:23:45.381Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T03:23:45.384Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T03:23:45.387Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-03T03:42:24.352Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-03T03:42:26.083Z] [WARN] [notify-dispatcher] memory_high:90.8%
+[2026-12-03T03:57:17.035Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T03:57:17.913Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T03:57:17.916Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T03:57:17.919Z] [WARN] [notify-dispatcher] memory_high:91.1%
+[2026-12-03T04:12:42.211Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-03T04:28:37.283Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T04:28:38.945Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T04:28:38.946Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T04:28:38.947Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-03T04:43:53.408Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-03T04:51:14.901Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T04:51:15.484Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T04:51:15.485Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T04:51:15.486Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-03T05:06:15.585Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-03T05:30:40.110Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T05:30:41.628Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-03T05:30:42.216Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T05:30:42.779Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T05:30:44.374Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-03T05:46:40.596Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-03T06:05:12.941Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T06:05:14.584Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-03T06:05:14.587Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T06:05:14.588Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T06:05:14.590Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-03T06:20:06.292Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-03T06:35:30.537Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T06:35:31.029Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T06:35:31.039Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T06:35:31.041Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-03T06:51:40.668Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-03T07:05:19.357Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T07:05:20.215Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T07:05:20.233Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T07:05:20.236Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-03T07:34:12.775Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-03T07:34:13.199Z] [WARN] [notify-dispatcher] memory_high:88.0%
+[2026-12-03T07:49:51.146Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T07:49:52.099Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T07:49:52.243Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T07:49:52.248Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-03T08:05:48.218Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-03T08:25:49.580Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T08:25:49.954Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T08:25:49.956Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T08:25:49.960Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-03T08:54:36.092Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-03T08:54:36.545Z] [WARN] [notify-dispatcher] memory_high:86.7%
+[2026-12-03T09:07:04.116Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T09:07:04.368Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T09:07:04.370Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T09:07:04.371Z] [WARN] [notify-dispatcher] memory_high:88.2%
+[2026-12-03T09:22:34.282Z] [WARN] [notify-dispatcher] memory_high:89.3%
+[2026-12-03T09:39:18.018Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T09:39:18.646Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T09:39:18.647Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T09:39:18.648Z] [WARN] [notify-dispatcher] memory_high:88.7%
+[2026-12-03T09:54:11.088Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-03T10:12:27.419Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T10:12:28.906Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T10:12:28.908Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T10:12:28.909Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-03T10:27:47.984Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-03T10:43:43.822Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T10:43:45.103Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T10:43:45.106Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T10:43:45.116Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-03T11:00:02.018Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-03T11:05:56.739Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T11:05:56.898Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T11:05:56.899Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T11:05:56.900Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-03T11:05:56.903Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-03T11:28:13.685Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-03T11:28:14.978Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-03T11:45:14.210Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T11:45:14.647Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T11:45:14.650Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T11:45:14.656Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-03T12:00:03.549Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-03T12:00:04.455Z] [WARN] [notify-dispatcher] memory_high:89.9%
+[2026-12-03T12:17:05.564Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T12:17:06.001Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T12:17:06.002Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T12:17:06.005Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-03T12:31:03.727Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T12:31:04.386Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T12:31:04.391Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T12:31:04.394Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-03T12:46:25.072Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-03T13:01:33.310Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-03T13:01:33.880Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-03T13:01:33.881Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T13:01:33.881Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-03T13:18:46.236Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T13:18:46.252Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-03T13:33:35.132Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T13:33:35.373Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-03T13:34:25.500Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T13:34:25.505Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-03T13:37:01.773Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T13:37:01.898Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-03T13:51:56.165Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-03T14:06:42.530Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T14:06:42.540Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-03T14:21:14.310Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T14:21:14.621Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-03T14:33:49.572Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T14:33:49.583Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-03T14:48:37.180Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-03T14:53:53.845Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T14:53:53.896Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T14:53:53.899Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-03T15:08:59.197Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-03T15:23:59.433Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T15:23:59.449Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-03T15:39:03.707Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T15:39:03.723Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-03T15:54:33.107Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T15:54:33.475Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-03T16:00:14.285Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T16:00:14.297Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-03T16:16:39.214Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T16:16:40.239Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-03T16:30:43.116Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T16:30:43.148Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-03T16:36:49.048Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T16:36:49.063Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-03T16:51:43.650Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-03T17:04:37.962Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T17:04:37.972Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-03T17:19:29.969Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-03T17:34:36.290Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T17:34:36.309Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-03T17:49:39.284Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T17:49:39.308Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-03T18:04:31.742Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-03T18:19:30.310Z] [WARN] [notify-dispatcher] memory_high:88.6%
+[2026-12-03T18:26:00.592Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T18:26:00.614Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-03T18:40:57.401Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T18:40:58.243Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-03T18:55:57.404Z] [WARN] [notify-dispatcher] memory_high:92.4%
+[2026-12-03T19:11:19.901Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T19:11:20.018Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T19:11:20.032Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-03T19:25:59.190Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-03T19:40:56.444Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-03T19:55:54.272Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T19:55:55.151Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-03T20:10:56.473Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-03T20:25:59.757Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T20:25:59.812Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T20:25:59.826Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-03T20:40:54.197Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-03T20:56:02.752Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T20:56:02.806Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T20:56:02.811Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-03T21:11:00.501Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-03T21:25:56.086Z] [WARN] [notify-dispatcher] memory_high:89.0%
+[2026-12-03T21:41:03.170Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T21:41:03.223Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T21:41:03.225Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-03T21:56:08.535Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-03T22:11:09.627Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-03T22:11:09.644Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T22:11:09.646Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-03T22:26:03.738Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-03T22:37:06.318Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T22:37:06.326Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-03T22:37:06.329Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-03T22:51:58.205Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-03T23:06:58.122Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-03T23:21:58.155Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T23:21:58.164Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-03T23:37:07.931Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-03T23:49:59.913Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-03T23:49:59.923Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-04T00:04:52.290Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-04T00:19:57.965Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T00:19:58.308Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-04T00:34:53.684Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T00:34:53.761Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-04T00:50:03.917Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-04T01:05:07.627Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T01:05:07.749Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T01:05:07.751Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-04T01:20:23.953Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-04T01:35:12.369Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T01:35:12.502Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-04T01:50:11.471Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-04T02:05:19.765Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T02:05:20.079Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T02:05:20.090Z] [WARN] [notify-dispatcher] memory_high:99.7%
+[2026-12-04T02:21:43.173Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-04T02:35:32.374Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T02:35:32.703Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T02:35:32.705Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-04T02:52:54.443Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-04T02:52:55.218Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-04T03:08:25.277Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-04T03:08:25.302Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-04T03:08:25.304Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-04T03:08:25.305Z] [INFO] [notify-dispatcher] service_timeout:proxy-8081
+[2026-12-04T03:08:25.306Z] [WARN] [notify-dispatcher] memory_high:99.7%
+[2026-12-04T03:25:15.716Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T03:25:15.754Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T03:25:15.758Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-04T03:37:32.299Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T03:37:32.326Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-04T03:51:52.385Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-04T04:06:55.361Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T04:06:56.042Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-04T04:21:58.279Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T04:21:58.314Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-04T04:36:58.562Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T04:37:00.837Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-04T04:52:07.170Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T04:52:07.925Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-04T05:07:00.209Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-04T05:22:00.264Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-04T05:37:12.075Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T05:37:12.167Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T05:37:12.176Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-04T05:38:31.224Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T05:38:31.229Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-04T05:53:23.248Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-04T05:58:33.218Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T05:58:33.226Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-04T06:13:29.160Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-04T06:28:35.386Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T06:28:35.395Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-04T06:43:58.873Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T06:43:59.332Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-04T06:58:53.569Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T06:58:53.581Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-04T07:13:54.152Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-04T07:28:54.926Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T07:28:55.004Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-04T07:43:55.876Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-04T08:14:00.610Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T08:14:00.831Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T08:14:00.832Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-04T08:28:58.558Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-04T08:44:01.281Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T08:44:01.311Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T08:44:01.313Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-04T08:58:59.280Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-04T09:13:54.948Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-04T09:28:59.524Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T09:29:00.256Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T09:29:00.261Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-04T09:43:59.326Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-04T10:14:03.221Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T10:14:03.638Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-04T10:29:04.313Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-04T10:44:05.832Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T10:44:05.894Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-04T10:59:06.972Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-04T11:14:22.769Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T11:14:24.506Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T11:14:24.508Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-04T11:29:16.844Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-04T11:44:19.189Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-04T11:59:20.147Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T11:59:20.242Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-04T12:14:25.236Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T12:14:25.294Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-04T12:29:19.447Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-04T12:44:19.009Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T12:44:19.062Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-04T12:59:18.646Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-04T13:14:20.745Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T13:14:20.757Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-04T13:29:20.183Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-04T13:44:27.002Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T13:44:27.108Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T13:44:27.112Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-04T13:59:43.484Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-04T14:14:58.187Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T14:14:58.225Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-04T14:29:57.857Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-04T14:45:00.048Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T14:45:00.162Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T14:45:00.171Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-04T15:00:01.300Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-04T15:15:01.334Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T15:30:05.747Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T15:30:06.129Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-04T15:45:02.771Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T15:45:02.814Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-04T16:00:19.078Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T16:00:19.140Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-04T16:15:13.898Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T16:15:13.932Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-04T16:30:17.778Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-04T16:30:17.843Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-04T16:30:17.846Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-04T16:45:39.698Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T16:45:39.979Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-04T16:45:39.984Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-04T16:45:39.987Z] [INFO] [notify-dispatcher] service_timeout:proxy-8081
+[2026-12-04T16:45:39.989Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-04T17:01:02.015Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T17:01:02.083Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-04T17:17:55.630Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T17:17:55.677Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-04T17:17:55.679Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-04T17:32:34.109Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T17:32:34.230Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-04T17:47:32.968Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-04T18:02:26.680Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-04T18:17:31.253Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T18:17:31.339Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T18:32:35.764Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-04T19:06:31.295Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T19:06:31.324Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T19:06:31.331Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-04T19:21:30.271Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-04T19:36:47.528Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T19:36:47.589Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T19:36:47.591Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-04T19:51:50.332Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-04T19:51:50.452Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-04T19:51:50.453Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-04T20:02:04.420Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T20:02:04.464Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T20:02:04.467Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-04T20:16:30.671Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-04T20:31:58.180Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-04T20:47:41.747Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T20:47:42.526Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T20:47:42.528Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-04T21:17:16.567Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-04T21:32:44.951Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T21:32:45.018Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T21:32:45.021Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-04T21:50:13.340Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-04T21:50:16.566Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-04T22:05:21.605Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T22:05:21.781Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T22:05:21.795Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-04T22:48:23.541Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-04T22:48:29.615Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-04T22:48:29.617Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T23:04:25.277Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T23:04:25.297Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-04T23:06:03.442Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T23:06:05.602Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T23:06:05.604Z] [WARN] [notify-dispatcher] memory_high:90.8%
+[2026-12-04T23:20:48.782Z] [WARN] [notify-dispatcher] memory_high:88.7%
+[2026-12-04T23:25:08.067Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T23:25:08.248Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-04T23:31:20.390Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-04T23:31:20.394Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T23:31:20.397Z] [WARN] [notify-dispatcher] memory_high:89.2%
+[2026-12-04T23:40:56.860Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-04T23:40:56.864Z] [WARN] [notify-dispatcher] memory_high:87.0%
+[2026-12-04T23:55:48.830Z] [WARN] [notify-dispatcher] memory_high:87.3%
+[2026-12-05T00:25:48.890Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T00:25:48.894Z] [WARN] [notify-dispatcher] memory_high:89.9%
+[2026-12-05T00:40:49.566Z] [WARN] [notify-dispatcher] memory_high:86.4%
+[2026-12-05T00:55:49.005Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T00:55:49.016Z] [WARN] [notify-dispatcher] memory_high:88.8%
+[2026-12-05T01:10:50.190Z] [WARN] [notify-dispatcher] memory_high:88.9%
+[2026-12-05T01:25:53.941Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T01:25:53.977Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T01:25:53.979Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-05T01:40:48.987Z] [WARN] [notify-dispatcher] memory_high:89.0%
+[2026-12-05T01:55:49.050Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-05T02:04:46.780Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T02:04:46.790Z] [WARN] [notify-dispatcher] memory_high:90.8%
+[2026-12-05T02:10:19.683Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T02:10:19.686Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-05T02:11:43.624Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T02:11:43.627Z] [WARN] [notify-dispatcher] memory_high:91.1%
+[2026-12-05T02:26:35.640Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-05T02:41:36.345Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-05T02:56:35.601Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T02:56:35.618Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-05T03:11:01.101Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T03:11:01.107Z] [WARN] [notify-dispatcher] memory_high:88.9%
+[2026-12-05T03:12:52.201Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T03:12:52.205Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-05T03:27:42.440Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-05T03:43:13.612Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T03:43:13.781Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T03:43:13.784Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-05T03:57:47.297Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-05T04:02:03.880Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T04:02:03.886Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-05T04:16:54.517Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-05T04:21:40.238Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T04:21:40.253Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-05T04:36:53.016Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T04:36:53.125Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-05T04:42:28.152Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T04:42:28.160Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-05T04:44:13.089Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T04:44:13.093Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-05T04:47:41.879Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T04:47:41.884Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-05T04:51:36.911Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T04:51:36.913Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-05T05:06:29.017Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-05T05:21:28.379Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-05T05:37:01.429Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T05:37:01.519Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T05:37:01.521Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-05T05:51:34.975Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-05T06:06:28.900Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-05T06:21:33.710Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T06:21:33.777Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T06:21:33.779Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-05T06:36:54.508Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-05T06:51:38.549Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T06:51:38.566Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-05T07:06:39.076Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-05T07:21:41.377Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T07:21:41.399Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-05T07:51:47.751Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T07:51:47.779Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T07:51:47.785Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-05T08:06:51.219Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-05T08:21:51.516Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T08:21:51.523Z] [WARN] [notify-dispatcher] memory_high:92.3%
+[2026-12-05T08:33:01.124Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T08:33:01.140Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-05T08:34:52.544Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T08:34:52.548Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-05T08:49:43.828Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-05T09:04:44.039Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-05T09:19:43.765Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T09:19:43.774Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-05T09:34:43.769Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-05T09:49:43.890Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T09:49:43.905Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-05T10:04:43.779Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-05T10:19:43.932Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T10:19:43.947Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-05T10:34:44.105Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-05T10:49:43.861Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-05T10:51:48.263Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T10:51:48.267Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-05T11:06:40.021Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-05T11:21:40.054Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-05T11:33:24.001Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T11:33:25.242Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T11:33:25.245Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-05T11:44:32.039Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T11:44:32.044Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-05T11:59:31.189Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T11:59:31.227Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-05T12:14:26.434Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-05T12:29:37.128Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T12:29:37.190Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-05T12:44:36.142Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-05T13:00:15.135Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T13:00:15.151Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-05T13:15:17.505Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T13:15:18.191Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-05T13:30:16.657Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T13:30:16.897Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-05T13:45:40.240Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T13:45:40.337Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-05T14:00:13.139Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-05T14:15:13.159Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T14:15:13.176Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-05T14:30:41.340Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-05T14:45:40.253Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T14:45:40.294Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T14:45:40.298Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-05T15:03:01.669Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-05T15:17:08.391Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-05T15:17:08.637Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-05T15:17:08.670Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T15:17:08.671Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-05T15:32:31.896Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-05T15:47:15.900Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T15:47:16.273Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T15:47:16.810Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-05T16:02:10.089Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-05T16:18:01.244Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T16:18:02.050Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T16:18:02.069Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-05T16:33:55.439Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-05T16:48:43.439Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T16:48:43.501Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T16:48:43.506Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-05T17:05:05.396Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-05T17:20:11.498Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T17:20:11.572Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T17:20:11.584Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-05T17:34:58.858Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-05T17:50:03.278Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-05T18:05:12.958Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T18:05:12.998Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-05T18:20:30.272Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T18:20:30.299Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-05T18:35:34.320Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T18:35:34.380Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-05T18:50:27.545Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-05T19:06:07.948Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T19:06:08.357Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T19:06:08.380Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-05T19:21:37.962Z] [WARN] [notify-dispatcher] memory_high:99.8%
+[2026-12-05T19:38:26.606Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T19:38:27.619Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-05T19:38:27.625Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-05T19:38:27.628Z] [INFO] [notify-dispatcher] service_timeout:proxy-8081
+[2026-12-05T19:38:27.630Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-05T19:52:46.726Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-05T19:52:46.775Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-05T19:52:46.782Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T19:52:46.790Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-05T20:09:10.416Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T20:09:10.865Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-05T20:23:10.200Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T20:23:10.735Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-05T20:26:27.839Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-05T20:26:27.946Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-05T20:26:27.948Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T20:26:27.951Z] [WARN] [notify-dispatcher] memory_high:91.7%
+[2026-12-05T20:31:45.631Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T20:31:45.670Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T20:31:45.673Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-05T20:46:21.978Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-05T21:01:21.952Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-05T21:16:43.312Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T21:16:43.473Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T21:16:43.477Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-05T21:31:56.364Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-05T21:46:56.671Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T21:46:56.889Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T21:46:56.891Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-05T22:01:51.233Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-05T22:16:51.386Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-05T22:31:51.899Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T22:31:51.930Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-05T23:02:11.181Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-05T23:02:12.042Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T23:02:12.044Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-05T23:17:42.687Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-05T23:32:12.575Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-05T23:32:12.628Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-05T23:47:11.076Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-06T00:02:20.056Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T00:02:21.279Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T00:02:21.281Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-06T00:17:11.553Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-06T00:32:17.247Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-06T00:47:13.832Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T00:47:13.854Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-06T01:02:41.083Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T01:02:41.147Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-06T01:17:25.895Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T01:17:25.950Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-06T01:32:47.216Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T01:32:47.506Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-06T01:47:45.074Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T01:47:45.124Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-06T02:02:47.579Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-06T02:17:42.650Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-06T02:32:43.824Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T02:32:43.849Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-06T02:47:42.907Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-06T03:03:15.775Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T03:03:15.970Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T03:03:15.979Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-06T03:17:54.186Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-06T03:32:50.582Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-06T03:47:55.074Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T03:47:55.456Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T03:47:55.459Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-06T04:02:54.754Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-06T04:17:55.190Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T04:33:07.539Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T04:33:07.876Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-06T04:48:07.991Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T04:48:08.322Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-06T05:03:08.043Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T05:03:08.707Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-06T05:18:07.897Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-06T05:33:23.404Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T05:33:23.771Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T05:33:23.775Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-06T05:48:22.477Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-06T06:03:49.810Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T06:03:49.996Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T06:18:43.754Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-06T06:33:25.572Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-06T06:48:24.420Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T06:48:24.850Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T06:48:24.853Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-06T07:03:20.336Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-06T07:18:33.954Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T07:18:34.002Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T07:18:34.003Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-06T07:33:22.994Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-06T07:48:25.410Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-06T08:03:22.750Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T08:03:22.774Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-06T08:33:24.134Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T08:33:24.797Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-06T08:48:24.122Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-06T09:03:25.170Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T09:03:25.816Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-06T09:18:33.011Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T09:18:33.616Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-06T09:33:27.390Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T09:48:34.653Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T09:48:34.849Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-06T10:03:48.585Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T10:03:48.632Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-06T10:18:33.548Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-06T10:33:33.031Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T10:33:35.495Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-06T10:48:33.391Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T10:48:33.533Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-06T11:03:33.797Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-06T11:18:32.418Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-06T11:34:08.904Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T11:34:08.931Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T11:34:08.933Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-06T11:48:45.921Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-06T12:03:46.637Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-06T12:18:50.919Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T12:18:50.978Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T12:35:52.198Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-06T12:50:57.330Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T12:50:57.645Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T12:50:57.655Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-06T15:18:30.149Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-06T15:18:30.203Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-06T15:18:30.205Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T15:22:15.227Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T15:22:15.234Z] [WARN] [notify-dispatcher] memory_high:91.3%
+[2026-12-06T16:07:03.344Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T16:37:03.365Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T17:07:03.377Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T17:07:03.379Z] [WARN] [notify-dispatcher] memory_high:86.5%
+[2026-12-06T17:24:08.218Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T17:24:08.243Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-06T17:26:38.980Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T17:26:38.986Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-06T17:26:38.988Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-06T17:36:55.869Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T17:36:55.953Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-06T17:38:13.545Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T17:38:13.573Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-06T17:53:03.422Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-06T17:53:03.446Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-06T17:53:03.447Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-06T18:07:35.234Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-06T18:07:48.475Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-06T18:07:48.477Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T18:07:48.479Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-06T18:47:50.907Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-06T18:47:51.041Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-06T18:47:51.045Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T18:47:51.047Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-06T19:08:48.800Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-06T19:08:50.229Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-06T19:08:50.233Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T19:08:50.235Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-06T19:49:00.176Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-06T19:49:00.192Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-06T19:49:00.195Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T19:49:00.196Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-06T20:03:58.944Z] [WARN] [notify-dispatcher] memory_high:99.8%
+[2026-12-06T20:19:06.999Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-06T20:19:07.081Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-06T20:19:07.085Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T20:19:07.088Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-06T20:34:06.527Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-06T20:49:07.290Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-06T20:49:07.320Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-06T20:49:07.323Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T20:49:07.327Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-06T21:04:07.354Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-06T21:31:04.968Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-06T21:31:04.996Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-06T21:31:04.998Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T21:48:33.246Z] [WARN] [notify-dispatcher] memory_high:90.3%
+[2026-12-06T22:40:24.408Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-06T22:40:24.982Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-06T22:40:24.984Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T23:18:53.376Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T23:18:53.391Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-06T23:34:12.923Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-06T23:34:14.770Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-06T23:49:08.509Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-06T23:49:08.545Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-07T00:04:11.939Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-07T00:19:07.853Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T00:19:07.862Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-07T00:19:07.867Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-07T00:20:31.229Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T00:20:31.232Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T00:20:31.235Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-07T00:36:57.293Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T00:36:57.313Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-07T00:51:56.337Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T00:51:56.398Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-07T01:02:48.625Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T01:02:48.640Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T01:02:48.643Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-07T01:14:10.132Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T01:14:10.162Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-07T01:14:22.857Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T01:28:51.530Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-07T01:36:59.175Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T01:36:59.199Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T01:36:59.201Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-07T01:54:17.804Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T01:54:20.207Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T01:54:20.246Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-07T02:08:12.857Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-07T02:08:12.875Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-07T02:08:12.876Z] [INFO] [notify-dispatcher] service_timeout:proxy-8081
+[2026-12-07T02:08:12.877Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-07T02:23:53.838Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-07T02:38:54.040Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T02:38:54.084Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T02:38:54.085Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-07T02:53:38.048Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-07T03:08:50.692Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-07T03:25:15.180Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T03:25:15.258Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T03:25:15.260Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-07T03:45:27.245Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-07T03:45:27.296Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-07T03:45:27.299Z] [INFO] [notify-dispatcher] service_timeout:proxy-8081
+[2026-12-07T03:45:27.305Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-07T03:49:14.513Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-07T03:49:14.816Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-07T03:49:14.818Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T03:54:10.292Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T03:54:10.296Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-07T04:09:05.892Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-07T04:24:09.028Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T04:24:09.062Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-07T04:39:25.545Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T04:39:25.591Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-07T04:54:17.408Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T04:54:17.499Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-07T05:09:02.728Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-07T05:24:09.177Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T05:24:10.458Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-07T05:39:02.749Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-07T05:54:10.709Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T05:54:10.810Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T05:54:10.819Z] [WARN] [notify-dispatcher] memory_high:99.7%
+[2026-12-07T06:06:36.853Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T06:07:16.311Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-07T06:07:16.319Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T06:20:28.665Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-07T06:35:26.093Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-07T06:50:26.167Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T06:50:26.177Z] [WARN] [notify-dispatcher] memory_high:93.0%
+[2026-12-07T07:05:27.032Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-07T07:20:26.452Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T07:20:26.476Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-07T07:35:26.355Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-07T07:50:26.588Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T07:50:26.611Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-07T08:05:41.741Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-07T08:20:50.646Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T08:20:50.671Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T08:20:50.674Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-07T08:35:42.995Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-07T08:50:43.484Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-07T08:59:39.962Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T08:59:40.006Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-07T09:22:41.103Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T09:22:41.319Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-07T09:22:41.321Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-07T09:36:43.458Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T09:36:43.667Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-07T09:37:33.839Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T09:49:50.666Z] [WARN] [notify-dispatcher] memory_high:88.8%
+[2026-12-07T10:11:21.297Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T10:11:21.368Z] [WARN] [notify-dispatcher] memory_high:86.8%
+[2026-12-07T10:26:13.633Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-07T10:42:43.963Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T10:42:44.135Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T10:42:44.138Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-07T10:53:25.923Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T10:53:26.019Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-07T11:13:13.459Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T11:13:13.745Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-07T11:22:22.158Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T11:22:22.187Z] [WARN] [notify-dispatcher] memory_high:88.7%
+[2026-12-07T11:45:18.379Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T11:45:18.506Z] [WARN] [notify-dispatcher] service_down:portal-80:ECONNREFUSED
+[2026-12-07T11:45:18.510Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-07T11:46:17.296Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T11:46:17.355Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-07T12:01:11.389Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-07T12:22:16.764Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T12:22:16.945Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-07T12:37:07.513Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-07T13:07:07.284Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T13:07:07.300Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-07T13:18:34.636Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T13:18:34.656Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-07T13:33:24.097Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T13:33:24.204Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-07T13:48:25.244Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-07T14:03:22.009Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-07T14:03:22.261Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-07T14:03:22.265Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T14:18:44.245Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T14:18:45.088Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-07T14:33:35.878Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T14:33:36.021Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-07T14:48:33.655Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-07T15:03:32.683Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-07T15:18:35.516Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T15:18:35.556Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T15:18:35.558Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-07T15:33:35.542Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-07T15:48:31.352Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-07T16:03:57.260Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T16:03:57.292Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T16:03:57.296Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-07T16:18:35.243Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-07T16:33:58.948Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T16:33:59.123Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T16:33:59.132Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-07T16:48:50.408Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-07T17:03:51.509Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-07T17:18:46.850Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T17:18:46.921Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-07T17:33:51.454Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T17:33:51.524Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-07T17:48:52.680Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T18:04:12.414Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T18:04:12.487Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-07T18:19:01.166Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T18:19:01.272Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-07T18:34:12.579Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T18:34:14.040Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-07T18:46:15.213Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-07T18:46:15.352Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-07T18:46:15.355Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T18:46:15.357Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-07T19:01:37.600Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T19:01:37.636Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-07T19:16:13.812Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T19:16:15.081Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-07T19:31:19.585Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-07T19:31:19.613Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-07T19:31:19.614Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-07T19:46:24.967Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T19:46:24.989Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T19:46:24.991Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-07T20:01:25.166Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-07T20:17:08.378Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T20:17:11.454Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T20:17:11.464Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-07T20:31:44.999Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-07T20:46:39.815Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-07T21:01:46.468Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T21:01:46.498Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T21:01:46.503Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-07T21:16:46.284Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-07T21:31:46.155Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-07T21:46:46.289Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T21:46:46.340Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T21:46:46.342Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-07T22:01:46.335Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-07T22:16:46.781Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T22:16:46.834Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T22:16:46.836Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-07T22:31:42.103Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-07T22:33:15.273Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T22:33:15.281Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-07T22:48:06.821Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-07T22:57:13.092Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T22:57:13.113Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-07T23:10:30.277Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-07T23:10:30.290Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-07T23:10:30.293Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T23:10:30.295Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-07T23:13:53.592Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T23:13:53.609Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-07T23:28:54.341Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-07T23:28:54.417Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-07T23:43:49.779Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-07T23:58:49.287Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-07T23:58:49.334Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-08T00:13:46.949Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-08T00:28:47.222Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-08T00:43:47.722Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T00:43:47.735Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-08T00:58:46.813Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-08T01:13:52.662Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T01:13:52.709Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T01:13:52.718Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-08T01:28:47.700Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-08T01:43:53.129Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T01:43:53.203Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-08T01:54:54.698Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T01:54:54.815Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-08T01:57:23.048Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T01:57:23.071Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-08T01:57:23.073Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-08T02:12:40.194Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-08T02:12:40.450Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-08T02:12:40.454Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-08T02:27:46.920Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T02:27:46.943Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-08T02:42:41.891Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-08T02:55:39.537Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T02:55:39.625Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-08T03:10:46.245Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T03:10:46.276Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-08T03:25:45.236Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T03:25:45.268Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-08T03:40:48.373Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T03:40:48.451Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-08T03:55:43.456Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-08T04:10:47.332Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T04:10:47.412Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-08T04:25:44.451Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-08T04:40:43.801Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-08T04:56:27.102Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T04:56:27.187Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-08T05:10:56.300Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-08T05:25:56.174Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-08T05:40:56.273Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T05:40:56.282Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-08T05:55:57.222Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-08T06:10:56.243Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-08T06:25:56.229Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T06:40:56.255Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-08T06:55:56.240Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T06:55:56.245Z] [WARN] [notify-dispatcher] memory_high:93.1%
+[2026-12-08T07:25:56.238Z] [WARN] [notify-dispatcher] memory_high:91.5%
+[2026-12-08T07:40:56.890Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T07:40:56.896Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-08T07:55:56.243Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-08T08:10:56.297Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-08T08:25:56.255Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T08:25:56.262Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-08T08:40:56.278Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-08T08:55:56.313Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T08:55:56.321Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-08T09:10:56.287Z] [WARN] [notify-dispatcher] memory_high:93.9%
+[2026-12-08T09:25:56.269Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-08T09:40:56.289Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T09:40:56.294Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-08T09:55:56.270Z] [WARN] [notify-dispatcher] memory_high:90.5%
+[2026-12-08T10:10:56.288Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-08T10:25:56.304Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T10:25:56.309Z] [WARN] [notify-dispatcher] memory_high:94.2%
+[2026-12-08T10:40:56.313Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-08T10:55:56.291Z] [WARN] [notify-dispatcher] memory_high:91.9%
+[2026-12-08T11:10:56.307Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T11:10:56.314Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-08T11:25:56.358Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-08T11:40:56.319Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T11:40:56.327Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-08T11:55:56.319Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-08T12:10:56.314Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-08T12:25:56.362Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T12:25:56.368Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-08T12:40:56.364Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-08T12:55:56.350Z] [WARN] [notify-dispatcher] memory_high:92.6%
+[2026-12-08T13:10:56.382Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T13:10:56.392Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-08T13:25:56.390Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-08T13:40:56.401Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T13:40:56.412Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-08T13:55:56.374Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-08T14:10:56.367Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-08T14:25:56.417Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T14:25:56.427Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-08T14:40:56.397Z] [WARN] [notify-dispatcher] memory_high:87.4%
+[2026-12-08T14:55:56.472Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T14:55:56.491Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-08T15:10:56.431Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-08T15:26:02.683Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T15:26:07.148Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T15:26:07.152Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-08T15:38:59.156Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T15:38:59.193Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T15:38:59.195Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-08T15:43:02.729Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T15:43:03.103Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-08T15:44:59.219Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T15:44:59.239Z] [WARN] [notify-dispatcher] memory_high:92.7%
+[2026-12-08T15:44:59.246Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-08T15:46:38.905Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T15:46:38.912Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-08T16:01:40.266Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-08T16:14:03.153Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T16:14:03.165Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-08T16:22:21.194Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T16:22:21.201Z] [WARN] [notify-dispatcher] memory_high:94.4%
+[2026-12-08T16:27:14.334Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T16:27:14.344Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-08T16:36:49.545Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T16:36:49.556Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-08T16:43:20.196Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T16:43:20.201Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-08T16:49:16.085Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T16:49:16.096Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-08T17:02:38.454Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T17:02:38.473Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-08T17:18:02.159Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T17:18:02.180Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-08T17:32:49.575Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T17:32:49.627Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-08T17:48:30.356Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T17:48:30.411Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-08T18:03:24.546Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T18:03:25.585Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-08T18:18:25.311Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-08T18:24:47.299Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T18:24:47.313Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-08T18:39:39.187Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-08T18:54:40.404Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-08T19:07:37.928Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T19:07:37.948Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-08T19:22:31.059Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T19:22:32.390Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-08T19:37:30.024Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-08T19:54:39.599Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T19:54:39.837Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T19:54:39.862Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-08T20:09:46.962Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-08T20:24:44.974Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T20:24:45.026Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T20:24:45.031Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-08T20:39:40.785Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-08T20:54:55.327Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T20:54:55.337Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-08T21:09:57.260Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-08T21:24:56.628Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T21:24:56.648Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-08T21:40:01.485Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T21:40:01.523Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-08T21:54:56.613Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-08T22:10:03.435Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T22:10:04.592Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T22:10:04.594Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-08T22:24:56.698Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-08T22:39:56.652Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-08T22:49:46.717Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-08T22:49:46.751Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-08T22:49:46.754Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T22:59:11.533Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T22:59:11.550Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-08T23:05:15.478Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-08T23:05:15.690Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-08T23:05:15.692Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T23:25:54.517Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-08T23:25:54.541Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-08T23:25:54.543Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T23:37:09.011Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T23:37:10.558Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-08T23:52:31.544Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-08T23:52:31.678Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T23:52:31.682Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-08T23:56:43.182Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-08T23:56:43.197Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-09T00:11:30.171Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-09T00:26:30.346Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-09T00:41:30.248Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T00:41:30.255Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-09T00:51:29.962Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T00:51:29.971Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T00:51:29.973Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-09T01:07:23.714Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-09T01:21:17.071Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-09T01:36:17.581Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T01:36:17.619Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-09T01:51:19.247Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-09T02:06:17.362Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-09T02:21:24.890Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T02:21:24.928Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-09T02:33:22.582Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-09T02:33:22.598Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-09T02:33:22.602Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T02:33:22.606Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-09T02:37:23.456Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T02:37:23.469Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-09T02:52:22.220Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T02:52:22.276Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-09T03:07:20.882Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-09T03:22:58.029Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T03:22:58.449Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-09T03:22:58.451Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-09T03:22:58.675Z] [INFO] [notify-dispatcher] service_timeout:proxy-8081
+[2026-12-09T03:22:58.678Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-09T03:37:52.064Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T03:37:52.325Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-09T03:52:53.028Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-09T04:08:07.483Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T04:08:07.556Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T04:08:07.565Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-09T04:23:07.794Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-09T04:38:12.094Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T04:38:12.156Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T04:38:12.172Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-09T04:53:11.865Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-09T05:08:11.832Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-09T05:23:16.377Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T05:23:16.481Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T05:23:16.492Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-09T05:33:56.591Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T05:33:56.604Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-09T05:48:54.616Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T05:48:54.697Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-09T06:03:53.579Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-09T06:19:04.657Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T06:19:04.711Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T06:19:04.717Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-09T06:23:06.719Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T06:23:06.739Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-09T06:37:55.997Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T06:37:56.055Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-09T06:57:47.913Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-09T06:57:47.933Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-09T06:57:47.935Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T07:04:28.326Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-09T07:04:28.388Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-09T07:04:28.393Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09 14:07:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-09 14:08:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 14:10:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-09 14:15:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-09T07:19:40.033Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-09 14:20:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-09T07:21:45.944Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T07:21:45.952Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-09 14:25:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.41 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-09 14:31:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.41 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T07:36:36.246Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-09 14:40:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-09 14:45:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 14:50:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '8.8.8.8', 'metric': 256}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-09T07:51:36.062Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-09T08:06:36.168Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T08:06:36.177Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-09T08:21:36.713Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-09T08:36:36.087Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-09T08:51:36.176Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T08:51:36.232Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-09T08:57:54.488Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-09T08:57:54.499Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-09T08:57:54.501Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T08:57:54.503Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-09T09:03:37.639Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T09:03:37.685Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-09 16:12:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-09 16:18:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T09:18:33.480Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-09 16:22:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 16:28:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T09:33:39.423Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T09:33:39.454Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T09:33:39.461Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-09T09:36:53.065Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T09:36:53.083Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T09:36:53.085Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-09 16:38:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 16:43:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.232.65.78', 'metric': 256}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-09T09:51:38.986Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-09T10:06:38.240Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-09T10:21:38.853Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T10:21:39.606Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T10:21:39.613Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-09T10:36:38.276Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-09T10:42:55.122Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T10:42:55.138Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T10:42:55.141Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-09T10:45:16.398Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T10:45:16.457Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T10:45:16.459Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-09T11:00:05.255Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-09T11:15:35.245Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T11:15:35.318Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T11:15:35.323Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-09T11:30:09.537Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-09T11:45:09.511Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-09 19:00:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T12:00:05.010Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T12:00:05.058Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-09 19:03:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 19:03:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 19:06:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 19:11:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T12:15:05.337Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-09 19:16:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 19:21:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 19:26:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T12:30:06.346Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T12:30:06.439Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-09 19:32:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 19:41:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T12:45:05.469Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-09 19:46:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T13:00:19.140Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T13:00:20.504Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T13:00:20.506Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-09T13:15:14.494Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-09T13:30:54.570Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T13:30:54.712Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T13:30:54.723Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-09T13:45:20.304Z] [WARN] [notify-dispatcher] memory_high:99.3%
+[2026-12-09T14:00:22.711Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-09T14:15:23.602Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T14:15:23.682Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T14:15:23.700Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-09T14:30:22.905Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-09T14:45:29.115Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T14:45:29.137Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T14:45:29.138Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-09 21:46:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 256}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 21:53:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T15:00:18.554Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-09T15:15:23.636Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-09 22:25:42] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-09T15:30:24.083Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-09T15:30:24.130Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-09T15:30:24.136Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T15:30:24.156Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-09 22:35:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 256}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T15:35:21.422Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T15:35:21.432Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-09 22:35:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 256}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 22:41:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 256}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 22:46:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '9.9.9.9', 'metric': 0}, {'next_hop': '10.232.65.78', 'metric': 256}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T15:50:15.406Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-09 22:51:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-09T16:05:11.280Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-09 23:06:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.232.65.212 gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 23:11:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 23:16:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T16:20:10.809Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T16:20:10.815Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-09 23:20:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T16:25:09.584Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T16:25:09.592Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T16:25:09.595Z] [WARN] [notify-dispatcher] memory_high:95.1%
+[2026-12-09T16:25:09.598Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-09 23:25:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-09 23:31:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 23:35:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T16:38:16.116Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T16:38:16.121Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-09 23:41:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T16:42:06.488Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T16:42:06.492Z] [WARN] [notify-dispatcher] memory_high:92.0%
+[2026-12-09T16:45:13.432Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T16:45:13.439Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-09 23:50:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09 23:56:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T17:00:05.780Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-09T17:01:26.570Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T17:01:26.587Z] [WARN] [notify-dispatcher] memory_high:89.8%
+[2026-12-10 00:02:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 00:06:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 00:10:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 00:15:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-09T17:16:16.563Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-10 00:21:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 00:25:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-09T17:31:16.492Z] [WARN] [notify-dispatcher] memory_high:91.8%
+[2026-12-10 00:31:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 00:35:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 00:40:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 00:45:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-09T17:46:16.731Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T17:46:16.781Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-10 00:50:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T18:01:19.355Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-10 01:01:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 01:05:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 01:10:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 01:15:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T18:16:16.501Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-10 01:20:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 01:25:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 01:31:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T18:31:16.482Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T18:31:16.489Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-10 01:40:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 01:45:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T18:46:16.968Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-10 01:53:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 01:56:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T19:01:25.480Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T19:01:25.549Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T19:01:25.551Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-10 02:04:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 02:08:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 02:11:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 02:11:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 02:11:41] [WARN] mint_unit_guard: mint available memory 311MB (<700MB)
+[2026-12-10 02:12:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Disabled lease=None gateways=[{'next_hop': '10.232.65.78', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-09T19:16:23.667Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-09T19:31:23.698Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-09T19:43:14.689Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-09T19:43:19.215Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-09T19:43:19.222Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10 02:51:52] [WARN] mint_unit_guard: status is stale (age=915.540728s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-10 02:54:58] [WARN] mint_unit_guard: status is stale (age=1101.118693s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-09T20:00:19.700Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-09T20:00:19.810Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-09T20:00:19.813Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10 03:01:47] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 03:54:49] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-10 03:54:53] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-10 03:55:17] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-10 03:55:38] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-09T20:56:24.233Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T20:56:24.250Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-10 04:04:01] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, fwupd-refresh.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 04:04:01] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 04:04:01] [WARN] mint_unit_guard: mint available memory 596MB (<700MB)
+[2026-12-10 04:04:01] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, fwupd-refresh.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 04:04:01] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 04:04:01] [WARN] mint_unit_guard: mint available memory 596MB (<700MB)
+[2026-12-09T21:11:20.674Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T21:11:20.706Z] [WARN] [notify-dispatcher] memory_high:92.2%
+[2026-12-09T21:26:27.234Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T21:26:27.243Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-09T21:41:22.777Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T21:41:23.435Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-09T21:56:17.664Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-09T22:11:23.433Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T22:11:23.458Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T22:11:23.461Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-09T22:26:25.764Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-09T22:34:22.065Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T22:34:22.088Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T22:34:22.093Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-09T22:44:23.578Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-09T22:44:23.586Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-09T22:44:23.589Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T22:44:23.591Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-09T22:48:57.391Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T22:48:57.408Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-09T23:03:55.670Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T23:03:55.723Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-09T23:19:33.103Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T23:19:33.682Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-10 06:20:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-09T23:31:47.049Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-09T23:31:47.084Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-09T23:31:47.086Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T23:31:47.088Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-10 06:34:16] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 06:34:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'Remote end closed connection without response', '/ops.json': '<urlopen error timed out>', '/w': 200}
+[2026-12-10 06:34:21] [WARN] airflow: auto-cleaned 1 true orphan dag row(s) (file gone, no active peer): system_health_monitor -- backup orphan_dag_rows_20261209T233421Z.json, deleted task_instance=0 dag_run=0 dag_version=1 dag=1
+[2026-12-10 06:34:32] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-10 06:34:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-10 06:34:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 06:34:35] [WARN] mint_unit_guard: mint available memory 491MB (<700MB)
+[2026-12-09T23:34:56.279Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-09T23:34:56.306Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-09T23:34:56.319Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-09T23:49:41.955Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-10 06:51:42] [WARN] win_task_guard: 27 scheduled task(s) failing: choco-restart(267014), OneDrive Per-Machine Standalone Update Task(2147806724), OneDrive Startup Task-S-1-5-21-4035043023-2589725816-4264437720-1001(267014), SaraInfinity-FTP(267009), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720)
+[2026-12-10 06:54:58] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-10 06:54:58] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 06:54:58] [WARN] mint_unit_guard: mint available memory 370MB (<700MB)
+[2026-12-10T00:18:49.727Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T00:18:50.041Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T00:18:50.043Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-10T00:33:41.073Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-10 07:44:52] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 07:45:18] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10 07:48:03] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 07:48:03] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 07:48:03] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 07:48:03] [WARN] mint_unit_guard: mint available memory 488MB (<700MB)
+[2026-12-10 07:48:04] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 07:48:04] [WARN] mint_unit_guard: mint available memory 488MB (<700MB)
+[2026-12-10T00:48:40.277Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-10 07:48:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.16.236.212 gateways=[{'next_hop': '10.16.236.202', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 07:49:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.16.236.212 gateways=[{'next_hop': '10.16.236.202', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 07:52:51] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 07:52:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 07:52:51] [WARN] mint_unit_guard: mint available memory 488MB (<700MB)
+[2026-12-10 07:53:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.16.236.212 gateways=[{'next_hop': '10.16.236.202', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 07:58:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=10.16.236.212 gateways=[{'next_hop': '10.16.236.202', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T01:07:26.771Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-10T01:07:26.782Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-10T01:07:26.784Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T01:07:26.786Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-10T01:09:14.977Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T01:09:14.988Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-10 08:10:18] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-10 08:10:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 08:10:18] [WARN] mint_unit_guard: mint available memory 466MB (<700MB)
+[2026-12-10 08:12:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10 08:12:52] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 08:13:07] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-10 08:13:07] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 08:13:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 08:14:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 08:16:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T01:27:27.375Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-10T01:27:27.466Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-10T01:27:27.468Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T01:27:27.470Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-10T01:37:41.155Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-10T01:37:41.183Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-10T01:37:41.186Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T01:37:41.188Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-10 08:39:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10 08:39:15] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 08:39:38] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-10 08:39:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 08:39:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 08:39:42] [WARN] mint_unit_guard: mint available memory 444MB (<700MB)
+[2026-12-10 08:39:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 08:39:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 08:39:42] [WARN] mint_unit_guard: mint available memory 444MB (<700MB)
+[2026-12-10 08:39:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T01:40:30.015Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T01:40:30.040Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T01:40:30.041Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-10 08:42:01] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 08:42:01] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 08:42:01] [WARN] mint_unit_guard: mint available memory 444MB (<700MB)
+[2026-12-10 08:42:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 08:54:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T01:55:18.292Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-10 08:59:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T02:10:25.472Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-10 09:18:40] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-10 09:18:40] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10T02:25:31.268Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T02:25:31.363Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-10T02:36:01.441Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-10T02:36:01.446Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-10T02:36:01.448Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10 09:38:54] [WARN] mint_unit_guard: status is stale (age=950.015823s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-10 09:39:03] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-10 09:39:04] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 09:39:28] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-10T02:40:22.272Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T02:40:22.284Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T02:40:22.286Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-10 09:41:01] [WARN] mint_unit_guard: status is stale (age=1077.264875s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-10 09:41:41] [WARN] mint_unit_guard: status is stale (age=1117.312103s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-10 09:42:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 09:42:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 09:45:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 09:50:33] [WARN] mint_unit_guard: status is stale (age=1649.37513s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-10 09:50:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T02:55:16.733Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-10 09:55:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 10:01:38] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 10:01:40] [WARN] mint_unit_guard: status is stale (age=2316.092136s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-10 10:01:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-10 10:02:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 10:05:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 10:10:09] [WARN] mint_unit_guard: status is stale (age=2824.741933s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-10T03:10:21.435Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-10 10:10:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 10:15:15] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 10:20:07] [WARN] mint_unit_guard: status is stale (age=3423.314389s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-10 10:20:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T03:25:16.476Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T03:25:16.478Z] [WARN] [notify-dispatcher] memory_high:85.8%
+[2026-12-10T03:38:44.109Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T03:38:44.142Z] [WARN] [notify-dispatcher] memory_high:99.0%
+[2026-12-10 10:44:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-10 10:44:22] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 10:44:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 10:48:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T03:53:40.061Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T03:53:40.290Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-10 11:02:08] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 11:02:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-10 11:02:40] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 11:02:40] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 11:02:40] [WARN] mint_unit_guard: mint available memory 579MB (<700MB)
+[2026-12-10 11:02:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 11:02:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 11:02:41] [WARN] mint_unit_guard: mint available memory 579MB (<700MB)
+[2026-12-10 11:02:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 11:03:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 11:05:02] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 11:05:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 11:05:02] [WARN] mint_unit_guard: mint available memory 579MB (<700MB)
+[2026-12-10 11:05:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10T04:08:36.506Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-10 11:10:20] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 11:10:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 11:10:20] [WARN] mint_unit_guard: mint available memory 579MB (<700MB)
+[2026-12-10 11:10:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 11:15:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10T04:23:35.541Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T04:23:35.570Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-10 11:23:48] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-10 11:23:48] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 11:23:48] [WARN] mint_unit_guard: mint available memory 467MB (<700MB)
+[2026-12-10 11:23:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 11:25:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 11:35:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 11:35:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 11:35:35] [WARN] mint_unit_guard: mint available memory 544MB (<700MB)
+[2026-12-10T04:38:43.905Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T04:38:43.921Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-10 11:52:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 11:52:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 11:52:24] [WARN] mint_unit_guard: mint available memory 516MB (<700MB)
+[2026-12-10T04:53:43.910Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T04:53:43.931Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-10 11:56:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10T04:57:24.073Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T04:57:24.088Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-10 12:01:14] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 12:01:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10 12:03:01] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 12:03:01] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 12:03:01] [WARN] mint_unit_guard: mint available memory 587MB (<700MB)
+[2026-12-10 12:03:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 12:06:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 12:11:46] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, whatisthis-verify.service
+[2026-12-10 12:11:46] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10T05:12:33.583Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-10 12:13:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.12 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 12:18:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.30 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 12:21:54] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 12:21:54] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 12:21:54] [WARN] mint_unit_guard: mint available memory 550MB (<700MB)
+[2026-12-10 12:22:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.30 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 12:23:09] [WARN] win_task_guard: 25 scheduled task(s) failing: choco-restart(267014), OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(4294967295), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1)
+[2026-12-10 12:26:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.30 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T05:27:31.488Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T05:27:31.515Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-10 12:32:53] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.30 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 12:35:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.30 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T05:36:26.571Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T05:36:26.595Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-10 12:45:12] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 12:48:03] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 12:48:06] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10 12:51:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 12:51:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 12:51:06] [WARN] mint_unit_guard: mint available memory 435MB (<700MB)
+[2026-12-10 12:51:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 12:51:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 12:51:14] [WARN] mint_unit_guard: mint available memory 435MB (<700MB)
+[2026-12-10T05:51:17.852Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-10 12:52:50] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-10 12:53:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.30 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 12:54:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.30 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 13:00:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.30 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T06:06:19.714Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T06:06:19.918Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-10T06:21:18.779Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T06:21:18.847Z] [WARN] [notify-dispatcher] memory_high:98.8%
+[2026-12-10 13:22:21] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 13:22:21] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 13:22:21] [WARN] mint_unit_guard: mint available memory 346MB (<700MB)
+[2026-12-10 13:22:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 13:27:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10T06:36:30.863Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T06:36:31.456Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-10 13:44:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T06:51:14.784Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-10T07:06:25.752Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T07:06:26.077Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-10T07:21:58.524Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T07:21:59.464Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-10 14:36:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T07:36:49.859Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T07:36:50.710Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-10 14:56:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T07:57:09.745Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T07:57:09.931Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-10 15:01:45] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-10 15:03:38] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 15:04:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, fwupd-refresh.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, systemd-localed.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 15:04:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 15:04:14] [WARN] mint_unit_guard: mint available memory 673MB (<700MB)
+[2026-12-10 15:05:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T08:12:10.340Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-10 15:16:31] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 15:16:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 15:16:31] [WARN] mint_unit_guard: mint available memory 403MB (<700MB)
+[2026-12-10 15:17:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 15:18:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 15:24:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 15:26:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T08:27:07.758Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-10T08:42:14.380Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T08:42:14.469Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T08:42:14.472Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-10 15:51:15] [WARN] mint_unit_guard: failed units on mint: router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 15:51:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 15:51:15] [WARN] mint_unit_guard: mint available memory 612MB (<700MB)
+[2026-12-10 15:51:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 15:55:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T08:57:20.929Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-10 16:01:33] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 16:01:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-10 16:02:31] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 16:02:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 16:03:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 16:07:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T09:12:20.409Z] [INFO] [notify-dispatcher] service_timeout:portal-80
+[2026-12-10T09:12:20.486Z] [INFO] [notify-dispatcher] service_timeout:airflow-8091
+[2026-12-10T09:12:20.489Z] [INFO] [notify-dispatcher] service_timeout:proxy-8081
+[2026-12-10T09:12:20.494Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-10 16:12:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 16:12:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 16:12:56] [WARN] mint_unit_guard: mint available memory 362MB (<700MB)
+[2026-12-10 16:13:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 16:18:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 16:21:42] [WARN] mint_unit_guard: failed units on mint: h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 16:21:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 16:21:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 16:26:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T09:27:16.808Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T09:27:16.840Z] [WARN] [notify-dispatcher] memory_high:92.8%
+[2026-12-10 16:30:59] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 16:31:01] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-10 16:31:02] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-10T09:33:50.455Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T09:33:50.491Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T09:33:50.495Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-10T09:37:07.751Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T09:37:07.769Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-10 16:44:01] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 16:44:01] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 16:44:01] [WARN] mint_unit_guard: mint available memory 298MB (<700MB)
+[2026-12-10 16:50:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T09:52:00.505Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-10 16:53:08] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 16:53:08] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 16:53:08] [WARN] mint_unit_guard: mint available memory 664MB (<700MB)
+[2026-12-10 16:53:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 16:56:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 17:04:15] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 17:04:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10 17:06:34] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-10 17:06:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 17:06:34] [WARN] mint_unit_guard: mint available memory 334MB (<700MB)
+[2026-12-10T10:07:00.804Z] [WARN] [notify-dispatcher] memory_high:99.9%
+[2026-12-10 17:09:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 17:10:46] [WARN] mint_unit_guard: failed units on mint: h-overflow.service, hmemory-sync.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 17:10:46] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 17:10:46] [WARN] mint_unit_guard: mint available memory 636MB (<700MB)
+[2026-12-10 17:10:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T10:22:02.748Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-10T10:22:02.989Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-10T10:22:02.996Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T10:22:02.999Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-10T10:37:05.774Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T10:37:05.803Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-10 17:51:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 17:51:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 17:51:39] [WARN] mint_unit_guard: mint available memory 301MB (<700MB)ice, mnt-D.mount
+[2026-12-10 17:51:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 17:51:39] [WARN] mint_unit_guard: mint available memory 301MB (<700MB)
+[2026-12-10T10:52:04.192Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T10:52:04.224Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-10 17:52:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.36 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 17:52:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.36 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10 17:56:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.36 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 18:02:34] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 18:03:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 18:03:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 18:03:14] [WARN] mint_unit_guard: mint available memory 318MB (<700MB)
+[2026-12-10 18:03:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.36 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 18:06:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.36 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T11:07:05.902Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T11:07:05.940Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-10 18:11:05] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 18:11:05] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 18:11:05] [WARN] mint_unit_guard: mint available memory 322MB (<700MB)
+[2026-12-10 18:11:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.36 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 18:16:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.36 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T11:22:09.613Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T11:22:09.657Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-10 18:24:51] [WARN] win_task_guard: 26 scheduled task(s) failing: choco-restart(267014), OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(4294967295), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1)
+[2026-12-10T11:30:08.504Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T11:30:08.557Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-10 18:30:44] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 18:31:31] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 18:31:36] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-10 18:32:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 18:32:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 18:32:06] [WARN] mint_unit_guard: mint available memory 366MB (<700MB)
+[2026-12-10 18:40:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T11:42:38.093Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T11:42:38.122Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T11:42:38.127Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-10T11:42:38.131Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-10 18:43:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 18:43:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 18:47:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 18:49:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-10 18:51:05] [WARN] mint_unit_guard: failed units on mint: h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 18:51:05] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 18:51:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T11:57:21.591Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-10 18:57:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 19:01:37] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 19:02:18] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 19:02:20] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-10 19:04:06] [WARN] mint_unit_guard: failed units on mint: h-overflow.service, hmemory-sync.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 19:04:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 19:04:06] [WARN] mint_unit_guard: mint available memory 681MB (<700MB)
+[2026-12-10 19:04:32] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-10 19:06:16] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-10 19:11:45] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 19:11:45] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 19:11:45] [WARN] mint_unit_guard: mint available memory 541MB (<700MB)
+[2026-12-10T12:12:25.566Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-10 19:12:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 19:18:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 19:21:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-10 19:21:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 19:21:14] [WARN] mint_unit_guard: mint available memory 433MB (<700MB)
+[2026-12-10 19:22:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T12:27:28.001Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T12:27:28.051Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T12:27:28.058Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-10 19:27:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 19:32:13] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 19:32:14] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 19:32:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10 19:35:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T12:35:29.420Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T12:35:29.467Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T12:35:29.471Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-10T12:36:52.070Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T12:36:52.082Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T12:36:52.084Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-10 19:41:11] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 19:41:11] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 19:41:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T12:42:07.019Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T12:42:07.044Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-10 19:54:45] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 19:54:45] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 19:54:45] [WARN] mint_unit_guard: mint available memory 684MB (<700MB)
+[2026-12-10 19:55:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 19:56:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T12:56:59.455Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-10 20:01:22] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10 20:01:25] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 20:01:36] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 20:03:24] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 20:03:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 20:03:24] [WARN] mint_unit_guard: mint available memory 598MB (<700MB)
+[2026-12-10 20:03:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 20:07:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T13:12:02.209Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-10 20:12:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 20:12:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 20:12:19] [WARN] mint_unit_guard: mint available memory 428MB (<700MB)
+[2026-12-10 20:12:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 20:15:24] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-10 20:15:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.37 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai2.5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10T13:16:43.966Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T13:16:43.990Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-10 20:22:47] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 20:22:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 20:22:47] [WARN] mint_unit_guard: mint available memory 531MB (<700MB)
+[2026-12-10 20:22:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 20:26:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 20:31:27] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10T13:31:43.008Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T13:31:43.601Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-10 20:32:07] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 20:32:53] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 20:32:53] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 20:32:53] [WARN] mint_unit_guard: mint available memory 532MB (<700MB)
+[2026-12-10 20:33:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 20:37:20] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T13:37:47.492Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T13:37:47.512Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-10 20:41:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 20:41:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 20:41:57] [WARN] mint_unit_guard: mint available memory 556MB (<700MB)
+[2026-12-10 20:42:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 20:46:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 20:52:16] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 20:52:16] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 20:52:16] [WARN] mint_unit_guard: mint available memory 560MB (<700MB)
+[2026-12-10 20:52:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T13:52:46.453Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-10 20:55:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 21:04:56] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 21:05:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10 21:06:28] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 21:06:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 21:06:28] [WARN] mint_unit_guard: mint available memory 318MB (<700MB)
+[2026-12-10T14:07:46.658Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-10 21:08:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 21:11:50] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 21:11:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 21:11:50] [WARN] mint_unit_guard: mint available memory 361MB (<700MB)
+[2026-12-10 21:12:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 21:12:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 21:17:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T14:22:48.327Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T14:22:48.488Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-10 21:24:47] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 21:24:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 21:24:47] [WARN] mint_unit_guard: mint available memory 642MB (<700MB)
+[2026-12-10 21:27:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 21:27:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 21:32:33] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 21:32:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 21:37:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T14:37:44.636Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-10 21:43:44] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 21:43:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 21:43:44] [WARN] mint_unit_guard: mint available memory 663MB (<700MB)
+[2026-12-10 21:45:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T14:52:57.884Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T14:52:58.042Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T14:52:58.047Z] [WARN] [notify-dispatcher] memory_high:98.2%
+[2026-12-10 21:54:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 21:54:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 21:54:15] [WARN] mint_unit_guard: mint available memory 506MB (<700MB)
+[2026-12-10 21:55:05] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-10 21:55:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-10 22:03:21] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 22:04:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10 22:06:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 22:06:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 22:06:15] [WARN] mint_unit_guard: mint available memory 554MB (<700MB)
+[2026-12-10T15:07:55.222Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-10 22:09:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 22:10:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 22:13:12] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 22:13:12] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 22:13:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 22:18:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 22:21:45] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 22:21:45] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 22:21:45] [WARN] mint_unit_guard: mint available memory 554MB (<700MB)
+[2026-12-10T15:22:56.792Z] [WARN] [notify-dispatcher] memory_high:99.1%
+[2026-12-10 22:30:10] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-10 22:30:10] [WARN] windows: portal :80 dead; opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 22:30:11] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-10 22:30:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 22:30:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10T15:31:20.654Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T15:31:20.667Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-10T15:36:30.151Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T15:36:30.262Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-10 22:37:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 22:39:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 22:41:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 22:41:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 22:41:38] [WARN] mint_unit_guard: mint available memory 214MB (<700MB)
+[2026-12-10 22:41:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 22:47:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T15:51:21.130Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T15:51:21.276Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-10 22:53:05] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 22:53:05] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 22:53:05] [WARN] mint_unit_guard: mint available memory 351MB (<700MB)
+[2026-12-10 22:53:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 22:56:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 23:02:42] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 23:03:59] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-10 23:04:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-10 23:04:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 23:04:33] [WARN] mint_unit_guard: mint available memory 211MB (<700MB)
+[2026-12-10 23:04:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T16:06:16.448Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-10 23:06:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 23:12:20] [WARN] mint_unit_guard: failed units on mint: router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, win-memory.service
+[2026-12-10 23:12:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 23:12:20] [WARN] mint_unit_guard: mint available memory 676MB (<700MB)
+[2026-12-10 23:14:22] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 23:18:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T16:21:32.428Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T16:21:32.484Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T16:21:32.485Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-10 23:22:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 23:22:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 23:22:26] [WARN] mint_unit_guard: mint available memory 694MB (<700MB)
+[2026-12-10T16:36:19.082Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-10 23:37:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 23:44:30] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 23:45:03] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-10 23:45:04] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10 23:45:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10 23:45:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-10 23:45:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10 23:45:57] [WARN] mint_unit_guard: mint available memory 618MB (<700MB)
+[2026-12-10T16:50:22.365Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T16:50:22.430Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T16:50:22.432Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-10T16:55:37.371Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T16:55:38.239Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T16:55:38.241Z] [WARN] [notify-dispatcher] memory_high:99.4%
+[2026-12-10T17:10:35.677Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-11 00:16:15] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 00:16:15] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 00:16:15] [WARN] mint_unit_guard: mint available memory 595MB (<700MB)
+[2026-12-11 00:19:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T17:25:31.540Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-11 00:25:43] [WARN] win_task_guard: 27 scheduled task(s) failing: choco-restart(267014), OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(4294967295), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1)
+[2026-12-11 00:29:09] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 00:29:09] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-10T17:40:33.554Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T17:40:33.619Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T17:40:33.622Z] [WARN] [notify-dispatcher] memory_high:99.6%
+[2026-12-10T17:55:32.529Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-10T18:10:31.676Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-11 01:23:11] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 01:23:11] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 01:23:11] [WARN] mint_unit_guard: mint available memory 179MB (<700MB)
+[2026-12-10T18:26:46.532Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T18:26:46.550Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-11 01:29:46] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-11 01:30:01] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 01:33:13] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 01:34:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-11 01:37:54] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 01:37:54] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 01:37:54] [WARN] mint_unit_guard: mint available memory 592MB (<700MB)
+[2026-12-11 01:40:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T18:41:41.271Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T18:41:41.324Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-11 01:43:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 01:43:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 01:43:00] [WARN] mint_unit_guard: mint available memory 245MB (<700MB)
+[2026-12-11 01:43:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 01:46:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 01:52:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-11 01:52:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 01:52:30] [WARN] mint_unit_guard: mint available memory 269MB (<700MB)
+[2026-12-11 01:52:33] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T18:56:57.626Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T18:56:57.705Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-11 01:57:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 02:05:04] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-11 02:05:13] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 02:09:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 02:10:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 02:10:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, win-memory.service
+[2026-12-11 02:10:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 02:10:30] [WARN] mint_unit_guard: mint available memory 583MB (<700MB)
+[2026-12-11 02:10:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 02:21:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 02:21:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 02:21:26] [WARN] mint_unit_guard: mint available memory 419MB (<700MB)
+[2026-12-11 02:22:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 02:26:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T19:26:37.905Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-11 02:33:20] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 02:33:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 02:33:20] [WARN] mint_unit_guard: mint available memory 215MB (<700MB)
+[2026-12-11 02:33:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 02:36:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T19:41:37.138Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T19:41:37.226Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-11 02:42:02] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 02:42:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 02:42:02] [WARN] mint_unit_guard: mint available memory 333MB (<700MB)
+[2026-12-11 02:42:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 02:46:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 02:51:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 02:51:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 02:51:57] [WARN] mint_unit_guard: mint available memory 369MB (<700MB)
+[2026-12-11 02:52:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 02:56:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=None
+[2026-12-10T19:56:38.000Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-11 03:02:18] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-11 03:02:52] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 03:04:28] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 03:04:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 03:04:28] [WARN] mint_unit_guard: mint available memory 260MB (<700MB)
+[2026-12-11 03:04:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.41 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai2.5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T20:05:04.075Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T20:05:04.108Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-11 03:12:20] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 03:12:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 03:12:20] [WARN] mint_unit_guard: mint available memory 484MB (<700MB)
+[2026-12-11 03:14:04] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-11 03:16:29] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-10T20:17:22.388Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T20:17:22.404Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-10T20:32:17.332Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-11 03:32:45] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 03:32:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 03:33:26] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-11 03:33:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 03:33:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 03:33:42] [WARN] mint_unit_guard: mint available memory 268MB (<700MB)
+[2026-12-11 03:38:31] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 03:43:13] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 03:43:13] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 03:43:13] [WARN] mint_unit_guard: mint available memory 186MB (<700MB)
+[2026-12-11 03:43:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T20:47:19.305Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T20:47:19.335Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-11 03:48:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 03:51:40] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 03:51:40] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 03:51:40] [WARN] mint_unit_guard: mint available memory 419MB (<700MB)
+[2026-12-11 03:52:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 03:56:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T21:02:29.425Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T21:02:31.547Z] [WARN] [notify-dispatcher] memory_high:99.7%
+[2026-12-11 04:09:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 04:09:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 04:09:23] [WARN] mint_unit_guard: mint available memory 302MB (<700MB)
+[2026-12-10T21:17:19.390Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T21:17:19.462Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-10T21:32:15.223Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-10T21:32:15.252Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-10T21:32:15.254Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-10T21:36:47.363Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T21:36:47.433Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-11 04:38:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 04:41:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 04:42:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 04:42:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 04:42:52] [WARN] mint_unit_guard: mint available memory 248MB (<700MB)
+[2026-12-11 04:50:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T21:51:30.675Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T21:51:30.797Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-11 05:03:29] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-10T22:06:30.362Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-10T22:21:31.601Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-10T22:21:32.374Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T22:21:32.386Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-11 05:25:00] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, whatisthis-verify.service
+[2026-12-11 05:25:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 05:25:00] [WARN] mint_unit_guard: mint available memory 320MB (<700MB)
+[2026-12-11 05:28:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T22:36:36.935Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-11 05:45:54] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-11 05:46:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 05:46:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 05:46:00] [WARN] mint_unit_guard: mint available memory 169MB (<700MB)
+[2026-12-10T22:46:47.260Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T22:46:47.272Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-11 05:51:20] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, whatisthis-verify.service
+[2026-12-11 05:51:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 05:51:20] [WARN] mint_unit_guard: mint available memory 226MB (<700MB)
+[2026-12-11 05:51:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-11 05:52:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T22:52:42.169Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T22:52:42.201Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-11 06:01:51] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-11 06:02:54] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 06:03:30] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 06:03:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 06:03:30] [WARN] mint_unit_guard: mint available memory 529MB (<700MB)
+[2026-12-11 06:03:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 06:05:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.40 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-10T23:07:31.217Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-11 06:11:01] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, whatisthis-verify.service
+[2026-12-11 06:11:01] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 06:11:01] [WARN] mint_unit_guard: mint available memory 247MB (<700MB)
+[2026-12-11 06:11:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.40 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 06:16:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 06:21:11] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, whatisthis-verify.service
+[2026-12-11 06:21:11] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 06:21:11] [WARN] mint_unit_guard: mint available memory 225MB (<700MB)
+[2026-12-11 06:21:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T23:22:31.413Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-11 06:23:06] [WARN] win_task_guard: 27 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(4294967295), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1), VSCODE0_LOCALHOST_UI(267009)
+[2026-12-11 06:25:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 06:31:02] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 06:31:09] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-11 06:31:11] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-11 06:31:11] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 06:31:11] [WARN] mint_unit_guard: mint available memory 246MB (<700MB)
+[2026-12-11 06:31:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 06:35:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T23:37:31.232Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-10T23:37:31.245Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-11 06:40:48] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-11 06:40:48] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 06:40:48] [WARN] mint_unit_guard: mint available memory 291MB (<700MB)
+[2026-12-11 06:40:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 06:45:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 06:51:02] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-11 06:51:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 06:51:02] [WARN] mint_unit_guard: mint available memory 314MB (<700MB)
+[2026-12-11 06:51:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-10T23:52:32.183Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-11 06:55:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 07:01:09] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 07:01:16] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-11 07:01:31] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-11 07:01:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 07:01:31] [WARN] mint_unit_guard: mint available memory 295MB (<700MB)
+[2026-12-11 07:01:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.40 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 07:05:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T00:07:31.217Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-11 07:10:45] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, whatisthis-verify.service
+[2026-12-11 07:10:45] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 07:10:45] [WARN] mint_unit_guard: mint available memory 329MB (<700MB)
+[2026-12-11 07:10:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 07:21:20] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, whatisthis-verify.service
+[2026-12-11 07:21:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 07:21:20] [WARN] mint_unit_guard: mint available memory 369MB (<700MB)
+[2026-12-11 07:21:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T00:22:32.853Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11 07:25:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 07:30:45] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 07:30:54] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-11 07:31:11] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, whatisthis-verify.service
+[2026-12-11 07:31:11] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 07:31:11] [WARN] mint_unit_guard: mint available memory 366MB (<700MB)
+[2026-12-11 07:31:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 07:35:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T00:37:31.450Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-11 07:40:53] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, win-memory.service
+[2026-12-11 07:40:53] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 07:40:53] [WARN] mint_unit_guard: mint available memory 583MB (<700MB)
+[2026-12-11 07:41:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 07:45:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 07:51:02] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 07:51:02] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 07:51:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T00:52:31.465Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-11 07:56:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 08:01:04] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 08:01:15] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 08:01:28] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-11 08:01:51] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, systemd-localed.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 08:01:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11T01:04:14.817Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T01:04:14.833Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-11T01:06:35.352Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T01:06:35.379Z] [WARN] [notify-dispatcher] memory_high:98.7%
+[2026-12-11 08:07:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 08:10:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, systemd-localed.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 08:10:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 08:10:56] [WARN] mint_unit_guard: mint available memory 519MB (<700MB)
+[2026-12-11 08:11:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 08:15:58] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 08:20:58] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 08:20:58] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 08:20:58] [WARN] mint_unit_guard: mint available memory 454MB (<700MB)
+[2026-12-11 08:21:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T01:21:24.258Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-11 08:25:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 08:31:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-11 08:31:24] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 08:31:37] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-11 08:31:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 08:31:37] [WARN] mint_unit_guard: mint available memory 359MB (<700MB)
+[2026-12-11 08:31:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 08:35:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T01:36:31.443Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-11 08:40:49] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-11 08:40:49] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 08:40:49] [WARN] mint_unit_guard: mint available memory 444MB (<700MB)
+[2026-12-11 08:40:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 08:46:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 08:51:00] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-11 08:51:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 08:51:00] [WARN] mint_unit_guard: mint available memory 539MB (<700MB)
+[2026-12-11 08:51:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T01:51:25.226Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T01:51:25.246Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-11 08:55:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 09:01:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-11 09:01:12] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 09:01:45] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-11 09:01:45] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 09:01:45] [WARN] mint_unit_guard: mint available memory 435MB (<700MB)
+[2026-12-11 09:05:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T02:06:25.008Z] [WARN] [notify-dispatcher] memory_high:93.6%
+[2026-12-11 09:10:45] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 09:10:45] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 09:10:45] [WARN] mint_unit_guard: mint available memory 387MB (<700MB)
+[2026-12-11 09:10:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 09:15:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 09:20:55] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 09:20:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 09:20:55] [WARN] mint_unit_guard: mint available memory 582MB (<700MB)
+[2026-12-11 09:21:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T02:21:26.677Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T02:21:26.688Z] [WARN] [notify-dispatcher] memory_high:93.5%
+[2026-12-11 09:25:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 09:30:33] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 09:30:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-11 09:30:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 09:30:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 09:30:42] [WARN] mint_unit_guard: mint available memory 570MB (<700MB)
+[2026-12-11 09:31:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 09:35:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T02:36:24.971Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-11 09:41:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 09:41:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 09:41:14] [WARN] mint_unit_guard: mint available memory 635MB (<700MB)
+[2026-12-11 09:41:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 09:46:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T02:51:47.441Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T02:51:47.705Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T02:51:47.708Z] [WARN] [notify-dispatcher] memory_high:98.0%
+[2026-12-11 09:51:48] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 09:51:48] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 09:51:48] [WARN] mint_unit_guard: mint available memory 607MB (<700MB)
+[2026-12-11 09:51:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 09:56:05] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 10:01:12] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 10:01:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-11 10:02:53] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-11 10:02:53] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 10:02:53] [WARN] mint_unit_guard: mint available memory 360MB (<700MB)
+[2026-12-11 10:03:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T03:06:40.751Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-11 10:10:59] [WARN] mint_unit_guard: failed units on mint: h-overflow.service, hmemory-sync.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 10:10:59] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 10:10:59] [WARN] mint_unit_guard: mint available memory 450MB (<700MB)
+[2026-12-11 10:11:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 10:19:04] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 256}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 10:21:20] [WARN] mint_unit_guard: failed units on mint: h-overflow.service, router-mac-watch.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 10:21:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 10:21:20] [WARN] mint_unit_guard: mint available memory 407MB (<700MB)
+[2026-12-11 10:21:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T03:21:57.936Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T03:21:57.942Z] [WARN] [notify-dispatcher] memory_high:99.5%
+[2026-12-11 10:28:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T03:32:22.043Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-11T03:32:22.049Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-11T03:32:22.051Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11 10:35:29] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 10:35:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-11 10:35:40] [WARN] mint_unit_guard: failed units on mint: xdg-desktop-portal-gtk.service
+[2026-12-11 10:35:40] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 10:35:40] [WARN] mint_unit_guard: mint available memory 563MB (<700MB)
+[2026-12-11 10:35:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 10:35:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 10:40:23] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-11 10:40:23] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 10:40:23] [WARN] mint_unit_guard: mint available memory 522MB (<700MB)
+[2026-12-11 10:40:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T03:49:01.062Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-11T03:49:01.114Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-11T03:49:01.115Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T03:49:01.119Z] [WARN] [notify-dispatcher] memory_high:90.3%
+[2026-12-11 10:51:36] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, xdg-desktop-portal-gtk.service
+[2026-12-11 10:51:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 10:51:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 10:51:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp= lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T03:52:22.686Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T03:52:22.694Z] [WARN] [notify-dispatcher] memory_high:96.4%
+[2026-12-11T04:11:55.951Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-11T04:11:55.957Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-11T04:11:55.959Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11 11:14:11] [WARN] mint_unit_guard: status is stale (age=1223.156263s > 900s): mint_status_push timer is dead or the SMB push fails
+[2026-12-11 11:14:27] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-11 11:14:31] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 11:14:54] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (ConnectionResetError: [Errno 104] Connection reset by peer) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-11 11:15:06] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, xdg-desktop-portal-gtk.service
+[2026-12-11 11:15:06] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 11:15:06] [WARN] mint_unit_guard: mint available memory 536MB (<700MB)
+[2026-12-11 11:15:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T04:15:33.706Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T04:15:33.717Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T04:15:33.719Z] [WARN] [notify-dispatcher] memory_high:99.7%
+[2026-12-11 11:16:35] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-11 11:21:31] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service
+[2026-12-11 11:21:31] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 11:21:31] [WARN] mint_unit_guard: mint available memory 517MB (<700MB)
+[2026-12-11 11:21:36] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 11:25:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T04:30:24.568Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-11 11:31:06] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 11:31:19] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 11:31:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-11 11:31:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 11:31:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 11:31:29] [WARN] mint_unit_guard: mint available memory 571MB (<700MB)
+[2026-12-11 11:32:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 11:35:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.44 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 11:40:25] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 11:40:25] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 11:40:25] [WARN] mint_unit_guard: mint available memory 384MB (<700MB)
+[2026-12-11 11:40:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.44 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T04:45:22.766Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-11 11:45:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.44 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 11:50:12] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 11:50:12] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 11:50:12] [WARN] mint_unit_guard: mint available memory 373MB (<700MB)
+[2026-12-11 11:50:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.44 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 11:56:00] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.44 gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T05:00:21.315Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T05:00:21.357Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-11 12:01:44] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-11 12:02:19] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 12:02:19] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 12:02:19] [WARN] mint_unit_guard: mint available memory 325MB (<700MB)
+[2026-12-11 12:02:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 12:06:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 12:10:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T05:15:21.132Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-11 12:15:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 12:21:24] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 12:21:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 12:21:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 12:24:08] [WARN] win_task_guard: 24 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(4294967295), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1), VSCODE0_LOCALHOST_UI(267009)
+[2026-12-11 12:28:58] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-11T05:30:21.148Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-11 12:31:27] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 12:31:33] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, whatisthis-verify.service
+[2026-12-11 12:31:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 12:31:34] [WARN] mint_unit_guard: mint available memory 266MB (<700MB)
+[2026-12-11 12:50:34] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 12:50:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 12:50:34] [WARN] mint_unit_guard: mint available memory 502MB (<700MB)
+[2026-12-11T05:52:31.473Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T05:52:31.484Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-11 12:57:23] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 13:02:33] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 13:03:18] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 13:03:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 13:03:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 13:03:29] [WARN] mint_unit_guard: mint available memory 531MB (<700MB)
+[2026-12-11 13:03:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 13:05:55] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T06:07:25.620Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-11 13:11:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 13:11:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 13:11:33] [WARN] mint_unit_guard: mint available memory 655MB (<700MB)
+[2026-12-11T06:12:36.326Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T06:12:36.339Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-11 13:15:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T06:20:47.010Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-11T06:20:47.015Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-11T06:20:47.018Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T06:20:47.020Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-11 13:21:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 13:21:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 13:21:38] [WARN] mint_unit_guard: mint available memory 573MB (<700MB)
+[2026-12-11 13:21:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T06:23:32.748Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T06:23:32.925Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-11 13:25:47] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 13:30:31] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 13:30:36] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-11 13:30:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 13:30:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 13:30:43] [WARN] mint_unit_guard: mint available memory 539MB (<700MB)
+[2026-12-11 13:31:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T06:32:10.131Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T06:32:10.143Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-11 13:35:32] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 13:40:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 13:40:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 13:40:39] [WARN] mint_unit_guard: mint available memory 605MB (<700MB)
+[2026-12-11 13:41:06] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-11T06:47:07.048Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T06:47:07.120Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-11 13:49:38] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-11 13:50:50] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 13:50:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 13:57:07] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (5439 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-11T07:02:12.636Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T07:02:12.707Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-11 14:02:23] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 14:02:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-11 14:04:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T07:04:59.588Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T07:04:59.675Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T07:04:59.677Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-11 14:09:28] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-11 14:10:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 14:10:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 14:10:38] [WARN] mint_unit_guard: mint available memory 693MB (<700MB)
+[2026-12-11 14:10:55] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-11 14:15:42] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-11T07:19:45.470Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T07:19:45.544Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-11T07:19:45.637Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-11 14:20:44] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, vte-spawn-913e7eae-a991-4c8e-a147-17e8b0e4d4ee.scope, watchdog-heartbeat.service
+[2026-12-11 14:20:44] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 14:20:44] [WARN] mint_unit_guard: mint available memory 235MB (<700MB)
+[2026-12-11 14:20:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 14:25:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T07:26:18.875Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T07:26:18.885Z] [WARN] [notify-dispatcher] memory_high:95.8%
+[2026-12-11 14:31:19] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 14:31:37] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, vte-spawn-913e7eae-a991-4c8e-a147-17e8b0e4d4ee.scope
+[2026-12-11 14:31:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 14:31:37] [WARN] mint_unit_guard: mint available memory 396MB (<700MB)
+[2026-12-11 14:31:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 14:37:03] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 14:45:26] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-11 14:46:17] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 14:53:26] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 14:53:26] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 14:53:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 14:56:49] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-11T07:57:00.459Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T07:57:00.482Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-11 15:01:49] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-11 15:03:59] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 15:03:59] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 15:03:59] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 15:04:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-11 15:07:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T08:12:08.876Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T08:12:08.961Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-11T08:26:48.428Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-11 15:26:51] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 15:41:43] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-11 15:41:49] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 15:41:55] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 15:44:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 15:44:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 15:45:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 15:45:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11T08:47:01.237Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T08:47:01.286Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T08:47:01.287Z] [WARN] [notify-dispatcher] memory_high:93.2%
+[2026-12-11 15:50:22] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (87566 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-11 15:50:35] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 15:50:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 15:51:31] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-11 15:57:18] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-11T09:01:38.260Z] [WARN] [notify-dispatcher] memory_high:98.9%
+[2026-12-11 16:09:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 16:10:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 16:10:39] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 16:10:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T09:11:07.678Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T09:11:07.689Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-11 16:17:12] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 16:20:38] [WARN] mint_unit_guard: failed units on mint: hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, win-memory.service
+[2026-12-11 16:20:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 16:21:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T09:27:30.626Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T09:27:30.645Z] [WARN] [notify-dispatcher] memory_high:98.4%
+[2026-12-11 16:28:03] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'exit': 0, 'action': 'ran-actuator', 'stderr_tail': '', 'stdout_tail': ''}
+[2026-12-11T09:42:26.495Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T09:42:26.949Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-11T09:57:17.585Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T09:57:17.593Z] [WARN] [notify-dispatcher] memory_high:97.4%
+[2026-12-11 17:05:21] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-11 17:10:24] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, vte-spawn-913e7eae-a991-4c8e-a147-17e8b0e4d4ee.scope, whatisthis-verify.service
+[2026-12-11 17:10:24] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 17:10:24] [WARN] mint_unit_guard: mint available memory 313MB (<700MB)
+[2026-12-11 17:11:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 17:11:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11T10:12:06.592Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T10:12:06.721Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-11 17:13:10] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T10:43:58.252Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T10:43:58.269Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T10:43:58.272Z] [WARN] [notify-dispatcher] memory_high:94.6%
+[2026-12-11T10:43:58.277Z] [WARN] [notify-dispatcher] memory_high:94.7%
+[2026-12-11 17:44:24] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-11 17:44:31] [WARN] windows: opencode server :4096 dead on loopback AND on the NIC (task opencode-serve revives it, but only at logon); AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 17:44:39] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-11 17:44:50] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, xdg-desktop-portal-gtk.service
+[2026-12-11 17:44:50] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 17:44:50] [WARN] mint_unit_guard: mint available memory 588MB (<700MB)
+[2026-12-11 17:44:51] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, xdg-desktop-portal-gtk.service
+[2026-12-11 17:44:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 17:44:51] [WARN] mint_unit_guard: mint available memory 588MB (<700MB)
+[2026-12-11T10:45:10.056Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T10:45:10.083Z] [WARN] [notify-dispatcher] memory_high:94.3%
+[2026-12-11 17:45:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 17:45:23] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (URLError: <urlopen error [Errno 111] Connection refused>) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-11 17:46:37] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 17:50:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 17:50:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 17:50:41] [WARN] mint_unit_guard: mint available memory 503MB (<700MB)
+[2026-12-11 17:50:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid= ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 17:55:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T11:00:00.561Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-11 18:00:52] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 18:00:53] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-11 18:01:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 18:01:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 18:01:33] [WARN] mint_unit_guard: mint available memory 487MB (<700MB)
+[2026-12-11 18:01:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 18:06:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 18:11:34] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount
+[2026-12-11 18:11:34] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 18:11:34] [WARN] mint_unit_guard: mint available memory 222MB (<700MB)
+[2026-12-11 18:12:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T11:15:01.085Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-11 18:16:29] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 18:20:54] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 18:20:54] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 18:20:54] [WARN] mint_unit_guard: mint available memory 626MB (<700MB)
+[2026-12-11 18:21:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 18:23:35] [WARN] win_task_guard: 24 scheduled task(s) failing: OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(4294967295), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1), VSCODE0_LOCALHOST_UI(267009)
+[2026-12-11 18:26:34] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T11:27:51.220Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T11:27:51.242Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T11:27:51.243Z] [WARN] [notify-dispatcher] memory_high:98.6%
+[2026-12-11 18:33:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 18:36:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 18:40:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-11 18:40:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 18:40:36] [WARN] mint_unit_guard: mint available memory 585MB (<700MB)
+[2026-12-11 18:40:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T11:42:43.824Z] [WARN] [notify-dispatcher] memory_high:91.1%
+[2026-12-11 18:45:49] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 18:54:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 18:54:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 18:54:37] [WARN] mint_unit_guard: mint available memory 490MB (<700MB)
+[2026-12-11 18:57:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T11:57:42.635Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-11 19:01:25] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 19:01:49] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-11 19:02:01] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-11 19:02:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 19:06:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 19:10:29] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 19:10:29] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 19:10:29] [WARN] mint_unit_guard: mint available memory 648MB (<700MB)
+[2026-12-11 19:10:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T12:12:38.964Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T12:12:38.982Z] [WARN] [notify-dispatcher] memory_high:94.1%
+[2026-12-11 19:16:59] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T12:20:30.603Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T12:20:30.615Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T12:20:30.620Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-11T12:23:41.937Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T12:23:41.962Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T12:23:41.964Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-11 19:25:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 19:28:41] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T12:35:47.346Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T12:35:47.360Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T12:35:47.364Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-11T12:44:40.269Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T12:44:40.283Z] [WARN] [notify-dispatcher] memory_high:97.6%
+[2026-12-11 19:55:58] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-11 19:55:58] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 19:57:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T12:59:35.384Z] [WARN] [notify-dispatcher] memory_high:96.7%
+[2026-12-11 20:00:12] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 20:00:35] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': '<urlopen error [Errno -3] Temporary failure in name resolution>'}
+[2026-12-11 20:01:06] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 20:05:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 20:10:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 20:10:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 20:10:33] [WARN] mint_unit_guard: mint available memory 554MB (<700MB)
+[2026-12-11 20:10:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T13:14:40.423Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T13:14:40.431Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T13:14:40.432Z] [WARN] [notify-dispatcher] memory_high:99.2%
+[2026-12-11 20:16:11] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 20:20:43] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 20:20:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 20:20:43] [WARN] mint_unit_guard: mint available memory 465MB (<700MB)
+[2026-12-11 20:21:38] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=ran-actuator
+[2026-12-11 20:26:19] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=False ensure_action=ran-actuator
+[2026-12-11T13:29:34.775Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-11 20:31:05] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 20:31:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-11 20:31:18] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 20:31:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 20:31:18] [WARN] mint_unit_guard: mint available memory 655MB (<700MB)
+[2026-12-11 20:31:40] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 20:36:16] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 20:41:46] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, whatisthis-verify.service
+[2026-12-11 20:41:46] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 20:41:46] [WARN] mint_unit_guard: mint available memory 459MB (<700MB)
+[2026-12-11 20:42:31] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-11 20:46:33] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (23269 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-11T13:48:12.002Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T13:48:12.031Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-11T13:48:13.846Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11 20:51:06] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 20:51:07] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 20:51:07] [WARN] mint_unit_guard: mint available memory 631MB (<700MB)
+[2026-12-11 20:51:21] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=192.168.1.45 gateways=[{'next_hop': '192.168.1.1', 'metric': 0}, {'next_hop': '10.212.166.21', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 21:01:08] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 21:01:19] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-11T14:03:11.343Z] [WARN] [notify-dispatcher] memory_high:95.6%
+[2026-12-11 21:08:02] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Enabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 21:08:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Enabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 21:10:20] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-11 21:10:20] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 21:10:21] [WARN] mint_unit_guard: mint available memory 443MB (<700MB)
+[2026-12-11 21:10:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 21:15:45] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T14:18:00.990Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-11 21:21:58] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, whatisthis-lsps.service
+[2026-12-11 21:21:58] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 21:21:58] [WARN] mint_unit_guard: mint available memory 508MB (<700MB)
+[2026-12-11 21:22:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 21:25:50] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Enabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T14:25:56.589Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T14:25:56.604Z] [WARN] [notify-dispatcher] memory_high:93.4%
+[2026-12-11 21:31:07] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 21:31:15] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error [Errno 101] Network is unreachable>', '/ops.json': '<urlopen error [Errno 101] Network is unreachable>', '/w': '<urlopen error [Errno 101] Network is unreachable>'}
+[2026-12-11 21:31:25] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Enabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 21:36:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.212', 'metric': 0}, {'next_hop': '10.212.166.21', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T14:41:16.644Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T14:41:16.705Z] [WARN] [notify-dispatcher] memory_high:95.2%
+[2026-12-11 21:42:39] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 21:42:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 21:42:43] [WARN] mint_unit_guard: mint available memory 529MB (<700MB)
+[2026-12-11 21:43:30] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '0.0.0.0', 'metric': 0}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 21:46:46] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.212', 'metric': 0}, {'next_hop': '10.212.166.21', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 21:51:05] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-11 21:51:05] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 21:51:05] [WARN] mint_unit_guard: mint available memory 367MB (<700MB)
+[2026-12-11 21:51:24] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T14:56:25.570Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T14:56:25.618Z] [WARN] [notify-dispatcher] memory_high:92.1%
+[2026-12-11 21:57:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 22:03:21] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 22:03:21] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 22:03:21] [WARN] mint_unit_guard: mint available memory 326MB (<700MB)
+[2026-12-11 22:03:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': '<urlopen error [Errno -3] Temporary failure in name resolution>'}
+[2026-12-11 22:03:44] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T15:06:59.845Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T15:06:59.912Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T15:06:59.914Z] [WARN] [notify-dispatcher] memory_high:97.2%
+[2026-12-11 22:10:01] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 22:12:37] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-11 22:12:37] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 22:12:43] [WARN] mint_unit_guard: mint available memory 448MB (<700MB)
+[2026-12-11 22:14:13] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T15:17:24.715Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-11T15:17:24.961Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-11T15:17:24.963Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11 22:19:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Enabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 22:20:48] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service, win-memory.service
+[2026-12-11 22:20:48] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 22:20:48] [WARN] mint_unit_guard: mint available memory 512MB (<700MB)
+[2026-12-11 22:20:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=whatisTH A55 ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 22:25:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '10.212.166.21', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T15:26:54.790Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T15:26:54.870Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T15:26:54.893Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-11 22:30:57] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 22:31:56] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 22:31:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-tunnel-keeper.service
+[2026-12-11 22:31:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 22:32:18] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 22:32:47] [CRITICAL] Windows portal DOWN: 2026-12-11 ~22:3x ICT: Windows portal This-Deke :80 TCP accepts (108.1 and 1.45) but HTTP never responds (10s timeouts x3). SMB 445 still answers shares. Last measured RAM 15.7/15.8GB. mode_chat :8022 closed. Exec gate unreachable - recovery needs human at Windows keyboard: elevated pwsh Start-ScheduledTask -TaskName choco-restart (per windows-ops runbook), then check chocolate_server/logs/restart-diag.txt.
+[2026-12-11T15:33:46.501Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T15:33:46.532Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-11 22:44:23] [CRITICAL] Windows portal DOWN: RECURRENCE 2026-12-11 ~22:45 ICT: Windows portal :80 hangs again >2min (TCP open, HTTP timeout on 108.1 and 1.45), after heavy pwsh diagnostics. SMB 445 still answers. Last RAM measure 15.7/15.8GB used. Gateway 4096 auth also broken since v2.3.2 binary ignores OPENCODE_SERVER_PASSWORD (strings absent) - see memory note to follow. Portal recovery previously spontaneous after ~70s; if not, human runbook: elevated pwsh Start-ScheduledTask -TaskName choco-restart, then check restart-diag.txt.
+[2026-12-11T15:45:58.066Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T15:45:58.087Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-11T15:48:18.306Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T15:48:18.323Z] [WARN] [notify-dispatcher] memory_high:96.3%
+[2026-12-11T15:48:18.327Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-11 22:50:42] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service
+[2026-12-11 22:50:42] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 22:52:46] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service
+[2026-12-11 22:52:46] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 22:52:54] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 22:53:14] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11 22:55:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T15:58:53.608Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T15:58:53.640Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T15:58:53.642Z] [WARN] [notify-dispatcher] memory_high:96.2%
+[2026-12-11 23:00:38] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 23:00:39] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-11 23:01:08] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 23:01:46] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, whatisthis-tunnel-keeper.service
+[2026-12-11 23:01:46] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 23:02:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-11T16:03:55.646Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T16:03:55.675Z] [WARN] [notify-dispatcher] memory_high:94.9%
+[2026-12-11T16:03:55.679Z] [WARN] [notify-dispatcher] memory_high:95.0%
+[2026-12-11 23:08:08] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T16:10:21.214Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T16:10:21.468Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T16:10:21.471Z] [WARN] [notify-dispatcher] memory_high:94.5%
+[2026-12-11 23:13:35] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service
+[2026-12-11 23:13:35] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11T16:25:19.650Z] [WARN] [notify-dispatcher] memory_high:97.5%
+[2026-12-11 23:36:09] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11 23:36:17] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-11 23:39:35] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-11 23:40:02] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (39269 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-11 23:41:36] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-11 23:41:36] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11 23:42:04] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-11T16:42:24.184Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T16:42:24.192Z] [WARN] [notify-dispatcher] memory_high:97.3%
+[2026-12-11 23:47:09] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=True origin=Manual dhcp=Disabled lease=None gateways=[{'next_hop': '192.168.1.1', 'metric': 1}] ssid=Kruaphinai5_5t ensure_ok=False ensure_action=None
+[2026-12-11T16:57:12.231Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T16:57:12.267Z] [WARN] [notify-dispatcher] memory_high:94.8%
+[2026-12-12 00:03:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, fwupd-refresh.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-12 00:03:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 00:03:56] [WARN] mint_unit_guard: mint available memory 674MB (<700MB)
+[2026-12-12 00:06:31] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (58849 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-11T17:07:05.203Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T17:07:05.209Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-11T17:14:43.211Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T17:14:43.233Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-12 00:14:56] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-12 00:14:56] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 00:16:49] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12 00:17:34] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-11T17:25:31.893Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T17:25:31.931Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T17:25:31.933Z] [WARN] [notify-dispatcher] memory_high:97.7%
+[2026-12-11T17:30:13.211Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T17:30:13.239Z] [WARN] [notify-dispatcher] memory_high:95.4%
+[2026-12-12 00:32:12] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-12 00:32:19] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 00:33:40] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'exit': 1, 'action': 'ran-actuator', 'stderr_tail': '<3>WSL (80989 - ) ERROR: UtilAcceptVsock:281: accept4 failed 110\n', 'stdout_tail': ''}
+[2026-12-12 00:37:21] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-12 00:41:14] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, router-mac-watch.service, whatisthis-verify.service
+[2026-12-12 00:41:14] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11T17:45:03.128Z] [WARN] [notify-dispatcher] memory_high:96.6%
+[2026-12-12 00:50:41] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, whatisthis-tunnel-keeper.service, whatisthis-verify.service
+[2026-12-12 00:50:41] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 00:50:41] [WARN] mint_unit_guard: mint available memory 576MB (<700MB)
+[2026-12-11T18:00:03.269Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-12 01:01:24] [WARN] windows: portal :80 dead; AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 01:01:34] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-11T18:01:49.489Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T18:01:49.496Z] [WARN] [notify-dispatcher] memory_high:97.0%
+[2026-12-12 01:01:51] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, router-mac-watch.service
+[2026-12-12 01:01:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 01:01:51] [WARN] mint_unit_guard: mint available memory 340MB (<700MB)
+[2026-12-12 01:03:19] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-11T18:15:10.306Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-11T18:15:10.332Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-11T18:15:10.333Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12 01:17:32] [WARN] mint_unit_guard: failed units on mint: airflow-vm-apiserver.service, airflow-vm-dagprocessor.service, airflow-vm-scheduler.service, airflow-vm-triggerer.service, e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, rtkit-daemon.service, whatisthis-verify.service
+[2026-12-12 01:17:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 01:20:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, rtkit-daemon.service, thiscode-ui.service, whatisthis-verify.service
+[2026-12-12 01:20:28] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 01:20:28] [WARN] mint_unit_guard: mint available memory 431MB (<700MB)
+[2026-12-11T18:30:02.295Z] [WARN] [notify-dispatcher] memory_high:93.8%
+[2026-12-12 01:37:33] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, rtkit-daemon.service, whatisthis-verify.service
+[2026-12-12 01:37:33] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 01:37:33] [WARN] mint_unit_guard: mint available memory 466MB (<700MB)
+[2026-12-12 01:40:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, h-overflow.service, hmemory-sync.service, router-mac-watch.service, rtkit-daemon.service, whatisthis-verify.service
+[2026-12-12 01:40:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 01:40:22] [WARN] mint_unit_guard: mint available memory 651MB (<700MB)
+[2026-12-11T18:45:01.581Z] [WARN] [notify-dispatcher] memory_high:94.0%
+[2026-12-11T18:50:21.550Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T18:50:21.627Z] [WARN] [notify-dispatcher] memory_high:95.9%
+[2026-12-11T18:50:21.630Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-12 01:50:32] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, rtkit-daemon.service
+[2026-12-12 01:50:32] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 01:50:44] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-12 01:51:18] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-12 02:02:04] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 02:02:09] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 02:02:50] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-12 02:02:51] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, rtkit-daemon.service, whatisthis-verify.service
+[2026-12-12 02:02:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 02:02:51] [WARN] mint_unit_guard: mint available memory 624MB (<700MB)
+[2026-12-11T19:05:27.076Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T19:05:27.128Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-12 02:10:30] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, rtkit-daemon.service, whatisthis-verify.service
+[2026-12-12 02:10:30] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 02:10:30] [WARN] mint_unit_guard: mint available memory 418MB (<700MB)
+[2026-12-11T19:21:02.141Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T19:21:02.160Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-12 02:22:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-12 02:22:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 02:22:25] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-12 02:30:49] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 200}
+[2026-12-12 02:31:05] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 02:31:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-12 02:31:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 02:31:52] [WARN] mint_unit_guard: mint available memory 342MB (<700MB)
+[2026-12-11T19:36:00.463Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-12 02:40:48] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-12 02:40:48] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 02:40:48] [WARN] mint_unit_guard: mint available memory 577MB (<700MB)
+[2026-12-11T19:50:58.592Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T19:50:58.698Z] [WARN] [notify-dispatcher] memory_high:95.3%
+[2026-12-11T19:52:55.540Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T19:52:55.585Z] [WARN] [notify-dispatcher] memory_high:96.9%
+[2026-12-12 02:53:17] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount
+[2026-12-12 02:53:17] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 02:53:17] [WARN] mint_unit_guard: mint available memory 321MB (<700MB)
+[2026-12-11T19:59:54.254Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T19:59:54.265Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-11T19:59:54.269Z] [WARN] [notify-dispatcher] memory_high:97.9%
+[2026-12-12 03:04:06] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 03:04:08] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-12 03:04:22] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 03:04:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-12 03:04:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 03:04:38] [WARN] mint_unit_guard: mint available memory 494MB (<700MB)
+[2026-12-11T20:10:14.239Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T20:10:14.314Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T20:10:14.316Z] [WARN] [notify-dispatcher] memory_high:93.3%
+[2026-12-11T20:24:57.333Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-11T20:24:57.362Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-11T20:24:57.364Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-11T20:32:24.455Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T20:32:24.838Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T20:32:24.844Z] [WARN] [notify-dispatcher] memory_high:89.1%
+[2026-12-11T20:32:24.847Z] [WARN] [notify-dispatcher] memory_high:89.2%
+[2026-12-12 03:34:26] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 03:34:52] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-12 03:34:52] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 03:34:52] [WARN] mint_unit_guard: mint available memory 443MB (<700MB)
+[2026-12-12 03:36:38] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, rtkit-daemon.service, whatisthis-verify.service
+[2026-12-12 03:36:38] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 03:45:06] [WARN] mint_unit_guard: bridge file unreadable: [Errno 13] Permission denied: '/mnt/f/Users/User/airflow_migration_project/data/mint_status.json'
+[2026-12-11T20:47:09.731Z] [WARN] [notify-dispatcher] memory_high:96.5%
+[2026-12-12 03:53:18] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, rtkit-daemon.service, whatisthis-verify.service
+[2026-12-12 03:53:18] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 03:53:18] [WARN] mint_unit_guard: mint available memory 567MB (<700MB)
+[2026-12-12 03:53:39] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': False, 'reason': 'measure failed - not touching the adapter blind', 'skipped': True}
+[2026-12-11T21:01:01.417Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T21:01:01.595Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T21:01:01.599Z] [WARN] [notify-dispatcher] memory_high:96.8%
+[2026-12-11T21:06:29.302Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T21:06:29.355Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T21:06:29.358Z] [WARN] [notify-dispatcher] memory_high:98.5%
+[2026-12-11T21:09:45.739Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T21:09:45.745Z] [WARN] [notify-dispatcher] memory_high:95.5%
+[2026-12-12 04:11:09] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, rtkit-daemon.service, whatisthis-verify.service
+[2026-12-12 04:11:09] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 04:11:09] [WARN] mint_unit_guard: mint available memory 573MB (<700MB)
+[2026-12-12 04:23:40] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, watchdog-heartbeat.service, whatisthis-verify.service
+[2026-12-12 04:23:40] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 04:23:40] [WARN] mint_unit_guard: mint available memory 699MB (<700MB)
+[2026-12-11T21:24:37.220Z] [WARN] [notify-dispatcher] memory_high:98.1%
+[2026-12-12 04:30:33] [WARN] permanent_ip_guard: verify probe failed: 'empty probe output' ensure={'ok': True, 'action': 'already-correct'}
+[2026-12-11T21:32:03.671Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T21:32:03.705Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T21:32:03.708Z] [WARN] [notify-dispatcher] memory_high:95.7%
+[2026-12-12 04:33:37] [CRITICAL] mint: mint front probe failed: {'/airflow.json': '<urlopen error timed out>', '/ops.json': '<urlopen error timed out>', '/w': '<urlopen error timed out>'}
+[2026-12-12 04:33:41] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 04:33:41] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-11T21:46:14.024Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T21:46:14.067Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T21:46:14.069Z] [WARN] [notify-dispatcher] memory_high:96.0%
+[2026-12-11T21:55:45.742Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T21:55:45.781Z] [WARN] [notify-dispatcher] memory_high:98.3%
+[2026-12-12 05:01:42] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-11T22:10:40.698Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T22:10:40.736Z] [WARN] [notify-dispatcher] memory_high:92.9%
+[2026-12-12 05:11:55] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, rtkit-daemon.service, whatisthis-verify.service
+[2026-12-12 05:11:55] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 05:11:55] [WARN] mint_unit_guard: mint available memory 492MB (<700MB)
+[2026-12-12 05:20:57] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, rtkit-daemon.service, whatisthis-verify.service
+[2026-12-12 05:20:57] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 05:20:57] [WARN] mint_unit_guard: mint available memory 607MB (<700MB)
+[2026-12-11T22:25:36.617Z] [WARN] [notify-dispatcher] memory_high:97.1%
+[2026-12-12 05:30:47] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 'timed out', '/w': 'timed out'}
+[2026-12-12 05:30:49] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 05:30:52] [WARN] airflow: auto-cleaned 8 true orphan dag row(s) (file gone, no active peer): showcase_gen_fibonacci_pipeline_20261210, showcase_gen_fibonacci_pipeline_20261117, showcase_gen_fibonacci_pipeline_20261116, showcase_gen_fibonacci_pipeline_20261114, showcase_gen_fibonacci_pipeline_20261111, showcase_gen_fibonacci_pipeline_20261113, showcase_gen_fibonacci_pipeline_20261211, showcase_gen_fibonacci_pipeline_20261112 -- backup orphan_dag_rows_20261211T223052Z.json, deleted task_instance=1 dag_run=1 dag_version=8 dag=8
+[2026-12-12 05:31:00] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, hmemory-sync.service, rtkit-daemon.service
+[2026-12-12 05:31:00] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-11T22:40:36.313Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T22:40:36.532Z] [WARN] [notify-dispatcher] memory_high:97.8%
+[2026-12-11T22:56:59.242Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=connect ECONNREFUSED 127.0.0.1:8091
+[2026-12-11T22:57:01.294Z] [WARN] [notify-dispatcher] service_down:airflow-8091:ECONNREFUSED
+[2026-12-11T22:57:01.296Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-12 06:03:15] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 06:03:23] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': '<urlopen error [Errno -3] Temporary failure in name resolution>'}
+[2026-12-12 06:03:32] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-12 06:03:43] [WARN] mint_unit_guard: failed units on mint: mnt-D.mount, xdg-desktop-portal-gtk.service
+[2026-12-12 06:03:43] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 06:03:43] [WARN] mint_unit_guard: mint available memory 441MB (<700MB)
+[2026-12-12 06:03:52] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 06:04:07] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 06:05:27] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 06:10:47] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-12 06:10:47] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 06:10:47] [WARN] mint_unit_guard: mint available memory 586MB (<700MB)
+[2026-12-12 06:10:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T23:12:01.469Z] [WARN] [notify-dispatcher] airflow_api_unreachable status=undefined err=timeout
+[2026-12-11T23:12:01.496Z] [WARN] [notify-dispatcher] service_down:proxy-8081:ECONNREFUSED
+[2026-12-11T23:12:01.498Z] [WARN] [notify-dispatcher] memory_high:96.1%
+[2026-12-12 06:15:46] [WARN] botphotal_relay_probe: gateway 127.0.0.1:4096 is unreachable (TimeoutError: timed out) -- infinity_botphotal_studio/do_brief will fail its next run
+[2026-12-12 06:15:57] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 06:20:51] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-12 06:20:51] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 06:20:51] [WARN] mint_unit_guard: mint available memory 489MB (<700MB)
+[2026-12-12 06:20:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 06:23:07] [WARN] win_task_guard: 25 scheduled task(s) failing: choco-restart(267014), OneDrive Per-Machine Standalone Update Task(2147806724), SaraInfinity-FTP(267009), SaraInfinity-StartAll(267014), SaraInfinity-Watchdog(2147946720), StartCN(1), StartCNBM(2147946720), StartDVR(1)
+[2026-12-12 06:25:48] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-11T23:27:27.116Z] [WARN] [notify-dispatcher] memory_high:93.7%
+[2026-12-12 06:30:41] [CRITICAL] mint: mint front probe failed: {'/airflow.json': 'timed out', '/ops.json': 200, '/w': 200}
+[2026-12-12 06:31:18] [WARN] windows: AMD bot model missing -- SOURCE STILL OPEN: thisgood-v4-koa.gguf was deleted 2026-10-14 06:57 by an unknown actor. Source fix = re-distill from D:/thisgood/distill seeds AND find out who/what deleted it so it does not happen again.
+[2026-12-12 06:31:27] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-verify.service
+[2026-12-12 06:31:27] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 06:31:27] [WARN] mint_unit_guard: mint available memory 450MB (<700MB)
+[2026-12-12 06:31:43] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 06:35:56] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 06:41:22] [WARN] mint_unit_guard: failed units on mint: e2e-check.service, mnt-D.mount, whatisthis-lsps.service, whatisthis-verify.service
+[2026-12-12 06:41:22] [WARN] mint_unit_guard: USB 4449-0226 not mounted -- the backup stick is gone
+[2026-12-12 06:41:22] [WARN] mint_unit_guard: mint available memory 404MB (<700MB)
+[2026-12-12 06:41:42] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator
+[2026-12-12 06:46:39] [WARN] permanent_ip_guard: permanent 192.168.1.23 unhealthy: present=False origin=None dhcp=Enabled lease=None gateways=[] ssid= ensure_ok=True ensure_action=ran-actuator

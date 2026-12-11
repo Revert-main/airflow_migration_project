@@ -128,4 +128,4 @@ async function del(path, headers) {
   process.exit(fail === 0 ? 0 : 1);
 })().catch((e) => { console.error(e); process.exit(1); });
 
-// time: real 2026-11-25T08:34:07.468Z  |  warped 2026-11-25T08:34:55.189Z (+00:00:06.439)  |  5.0x  |  saved 6.439s  |  real 00:00:03.220  |  modelled 00:00:09.659  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.027Z  |  warped 2026-12-11T07:27:46.779Z (+00:00:01.121)  |  5.0x  |  saved 1.121s  |  real 00:00:00.560  |  modelled 00:00:01.681  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

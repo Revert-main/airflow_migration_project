@@ -156,3 +156,5 @@ function bridgeRPC(messages) {
     console.log('  harness failed: ' + e.message);
     process.exit(1);
 });
+
+// time: real 2026-12-11T07:27:44.741Z  |  warped 2026-12-11T07:27:45.920Z (+00:00:00.548)  |  5.0x  |  saved 0.548s  |  real 00:00:00.274  |  modelled 00:00:00.822  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

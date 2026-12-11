@@ -56,4 +56,4 @@ if (sample) {
     if (dp) console.log('  DAG(...): ' + dp[0].replace(/\s+/g, ' ').slice(0, 220));
 }
 
-// time: real 2026-11-25T08:34:05.160Z  |  warped 2026-11-25T08:34:48.265Z (+00:00:01.823)  |  5.0x  |  saved 1.823s  |  real 00:00:00.912  |  modelled 00:00:02.735  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.728Z  |  warped 2026-12-11T07:27:45.882Z (+00:00:00.523)  |  5.0x  |  saved 0.523s  |  real 00:00:00.261  |  modelled 00:00:00.784  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -56,4 +56,4 @@ console.log('');
 console.log('=== STALE TEXT (' + staleText.length + ') ===');
 staleText.forEach(r => console.log('  ' + r));
 
-// time: real 2026-11-25T08:34:04.812Z  |  warped 2026-11-25T08:34:47.220Z (+00:00:01.126)  |  5.0x  |  saved 1.126s  |  real 00:00:00.564  |  modelled 00:00:01.690  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.674Z  |  warped 2026-12-11T07:27:45.722Z (+00:00:00.417)  |  5.0x  |  saved 0.417s  |  real 00:00:00.208  |  modelled 00:00:00.624  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

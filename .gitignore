@@ -101,4 +101,40 @@ data/airflow_live/watchdog-state.json
 # --- Playwright MCP page snapshots: captured during verification, not source ---
 .playwright-mcp/
 
+# --- one-off diagnostic outputs (triaged 2026-12-10: probe/check dumps, not source) ---
+chk80_*.txt
+chk_*.txt
+machine_state_*.txt
+portscan_*.txt
+journal_tail*.txt
+learned_tail.txt
+serverlog_tail.txt
+probe_journal_search.txt
+data_ls.txt
+_elev_*.txt
+_trace.ps1
+reg.b64
+*.recovery-orig
+port_disktype_tmp.py
+4096
+.panel/
+scratch/
+data/diag_fails.out.txt
+data/_probe_metrics_tmp.cjs
+data/tmp_*.cjs
+data/permanent_ip_last.json
+data/opencode-state/
+data/assistant_notification_settings.json
+dags/_wprobe_mint.txt
+static_ip_last_apply.stamp
+static_ip_permanent.lock
+control-mimo-proof.png
+
+# --- 2026-12-12: never commit automation-browser state or one-off dumps ---
+# data/.browser-afui-profile-chrome holds Cookies/Trust Tokens (browser session
+# secrets), so the whole profile dir is excluded; the zip/txt are backups.
+data/.browser-afui-profile-chrome/
+data/sara_old_backups_*.zip
+data/env_backup_*.txt
+
 Microsoft.VisualStudio.Services.VSIXPackage

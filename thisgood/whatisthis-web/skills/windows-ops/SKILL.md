@@ -30,7 +30,7 @@ dark, the job needs the human at the keyboard — say so, do not thrash.
 
 ## PowerShell 7 (pwsh) administration
 
-- Use pwsh 7 (`C:\Program Files\PowerShell\7\pwsh.exe`), not 5.1: ternary
+- Use pwsh 7 (`F:\Program Files\PowerShell\7\pwsh.exe`), not 5.1: ternary
   and `??` differ, and a script reviewed under one fails under the other.
 - Services/ports/processes:
   `Get-Service X`, `Get-NetTCPConnection -State Listen -LocalPort 80`,

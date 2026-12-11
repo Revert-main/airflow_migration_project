@@ -260,7 +260,7 @@ payload = {
 payload_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
 HTML = """<!doctype html>
-<html lang="th"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Work Atlas - Airflow Migration Project</title>
 <style>
@@ -425,7 +425,7 @@ const I18N = {
 let CUR = "th";
 function applyLang(){
   const d = I18N[CUR];
-  document.documentElement.lang = CUR === "th" ? "th" : "en";
+  document.documentElement.lang = 'en';
   document.getElementById("t-title").textContent = d.title;
   document.getElementById("t-sub").textContent = d.sub;
   document.getElementById("t-files").textContent = d.files;

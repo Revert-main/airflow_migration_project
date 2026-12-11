@@ -15,6 +15,7 @@ const TEXTS = Object.freeze({
     settings: 'Sara updated one fixed settings key through the guarded save route.',
     'task-add': 'Sara added one workbench task through the guarded save route.',
     'task-done': 'Sara completed one workbench task through the guarded save route.',
+    'task-edit': 'Sara edited one workbench task through the guarded save route.',
     capability: 'Sara recorded one new capability through the guarded save route.',
 });
 

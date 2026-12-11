@@ -54,7 +54,12 @@ const { URL } = require('url');
  */
 const MINT_CANDIDATES = (process.env.MINT_ENDPOINTS || [
     process.env.MINT_ENDPOINT,
-    'http://192.168.108.128:80',
+    /* 2026-12-08: DHCP lease moved 192.168.108.128 -> .129 (same MAC
+       00:0c:29:0f:5e:48 in vmnetdhcp.leases, ARP Reachable); .128 now
+       Incomplete/dead. Measured: .129 answers /whoami.json, /forge/routes
+       on :80 and :8080, and /pods.json on :18080. 2026-12-12: lease moved .129 -> .130 (measured .130 answers locally; .129/.128 timeout from Windows). */
+    'http://192.168.108.130:80',
+    'http://192.168.108.129:80',
     'http://mint:80',
 ].filter(Boolean).join(',')).split(',')
     .map((s) => s.trim().replace(/\/+$/, ''))
@@ -111,6 +116,108 @@ const waitQueue = [];  // {resolve, reject, req, res, next, retries}
 const STALE_MAX_BYTES = 262144;
 const STALE_TTL_MS = 6 * 60 * 60 * 1000;
 const stale = new Map();
+
+/* Mint's front door reaches the browser through this proxy, so it never passes
+   the portal's HTML injector. Thai text still needs the same font guard as the
+   rest of this origin. Inject only that pair here (server-side, no token in the
+   page) and leave the VM's own theme/i18n wiring alone. */
+function withThaiTextOnly(html) {
+    if (!/thai-text\.css/.test(html)) {
+        const css = '<link rel="stylesheet" href="/thai-text.css">';
+        html = /<\/head>/i.test(html)
+            ? html.replace(/<\/head>(?![\s\S]*<\/head>)/i, css + '\n</head>')
+            : css + '\n' + html;
+    }
+    if (!/thai-text\.js/.test(html)) {
+        const js = '<script src="/thai-text.js"></script>';
+        html = /<\/body>/i.test(html)
+            ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, js + '\n</body>')
+            : html + '\n' + js;
+    }
+    return html;
+}
+
+/* The front door's model card is a snapshot and its MCP buttons are a demo
+   toggle. Mint's own w.html cannot be edited from this box (WSL/SSH are not
+   reachable), so the portal adds the missing behaviour at the response boundary.
+   The patch reads the same live endpoints the assistant uses and never changes
+   a status by hand: a button refresh reads /api/mcp-status again. */
+const LOCALHTML_AUTO_PATHS = new Set(['/localhtml', '/lh', '/w', '/bigbuckbunny']);
+function withLocalhtmlAuto(html, path) {
+    if (!LOCALHTML_AUTO_PATHS.has(path) || /data-localhtml-auto="1"/.test(html)) return html;
+    const patch = `<script data-localhtml-auto="1">
+(function () {
+  'use strict';
+  function one(s, r) { return (r || document).querySelector(s); }
+  function all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function key(card) { var k = one('.k', card); return k ? k.textContent.trim().toLowerCase() : ''; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function autoModel() {
+    var card = all('#cards .c').filter(function (c) { return key(c) === 'model'; })[0];
+    if (!card || card.getAttribute('data-auto-model')) return;
+    fetch('/wtagent/models/route', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.ok || !j.model || card.getAttribute('data-auto-model')) return;
+        card.setAttribute('data-auto-model', '1');
+        var v = one('.v', card), n = one('.n', card);
+        if (v) { v.textContent = 'AUTO · ' + String(j.model).replace(/^opencode\\//, ''); v.className = 'v ok'; }
+        if (n) n.textContent = (j.via ? j.via + ' · ' : '') + 'auto-selected';
+        card.title = 'Auto-resolved by /wtagent/models/route';
+        card.style.cursor = 'pointer';
+        card.onclick = function () { window.open('/assistant/chat', '_blank'); };
+      }).catch(function () {});
+  }
+
+  var gear = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2"/></svg>';
+  function render(j) {
+    var host = one('#mcp-icons');
+    if (!host || !j || !Array.isArray(j.connected)) return;
+    if (!one('#mcp-summary')) {
+      var s = document.createElement('div');
+      s.id = 'mcp-summary'; s.className = 'n';
+      host.parentNode.insertBefore(s, host);
+    }
+    var groups = [
+      ['connected', 'ONLINE', 'ok', 'status-online'],
+      ['pending', 'PENDING', 'warn', 'status-pending'],
+      ['failed', 'OFFLINE', 'no', 'status-offline'],
+      ['disabled', 'DISABLED', 'dim', 'status-disabled']
+    ];
+    var rows = [];
+    groups.forEach(function (g) {
+      (j[g[0]] || []).forEach(function (name) {
+        rows.push('<div class="c"><div class="k">' + esc(name) + '</div>' +
+          '<div class="v" style="text-align:center;color:#5eead4">' + gear + '</div>' +
+          '<div class="n"><button type="button" class="status-btn ' + g[3] +
+          '" onclick="toggleMCPStatus()" title="Refresh live MCP status">' + g[1] + '</button></div></div>');
+      });
+    });
+    host.innerHTML = rows.join('');
+    var sum = one('#mcp-summary');
+    if (sum) sum.textContent = j.connected.length + ' ONLINE · ' + (j.failed || []).length +
+      ' OFFLINE · ' + (j.pending || []).length + ' PENDING · ' + (j.disabled || []).length +
+      ' DISABLED · live from /api/mcp-status';
+  }
+  function refresh() {
+    return fetch('/api/mcp-status', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { render(j); return j; }).catch(function () {});
+  }
+  window.toggleMCPStatus = function () { return refresh(); };
+
+  var runs = 0;
+  function tick() { autoModel(); refresh(); if (++runs < 3) setTimeout(tick, 1200); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick);
+  else tick();
+})();
+</script>`;
+    return /<\/body>/i.test(html)
+        ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, patch + '\n</body>')
+        : html + '\n' + patch;
+}
 function mintPath(req) {
     if (req.path === '/lh') return '/localhtml' + req.originalUrl.slice(req.path.length);
     return req.originalUrl;
@@ -147,7 +254,11 @@ function serveStale(req, res) {
         'cache-control': 'no-store',
         'x-mint-stale': '1'
     });
-    res.end(e.body);
+    /* A remembered page was captured before this fix; apply the same guard on
+       the way out so a stale copy cannot bring back the broken Thai text. */
+    res.end(/text\/html/i.test(e.type)
+        ? withLocalhtmlAuto(withThaiTextOnly(e.body.toString('utf8')), mintPathOnly(req))
+        : e.body);
     return true;
 }
 
@@ -363,11 +474,31 @@ async function proxyWithRetry(req, res, retries = 0) {
                     rememberResponse(req, up, back);
                 }
 
-                res.writeHead(status, back);
                 if (req.method === 'HEAD') {
+                    res.writeHead(status, back);
                     up.resume();
                     return res.end();
                 }
+                const ct = String(back['content-type'] || '');
+                const declared = Number(back['content-length'] || 0);
+                if (/text\/html/i.test(ct) && (!declared || declared <= 1048576)) {
+                    /* Buffer only small HTML pages so the front door gets the
+                       same Thai font guard as every other page on this origin. */
+                    const chunks = [];
+                    up.on('data', (c) => chunks.push(c));
+                    up.on('end', () => {
+                        const headers = Object.assign({}, back);
+                        delete headers['content-length'];
+                        res.writeHead(status, headers);
+                        res.end(withLocalhtmlAuto(
+                            withThaiTextOnly(Buffer.concat(chunks).toString('utf8')),
+                            mintPathOnly(req)));
+                        resolve();
+                    });
+                    up.on('error', resolve);
+                    return;
+                }
+                res.writeHead(status, back);
                 up.pipe(res);
                 up.on('end', resolve);
                 up.on('error', resolve);

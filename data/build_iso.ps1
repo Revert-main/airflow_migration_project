@@ -92,6 +92,11 @@ Copy-Item (Join-Path $Mod 'pages\wt-setup.html')   (Join-Path $app 'whatisthis\p
 # service reads as done and is not.
 Copy-Item (Join-Path $Mod 'pages\thai-text.css') (Join-Path $app 'whatisthis\pages\thai-text.css') -Force
 Copy-Item (Join-Path $Mod 'pages\thai-text.js')   (Join-Path $app 'whatisthis\pages\thai-text.js')   -Force
+# Merged LocalHTML dashboard (2026-12-11): read with fs by index.cjs (the boot
+# appended to /assistant and the page served at /pages/localhtml.html), so the
+# require walk cannot see them; copied by name like model-sets.json above.
+Copy-Item (Join-Path $Mod 'assistant_localhtml_boot.html') (Join-Path $app 'whatisthis\assistant_localhtml_boot.html') -Force
+Copy-Item (Join-Path $Mod 'pages\localhtml.html') (Join-Path $app 'whatisthis\pages\localhtml.html') -Force
 Copy-Item (Join-Path $Mod 'setup.js') (Join-Path $app 'whatisthis\setup.js') -Force
 foreach ($f in @('install.cmd', 'install.ps1', 'fix_names.ps1', 'uninstall.cmd', 'uninstall.ps1', 'ServiceHost.cs')) {
     Copy-Item (Join-Path $Mod "install\$f") $Stage -Force
@@ -387,4 +392,4 @@ Say ''
 
 if (-not $KeepStage) { Remove-Item $Stage -Recurse -Force -ErrorAction SilentlyContinue }
 
-# time: real 2026-12-02T20:45:45.368Z  |  warped 2026-12-02T20:45:47.579Z (+00:00:00.671)  |  5.0x  |  saved 0.671s  |  real 00:00:00.335  |  modelled 00:00:01.006  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.688Z  |  warped 2026-12-11T07:27:45.762Z (+00:00:00.443)  |  5.0x  |  saved 0.443s  |  real 00:00:00.221  |  modelled 00:00:00.664  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

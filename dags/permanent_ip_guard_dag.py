@@ -14,14 +14,16 @@
 #               (permanent=192.168.1.23, mint=192.168.108.1, current_ip,
 #               gateways, ssid, measured_at) and alert on drift
 #
-# Healthy states (both measured 2026-12-09):
-#   * home LAN:   the reserved lease IS 192.168.1.23 (origin Dhcp)
-#   * other LANs: the DHCP lease is the primary, .23 rides along as a
-#                 Manual secondary - links never move
-# Unhealthy = .23 absent, or DHCP not Enabled, or no lease, or no default
-# route. The actuator script heals the legacy full-static state
-# (DHCP Disabled) and the lease-less home state (reserved .23 declined
-# while a Manual .23 exists); this DAG only reports and nudges.
+# Healthy states (measured 2026-12-09, converged-state rule added 2026-12-12
+# to match actuator v3 and the owner decision - permanent .23 long-term):
+#   * two-tier:   DHCP Enabled + a Dhcp lease + .23 present + default route
+#   * converged:  .23 present as Manual + default route answering, DHCP
+#                 Disabled (the actuator's own converged state -- the old
+#                 definition reported this healthy box unhealthy forever
+#                 and re-ran the actuator every 5 minutes for nothing)
+# Unhealthy = .23 absent, or no default route, or neither state above.
+# The actuator script heals the legacy full-static state and the lease-less
+# home state; this DAG only reports and nudges.
 #
 # House rules honoured (same as win_task_guard):
 #   * never raise at import (this file must stay parseable)
@@ -100,13 +102,21 @@ def _to_windows_path(path: Path) -> str:
 
 
 def _assess(state: dict) -> dict:
-    """Healthy = permanent present + DHCP on + a lease + a default route."""
+    """Healthy = permanent present + a default route + (two-tier or converged).
+
+    Two-tier: DHCP Enabled with a Dhcp lease (the 2026-12-09 home state).
+    Converged: the permanent address itself is Manual and a gateway answers
+    (actuator v3's converged state, owner decision 2026-12-11/12). Either
+    way links never move; the old definition demanded DHCP always, so the
+    converged box alerted unhealthy every 5 minutes forever.
+    """
     addrs = state.get("addresses") or []
     perm = next((a for a in addrs if a.get("ip") == PERMANENT_IP), None)
     lease = next((a for a in addrs if a.get("origin") == "Dhcp"), None)
     current = (lease or {}).get("ip") or (perm or {}).get("ip")
-    healthy = bool(perm and lease and state.get("dhcp") == "Enabled"
-                   and state.get("gateways"))
+    two_tier = bool(lease and state.get("dhcp") == "Enabled")
+    converged = bool(perm and perm.get("origin") == "Manual")
+    healthy = bool(perm and state.get("gateways") and (two_tier or converged))
     return {
         "permanent_present": bool(perm),
         "permanent_origin": (perm or {}).get("origin"),

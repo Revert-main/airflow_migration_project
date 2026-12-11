@@ -39,4 +39,4 @@ const say = (...a) => console.log(new Date().toISOString().slice(11,19), ...a);
     say('done');
 })().catch(e => { say('FATAL ' + String(e.stack||e).slice(0,300)); process.exit(1); });
 
-// time: real 2026-11-25T08:34:05.912Z  |  warped 2026-11-25T08:34:50.522Z (+00:00:03.329)  |  5.0x  |  saved 3.329s  |  real 00:00:01.664  |  modelled 00:00:04.993  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.837Z  |  warped 2026-12-11T07:27:46.208Z (+00:00:00.740)  |  5.0x  |  saved 0.740s  |  real 00:00:00.370  |  modelled 00:00:01.110  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -75,4 +75,4 @@ const noise = (n) => Array.from({ length: n }, () =>
 
 function text(r) { return r.answer || ''; }
 
-// time: real 2026-11-25T08:34:07.889Z  |  warped 2026-11-25T08:34:56.453Z (+00:00:07.282)  |  5.0x  |  saved 7.282s  |  real 00:00:03.641  |  modelled 00:00:10.924  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.073Z  |  warped 2026-12-11T07:27:46.918Z (+00:00:01.214)  |  5.0x  |  saved 1.214s  |  real 00:00:00.606  |  modelled 00:00:01.820  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

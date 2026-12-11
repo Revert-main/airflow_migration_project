@@ -554,14 +554,16 @@ function renderNode(n,pad){
   }
   return '<div class="tnode" data-path="'+pathAttr+'"><div class="f" style="padding-left:'+(p+14)+'px" onclick="openFile(this,\''+jsPath+'\')"><span>'+ico('file')+'</span>'+esc(n.name)+'</div></div>';
 }
+let treeNodes=[];
+function renderTreeNow(){treeBox.innerHTML=treeNodes.map(n=>renderNode(n,0)).join('');}
 async function loadTree(){
   status.textContent='● loading tree…';
   treeBox.innerHTML='';
   try{
     const d=await apiJson('/codex/tree');
-    const nodes=d.tree||[];
-    treeBox.innerHTML=nodes.map(n=>renderNode(n,0)).join('');
-    log('tree loaded: '+nodes.length+' top entries','ok');
+    treeNodes=d.tree||[];
+    renderTreeNow();
+    log('tree loaded: '+treeNodes.length+' top entries','ok');
     status.textContent='● Connected';
   }catch(e){
     treeBox.innerHTML='<div class="tnode"><div class="f" style="color:var(--red)">err: '+esc(e.message)+'</div></div>';
@@ -569,7 +571,9 @@ async function loadTree(){
     status.textContent='● tree error';
   }
 }
-function toggleDir(p){if(openDirs.has(p))openDirs.delete(p);else openDirs.add(p);loadTree();}
+/* Toggle flips local state only. Re-fetching the whole tree on every click
+   made the tree feel broken; the fetched data already carries the children. */
+function toggleDir(p){if(openDirs.has(p))openDirs.delete(p);else openDirs.add(p);renderTreeNow();}
 
 async function openFile(el,path){
   current=path;

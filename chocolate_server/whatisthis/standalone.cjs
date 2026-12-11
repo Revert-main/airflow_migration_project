@@ -12,9 +12,13 @@
  * those, which keeps the assistant code identical between the dev portal and the
  * installed service instead of forking it.
  *
- * No token, by design: it binds 127.0.0.1 only. A machine-local assistant that asked
- * for a password before answering a question about your own files would be a worse
- * product, and this service is not reachable from the network.
+ * Bound on 0.0.0.0 by default so every computer on the LAN can open
+ * http://<this machine>:8788/assistant, not just loopback. It is still not reachable
+ * from the internet: any caller that is not on loopback and not on a private network
+ * (isPrivateAddr checks the socket, not a header) must present the token in
+ * <dataDir>/lan.token as X-Whatisthis-Token or Authorization: Bearer. With no token
+ * file every non-LAN caller is refused. Set host back to 127.0.0.1 (or WT_HOST) to
+ * listen on loopback only.
  */
 
 const http = require('http');
@@ -74,7 +78,7 @@ const settings = root.all();
    ahead of the file. Reading process.env here as well would be a second resolution of
    the same question, and the two could disagree about which value won. */
 const PORT = Number(settings.port) || 8788;
-const HOST = settings.host || '127.0.0.1';
+const HOST = settings.host || '0.0.0.0';
 /* The token that a non-loopback caller has to present. Read once, next to the bind
  * address, because the request handler below needs it and re-reading a file per
  * request would be both slower and a chance to fail open under load.
@@ -131,6 +135,18 @@ function makeRes(res) {
         statusCode: 200,
         headersSent: false,
         status(code) { r.statusCode = code; return r; },
+        /* Express' res.type(). index.cjs:1965/2003 call res.type('html').send(...)
+           for the coding workbench, and this shim had no type(): the call threw a
+           TypeError, the handler's catch (e) swallowed it, and /assistant silently
+           served the legacy wt-assistant.html instead of the workbench (measured
+           2026-12-05: live 87,005 chars vs the workbench's 422,198). send() already
+           writes text/html, so this only records the intent for send()/json(). */
+        type(contentType) {
+            const ct = String(contentType || '');
+            const known = MIME[ct.replace(/^\./, '').toLowerCase()];
+            r._contentType = known || (/[/;]/.test(ct) ? ct : ct + '; charset=utf-8');
+            return r;
+        },
         json(obj) {
             r.headersSent = true;
             const body = Buffer.from(JSON.stringify(obj === undefined ? null : obj), 'utf8');
@@ -141,7 +157,7 @@ function makeRes(res) {
         send(body) {
             r.headersSent = true;
             const b = Buffer.isBuffer(body) ? body : Buffer.from(String(body), 'utf8');
-            res.writeHead(r.statusCode, { 'content-type': 'text/html; charset=utf-8', 'content-length': b.length });
+            res.writeHead(r.statusCode, { 'content-type': r._contentType || 'text/html; charset=utf-8', 'content-length': b.length });
             res.end(b);
             return r;
         },
@@ -418,6 +434,40 @@ function isPrivateAddr(addr) {
     return false;
 }
 
+/* Loopback, from the socket — NOT from the Host header. A remote client can send
+   any Host it likes; only the connection's own address proves it is this machine.
+   Normalises the IPv4-mapped IPv6 form (::ffff:127.0.0.1) Node hands out. */
+function isLoopbackAddr(addr) {
+    const a = String(addr || '').toLowerCase().replace(/%.*$/, '').replace(/^\[|\]$/g, '');
+    if (!a) return false;
+    if (a === '::1' || a === 'localhost') return true;
+    if (a === '127.0.0.1') return true;
+    if (a.indexOf('::ffff:') === 0) return isLoopbackAddr(a.slice(7));
+    if (/^127\.\d+\.\d+\.\d+$/.test(a)) return true;
+    return false;
+}
+
+/* What to call this machine in a link another computer can open. The hostname the
+   system already uses is the best guess, then a private IPv4, then loopback as a
+   last resort — never the bind address itself, which on 0.0.0.0 means "every
+   interface" and is not a destination anyone can dial. */
+function lanHost() {
+    let name = '';
+    try { name = String(os.hostname() || '').trim(); } catch (e) { name = ''; }
+    if (name && name !== 'localhost' && !/^127\./.test(name)) return name;
+    let ips = [];
+    try {
+        const nets = os.networkInterfaces();
+        for (const key of Object.keys(nets || {})) {
+            for (const ni of (nets[key] || [])) {
+                if (ni && (ni.family === 'IPv4' || ni.family === 4) && !ni.internal && isPrivateAddr(ni.address)) ips.push(ni.address);
+            }
+        }
+    } catch (e) { /* fall through to loopback */ }
+    if (ips.length) return ips[0];
+    return '127.0.0.1';
+}
+
 /* ------------------------------------------------------------------ boot */
 
 /* The portal is where the pages of this system live, and this service's own
@@ -545,6 +595,16 @@ function registerPortalAssets(app, base) {
     });
 }
 
+/* The portal on :80 of THIS machine, named by hostname/LAN IP, not 127.0.0.1,
+   so hub links work when /assistant is opened from another computer.
+   Declared OUTSIDE main(): it used to sit below the registerWhatIsThis call
+   that consumes it, and a const is in its temporal dead zone until that line
+   runs -- measured 2026-12-03, the service died on boot with
+   "ReferenceError: Cannot access 'PORTAL_ORIGIN' before initialization" and
+   :8788 never listened, while every start_all retry reproduced the same
+   crash. Function-scoped const + hoisting does not apply to const/let. */
+const PORTAL_ORIGIN = 'http://' + lanHost();
+
 function main() {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     logLine('starting whatisthis (pid ' + process.pid + ')');
@@ -571,9 +631,9 @@ function main() {
                nothing here can drift from them. Absolute URLs because the portal is a
                different origin (port 80) from this service. */
             hubCards: [
-                { id: 'portal', label: 'portal', href: 'http://127.0.0.1/portal', group: 'portal', desc: 'หน้าหลัก SARA portal' },
-                { id: 'hub', label: 'hub', href: 'http://127.0.0.1/hub', group: 'portal', desc: 'รวมการ์ดเครื่องมือ' },
-                { id: 'ytmusic', label: 'ytmusic', href: 'http://127.0.0.1/ytmusic', group: 'portal', desc: 'ค้นเพลง + ดู MV' },
+                { id: 'portal', label: 'portal', href: PORTAL_ORIGIN + '/portal', group: 'portal', desc: 'หน้าหลัก SARA portal' },
+                { id: 'hub', label: 'hub', href: PORTAL_ORIGIN + '/hub', group: 'portal', desc: 'รวมการ์ดเครื่องมือ' },
+                { id: 'ytmusic', label: 'ytmusic', href: PORTAL_ORIGIN + '/ytmusic', group: 'portal', desc: 'ค้นเพลง + ดู MV' },
                 { id: 'setup', label: 'setup', route: '/setup', group: 'assistant', desc: 'หน้าตั้งค่า Bot-Photal' },
                 { id: 'welcome', label: 'welcome', route: '/welcome', group: 'assistant', desc: 'เริ่มต้นใช้งาน' }
             ],
@@ -591,9 +651,10 @@ function main() {
             mode: 'standalone'
         });
 
-    const server = http.createServer((req, res) => {
+    /* The route body follows. PORTAL_ORIGIN is already defined above main(). */
+const server = http.createServer((req, res) => {
         req_params = {};
-        const host = String(req.headers.host || '').split(':')[0];
+        const sockAddr = String((req.socket && req.socket.remoteAddress) || '').toLowerCase().replace(/^\[|\]$/g, '');
         /* Loopback callers are still served without a token, exactly as before this
          * change, so a local user never has to know the token exists. A caller from
          * anywhere else now has to present one.
@@ -621,7 +682,7 @@ function main() {
             for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ LAN_TOKEN.charCodeAt(i);
             return diff === 0;
         };
-        const isLoopback = !host || host === '127.0.0.1' || host === 'localhost' || host === '::1';
+        const isLoopback = isLoopbackAddr(sockAddr);
         /* LAN only, and the LAN is trusted.
          *
          * The service used to ask anyone who was not on loopback for a token.
@@ -633,7 +694,7 @@ function main() {
          * The socket's address is what is checked, not the Host header: the
          * header is whatever the client says, the socket is where the
          * connection came from. */
-        const isLan = isPrivateAddr((req.socket && req.socket.remoteAddress) || '');
+        const isLan = isPrivateAddr(sockAddr);
         if (!isLoopback && !isLan && !tokenOk()) {
             res.writeHead(403, { 'content-type': 'application/json' });
             return res.end(JSON.stringify({
@@ -670,4 +731,4 @@ function main() {
 if (require.main === module) main();
 module.exports = { makeApp, makeRes, match, registerPortalAssets, PORTAL_ASSETS };
 
-// time: real 2026-11-27T00:15:48.348Z  |  warped 2026-11-27T00:15:48.735Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.105  |  modelled 00:00:00.315  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.616Z  |  warped 2026-12-11T07:27:45.546Z (+00:00:00.299)  |  5.0x  |  saved 0.299s  |  real 00:00:00.149  |  modelled 00:00:00.448  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

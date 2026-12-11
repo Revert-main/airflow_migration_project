@@ -74,3 +74,4 @@ const PAGES = process.argv.slice(2).length ? process.argv.slice(2) : ['/hub', '/
     process.exit(failed ? 1 : 0);
 })();
 
+// time: real 2026-12-11T07:27:45.040Z  |  warped 2026-12-11T07:27:46.817Z (+00:00:01.146)  |  5.0x  |  saved 1.146s  |  real 00:00:00.573  |  modelled 00:00:01.719  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

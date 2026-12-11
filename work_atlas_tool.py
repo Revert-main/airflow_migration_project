@@ -27,7 +27,7 @@ OUT = os.path.join(ROOT, "deploy_out", "work_atlas")
 PORTAL = os.path.join(ROOT, "pages", "showcase", "work_atlas")
 LOG_FILE = os.path.join(OUT, "tool.log")
 
-PWSH = r"C:\Program Files\PowerShell\7\pwsh.exe"
+PWSH = r"F:\Program Files\PowerShell\7\pwsh.exe"
 PYTHON = sys.executable
 
 os.makedirs(OUT, exist_ok=True)

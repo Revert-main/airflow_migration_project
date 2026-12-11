@@ -482,4 +482,4 @@ module.exports = {
     findInIndex, verifyFiles
 };
 
-// time: real 2026-11-25T08:34:04.545Z  |  warped 2026-11-25T08:34:46.421Z (+00:00:00.595)  |  5.0x  |  saved 0.595s  |  real 00:00:00.297  |  modelled 00:00:00.892  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.619Z  |  warped 2026-12-11T07:27:45.555Z (+00:00:00.305)  |  5.0x  |  saved 0.305s  |  real 00:00:00.152  |  modelled 00:00:00.457  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

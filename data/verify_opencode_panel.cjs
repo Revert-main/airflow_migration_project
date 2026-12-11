@@ -68,3 +68,5 @@ function req(path, redirects) {
   console.log('RESULT ' + pass + ' pass / ' + fail + ' fail');
   process.exit(fail ? 1 : 0);
 })();
+
+// time: real 2026-12-11T07:27:45.038Z  |  warped 2026-12-11T07:27:46.813Z (+00:00:01.144)  |  5.0x  |  saved 1.144s  |  real 00:00:00.571  |  modelled 00:00:01.715  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

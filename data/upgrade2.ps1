@@ -46,4 +46,4 @@ if ($v -eq "1.18.34") {
 }
 "จบ " + (Get-Date -Format "HH:mm:ss") | Add-Content $out
 
-# time: real 2026-11-25T08:34:07.162Z  |  warped 2026-11-25T08:34:54.271Z (+00:00:05.828)  |  5.0x  |  saved 5.828s  |  real 00:00:02.914  |  modelled 00:00:08.742  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.990Z  |  warped 2026-12-11T07:27:46.668Z (+00:00:01.047)  |  5.0x  |  saved 1.047s  |  real 00:00:00.523  |  modelled 00:00:01.570  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

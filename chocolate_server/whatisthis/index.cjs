@@ -13,6 +13,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const http = require('http');
+const { execFile, spawn } = require('child_process');
 
 const knowledge = require('./knowledge.cjs');
 const brain = require('./brain.cjs');
@@ -21,7 +22,8 @@ const sources = require('./sources.cjs');
 const { Memory } = require('./memory.cjs');
 const registry = require('./registry.cjs');
 const studio = require('./studio.cjs');
-const { Root, ZONES } = require('./root.cjs');
+const { Root, ZONES, SIDE, STATUS_OPTIONS, SIDE_OPTIONS } = require('./root.cjs');
+const statusProbe = require('./status_probe.cjs');
 const attach = require('./attach.cjs');
 const websearch = require('./websearch.cjs');
 const terminal = require('./terminal.cjs');
@@ -45,7 +47,22 @@ const SETUP_LABELS = {
     warpFactor: 'เร่งเวลา (ตัวคูณ)',
     askTimeoutSec: 'รอโมเดลกี่วินาที',
     musicEnabled: 'เล่นเพลงจาก YouTube',
-    uiLang: 'ภาษาของหน้าจอ'
+    uiLang: 'ภาษาของหน้าจอ',
+    /* The status section. Two keys per section: the side it applies to (the picker)
+       and what state it is in (from root.cjs's STATUS_OPTIONS). The label says which
+       side the picker is for, because "ฝั่ง" alone under five rows of selects reads
+       as one global setting rather than one per row. */
+    smbSide: 'ฝั่งของ SMB (เลือกฝั่งที่ใช้งาน)',
+    smbStatus: 'สถานะ SMB',
+    wslSide: 'ฝั่งของ WSL (เลือกฝั่งที่ใช้งาน)',
+    wslStatus: 'สถานะ WSL',
+    desktopSide: 'ฝั่งของเดสก์ท็อป (เลือกฝั่งที่ใช้งาน)',
+    desktopStatus: 'สถานะเดสก์ท็อป',
+    dockerSide: 'ฝั่งของ Docker (เลือกฝั่งที่ใช้งาน)',
+    dockerStatus: 'สถานะ Docker',
+    ubuntuSide: 'ฝั่งของระบบ Ubuntu/Mint (เลือกฝั่งที่ใช้งาน)',
+    ubuntuStatus: 'สถานะระบบ Ubuntu/Mint',
+    crossPlatformStatus: 'สถานะข้ามแพลตฟอร์ม (ใช้ได้ทั้งสองฝั่ง)'
 };
 
 /* The zone headings, in the same order root.cjs declares ZONES. The page groups by these
@@ -58,6 +75,7 @@ const SETUP_ZONES = {
     media: 'เสียงและสื่อ',
     memory: 'ความจำ',
     index: 'ดัชนีไฟล์',
+    status: 'สถานะระบบ (สแกนจริงทั้งสองเครื่อง)',
     system: 'ระบบ'
 };
 
@@ -67,6 +85,7 @@ const SETUP_ZONES_EN = {
     media: 'Sound and media',
     memory: 'Memory',
     index: 'File index',
+    status: 'System status (live scan, both machines)',
     system: 'System'
 };
 
@@ -90,13 +109,56 @@ const SETUP_LABELS_EN = {
     warpFactor: 'Time acceleration (multiplier)',
     askTimeoutSec: 'Wait for the model for how many seconds',
     musicEnabled: 'Play music from YouTube',
-    uiLang: 'Interface language'
+    uiLang: 'Interface language',
+    smbSide: 'Which side SMB applies to',
+    smbStatus: 'SMB status',
+    wslSide: 'Which side WSL applies to',
+    wslStatus: 'WSL status',
+    desktopSide: 'Which side the desktop applies to',
+    desktopStatus: 'Desktop status',
+    dockerSide: 'Which side Docker applies to',
+    dockerStatus: 'Docker status',
+    ubuntuSide: 'Which side the Ubuntu/Mint services apply to',
+    ubuntuStatus: 'Ubuntu/Mint services status',
+    crossPlatformStatus: 'Cross-platform status (both sides must work)'
 };
 
 /* Language options offered in the wizard. `both` is first and is the default, because
    the answers themselves are written in Thai and an English-only UI on top of a Thai
    assistant is a worse experience than a bilingual one. */
 const UI_LANGS = ['both', 'th', 'en'];
+
+/* The status section, as the page draws it and as the scan fills it.
+ *
+ * One row per thing that can be up or down on this box, each with the two settings
+ * that describe it: which side it applies to (the picker) and what state it is in
+ * (from STATUS_OPTIONS in root.cjs). `cross` is the exception with no side of its own
+ * — it is the summary of every fact on every side, so it is computed rather than
+ * probed.
+ *
+ * The ids are status_probe's fact keys, so a rename that desynchronises the two files
+ * shows up as a section stuck on "ไม่ทราบ" with an empty detail, not as a missing row
+ * on the page. */
+const STATUS_SECTIONS = [
+    { id: 'smb', sideKey: 'smbSide', statusKey: 'smbStatus' },
+    { id: 'wsl', sideKey: 'wslSide', statusKey: 'wslStatus' },
+    { id: 'desktop', sideKey: 'desktopSide', statusKey: 'desktopStatus' },
+    { id: 'docker', sideKey: 'dockerSide', statusKey: 'dockerStatus' },
+    { id: 'ubuntu', sideKey: 'ubuntuSide', statusKey: 'ubuntuStatus' },
+    { id: 'cross', sideKey: null, statusKey: 'crossPlatformStatus' }
+];
+
+/* The only keys /status/save accepts. The setup wizard stays the way to change
+   anything else; without this list the page route would be a second gate on the same
+   store, and two gates on one store is how one of them stops being enforced. */
+const STATUS_KEYS = (() => {
+    const set = new Set();
+    STATUS_SECTIONS.forEach((s) => {
+        if (s.sideKey) set.add(s.sideKey);
+        set.add(s.statusKey);
+    });
+    return set;
+})();
 
 const PREFIX = '/api/wt';
 /* The assistant page's own API. Exported so a test can assert that the two namespaces are
@@ -330,7 +392,208 @@ function register(o) {
         }
     });
 
+    /* Browser call chain (2026-12-10, user-requested): the /assistant workfiles
+       panel opens a URL in a real Firefox instead of copying links by hand.
+       Primary target is the WSL Firefox -- the previous command, unchanged:
+       `firefox <url>` from a WSL shell (the Alacritty context on this box;
+       Firefox 158 at /opt/firefox, profile ffwsl1x, DISPLAY=:0 via WSLg;
+       measured 2026-12-10 with the new pid carrying the URL in pgrep). The
+       browser_launch Airflow DAG runs that same command inside WSL and its
+       run values land in BROWSER_RUNS for /browser/status. Secondary targets:
+       the HOST Firefox (spawned directly here, or invoked from WSL through
+       binfmt interop -- measured rc=0) and the Mint guest Firefox through
+       vmrun (measured 2026-12-10: new tab pid visible in guest pgrep).
+       URLs are allowlisted to this machine's own addresses: opening arbitrary
+       URLs from a chat panel would turn the assistant into an open redirector
+       for anything that can reach the page. */
+    const BROWSER_RUNS = [];
+    function execFileP(file, args, timeoutMs) {
+        return new Promise((resolve) => {
+            execFile(file, args, { timeout: timeoutMs || 60000, windowsHide: true }, (err, stdout, stderr) => {
+                resolve({ err: err ? err.message : '', stdout: String(stdout || ''), stderr: String(stderr || '') });
+            });
+        });
+    }
+    function validateBrowserUrl(raw) {
+        const s = String(raw || '').trim() || 'http://192.168.1.23/';
+        let u;
+        try { u = new URL(s); } catch (e) { return null; }
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+        const allowed = ['127.0.0.1', 'localhost', '192.168.1.23', '192.168.108.1'];
+        if (allowed.indexOf(u.hostname) < 0) return null;
+        return u.toString();
+    }
+    function browserTarget(raw) {
+        return ['wsl', 'host', 'mint'].indexOf(raw) >= 0 ? raw : 'wsl';
+    }
+    const BROWSER_GUEST_SCRIPT = [
+        '#!/bin/bash',
+        'URL="${1:-http://192.168.108.1/}"',
+        '{',
+        'echo "url=$URL"',
+        'DISPLAY=:0 nohup firefox "$URL" > /tmp/ff_open.log 2>&1 &',
+        'sleep 8',
+        'pgrep -a firefox | head -6',
+        '} > /tmp/open_url_result.txt 2>&1',
+        ''
+    ].join('\n');
+    async function openBrowser(target, url) {
+        const values = { target: target, url: url };
+        if (target === 'wsl') {
+            if (!/^[A-Za-z0-9:/?&=._\-#%+~]+$/.test(url)) throw new Error('url has characters the shell command cannot carry');
+            const script = 'nohup firefox \'' + url + '\' > /tmp/wslff.log 2>&1 & sleep 10; pgrep -a -f firefox | grep -E \'^[0-9]+ firefox http\' | head -3';
+            /* wsl.exe spawns flake intermittently on this box (WSAETIMEDOUT
+               under memory pressure, measured 2026-12-10): retry the spawn
+               twice before declaring the browser call failed. */
+            let r = await execFileP('wsl.exe', ['-d', 'Ubuntu-26.04', '-e', 'bash', '-lc', script], 120000);
+            for (let attempt = 1; attempt < 3 && r.err; attempt++) {
+                await new Promise((res) => setTimeout(res, 3000));
+                r = await execFileP('wsl.exe', ['-d', 'Ubuntu-26.04', '-e', 'bash', '-lc', script], 120000);
+            }
+            if (r.err) throw new Error('wsl firefox: ' + r.err + ' | stderr: ' + String(r.stderr || r.stdout || '').slice(-200));
+            values.stdoutTail = String(r.stdout || '').slice(-400);
+            const hits = String(r.stdout || '').match(/(\d+)\s+firefox\s+(\S+)/g) || [];
+            values.wslFirefox = hits.length ? hits[hits.length - 1] : null;
+            return values;
+        }
+        if (target === 'host') {
+            const cands = [
+                'C:\\Program Files\\Mozilla Firefox\\firefox.exe',
+                'C:\\Program Files (x86)\\Mozilla Firefox\\firefox.exe'
+            ];
+            const exe = cands.find((c) => { try { return fs.existsSync(c); } catch (e) { return false; } });
+            if (exe) {
+                const child = spawn(exe, [url], { detached: true, stdio: 'ignore' });
+                child.unref();
+                values.exe = exe;
+                values.spawnedPid = child.pid || null;
+                return values;
+            }
+            const fb = spawn('cmd.exe', ['/c', 'start', '', 'firefox', url], { detached: true, stdio: 'ignore' });
+            fb.unref();
+            values.exe = 'firefox (PATH fallback)';
+            return values;
+        }
+        const vmrun = 'C:\\Program Files\\VMware\\VMware Workstation\\vmrun.exe';
+        const vmx = 'K:\\VMware\\Mints\\Mint-2\\Mint-2.vmx';
+        const pw = process.env.WT_MINT_PASSWORD || 'Mint1234';
+        const localScript = path.join(os.tmpdir(), 'wt_open_url.sh');
+        const localResult = path.join(os.tmpdir(), 'wt_open_url_result.txt');
+        fs.writeFileSync(localScript, BROWSER_GUEST_SCRIPT);
+        const base = ['-T', 'ws', '-gu', 'mint', '-gp', pw];
+        let r = await execFileP(vmrun, base.concat(['copyFileFromHostToGuest', vmx, localScript, '/tmp/open_url.sh']), 60000);
+        if (r.err) throw new Error('vmrun copy-in: ' + r.err);
+        r = await execFileP(vmrun, base.concat(['runProgramInGuest', vmx, '/bin/bash', '/tmp/open_url.sh', url]), 120000);
+        values.vmrunErr = (r.err || '').slice(0, 200);
+        r = await execFileP(vmrun, base.concat(['copyFileFromGuestToHost', vmx, '/tmp/open_url_result.txt', localResult]), 60000);
+        if (r.err) throw new Error('vmrun copy-out: ' + r.err);
+        const proof = fs.readFileSync(localResult, 'utf8');
+        const hits = proof.match(/(\d+)\s+\/usr\/lib\/firefox\/firefox\s+(\S+)/g) || [];
+        values.guestFirefox = hits.length ? hits[hits.length - 1] : null;
+        values.proofTail = proof.slice(-300);
+        return values;
+    }
+    function browserRecord(rec) {
+        BROWSER_RUNS.push(rec);
+        if (BROWSER_RUNS.length > 20) BROWSER_RUNS.shift();
+    }
+    pagePost('/browser/open', fileAuth, async (req, res) => {
+        const body = req.body || {};
+        const target = browserTarget(body.target);
+        const url = validateBrowserUrl(body.url);
+        if (!url) {
+            res.status(400).json({ ok: false, error: 'url not allowed (http/https to 127.0.0.1, localhost, 192.168.1.23 or 192.168.108.1 only)' });
+            return;
+        }
+        try {
+            const values = await openBrowser(target, url);
+            browserRecord({ at: new Date().toISOString(), target: target, url: url, ok: true, values: values });
+            res.json({ ok: true, target: target, url: url, values: values });
+        } catch (e) {
+            browserRecord({ at: new Date().toISOString(), target: target, url: url, ok: false, error: e.message });
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+    pageGet('/browser/status', fileAuth, (req, res) => {
+        res.json({ ok: true, runs: BROWSER_RUNS });
+    });
+    pagePost('/browser/airflow', fileAuth, async (req, res) => {
+        const body = req.body || {};
+        const target = browserTarget(body.target);
+        const url = validateBrowserUrl(body.url);
+        if (!url) { res.status(400).json({ ok: false, error: 'url not allowed' }); return; }
+        if (!/^[A-Za-z0-9:/?&=._\-#%+~]+$/.test(url)) {
+            res.status(400).json({ ok: false, error: 'url has characters the Airflow CLI conf cannot carry' });
+            return;
+        }
+        const conf = JSON.stringify({ url: url, target: target });
+        const bash = 'export AIRFLOW_HOME=/home/this-project/airflow; ' +
+            '/home/this-project/.venvs/airflow-migration-331/bin/airflow dags trigger browser_launch --conf \'' + conf + '\' 2>&1 | tail -8';
+        const r = await execFileP('wsl.exe', ['-d', 'Ubuntu-26.04', '-e', 'bash', '-lc', bash], 180000);
+        const out = (r.stdout || '') + (r.stderr || '');
+        const m = out.match(/manual__[0-9TZ:\-.+]+/);
+        const rec = {
+            at: new Date().toISOString(), target: 'airflow:' + target, url: url,
+            ok: !r.err, dagId: 'browser_launch', dagRunId: m ? m[0] : null, outputTail: out.slice(-400)
+        };
+        browserRecord(rec);
+        res.json(Object.assign({ ok: !r.err }, rec));
+    });
+
+    /* Workfiles: list files from the connected machine */
+    pageGet('/workfiles/list', fileAuth, async (req, res) => {
+        try {
+            const baseDir = 'C:\\Users\\User\\airflow_migration_project';
+            const fs = require('fs');
+            const path = require('path');
+
+            function listDir(dir) {
+                let results = [];
+                try {
+                    const entries = fs.readdirSync(dir, { withFileTypes: true });
+                    for (const entry of entries) {
+                        const fullPath = path.join(dir, entry.name);
+                        if (entry.isDirectory()) {
+                            results.push({
+                                name: entry.name,
+                                path: fullPath,
+                                type: 'directory',
+                                size: ''
+                            });
+                            // Recurse into subdirectories (limit depth)
+                            if (results.length < 500) {
+                                const sub = listDir(fullPath);
+                                results = results.concat(sub.slice(0, 50));
+                            }
+                        } else {
+                            try {
+                                const stat = fs.statSync(fullPath);
+                                results.push({
+                                    name: entry.name,
+                                    path: fullPath,
+                                    type: 'file',
+                                    size: stat.size
+                                });
+                            } catch {
+                                // Skip files we can't stat
+                            }
+                        }
+                    }
+                } catch {
+                    // Skip directories we can't read
+                }
+                return results;
+            }
+
+            const files = listDir(baseDir).slice(0, 200); // Limit to 200 items
+            res.json({ ok: true, files: files });
+        } catch (e) {
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
     /* ------------------------------------------------------------------ setup */
+
 
     /* The wizard's settings, and the routes it drives. The store is constructed here
        rather than passed in so that the dev portal and the installed service both get it
@@ -467,6 +730,126 @@ function register(o) {
             brain.invalidate();
             res.json({ ok: r.ok, values: r.values, detail: root.detail(), notes: r.notes,
                 fields: fields(), error: r.error || null });
+        } catch (e) {
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    /* ------------------------------------------------------------- status */
+
+    /* The status section of the assistant page: the settings it shows, the scan that
+       measures them, and the save that keeps a choice the user made by hand.
+ *
+       All three go through pageGet/pagePost, so each answers on /api/page (what the
+       page calls) and on /api/wt (what everything else still speaks). A route
+       registered on one prefix only is a 404 the moment the assistant is served from
+       the other one, and /assistant is served from both.
+ *
+       /status/save is deliberately NOT a second /setup: it refuses any key outside
+       STATUS_KEYS, so the page cannot reach port, webEnabled or the model through a
+       side door. The wizard is where those belong and it is the only gate on them. */
+
+    /* When the last scan ran, for the page to print. The measurements themselves are
+       cached inside status_probe for 30s, so this is a timestamp, not a copy. */
+    let statusScanAt = null;
+
+    const statusPayload = (scan) => {
+        const sides = {};
+        STATUS_SECTIONS.forEach((s) => { sides[s.id] = s.sideKey ? root.get(s.sideKey) : SIDE.BOTH; });
+        const sections = STATUS_SECTIONS.map((s) => (s.id === 'cross'
+            ? statusProbe.crossResult(scan.sides)
+            : statusProbe.sectionResult(scan.sides, s.id, sides[s.id])));
+        return {
+            ok: true,
+            at: scan.at,
+            ms: scan.ms,
+            cached: !!scan.cached,
+            sections,
+            sides: scan.sides,
+            errors: scan.errors || [],
+            /* The vocabulary, sent with the answer rather than restated on the page:
+               a client that hard-codes the list is a client that offers a value the
+               server will reject on save. */
+            options: { status: STATUS_OPTIONS, side: SIDE_OPTIONS }
+        };
+    };
+
+    pageGet('/status', fileAuth, (req, res) => {
+        try {
+            const detail = root.detail();
+            const last = statusProbe.peek();
+            res.json({
+                ok: true,
+                sections: STATUS_SECTIONS.map((s) => {
+                    const side = s.sideKey ? detail[s.sideKey] : null;
+                    const status = detail[s.statusKey];
+                    return {
+                        id: s.id,
+                        label: SETUP_LABELS[s.statusKey] || null,
+                        labelEn: SETUP_LABELS_EN[s.statusKey] || null,
+                        sideKey: s.sideKey,
+                        sideLabel: s.sideKey ? (SETUP_LABELS[s.sideKey] || null) : null,
+                        sideValue: side ? side.value : null,
+                        sideOptions: side ? (side.options || []) : null,
+                        statusKey: s.statusKey,
+                        statusValue: status ? status.value : null,
+                        statusOptions: status ? (status.options || []) : [],
+                        from: status ? status.from : null,
+                        locked: !!(status && status.overridden)
+                    };
+                }),
+                options: { status: STATUS_OPTIONS, side: SIDE_OPTIONS },
+                scannedAt: statusScanAt || (last ? last.at : null)
+            });
+        } catch (e) {
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    pageGet('/status/scan', fileAuth, async (req, res) => {
+        try {
+            /* Always fresh. This route only runs when the person pressed the scan
+               button, and a button that answers with a 30-second-old measurement
+               while claiming to have just measured is the exact lie the cache exists
+               to avoid. The cache is for page loads, which go through /status. */
+            const scan = await statusProbe.scan({ fresh: true });
+            statusScanAt = scan.at;
+            res.json(statusPayload(scan));
+        } catch (e) {
+            /* A scan runs two processes and several sockets: a failure here is a
+               refused probe, not a broken server, and it must answer with the reason
+               rather than with a 500 the page can only report as "something went
+               wrong". */
+            res.status(500).json({ ok: false, error: e.message });
+        }
+    });
+
+    pagePost('/status/save', fileAuth, (req, res) => {
+        try {
+            const body = req.body || {};
+            const patch = (body.settings && typeof body.settings === 'object' && !Array.isArray(body.settings))
+                ? body.settings
+                : (body.key ? { [body.key]: body.value } : null);
+            if (!patch || !Object.keys(patch).length) {
+                return res.status(400).json({ ok: false, error: 'no status setting was sent' });
+            }
+            const unknown = Object.keys(patch).filter((k) => !STATUS_KEYS.has(k));
+            if (unknown.length) {
+                return res.status(400).json({
+                    ok: false,
+                    error: 'only the status settings can be saved here: ' + unknown.join(', '),
+                    allowed: Array.from(STATUS_KEYS)
+                });
+            }
+            const r = root.save(patch);
+            if (!r.ok) {
+                return res.status(400).json({ ok: false, error: r.error, notes: r.notes });
+            }
+            /* The running values follow the file, the same as the wizard's save: a
+               status read from the in-memory copy must not go stale while the file
+               says something else. */
+            Object.assign(settings, root.all());
+            res.json({ ok: true, values: r.values, notes: r.notes });
         } catch (e) {
             res.status(500).json({ ok: false, error: e.message });
         }
@@ -1402,11 +1785,44 @@ function register(o) {
         if (payload) up.end(payload);
         else req.pipe(up);
     };
+    /* The console used to be nothing but a transparent proxy to screensys
+       :8097 /console, so it could move the mouse but could not use the
+       assistant's index or memory. It now serves a portal-owned page that calls
+       /api/wt/search and /api/wt/ask on a fixed Windows or Mint target. The
+       original hands UI stays reachable at /screensys for operators who need
+       it. Targets come from the nipip pair; no caller-supplied URL is used. */
+    const duoTargets = () => {
+        const mint = process.env.NIPIP_MINT_HOST || '192.168.108.1.nip.io';
+        return [
+            { id: 'windows', label: 'Windows', base: '',
+              hint: 'This portal origin on port 80' },
+            { id: 'mint', label: 'Mint', base: 'http://' + mint,
+              hint: 'Mint portal on port 80 via ' + mint }
+        ];
+    };
+    const duoConsoleFile = pagesDir
+        ? path.join(pagesDir, 'duo_console.html')
+        : path.join(__dirname, 'pages', 'duo_console.html');
+    const duoConsolePage = (req, res) => {
+        try {
+            res.type('html').send(fs.readFileSync(duoConsoleFile, 'utf8'));
+        } catch (e) {
+            res.status(404).json({ ok: false, error: 'duo console page not found: ' + e.message });
+        }
+    };
+
     /* Two mounts, one implementation. /wtagent/duo is the standalone service's
        surface; /api/wt/duo is the portal's own registerWhatIsThis prefix. The
        workbench uses the latter because /wtagent on port 80 belongs to the
        terminal backend (:8192), which has no duo routes and let the call hang. */
     for (const base of ['/wtagent/duo', '/api/wt/duo']) {
+        app.get(base + '/targets', fileAuth, (req, res) =>
+            res.json({ ok: true, targets: duoTargets() }));
+        app.get(base + '/console', fileAuth, duoConsolePage);
+        app.get(base + '/screensys', fileAuth, (req, res) => {
+            req.url = '/console';
+            return duoProxy(req, res);
+        });
         app.get(base + '/whoami', fileAuth, duoWhoami);
         app.get(base + '/recall', fileAuth, duoRecall);
         mount(base, fileAuth, duoProxy);
@@ -1548,7 +1964,9 @@ function register(o) {
        model list, Thiscode PID) from the Mint front door. On this origin those
        /api/* paths belong to the portal, so forward them to Mint under a
        separate prefix. GET only: the UI never writes through this route. */
-    const WTMINT_HOST = '192.168.108.128';
+    /* Mint VM DHCP moved .128 -> .129 (2026-12-08) -> .130 (2026-12-12) (MAC 00:0c:29:0f:5e:48,
+       measured answering on :80/:8080); .128 is Incomplete in ARP. */
+    const WTMINT_HOST = '192.168.108.130';
     const WTMINT_PORT = 8080;
     /* The workbench asks Mint for its agent and server facts at /api/info and
        /api/agent. Those names belong to the portal here, so the first fetch got
@@ -1615,6 +2033,80 @@ function register(o) {
     /* Sara Modal lives in the chat panel now (it used to be a VS Code-only
        floating iframe). One shared /sara?embed=1 surface, no second chat engine. */
     const SARA_MODAL_BOOT_FILE = path.join(__dirname, 'assistant_sara_modal_boot.html');
+    /* 2026-11-30: LSP and Skills get one combined Windows/Mint view each, added
+       by injection so the installer-owned workbench file is not edited. */
+    const CONFIG_PANEL_BOOT_FILE = path.join(__dirname, 'assistant_config_boot.html');
+    /* 2026-12-04: the bot-capability document was a floating file on D: that
+       nothing linked. The boot adds PANELS entry + nav button + section, so
+       /assistant/caps opens it while the original stays untouched. */
+    const CAPABILITY_BOOT_FILE = path.join(__dirname, 'assistant_capability_boot.html');
+    /* 2026-12-11: the LocalHTML panel is repointed at the merged dashboard
+       (pages/localhtml.html on this origin). Its boot overrides the
+       workbench's localhtmlOpen/localhtmlReload globals, so the existing
+       section#localhtml loads the new page instead of the Mint front door
+       through the portal proxy. */
+    const LOCALHTML_BOOT_FILE = path.join(__dirname, 'assistant_localhtml_boot.html');
+    /* 2026-12-05: the status strip moves next to the composer and every chip
+       answers a click; the `model` chip opens per-task routing; the Code runner
+       gains a `model` route ("code mode"). Added by injection so the
+       installer-owned workbench file is not edited. */
+    const MODEL_ROUTING_BOOT_FILE = path.join(__dirname, 'assistant_model_routing_boot.html');
+    /* 2026-12-08: Extensions panel proportional to live reality on
+       portal :80. wtagent :8192 reports 95 skills (85 markdown bundles
+       + 10 python built-ins) once the keeper launches the D: backend
+       tree; it briefly reported 10 from the stale repo copy. The boot
+       sizes the five cards to that content and reads every count live
+       from /wtagent/skills, /wtagent/models and /api/vscode/extensions. */
+    const EXTENSIONS_BOOT_FILE = path.join(__dirname, 'assistant_extensions_boot.html');
+    /* 2026-12-08: panel headings for every /assistant section (the
+       workbench sections carried toolbar hints but no titles), and the
+       Files panel rebuilt on the portal /workfiles page (browse all
+       drive roots, read/edit through the guarded save) with a bot-find
+       card wired to /api/sara/find. Standalone :8788 keeps the built-in
+       panel; see assistant_files_boot.html. */
+    const FILES_BOOT_FILE = path.join(__dirname, 'assistant_files_boot.html');
+    /* 2026-12-08: chat-room tools (PowerShell / WSL / SMB) as in-flow
+       panels inside #chat instead of fixed popups, so they never cover
+       the composer or each other; results post into the transcript via
+       the engine's own push(). See assistant_chat_tools_boot.html. */
+    const CHAT_TOOLS_BOOT_FILE = path.join(__dirname, 'assistant_chat_tools_boot.html');
+    /* Command sub-pages (/assistant/cmd/<group>): registry derived
+       from CMDTABS at runtime, so future groups get pages for free.
+       See assistant_cmd_boot.html. */
+    const COMMAND_BOOT_FILE = path.join(__dirname, 'assistant_cmd_boot.html');
+    /* 2026-12-09: Inspect/About status fill (cmdStatus/cmdAbout were
+       never populated by the engine) + animated emoji design restored
+       (.gi-emoji emoji-bounce from the fxmerge build, replaced by the
+       static SVG sprite in the Dec 5 rebuild). Gated by the FX toggle
+       and prefers-reduced-motion like the engine's own motion.
+       See assistant_inspect_boot.html. */
+    const INSPECT_BOOT_FILE = path.join(__dirname, 'assistant_inspect_boot.html');
+    /* 2026-12-09: the Feed panel. One merged, newest-first list of what the
+       other servers shared with Duo -- action journal, shift log, Sara learned
+       notes and memory store -- because answering "what was shared last?" used
+       to cost four fetches and a hand merge. Read-only; the deep link is in
+       PANEL_PATHS below. See assistant_feed_boot.html. */
+    const FEED_BOOT_FILE = path.join(__dirname, 'assistant_feed_boot.html');
+    /* 2026-12-11: the PS1 engine page inside the assistant -- /assistant/ps1
+       serves pages/ps1.html behind the gate (route in server.cjs); this boot
+       adds the nav button that opens it, because a route alone leaves the
+       system unreachable from the workbench itself. Standalone page, so the
+       button navigates instead of calling show(). See assistant_ps1_boot.html. */
+    const PS1_BOOT_FILE = path.join(__dirname, 'assistant_ps1_boot.html');
+    /* 2026-12-10: sign in with the machine's VS Code identity from the profile
+       panel. The panel already reads the identity from /api/vscode/account;
+       this adds the action beside it, posting to /api/user/login/vscode. A
+       refusal names the identity that has no account linked and says how to
+       fix it, so the button is never a dead end. See
+       assistant_vslogin_boot.html. */
+    const VSLOGIN_BOOT_FILE = path.join(__dirname, 'assistant_vslogin_boot.html');
+    /* 2026-12-10: the Browser card in the workfiles section -- open a URL in
+       the host Firefox (primary) or the Mint guest Firefox, directly or via
+       the browser_launch Airflow DAG. See assistant_browser_boot.html and
+       the /browser/* routes above. */
+    const BROWSER_BOOT_FILE = path.join(__dirname, 'assistant_browser_boot.html');
+    const VMTOOLS_BOOT_FILE = path.join(__dirname, 'assistant_vmtools_boot.html');
+    const DUOINFINITY_BOOT_FILE = path.join(__dirname, 'assistant_duoinfinity_boot.html');
     /* Two proportional skins, linked instead of inlined: the workbench engine
        is 380 KB and must stay untouched. The portal already serves /pages/*.css.
        Order is load-bearing - both files override with !important and tie on
@@ -1668,8 +2160,38 @@ function register(o) {
         catch (e) { /* a missing duo boot must not break the assistant page */ }
         try { if (fs.existsSync(OPENCODE_PANEL_BOOT_FILE)) boot += fs.readFileSync(OPENCODE_PANEL_BOOT_FILE, 'utf8'); }
         catch (e) { /* a missing opencode panel boot must not break the assistant page */ }
+        try { if (fs.existsSync(CONFIG_PANEL_BOOT_FILE)) boot += fs.readFileSync(CONFIG_PANEL_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing LSP/skills boot must not break the assistant page */ }
         try { if (fs.existsSync(SARA_MODAL_BOOT_FILE)) boot += fs.readFileSync(SARA_MODAL_BOOT_FILE, 'utf8'); }
         catch (e) { /* a missing Sara Modal boot must not break the assistant page */ }
+        try { if (fs.existsSync(CAPABILITY_BOOT_FILE)) boot += fs.readFileSync(CAPABILITY_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing capability boot must not break the assistant page */ }
+        try { if (fs.existsSync(LOCALHTML_BOOT_FILE)) boot += fs.readFileSync(LOCALHTML_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing localhtml boot leaves the panel on the Mint front door */ }
+        try { if (fs.existsSync(MODEL_ROUTING_BOOT_FILE)) boot += fs.readFileSync(MODEL_ROUTING_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing routing boot must not break the assistant page */ }
+        try { if (fs.existsSync(EXTENSIONS_BOOT_FILE)) boot += fs.readFileSync(EXTENSIONS_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing extensions boot must not break the assistant page */ }
+        try { if (fs.existsSync(FILES_BOOT_FILE)) boot += fs.readFileSync(FILES_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing files boot must not break the assistant page */ }
+        try { if (fs.existsSync(CHAT_TOOLS_BOOT_FILE)) boot += fs.readFileSync(CHAT_TOOLS_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing chat-tools boot must not break the assistant page */ }
+        try { if (fs.existsSync(COMMAND_BOOT_FILE)) boot += fs.readFileSync(COMMAND_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing command boot must not break the assistant page */ }
+        try { if (fs.existsSync(INSPECT_BOOT_FILE)) boot += fs.readFileSync(INSPECT_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing inspect boot must not break the assistant page */ }
+        try { if (fs.existsSync(FEED_BOOT_FILE)) boot += fs.readFileSync(FEED_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing feed boot must not break the assistant page */ }
+        try { if (fs.existsSync(PS1_BOOT_FILE)) boot += fs.readFileSync(PS1_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing ps1 boot must not break the assistant page */ }
+        try { if (fs.existsSync(VSLOGIN_BOOT_FILE)) boot += fs.readFileSync(VSLOGIN_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing VS Code sign-in boot must not break the assistant page */ }
+        try { if (fs.existsSync(BROWSER_BOOT_FILE)) boot += fs.readFileSync(BROWSER_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing browser boot must not break the assistant page */ }
+        try { if (fs.existsSync(VMTOOLS_BOOT_FILE)) boot += fs.readFileSync(VMTOOLS_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing vmtools boot must not break the assistant page */ }
+        try { if (fs.existsSync(DUOINFINITY_BOOT_FILE)) boot += fs.readFileSync(DUOINFINITY_BOOT_FILE, 'utf8'); }
+        catch (e) { /* a missing duoinfinity boot must not break the assistant page */ }
         const i = html.lastIndexOf('</body>');
         const withBoot = i >= 0 ? html.slice(0, i) + boot + html.slice(i) : html + boot;
         return withThaiTextOnly(withBoot);
@@ -1704,7 +2226,28 @@ function register(o) {
      * registration order, and "_panels" would otherwise be read as a panel id. */
     const PANEL_PATHS = ['chat', 'runtime', 'models', 'studio', 'airflow', 'control', 'deploy', 'profile',
         'case', 'aflowui', 'shifts', 'bot', 'duo', 'plan', 'guide', 'tools', 'skills',
-        'plugins', 'extensions', 'calc', 'resources', 'files', 'settings', 'sara', 'opencode'];
+        'plugins', 'extensions', 'calc', 'resources', 'files', 'workfiles', 'settingshub', 'opencode', 'lsps', 'localhtml', 'settings', 'sara',
+        /* 2026-12-09: Feed -- the merged shared-work list (journal, shift log,
+           learned, memory), injected by assistant_feed_boot.html. */
+        'feed',
+        /* 2026-12-04: the bot-capability document, served as a workbench panel
+           by the injected boot (pages/bot-capability.html in the iframe). */
+        'caps',
+        /* Long-name alias for the same panel: listed here so /assistant/_panels
+           advertises it, and 302-redirected to 'caps' by the explicit route
+           below (registered before /assistant/:panel, so Express never reads it
+           as a generic panel id). */
+        'bot-capability',
+        /* 2026-12-11: PS1 engine page (pages/ps1.html) inside the assistant.
+           The explicit /assistant/ps1 route in server.cjs is registered before
+           this generic handler, so the deep link serves the PS1 page itself;
+           listing it here only advertises it on /assistant/_panels. */
+                'ps1',
+        /* 2026-12-12: VMware Tools status/usage panel (assistant_vmtools_boot.html). */
+        'vmtools',
+        /* 2026-12-12: SaraDuo / Mimo Infinity Duo work topics panel
+           (assistant_duoinfinity_boot.html) -- owner-requested UI/UX topic. */
+        'duoinfinity'];
 
     const sendCodingUi = (res) => {
         /* The coding workbench is the canonical index.html. It carries its own
@@ -1755,6 +2298,168 @@ function register(o) {
             }) });
     });
 
+    /* SMB probe shape, served on this origin itself. The assistant's
+       full-system card asks /winfiles.json for {reachable, files,
+       dag_ids, folder}; that route used to live only in the Mint python
+       front door (thisgood/whatisthis-web/winfiles.py status()), so on
+       portal :80 the probe answered 404 and reported SMB down while
+       the Windows shares were Online the whole time. Same contract,
+       read straight from the local dags folder: file count plus the
+       dag_id= declarations a reader can see. Cached 30 s; the folder
+       is small and local, unlike the old per-file HTTP fetch. */
+    let winfilesCache = { at: 0, body: null };
+    app.get('/winfiles.json', fileAuth, (req, res) => {
+        const now = Date.now();
+        if (winfilesCache.body && now - winfilesCache.at < 30000) {
+            return res.json(winfilesCache.body);
+        }
+        const out = { reachable: false, files: 0, dag_ids: 0, unresolved: 0, folder: 'dags', error: null };
+        try {
+            const dagsDir = path.resolve(__dirname, '..', '..', 'dags');
+            const names = fs.readdirSync(dagsDir, { withFileTypes: true })
+                .filter(d => d.isFile() && !d.name.startsWith('.'))
+                .map(d => d.name)
+                .sort((a, b) => a.localeCompare(b));
+            const ids = new Set();
+            for (const name of names) {
+                if (!name.endsWith('.py')) continue;
+                let text = '';
+                try { text = fs.readFileSync(path.join(dagsDir, name), 'utf8'); } catch (e) { continue; }
+                const re = /dag_id\s*=\s*["']([^"']+)["']/g;
+                let m;
+                while ((m = re.exec(text)) !== null) ids.add(m[1]);
+            }
+            out.reachable = true;
+            out.files = names.length;
+            out.dag_ids = ids.size;
+            out.dag_id_list = Array.from(ids).sort();
+        } catch (e) {
+            out.error = e.message;
+        }
+        winfilesCache = { at: now, body: out };
+        res.json(out);
+    });
+
+    /* Merged LocalHTML dashboard (2026-12-11): pages/localhtml.html is the
+       Mint front door (w.html) rebuilt inside the assistant -- same nav,
+       same seven APIs, new layout. The APIs live on the Mint origin, so the
+       browser cannot read them cross-origin from here; this route fetches
+       them server-side (the rule for this page since the token file was
+       deleted: server-side checks, the page receives plain JSON, no
+       credential ever lands in HTML) and returns one aggregate the page
+       renders. Cached 10 s; a Mint that is down yields per-key errors,
+       not a hung panel. */
+    const WT_MINT_FRONTDOOR = String(process.env.WT_MINT_FRONTDOOR || 'http://192.168.108.128:8080').replace(/\/+$/, '');
+    const WT_LOCALHTML_APIS = {
+        mcp: '/api/mcp-status',
+        truth: '/api/truth',
+        shifts: '/api/truth/shifts',
+        work: '/api/work',
+        signed: '/api/signed',
+        deferred: '/api/deferred',
+        storage: '/api/storage-roots'
+    };
+    /* /api/truth/shifts carries whole days of log entries (14 MB measured:
+       today alone held 2350 entries). The dashboard needs counts and the
+       latest lines, not the archive, so the aggregate compacts it here:
+       per-day/per-shift counts plus the newest entries of the current day
+       under `items`, which is the key the page's list renderer looks for. */
+    function wtCompactShifts(payload) {
+        try {
+            const days = Array.isArray(payload && payload.days) ? payload.days : [];
+            const latest = [];
+            const daySummaries = days.map((d) => {
+                const shs = Array.isArray(d.shifts) ? d.shifts : [];
+                return {
+                    date: d.date,
+                    is_today: d.is_today,
+                    entries: d.entries,
+                    shifts: shs.map((s) => {
+                        const ents = Array.isArray(s.entries) ? s.entries : [];
+                        if (d.is_today) ents.slice(-8).forEach((e) => latest.push(Object.assign({ shift: s.shift }, e)));
+                        return { shift: s.shift, window: s.window, current: s.current, entries: ents.length };
+                    })
+                };
+            });
+            return {
+                ok: payload.ok,
+                now: payload.now,
+                shifts: payload.shifts,
+                log_dir: payload.log_dir,
+                days: daySummaries,
+                items: latest.slice(-40)
+            };
+        } catch (e) { return payload; }
+    }
+    function wtMintGet(pathname) {
+        return new Promise((resolve) => {
+            let settled = false;
+            const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+            try {
+                const u = new URL(WT_MINT_FRONTDOOR + pathname);
+                const lib = u.protocol === 'https:' ? require('https') : require('http');
+                const req = lib.get(u, { timeout: 12000, headers: { Accept: 'application/json' } }, (r) => {
+                    let b = '';
+                    r.setEncoding('utf8');
+                    r.on('data', (d) => { b += d; if (b.length > 24000000) req.destroy(new Error('response too large')); });
+                    r.on('end', () => {
+                        try { done({ ok: r.statusCode >= 200 && r.statusCode < 300, status: r.statusCode, data: JSON.parse(b) }); }
+                        catch (e) { done({ ok: false, status: r.statusCode, error: 'non-json response', body: b.slice(0, 300) }); }
+                    });
+                });
+                req.on('timeout', () => req.destroy(new Error('timeout after 12000ms')));
+                req.on('error', (e) => done({ ok: false, error: e.message }));
+            } catch (e) { done({ ok: false, error: e.message }); }
+        });
+    }
+    let localhtmlDataCache = { at: 0, body: null };
+    app.get('/api/localhtml/data', fileAuth, async (req, res) => {
+        const now = Date.now();
+        if (localhtmlDataCache.body && now - localhtmlDataCache.at < 10000) return res.json(localhtmlDataCache.body);
+        const keys = Object.keys(WT_LOCALHTML_APIS);
+        const results = await Promise.all(keys.map((k) => wtMintGet(WT_LOCALHTML_APIS[k])));
+        const data = {};
+        const errors = {};
+        keys.forEach((k, i) => {
+            if (results[i].ok) data[k] = (k === 'shifts') ? wtCompactShifts(results[i].data) : results[i].data;
+            else errors[k] = results[i].error || ('http ' + results[i].status);
+        });
+        const body = {
+            ok: Object.keys(errors).length === 0,
+            fetchedAt: new Date().toISOString(),
+            mint: WT_MINT_FRONTDOOR,
+            data: data,
+            errors: errors
+        };
+        localhtmlDataCache = { at: now, body: body };
+        return res.json(body);
+    });
+    /* LSP panel data (2026-12-11): lsps_collect.py on Mint measures every
+       drive + LSP/MCP state on Mint, Windows and WSL every 15 minutes and
+       writes lsps-data.json, served by the Mint front door at /lsps.json.
+       Fetched server-side through wtMintGet like the LocalHTML aggregate
+       above, so the panel page carries no credential and a dead collector
+       shows up as an error object (plus Mint's own age_s/stale flags in
+       the payload), never as an old copy dressed as live data. This route
+       must stay registered before /assistant/:panel. */
+    let lspsDataCache = { at: 0, body: null };
+    app.get('/assistant/lsps/data', fileAuth, async (req, res) => {
+        const now = Date.now();
+        if (lspsDataCache.body && now - lspsDataCache.at < 10000) return res.json(lspsDataCache.body);
+        const r = await wtMintGet('/lsps.json');
+        const body = r.ok
+            ? Object.assign({ viaPortal: true, fetchedAt: new Date().toISOString() }, r.data)
+            : { ok: false, error: 'Mint collector: ' + (r.error || ('http ' + r.status)),
+                fetchedAt: new Date().toISOString(), mint: WT_MINT_FRONTDOOR };
+        lspsDataCache = { at: now, body: body };
+        return res.json(body);
+    });
+    app.get('/pages/localhtml.html', fileAuth, (req, res) => {
+        const f = path.join(__dirname, 'pages', 'localhtml.html');
+        if (!fs.existsSync(f)) return res.status(404).send('localhtml.html not found');
+        return res.sendFile(f);
+    });
+
     /* Dual modal: /assistant/sara/dual. Sara and the paired Duo terminal read
        ONE action journal; Sara's actions here are copied to that journal so
        both sides know at once. Registered before the generic panel handler. */
@@ -1784,11 +2489,64 @@ function register(o) {
        /assistant/sara. The page is forged through /api/workfiles/save by the
        sara tool; this route only serves that one fixed file. */
     app.get('/assistant/sara', fileAuth, (req, res) => {
-        const p = pagesDir ? path.join(pagesDir, 'sara_engineer_workbench.html') : null;
-        if (!p || !fs.existsSync(p) || !fs.statSync(p).isFile()) {
+        /* The forged page lives in chocolate_server/pages; the standalone
+           passes its own pages dir (whatisthis/pages), where the file was
+           never forged -- measured 404 on :8788 while the panel registry
+           advertised /assistant/sara (2026-12-12). Try both homes. */
+        const candidates = [
+            pagesDir ? path.join(pagesDir, 'sara_engineer_workbench.html') : null,
+            path.join(__dirname, '..', 'pages', 'sara_engineer_workbench.html'),
+            /* The forged page actually lives at the project-root pages/ dir
+               (measured 2026-12-12: the only copy on disk, 55255 bytes). */
+            path.join(__dirname, '..', '..', 'pages', 'sara_engineer_workbench.html')
+        ].filter(Boolean);
+        const p = candidates.find(c => { try { return fs.statSync(c).isFile(); } catch (e) { return false; } });
+        if (!p) {
             return res.status(404).json({ ok: false, error: 'workbench page not forged yet' });
         }
         return res.sendFile(p);
+    });
+
+    /* 2026-11-30: real-data notification settings page. Registered before
+       the generic /assistant/:panel handler; Express matches in order. */
+    require('./notification_settings.cjs').register(app, o);
+
+    /* 2026-12-04: /assistant/bot-capability is the long name of the same
+       panel as /assistant/caps. One explicit route instead of a second panel
+       id: a redirect tells any client (browser or bot) where the panel lives,
+       and the boot's own deep-link match accepts both spellings. Registered
+       before /assistant/:panel so the generic handler never sees it. */
+    app.get('/assistant/bot-capability', fileAuth, (req, res) => {
+        res.redirect(302, '/assistant/caps' + (req.url.indexOf('?') >= 0 ? req.url.slice(req.url.indexOf('?')) : ''));
+    });
+
+    /* Extensions sub-pages: /assistant/extensions/<sub> (mcps, plugins,
+       skills, agents, agent-skills, and any future slug). The hub boot
+       (assistant_extensions_boot.html) owns the registry of known subs,
+       focuses the matching card and loads its backend; this route only
+       serves the same /assistant shell for a well-formed slug, so new
+       sub-pages need a boot registry entry only -- no server change,
+       no restart to invent a URL. Registered before /assistant/:panel. */
+    app.get('/assistant/extensions/:sub', fileAuth, (req, res) => {
+        const sub = String(req.params.sub || '').toLowerCase();
+        if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(sub)) {
+            return res.status(404).json({ ok: false, error: 'unknown extension subpage', sub: sub });
+        }
+        sendCodingUi(res);
+    });
+
+    /* Command sub-pages: /assistant/cmd/<group> (actions, modify, run,
+       inspect, display, utils -- the CMDTABS groups). Same pattern as
+       the extensions subs above: this route serves the shell for any
+       well-formed slug, assistant_cmd_boot.html derives the registry
+       from CMDTABS itself, selects that tab and expands the dock, so
+       a future group gains a page with no server change. */
+    app.get('/assistant/cmd/:sub', fileAuth, (req, res) => {
+        const sub = String(req.params.sub || '').toLowerCase();
+        if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(sub)) {
+            return res.status(404).json({ ok: false, error: 'unknown command subpage', sub: sub });
+        }
+        sendCodingUi(res);
     });
 
     app.get('/assistant/:panel', fileAuth, (req, res) => {
@@ -1923,4 +2681,4 @@ function register(o) {
 
 module.exports = { registerWhatIsThis: register, PREFIX, PAGE };
 
-// time: real 2026-11-28T12:28:10.668Z  |  warped 2026-11-28T12:28:11.132Z (+00:00:00.202)  |  5.0x  |  saved 0.202s  |  real 00:00:00.100  |  modelled 00:00:00.302  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.582Z  |  warped 2026-12-11T07:27:45.444Z (+00:00:00.231)  |  5.0x  |  saved 0.231s  |  real 00:00:00.115  |  modelled 00:00:00.346  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -250,4 +250,4 @@ async function whoRealAnswer(message, pageCtx){
 Path(r"F:\Users\User\AppData\Local\Temp\opencode\whoBlock_new.js").write_text(block, encoding="utf-8")
 print("ok", len(block))
 
-# time: real 2026-11-25T08:34:07.884Z  |  warped 2026-11-25T08:34:56.437Z (+00:00:07.271)  |  5.0x  |  saved 7.271s  |  real 00:00:03.636  |  modelled 00:00:10.907  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:45.073Z  |  warped 2026-12-11T07:27:46.916Z (+00:00:01.212)  |  5.0x  |  saved 1.212s  |  real 00:00:00.606  |  modelled 00:00:01.818  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

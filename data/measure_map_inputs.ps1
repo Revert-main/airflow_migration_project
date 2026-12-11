@@ -37,4 +37,4 @@ try {
     '   config model = ' + $j.model
 } catch { '   config failed: ' + $_.Exception.Message }
 
-# time: real 2026-11-25T08:34:05.792Z  |  warped 2026-11-25T08:34:50.161Z (+00:00:03.088)  |  5.0x  |  saved 3.088s  |  real 00:00:01.544  |  modelled 00:00:04.632  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.822Z  |  warped 2026-12-11T07:27:46.163Z (+00:00:00.710)  |  5.0x  |  saved 0.710s  |  real 00:00:00.355  |  modelled 00:00:01.065  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

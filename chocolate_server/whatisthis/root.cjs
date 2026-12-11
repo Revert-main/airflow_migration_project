@@ -58,13 +58,51 @@ const ASK_TIMEOUT_SEC = (() => {
     return Number(process.env.WT_ASK_TIMEOUT) || fromBrain || 60;
 })();
 
+/* The status vocabulary, and the sides a status can apply to.
+ *
+ * One list for every status setting instead of a dialect per section: a scan that
+ * answers "ออนไลน์" for SMB and "ทำงาน" for Ubuntu is two answers to the same question
+ * that cannot be compared, and every section would need its own legend to read the
+ * same way. Five values, in the order the page offers them:
+ *
+ *   ออนไลน์     the check passed on every side the section applies to
+ *   ออฟไลน์      the check failed — nothing is listening, nothing is running
+ *   ข้อจำกัด     it works, but not everywhere: a side is down or could not be measured
+ *   ข้อผิดพลาด   the check itself broke (timeout, refused, unreadable answer)
+ *   ไม่ทราบ      nothing has been measured for this section yet
+ *
+ * The distinction that matters most is ข้อผิดพลาด against ออฟไลน์: a probe that could
+ * not run is not evidence that a machine is down, and reporting the second when the
+ * first is true is how a status panel starts crying wolf.
+ *
+ * coerce() lower-cases an enum value before the lookup, so a value containing Latin
+ * letters must be written lower case here; the Thai values are unaffected by it.
+ * STATUS_OPTIONS/SIDE_OPTIONS are derived from the maps rather than restated, so a
+ * value added to a map cannot be missing from the picker. */
+const STATUS = Object.freeze({
+    ONLINE: 'ออนไลน์',
+    OFFLINE: 'ออฟไลน์',
+    LIMITED: 'ข้อจำกัด',
+    ERROR: 'ข้อผิดพลาด',
+    UNKNOWN: 'ไม่ทราบ'
+});
+const STATUS_OPTIONS = Object.freeze(Object.values(STATUS));
+
+const SIDE = Object.freeze({
+    BOTH: 'ทั้งสองฝั่ง',
+    WINDOWS: 'วินโดวส์',
+    UBUNTU: 'อูบูนตู',
+    MINT: 'มินต์'
+});
+const SIDE_OPTIONS = Object.freeze(Object.values(SIDE));
+
 const KEYS = {
     /* where the index lives */
     dataDir: { type: 'str', def: null, from: 'path', zone: 'system' },
 
     /* the port and the interface it binds */
     port: { type: 'int', min: 1, max: 65535, def: 8788, env: 'WT_PORT', zone: 'system' },
-    host: { type: 'str', def: '127.0.0.1', env: 'WT_HOST', zone: 'system' },
+    host: { type: 'str', def: '0.0.0.0', env: 'WT_HOST', zone: 'system' },
 
     /* memory */
     memoryEnabled: { type: 'bool', def: true, zone: 'memory' },
@@ -103,7 +141,36 @@ const KEYS = {
        answers are Thai and an English-only chrome over a Thai assistant reads as a bug.
        Validated in coerce() rather than trusted, because a typo here would otherwise be
        written to the settings file and silently produce a monolingual page. */
-    uiLang: { type: 'enum', options: ['both', 'th', 'en'], def: 'both', zone: 'language' }
+    uiLang: { type: 'enum', options: ['both', 'th', 'en'], def: 'both', zone: 'language' },
+
+    /* The machine's own parts, checked on BOTH sides — Windows and the Linux side
+       (WSL Ubuntu, and the Mint VM) — by status_probe.cjs.
+ *
+       Two keys per section: which side it applies to (the side picker the page
+       offers), and what state it is in (the standard list above). crossPlatformStatus
+       is the odd one: it has no side of its own because it is the answer for the
+       things that are only true when both sides work — SMB shared from Windows and
+       used from Linux, WSL answering from inside Windows.
+ *
+       Every status starts at 'ไม่ทราบ' rather than at a healthy default. A setting
+       that reads 'ออนไลน์' before anything has been measured is the panel claiming
+       a fact it never took; the first scan replaces it with a measured one. */
+    smbSide: { type: 'enum', options: SIDE_OPTIONS, def: SIDE.BOTH, zone: 'status' },
+    smbStatus: { type: 'enum', options: STATUS_OPTIONS, def: STATUS.UNKNOWN, zone: 'status' },
+
+    wslSide: { type: 'enum', options: SIDE_OPTIONS, def: SIDE.BOTH, zone: 'status' },
+    wslStatus: { type: 'enum', options: STATUS_OPTIONS, def: STATUS.UNKNOWN, zone: 'status' },
+
+    desktopSide: { type: 'enum', options: SIDE_OPTIONS, def: SIDE.BOTH, zone: 'status' },
+    desktopStatus: { type: 'enum', options: STATUS_OPTIONS, def: STATUS.UNKNOWN, zone: 'status' },
+
+    dockerSide: { type: 'enum', options: SIDE_OPTIONS, def: SIDE.BOTH, zone: 'status' },
+    dockerStatus: { type: 'enum', options: STATUS_OPTIONS, def: STATUS.UNKNOWN, zone: 'status' },
+
+    ubuntuSide: { type: 'enum', options: SIDE_OPTIONS, def: SIDE.BOTH, zone: 'status' },
+    ubuntuStatus: { type: 'enum', options: STATUS_OPTIONS, def: STATUS.UNKNOWN, zone: 'status' },
+
+    crossPlatformStatus: { type: 'enum', options: STATUS_OPTIONS, def: STATUS.UNKNOWN, zone: 'status' }
 };
 
 /* The zones, in the order they are shown, with the text the page uses for each.
@@ -123,7 +190,12 @@ const ZONES = [
     { id: 'media', icon: 'C' },
     { id: 'memory', icon: 'D' },
     { id: 'index', icon: 'E' },
-    { id: 'system', icon: 'F' }
+    /* Before 'system', not inside it: the status section is what a reader opens to
+       find out whether the machine is working, and the port/host rows below it are
+       what they open to change how it is reached. Mixing the two put the answer to
+       "is SMB up" three rows above "what port does this listen on". */
+    { id: 'status', icon: 'F' },
+    { id: 'system', icon: 'G' }
 ];
 
 /* Where each key's persistent value lives, if it has one. Keys not listed here are
@@ -137,7 +209,23 @@ const FILE_KEYS = {
     warpFactor: 'warpFactor',
     askTimeoutSec: 'askTimeoutSec',
     musicEnabled: 'musicEnabled',
-    uiLang: 'uiLang'
+    uiLang: 'uiLang',
+    /* The status keys are here for the same reason as the rest: a setting that is
+       not in FILE_KEYS is read from the default and never written, so the wizard
+       would show a value that a save silently discards. That was the state all
+       eleven of these were in — defined in KEYS, absent here, so a chosen SMB
+       status survived exactly until the next restart. */
+    smbSide: 'smbSide',
+    smbStatus: 'smbStatus',
+    wslSide: 'wslSide',
+    wslStatus: 'wslStatus',
+    desktopSide: 'desktopSide',
+    desktopStatus: 'desktopStatus',
+    dockerSide: 'dockerSide',
+    dockerStatus: 'dockerStatus',
+    ubuntuSide: 'ubuntuSide',
+    ubuntuStatus: 'ubuntuStatus',
+    crossPlatformStatus: 'crossPlatformStatus'
 };
 
 const SETTINGS_FILE = 'whatisthis.settings.json';
@@ -495,7 +583,13 @@ class Root {
     }
 }
 
-module.exports = { Root, KEYS, FILE_KEYS, ZONES, SETTINGS_FILE, PREF_FILE, coerce };
+module.exports = {
+    Root, KEYS, FILE_KEYS, ZONES, SETTINGS_FILE, PREF_FILE, coerce,
+    /* The status vocabulary, exported so the probe and the page read the same list
+       the schema validates against — a probe that invents a sixth status would be
+       rejected on save and the value would quietly never stick. */
+    STATUS, STATUS_OPTIONS, SIDE, SIDE_OPTIONS
+};
 
 /* ------------------------------------------------------------------ self-test */
 
@@ -514,7 +608,7 @@ if (require.main === module) {
     const r0 = new Root({ dataDir: tmp, env: {} });
     ok('every key has a value', Object.keys(r0.all()).length === Object.keys(KEYS).length);
     ok('the port defaults to 8788', r0.get('port') === 8788, r0.get('port'));
-    ok('the host defaults to loopback', r0.get('host') === '127.0.0.1');
+    ok('the host defaults to all interfaces', r0.get('host') === '0.0.0.0');
     ok('and every value says it is a default',
         Object.values(r0.detail()).every(d => d.from === 'default' || d.from === 'clamped'));
     ok('nothing is locked', r0.locked().length === 0);
@@ -661,4 +755,4 @@ if (require.main === module) {
     process.exit(fail ? 1 : 0);
 }
 
-// time: real 2026-11-25T08:34:04.527Z  |  warped 2026-11-25T08:34:46.365Z (+00:00:00.557)  |  5.0x  |  saved 0.557s  |  real 00:00:00.279  |  modelled 00:00:00.836  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.612Z  |  warped 2026-12-11T07:27:45.535Z (+00:00:00.292)  |  5.0x  |  saved 0.292s  |  real 00:00:00.145  |  modelled 00:00:00.437  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,97 @@
+<!-- 2026-12-10: "sign in with this machine's VS Code identity", added to the
+     profile panel's VS Code card by codingUiHtml() in wtindex.cjs - the same
+     append mechanism every other assistant_*_boot uses, so the D: workbench
+     file itself stays untouched.
+
+     The card already READS the identity (/api/vscode/status and
+     /api/vscode/account, rendered by siVscode()). This only adds the action:
+     POST /api/user/login/vscode, which signs in only as an account that has
+     been linked to this identity from a signed-in session, and only from the
+     LAN. A refusal comes back with the identity name and the fix, and lands
+     in the same output box the refresh writes to. -->
+<script>
+(function () {
+  'use strict';
+  function box() { return document.getElementById('siVscodeOut'); }
+  function out(t, bad) {
+    var el = box();
+    if (!el) return;
+    el.textContent = t || '';
+    el.className = 'out' + (bad ? ' bad' : '');
+  }
+
+  async function siVsLogin() {
+    if (!box()) return;
+    out('reading this machine\'s VS Code identity ...');
+    var r;
+    try {
+      r = await siCall('POST', '/api/user/login/vscode', {});
+    } catch (e) {
+      out('VS Code sign-in failed: ' + (e && e.message ? e.message : e), true);
+      return;
+    }
+    var j = (r && r.json) || {};
+    if (!j.ok) {
+      out('VS Code sign-in refused: ' + (j.error || ('HTTP ' + (r && r.status))) +
+        (j.hint ? '\n' + j.hint : ''), true);
+      return;
+    }
+    out('signed in as ' + (j.user && j.user.email) + ' via ' + (j.identity || 'VS Code') +
+      '\nreloading ...');
+    try {
+      await siAccount();
+      await siProviders();
+    } catch (e) { /* the reload below re-reads everything anyway */ }
+    setTimeout(function () { location.reload(); }, 400);
+  }
+  window.siVsLogin = siVsLogin;
+
+  /* The card is already in the DOM when this boot runs - it is appended just
+     before </body>, after the page's own markup - but the panel list has been
+     re-rendered by other boots before now, so place() is written to be safe to
+     retry rather than to assume one shot. */
+  function place() {
+    var el = box();
+    if (!el) return false;
+    if (document.getElementById('siVsLoginBtn')) return true;
+    var btn = document.createElement('button');
+    btn.className = 'ghost';
+    btn.id = 'siVsLoginBtn';
+    btn.type = 'button';
+    btn.textContent = 'Sign in with this VS Code identity';
+    btn.onclick = siVsLogin;
+    var field = el.parentNode;
+    if (field && field.classList && field.classList.contains('field')) field.appendChild(btn);
+    else if (field) field.insertBefore(btn, el.nextSibling);
+    else return false;
+    return true;
+  }
+  if (!place()) {
+    var n = 0;
+    var timer = setInterval(function () {
+      n++;
+      if (place() || n > 60) clearInterval(timer);
+    }, 250);
+  }
+})();
+</script>
+
+<!-- time: real 2026-12-10T00:46:44.986Z  |  warped 2026-12-10T00:46:54.857Z (+00:00:00.250)  |  5.0x  |  saved 0.250s  |  real 00:00:00.125  |  modelled 00:00:00.376  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.247Z  |  warped 2026-12-10T00:50:06.835Z (+00:00:00.314)  |  5.0x  |  saved 0.314s  |  real 00:00:00.157  |  modelled 00:00:00.471  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.772Z  |  warped 2026-12-10T01:12:52.718Z (+00:00:00.308)  |  5.0x  |  saved 0.308s  |  real 00:00:00.154  |  modelled 00:00:00.462  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.875Z  |  warped 2026-12-10T01:16:02.553Z (+00:00:00.240)  |  5.0x  |  saved 0.240s  |  real 00:00:00.120  |  modelled 00:00:00.360  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.992Z  |  warped 2026-12-10T01:38:38.910Z (+00:00:00.489)  |  5.0x  |  saved 0.489s  |  real 00:00:00.244  |  modelled 00:00:00.733  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.072Z  |  warped 2026-12-10T01:52:31.852Z (+00:00:00.354)  |  5.0x  |  saved 0.354s  |  real 00:00:00.177  |  modelled 00:00:00.531  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.116Z  |  warped 2026-12-10T04:41:36.926Z (+00:00:00.242)  |  5.0x  |  saved 0.242s  |  real 00:00:00.121  |  modelled 00:00:00.363  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.441Z  |  warped 2026-12-10T04:48:23.053Z (+00:00:00.245)  |  5.0x  |  saved 0.245s  |  real 00:00:00.123  |  modelled 00:00:00.368  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.630Z  |  warped 2026-12-10T05:02:05.833Z (+00:00:00.340)  |  5.0x  |  saved 0.340s  |  real 00:00:00.169  |  modelled 00:00:00.509  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.568Z  |  warped 2026-12-11T07:27:45.402Z (+00:00:00.203)  |  5.0x  |  saved 0.203s  |  real 00:00:00.101  |  modelled 00:00:00.304  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

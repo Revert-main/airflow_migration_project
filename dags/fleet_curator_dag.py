@@ -35,7 +35,9 @@ from airflow.sdk import dag, task
 from infinity_summary import FAIL, PASS, WARN, summarise
 
 API_BASE = "http://127.0.0.1:8091/api/v2"
-PORTAL_BASE = "http://192.168.108.1"
+# Standard (measured 2026-12-12): guest loopback reaches the host portal;
+# 192.168.108.1 (VMnet8) has no guest route. See admin_data_report_dag.
+PORTAL_BASE = "http://127.0.0.1"
 # The project moved from C: to F:; the /mnt/c copy is a stale read-only
 # fragment (measured 2026-12-10). Derive from this file so the DAG follows
 # the mount it is parsed from.

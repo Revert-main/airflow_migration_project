@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head><meta name="sara-kit" content="off"><meta name="sara-side" content="off">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Airflow Toolkit (:8091) — SARA Portal</title>
+<title>Airflow Toolkit (:8091)</title>
 <style>
 :root{--bg:#1e1e1e;--panel:#252526;--side:#181818;--term:#1a1a1a;--accent:#0e639c;--accent2:#1177bb;--text:#cccccc;--dim:#858585;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;--border:#3c3c3c;--cyan:#29b8db;--purple:#c586c0}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -108,7 +108,7 @@ td.good{color:var(--green)}
         <b style="color:var(--yellow)">ระวัง — Airflow 3 ตัวในเครื่องนี้ ตัวเลขจะไม่ตรงกัน</b><br>
         <b style="color:var(--green)">8091</b> = WSL <code>.venvs/airflow-migration-331</code> — <b>ตัวจริง</b> port 80 proxy ชี้ที่นี่ · โหลด DAG จาก <code>/mnt/c/Users/User/airflow_migration_project/dags</code><br>
         <b>8081</b> = Windows <code>airflow_migration_project\.venv</code> — AIRFLOW_HOME แยก, 0 DAGs, <b>อย่ายิงไปที่นี่</b> · ตัวที่ portal ใช้จริงคือ <b>8091</b> (WSL)<br>
-        <b style="color:var(--yellow)">E:\airflow_venv</b> = Windows-native 3.3.1 — ใช้<b>เฉพาะ</b>การ์ด static checks ด้านล่าง
+        <b style="color:var(--yellow)">D:\airflow_venv</b> = Windows-native 3.3.1 — ใช้<b>เฉพาะ</b>การ์ด static checks ด้านล่าง
       </div>
     </div>
   </div>
@@ -155,7 +155,7 @@ td.good{color:var(--green)}
   </div>
 
   <div class="card full">
-    <h2>Static checks — Windows helper <span class="n">E:\airflow_venv</span></h2>
+    <h2>Static checks — Windows helper <span class="n">D:\airflow_venv</span></h2>
     <div class="body">
       <div class="row" style="margin-bottom:6px">
         <input type="text" id="dagsPath" spellcheck="false" placeholder="C:\...\dags">
@@ -166,7 +166,7 @@ td.good{color:var(--green)}
         <span class="pill" id="busyPill">idle</span>
       </div>
       <div class="meta">
-        <b>interpreter</b><span>E:\airflow_venv\Scripts\python.exe · airflow.exe <span class="bad">(คนละตัวกับ 8091)</span></span>
+        <b>interpreter</b><span>D:\airflow_venv\Scripts\python.exe · airflow.exe <span class="bad">(คนละตัวกับ 8091)</span></span>
         <b>scanner</b><span>E:\github_extract\airflow_migration_project\airflow_migration_scanner.py</span>
         <b>dagbag</b><span>E:\github_extract\check_dagbag.py</span>
         <b>endpoint</b><span>POST /api/airflow/run {cmd, path}</span>
@@ -466,7 +466,7 @@ function renderVersion(j){
   const v = (j.parsed && j.parsed.version) || null;
   const raw = $('verOut');
   raw.style.display = 'block';
-  raw.textContent = (v ? 'E:\\airflow_venv airflow ' + v : '') + '\n\n' + (j.out || '(empty)');
+  raw.textContent = (v ? 'D:\\airflow_venv airflow ' + v : '') + '\n\n' + (j.out || '(empty)');
 }
 
 function renderScan(j){
@@ -573,7 +573,7 @@ function updateXcheck(){
     (ld === LIVE.dags && le === LIVE.errors)
       ? ' — <span class="ok">ตรงกัน</span>'
       : ' — <span class="bad">ต่างกัน: local นับเฉพาะ DAG ที่ import สำเร็จ ส่วน live นับรวม examples (load_examples=True)</span>';
-  el.innerHTML = 'local (E:\\airflow_venv) <b>' + (ld == null ? '—' : ld) + ' dags / ' + (le == null ? '—' : le) + ' err</b>' +
+  el.innerHTML = 'local (D:\\airflow_venv) <b>' + (ld == null ? '—' : ld) + ' dags / ' + (le == null ? '—' : le) + ' err</b>' +
     ' · live (:80) <b>' + LIVE.dags + ' dags / ' + LIVE.errors + ' err</b>' + cmp;
 }
 

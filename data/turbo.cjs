@@ -190,4 +190,4 @@ module.exports.Turbo = Turbo;
 module.exports.SCALE_MAX = SCALE_MAX;
 module.exports.MIN_INTERVAL_MS = MIN_INTERVAL_MS;
 
-// time: real 2026-11-25T08:34:07.139Z  |  warped 2026-11-25T08:34:54.201Z (+00:00:05.780)  |  5.0x  |  saved 5.780s  |  real 00:00:02.891  |  modelled 00:00:08.671  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.987Z  |  warped 2026-12-11T07:27:46.659Z (+00:00:01.041)  |  5.0x  |  saved 1.041s  |  real 00:00:00.520  |  modelled 00:00:01.561  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

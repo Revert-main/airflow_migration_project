@@ -35,4 +35,4 @@ function post(p) {
   (h.open_issues || []).forEach(x => console.log('  ' + x.file + ' :: ' + x.sev + ' ' + x.msg));
 })();
 
-// time: real 2026-11-25T08:34:06.341Z  |  warped 2026-11-25T08:34:51.807Z (+00:00:04.185)  |  5.0x  |  saved 4.185s  |  real 00:00:02.093  |  modelled 00:00:06.278  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.901Z  |  warped 2026-12-11T07:27:46.401Z (+00:00:00.869)  |  5.0x  |  saved 0.869s  |  real 00:00:00.434  |  modelled 00:00:01.303  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

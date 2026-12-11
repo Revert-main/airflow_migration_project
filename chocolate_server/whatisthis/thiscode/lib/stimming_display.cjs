@@ -331,4 +331,4 @@ module.exports = {
     unsubscribe
 };
 
-// time: real 2026-11-25T08:34:04.645Z  |  warped 2026-11-25T08:34:46.720Z (+00:00:00.794)  |  5.0x  |  saved 0.794s  |  real 00:00:00.397  |  modelled 00:00:01.191  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.640Z  |  warped 2026-12-11T07:27:45.617Z (+00:00:00.346)  |  5.0x  |  saved 0.346s  |  real 00:00:00.173  |  modelled 00:00:00.519  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

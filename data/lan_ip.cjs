@@ -63,7 +63,14 @@ function fastMeasure() {
   if (!best) return null;
 
   /* os.networkInterfaces() is in-process and gives the friendly name for the
-     interface IP; netsh supplies the numeric index that callers display. */
+     interface IP; netsh supplies the numeric index that callers display.
+
+     Measured 2026-12-04: when this module runs from a node inside WSL, that
+     name is the WSL-side adapter (`enP63510p0s0`) while route.exe/netsh are
+     Windows binaries reporting the Windows name (`Wi-Fi`) for the same address
+     - the name never matched, index stayed 0 and fastMeasure returned null on
+     mirrored networking. Ask Windows which interface owns the IP instead of
+     trusting the local name, so one binary world answers the whole question. */
   let iface = '';
   for (const [name, addrs] of Object.entries(os.networkInterfaces())) {
     if ((addrs || []).some((a) => a.family === 'IPv4' && a.address === best.ip)) {
@@ -73,9 +80,26 @@ function fastMeasure() {
   }
   let index = 0;
   try {
-    for (const line of run('netsh.exe', ['interface', 'ipv4', 'show', 'interfaces'], 4000).split(/\r?\n/)) {
-      const m = line.match(/^\s*(\d+)\s+\d+\s+\d+\s+\S+\s+(.+?)\s*$/);
-      if (m && m[2] === iface) { index = Number(m[1]); break; }
+    const ifaces = run('netsh.exe', ['interface', 'ipv4', 'show', 'interfaces'], 4000);
+    const matchIdx = (name) => {
+      for (const line of ifaces.split(/\r?\n/)) {
+        const m = line.match(/^\s*(\d+)\s+\d+\s+\d+\s+\S+\s+(.+?)\s*$/);
+        if (m && m[2] === name) return Number(m[1]);
+      }
+      return 0;
+    };
+    index = matchIdx(iface);
+    if (!index) {
+      /* The local name is foreign (WSL node) - find the Windows-side interface
+         that holds best.ip and use its name for the index lookup. */
+      let winName = '';
+      let current = '';
+      for (const line of run('netsh.exe', ['interface', 'ipv4', 'show', 'addresses'], 4000).split(/\r?\n/)) {
+        const hdr = line.match(/Configuration for interface "(.+?)"/);
+        if (hdr) { current = hdr[1]; continue; }
+        if (current && line.includes(best.ip)) { winName = current; break; }
+      }
+      if (winName) { iface = winName; index = matchIdx(winName); }
     }
   } catch (e) { /* index is filled by the fallback below when netsh is missing */ }
   if (!index) return null;
@@ -123,3 +147,5 @@ function url(port, force) {
 }
 
 module.exports = { current, refresh, url, CACHE_MS };
+
+// time: real 2026-12-11T07:27:44.804Z  |  warped 2026-12-11T07:27:46.112Z (+00:00:00.677)  |  5.0x  |  saved 0.677s  |  real 00:00:00.337  |  modelled 00:00:01.014  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

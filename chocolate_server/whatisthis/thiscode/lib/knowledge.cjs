@@ -231,4 +231,4 @@ function render(query, opts = {}) {
 
 module.exports = { load, search, render, splitSections, terms, KB_DIR, KB_SKIP, findUp };
 
-// time: real 2026-11-25T08:34:04.623Z  |  warped 2026-11-25T08:34:46.653Z (+00:00:00.748)  |  5.0x  |  saved 0.748s  |  real 00:00:00.375  |  modelled 00:00:01.123  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.636Z  |  warped 2026-12-11T07:27:45.605Z (+00:00:00.338)  |  5.0x  |  saved 0.338s  |  real 00:00:00.169  |  modelled 00:00:00.507  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

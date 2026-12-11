@@ -415,6 +415,36 @@ class SynthetixConfig:
                 pass
             
             mtype = MachineType.MINT if is_mint else MachineType.LINUX
+            # The /mnt/c and /mnt/e paths are the WSL view of the Windows
+            # drives and exist only inside WSL. On a real Linux box (Mint)
+            # they do not exist, and mkdir under /mnt needs root -- the
+            # agent's first run there died with PermissionError on /mnt/e
+            # (memory/manager.py:54, measured 2026-12-10). Probe the mount
+            # and fall back to this install's own tree plus $HOME, so a
+            # native Linux install is writable without root.
+            wsl_p1 = '/mnt/c/Users/User/airflow_migration_project'
+            if Path(wsl_p1).exists():
+                part1_root = wsl_p1
+                part2_root = '/mnt/e/airflow_migration_project/unified_system/iso_builder/part2'
+                memory_root = '/mnt/e/airflow_migration_project/unified_system/tools_memory'
+                thiscode_config_path = wsl_p1 + '/chocolate_server/whatisthis/thiscode/config.json'
+                chocolate_server_path = wsl_p1 + '/chocolate_server'
+                airflow_dags_path = wsl_p1 + '/dags'
+            else:
+                # <prefix>/thiscode_agent/core/config.py -> prefix is 3 up.
+                # In this layout both payloads merge into the prefix, so the
+                # part1 and part2 roots are the same directory.
+                prefix = Path(__file__).resolve().parent.parent.parent
+                part1_root = str(prefix)
+                part2_root = str(prefix)
+                memory_root = str(Path.home() / 'synthetix_memory')
+                thiscode_config_path = str(
+                    prefix / 'chocolate_server' / 'whatisthis' / 'thiscode' / 'config.json')
+                chocolate_server_path = str(prefix / 'chocolate_server')
+                # This box's own Airflow dags folder when it has one (Mint
+                # does), else the copy the installer shipped with part1.
+                home_dags = Path.home() / 'airflow' / 'dags'
+                airflow_dags_path = str(home_dags if home_dags.is_dir() else prefix / 'dags')
             machines['linux'] = MachineConfig(
                 machine_id='linux',
                 machine_type=mtype,
@@ -425,14 +455,14 @@ class SynthetixConfig:
                 temp_dirs=['/tmp', '/var/tmp'],
                 hidden_dirs=[os.path.join(home, '.*'), '/root/.*'],
                 safe_mode_paths=['/proc', '/sys', '/dev', '/run'],
-                part1_root='/mnt/c/Users/User/airflow_migration_project',
-                part2_root='/mnt/e/airflow_migration_project/unified_system/iso_builder/part2',
-                memory_root='/mnt/e/airflow_migration_project/unified_system/tools_memory',
+                part1_root=part1_root,
+                part2_root=part2_root,
+                memory_root=memory_root,
                 api_keys_path=os.path.join(home, '.config', 'whatisthis', 'keys.json'),
                 opencode_config_path=os.path.join(home, '.config', 'opencode', 'opencode.json'),
-                thiscode_config_path='/mnt/c/Users/User/airflow_migration_project/chocolate_server/whatisthis/thiscode/config.json',
-                chocolate_server_path='/mnt/c/Users/User/airflow_migration_project/chocolate_server',
-                airflow_dags_path='/mnt/c/Users/User/airflow_migration_project/dags',
+                thiscode_config_path=thiscode_config_path,
+                chocolate_server_path=chocolate_server_path,
+                airflow_dags_path=airflow_dags_path,
                 localhost_ports={
                     'airflow': 8091,
                     'opencode': 4096,

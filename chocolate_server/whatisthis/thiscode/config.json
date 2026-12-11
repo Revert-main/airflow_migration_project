@@ -48,22 +48,23 @@
   },
   "projectDocs": "${WT_PROJECT_DOCS:-.}",
   "defaults": {
-    "model": "opencode/tidepool-alpha-free",
+    "model": "opencode/mimo-v2.6-flash-free",
     "timeoutMs": 600000,
     "maxOutputBytes": 8000000,
     "workdir": "${WT_WORKDIR:-.}"
   },
   "modelSets": {
     "thisgood-free": {
-      "label": "This-Good FREE (4 models, measured 2026-11-25)",
+      "label": "This-Good FREE (5 models, measured 2026-12-05)",
       "models": [
+        "opencode/mimo-v2.6-flash-free",
         "opencode/tidepool-alpha-free",
         "opencode/hy4-flash-free",
         "opencode/iceman-free",
         "opencode/flint-40b-free"
       ],
       "owner": "free",
-      "description": "Free opencode models re-probed 2026-11-25 with `opencode run --standalone -m <model>`; all four answered `OK` in 8.6-18.3s. Through the 4096 gateway the same day tidepool answered in ~12s while flint started but produced no delta inside 60s, so tidepool is the default and flint is last. longcat-2.5-free, beam-free and nemotron-3.5-lightning-free are no longer in the live catalogue. A listed model is not a working model -- the free quota moves -- so this set is evidence-based, not inferred from a name ending in -free."
+      "description": "Free opencode models re-probed 2026-11-25 with `opencode run --standalone -m <model>`; all four answered `OK` in 8.6-18.3s. Through the 4096 gateway the same day tidepool answered in ~12s while flint started but produced no delta inside 60s, so tidepool is the default and flint is last. longcat-2.5-free, beam-free and nemotron-3.5-lightning-free are no longer in the live catalogue. A listed model is not a working model -- the free quota moves -- so this set is evidence-based, not inferred from a name ending in -free. Owner order 2026-12-05: mimo-v2.6-flash-free is the owner's model and is now first and the default, probed that day with `opencode run -m opencode/mimo-v2.6-flash-free \"reply exactly: OK\"` -- 5434 ms warm (the first run of the day cost 30906 ms, which is the CLI cold start and not the model), while tidepool, hy4, iceman and flint keep their 2026-11-25 numbers."
     },
     "thisgood-all": {
       "label": "This-Good ALL (43 models, 2026-10-22)",

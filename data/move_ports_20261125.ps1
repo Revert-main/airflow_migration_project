@@ -32,4 +32,4 @@ Start-Sleep -Seconds 12
 "--- screensys err tail ---"
 Get-Content $se -ErrorAction SilentlyContinue | Select-Object -Last 8
 
-# time: real 2026-11-25T08:34:05.826Z  |  warped 2026-11-25T08:34:50.263Z (+00:00:03.156)  |  5.0x  |  saved 3.156s  |  real 00:00:01.578  |  modelled 00:00:04.734  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.826Z  |  warped 2026-12-11T07:27:46.177Z (+00:00:00.720)  |  5.0x  |  saved 0.720s  |  real 00:00:00.359  |  modelled 00:00:01.079  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

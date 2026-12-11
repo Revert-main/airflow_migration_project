@@ -15,10 +15,16 @@ __version__ = "1.0.0"
 import os
 import subprocess
 
-DAGS = "/mnt/c/Users/User/airflow_migration_project/dags"
+# The project moved C: -> F: (the /mnt/c copy is a stale read-only fragment,
+# measured 2026-12-10; its chocolate_server/ holds no server.cjs at all).
+# Derive from this file, with the measured F: root as fallback.
+_PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if not os.path.isdir(os.path.join(_PROJECT, "dags")):
+    _PROJECT = "/mnt/f/Users/User/airflow_migration_project"
+DAGS = os.path.join(_PROJECT, "dags")
 FLAG = os.path.join(DAGS, ".portal_restart2.flag")
-CHOCO = "/mnt/c/Users/User/airflow_migration_project/chocolate_server"
-NODE = "/mnt/c/Program Files/nodejs/node.exe"
+CHOCO = os.path.join(_PROJECT, "chocolate_server")
+NODE = "/mnt/c/Program Files/nodejs/node.exe"   # real C: install, still valid
 LOG = "/tmp/portal_restart_job2.log"
 
 try:

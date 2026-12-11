@@ -44,7 +44,7 @@
 
     var I18N = {
         th: {
-            htmlLang: 'th',
+            htmlLang: 'en',
             title: 'ตั้งค่า',
             sub: 'ทุกค่าบนหน้านี้ถูกอ่านโดยโปรแกรมจริง ไม่มีตัวไหนที่แสดงอยู่แต่ไม่มีผล ' +
                 'ค่าที่แก้แล้วมีผลทันทีบางค่า บางค่าต้องเปิดโปรแกรมใหม่ ระบบจะบอกใต้ฟอร์มทุกครั้ง',
@@ -583,7 +583,7 @@
         lang = (next === 'en' || next === 'th') ? next : 'th';
 
         var pack = I18N[lang] || I18N.th;
-        document.documentElement.lang = pack.htmlLang || 'th';
+        document.documentElement.lang = 'en';
 
         var small = document.querySelector('#name small');
         if (small) small.textContent = lang === 'en' ? 'settings' : 'ตั้งค่า';
@@ -658,4 +658,4 @@
     else boot();
 })();
 
-// time: real 2026-11-25T08:34:04.532Z  |  warped 2026-11-25T08:34:46.380Z (+00:00:00.566)  |  5.0x  |  saved 0.566s  |  real 00:00:00.284  |  modelled 00:00:00.850  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.614Z  |  warped 2026-12-11T07:27:45.539Z (+00:00:00.294)  |  5.0x  |  saved 0.294s  |  real 00:00:00.147  |  modelled 00:00:00.441  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

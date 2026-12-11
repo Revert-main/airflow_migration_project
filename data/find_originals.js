@@ -52,4 +52,4 @@ console.log('\n--- other places holding these files ---');
   if (found.length) found.forEach(x => console.log('  ' + x.replace('F:/Users/User/airflow_migration_project/', '')));
 });
 
-// time: real 2026-11-25T08:34:05.329Z  |  warped 2026-11-25T08:34:48.772Z (+00:00:02.162)  |  5.0x  |  saved 2.162s  |  real 00:00:01.081  |  modelled 00:00:03.243  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.757Z  |  warped 2026-12-11T07:27:45.968Z (+00:00:00.580)  |  5.0x  |  saved 0.580s  |  real 00:00:00.290  |  modelled 00:00:00.870  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

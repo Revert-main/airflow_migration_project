@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1482,7 +1482,7 @@ set -euo pipefail
      JavaScript was parsed as text: the list stayed on "loading…" with SNIPPETS
      undefined. Measured 2026-11-14. */
   html: [{ label: 'skeleton', code: `<!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1900,7 +1900,7 @@ $('fileIn').addEventListener('change', () => { importFiles($('fileIn').files); $
    Walks th → en → en-th → th, remembers the choice, and repaints every string on the page
    (static tags via data-i18n, dynamic rows by re-running the current view). */
 function applyLang(){
-  document.documentElement.lang = (LANG === 'en' ? 'en' : 'th');
+  document.documentElement.lang = 'en';
   document.title = t('title');
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-ph')); });

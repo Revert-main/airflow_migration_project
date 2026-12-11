@@ -78,3 +78,5 @@ if (optional('bot_vscode_sim/workspace/chocolate_server/package-lock.json')) {
 
 console.log(failures ? '\nFAIL ' + failures + ' dependency security check(s)' : '\nPASS dependency security checks');
 process.exit(failures ? 1 : 0);
+
+// time: real 2026-12-11T07:27:44.729Z  |  warped 2026-12-11T07:27:45.886Z (+00:00:00.526)  |  5.0x  |  saved 0.526s  |  real 00:00:00.262  |  modelled 00:00:00.788  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

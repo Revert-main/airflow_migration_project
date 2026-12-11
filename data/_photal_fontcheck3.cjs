@@ -15,4 +15,4 @@ const { chromium } = require('playwright');
   await b.close();
 })().catch(e=>{console.error('ERR '+e.message);process.exit(1)});
 
-// time: real 2026-11-25T08:34:04.697Z  |  warped 2026-11-25T08:34:46.875Z (+00:00:00.896)  |  5.0x  |  saved 0.896s  |  real 00:00:00.449  |  modelled 00:00:01.345  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.082Z  |  warped 2026-12-11T07:27:46.943Z (+00:00:01.230)  |  5.0x  |  saved 1.230s  |  real 00:00:00.615  |  modelled 00:00:01.845  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

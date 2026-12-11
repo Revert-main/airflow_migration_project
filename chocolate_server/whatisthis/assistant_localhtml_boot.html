@@ -1,0 +1,123 @@
+<script>
+/* LocalHTML merged panel -- appended to the coding workbench by index.cjs.
+ *
+ * The workbench already ships a LocalHTML panel (section#localhtml, iframe
+ * #localhtmlFrame) that embeds the Mint front door at /localhtml -- the old
+ * w.html page, reached through the portal proxy. That page is now broken from
+ * several origins: /localhtm (one letter short) has no route anywhere and
+ * falls into the Mint proxy fallback, and the portal proxy to Mint times out
+ * whenever the portal is mid-watchdog-restart.
+ *
+ * This boot repoints the existing panel at the merged dashboard
+ * (/pages/localhtml.html, served by this app from pages/localhtml.html, with
+ * a portal copy at the project pages/ folder). The new page carries the same
+ * front-door nav and the same seven Mint APIs, but the data is aggregated
+ * server-side at /api/localhtml/data, so a click never waits on the
+ * portal->Mint proxy chain. The Mint original stays untouched and linked.
+ *
+ * How the override works: the workbench calls the global localhtmlOpen()
+ * every time the panel is shown, and localhtmlReload() from its Refresh
+ * button. Reassigning those globals here (appended scripts run after the
+ * workbench script) changes what the existing section loads, without editing
+ * the installer-owned workbench file. All literals are ASCII.
+ */
+(function () {
+  'use strict';
+  if (window.__wtLocalhtmlBoot) return;
+  window.__wtLocalhtmlBoot = true;
+
+  var NEW_SRC = '/pages/localhtml.html';
+
+  function pointFrame(force) {
+    var f = document.getElementById('localhtmlFrame');
+    if (!f) return;
+    if (force || f.dataset.merged !== '1') {
+      f.dataset.merged = '1';
+      f.dataset.loaded = '1';
+      f.src = NEW_SRC;
+    }
+  }
+
+  function boot() {
+    var section = document.getElementById('localhtml');
+    var frame = document.getElementById('localhtmlFrame');
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+
+    try {
+      window.localhtmlOpen = function () { pointFrame(false); };
+      window.localhtmlReload = function () { pointFrame(true); };
+    } catch (e) { /* a frozen global must not break the page */ }
+
+    if (section && frame) {
+      try {
+        var hint = section.querySelector('.hint');
+        if (hint) {
+          hint.textContent = 'Merged dashboard - Mint front-door pages, MCP/airflow/truth data, new layout';
+        }
+        var btns = section.querySelectorAll('button');
+        for (var i = 0; i < btns.length; i++) {
+          var t = String(btns[i].textContent || '');
+          var btn = btns[i];
+          if (/Refresh/.test(t)) {
+            btn.setAttribute('onclick', '');
+            btn.addEventListener('click', function () {
+              var f = document.getElementById('localhtmlFrame');
+              if (f) { f.dataset.merged = '1'; f.dataset.loaded = '1'; f.src = NEW_SRC + '?r=' + Date.now(); }
+            });
+          } else if (/Open full page/.test(t)) {
+            btn.setAttribute('onclick', '');
+            btn.addEventListener('click', function () { window.open(NEW_SRC, '_blank'); });
+          }
+          btn.title = 'Merged LocalHTML dashboard (/pages/localhtml.html)';
+        }
+        pointFrame(false);
+      } catch (e) { /* panel chrome differs on older hosts; the iframe swap above still stands */ }
+    } else if (nav && main && !section && typeof window.show === 'function') {
+      /* Older host without the built-in section: give it the same shape the
+         capability boot uses, so the deep link still lands somewhere useful. */
+      if (typeof PANELS !== 'undefined' && PANELS &&
+          !PANELS.some(function (p) { return p[0] === 'localhtml'; })) {
+        PANELS.push(['localhtml', 'LocalHTML']);
+      }
+      var s = document.createElement('section');
+      s.id = 'localhtml';
+      var f2 = document.createElement('iframe');
+      f2.id = 'localhtmlFrame';
+      f2.title = 'LocalHTML merged dashboard';
+      f2.style.cssText = 'flex:1;width:100%;min-height:0;border:0;background:#0b0f14';
+      f2.dataset.merged = '1';
+      f2.dataset.loaded = '1';
+      f2.src = NEW_SRC;
+      s.appendChild(f2);
+      main.appendChild(s);
+    }
+
+    if (typeof PANEL_GUIDE !== 'undefined' && PANEL_GUIDE && !PANEL_GUIDE.localhtml) {
+      PANEL_GUIDE.localhtml = {
+        purpose: 'Merged LocalHTML dashboard: Mint front-door nav (18 pages) previewed in-panel, plus MCP status, signed/deferred, truth, shifts, work and storage data aggregated server-side.',
+        usage: [
+          'Open LocalHTML from the nav button, or deep-link /assistant/localhtml.',
+          'Click a tile to preview that Mint page in the viewer; Open leaves the panel for the full Mint page.',
+          'Reload data re-queries Mint through /api/localhtml/data on this origin; the page itself carries no credential.',
+          'The original front door is unchanged at http://192.168.108.128:8080/localhtml.'
+        ],
+        api: ['/pages/localhtml.html', '/api/localhtml/data', '/assistant/localhtml']
+      };
+    }
+
+    if (typeof PROMPTS !== 'undefined' && PROMPTS && !PROMPTS.localhtml) {
+      PROMPTS.localhtml = 'LocalHTML merged: Mint front-door pages and live status in one new dashboard.';
+    }
+
+    if (/\/assistant\/localhtml\/?$/.test(String(location.pathname || ''))) {
+      try { window.show('localhtml'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- time: real 2026-12-11T07:27:44.563Z  |  warped 2026-12-11T07:27:45.388Z (+00:00:00.194)  |  5.0x  |  saved 0.194s  |  real 00:00:00.096  |  modelled 00:00:00.290  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

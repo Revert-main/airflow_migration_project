@@ -41,4 +41,4 @@ if (Get-NetTCPConnection -State Listen -LocalPort 4098 -ErrorAction SilentlyCont
     }
 }
 
-# time: real 2026-11-25T08:34:05.253Z  |  warped 2026-11-25T08:34:48.545Z (+00:00:02.010)  |  5.0x  |  saved 2.010s  |  real 00:00:01.005  |  modelled 00:00:03.015  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.743Z  |  warped 2026-12-11T07:27:45.929Z (+00:00:00.555)  |  5.0x  |  saved 0.555s  |  real 00:00:00.276  |  modelled 00:00:00.831  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

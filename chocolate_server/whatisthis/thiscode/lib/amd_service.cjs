@@ -27,6 +27,8 @@ function runPs(action, opts = {}) {
         const timeout = setTimeout(() => {
             if (!resolved) { resolved = true; ps.kill(); resolve({ code: -1, out, err: `timeout after ${timeoutMs}ms` }); }
         }, timeoutMs);
+        ps.stdout.setEncoding('utf8');
+        ps.stderr.setEncoding('utf8');
         ps.stdout.on('data', d => out += d.toString());
         ps.stderr.on('data', d => err += d.toString());
         ps.on('close', code => {
@@ -63,4 +65,4 @@ async function amdInstall() {
 
 module.exports = { amdStart, amdStop, amdStatus, amdInstall };
 
-// time: real 2026-11-25T08:34:04.592Z  |  warped 2026-11-25T08:34:46.560Z (+00:00:00.687)  |  5.0x  |  saved 0.687s  |  real 00:00:00.344  |  modelled 00:00:01.031  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.627Z  |  warped 2026-12-11T07:27:45.580Z (+00:00:00.322)  |  5.0x  |  saved 0.322s  |  real 00:00:00.160  |  modelled 00:00:00.482  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

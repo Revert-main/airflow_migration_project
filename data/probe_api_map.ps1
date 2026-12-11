@@ -33,4 +33,4 @@ foreach ($r in $routes) {
     }
 }
 
-# time: real 2026-11-25T08:34:06.019Z  |  warped 2026-11-25T08:34:50.842Z (+00:00:03.541)  |  5.0x  |  saved 3.541s  |  real 00:00:01.771  |  modelled 00:00:05.312  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.850Z  |  warped 2026-12-11T07:27:46.249Z (+00:00:00.768)  |  5.0x  |  saved 0.768s  |  real 00:00:00.383  |  modelled 00:00:01.151  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

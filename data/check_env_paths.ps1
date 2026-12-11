@@ -67,4 +67,4 @@ foreach ($port in @(4097, 4199)) {
     } else { "$port not listening" }
 }
 
-# time: real 2026-11-25T08:34:04.985Z  |  warped 2026-11-25T08:34:47.740Z (+00:00:01.473)  |  5.0x  |  saved 1.473s  |  real 00:00:00.737  |  modelled 00:00:02.210  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.702Z  |  warped 2026-12-11T07:27:45.804Z (+00:00:00.471)  |  5.0x  |  saved 0.471s  |  real 00:00:00.235  |  modelled 00:00:00.706  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

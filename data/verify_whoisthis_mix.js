@@ -69,4 +69,4 @@ function ok(n, c, d) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-11-25T08:34:07.708Z  |  warped 2026-11-25T08:34:55.909Z (+00:00:06.919)  |  5.0x  |  saved 6.919s  |  real 00:00:03.460  |  modelled 00:00:10.380  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.056Z  |  warped 2026-12-11T07:27:46.867Z (+00:00:01.180)  |  5.0x  |  saved 1.180s  |  real 00:00:00.589  |  modelled 00:00:01.769  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

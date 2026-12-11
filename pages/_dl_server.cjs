@@ -267,22 +267,32 @@ app.use((req, res, next) => {
        scoped to our own origin, and it is still opt-in on the page — the position button
        asks, the browser still asks, nothing is read on load. */
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+    /* The duo console embeds /assistant from a second portal on Mint. Those
+       are fixed hosts from the nipip pair, plus loopback for a LAN viewer;
+       no caller-supplied frame URL is ever accepted. */
+    const duoFrameHosts = Array.from(new Set([
+        'http://127.0.0.1', 'http://localhost',
+        process.env.NIPIP_WINDOWS_HOST ? 'http://' + process.env.NIPIP_WINDOWS_HOST : '',
+        process.env.NIPIP_MINT_HOST ? 'http://' + process.env.NIPIP_MINT_HOST : 'http://192.168.108.1.nip.io'
+    ].filter(Boolean))).join(' ');
     const csp = [
         "default-src 'self'",
         "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:",
         "style-src 'self' 'unsafe-inline' https:",
         "img-src 'self' data: https:",
         "font-src 'self' data: https:",
-        "connect-src 'self' https: wss: http://127.0.0.1:8091",
+        "connect-src 'self' https: wss: http://127.0.0.1:8091 " + duoFrameHosts,
         /* frame-src gained the two code-server ports (2026-11-13): /vscode
            embeds the real VS Code in an iframe — loopback viewers get
            http://<host>:8090 (WSL relay), LAN viewers http://<host>:8095
            (portproxy) — and the host is whatever name the viewer opened the
            portal with (localhost, 127.0.0.1, 192.168.1.23, nip.io, …). CSP
            has no "same host, other port" token, so http://*:PORT is the one
-           expression that covers every form; the Airflow 8091 entry stays. */
-        "frame-src 'self' https: http://127.0.0.1:8091 http://*:8090 http://*:8095",
-        "child-src 'self' https: http://127.0.0.1:8091 http://*:8090 http://*:8095",
+           expression that covers every form; the Airflow 8091 entry stays.
+           Port 4096 was added on 2026-11-30 for the gateway-models modal:
+           the portal embeds http://localhost:4096/settings?tab=models. */
+        "frame-src 'self' https: http://127.0.0.1:8091 " + duoFrameHosts + " http://*:4096 http://*:8090 http://*:8095",
+        "child-src 'self' https: http://127.0.0.1:8091 " + duoFrameHosts + " http://*:4096 http://*:8090 http://*:8095",
         "media-src 'self' https: data: blob:",
         "object-src 'none'",
         "worker-src 'self' blob:",
@@ -2450,7 +2460,7 @@ async function whoGroundedReply(message, pageCtx){
                 var cat=JSON.parse(fs.readFileSync(catPath,'utf8'));
                 var cats=(cat.categories||[]), sum=cat.summary||{};
                 lines.push('Airflow Showcase (React Flow-style, แสดงผลจริง)');
-                lines.push('- เปิดหน้า: /airflow-showcase (default Catalog) — ใช้ได้ที่ :80, :8081, :8088, http://this-pc/airflow-showcase, http://192.168.1.10/airflow-showcase');
+                lines.push('- เปิดหน้า: /airflow-showcase (default Catalog) — ใช้ได้ที่ :80, :8081, :8088, http://this-pc/airflow-showcase, '+(lanIp.url(80) ? lanIp.url(80)+'/airflow-showcase' : '(LAN IP ไม่พร้อม)'));
                 lines.push('- หมวด: '+sum.total+' (ok '+sum.ok+', missing '+sum.missing+') — '+cats.map(function(c){return c.title+'['+(c.verdict||'?')+']';}).join(', '));
                 lines.push('- catalog API: /pages/showcase/catalog.json (200, ข้อมูลจริง)');
                 var up=cats.find(function(c){return /upskill/i.test(c.key||'')||/Upskill/i.test(c.title||'');});
@@ -2491,14 +2501,14 @@ async function whoGroundedReply(message, pageCtx){
         if (isToken||isAccess){
             lines.push((lines.length?'\n':'')+'การเข้าถึง (localhost:80 / ทุกเครื่อง LAN เดียวกัน)');
             lines.push('- สาเหตุ "token required from internet": เดิมถือ request ที่มี forwarded header = internet เสมอ; แก้แล้วเชื่อ client IP จาก forwarded เฉพาะเมื่อ peer ตรง ๆ เป็น local proxy ที่เชื่อถือได้ (loopback/เครื่องเอง) → LAN/WiFi/localhost ไม่โดนบังคับ token; peer remote (ngrok/tunnel) ยังต้อง token (ปลอดภัย). ครอบคลุม LAN รวม 100.64/10.');
-            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ http://192.168.1.10/ (แนะนำ IP). :80 ฟัง 0.0.0.0 + ไฟร์วอลล์ "Portal HTTP 80 LAN (LocalSubnet, Domain/Private/Public)" Allow TCP 80.');
+            lines.push('- localhost/127.0.0.1/[::1] ใช้ได้จากเครื่องนี้; เครื่องอื่นใน WiFi/LAN เดียวกันใช้ http://this-pc/ หรือ '+(lanIp.url(80) || '(LAN IP ไม่พร้อม)')+' (แนะนำ IP, อ่านจาก default route ตอนนี้). :80 ฟัง 0.0.0.0 + ไฟร์วอลล์ "Portal HTTP 80 LAN (LocalSubnet, Domain/Private/Public)" Allow TCP 80.');
             lines.push('- showcase: :80/:8081/:8088/airflow-showcase; catalog /pages/showcase/catalog.json; step model /pages/showcase/upskill/report.json');
             metaBits.push('access/token/LAN grounded');
         }
 
         // ports & services
         if (isPorts){
-            lines.push((lines.length?'\n':'')+'พอร์ต/บริการหลักบนเครื่องนี้ (192.168.1.10, อ้างอิง LOCALHOST_MAP/AGENTS + สถานะจริง)');
+            lines.push((lines.length?'\n':'')+'พอร์ต/บริการหลักบนเครื่องนี้ ('+((lanIp.current()||{}).ip || 'LAN IP ไม่พร้อม')+', อ่านจาก default route ตอนนี้ + สถานะจริง)');
             lines.push('- :80  (0.0.0.0) chocolate_server/portal (node, Express) — เว็บหลัก + showcase + /airflow-ui relay; LAN/WiFi เข้าได้ (ไฟร์วอลล์ LocalSubnet)');
             lines.push('- :8081 (localhost) portal_proxy.py — proxy portal + inject page-fix; upstream ของ 8088');
             lines.push('- :8088 (0.0.0.0 → 127.0.0.1:8081, netsh portproxy + firewall) — ประตู LAN เข้าหน้า proxy/portal (:8088/whoisthis, /airflow-showcase)');
@@ -4875,9 +4885,17 @@ function ensureLanToken() {
 ensureLanToken();
 
 // --- PRIVATE ACCESS only: mint/manage web-token only from LAN (never internet) ---
+/* The LAST X-Forwarded-For entry, never the first: proxies append the address
+   they accepted the connection from, so the rightmost entry is the one written
+   by the hop closest to us and the leftmost is the caller's own words. ngrok
+   preserves a client-supplied value and puts the real address after it, so
+   reading entry[0] let a forged `127.0.0.1` classify an internet caller as this
+   machine. Same bug, same fix as chocolate_server/server.cjs clientIp. */
 function clientIp(req) {
-    const fwd = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    return (fwd || req.socket.remoteAddress || '').toString();
+    const parts = String(req.headers['x-forwarded-for'] || '').split(',')
+        .map(s => s.trim()).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+    return String(req.socket.remoteAddress || '').toString();
 }
 /* addresses assigned to this machine — anything coming from them is "us", never the internet.
    Needed because THIS-PC resolves to IPv6 (global 2001:.. + link-local fe80::..) and a
@@ -19590,7 +19608,10 @@ app.use((err, req, res, next) => {
 
    The socket is bound BEFORE the callback runs, so 'error' here means the
    bind itself failed -- not a later runtime problem. */
-const _server = app.listen(PORT);
+/* Bind IPv4 explicitly. A bare app.listen(PORT) binds :: on Windows and the
+   IPv4 loopback used by WSL and the LAN health probes then gets no route,
+   which made the portal look down while Windows localhost answered fine. */
+const _server = app.listen(PORT, '0.0.0.0');
 _server.on('error', (err) => {
     const code = err && err.code ? err.code : 'UNKNOWN';
     console.error(`[portal] cannot bind port ${PORT}: ${code} (${err && err.message}) -- another copy owns it, exiting`);
@@ -19617,5 +19638,4 @@ _server.on('listening', () => {
         try { scheduleExternalIndex(); } catch (e) { ledger('FILE_INDEX', 'TIMER_ERROR', e.message); }
     }, 15 * 60 * 1000).unref();
 });
-
 

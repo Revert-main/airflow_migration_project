@@ -77,7 +77,15 @@ DEFAULT_MODEL = "opencode/iceman-free"
 # Same working pattern as ubuntu_ps_schedule (fixed 2026-10-24).
 GATEWAY_BASE = "http://127.0.0.1:4096/api"
 GATEWAY_USER = "opencode"
-GATEWAY_TOKEN_FILE = Path("/mnt/c/ProgramData/whatisthis/opencode-gateway.pw")
+# v2.3.2 gateway generates a fresh password per start and prints it to its
+# startup log; gateway_start_capture.ps1 captures it into the .current file
+# (first, updated on every restart). Legacy pw files stay as fallbacks.
+GATEWAY_TOKEN_FILES = (
+    Path("/mnt/f/Users/User/airflow_migration_project/data/opencode-gateway.current"),
+    Path("/mnt/f/Users/User/airflow_migration_project/data/opencode-gateway.pw"),
+    Path("/mnt/f/ProgramData/whatisthis/opencode-gateway.pw"),
+    Path("/mnt/c/ProgramData/whatisthis/opencode-gateway.pw"),
+)
 
 
 def _gateway_auth() -> str:
@@ -85,10 +93,17 @@ def _gateway_auth() -> str:
     token = os.environ.get("OPENCODE_GATEWAY_TOKEN", "").strip()
     if token:
         return token
-    token = GATEWAY_TOKEN_FILE.read_text(encoding="ascii").strip()
-    if not token:
-        raise RuntimeError(f"gateway token missing: {GATEWAY_TOKEN_FILE} is empty")
-    return token
+    tried = []
+    for _f in GATEWAY_TOKEN_FILES:
+        try:
+            token = _f.read_text(encoding="ascii").strip()
+        except OSError as exc:
+            tried.append(str(_f) + " (" + str(exc.strerror) + ")")
+            continue
+        if token:
+            return token
+        tried.append(str(_f) + " (empty)")
+    raise RuntimeError("gateway token missing: set OPENCODE_GATEWAY_TOKEN or make one readable: " + "; ".join(tried))
 
 
 def _gateway_call(path: str, payload: dict | None = None, timeout: int = 30) -> dict:

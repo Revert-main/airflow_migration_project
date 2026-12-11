@@ -16,4 +16,4 @@ for ($i = 0; $i -lt 12; $i++) {
 "--- stderr ---"
 Get-Content $e -ErrorAction SilentlyContinue | Select-Object -Last 8
 
-# time: real 2026-11-25T08:34:06.464Z  |  warped 2026-11-25T08:34:52.178Z (+00:00:04.432)  |  5.0x  |  saved 4.432s  |  real 00:00:02.217  |  modelled 00:00:06.649  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.917Z  |  warped 2026-12-11T07:27:46.449Z (+00:00:00.901)  |  5.0x  |  saved 0.901s  |  real 00:00:00.450  |  modelled 00:00:01.351  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

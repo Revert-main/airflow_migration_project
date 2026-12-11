@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-lang="th" data-theme="dark">
+<html lang="en" data-lang="en" data-theme="dark">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -439,7 +439,7 @@ section.group.hide{display:none}
   <div class="view" id="viewTools">
   <div class="viewHead">
     <div>
-      <div class="vhkick"><i></i>sara portal · index</div>
+      <div class="vhkick"><i></i>index</div>
       <!-- /hub#tool (singular) is a documented shorthand; keep it as an alias
            of #tools so the browser lands on the same heading for both forms. -->
       <span id="tool" aria-hidden="true"></span>
@@ -566,6 +566,7 @@ function badge(access){
   return '<span class="badge open">OPEN</span>';
 }
 const HEADINGS = {
+  "/assistant":"ASSISTANT — Sara workbench · chat · models · airflow · 24 panels",
   "/ops":"OPS — servers · gs · run · skills",
   "/console":"whatisTHisMini terminal — gs · ps1 · ms · chocolate + skills",
   "/stack":"STACK — GS + MS + PS1",
@@ -575,10 +576,10 @@ const HEADINGS = {
   "/timestamp":"DAILY TIMESTAMP — 23:30 UTC+7 · every 24h",
   "/time":"TIME — online triple TZ · UTC-5 primary",
   "/whoisthis":"WhoisThis — Dark Lock Bot",
-  "/opencode":"whatisTHisMini — opencode gateway",
-  "/opencode/chat":"opencode chat — :whatisTHis-V.infinity",
-  "/opencode/bot":"opencode bot — free unlimited agent",
-  "/bot":"FLASH BOT — Sara Infinity",
+  "/assistant/opencode":"whatisTHisMini — opencode gateway",
+  "/assistant/opencode?tab=chat":"opencode chat — :whatisTHis-V.infinity",
+  "/assistant/opencode?tab=sessions":"opencode bot — free unlimited agent",
+  "/assistant/opencode?tab=memory":"FLASH BOT — Sara Infinity",
   "/chat":"OUR CHAT",
   "/idchat":"ID Chat — search · talk · attach",
   "/mode-chat":"Mode Code Chat — Sara Infinity",
@@ -591,7 +592,7 @@ const HEADINGS = {
   "/vscode":"VS Code — วัดจริง + GitKraken · extensions · workspace · API panel",
   "/vscode#live":"VS Code LIVE - localhost loopback 127.0.0.1:8090 / real-machine storage",
   "/opencodemini":"whatisthismini — every tool, one screen (alias of /whatisthismini)",
-  "/vpn":"VPN (Tailscale) — SARA Portal",
+  "/vpn":"VPN (Tailscale)",
   "/stimming":"Stimming Display — Bot Output Streams",
   "/providers":"Provider tokens — SARA-INFINITY",
   "/api-docs":"API Index — Sara Local",
@@ -607,16 +608,16 @@ const HEADINGS = {
   "/dev":"SARA Dev Console",
   "/memory":"BOT MEMORY — Sara Infinity",
   "/tododata":"TODODATA — daily +1% · ~2 months",
-  "/airflow":"Airflow (local :8091) — SARA Portal",
+  "/airflow":"Airflow (local :8091)",
   "/control":"AIRFLOW CONTROL",
-  "/airflow-board":"Airflow Board (:8091) — SARA Portal",
-  "/airflow-toolkit":"Airflow Toolkit (:8091) — SARA Portal",
+  "/airflow-board":"Airflow Board (:8091)",
+  "/airflow-toolkit":"Airflow Toolkit (:8091)",
   "/mail":"MAIL — Sara Local",
-  "/dashboard":"Dashboard — SARA Portal",
+  "/dashboard":"Dashboard",
   "/botflow":"BOTFLOW — Sara Infinity",
   "/visit":"VISIT PAGE — enter home",
   "/guide":"GUIDE — วิธีใช้งาน / How to use",
-  "/docs-manual":"คู่มือ API — SARA Portal",
+  "/docs-manual":"คู่มือ API",
   "/bugs":"Bugs — Sara Local",
   "/portal":"Portal — User Data"
 };
@@ -632,7 +633,7 @@ function card(key, name, path, desc, access){
 const SLIDES = [
   { kick: 'server control', h: 'Ops Dashboard', p: 'Servers · restart · GS · run PS1/JS · MS · Skills · Mail gateway — ดูและสั่งทุกเซิร์ฟเวอร์จากหน้าเดียว', href: '/ops', go: 'open /ops' },
   { kick: 'documentation', h: 'Guide วิธีใช้งาน', p: 'คู่มือ TH/EN 16 บท — access · tools · maintainer commands · endpoint table · ops dashboards', href: '/guide', go: 'open guide' },
-  { kick: 'ai agent', h: 'opencode gateway', p: 'Sessions · chat · bot 3-pane · tools · โมเดลฟรี space bunny (โควตาต่อช่วงเวลา ไม่ใช่ unlimited)', href: '/opencode', go: 'open opencode' },
+  { kick: 'ai agent', h: 'opencode gateway', p: 'Sessions · chat · bot 3-pane · tools · โมเดลฟรี space bunny (โควตาต่อช่วงเวลา ไม่ใช่ unlimited)', href: '/assistant/opencode', go: 'open opencode' },
   { kick: 'network', h: 'Mail gateway', p: 'Inbox · outbox · local accounts · outbound relay + inbound status + public IP', href: '/mail', go: 'open mail' }
 ];
 
@@ -650,11 +651,12 @@ const GROUPS = [
     card('clock','Online Time','/time','triple TZ live · UTC-5 · UTC-4 · UTC+7','token')
   ]},
   { id: 'ai', title: 'AI & chat', icon: 'spark', color: 'var(--purple)', cards: [
+    card('spark','Assistant','/assistant','workbench · chat · models · airflow · 24 panels · เปิด /assistant/chat ได้ตรง ๆ','open'),
     card('spark','WhoisThis AI','/whoisthis','token-free chat · avatar · skills memory','token'),
-    card('code','opencode','/opencode','AI agent gateway · sessions · rename · delete','token'),
-    card('spark','opencode Chat','/opencode/chat','agent chat · space bunny free model','token'),
-    card('spark','opencode Bot','/opencode/bot','agent bot · 3-pane · tools ครบ · โมเดลฟรี (โควตาต่อช่วงเวลา)','token'),
-    card('msg','Full Bot Chat','/bot','chat · tools · memory · history','token'),
+    card('code','opencode','/assistant/opencode','AI agent gateway · sessions · rename · delete','token'),
+    card('spark','opencode Chat','/assistant/opencode?tab=chat','agent chat · space bunny free model','token'),
+    card('spark','opencode Bot','/assistant/opencode?tab=sessions','agent bot · 3-pane · tools ครบ · โมเดลฟรี (โควตาต่อช่วงเวลา)','token'),
+    card('msg','Full Bot Chat','/assistant/opencode?tab=memory','chat · tools · memory · history','token'),
     card('msg','Our Chat','/chat','persistent user ↔ sara log','token'),
     card('msg','ID Chat','/idchat','search ID · DM · image · camera · voice','token'),
     card('wand','Mode Code Chat','/mode-chat','system ops · generate · start · stop','token'),
@@ -662,8 +664,8 @@ const GROUPS = [
     card('code','Code Gallery','/codegallery','snippets · classify · flash · send to AI','token')
   ]},
   { id: 'aimodels', title: 'AI & Models', icon: 'spark', color: 'var(--accent2)', cards: [
-    card('code','opencode Bot','/opencode/bot','agent bot · 3 panes (chat · tools · files)','token'),
-    card('spark','opencode Chat','/opencode/chat','agent chat · space bunny free model','token'),
+    card('code','opencode Bot','/assistant/opencode?tab=sessions','agent bot · 3 panes (chat · tools · files)','token'),
+    card('spark','opencode Chat','/assistant/opencode?tab=chat','agent chat · space bunny free model','token'),
     card('spark','WhoisThis AI','/whoisthis','token-free chat · avatar · skills memory','token'),
     card('spark','whatisthismini','/whatisthismini','whatisthis mini page','token'),
     card('msg','Resume Chat','/resume-chat','reopen the last session of opencode · whoisthis · bot · idchat','token')
@@ -718,6 +720,22 @@ const GROUPS = [
     card('lock','Create Token','/create-token','create web token','lan'),
     card('book','Docs Manual','/docs-manual','manual · 34 groups','open')
   ]},
+  /* ระบบ LAN — ทุกหน้าที่พูดถึงเครือข่ายของเครื่องนี้: ทางเข้าจาก LAN/อินเทอร์เน็ต,
+     tailnet, สแกนพอร์ต/ความปลอดภัย, VM ฝั่ง LAN และคู่มือที่เกี่ยวข้อง.
+     id ต้องไม่ซ้ำกับกลุ่มอื่น (ดู comment กลุ่ม mediatools) — /hub#g-lan ผูกกับ id นี้
+     และ /api/hub/run จะเดินทุกการ์ดในกลุ่มนี้ด้วย GET จริง จึงต้องชี้เฉพาะ path
+     ที่ตอบ 2xx และผ่าน safePath (ไม่มีจุด / query / เครื่องหมายวรรคตอน) */
+  { id: 'lan', title: 'ระบบ LAN · Network', icon: 'wifi', color: 'var(--cyan)', cards: [
+    card('wifi','ตาราง IP มาตรฐาน','/ipmap','ทุก IP จริงของเครื่อง · ping สด · ไฟล์อ้างอิง','open'),
+    card('wifi','VPN Tailscale','/vpn','tailnet · peers · เข้า portal จากที่ไหนก็ได้','token'),
+    card('target','Stack · network','/stack','GS + MS + PS1 · search · network · links','token'),
+    card('tools','Ops Toolbox','/tools','health · ports · portscan · logs','token'),
+    card('check','Security Scan','/security-scan','malware + tracker sweep · auto-repair','token'),
+    card('cpu','VM & Mint','/vmmint','Mint VM บน LAN · status · space · templates','token'),
+    card('lock','Create Token','/create-token','LAN ฟรี · จากอินเทอร์เน็ตต้องมี token','lan'),
+    card('book','คู่มือเข้าใช้ portal','/guide/access','บท 3 · LAN · Internet · token','open'),
+    card('book','คู่มือ VPN','/guide/vpn','บท 18 · Tailscale · tailnet','open')
+  ]},
   /* Second media group: id must be unique. Two sections shared id=g-media, so
      a deep link always landed on the first one and the second was unreachable. */
   { id: 'mediatools', title: 'Media & Tools', icon: 'image', color: 'var(--pink)', cards: [
@@ -745,12 +763,12 @@ const GROUPS = [
     card('book','API Docs','/api-docs','API index · Sara Local','open'),
     card('db','API DB (new)','/api-db','api-db route · db browser','token'),
     card('key','Providers','/providers','provider tokens · SARA-INFINITY','token'),
-    card('globe','VPN Tailscale','/vpn','VPN status · SARA Portal','token'),
+    card('globe','VPN Tailscale','/vpn','VPN status','token'),
     card('msg','Stimming','/stimming','bot output streams display','token'),
     card('clock','Clock','/clock','time page alias · triple TZ','token'),
     card('clock','Daily Timestamp','/daily-timestamp','anchor 23:30 UTC+7 alias','token'),
     card('chat','ID Chat (alt)','/chat-id','idchat alias · search · talk','token'),
-    card('term','Terminal','/terminal','302 → console','token'),
+    card('term','Terminal','/terminal','mint 302 · down → console','token'),
     card('book','Help','/help','guide alias · how to use','token'),
     card('book','Howto','/howto','guide alias · how to use','token'),
     card('check','HTML Check (alt)','/html-check','htmlcheck alias · auto-fix','token'),

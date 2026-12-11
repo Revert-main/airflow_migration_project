@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4. Ops dashboards — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="dashboards" data-chapter="dashboards">
+    <h2><span class="num">4</span><span class="lang inl th">Ops dashboards — /ops /console /system /tools</span><span class="lang inl en">Ops dashboards — /ops /console /system /tools</span><a class="anchor" href="#dashboards">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>ภาพรวม</h3>
+        <p>หน้า <code>/ops</code> คือ <b>ศูนย์กลางตรวจสอบและสั่งงานเซิร์ฟเวอร์</b> ทั้ง 4 ตัวของโปรเจกต์นี้ เปิดจาก hub แท็บ <b>Status &amp; dashboards</b> ได้ทันที</p>
+        <table>
+          <thead><tr><th>แท็บ</th><th>ทำอะไรได้</th></tr></thead>
+          <tbody>
+            <tr><td class="f">Servers</td><td>list เซิร์ฟเวอร์ + ปุ่ม restart (kill + start + รอ status 200)</td></tr>
+            <tr><td class="f">GS</td><td><code>/gs/status</code> และรันคำสั่ง GS (<code>/gs/run</code>)</td></tr>
+            <tr><td class="f">Run PS1 / JS</td><td><code>/api/run-ps</code> · <code>/api/run-js</code> — รันสคริปต์จากหน้าเว็บ</td></tr>
+            <tr><td class="f">MS</td><td><code>/mode-chat-api/api/status</code> · logs · start / stop</td></tr>
+            <tr><td class="f">Skills</td><td><code>/api/skills</code> — ดู/จัดการ skill ที่โหลด</td></tr>
+            <tr><td class="f">Mail gateway</td><td><code>/mail/api/gw/status</code> — outbound/inbound ของเซิร์ฟเมล</td></tr>
+          </tbody>
+        </table>
+
+        <h3>หน้า dashboard อื่นที่ควรรู้</h3>
+        <ul>
+          <li><code>/console</code> — 8 แท็บ: gs · ps1 · ms · chocolate · skills · drive F: · log stream</li>
+          <li><code>/system</code> — health · skills · inventory · activity</li>
+          <li><code>/tools</code> — health · ports · security scan · logs</li>
+        </ul>
+        <div class="tip">💡 ทุกหน้าข้างต้นใช้ <code>fileAuth</code> — LAN ฟรี, จากอินเทอร์เน็ตต้องใช้ token เหมือนหน้าอื่น</div>
+      </div>
+
+      <div class="lang en">
+        <h3>Overview</h3>
+        <p>The <code>/ops</code> page is the <b>central status and control hub</b> for all four servers of this project — reachable from the <b>Status &amp; dashboards</b> group in /hub.</p>
+        <table>
+          <thead><tr><th>Tab</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td class="f">Servers</td><td>server list + restart button (kill + start + wait for status 200)</td></tr>
+            <tr><td class="f">GS</td><td><code>/gs/status</code> plus running GS commands (<code>/gs/run</code>)</td></tr>
+            <tr><td class="f">Run PS1 / JS</td><td><code>/api/run-ps</code> · <code>/api/run-js</code> — run scripts from the browser</td></tr>
+            <tr><td class="f">MS</td><td><code>/mode-chat-api/api/status</code> · logs · start / stop</td></tr>
+            <tr><td class="f">Skills</td><td><code>/api/skills</code> — view and manage loaded skills</td></tr>
+            <tr><td class="f">Mail gateway</td><td><code>/mail/api/gw/status</code> — inbound/outbound state of the mail server</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Other dashboards worth knowing</h3>
+        <ul>
+          <li><code>/console</code> — 8 tabs: gs · ps1 · ms · chocolate · skills · drive F: · log stream</li>
+          <li><code>/system</code> — health · skills · inventory · activity</li>
+          <li><code>/tools</code> — health · ports · security scan · logs</li>
+        </ul>
+        <div class="tip">💡 All of the above use <code>fileAuth</code> — free on LAN, token required from the Internet, same as every other page.</div>
+      </div>
+
+      <div class="lang th"><h3>ไฟล์ที่เกี่ยวข้อง</h3></div>
+      <div class="lang en"><h3>Files behind these pages</h3></div>
+      <table>
+        <thead><tr><th><span class="lang inl th">ไฟล์</span><span class="lang inl en">File</span></th><th><span class="lang inl th">หน้าที่</span><span class="lang inl en">Role</span></th></tr></thead>
+        <tbody>
+          <tr><td class="f">pages/ops.html</td><td><span class="lang th">หน้า /ops · 6 แท็บ</span><span class="lang en">the /ops page · 6 tabs</span></td></tr>
+          <tr><td class="f">pages/console.html</td><td><span class="lang th">หน้า /console · 8 แท็บ</span><span class="lang en">the /console page · 8 tabs</span></td></tr>
+          <tr><td class="f">chocolate_server/server.cjs</td><td><span class="lang th">route <code>GET /ops</code> + <code>GET /console</code> + <code>GET /system</code> และ endpoint ที่หน้าเรียก (<code>/api/servers</code> · <code>/gs/*</code> · <code>/api/run-ps</code> · <code>/api/run-js</code> · <code>/api/skills</code>)</span><span class="lang en">routes <code>GET /ops</code> + <code>GET /console</code> + <code>GET /system</code> and the endpoints those pages call (<code>/api/servers</code> · <code>/gs/*</code> · <code>/api/run-ps</code> · <code>/api/run-js</code> · <code>/api/skills</code>)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 4 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 4 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.735Z  |  warped 2026-10-05T15:03:22.191Z (+00:00:00.456)  |  5.0x  |  saved 0.456s  |  real 00:00:00.114  |  modelled 00:00:00.570  |  timesession: saved by the session that wrote it -->

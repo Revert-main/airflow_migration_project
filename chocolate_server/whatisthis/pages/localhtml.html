@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LocalHTML merged — whatisTHis</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121922; --panel2:#0f151e; --line:#243142;
+    --text:#e6edf3; --muted:#8b98a9; --accent:#4da3ff;
+    --ok:#3fb68c; --bad:#e5534b; --warn:#d29922;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Tahoma,sans-serif;font-size:15px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{padding:20px 22px 8px}
+  h1{margin:0 0 4px;font-size:26px;letter-spacing:.2px}
+  h1 .thin{color:var(--muted);font-weight:400;font-size:17px}
+  .sub{color:var(--muted);margin:0 0 12px;max-width:920px;line-height:1.45}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .chip{display:inline-flex;align-items:center;gap:7px;background:var(--panel);
+    border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none}
+  .dot.ok{background:var(--ok)} .dot.bad{background:var(--bad)}
+  .fetched{color:var(--muted);font-size:12px;margin-left:6px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 22px}
+  .toolbar input[type=search]{background:var(--panel);border:1px solid var(--line);color:var(--text);
+    border-radius:8px;padding:8px 12px;min-width:240px;font-size:14px}
+  button{background:var(--panel);border:1px solid var(--line);color:var(--text);
+    border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  main{padding:4px 22px 22px;display:flex;flex-direction:column;gap:18px}
+  h2{font-size:16px;margin:0 0 10px}
+  h2 .count{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:10px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;cursor:pointer;text-align:left;width:100%}
+  .tile:hover{border-color:var(--accent)}
+  .tile.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .tile .name{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+  .tile .path{color:var(--muted);font-size:12px;margin-top:3px;font-family:Consolas,monospace}
+  .viewerbar{display:flex;align-items:center;gap:10px;background:var(--panel);
+    border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;padding:9px 14px}
+  .viewerbar .title{font-family:Consolas,monospace;font-size:13px}
+  .spacer{flex:1}
+  iframe.viewer{width:100%;height:560px;border:1px solid var(--line);border-radius:0 0 12px 12px;
+    background:#fff;display:block}
+  iframe.airflow{width:100%;height:460px;border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:96px}
+  .card h2{margin-bottom:8px}
+  .card ul{margin:0;padding-left:18px;line-height:1.5}
+  .card .err{color:var(--bad);font-size:13px}
+  .card .empty{color:var(--muted)}
+  .pills{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{border:1px solid var(--ok);color:var(--ok);border-radius:999px;padding:2px 10px;font-size:12px}
+  .pill.bad{border-color:var(--bad);color:var(--bad)}
+  dl.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:13px}
+  dl.kv dt{color:var(--muted);font-family:Consolas,monospace}
+  dl.kv dd{margin:0;word-break:break-word}
+  details.raw{margin-top:8px;color:var(--muted);font-size:12px}
+  details.raw pre{white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto;
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
+  footer{padding:0 22px 26px;color:var(--muted);font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+  <h1>LocalHTML <span class="thin">— merged into whatisTHis</span></h1>
+  <p class="sub">The Mint front-door page (w.html on :8080) rebuilt as one dashboard inside the
+  assistant: the same pages behind it, the same live data — new layout. Data is fetched
+  server-side by the whatisthis app (<code>/api/localhtml/data</code>); this page carries no credential.</p>
+  <div class="chips" id="statusChips"></div>
+</header>
+
+<div class="toolbar">
+  <input type="search" id="q" placeholder="Filter pages… (name or path)" aria-label="Filter pages">
+  <button id="btnReload" type="button">Reload data</button>
+  <a id="lnkOriginal" href="http://192.168.108.128.nip.io:8080/localhtml" target="_blank" rel="noopener">Original Mint front door ↗</a>
+  <span class="fetched" id="fetchedAt"></span>
+</div>
+
+<main>
+  <section>
+    <h2>The pages behind this one<span class="count" id="tileCount"></span></h2>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section>
+    <div class="viewerbar">
+      <span class="title" id="viewerTitle">…</span>
+      <span class="spacer"></span>
+      <button id="btnViewerReload" type="button">Reload preview</button>
+      <a id="viewerOpen" href="#" target="_blank" rel="noopener">Open ↗</a>
+    </div>
+    <iframe class="viewer" id="viewer" title="Mint page preview"></iframe>
+  </section>
+
+  <section class="cards">
+    <div class="card"><h2>MCP status</h2><div id="cardMcp"><span class="empty">loading…</span></div></div>
+    <div class="card"><h2>Done, and signed for it</h2><div id="cardSigned"><span class="empty">loading…</span></div></div>
+    <div class="card"><h2>Deliberately not done</h2><div id="cardDeferred"><span class="empty">loading…</span></div></div>
+    <div class="card"><h2>Truth</h2><div id="cardTruth"><span class="empty">loading…</span></div></div>
+    <div class="card"><h2>Shifts</h2><div id="cardShifts"><span class="empty">loading…</span></div></div>
+    <div class="card"><h2>Work</h2><div id="cardWork"><span class="empty">loading…</span></div></div>
+    <div class="card"><h2>Storage roots</h2><div id="cardStorage"><span class="empty">loading…</span></div></div>
+  </section>
+
+  <section>
+    <h2>Airflow — local UI (:8091)</h2>
+    <iframe class="airflow" id="airflowFrame" title="Airflow UI" loading="lazy"></iframe>
+  </section>
+</main>
+
+<footer>
+  Source of truth stays the Mint front door at
+  <a href="http://192.168.108.128.nip.io:8080/localhtml" target="_blank" rel="noopener">192.168.108.128.nip.io:8080/localhtml</a>
+  (file <code>w.html</code>). This merged copy only re-lays-out the same nav and the same seven
+  same-origin APIs; if a card disagrees with the original, the original wins.
+  <br>The path <code>/localhtm</code> (without the second "l") has no route on either machine and
+  falls through to a proxy error — the page lives at <code>/localhtml</code>.
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var MINT = 'http://192.168.108.128.nip.io:8080';
+  var HOST = location.hostname || '127.0.0.1';
+  var AIRFLOW = 'http://' + HOST + ':8091/';
+  var TILES = [
+    ['/ops', 'Ops'], ['/work', 'Work'], ['/truth', 'Truth'], ['/shifts', 'Shifts'],
+    ['/health', 'Health'], ['/terminal', 'Terminal'], ['/tools', 'Tools'],
+    ['/launch', 'Launch'], ['/radar', 'Radar'], ['/topology', 'Topology'],
+    ['/dagmap', 'DAG map'], ['/airflow', 'Airflow'], ['/flow', 'Flow'],
+    ['/blender', 'Blender'], ['/maxtool', 'Max tool'], ['/ubuntu', 'Ubuntu VM'],
+    ['/winfiles', 'WinFiles'], ['/wlog', 'W log']
+  ];
+  var current = '/ops';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function trunc(s, n) { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n) + '…' : s; }
+
+  /* ---------- status chips (reachability only, no-cors probe) ---------- */
+  function probe(url) {
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 4000) : null;
+    var opt = { mode: 'no-cors', cache: 'no-store' };
+    if (ctl) opt.signal = ctl.signal;
+    return fetch(url, opt).then(function () {
+      if (timer) clearTimeout(timer);
+      return true;
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      return false;
+    });
+  }
+  function renderStatus() {
+    var box = document.getElementById('statusChips');
+    var targets = [
+      ['Mint front door :8080', MINT + '/health'],
+      ['Portal :80', 'http://' + HOST + '/tools/health'],
+      ['Airflow :8091', AIRFLOW],
+      ['Mint gate :8443', 'https://192.168.108.128:8443/localhtml']
+    ];
+    box.innerHTML = '';
+    targets.forEach(function (t) {
+      var chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.innerHTML = '<span class="dot"></span>' + esc(t[0]);
+      box.appendChild(chip);
+      probe(t[1]).then(function (ok) {
+        var d = chip.querySelector('.dot');
+        if (d) d.className = 'dot ' + (ok ? 'ok' : 'bad');
+      });
+    });
+  }
+
+  /* ---------- tiles + viewer ---------- */
+  function renderTiles(filter) {
+    var box = document.getElementById('tiles');
+    var q = String(filter || '').toLowerCase();
+    var shown = 0;
+    box.innerHTML = '';
+    TILES.forEach(function (t) {
+      var path = t[0], label = t[1];
+      if (q && (label + ' ' + path).toLowerCase().indexOf(q) < 0) return;
+      shown++;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tile' + (path === current ? ' active' : '');
+      b.innerHTML = '<span class="name"><span class="dot" data-dot></span>' + esc(label) + '</span>' +
+        '<span class="path">' + esc(path) + '</span>';
+      b.addEventListener('click', function () { setViewer(path, label); });
+      box.appendChild(b);
+    });
+    document.getElementById('tileCount').textContent = shown + ' of ' + TILES.length + ' pages';
+  }
+  function setViewer(path, label) {
+    current = path;
+    var url = MINT + path;
+    document.getElementById('viewer').src = url;
+    document.getElementById('viewerOpen').href = url;
+    document.getElementById('viewerTitle').textContent = label + ' — ' + path;
+    renderTiles(document.getElementById('q').value);
+  }
+
+  /* ---------- data cards (server-side aggregate, same origin first) ---------- */
+  function arrayOf(v) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') {
+      var keys = ['items', 'list', 'data', 'rows', 'results'];
+      for (var i = 0; i < keys.length; i++) {
+        if (Array.isArray(v[keys[i]])) return v[keys[i]];
+      }
+    }
+    return null;
+  }
+  function itemText(it) {
+    if (it == null) return '';
+    if (typeof it === 'string') return it;
+    if (typeof it === 'object') {
+      var keys = ['title', 'text', 'name', 'path', 'label', 'summary', 'id'];
+      for (var i = 0; i < keys.length; i++) {
+        if (it[keys[i]] != null) return String(it[keys[i]]);
+      }
+      return trunc(JSON.stringify(it), 160);
+    }
+    return String(it);
+  }
+  function rawDetails(v) {
+    try {
+      return '<details class="raw"><summary>raw JSON</summary><pre>' +
+        esc(JSON.stringify(v, null, 1).slice(0, 4000)) + '</pre></details>';
+    } catch (e) { return ''; }
+  }
+  function renderList(id, value, err) {
+    var el = document.getElementById(id);
+    if (err) { el.innerHTML = '<span class="err">unavailable: ' + esc(err) + '</span>'; return; }
+    var arr = arrayOf(value);
+    if (!arr) {
+      el.innerHTML = '<span class="empty">no list in this payload</span>' + rawDetails(value);
+      return;
+    }
+    if (!arr.length) { el.innerHTML = '<span class="empty">empty</span>'; return; }
+    var html = '<ul>';
+    arr.slice(0, 40).forEach(function (it) { html += '<li>' + esc(itemText(it)) + '</li>'; });
+    if (arr.length > 40) html += '<li class="empty">…and ' + (arr.length - 40) + ' more</li>';
+    el.innerHTML = html + '</ul>';
+  }
+  function renderKv(id, value, err) {
+    var el = document.getElementById(id);
+    if (err) { el.innerHTML = '<span class="err">unavailable: ' + esc(err) + '</span>'; return; }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      renderList(id, value, null);
+      return;
+    }
+    var keys = Object.keys(value).slice(0, 14);
+    if (!keys.length) { el.innerHTML = '<span class="empty">empty</span>'; return; }
+    var html = '<dl class="kv">';
+    keys.forEach(function (k) {
+      var v = value[k];
+      html += '<dt>' + esc(k) + '</dt><dd>' +
+        esc(Array.isArray(v) ? ('[' + v.length + ' items]') : trunc(typeof v === 'object' ? JSON.stringify(v) : v, 140)) +
+        '</dd>';
+    });
+    el.innerHTML = html + '</dl>' + rawDetails(value);
+  }
+  function renderMcp(v, err) {
+    var el = document.getElementById('cardMcp');
+    if (err) { el.innerHTML = '<span class="err">unavailable: ' + esc(err) + '</span>'; return; }
+    if (!v || typeof v !== 'object') { el.innerHTML = '<span class="empty">no payload</span>'; return; }
+    var up = arrayOf(v.connected) || [];
+    var badKeys = ['missing', 'disconnected', 'failed', 'errors', 'down'];
+    var html = '';
+    if (up.length) {
+      html += '<div class="pills">' + up.map(function (x) {
+        return '<span class="pill">' + esc(itemText(x)) + '</span>';
+      }).join('') + '</div>';
+    }
+    badKeys.forEach(function (k) {
+      var arr = arrayOf(v[k]);
+      if (arr && arr.length) {
+        html += '<div class="pills" style="margin-top:6px">' + arr.map(function (x) {
+          return '<span class="pill bad">' + esc(itemText(x)) + '</span>';
+        }).join('') + '</div>';
+      }
+    });
+    el.innerHTML = (html || '<span class="empty">no connected list</span>') + rawDetails(v);
+  }
+  function renderAll(payload) {
+    var data = (payload && payload.data) || {};
+    var errors = (payload && payload.errors) || {};
+    renderMcp(data.mcp, errors.mcp);
+    renderList('cardSigned', data.signed, errors.signed);
+    renderList('cardDeferred', data.deferred, errors.deferred);
+    renderKv('cardTruth', data.truth, errors.truth);
+    renderList('cardShifts', data.shifts, errors.shifts);
+    renderList('cardWork', data.work, errors.work);
+    renderList('cardStorage', data.storage, errors.storage);
+    document.getElementById('fetchedAt').textContent =
+      payload && payload.fetchedAt ? ('data as of ' + payload.fetchedAt) : '';
+  }
+  function loadData() {
+    var urls = ['/api/localhtml/data', 'http://' + HOST + ':8788/api/localhtml/data'];
+    function attempt(i) {
+      if (i >= urls.length) {
+        ['cardMcp', 'cardSigned', 'cardDeferred', 'cardTruth', 'cardShifts', 'cardWork', 'cardStorage']
+          .forEach(function (id) {
+            var el = document.getElementById(id);
+            el.innerHTML = '<span class="err">data endpoint unreachable (tried assistant server on :8788)</span>';
+          });
+        return;
+      }
+      fetch(urls[i], { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(renderAll)
+        .catch(function () { attempt(i + 1); });
+    }
+    attempt(0);
+  }
+
+  /* ---------- wiring ---------- */
+  document.getElementById('q').addEventListener('input', function (e) {
+    renderTiles(e.target.value);
+  });
+  document.getElementById('btnReload').addEventListener('click', function () {
+    renderStatus();
+    loadData();
+  });
+  document.getElementById('btnViewerReload').addEventListener('click', function () {
+    document.getElementById('viewer').src = MINT + current + '?r=' + Date.now();
+  });
+  document.getElementById('airflowFrame').src = AIRFLOW;
+  renderTiles('');
+  setViewer('/ops', 'Ops');
+  renderStatus();
+  loadData();
+})();
+</script>
+</body>
+</html>
+
+<!-- time: real 2026-12-11T07:27:44.596Z  |  warped 2026-12-11T07:27:45.487Z (+00:00:00.260)  |  5.0x  |  saved 0.260s  |  real 00:00:00.129  |  modelled 00:00:00.389  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

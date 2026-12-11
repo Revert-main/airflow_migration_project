@@ -100,3 +100,5 @@ function get(url, timeout) {
     saved: path.join(__dirname, 'served_assistant_chat.html')
   }, null, 2));
 })();
+
+// time: real 2026-12-11T07:27:44.669Z  |  warped 2026-12-11T07:27:45.706Z (+00:00:00.406)  |  5.0x  |  saved 0.406s  |  real 00:00:00.202  |  modelled 00:00:00.608  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -117,4 +117,4 @@ function findFile(dir, name) {
   process.exit(pass === checks.length ? 0 : 1);
 })();
 
-// time: real 2026-11-25T08:34:07.321Z  |  warped 2026-11-25T08:34:54.748Z (+00:00:06.145)  |  5.0x  |  saved 6.145s  |  real 00:00:03.073  |  modelled 00:00:09.218  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.011Z  |  warped 2026-12-11T07:27:46.731Z (+00:00:01.089)  |  5.0x  |  saved 1.089s  |  real 00:00:00.544  |  modelled 00:00:01.633  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

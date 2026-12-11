@@ -20,11 +20,18 @@ const MAX_WORK = 12;
 const MAX_NESTED = 3;
 
 /* Parse the literal card('icon','Name','/path','desc','access') calls and the
-   group headers that contain them, preserving the page's own ordering. */
+   group headers that contain them, preserving the page's own ordering.
+
+   The cards array closes with `]}` — on its own line in most groups, but the
+   docs group closes on the same line as its last card (`…','token')]},`).
+   Requiring a newline there made the lazy body run past this group and swallow
+   the next one: docs absorbed System & Infra, so the page rendered one more
+   group than this parser reported (measured 2026-12-11: page 10, parser 9).
+   Match the array's own `]` instead of a line shape. */
 function parseGroups() {
     const src = fs.readFileSync(INDEX, 'utf8');
     const groups = [];
-    const groupRe = /\{\s*id:\s*'([^']+)'\s*,\s*title:\s*'([^']*)'[\s\S]*?cards:\s*\[([\s\S]*?)\n\s*\]\s*\}/g;
+    const groupRe = /\{\s*id:\s*'([^']+)'\s*,\s*title:\s*'([^']*)'[\s\S]*?cards:\s*\[([\s\S]*?)\]\s*\}/g;
     let gm;
     while ((gm = groupRe.exec(src)) !== null) {
         const cards = [];
@@ -76,7 +83,11 @@ function extractLinks(html) {
 const WORK_MARKERS = [
     { id: 'todo', re: /\b(?:TODO|FIXME|XXX|HACK|WIP)\b/gi },
     { id: 'pending', re: /\b(?:pending|not configured|not set|coming soon|unimplemented)\b/gi },
-    { id: 'checking', re: /checking[.\u2026]{3}/gi },
+    /* 'checking...' marker removed 2026-12-12: it matched the static
+       placeholder pill on 11+ pages (dashboard/index/sara/python/...),
+       so every hub-run reported permanent false work (measured on
+       /terminal + /control). A truly stuck checking state still surfaces
+       through doctor/status routes, which measure live, not static HTML. */
     { id: 'broken', re: /\b(?:failed|unreachable|error|exception)\b/gi },
     { id: 'checkbox', re: /\[ \]/g },
     /* Thai escapes keep this file ASCII-quotable. Only actionable "not run"

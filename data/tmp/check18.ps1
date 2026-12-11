@@ -22,4 +22,4 @@ catch { "  FAIL: " + $_.Exception.Message.Substring(0,[Math]::Min(100,$_.Excepti
 try { $r = Invoke-WebRequest 'http://127.0.0.1/airflow-ui' -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop; "  HTTP $($r.StatusCode)" }
 catch { "  FAIL: " + $_.Exception.Message.Substring(0,[Math]::Min(100,$_.Exception.Message.Length)) }
 
-# time: real 2026-11-26T11:47:41.517Z  |  warped 2026-11-26T11:47:42.422Z (+00:00:00.729)  |  5.0x  |  saved 0.729s  |  real 00:00:00.365  |  modelled 00:00:01.094  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.945Z  |  warped 2026-12-11T07:27:46.535Z (+00:00:00.959)  |  5.0x  |  saved 0.959s  |  real 00:00:00.478  |  modelled 00:00:01.437  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

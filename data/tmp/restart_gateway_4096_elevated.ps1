@@ -15,4 +15,4 @@ $new = @(Get-CimInstance Win32_Process -Filter "Name='opencode.exe'" | Where-Obj
 $msg += "new_pids=$($new -join ',')"
 ($msg -join "`n") | Out-File -LiteralPath $log -Encoding utf8 -Force
 
-# time: real 2026-11-26T11:47:41.531Z  |  warped 2026-11-26T11:47:42.464Z (+00:00:00.758)  |  5.0x  |  saved 0.758s  |  real 00:00:00.379  |  modelled 00:00:01.137  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.959Z  |  warped 2026-12-11T07:27:46.575Z (+00:00:00.985)  |  5.0x  |  saved 0.985s  |  real 00:00:00.492  |  modelled 00:00:01.477  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

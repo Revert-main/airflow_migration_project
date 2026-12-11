@@ -56,12 +56,17 @@ function recall(q, limit) {
     return scored.slice(0, cap);
 }
 
-async function add(input) {
+async function add(input, caller) {
     input = input || {};
     const kind = String(input.kind || 'fact').slice(0, 20);
     const title = String(input.title || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 160);
     const text = String(input.text || '').trim().slice(0, 8000);
-    const source = String(input.source || 'sara-modal').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200);
+    /* Duo-originated writes are credited to the Duo identity from duo.json.
+       An explicit source wins, except for the old generic 'duo' marker. */
+    const given = String(input.source || '').trim();
+    const source = (given && given !== 'duo' ? given
+        : (caller && caller.source) || 'sara-modal')
+        .replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200);
     if (!text) return { ok: false, error: 'text required' };
     if (!KINDS.includes(kind)) return { ok: false, error: 'kind must be ' + KINDS.join(', '), blocked: true };
     if (SECRET.test(text + ' ' + title + ' ' + source)) {
@@ -73,6 +78,9 @@ async function add(input) {
            recalled by another bot months later. */
         credit: { source, teacher: 'Big Pickle (opencode/big-pickle)',
                   commissioned_by: 'owner THIS-DEKE',
+                  actor: caller && caller.fused ? caller.label : 'sara-modal',
+                  duo_identity: caller && caller.fused ? caller.official_name : null,
+                  identity_fused: !!(caller && caller.fused),
                   policy: 'teacher name is permanent; never stripped on save or recall' },
         tags: Array.isArray(input.tags) ? input.tags.map(t => String(t).slice(0, 40)).slice(0, 12) : []
     };

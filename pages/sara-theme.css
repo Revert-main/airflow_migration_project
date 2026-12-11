@@ -25,15 +25,16 @@
   --user:#12203a !important;
 }
 
-/* ---- aurora backdrop on the root element, behind every page ---- */
+/* ---- flat backdrop on the root element, behind every page ----
+   The aurora (three radial gradients + a vertical ramp, background-attachment:
+   fixed) was removed 2026-12-11 along with the theme switcher: the owner asked
+   for a flat background with the motion coming from portal-fx.js instead.
+   body stays transparent so the fx canvas (z-index:-1) paints between this
+   colour and the page content -- an opaque body background would cover it. */
 html{
   background-color:#07090f !important;
-  background-image:
-    radial-gradient(1100px 720px at 6% -12%, rgba(62,201,226,.22), transparent 62%),
-    radial-gradient(980px 640px at 94% -8%, rgba(124,140,255,.20), transparent 60%),
-    radial-gradient(1300px 900px at 50% 118%, rgba(78,201,176,.16), transparent 64%),
-    linear-gradient(180deg,#07090f 0%,#080c15 55%,#060910 100%) !important;
-  background-attachment:fixed !important;
+  background-image:none !important;
+  background-attachment:scroll !important;
   color-scheme:dark;
 }
 body{

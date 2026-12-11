@@ -244,4 +244,4 @@ text = text.replace(old, new)
 path.write_text(text, encoding="utf-8", newline="\n")
 print('replaced')
 
-# time: real 2026-11-25T08:34:05.386Z  |  warped 2026-11-25T08:34:48.943Z (+00:00:02.275)  |  5.0x  |  saved 2.275s  |  real 00:00:01.138  |  modelled 00:00:03.413  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.763Z  |  warped 2026-12-11T07:27:45.988Z (+00:00:00.594)  |  5.0x  |  saved 0.594s  |  real 00:00:00.296  |  modelled 00:00:00.890  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

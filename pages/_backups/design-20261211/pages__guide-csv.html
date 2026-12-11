@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. CSV demo ที่ /apidb — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="csv" data-chapter="csv">
+    <h2><span class="num">7</span><span class="lang inl th">CSV demo — usa_names.csv ที่ <code>/apidb</code></span><span class="lang inl en">CSV demo — usa_names.csv in <code>/apidb</code></span><a class="anchor" href="#csv">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>คืออะไร · อยู่ตรงไหน</h3>
+        <p>เดโมข้อมูลตารางจริงบนหน้า <code>/apidb</code> (API db browser) — การ์ดชื่อ <b>csv demo · usa_names.csv</b> อยู่ใต้รายการตาราง db เลื่อนหานิดเดียวก็เห็น ข้อมูลตัวอย่างคือตารางชื่อคนอเมริกัน <code>state,gender,year,name,number</code> ขนาด <b>1,000 แถว</b> (21 KB) จากโปรเจกต์ย้ายระบบ Airflow</p>
+
+        <h3>วิธีใช้งานทีละขั้น</h3>
+        <ol>
+          <li>เปิด <code>/apidb</code> → เลื่อนลงมาที่การ์ด <b>csv demo · usa_names.csv</b></li>
+          <li>กด <b>load csv</b> — ดึงข้อมูลจาก <code>GET /api/data/usa-names</code> แล้วแสดงสถิติ 4 ช่อง: <b>rows</b> (1,000) · <b>states</b> · <b>years</b> · <b>names</b> (ค่าไม่ซ้ำ)</li>
+          <li><b>group by</b> — เปลี่ยนกลุ่มเป็น <code>name</code> / <code>state</code> / <code>year</code> ทั้ง 3 ตัวเลขนี้ <b>total</b> = ผลรวมคอลัมน์ <code>number</code> (จำนวนคน) และ <b>rows</b> = จำนวนบรรทัด CSV ในกลุ่มนั้น</li>
+          <li><b>gender filter</b> — กรองเฉพาะ <code>F</code> หรือ <code>M</code> หรือ <code>all</code></li>
+          <li>ดู <b>bar chart top 12</b> (แถบสีฟ้า/น้ำเงิน เรียงตาม total จากมากไปน้อย) + <b>ตารางกลุ่ม</b> (แสดง 60 แถวแรก) + <b>ตาราง raw</b> (40 แถวแรกของ CSV จริง)</li>
+          <li>กด <b>raw csv →</b> เปิดไฟล์ CSV เต็มในแท็บใหม่ ถ้าอยากได้ข้อมูลทั้งหมด</li>
+        </ol>
+
+        <div class="tip">💡 ตัวอย่างคำถามที่ตอบได้ทันที: "ชื่อไหนมีคนเยอะสุดรวมทุกรัฐ?" → group by name · "รัฐไหนออกลูกซ้ำปี 1910 มากสุด?" → group by state + ดู rows · "ปีไหนข้อมูลเยอะ?" → group by year</div>
+
+        <div class="note">ℹ️ การ์ด <b>database files</b> ด้านบนรีเฟรชรายการ db อัตโนมัติทุก 45 วินาที — ไม่เกี่ยวกับ csv demo (กด load เองเมื่อไหร่ก็ได้)</div>
+      </div>
+      <div class="lang en">
+        <h3>What it is · where</h3>
+        <p>A real table-data demo on the <code>/apidb</code> (API db browser) page — the card titled <b>csv demo · usa_names.csv</b> sits right under the database-files card. The sample data is a US baby-name table <code>state,gender,year,name,number</code> with <b>1,000 rows</b> (21 KB) taken from the Airflow migration project.</p>
+
+        <h3>Step-by-step</h3>
+        <ol>
+          <li>Open <code>/apidb</code> → scroll to the <b>csv demo · usa_names.csv</b> card.</li>
+          <li>Press <b>load csv</b> — data comes from <code>GET /api/data/usa-names</code>; four stats fill in: <b>rows</b> (1,000) · <b>states</b> · <b>years</b> · <b>names</b> (distinct values).</li>
+          <li><b>group by</b> — switch grouping between <code>name</code> / <code>state</code> / <code>year</code>. <b>total</b> is the sum of the <code>number</code> column (people count) and <b>rows</b> is how many CSV lines fall into that group.</li>
+          <li><b>gender filter</b> — restrict to <code>F</code> only, <code>M</code> only, or all.</li>
+          <li>Read the <b>top-12 bar chart</b> (blue bars sorted by total descending) plus the <b>groups table</b> (first 60 rows) and the <b>raw table</b> (first 40 actual CSV rows).</li>
+          <li>Click <b>raw csv →</b> to open the full CSV file in a new tab when you need everything.</li>
+        </ol>
+
+        <div class="tip">💡 Example questions you can answer instantly: "which name is most common overall?" → group by name · "which state has the most 1910 entries?" → group by state + look at rows · "which year has the most data?" → group by year.</div>
+
+        <div class="note">ℹ️ The <b>database files</b> card above auto-refreshes its db list every 45 seconds — unrelated to the CSV demo (you can load the CSV whenever you like).</div>
+      </div>
+
+      <div class="lang th"><h3>API</h3></div>
+      <div class="lang en"><h3>API</h3></div>
+<pre class="code">GET /api/data/usa-names     <span class="c">// fileAuth · returns text/csv (21,197 bytes)</span>
+GET /api/data/usa-names?token=YOUR_TOKEN   <span class="c">// from Internet</span></pre>
+
+      <div class="lang th"><h3>แก้ปัญหา</h3></div>
+      <div class="lang en"><h3>Troubleshooting</h3></div>
+      <table>
+        <thead><tr><th><span class="lang inl th">อาการ</span><span class="lang inl en">Symptom</span></th><th><span class="lang inl th">สาเหตุ</span><span class="lang inl en">Cause</span></th><th><span class="lang inl th">วิธีแก้</span><span class="lang inl en">Fix</span></th></tr></thead>
+        <tbody>
+          <tr><td><span class="lang th">ปุ่ม load ขึ้น <code>ERROR</code></span><span class="lang en">load shows <code>ERROR</code></span></td><td><span class="lang th">ไฟล์ต้นทางถูกย้าย/ลบ</span><span class="lang en">source file moved/deleted</span></td><td><span class="lang th">ตรวจ path <code>E:\github_extract\airflow_migration_project\data\usa_names.csv</code></span><span class="lang en">check path <code>E:\github_extract\airflow_migration_project\data\usa_names.csv</code></span></td></tr>
+          <tr><td><span class="lang th">สถิติเป็น 0</span><span class="lang en">stats show 0</span></td><td><span class="lang th">CSV เปลี่ยนหัวตาราง</span><span class="lang en">CSV header changed</span></td><td><span class="lang th">หัวตารางต้องเป็น <code>state,gender,year,name,number</code></span><span class="lang en">header must stay <code>state,gender,year,name,number</code></span></td></tr>
+          <tr><td><span class="lang th">401/403</span><span class="lang en">401/403</span></td><td><span class="lang th">เรียกจาก Internet ไม่มี token</span><span class="lang en">called from Internet without token</span></td><td><span class="lang th">เพิ่ม <code>?token=…</code></span><span class="lang en">append <code>?token=…</code></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 7 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 7 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.734Z  |  warped 2026-10-05T15:03:22.186Z (+00:00:00.452)  |  5.0x  |  saved 0.452s  |  real 00:00:00.113  |  modelled 00:00:00.565  |  timesession: saved by the session that wrote it -->

@@ -75,8 +75,13 @@ ok('the click uses the panel column, not the endpoint column',
 
 /* A GET probe on a POST-only route is the 405 bug. The spec check is what
  * distinguishes a route that exists from one that merely answered GET. */
+/* The call carries a timeout and a catch now (api('/openapi.json', 'GET',
+ * null, 60000)), so match the route argument, not the closing paren. The await
+ * is what makes it "before probing": a tile that probed without it is the 405
+ * bug this assertion was written for. */
 ok('the modal reads the OpenAPI spec before probing',
-    /const specP = api\('\/openapi.json'\)/.test(html) &&
+    /const specP = api\('\/openapi\.json'/.test(html) &&
+    /const spec = await specP/.test(html) &&
     /spec\.paths\['\/' \+ t\[4\]\]/.test(html));
 ok('no tile sends a bare GET to every endpoint', !/api\('\/' \+ t\[4\]\)\.then/.test(html));
 ok('POST probes carry a safe body', /t\[6\] \? 'POST' : 'GET'/.test(html) &&
@@ -104,3 +109,5 @@ ok('the dot check uses HEAD for the 56 KB localhtml body',
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail === 0 ? 0 : 1);
+
+// time: real 2026-12-11T07:27:44.823Z  |  warped 2026-12-11T07:27:46.166Z (+00:00:00.712)  |  5.0x  |  saved 0.712s  |  real 00:00:00.356  |  modelled 00:00:01.068  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

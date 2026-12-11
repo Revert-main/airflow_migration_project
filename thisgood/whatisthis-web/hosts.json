@@ -90,7 +90,7 @@
   "candidates": {
     "windows": [
       {
-        "address": "192.168.1.10",
+        "address": "192.168.1.23",
         "why": "Second live NIC of This-Pc, found 2026-10-11 (user opened airflow on it). Portal + SMB answer; reached via gateway 192.168.108.2, not the local subnet. Primary stays 192.168.108.1 (direct, SMB-verified); this is the fallback when .108.x is down."
       },
       {

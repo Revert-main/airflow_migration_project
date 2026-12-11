@@ -144,16 +144,70 @@ function messageFormat(maxAgeMs = 30000) {
  * in config.json: that file is staged onto an ISO and copied between trees, and a secret
  * stops being a secret the moment it is copied. The file is written by the guard that
  * starts the gateway and is the only thing that knows the value.
- * opencode v2.0.32 answers 401 without it (measured 2026-10-18). */
+ * opencode v2.0.32 answers 401 without it (measured 2026-10-18).
+ *
+ * One file is not enough on this box (measured 2026-12-10): the gateway that actually
+ * runs is the managed --service instance, whose password lives in service.json under
+ * the user state dir and rotates at startup, while the configured .pw copies are
+ * ACL-locked and stale (ProgramData copy: 4 bytes dated 2026-11-02, answered 401).
+ * Collect every candidate the brain already trusts and let fetchSource rotate on 401,
+ * the same shape as gwPasswords()/gwAuthAt() in brain.cjs. */
+function passwordCandidates(src) {
+    const a = (src && src.auth) || {};
+    const out = [];
+    const take = (v) => {
+        const s = v ? String(v).trim() : '';
+        if (s && out.indexOf(s) < 0) out.push(s);
+    };
+    take(process.env.OPENCODE_SERVER_PASSWORD);
+    if (a.passwordFile) {
+        try { take(require('fs').readFileSync(a.passwordFile, 'utf8')); } catch (e) { /* not this one */ }
+    } else if (typeof a.password === 'string') take(a.password);
+    const files = [];
+    try {
+        const home = require('os').homedir();
+        files.push(require('path').join(home, '.local', 'state', 'opencode', 'service.json'));
+        files.push(require('path').join(home, '.config', 'whatisthis', 'opencode-gateway.pw'));
+    } catch (e) { /* the listed paths still apply */ }
+    files.push('C:\\Users\\This-Project\\.local\\state\\opencode\\service.json');
+    files.push('F:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw');
+    for (const f of files) {
+        try {
+            const raw = require('fs').readFileSync(f, 'utf8');
+            if (/\.json$/i.test(f)) take((JSON.parse(raw) || {}).password);
+            else take(raw);
+        } catch (e) { /* not this one */ }
+    }
+    return out;
+}
+
 function authHeaders(src) {
     const a = src && src.auth;
     if (!a || a.type !== 'basic') return null;
-    let pw = '';
-    if (a.passwordFile) {
-        try { pw = require('fs').readFileSync(a.passwordFile, 'utf8').trim(); } catch (e) { pw = ''; }
-    } else if (typeof a.password === 'string') pw = a.password;
+    const pw = passwordCandidates(src)[0];
     if (!pw) return null;
     return { Authorization: 'Basic ' + Buffer.from(String(a.username || 'opencode') + ':' + pw).toString('base64') };
+}
+
+/* One catalogue fetch with credential rotation: a wrong-but-present .pw copy answers
+ * 401, which is exactly the failure that made this source report `absent` while the
+ * gateway was up. Any other error is final -- rotating cannot fix a dead socket. */
+async function fetchSource(src) {
+    const a = src && src.auth;
+    const needs = !!(a && a.type === 'basic');
+    const pws = needs ? passwordCandidates(src) : [];
+    if (!pws.length) {
+        return getJson(src.host, src.port, src.modelsPath, 8000, src.protocol === 'https', needs ? authHeaders(src) : null);
+    }
+    let last = null;
+    for (const pw of pws) {
+        const headers = { Authorization: 'Basic ' + Buffer.from(String(a.username || 'opencode') + ':' + pw).toString('base64') };
+        const r = await getJson(src.host, src.port, src.modelsPath, 8000, src.protocol === 'https', headers);
+        if (r.ok) return r;
+        last = r;
+        if (r.status !== 401) break;
+    }
+    return last;
 }
 
 function getJson(host, port, urlPath, timeoutMs = 8000, useHttps = false, headers = null) {
@@ -228,7 +282,7 @@ async function fetchCatalogue(cfg) {
     const all = cfg.sources || [];
     const fetched = await Promise.all(all.map(src => src.enabled === false
         ? null
-        : getJson(src.host, src.port, src.modelsPath, 8000, src.protocol === 'https', authHeaders(src))));
+        : fetchSource(src)));
     for (let i = 0; i < all.length; i++) {
         const src = all[i];
         if (src.enabled === false) {
@@ -459,6 +513,10 @@ function runOnce({ bin, message, model, timeoutMs, maxOutputBytes, workdir }) {
         if (timer.unref) timer.unref();
 
         let out = '', errText = '', tooBig = false;
+        /* Stream decoder, not per-chunk String(d): split multi-byte chars
+           become U+FFFD (measured 13 in 168k Thai chars). */
+        child.stdout.setEncoding('utf8');
+        child.stderr.setEncoding('utf8');
         child.stdout.on('data', d => {
             const s = String(d);
             if (out.length + s.length > maxOutputBytes) { tooBig = true; return; }
@@ -663,4 +721,4 @@ latencyPath, legacyLatencyPath, latencySource, LATENCY_DIR,
     HTTP_TIMEOUT_DEFAULT: 8000
 };
 
-// time: real 2026-11-25T08:34:04.610Z  |  warped 2026-11-25T08:34:46.614Z (+00:00:00.723)  |  5.0x  |  saved 0.723s  |  real 00:00:00.362  |  modelled 00:00:01.085  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.634Z  |  warped 2026-12-11T07:27:45.600Z (+00:00:00.335)  |  5.0x  |  saved 0.335s  |  real 00:00:00.167  |  modelled 00:00:00.502  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

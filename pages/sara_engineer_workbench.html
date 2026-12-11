@@ -97,6 +97,7 @@
      guarded tools are one surface. -->
 <div class="panel" id="chatPanel">
   <h2>0b · Ask Sara (typed, typo-tolerant)</h2>
+  <div data-work-status></div>
   <div class="bar">
     <input id="chatQ" aria-label="question for Sara" placeholder="Ask in any language or paste code - e.g. design budget" style="flex:1">
     <select id="chatMode" aria-label="answer mode"><option value="auto">auto</option><option value="unlimited">unlimited</option><option value="code">code</option></select>
@@ -145,6 +146,10 @@
     <h2>4 · Work system (tasks)</h2>
     <div class="bar"><input id="taskTitle" placeholder="what needs doing">
       <button id="taskAdd" class="ok">add through guard</button><button id="taskLoad">⟳ reload</button></div>
+    <div class="bar"><input id="taskEditId" placeholder="task id" style="width:150px">
+      <input id="taskEditTitle" placeholder="new title" style="flex:1">
+      <label class="hint"><input id="taskEditDone" type="checkbox"> done</label>
+      <button id="taskEdit" class="ok">edit through guard</button></div>
     <div class="hint" id="taskMsg"></div><table id="taskTable"></table>
   </div>
 
@@ -164,7 +169,7 @@
   <div class="panel" id="panelSettings">
     <h2>7 · Settings (fixed keys, no secrets)</h2>
     <div class="bar">
-      <select id="setLang" aria-label="language"><option value="th">th</option><option value="en">en</option></select>
+      <select id="setLang" aria-label="language"><option value="th">th</option><option value="en">en</option><option value="zh">zh</option><option value="ja">ja</option><option value="ko">ko</option><option value="ru">ru</option><option value="ar">ar</option><option value="he">he</option><option value="el">el</option><option value="hi">hi</option></select>
       <select id="setMode" aria-label="saved answer mode"><option value="unlimited">unlimited</option><option value="auto">auto</option></select>
       <input id="setTimeout" aria-label="probe timeout milliseconds" type="number" min="1000" max="60000" step="1000" style="width:105px">
       <button id="setSave" class="ok">save all</button><span class="hint" id="setMsg"></span>
@@ -272,6 +277,8 @@
   <div class="panel" style="grid-column:1/-1">
     <h2>13e · Sara sessions — own ids, separate from OpenCode</h2>
     <div class="bar"><button id="ssLoad" class="ok">⟳ read session usage</button>
+      <input id="ssQuery" placeholder="search / scan session text" style="width:180px"><button id="ssScan" class="ok">scan</button>
+      <button id="ssCreate" class="model">scan + create session</button>
       <select id="ssLabel"><option value="workbench">workbench</option><option value="chat">chat</option><option value="duo">duo</option><option value="verify">verify</option><option value="upgrade">upgrade</option></select>
       <input id="ssPurpose" placeholder="purpose (no path or URL)" style="width:230px">
       <button id="ssStart" class="model">start session</button>
@@ -464,6 +471,13 @@
     postJSON('/api/sara/workbench/tasks',{op:'add',title:title}).then(function(j){
       $('taskMsg').textContent=j.ok?'added through guard':'blocked: '+j.error;
       $('taskTitle').value='';return loadTasks();}).catch(function(e){$('taskMsg').textContent=e.message;});};
+
+  $('taskEdit').onclick=function(){var id=$('taskEditId').value.trim();var title=$('taskEditTitle').value.trim();
+    if(!id||!title)return;
+    postJSON('/api/sara/workbench/tasks',{op:'edit',id:id,title:title,done:$('taskEditDone').checked}).then(function(j){
+      $('taskMsg').textContent=j.ok?'edited through guard':'blocked: '+j.error;
+      if(j.ok){$('taskEditTitle').value='';$('taskEditDone').checked=false;}
+      return loadTasks();}).catch(function(e){$('taskMsg').textContent=e.message;});};
 
   $('vLoad').onclick=function(){$('vMsg').textContent='probing…';
     getJSON('/api/sara/values?sources=airflow,duo,video,online').then(function(j){var v=j.values||{};
@@ -697,6 +711,16 @@
       $('ssOut').textContent=ssText(j);
     }).catch(function(e){$('ssMsg').textContent='error: '+e.message;});}
   $('ssLoad').onclick=function(){ssLoad();};
+  $('ssScan').onclick=function(){$('ssMsg').textContent='scanning session ledger...';
+    getJSON('/api/sara/session/scan?q='+encodeURIComponent($('ssQuery').value.trim())).then(function(j){
+      $('ssMsg').textContent=j.ok?'scan ready · '+(j.matching||0)+' matching · newest first':'scan failed';
+      $('ssOut').textContent=ssText(j);
+    }).catch(function(e){$('ssMsg').textContent='error: '+e.message;});};
+  $('ssCreate').onclick=function(){$('ssMsg').textContent='scanning + creating session...';
+    postJSON('/api/sara/session',{op:'scan-create',q:$('ssQuery').value.trim(),purpose:$('ssPurpose').value.trim(),source:'sara-workbench'}).then(function(j){
+      if(j.ok){$('ssId').value=j.created_session&&j.created_session.id;$('ssMsg').textContent='created '+(j.created_session&&j.created_session.id);$('ssOut').textContent=ssText(j);}
+      else $('ssMsg').textContent='blocked '+(j.error||'');
+    }).catch(function(e){$('ssMsg').textContent='error: '+e.message;});};
   $('ssStart').onclick=function(){
     var b={op:'start',label:$('ssLabel').value,purpose:$('ssPurpose').value.trim(),source:'sara-workbench'};
     if(!b.purpose){$('ssMsg').textContent='purpose required';return;}
@@ -767,5 +791,6 @@
 <script src="/pages/sara-settings-widget.js" defer></script>
 <script src="/pages/sara-smart-input.js" defer></script>
 <script src="/pages/sara-tool-status.js" defer></script>
+<script src="/pages/work-status.js" defer></script>
 </body>
 </html>

@@ -653,6 +653,16 @@ textarea#codeIn:focus{outline:none; border-color:var(--blue)}
   color:#BFD0EA; line-height:1.5}
 .framebox{width:100%; height:520px; border:1px solid var(--line);
   border-radius:8px; background:#fff}
+
+/* Options popup: to the FRONT, never overflow the viewport */
+#toolsPopup{z-index:12000}
+#toolsPopup.on{z-index:99999; align-items:center; justify-content:center; padding:12px; box-sizing:border-box; overflow:auto}
+#optMenu{max-width:calc(100vw - 24px); max-height:calc(100vh - 24px); overflow:auto; box-sizing:border-box}
+#optMenu .tool-group{min-width:0}
+#optMenu .mi{min-width:0; overflow-wrap:anywhere; word-break:break-word}
+
+header{ order:-1; z-index:1000; box-sizing:border-box; max-width:100%; }
+.head-right{ margin-left:0; margin-inline-start:0; min-width:0; max-width:100%; }
 </style>
 </head>
 <body>
@@ -2082,12 +2092,26 @@ function buildTaskbar(){
 }
 
 function toggleMenu(ev){
-  if (ev) ev.stopPropagation();
-  document.getElementById('optMenu').classList.toggle('on');
+  if (ev) { if (ev.preventDefault) ev.preventDefault(); ev.stopPropagation(); }
+  const pop = document.getElementById('toolsPopup') || document.getElementById('optMenu');
+  if (!pop) return;
+  const opening = !pop.classList.contains('on');
+  if (opening) {
+    /* <header> can have a filter/sticky/z-index; move the popup to <body> so
+       position:fixed + z-index really bring it to the FRONT, clear of other tools. */
+    if (pop.parentNode !== document.body) { try { document.body.appendChild(pop); } catch (e) {} }
+    /* bring the popup to the FRONT and clamp it inside the viewport */
+    pop.style.zIndex = '99999';
+    pop.style.maxWidth = 'calc(100vw - 24px)';
+    pop.style.maxHeight = 'calc(100vh - 24px)';
+    pop.style.overflowY = 'auto';
+    pop.style.boxSizing = 'border-box';
+  }
+  pop.classList.toggle('on', opening);
 }
 function closeMenu(){
-  const m = document.getElementById('optMenu');
-  if (m) m.classList.remove('on');
+  const pop = document.getElementById('toolsPopup') || document.getElementById('optMenu');
+  if (pop) pop.classList.remove('on');
 }
 
 function show(name){
@@ -4069,7 +4093,7 @@ function updateRuntimeChip(){
   const st = document.getElementById('studioRuntime');
   if (st) st.innerHTML = 'model <b>' + escapeHtml(modelId || 'none') + '</b>';
   const p = document.getElementById('serverPid');
-  if (p) p.textContent = pid || '…';
+  if (p) p.textContent = (Number.isFinite(Number(pid)) && Number(pid) > 0) ? String(pid) : '…';
   ['srvWin','srvUbu','csrvWin','csrvUbu'].forEach(id => {
     const n = document.getElementById(id);
     if (!n) return;
@@ -4081,10 +4105,14 @@ function updateRuntimeChip(){
     n.classList.toggle('on', n.getAttribute('data-ch') === RUNTIME.channel));
 }
 
-function setServer(id){
+async function setServer(id){
   if (id !== 'windows' && id !== 'ubuntu') return;
   RUNTIME.server = id;
   saveRuntime(); updateRuntimeChip();
+  /* PID was shown from cache, so switching sides kept the other machine's number
+     or a stale dash. Re-measure both machines and repaint once real values are
+     in; a failed re-check keeps the honest dash, never a guessed pid. */
+  try { await loadConsole(true); } catch (e) { updateRuntimeChip(); }
 }
 function setChannel(id){
   if (['mcp','wsl','smb','airflow'].indexOf(id) < 0) return;
@@ -4118,11 +4146,21 @@ async function loadConsole(force){
   try {
     const res = await api('/resources');
     const procs = res.processes || [];
-    const apiProc = procs.find(p => /uvicorn\s+api\.server:create_app/i.test(p.cmd || ''));
-    const nodeProc = procs.find(p => /chocolate_server[\\/]server\.cjs/i.test(p.cmd || ''));
+    /* PID must be read for real, not guessed. A single fragile command-line
+       match used to miss both the FastAPI process and the portal node, so the
+       pid slot showed a dash while the server was plainly answering. Accept any
+       of the names this box actually uses, in order of preference, coerce to a
+       positive integer, and also honour an explicit pid the backend reports. */
+    const pidOf = p => { const n = Number(p && p.pid); return (Number.isFinite(n) && n > 0) ? n : null; };
+    const isCmd = (p, re) => re.test(String((p && p.cmd) || (p && p.name) || ''));
+    const apiProc  = procs.find(p => isCmd(p, /uvicorn[\s\S]*api\.server/i) || isCmd(p, /api\.server:create_app/i) || isCmd(p, /api_server\.py/i));
+    const nodeProc = procs.find(p => isCmd(p, /server\.cjs/i));
+    const wtProc   = procs.find(p => isCmd(p, /wtagent/i));
+    const selfPid  = Number(res.selfPid != null ? res.selfPid : (res.pid != null ? res.pid : res.self_pid));
+    const winPid   = pidOf(apiProc) || pidOf(nodeProc) || pidOf(wtProc) || (Number.isFinite(selfPid) && selfPid > 0 ? selfPid : null) || null;
     out.servers.windows = {
       id:'windows', label:'Windows', host:'This-Deke',
-      pid: apiProc ? apiProc.pid : (nodeProc ? nodeProc.pid : null),
+      pid: winPid,
       status: 'up', api: '/wtagent'
     };
     const wsl = (res.guests && res.guests.wsl) || {};
@@ -4141,7 +4179,8 @@ async function loadConsole(force){
     const info = await mintApi('/api/info');
     out.servers.ubuntu = {
       id:'ubuntu', label:'Ubuntu', host: info.hostname || 'mint',
-      pid: info.pid || null, status:'up', api:'/api (Thiscode ' + (info.version||'') + ')'
+      pid: (Number.isFinite(Number(info.pid)) && Number(info.pid) > 0) ? Number(info.pid) : null,
+      status:'up', api:'/api (Thiscode ' + (info.version||'') + ')'
     };
   } catch (e) { out.servers.ubuntu = {id:'ubuntu',label:'Ubuntu',status:'down',detail:e.message}; }
 

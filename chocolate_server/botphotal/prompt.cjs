@@ -52,7 +52,7 @@ const ENGINEERING = [
     '',
     'AIRFLOW ON THIS MACHINE',
     '- Airflow 3.3 api-server on 127.0.0.1:8091, WSL Ubuntu-26.04, systemd user units airflow-standalone and airflow-scheduler.',
-    '- dags_folder = F:\\Users\\User\\airflow_migration_project\\dags (WSL path /mnt/c/Users/User/airflow_migration_project/dags).',
+    '- dags_folder = F:\\Users\\User\\airflow_migration_project\\dags (WSL path /mnt/f/Users/User/airflow_migration_project/dags).',
     '- Portals: home /hub, board /airflow-board, toolkit /airflow-toolkit, embedded UI /airflow-ui/, REST proxy /airflow-api/api/v2/.',
     '- Concurrency is unlimited: parallelism 10000, max_active_tasks_per_dag 10000, max_active_runs_per_dag 10000, default_pool slots -1.',
     '- load_examples is False. Only real DAGs are listed. Test and example DAGs were archived to dags_retired\\.',

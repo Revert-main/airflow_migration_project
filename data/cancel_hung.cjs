@@ -62,4 +62,4 @@ for (const p of procs) {
 console.log('');
 console.log('  killed ' + killed + ', kept ' + kept + ' (portal), left ' + unknown + ' (unknown)');
 
-// time: real 2026-11-25T08:34:04.911Z  |  warped 2026-11-25T08:34:47.517Z (+00:00:01.324)  |  5.0x  |  saved 1.324s  |  real 00:00:00.663  |  modelled 00:00:01.988  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.693Z  |  warped 2026-12-11T07:27:45.776Z (+00:00:00.452)  |  5.0x  |  saved 0.452s  |  real 00:00:00.226  |  modelled 00:00:00.678  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

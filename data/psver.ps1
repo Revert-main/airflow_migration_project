@@ -13,4 +13,4 @@ $ps7 = @(
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($ps7) { Write-Output ('ps7path=' + $ps7) }
 
-# time: real 2026-11-25T08:34:06.120Z  |  warped 2026-11-25T08:34:51.146Z (+00:00:03.744)  |  5.0x  |  saved 3.744s  |  real 00:00:01.872  |  modelled 00:00:05.617  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.861Z  |  warped 2026-12-11T07:27:46.280Z (+00:00:00.788)  |  5.0x  |  saved 0.788s  |  real 00:00:00.394  |  modelled 00:00:01.183  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -400,6 +400,10 @@ class SynthetixAgent:
         """Get model info"""
         return self.model_manager.get_model(model_id)
 
+    def route_model(self) -> Dict:
+        """Live auto-connection read; fixed route, no caller input."""
+        return self.model_manager.route_model()
+
     def get_model_info(self, model_id: str) -> Optional[Dict]:
         """Get model info as a JSON-safe dict
 

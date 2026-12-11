@@ -504,6 +504,16 @@ var state = {
         }
         $('registry').innerHTML = html;
 
+        /* The status card draws itself from its own fetch, and it must not be able to
+           take the model picker down with it. That is not a hypothetical: the previous
+           version of paintStatusFields read three variables ($smbStatus, $ubuntuStatus,
+           $crossStatus) that were declared nowhere, threw a ReferenceError on its first
+           line, and because this call sat BEFORE the change listener below, the picker
+           silently stopped saving models — a dead settings block costing a working one.
+           A guard makes the two failures independent. */
+        try { paintStatusFields(); }
+        catch (e) { console.error('status card failed', e); }
+
         var sel = $('model-pref');
         if (sel) sel.addEventListener('change', function () {
             var want = sel.value;
@@ -559,6 +569,237 @@ var state = {
         el.textContent = 'ตอบโดย: ' + (m.backend || '?') + ' / ' + (spoke || '?') +
             (changed ? '  (ขอ: ' + (asked || '?') + ')' :
              (viaOc ? '' : '  (โมเดลที่เลือกใช้ไม่ได้ — ตอบจากตัวสำรอง)'));
+    }
+
+    /* The status card: SMB, WSL, desktop, Docker, the Ubuntu/Mint services and the
+       cross-platform line — each with the side picker (which machine this section is
+       about) and the standard status list (all five values the schema allows), plus
+       the scan that measures both machines for real.
+ *
+       Drawn after the model picker in paintRegistry and idempotent: paintRegistry
+       runs again on every registry reload, so the card is replaced rather than
+       appended, or a reload would stack six more copies of itself. */
+    function paintStatusFields() {
+        var old = $('wt-status-card');
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+        var host = $('registry');
+        if (!host) return;
+
+        var card = document.createElement('div');
+        card.id = 'wt-status-card';
+        card.style.marginTop = '10px';
+        card.innerHTML =
+            '<div class="mini"><b>สถานะระบบ — Windows และ Ubuntu/Mint</b></div>' +
+            '<div class="mini" style="opacity:.85">แต่ละส่วนเลือกฝั่งได้เอง (ทั้งสองฝั่ง / วินโดวส์ / ' +
+            'อูบูนตู / มินต์) และเลือกค่าสถานะได้ครบ 5 ค่า — ออนไลน์ · ออฟไลน์ · ข้อจำกัด · ' +
+            'ข้อผิดพลาด · ไม่ทราบ</div>' +
+            '<div id="wt-status-rows"><span class="chip warn">กำลังโหลดรายการสถานะ…</span></div>' +
+            '<div class="mini"><button class="ghost" type="button" id="wt-status-scan">' +
+            'สแกนทั้งสองเครื่อง (วัดจริง)</button> <span class="mini" id="wt-status-note"></span></div>' +
+            '<div class="out" id="wt-status-out"></div>';
+        host.appendChild(card);
+
+        var btn = $('wt-status-scan');
+        if (btn) btn.onclick = runStatusScan;
+        loadStatusFields();
+    }
+
+    function statusOptions(list, current) {
+        return (list || []).map(function (o) {
+            return '<option value="' + esc(o) + '"' +
+                (String(o) === String(current) ? ' selected' : '') + '>' + esc(o) + '</option>';
+        }).join('');
+    }
+
+    function loadStatusFields() {
+        return fetch(API + '/status', { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+                if (!j || !j.ok) throw new Error((j && j.error) || 'ไม่ได้รับคำตอบจาก /status');
+                state.statusSections = j.sections || [];
+                paintStatusRows(j);
+                var note = $('wt-status-note');
+                if (note && j.scannedAt) {
+                    note.textContent = 'สแกนล่าสุด ' +
+                        String(j.scannedAt).replace('T', ' ').slice(0, 19) + ' น.';
+                }
+                return j;
+            })
+            .catch(function (e) {
+                var rows = $('wt-status-rows');
+                if (rows) {
+                    rows.innerHTML = '<span class="chip bad">เปิดรายการสถานะไม่ได้: ' +
+                        esc(e.message) + '</span>';
+                }
+            });
+    }
+
+    function paintStatusRows(j) {
+        var rows = $('wt-status-rows');
+        if (!rows) return;
+        var html = (j.sections || []).map(function (s) {
+            var side;
+            if (s.sideKey) {
+                side = '<select class="mini" data-status-key="' + esc(s.sideKey) +
+                    '" data-kind="side" title="' + esc(s.sideLabel || 'ฝั่งที่ใช้งาน') + '">' +
+                    statusOptions(s.sideOptions, s.sideValue) + '</select> ';
+            } else {
+                /* The cross-platform row has no picker of its own: it is the summary
+                   of every fact on every side, so saying "ทุกฝั่ง" here is the truth
+                   rather than a disabled control. */
+                side = '<span class="chip" title="สรุปทุกฝั่งที่วัดได้">ทุกฝั่ง</span> ';
+            }
+            return '<div class="mini" data-status-row="' + esc(s.id) + '">' +
+                '<b>' + esc(s.label || s.statusKey) + '</b> ' + side +
+                '<select class="mini" data-status-key="' + esc(s.statusKey) +
+                '" data-kind="status">' + statusOptions(s.statusOptions, s.statusValue) + '</select>' +
+                (s.locked ? ' <span class="chip warn">ล็อกโดย ' + esc(s.from || 'สภาพแวดล้อม') + '</span>' : '') +
+                '</div>';
+        }).join('');
+        rows.innerHTML = html || '<span class="chip warn">ไม่มีรายการสถานะ</span>';
+
+        var selects = rows.querySelectorAll('select[data-status-key]');
+        Array.prototype.forEach.call(selects, function (sel) {
+            sel.addEventListener('change', function () {
+                saveStatusSetting(sel.getAttribute('data-status-key'), sel.value, sel);
+            });
+        });
+    }
+
+    /* One setting at a time, so a refused save cannot lose the other five. The value
+       is sent as the key/value the schema knows, and the page re-reads the settings on
+       failure rather than leaving a select showing a value the server did not take. */
+    function saveStatusSetting(key, value, sel) {
+        var note = $('wt-status-note');
+        if (sel) sel.disabled = true;
+        if (note) note.textContent = 'กำลังบันทึก…';
+        return fetch(API + '/status/save', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ key: key, value: value })
+        }).then(function (r) { return r.json(); })
+          .then(function (j) {
+              if (!j || !j.ok) throw new Error((j && j.error) || 'บันทึกไม่ได้');
+              if (note) note.textContent = 'บันทึกแล้ว ' + new Date().toLocaleTimeString();
+              if (j.notes && j.notes.length) console.warn('status save notes', j.notes);
+          })
+          .catch(function (e) {
+              if (note) note.textContent = 'บันทึกไม่ได้: ' + e.message;
+              if (sel) return loadStatusFields();
+          })
+          .then(function () { if (sel) sel.disabled = false; });
+    }
+
+    /* The scan: one request that measures Windows (PowerShell services, port 445,
+       the desktop session, docker, wsl -l -v) and the Linux side (the ports WSL
+       forwards, the Airflow API, docker inside the distro, the Mint VM's power
+       state), then shows each section's answer with the per-side readings under it.
+ *
+       Applying the numbers is a second, separate click. The scan reports what it
+       measured; the settings only change when the person says so — a scan that
+       silently overwrote a hand-picked status would make the picker decorative. */
+    function runStatusScan() {
+        var btn = $('wt-status-scan');
+        var note = $('wt-status-note');
+        var out = $('wt-status-out');
+        if (btn) btn.disabled = true;
+        if (note) note.textContent = 'กำลังสแกนทั้งสองเครื่อง… (วัดจริง อาจใช้เวลา 15-40 วินาที)';
+        if (out) out.innerHTML = '';
+        return fetch(API + '/status/scan', { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+                if (!j || !j.ok) throw new Error((j && j.error) || 'สแกนไม่สำเร็จ');
+                paintScanResult(j);
+                if (note) {
+                    note.textContent = 'สแกนเสร็จใน ' + stamp(j.ms) +
+                        (j.cached ? ' (ใช้ผลเดิม)' : '') +
+                        ((j.errors && j.errors.length) ? ' · วัดไม่ได้ ' + j.errors.length + ' จุด' : '');
+                }
+                return j;
+            })
+            .catch(function (e) {
+                if (note) note.textContent = 'สแกนไม่สำเร็จ: ' + esc(e.message);
+            })
+            .then(function () { if (btn) btn.disabled = false; });
+    }
+
+    /* The chip class comes from the server's own option list, not from a copy of the
+       Thai words here: a client that hard-codes the vocabulary offers values the
+       schema can refuse, and colours them by a list that can drift. */
+    function statusChip(status, options) {
+        var list = (options && options.status) || [];
+        var i = list.indexOf(status);
+        var cls = i === 0 ? 'chip good' : (i === 1 || i === 3) ? 'chip bad' : 'chip warn';
+        return '<span class="' + cls + '">' + esc(status) + '</span>';
+    }
+
+    function paintScanResult(j) {
+        var out = $('wt-status-out');
+        if (!out) return;
+        out.innerHTML = (j.sections || []).map(function (s) {
+            return '<div class="mini"><b>' + esc(s.label || s.id) + '</b> ' +
+                statusChip(s.status, j.options) + ' ' + esc(s.detail || '') + '</div>';
+        }).join('') +
+            (j.sides ? scanSideLines(j) : '') +
+            (j.errors && j.errors.length
+                ? '<div class="mini"><span class="chip warn">จุดที่วัดไม่ได้ ' + j.errors.length + '</span></div>' +
+                  j.errors.map(function (e) {
+                      return '<div class="mini" style="opacity:.8">· ' + esc(e) + '</div>';
+                  }).join('')
+                : '');
+
+        var apply = document.createElement('button');
+        apply.className = 'ghost';
+        apply.type = 'button';
+        apply.id = 'wt-status-apply';
+        apply.textContent = 'ใช้ค่าที่สแกนได้ทั้งหมด';
+        apply.onclick = function () { applyScanResult(j, apply); };
+        out.appendChild(apply);
+    }
+
+    /* The raw readings, per machine, so "both machines were checked" is visible rather
+       than asserted: each section's own detail is the combined answer, and this is
+       what each side actually said. */
+    function scanSideLines(j) {
+        var names = { windows: 'วินโดวส์', ubuntu: 'อูบูนตู', mint: 'มินต์' };
+        var lines = [];
+        ['windows', 'ubuntu', 'mint'].forEach(function (side) {
+            var bag = j.sides[side] || {};
+            var ids = Object.keys(bag);
+            if (!ids.length) return;
+            lines.push('<div class="mini"><b>ฝั่ง' + names[side] + '</b> ' +
+                ids.map(function (id) {
+                    return esc(id) + '=' + statusChip(bag[id].status, j.options) +
+                        ' (' + esc(bag[id].detail || '') + ')';
+                }).join(' · ') + '</div>');
+        });
+        return lines.join('');
+    }
+
+    function applyScanResult(j, btn) {
+        var note = $('wt-status-note');
+        var patch = {};
+        (j.sections || []).forEach(function (s) {
+            if (s.statusKey) patch[s.statusKey] = s.status;
+        });
+        if (btn) btn.disabled = true;
+        if (note) note.textContent = 'กำลังบันทึกค่าที่สแกนได้…';
+        return fetch(API + '/status/save', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ settings: patch })
+        }).then(function (r) { return r.json(); })
+          .then(function (x) {
+              if (!x || !x.ok) throw new Error((x && x.error) || 'บันทึกไม่ได้');
+              if (note) note.textContent = 'บันทึกค่าสแกนแล้ว ' + new Date().toLocaleTimeString();
+              return loadStatusFields();
+          })
+          .catch(function (e) {
+              if (note) note.textContent = 'บันทึกค่าสแกนไม่ได้: ' + esc(e.message);
+          })
+          .then(function () { if (btn) btn.disabled = false; });
     }
 
     function loadRegistry() {
@@ -1520,3 +1761,5 @@ var state = {
     setTimeout(loadHealth, 4000);
     setTimeout(loadRegistry, 1200);
 })();
+
+// time: real 2026-12-11T07:27:44.648Z  |  warped 2026-12-11T07:27:45.643Z (+00:00:00.364)  |  5.0x  |  saved 0.364s  |  real 00:00:00.181  |  modelled 00:00:00.545  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

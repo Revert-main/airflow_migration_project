@@ -82,6 +82,18 @@ const ROUTES = Object.freeze([
         body: ['modelId'],
         summary: 'Persist a model id or a model set name.'
     }),
+    route('status', 'GET', '/status', {
+        summary: 'The status card: six sections, each with its side picker, its status value and the option lists.'
+    }),
+    route('statusScan', 'GET', '/status/scan', {
+        effect: 'read',
+        summary: 'Measure Windows and the Linux side for real; answers with facts per side plus the combined status per section.'
+    }),
+    route('statusSave', 'POST', '/status/save', {
+        effect: 'mutate',
+        body: ['settings.{sideKey|statusKey}', 'key|value'],
+        summary: 'Save hand-picked status settings only; refuses any key outside the status card.'
+    }),
     route('reindex', 'POST', '/reindex', {
         effect: 'mutate',
         summary: 'Rebuild the file index; expensive, never implicit.'
@@ -196,3 +208,5 @@ function url(id, opt) {
 module.exports = freezeDeep({
     VERSION, PAGE, LEGACY, SCOPES, ROUTES, describe, get, url
 });
+
+// time: real 2026-12-11T07:27:44.557Z  |  warped 2026-12-11T07:27:45.368Z (+00:00:00.180)  |  5.0x  |  saved 0.180s  |  real 00:00:00.090  |  modelled 00:00:00.270  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

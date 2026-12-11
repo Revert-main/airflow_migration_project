@@ -181,4 +181,4 @@ function runPrompt(sessionId) {
   fs.writeFileSync('F:/Users/User/AppData/Local/Temp/opencode/bench_result.json', JSON.stringify(results, null, 2));
 })();
 
-// time: real 2026-11-25T08:34:04.846Z  |  warped 2026-11-25T08:34:47.323Z (+00:00:01.196)  |  5.0x  |  saved 1.196s  |  real 00:00:00.598  |  modelled 00:00:01.794  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.679Z  |  warped 2026-12-11T07:27:45.734Z (+00:00:00.424)  |  5.0x  |  saved 0.424s  |  real 00:00:00.212  |  modelled 00:00:00.636  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

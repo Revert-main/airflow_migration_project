@@ -14,4 +14,4 @@ Get-ScheduledTask | Where-Object { $_.TaskName -match 'whatisthis|portal|opencod
 "--- all listening ports (recent) ---"
 Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Select-Object -First 60 LocalAddress,LocalPort,State,OwningProcess | Format-Table -AutoSize | Out-String
 
-# time: real 2026-11-25T08:34:05.993Z  |  warped 2026-11-25T08:34:50.764Z (+00:00:03.489)  |  5.0x  |  saved 3.489s  |  real 00:00:01.745  |  modelled 00:00:05.234  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.845Z  |  warped 2026-12-11T07:27:46.233Z (+00:00:00.757)  |  5.0x  |  saved 0.757s  |  real 00:00:00.378  |  modelled 00:00:01.135  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -100,8 +100,8 @@ def _alert(level: str, text: str) -> None:
 def _log_shift(text: str, kind: str = "work") -> None:
     """The shift record lives on the Windows portal. From WSL it is reachable
     at 127.0.0.1:80 -- NOT at the LAN address: under VirtioProxy the distro
-    shares the host's IP, so 192.168.1.10 from inside WSL is the distro's own
-    address and nothing answers there."""
+    shares the host's IP, so the host LAN literal from inside WSL is the
+    distro's own address and nothing answers there."""
     body = json.dumps({"text": text[:1500], "kind": kind, "source": "photal"}).encode()
     for base in ("http://127.0.0.1:80", "http://127.0.0.1"):
         try:

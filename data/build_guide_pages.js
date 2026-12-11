@@ -481,7 +481,7 @@ function wrap(ch, innerCard) {
   const body = /data-chapter=/.test(innerCard)
     ? innerCard
     : innerCard.replace(/<div class="card" id="([a-z]+)">/, '<div class="card" id="$1" data-chapter="$1">');
-  return '<!DOCTYPE html>\n<html lang="th">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + title + '</title>\n<link rel="stylesheet" href="/pages/guide.css">\n</head>\n<body data-lang="th">\n<div id="toolbar">\n  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>\n  <a class="btn" href="/guide">สารบัญ</a>\n  <a class="btn" href="/hub">hub</a>\n  <button class="btn green" id="btnTH" onclick="setLang(\'th\')">ไทย</button>\n  <button class="btn cyan" id="btnEN" onclick="setLang(\'en\')">EN</button>\n  <button class="btn" id="btnBOTH" onclick="setLang(\'both\')">TH+EN</button>\n  <select id="chapSel" title="go to chapter"></select>\n  <div id="status">● <span id="langLabel">ภาษาไทย</span></div>\n</div>\n<div class="wrap">\n  <div class="chapNav" id="crumbs"></div>\n  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>\n' + body + '\n  <div class="pager" id="pager"></div>\n  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · บทที่ ' + ch.num + ' จาก ' + total + ' · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-09-26 · chapter ' + ch.num + ' of ' + total + ' · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>\n</div>\n<div id="toasts"></div>\n<script src="/pages/guide.js"></script>\n<script src="/sara-kit.js"></script>\n</body>\n</html>\n';
+  return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + title + '</title>\n<link rel="stylesheet" href="/pages/guide.css">\n</head>\n<body data-lang="th">\n<div id="toolbar">\n  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>\n  <a class="btn" href="/guide">สารบัญ</a>\n  <a class="btn" href="/hub">hub</a>\n  <button class="btn green" id="btnTH" onclick="setLang(\'th\')">ไทย</button>\n  <button class="btn cyan" id="btnEN" onclick="setLang(\'en\')">EN</button>\n  <button class="btn" id="btnBOTH" onclick="setLang(\'both\')">TH+EN</button>\n  <select id="chapSel" title="go to chapter"></select>\n  <div id="status">● <span id="langLabel">ภาษาไทย</span></div>\n</div>\n<div class="wrap">\n  <div class="chapNav" id="crumbs"></div>\n  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>\n' + body + '\n  <div class="pager" id="pager"></div>\n  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-09-26 · บทที่ ' + ch.num + ' จาก ' + total + ' · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-09-26 · chapter ' + ch.num + ' of ' + total + ' · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>\n</div>\n<div id="toasts"></div>\n<script src="/pages/guide.js"></script>\n<script src="/sara-kit.js"></script>\n</body>\n</html>\n';
 }
 
 const written = [];
@@ -513,7 +513,7 @@ const idxLead =
   '<p>Switch language with the <b>ไทย / EN / TH+EN</b> buttons (<code>Alt+T</code> · <code>Alt+E</code> · <code>Alt+B</code>) · inside a chapter press <code>[</code> / <code>]</code> for previous/next · open with <code>?token=…</code> and the token is stored for every chapter.</p></div>';
 
 const indexHtml =
-  '<!DOCTYPE html>\n<html lang="th">\n<head>\n<meta charset="utf-8">\n' +
+  '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
   '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
   '<title>GUIDE — วิธีใช้งาน / How to use</title>\n' +
   '<link rel="stylesheet" href="/pages/guide.css">\n</head>\n<body data-lang="th">\n' +
@@ -549,4 +549,4 @@ written.push('guide.html ' + indexHtml.length);
 console.log(written.join('\n'));
 console.log('GUIDE_BUILD_OK chapters=' + CHAPTERS.length);
 
-// time: real 2026-11-25T08:34:04.896Z  |  warped 2026-11-25T08:34:47.472Z (+00:00:01.295)  |  5.0x  |  saved 1.295s  |  real 00:00:00.648  |  modelled 00:00:01.943  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.687Z  |  warped 2026-12-11T07:27:45.758Z (+00:00:00.440)  |  5.0x  |  saved 0.440s  |  real 00:00:00.220  |  modelled 00:00:00.660  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

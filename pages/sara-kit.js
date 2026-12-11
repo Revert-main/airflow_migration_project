@@ -1,4 +1,4 @@
-/* SARA Kit — triple TZ · slides · popup · flash FX · extra tools · Ruffle · ambient modern FX */
+/* SARA Kit — triple TZ · slides · popup · scroll-wheel · extra tools · no FX */
 (function () {
   if (window.__saraKit) return;
   // Allow page to opt-out via <meta name="sara-kit" content="off">
@@ -331,6 +331,92 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
 #saraToolsToast.show{opacity:1;transform:none}
 #saraToolsToast.ok{border-color:rgba(94,234,212,.5);color:#5eead4}
 #saraToolsToast.err{border-color:rgba(244,135,113,.5);color:#f48771}
+
+/* =====================================================================
+   SARA Kit popup rework (per request 2026-12-01)
+   - text on the SIDE, at the frame, never covering the image
+   - condensed "all properties" + usage inside, scrollable if it does not fit
+   - NO fx (no flash FX / ambient FX / Ruffle / animated gradients / blur)
+   - scroll WHEEL knob for easy bot control + window.saraScroll API
+   - darker surfaces everywhere else, pretty dark theme
+   ===================================================================== */
+.sara-fx-layer{display:none!important}
+#saraModal .panel::before{content:none!important;background:none!important;animation:none!important}
+#saraDock .fab#fabFlash{display:none!important}
+#saraCar .nav#carFxTog{display:none!important}
+#saraCar #saraCarTools{display:none!important}
+/* kill motion on the popup itself (not the image) */
+#saraModal,#saraModal .panel,#saraModal .pb,#saraModal .tool,#saraModal .ph{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: no-preference){ #saraModal *{animation-duration:.001s!important} }
+
+/* popup -> right side panel at the frame; image stays visible */
+#saraModal{
+  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  padding:0!important;justify-content:flex-end!important;align-items:stretch!important;
+}
+#saraModal .panel{
+  width:min(430px,92vw)!important;max-width:430px;height:100dvh!important;max-height:100dvh!important;
+  margin:0!important;border-radius:0!important;
+  border-left:1px solid #161d2b!important;border-right:0!important;border-top:0!important;border-bottom:0!important;
+  background:linear-gradient(180deg,#070a11 0%,#05070c 100%)!important;
+  box-shadow:-20px 0 56px rgba(0,0,0,.65)!important;
+  display:flex;flex-direction:column;overflow:hidden!important;
+}
+#saraModal .ph{
+  flex:0 0 auto;background:#060810!important;border-bottom:1px solid #161d2b!important;
+  padding:12px 14px!important;gap:8px!important;
+}
+#saraModal .ph h3{font-size:13px!important;letter-spacing:.3px}
+#saraModal .ph button{padding:5px 10px!important;font-size:11px!important;border-radius:7px!important}
+#saraModal .pb{
+  flex:1 1 auto;min-height:0;overflow-y:auto!important;overscroll-behavior:contain;
+  scrollbar-gutter:stable;padding:14px!important;font-size:12.5px!important;line-height:1.55!important;
+  color:#aeb8c9!important;position:relative;
+}
+/* pretty dark scrollbar */
+#saraModal .pb::-webkit-scrollbar{width:11px}
+#saraModal .pb::-webkit-scrollbar-track{background:#05070c}
+#saraModal .pb::-webkit-scrollbar-thumb{background:#1c2535;border-radius:8px;border:2px solid #05070c}
+#saraModal .pb::-webkit-scrollbar-thumb:hover{background:#28344a}
+
+/* condensed properties list */
+#saraModal .pb .gridTools{grid-template-columns:1fr!important;gap:6px!important;margin-top:8px!important}
+#saraModal .pb .tool{padding:8px 10px!important;border-radius:9px!important;background:#0a0e16!important;border-color:#161d2b!important}
+#saraModal .pb .tool:hover{border-color:#2a3a55!important;background:#0e1420!important;transform:none!important}
+#saraModal .pb .tool .t{font-size:12px!important;margin-bottom:2px!important}
+#saraModal .pb .tool .d{font-size:11px!important;color:#8a96ab!important}
+
+/* usage block */
+#saraModal .pb .sara-usage{
+  border:1px solid #161d2b;border-radius:9px;background:#080b12;padding:9px 11px;margin:0 0 10px;
+  font-size:11.5px;line-height:1.5;color:#8a96ab;
+}
+#saraModal .pb .sara-usage b{color:#cdd6e6;font-weight:600}
+#saraModal .pb .sara-usage .k{color:#7fb4ff}
+#saraModal .pb .sara-props-title{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#6b7689;margin:4px 0 2px}
+
+/* scroll wheel knob */
+.sara-wheel{
+  flex:0 0 auto;position:relative;height:26px;margin:6px 12px 10px;border-radius:999px;
+  background:#060810;border:1px solid #161d2b;box-shadow:inset 0 1px 3px rgba(0,0,0,.6);overflow:hidden;
+}
+.sara-wheel .track{position:absolute;inset:3px;border-radius:999px;background:#0a0e16}
+.sara-wheel .thumb{
+  position:absolute;top:3px;left:3px;height:calc(100% - 6px);min-width:34px;border-radius:999px;
+  background:linear-gradient(180deg,#2a3a55,#1c2535);border:1px solid #34465f;box-shadow:0 1px 4px rgba(0,0,0,.5);
+  transition:transform .06s linear;will-change:transform;cursor:grab;
+}
+.sara-wheel .thumb:active{cursor:grabbing}
+.sara-wheel .hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font:10px/1 'Kanit','Noto Sans Thai',sans-serif;color:#5b6678;pointer-events:none;letter-spacing:.4px}
+
+/* darker surfaces elsewhere (not the popup itself) */
+#saraDock .fab{background:linear-gradient(145deg,#0a0e16,#060810)!important;border-color:#1c2535!important;color:#7fb4ff!important}
+#saraDock .fab:hover{box-shadow:0 10px 26px rgba(0,0,0,.55)!important;transform:translateY(-2px)!important}
+#saraClock{background:#060810!important;border-color:#161d2b!important;backdrop-filter:none!important}
+#saraCar{background:#060810!important;border-color:#161d2b!important}
+#saraToolsBar{background:#060810!important;border-color:#161d2b!important}
+#saraToolsToast{background:#060810!important}
 `;
 
   const TOOLS = [
@@ -517,12 +603,16 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
   function toolsHtml() {
-    return `<p>เลือกเครื่องมือ / Pick a tool — เปิดจากทุกหน้า</p>
+    return `
+      <div class="sara-usage"><b>Usage</b><br>
+        Press <span class="k">\u2692</span> to open · scroll with <span class="k">mouse wheel</span> / scrollbar / wheel knob below<br>
+        Bot control: <span class="k">window.saraScroll.to(y)</span> · <span class="k">.by(dy)</span> · <span class="k">.top()</span> · <span class="k">.bottom()</span> · read <span class="k">#saraModalBody</span><br>
+        Click outside or press <span class="k">Esc</span> to close · text sits on the side, never covers the image</div>
       <div class="sara-tl"><span class="node">load</span><span class="node">parse</span><span class="node">route</span><span class="node">ready</span></div>
+      <div class="sara-props-title">All properties (condensed)</div>
       <div class="gridTools">${TOOLS.map(t =>
         `<a class="tool" href="${t.h}"><div class="t">${t.t}</div><div class="d">${t.d}</div></a>`).join('')}</div>
-      <p style="margin-top:14px;font-size:11px;color:#7a8499">Flash runtime · Ruffle (Adobe Flash successor)</p>
-      <div id="saraRuffle"></div>`;
+    `;
   }
 
   document.getElementById('fabTools').onclick = () => { openModal('Tool Dock · เครื่องมือทุกหน้า', toolsHtml()); loadRuffle(); };
@@ -630,7 +720,7 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
     };
   }
 
-  function burst() {
+  function burst() { return; /* FX removed per request */
     const fx = document.getElementById('saraFx');
     for (let i = 0; i < 18; i++) {
       const s = document.createElement('div');
@@ -759,7 +849,7 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
   tickClock();
   setInterval(tickClock, 1000);
 
-  function loadRuffle() {
+  function loadRuffle() { return; /* Flash/Ruffle removed per request */
     /* guard: a page may pre-define window.RufflePlayer = {config:...} before this file
        runs — that stub has no newest(), so keep loading in that case */
     if (window.RufflePlayer && typeof window.RufflePlayer.newest === 'function') return;
@@ -876,6 +966,82 @@ html.no-pulse .auth h1,html.no-pulse .read h2,html.no-pulse #gate h2,html.no-pul
     hideSlides: on => { car.classList.toggle('hideCar', !!on); return !car.classList.contains('hideCar'); },
     getStatus: liveStatus, statusHtml
   };
+
+  /* ---- scroll WHEEL knob + bot-friendly scroll API (no FX) ---- */
+  (function saraWheel() {
+    const modal = document.getElementById('saraModal');
+    const sc = document.getElementById('saraModalBody');
+    if (!modal || !sc) return;
+
+    const wheel = document.createElement('div');
+    wheel.className = 'sara-wheel';
+    wheel.id = 'saraScrollWheel';
+    wheel.setAttribute('role', 'scrollbar');
+    wheel.setAttribute('aria-label', 'scroll wheel');
+    wheel.setAttribute('tabindex', '0');
+    wheel.innerHTML = '<div class="track"></div><div class="thumb"></div><div class="hint">\u21f3 \u00b7 scroll</div>';
+    const panel = modal.querySelector('.panel');
+    if (panel) panel.appendChild(wheel);
+    const thumb = wheel.querySelector('.thumb');
+
+    function state() {
+      const max = Math.max(0, sc.scrollHeight - sc.clientHeight);
+      const top = sc.scrollTop;
+      return { top, height: sc.clientHeight, scrollHeight: sc.scrollHeight, max, ratio: max ? top / max : 0 };
+    }
+    function emit() {
+      const s = state();
+      sc.dispatchEvent(new CustomEvent('sara:scroll', { detail: s }));
+      document.dispatchEvent(new CustomEvent('sara:scroll', { detail: s }));
+      return s;
+    }
+    function update() {
+      const s = state();
+      const trackW = wheel.clientWidth - 6;
+      const thumbW = Math.max(34, Math.round(trackW * (s.max ? s.height / s.scrollHeight : 1)));
+      const x = Math.round(3 + (trackW - thumbW) * s.ratio);
+      thumb.style.width = thumbW + 'px';
+      thumb.style.transform = 'translateX(' + x + 'px)';
+      wheel.setAttribute('aria-valuenow', String(Math.round(s.ratio * 100)));
+    }
+    function to(y) { sc.scrollTop = y; update(); emit(); return state(); }
+    function by(dy) { return to(sc.scrollTop + dy); }
+
+    // mouse wheel on knob scrolls the body; never let it bubble/scroll the page underneath
+    wheel.addEventListener('wheel', (e) => { e.preventDefault(); e.stopPropagation(); by(e.deltaY); }, { passive: false });
+    wheel.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); by(sc.clientHeight * 0.9); }
+      if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); by(-sc.clientHeight * 0.9); }
+      if (e.key === 'Home') { e.preventDefault(); to(0); }
+      if (e.key === 'End') { e.preventDefault(); to(sc.scrollHeight); }
+    });
+    // click-to-jump on the track
+    wheel.addEventListener('click', (e) => {
+      const r = wheel.getBoundingClientRect(); const s = state();
+      const frac = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      to(frac * s.max);
+    });
+    // keep knob in sync when scrolling by wheel / drag / keyboard / API
+    sc.addEventListener('scroll', () => { update(); emit(); }, { passive: true });
+    modal.addEventListener('wheel', (e) => { /* body scrolls; stop page underneath */ e.stopPropagation(); }, { passive: true });
+    new MutationObserver(update).observe(sc, { childList: true, subtree: true, characterData: true });
+    window.addEventListener('resize', update);
+    if (typeof ResizeObserver !== 'undefined') { try { new ResizeObserver(update).observe(sc); } catch (_) {} }
+
+    // simple bot-friendly API
+    window.saraScroll = {
+      el: sc, wheel,
+      get state() { return state(); },
+      to, by,
+      top() { return to(0); },
+      bottom() { return to(sc.scrollHeight); },
+      page(dir) { return by((dir || 1) * sc.clientHeight * 0.9); },
+      update,
+      isScrollable() { return sc.scrollHeight > sc.clientHeight + 1; },
+    };
+    update();
+  })();
+
 })();
 
 // time: real 2026-10-26T15:11:22.456Z  |  warped 2026-10-26T15:13:12.616Z (+00:01:50.161)  |  5.0x  |  saved 110.161s  |  real 00:00:55.080  |  modelled 00:02:45.241  |  timesession: saved by the session that wrote it

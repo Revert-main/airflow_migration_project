@@ -53,4 +53,4 @@ switch ($Action) {
     }
 }
 
-# time: real 2026-11-26T11:47:41.278Z  |  warped 2026-11-26T11:47:41.703Z (+00:00:00.250)  |  5.0x  |  saved 0.250s  |  real 00:00:00.126  |  modelled 00:00:00.376  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.658Z  |  warped 2026-12-11T07:27:45.672Z (+00:00:00.383)  |  5.0x  |  saved 0.383s  |  real 00:00:00.191  |  modelled 00:00:00.574  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

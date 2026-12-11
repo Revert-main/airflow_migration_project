@@ -66,4 +66,4 @@ console.log('  total blocks in the file: ' + (b.length / 2048) +
 
 if (!KEEP) { try { fs.rmSync(st, { recursive: true, force: true }); } catch (e) { /* best effort */ } }
 
-// time: real 2026-11-25T08:34:05.627Z  |  warped 2026-11-25T08:34:49.667Z (+00:00:02.758)  |  5.0x  |  saved 2.758s  |  real 00:00:01.380  |  modelled 00:00:04.138  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.798Z  |  warped 2026-12-11T07:27:46.092Z (+00:00:00.663)  |  5.0x  |  saved 0.663s  |  real 00:00:00.331  |  modelled 00:00:00.994  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

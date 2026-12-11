@@ -130,4 +130,4 @@ const ok = (l, c, d) => {
     process.exit(fail ? 1 : 0);
 })().catch(e => { console.error('failed: ' + e.message); process.exit(2); });
 
-// time: real 2026-11-25T08:34:07.565Z  |  warped 2026-11-25T08:34:55.479Z (+00:00:06.632)  |  5.0x  |  saved 6.632s  |  real 00:00:03.317  |  modelled 00:00:09.949  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.042Z  |  warped 2026-12-11T07:27:46.823Z (+00:00:01.150)  |  5.0x  |  saved 1.150s  |  real 00:00:00.575  |  modelled 00:00:01.725  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -155,4 +155,4 @@ async function main() {
 }
 main().catch(e => { console.error(e); process.exit(1); });
 
-// time: real 2026-11-25T08:34:07.639Z  |  warped 2026-11-25T08:34:55.702Z (+00:00:06.781)  |  5.0x  |  saved 6.781s  |  real 00:00:03.391  |  modelled 00:00:10.172  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.049Z  |  warped 2026-12-11T07:27:46.846Z (+00:00:01.166)  |  5.0x  |  saved 1.166s  |  real 00:00:00.582  |  modelled 00:00:01.748  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

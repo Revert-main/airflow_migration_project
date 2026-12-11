@@ -6,7 +6,11 @@ const fs = require('fs');
 const { execFileSync } = require('child_process');
 
 const PREFIX = '/api/control';
-const AIRFLOW_BASE = { host: '127.0.0.1', port: 8091 }; // measured 2026-10-16: .23 foreign device, relay answers on localhost
+/* The control surface talks to the REST api-server only. Its target used to be
+   pinned to 127.0.0.1:8091; it now follows the same owner-editable file as the
+   portal's /airflow-ui and /airflow-api proxies, resolved per call. */
+const localhostTargets = require('../localhost_targets.cjs');
+const airflowBase = () => localhostTargets.primary('airflow_api');
 const MAX_PAGE = 1000;
 
 /* Path to the shared fixer. This is the single real repair tool -- the same file
@@ -75,13 +79,14 @@ function af(method, p, body, attempt) {
             if (!v || n >= retryBudget(v, method)) return resolve(v);
             setTimeout(() => resolve(af(method, p, body, n + 1)), 150 * Math.pow(2, n));
         };
-        const headers = { host: AIRFLOW_BASE.host + ':' + AIRFLOW_BASE.port };
+        const base = airflowBase();
+        const headers = { host: base.host + ':' + base.port };
         if (payload !== null) {
             headers['content-type'] = 'application/json';
             headers['content-length'] = Buffer.byteLength(payload);
         }
         const req = http.request({
-            host: AIRFLOW_BASE.host, port: AIRFLOW_BASE.port, path: upPath, method: method,
+            host: base.host, port: base.port, path: upPath, method: method,
             headers: headers, timeout: 20000,
             agent: AF_AGENT
         }, (res) => {
@@ -255,7 +260,7 @@ function registerControl(o) {
                 error: null,
                 version: snap.version || null,
                 reachable: true,
-                via: AIRFLOW_BASE.host + ':' + AIRFLOW_BASE.port,
+                via: airflowBase().host + ':' + airflowBase().port,
                 health: {
                     reachable: health.reachable !== false,
                     healthy: Object.keys(comps).length > 0 && unhealthy.length === 0,

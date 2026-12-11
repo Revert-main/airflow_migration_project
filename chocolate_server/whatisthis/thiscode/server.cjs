@@ -454,6 +454,8 @@ function registerThisCode({ pageGet, pagePost, fileAuth }) {
             const { spawn } = require('child_process');
             const proc = spawn(OPENCODE_EXE, ['reload'], { windowsHide: true, shell: true });
             let out = '', err = '';
+            proc.stdout.setEncoding('utf8');
+            proc.stderr.setEncoding('utf8');
             proc.stdout.on('data', d => out += d);
             proc.stderr.on('data', d => err += d);
             await new Promise((resolve) => proc.on('close', resolve));
@@ -467,6 +469,8 @@ function registerThisCode({ pageGet, pagePost, fileAuth }) {
             const { spawn } = require('child_process');
             const proc = spawn(OPENCODE_EXE, ['models'], { windowsHide: true, shell: true });
             let out = '', err = '';
+            proc.stdout.setEncoding('utf8');
+            proc.stderr.setEncoding('utf8');
             proc.stdout.on('data', d => out += d);
             proc.stderr.on('data', d => err += d);
             await new Promise((resolve) => proc.on('close', resolve));
@@ -481,6 +485,8 @@ function registerThisCode({ pageGet, pagePost, fileAuth }) {
             const { spawn } = require('child_process');
             const proc = spawn(OPENCODE_EXE, ['service', 'status'], { windowsHide: true, shell: true });
             let out = '', err = '';
+            proc.stdout.setEncoding('utf8');
+            proc.stderr.setEncoding('utf8');
             proc.stdout.on('data', d => out += d);
             proc.stderr.on('data', d => err += d);
             await new Promise((resolve) => proc.on('close', resolve));
@@ -663,4 +669,4 @@ async function servedModels() {
 
 module.exports = { registerThisCode };
 
-// time: real 2026-11-25T08:34:04.663Z  |  warped 2026-11-25T08:34:46.773Z (+00:00:00.829)  |  5.0x  |  saved 0.829s  |  real 00:00:00.415  |  modelled 00:00:01.244  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.644Z  |  warped 2026-12-11T07:27:45.630Z (+00:00:00.355)  |  5.0x  |  saved 0.355s  |  real 00:00:00.177  |  modelled 00:00:00.532  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

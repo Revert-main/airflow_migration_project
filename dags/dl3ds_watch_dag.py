@@ -46,7 +46,7 @@ from infinity_summary import FAIL, PASS, WARN, summarise, verdict
 # Mint is on VMware NAT (192.168.108.128) again since 2026-10-22: its NIC had no
 # The old 192.168.108.128 (VMware NAT) answers nothing now, and a probe that
 # waits for a timeout is a DAG that fails every run.
-DEFAULT_BASES = "http://192.168.108.128:8080,http://127.0.0.1:8080"
+DEFAULT_BASES = "http://192.168.108.130:8080,http://192.168.108.128:8080,http://127.0.0.1:8080"
 PROBE_TIMEOUT = 4
 CALL_TIMEOUT = 15
 

@@ -79,4 +79,4 @@ function extractInlineScript(html) {
   console.log('CODEX_OK');
 })().catch(e => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-11-25T08:34:07.272Z  |  warped 2026-11-25T08:34:54.602Z (+00:00:06.049)  |  5.0x  |  saved 6.049s  |  real 00:00:03.024  |  modelled 00:00:09.073  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.005Z  |  warped 2026-12-11T07:27:46.712Z (+00:00:01.076)  |  5.0x  |  saved 1.076s  |  real 00:00:00.538  |  modelled 00:00:01.614  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

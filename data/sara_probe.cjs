@@ -419,3 +419,5 @@ async function run() {
     }
     console.log('SARA_PROBE ' + JSON.stringify(out));
 })().catch((e) => { console.error('ERR ' + String(e.message || e)); process.exit(1); });
+
+// time: real 2026-12-11T07:27:44.889Z  |  warped 2026-12-11T07:27:46.364Z (+00:00:00.844)  |  5.0x  |  saved 0.844s  |  real 00:00:00.422  |  modelled 00:00:01.266  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

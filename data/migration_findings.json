@@ -1,7 +1,7 @@
 {
-  "generated": "2026-11-26T12:12:59.792811",
+  "generated": "2026-12-11T12:01:15.920634",
   "target": "/mnt/f/Users/User/airflow_migration_project/dags",
-  "files_scanned": 77,
+  "files_scanned": 82,
   "finding_count": 0,
   "findings": []
 }

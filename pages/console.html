@@ -526,7 +526,7 @@ async function loadServers(){
     $('svList').innerHTML =
       row('chocolate :80', s.chocolate && s.chocolate.ok, (s.chocolate.hostname || '') + ' · up ' + (s.chocolate.uptime_h || 0) + 'h · ' + (s.chocolate.mem || ''), '/dashboard') +
       row('ms :8022', s.ms && s.ms.ok, (s.ms.modes || 0) + ' modes · ' + (s.ms.systems || 0) + ' systems · ' + (s.ms.ms || 0) + 'ms' + (s.ms.error ? ' · ' + s.ms.error : ''), '/mode-chat') +
-      row('opencode :4096', s.opencode && s.opencode.ok, (s.opencode.healthy ? 'healthy' : 'down') + ' · ' + (s.opencode.version || '') + ' · ' + (s.opencode.ms || 0) + 'ms' + (s.opencode.error ? ' · ' + s.opencode.error : ''), '/opencode') +
+      row('opencode :4096', s.opencode && s.opencode.ok, (s.opencode.healthy ? 'healthy' : 'down') + ' · ' + (s.opencode.version || '') + ' · ' + (s.opencode.ms || 0) + 'ms' + (s.opencode.error ? ' · ' + s.opencode.error : ''), '/assistant/opencode') +
       row('ftp :2121', s.ftp && s.ftp.ok, (s.ftp.ms || 0) + 'ms' + (s.ftp.error ? ' · ' + s.ftp.error : ''), '/ftp') +
       row('mail gateway', s.mail && s.mail.ok && s.mail.outbound_ready, 'relay ' + (s.mail.outbound_ready ? 'ready' : 'not ready') + ' · in ' + (s.mail.received || 0) + '/' + (s.mail.rejected || 0), '/mail');
     const dr = d.drives || {};

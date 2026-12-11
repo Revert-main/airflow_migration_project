@@ -9,7 +9,7 @@ Measured on this host (`192.168.1.71`, Windows + WSL Airflow).
 |---|---|---|
 | Script detection | `chocolate_server/sara_language.cjs:15-38` | Detects 10 scripts -> `th, en, zh, ja, ko, ru, ar, he, el, hi`. Used by `sara_knowledge.cjs:14`, `sara_merge.cjs:13`, `server.cjs:183`. This is the **answer engine**, already done. |
 | UI translation | `pages/i18n.js` (2686 lines) | Flat `DICT` with **2326** English->Thai entries. Three modes: `th` (default), `en`, `both`, chosen by the floating bar at `:2602-2604` and stored in `localStorage.saraLang`. |
-| Document language | `pages/i18n.js:2633,2650` | `document.documentElement.lang = (mode === 'en') ? 'en' : 'th'`. No `dir` handling, so Arabic/Hebrew cannot work yet. |
+| Document language | `pages/i18n.js:2633,2650` | `document.documentElement.lang = 'en'` on every page. No `dir` handling, so Arabic/Hebrew cannot work yet. |
 | Injection | `chocolate_server/server.cjs:662-664,758` | Injects `/i18n.js` into portal pages. Pages with their own UI are deliberately excluded (`chocolate_server/whatisthis/index.cjs:1623,1653`). |
 | Source `lang` | `pages/*.html` | Before this work: 62 `en-TH`, 39 `th`, 8 `en`, 1 `both`, 1 `th-TH`. `en-TH` is a legacy tag and is being replaced by measured `th`/`en` (see `data/page_lang_test.cjs`). |
 

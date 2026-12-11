@@ -63,7 +63,7 @@ function models() {
     let preference = null;
     try {
         const p = JSON.parse(read(PREF, true));
-        preference = p.model || p.id || p.preferred || null;
+        preference = p.model || p.modelId || p.id || p.preferred || null;
     } catch (_) { /* no preference file is normal on a fresh box */ }
 
     return {
@@ -95,16 +95,25 @@ function tools() {
     const actions = am ? Array.from(am[1].matchAll(/"([a-z-]+)"/g), m => m[1]) : [];
     const routes = Array.from(src.matchAll(/app\.(get|post)\('(\/api\/sara\/[^']+|\/assistant\/sara)'/g),
         m => m[1].toUpperCase() + ' ' + m[2]);
+    /* The whatisthis model system is its own route family (server.cjs serves
+       /api/whatisthis/{models,resolve,run} and the duo `whatisthis` action
+       dispatches to them). The /api/sara/ pattern above never matched them, so
+       the workbench catalog undercounted the one surface that actually calls a
+       model -- measured 2026-12-09: 3 routes invisible here while answering
+       200 on the live portal. */
+    const wtRoutes = Array.from(src.matchAll(/app\.(get|post)\('(\/api\/whatisthis\/[^']+)'/g),
+        m => m[1].toUpperCase() + ' ' + m[2]);
     return {
         ok: names.length >= 20 && actions.length >= 15,
         at: new Date().toISOString(),
-        total: names.length + actions.length + routes.length,
+        total: names.length + actions.length + routes.length + wtRoutes.length,
         catalogs: [
             { name: 'duo MCP tools', count: names.length, use: 'fixed actions, no caller URL' },
             { name: 'sara fixed actions', count: actions.length, use: 'action -> fixed portal route' },
-            { name: 'portal Sara routes', count: routes.length, use: 'fileAuth + guarded writes' }
+            { name: 'portal Sara routes', count: routes.length, use: 'fileAuth + guarded writes' },
+            { name: 'whatisthis model routes', count: wtRoutes.length, use: 'models | resolve | run (registry + opencode)' }
         ],
-        names, actions, routes,
+        names, actions, routes, wtRoutes,
         note: 'Read-only catalog. Hands tools obey screensys owner-first; nothing here moves the mouse.'
     };
 }
@@ -149,10 +158,23 @@ function memory() {
              stores, note: 'Counts and timestamps only; no credential or token value is read.' };
 }
 
+/* Two writers own this file and they did not agree on a shape: this module
+   wrote a bare array, the sara-memory MCP wrote {"tasks":[...]}. Measured
+   2026-12-05: the moment the MCP shape landed, GET /api/sara/workbench/tasks
+   answered 500 with "list.slice is not a function" and every add/done died in
+   mutate() the same way. Reading either shape is the fix; writing stays the
+   bare array so the file converges instead of flip-flopping. */
+function readTasks() {
+    let data;
+    try { data = JSON.parse(read(TASKS, true) || '[]'); }
+    catch (_) { return []; }
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray(data.tasks)) return data.tasks;
+    return [];
+}
+
 function tasks() {
-    let list = [];
-    try { list = JSON.parse(read(TASKS, true) || '[]'); }
-    catch (_) { list = []; }
+    const list = readTasks();
     return { ok: true, at: new Date().toISOString(), total: list.length,
              tasks: list.slice(-100), source: 'infinity_memory/sara_workbench_tasks.json' };
 }
@@ -171,17 +193,29 @@ async function guardedWrite(content) {
     catch (e) { return { ok: false, http_status: res.status, error: 'non-JSON answer' }; }
 }
 
-async function mutate(args) {
+async function mutate(args, caller) {
     args = args || {};
-    const op = String(args.op || 'add');
-    let list = [];
-    try { list = JSON.parse(read(TASKS, true) || '[]'); } catch (_) { list = []; }
+    /* `edit` rewrites one existing task; `update` is accepted as an alias.
+       It never adds and never changes id; `done` stays the quick close op. */
+    const rawOp = String(args.op || 'add');
+    const op = rawOp === 'update' ? 'edit' : rawOp;
+    /* mimo owns the work (owner order 2026-12-05): the credit names the model that
+       did it, with the fused duo identity kept in duo_identity so the identity
+       record is not lost. sara_duo_identity.creditFor carries the same rule for
+       every other write path -- one rule, two places that must agree. */
+    const actor = caller && caller.fused ? {
+        actor: 'mimo / ' + String(caller.official_name || 'duo-infinity'),
+        duo_identity: String(caller.official_name || 'duo-infinity'),
+        identity_fused: true,
+        model: 'mimo'
+    } : { actor: 'mimo / sara-modal', identity_fused: false, model: 'mimo' };
+    let list = readTasks();
     if (op === 'add') {
         const title = String(args.title || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200);
         if (!title) return { ok: false, error: 'title required' };
         if (BANNED.test(title)) return { ok: false, error: 'banned name refused', blocked: true };
         list.push({ id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
-                    title, done: false, at: new Date().toISOString() });
+                    title, done: false, at: new Date().toISOString(), ...actor });
     } else if (op === 'done') {
         const id = String(args.id || '');
         if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return { ok: false, error: 'invalid task id' };
@@ -189,8 +223,34 @@ async function mutate(args) {
         if (!item) return { ok: false, error: 'task not found' };
         item.done = true;
         item.done_at = new Date().toISOString();
+    } else if (op === 'edit') {
+        const id = String(args.id || '');
+        if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return { ok: false, error: 'invalid task id' };
+        const item = list.find(t => t.id === id);
+        if (!item) return { ok: false, error: 'task not found' };
+        let changed = false;
+        if (Object.prototype.hasOwnProperty.call(args, 'title')) {
+            const title = String(args.title || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200);
+            if (!title) return { ok: false, error: 'title required' };
+            if (BANNED.test(title)) return { ok: false, error: 'banned name refused', blocked: true };
+            item.title = title;
+            changed = true;
+        }
+        if (Object.prototype.hasOwnProperty.call(args, 'done')) {
+            const done = args.done === true || args.done === 'true' || args.done === 1 || args.done === '1';
+            item.done = done;
+            if (done) {
+                if (!item.done_at) item.done_at = new Date().toISOString();
+            } else {
+                delete item.done_at;
+            }
+            changed = true;
+        }
+        if (!changed) return { ok: false, error: 'nothing to edit' };
+        item.edited_at = new Date().toISOString();
+        item.edited_by = actor.actor;
     } else {
-        return { ok: false, error: 'unknown op', ops: ['add', 'done'] };
+        return { ok: false, error: 'unknown op', ops: ['add', 'done', 'edit', 'update'] };
     }
     const saved = await guardedWrite(JSON.stringify(list, null, 2) + '\n');
     return { ok: !!saved.ok, op, count: list.length, saved };

@@ -1,0 +1,444 @@
+<script>
+/* Feed boot -- appended to the coding workbench by index.cjs.
+ *
+ * One question kept costing a full probe round: "what did the other servers
+ * share with Duo last?" The answer was spread over four routes -- the shared
+ * action journal, the shift log, Sara's learned notes and her memory store --
+ * so every answer meant four fetches, a merge by hand and a fresh paragraph.
+ * This boot adds one read-only panel that merges those four into a single
+ * newest-first list with an actor filter, a text filter, a 30 s auto-refresh
+ * and a button that sends the selected row into the chat composer (the same
+ * "bring facts into chat" move the Deploy panel already uses).
+ *
+ * It follows the shape the Capability and OpenCode panels use: a PANELS entry,
+ * a nav button, a section, a guarded PANEL_GUIDE entry and a guarded PROMPTS
+ * entry, so the workbench file on D: is never edited. The deep link
+ * /assistant/feed is registered in PANEL_PATHS in index.cjs, and the shift-log
+ * read uses the days/per_shift query params added to GET /api/truth/shifts --
+ * without them that route answers 10.9 MB in 4 s (measured 2026-12-09), which
+ * no panel should pay for a refresh.
+ *
+ * All literals are ASCII; no Thai in this file. */
+(function () {
+  'use strict';
+  if (window.__wtFeedBoot) return;
+  window.__wtFeedBoot = true;
+
+  var JOURNAL = 'C:/sara/memory/notes/sara_probe_actions.jsonl';
+  var ROW_CAP = 150;      /* merged rows kept after the newest-first sort */
+  var AUTO_MS = 30000;
+  var SHIFT_DAYS = 2;     /* shift-log days pulled per refresh */
+  var SHIFT_PER_SHIFT = 60;
+
+  var SOURCES = [
+    { id: 'journal', label: 'Journal', on: true, load: loadJournal },
+    { id: 'shifts',  label: 'Shift log', on: true, load: loadShifts },
+    { id: 'learn',   label: 'Learned', on: true, load: loadLearn },
+    { id: 'memory',  label: 'Memory', on: true, load: loadMemory }
+  ];
+
+  var rows = [];
+  var counts = {};
+  var fails = [];
+  var picked = -1;
+  var busy = false;
+  var autoTimer = null;
+  var retries = 0;
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* Every read carries its own 15 s abort. Measured 2026-12-09: during the
+     portal restart the page took a net::ERR_NETWORK_CHANGED burst and one
+     in-flight fetch simply never settled -- Promise.all then never resolved,
+     the status line stayed at "loading..." and the panel looked dead even
+     though every route answered 200 on retry. A hung read must cost one
+     source, not the whole panel. */
+  function getJson(url) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = null;
+    if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000);
+    var opt = { cache: 'no-store' };
+    if (ctrl) opt.signal = ctrl.signal;
+    return fetch(url, opt).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (v) {
+      if (timer) clearTimeout(timer);
+      return v;
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw new Error((e && e.name === 'AbortError') ? 'timeout 15s' : (e && e.message ? e.message : String(e)));
+    });
+  }
+
+  /* Server clock for the reader is UTC+7, the same bucket the shift log uses. */
+  function fmtTime(t) {
+    var d = new Date(t);
+    if (isNaN(d.getTime())) return String(t || '-').slice(0, 16);
+    var u = new Date(d.getTime() + 7 * 3600 * 1000);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return u.getUTCFullYear() + '-' + p(u.getUTCMonth() + 1) + '-' + p(u.getUTCDate()) +
+      ' ' + p(u.getUTCHours()) + ':' + p(u.getUTCMinutes());
+  }
+
+  function cut(s, n) {
+    s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return s.length > n ? s.slice(0, n - 1) + '…' : s;
+  }
+
+  /* ---- the four sources ------------------------------------------------ */
+
+  function loadJournal() {
+    var u = '/api/workfiles/read?path=' + encodeURIComponent(JOURNAL) + '&browse=1';
+    return getJson(u).then(function (j) {
+      var out = [];
+      String((j && j.text) || '').split('\n').forEach(function (line) {
+        if (!line) return;
+        var r;
+        try { r = JSON.parse(line); } catch (e) { return; }  /* torn line stays skipped */
+        var kind = [r.action, r.panel, r.winner || r.result].filter(Boolean).join(':');
+        out.push({
+          t: r.at, who: r.actor || r.source || 'unknown', kind: kind || 'entry',
+          text: cut(r.text || r.question || r.note || JSON.stringify(r), 400), src: 'journal'
+        });
+      });
+      return out;
+    });
+  }
+
+  function loadShifts() {
+    var u = '/api/truth/shifts?days=' + SHIFT_DAYS + '&per_shift=' + SHIFT_PER_SHIFT;
+    return getJson(u).then(function (j) {
+      var out = [];
+      (j.days || []).forEach(function (d) {
+        (d.shifts || []).forEach(function (s) {
+          (s.entries || []).forEach(function (e) {
+            out.push({
+              t: e.t, who: e.source || e.actor || 'system', kind: e.kind || 'note',
+              text: cut(e.text, 400), src: 'shifts'
+            });
+          });
+        });
+      });
+      return out;
+    });
+  }
+
+  function loadLearn() {
+    return getJson('/api/sara/learn?limit=60').then(function (j) {
+      return (j.items || []).map(function (x) {
+        return {
+          t: x.at, who: x.source || 'sara', kind: x.kind || 'learn',
+          text: cut((x.title ? x.title + ' -- ' : '') + (x.text || ''), 400), src: 'learn'
+        };
+      });
+    });
+  }
+
+  function loadMemory() {
+    return getJson('/api/sara/memory?limit=60').then(function (j) {
+      return (j.items || []).map(function (x) {
+        return {
+          t: x.at, who: x.kind || 'memory', kind: 'memory',
+          text: cut(x.text, 400), src: 'memory'
+        };
+      });
+    });
+  }
+
+  /* ---- render ---------------------------------------------------------- */
+
+  function visible() {
+    var q = (($('feedSearch') && $('feedSearch').value) || '').toLowerCase().trim();
+    if (!q) return rows.map(function (r, i) { return { r: r, i: i }; });
+    return rows.map(function (r, i) { return { r: r, i: i }; }).filter(function (o) {
+      return (o.r.who + ' ' + o.r.kind + ' ' + o.r.text + ' ' + o.r.src)
+        .toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function stat(msg) {
+    var n = $('feedStat');
+    if (n) n.textContent = msg;
+  }
+
+  function render() {
+    var box = $('feedOut');
+    if (!box) return;
+    var list = visible();
+    var parts = [];
+    SOURCES.forEach(function (s) {
+      if (!s.on) return;
+      var c = counts[s.id];
+      parts.push(s.label + ' ' + (c < 0 ? 'failed' : c));
+    });
+    stat(list.length + ' of ' + rows.length + ' rows · ' + parts.join(' · ') +
+      (fails.length ? ' · ' + fails.length + ' source error(s): ' + cut(fails[0], 70) : '') +
+      ' · ' + new Date().toISOString().slice(11, 19) + 'Z');
+
+    if (!list.length) {
+      box.innerHTML = '<div class="fempty">Nothing to show yet -- press Refresh.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (o) {
+      var r = o.r;
+      return '<div class="fr' + (o.i === picked ? ' on' : '') + '" data-i="' + o.i + '">' +
+        '<span class="meta"><b class="t">' + esc(fmtTime(r.t)) + '</b>' +
+        '<span class="chip s-' + esc(r.src) + '">' + esc(r.src) + '</span>' +
+        '<span class="w">' + esc(r.who) + '</span>' +
+        '<span class="k">' + esc(r.kind) + '</span></span>' +
+        '<span class="x">' + esc(r.text) + '</span></div>';
+    }).join('');
+  }
+
+  function refresh() {
+    if (busy) return;
+    busy = true;
+    fails = [];
+    stat('loading…');
+    /* Belt and braces: busy is only cleared when Promise.all settles, so a
+       read that never settles would lock the panel forever (that is exactly
+       what the ERR_NETWORK_CHANGED burst did before the per-source timeout).
+       Whatever happens, 20 s later the panel is usable again. */
+    var guard = setTimeout(function () {
+      if (!busy) return;
+      busy = false;
+      stat('refresh stuck -- press Refresh');
+    }, 20000);
+    var jobs = SOURCES.filter(function (s) { return s.on; }).map(function (s) {
+      return Promise.resolve().then(s.load).then(function (list) {
+        counts[s.id] = list.length;
+        return list;
+      }, function (e) {
+        counts[s.id] = -1;
+        fails.push(s.label + ': ' + (e && e.message ? e.message : e));
+        return [];
+      });
+    });
+    Promise.all(jobs).then(function (lists) {
+      clearTimeout(guard);
+      var merged = [];
+      lists.forEach(function (l) { merged = merged.concat(l); });
+      merged.sort(function (a, b) {
+        return (Date.parse(b.t) || 0) - (Date.parse(a.t) || 0);
+      });
+      rows = merged.slice(0, ROW_CAP);
+      picked = -1;
+      busy = false;
+      render();
+      /* The first read of a fresh page can land while the document is still
+         pulling its own resources: measured 2026-12-09 the deep-link load came
+         back net::ERR_NETWORK_CHANGED on all four routes and the panel showed
+         zero rows until Refresh was pressed by hand. Retry a failed refresh
+         twice, two and a half seconds apart, so a blip costs a delay instead
+         of a dead panel. */
+      if (fails.length && retries < 2) {
+        retries++;
+        setTimeout(refresh, 2500);
+      }
+    });
+  }
+
+  function sendToChat() {
+    var list = visible();
+    var hit = null;
+    for (var i = 0; i < list.length; i++) if (list[i].i === picked) { hit = list[i].r; break; }
+    if (!hit && list.length) hit = list[0].r;
+    if (!hit) { stat('nothing to send'); return; }
+    var line = 'Shared work feed [' + hit.src + '] ' + fmtTime(hit.t) + ' ' +
+      hit.who + ' (' + hit.kind + '): ' + hit.text +
+      ' -- use these measured values, not guesses.';
+    var input = document.getElementById('input');
+    if (input) input.value = line;
+    if (typeof window.show === 'function') window.show('chat');
+    if (input) input.focus();
+  }
+
+  /* ---- shell wiring ---------------------------------------------------- */
+
+  function ensureCss() {
+    if (document.getElementById('wtFeedCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtFeedCss';
+    st.textContent = [
+      '#feed .fbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}',
+      '#feed .fbar h3{margin:0;font-size:14px}',
+      '#feed .fstat{font-size:12px;color:var(--dim,#93a4bd)}',
+      '#feed .fchips{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}',
+      '#feed .fchips label{display:flex;gap:4px;align-items:center;cursor:pointer}',
+      '#feed #feedSearch{width:100%;max-width:520px}',
+      '#feedOut{display:flex;flex-direction:column;gap:4px}',
+      '#feed .fr{display:flex;flex-direction:column;gap:2px;padding:5px 8px;' +
+        'border:1px solid var(--line,#1e293b);border-radius:5px;cursor:pointer;font-size:12px}',
+      '#feed .fr:hover{border-color:rgba(53,168,255,.35)}',
+      '#feed .fr.on{border-color:var(--blue,#38bdf8);background:rgba(53,168,255,.08)}',
+      '#feed .fr .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--dim,#93a4bd)}',
+      '#feed .fr .meta .t{color:var(--txt,#dbe4f0);font-variant-numeric:tabular-nums}',
+      '#feed .fr .meta .k{font-style:italic}',
+      '#feed .fr .chip{padding:0 6px;border:1px solid var(--line,#1e293b);border-radius:999px}',
+      '#feed .fr .x{color:var(--txt,#dbe4f0);word-break:break-word}',
+      '#feed .fempty{color:var(--dim,#93a4bd);font-size:12px;padding:8px 0}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensureNav(nav) {
+    if (document.getElementById('navFeed')) return;
+    var b = document.createElement('button');
+    b.id = 'navFeed';
+    b.setAttribute('onclick', "show('feed')");
+    b.textContent = 'Feed';
+    b.title = 'Feed: the latest work other servers shared with Duo, merged from journal, shift log, learned notes and memory';
+    nav.appendChild(b);
+  }
+
+  function ensureSection(main) {
+    if (document.getElementById('feed')) return;
+    var s = document.createElement('section');
+    s.id = 'feed';
+    s.innerHTML =
+      '<div class="scroll">' +
+        '<div class="fbar"><h3>Feed -- latest work shared with Duo</h3>' +
+          '<span id="feedStat" class="fstat">loading…</span>' +
+          '<button id="feedRefresh">Refresh</button>' +
+          '<label class="fchips"><input type="checkbox" id="feedAuto"> Auto 30s</label>' +
+          '<button id="feedSend">Send to chat</button></div>' +
+        '<div class="fchips" id="feedChips"></div>' +
+        '<input id="feedSearch" placeholder="filter by actor, kind, source or text">' +
+        '<div id="feedOut"></div>' +
+      '</div>';
+    main.appendChild(s);
+
+    var chips = s.querySelector('#feedChips');
+    chips.innerHTML = SOURCES.map(function (x) {
+      return '<label><input type="checkbox" data-src="' + x.id + '"' +
+        (x.on ? ' checked' : '') + '> ' + esc(x.label) + '</label>';
+    }).join('');
+
+    s.querySelector('#feedRefresh').addEventListener('click', refresh);
+    s.querySelector('#feedSend').addEventListener('click', sendToChat);
+    s.querySelector('#feedSearch').addEventListener('input', render);
+    s.querySelector('#feedAuto').addEventListener('change', function (ev) {
+      var on = !!(ev.target && ev.target.checked);
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      if (on) autoTimer = setInterval(refresh, AUTO_MS);
+    });
+    chips.addEventListener('change', function (ev) {
+      var id = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-src');
+      if (!id) return;
+      SOURCES.forEach(function (x) { if (x.id === id) x.on = !!ev.target.checked; });
+      refresh();
+    });
+    s.querySelector('#feedOut').addEventListener('click', function (ev) {
+      var el = ev.target;
+      while (el && el !== ev.currentTarget && !el.getAttribute('data-i')) el = el.parentNode;
+      if (!el || !el.getAttribute) return;
+      var i = parseInt(el.getAttribute('data-i'), 10);
+      if (isNaN(i)) return;
+      picked = (picked === i) ? -1 : i;
+      render();
+    });
+  }
+
+  /* show() lives in the workbench file and knows nothing about this panel, so
+     run the loader after it has toggled the section. One wrapper, one flag:
+     a second boot must not stack wrappers on wrappers. */
+  function wrapShow() {
+    if (window.__wtFeedShowWrapped) return;
+    var original = window.show;
+    if (typeof original !== 'function') return;
+    window.show = function (name) {
+      var out = original.apply(this, arguments);
+      if (name === 'feed') { try { refresh(); } catch (e) { stat('refresh failed'); } }
+      return out;
+    };
+    window.__wtFeedShowWrapped = true;
+  }
+
+  function guide() {
+    if (typeof PANEL_GUIDE === 'undefined' || !PANEL_GUIDE || PANEL_GUIDE.feed) return;
+    PANEL_GUIDE.feed = {
+      purpose: 'One merged, newest-first list of what the other servers shared with Duo: the action journal, the shift log, Sara learned notes and her memory store.',
+      usage: [
+        'Open Feed from the nav button, or deep-link /assistant/feed; the sources load on open.',
+        'Tick or untick Journal / Shift log / Learned / Memory to change what is merged; the counts stay in the status line.',
+        'Type in the filter box to narrow by actor, kind, source or text; click a row to select it.',
+        'Send to chat copies the selected row into the composer and opens Chat, the same move Deploy uses.',
+        'Auto 30s re-reads the four routes; every read is GET and nothing here writes.'
+      ],
+      api: ['/api/workfiles/read (journal)', 'GET /api/truth/shifts?days=2&per_shift=60',
+        'GET /api/sara/learn?limit=60', 'GET /api/sara/memory?limit=60']
+    };
+  }
+
+  function prompts() {
+    if (typeof PROMPTS === 'undefined' || !PROMPTS || PROMPTS.feed) return;
+    PROMPTS.feed = 'Feed: newest shared work first. Pick a row, then Send to chat to work from it.';
+  }
+
+  function boot(retry) {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') {
+      if ((retry || 0) < 40) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    ensureCss();
+    if (typeof PANELS !== 'undefined' && PANELS &&
+        !PANELS.some(function (p) { return p[0] === 'feed'; })) {
+      PANELS.push(['feed', 'Feed']);
+    }
+    ensureNav(nav);
+    ensureSection(main);
+    wrapShow();
+    guide();
+    prompts();
+    /* The engine reads location.pathname at parse time, finds no 'feed' yet
+       (this file runs after it) and replaceStates the URL back to
+       /assistant/chat -- so by the time this line runs, location.pathname no
+       longer says what was asked for. The navigation entry keeps the URL that
+       was actually requested, so the deep link is read from there first and
+       from location.pathname only as a fallback. Measured 2026-12-09: without
+       this, /assistant/feed opened Chat with the feed row count at zero. */
+    var want = String(location.pathname || '');
+    try {
+      var navEntry = (performance.getEntriesByType('navigation') || [])[0];
+      if (navEntry && navEntry.name) {
+        want = String(navEntry.name).replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0];
+      }
+    } catch (e) { /* older engine: pathname is the only signal */ }
+    if (/\/assistant\/feed\/?$/.test(want)) {
+      try { window.show('feed'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  else boot(0);
+})();
+</script>
+
+<!-- time: real 2026-12-10T00:46:44.978Z  |  warped 2026-12-10T00:46:54.834Z (+00:00:00.235)  |  5.0x  |  saved 0.235s  |  real 00:00:00.117  |  modelled 00:00:00.352  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.241Z  |  warped 2026-12-10T00:50:06.817Z (+00:00:00.303)  |  5.0x  |  saved 0.303s  |  real 00:00:00.151  |  modelled 00:00:00.454  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.767Z  |  warped 2026-12-10T01:12:52.701Z (+00:00:00.296)  |  5.0x  |  saved 0.296s  |  real 00:00:00.149  |  modelled 00:00:00.445  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.869Z  |  warped 2026-12-10T01:16:02.533Z (+00:00:00.226)  |  5.0x  |  saved 0.226s  |  real 00:00:00.114  |  modelled 00:00:00.340  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.981Z  |  warped 2026-12-10T01:38:38.874Z (+00:00:00.465)  |  5.0x  |  saved 0.465s  |  real 00:00:00.233  |  modelled 00:00:00.698  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.065Z  |  warped 2026-12-10T01:52:31.831Z (+00:00:00.341)  |  5.0x  |  saved 0.341s  |  real 00:00:00.170  |  modelled 00:00:00.511  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.108Z  |  warped 2026-12-10T04:41:36.903Z (+00:00:00.227)  |  5.0x  |  saved 0.227s  |  real 00:00:00.113  |  modelled 00:00:00.340  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.434Z  |  warped 2026-12-10T04:48:23.033Z (+00:00:00.232)  |  5.0x  |  saved 0.232s  |  real 00:00:00.116  |  modelled 00:00:00.348  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.606Z  |  warped 2026-12-10T05:02:05.760Z (+00:00:00.292)  |  5.0x  |  saved 0.292s  |  real 00:00:00.145  |  modelled 00:00:00.437  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.560Z  |  warped 2026-12-11T07:27:45.378Z (+00:00:00.187)  |  5.0x  |  saved 0.187s  |  real 00:00:00.093  |  modelled 00:00:00.280  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

@@ -1,0 +1,628 @@
+<script>
+/* Extensions hub: Extensions + MCPs + Plugins + Skills in one panel,
+ * styled like the rest of /assistant -- appended by index.cjs and
+ * served on portal :80 at /assistant/extensions.
+ *
+ * Measured 2026-12-08, and kept honest here because the four words do
+ * not mean one registry:
+ * - Extensions: GET /wtagent/skills on wtagent :8192 reports 95 agent
+ *   skills -- 85 markdown SKILL.md bundles (opencode roots plus the
+ *   bundle_roots.json cache) and 10 python synthetix built-ins. Run
+ *   through POST /wtagent/skills/execute (markdown returns its
+ *   instructions; python executes server-side; no LLM model needed).
+ *   It briefly reported only 10 when the keeper launched the stale
+ *   repo copy without bundle discovery; the keeper now launches
+ *   D:\part2\thiscode_agent and the repo copy is synced.
+ * - Skills catalog: the portal's own GET /api/skills (36 entries from
+ *   the gemini/agents dirs, shown by /pages/skills-panel.html). A
+ *   different catalog from the 85 bundles above; both are shown, and
+ *   the overlap is said out loud instead of being merged into a fake
+ *   total.
+ * - MCPs: the OpenCode gateway roster at /opencode-api/api/mcp
+ *   (33 servers; connected/failed per row, cross-checked by the
+ *   portal's /api/mcp-status). Gateway agents in the coding chat are
+ *   the consumers: build, general, explore, plan, longcat, what,
+ *   whatisthis are visible; compaction/title/summary are hidden
+ *   system agents. what/whatisthis pin longcat-2.5-free.
+ * - Plugins: there is no /plugins/* registry in the wtagent OpenAPI.
+ *   The Plugins panel's real actions are wtagent calls -- skills
+ *   install (the same 95), /scan, /status capabilities,
+ *   /openapi.json surface, /pipeline/create zones,
+ *   /agent/update/check -- plus model providers from /wtagent/models
+ *   (7). Those actions live here with their own outputs.
+ *
+ * Every count is read live; a failed read shows DOWN. "Use in chat"
+ * hands the item to the chat composer (wt_handoff, the same bridge
+ * /workfiles uses) so the bot picks it up from this page. The
+ * installer-owned D: workbench stays untouched. ASCII only. */
+(function () {
+  'use strict';
+  if (window.__wtExtensionsBoot) return;
+  window.__wtExtensionsBoot = true;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function getJson(path) {
+    return fetch(path, { cache: 'no-store' }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok && !(j && j.ok)) throw new Error('HTTP ' + r.status);
+        return j;
+      });
+    });
+  }
+  function postJson(path, body) {
+    return fetch(path, {
+      method: 'POST', cache: 'no-store',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok && !(j && j.ok)) throw new Error('HTTP ' + r.status + ' ' + JSON.stringify(j).slice(0, 200));
+        return j;
+      });
+    });
+  }
+  function handToChat(text) {
+    try { localStorage.setItem('wt_handoff', JSON.stringify({ path: 'extensions-hub', text: text })); } catch (e) {}
+    try {
+      if (typeof window.show === 'function') window.show('chat');
+      var ta = document.getElementById('input');
+      if (ta) { ta.value = text; ta.focus(); }
+    } catch (e) { /* chat shell may still be loading */ }
+  }
+
+  function injectCss() {
+    if (document.getElementById('wtExtensionsCss')) return;
+    var css = document.createElement('style');
+    css.id = 'wtExtensionsCss';
+    css.textContent =
+      '#extensions .cards{grid-template-columns:repeat(12,1fr)}' +
+      '#extensions .wt-ext-main{grid-column:span 7}' +
+      '#extensions .wt-ext-run{grid-column:span 5}' +
+      '#extensions .wt-ext-providers{grid-column:span 5}' +
+      '#extensions .wt-ext-install{grid-column:span 4}' +
+      '#extensions .wt-ext-api{grid-column:span 3}' +
+      '#extensions .wt-ext-summary{grid-column:1/-1}' +
+      '#extensions .wt-hub-mcp{grid-column:span 7}' +
+      '#extensions .wt-hub-agents{grid-column:span 5}' +
+      '#extensions .wt-hub-plugins{grid-column:span 7}' +
+      '#extensions .wt-hub-skills{grid-column:span 5}' +
+      '#extensions .wt-hubtabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 14px 0}' +
+      '#extensions .wt-hubtabs button{padding:6px 12px;border-radius:999px}' +
+      '#extensions .wt-hubtabs a.wt-hubtab{padding:6px 12px;border-radius:999px;text-decoration:none;color:inherit;display:inline-block}' +
+      '#extensions .wt-sub-focus{grid-column:1/-1 !important;outline:2px solid #79c0ff;outline-offset:2px}' +
+      '#extensions .wt-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#1b2432;margin:8px 0 4px}' +
+      '#extensions .wt-bar .md{background:#2ea043}' +
+      '#extensions .wt-bar .py{background:#79c0ff}' +
+      '#extensions .wt-legend{font-size:12px;color:var(--dim)}' +
+      '#extensions .wt-hub-frame{width:100%;height:520px;border:0;background:#0b1224}' +
+      '#extensions .wt-hub-plugins-head{grid-column:1/-1}' +
+      '#extensions .wt-moved-card{min-width:0}' +
+      '@media (max-width:1100px){#extensions .cards{grid-template-columns:1fr}' +
+      '#extensions .wt-ext-main,#extensions .wt-ext-run,#extensions .wt-ext-providers,' +
+      '#extensions .wt-ext-install,#extensions .wt-ext-api,#extensions .wt-hub-mcp,' +
+      '#extensions .wt-hub-agents,#extensions .wt-hub-plugins,#extensions .wt-hub-skills{grid-column:1/-1}}';
+    document.head.appendChild(css);
+  }
+
+  function cardOf(sel) {
+    var el = document.querySelector(sel);
+    return el && el.closest ? el.closest('.card') : null;
+  }
+  function layoutCards() {
+    var main = cardOf('#extList');
+    if (main) { main.classList.add('wt-ext-main'); if (!main.id) main.id = 'wtHubAgentSkills'; }
+    var run = cardOf('#extSel');
+    if (run && run !== main) run.classList.add('wt-ext-run');
+    var prov = cardOf('#plugModels');
+    if (prov) prov.classList.add('wt-ext-providers');
+    var inst = cardOf('#exId');
+    if (inst) inst.classList.add('wt-ext-install');
+    var api = cardOf('#apiName');
+    if (api) api.classList.add('wt-ext-api');
+  }
+
+  function summaryCard() {
+    var sec = document.getElementById('extensions');
+    if (!sec || document.getElementById('wtExtSummary')) return null;
+    var cards = sec.querySelector('.cards');
+    if (!cards) return null;
+    var card = document.createElement('div');
+    card.id = 'wtExtSummary';
+    card.className = 'card wt-ext-summary';
+    card.innerHTML = '<h3>Extensions hub <span class="n">live, port 80</span></h3>' +
+      '<p>Extensions (wtagent skills), MCP servers (OpenCode gateway), ' +
+      'Plugins (wtagent actions) and the Skills catalog (portal) live on ' +
+      'this one page, in the same style as the rest of /assistant. Every ' +
+      'count is read live from its own backend; a down source shows down. ' +
+      'Use-in-chat hands an item to the chat composer for the bot.</p>' +
+      '<div class="out" id="wtExtSummaryOut">reading live sources ...</div>';
+    cards.insertBefore(card, cards.firstChild);
+    return card;
+  }
+
+  /* Sub-page registry: add an entry here and the URL
+     /assistant/extensions/<id> works -- the server route accepts any
+     well-formed slug, this boot focuses the card, and the tab appears
+     automatically. Unlimited by design; each entry names the card it
+     focuses and the loader that refreshes its backend on landing. */
+  var SUBPAGES = [
+    { id: 'agent-skills', label: 'Agent skills', target: 'wtHubAgentSkills', tab: 'wtTabExt', load: 'summary' },
+    { id: 'mcps', label: 'MCP servers', target: 'wtHubMcp', tab: 'wtTabMcp', load: 'mcp' },
+    { id: 'plugins', label: 'Plugins', target: 'wtHubPlugins', tab: 'wtTabPlug', load: 'summary' },
+    { id: 'skills', label: 'Skills catalog', target: 'wtHubSkills', tab: 'wtTabSkills', load: 'summary' },
+    { id: 'agents', label: 'Agents & models', target: 'wtHubAgents', tab: 'wtTabAgents', load: 'agents' }
+  ];
+  function hubTabs() {
+    var sec = document.getElementById('extensions');
+    if (!sec || document.getElementById('wtHubTabs')) return;
+    var bar = document.createElement('div');
+    bar.id = 'wtHubTabs';
+    bar.className = 'wt-hubtabs';
+    var overview = document.createElement('a');
+    overview.className = 'ghost wt-hubtab';
+    overview.href = '/assistant/extensions';
+    overview.textContent = 'Overview';
+    bar.appendChild(overview);
+    SUBPAGES.forEach(function (t) {
+      var a = document.createElement('a');
+      a.className = 'ghost wt-hubtab';
+      a.id = t.tab;
+      a.href = '/assistant/extensions/' + t.id;
+      a.textContent = t.label;
+      bar.appendChild(a);
+    });
+    var cards = sec.querySelector('.cards');
+    if (cards && cards.parentNode) cards.parentNode.insertBefore(bar, cards);
+  }
+  function applySubpage() {
+    var m = String(location.pathname || '').match(/\/assistant\/extensions\/([a-z0-9][a-z0-9-]*)\/?$/);
+    if (!m) return;
+    var sub = m[1];
+    var entry = null;
+    SUBPAGES.forEach(function (s) { if (s.id === sub) entry = s; });
+    try { if (typeof window.show === 'function') window.show('extensions'); } catch (e) {}
+    if (!entry) {
+      var sec = document.getElementById('extensions');
+      var cards = sec && sec.querySelector('.cards');
+      if (cards && !document.getElementById('wtUnknownSub')) {
+        var notice = document.createElement('div');
+        notice.id = 'wtUnknownSub';
+        notice.className = 'card wt-ext-summary';
+        notice.innerHTML = '<h3>Unknown extension sub-page</h3><p>/assistant/extensions/' +
+          esc(sub) + ' is not in the registry yet. Known sub-pages: ' +
+          SUBPAGES.map(function (s) {
+            return '<a href="/assistant/extensions/' + s.id + '">' + esc(s.label) + '</a>';
+          }).join(' | ') + '. The hub below still works.</p>';
+        cards.insertBefore(notice, cards.firstChild);
+      }
+      return;
+    }
+    setTimeout(function () {
+      var el = document.getElementById(entry.target);
+      if (!el) return;
+      el.classList.add('wt-sub-focus');
+      if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var tab = document.getElementById(entry.tab);
+      if (tab) tab.style.outline = '2px solid #79c0ff';
+    }, 450);
+    if (entry.load === 'mcp') loadMcp();
+    if (entry.load === 'agents') loadAgents();
+    if (entry.load === 'summary') refreshSummary();
+  }
+  function setTab(id, label) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = label;
+  }
+
+  function barHtml(md, py) {
+    var total = md + py;
+    if (!total) return '';
+    var mp = Math.round((md * 1000) / total) / 10;
+    var pp = Math.round((100 - mp) * 10) / 10;
+    return '<div class="wt-bar">' +
+      '<div class="md" style="width:' + mp + '%"></div>' +
+      '<div class="py" style="width:' + pp + '%"></div></div>' +
+      '<div class="wt-legend">markdown bundles ' + md + ' (' + mp + '%) | ' +
+      'python built-ins ' + py + ' (' + pp + '%)</div>';
+  }
+
+  function fetchSkills() {
+    return getJson('/wtagent/skills').then(function (j) {
+      var list = Array.isArray(j) ? j : (j && j.skills) || [];
+      var md = 0, py = 0, other = 0, enabled = 0;
+      list.forEach(function (s) {
+        if (s.enabled !== false) enabled++;
+        if (s.skill_type === 'markdown') md++;
+        else if (s.skill_type === 'python') py++;
+        else other++;
+      });
+      return { ok: true, total: list.length, md: md, py: py, other: other, enabled: enabled, list: list };
+    }).catch(function (e) { return { ok: false, error: e.message, list: [] }; });
+  }
+
+  function refreshSummary() {
+    var out = document.getElementById('wtExtSummaryOut');
+    if (!out) return Promise.resolve(null);
+    return Promise.all([
+      fetchSkills(),
+      getJson('/wtagent/models').then(function (j) {
+        var list = Array.isArray(j) ? j : (j && j.models) || [];
+        return { ok: true, count: list.length, ids: list.map(function (m) { return m.model_id || m.id || '?'; }) };
+      }).catch(function (e) { return { ok: false, error: e.message, ids: [] }; }),
+      getJson('/api/vscode/extensions').then(function (j) {
+        return { ok: !!(j && j.ok), count: (j && j.count) || 0, version: (j && j.version) || '' };
+      }).catch(function (e) { return { ok: false, error: e.message }; }),
+      getJson('/api/skills').then(function (j) {
+        return { ok: true, count: (j && j.count) || ((j && j.skills) || []).length };
+      }).catch(function (e) { return { ok: false, error: e.message }; })
+    ]).then(function (r) {
+      var sk = r[0], mo = r[1], vs = r[2], cat = r[3];
+      var lines = [];
+      if (sk.ok) {
+        lines.push('extensions (agent skills): ' + sk.total + ' total | ' + sk.md +
+          ' markdown bundles | ' + sk.py + ' python built-ins' +
+          (sk.other ? ' | ' + sk.other + ' other' : '') + ' | ' + sk.enabled + ' enabled');
+        setTab('wtTabExt', 'Extensions (' + sk.total + ')');
+        var hint = document.querySelector('#extensions .toolbar .hint');
+        if (hint) hint.textContent = 'Extensions hub - wtagent :8192 via port 80: ' +
+          sk.total + ' agent skills (' + sk.md + ' markdown, ' + sk.py + ' python), MCPs, plugins, skills catalog';
+      } else {
+        lines.push('extensions (agent skills): DOWN - ' + sk.error);
+      }
+      lines.push('skills catalog (portal /api/skills): ' +
+        (cat.ok ? cat.count + ' entries - a separate catalog, see Skills card below' : 'DOWN - ' + cat.error));
+      if (cat.ok) setTab('wtTabSkills', 'Skills catalog (' + cat.count + ')');
+      lines.push('model providers listed by wtagent: ' +
+        (mo.ok ? mo.count + ' (' + mo.ids.join(', ') + ')' : 'DOWN - ' + mo.error));
+      lines.push('VS Code extensions (separate inventory, /api/vscode/extensions): ' +
+        (vs.ok ? vs.count + (vs.version ? ' on VS Code ' + vs.version : '') : 'DOWN - ' + (vs.error || 'not ok')));
+      out.innerHTML = esc(lines.join('\n')) + (sk.ok ? '\n' + barHtml(sk.md, sk.py) : '');
+      if (sk.ok) setTab('wtTabPlug', 'Plugins (' + sk.total + ' via skills)');
+      return r;
+    }).catch(function (e) {
+      out.textContent = 'read failed: ' + e.message;
+      return null;
+    });
+  }
+
+  /* ---- MCP servers (OpenCode gateway roster) ---- */
+  function mcpCard() {
+    var sec = document.getElementById('extensions');
+    if (!sec || document.getElementById('wtHubMcp')) return;
+    var cards = sec.querySelector('.cards');
+    if (!cards) return;
+    var card = document.createElement('div');
+    card.id = 'wtHubMcp';
+    card.className = 'card wt-hub-mcp';
+    card.innerHTML = '<h3>MCP servers <span class="n" id="wtMcpCount">gateway</span></h3>' +
+      '<p>Live roster from the OpenCode gateway (<code>/opencode-api/api/mcp</code>), ' +
+      'the same list the portal summarises at <code>/api/mcp-status</code>. Gateway ' +
+      'agents use these tools in coding chat; Use in chat hands the server to the composer.</p>' +
+      '<div class="field"><button class="ghost" id="wtMcpRefresh">refresh MCP list</button></div>' +
+      '<table class="tbl"><thead><tr><th>server</th><th>status</th><th>detail</th><th></th></tr></thead>' +
+      '<tbody id="wtMcpBody"><tr><td colspan="4">loading...</td></tr></tbody></table>';
+    cards.appendChild(card);
+    document.getElementById('wtMcpRefresh').onclick = loadMcp;
+  }
+  function renderMcp(rows) {
+    var tb = document.getElementById('wtMcpBody');
+    if (!tb) return;
+    var conn = rows.filter(function (r) { return r.status === 'connected'; }).length;
+    setTab('wtTabMcp', 'MCP servers (' + conn + '/' + rows.length + ')');
+    var c = document.getElementById('wtMcpCount');
+    if (c) c.textContent = conn + '/' + rows.length + ' connected';
+    tb.innerHTML = '';
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      var td1 = document.createElement('td'); td1.textContent = r.name; tr.appendChild(td1);
+      var td2 = document.createElement('td'); td2.textContent = r.status; tr.appendChild(td2);
+      var td3 = document.createElement('td'); td3.className = 'hint'; td3.textContent = r.detail || ''; tr.appendChild(td3);
+      var td4 = document.createElement('td');
+      var b = document.createElement('button');
+      b.className = 'ghost'; b.textContent = 'Use in chat';
+      b.onclick = function () {
+        handToChat('Use MCP server ' + r.name + ' (status ' + r.status + ') for this task. ' +
+          'It is listed on /assistant/extensions from gateway /opencode-api/api/mcp.');
+      };
+      td4.appendChild(b); tr.appendChild(td4);
+      tb.appendChild(tr);
+    });
+    if (!rows.length) tb.innerHTML = '<tr><td colspan="4">no MCP servers reported</td></tr>';
+  }
+  function loadMcp() {
+    var tb = document.getElementById('wtMcpBody');
+    if (tb) tb.innerHTML = '<tr><td colspan="4">reading gateway MCP list...</td></tr>';
+    return getJson('/opencode-api/api/mcp').then(function (j) {
+      var data = (j && j.data) || [];
+      renderMcp(data.map(function (m) {
+        var st = (m.status && m.status.status) || 'unknown';
+        return { name: m.name, status: st, detail: (m.status && m.status.error) || m.title || '' };
+      }));
+    }).catch(function (e) {
+      return getJson('/api/mcp-status').then(function (j) {
+        var rows = [];
+        ((j && j.connected) || []).forEach(function (n) { rows.push({ name: n, status: 'connected', detail: '' }); });
+        ((j && j.failed) || []).forEach(function (f) { rows.push({ name: f.name, status: 'failed', detail: f.error || '' }); });
+        renderMcp(rows);
+      }).catch(function (e2) {
+        if (tb) tb.innerHTML = '<tr><td colspan="4">MCP list failed: ' + esc(e2.message) + '</td></tr>';
+      });
+    });
+  }
+
+  /* ---- Agents & models (who consumes MCPs/skills, on which model) ---- */
+  function agentsCard() {
+    var sec = document.getElementById('extensions');
+    if (!sec || document.getElementById('wtHubAgents')) return;
+    var cards = sec.querySelector('.cards');
+    if (!cards) return;
+    var card = document.createElement('div');
+    card.id = 'wtHubAgents';
+    card.className = 'card wt-hub-agents';
+    card.innerHTML = '<h3>Agents &amp; models <span class="n">gateway</span></h3>' +
+      '<p>OpenCode gateway agents (<code>/opencode-api/api/agent</code>) are the ' +
+      'consumers of the MCP list above. Unpinned agents run on the gateway default ' +
+      'model; pinned ones name it in the model column. Wtagent models are listed ' +
+      'in the summary card and the Model providers card.</p>' +
+      '<div class="field"><button class="ghost" id="wtAgentsRefresh">refresh agents</button></div>' +
+      '<table class="tbl"><thead><tr><th>agent</th><th>mode</th><th>model</th><th></th></tr></thead>' +
+      '<tbody id="wtAgentsBody"><tr><td colspan="4">loading...</td></tr></tbody></table>';
+    cards.appendChild(card);
+    document.getElementById('wtAgentsRefresh').onclick = loadAgents;
+  }
+  function loadAgents() {
+    var tb = document.getElementById('wtAgentsBody');
+    if (!tb) return Promise.resolve(null);
+    tb.innerHTML = '<tr><td colspan="4">reading gateway agents...</td></tr>';
+    return getJson('/opencode-api/api/agent').then(function (j) {
+      var data = (j && j.data) || [];
+      setTab('wtTabAgents', 'Agents & models (' + data.length + ')');
+      tb.innerHTML = '';
+      data.forEach(function (a) {
+        var tr = document.createElement('tr');
+        var td1 = document.createElement('td');
+        td1.textContent = a.id + (a.hidden ? ' (hidden)' : '');
+        tr.appendChild(td1);
+        var td2 = document.createElement('td'); td2.textContent = a.mode || '-'; tr.appendChild(td2);
+        var td3 = document.createElement('td'); td3.className = 'hint';
+        td3.textContent = a.model ? ((a.model.providerID || '') + '/' + (a.model.id || '')) : 'gateway default';
+        tr.appendChild(td3);
+        var td4 = document.createElement('td');
+        var b = document.createElement('button');
+        b.className = 'ghost'; b.textContent = 'Use in chat';
+        b.onclick = function () {
+          handToChat('Work with agent ' + a.id + ' (mode ' + (a.mode || '-') + ') on this task. ' +
+            'Agent list from gateway /opencode-api/api/agent on /assistant/extensions.');
+        };
+        td4.appendChild(b); tr.appendChild(td4);
+        tb.appendChild(tr);
+      });
+      if (!data.length) tb.innerHTML = '<tr><td colspan="4">no agents reported</td></tr>';
+    }).catch(function (e) {
+      tb.innerHTML = '<tr><td colspan="4">agents failed: ' + esc(e.message) + '</td></tr>';
+    });
+  }
+
+  /* ---- Plugins + Skills: original panel cards MOVED here ----
+     Moving the DOM nodes (appendChild) instead of copying them keeps
+     exactly one live copy of each control and output: the engine
+     functions (plugScanCode, plugSend, loadPlugins, ...) write to the
+     same element ids wherever they now live. The old sections keep a
+     pointer card only, and their deep links redirect here, so nothing
+     is duplicated and nothing overlaps. */
+  function pointerCard(sec, title, href, text) {
+    if (!sec || sec.querySelector('.wt-pointer-card')) return;
+    var box = sec.querySelector('.cards') || sec;
+    var d = document.createElement('div');
+    d.className = 'card wt-pointer-card';
+    d.style.gridColumn = '1/-1';
+    d.innerHTML = '<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
+      '<div class="actions"><a class="primary" style="padding:7px 16px;text-decoration:none" href="' +
+      esc(href) + '">Open in Extensions</a></div>';
+    box.appendChild(d);
+  }
+  function movePlugins() {
+    var sec = document.getElementById('extensions');
+    if (!sec || document.getElementById('wtHubPlugins')) return;
+    var cards = sec.querySelector('.cards');
+    if (!cards) return;
+    var heading = document.createElement('div');
+    heading.id = 'wtHubPlugins';
+    heading.className = 'card wt-hub-plugins-head';
+    heading.innerHTML = '<h3>Plugins <span class="n">moved from Panels</span></h3>' +
+      '<p>The original Plugins panel cards now live here (moved, not copied): ' +
+      'add-model modal, code/MCP/API scans, extra plugins (the same wtagent ' +
+      'skills registry, install by id), pipeline zones, model values and ' +
+      'update check. Their outputs travel with the cards. The standalone ' +
+      'Plugins panel is now a pointer here, and /assistant/plugins redirects ' +
+      'to /assistant/extensions/plugins.</p>';
+    cards.appendChild(heading);
+    var src = document.getElementById('plugins');
+    if (!src) return;
+    var srcCards = src.querySelector('.cards');
+    var list = srcCards ? Array.prototype.slice.call(srcCards.children) : [];
+    function byText(substr) {
+      for (var i = 0; i < list.length; i++) {
+        if ((list[i].textContent || '').indexOf(substr) >= 0) return list[i];
+      }
+      return null;
+    }
+    var order = [
+      [byText('Scan code'), 'span 7'],
+      [byText('Extra plugins'), 'span 5'],
+      [byText('Model / Plugin'), 'span 4'],
+      [byText('Create zone'), 'span 4'],
+      [byText('Model values'), 'span 4'],
+      [byText('Updates'), 'span 12']
+    ];
+    var moved = [];
+    order.forEach(function (pair) {
+      var el = pair[0];
+      if (!el) return;
+      el.classList.add('wt-moved-card');
+      el.style.gridColumn = pair[1];
+      cards.appendChild(el);
+      moved.push(el);
+    });
+    list.forEach(function (el) {
+      if (moved.indexOf(el) < 0 && el.parentNode === srcCards) {
+        el.classList.add('wt-moved-card');
+        el.style.gridColumn = 'span 4';
+        cards.appendChild(el);
+      }
+    });
+    var zone = document.getElementById('plugZoneName');
+    if (zone && !zone.value) zone.value = 'extensions-zone';
+    var openBtns = heading.parentNode ? [] : [];
+    Array.prototype.forEach.call(cards.querySelectorAll('.wt-moved-card button'), function (b) {
+      if ((b.textContent || '').indexOf('Open Extensions') >= 0) {
+        b.textContent = 'Back to Extensions top';
+        b.onclick = function () {
+          var top = document.getElementById('wtExtSummary');
+          if (top && top.scrollIntoView) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+      }
+    });
+    try { if (typeof window.plugListSkills === 'function') window.plugListSkills(); } catch (e) {}
+    pointerCard(src, 'Plugins moved to Extensions', '/assistant/extensions/plugins',
+      'This panel no longer holds a second copy. Add-model, scans, extra plugins, zones, model values and updates now run inside the Extensions hub, with the same buttons and outputs.');
+  }
+  function moveSkills() {
+    var sec = document.getElementById('extensions');
+    if (!sec || document.getElementById('wtHubSkills')) return;
+    var cards = sec.querySelector('.cards');
+    if (!cards) return;
+    var card = document.createElement('div');
+    card.id = 'wtHubSkills';
+    card.className = 'card wt-hub-skills';
+    card.style.gridColumn = '1/-1';
+    card.innerHTML = '<h3>Skills catalog <span class="n" id="wtSkillsCount">portal</span></h3>' +
+      '<p>Moved from the Skills panel: the portal catalog at <code>/api/skills</code> ' +
+      '(gemini/agents dirs) via its own live page. This is a separate catalog from ' +
+      'the 85 markdown bundles in Agent skills above; the iframe below is the ' +
+      'original panel body, moved not copied.</p>';
+    cards.appendChild(card);
+    var src = document.getElementById('skills');
+    var frame = src ? src.querySelector('iframe') : null;
+    if (frame) {
+      frame.classList.add('wt-hub-frame');
+      card.appendChild(frame);
+    } else {
+      var f = document.createElement('iframe');
+      f.className = 'wt-hub-frame';
+      f.src = '/pages/skills-panel.html';
+      f.title = 'Skills catalog from portal /api/skills';
+      card.appendChild(f);
+    }
+    pointerCard(src, 'Skills moved to Extensions', '/assistant/extensions/skills',
+      'The catalog now lives inside the Extensions hub so Extensions, MCPs, Plugins and Skills share one system. This panel is kept only as a pointer; /assistant/skills redirects to the new home.');
+  }
+
+  function fixGuide() {
+    if (typeof PANEL_GUIDE !== 'undefined' && PANEL_GUIDE) {
+      PANEL_GUIDE.extensions = {
+        purpose: 'Extensions hub on portal :80: agent skills (95 from wtagent :8192: 85 markdown bundles + 10 python), MCP servers (33 from the OpenCode gateway, consumed by gateway agents in coding chat), Plugins as live wtagent actions (scan/install/zone/update, model providers), and the portal Skills catalog (36 from /api/skills via its own live page). Use-in-chat hands any item to the chat composer.',
+        usage: [
+          'Tabs at the top are sub-pages: /assistant/extensions/agent-skills, /mcps, /plugins, /skills, /agents - each focuses its card full-width and loads its own backend. New sub-pages are one registry entry in assistant_extensions_boot.html.',
+          'Run an extension in the Run card; markdown bundles return their instructions.',
+          'Use in chat on an MCP server or agent row hands it to the chat composer.',
+          'Plugins actions write their real output in the Plugins card; model providers are the Model providers card.'
+        ],
+        api: ['/wtagent/skills', 'POST /wtagent/skills/execute', '/wtagent/models', '/opencode-api/api/mcp', '/opencode-api/api/agent', '/api/mcp-status', '/api/skills', '/pages/skills-panel.html']
+      };
+      PANEL_GUIDE.plugins = {
+        purpose: 'Moved: the Plugins panel cards now live inside the Extensions hub at /assistant/extensions/plugins (add-model modal, code/MCP/API scans, extra plugins = wtagent skills registry, pipeline zones, model values, update check). This old panel is only a pointer; opening /assistant/plugins redirects to the new home.',
+        usage: ['Open /assistant/extensions/plugins.', 'Use the moved cards there; their outputs travel with them.'],
+        api: ['/assistant/extensions/plugins', '/wtagent/skills', '/wtagent/scan', '/wtagent/status', '/wtagent/openapi.json', '/wtagent/pipeline/create', '/wtagent/agent/update/check']
+      };
+      PANEL_GUIDE.skills = {
+        purpose: 'Moved: the Skills catalog (portal /api/skills, 36 entries via /pages/skills-panel.html) now lives inside the Extensions hub at /assistant/extensions/skills. This old panel is only a pointer; opening /assistant/skills redirects to the new home. The catalog is separate from the 85 markdown agent-skill bundles.',
+        usage: ['Open /assistant/extensions/skills.'],
+        api: ['/assistant/extensions/skills', '/api/skills', '/pages/skills-panel.html']
+      };
+    }
+    if (typeof PROMPTS !== 'undefined' && PROMPTS) {
+      PROMPTS.extensions = 'Extensions hub: agent skills (95), MCP servers (gateway), plugins (wtagent actions), skills catalog (portal) - each with its live count and Use-in-chat.';
+      PROMPTS.plugins = 'Plugins moved into Extensions: /assistant/extensions/plugins';
+      PROMPTS.skills = 'Skills catalog moved into Extensions: /assistant/extensions/skills';
+    }
+  }
+
+  function boot() {
+    var sec = document.getElementById('extensions');
+    if (!sec) return;
+    var here = String(location.pathname || '');
+    if (here === '/assistant/plugins') { location.replace('/assistant/extensions/plugins'); return; }
+    if (here === '/assistant/skills') { location.replace('/assistant/extensions/skills'); return; }
+    var np = document.getElementById('navPlugins');
+    if (np) np.setAttribute('onclick', "location.href='/assistant/extensions/plugins'");
+    var ns = document.getElementById('navSkills');
+    if (ns) ns.setAttribute('onclick', "location.href='/assistant/extensions/skills'");
+    injectCss();
+    layoutCards();
+    var apiNameEl = document.getElementById('apiName');
+    if (apiNameEl && !apiNameEl.value) apiNameEl.value = 'extensions_probe';
+    summaryCard();
+    mcpCard();
+    agentsCard();
+    movePlugins();
+    moveSkills();
+    hubTabs();
+    fixGuide();
+    if (typeof window.loadExtensions === 'function' && !window.__wtExtWrapped) {
+      var orig = window.loadExtensions;
+      window.__wtExtWrapped = true;
+      window.loadExtensions = function () {
+        var p;
+        try { p = orig.apply(this, arguments); } catch (e) { p = Promise.reject(e); }
+        return Promise.resolve(p).then(function (v) {
+          refreshSummary();
+          return v;
+        });
+      };
+    }
+    refreshSummary();
+    loadMcp();
+    loadAgents();
+    applySubpage();
+    if (/\/assistant\/extensions\/?$/.test(String(location.pathname || ''))) {
+      try { window.show('extensions'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- time: real 2026-12-08T20:34:40.918Z  |  warped 2026-12-08T20:34:43.344Z (+00:00:00.196)  |  5.0x  |  saved 0.196s  |  real 00:00:00.099  |  modelled 00:00:00.296  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:46:04.244Z  |  warped 2026-12-08T20:46:28.887Z (+00:00:04.940)  |  5.0x  |  saved 4.940s  |  real 00:00:02.470  |  modelled 00:00:07.410  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T00:40:33.050Z  |  warped 2026-12-09T00:40:35.577Z (+00:00:00.203)  |  5.0x  |  saved 0.203s  |  real 00:00:00.102  |  modelled 00:00:00.305  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T01:20:33.685Z  |  warped 2026-12-09T01:20:36.660Z (+00:00:00.199)  |  5.0x  |  saved 0.199s  |  real 00:00:00.099  |  modelled 00:00:00.298  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:46:44.976Z  |  warped 2026-12-10T00:46:54.829Z (+00:00:00.232)  |  5.0x  |  saved 0.232s  |  real 00:00:00.115  |  modelled 00:00:00.347  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.240Z  |  warped 2026-12-10T00:50:06.814Z (+00:00:00.301)  |  5.0x  |  saved 0.301s  |  real 00:00:00.150  |  modelled 00:00:00.451  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.765Z  |  warped 2026-12-10T01:12:52.698Z (+00:00:00.295)  |  5.0x  |  saved 0.295s  |  real 00:00:00.147  |  modelled 00:00:00.442  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.867Z  |  warped 2026-12-10T01:16:02.529Z (+00:00:00.225)  |  5.0x  |  saved 0.225s  |  real 00:00:00.112  |  modelled 00:00:00.337  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.976Z  |  warped 2026-12-10T01:38:38.861Z (+00:00:00.457)  |  5.0x  |  saved 0.457s  |  real 00:00:00.228  |  modelled 00:00:00.685  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.064Z  |  warped 2026-12-10T01:52:31.826Z (+00:00:00.337)  |  5.0x  |  saved 0.337s  |  real 00:00:00.169  |  modelled 00:00:00.506  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.107Z  |  warped 2026-12-10T04:41:36.899Z (+00:00:00.224)  |  5.0x  |  saved 0.224s  |  real 00:00:00.112  |  modelled 00:00:00.337  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.433Z  |  warped 2026-12-10T04:48:23.029Z (+00:00:00.229)  |  5.0x  |  saved 0.229s  |  real 00:00:00.115  |  modelled 00:00:00.344  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.605Z  |  warped 2026-12-10T05:02:05.757Z (+00:00:00.290)  |  5.0x  |  saved 0.290s  |  real 00:00:00.144  |  modelled 00:00:00.434  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.559Z  |  warped 2026-12-11T07:27:45.374Z (+00:00:00.184)  |  5.0x  |  saved 0.184s  |  real 00:00:00.092  |  modelled 00:00:00.276  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

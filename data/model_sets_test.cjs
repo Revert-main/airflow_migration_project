@@ -39,7 +39,7 @@ ok('it has models in it', set.models.length > 0, set.models.length + ' members')
 ok('its default is one of its own members',
     set.models.indexOf(set.default) !== -1,
     'default ' + set.default + ' not among ' + set.models.length);
-ok('the model the machine answers with is mixed in', set.models.indexOf('opencode/flint-40b-free') !== -1);
+ok('the model the machine answers with is mixed in', set.models.indexOf('opencode/nemotron-3.5-lightning-free') !== -1);
 ok('the label is the set name', set.label === NAME, 'label ' + set.label);
 
 /* A default outside the set would ask for a model the set does not offer. The loader
@@ -176,13 +176,22 @@ ok('and every member is measured, with no measurement left over',
 ok('no duplicates', new Set(tc.models).size === tc.models.length);
 /* 2026-11-26: Big Pickle is the teacher model credited in every Sara record. A
  * 5/5 re-probe (median 134 ms, cost 0) put it back in the measured set; this is
- * the guard against another stale "ten models" note quietly dropping it again. */
-ok('Big Pickle is back in the measured set',
-    tc.models.indexOf('opencode/big-pickle') !== -1, tc.models.join(', '));
-ok('and its fresh median is what places it first',
-    typeof (tc.measured || {})['big-pickle'] === 'number' &&
-    (tc.measured || {})['big-pickle'] < 1153,
-    String((tc.measured || {})['big-pickle']));
+ * the guard against another stale "ten models" note quietly dropping it again.
+ * 2026-12-12: the re-probe moved again - big-pickle returned provider.free-limit
+ * and beam-free / flint-40b-free / e2e-qwen returned provider.no-route, so they
+ * left the set the way the 2026-10-22 four did, and the answerers that day
+ * (nemotron-3.5-lightning-free, subq-savant-1.4-free, seaglass-alpha-free,
+ * muse-ember-1.1-free, iceman-free) are the set. The guard now pins today's
+ * measured fastest answerer instead of yesterday's teacher. */
+ok('the 2026-12-12 answerers are the set, the no-route three are gone',
+    tc.models.indexOf('opencode/nemotron-3.5-lightning-free') !== -1 &&
+    tc.models.indexOf('opencode/beam-free') === -1 &&
+    tc.models.indexOf('opencode/flint-40b-free') === -1 &&
+    tc.models.indexOf('opencode/e2e-qwen') === -1, tc.models.join(', '));
+ok('and its fresh number is what places it first',
+    typeof (tc.measured || {})['nemotron-3.5-lightning-free'] === 'number' &&
+    (tc.measured || {})['nemotron-3.5-lightning-free'] < (tc.measured || {})['subq-savant-1.4-free'],
+    String((tc.measured || {})['nemotron-3.5-lightning-free']));
 /* The default is not the fastest member, and that is the change. The free quota is per
  * model and it moves, so "fastest measured" is the member most likely to be out of quota
  * by the time somebody picks it, and the samples disagree with each other by three times
@@ -222,8 +231,9 @@ for (let i = 1; i < orderedByTime.length; i++) {
 ok('the members are in ascending measured latency', inOrder, orderedByTime.join(' < '));
 ok('every member has a measurement', tc.models.every(m => typeof meas[measuredKey(m)] === 'number'),
     'an unmeasured member cannot be placed in a measured order');
-ok('the other fast answerer is in it', tc.models.indexOf('opencode/beam-free') !== -1,
-    'zero cost, not named "free", and missed by the first version');
+ok('beam-free is gone: the catalogue no longer serves it',
+    tc.models.indexOf('opencode/beam-free') === -1,
+    'provider.no-route on the 2026-12-12 re-probe');
 ok('the slow and unreliable one is gone',
     tc.models.indexOf('opencode/nemotron-3-ultra-free') === -1,
     'it answers, but it hangs one turn in three');
@@ -250,14 +260,14 @@ ok('every member has a ThisAirflow alias',
     tc.models.every(m => !!aliases['ThisAirflow/' + measuredKey(m)]),
     Object.keys(aliases).length + ' aliases for ' + tc.models.length + ' members');
 ok('an alias resolves to the real id',
-    registry.resolveModelName('ThisAirflow/beam-free') === 'opencode/beam-free',
-    String(registry.resolveModelName('ThisAirflow/beam-free')));
-ok('Big Pickle is nameable by its project alias',
-    aliases['ThisAirflow/big-pickle'] === 'opencode/big-pickle' &&
-    registry.resolveModelName('ThisAirflow/big-pickle') === 'opencode/big-pickle',
-    String(registry.resolveModelName('ThisAirflow/big-pickle')));
+    registry.resolveModelName('ThisAirflow/nemotron-3.5-lightning-free') === 'opencode/nemotron-3.5-lightning-free',
+    String(registry.resolveModelName('ThisAirflow/nemotron-3.5-lightning-free')));
+ok('the fastest answerer is nameable by its project alias',
+    aliases['ThisAirflow/nemotron-3.5-lightning-free'] === 'opencode/nemotron-3.5-lightning-free' &&
+    registry.resolveModelName('ThisAirflow/nemotron-3.5-lightning-free') === 'opencode/nemotron-3.5-lightning-free',
+    String(registry.resolveModelName('ThisAirflow/nemotron-3.5-lightning-free')));
 ok('an alias resolves by tail when the prefix differs',
-    registry.resolveModelName('anything/beam-free') === 'opencode/beam-free');
+    registry.resolveModelName('anything/nemotron-3.5-lightning-free') === 'opencode/nemotron-3.5-lightning-free');
 ok('a real id still resolves to itself',
     registry.resolveModelName('opencode/beam-free') === 'opencode/beam-free');
 /* The long name means "the model this project answers with right now", and the sets file
@@ -272,14 +282,40 @@ ok('the long name resolves to the first project set default',
 ok('an unknown name passes through unchanged, so it can still be refused',
     registry.resolveModelName('No Such/thing') === 'No Such/thing');
 ok('an empty name stays empty', registry.resolveModelName('') === '');
+/* Case is not part of a name typed from memory. Measured 2026-12-12 before the
+ * fix: `thisairflow/thisaflow`, `thisairflow/big-pickle`, `ThisAirflow/BIG-PICKLE`
+ * and `anything/BEAM-FREE` all passed through unresolved, while the exact-case
+ * forms resolved -- the comment claimed case was ignored and the code only
+ * ignored it on one of the four branches. big-pickle by a foreign prefix also
+ * failed then: three alias keys point at it, so the one-key tail rule refused a
+ * name every matching key agreed on. Unambiguous is one distinct target. */
+ok('the legacy long name resolves in lower case too',
+    registry.resolveModelName('thisairflow/thisaflow') === firstProjectDefault,
+    String(registry.resolveModelName('thisairflow/thisaflow')));
+ok('and in upper case',
+    registry.resolveModelName('THISAIRFLOW/THISAFLow') === firstProjectDefault,
+    String(registry.resolveModelName('THISAIRFLOW/THISAFLow')));
+ok('an alias resolves with a differently-cased prefix',
+    registry.resolveModelName('thisairflow/big-pickle') === 'opencode/big-pickle',
+    String(registry.resolveModelName('thisairflow/big-pickle')));
+ok('and with a differently-cased tail',
+    registry.resolveModelName('ThisAirflow/BIG-PICKLE') === 'opencode/big-pickle' &&
+    registry.resolveModelName('anything/NEMOTRON-3.5-LIGHTNING-FREE') === 'opencode/nemotron-3.5-lightning-free',
+    String(registry.resolveModelName('ThisAirflow/BIG-PICKLE')));
+ok('a tail shared by several keys resolves when they all point at one model',
+    registry.resolveModelName('anything/big-pickle') === 'opencode/big-pickle',
+    String(registry.resolveModelName('anything/big-pickle')));
+ok('a member with no declared alias is still nameable by its tail',
+    registry.resolveModelName('ThisAirflow/mimo-v2.6-flash-free') === 'opencode/mimo-v2.6-flash-free',
+    String(registry.resolveModelName('ThisAirflow/mimo-v2.6-flash-free')));
 ok('resolveModelName and aliasMap are exported',
     typeof registry.resolveModelName === 'function' && typeof registry.aliasMap === 'function');
 ok('a stored alias resolves through the preference too',
     (() => {
-        registry.writePreference(dir, 'ThisAirflow/beam-free');
+        registry.writePreference(dir, 'ThisAirflow/nemotron-3.5-lightning-free');
         const v = registry.resolvePreference(dir);
         registry.writePreference(dir, 'This Project');
-        return v === 'opencode/beam-free';
+        return v === 'opencode/nemotron-3.5-lightning-free';
     })(), 'a preference holding an alias would otherwise never apply');
 ok('the run route resolves an alias',
     /registry\.resolveModelName\(model\)/.test(fs.readFileSync(
@@ -416,8 +452,33 @@ ok('and it reads the floor fields the models route now sends',
 ok('and gives a context-dropped model its own group, not "keyed"',
     /context น้อยเกินไป/.test(whatSrc) && /small\.length/.test(whatSrc));
 
+/* The assistant page's picker is the other half of the same story: it offered only the
+ * gateway's raw ids, so the project's long name, its sets and its alias keys were
+ * unreachable from the chat people actually type in. The names come from the portal
+ * registry and are resolved to real ids client-side, because the agent backend
+ * validates model_id against its own catalogue and knows no aliases. The path is the
+ * CODING_UI constant in whatisthis/index.cjs -- the same file the portal serves. */
+const uiSrc = fs.readFileSync('D:\\part2\\thiscode_agent\\web_ui\\index.html', 'utf8');
+ok('the assistant picker asks the portal for the project names',
+    /fetch\('\/api\/page\/opencode\/models'/.test(uiSrc) &&
+    /async function loadPortalNames\(\)/.test(uiSrc),
+    'the gateway catalogue alone cannot offer a name it does not know');
+ok('and paints them as groups above the raw list',
+    /ชื่อโปรเจกต์ \(ThisAirflow\)/.test(uiSrc) &&
+    /ใช้ได้เลย \(วัดจริงแล้ว\)/.test(uiSrc) &&
+    /โมเดลทั้งหมด/.test(uiSrc));
+ok('a target the catalogue no longer serves is disabled, not offered as working',
+    /' \(ไม่ถูกเสิร์ฟ\)'\), !ok/.test(uiSrc),
+    'an alias pointing at a retired model must not read as a working choice');
+ok('the names are loaded before the picker first paints',
+    /await loadPortalNames\(\);/.test(uiSrc) &&
+    /async function loadModels\(/.test(uiSrc),
+    'a paint before the names arrive would show the raw list and never repaint');
+
 console.log('');
 console.log(fail === 0
     ? `  ${pass} passed, 0 failed`
     : `  ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
+
+// time: real 2026-12-11T07:27:44.825Z  |  warped 2026-12-11T07:27:46.174Z (+00:00:00.718)  |  5.0x  |  saved 0.718s  |  real 00:00:00.358  |  modelled 00:00:01.076  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

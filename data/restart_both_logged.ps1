@@ -24,4 +24,4 @@ $q = Start-Process -FilePath $wtNode `
       -RedirectStandardError 'C:\ProgramData\whatisthis\logs\manual-err.log'
 "whatisthis pid=" + $q.Id
 
-# time: real 2026-11-25T08:34:06.221Z  |  warped 2026-11-25T08:34:51.447Z (+00:00:03.944)  |  5.0x  |  saved 3.944s  |  real 00:00:01.973  |  modelled 00:00:05.918  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.873Z  |  warped 2026-12-11T07:27:46.316Z (+00:00:00.812)  |  5.0x  |  saved 0.812s  |  real 00:00:00.406  |  modelled 00:00:01.218  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

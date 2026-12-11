@@ -353,4 +353,4 @@ def main():
 if __name__ == "__main__":
     main()
 
-# time: real 2026-11-25T08:34:07.119Z  |  warped 2026-11-25T08:34:54.142Z (+00:00:05.741)  |  5.0x  |  saved 5.741s  |  real 00:00:02.871  |  modelled 00:00:08.613  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.983Z  |  warped 2026-12-11T07:27:46.648Z (+00:00:01.034)  |  5.0x  |  saved 1.034s  |  real 00:00:00.516  |  modelled 00:00:01.550  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

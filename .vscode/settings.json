@@ -323,5 +323,16 @@
   ],
   "C_Cpp.default.compilerPath": "F:\\Users\\User\\airflow_migration_project\\.vscode\\extensions.json",
   "workbench.colorTheme": "Light Modern",
-  "notebook.consolidatedRunButton": true
+  "notebook.consolidatedRunButton": true,
+  "azureFunctions.projectRuntime": "~4",
+  "azureFunctions.projectLanguage": "JavaScript",
+  "azureFunctions.projectLanguageModel": 4,
+  "azureFunctions.deploySubpath": ".",
+  "azureFunctions.preDeployTask": "npm install (functions)",
+  "azureFunctions.showProjectWarning": false,
+  "azureFunctions.showCoreToolsWarning": false,
+  "azureFunctions.showDeploySubpathWarning": false,
+  "azureFunctions.showDeployConfirmation": true,
+  "azureFunctions.validateFuncCoreTools": true,
+  "azureFunctions.pickProcessTimeout": 60
 }

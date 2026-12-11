@@ -392,7 +392,12 @@ function longNames() {
 function resolveModelName(name, dir) {
     const raw = String(name || '').trim();
     if (!raw) return raw;
-    if (longNames().indexOf(raw) !== -1) {
+    /* Case is ignored on the long names, here and below: a name typed from
+     * memory is never typed in the case it was declared in, and the exact-case
+     * check this replaces left `thisairflow/thisaflow` unresolved while
+     * `thisairflow/thisairflow` resolved (measured 2026-12-12). */
+    const lcRaw = raw.toLowerCase();
+    if (longNames().some(n => n.toLowerCase() === lcRaw)) {
         /* The same rule the project-name branch below uses: the set that belongs
          * to the project named in the alias decides. The fallback to the first set
          * with a default is only there for an install with no project recorded. */
@@ -410,12 +415,30 @@ function resolveModelName(name, dir) {
     }
     const map = aliasMap(dir);
     if (Object.prototype.hasOwnProperty.call(map, raw)) return map[raw];
+    /* A differently-cased alias key (`thisairflow/Big-Pickle`): same rule as the
+     * long names above, and again only when every match agrees on one target. */
+    const ciTargets = [...new Set(Object.entries(map)
+        .filter(([from]) => from.toLowerCase() === lcRaw)
+        .map(([, to]) => to))];
+    if (ciTargets.length === 1) return ciTargets[0];
     /* `ThisAirflow/ling-3.1-flash-free` for a model the gateway calls
      * `opencode/ling-3.1-flash-free`: match on the part after the slash against every
-     * alias whose real id has the same tail. Only when it is unambiguous. */
+     * alias whose real id has the same tail. Unambiguous means ONE DISTINCT TARGET,
+     * not one alias key: big-pickle is reachable by three keys across the two sets
+     * and all three agree, so the old one-key rule refused a name every key it
+     * matched on pointed the same way. Members themselves are scanned too, because
+     * a member with no declared alias (mimo-v2.6-flash-free in the duo set) is
+     * still nameable by its tail. Case is ignored throughout, as above. */
     const tail = raw.includes('/') ? raw.split('/').pop() : raw;
-    const hits = Object.entries(map).filter(([, to]) => to.split('/').pop() === tail);
-    if (hits.length === 1) return hits[0][1];
+    const tailLc = tail.toLowerCase();
+    const memberIds = [];
+    for (const s of Object.values(readModelSets())) {
+        for (const m of (s.models || [])) memberIds.push(String(m));
+    }
+    const tailTargets = [...new Set(
+        Object.entries(map).map(([, to]) => to).concat(memberIds)
+            .filter(id => id.split('/').pop().toLowerCase() === tailLc))];
+    if (tailTargets.length === 1) return tailTargets[0];
     /* The project's own name, in whatever case it was typed, addresses the project's
      * default model: `ThisAirflow/Thisaflow` is the long form of one name twice, and
      * a person who types it means the model this project answers with. The case is
@@ -588,4 +611,4 @@ module.exports = {
     CACHE_MS
 };
 
-// time: real 2026-11-25T08:34:04.522Z  |  warped 2026-11-25T08:34:46.352Z (+00:00:00.548)  |  5.0x  |  saved 0.548s  |  real 00:00:00.275  |  modelled 00:00:00.823  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.611Z  |  warped 2026-12-11T07:27:45.531Z (+00:00:00.289)  |  5.0x  |  saved 0.289s  |  real 00:00:00.144  |  modelled 00:00:00.433  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

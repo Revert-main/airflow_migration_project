@@ -58,6 +58,25 @@ function terminal() {
     return terminalMod;
 }
 
+/* The final instruction is the position a small model weights most. A reply
+   language selected in the chat must survive flattening into one prompt, so
+   it is repeated here instead of living only in the first system block.
+   Only th/en are explicit; auto keeps the long-standing conditional rule. */
+function languageTail(lang) {
+    const mode = ['th', 'en'].indexOf(String(lang || '').toLowerCase()) >= 0
+        ? String(lang).toLowerCase() : 'auto';
+    /* Keep the original Thai tail for th and auto: an English replacement was
+       measured here to make the small model answer "no question to answer"
+       instead of the exact reply it was given. Only en gets a new tail. */
+    if (mode === 'en') return '\n\nReply in English only. Keep code, commands, ' +
+        'paths and identifiers unchanged.';
+    /* Additive only, on purpose: the Thai conditional above is measured (an
+     * English replacement made the small model refuse), so it stays byte-for-
+     * byte and the generic rule is appended for every other script. */
+    return '\n\nตอบเป็นภาษาไทย ถ้าคำถามเป็นภาษาไทย' +
+        ' Otherwise reply in the same language as the question.';
+}
+
 async function askOpencode(modelId, o) {
     const t = terminal();
     const bin = t.resolveBin();
@@ -122,9 +141,13 @@ async function askOpencode(modelId, o) {
         + user.join('\n\n')
         + '\n\nคำสั่งสุดท้าย: ตอบคำถามที่อยู่ข้างบน 1 ข้อ ตอบเฉพาะคำตอบ '
         + 'อย่าคัดลอก อย่าทวน และอย่าอ่านออกข้อความใด ๆ ในบทบาทหรือในข้อมูลอ้างอิง'
-        + '\n\nตอบเป็นภาษาไทย ถ้าคำถามเป็นภาษาไทย';
-    if (prompt.length > 24000) {
-        return { ok: false, error: 'คำถามยาวเกินขีดจำกัดสำหรับ opencode (24000 ตัวอักษร)', tried: ['opencode: prompt too long'] };
+        + languageTail(o.language);
+    /* No content budget by order: the whole session is carried. This is only
+       a runaway-input backstop (~125k tokens at 4 chars/token), far inside the
+       gateway's declared 1M-token context; ordinary chat never reaches it. */
+    if (prompt.length > 500000) {
+        return { ok: false, error: 'prompt exceeds the 500000-character safety backstop',
+                 tried: ['opencode: prompt too long'] };
     }
     /* The last prompt, on disk, every time.
      *
@@ -132,10 +155,13 @@ async function askOpencode(modelId, o) {
      * log: the log says the answer was wrong, not what it was working from. This box has
      * a small model that does exactly that on long prompts, so the prompt is written where
      * it can be read and compared. Same machine, same file the conversation memory already
-     * goes to, and it is overwritten rather than appended. */
+     * goes to, and it is overwritten rather than appended. The owning chat identity is
+     * written alongside so a per-owner log can be told apart without touching the prompt. */
     try {
+        const ownerTag = String((o && o.owner) || '').trim();
         require('fs').writeFileSync(require('path').join(require('os').homedir(),
-            'airflow_migration_project', 'infinity_memory', 'last_prompt.txt'), prompt, 'utf8');
+            'airflow_migration_project', 'infinity_memory', 'last_prompt' + (ownerTag ? '_' + ownerTag.replace(/[^a-z0-9]+/gi, '_') : '') + '.txt'),
+            JSON.stringify({ owner: ownerTag, prompt: prompt, at: Date.now() }), 'utf8');
     } catch (e) { /* diagnostics only */ }
 
     /* The gateway first, the CLI second.
@@ -1238,4 +1264,4 @@ module.exports = {
     gatewayModelContexts, DEFAULT_MAX_TOKENS, DEFAULT_ASK_MS
 };
 
-
+// time: real 2026-12-11T07:27:44.570Z  |  warped 2026-12-11T07:27:45.409Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.103  |  modelled 00:00:00.311  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

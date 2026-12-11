@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-lang="th" data-theme="dark">
+<html lang="en" data-lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -175,7 +175,6 @@ nav.crumb button:focus-visible,.btn:focus-visible,.tile a:focus-visible{
   <a href="/creative/studio.html">Infinity Creative</a>
   <a class="here" href="/creative/photoshop.html">ห้องภาพ</a>
   <span class="sp"></span>
-  <button id="themeBtn" title="เปลี่ยนโทน">โทน</button>
 </nav>
 
 <header class="hero">
@@ -303,20 +302,9 @@ nav.crumb button:focus-visible,.btn:focus-visible,.tile a:focus-visible{
   }
   function say(id, m) { var el = $(id); if (el) el.textContent = m; }
 
-  /* Theme: portal convention -- dark by default, and `wt-theme` in localStorage
-     wins when set, so this toggle agrees with every other page instead of
-     resetting per page. Same behaviour as studio.html. */
-  var root = document.documentElement;
-  try {
-    var saved = localStorage.getItem('wt-theme');
-    root.setAttribute('data-theme', (saved === 'light' || saved === 'dark') ? saved : 'dark');
-  } catch (e) {}
-  var tb = $('themeBtn');
-  if (tb) tb.addEventListener('click', function () {
-    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem('wt-theme', next); } catch (e) {}
-  });
+  /* Theme toggle removed 2026-12-11 with the portal-wide theme purge: the page
+     keeps its static data-theme="dark" and no longer reads wt-theme, so the
+     tone cannot be flipped from here (or from any other page). */
 
   /* ---- our own apps: read from the portal so the list cannot drift ---- */
   function renderOurs(list) {

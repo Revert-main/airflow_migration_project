@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills - Live</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1224; --card:#111a2e; --line:#243652; --ink:#dbeafe; --mint:#5eead4; --dim:#8fa3bf; --warn:#fbbf24; --bad:#fb7185; --ok:#6ee7b7; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:18px; background:var(--bg); color:var(--ink); font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; }
+  h1 { font-size:16px; margin:0 0 4px; color:var(--mint); }
+  h2 { font-size:13px; margin:0 0 8px; color:var(--mint); }
+  .sub { color:var(--dim); margin-bottom:14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .card { flex:1 1 260px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .card b { color:var(--mint); }
+  .n { color:var(--mint); font-weight:600; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); } .dim { color:var(--dim); }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+  button { padding:7px 12px; border:1px solid var(--line); border-radius:8px; background:#171c24; color:var(--ink); cursor:pointer; font:inherit; }
+  button:hover { border-color:var(--mint); }
+  button.primary { background:#12324a; border-color:#2b5f7a; }
+  input { padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:#0f1728; color:var(--ink); font:inherit; min-width:220px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { padding:8px 10px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+  th { color:var(--mint); font-weight:600; white-space:nowrap; position:sticky; top:0; background:#13203a; }
+  code { color:#a7f3d0; word-break:break-all; }
+  .mono { font:inherit; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; border:1px solid var(--line); font-size:11px; }
+  .pill.ok { border-color:#245c46; color:var(--ok); }
+  .pill.warn { border-color:#6b4f1d; color:var(--warn); }
+  .pill.bad { border-color:#6b2330; color:var(--bad); }
+  .split { display:grid; grid-template-columns:1.3fr 1fr; gap:10px; }
+  @media (max-width: 980px) { .split { grid-template-columns:1fr; } }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; color:#cfe3ff; font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; }
+  .small { font-size:12px; color:var(--dim); }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<h1>Skills</h1>
+<div class="sub" id="sub">Live view. Loading measured values from portal APIs...</div>
+
+<div class="toolbar">
+  <button class="primary" id="btnRefresh">Refresh</button>
+  <input id="q" placeholder="filter by name/description/path">
+  <button id="btnExport">Copy settings JSON</button>
+  <span class="small" id="status"></span>
+</div>
+
+<div class="row" id="cards"></div>
+
+<div class="split">
+  <div class="box">
+    <h2>Gemini / Agent skill catalog (live)</h2>
+    <div class="small" id="catalogMeta"></div>
+    <div style="overflow:auto; max-height:62vh; margin-top:8px;">
+      <table>
+        <thead><tr><th>Skill</th><th>Gemini</th><th>Agents</th><th>Stale</th><th>Description</th><th>Updated</th></tr></thead>
+        <tbody id="tbody"><tr><td colspan="6" class="dim">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="box">
+    <h2>Section values (for Settings tool)</h2>
+    <div class="small">Live snapshot you can copy into settings/workflow. No secrets included.</div>
+    <pre id="snapshot" style="margin-top:8px; max-height:62vh; overflow:auto;">{}</pre>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var last = null;
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function fmtDate(s){ if(!s) return '-'; try { return new Date(s).toLocaleString(); } catch(e){ return String(s); } }
+  function pill(ok, yes, no){ return '<span class="pill '+(ok?'ok':'warn')+'">'+esc(ok?yes:no)+'</span>'; }
+
+  async function getJson(url){
+    var r = await fetch(url, {credentials:'same-origin'});
+    var t = await r.text();
+    var j = null; try { j = t ? JSON.parse(t) : null; } catch(e) { j = {ok:false, raw:t}; }
+    if (!r.ok) throw new Error((j && (j.error||j.message)) || ('HTTP '+r.status));
+    return j;
+  }
+
+  function render(data){
+    last = data;
+    var skills = Array.isArray(data.skills) ? data.skills : [];
+    var q = ($('q').value || '').trim().toLowerCase();
+    var filtered = !q ? skills : skills.filter(function(s){
+      var hay = [s.dir,s.name,s.description,s.gemini_at,s.agents_at].join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    $('sub').textContent = 'Live view from portal APIs. Static 2026-11-30 snapshot removed because it was stale/wrong for current machine state.';
+    $('status').textContent = 'loaded ' + new Date().toLocaleString();
+    $('catalogMeta').innerHTML = 'Source: <code>/api/skills</code> · gemini_dir=<code>' + esc(data.gemini_dir||'-') + '</code> · agents_dir=<code>' + esc(data.agents_dir||'-') + '</code>';
+
+    var stale = skills.filter(function(s){ return !!s.stale; }).length;
+    var inGem = skills.filter(function(s){ return !!s.in_gemini; }).length;
+    var inAg = skills.filter(function(s){ return !!s.in_agents; }).length;
+    var cards = [
+      {k:'Gemini catalog', v:String(data.count || skills.length), d:'skills returned by /api/skills'},
+      {k:'In Gemini', v:String(data.in_gemini != null ? data.in_gemini : inGem), d:esc(data.gemini_dir||'')},
+      {k:'In Agents', v:String(data.in_agents != null ? data.in_agents : inAg), d:esc(data.agents_dir||'')},
+      {k:'Stale', v:String(data.stale != null ? data.stale : stale), d:'gemini newer than agents copy'}
+    ];
+    $('cards').innerHTML = cards.map(function(c){
+      return '<div class="card"><b>'+esc(c.k)+'</b><div class="n" style="font-size:22px;margin:4px 0">'+esc(c.v)+'</div><div class="dim">'+c.d+'</div></div>';
+    }).join('');
+
+    if (!filtered.length) {
+      $('tbody').innerHTML = '<tr><td colspan="6" class="dim">No skills match filter.</td></tr>';
+    } else {
+      $('tbody').innerHTML = filtered.map(function(s){
+        var desc = String(s.description || '').replace(/\s+/g,' ').trim();
+        if (desc.length > 140) desc = desc.slice(0,137) + '...';
+        return '<tr>' +
+          '<td><code>'+esc(s.dir || s.name || '?')+'</code>' + (s.name && s.name !== s.dir ? '<div class="dim">'+esc(s.name)+'</div>' : '') + '</td>' +
+          '<td>'+pill(!!s.in_gemini,'yes','no')+'</td>' +
+          '<td>'+pill(!!s.in_agents,'yes','no')+'</td>' +
+          '<td>'+(s.stale ? '<span class="pill warn">stale</span>' : '<span class="pill ok">ok</span>')+'</td>' +
+          '<td>'+esc(desc || '-')+'</td>' +
+          '<td class="dim">'+esc(fmtDate(s.gemini_at || s.agents_at))+'</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    var snapshot = {
+      measured_at: new Date().toISOString(),
+      source: 'assistant/skills live panel',
+      portal_skills_api: {
+        ok: !!data.ok,
+        count: data.count || skills.length,
+        in_gemini: data.in_gemini,
+        in_agents: data.in_agents,
+        stale: data.stale,
+        gemini_dir: data.gemini_dir,
+        agents_dir: data.agents_dir
+      },
+      sample_skills: filtered.slice(0, 20).map(function(s){ return s.dir || s.name; }),
+      notes: [
+        'Previous static panel claimed WT_SKILLS Windows 53/Mint 50 and was removed as stale.',
+        'Use /api/skills for live gemini catalog. Use /api/sara/status for Sara capability counts.'
+      ]
+    };
+    $('snapshot').textContent = JSON.stringify(snapshot, null, 2);
+  }
+
+  async function load(){
+    $('status').textContent = 'loading...';
+    try {
+      var data = await getJson('/api/skills');
+      render(data);
+    } catch (e) {
+      $('status').innerHTML = '<span class="bad">load failed: '+esc(e.message)+'</span>';
+      $('tbody').innerHTML = '<tr><td colspan="6" class="bad">Failed to load /api/skills: '+esc(e.message)+'</td></tr>';
+      $('snapshot').textContent = JSON.stringify({measured_at:new Date().toISOString(), ok:false, error:String(e.message), source:'/api/skills'}, null, 2);
+    }
+  }
+
+  $('btnRefresh').addEventListener('click', load);
+  $('q').addEventListener('input', function(){ if(last) render(last); });
+  $('btnExport').addEventListener('click', async function(){
+    var txt = $('snapshot').textContent || '{}';
+    try { await navigator.clipboard.writeText(txt); $('status').textContent = 'copied settings JSON'; }
+    catch(e){ $('status').textContent = 'copy failed: ' + e.message; }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

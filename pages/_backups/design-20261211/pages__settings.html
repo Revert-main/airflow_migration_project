@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตั้งค่า · SARA</title>
+<style>
+:root{
+  --bg:#0b0d12;--panel:#11141c;--panel2:#0e1119;--line:#1e2330;
+  --fg:#e6e9f2;--dim:#7c8499;--acc:#5eead4;--err:#f87171;--warn:#fbbf24;
+  --owner:#a78bfa;--radius:10px;
+}
+html[data-theme=light]{
+  --bg:#f6f7fb;--panel:#fff;--panel2:#f0f2f7;--line:#dde1ea;
+  --fg:#171a21;--dim:#5c6478;--acc:#0d9488;--err:#dc2626;--warn:#b45309;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);
+ font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ margin:0;padding:22px;max-width:1080px}
+h1{font-size:19px;margin:0 0 4px}
+h2{font-size:11px;letter-spacing:1px;color:var(--dim);margin:26px 0 10px;
+ text-transform:uppercase}
+p.sub{color:var(--dim);margin:0 0 16px;max-width:70ch}
+code{color:var(--acc)}
+.pill{border:1px solid currentColor;border-radius:999px;padding:1px 8px;
+ font-size:11px;white-space:nowrap}
+.pill.owner{color:var(--owner)} .pill.member{color:var(--acc)}
+.pill.no{color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+ padding:14px 16px;margin-bottom:12px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+ padding:14px 16px;margin-bottom:12px}
+.group.locked{opacity:.72}
+.gh{display:flex;align-items:center;gap:10px;margin:0 0 4px;flex-wrap:wrap}
+.gh h3{margin:0;font-size:15px}
+.gnote{color:var(--dim);font-size:12px;margin:2px 0 12px}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:12px;color:var(--dim);margin-bottom:5px}
+.f .hint{color:var(--dim);font-size:11px;margin-top:4px}
+input[type=text],input[type=number],select,textarea{
+ font:inherit;font-size:13px;width:100%;color:var(--fg);background:var(--panel2);
+ border:1px solid var(--line);border-radius:7px;padding:9px 11px}
+textarea{resize:vertical;min-height:64px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+.sw{display:flex;align-items:center;gap:9px}
+.sw input{width:auto}
+.rowbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-size:12px;cursor:pointer;background:var(--acc);color:#06251a;
+ border:0;border-radius:7px;padding:9px 15px}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+#msg{position:sticky;bottom:0;margin-top:18px;padding:11px 14px;border-radius:8px;
+ border:1px solid var(--line);background:var(--panel);font-size:12.5px;display:none}
+#msg.ok{border-color:var(--acc);color:var(--acc);display:block}
+#msg.err{border-color:var(--err);color:var(--err);display:block}
+.mono{font-size:11.5px;color:var(--dim);word-break:break-all}
+.toc{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+.toc a{color:var(--fg);text-decoration:none;border:1px solid var(--line);
+ background:var(--panel2);border-radius:999px;padding:5px 12px;font-size:12px}
+.toc a:hover{border-color:var(--acc)}
+.signin{color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:14px}
+/* Per-group back-links: which page actually consumes this group's values. */
+.plinks{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.plinks .cap{font-size:11px;color:var(--dim)}
+.plink{color:var(--acc);text-decoration:none;border:1px solid var(--line);
+  background:var(--panel2);border-radius:999px;padding:3px 11px;font-size:11px}
+.plink:hover{border-color:var(--acc)}
+button.reset{background:transparent;color:var(--warn);border:1px solid var(--warn)}
+.modebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  border:1px solid var(--line);border-radius:8px;padding:9px 13px;margin:0 0 14px;
+  font-size:12px;background:var(--panel2)}
+.modebar b{color:var(--acc)}
+/* Global proxy-target editor. Rows are compact because a host/port pair and a
+   remove button have to fit on one line next to the label. */
+.trow{display:grid;grid-template-columns:150px minmax(0,1fr) 110px auto;
+ gap:8px;align-items:center;margin:6px 0}
+.trow input{font-size:12px;padding:7px 9px}
+.trow button{padding:7px 10px}
+.targets-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:720px){.targets-grid{grid-template-columns:1fr}
+ .trow{grid-template-columns:1fr 1fr}}
+
+/* ---- WHATISTHIS | THISGOOD PRESENT brand band ----
+   The page used to open on a bare "ตั้งค่า" heading, which gave no hint of which
+   machine the settings belong to. The band is plain text and box-shadows: no
+   image request, so it renders identically when the file is opened off disk and
+   costs nothing on the LAN. */
+.brand{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:var(--panel);margin:0 0 16px}
+.brand .top{display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:linear-gradient(90deg,var(--panel2),var(--panel));flex-wrap:wrap}
+.brand .glyphs{font-family:'JetBrains Mono','JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;font-size:19px;
+  letter-spacing:-1px;color:var(--acc);line-height:1;user-select:none}
+.brand .name{font-size:13px;letter-spacing:6px;font-weight:600;color:var(--fg);text-transform:uppercase}
+.brand .div{color:var(--line);font-size:13px}
+.brand .present{font-size:11px;letter-spacing:5px;color:var(--acc);text-transform:uppercase;
+  border:1px solid var(--acc);border-radius:999px;padding:2px 10px}
+.brand .spacer{flex:1}
+.brand .meta{font-size:11px;color:var(--dim);text-align:right;line-height:1.6}
+.brand .ascii{margin:0;padding:11px 16px;border-top:1px solid var(--line);background:var(--panel2);
+  color:var(--acc);opacity:.62;font-family:'JetBrains Mono','JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
+  font-size:11px;line-height:1.25;white-space:pre;overflow-x:auto}
+html[data-theme=light] .brand .ascii{opacity:.75}
+@media(max-width:640px){
+  .brand .ascii{display:none}
+  .brand .name{letter-spacing:4px}
+  .brand .meta{text-align:left}
+}
+</style>
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script><link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="fonts/jbmono.css">
+</head>
+<body>
+
+<div class="brand">
+  <div class="top">
+    <span class="glyphs" aria-hidden="true">⬢ ⬡</span>
+    <span class="name">Whatisthis</span>
+    <span class="div" aria-hidden="true">|</span>
+    <span class="present">Thisgood Present</span>
+    <span class="spacer"></span>
+    <span class="meta" id="brandMeta">ตั้งค่า · per-account · never touches server config</span>
+  </div>
+  <pre class="ascii" aria-hidden="true">█░░░█ █░█ █▀▀█ ▀▀█▀▀      ┌─────────────┐ ┌─────────────┐
+█▄█▄█ █▀█ █▄▄█   █      │  \███████/  │ │  \░░░░░░░/  │
+░▀░▀░ ▀░▀ ▀░░▀   ▀      │   \█████/   │ │   \░░░░░/   │
+                       │    \███/    │ │    \░░░/    │
+       █ █▀▀          │     \█/     │ │     \░/     │
+       █ ▀▀█          │     /░\     │ │     /█\     │
+       ▀ ▀▀▀          │    /░░░\    │ │    /███\    │
+                       │   /░░░░░\   │ │   /█████\   │
+▀▀█▀▀ █░░█ █ █▀▀      │  /░░░░░░░\  │ │  /███████\  │
+░░█░░ █▀▀█ █ ▀▀█      └─────────────┘ └─────────────┘
+░░▀░░ ▀░░▀ ▀ ▀▀▀        FUTURE FLOWS   FLOWS FUTURE</pre>
+</div>
+
+<h1>ตั้งค่า</h1>
+<p class="sub">
+  แยกเป็นกลุ่มหัวข้อ บันทึกแยกต่อผู้ใช้ ไม่แตะการตั้งค่าของ server
+  (exception: the owner-only "Localhost services" section writes one global proxy-target file on the server)
+  เก็บที่ <code>E:\sara_memory\users\&lt;email&gt;\settings\</code> ไฟล์เดียวต่อหนึ่งกลุ่ม
+  ทุกกลุ่มมีค่าเริ่มต้น และมีลิงก์กลับหน้าที่ใช้ค่านั้นจริง
+  ยังไม่ล็อกอินก็ปรับได้ — ค่าเก็บใน <code>localStorage</code> ของเบราว์เซอร์นั้น ๆ
+</p>
+
+<div id="who" class="card"></div>
+<nav class="toc" id="toc"></nav>
+<div id="targets"></div>
+<div id="groups"></div>
+<div id="msg"></div>
+
+<script>
+const API = '/api/settings';
+const LS_PREFIX = 'sara.settings.';
+const TARGETS_API = '/api/localhost/targets';
+let schema = null, me = null, targets = null;
+
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;');
+
+function say(msg, kind) {
+  const m = document.getElementById('msg');
+  m.className = kind || 'ok';
+  m.textContent = msg;
+}
+
+async function j(path, opts) {
+  const r = await fetch(path, Object.assign({ credentials: 'same-origin' }, opts || {}));
+  let b = null;
+  try { b = await r.json(); } catch (e) { /* html error page */ }
+  return { status: r.status, body: b };
+}
+
+/* localStorage fallback. The user may not be signed in, but a browser can still
+   hold per-group values that this page honours. Server values always win when
+   signed in — this only fills the gap when the API returns 401. */
+function lsGet(gid) {
+  try {
+    const raw = localStorage.getItem(LS_PREFIX + gid);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function lsSet(gid, values) {
+  try { localStorage.setItem(LS_PREFIX + gid, JSON.stringify(values)); }
+  catch (e) { /* private mode / quota — the caller shows a warning */ }
+}
+function lsClear(gid) {
+  try { localStorage.removeItem(LS_PREFIX + gid); } catch (e) {}
+}
+
+async function load() {
+  const s = await j(API + '/schema');
+  if (!s.body || !s.body.ok) { say('ไม่สามารถอ่านรายการกลุ่มได้', 'err'); return; }
+  schema = s.body;
+  loadTargets();   /* global proxy targets; independent of account mode below */
+  const d = await j(API);
+  const who = document.getElementById('who');
+  if (d.status === 401 || !d.body || !d.body.ok) {
+    me = null;
+    who.innerHTML = '<div class="signin">ยังไม่ได้เข้าสู่ระบบ — '
+      + 'ปรับค่าได้ทันทีและเห็นผลในหน้านี้ แต่ค่าจะเก็บใน <b>localStorage ของเบราว์เซอร์นี้เท่านั้น</b> '
+      + 'ไม่ได้ผูกกับบัญชี ถ้าต้องการให้ทุกเครื่องใช้ค่าเดียวกัน ให้เข้าที่ '
+      + '<a href="/portal">หน้า portal</a> ก่อน</div>';
+    render(null, true);   /* localStorage mode */
+    const bm0 = document.getElementById('brandMeta');
+    if (bm0) bm0.innerHTML = 'signed out &middot; localStorage mode &middot; '
+      + (schema ? schema.groups.length : 0) + ' groups';
+    return;
+  }
+  me = d.body;
+  const rolePill = me.role === 'owner'
+    ? '<span class="pill owner">เจ้าของ</span>'
+    : '<span class="pill member">สมาชิก</span>';
+  who.innerHTML = '<div><b>' + esc(me.owner) + '</b> ' + rolePill
+    + '  <span class="mono">' + esc(me.dir) + '</span></div>';
+
+  const groups = (schema && schema.groups) || [];
+  const owned = groups.filter(g => g.owner_only).length;
+  const bm = document.getElementById('brandMeta');
+  if (bm) {
+    bm.innerHTML = 'signed in as <b>' + esc(me.owner) + '</b> &middot; '
+      + (me.role === 'owner' ? 'owner' : 'member') + ' &middot; '
+      + groups.length + ' groups (' + owned + ' owner-only)<br>'
+      + '<span class="mono">' + esc(((schema && schema.storage) || {}).root || me.dir) + '</span>';
+  }
+  render(me.settings || {}, false);   /* server mode */
+}
+
+function field(f, value, enabled, def) {
+  /* Fall back to the schema default when nothing has ever been saved for this
+     key, so a fresh account does not render a wall of empty boxes. */
+  const v = (value === undefined || value === null) ? (def === undefined ? '' : def) : value;
+  const dis = enabled ? '' : ' disabled';
+  const defLine = (def !== undefined && def !== '' && def !== null)
+    ? '<div class="hint">ค่าเริ่มต้น: <code>' + esc(String(def)) + '</code></div>' : '';
+  if (f.t === 'toggle') {
+    return '<div class="f"><label class="sw"><input type="checkbox" data-k="' + esc(f.k)
+      + '"' + (v ? ' checked' : '') + dis + '> ' + esc(f.label) + '</label>'
+      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + defLine + '</div>';
+  }
+  if (f.t === 'select') {
+    const opts = (f.options || []).map(o =>
+      '<option' + (String(o) === String(v) ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
+    return '<div class="f"><label>' + esc(f.label) + '</label>'
+      + '<select data-k="' + esc(f.k) + '"' + dis + '>' + opts + '</select>'
+      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + defLine + '</div>';
+  }
+  if (f.t === 'textarea') {
+    return '<div class="f"><label>' + esc(f.label) + '</label>'
+      + '<textarea data-k="' + esc(f.k) + '"' + dis + '>' + esc(v) + '</textarea>'
+      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + defLine + '</div>';
+  }
+  if (f.t === 'number') {
+    let num = '';
+    if (typeof f.min === 'number') num += ' min="' + f.min + '"';
+    if (typeof f.max === 'number') num += ' max="' + f.max + '"';
+    num += f.int ? ' step="1"' : ' step="any"';
+    return '<div class="f"><label>' + esc(f.label) + '</label>'
+      + '<input type="number" data-k="' + esc(f.k) + '" value="' + esc(v) + '"' + num + dis + '>'
+      + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + defLine + '</div>';
+  }
+  return '<div class="f"><label>' + esc(f.label) + '</label>'
+    + '<input type="text" data-k="' + esc(f.k) + '" value="' + esc(v) + '"' + dis + '>'
+    + (f.note ? '<div class="hint">' + esc(f.note) + '</div>' : '') + defLine + '</div>';
+}
+
+function defaultsFor(g) {
+  const d = {};
+  (g.fields || []).forEach(f => { if (f.def !== undefined) d[f.k] = f.def; });
+  return d;
+}
+
+/* Proxy targets are the one global setting on this page: /airflow-ui,
+   /airflow-api and /control have no account in their request path, so the
+   targets live in a single guarded file and only the owner can save them. */
+async function loadTargets() {
+  const r = await j(TARGETS_API);
+  const box = document.getElementById('targets');
+  if (!r.body || !r.body.ok) {
+    box.innerHTML = '<section class="group" id="g-localhost_targets"><div class="gh">'
+      + '<h3>Localhost services</h3></div><div class="gnote">Cannot read proxy targets: HTTP '
+      + r.status + '</div></section>';
+    return;
+  }
+  targets = r.body;
+  renderTargets(r.body);
+}
+
+function targetRow(e, dis) {
+  const row = document.createElement('div');
+  row.className = 'trow';
+  row.innerHTML = '<input type="text" data-f="label" placeholder="label" value="' + esc(e.label || '') + '"' + dis + '>'
+    + '<input type="text" data-f="host" placeholder="127.0.0.1" value="' + esc(e.host || '') + '"' + dis + '>'
+    + '<input type="number" data-f="port" min="1" max="65535" value="' + esc(String(e.port || '')) + '"' + dis + '>'
+    + '<button class="ghost" type="button" data-remove="1"' + dis + '>Remove</button>';
+  return row;
+}
+
+function renderTargets(t) {
+  const c = t.config || {};
+  const dis = t.writable ? '' : ' disabled';
+  const ui = c.airflow_ui || {}, api = c.airflow_api || {};
+  const eff = t.effective || {};
+  const effLine = k => ((eff[k] || []).map(u => esc(u.label + ' ' + u.host + ':' + u.port)).join(' -> ') || '-');
+  document.getElementById('targets').innerHTML = '<section class="group" id="g-localhost_targets">'
+    + '<div class="gh"><h3>Localhost services</h3>'
+    + '<span class="pill ' + (t.writable ? 'owner' : 'no') + '">'
+    + (t.writable ? 'owner can save' : 'read only') + '</span>'
+    + '<button class="ghost" id="saveTargets"' + dis + '>Save targets</button></div>'
+    + '<div class="gnote">Global server setting: /airflow-ui, /airflow-api and /control follow these targets. '
+    + 'Stored in <code>' + esc(t.file || '') + '</code>. The WSL-direct fallback stays only for 127.0.0.1:8091.</div>'
+    + '<div class="targets-grid">'
+    + '<div><div class="f"><label>Airflow UI host</label>'
+    + '<input type="text" id="ui-host" value="' + esc(ui.host || '') + '"' + dis + '></div>'
+    + '<div class="f"><label>Airflow UI port</label>'
+    + '<input type="number" id="ui-port" min="1" max="65535" value="' + esc(String(ui.port || '')) + '"' + dis + '></div>'
+    + '<div class="mono">Effective: ' + effLine('airflow_ui') + '</div></div>'
+    + '<div><div class="f"><label>Airflow API host</label>'
+    + '<input type="text" id="api-host" value="' + esc(api.host || '') + '"' + dis + '></div>'
+    + '<div class="f"><label>Airflow API port</label>'
+    + '<input type="number" id="api-port" min="1" max="65535" value="' + esc(String(api.port || '')) + '"' + dis + '></div>'
+    + '<div class="mono">Effective: ' + effLine('airflow_api') + '</div></div></div>'
+    + '<div class="gnote" style="margin-top:14px">Other localhost targets (failover, in this order):</div>'
+    + '<div id="extraRows"></div>'
+    + '<button class="ghost" id="addTarget"' + dis + '>+ Add localhost</button>'
+    + '</section>';
+  const rows = document.getElementById('extraRows');
+  (c.extra || []).forEach(e => rows.appendChild(targetRow(e, dis)));
+  const add = document.getElementById('addTarget');
+  if (!dis) add.onclick = () => rows.appendChild(targetRow({ label: '', host: '127.0.0.1', port: '' }, ''));
+  rows.querySelectorAll('[data-remove]').forEach(b => {
+    b.onclick = () => b.closest('.trow').remove();
+  });
+  const saveBtn = document.getElementById('saveTargets');
+  if (!dis) saveBtn.onclick = () => saveTargets(saveBtn);
+}
+
+async function saveTargets(btn) {
+  const num = id => {
+    const v = document.getElementById(id).value;
+    return v === '' ? null : Number(v);
+  };
+  const extra = Array.from(document.querySelectorAll('#extraRows .trow')).map(row => ({
+    label: row.querySelector('[data-f="label"]').value.trim() || undefined,
+    host: row.querySelector('[data-f="host"]').value.trim(),
+    port: Number(row.querySelector('[data-f="port"]').value)
+  }));
+  const body = {
+    airflow_ui: { host: document.getElementById('ui-host').value.trim(), port: num('ui-port') },
+    airflow_api: { host: document.getElementById('api-host').value.trim(), port: num('api-port') },
+    extra
+  };
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const r = await j(TARGETS_API, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  btn.disabled = false; btn.textContent = old;
+  if (r.body && r.body.ok) {
+    say('Saved proxy targets -> ' + r.body.file, 'ok');
+    targets = r.body;
+    renderTargets(r.body);
+  } else {
+    const e = (r.body && (r.body.error || (r.body.errors && JSON.stringify(r.body.errors)))) || ('HTTP ' + r.status);
+    say('Save failed: ' + e, 'err');
+  }
+}
+
+function render(saved, localMode) {
+  const owner = me && me.role === 'owner';
+  document.getElementById('toc').innerHTML = schema.groups.map(g =>
+    '<a href="#g-' + esc(g.id) + '">' + esc(g.label)
+    + (g.owner_only ? ' 🔒' : '') + '</a>').join('');
+
+  document.getElementById('groups').innerHTML = schema.groups.map(g => {
+    const locked = !localMode && g.owner_only && !owner;
+    const vals = (saved && saved[g.id] && saved[g.id].values) || (localMode ? lsGet(g.id) : {});
+    const upd = saved && saved[g.id] && saved[g.id].updated;
+    const defs = defaultsFor(g);
+    const inputs = g.fields.map(f => field(f, vals[f.k], !locked, defs[f.k])).join('');
+    const links = (g.forPages || []).map(p =>
+      '<a class="plink" href="' + esc(p.href) + '">' + esc(p.label) + '</a>').join('');
+    return '<section class="group' + (locked ? ' locked' : '') + '" id="g-' + esc(g.id) + '">'
+      + '<div class="gh"><h3>' + esc(g.label) + '</h3>'
+      + (g.owner_only
+          ? '<span class="pill ' + (owner || localMode ? 'owner' : 'no') + '">'
+            + (localMode ? 'local' : (owner ? 'เจ้าของแก้ได้' : 'เจ้าของเท่านั้น')) + '</span>'
+          : '')
+      + '<button class="ghost" data-save="' + esc(g.id) + '"' + (locked ? ' disabled' : '') + '>'
+      + (localMode ? 'บันทึกในเบราว์เซอร์' : 'บันทึกกลุ่มนี้') + '</button>'
+      + '<button class="ghost reset" data-reset="' + esc(g.id) + '">ค่าเริ่มต้น</button>'
+      + '</div>'
+      + (g.note ? '<div class="gnote">' + esc(g.note) + '</div>' : '')
+      + inputs
+      + '<div class="mono" style="margin-top:10px">'
+      + (localMode
+          ? (Object.keys(vals).length ? 'มีค่าในเบราว์เซอร์นี้' : 'ยังไม่มีค่าในเบราว์เซอร์นี้')
+          : (upd ? 'บันทึกล่าสุด ' + esc(upd) : 'ยังไม่ได้บันทึก'))
+      + (locked ? ' · กลุ่มนี้เปิดให้แก้ได้เฉพาะเจ้าของ' : '')
+      + '</div>'
+      + (links ? '<div class="plinks"><span class="cap">กลับไปหน้าที่ใช้ค่านี้:</span>' + links + '</div>' : '')
+      + '</section>';
+  }).join('');
+
+  document.querySelectorAll('[data-save]').forEach(b => {
+    b.onclick = () => saveGroup(b.dataset.save, b, localMode);
+  });
+  document.querySelectorAll('[data-reset]').forEach(b => {
+    b.onclick = () => resetGroup(b.dataset.reset);
+  });
+}
+
+/* Reset one group's inputs back to the schema defaults, without saving. The
+   user still has to press save, so an accidental click loses nothing. */
+function resetGroup(id) {
+  const g = schema.groups.find(x => x.id === id);
+  if (!g) return;
+  const sec = document.getElementById('g-' + id);
+  const defs = defaultsFor(g);
+  g.fields.forEach(f => {
+    const el = sec.querySelector('[data-k="' + esc(f.k) + '"]');
+    if (!el) return;
+    const d = defs[f.k];
+    if (el.type === 'checkbox') el.checked = !!d;
+    else el.value = (d === undefined || d === null) ? '' : String(d);
+  });
+  say('ตั้งค่าในแบบฟอร์มกลุ่ม "' + id + '" กลับเป็นค่าเริ่มต้นแล้ว — ยังไม่ได้บันทึก กดบันทึกเพื่อให้คงอยู่', 'ok');
+}
+
+async function saveGroup(id, btn, localMode) {
+  const sec = document.getElementById('g-' + id);
+  const values = {};
+  sec.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    values[k] = (el.type === 'checkbox') ? el.checked
+              : (el.type === 'number') ? (el.value === '' ? null : Number(el.value))
+              : el.value;
+  });
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+
+  if (localMode) {
+    lsSet(id, values);
+    btn.disabled = false; btn.textContent = old;
+    say('บันทึกกลุ่ม "' + id + '" ลงเบราว์เซอร์นี้แล้ว (localStorage) — ไม่ได้ผูกบัญชี', 'ok');
+    render(null, true);
+    return;
+  }
+
+  const r = await j(API + '/' + encodeURIComponent(id), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ values })
+  });
+  btn.disabled = false; btn.textContent = old;
+  if (r.body && r.body.ok) {
+    say('บันทึกกลุ่ม "' + id + '" แล้ว → ' + r.body.saved, 'ok');
+    const d = await j(API);
+    if (d.body && d.body.ok) { me = d.body; render(me.settings || {}, false); }
+  } else {
+    const e = (r.body && r.body.error) || ('HTTP ' + r.status);
+    say('บันทึกไม่สำเร็จ: ' + e, 'err');
+  }
+}
+
+load();
+</script>
+<style>
+.pagenav{display:flex;gap:8px;margin:30px auto 14px;max-width:1180px;font-size:12.5px}
+.pagenav a{border:1px solid currentColor;border-radius:999px;padding:4px 13px;text-decoration:none;opacity:.65}
+.pagenav a:hover{opacity:1}
+</style>
+<nav class="pagenav"><a href="/guide">guide</a><a href="/hub">hub</a><a href="/">home</a><a href="/workfiles">workfiles</a><a href="/airflow">airflow</a><a href="/tools">tools</a><a href="/system">system</a><a href="/dashboard">dashboard</a></nav>
+</body>
+</html>

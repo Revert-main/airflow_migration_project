@@ -14,4 +14,4 @@ assert.throws(() => f(3), TypeError, 'one arg throws TypeError');
 assert.throws(() => f('1', 5), TypeError, 'string throws TypeError');
 console.log('easy ok');
 
-// time: real 2026-11-25T08:34:04.717Z  |  warped 2026-11-25T08:34:46.936Z (+00:00:00.937)  |  5.0x  |  saved 0.937s  |  real 00:00:00.469  |  modelled 00:00:01.406  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.651Z  |  warped 2026-12-11T07:27:45.651Z (+00:00:00.369)  |  5.0x  |  saved 0.369s  |  real 00:00:00.184  |  modelled 00:00:00.553  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

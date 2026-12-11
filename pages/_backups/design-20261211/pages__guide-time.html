@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17. เวลาและความคืบหน้า — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="time" data-chapter="time">
+    <h2><span class="num">17</span><span class="lang inl th">เวลาและความคืบหน้า</span><span class="lang inl en">Time and progress</span><a class="anchor" href="#time" id="top">top ↑</a></h2>
+    <div class="body">
+
+      <div class="lang th"><div class="lead">3 หน้าสำหรับดู<b>เวลาของระบบ</b>และ<b>ความคืบหน้ารายวัน</b> — ทุกหน้าอ่านค่าจริงจากเซิร์ฟเวอร์สดๆ ไม่ใช่ตัวเลขที่ฝังไว้ในหน้า ทั้งหมดเป็น route แบบ fileAuth จึงต้องใช้ token เมื่อเปิดจากอินเทอร์เน็ต (ดู <a href="/guide/access">บทที่ 3</a>)</div></div>
+      <div class="lang en"><div class="lead">Three pages for reading the <b>system clock</b> and <b>daily progress</b> — every value is read live from the server, never baked into the page. All three are fileAuth routes, so a token is required from the Internet (see <a href="/guide/access">chapter 3</a>).</div></div>
+
+      <h3><span class="lang inl th">หน้าทั้งหมดในบทนี้</span><span class="lang inl en">Pages in this chapter</span></h3>
+      <table>
+        <thead><tr>
+          <th><span class="lang inl th">หน้า</span><span class="lang inl en">Page</span></th>
+          <th><span class="lang inl th">ดูอะไร</span><span class="lang inl en">What it shows</span></th>
+          <th><span class="lang inl th">จุดเด่น</span><span class="lang inl en">Highlight</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="f"><a href="/time">/time</a></td><td><span class="lang th">เวลาเซิร์ฟเวอร์ 3 เขตเวลา</span><span class="lang en">Server time in 3 zones</span></td><td><span class="lang th">UTC-5 เป็นหลัก · อัปเดตสด</span><span class="lang en">UTC-5 primary · live</span></td></tr>
+          <tr><td class="f"><a href="/timestamp">/timestamp</a></td><td><span class="lang th">เวลาประทับรายวัน + job ที่เชื่อม</span><span class="lang en">Daily timestamp + connected jobs</span></td><td><span class="lang th">23:30 UTC+7 ทุก 24 ชม.</span><span class="lang en">23:30 UTC+7 every 24h</span></td></tr>
+          <tr><td class="f"><a href="/tododata">/tododata</a></td><td><span class="lang th">ความคืบหน้ารายวัน +1%</span><span class="lang en">Daily progress, +1% a day</span></td><td><span class="lang th">แผน ~2 เดือน · เช็คคอม</span><span class="lang en">~2-month plan · PC check</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <h3>/time — เวลา 3 เขตเวลา</h3>
+        <ul>
+          <li>หัวข้อ <code>server · dual_time · UTC-5</code> — เวลาฝั่งเซิร์ฟเวอร์ตั้ง UTC-5 เป็นค่าหลัก</li>
+          <li>แสดงพร้อมกัน 3 ค่า: <b>UTC-5</b> (เวลาหลักของระบบ) · <b>UTC</b> · <b>เวลาท้องถิ่น (UTC+7)</b> — ใช้เทียบว่างานที่รันตอนกี่โมงตามเวลาเซิร์ฟเวอร์</li>
+          <li>ตัวเลขอัปเดตเองเรื่อยๆ ไม่ต้องรีโหลดหน้า</li>
+          <li><b>ใช้เมื่อไหร่:</b> ตอนสงสัยว่า "เมื่อคืน DAG รันกี่โมง" หรือต้องเทียบเวลาใน log กับเวลาบนหน้าจอ</li>
+        </ul>
+
+        <h3>/timestamp — เวลาประทับรายวัน</h3>
+        <ul>
+          <li><b>Schedule</b> — งานประทับเวลาหลัก <code>23:30 UTC+7 ทุก 24 ชั่วโมง</code></li>
+          <li><b>Connected jobs</b> — งานที่ผูกกับจังหวะเวลานี้</li>
+          <li><b>Linked systems · live</b> — ระบบที่เชื่อมต่ออยู่ พร้อมสถานะสด</li>
+          <li><b>History · last runs</b> — ประวัติการรันล่าสุด ใช้เช็คว่าประทับล่าสุดเมื่อไหร่</li>
+        </ul>
+
+        <h3>/tododata — ความคืบหน้ารายวัน</h3>
+        <ul>
+          <li><b>Progress</b> — แถบความคืบหน้า <code>+1% ต่อวัน</code> แผนรวม ~2 เดือน</li>
+          <li><b>Plan</b> — ตารางแผนรายวันว่าแต่ละวันต้องถึงอะไร</li>
+          <li><b>PC check · เช็คคอม</b> — ตรวจสภาพเครื่องประกอบการตัดสินใจ</li>
+          <li><b>History · last ticks / manual</b> — รอยบันทึกที่ผ่านมา ทั้งแบบอัตโนมัติและกดเอง</li>
+        </ul>
+        <div class="tip">💡 สามหน้านี้เป็น "นาฬิกา + สมุดบันทึก" ของระบบ ถ้าต้องการดูตัวเลขธุรกิจ/แดชบอร์ด ให้ไป <a href="/guide/dashboards">บทที่ 4</a> แทน</div>
+      </div>
+
+      <div class="lang en">
+        <h3>/time — three time zones</h3>
+        <ul>
+          <li>The <code>server · dual_time · UTC-5</code> heading — the server side treats UTC-5 as its primary zone.</li>
+          <li>Shows three values side by side: <b>UTC-5</b> (system primary) · <b>UTC</b> · <b>local time (UTC+7)</b> — use it to translate "when did that job actually run".</li>
+          <li>Values refresh themselves; no reload needed.</li>
+          <li><b>When to use:</b> when you wonder "what time did last night's DAG run" or need to line up log timestamps with what you see on screen.</li>
+        </ul>
+
+        <h3>/timestamp — the daily timestamp</h3>
+        <ul>
+          <li><b>Schedule</b> — the main stamp runs <code>23:30 UTC+7 every 24 hours</code>.</li>
+          <li><b>Connected jobs</b> — jobs tied to this cadence.</li>
+          <li><b>Linked systems · live</b> — systems currently connected, with live status.</li>
+          <li><b>History · last runs</b> — recent runs; check when the last stamp happened.</li>
+        </ul>
+
+        <h3>/tododata — daily progress</h3>
+        <ul>
+          <li><b>Progress</b> — a <code>+1% per day</code> bar over a ~2-month plan.</li>
+          <li><b>Plan</b> — the day-by-day target table.</li>
+          <li><b>PC check</b> — machine health used alongside the plan.</li>
+          <li><b>History · last ticks</b> — recorded checkpoints, automatic and manual.</li>
+        </ul>
+        <div class="tip">💡 These three pages are the system's clock and notebook. For business numbers and ops dashboards, go to <a href="/guide/dashboards">chapter 4</a> instead.</div>
+      </div>
+
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 17 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 17 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>

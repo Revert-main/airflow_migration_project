@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -14,9 +14,6 @@
   <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
   <a class="btn" href="/guide">สารบัญ</a>
   <a class="btn" href="/hub">hub</a>
-  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
-  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
-  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
   <select id="chapSel" title="go to chapter"></select>
   <div id="status">● <span id="langLabel">ไทย</span></div>
 </div>
@@ -29,7 +26,7 @@
 
       <div class="lang th">
         <h3>คืออะไร</h3>
-        <p>หน้าเว็บสำหรับ <b>สั่ง Apache Airflow 3.3.1</b> ที่ติดตั้งอยู่ใน <code>E:\airflow_venv</code> โดยไม่ต้องเปิด terminal หรือ WSL — เซิร์ฟเวอร์รับคำสั่งแล้ว spawn process ของ venv แล้วคืนผลเป็น JSON ให้หน้าเว็บแสดงเป็นการ์ด/ตาราง</p>
+        <p>หน้าเว็บสำหรับ <b>สั่ง Apache Airflow 3.3.1</b> ที่ติดตั้งอยู่ใน <code>D:\airflow_venv</code> โดยไม่ต้องเปิด terminal หรือ WSL — เซิร์ฟเวอร์รับคำสั่งแล้ว spawn process ของ venv แล้วคืนผลเป็น JSON ให้หน้าเว็บแสดงเป็นการ์ด/ตาราง</p>
         <ul>
           <li><b>ดูเวอร์ชัน</b> — ยืนยันว่า venv ยังสมบูรณ์ ใช้ได้ ~1–3 วินาที</li>
           <li><b>สแกน migration</b> — ตรวจไฟล์ DAG ว่ามี API ที่ Airflow 3 ถอดออก/เปลี่ยนแล้วหรือยัง (อ่านอย่างเดียว ไม่แก้ไฟล์)</li>
@@ -52,7 +49,7 @@
       </div>
       <div class="lang en">
         <h3>What it is</h3>
-        <p>A web front-end to <b>run Apache Airflow 3.3.1</b> installed at <code>E:\airflow_venv</code> without opening a terminal or WSL — the server receives the command, spawns the venv binary, and returns JSON that the page renders as cards/tables.</p>
+        <p>A web front-end to <b>run Apache Airflow 3.3.1</b> installed at <code>D:\airflow_venv</code> without opening a terminal or WSL — the server receives the command, spawns the venv binary, and returns JSON that the page renders as cards/tables.</p>
         <ul>
           <li><b>Version check</b> — confirms the venv is healthy; takes ~1–3 s.</li>
           <li><b>Migration scan</b> — flags DAG files that still use APIs removed/changed in Airflow 3 (read-only, never modifies files).</li>
@@ -98,9 +95,9 @@
       <table>
         <thead><tr><th>cmd</th><th><span class="lang inl th">binary</span><span class="lang inl en">binary</span></th><th><span class="lang inl th">อาร์กิวเมนต์</span><span class="lang inl en">arguments</span></th><th><span class="lang inl th">timeout</span><span class="lang inl en">timeout</span></th><th><span class="lang inl th">ได้ผลลัพธ์อะไร</span><span class="lang inl en">result</span></th></tr></thead>
         <tbody>
-          <tr><td><code>version</code></td><td class="f">E:\airflow_venv\Scripts\airflow.exe</td><td><code>version</code></td><td>30 s</td><td><span class="lang th">เลขเวอร์ชัน (<code>parsed.version</code>)</span><span class="lang en">version number (<code>parsed.version</code>)</span></td></tr>
-          <tr><td><code>scan</code></td><td class="f">E:\airflow_venv\Scripts\python.exe</td><td><code>airflow_migration_scanner.py &lt;dags&gt;</code></td><td>60 s</td><td><span class="lang th">files · issues · findings[]</span><span class="lang en">files · issues · findings[]</span></td></tr>
-          <tr><td><code>dagbag</code></td><td class="f">E:\airflow_venv\Scripts\python.exe</td><td><code>check_dagbag.py &lt;dags&gt;</code></td><td>120 s</td><td><span class="lang th">dag_count · import_errors · dags[] · errs[]</span><span class="lang en">dag_count · import_errors · dags[] · errs[]</span></td></tr>
+          <tr><td><code>version</code></td><td class="f">D:\airflow_venv\Scripts\airflow.exe</td><td><code>version</code></td><td>30 s</td><td><span class="lang th">เลขเวอร์ชัน (<code>parsed.version</code>)</span><span class="lang en">version number (<code>parsed.version</code>)</span></td></tr>
+          <tr><td><code>scan</code></td><td class="f">D:\airflow_venv\Scripts\python.exe</td><td><code>airflow_migration_scanner.py &lt;dags&gt;</code></td><td>60 s</td><td><span class="lang th">files · issues · findings[]</span><span class="lang en">files · issues · findings[]</span></td></tr>
+          <tr><td><code>dagbag</code></td><td class="f">D:\airflow_venv\Scripts\python.exe</td><td><code>check_dagbag.py &lt;dags&gt;</code></td><td>120 s</td><td><span class="lang th">dag_count · import_errors · dags[] · errs[]</span><span class="lang en">dag_count · import_errors · dags[] · errs[]</span></td></tr>
         </tbody>
       </table>
 

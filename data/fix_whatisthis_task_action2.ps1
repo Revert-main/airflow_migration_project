@@ -20,4 +20,4 @@ for ($i = 0; $i -lt 10; $i++) {
 "--- log tail ---"
 Get-Content $log -Tail 8 -ErrorAction SilentlyContinue
 
-# time: real 2026-11-25T08:34:05.471Z  |  warped 2026-11-25T08:34:49.197Z (+00:00:02.445)  |  5.0x  |  saved 2.445s  |  real 00:00:01.223  |  modelled 00:00:03.668  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.772Z  |  warped 2026-12-11T07:27:46.016Z (+00:00:00.613)  |  5.0x  |  saved 0.613s  |  real 00:00:00.305  |  modelled 00:00:00.918  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

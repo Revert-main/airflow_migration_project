@@ -52,7 +52,7 @@ foreach ($s in @($StartScript, $WatchScript)) {
 Write-Host '=== registering ===' -ForegroundColor Cyan
 
 # 1. bring everything up at boot
-$bootAction = New-ScheduledTaskAction -Execute 'powershell.exe' `
+$bootAction = New-ScheduledTaskAction -Execute 'F:\Program Files\PowerShell\7\pwsh.exe' `
     -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$StartScript`" -Quiet" `
     -WorkingDirectory $Project
 $bootTrigger = New-ScheduledTaskTrigger -AtStartup
@@ -68,7 +68,7 @@ Register-ScheduledTask -TaskName $StartTask -Action $bootAction -Trigger $bootTr
 Write-Host "  $StartTask  -> at startup, start_all.ps1 -Quiet" -ForegroundColor Green
 
 # 2. keep them up
-$watchAction = New-ScheduledTaskAction -Execute 'C:\Program Files\PowerShell\7\pwsh.exe' `
+$watchAction = New-ScheduledTaskAction -Execute 'F:\Program Files\PowerShell\7\pwsh.exe' `
     -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$WatchScript`" -IntervalSec 60 -Quiet" `
     -WorkingDirectory $Project
 # One long-lived watcher, not a one-minute one-shot. A -Once repetition restarts

@@ -31,16 +31,27 @@ function looksLikeSecret(text) {
         /\bsk-[A-Za-z0-9_\-]{8,}/.test(text) || /\b[Aa]uthorization\s*:/.test(text);
 }
 
-function add(entry) {
+function add(entry, caller) {
     const text = String((entry && entry.text) || '').trim().slice(0, 12000);
     if (!text || looksLikeSecret(text)) return { ok: false, error: 'empty or credential-like memory refused' };
+    /* A write made through Duo is stored as Duo's memory, not as the memory of
+       a separate assistant. The caller is only set by the portal's fileAuth
+       when the request carried a validated X-Duo-Identity header. */
+    const source = String((entry && entry.source) || 'sara-modal')
+        .replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200);
+    const actor = caller && caller.fused ? {
+        actor: String(caller.label || caller.official_name || 'duo-infinity'),
+        duo_identity: String(caller.official_name || 'duo-infinity'),
+        identity_fused: true
+    } : { actor: 'sara-modal', identity_fused: false };
     const rec = {
         at: new Date().toISOString(),
         kind: String((entry && entry.kind) || 'note').slice(0, 40),
         lang: String((entry && entry.lang) || 'auto').slice(0, 20),
         text,
         tags: Array.isArray(entry.tags) ? entry.tags.map(t => String(t).slice(0, 60)).slice(0, 30) : [],
-        source: 'sara-modal'
+        source,
+        ...actor
     };
     const items = readAll();
     items.push(rec);

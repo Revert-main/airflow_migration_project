@@ -1,0 +1,257 @@
+<script>
+/* LSP and Skills panels plus the session-action bar -- appended to the
+ * coding workbench by index.cjs.
+ *
+ * Both views are combined: one column set per machine, so a bot or a person
+ * can compare Windows and Mint without opening two pages. The action bar
+ * (New chat / Recall memory / Command panel) is moved out of the bottom
+ * composer and into #welcomeBox, right under the hourglass banner, so it
+ * shares one place with the welcome section. It used to be parked as the
+ * first row of #chat; that bar is gone by design, so the three actions are
+ * only on screen while the welcome dialog is open (reopen it from the
+ * action registry: "Welcome popup"). The installer-owned D: workbench stays
+ * byte-for-byte untouched; everything here is injected after its own script
+ * has booted. All literals are ASCII. */
+(function () {
+  'use strict';
+  if (window.__wtConfigBoot) return;
+  window.__wtConfigBoot = true;
+
+  function frame(src, title) {
+    var f = document.createElement('iframe');
+    f.src = src;
+    f.title = title;
+    f.style.cssText = 'flex:1;width:100%;min-height:0;border:0;background:#0b1224';
+    return f;
+  }
+
+  /* Move the three session actions into the welcome box, directly under the
+     hourglass banner and above the Connect/Start row. CSS alone cannot change
+     DOM order, and editing the installer-owned workbench would be overwritten
+     on update. The bar leaves #chat completely, so the old duo rewrap no
+     longer applies; the delayed re-place only defends against later code
+     re-parenting #welcomeBox itself. */
+  function welcomeSessionActions() {
+    var head = document.getElementById('composerHead');
+    var box = document.getElementById('welcomeBox');
+    if (!head || !box) return;
+    /* .actions borrows the welcome row's own ghost-button skin, so the three
+       buttons match Connect chat room / Open plugins instead of looking like
+       a stray composer strip dropped into the dialog. */
+    head.classList.add('wt-actions-welcome', 'actions');
+
+    function place() {
+      if (head.parentNode === box) return;
+      var acts = box.querySelector('.actions');
+      if (acts && acts !== head) box.insertBefore(head, acts);
+      else box.appendChild(head);
+    }
+    place();
+    setTimeout(place, 400);
+    setTimeout(place, 1500);
+
+    if (!document.getElementById('wtActionsWelcomeCss')) {
+      var css = document.createElement('style');
+      css.id = 'wtActionsWelcomeCss';
+      css.textContent =
+        '#welcomeBox .composer-head.wt-actions-welcome{' +
+        'display:flex;flex-wrap:wrap;align-items:center;gap:8px;' +
+        'margin-top:14px;padding:0;background:transparent;border-top:none;' +
+        'white-space:nowrap}' +
+        '#welcomeBox .composer-head.wt-actions-welcome .title{' +
+        'font-size:10px;text-transform:uppercase;letter-spacing:.7px;' +
+        'color:var(--dim);margin-right:2px}' +
+        '#welcomeBox .composer-head.wt-actions-welcome button{' +
+        'padding:6px 12px;font-size:12px}';
+      document.head.appendChild(css);
+    }
+  }
+
+  /* OpenCode gateway settings -- one fixed modal in the portal, not a second
+     4096 UI. The gateway returns 200 without frame-ancestors or X-Frame-Options,
+     so the real settings page can be embedded as-is. Callers never supply a URL. */
+  var GATEWAY_MODELS_URL = 'http://localhost:4096/settings?tab=models';
+
+  function ensureGatewayModal() {
+    var mask = document.getElementById('wtGatewayModalMask');
+    if (mask) return mask;
+    if (!document.getElementById('wtGatewayModalCss')) {
+      var css = document.createElement('style');
+      css.id = 'wtGatewayModalCss';
+      css.textContent =
+        '#wtGatewayModalMask{position:fixed;inset:0;z-index:10000;display:flex;' +
+        'align-items:center;justify-content:center;padding:24px;' +
+        'background:rgba(5,8,16,.82)}' +
+        '#wtGatewayModalMask[hidden]{display:none}' +
+        '#wtGatewayModal{width:min(1200px,96vw);height:min(820px,90vh);' +
+        'display:flex;flex-direction:column;background:#0b1224;' +
+        'border:1px solid #2a3240;border-radius:10px;overflow:hidden;' +
+        'box-shadow:0 18px 60px rgba(0,0,0,.55)}' +
+        '#wtGatewayModal header{display:flex;align-items:center;gap:10px;' +
+        'padding:9px 12px;border-bottom:1px solid #2a3240;color:#e6edf5;' +
+        'font:12px ui-monospace,Menlo,Consolas,monospace}' +
+        '#wtGatewayModal header span{flex:1}' +
+        '#wtGatewayModal button{padding:5px 11px;border:1px solid #2a3240;' +
+        'border-radius:6px;background:#171c24;color:#e6edf5;cursor:pointer}' +
+        '#wtGatewayModal iframe{flex:1;width:100%;border:0;background:#fff}';
+      document.head.appendChild(css);
+    }
+    mask = document.createElement('div');
+    mask.id = 'wtGatewayModalMask';
+    mask.hidden = true;
+    mask.addEventListener('click', function (ev) {
+      if (ev.target === mask) mask.hidden = true;
+    });
+    var box = document.createElement('div');
+    box.id = 'wtGatewayModal';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', 'OpenCode gateway models');
+    var head = document.createElement('header');
+    var label = document.createElement('span');
+    label.textContent = GATEWAY_MODELS_URL;
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = 'Close';
+    close.addEventListener('click', function () { mask.hidden = true; });
+    head.appendChild(label);
+    head.appendChild(close);
+    var frame = document.createElement('iframe');
+    frame.id = 'wtGatewayModelsFrame';
+    frame.title = 'OpenCode settings - models';
+    frame.referrerPolicy = 'no-referrer';
+    box.appendChild(head);
+    box.appendChild(frame);
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !mask.hidden) mask.hidden = true;
+    });
+    return mask;
+  }
+
+  window.wtOpenGatewayModels = function () {
+    var mask = ensureGatewayModal();
+    var frame = document.getElementById('wtGatewayModelsFrame');
+    if (frame) frame.src = GATEWAY_MODELS_URL;
+    mask.hidden = false;
+  };
+
+  function boot() {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') return;
+
+    if (typeof PANELS !== 'undefined' && PANELS) {
+      if (!PANELS.some(function (p) { return p[0] === 'lsps'; })) PANELS.push(['lsps', 'LSPs']);
+      if (!PANELS.some(function (p) { return p[0] === 'settingshub'; })) PANELS.push(['settingshub', 'Settings Hub']);
+    }
+
+    if (!document.getElementById('navLsps')) {
+      var b = document.createElement('button');
+      b.id = 'navLsps';
+      b.setAttribute('onclick', "show('lsps')");
+      b.textContent = 'LSPs';
+      nav.appendChild(b);
+    }
+
+    if (!document.getElementById('navGatewayModels')) {
+      var gm = document.createElement('button');
+      gm.id = 'navGatewayModels';
+      gm.type = 'button';
+      gm.textContent = 'Gateway models';
+      gm.title = 'Open the OpenCode gateway settings modal on port 4096';
+      gm.addEventListener('click', function () { window.wtOpenGatewayModels(); });
+      nav.appendChild(gm);
+    }
+
+    if (!document.getElementById('navSettingsHub')) {
+      var sh = document.createElement('button');
+      sh.id = 'navSettingsHub';
+      sh.type = 'button';
+      sh.setAttribute('onclick', "show('settingshub')");
+      sh.textContent = 'Settings Hub';
+      sh.title = 'Live settings tool: values from each assistant section + VSCode 8090/8095';
+      nav.appendChild(sh);
+    }
+
+    if (!document.getElementById('lsps')) {
+      var s = document.createElement('section');
+      s.id = 'lsps';
+      s.appendChild(frame('/pages/lsps-panel.html', 'LSP servers on Windows and Mint'));
+      main.appendChild(s);
+    }
+
+    if (!document.getElementById('settingshub')) {
+      var shs = document.createElement('section');
+      shs.id = 'settingshub';
+      shs.appendChild(frame('/pages/assistant-settings-hub.html', 'Assistant settings hub - live section values and VSCode links'));
+      main.appendChild(shs);
+    }
+
+    /* The workbench already has a generic Skills section backed by loadSkills().
+       Replace its body with the measured combined view and keep the entry point
+       as a no-op, otherwise the next show('skills') would overwrite the iframe. */
+    var old = document.getElementById('skills');
+    if (old) {
+      old.innerHTML = '';
+      old.appendChild(frame('/pages/skills-panel.html', 'Skills live catalog and section values'));
+    }
+    window.loadSkills = function () {};
+
+    welcomeSessionActions();
+
+    var p = String(location.pathname || '');
+    if (/\/assistant\/lsps\/?$/.test(p)) {
+      try { window.show('lsps'); } catch (e) { /* shell still loading */ }
+    }
+    if (/\/assistant\/skills\/?$/.test(p)) {
+      try { window.show('skills'); } catch (e) { /* shell still loading */ }
+    }
+    if (/\/assistant\/settingshub\/?$/.test(p)) {
+      try { window.show('settingshub'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- time: real 2026-11-30T14:50:56.605Z  |  warped 2026-11-30T14:52:35.464Z (+00:00:04.268)  |  5.0x  |  saved 4.268s  |  real 00:00:02.133  |  modelled 00:00:06.401  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-30T15:10:06.499Z  |  warped 2026-11-30T15:14:08.993Z (+00:00:20.874)  |  5.0x  |  saved 20.874s  |  real 00:00:10.438  |  modelled 00:00:31.313  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-02T20:32:45.482Z  |  warped 2026-12-02T20:32:47.561Z (+00:00:00.431)  |  5.0x  |  saved 0.431s  |  real 00:00:00.216  |  modelled 00:00:00.647  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-02T20:45:45.279Z  |  warped 2026-12-02T20:45:47.312Z (+00:00:00.493)  |  5.0x  |  saved 0.493s  |  real 00:00:00.246  |  modelled 00:00:00.739  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-05T04:24:04.382Z  |  warped 2026-12-05T04:24:04.769Z (+00:00:00.154)  |  5.0x  |  saved 0.154s  |  real 00:00:00.077  |  modelled 00:00:00.231  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:34:40.916Z  |  warped 2026-12-08T20:34:43.339Z (+00:00:00.193)  |  5.0x  |  saved 0.193s  |  real 00:00:00.097  |  modelled 00:00:00.290  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:46:04.234Z  |  warped 2026-12-08T20:46:28.857Z (+00:00:04.920)  |  5.0x  |  saved 4.920s  |  real 00:00:02.460  |  modelled 00:00:07.380  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T00:40:33.047Z  |  warped 2026-12-09T00:40:35.570Z (+00:00:00.199)  |  5.0x  |  saved 0.199s  |  real 00:00:00.099  |  modelled 00:00:00.298  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T01:20:33.682Z  |  warped 2026-12-09T01:20:36.650Z (+00:00:00.192)  |  5.0x  |  saved 0.192s  |  real 00:00:00.096  |  modelled 00:00:00.288  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:46:44.971Z  |  warped 2026-12-10T00:46:54.813Z (+00:00:00.222)  |  5.0x  |  saved 0.222s  |  real 00:00:00.110  |  modelled 00:00:00.332  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.238Z  |  warped 2026-12-10T00:50:06.806Z (+00:00:00.295)  |  5.0x  |  saved 0.295s  |  real 00:00:00.148  |  modelled 00:00:00.443  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.762Z  |  warped 2026-12-10T01:12:52.689Z (+00:00:00.288)  |  5.0x  |  saved 0.288s  |  real 00:00:00.145  |  modelled 00:00:00.433  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.863Z  |  warped 2026-12-10T01:16:02.515Z (+00:00:00.215)  |  5.0x  |  saved 0.215s  |  real 00:00:00.108  |  modelled 00:00:00.323  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.970Z  |  warped 2026-12-10T01:38:38.843Z (+00:00:00.444)  |  5.0x  |  saved 0.444s  |  real 00:00:00.222  |  modelled 00:00:00.667  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.060Z  |  warped 2026-12-10T01:52:31.815Z (+00:00:00.330)  |  5.0x  |  saved 0.330s  |  real 00:00:00.165  |  modelled 00:00:00.495  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.104Z  |  warped 2026-12-10T04:41:36.889Z (+00:00:00.217)  |  5.0x  |  saved 0.217s  |  real 00:00:00.109  |  modelled 00:00:00.326  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.430Z  |  warped 2026-12-10T04:48:23.020Z (+00:00:00.223)  |  5.0x  |  saved 0.223s  |  real 00:00:00.112  |  modelled 00:00:00.335  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.590Z  |  warped 2026-12-10T05:02:05.711Z (+00:00:00.258)  |  5.0x  |  saved 0.258s  |  real 00:00:00.129  |  modelled 00:00:00.388  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.556Z  |  warped 2026-12-11T07:27:45.366Z (+00:00:00.179)  |  5.0x  |  saved 0.179s  |  real 00:00:00.089  |  modelled 00:00:00.268  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

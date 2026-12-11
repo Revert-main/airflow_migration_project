@@ -50,7 +50,10 @@ KEYS = [
 ]
 
 API_BASE = "http://127.0.0.1:8091/api/v2"
-PORTAL_BASE = "http://192.168.108.1"  # the Windows host, from inside WSL
+# Standard (measured 2026-12-12): from the guest the host portal answers on
+# the shared loopback; the VMnet8 literal 192.168.108.1 has no guest route
+# (route table is LAN-only) and the Wi-Fi LAN literal fails the hairpin.
+PORTAL_BASE = "http://127.0.0.1"  # the Windows host, from inside WSL
 
 
 def _get_json(url: str, timeout: int = 15) -> dict:

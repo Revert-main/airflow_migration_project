@@ -24,7 +24,12 @@ from datetime import datetime, timedelta, timezone
 from airflow.sdk import DAG, task
 
 API = "http://127.0.0.1:8091/api/v2"
-OUT_DIR = "/mnt/c/Users/User/airflow_migration_project/infinity_memory/dag_scanner/watchdog"
+# The project moved C: -> F:; the /mnt/c copy is a stale read-only fragment
+# (measured 2026-12-10), so verdict files must be derived from this file.
+_PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if not os.path.isdir(os.path.join(_PROJECT, "dags")):
+    _PROJECT = "/mnt/f/Users/User/airflow_migration_project"
+OUT_DIR = os.path.join(_PROJECT, "infinity_memory", "dag_scanner", "watchdog")
 WINDOW = 20
 PASS_BAR = 0.9
 

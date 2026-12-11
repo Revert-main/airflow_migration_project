@@ -34,18 +34,25 @@ function lines() {
     return out;
 }
 
-/* Latest record for an id is the live state; old records remain as history. */
+/* Latest record for an id is the live state; old records remain as history.
+   Sorting is by the measured record time, newest first; id is only a tiebreak.
+   A torn or missing timestamp sorts last, never first. */
+function timeOf(rec) { return Date.parse(String(rec && rec.at || '')) || 0; }
 function current() {
     const byId = new Map();
     for (const rec of lines()) if (rec && rec.id) byId.set(rec.id, rec);
-    return [...byId.values()].sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    return [...byId.values()].sort((a, b) =>
+        timeOf(b) - timeOf(a) || String(a.id).localeCompare(String(b.id)));
 }
 
 function read() {
     ensure();
     const items = current();
+    const now = new Date().toISOString();
     return {
-        ok: true, at: new Date().toISOString(),
+        ok: true, at: now, now,
+        ready: true, ready_to_use: true, start_from: 'ready',
+        latest: items[0] || null, latest_at: items[0] ? items[0].at : null,
         file: FILE.replace(/\\/g, '/'),
         separate_from: 'opencode',
         paired_with: 'sara',
@@ -54,9 +61,10 @@ function read() {
             totalSessions: items.length,
             open: items.filter(x => x.status === 'open').length,
             closed: items.filter(x => x.status === 'done').length,
+            ready: items.filter(x => x.status === 'open' || x.status === 'ready').length,
             byLabel: LABELS.map(label => ({ label, count: items.filter(x => x.label === label).length }))
         },
-        items: items.slice(-60),
+        items: items.slice(0, 60),
         writer: '/api/workfiles/save',
         note: 'Own session ids SS-nnnn. No OpenCode session id, path, URL or command is stored.'
     };
@@ -124,4 +132,105 @@ async function stop(id) {
     return append(rec);
 }
 
-module.exports = { LABELS, read, start, stop, FILE };
+/* Search / scan -------------------------------------------------------------
+   The session ledger is searchable without opening any other path. A scan is
+   read-only by default, starts from the ready-to-use current state, returns
+   the newest measured record first, and reports real usage counts. It never
+   returns a secret, path, URL or command because no such field is stored.
+   `create` turns a scan into an auto-start whose label/purpose come from the
+   measured usage, not from an invented status. */
+function cleanQuery(value) { return clean(value, 200).toLowerCase(); }
+function scanLimit(opts) {
+    const n = Number(opts && opts.limit);
+    return Number.isInteger(n) && n > 0 ? Math.min(n, 200) : 60;
+}
+function sessionHaystack(rec) {
+    return [rec.id, rec.status, rec.label, rec.purpose, rec.source, rec.at,
+            rec.paired_with, rec.separate_from].map(x => String(x == null ? '' : x)).join(' ').toLowerCase();
+}
+function usageOf(items) {
+    return {
+        totalSessions: items.length,
+        open: items.filter(x => x.status === 'open').length,
+        closed: items.filter(x => x.status === 'done').length,
+        ready: items.filter(x => x.status === 'open' || x.status === 'ready').length,
+        byLabel: LABELS.map(label => ({ label, count: items.filter(x => x.label === label).length }))
+    };
+}
+function recommendedLabel(usage) {
+    const counts = Object.create(null);
+    for (const label of LABELS) counts[label] = 0;
+    for (const row of (usage.byLabel || [])) counts[row.label] = row.count || 0;
+    let best = LABELS[0];
+    for (const label of LABELS) if (counts[label] < counts[best]) best = label;
+    return { label: best, count: counts[best],
+             reason: 'lowest measured count for a fixed label; no invented status' };
+}
+function scan(query, opts) {
+    opts = opts || {};
+    ensure();
+    const items = current();
+    const q = cleanQuery(query || opts.q || opts.query || '');
+    const limit = scanLimit(opts);
+    const matching = q ? items.filter(x => sessionHaystack(x).includes(q)) : items.slice();
+    const usage = usageOf(items);
+    const now = new Date().toISOString();
+    const latest = items[0] || null;
+    return {
+        ok: true,
+        at: now,
+        now,
+        scanned_at: now,
+        latest_at: latest ? latest.at : null,
+        ready: true,
+        ready_to_use: true,
+        start_from: 'ready',
+        file: FILE.replace(/\\/g, '/'),
+        separate_from: 'opencode',
+        paired_with: 'sara',
+        labels: LABELS,
+        query: q,
+        total: items.length,
+        matching: matching.length,
+        limit,
+        usage,
+        recommended: recommendedLabel(usage),
+        latest,
+        items: items.slice(0, limit),
+        matches: matching.slice(0, limit),
+        writer: '/api/workfiles/save',
+        note: 'Ready-to-use scan of measured session state; newest measured time first.'
+    };
+}
+function search(query, opts) { return scan(query, opts); }
+async function autoStart(input) {
+    input = input || {};
+    const snap = scan('', { limit: 1000 });
+    const label = clean(input.label, 20) || snap.recommended.label;
+    const measured = 'scan total=' + snap.usage.totalSessions +
+        ' open=' + snap.usage.open + ' closed=' + snap.usage.closed +
+        ' ready=' + snap.usage.ready + ' label=' + label;
+    const purpose = clean(input.purpose, 240) || measured;
+    const source = clean(input.source, 200) || 'sara-scan';
+    const out = await start({ label, purpose, source });
+    return { ok: !!out.ok, scan: snap, recommended: snap.recommended,
+             started: !!out.ok, entry: out.entry || null, saved: out.saved || null,
+             blocked: !!out.blocked, error: out.error || null };
+}
+async function scanOrCreate(query, opts) {
+    opts = opts || {};
+    const snap = scan(query, opts);
+    if (!opts.create) return snap;
+    const created = await autoStart(opts);
+    return Object.assign({}, snap, {
+        ok: created.ok,
+        created: created.ok,
+        created_session: created.entry,
+        recommended: created.recommended || snap.recommended,
+        started_from_scan: true,
+        blocked: created.blocked,
+        error: created.error || null
+    });
+}
+
+module.exports = { LABELS, read, start, stop, scan, search, scanOrCreate, autoStart, FILE };

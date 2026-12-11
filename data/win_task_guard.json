@@ -2,43 +2,43 @@
  "ok": true,
  "failing": [
   {
-   "task": "amd-llm",
+   "task": "choco-restart",
    "path": "\\",
    "state": "Ready",
-   "result": 1,
-   "ran": "2026-11-17T23:30:41",
+   "result": 267014,
+   "ran": "2026-12-12T03:51:05",
    "next": {}
   },
   {
-   "task": "OllamaStart",
+   "task": "OneDrive Per-Machine Standalone Update Task",
    "path": "\\",
    "state": "Ready",
-   "result": 2147942402,
-   "ran": "2026-10-16T23:56:00",
+   "result": 2147806724,
+   "ran": "2026-12-12T06:03:16",
+   "next": "2026-12-13T09:50:50"
+  },
+  {
+   "task": "SaraInfinity-FTP",
+   "path": "\\",
+   "state": "Running",
+   "result": 267009,
+   "ran": "2026-12-12T05:55:31",
    "next": {}
   },
   {
-   "task": "SaraInfinity-Ngrok",
+   "task": "SaraInfinity-StartAll",
    "path": "\\",
    "state": "Ready",
-   "result": 3221225786,
-   "ran": "2026-11-17T23:30:41",
+   "result": 267014,
+   "ran": "2026-11-21T06:09:47",
    "next": {}
   },
   {
    "task": "SaraInfinity-Watchdog",
    "path": "\\",
-   "state": "Disabled",
-   "result": 267014,
-   "ran": "2026-10-07T22:19:02",
-   "next": "2026-11-18T00:24:01"
-  },
-  {
-   "task": "SARA_TUNNEL_LOGON",
-   "path": "\\",
-   "state": "Disabled",
-   "result": 1,
-   "ran": "2026-10-21T18:14:28",
+   "state": "Running",
+   "result": 2147946720,
+   "ran": "2026-12-12T06:22:32",
    "next": {}
   },
   {
@@ -46,15 +46,15 @@
    "path": "\\",
    "state": "Ready",
    "result": 1,
-   "ran": "2026-11-17T23:30:41",
+   "ran": "2026-12-12T05:55:31",
    "next": {}
   },
   {
    "task": "StartCNBM",
    "path": "\\",
    "state": "Ready",
-   "result": 1,
-   "ran": "2026-11-14T04:20:07",
+   "result": 2147946720,
+   "ran": "2026-11-27T10:49:54",
    "next": {}
   },
   {
@@ -62,87 +62,47 @@
    "path": "\\",
    "state": "Ready",
    "result": 1,
-   "ran": "2026-11-17T23:30:41",
-   "next": {}
-  },
-  {
-   "task": "ThisGoodModel",
-   "path": "\\",
-   "state": "Ready",
-   "result": 3221225786,
-   "ran": "2026-11-17T23:31:11",
-   "next": {}
-  },
-  {
-   "task": "ToolsNgrokTunnel",
-   "path": "\\",
-   "state": "Disabled",
-   "result": 1,
-   "ran": "2026-10-16T23:59:00",
-   "next": {}
-  },
-  {
-   "task": "ToolsPanel8000",
-   "path": "\\",
-   "state": "Ready",
-   "result": 1073807364,
-   "ran": "2026-10-16T23:59:00",
+   "ran": "2026-12-12T05:55:31",
    "next": {}
   },
   {
    "task": "VSCODE0_LOCALHOST_UI",
    "path": "\\",
-   "state": "Ready",
-   "result": 2147942667,
-   "ran": "2026-11-17T23:33:44",
+   "state": "Running",
+   "result": 267009,
+   "ran": "2026-12-12T05:56:32",
    "next": {}
   },
   {
-   "task": "whatisthis-opencode-reset",
+   "task": "whatisthis-localtunnel",
+   "path": "\\",
+   "state": "Disabled",
+   "result": 267014,
+   "ran": "2026-11-23T12:33:01",
+   "next": {}
+  },
+  {
+   "task": "WSL-AutoImport-Ubuntu2604",
    "path": "\\",
    "state": "Ready",
-   "result": 3221225786,
-   "ran": "2026-10-18T20:47:09",
+   "result": 64,
+   "ran": "2026-12-12T05:55:31",
    "next": {}
   },
   {
-   "task": "WifiPowerFix",
-   "path": "\\",
+   "task": "appuriverifierinstall",
+   "path": "\\Microsoft\\Windows\\ApplicationData\\",
    "state": "Ready",
-   "result": 2148734214,
-   "ran": "2026-10-16T23:55:00",
-   "next": {}
-  },
-  {
-   "task": "RecoverabilityToastTask",
-   "path": "\\Microsoft\\Windows\\AccountHealth\\",
-   "state": "Ready",
-   "result": 2147746132,
-   "ran": "2026-11-16T12:25:21",
-   "next": {}
-  },
-  {
-   "task": "BgTaskRegistrationMaintenanceTask",
-   "path": "\\Microsoft\\Windows\\BrokerInfrastructure\\",
-   "state": "Ready",
-   "result": 268435456,
-   "ran": "2026-11-16T22:56:16",
-   "next": {}
-  },
-  {
-   "task": "ScheduledDefrag",
-   "path": "\\Microsoft\\Windows\\Defrag\\",
-   "state": "Ready",
-   "result": 2147943467,
-   "ran": "2026-11-17T21:33:56",
+   "result": 267014,
+   "ran": "2026-12-03T22:30:44",
    "next": {}
   },
   {
    "task": "SilentCleanup",
    "path": "\\Microsoft\\Windows\\DiskCleanup\\",
    "state": "Ready",
-   "result": 2147943467,
-   "ran": "2026-11-17T21:34:26",
+   "result": 1073807364,
+   "ran": "2026-12-09T05:14:19",
    "next": {}
   },
   {
@@ -150,7 +110,7 @@
    "path": "\\Microsoft\\Windows\\DiskFootprint\\",
    "state": "Ready",
    "result": 2147746132,
-   "ran": "2026-11-17T21:32:56",
+   "ran": "2026-11-28T09:40:44",
    "next": {}
   },
   {
@@ -158,15 +118,7 @@
    "path": "\\Microsoft\\Windows\\Location\\",
    "state": "Ready",
    "result": 2147942402,
-   "ran": "2026-11-18T00:18:23",
-   "next": {}
-  },
-  {
-   "task": "WinSAT",
-   "path": "\\Microsoft\\Windows\\Maintenance\\",
-   "state": "Ready",
-   "result": 2147943467,
-   "ran": "2026-11-17T21:34:26",
+   "ran": "2026-12-12T06:19:52",
    "next": {}
   },
   {
@@ -174,7 +126,7 @@
    "path": "\\Microsoft\\Windows\\MemoryDiagnostic\\",
    "state": "Ready",
    "result": 2147746065,
-   "ran": "2026-11-17T23:30:41",
+   "ran": "2026-12-12T05:55:31",
    "next": {}
   },
   {
@@ -182,7 +134,7 @@
    "path": "\\Microsoft\\Windows\\MemoryDiagnostic\\",
    "state": "Ready",
    "result": 2147946720,
-   "ran": "2026-11-17T21:32:52",
+   "ran": "2026-11-28T09:38:18",
    "next": {}
   },
   {
@@ -190,79 +142,39 @@
    "path": "\\Microsoft\\Windows\\Multimedia\\",
    "state": "Running",
    "result": 267009,
-   "ran": "2026-11-17T23:30:41",
+   "ran": "2026-12-12T05:55:31",
    "next": {}
   },
   {
-   "task": "AnalyzeSystem",
-   "path": "\\Microsoft\\Windows\\Power Efficiency Diagnostics\\",
+   "task": "SecureBootEncodeUEFI",
+   "path": "\\Microsoft\\Windows\\PI\\",
    "state": "Ready",
-   "result": 2147943467,
-   "ran": "2026-11-17T21:34:26",
-   "next": {}
+   "result": 2147942402,
+   "ran": "2026-12-01T12:00:02",
+   "next": "2026-12-15T12:00:00"
   },
   {
-   "task": "StartComponentCleanup",
-   "path": "\\Microsoft\\Windows\\Servicing\\",
+   "task": "IntelligentPwdlessTask",
+   "path": "\\Microsoft\\Windows\\Security\\Pwdless\\",
    "state": "Ready",
-   "result": 2147943467,
-   "ran": "2026-11-17T21:33:56",
-   "next": {}
-  },
-  {
-   "task": "IndexerAutomaticMaintenance",
-   "path": "\\Microsoft\\Windows\\Shell\\",
-   "state": "Ready",
-   "result": 2147943467,
-   "ran": "2026-11-17T21:33:56",
-   "next": {}
+   "result": 2147746132,
+   "ran": "2026-11-27T15:04:57",
+   "next": "2026-12-13T03:00:00"
   },
   {
    "task": "ThemesSyncedImageDownload",
    "path": "\\Microsoft\\Windows\\Shell\\",
    "state": "Ready",
    "result": 2147942583,
-   "ran": "2026-11-17T21:32:56",
-   "next": {}
-  },
-  {
-   "task": "PowerGridForecastTask",
-   "path": "\\Microsoft\\Windows\\Sustainability\\",
-   "state": "Ready",
-   "result": 268435456,
-   "ran": "2026-11-17T23:30:35",
-   "next": "2026-11-18T12:22:55"
-  },
-  {
-   "task": "ResPriStaticDbSync",
-   "path": "\\Microsoft\\Windows\\Sysmain\\",
-   "state": "Ready",
-   "result": 2147943467,
-   "ran": "2026-11-17T21:34:26",
-   "next": {}
-  },
-  {
-   "task": "SR",
-   "path": "\\Microsoft\\Windows\\SystemRestore\\",
-   "state": "Ready",
-   "result": 2147943467,
-   "ran": "2026-11-17T21:34:26",
-   "next": {}
-  },
-  {
-   "task": "ResolutionHost",
-   "path": "\\Microsoft\\Windows\\WDI\\",
-   "state": "Running",
-   "result": 267009,
-   "ran": "2026-11-17T23:56:10",
+   "ran": "2026-11-28T09:40:44",
    "next": {}
   },
   {
    "task": "Windows Defender Scheduled Scan",
    "path": "\\Microsoft\\Windows\\Windows Defender\\",
    "state": "Ready",
-   "result": 2147943467,
-   "ran": "2026-11-17T21:32:56",
+   "result": 2,
+   "ran": "2026-11-28T09:40:44",
    "next": {}
   },
   {
@@ -270,26 +182,26 @@
    "path": "\\Microsoft\\Windows\\Wininet\\",
    "state": "Running",
    "result": 267009,
-   "ran": "2026-11-17T23:30:41",
+   "ran": "2026-12-12T05:55:31",
    "next": {}
   },
   {
-   "task": "OobeDiscovery",
-   "path": "\\Microsoft\\Windows\\WwanSvc\\",
-   "state": "Ready",
-   "result": 2147943462,
-   "ran": "2026-11-17T23:30:35",
+   "task": "CDSSync",
+   "path": "\\Microsoft\\Windows\\WlanSvc\\",
+   "state": "Running",
+   "result": 267009,
+   "ran": "2026-12-12T06:10:09",
    "next": {}
   },
   {
-   "task": "SoftLandingCreativeManagementTask",
-   "path": "\\SoftLanding\\S-1-5-21-420929422-2569896004-3728267905-1001\\",
+   "task": "Firefox Background Update S-1-5-21-4035043023-2589725816-4264437720-1001 308046B0AF4A39CB",
+   "path": "\\Mozilla\\",
    "state": "Ready",
-   "result": 2147954429,
-   "ran": "2026-11-17T22:12:01",
-   "next": "2026-11-18T22:12:00"
+   "result": 21,
+   "ran": "2026-12-12T00:38:01",
+   "next": "2026-12-12T07:37:59"
   }
  ],
- "count": 36,
- "at": "2026-11-17T17:23:06.574136Z"
+ "count": 25,
+ "at": "2026-12-11T23:23:07.136047Z"
 }

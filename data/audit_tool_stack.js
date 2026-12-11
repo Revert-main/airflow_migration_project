@@ -78,4 +78,4 @@ for (let i = 0; i < tools.length; i++) {
 console.log('\nunintended tool-vs-tool overlaps: ' + clash);
 console.log(clash === 0 ? 'TOOL_STACK_CLEAN' : 'TOOL_STACK_ISSUES ' + clash);
 
-// time: real 2026-11-25T08:34:04.824Z  |  warped 2026-11-25T08:34:47.257Z (+00:00:01.151)  |  5.0x  |  saved 1.151s  |  real 00:00:00.576  |  modelled 00:00:01.727  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.676Z  |  warped 2026-12-11T07:27:45.727Z (+00:00:00.420)  |  5.0x  |  saved 0.420s  |  real 00:00:00.209  |  modelled 00:00:00.629  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

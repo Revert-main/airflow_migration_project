@@ -9,4 +9,4 @@ foreach ($n in @('whatisthis','SaraInfinity-StartAll','SaraInfinity-Watchdog')) 
   $t.Settings | Out-String
 }
 
-# time: real 2026-11-25T08:34:05.999Z  |  warped 2026-11-25T08:34:50.781Z (+00:00:03.500)  |  5.0x  |  saved 3.500s  |  real 00:00:01.751  |  modelled 00:00:05.252  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.845Z  |  warped 2026-12-11T07:27:46.235Z (+00:00:00.759)  |  5.0x  |  saved 0.759s  |  real 00:00:00.378  |  modelled 00:00:01.137  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

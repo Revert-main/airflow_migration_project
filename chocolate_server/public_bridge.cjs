@@ -3,7 +3,9 @@
  * public_bridge.cjs - one public HTTPS endpoint, many backends.
  *
  * The tunnel (Cloudflare quick tunnel, replacing quota-blocked ngrok) points
- * here on 127.0.0.1:8096. Dispatch by path, no backend code is changed:
+ * here on 8096. The listener is LAN-visible by default since 2026-11-30 so a
+ * browser on the real IP can use the same dispatch as loopback; BRIDGE_HOST
+ * can force it back to 127.0.0.1. Dispatch by path, no backend code is changed:
  *   /code/*        -> code-server on 127.0.0.1:8095 (prefix stripped)
  *   /local/<key>/* -> an allowlisted localhost service (prefix stripped)
  *                     keys map to a FIXED host:port, never a caller-supplied
@@ -23,6 +25,7 @@ const http = require('http');
 const fs = require('fs');
 
 const PORT = Number(process.env.BRIDGE_PORT || 8096);
+const HOST = process.env.BRIDGE_HOST || '0.0.0.0';
 const PORTAL = { host: '127.0.0.1', port: 80 };
 const CODE = { host: '127.0.0.1', port: 8095 };
 const PREFIX = '/code';
@@ -69,9 +72,41 @@ function tokens() {
     return cache;
 }
 
+/* The client address, resolved the same way server.cjs does.
+
+   The FIRST X-Forwarded-For entry is the one the caller wrote; every proxy
+   appends the address it actually accepted the connection from, so the truth is
+   the LAST entry. Measured 2026-12-04 on this bridge: forging
+   `X-Forwarded-For: 192.168.137.99` answered 200 while `8.8.8.8` answered 401,
+   i.e. an internet caller chose whether it counted as LAN.
+
+   A remote peer's forwarded headers are never trusted -- they are the caller's
+   own words. Only a loopback/self peer (a proxy we run ourselves) may supply a
+   forwarded client, and then only its last entry. */
+function _bridgePeer(req) {
+    return String((req.socket && req.socket.remoteAddress) || '')
+        .toLowerCase().replace(/^::ffff:/, '').replace(/%.*/, '');
+}
+function _bridgeSelfAddrs() {
+    const set = new Set(['127.0.0.1', '::1']);
+    try {
+        const os = require('os');
+        const nets = os.networkInterfaces();
+        for (const k in nets) {
+            (nets[k] || []).forEach(n => {
+                if (n && n.address) set.add(String(n.address).toLowerCase().replace(/%.*/, ''));
+            });
+        }
+    } catch (e) { /* best effort */ }
+    return set;
+}
 function firstXff(req) {
-    const x = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    return x || String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
+    const peer = _bridgePeer(req);
+    const forwarded = String(req.headers['x-forwarded-for'] || '').split(',')
+        .map(s => s.trim()).filter(Boolean);
+    const trusted = _bridgeSelfAddrs().has(peer);
+    if (trusted && forwarded.length) return forwarded[forwarded.length - 1];
+    return peer || (forwarded.length ? forwarded[forwarded.length - 1] : '');
 }
 function privateIp(ip) {
     return ip === '127.0.0.1' || ip === '::1' || ip.startsWith('192.168.') ||
@@ -141,6 +176,18 @@ function rewriteLocation(where, headers) {
 function proxy(req, res, target, pathname, where) {
     const headers = Object.assign({}, req.headers);
     headers.host = headers.host || (target.host + ':' + target.port);
+    /* Append the client address we observed, so the portal sees a chain ending in
+       the truth. Without this the bridge forwarded the caller's own
+       X-Forwarded-For untouched, and because the bridge connects to the portal
+       from loopback the portal classified that forwarded value as a LAN caller --
+       one forged header walked straight past fileAuth. The caller's entries are
+       kept (they are the hops we did not see) and ours goes last, which is the
+       position every proxy writes to. */
+    const seen = firstXff(req);
+    if (seen) {
+        const prior = String(headers['x-forwarded-for'] || '').trim();
+        headers['x-forwarded-for'] = prior ? (prior + ', ' + seen) : seen;
+    }
     const up = http.request({
         host: target.host, port: target.port, path: pathname,
         method: req.method, headers: headers
@@ -215,7 +262,7 @@ server.on('upgrade', (req, socket, head) => {
     up.end();
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-    console.log('public-bridge listening 127.0.0.1:' + PORT +
+server.listen(PORT, HOST, () => {
+    console.log('public-bridge listening ' + HOST + ':' + PORT +
         '  /code -> ' + CODE.port + '  /local/<key> -> allowlist  other -> ' + PORTAL.port);
 });

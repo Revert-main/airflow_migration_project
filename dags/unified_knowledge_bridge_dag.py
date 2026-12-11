@@ -170,7 +170,7 @@ def _write_raw_export(timestamp: str, endpoints: dict, systemd_units: dict, disk
 @dag(
     dag_id="unified_knowledge_bridge",
     start_date=datetime.datetime(2026, 1, 1),
-    schedule="*/2 * * * *",
+    schedule="*/5 * * * *",  # tuned 2026-12-12: was */2 -- every-2-min probing on a RAM-tight box (932 MB free measured); */5 matches the guard fleet cadence
     catchup=False,
     max_active_runs=1,
     tags=["knowledge", "bridge", "monitoring", "unified"],

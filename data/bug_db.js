@@ -162,4 +162,4 @@ if (require.main === module) {
   db.close();
 }
 
-// time: real 2026-11-25T08:34:04.891Z  |  warped 2026-11-25T08:34:47.457Z (+00:00:01.285)  |  5.0x  |  saved 1.285s  |  real 00:00:00.643  |  modelled 00:00:01.928  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.685Z  |  warped 2026-12-11T07:27:45.754Z (+00:00:00.438)  |  5.0x  |  saved 0.438s  |  real 00:00:00.218  |  modelled 00:00:00.656  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

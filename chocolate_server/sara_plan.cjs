@@ -113,7 +113,7 @@ function overview() {
     };
 }
 
-async function write(input) {
+async function write(input, caller) {
     input = input || {};
     const kind = String(input.kind || 'plan').slice(0, 20);
     if (!KINDS.includes(kind)) {
@@ -121,7 +121,10 @@ async function write(input) {
     }
     const goal = String(input.goal || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 240);
     const text = String(input.text || '').trim().slice(0, 8000);
-    const source = String(input.source || 'sara-modal').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200);
+    const given = String(input.source || '').trim();
+    const source = (given && given !== 'duo' ? given
+        : (caller && caller.source) || 'sara-modal')
+        .replace(/[\r\n\t]+/g, ' ').trim().slice(0, 200);
     const steps = Array.isArray(input.steps)
         ? input.steps.map(s => String(s).replace(/[\r\n]+/g, ' ').trim().slice(0, 400)).filter(Boolean).slice(0, 20)
         : [];
@@ -142,6 +145,9 @@ async function write(input) {
         credit: {
             source,
             model: 'Big Pickle (opencode/big-pickle)',
+            actor: caller && caller.fused ? caller.label : 'sara-modal',
+            duo_identity: caller && caller.fused ? caller.official_name : null,
+            identity_fused: !!(caller && caller.fused),
             policy: 'a plan cites the source it came from; no token or key is ever credited'
         },
         tags: Array.isArray(input.tags) ? input.tags.map(t => String(t).slice(0, 40)).slice(0, 12) : []

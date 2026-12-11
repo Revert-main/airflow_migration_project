@@ -1,0 +1,147 @@
+<!-- assistant_browser_boot.html -->
+<!--
+  Browser boot -- appended to the coding workbench by index.cjs (codingUiHtml).
+
+  Adds one card to the workfiles section of /assistant: call a browser on
+  purpose instead of copying URLs by hand.
+    [Firefox (Windows)]     opens the URL in the host Firefox (primary path,
+                            also callable from WSL/Airflow by interop)
+    [Firefox (Mint Linux)]  opens the URL in the Mint guest desktop Firefox
+                            (vmrun + guest script, measured 2026-12-10)
+    [Airflow DAG]           triggers the browser_launch DAG in WSL Airflow;
+                            the DAG calls the mint button route and its run
+                            values come back through /browser/status
+  The values line shows exactly what ran (target, url, guest pid or dag run
+  id) so a click that did nothing is visible instead of silent.
+
+  Backend: POST /api/page/browser/open {target,url}
+           POST /api/page/browser/airflow {url,target}
+           GET  /api/page/browser/status
+  Guarded like every other boot: any missing global or failed fetch only
+  blanks this card, never the page. ASCII only.
+-->
+<script>
+(function () {
+  'use strict';
+  if (document.getElementById('wt-browser-panel')) return;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function postJson(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { /* keep raw text below */ }
+        return { status: r.status, json: j, text: t };
+      });
+    });
+  }
+
+  function build() {
+    if (document.getElementById('wt-browser-panel')) return;
+    var card = el('div', 'wt-browser-card');
+    card.id = 'wt-browser-panel';
+    card.appendChild(el('h3', null, 'Browser: Firefox (Windows host / Linux in Mint)'));
+    card.appendChild(el('p', null,
+      'Registered call chain: this panel -> POST /api/page/browser/open -> ' +
+      'host Firefox directly (primary), or vmrun into the Mint guest Firefox. ' +
+      'The Airflow button runs the same chain from the browser_launch DAG in ' +
+      'WSL Airflow, whose worker invokes the Windows Firefox the same way.'));
+    var url = document.createElement('input');
+    url.type = 'text';
+    url.value = 'http://192.168.1.23/';
+    url.style.width = '34em';
+    url.setAttribute('aria-label', 'URL to open');
+    card.appendChild(url);
+    card.appendChild(document.createTextNode(' '));
+    var out = el('pre', null, 'idle');
+    out.style.whiteSpace = 'pre-wrap';
+    function show(label, r) {
+      var head = label + ' -> HTTP ' + r.status;
+      out.textContent = head + '\n' + (r.json ? JSON.stringify(r.json, null, 1) : r.text);
+    }
+    function openWith(target) {
+      var u = (url.value || '').trim();
+      out.textContent = 'opening ' + target + ' ' + u + ' ...';
+      return postJson('/api/page/browser/open', { target: target, url: u }).then(function (r) {
+        show('browser/open target=' + target, r);
+      }).catch(function (e) {
+        out.textContent = 'browser/open target=' + target + ' FAILED: ' + e.message;
+      });
+    }
+    function viaAirflow() {
+      var u = (url.value || '').trim();
+      out.textContent = 'triggering Airflow DAG browser_launch for ' + u + ' ...';
+      return postJson('/api/page/browser/airflow', { target: 'wsl', url: u }).then(function (r) {
+        show('browser/airflow', r);
+        return fetch('/api/page/browser/status', { credentials: 'same-origin' })
+          .then(function (x) { return x.text(); })
+          .then(function (t) { out.textContent += '\nstatus: ' + t; })
+          .catch(function () { /* status is a courtesy, the trigger already reported */ });
+      }).catch(function (e) {
+        out.textContent = 'browser/airflow FAILED: ' + e.message;
+      });
+    }
+    function btn(label, fn) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.addEventListener('click', fn);
+      card.appendChild(b);
+      card.appendChild(document.createTextNode(' '));
+      return b;
+    }
+    btn('Firefox (WSL / Alacritty)', function () { openWith('wsl'); });
+    btn('Firefox (Windows)', function () { openWith('host'); });
+    btn('Firefox (Mint Linux)', function () { openWith('mint'); });
+    btn('Airflow DAG', viaAirflow);
+    card.appendChild(el('div'));
+    card.appendChild(out);
+
+    var secs = document.querySelectorAll('main section[id]');
+    var host = null;
+    for (var i = 0; i < secs.length; i++) {
+      if (/workfiles|files/i.test(secs[i].id)) { host = secs[i]; break; }
+    }
+    if (!host && secs.length) host = secs[0];
+    if (host) host.appendChild(card);
+    else if (document.body) document.body.appendChild(card);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', build);
+  } else {
+    build();
+  }
+})();
+</script>
+
+<!-- time: real 2026-12-10T00:46:44.962Z  |  warped 2026-12-10T00:46:54.785Z (+00:00:00.202)  |  5.0x  |  saved 0.202s  |  real 00:00:00.101  |  modelled 00:00:00.303  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.221Z  |  warped 2026-12-10T00:50:06.757Z (+00:00:00.263)  |  5.0x  |  saved 0.263s  |  real 00:00:00.131  |  modelled 00:00:00.394  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.758Z  |  warped 2026-12-10T01:12:52.676Z (+00:00:00.280)  |  5.0x  |  saved 0.280s  |  real 00:00:00.140  |  modelled 00:00:00.420  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.855Z  |  warped 2026-12-10T01:16:02.493Z (+00:00:00.200)  |  5.0x  |  saved 0.200s  |  real 00:00:00.100  |  modelled 00:00:00.301  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.954Z  |  warped 2026-12-10T01:38:38.795Z (+00:00:00.413)  |  5.0x  |  saved 0.413s  |  real 00:00:00.206  |  modelled 00:00:00.619  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.042Z  |  warped 2026-12-10T01:52:31.760Z (+00:00:00.293)  |  5.0x  |  saved 0.293s  |  real 00:00:00.147  |  modelled 00:00:00.440  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.098Z  |  warped 2026-12-10T04:41:36.871Z (+00:00:00.205)  |  5.0x  |  saved 0.205s  |  real 00:00:00.103  |  modelled 00:00:00.308  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.424Z  |  warped 2026-12-10T04:48:23.003Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.106  |  modelled 00:00:00.318  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.542Z  |  warped 2026-12-10T05:02:05.567Z (+00:00:00.163)  |  5.0x  |  saved 0.163s  |  real 00:00:00.081  |  modelled 00:00:00.244  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.545Z  |  warped 2026-12-11T07:27:45.333Z (+00:00:00.157)  |  5.0x  |  saved 0.157s  |  real 00:00:00.078  |  modelled 00:00:00.236  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

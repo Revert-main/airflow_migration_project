@@ -41,8 +41,9 @@ const SKIP = new Set([
  * that always fires is a guard that is always ignored. */
 const SKIP_EXT = /\.(log|out|txt)$/i;
 /* A runtime-state JSON is written by a background sweep, not by an editor: gs_pipeline_state.json, gs_inventory_state.json and system_guard.json all carry live timestamps / dag counts that a status run rewrites while the gate is open. The gate certifies source, not the machine's pulse -- so a file whose name marks it as state is left out of the snapshot, same as a log.
-   mint_status.json is the same kind of file: the Mint bridge pushes it every few minutes, so it moved on every run. A .flag file is a marker the runtime touches, not source. */
-const SKIP_RUNTIME = /(?:_state|_guard)\.json$|^mint_status\.json$|^tool_gaps\.json$|\.flag$/i;
+   mint_status.json is the same kind of file: the Mint bridge pushes it every few minutes, so it moved on every run. A .flag file is a marker the runtime touches, not source.
+   import_error_doctor.json and permanent_ip_last.json moved mid-gate on 2026-12-10 (the import-error doctor runs every 30 minutes, the IP guard rewrites its last-seen report) -- DAG reports, same class. _audit/_doctor/_last cover them and the next report with that shape; time_budgets.json is rewritten by system_guard with its budgets. */
+const SKIP_RUNTIME = /(?:_state|_guard|_last|_doctor|_audit)\.json$|^mint_status\.json$|^tool_gaps\.json$|^time_budgets\.json$|\.flag$/i;
 /* agent_memory/shared.md is the shared notification log, appended by running
  * bots many times a minute. It moved during the gate on 2026-11-26 and forced
  * a second attempt even though no source had changed. Like the state JSONs it
@@ -212,4 +213,4 @@ if (mode === 'settle') {
 console.log('  usage: tree_quiet_test.cjs record|check [manifest] | settle [quietMs] [maxWaitMs]');
 process.exit(0);
 
-// time: real 2026-11-27T00:15:48.539Z  |  warped 2026-11-27T00:15:49.309Z (+00:00:00.593)  |  5.0x  |  saved 0.593s  |  real 00:00:00.296  |  modelled 00:00:00.889  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.985Z  |  warped 2026-12-11T07:27:46.653Z (+00:00:01.037)  |  5.0x  |  saved 1.037s  |  real 00:00:00.518  |  modelled 00:00:01.555  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -71,6 +71,15 @@ button.reset{background:transparent;color:var(--warn);border:1px solid var(--war
   border:1px solid var(--line);border-radius:8px;padding:9px 13px;margin:0 0 14px;
   font-size:12px;background:var(--panel2)}
 .modebar b{color:var(--acc)}
+/* Global proxy-target editor. Rows are compact because a host/port pair and a
+   remove button have to fit on one line next to the label. */
+.trow{display:grid;grid-template-columns:150px minmax(0,1fr) 110px auto;
+ gap:8px;align-items:center;margin:6px 0}
+.trow input{font-size:12px;padding:7px 9px}
+.trow button{padding:7px 10px}
+.targets-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:720px){.targets-grid{grid-template-columns:1fr}
+ .trow{grid-template-columns:1fr 1fr}}
 
 /* ---- WHATISTHIS | THISGOOD PRESENT brand band ----
    The page used to open on a bare "ตั้งค่า" heading, which gave no hint of which
@@ -129,6 +138,7 @@ html[data-theme=light] .brand .ascii{opacity:.75}
 <h1>ตั้งค่า</h1>
 <p class="sub">
   แยกเป็นกลุ่มหัวข้อ บันทึกแยกต่อผู้ใช้ ไม่แตะการตั้งค่าของ server
+  (exception: the owner-only "Localhost services" section writes one global proxy-target file on the server)
   เก็บที่ <code>E:\sara_memory\users\&lt;email&gt;\settings\</code> ไฟล์เดียวต่อหนึ่งกลุ่ม
   ทุกกลุ่มมีค่าเริ่มต้น และมีลิงก์กลับหน้าที่ใช้ค่านั้นจริง
   ยังไม่ล็อกอินก็ปรับได้ — ค่าเก็บใน <code>localStorage</code> ของเบราว์เซอร์นั้น ๆ
@@ -136,13 +146,15 @@ html[data-theme=light] .brand .ascii{opacity:.75}
 
 <div id="who" class="card"></div>
 <nav class="toc" id="toc"></nav>
+<div id="targets"></div>
 <div id="groups"></div>
 <div id="msg"></div>
 
 <script>
 const API = '/api/settings';
 const LS_PREFIX = 'sara.settings.';
-let schema = null, me = null;
+const TARGETS_API = '/api/localhost/targets';
+let schema = null, me = null, targets = null;
 
 const esc = s => String(s == null ? '' : s)
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -182,6 +194,7 @@ async function load() {
   const s = await j(API + '/schema');
   if (!s.body || !s.body.ok) { say('ไม่สามารถอ่านรายการกลุ่มได้', 'err'); return; }
   schema = s.body;
+  loadTargets();   /* global proxy targets; independent of account mode below */
   const d = await j(API);
   const who = document.getElementById('who');
   if (d.status === 401 || !d.body || !d.body.ok) {
@@ -257,6 +270,102 @@ function defaultsFor(g) {
   const d = {};
   (g.fields || []).forEach(f => { if (f.def !== undefined) d[f.k] = f.def; });
   return d;
+}
+
+/* Proxy targets are the one global setting on this page: /airflow-ui,
+   /airflow-api and /control have no account in their request path, so the
+   targets live in a single guarded file and only the owner can save them. */
+async function loadTargets() {
+  const r = await j(TARGETS_API);
+  const box = document.getElementById('targets');
+  if (!r.body || !r.body.ok) {
+    box.innerHTML = '<section class="group" id="g-localhost_targets"><div class="gh">'
+      + '<h3>Localhost services</h3></div><div class="gnote">Cannot read proxy targets: HTTP '
+      + r.status + '</div></section>';
+    return;
+  }
+  targets = r.body;
+  renderTargets(r.body);
+}
+
+function targetRow(e, dis) {
+  const row = document.createElement('div');
+  row.className = 'trow';
+  row.innerHTML = '<input type="text" data-f="label" placeholder="label" value="' + esc(e.label || '') + '"' + dis + '>'
+    + '<input type="text" data-f="host" placeholder="127.0.0.1" value="' + esc(e.host || '') + '"' + dis + '>'
+    + '<input type="number" data-f="port" min="1" max="65535" value="' + esc(String(e.port || '')) + '"' + dis + '>'
+    + '<button class="ghost" type="button" data-remove="1"' + dis + '>Remove</button>';
+  return row;
+}
+
+function renderTargets(t) {
+  const c = t.config || {};
+  const dis = t.writable ? '' : ' disabled';
+  const ui = c.airflow_ui || {}, api = c.airflow_api || {};
+  const eff = t.effective || {};
+  const effLine = k => ((eff[k] || []).map(u => esc(u.label + ' ' + u.host + ':' + u.port)).join(' -> ') || '-');
+  document.getElementById('targets').innerHTML = '<section class="group" id="g-localhost_targets">'
+    + '<div class="gh"><h3>Localhost services</h3>'
+    + '<span class="pill ' + (t.writable ? 'owner' : 'no') + '">'
+    + (t.writable ? 'owner can save' : 'read only') + '</span>'
+    + '<button class="ghost" id="saveTargets"' + dis + '>Save targets</button></div>'
+    + '<div class="gnote">Global server setting: /airflow-ui, /airflow-api and /control follow these targets. '
+    + 'Stored in <code>' + esc(t.file || '') + '</code>. The WSL-direct fallback stays only for 127.0.0.1:8091.</div>'
+    + '<div class="targets-grid">'
+    + '<div><div class="f"><label>Airflow UI host</label>'
+    + '<input type="text" id="ui-host" value="' + esc(ui.host || '') + '"' + dis + '></div>'
+    + '<div class="f"><label>Airflow UI port</label>'
+    + '<input type="number" id="ui-port" min="1" max="65535" value="' + esc(String(ui.port || '')) + '"' + dis + '></div>'
+    + '<div class="mono">Effective: ' + effLine('airflow_ui') + '</div></div>'
+    + '<div><div class="f"><label>Airflow API host</label>'
+    + '<input type="text" id="api-host" value="' + esc(api.host || '') + '"' + dis + '></div>'
+    + '<div class="f"><label>Airflow API port</label>'
+    + '<input type="number" id="api-port" min="1" max="65535" value="' + esc(String(api.port || '')) + '"' + dis + '></div>'
+    + '<div class="mono">Effective: ' + effLine('airflow_api') + '</div></div></div>'
+    + '<div class="gnote" style="margin-top:14px">Other localhost targets (failover, in this order):</div>'
+    + '<div id="extraRows"></div>'
+    + '<button class="ghost" id="addTarget"' + dis + '>+ Add localhost</button>'
+    + '</section>';
+  const rows = document.getElementById('extraRows');
+  (c.extra || []).forEach(e => rows.appendChild(targetRow(e, dis)));
+  const add = document.getElementById('addTarget');
+  if (!dis) add.onclick = () => rows.appendChild(targetRow({ label: '', host: '127.0.0.1', port: '' }, ''));
+  rows.querySelectorAll('[data-remove]').forEach(b => {
+    b.onclick = () => b.closest('.trow').remove();
+  });
+  const saveBtn = document.getElementById('saveTargets');
+  if (!dis) saveBtn.onclick = () => saveTargets(saveBtn);
+}
+
+async function saveTargets(btn) {
+  const num = id => {
+    const v = document.getElementById(id).value;
+    return v === '' ? null : Number(v);
+  };
+  const extra = Array.from(document.querySelectorAll('#extraRows .trow')).map(row => ({
+    label: row.querySelector('[data-f="label"]').value.trim() || undefined,
+    host: row.querySelector('[data-f="host"]').value.trim(),
+    port: Number(row.querySelector('[data-f="port"]').value)
+  }));
+  const body = {
+    airflow_ui: { host: document.getElementById('ui-host').value.trim(), port: num('ui-port') },
+    airflow_api: { host: document.getElementById('api-host').value.trim(), port: num('api-port') },
+    extra
+  };
+  const old = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const r = await j(TARGETS_API, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  btn.disabled = false; btn.textContent = old;
+  if (r.body && r.body.ok) {
+    say('Saved proxy targets -> ' + r.body.file, 'ok');
+    targets = r.body;
+    renderTargets(r.body);
+  } else {
+    const e = (r.body && (r.body.error || (r.body.errors && JSON.stringify(r.body.errors)))) || ('HTTP ' + r.status);
+    say('Save failed: ' + e, 'err');
+  }
 }
 
 function render(saved, localMode) {

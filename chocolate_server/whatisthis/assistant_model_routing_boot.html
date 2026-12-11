@@ -1,0 +1,405 @@
+<script>
+/* Model routing and a status strip that answers back -- appended to the coding
+ * workbench by index.cjs (codingUiHtml).
+ *
+ * Three gaps this closes, none of them editable in the workbench itself: the
+ * canonical page is D:\part2\thiscode_agent\web_ui\index.html, which is
+ * installer-owned, so behaviour is added here instead of there.
+ *
+ * 1. The status strip starts folded. restoreChatFolds() (index.html:2519-2522)
+ *    only opens it when localStorage already holds '1'; with no saved choice it
+ *    follows `upper-folded`, which is the default -- so a fresh profile shows a
+ *    "status" button and no status. An explicit saved choice still wins; this
+ *    only fills the blank.
+ *
+ * 2. Six of the strip's eighteen chips never got a click handler. Their VALUES
+ *    are live (setChip at index.html:8748/8762/8823/8824/8826/8829) but a click
+ *    did nothing, which contradicts the strip's own comment at index.html:1046:
+ *    "clicking one opens the modal that explains it."
+ *
+ * 3. There was no way to say which model a task uses. The workbench states the
+ *    gap itself at index.html:6527-6529 -- "Model ... / agent ... apply to chat,
+ *    not to /exec" -- so the Code runner took no model at all. It now has a
+ *    second route, `model`, where the code you typed goes to the model you
+ *    picked through the same POST /models/call the Studio lyrics use
+ *    (index.html:6829). `exec` keeps the original POST /exec path untouched.
+ *
+ * Everything is guarded: a workbench that drops any of these globals must not
+ * break the page, so every access is feature-tested and every failure is
+ * swallowed rather than thrown.
+ */
+(function () {
+  'use strict';
+
+  var W = window;
+
+  function el(id) { return document.getElementById(id); }
+
+  function store(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      localStorage.setItem(key, value);
+    } catch (e) { /* storage blocked (private mode / quota): stay in memory */ }
+    return undefined;
+  }
+
+  /* ---- 1. The strip starts open ------------------------------------- */
+  function openStripByDefault() {
+    try {
+      if (store('tg_chat_stat_open') !== null) return;
+      if (typeof W.setChatStatOpen === 'function') W.setChatStatOpen(true);
+    } catch (e) { /* leave the workbench's own default alone */ }
+  }
+
+  /* ---- 2. Every chip answers a click --------------------------------- */
+  function wireChips() {
+    ['mFps', 'mPing', 'mLoop', 'mCpu', 'mMem'].forEach(function (id) {
+      var b = el(id);
+      if (!b || b.dataset.wire === '1') return;
+      b.dataset.wire = '1';
+      b.style.cursor = 'pointer';
+      b.addEventListener('click', function () {
+        if (typeof W.openModal === 'function') W.openModal('status');
+      });
+    });
+
+    var m = el('mModel');
+    if (m && m.dataset.wire !== '1') {
+      m.dataset.wire = '1';
+      m.style.cursor = 'pointer';
+      m.title = 'Model routing - which model each task uses (click)';
+      m.addEventListener('click', function () { toggleRouting(); });
+    }
+  }
+
+  /* ---- 3. Code mode: route + model inside the Code runner ------------
+   * The two selects are appended to .cbhead, next to the shell select that is
+   * already there, so the route sits where you press Run code rather than in a
+   * panel you have to remember to open. */
+  function buildCodeMode() {
+    var head = document.querySelector('.codebox .cbhead');
+    if (!head || el('codeRoute')) return;
+
+    var wrap = document.createElement('span');
+    wrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;margin-left:8px';
+
+    var routeLabel = document.createElement('span');
+    routeLabel.className = 'k';
+    routeLabel.textContent = 'route';
+    routeLabel.style.cssText =
+      'color:#63748f;text-transform:uppercase;letter-spacing:.6px;font-size:10px';
+    wrap.appendChild(routeLabel);
+
+    var route = document.createElement('select');
+    route.id = 'codeRoute';
+    route.title = 'Where Run code sends what you typed';
+    [['exec', 'exec - run it'], ['model', 'model - ask the model']].forEach(function (o) {
+      var opt = document.createElement('option');
+      opt.value = o[0];
+      opt.textContent = o[1];
+      route.appendChild(opt);
+    });
+    route.value = store('tg_code_route') === 'model' ? 'model' : 'exec';
+    route.addEventListener('change', function () {
+      store('tg_code_route', route.value);
+      syncCodeModel();
+      codeLiveIfPresent();
+    });
+    wrap.appendChild(route);
+
+    var model = document.createElement('select');
+    model.id = 'codeModel';
+    model.title = 'Model used when the route is `model`';
+    wrap.appendChild(model);
+
+    head.appendChild(wrap);
+
+    fillCodeModel();
+    syncCodeModel();
+    wrapChatRun();
+  }
+
+  /* Options are cloned from #sendModel rather than read off the `models`
+   * global: that list is populated by renderModelOptions() at index.html:2526
+   * and is not guaranteed to exist yet, while #sendModel is the select the page
+   * itself keeps in step with the chosen model. */
+  function fillCodeModel() {
+    var target = el('codeModel');
+    var source = el('sendModel');
+    if (!target || !source) return;
+    var keep = target.value || store('tg_code_model') || '';
+    target.innerHTML = '';
+    Array.prototype.forEach.call(source.options, function (o) {
+      var c = document.createElement('option');
+      c.value = o.value;
+      c.textContent = o.textContent;
+      target.appendChild(c);
+    });
+    var ids = Array.prototype.map.call(target.options, function (o) { return o.value; });
+    target.value = (keep && ids.indexOf(keep) >= 0) ? keep : (ids[0] || '');
+    if (target.value) store('tg_code_model', target.value);
+  }
+
+  function syncCodeModel() {
+    var route = el('codeRoute'), model = el('codeModel');
+    if (!route || !model) return;
+    var on = route.value === 'model';
+    model.disabled = !on;
+    model.style.opacity = on ? '1' : '.45';
+    model.title = on
+      ? 'Run code will ask this model instead of executing'
+      : 'Route is exec - this model is not used';
+  }
+
+  function codeLiveIfPresent() {
+    if (typeof W.codeLive === 'function') { try { W.codeLive(); } catch (e) {} }
+  }
+
+  /* chatRun is a top-level async function declaration, so it is a property of
+   * window and reassigning it here changes what the Run code button resolves --
+   * no edit to the D: file. The exec branch calls the original untouched, so
+   * today's behaviour is byte for byte what it was. */
+  function wrapChatRun() {
+    if (typeof W.chatRun !== 'function' || W.__chatRunRouted === true) return;
+    var original = W.chatRun;
+    W.__chatRunRouted = true;
+
+    W.chatRun = function () {
+      var route = el('codeRoute');
+      if (!route || route.value !== 'model') return original.apply(this, arguments);
+      return runThroughModel();
+    };
+  }
+
+  function runThroughModel() {
+    var codeIn = el('codeIn');
+    var out = el('codeOut');
+    var modelSel = el('codeModel');
+    var code = codeIn ? codeIn.value.trim() : '';
+    if (out) { out.classList.add('on'); out.textContent = ''; }
+
+    if (!code) {
+      if (out) out.textContent = 'code mode: nothing to send';
+      if (typeof W.codeUsage === 'function') { try { W.codeUsage('no code - nothing sent'); } catch (e) {} }
+      return Promise.resolve();
+    }
+    if (!modelSel || !modelSel.value) {
+      if (out) out.textContent = 'code mode: no model selected';
+      if (typeof W.codeUsage === 'function') { try { W.codeUsage('no model selected'); } catch (e) {} }
+      return Promise.resolve();
+    }
+
+    var chosen = modelSel.value;
+    if (out) out.textContent = 'asking ' + chosen + ' ...';
+    if (typeof W.codeUsage === 'function') {
+      try { W.codeUsage('code mode: ' + chosen); } catch (e) {}
+    }
+
+    /* The call shape matches lyricsGenerate() at index.html:6829 so the server
+     * sees one well-known request rather than a second protocol. */
+    var payload = {
+      model_id: chosen,
+      max_tokens: 2000,
+      temperature: 0.2,
+      messages: [
+        { role: 'system', content: 'You are a code assistant. Show the result, the fixed code or the answer. No preamble.' },
+        { role: 'user', content: code }
+      ]
+    };
+
+    return Promise.resolve(W.api('/models/call', 'POST', payload)).then(function (r) {
+      var text = (r && (r.text || r.content || r.output)) || '';
+      if (!text && r && r.choices && r.choices[0]) {
+        var msg = r.choices[0].message || {};
+        text = msg.content || '';
+      }
+      if (out) out.textContent = text || '(empty reply)';
+      if (typeof W.codeUsage === 'function') {
+        try { W.codeUsage('code mode: answered by ' + chosen); } catch (e) {}
+      }
+    }).catch(function (e) {
+      if (out) out.textContent = 'code mode failed: ' + (e && e.message ? e.message : e);
+      if (typeof W.codeUsage === 'function') {
+        try { W.codeUsage('code mode failed'); } catch (e2) {}
+      }
+    });
+  }
+
+  /* ---- 4. Model routing popover --------------------------------------
+   * Opened from the `model` chip. It answers "which task uses which model"
+   * directly: chat and studio each get a selector, code shows the route that is
+   * actually in force, and airflow is labelled with the truth rather than given
+   * a control that would do nothing -- /airflow queries the API, it never
+   * calls a model. */
+  function toggleRouting() {
+    var existing = el('modelRouting');
+    if (existing) { existing.remove(); return; }
+
+    var chip = el('mModel');
+    var box = document.createElement('div');
+    box.id = 'modelRouting';
+    box.style.cssText = [
+      'position:fixed', 'z-index:9600', 'min-width:300px',
+      'background:linear-gradient(180deg,rgba(17,26,48,.97),rgba(11,17,33,.98))',
+      'border:1px solid rgba(91,140,255,.34)', 'border-radius:10px',
+      'box-shadow:0 12px 40px rgba(0,0,0,.55)', 'padding:10px 12px',
+      'font-size:12px', 'color:#dfeaff'
+    ].join(';');
+
+    var title = document.createElement('div');
+    title.textContent = 'Model routing';
+    title.style.cssText =
+      'font-size:11px;text-transform:uppercase;letter-spacing:.1em;' +
+      'color:#7f97bd;margin-bottom:8px';
+    box.appendChild(title);
+
+    function row(label, hint) {
+      var r = document.createElement('div');
+      r.style.cssText =
+        'display:flex;align-items:center;gap:8px;margin-bottom:6px';
+      var k = document.createElement('span');
+      k.textContent = label;
+      k.style.cssText = 'min-width:64px;color:#7f97bd;font-size:11px';
+      r.appendChild(k);
+      var v = document.createElement('span');
+      v.style.cssText = 'flex:1;min-width:0';
+      if (hint) { v.textContent = hint; v.style.color = '#8fa6c8'; }
+      r.appendChild(v);
+      box.appendChild(r);
+      return v;
+    }
+
+    /* chat -- the same setModel() the composer's select already calls, so the
+     * two stay in step instead of drifting apart. */
+    var chatCell = row('chat', '');
+    var chatSel = document.createElement('select');
+    chatSel.style.cssText = 'width:100%;font-size:11px';
+    chatCell.appendChild(chatSel);
+    var src = el('sendModel');
+    if (src) {
+      Array.prototype.forEach.call(src.options, function (o) {
+        var c = document.createElement('option');
+        c.value = o.value;
+        c.textContent = o.textContent;
+        chatSel.appendChild(c);
+      });
+      chatSel.value = src.value;
+    }
+    chatSel.addEventListener('change', function () {
+      if (typeof W.setModel === 'function') W.setModel(chatSel.value);
+    });
+
+    var codeCell = row('code', '');
+    var codeRoute = el('codeRoute');
+    var codeModel = el('codeModel');
+    codeCell.textContent = !codeRoute
+      ? 'code runner not on this page'
+      : (codeRoute.value === 'model'
+          ? 'code mode - ' + (codeModel ? codeModel.value || 'no model' : 'no model')
+          : 'exec - POST /exec, no model');
+
+    var studioCell = row('studio', '');
+    var studioSel = document.createElement('select');
+    studioSel.style.cssText = 'width:100%;font-size:11px';
+    studioCell.appendChild(studioSel);
+    if (src) {
+      Array.prototype.forEach.call(src.options, function (o) {
+        var c = document.createElement('option');
+        c.value = o.value;
+        c.textContent = o.textContent;
+        studioSel.appendChild(c);
+      });
+      studioSel.value = store('tg_studio_model') || src.value;
+    }
+    studioSel.addEventListener('change', function () {
+      store('tg_studio_model', studioSel.value);
+    });
+
+    /* airflow gets the truth, not a control: the DAGs query the Airflow API
+     * and never route through a model. */
+    row('airflow', 'no model - queries the API');
+
+    var close = document.createElement('button');
+    close.textContent = 'close';
+    close.style.cssText =
+      'margin-top:4px;padding:4px 10px;font-size:11px;cursor:pointer;' +
+      'background:rgba(91,140,255,.18);border:1px solid rgba(91,140,255,.34);' +
+      'border-radius:6px;color:#dfeaff';
+    close.addEventListener('click', function () { box.remove(); });
+    box.appendChild(close);
+
+    document.body.appendChild(box);
+
+    if (chip) {
+      var r = chip.getBoundingClientRect();
+      var top = Math.min(r.bottom + 6, window.innerHeight - 40);
+      var left = Math.min(Math.max(8, r.left), window.innerWidth - 320);
+      box.style.top = top + 'px';
+      box.style.left = left + 'px';
+    } else {
+      box.style.top = '80px';
+      box.style.left = '80px';
+    }
+  }
+
+  function boot() {
+    openStripByDefault();
+    wireChips();
+    buildCodeMode();
+
+    /* #sendModel is filled by loadConsole()/renderModelOptions() after the
+     * scan finishes, so the code-mode model list is refreshed once that has
+     * happened rather than cloned from an empty select. */
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries += 1;
+      fillCodeModel();
+      syncCodeModel();
+      if ((el('sendModel') && el('sendModel').options.length > 1) || tries >= 40) {
+        clearInterval(timer);
+      }
+    }, 500);
+
+    document.addEventListener('click', function (e) {
+      var box = el('modelRouting');
+      if (!box) return;
+      if (box.contains(e.target)) return;
+      if (el('mModel') && el('mModel').contains(e.target)) return;
+      box.remove();
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- time: real 2026-12-05T04:24:04.384Z  |  warped 2026-12-05T04:24:04.774Z (+00:00:00.157)  |  5.0x  |  saved 0.157s  |  real 00:00:00.079  |  modelled 00:00:00.236  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:34:40.919Z  |  warped 2026-12-08T20:34:43.349Z (+00:00:00.201)  |  5.0x  |  saved 0.201s  |  real 00:00:00.100  |  modelled 00:00:00.301  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:46:05.928Z  |  warped 2026-12-08T20:46:33.939Z (+00:00:08.308)  |  5.0x  |  saved 8.308s  |  real 00:00:04.154  |  modelled 00:00:12.462  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T00:40:33.052Z  |  warped 2026-12-09T00:40:35.586Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.104  |  modelled 00:00:00.314  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T01:20:33.688Z  |  warped 2026-12-09T01:20:36.669Z (+00:00:00.205)  |  5.0x  |  saved 0.205s  |  real 00:00:00.102  |  modelled 00:00:00.307  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:46:44.981Z  |  warped 2026-12-10T00:46:54.844Z (+00:00:00.242)  |  5.0x  |  saved 0.242s  |  real 00:00:00.120  |  modelled 00:00:00.362  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.244Z  |  warped 2026-12-10T00:50:06.826Z (+00:00:00.309)  |  5.0x  |  saved 0.309s  |  real 00:00:00.154  |  modelled 00:00:00.463  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.769Z  |  warped 2026-12-10T01:12:52.708Z (+00:00:00.301)  |  5.0x  |  saved 0.301s  |  real 00:00:00.151  |  modelled 00:00:00.452  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.871Z  |  warped 2026-12-10T01:16:02.541Z (+00:00:00.232)  |  5.0x  |  saved 0.232s  |  real 00:00:00.117  |  modelled 00:00:00.349  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.985Z  |  warped 2026-12-10T01:38:38.888Z (+00:00:00.475)  |  5.0x  |  saved 0.475s  |  real 00:00:00.237  |  modelled 00:00:00.712  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.069Z  |  warped 2026-12-10T01:52:31.842Z (+00:00:00.348)  |  5.0x  |  saved 0.348s  |  real 00:00:00.174  |  modelled 00:00:00.522  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.112Z  |  warped 2026-12-10T04:41:36.915Z (+00:00:00.235)  |  5.0x  |  saved 0.235s  |  real 00:00:00.117  |  modelled 00:00:00.352  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.437Z  |  warped 2026-12-10T04:48:23.042Z (+00:00:00.238)  |  5.0x  |  saved 0.238s  |  real 00:00:00.119  |  modelled 00:00:00.357  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.613Z  |  warped 2026-12-10T05:02:05.782Z (+00:00:00.307)  |  5.0x  |  saved 0.307s  |  real 00:00:00.152  |  modelled 00:00:00.459  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.564Z  |  warped 2026-12-11T07:27:45.391Z (+00:00:00.196)  |  5.0x  |  saved 0.196s  |  real 00:00:00.097  |  modelled 00:00:00.293  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

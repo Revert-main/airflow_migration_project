@@ -183,15 +183,17 @@
     var msg = byId('sswMsg');
     if (!pairs.length) { msg.textContent = 'nothing changed'; return; }
     msg.textContent = 'saving...';
-    Promise.all(pairs.map(function (pair) {
-      return fetch('/api/sara/workbench/settings', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ key: pair[0], value: pair[1] })
-      }).then(function (r) { return r.json(); }).catch(function () { return { ok: false }; });
-    })).then(function (results) {
-      var good = results.filter(function (r) { return r && r.ok; }).length;
-      msg.textContent = good === pairs.length ? 'saved ' + good + ' key(s)' : 'saved ' + good + '/' + pairs.length;
+    /* One guarded write for the whole batch. Posting each key separately used
+       to create one backup and one C:\sara mirror per key, which made saving a
+       panel toggle list slow and fragile. */
+    fetch('/api/sara/workbench/settings/bulk', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ pairs: pairs })
+    }).then(function (r) { return r.json(); }).catch(function () { return { ok: false }; })
+    .then(function (result) {
+      var written = result && (result.keys_written || 0);
+      msg.textContent = result && result.ok ? 'saved ' + written + ' key(s)' : 'save failed';
       return load('saved key');
     }).then(function () {
       if (channel) channel.postMessage({ type: 'settings', settings: window.saraLiveSettings, keys: panelKeys });

@@ -29,4 +29,4 @@ Probe ('/token/check?t=' + $apiToken) 'GET' $null
 Probe '/hub' 'GET' $null
 Probe '/tools' 'GET' $null
 
-# time: real 2026-11-25T08:34:06.104Z  |  warped 2026-11-25T08:34:51.097Z (+00:00:03.712)  |  5.0x  |  saved 3.712s  |  real 00:00:01.856  |  modelled 00:00:05.568  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.860Z  |  warped 2026-12-11T07:27:46.278Z (+00:00:00.787)  |  5.0x  |  saved 0.787s  |  real 00:00:00.393  |  modelled 00:00:01.180  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

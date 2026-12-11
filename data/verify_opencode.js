@@ -38,38 +38,21 @@ function syntaxOk(html) {
 }
 
 (async () => {
-  // --- pages ---
-  let r = await req('GET', '/opencode');
-  add(r.status === 200 && LINK.test(r.body), 'D1 /opencode 200+guide link', 'status=' + r.status);
-  r = await req('GET', '/opencode/chat');
-  add(r.status === 200 && LINK.test(r.body), 'D2 /opencode/chat 200+guide link', 'status=' + r.status);
-  /* The session name is fetched at runtime now (the featured session comes
-   * from the API), so the markup carries the product name and the featured
-   * card, not a hardcoded session id. */
-  add(/whatisTHis/.test((await req('GET', '/opencode')).body) &&
-      /featCard/.test((await req('GET', '/opencode')).body), 'D3 the product name and the featured card on the page');
-
-  // --- pinned session on the page + complete toolset ---
-  r = await req('GET', '/opencode');
-  /* The page must not carry a hardcoded session id: the old one pointed at a
-   * session that died, and every browser that never pinned saw it forever.
-   * The pin comes from the browser now. */
-  /* The old id is still in the page -- on purpose: the page has to recognise
-   * it and clear it, so that a browser which pinned it years ago stops
-   * showing a dead session. What it must not do is fall back to it. */
-  add(/removeItem\(PIN_KEY\)/.test(r.body) && /PIN_KEY|opencode\.pinned/.test(r.body),
-    'D3b a stale pin is cleared, not used', FEATURED_ID);
-  /* The tools grid is gone: the page grew a tap bar (m-tools, m-api, m-mcp,
-   * m-ui, m-server) on 2026-10-21. The check follows the page. */
-  add(/id="featCard"/.test(r.body) && /id="featPrompt"/.test(r.body) && /id="m-tools"/.test(r.body), 'D3c featured card + prompt box + tools bar');
-  add(/abortFeatured/.test(r.body) && /id="m-tools"/.test(r.body), 'D3d the tools bar and the abort control are there');
-  add(syntaxOk(r.body), 'D3e /opencode inline JS syntax OK');
-  r = await req('GET', '/opencode/chat');
-  /* The chat page has no hardcoded session either -- it opens the session the
-   * user picked. What it must not do is carry the dead one. */
-  add(r.body.indexOf(FEATURED_ID) === -1 && syntaxOk(r.body), 'D3f chat has no dead session and its JS parses', 'status=' + r.status);
+  // --- pages: the four retired pages are now one workbench panel ---
+  let r = await req('GET', '/assistant/opencode');
+  add(r.status === 200 && /WT_OPENCODE_PARTS/.test(r.body), 'D1 merged panel 200 + three parts', 'status=' + r.status);
+  add(/data-tab="chat"/.test(r.body) && /data-tab="sessions"/.test(r.body) &&
+      /data-tab="memory"/.test(r.body), 'D2 three surfaces in one panel');
+  add(/href="\/pages\/opencode-panel\.html"/.test((await req('GET', '/assistant')).body),
+    'D3 workbench boot injects the OpenCode panel');
+  add(syntaxOk(r.body), 'D3e merged panel inline JS syntax OK');
+  for (const old of ['/opencode', '/opencode/chat', '/opencode/bot', '/bot']) {
+    const x = await req('GET', old);
+    add(x.status === 302 && x.body.indexOf('/assistant/opencode') >= 0,
+      'D3f ' + old + ' redirects to merged panel', 'status=' + x.status);
+  }
   r = await req('GET', '/tools');
-  add(r.status === 200 && /openOpencode/.test(r.body), 'D3g /tools quick action → opencode', 'status=' + r.status);
+  add(r.status === 200 && /assistant\/opencode/.test(r.body), 'D3g /tools quick action → merged panel', 'status=' + r.status);
 
   // --- health via proxy ---
   r = await req('GET', '/opencode-api/global/health');
@@ -194,4 +177,4 @@ function syntaxOk(html) {
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-11-25T08:34:07.533Z  |  warped 2026-11-25T08:34:55.384Z (+00:00:06.570)  |  5.0x  |  saved 6.570s  |  real 00:00:03.285  |  modelled 00:00:09.855  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.037Z  |  warped 2026-12-11T07:27:46.808Z (+00:00:01.140)  |  5.0x  |  saved 1.140s  |  real 00:00:00.570  |  modelled 00:00:01.710  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

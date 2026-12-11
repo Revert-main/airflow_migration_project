@@ -48,7 +48,7 @@ function request(method, route, body) {
 
 /* ---- static: frozen catalog, no caller-controlled destination ------------- */
 ok('catalog is frozen', Object.isFrozen(reg.TOOLS));
-ok('catalog has eighteen fixed tools', reg.TOOLS.length === 18);
+ok('catalog has nineteen fixed tools', reg.TOOLS.length === 19);
 ok('the boot chain is a fixed read tool', reg.TOOL_IDS.indexOf('boot') !== -1 &&
    reg.TOOLS.find(function (t) { return t.id === 'boot'; }).target === '/api/boot/status');
 ok('boot repair is a fixed write tool, off by default', (function () {
@@ -69,6 +69,11 @@ ok('write tools are off by default', reg.TOOLS.filter(function (t) {
 ok('read tools cover status, values and memory', ['status', 'values', 'memory', 'selfupdate'].every(function (id) {
     return reg.TOOL_IDS.indexOf(id) !== -1;
 }));
+ok('metrics is a fixed read tool with no caller input', (function () {
+    var t = reg.TOOLS.find(function (x) { return x.id === 'metrics'; });
+    return t && t.target === '/api/sara/metrics' && t.access === 'read' &&
+           t.enabled === true && Array.isArray(t.query) && t.query.length === 0;
+})());
 
 const src = read('chocolate_server/sara_toolregistry.cjs');
 ok('registry spawns no shell', !/child_process|execSync|spawn\(/.test(src));
@@ -103,6 +108,9 @@ ok('registry read route keeps fileAuth', srv.indexOf("app.get('/api/sara/toolreg
 ok('registry write route keeps both guards',
    srv.indexOf("app.post('/api/sara/toolregistry', fileAuth, workfilesOwnerOnly") !== -1);
 ok('registry route accepts enable, disable and call', /op must be enable, disable or call/.test(srv));
+ok('metrics read route keeps fileAuth and the publish route keeps both guards',
+   srv.indexOf("app.get('/api/sara/metrics', fileAuth") !== -1 &&
+   srv.indexOf("app.post('/api/sara/metrics', fileAuth, workfilesOwnerOnly") !== -1);
 
 const surfaces = [
     'pages/sara.html', 'pages/sara_copycode.html', 'pages/sara_dual_modal.html',
@@ -146,6 +154,14 @@ console.log('  static PASS ' + pass);
     const callStatus = await request('POST', '/api/sara/toolregistry', { op: 'call', id: 'status' });
     ok('a read tool can be called live', callStatus.status === 200 && callStatus.json.ok === true &&
        callStatus.json.id === 'status' && callStatus.json.json.ok === true);
+
+    const callMetrics = await request('POST', '/api/sara/toolregistry', { op: 'call', id: 'metrics' });
+    ok('metrics tool returns all six live values through the registry', callMetrics.status === 200 &&
+       callMetrics.json.ok === true && callMetrics.json.id === 'metrics' &&
+       callMetrics.json.json && callMetrics.json.json.ok === true &&
+       ['fps', 'ping', 'loop', 'cpu', 'mem', 'model'].every(function (k) {
+           return Object.prototype.hasOwnProperty.call(callMetrics.json.json.values, k);
+       }));
 
     const callLang = await request('POST', '/api/sara/toolregistry', {
         op: 'call', id: 'language', input: { text: 'SELECT 1;' }
@@ -196,4 +212,4 @@ console.log('  static PASS ' + pass);
     process.exitCode = 1;
 });
 
-// time: real 2026-11-26T23:01:23.856Z  |  warped 2026-11-26T23:01:24.534Z (+00:00:00.509)  |  5.0x  |  saved 0.509s  |  real 00:00:00.254  |  modelled 00:00:00.763  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.890Z  |  warped 2026-12-11T07:27:46.369Z (+00:00:00.848)  |  5.0x  |  saved 0.848s  |  real 00:00:00.423  |  modelled 00:00:01.271  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -56,4 +56,4 @@ try { fs.unlinkSync(MANIFEST); } catch (_) { /* absent */ }
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
 
-// time: real 2026-11-26T13:26:28.601Z  |  warped 2026-11-26T13:26:29.819Z (+00:00:00.986)  |  5.0x  |  saved 0.986s  |  real 00:00:00.492  |  modelled 00:00:01.478  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.984Z  |  warped 2026-12-11T07:27:46.651Z (+00:00:01.036)  |  5.0x  |  saved 1.036s  |  real 00:00:00.517  |  modelled 00:00:01.553  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

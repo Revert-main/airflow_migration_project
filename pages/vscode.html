@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -111,6 +111,9 @@ tr.apiRow .u{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:va
 #liveFrame{width:100%;height:72vh;min-height:420px;border:0;display:block;background:#1e1e1e}
 .liveBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--panel2)}
 .liveBar .u{flex:1;min-width:200px;font-family:ui-monospace,'Cascadia Mono',Consolas,monospace;font-size:11px;color:var(--dim);word-break:break-all}
+.liveTabs{display:inline-flex;gap:4px}
+.liveTabs button{font-size:11px;padding:3px 9px}
+.liveTabs button.on{background:var(--mint);color:#08110c;border-color:var(--mint)}
 .wsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
 .wsCard{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lav);border-radius:9px;padding:10px 12px}
 .wsCard .n{font-weight:600;font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -513,6 +516,7 @@ a.lnk:active{transform:translateY(1px)}
 <div class="toolbar">
   <button class="primary" id="saraModalBtn" title="Sara Modal — assistant + web + code-write in one floating panel">🤖 Sara Modal</button>
   <button class="primary" id="vsLiveBtn">▶ เปิด VS Code จริงในหน้านี้</button>
+  <button id="vsAdminBtn" title="ดึงหน้าจัดการ :8095 เข้ามาในหน้าเดียวกับ editor :8090">▶ ดึงหน้าจัดการ :8095</button>
   <button id="vsDeskBtn">↗ เปิด VS Code desktop</button>
   <button id="vsSrvBtn" title="สั่ง systemctl --user stop/start code-server ใน WSL (ฝั่ง server จริง ไม่ใช่แค่ปิดแท็บ)">⏻ ปิด code-server (server)</button>
   <select id="vsFolder" style="max-width:340px"><option value="">— เลือก workspace —</option></select>
@@ -522,6 +526,10 @@ a.lnk:active{transform:translateY(1px)}
 <div id="liveWrap">
   <div class="liveBar">
     <span class="pill on">live</span>
+    <span class="liveTabs">
+      <button type="button" data-live-src="editor" class="on">editor :8090</button>
+      <button type="button" data-live-src="admin">management :8095</button>
+    </span>
     <span class="u" id="liveUrl"></span>
     <button id="liveReload">⟳ reload</button>
     <button id="liveClose">✕ ปิด</button>
@@ -785,8 +793,8 @@ a.lnk:active{transform:translateY(1px)}
 <div class="toolbar">
   <button class="primary" id="ocNew">+ สร้าง session ใหม่</button>
   <button id="ocReload">⟳ อ่านใหม่</button>
-  <a class="lnk" href="/opencode" target="_blank" rel="noopener">↗ เปิด /opencode</a>
-  <a class="lnk" href="/opencode_chat" target="_blank" rel="noopener">↗ เปิด /opencode_chat</a>
+  <a class="lnk" href="/assistant/opencode" target="_blank" rel="noopener">↗ เปิด /opencode</a>
+  <a class="lnk" href="/assistant/opencode?tab=chat" target="_blank" rel="noopener">↗ เปิด /opencode_chat</a>
   <a class="lnk" id="ocGwLink" href="#" target="_blank" rel="noopener">↗ gateway</a>
   <span class="dim" id="ocStat" style="font-size:11.5px"></span>
 </div>
@@ -1515,16 +1523,22 @@ a.lnk:active{transform:translateY(1px)}
 </script>
 
 <script>
-/* ---- VS Code จริง: live embed + งานจริงทั้งหมด + extensions (added 2026-11-13) ----
+/* ---- VS Code จริง: live embed + งานจริงทั้งหมด + extensions (added 2026-11-13,
+   live 8090 + 8095 combined 2026-11-30) ----
    Data comes from /api/vscode/*: workspaces are read from VS Code's own
    workspaceStorage (it recorded every folder it ever opened), extensions from a
    real `code --list-extensions`, and the live editor is code-server — the real
    VS Code — running INSIDE WSL on 127.0.0.1:8090, reached from the browser as:
 
-     loopback viewer  -> http://<host>:8090/vscode   (WSL localhost relay, like 8091/8081)
-     LAN / Mint       -> /vscode0 on this portal (:80) -> VSCODE0_LOCALHOST_UI
-                           relay to 127.0.0.1:8097. :8095 serves THIS page.
-                           The raw editor stays loopback-only (--auth none).
+     editor :8090       -> http://<host>:8090/vscode   (the real workbench)
+     admin  :8095       -> http://<host>:8095/         (THIS page via portal :80/vscode)
+     combined localhost -> http://localhost/vscode      (this page: live panel pulls both)
+     LAN / Mint         -> /vscode0 on this portal (:80) -> VSCODE0_LOCALHOST_UI
+                           relay to 127.0.0.1:8097.
+
+   The live panel has two sources: editor :8090 and management :8095. The
+   admin iframe carries ?embed=1 so a nested copy cannot offer 8095 again
+   (otherwise /vscode -> :8095 -> /vscode -> … would recurse forever).
 
    Not through a portal subpath: code-server emits root-absolute /static/… URLs
    and would need HTML rewriting to live under a prefix.
@@ -1540,10 +1554,25 @@ a.lnk:active{transform:translateY(1px)}
   var WS = [], PROFILES = [];
   var STATUS = null;
   var EXT = [];
+  var LIVE_SRC = 'editor';
+  /* :8095 proxies THIS page from the portal. When the page is already inside
+     that proxy, the admin tab is hidden to stop /vscode -> :8095 recursion. */
+  var EMBEDDED = /[?&]embed=1(?:&|$)/.test(location.search || '');
 
   function isLoopHost(){
     var h = location.hostname || 'localhost';
     return h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '';
+  }
+  function adminBase(){
+    var host = location.hostname || 'localhost';
+    if (!isLoopHost()) return '';
+    var port = (STATUS && STATUS.code_server && STATUS.code_server.public_port) || 8095;
+    return location.protocol + '//' + host + ':' + port + '/?embed=1';
+  }
+  function paintLiveTabs(){
+    Array.prototype.forEach.call(document.querySelectorAll('[data-live-src]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-live-src') === LIVE_SRC);
+    });
   }
   function liveBase(){
     var host = location.hostname || 'localhost';
@@ -1582,13 +1611,13 @@ a.lnk:active{transform:translateY(1px)}
       '<div class="card mint"><div class="k">VS Code desktop</div><div class="v">' + esc(s.version || (s.desktop ? 'ติดตั้งแล้ว' : 'ไม่พบ')) + '</div>' +
         '<div class="s mono">' + (s.desktop ? 'Code.exe ✓' : 'ไม่พบบนเครื่อง') + '</div></div>' +
       '<div class="card lav"><div class="k">code-server (เบราว์เซอร์)</div><div class="v">' + (cs.loop_up ? 'up' : 'down') + '</div>' +
-        '<div class="s mono">:' + cs.loop_port + ' (local only) · :' + cs.public_port + ' = หน้าจัดการนี้</div></div>' +
+        '<div class="s mono">:' + cs.loop_port + ' = editor · :' + cs.public_port + ' = หน้าจัดการ (ดึงได้ใน live)</div></div>' +
       '<div class="card amber"><div class="k">งานทั้งหมด</div><div class="v" id="wsStatNum">' + (WS.length || '…') + '</div><div class="s">workspaceStorage + seeds</div></div>' +
       '<div class="card pink"><div class="k">Extensions</div><div class="v" id="extStatNum">' + (EXT.length ? EXT.length : '…') + '</div><div class="s">อ่านจาก CLI ด้านล่าง</div></div>';
     var st = $('vsStat');
     if (st) st.textContent = cs.loop_up
-      ? 'code-server พร้อม — กด "เปิดในหน้านี้" ได้เลย'
-      : 'code-server ยังไม่รัน (ตรวจที่ 127.0.0.1:' + cs.loop_port + ') — ปุ่ม desktop ใช้ได้ปกติ';
+      ? 'code-server พร้อม — กด "เปิดในหน้านี้" หรือ "ดึงหน้าจัดการ :8095" ได้เลย'
+      : 'code-server ยังไม่รัน (ตรวจที่ 127.0.0.1:' + cs.loop_port + ') — ปุ่ม desktop และหน้าจัดการ :8095 ใช้ได้ปกติ';
     /* ปุ่ม stop/start ฝั่ง server — label ตามสถานะจริงที่เพิ่ง probe มา */
     var sb = $('vsSrvBtn');
     if (sb && !sb.disabled) {
@@ -1666,19 +1695,26 @@ a.lnk:active{transform:translateY(1px)}
     });
   }
 
-  /* ---- live embed ---- */
-  function liveOpen(linuxFolder){
+  /* ---- live embed: editor :8090 and/or management :8095 ---- */
+  function liveOpen(linuxFolder, src){
     var wrap = $('liveWrap'), frame = $('liveFrame'), urlEl = $('liveUrl');
     if (!wrap) return;
-    var url = liveBase();
+    var kind = src || LIVE_SRC || 'editor';
+    var url = kind === 'admin' ? adminBase() : liveBase();
+    LIVE_SRC = kind;
+    paintLiveTabs();
     wrap.classList.add('open');
     if (!url) {
       if (frame) frame.removeAttribute('src');
-      if (urlEl) urlEl.textContent = 'editor ใช้ได้เฉพาะบนเครื่องนี้ (:8090) — เปิด /vscode0 สำหรับ VSCODE0';
+      if (urlEl) urlEl.textContent = kind === 'admin'
+        ? 'หน้าจัดการ :8095 ใช้ได้เฉพาะบนเครื่องนี้ — เปิด /vscode0 สำหรับ VSCODE0'
+        : 'editor ใช้ได้เฉพาะบนเครื่องนี้ (:8090) — เปิด /vscode0 สำหรับ VSCODE0';
       wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    if (linuxFolder) url += '?folder=' + encodeURIComponent(linuxFolder);
+    if (kind === 'editor' && linuxFolder) {
+      url += (url.indexOf('?') >= 0 ? '&' : '?') + 'folder=' + encodeURIComponent(linuxFolder);
+    }
     if (urlEl) urlEl.textContent = url;
     frame.src = url;
     wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1734,7 +1770,7 @@ a.lnk:active{transform:translateY(1px)}
         var st = $('vsStat'); if (st) st.textContent = 'เปิดไม่ได้: ' + e.message;
       });
     } else if (a === 'live') {
-      liveOpen(toLinuxFolder(b.getAttribute('data-live')));
+      liveOpen(toLinuxFolder(b.getAttribute('data-live')), 'editor');
     }
   });
   var vsLive = $('vsLiveBtn');
@@ -1743,8 +1779,28 @@ a.lnk:active{transform:translateY(1px)}
     var w = sel && sel.value !== '' ? WS[Number(sel.value)] : null;
     var folder = '';
     if (w) folder = w.kind === 'wsl' ? toLinuxFolder(wslToUnc(w.uri) || '') : toLinuxFolder(w.path);
-    liveOpen(folder);
+    liveOpen(folder, 'editor');
   });
+  var vsAdmin = $('vsAdminBtn');
+  if (vsAdmin) vsAdmin.addEventListener('click', function(){ liveOpen('', 'admin'); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-live-src]'), function(b){
+    b.addEventListener('click', function(){
+      var src = b.getAttribute('data-live-src');
+      var sel = $('vsFolder');
+      var w = sel && sel.value !== '' ? WS[Number(sel.value)] : null;
+      var folder = '';
+      if (src === 'editor' && w) {
+        folder = w.kind === 'wsl' ? toLinuxFolder(wslToUnc(w.uri) || '') : toLinuxFolder(w.path);
+      }
+      liveOpen(folder, src);
+    });
+  });
+  if (EMBEDDED) {
+    if (vsAdmin) vsAdmin.style.display = 'none';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-live-src="admin"]'), function(b){
+      b.style.display = 'none';
+    });
+  }
   var vsDesk = $('vsDeskBtn');
   if (vsDesk) vsDesk.addEventListener('click', function(){
     var sel = $('vsFolder');

@@ -7,12 +7,17 @@
    Sources (all measured on this box 2026-11-26):
      airflow  -- WSL :8091 /api/v2/monitor/health + /api/v2/dags (Windows
                  loopback drops, so probe from inside WSL)
-     assistant-- :8788 Scheduled Task whatisthis (probe /tools/health then /)
+     assistant-- :8788 Scheduled Task whatisthis (probe /assistant -- measured 200
+                  on 2026-12-05; / and /api/status are 404)
      duo      -- :8097 screensys /status + /screen/windows (eyes/hands)
      video    -- :8097 /shot.jpg header + /status frame_age_s/video_delay_s
      online   -- npm / pypi / github public JSON, fixed ids only
      amd      -- host RAM from os.totalmem/freemem + RX 7600 local LLM service
                  config from amd_llm_service.ps1 + bounded :8180 probe
+
+      deploy   -- deploy_out/ on local disk: deployed DAGs (.py), auto_triage
+                  reports, ps_runs, showcase, context_pack, work_atlas (counts
+                  measured 2026-12-09; GS billing is retired, target is local)
 
    Read-only. No caller URL, no command, no secret value crosses this module. */
 
@@ -25,10 +30,10 @@ const fuzzy = require('./sara_fuzzy.cjs');
 
 /* Fixed reading vocabulary. A caller may mistype any of these and SARA still
    reads the value, with the correction reported alongside it. */
-const SOURCES = Object.freeze(['airflow', 'assistant', 'duo', 'video', 'online', 'amd', 'ram']);
+const SOURCES = Object.freeze(['airflow', 'assistant', 'duo', 'video', 'online', 'amd', 'ram', 'deploy']);
 /* Fixed reading aliases: `ram` is the AMD/host-memory probe, `whatisthis` is the
    assistant source. Aliases are fixed here, never supplied by the caller. */
-const ALIASES = Object.freeze({ ram: 'amd', whatisthis: 'assistant' });
+const ALIASES = Object.freeze({ ram: 'amd', whatisthis: 'assistant', deployout: 'deploy', deploy_out: 'deploy' });
 
 const WSL_DISTRO = 'Ubuntu-26.04';
 const AIRFLOW_WSL = 'http://127.0.0.1:8091';
@@ -65,7 +70,11 @@ function wslCurl(path, ms) {
     /* Airflow is inside WSL and Windows->WSL loopback drops in bursts; the
        authoritative probe is a curl executed in the distro itself. */
     return new Promise(resolve => {
-        const script = 'curl -s -o /tmp/sara_af.json -w "%{http_code}" --max-time 12 "' +
+        // Inner curl budget must track the outer one: a hard-coded 12s here
+        // made a slow-but-healthy /monitor/health (~20s measured) report
+        // HTTP 000 through this path even at ms=20000 (2026-12-12).
+        const secs = Math.max(5, Math.floor(ms / 1000) - 3);
+        const script = 'curl -s -o /tmp/sara_af.json -w "%{http_code}" --max-time ' + secs + ' "' +
             AIRFLOW_WSL + path + '" && head -c 200000 /tmp/sara_af.json';
         let settled = false;
         const finish = (v) => { if (!settled) { settled = true; resolve(v); } };
@@ -88,30 +97,56 @@ function wslCurl(path, ms) {
 }
 
 async function airflow() {
-    const health = await wslCurl('/api/v2/monitor/health', 20000);
+    // Direct loopback first (measured 2026-12-12): under VirtioProxy the
+    // guest shares the host loopback, so http://127.0.0.1:8091 answers from
+    // Windows directly. The in-distro curl stays as fallback for bursts
+    // where the Windows->WSL loopback drops -- it used to be the ONLY path,
+    // so one flaky wsl.exe spawn made values report a healthy Airflow down.
+    // Health is gated on /version (measured ~3s direct), NOT on
+    // /monitor/health (measured ~20s from a shell and >30s from this busy
+    // portal process -- gating ok on it reported a healthy Airflow down).
+    // Detail fields stay best-effort and never flip ok by themselves.
+    let ver = await timedFetch(AIRFLOW_WSL + '/api/v2/version', 15000, true);
+    let via = 'direct';
+    if (!ver.ok) { ver = await wslCurl('/api/v2/version', 25000); via = 'wsl'; }
+    let health = null;
     let dags = null;
-    if (health.ok) dags = await wslCurl('/api/v2/dags?limit=5', 20000);
-    const h = health.ok ? health.json : {};
+    if (ver.ok) {
+        health = via === 'direct'
+            ? await timedFetch(AIRFLOW_WSL + '/api/v2/monitor/health', 25000, true)
+            : await wslCurl('/api/v2/monitor/health', 30000);
+        if (health.ok) {
+            dags = via === 'direct'
+                ? await timedFetch(AIRFLOW_WSL + '/api/v2/dags?limit=5', 20000, true)
+                : await wslCurl('/api/v2/dags?limit=5', 25000);
+        }
+    }
+    const h = health && health.ok ? health.json : {};
     const scheduler = h.scheduler || {};
     return {
-        ok: health.ok,
-        source: 'wsl:' + AIRFLOW_WSL,
+        ok: ver.ok,
+        source: via + ':' + AIRFLOW_WSL,
+        version: ver.ok && ver.json ? (ver.json.version || null) : null,
         metadatabase: h.metadatabase ? h.metadatabase.status : null,
         scheduler: scheduler.status || null,
         heartbeat: scheduler.latest_scheduler_heartbeat || null,
         dag_count_returned: dags && dags.ok && dags.json && dags.json.dags ? dags.json.dags.length : null,
         dag_sample: dags && dags.ok && dags.json && dags.json.dags
             ? dags.json.dags.slice(0, 5).map(d => ({ id: d.dag_id, paused: d.is_paused, state: d.scheduling_state })) : [],
-        error: health.error || null
+        error: ver.ok
+            ? (health && !health.ok ? 'health detail unavailable: ' + health.error : null)
+            : (ver.error || null)
     };
 }
 
 async function assistant() {
-    /* Measured: /health is 404; the Scheduled Task may take tens of seconds
-       to boot, so probe the real page with a generous but bounded timeout. */
-    const r = await timedFetch(ASSISTANT + '/', 12000, false);
+    /* Measured 2026-12-05: ASSISTANT + '/' -> 404 while '/assistant' -> 200
+       (pid 40080 standalone.cjs up), so probing '/' always reported a healthy
+       service as down. Probe the real page (same path as TOOLS_HTTP_PATHS
+       server.cjs:11346) with a generous but bounded timeout. */
+    const r = await timedFetch(ASSISTANT + '/assistant', 12000, false);
     return { ok: r.ok, source: ASSISTANT, status: r.status || null, error: r.error || null,
-             note: r.ok ? 'answer received' : 'Scheduled Task whatisthis may be down or still booting' };
+             note: r.ok ? 'answer received on /assistant' : 'Scheduled Task whatisthis may be down or still booting' };
 }
 
 async function duo() {
@@ -181,6 +216,47 @@ async function amd() {
     };
 }
 
+/* deploy_out/ is the local deploy target (GS billing is retired). Counts are
+   measured from disk on every snapshot: a missing directory is reported, never
+   guessed. Measured 2026-12-09: dags 19 .py, auto_triage 1396 files, ps_runs
+   5910 files / 2877 subdirs, showcase 22 files / 9 subdirs, context_pack 3,
+   work_atlas 6. */
+const DEPLOY_OUT = path.join(__dirname, '..', 'deploy_out');
+function dirStats(rel, re) {
+    const dir = path.join(DEPLOY_OUT, rel);
+    try {
+        const entries = fs.readdirSync(dir, { withFileTypes: true });
+        const out = {
+            files: entries.filter(e => e.isFile() && (!re || re.test(e.name))).length,
+            subdirs: entries.filter(e => e.isDirectory()).length
+        };
+        /* ps_runs-style trees keep every file inside run folders, so the direct
+           count reads 0 while the real number sits one level down: report both. */
+        try {
+            const all = fs.readdirSync(dir, { recursive: true, withFileTypes: true });
+            out.total_files = all.filter(e => e.isFile() && (!re || re.test(e.name))).length;
+        } catch (_) { /* recursive unsupported -> direct counts stand */ }
+        return out;
+    } catch (e) { return { files: null, subdirs: null, error: String(e.code || e.message || e).slice(0, 80) }; }
+}
+async function deployOut() {
+    let root = null;
+    try { root = fs.statSync(DEPLOY_OUT).isDirectory(); } catch (e) { root = false; }
+    return {
+        ok: !!root,
+        source: 'deploy_out/',
+        target: 'local (E:/gs/deploy_out is the retired GS target)',
+        dags: dirStats('dags', /\.py$/),
+        auto_triage: dirStats('auto_triage'),
+        ps_runs: dirStats('ps_runs'),
+        showcase: dirStats('showcase'),
+        context_pack: dirStats('context_pack'),
+        work_atlas: dirStats('work_atlas'),
+        error: root ? null : 'deploy_out/ not found',
+        note: 'Counts measured from local disk; every DAG in this project writes its result somewhere under deploy_out/.'
+    };
+}
+
 async function online(keys) {
     const wanted = Array.isArray(keys) && keys.length ? keys : Object.keys(ONLINE);
     const out = {};
@@ -197,7 +273,7 @@ async function online(keys) {
 async function snapshot(opts) {
     opts = opts || {};
     const which = Array.isArray(opts.sources) && opts.sources.length ? opts.sources :
-        ['airflow', 'assistant', 'duo', 'video', 'online', 'amd'];
+        ['airflow', 'assistant', 'duo', 'video', 'online', 'amd', 'deploy'];
     const jobs = {};
     if (which.includes('airflow')) jobs.airflow = airflow();
     if (which.includes('assistant')) jobs.assistant = assistant();
@@ -205,6 +281,7 @@ async function snapshot(opts) {
     if (which.includes('video')) jobs.video = video();
     if (which.includes('online')) jobs.online = online(opts.online_keys);
     if (which.includes('amd') || which.includes('ram')) jobs.amd = amd();
+    if (which.includes('deploy')) jobs.deploy = deployOut();
     const keys = Object.keys(jobs);
     const settled = await Promise.all(keys.map(k => jobs[k].catch(e => ({ ok: false, error: e.message }))));
     const out = {};
@@ -256,4 +333,4 @@ async function read(query, opts) {
     };
 }
 
-module.exports = { snapshot, airflow, assistant, duo, video, online, amd, amdConfig, read, ONLINE, SOURCES, ALIASES };
+module.exports = { snapshot, airflow, assistant, duo, video, online, amd, amdConfig, deployOut, read, ONLINE, SOURCES, ALIASES };

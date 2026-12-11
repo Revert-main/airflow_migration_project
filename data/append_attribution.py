@@ -20,4 +20,4 @@ reply = kb.handle({"method": "tools/call", "id": 2,
 out = json.dumps(reply)
 print("  append reply:", out[:300])
 
-# time: real 2026-11-25T08:34:04.764Z  |  warped 2026-11-25T08:34:47.076Z (+00:00:01.030)  |  5.0x  |  saved 1.030s  |  real 00:00:00.516  |  modelled 00:00:01.546  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.663Z  |  warped 2026-12-11T07:27:45.687Z (+00:00:00.393)  |  5.0x  |  saved 0.393s  |  real 00:00:00.196  |  modelled 00:00:00.589  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

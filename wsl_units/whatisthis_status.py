@@ -28,7 +28,7 @@ HTTP = [
 ]
 
 # Point the whole sweep at another host with WT_HOST, e.g.
-#   $env:WT_HOST = '192.168.1.10'
+#   $env:WT_HOST = '192.168.1.23'
 # The default stays loopback because this script also runs inside WSL, where the
 # portal and the Airflow bridge are only reachable on 127.0.0.1 -- rewriting
 # those to a LAN address would report a false outage.

@@ -38,4 +38,4 @@ $all | Where-Object { $_.Name -eq 'browse.exe' } | ForEach-Object {
 $m = Get-CimInstance Win32_OperatingSystem
 '   freeGB=' + [math]::Round($m.FreePhysicalMemory / 1MB, 2) + '  totalGB=' + [math]::Round($m.TotalVisibleMemorySize / 1MB, 2)
 
-# time: real 2026-11-25T08:34:04.747Z  |  warped 2026-11-25T08:34:47.027Z (+00:00:00.999)  |  5.0x  |  saved 0.999s  |  real 00:00:00.499  |  modelled 00:00:01.498  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.657Z  |  warped 2026-12-11T07:27:45.670Z (+00:00:00.382)  |  5.0x  |  saved 0.382s  |  real 00:00:00.190  |  modelled 00:00:00.572  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

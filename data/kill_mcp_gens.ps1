@@ -85,4 +85,4 @@ $remNode = @($rem | Where-Object { $_.Name -eq 'node.exe' -and [int]$_.ParentPro
 $m = Get-CimInstance Win32_OperatingSystem
 'freeGB=' + [math]::Round($m.FreePhysicalMemory / 1MB, 2) + '  totalGB=' + [math]::Round($m.TotalVisibleMemorySize / 1MB, 2)
 
-# time: real 2026-11-25T08:34:05.685Z  |  warped 2026-11-25T08:34:49.840Z (+00:00:02.873)  |  5.0x  |  saved 2.873s  |  real 00:00:01.437  |  modelled 00:00:04.311  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.804Z  |  warped 2026-12-11T07:27:46.109Z (+00:00:00.674)  |  5.0x  |  saved 0.674s  |  real 00:00:00.337  |  modelled 00:00:01.011  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

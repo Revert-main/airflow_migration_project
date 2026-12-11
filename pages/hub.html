@@ -102,22 +102,22 @@ const HEADINGS = {
   "/gs":"GS PIPELINE — GCS + PS1",
   "/files":"DATA SEARCH — Chocolate Index",
   "/memory":"BOT MEMORY — Sara Infinity",
-  "/bot":"FLASH BOT — Sara Infinity",
+  "/assistant/opencode?tab=memory":"FLASH BOT — Sara Infinity",
   "/mail":"MAIL — Sara Local",
   "/system":"SARA System Dashboard",
-  "/vpn":"VPN (Tailscale) — SARA Portal",
+  "/vpn":"VPN (Tailscale)",
   "/dev":"SARA Dev Console",
   "/stack":"STACK — GS + MS + PS1",
-  "/opencode":"whatisTHisMini — opencode gateway",
-  "/opencode/chat":"opencode chat — :whatisTHis-V.infinity",
+  "/assistant/opencode":"whatisTHisMini — opencode gateway",
+  "/assistant/opencode?tab=chat":"opencode chat — :whatisTHis-V.infinity",
   "/tododata":"TODODATA — daily +1% · ~2 months",
   "/estore":"E: STORAGE — local drive update",
   "/timestamp":"DAILY TIMESTAMP — 23:30 UTC+7 · every 24h",
   "/time":"TIME — online triple TZ · UTC-5 primary",
-  "/airflow":"Airflow (local :8091) — SARA Portal",
+  "/airflow":"Airflow (local :8091)",
   "/control":"AIRFLOW CONTROL",
-  "/airflow-board":"Airflow Board (:8091) — SARA Portal",
-  "/airflow-toolkit":"Airflow Toolkit (:8091) — SARA Portal",
+  "/airflow-board":"Airflow Board (:8091)",
+  "/airflow-toolkit":"Airflow Toolkit (:8091)",
   "/runjs":"JS RUNNER — local portal",
   "/guide":"GUIDE — วิธีใช้งาน / How to use",
   "/ftp":"SARAX-FTP — Remote File Control",
@@ -131,7 +131,7 @@ const HEADINGS = {
   "/mode-chat":"Mode Code Chat — Sara Infinity",
   "/chat":"OUR CHAT",
   "/botflow":"BOTFLOW — Sara Infinity",
-  "/dashboard":"Dashboard — SARA Portal"
+  "/dashboard":"Dashboard"
 };
 function card(key, name, path, desc, access){
   /* 'token' is what the old call sites still pass; the gate is retired, so
@@ -153,7 +153,7 @@ $('core').innerHTML = [
   card('rocket','GS Pipeline','/gs','deploy · check · status','token'),
   card('git','File Search','/files','search + rebuild index','token'),
   card('layers','Bot Memory','/memory','bot key-value store','token'),
-  card('spark','Full Bot Chat','/bot','chat · tools · memory · history','token'),
+  card('spark','Full Bot Chat','/assistant/opencode?tab=memory','chat · tools · memory · history','token'),
   card('mail','Mail','/mail','inbox · outbox · local accounts','token'),
   card('cpu','System Dashboard','/system','health · skills · inventory · activity','token'),
   card('mail','VPN · Tailscale','/vpn','tailnet status · connect · peers · 3 time zones','token'),
@@ -172,9 +172,9 @@ $('core').innerHTML = [
 ].join('');
 
 $('ai').innerHTML = [
-  card('code','opencode','/opencode','AI agent gateway · sessions · rename · delete','token'),
-  card('spark','opencode Chat','/opencode/chat','agent chat · space bunny free model','token'),
-  card('code','opencode Bot','/opencode/bot','agent bot · 3 panes (chat · tools · files)','token'),
+  card('code','opencode','/assistant/opencode','AI agent gateway · sessions · rename · delete','token'),
+  card('spark','opencode Chat','/assistant/opencode?tab=chat','agent chat · space bunny free model','token'),
+  card('code','opencode Bot','/assistant/opencode?tab=sessions','agent bot · 3 panes (chat · tools · files)','token'),
   card('msg','Resume Chat','/resume_chat','reopen the last session of opencode · whoisthis · bot · idchat','token'),
 ].join('');
 

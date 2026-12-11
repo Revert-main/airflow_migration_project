@@ -75,6 +75,9 @@ const PAGE_ROUTES = [
     ['POST', '/attach/clear'],
     ['GET', '/registry'],
     ['POST', '/registry/preference'],
+    ['GET', '/status'],
+    ['GET', '/status/scan'],
+    ['POST', '/status/save'],
     ['POST', '/reindex'],
     ['GET', '/search'],
     ['POST', '/ask'],
@@ -331,4 +334,4 @@ const register = (tweak) => {
     process.exit(1);
 });
 
-// time: real 2026-11-25T08:34:05.859Z  |  warped 2026-11-25T08:34:50.363Z (+00:00:03.222)  |  5.0x  |  saved 3.222s  |  real 00:00:01.611  |  modelled 00:00:04.833  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.831Z  |  warped 2026-12-11T07:27:46.191Z (+00:00:00.729)  |  5.0x  |  saved 0.729s  |  real 00:00:00.364  |  modelled 00:00:01.093  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -21,7 +21,12 @@ from airflow.sdk import BaseOperatorLink as BaseLink
 
 UBUNTU_SYNC = "http://192.168.108.128:8092"
 UBUNTU_WEB = "http://192.168.108.128:8080"
-PORTAL = "http://192.168.1.37"
+# Standard (measured 2026-12-12): from WSL the Windows portal answers on the
+# shared loopback 127.0.0.1:80, so portal() uses loopback -- stable under
+# DHCP. The old literal 192.168.1.37 is dead (the Wi-Fi host address has been
+# .10, then .45, now static .23; a LAN literal also fails the guest hairpin).
+# Mint has no loopback sharing with this host, so UBUNTU_* keep LAN literals.
+PORTAL = "http://127.0.0.1"
 
 
 def ubuntu_sync(path="/status"):

@@ -1,10 +1,10 @@
 {
-  "at": "2026-11-17T23:00:37.925500+00:00",
+  "at": "2026-12-11T23:31:32.372849+00:00",
   "airflow": {
     "ok": true,
     "fixed": false,
-    "listed": 65,
-    "db_rows": 65,
+    "listed": 62,
+    "db_rows": 62,
     "stale_rows": 0,
     "orphan_rows": 0,
     "stale_detail": [],
@@ -12,19 +12,18 @@
   },
   "windows": {
     "ok": false,
-    "portal_80": false,
-    "amd_models": [
-      "thisgood-v2-q4.gguf"
-    ],
+    "lan_ip": null,
+    "portal_80": true,
+    "amd_models": [],
     "opencode_4096": true,
     "opencode_4096_addr": "127.0.0.1"
   },
   "mint": {
     "ok": false,
     "probes": {
-      "/w": "<urlopen error [Errno 101] Network is unreachable>",
-      "/ops.json": "<urlopen error [Errno 101] Network is unreachable>",
-      "/airflow.json": "<urlopen error [Errno 101] Network is unreachable>"
+      "/w": 200,
+      "/ops.json": 200,
+      "/airflow.json": "timed out"
     }
   },
   "ok": false,

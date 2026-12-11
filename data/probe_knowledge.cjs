@@ -15,4 +15,4 @@ console.log('  rendered {{MEMORY}}: ' + k.render(q).length + ' chars');
 console.log('  empty query      : ' + k.render('').length + ' chars (must be 0)');
 console.log('  nonsense query   : ' + k.render('zzqqxx flurble').length + ' chars (must be 0)');
 
-// time: real 2026-11-25T08:34:06.052Z  |  warped 2026-11-25T08:34:50.940Z (+00:00:03.607)  |  5.0x  |  saved 3.607s  |  real 00:00:01.804  |  modelled 00:00:05.411  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.854Z  |  warped 2026-12-11T07:27:46.259Z (+00:00:00.774)  |  5.0x  |  saved 0.774s  |  real 00:00:00.387  |  modelled 00:00:01.161  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

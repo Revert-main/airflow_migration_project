@@ -129,4 +129,4 @@ else:
 P.write_text(s, encoding='utf-8')
 print('wrote', len(s))
 
-# time: real 2026-11-25T08:34:04.737Z  |  warped 2026-11-25T08:34:46.997Z (+00:00:00.978)  |  5.0x  |  saved 0.978s  |  real 00:00:00.489  |  modelled 00:00:01.468  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.655Z  |  warped 2026-12-11T07:27:45.664Z (+00:00:00.378)  |  5.0x  |  saved 0.378s  |  real 00:00:00.188  |  modelled 00:00:00.566  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -41,8 +41,17 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) whatisthis/1.0';
    global default: the results page and Wikipedia both localise on this, so a
    hardcoded 'th,en' made every English request return the Thai-language
    edition — or nothing. */
+/* One builder for every caller. th and en keep their exact measured values;
+ * any other detected language leads, with en then th as fallbacks, so a
+ * Chinese or Arabic question gets its own edition instead of the English one
+ * or the Thai one. */
+function headerForLang(lang) {
+    if (lang === 'th') return 'th,en;q=0.9';
+    if (!lang || lang === 'en') return 'en,th;q=0.5';
+    return String(lang) + ',en;q=0.8,th;q=0.5';
+}
 function acceptLanguageFor(q) {
-    return /\p{Script=Thai}/u.test(String(q || '')) ? 'th,en;q=0.9' : 'en,th;q=0.5';
+    return headerForLang(detectLang(q));
 }
 /* Per request. This used to be 12s, which was fine when the web was a fallback reached
    only after the index had nothing — one attempt, then a local answer. It is now on the
@@ -94,7 +103,7 @@ function get(url, opt) {
                 'user-agent': UA,
                 'accept': o.accept || 'text/html,application/xhtml+xml,application/json',
                 'accept-language': o.lang
-                    ? (o.lang === 'th' ? 'th,en;q=0.9' : 'en,th;q=0.5')
+                    ? headerForLang(o.lang)
                     : acceptLanguageFor(decodeURIComponent((url.split('q=')[1] || '').split('&')[0])),
                 'accept-encoding': 'gzip, deflate'
             },
@@ -195,8 +204,48 @@ async function ddg(q) {
    Every candidate is confirmed with oEmbed before it is returned. Without that
    step the list is full of ids that parse fine and embed as "Video unavailable",
    which is the exact "I asked for a song and got nothing playable" symptom. */
+/* Script -> language, checked in priority order (Thai first: it is this
+ * machine's primary script, and a mixed Thai+Latin question is a Thai
+ * question). Detection is by Unicode script, not by word lists, so it covers
+ * scripts nobody here speaks: a Han question is Chinese whatever the words
+ * are. Latin script falls through to en - the scripts below are the ones with
+ * a non-Latin writing system in daily use; extending the table is one row. */
+/* Han is deliberately AFTER kana and Hangul: Japanese and Korean text contain
+ * Han characters, but Chinese text never contains kana or Hangul, so the
+ * specific scripts decide first and shared Han is what is left. */
+const LANG_SCRIPTS = [
+    [/\p{Script=Thai}/u, 'th'],
+    [/[\p{Script=Hiragana}\p{Script=Katakana}]/u, 'ja'],
+    [/\p{Script=Hangul}/u, 'ko'],
+    [/\p{Script=Han}/u, 'zh'],
+    [/\p{Script=Arabic}/u, 'ar'],
+    [/\p{Script=Hebrew}/u, 'he'],
+    [/\p{Script=Cyrillic}/u, 'ru'],
+    [/\p{Script=Devanagari}/u, 'hi'],
+    [/\p{Script=Bengali}/u, 'bn'],
+    [/\p{Script=Tamil}/u, 'ta'],
+    [/\p{Script=Telugu}/u, 'te'],
+    [/\p{Script=Malayalam}/u, 'ml'],
+    [/\p{Script=Gujarati}/u, 'gu'],
+    [/\p{Script=Gurmukhi}/u, 'pa'],
+    [/\p{Script=Kannada}/u, 'kn'],
+    [/\p{Script=Sinhala}/u, 'si'],
+    [/\p{Script=Khmer}/u, 'km'],
+    [/\p{Script=Lao}/u, 'lo'],
+    [/\p{Script=Myanmar}/u, 'my'],
+    [/\p{Script=Ethiopic}/u, 'am'],
+    [/\p{Script=Greek}/u, 'el'],
+    [/\p{Script=Georgian}/u, 'ka'],
+    [/\p{Script=Armenian}/u, 'hy'],
+    [/\p{Script=Mongolian}/u, 'mn'],
+    [/\p{Script=Tibetan}/u, 'bo']
+];
 function detectLang(q) {
-    return /\p{Script=Thai}/u.test(String(q || '')) ? 'th' : 'en';
+    const s = String(q || '');
+    for (const [re, code] of LANG_SCRIPTS) {
+        if (re.test(s)) return code;
+    }
+    return 'en';
 }
 
 /* Is this video playable? Three answers, not two.
@@ -574,7 +623,7 @@ function formatWeb(hits) {
 
 module.exports = {
     search, formatWeb, stripTags, unescapeHtml, buildQueries, MAX_RESULTS, PAGE_CHARS,
-    youtube, ytOembedOk, looksLikeMusic, detectLang, rank
+    youtube, ytOembedOk, looksLikeMusic, detectLang, acceptLanguageFor, headerForLang, rank
 };
 
-// time: real 2026-11-25T08:34:04.673Z  |  warped 2026-11-25T08:34:46.805Z (+00:00:00.851)  |  5.0x  |  saved 0.851s  |  real 00:00:00.425  |  modelled 00:00:01.276  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.647Z  |  warped 2026-12-11T07:27:45.638Z (+00:00:00.360)  |  5.0x  |  saved 0.360s  |  real 00:00:00.180  |  modelled 00:00:00.540  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

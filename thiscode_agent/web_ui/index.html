@@ -598,10 +598,10 @@ table.tbl tr:hover td{background:var(--panel2)}
 /* Pink ASCII banner restored into the base layer. Use a plain pink text color
    on the dark background: a #ffffff gradient with background-clip:text paints
    a solid white block when the clip is not applied, covering the controls. */
-#welcomeBox .banner{margin:0 0 14px; padding:12px 14px; background:#0B1120;
-  border:1px solid rgba(255,79,155,.40); border-radius:8px;
+#welcomeBox .banner{margin:0 0 14px; padding:12px 14px; background:transparent;
+  border:none; border-radius:8px;
   font:12px/1.3 ui-monospace,"Cascadia Mono",Consolas,monospace;
-  color:var(--pink); overflow-x:auto; white-space:pre; letter-spacing:0}
+  color:var(--pink); overflow-x:auto; white-space:pre; letter-spacing:0; display:block; margin-left:auto; margin-right:auto; width:fit-content; max-width:100%; text-align:left}
 #welcomeBox p{font-size:13px; color:var(--txt); line-height:1.55; margin:0 0 10px}
 #welcomeBox .actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
 
@@ -729,7 +729,7 @@ body.nav-collapsed #navToggle{ width:30px; margin:0 auto 8px; }
     try { m = localStorage.getItem('saraLang') || 'th'; } catch (e) {}
     if (m !== 'th' && m !== 'en' && m !== 'both') m = 'th';
     document.documentElement.setAttribute('data-lang', m);
-    document.documentElement.lang = (m === 'en') ? 'en' : 'th';
+    document.documentElement.lang = 'en';
   }
   apply();
   window.addEventListener('storage', function (e) { if (e && e.key === 'saraLang') apply(); });
@@ -874,7 +874,7 @@ else initParticles();
                 <button class="mi" onclick="show('runtime');closeMenu()"><span class="t">Runtime / Localhost</span><span class="k">สถานะเซิร์ฟเวอร์, localhost, service</span></button>
                 <button class="mi" onclick="show('airflow');loadAirflow();closeMenu()"><span class="t">DAGs / Airflow</span><span class="k">ดู DAG, health, runs, pools</span></button>
                 <button class="mi" onclick="show('aflowui');closeMenu()"><span class="t">Airflow UI</span><span class="k">เปิด UI Airflow แบบ relay</span></button>
-                <button class="mi" onclick="window.open('/localhtml','_blank');closeMenu()"><span class="t">LocalHTML</span><span class="k">เปิดหน้า localhtml</span></button>
+                <button class="mi" onclick="show('localhtml');closeMenu()"><span class="t">LocalHTML</span><span class="k">เปิดหน้า localhtml</span></button>
               </div>
               <div class="tool-group"><h4>Work</h4>
                 <button class="mi" onclick="show('plan');closeMenu()"><span class="t">Plan</span><span class="k">วางแผน / canvas ไป DAG</span></button>
@@ -916,8 +916,8 @@ else initParticles();
       <button class="tbi" onclick="refreshStatus(true)" title="Refresh system status"><span class="g">&#8635;</span>Refresh<span class="tbdot" id="tbDotStatus"></span></button>
       <button class="tbi" onclick="show('chat'); chatFocus()" title="New chat"><span class="g">+</span>New chat</button>
       <button class="tbi" onclick="show('airflow'); loadAirflow()" title="Open DAGs / Airflow"><span class="g">&#9670;</span>DAGs<span class="tbdot" id="tbDotAirflow"></span></button>
-      <button class="tbi" onclick="show('runtime'); loadConsole(true)" title="Check localhost services"><span class="g">&#9673;</span>Localhost<span class="tbdot" id="tbDotLocal"></span></button>
-      <button class="tbi" onclick="window.open('/localhtml','_blank')" title="Open localhtml"><span class="g">&#8599;</span>LocalHTML</button>
+      <button class="tbi" onclick="show('runtime'); loadConsole(true)" title="Check localhost services"><span class="g">&#9673;</span>Localhost</button>
+      <button class="tbi" id="tbLocalhtml" onclick="show('localhtml')" title="Secondary system check (front door)"><span class="g">&#8599;</span>LocalHTML<span class="tbdot" id="tbDotLocal"></span></button>
       <button class="tbi" onclick="show('tools')" title="Run tools"><span class="g">&#9002;</span>Run</button>
       <button class="tbi" onclick="show('files'); filesOpen()" title="Files"><span class="g">&#8681;</span>Files</button>
       <button class="tbi" onclick="show('plan'); pipeRefresh()" title="Plan"><span class="g">&#9707;</span>Plan</button>
@@ -953,6 +953,19 @@ else initParticles();
     <button id="navShifts" onclick="show('shifts')">Shifts</button>
     <button id="navBot" onclick="show('bot')">Bot</button>
     <button id="navDuo" onclick="show('duo')">Duo</button>
+
+    <div class="grp">Workbench</div>
+    <button id="navEditor" onclick="show('editor')">Editor</button>
+    <button id="navTerminal" onclick="show('terminal')">Terminal</button>
+    <button id="navGit" onclick="show('git')">Git</button>
+    <button id="navDiff" onclick="show('diff')">Diff</button>
+    <button id="navTest" onclick="show('test')">Test</button>
+    <button id="navBuild" onclick="show('build')">Build</button>
+    <button id="navActions" onclick="show('actions')">Actions</button>
+    <button id="navModify" onclick="show('modify')">Modify</button>
+    <button id="navInspect" onclick="show('inspect')">Inspect</button>
+    <button id="navDisplay" onclick="show('display')">Display</button>
+    <button id="navUtils" onclick="show('utils')">Utils</button>
 
     <div class="grp">Model</div>
     <select id="modelSel" onchange="setModel(this.value)"></select>
@@ -1082,11 +1095,12 @@ else initParticles();
       <span class="hint" id="mCaps" style="margin-left:auto;color:var(--dim);font-size:11px"></span>
       <button class="cs opt" onclick="openModal('options')" title="Options">
         <span class="ic"><svg class="gi"><use href="#ic-gear"/></svg></span><span class="k">option modal</span></button>
+      <div id="capBox" aria-live="polite" title="Click to expand/collapse abilities"
+         onclick="this.classList.toggle('cap-open')"></div>
     </div>
     <!-- Ability box. Filled only after /status answers, so it reports what
          this connection can do rather than what the page hopes it can. -->
-    <div id="capBox" aria-live="polite" title="Click to expand/collapse abilities"
-         onclick="this.classList.toggle('cap-open')"></div>
+    
 
     <div id="thinking" aria-live="polite">
       <span class="tlabel">WhatisTHis is thinking<span class="dots"><b>.</b><b>.</b><b>.</b></span></span>
@@ -1097,7 +1111,7 @@ else initParticles();
         <span class="t">Code runner</span>
         <span class="cbstat" id="codeStat">0 lines · 0 chars · no code yet</span>
         <span class="cbusage" id="codeUsage">no run yet</span>
-        <select id="runShell" title="Shell used by POST /exec" onchange="codeLive()">
+        <select id="runShell" data-pref="ui_chat_run_shell" title="Shell used by POST /exec" onchange="codeLive()">
           <option value="auto">auto</option><option value="powershell">powershell</option>
           <option value="cmd">cmd</option><option value="bash">bash</option>
         </select>
@@ -1117,13 +1131,13 @@ else initParticles();
     <div class="composer-setup">
       <label title="Model - discovered from GET /models">
         <svg class="gi"><use href="#ic-zap"/></svg><span>model</span>
-        <select id="sendModel" onchange="setModel(this.value)">
+        <select id="sendModel" data-pref="ui_chat_model" onchange="setModel(this.value)">
           <option value="">scanning models...</option>
         </select>
       </label>
       <label title="Language of the reply - sent with every call">
         <svg class="gi"><use href="#ic-globe"/></svg><span>reply</span>
-        <select id="sendLang" onchange="setLang(this.value)">
+        <select id="sendLang" data-pref="ui_chat_lang" onchange="setLang(this.value)">
           <option value="th">ไทย (Thai)</option>
           <option value="en">English</option>
           <option value="auto">follow my message</option>
@@ -1131,15 +1145,15 @@ else initParticles();
       </label>
       <label title="Mode - discovered from the agent and portal modes">
         <svg class="gi"><use href="#ic-gear"/></svg><span>mode</span>
-        <select id="sendMode" onchange="setSendMode(this.value)"></select>
+        <select id="sendMode" data-pref="ui_chat_mode" onchange="setSendMode(this.value)"></select>
       </label>
       <label title="Agent - discovered from /api/agent">
         <svg class="gi"><use href="#ic-cpu"/></svg><span>agent</span>
-        <select id="sendAgent" onchange="setAgent(this.value)"></select>
+        <select id="sendAgent" data-pref="ui_chat_agent" onchange="setAgent(this.value)"></select>
       </label>
       <label title="Server - discovered from /resources and /api/info">
         <svg class="gi"><use href="#ic-globe"/></svg><span>server</span>
-        <select id="sendServer" onchange="setServer(this.value)"></select>
+        <select id="sendServer" data-pref="ui_chat_server" onchange="setServer(this.value)"></select>
       </label>
       <button class="ghost" id="sendRescan" onclick="rescanRuntime()"
               title="Re-scan modes, agents and servers">
@@ -1191,7 +1205,15 @@ else initParticles();
       </div>
       <div class="card">
         <h3>APIs <span class="n" id="apiCount">—</span></h3>
+        <div style="font-size:10.5px;color:var(--dim);margin:-2px 0 6px;line-height:1.5">
+          Every API value on this box, what each one is for, and every port —
+          Windows, Mint and the public doors. Measured when the panel loads.
+          No key is rendered here and no key travels in a URL.
+        </div>
         <div class="mini" id="apiRows">loading…</div>
+        <div class="actions">
+          <button class="ghost" onclick="apiSweep()">full port sweep (all listeners)</button>
+        </div>
       </div>
       <div class="card">
         <h3>Memory store <span class="n" id="memCount">—</span></h3>
@@ -1205,6 +1227,16 @@ else initParticles();
     </div></div>
   </section>
 
+  <!-- ============ LOCALHTML (secondary system check) ============ -->
+  <section id="localhtml">
+    <div class="toolbar">
+      <span class="hint">Secondary system check - live front door served at /localhtml</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="localhtmlReload()">&#8635; Refresh</button>
+      <button class="ghost" onclick="window.open('/localhtml','_blank')">&#8599; Open full page</button>
+    </div>
+    <iframe id="localhtmlFrame" title="LocalHTML system check" src="about:blank"></iframe>
+  </section>
   <!-- ============ MODELS ============ -->
   <section id="models">
     <div class="toolbar">
@@ -1263,7 +1295,7 @@ else initParticles();
       </div>
       <div class="card">
         <h3>Singing voice <span class="n">SpeechSynthesis</span></h3>
-        <div class="field"><label>Voice</label><select id="voVoice" onchange="studioParams()"></select></div>
+        <div class="field"><label>Voice</label><select id="voVoice" data-pref="ui_studio_voice" onchange="studioParams()"></select></div>
         <div class="field"><label>Rate</label><input type="range" id="voRate" min="50" max="200" value="100" oninput="studioParams()"><span class="val" id="voRateV">1.00</span></div>
         <div class="field"><label>Pitch</label><input type="range" id="voPitch" min="50" max="180" value="110" oninput="studioParams()"><span class="val" id="voPitchV">1.10</span></div>
         <div class="field"><label>Volume</label><input type="range" id="voVol" min="0" max="100" value="80" oninput="studioParams()"><span class="val" id="voVolV">0.80</span></div>
@@ -1304,7 +1336,7 @@ else initParticles();
         <h3>Health <span class="n" id="afHealthN">—</span></h3>
         <div id="afHealth"></div>
         <div class="actions"><a href="/airflow" target="_blank" class="ghost" style="text-decoration:none">Open /airflow</a>
-          <a href="/airflow-fix" target="_blank" class="ghost" style="text-decoration:none">Runbook</a></div>
+          <a href="/guide/airflow" target="_blank" class="ghost" style="text-decoration:none">Runbook</a></div>
       </div>
       <div class="card">
         <h3>Summary <span class="n" id="afSumN">—</span></h3>
@@ -1689,7 +1721,7 @@ else initParticles();
         <div id="shiftContext" class="rtline">—</div>
         <div class="actions">
           <button class="ghost" onclick="askFlow('repair')">Ask chat about the queue</button>
-          <a href="/issues" target="_blank" class="ghost" style="text-decoration:none">Open /issues</a>
+          <a href="/shifts" target="_blank" class="ghost" style="text-decoration:none">Open /shifts</a>
         </div>
       </div>
     </div></div>
@@ -1766,6 +1798,7 @@ else initParticles();
         api_keygen.py, not typed into a form.</span>
       <span style="flex:1"></span>
       <button class="ghost" onclick="loadSettings()">Reload</button>
+      <button class="ghost" onclick="resetBestPrefs()">Use best defaults</button>
       <button class="primary" style="padding:7px 16px" onclick="saveSettings()">Save</button>
     </div>
     <div class="scroll">
@@ -1794,14 +1827,14 @@ else initParticles();
         <p>Shortcuts for chat, the code editor and the global shell. The best defaults are preselected; every choice is applied immediately and shown back below.</p>
         <div class="field">
           <label for="keyChat" style="min-width:120px">Chat send</label>
-          <select id="keyChat" onchange="saveKeyPrefs()" title="Key that sends a chat message">
+          <select id="keyChat" data-pref="ui_chat_send_key" onchange="saveKeyPrefs()" title="Key that sends a chat message">
             <option value="enter">Enter (Shift+Enter = new line) - default</option>
             <option value="ctrlenter">Ctrl or Cmd + Enter</option>
           </select>
         </div>
         <div class="field">
           <label for="keyRun" style="min-width:120px">Run code</label>
-          <select id="keyRun" onchange="saveKeyPrefs()" title="Key that runs the code editor">
+          <select id="keyRun" data-pref="ui_chat_run_key" onchange="saveKeyPrefs()" title="Key that runs the code editor">
             <option value="ctrlenter">Ctrl or Cmd + Enter - default</option>
             <option value="altenter">Alt + Enter</option>
           </select>
@@ -1810,6 +1843,18 @@ else initParticles();
           <button class="ghost" onclick="resetKeyPrefs()">Use best defaults</button>
         </div>
         <div class="out" id="keyOut">not read yet</div>
+      </div>
+      <!-- One server-backed row per deep-linked panel. The keys are generated
+           from the portal's fixed ui_* whitelist, so a new panel cannot be
+           silently left out of Settings when it is added to PANEL_PATHS. -->
+      <div class="card" style="margin-top:14px" id="panelPrefCard">
+        <h3>Per-panel preferences <span class="n">ui_* / live</span></h3>
+        <p>Every panel has an autoload switch and a refresh interval here.
+           Named rows (chat model, reply language, gateway, calculator precision,
+           and so on) change the value the panel actually uses on the next call.
+           Saving writes once through the guarded settings route and broadcasts
+           the new values to every open tab.</p>
+        <div class="out" id="panelPrefOut">not loaded yet</div>
       </div>
       <h3 style="margin:18px 0 8px; font-size:14px">Read only</h3>
       <div class="ro" id="setRO"></div>
@@ -1828,6 +1873,62 @@ else initParticles();
     <div class="scroll">
       <div data-mint-profile id="assistantMintProfile"></div>
     </div>
+    <div class="scroll">
+      <!-- ===== SIGN-INS: portal account, VS Code identity, API keys =====
+           Every value here is read from a real endpoint on this origin:
+           /api/user/me and /api/user/login for the account, /api/vscode/status
+           and /api/vscode/account for the VS Code identity, /api/user/providers
+           for the keys, and POST /api/user/providers/test to prove a key against
+           the service it belongs to. The password field is sent to the login
+           route, cleared on success, and never stored by this page. -->
+      <div class="si" id="signins">
+        <div class="si-grid">
+
+          <div class="card si-card">
+            <h3>Portal account <span class="n">/api/user</span></h3>
+            <p>The account this profile signs in as. The server owns the role;
+               this panel only reports what /api/user/me says.</p>
+            <div class="si-who" id="siWho">reading /api/user/me ...</div>
+            <div class="field">
+              <label for="siEmail" style="min-width:70px">Email</label>
+              <input type="email" id="siEmail" value="whatisthis@sara.com" autocomplete="username">
+            </div>
+            <div class="field">
+              <label for="siPass" style="min-width:70px">Password</label>
+              <input type="password" id="siPass" autocomplete="current-password" placeholder="kept out of this page">
+            </div>
+            <div class="field">
+              <button class="primary" style="padding:7px 16px" onclick="siLogin()">Sign in</button>
+              <button class="ghost" onclick="siLogout()">Sign out</button>
+              <button class="ghost" onclick="siAccount()">Refresh</button>
+            </div>
+            <div class="out" id="siAccountOut"></div>
+          </div>
+
+          <div class="card si-card">
+            <h3>VS Code <span class="n">/api/vscode</span></h3>
+            <p>The identity VS Code itself carries on this machine, read from
+               state.vscdb and from the live process table - not typed in.</p>
+            <div class="out" id="siVscodeOut">not read yet</div>
+            <div class="field">
+              <button class="ghost" onclick="siVscode()">Refresh</button>
+              <a class="ghost" href="/vscode" target="_blank" rel="noopener">open /vscode</a>
+              <a class="ghost" href="/VSCODE0_LOCALHOST_UI" target="_blank" rel="noopener">VS Code UI</a>
+            </div>
+          </div>
+
+          <div class="card si-card si-wide">
+            <h3>API keys <span class="n">/api/user/providers</span></h3>
+            <p>Saved against the signed-in account on the portal, so a key belongs
+               to the user and never to this page. A row shows a mask only: the
+               value goes to the server and comes back as a mask. Test calls the
+               real service from the server and reports the HTTP status it got.</p>
+            <div class="si-list" id="siProviders"><div class="si-note">not read yet</div></div>
+            <div class="out" id="siApiOut"></div>
+          </div>
+
+        </div>
+      </div>
   </section>
 
   <!-- ============ DEPLOY - GS pipeline + Airflow UI real facts ============ -->
@@ -1964,6 +2065,24 @@ else initParticles();
         </div>
       </div>
 
+      <!-- Calc -> Pool -> DAG pipeline: the same steps scripts/calc_pool_pipeline.py
+           runs headless. Calc does the arithmetic, Airflow pools supply the live
+           numbers, one read-only scanner DAG proves the trigger path, and the
+           deploy/skills/whatisthis checks close the loop as partial-success steps. -->
+      <div class="card" style="margin-top:14px">
+        <h3>Calc → Pool → DAG pipeline</h3>
+        <p>Live pool numbers go into /calc, the result gates a DAG trigger
+           (default: read-only <code>dag_health_scanner</code>), then deploy,
+           skills and whatisthis-programme are checked. A failed step is
+           reported as <b>partial</b>, never hidden.</p>
+        <div class="field">
+          <label>dag</label>
+          <input type="text" id="pipeDag" value="dag_health_scanner" spellcheck="false" style="width:220px">
+          <button class="primary" id="pipeBtn" onclick="calcPipeline()">Run pipeline</button>
+        </div>
+        <div id="calcPipeOut" class="out">not run yet — the headless twin is scripts/calc_pool_pipeline.py</div>
+      </div>
+
       <div class="cards" style="margin-top:14px">
         <div class="card">
           <h3>Binary and bases</h3>
@@ -2087,6 +2206,221 @@ else initParticles();
     </div>
   </section>
 
+  <!-- ============ EDITOR (added 2026-12-09): real file read/write via /wtagent/files ============ -->
+  <section id="editor">
+    <div class="toolbar">
+      <span class="hint">Open a text file from any drive, edit it, save it back. Status always shows size and save result.</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="edBrowse('C:\\')">C:\</button>
+      <button class="ghost" onclick="edBrowse('D:\\')">D:\</button>
+      <button class="ghost" onclick="edBrowse('E:\\')">E:\</button>
+      <button class="ghost" onclick="edBrowse('F:\\')">F:\</button>
+      <button class="ghost" onclick="edLoad()">Open</button>
+      <button class="primary" style="padding:7px 16px" onclick="edSave()">Save</button>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <h3>File <span class="n" id="edStatus">not opened yet</span></h3>
+        <input type="text" id="edPath" spellcheck="false" style="width:100%"
+               value="F:\Users\User\airflow_migration_project\LOCALHOST_MAP.md"
+               onkeydown="if(event.key==='Enter')edLoad()">
+        <div class="rtline" id="edMeta">path · size · modified — after Open</div>
+        <textarea id="edText" spellcheck="false" style="width:100%;min-height:340px;margin-top:8px;font-family:ui-monospace,Consolas,monospace;font-size:12px" placeholder="File content appears here after Open"></textarea>
+        <div class="mini" id="edList">Browse a drive root above, or type a full path and press Open.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TERMINAL (added 2026-12-09): real shell via POST /wtagent/exec ============ -->
+  <section id="terminal">
+    <div class="toolbar">
+      <span class="hint">Real shell on this machine through /wtagent/exec. Every run shows its exit code.</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="tmPreset('echo hello-from-terminal')">echo test</button>
+      <button class="ghost" onclick="tmPreset('whoami')">whoami</button>
+      <button class="ghost" onclick="tmPreset('git -C F:/Users/User/airflow_migration_project status --short --branch')">git status</button>
+      <button class="primary" style="padding:7px 16px" onclick="tmGo()">Run</button>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <h3>Command <span class="n" id="tmStatus">idle</span></h3>
+        <input type="text" id="tmCmd" spellcheck="false" style="width:100%" placeholder="e.g. git -C F:/Users/User/airflow_migration_project status --short --branch"
+               onkeydown="if(event.key==='Enter')tmGo()">
+        <div class="out" id="tmOut" style="margin-top:10px">no command run yet</div>
+        <div class="mini" id="tmHist" style="margin-top:8px">history: none</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GIT (added 2026-12-09): git via /exec, status always shown ============ -->
+  <section id="git">
+    <div class="toolbar">
+      <span class="hint">Git through the exec backend. The status line always shows exit code and change counts.</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="gitRun('status')">Status</button>
+      <button class="ghost" onclick="gitRun('log')">Log -8</button>
+      <button class="ghost" onclick="gitRun('stat')">Diff --stat</button>
+      <button class="ghost" onclick="gitRun('diff')">Diff</button>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <h3>Repository <span class="n" id="gitStatus">not queried yet</span></h3>
+        <input type="text" id="gitRepo" spellcheck="false" style="width:100%" value="F:\Users\User\airflow_migration_project">
+        <div class="out" id="gitOut" style="margin-top:10px">press Status</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DIFF (added 2026-12-09): text diff in-page + repo diff via git ============ -->
+  <section id="diff">
+    <div class="toolbar">
+      <span class="hint">Paste two texts and compare line by line, or diff a repository.</span>
+      <span style="flex:1"></span>
+      <input type="text" id="dfRepo" spellcheck="false" style="width:280px" value="F:\Users\User\airflow_migration_project">
+      <button class="ghost" onclick="dfRepoDiff()">Repo diff --stat</button>
+      <button class="primary" style="padding:7px 16px" onclick="dfCompare()">Compare texts</button>
+    </div>
+    <div class="scroll"><div class="deck" style="grid-template-columns:1fr 1fr">
+      <div class="card"><h3>Original</h3><textarea id="dfA" spellcheck="false" style="width:100%;min-height:260px;font-family:ui-monospace,Consolas,monospace;font-size:12px"></textarea></div>
+      <div class="card"><h3>Modified</h3><textarea id="dfB" spellcheck="false" style="width:100%;min-height:260px;font-family:ui-monospace,Consolas,monospace;font-size:12px"></textarea></div>
+    </div>
+      <div class="card" style="margin-top:10px">
+        <h3>Result <span class="n" id="dfStatus">nothing compared yet</span></h3>
+        <div class="out" id="dfOut">paste both sides, then Compare texts</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TEST (added 2026-12-09): real checks with pass/fail + timing ============ -->
+  <section id="test">
+    <div class="toolbar">
+      <span class="hint">Real checks only: backend health, syntax gates, or your own command. Pass/fail comes from the exit code.</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="tstRun('health')">Agent health</button>
+      <button class="ghost" onclick="tstRun('nodecheck')">node --check server.cjs</button>
+      <button class="ghost" onclick="tstRun('webuicheck')">Web UI syntax</button>
+      <button class="primary" style="padding:7px 16px" onclick="tstRun('custom')">Run custom</button>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <h3>Custom command <span class="n" id="tstStatus">idle</span></h3>
+        <input type="text" id="tstCmd" spellcheck="false" style="width:100%" placeholder="any shell command, e.g. node --check F:\path\file.cjs" onkeydown="if(event.key==='Enter')tstRun('custom')">
+        <div class="out" id="tstOut" style="margin-top:10px">no test run yet</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BUILD (added 2026-12-09): real build steps via /exec ============ -->
+  <section id="build">
+    <div class="toolbar">
+      <span class="hint">Real build steps on this box. Every step shows its exit code and output.</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="bldRun('copy')">Sync web UI D:→F:</button>
+      <button class="ghost" onclick="bldRun('wtindex')">Rebuild wt index</button>
+      <button class="ghost" onclick="bldRun('restart')">Restart portal (2×)</button>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <h3>Build log <span class="n" id="bldStatus">idle</span></h3>
+        <div class="rtline">Sync web UI copies the served page (D:\part2\thiscode_agent\web_ui\index.html) to the project mirror (F:). wt index rebuilds the whatisthis search index. Restart portal runs the choco-restart task — press twice to confirm; the page will blink while :80 reloads.</div>
+        <div class="out" id="bldOut" style="margin-top:10px">no build step run yet</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACTIONS (added 2026-12-09): every real agent operation, runnable GETs ============ -->
+  <section id="actions">
+    <div class="toolbar">
+      <span class="hint">Every operation the agent backend really exposes (live openapi.json). GET operations run here and show their answer.</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="actOpen()">Refresh list</button>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <h3>Operations <span class="n" id="actStatus">loading…</span></h3>
+        <div id="actList" class="mini">reading /openapi.json…</div>
+        <div class="out" id="actOut" style="margin-top:10px">run a GET operation to see its live answer</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODIFY (added 2026-12-09): exact find/replace in a real file, preview first ============ -->
+  <section id="modify">
+    <div class="toolbar">
+      <span class="hint">Exact text replacement in a real file. Preview counts first; Apply writes and re-reads to verify.</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="modPreview()">Preview count</button>
+      <button class="primary" style="padding:7px 16px" onclick="modApply(this)">Apply (2×)</button>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <h3>Replace <span class="n" id="modStatus">idle</span></h3>
+        <input type="text" id="modPath" spellcheck="false" style="width:100%" placeholder="full file path" value="F:\Users\User\airflow_migration_project\LOCALHOST_MAP.md">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <input type="text" id="modFind" spellcheck="false" placeholder="find (exact text)">
+          <input type="text" id="modRepl" spellcheck="false" placeholder="replace with">
+        </div>
+        <div class="out" id="modOut" style="margin-top:10px">preview shows how many matches exist before anything is written</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INSPECT (added 2026-12-09): host/ports/doors measured now ============ -->
+  <section id="inspect">
+    <div class="toolbar">
+      <span class="hint">Measured now: agent, host resources, Windows ports, Mint ports, public doors. Dead sources say so.</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="insOpen()">Re-measure</button>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <h3>Inspection <span class="n" id="insStatus">loading…</span></h3>
+        <div id="insRows" class="mini">measuring…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DISPLAY (added 2026-12-09): live UI state values ============ -->
+  <section id="display">
+    <div class="toolbar">
+      <span class="hint">What this screen is actually showing right now: panel, viewport, stored UI state.</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="dspOpen()">Refresh values</button>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <h3>Display state <span class="n" id="dspStatus">loading…</span></h3>
+        <div id="dspRows" class="mini">reading…</div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px">
+          <label><input type="checkbox" id="dspDim" onchange="dspOpt()"> dim background</label>
+          <label><input type="checkbox" id="dspCaps" onchange="dspOpt()"> capsule bar</label>
+          <label><input type="checkbox" id="dspMotion" onchange="dspOpt()"> motion (FX)</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ UTILS (added 2026-12-09): ping, clocks, storage keys, diagnostics ============ -->
+  <section id="utils">
+    <div class="toolbar">
+      <span class="hint">Small real utilities: endpoint ping, dual clock, this browser's stored keys, diagnostics copy.</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="utlPing()">Ping core endpoints</button>
+      <button class="ghost" onclick="utlDiag()">Build diagnostics</button>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <h3>Utilities <span class="n" id="utlStatus">idle</span></h3>
+        <div class="rtline" id="utlClock">dual clock: —</div>
+        <div class="mini" id="utlOut" style="margin-top:6px">press Ping core endpoints</div>
+        <h3 style="margin-top:14px">Browser storage keys <span class="n" id="utlKeyCount">—</span></h3>
+        <div class="mini" id="utlKeys">reading…</div>
+        <textarea id="utlDiagText" spellcheck="false" style="width:100%;min-height:130px;margin-top:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px" placeholder="Diagnostics text appears here"></textarea>
+        <div class="actions"><button class="ghost" onclick="utlCopy()">Copy diagnostics</button></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Command panel: the right-hand dock. Its tabs pick a family of tools
        and every rollout is a collapsible block of real parameters, so the
        controls for what you are editing stay in reach while the centre
@@ -2151,14 +2485,12 @@ W H A T I S T H I S | S I H T S I T A H W
 │    /░░░\    │    │    /███\    │
 │   /░░░░░\   │    │   /█████\   │
 │  /░░░░░░░\  │    │  /███████\  │
-└─────────────┘    └─────────────┘</pre>    <p>Type below and press Enter - Shift+Enter for a new line. Every reply uses
-    the model, agent, channel and server shown in the runtime chip above, sent
-    through POST /models/call. Need code run? Use the code runner directly below
-    the chat box - it executes on the selected server through POST /exec.</p>
-    <div class="actions">
-      <button class="primary" style="padding:7px 16px" onclick="welcomeClose()">Start chatting</button>
-      <button class="ghost" onclick="welcomeClose();show('plugins')">Open plugins</button>
-      <button class="ghost" onclick="welcomeClose();show('settings')">Open settings</button>
+└─────────────┘    └─────────────┘</pre>        <div class="actions wtConnectRow">
+      <span class="wtConnectHint" id="welcomeConn" title="localhost">Connect localhost</span>
+      <button class="primary" onclick="welcomeClose();show('chat');if(window.refreshStatus)refreshStatus();"><svg class="btnLogo" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" opacity=".18"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Connect chat room</button>
+      <button class="primary" onclick="welcomeClose()"><svg class="btnLogo" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" opacity=".18"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Start chatting</button>
+      <button class="ghost" onclick="welcomeClose();show('plugins')"><svg class="btnLogo" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" opacity=".18"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Open plugins</button>
+      <button class="ghost" onclick="welcomeClose();show('settings')"><svg class="btnLogo" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" opacity=".18"/><path d="M7 12.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Open settings</button>
     </div>
   </div>
 </div>
@@ -2189,24 +2521,51 @@ W H A T I S T H I S | S I H T S I T A H W
    proxy instead, which is always available on the same origin. A user who
    sets a working gateway URL by hand still wins. The dead URL is cleared from
    localStorage too, so existing tabs recover without a manual cache clear. */
-const WT_GATEWAY_DEFAULT = '';
+const LOCAL_GATEWAY = ((location.port === '8192') ? '' : '/wtagent');
 const WT_GATEWAY_KEY = 'wt_gateway_url';
 const DEAD_GATEWAY = 'contemporary-resist-pete-tackle.trycloudflare.com';
-function wtGatewayBase(){
-  try {
-    const v = (localStorage.getItem(WT_GATEWAY_KEY) || '').trim();
-    if (v && v.indexOf(DEAD_GATEWAY) === -1) return v.replace(/\/+$/, '');
-    if (v) { try { localStorage.removeItem(WT_GATEWAY_KEY); } catch (_) {} }
-  } catch (_) {}
-  return WT_GATEWAY_DEFAULT;
+function clearGateway(){
+  try { localStorage.removeItem(WT_GATEWAY_KEY); } catch (_) {}
 }
-const API_BASE = wtGatewayBase() || ((location.port === '8192') ? '' : '/wtagent');
+function storedGateway(){
+  try {
+    const v = (localStorage.getItem(WT_GATEWAY_KEY) || '').trim().replace(/\/+$/, '');
+    if (v && v.indexOf(DEAD_GATEWAY) === -1) return v;
+    if (v) clearGateway();
+  } catch (_) {}
+  return '';
+}
+/* A saved gateway is a cache, not a truth. Old Cloudflare URLs and stale
+   localhost ports used to make every panel say "not connected" even though
+   /wtagent was healthy on this same origin. Validate the saved URL once,
+   then fall back to the local proxy before the first API call. */
+let API_BASE = LOCAL_GATEWAY;
+let gatewayReady = null;
+async function ensureGateway(){
+  if (gatewayReady) return gatewayReady;
+  gatewayReady = (async function(){
+    const saved = storedGateway();
+    if (saved) {
+      try {
+        const opts = {method: 'GET'};
+        if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) opts.signal = AbortSignal.timeout(2500);
+        const r = await fetch(saved + '/health', opts);
+        if (r.ok) { API_BASE = saved; return API_BASE; }
+      } catch (_) {}
+      clearGateway();
+    }
+    API_BASE = LOCAL_GATEWAY;
+    return API_BASE;
+  })();
+  return gatewayReady;
+}
 
 /* ------------------------------------------------------------------ *
  * One transport for the whole page. Errors become exceptions carrying
  * the server's own message, so nothing in the UI can fail silently.
  * ------------------------------------------------------------------ */
 async function api(path, method, body, timeoutMs){
+  const base = await ensureGateway();
   const opt = {method: method || 'GET', headers: {'Content-Type':'application/json'}};
   if (body !== undefined && body !== null) opt.body = JSON.stringify(body);
   /* Same fail-fast rule as fetchJson for ordinary panels: a hung upstream must
@@ -2224,7 +2583,18 @@ async function api(path, method, body, timeoutMs){
   const ms = timeoutMs || ((path === '/models/call' || path === '/chat') ? 600000
               : path === '/exec' ? 70000 : 6000);
   if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) opt.signal = AbortSignal.timeout(ms);
-  const r = await fetch(API_BASE + path, opt);
+  let r;
+  try {
+    r = await fetch(base + path, opt);
+  } catch (e) {
+    if (base === LOCAL_GATEWAY) throw e;
+    /* A gateway that passed /health but dies on the real call is stale too.
+       Clear it and retry once through the same-origin proxy. */
+    clearGateway();
+    API_BASE = LOCAL_GATEWAY;
+    gatewayReady = Promise.resolve(LOCAL_GATEWAY);
+    r = await fetch(LOCAL_GATEWAY + path, opt);
+  }
   const txt = await r.text();
   let data = null;
   try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
@@ -2463,6 +2833,49 @@ function restoreChatFolds(){
   } catch (e) {}
 }
 
+/* The project's own names -- the long name, the set names and the project
+   alias keys -- come from the portal registry, not from the agent's gateway
+   catalogue: the gateway only knows raw ids, and a picker that shows only
+   those hides the name that survives a change of default. Values are resolved
+   to the real id here because the backend validates model_id against its own
+   catalogue and knows no aliases. A portal that is not there (this page also
+   runs straight from the agent on :8192) leaves the names empty and the
+   picker degrades to the raw list instead of failing to open. */
+let portalNames = null;
+let portalNamesP = null;
+async function loadPortalNames(){
+  if (portalNames) return portalNames;
+  if (!portalNamesP) {
+    portalNamesP = (async function(){
+      try {
+        const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const t = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
+        const r = await fetch('/api/page/opencode/models', {
+          credentials: 'same-origin',
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (t) clearTimeout(t);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        return {
+          longs: Array.isArray(j.longNames) ? j.longNames : [],
+          sets: Array.isArray(j.sets) ? j.sets : [],
+          aliases: (j.aliases && typeof j.aliases === 'object') ? j.aliases : {},
+          usable: Array.isArray(j.usable) ? j.usable : [],
+          served: (Array.isArray(j.models) ? j.models : [])
+            .map(function(m){ return (typeof m === 'string') ? m : ((m && (m.id || m.model_id)) || ''); }),
+          def: j.default || ''
+        };
+      } catch (e) {
+        console.error('portal model names failed', e);
+        return { longs: [], sets: [], aliases: {}, usable: [], served: [], def: '' };
+      }
+    })();
+  }
+  portalNames = await portalNamesP;
+  return portalNames;
+}
+
 function renderModelOptions(list){
   models = Array.isArray(list) ? list : [];
   const sels = ['modelSel','sendModel'].map(k => document.getElementById(k)).filter(Boolean);
@@ -2477,13 +2890,50 @@ function renderModelOptions(list){
     const id = m.model_id || m.id;
     if (!id || ids.indexOf(id) >= 0) return;
     ids.push(id);
-    sels.forEach(function(sel){
-      const o = document.createElement('option');
-      o.value = id;
-      // The composer is narrow: short id there, full label in Models. Both
-      // carry the same real id into POST /models/call.
-      o.textContent = (sel.id === 'modelSel' && m.name ? m.name + ' - ' : '') + id;
-      sel.appendChild(o);
+  });
+  const p = portalNames;
+  const usable = (p && p.usable) || [];
+  const served = ((p && p.served) || []).concat(ids);
+  const mkGroup = function(sel, label){
+    const g = document.createElement('optgroup');
+    g.label = label;
+    sel.appendChild(g);
+    return g;
+  };
+  const mkOpt = function(parent, value, text, off){
+    const o = document.createElement('option');
+    o.value = value;
+    o.textContent = text;
+    if (off) o.disabled = true;
+    parent.appendChild(o);
+  };
+  sels.forEach(function(sel){
+    /* Project names first. A target the catalogue no longer serves is shown
+       and disabled instead of offered as a working choice. */
+    if (p && (p.longs.length || p.sets.length || Object.keys(p.aliases).length)){
+      const g = mkGroup(sel, 'ชื่อโปรเจกต์ (ThisAirflow)');
+      const put = function(id, label){
+        if (!id) return;
+        const ok = served.indexOf(id) >= 0;
+        mkOpt(g, id, label + (ok ? '' : ' (ไม่ถูกเสิร์ฟ)'), !ok);
+      };
+      p.longs.forEach(function(n){ put(p.def, n); });
+      p.sets.forEach(function(s){ put(s && s.default, (s && (s.label || s.name)) || 'set'); });
+      Object.keys(p.aliases).forEach(function(k){ put(p.aliases[k], k); });
+    }
+    /* The portal's live availability marks what answers now -- its answer,
+       not a guess from the name. The composer is narrow: short id there,
+       full label in Models. Both carry the same real id into POST /models/call. */
+    const gUse = usable.length ? mkGroup(sel, 'ใช้ได้เลย (วัดจริงแล้ว)') : null;
+    const gAll = mkGroup(sel, 'โมเดลทั้งหมด');
+    const seen = {};
+    models.forEach(function(m){
+      const id = m.model_id || m.id;
+      if (!id || seen[id]) return;
+      seen[id] = true;
+      const label = (sel.id === 'modelSel' && m.name) ? m.name + ' - ' + id : id;
+      if (gUse && usable.indexOf(id) >= 0) mkOpt(gUse, id, '★ ' + label, false);
+      else mkOpt(gAll, id, label, false);
     });
   });
   // A choice the user made survives a reload and a rescan; otherwise prefer
@@ -2491,7 +2941,12 @@ function renderModelOptions(list){
   // for reference, but ports 8009/8180 are not running, so defaulting to one
   // made every fresh /assistant load look broken before the user picked a model.
   let saved = null;
-  try { saved = localStorage.getItem('tg_model') || null; } catch (e) {}
+  try {
+    /* A server-backed choice wins over the older browser-only cache, so the
+       Settings panel can really change the model the next call uses. */
+    saved = (typeof SARA_PREFS !== 'undefined' && SARA_PREFS.ui_chat_model) ||
+            localStorage.getItem('tg_model') || null;
+  } catch (e) {}
   const local = models.find(m => (m.provider || '') === 'llama_cpp');
   const live = models.find(m => (m.provider || '') === 'opencode');
   modelId = (saved && ids.indexOf(saved) >= 0 && !String(saved).startsWith('llama_cpp/')) ? saved
@@ -2507,6 +2962,7 @@ async function loadModels(fresh){
   // last real scan immediately, then replace it with the fresh answer.
   // refreshConnectedData has already fetched it: pass that answer in rather
   // than asking the gateway twice inside one status refresh.
+  await loadPortalNames();   // the picker's project groups need the names before the first paint
   let cached = null;
   try {
     const raw = localStorage.getItem('tg_models_cache_v2');
@@ -2916,6 +3372,10 @@ async function send(){
       messages: wire,
       max_tokens: 16000,
       temperature: 0.7,
+      /* Owner identity of this chat turn (the /assistant connection key). The
+         backend records it per owner and never lets it steer the prompt, the
+         model choice or a prompt fragment. */
+      owner: (typeof OWNER_IDENTITY !== 'undefined' && OWNER_IDENTITY && OWNER_IDENTITY.email) || '',
       /* One of th/en/auto only. brain.cjs owns the instruction text and puts
          it at the end of the flattened prompt, where a small model obeys it. */
       language: RUNTIME.lang,
@@ -3430,6 +3890,19 @@ async function ckDispatch(target){
   }
 }
 
+
+/* LocalHTML is a panel, not a second tab. Load the live front door only on
+   first open so the assistant still boots without an extra 56 KB request. */
+function localhtmlOpen(){
+  const f = document.getElementById('localhtmlFrame');
+  if (f && !f.dataset.loaded) { f.dataset.loaded = '1'; f.src = '/localhtml'; }
+}
+function localhtmlReload(){
+  const f = document.getElementById('localhtmlFrame');
+  if (!f) return;
+  if (f.src === 'about:blank' || !f.dataset.loaded) { f.dataset.loaded = '1'; f.src = '/localhtml'; return; }
+  try { f.contentWindow.location.reload(); } catch (e) { f.src = '/localhtml?r=' + Date.now(); }
+}
 /* ---------------------------- panels ----------------------------- */
 /* One list, used by the sidebar, the taskbar and the Options menu. Panels
    load their own data the first time they are opened rather than all at
@@ -3438,6 +3911,7 @@ const PANELS = [
   ['chat',     'Chat'],
   ['duo',      'Duo'],
   ['runtime',  'Runtime'],
+  ['localhtml','LocalHTML'],
   ['models',   'Models'],
   ['studio',   'Studio'],
   ['airflow',  'Airflow'],
@@ -3457,7 +3931,18 @@ const PANELS = [
   ['calc',     'Calc'],
   ['resources','Resources'],
   ['files',    'Files'],
-  ['settings', 'Settings']
+  ['settings', 'Settings'],
+  ['editor',   'Editor'],
+  ['terminal', 'Terminal'],
+  ['git',      'Git'],
+  ['diff',     'Diff'],
+  ['test',     'Test'],
+  ['build',    'Build'],
+  ['actions',  'Actions'],
+  ['modify',   'Modify'],
+  ['inspect',  'Inspect'],
+  ['display',  'Display'],
+  ['utils',    'Utils']
 ];
 let current = 'chat';
 
@@ -3622,6 +4107,62 @@ const PANEL_GUIDE = {
             'Use Download on a file row to save it, or Delete on a row to remove it (deletion asks twice).',
             'New folder creates a directory under the current path; the result appears in the output box.'],
     api: ['/files/*', '/wtagent/files/*']
+  },
+  editor: {
+    purpose: 'Text editor over real files on any drive: open via /files/read, save via /files/write, verified by reading back.',
+    usage: ['Press a drive button (C:/D:/E:/F:) to list its root, click an entry to open or descend.',
+            'Edit in the text area and press Save; the status line reports the verified size on disk.'],
+    api: ['POST /wtagent/files/read', 'POST /wtagent/files/list', 'POST /wtagent/files/write']
+  },
+  terminal: {
+    purpose: 'Real shell through POST /wtagent/exec; every run shows exit code, timing and output.',
+    usage: ['Type a command and press Run (or Enter). Preset buttons run echo/whoami/git status.'],
+    api: ['POST /wtagent/exec']
+  },
+  git: {
+    purpose: 'Repository status, log and diff through git -C via the exec backend, with change counts in the status line.',
+    usage: ['Set the repository path, then Status / Log -8 / Diff --stat / Diff.'],
+    api: ['POST /wtagent/exec (git -C <repo> ...)']
+  },
+  diff: {
+    purpose: 'Line diff of two pasted texts in-page, or a repository diff --stat through git.',
+    usage: ['Paste original and modified text, press Compare texts for +/− counts and hunks.'],
+    api: ['local (in-page)', 'POST /wtagent/exec (git diff --stat)']
+  },
+  test: {
+    purpose: 'Real checks with pass/fail from exit codes: agent health, node --check, Web UI syntax, or a custom command.',
+    usage: ['Press a preset check; the status line shows PASS/FAIL, exit code and ms.'],
+    api: ['GET /wtagent/health', 'POST /wtagent/exec']
+  },
+  build: {
+    purpose: 'Real build steps: sync the served web UI D: to F:, rebuild the wt index, restart the portal task.',
+    usage: ['Press a step button; Restart portal asks twice because :80 reloads.'],
+    api: ['POST /wtagent/exec']
+  },
+  actions: {
+    purpose: 'Every operation the agent backend exposes, read live from /openapi.json; GET operations run in place.',
+    usage: ['Press Run GET on an operation; the answer and timing appear below the list.'],
+    api: ['GET /wtagent/openapi.json', 'GET /wtagent/*']
+  },
+  modify: {
+    purpose: 'Exact find/replace in a real file: preview counts matches, apply writes and re-reads to verify.',
+    usage: ['Enter path, find and replacement; Preview count first, then Apply twice to confirm.'],
+    api: ['POST /wtagent/files/read', 'POST /wtagent/files/write']
+  },
+  inspect: {
+    purpose: 'One measured snapshot: agent, host resources, Windows ports, Mint ports and public doors.',
+    usage: ['Opens measured; press Re-measure after any restart. Dead sources are named, not hidden.'],
+    api: ['/wtagent/health', '/wtagent/status', '/wtagent/resources', '/tools/health', '/tools/portmap']
+  },
+  display: {
+    purpose: 'Live display state: current panel, viewport, stored keys, runtime cache counts and the dim/capsule/motion toggles.',
+    usage: ['Toggle the checkboxes to apply display options immediately.'],
+    api: ['local (DOM/localStorage)']
+  },
+  utils: {
+    purpose: 'Utilities: core endpoint ping with timings, dual clock, browser storage keys with delete, diagnostics copy.',
+    usage: ['Press Ping core endpoints, then Build diagnostics and Copy.'],
+    api: ['/tools/health', '/wtagent/health', '/airflow-api/version', '/api/wt/duo/status', '/tools/portmap']
   }
 };
 
@@ -3731,12 +4272,12 @@ function panelFromPath(){
    carries the actions a coding session actually repeats; every button runs a
    real command or opens a real surface, so none of them is decorative. */
 const CODETASKS = [
-  ['Editor',   () => show('files')],
-  ['Terminal', () => { cmdSetVisible(true); const i = document.getElementById('codeCmd'); if (i) i.focus(); }],
-  ['Git',      () => { cmdSetVisible(true); codeRun('git status'); }],
-  ['Diff',     () => { cmdSetVisible(true); codeRun('git diff --stat'); }],
-  ['Test',     () => { cmdSetVisible(true); codeRun('python -m pytest -q'); }],
-  ['Build',    () => { cmdSetVisible(true); codeRun('python -m compileall -q .'); }],
+  ['Editor',   () => show('editor')],
+  ['Terminal', () => show('terminal')],
+  ['Git',      () => show('git')],
+  ['Diff',     () => show('diff')],
+  ['Test',     () => show('test')],
+  ['Build',    () => show('build')],
   ['Search',   () => palOpen()]
 ];
 
@@ -3786,12 +4327,14 @@ function show(name){
     if (n) n.classList.toggle('on', id === name);
   });
   if (name === 'runtime') loadConsole();
+  if (name === 'localhtml') localhtmlOpen();
   if (name === 'models') modelOpen();
   if (name === 'studio') studioOpen();
   if (name === 'airflow') loadAirflow();
   if (name === 'control') controlKitLoad();
   if (name === 'deploy') deployLoad();
   if (name === 'profile' && window.mintProfileBlock) mintProfileBlock.mount('assistantMintProfile', { title: 'assistant' });
+  if (name === 'profile') siOpen();
   if (name === 'case') loadCase();
   if (name === 'aflowui') loadAirflowUI();
   if (name === 'shifts') loadShifts();
@@ -3806,6 +4349,17 @@ function show(name){
   if (name === 'resources') resLoad();
   if (name === 'files') filesOpen();
   if (name === 'settings') loadSettings();
+  if (name === 'editor') edOpen();
+  if (name === 'terminal') tmOpen();
+  if (name === 'git') gitOpen();
+  if (name === 'diff') dfOpen();
+  if (name === 'test') tstOpen();
+  if (name === 'build') bldOpen();
+  if (name === 'actions') actOpen();
+  if (name === 'modify') modOpen();
+  if (name === 'inspect') insOpen();
+  if (name === 'display') dspOpen();
+  if (name === 'utils') utlOpen();
   closeMenu();
   // The prompt line states what the panel you just opened wants next, so a
   // click is never a guess about what it will do.
@@ -4129,7 +4683,7 @@ async function plugScanMcp(){
 async function plugScanApi(){
   put('plugScanOut', 'reading API surface...');
   try {
-    const spec = await api('/openapi.json');
+    const spec = await api('/openapi.json', 'GET', null, 60000);
     const paths = Object.keys((spec && spec.paths) || {});
     put('plugScanOut', 'API ' + ((spec && spec.info && spec.info.version) || '?') +
       ' - ' + paths.length + ' paths' + '\n' + paths.join('\n'));
@@ -4192,19 +4746,154 @@ async function plugRefreshModels(){
 }
 /* ---------------------------- settings --------------------------- */
 let setKeys = [];
+/* Server-backed per-panel preferences. The portal owns the whitelist and the
+   file; this browser keeps a cache so a slow portal never blanks the controls. */
+const PREFS_CACHE = 'wt-sara-prefs-v1';
+let SARA_PREFS = {};
+let PREFS_META = null;
+let prefSaveTimer = null;
+let lastGatewayPref = null;
+
+function prefCacheWrite(){
+  const meta = PREFS_META || {};
+  try {
+    localStorage.setItem(PREFS_CACHE, JSON.stringify({
+      settings: SARA_PREFS,
+      ui_defaults: meta.ui_defaults || {},
+      panel_ids: meta.panel_ids || [],
+      at: Date.now()
+    }));
+  } catch (e) {}
+}
+function prefLabel(k){
+  if (k.indexOf('ui_') !== 0) return k;
+  const bits = k.split('_');
+  const panel = bits[1] || 'core';
+  const rest = bits.slice(2).join(' ');
+  return panel + ' · ' + rest;
+}
+function panelPrefOut(msg){
+  const n = document.getElementById('panelPrefOut');
+  if (n) n.textContent = msg;
+}
+async function loadSaraPrefs(force){
+  if (!force && SARA_PREFS && Object.keys(SARA_PREFS).length) return SARA_PREFS;
+  try {
+    const opt = {cache:'no-store'};
+    if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) opt.signal = AbortSignal.timeout(20000);
+    const r = await fetch('/api/sara/settings', opt);
+    const j = await r.json();
+    if (j && j.settings){
+      SARA_PREFS = j.settings; PREFS_META = j;
+      prefCacheWrite(); applySaraPrefs('portal');
+      panelPrefOut('live: ' + Object.keys(j.settings).filter(k => k.indexOf('ui_') === 0).length +
+                   ' ui keys @ ' + new Date().toLocaleTimeString());
+      return SARA_PREFS;
+    }
+  } catch (e) {}
+  try {
+    const c = JSON.parse(localStorage.getItem(PREFS_CACHE) || '{}');
+    if (c && c.settings && Object.keys(c.settings).length){
+      SARA_PREFS = c.settings; PREFS_META = c;
+      applySaraPrefs('cache');
+      panelPrefOut('cached values: ' + new Date(c.at || Date.now()).toLocaleTimeString() +
+                   ' (portal will refresh)');
+    }
+  } catch (e) {}
+  return SARA_PREFS;
+}
+function applySaraPrefs(source){
+  const p = SARA_PREFS || {};
+  document.querySelectorAll('[data-pref]').forEach(function(el){
+    const k = el.getAttribute('data-pref');
+    if (!(k in p)) return;
+    const v = p[k];
+    const text = (v === null || v === undefined) ? '' : String(v);
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.value !== text) el.value = text;
+  });
+  if (['windows','ubuntu'].indexOf(p.ui_chat_server) >= 0) RUNTIME.server = p.ui_chat_server;
+  if (p.ui_runtime_channel) RUNTIME.channel = p.ui_runtime_channel;
+  if (p.ui_chat_agent) RUNTIME.agent = p.ui_chat_agent;
+  if (p.ui_chat_mode) RUNTIME.mode = p.ui_chat_mode;
+  if (['th','en','auto'].indexOf(p.ui_chat_lang) >= 0) RUNTIME.lang = p.ui_chat_lang;
+  if (p.ui_chat_model) modelId = p.ui_chat_model;
+  if (p.ui_airflow_dag && typeof FLOW !== 'undefined') FLOW.dag = p.ui_airflow_dag;
+  if (typeof WT_KEYS !== 'undefined'){
+    if (p.ui_chat_send_key) WT_KEYS.chat = p.ui_chat_send_key;
+    if (p.ui_chat_run_key) WT_KEYS.run = p.ui_chat_run_key;
+  }
+  const gw = String(p.ui_gateway_url || '').trim().replace(/\/+$/, '');
+  if (gw && gw.indexOf(DEAD_GATEWAY) === -1 && gw !== lastGatewayPref){
+    try { localStorage.setItem(WT_GATEWAY_KEY, gw); } catch (e) {}
+    gatewayReady = null; API_BASE = LOCAL_GATEWAY; lastGatewayPref = gw;
+  }
+  if (typeof saveRuntime === 'function') saveRuntime();
+  if (typeof saveKeyPrefs === 'function') saveKeyPrefs();
+  if (typeof saveFlow === 'function') saveFlow();
+  if (typeof updateRuntimeChip === 'function') updateRuntimeChip();
+  if (typeof syncModelSelects === 'function') syncModelSelects();
+  window.dispatchEvent(new CustomEvent('sara-prefs', {detail: p, source: source || 'portal'}));
+}
+async function savePrefsToServer(pairs){
+  try {
+    const opt = {method:'POST', headers:{'content-type':'application/json'},
+                 body:JSON.stringify({pairs: pairs})};
+    if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) opt.signal = AbortSignal.timeout(10000);
+    const r = await fetch('/api/sara/workbench/settings/bulk', opt);
+    const j = await r.json();
+    panelPrefOut(r.ok ? ('saved ' + (j.keys_written || pairs.length) + ' key(s) @ ' + new Date().toLocaleTimeString())
+                      : ('save failed: ' + (j.error || r.status)));
+    if (r.ok){ pairs.forEach(function(pair){ SARA_PREFS[pair[0]] = pair[1]; }); prefCacheWrite(); }
+    return r.ok;
+  } catch (e){ panelPrefOut('save failed: ' + e.message); return false; }
+}
+function prefChanged(el){
+  const k = el.getAttribute('data-pref');
+  if (!k) return;
+  const v = el.type === 'checkbox' ? el.checked : (el.dataset.kind === 'number' ? Number(el.value) : el.value);
+  SARA_PREFS[k] = v; prefCacheWrite();
+  /* The original onchange handlers still run. These calls keep their own
+     state in step without waiting for the next settings poll. */
+  if (k === 'ui_chat_model' && typeof setModel === 'function') setModel(v);
+  if (k === 'ui_chat_lang' && typeof setLang === 'function') setLang(v);
+  if (k === 'ui_chat_mode' && typeof setSendMode === 'function') setSendMode(v);
+  if (k === 'ui_chat_agent' && typeof setAgent === 'function') setAgent(v);
+  if (k === 'ui_chat_server' && typeof setServer === 'function') setServer(v);
+  if ((k === 'ui_chat_send_key' || k === 'ui_chat_run_key') && typeof saveKeyPrefs === 'function') saveKeyPrefs();
+  if (k === 'ui_gateway_url'){
+    gatewayReady = null; API_BASE = LOCAL_GATEWAY;
+    lastGatewayPref = String(v || '').trim().replace(/\/+$/, '');
+  }
+  clearTimeout(prefSaveTimer);
+  prefSaveTimer = setTimeout(function(){ savePrefsToServer([[k, v]]); }, 300);
+}
+document.addEventListener('change', function(e){
+  const el = e && e.target;
+  if (el && el.dataset && el.dataset.pref) prefChanged(el);
+});
 
 async function loadSettings(){
   const grid = document.getElementById('setGrid');
   grid.innerHTML = '<div class="hint">loading...</div>';
   try {
-    const res = await api('/settings');
-    const values = res.settings || {};
-    setKeys = res.editable || [];
+    const sara = await loadSaraPrefs();
+    /* The portal proxy to wtagent can take 6-10s under load; the ordinary
+       6s fail-fast budget made this panel report "signal timed out" while
+       the agent was healthy. Settings needs its own generous budget. */
+    const res = await api('/settings', 'GET', null, 20000);
+    const uiDefaults = (sara && PREFS_META && PREFS_META.ui_defaults) || {};
+    const values = Object.assign({}, uiDefaults, res.settings || {}, SARA_PREFS || {});
+    setKeys = Array.from(new Set((res.editable || []).concat(Object.keys(uiDefaults))));
     grid.innerHTML = '';
     setKeys.forEach(k => {
-      const v = values[k];
+      const src = Object.prototype.hasOwnProperty.call(uiDefaults, k) ? 'sara' : 'wt';
+      let v = values[k];
+      if (v === undefined && src === 'sara') v = uiDefaults[k];
       const wrap = el('div', 'field');
-      wrap.appendChild(el('label', '', k));
+      const label = el('label', '', prefLabel(k));
+      label.title = k;
+      wrap.appendChild(label);
       let input;
       if (typeof v === 'boolean'){
         input = document.createElement('input');
@@ -4217,11 +4906,11 @@ async function loadSettings(){
       }
       input.className = 'setIn';
       input.dataset.key = k;
-      input.dataset.kind = typeof v;
+      input.dataset.kind = (typeof v === 'number') ? 'number' : typeof v;
+      input.dataset.source = src;
       wrap.appendChild(input);
       grid.appendChild(wrap);
     });
-
     const ro = res.read_only || {};
     document.getElementById('setRO').innerHTML = Object.keys(ro).map(k =>
       '<div><b>' + escapeHtml(k) + '</b>: ' + escapeHtml(String(ro[k])) + '</div>'
@@ -4230,20 +4919,49 @@ async function loadSettings(){
     grid.innerHTML = '<div class="hint">settings failed: ' + escapeHtml(e.message) + '</div>';
   }
 }
-
 async function saveSettings(){
-  const settings = {};
+  const wtSettings = {};
+  const saraPairs = [];
   [...document.querySelectorAll('.setIn')].forEach(i => {
     const v = i.type === 'checkbox' ? i.checked : i.value;
-    settings[i.dataset.key] = (i.dataset.kind === 'number') ? Number(v) : v;
+    const val = (i.dataset.kind === 'number') ? Number(v) : v;
+    if (i.dataset.source === 'sara') saraPairs.push([i.dataset.key, val]);
+    else wtSettings[i.dataset.key] = val;
   });
+  const jobs = [];
+  let wtOk = true, saraOk = true;
+  if (Object.keys(wtSettings).length){
+    jobs.push(api('/settings', 'PUT', {settings: wtSettings}).then(r => {
+      wtOk = Object.keys(r.rejected || {}).length === 0;
+      return r;
+    }));
+  }
+  if (saraPairs.length){
+    jobs.push(fetch('/api/sara/workbench/settings/bulk', {
+      method: 'POST', headers: {'content-type':'application/json'},
+      body: JSON.stringify({pairs: saraPairs})
+    }).then(r => r.json()).then(r => { saraOk = !!r.ok; return r; }));
+  }
   try {
-    const res = await api('/settings', 'PUT', {settings});
-    const bad = Object.keys(res.rejected || {});
-    putJson('setOut', res);
-    put('setOut', (bad.length ? 'rejected: ' + bad.join(', ') + '\n' : '') +
-        'applied: ' + Object.keys(res.applied || {}).join(', '));
+    const results = await Promise.all(jobs);
+    putJson('setOut', results);
+    put('setOut', 'wtagent: ' + (wtOk ? 'ok' : 'rejected') +
+        ' · sara: ' + (saraOk ? 'ok' : 'failed') +
+        ' · keys: ' + (Object.keys(wtSettings).length + saraPairs.length));
+    await Promise.all([loadSaraPrefs(true), loadSettings()]);
   } catch (e) { put('setOut', 'save failed: ' + e.message); }
+}
+async function resetBestPrefs(){
+  try {
+    const j = await fetch('/api/sara/settings', {cache:'no-store'}).then(r => r.json());
+    const pairs = Object.entries(j.ui_defaults || {});
+    const r = await fetch('/api/sara/workbench/settings/bulk', {
+      method: 'POST', headers: {'content-type':'application/json'},
+      body: JSON.stringify({pairs: pairs})
+    }).then(x => x.json());
+    put('setOut', r.ok ? ('restored ' + pairs.length + ' best defaults') : ('reset failed: ' + r.error));
+    await Promise.all([loadSaraPrefs(true), loadSettings()]);
+  } catch (e) { put('setOut', 'reset failed: ' + e.message); }
 }
 
 /* ---------------------------- calculator ------------------------- */
@@ -4544,6 +5262,98 @@ async function calcCron(){
     }
     out.textContent = lines.join('\n');
   } catch (e){ out.textContent = '#ERROR: ' + e.message; }
+}
+
+async function calcPipeline(){
+  const out = document.getElementById('calcPipeOut');
+  const btn = document.getElementById('pipeBtn');
+  const dagId = (document.getElementById('pipeDag').value || 'dag_health_scanner').trim();
+  const lines = [];
+  const say = (ok, text) => { lines.push((ok ? '[ok] ' : '[FAIL] ') + text); out.textContent = lines.join('\n'); };
+  btn.disabled = true;
+  try {
+    say(true, 'pools: probing Airflow pools (45s leash per base)…');
+    /* Pools: same-origin portal proxy first (/api/v2/pools on :80), then the
+       Airflow API directly -- the direct URL only answers on this machine.
+       Each base gets a hard 20s leash: Airflow under load can hang a request
+       for minutes, and a pipeline button must fail partial, not spin forever. */
+    let pools = null, poolBase = '/api/v2';
+    for (const base of ['/api/v2', 'http://127.0.0.1:8091/api/v2']){
+      try {
+        const r = await fetch(base + '/pools', {cache:'no-store',
+          signal: AbortSignal.timeout(45000)});
+        if (!r.ok) continue;
+        const j = await r.json();
+        if (j && Array.isArray(j.pools)){ pools = j.pools; poolBase = base; break; }
+      } catch (e) { /* next base */ }
+    }
+    if (!pools){ say(false, 'pools: no /api/v2/pools answer on this origin'); return; }
+    const occupied = pools.reduce((n, p) => n + (p.occupied_slots || 0), 0);
+    const queued = pools.reduce((n, p) => n + (p.queued_slots || 0), 0);
+    const openPos = pools.reduce((n, p) => n + (p.open_slots > 0 ? p.open_slots : 0), 0);
+    say(true, 'pools: ' + pools.length + ' pools, occupied=' + occupied +
+              ' open(+)=' + openPos + ' queued=' + queued);
+    /* Calc: the engine does the arithmetic; the page only transports.
+       /calc gets the optimiser's 30s budget, not the 6s panel default --
+       this box's gateway occasionally takes ~18s under load (api() comment). */
+    let res = null, calcErr = '';
+    for (let attempt = 0; attempt < 2 && !res; attempt++){
+      try {
+        res = await api('/calc', 'POST', {
+          formulas: ['A1+A2', 'A1/(A1+A2)', 'SUM(A1:A3)', 'MAX(A1:A3)'],
+          cells: {A1: occupied, A2: openPos, A3: queued}}, 30000);
+      } catch (e) { calcErr = e.message; }
+    }
+    if (!res){ say(false, 'calc: ' + calcErr); return; }
+    const rr = (res && res.results) || [];
+    const calcOk = rr.length === 4 && rr.every(r => r.ok);
+    say(calcOk, 'calc: A1/(A1+A2)=' + (rr[1] && rr[1].ok ? rr[1].display : '#ERROR'));
+    if (!calcOk) return;
+    /* Trigger one read-only scanner DAG and wait for its real final state. */
+    const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+    const runId = 'manual__calc-ui-' + stamp;
+    const logical = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    const tr = await fetch(poolBase + '/dags/' + encodeURIComponent(dagId) + '/dagRuns', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({logical_date: logical, dag_run_id: runId,
+                            note: 'calc UI pipeline'})});
+    if (!tr.ok){ say(false, 'trigger: ' + dagId + ' answered ' + tr.status); return; }
+    say(true, 'trigger: ' + dagId + ' run=' + runId);
+    let state = 'running';
+    for (let i = 0; i < 36 && state !== 'success' && state !== 'failed'; i++){
+      await new Promise(r => setTimeout(r, 5000));
+      try {
+        const gr = await fetch(poolBase + '/dags/' + encodeURIComponent(dagId) +
+                                '/dagRuns/' + encodeURIComponent(runId), {cache:'no-store'});
+        if (gr.ok) state = ((await gr.json()).state || state);
+      } catch (e) { /* keep polling */ }
+    }
+    say(state === 'success', 'dagrun: final state=' + state);
+    /* Deploy / skills / whatisthis-programme checks (partial-success steps). */
+    try {
+      const st = await api('/status', 'GET', null, 30000);
+      const caps = st.capabilities || {};
+      const on = Object.keys(caps).filter(k => k.indexOf('can_') === 0 && caps[k]).length;
+      const all = Object.keys(caps).filter(k => k.indexOf('can_') === 0).length;
+      say(true, 'deploy: agent ready, can_* ' + on + '/' + all);
+    } catch (e){ say(false, 'deploy: ' + e.message); }
+    try {
+      const sk = await api('/skills', 'GET', null, 30000);
+      const n = Array.isArray(sk) ? sk.length : (sk.count != null ? sk.count : '?');
+      say(true, 'skills: agent catalog=' + n);
+    } catch (e){ say(false, 'skills: ' + e.message); }
+    try {
+      const pj = await (await fetch('/assistant/_panels', {cache:'no-store'})).json();
+      say(true, 'whatisthis-programme: panels=' + pj.count);
+    } catch (e){ say(false, 'whatisthis-programme: ' + e.message); }
+    const failed = lines.filter(l => l.indexOf('[FAIL]') === 0).length;
+    lines.push(failed ? 'VERDICT: partial (' + failed + ' step(s) failed)' : 'VERDICT: success');
+    out.textContent = lines.join('\n');
+  } catch (e){
+    say(false, 'pipeline: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 async function calcLoadCatalog(){
@@ -5217,7 +6027,7 @@ async function codeRun(command, shell){
    content is data, not markup, so a control is defined once and cannot
    drift between tabs. */
 const CMDTABS = [
-  {id:'actions', label:'Actions', sub:'do things', rollouts:[
+  {id:'actions', label:'Actions', sub:'edit work', rollouts:[
     {t:'Session', open:true, rows:[
       {type:'button', label:'New chat', run:() => { show('chat'); chatClear(); }},
       {type:'button', label:'Refresh status', run:() => refreshStatus(true)},
@@ -6077,8 +6887,14 @@ async function loadConsole(force){
       }));
     })(),
     sara: fetchJson('/sara/status.json'),
-    spec: api('/openapi.json'),
-    mem: api('/memory/search', 'POST', {query:'', limit:20})
+    spec: api('/openapi.json', 'GET', null, 60000),
+    mem: api('/memory/search', 'POST', {query:'', limit:20}),
+    /* The APIs card reads these two directly from the portal, not through api():
+       api() goes via /wtagent, so when the agent backend is down the card would
+       lose its port data along with everything else. Same origin, header-only
+       auth, no credential in the query string (2026-12-09). */
+    hp: fetchJson('/tools/health', 8000),
+    pm: fetchJson('/tools/portmap', 45000)
   };
   const keys = Object.keys(probes);
   const settled = await Promise.all(keys.map(k => probes[k].then(v => ({k, v}), e => ({k, e}))));
@@ -6095,6 +6911,11 @@ async function loadConsole(force){
   else out.channels.mcp = {id:'mcp',label:'MCP',status:'down',detail:R.mcp.error};
   if (R.smb.value) out.channels.smb = R.smb.value;
   else out.channels.smb = {id:'smb',label:'SMB',status:'down',detail:'no /winfiles.json: ' + R.smb.error};
+
+  out.health = R.hp.value || null;
+  out.healthError = R.hp.error || '';
+  out.portmap = R.pm.value || null;
+  out.portmapError = R.pm.error || '';
 
   out.agents = R.agent.value || [];
   const sara = R.sara.value;
@@ -6125,6 +6946,198 @@ async function loadConsole(force){
   renderConsole();
   updateRuntimeChip();
   return out;
+}
+
+/* ---------------- APIs card: every API value and every port, measured now ------
+   Three rules kept while writing it:
+     1. No credential is rendered, and none travels in a URL: the card only
+        reads same-origin portal routes (session/header auth), and it is the
+        portal that reaches the other machines.
+     2. URLs are built from location.hostname, not from a hard-coded IP: this
+        box's LAN address has changed before (192.168.1.10 -> DHCP 10.232.65.212,
+        measured 2026-12-09) and a hard-coded base then points at nothing.
+     3. Anything the box cannot measure says so instead of guessing. */
+function apiEsc(s){ return escapeHtml(String(s == null ? '' : s)); }
+function apiLine(k, v, state, raw){
+  const col = state === 'up' ? '#98C379' : state === 'down' ? '#E06C75' : '#BFD0EA';
+  return '<div style="display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.55">' +
+    '<span style="flex:0 0 auto;color:#8FA6C9">' + apiEsc(k) + '</span>' +
+    '<span style="color:' + col + ';word-break:break-word">' + (raw ? v : apiEsc(v)) + '</span></div>';
+}
+function apiHead(t){
+  return '<div style="margin:9px 0 3px;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#63748f">' +
+    apiEsc(t) + '</div>';
+}
+function apiPortCells(ports){
+  return (ports || []).map(p => '<span style="color:' + (p.listening ? '#98C379' : '#E06C75') + '">' +
+    p.port + (p.listening ? '' : '!') + '</span>').join('  ');
+}
+/* One line per family, every port of that family spelled out, then the ones that
+   are down named with their service -- a count alone hides which door is broken. */
+function apiWinPortLines(ports){
+  const groups = {};
+  (ports || []).forEach(p => { const g = p.group || 'core'; (groups[g] = groups[g] || []).push(p); });
+  const order = ['core','tunnel','airflow','wsl','models','dev'];
+  const keys = order.filter(g => groups[g])
+    .concat(Object.keys(groups).filter(g => order.indexOf(g) < 0));
+  let h = '';
+  keys.forEach(g => {
+    const list = groups[g];
+    const up = list.filter(p => p.listening).length;
+    h += apiLine(g + '  ' + up + '/' + list.length, apiPortCells(list),
+                 up === list.length ? 'up' : 'down', true);
+  });
+  const down = (ports || []).filter(p => !p.listening);
+  h += down.length
+    ? apiLine('not listening', down.map(p => p.port + ' — ' + p.service).join('  ·  '), 'down')
+    : apiLine('not listening', 'none - every tracked port answered', 'up');
+  return h;
+}
+function apiValueRow(name, url, why){
+  return '<div style="font-size:11px;line-height:1.5;margin:4px 0">' +
+    '<span style="color:#8FA6C9">' + apiEsc(name) + '</span>  ' +
+    '<span style="color:#BFD0EA;word-break:break-all">' + apiEsc(url) + '</span><br>' +
+    '<span style="color:#7E93B5;font-size:10.5px">' + apiEsc(why) + '</span></div>';
+}
+function apiValueLines(){
+  const host = location.hostname || '127.0.0.1';
+  const W = 'http://' + host;
+  const M = 'http://192.168.108.129';
+  const rows = [
+    ['Portal :80', W + '/',
+     'ประตูหลักของทุกอย่าง - ทุกเพจ /tools /api อยู่หลังนี้; FileAuth: ใน LAN ผ่านเลย ส่วนอินเทอร์เน็ตต้องส่ง x-web-token ทาง header เท่านั้น'],
+    ['/assistant', W + '/assistant',
+     'หน้า workbench ที่กำลังดูอยู่ - เปิดจาก portal จึงเรียก API แบบ same-origin ไม่ต้องมี token ใน URL'],
+    ['/wtagent', W + '/wtagent/*',
+     'proxy ไป wtagent :8192 - เป็น transport ของ api() ทั้งเพจ ถ้าตัวนี้ตาย การ์ดทุกใบค้าง'],
+    ['wtagent :8192', W + ':8192/health',
+     'backend thiscode (calc, models, files, settings) - ตัวที่ /wtagent ชี้ไป'],
+    ['Airflow REST', W + ':8091/api/v2/*',
+     'สั่ง/ดู DAG, runs, pools, import-errors - หัวใจของงาน migrate; path ที่ถูกคือ /api/v2 ไม่ใช่ /api/v1'],
+    ['opencode gateway', W + ':4096/v1',
+     'OpenAI-compatible - ทุกการเรียกโมเดล (chat, /models/call, /v1/models) ผ่านตัวนี้'],
+    ['public bridge', W + ':8096/health',
+     'ประตู public แบบมี allowlist (/code, /local/<key>) ใช้ตอนต้องเข้าจากข้างนอก'],
+    ['portproxy LAN door', 'http://192.168.108.1:8088/',
+     'ประตูจากฝั่ง VMware host เข้า portal :80 - เปิดจาก guest หรือ Mint ได้โดยไม่ต้องพึ่ง Wi-Fi'],
+    ['whatisthis :8788', W + ':8788/api/botphotal/health',
+     'assistant service ตัวที่สอง (/setup, botphotal) แยกกระบวนการจาก portal'],
+    ['mode-chat :8022', W + ':8022/api/status',
+     'ช่องสั่งงาน free-text เข้า Windows - บอกโหมด dev/test/prod/build/staging ที่ใช้อยู่'],
+    ['infinity-api :5000', W + ':5000/status',
+     'ระบบ "api" ของ mode-chat - health ฝั่ง Python ที่ mode-chat อ้างถึง'],
+    ['control panel :8000', W + ':8000/',
+     'auto runner control panel - ดู/สั่งงานที่รันอัตโนมัติ'],
+    ['ngrok inspector :4040', W + ':4040/api/tunnels',
+     'ดู tunnel ที่เปิดอยู่ - ใช้จากในเครื่องเท่านั้น (localhost)'],
+    ['FTP 2121-2124', W + ':2121 (control), 2122 passive, 2123 TLS, 2124 data',
+     'ประตูไฟล์จริง - ใช้ตอนต้องโอนไฟล์ใหญ่หรือเข้าจากเครื่องอื่นตรง ๆ'],
+    ['ollama :11434', W + ':11434/api/tags',
+     'โมเดลท้องถิ่น - ใช้ตอนไม่มีเน็ตหรืออยากได้โมเดลฟรีในเครื่อง'],
+    ['postgres relay :5433', '127.0.0.1:5433',
+     'metadata DB ของ Airflow (ฝั่ง WSL) - ไม่ใช่ HTTP จึงเช็คด้วย TCP อย่างเดียว'],
+    ['redis relay :6379', '127.0.0.1:6379',
+     'broker/result ของ celery - ไม่ใช่ HTTP เช่นกัน'],
+    ['Mint front door', M + '/',
+     'ประตูหลักของ guest Mint (whatisthis) - ที่อยู่ปัจจุบัน .129 หลัง DHCP ย้ายจาก .128'],
+    ['Mint Thiscode :8080', M + ':8080/api/info',
+     'inventory ฝั่ง Mint: agent, mcp, config - ใช้เติมข้อมูลการ์ด Channels'],
+    ['Mint gateway :4096', M + ':4096/',
+     'Thiscode gateway ฝั่ง Mint - ใช้ตอนทดสอบข้ามเครื่อง (e2e)'],
+    ['Mint localhtml :8443', M + ':8443/localhtml',
+     'หน้า system check สำรองของ Mint (self-signed https)'],
+    ['Mint ssh :22', M + ':22',
+     'เข้า guest เพื่อสั่ง Linux ตรง ๆ - ไม่ใช่ HTTP จึงต้องวัดด้วย TCP']
+  ];
+  return rows.map(r => apiValueRow(r[0], r[1], r[2])).join('');
+}
+function apiSweepLines(s){
+  let h = apiHead('full sweep - every listener on windows');
+  if (!s) return h + apiLine('sweep', 'not run yet - press the button below', '');
+  if (s.error) return h + apiLine('sweep', 'failed: ' + s.error, 'down');
+  const sm = s.summary || {};
+  h += apiLine('listening', sm.listening + ' total · ' + sm.work + ' ours · ' +
+               sm.os_noise + ' os noise · ' + sm.ephemeral + ' ephemeral', '');
+  h += apiLine('tracked', sm.tracked_up + '/' + sm.tracked + ' up',
+               sm.tracked_down ? 'down' : 'up');
+  h += apiLine('ours, not in the map', sm.untracked_work +
+               ' - add the ones you own to TOOLS_PORT_CHECKS',
+               sm.untracked_work ? 'down' : 'up');
+  (s.down || []).forEach(d => h += apiLine('down ' + d.port,
+    d.service + (d.http && d.http !== '-' ? '   http ' + d.http : ''), 'down'));
+  (s.untracked_work || []).slice(0, 20).forEach(u => h += apiLine('untracked ' + u.port,
+    (u.process || '?') + (u.http && u.http !== '-' ? '   http ' + u.http : ''), 'down'));
+  if ((s.untracked_work || []).length > 20)
+    h += apiLine('', '+' + (s.untracked_work.length - 20) + ' more', '');
+  return h;
+}
+async function apiSweep(){
+  const el = document.getElementById('apiRows');
+  if (el) el.innerHTML = apiLine('sweep',
+    'scanning every listener - netstat + tasklist + parallel http probe…', '');
+  let s;
+  try { s = await fetchJson('/tools/portscan', 30000); }
+  catch (e) { s = { error: e.message }; }
+  if (CONSOLE) { CONSOLE.sweep = s; renderApiCard(CONSOLE); }
+}
+function renderApiCard(C){
+  C = C || {};
+  const el = document.getElementById('apiRows');
+  const cnt = document.getElementById('apiCount');
+  const hp = C.health, pm = C.portmap;
+  let h = '';
+
+  h += apiHead('public doors - measured from this box now');
+  if (pm && pm.public) {
+    pm.public.forEach(d => {
+      const code = d.status ? 'HTTP ' + d.status : (d.error || 'no answer');
+      h += apiLine(d.name,
+                   (d.url || '(no url on disk)') + '   ' + code + (d.ms ? '   ' + d.ms + 'ms' : ''),
+                   d.ok ? 'up' : 'down');
+    });
+  } else {
+    h += apiLine('/tools/portmap', 'unavailable: ' + (C.portmapError || 'no data'), 'down');
+  }
+
+  h += apiHead('windows - tracked ports (live netstat)');
+  if (hp && hp.ports) {
+    h += apiWinPortLines(hp.ports);
+    if (hp.health) h += apiLine('host',
+      hp.health.hostname + ' · free ' + hp.health.mem_free_pct + '% mem · up ' +
+      hp.health.uptime_h + 'h · ngrok ' + (hp.health.ngrok_running ? 'running' : 'not running'), '');
+  } else {
+    h += apiLine('/tools/health', 'unavailable: ' + (C.healthError || 'no data'), 'down');
+  }
+
+  h += apiHead('mint - tcp probe from the portal (these are not all http)');
+  if (pm && pm.mint && pm.mint.length) {
+    pm.mint.forEach(m => {
+      h += apiLine(m.host + '  ' + m.label,
+                   apiPortCells(m.ports) + '   ' + m.open + '/' + m.total,
+                   m.open ? 'up' : 'down', true);
+      const down = m.ports.filter(p => !p.listening);
+      if (down.length && m.open) h += apiLine(m.host + ' closed',
+        down.map(p => p.port + ' ' + p.service).join('  ·  '), 'down');
+    });
+  } else {
+    h += apiLine('/tools/portmap', 'unavailable: ' + (C.portmapError || 'no data'), 'down');
+  }
+
+  h += apiHead('api values - what each one is for');
+  h += apiValueLines();
+
+  h += apiSweepLines(C.sweep);
+
+  const apis = C.apis || [];
+  h += apiHead('openapi operations of the agent (' + apis.length + ')');
+  h += apiLine('/openapi.json', apis.slice(0, 60).join('  ·  ') +
+    (apis.length > 60 ? '  … +' + (apis.length - 60) : ''), '');
+
+  if (el) el.innerHTML = h || '<div class="empty">no data</div>';
+  if (cnt) cnt.textContent =
+    (hp && hp.ports ? hp.ports.length + ' win' : 'win ?') + ' · ' +
+    (pm && pm.mint && pm.mint.length ? (pm.mint[0].total * pm.mint.length) + ' mint' : 'mint ?') + ' · ' +
+    apis.length + ' openapi';
 }
 
 function renderConsole(){
@@ -6228,11 +7241,7 @@ function renderConsole(){
   const mrow = document.getElementById('modeRow');
   if (mrow) mrow.textContent = (C.modes || []).map(m => m.label).join(' / ');
 
-  const apis = C.apis || [];
-  const arw = document.getElementById('apiRows');
-  if (arw) arw.textContent = apis.length ? apis.join('\n') : 'no API inventory';
-  const apc = document.getElementById('apiCount');
-  if (apc) apc.textContent = apis.length + ' operations (openapi.json)';
+  renderApiCard(C);
 
   const mem = C.memory || [];
   const mw = document.getElementById('memRows');
@@ -6893,6 +7902,20 @@ const BOT = { care:null, storage:null };
      the legacy tg_chat key is only a fallback for a profile that predates
      sessions, and once adopted it lives inside the active session. */
   sessionBoot();
+  /* The portal home page links to /assistant/chat?new=1 for a fresh chat.
+     Build it without chatNewSession()'s prompt so the click lands in an empty
+     session, then remove the flag so a refresh restores it instead of adding
+     another empty one. */
+  if (new URLSearchParams(location.search).get('new') === '1'){
+    const fresh = { id:sessionId(), name:'Session ' + (SESSIONS.length + 1),
+                    mode:RUNTIME.mode || 'dev', created:Date.now(),
+                    updated:Date.now(), messages:[] };
+    SESSIONS.push(fresh);
+    ACTIVE_SESSION = fresh.id;
+    msgs = fresh.messages;
+    sessionSave(); sessionRender(); contextPaint([]);
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
   if (!msgs.length){
     try {
       const saved = JSON.parse(localStorage.getItem('tg_chat') || '[]');
@@ -6923,6 +7946,11 @@ const BOT = { care:null, storage:null };
      loadAirflow, renderFlowSide) never ran. The deep-link resolver already
      exists as panelFromPath(); call it. */
   show(panelFromPath() || 'chat');
+  /* Preferences are read once at boot. The fetch is fast (no fileAuth) and
+     falls back to a local cache, so a slow portal cannot hold the workbench
+     hostage. Every panel control marked data-pref is applied as soon as it
+     answers; loadModels() below also prefers the server-backed model choice. */
+  loadSaraPrefs();
   tick();
   setInterval(tick, 20000);
   refreshStatus();
@@ -7012,7 +8040,7 @@ function storagePopup(){
     'Enter the folder that holds this machine\'s work. It is saved in this browser and ' +
     'passed to the model as work context.</p>' +
     '<div class="selrow"><label>Work root</label>' +
-    '<input id="storageRootInput" type="text" placeholder="F:/Users/User/airflow_migration_project or /home/me/work"></div>' +
+    '<input id="storageRootInput" data-pref="ui_files_root" type="text" placeholder="F:/Users/User/airflow_migration_project or /home/me/work"></div>' +
     '<div class="selrow"><label>Machine name</label>' +
     '<input id="storageMachineInput" type="text" placeholder="e.g. lab-pc"></div>' +
     '<div class="actions"><button id="storageSave" class="ghost">Save and continue</button>' +
@@ -7043,7 +8071,7 @@ function botContext(){
     ', repair bad=' + (cnt.bad == null ? '?' : cnt.bad) +
     ' warn=' + (cnt.warn == null ? '?' : cnt.warn) +
     ', bot model=' + (((care.brain || {}).model) || 'none') + '. ' +
-    'Read /shifts and /issues.json in this workbench before claiming a repair is done.';
+    'Read /shifts in this workbench before claiming a repair is done.';
 }
 
 async function botPulse(){
@@ -7299,8 +8327,8 @@ body.wtNoMotion *,body.wtNoMotion *::before,body.wtNoMotion *::after{
   animation:none !important; transition:none !important}
 #wtFx canvas{position:absolute; inset:0; width:100%; height:100%}
 #welcomeBox .banner{position:relative;
-  background:#0B1120; color:var(--pink);
-  border-color:rgba(255,79,155,.40)}
+  background:transparent; color:var(--pink);
+  border:none}
 .wtFxBanner{position:absolute; inset:0; pointer-events:none}
 </style>
 <div id="wtFx" aria-hidden="true">
@@ -8111,7 +9139,7 @@ async function buildModal(kind){
     };
     /* One spec read for the whole modal. GET was used for every tile before,
      * which reported "no answer" for five POST-only routes (measured 405). */
-    const specP = api('/openapi.json').catch(() => null);
+    const specP = api('/openapi.json', 'GET', null, 60000).catch(() => null);
     WT_TOOLS.forEach(t => {
       const n = document.createElement('div');
       n.className = 'mtile';
@@ -8631,6 +9659,821 @@ try { refreshPids(); } catch (e) {}
 })();
 </script>
 <script src="/pages/mint_profile_block.js"></script>
+<style>
+/* Sign-ins block inside the Profile panel. Scoped to .si so it cannot reach
+   the rest of the workbench, and every colour is one of the page's own vars. */
+.si-grid{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.si-card{align-self:start}
+.si-wide{grid-column:1/-1}
+.si-card p{margin:0; color:var(--dim); font-size:12px; line-height:1.6; opacity:.85}
+.si-card .field input{flex:1; min-width:150px; background:#0a1220; border:1px solid var(--line);
+  color:var(--txt); border-radius:8px; padding:8px 10px; font-size:13px}
+.si-card .field input:focus{outline:none; border-color:var(--blue)}
+.si-who{display:flex; flex-direction:column; gap:4px; padding:10px 12px; border:1px solid var(--line);
+  border-radius:10px; background:rgba(11,17,32,.72); font-size:12.5px; color:#BFD0EA; word-break:break-word}
+.si-who b{color:var(--txt); font-size:13px}
+.si-who .si-role{color:var(--green)}
+.si-who .si-off{color:var(--red)}
+.si-note{font-size:11.5px; color:var(--dim); line-height:1.6; opacity:.85}
+.si-note a{color:var(--blue)}
+.si-list{display:flex; flex-direction:column; gap:8px}
+.si-row{display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:8px 10px;
+  border:1px solid var(--line); border-radius:10px; background:rgba(11,17,32,.55)}
+.si-row.on{border-color:rgba(63,245,167,.35)}
+.si-name{min-width:76px; font-size:12.5px; color:var(--txt)}
+.si-pill{font-size:11px; color:var(--dim); font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+  word-break:break-all; flex:1; min-width:150px; opacity:.9}
+.si-pill.off{color:#8ea0bd; opacity:.75}
+.si-row input{flex:1; min-width:140px; background:#0a1220; border:1px solid var(--line); color:var(--txt);
+  border-radius:8px; padding:7px 9px; font-size:12.5px}
+.si-row input:focus{outline:none; border-color:var(--blue)}
+.si-row button{padding:6px 11px; font-size:12px}
+.si-card .out.bad{border-color:rgba(255,95,109,.5); color:#ffb9bf}
+</style>
+<script>
+/* Sign-ins: portal account, VS Code identity, API keys.
+   Same-origin fetches only. The password goes to /api/user/login and is cleared
+   from the field straight after; nothing here is written to localStorage. */
+var SI_URL_GROUP = ['url', 'zapier', 'thisgood', 'thispc', 'e2e'];
+
+function siOut(id, text, bad) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'out' + (bad ? ' bad' : '');
+}
+
+async function siCall(method, path, body) {
+  var r = await fetch(path, {
+    method: method, credentials: 'same-origin',
+    headers: body ? { 'content-type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  var j = await r.json().catch(function () { return {}; });
+  return { status: r.status, json: j };
+}
+
+/* The Mint front door proxies /wtagent and /api/vscode but not the account
+   family: a session cookie cannot cross an origin. Say so, with the address
+   to go to, rather than showing an empty panel. */
+async function siPortalBase() {
+  try {
+    var r = await fetch('/sara/status.json', { credentials: 'same-origin' });
+    if (r.ok) {
+      var j = await r.json();
+      if (j && j.base) return j.base;
+    }
+  } catch (e) { }
+  return '';
+}
+
+function siNote(box, text, href) {
+  box.innerHTML = '';
+  var n = document.createElement('div');
+  n.className = 'si-note';
+  n.textContent = text;
+  box.appendChild(n);
+  if (href) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = href;
+    n.appendChild(document.createTextNode(' '));
+    n.appendChild(a);
+  }
+}
+
+async function siAccount() {
+  var who = document.getElementById('siWho');
+  if (!who) return;
+  var r = await siCall('GET', '/api/user/me');
+  var j = r.json;
+  if (r.status === 404) {
+    var base = await siPortalBase();
+    siNote(who, 'This origin has no account routes - sign in on the portal:',
+ base ? base + '/assistant#profile' : '');
+    return;
+  }
+  if (!j.ok) {
+    who.textContent = '/api/user/me: HTTP ' + r.status + (j.error ? ' - ' + j.error : '');
+    return;
+  }
+  who.innerHTML = '';
+  if (j.logged_in && j.user) {
+    var b = document.createElement('b');
+    b.textContent = j.user.email;
+    var role = document.createElement('span');
+    role.className = 'si-role';
+    role.textContent = ' - ' + (j.role || j.user.role);
+    var meta = document.createElement('div');
+    meta.textContent = 'last login ' + (j.user.last_login || 'never') +
+      ' - ' + (j.my_tokens || 0) + ' token(s) - ' +
+      (j.providers ? j.providers.length : 0) + ' API key(s) - ' +
+      (j.user_count || '?') + ' account(s) on this portal';
+    who.appendChild(b);
+    who.appendChild(role);
+    who.appendChild(meta);
+  } else {
+    var off = document.createElement('div');
+    off.className = 'si-off';
+    off.textContent = 'not signed in';
+    var hint = document.createElement('div');
+    hint.textContent = 'enter the account below and press Sign in';
+    who.appendChild(off);
+    who.appendChild(hint);
+  }
+}
+
+async function siLogin() {
+  var emailEl = document.getElementById('siEmail');
+  var passEl = document.getElementById('siPass');
+  var email = (emailEl.value || '').trim();
+  var pw = passEl.value;
+  if (!email || !pw) { siOut('siAccountOut', 'email and password are both required', true); return; }
+  siOut('siAccountOut', 'signing in ...');
+  var r = await siCall('POST', '/api/user/login', { email: email, password: pw });
+  passEl.value = '';
+  var j = r.json;
+  if (!j.ok) {
+    siOut('siAccountOut', 'sign-in failed: ' + (j.error || ('HTTP ' + r.status)), true);
+    return;
+  }
+  siOut('siAccountOut', 'signed in as ' + j.user.email + ' (' + (j.user.role || '') + ')');
+  await siAccount();
+  await siProviders();
+}
+
+async function siLogout() {
+  var r = await siCall('POST', '/api/user/logout', {});
+  siOut('siAccountOut', r.json.ok ? 'signed out'
+    : ('sign-out failed: ' + (r.json.error || ('HTTP ' + r.status))), !r.json.ok);
+  await siAccount();
+  await siProviders();
+}
+
+async function siVscode() {
+  var out = document.getElementById('siVscodeOut');
+  if (!out) return;
+  out.textContent = 'reading ...';
+  var lines = [];
+  var st = await siCall('GET', '/api/vscode/status');
+  var s = st.json;
+  if (s && s.ok) {
+    lines.push('desktop: ' + (s.desktop ? ((s.version || '?') + ' - ' + (s.exe || '')) : 'not running'));
+    var cs = s.code_server;
+    if (cs) {
+      lines.push('code-server: loop :' + cs.loop_port + (cs.loop_up ? ' up' : ' down') +
+        ' - public :' + cs.public_port + (cs.public_up ? ' up' : ' down'));
+    }
+  } else {
+    lines.push('/api/vscode/status: HTTP ' + st.status + (s && s.error ? ' - ' + s.error : ''));
+  }
+  var ac = await siCall('GET', '/api/vscode/account');
+  var a = ac.json;
+  if (a && a.ok) {
+    lines.push('signed in: ' + (a.primary || 'none') +
+      (a.primary_provider ? ' via ' + a.primary_provider : ''));
+    if (a.sync && a.sync.provider) lines.push('settings sync: ' + a.sync.provider);
+    (a.accounts || []).forEach(function (x) {
+      lines.push('account: ' + x.email + ' - ' + x.provider + ' - rank ' + x.rank +
+        ' - ' + (x.keys ? x.keys.length : 0) + ' extension key(s)');
+    });
+    if (a.db_mtime) lines.push('state.vscdb: ' + a.db_mtime + ' - ' + a.rows + ' rows');
+  } else {
+    lines.push('/api/vscode/account: HTTP ' + ac.status + (a && a.error ? ' - ' + a.error : ''));
+  }
+  out.textContent = lines.join('\n');
+}
+
+function siRowValue(p, attr) {
+  var el = document.querySelector('.si-row input[data-' + attr + '="' + p + '"]');
+  return el ? el.value : '';
+}
+
+async function siProviders() {
+  var box = document.getElementById('siProviders');
+  if (!box) return;
+  var r = await siCall('GET', '/api/user/providers');
+  var j = r.json;
+  if (r.status === 404) {
+    var base = await siPortalBase();
+    siNote(box, 'Account routes are not on this origin - keys live on the portal:',
+      base ? base + '/assistant#profile' : '');
+    return;
+  }
+  if (!j.ok) { box.textContent = j.error || ('/api/user/providers: HTTP ' + r.status); return; }
+  var connected = {};
+  (j.connected || []).forEach(function (c) { connected[c.provider] = c; });
+  box.innerHTML = '';
+  (j.providers || []).forEach(function (p) {
+    var c = connected[p];
+    var row = document.createElement('div');
+    row.className = 'si-row' + (c ? ' on' : '');
+    var name = document.createElement('span');
+    name.className = 'si-name';
+    name.textContent = p;
+    var pill = document.createElement('span');
+    pill.className = 'si-pill' + (c ? '' : ' off');
+    pill.textContent = c
+      ? ((c.mask || 'set') + (c.url ? ' - ' + c.url : '') + (c.updated ? ' - ' + c.updated : ''))
+      : 'not set';
+    row.appendChild(name);
+    row.appendChild(pill);
+    var key = document.createElement('input');
+    key.type = 'password';
+    key.autocomplete = 'off';
+    key.dataset.k = p;
+    key.placeholder = c ? 'paste a new key to replace' : 'paste key';
+    row.appendChild(key);
+    if (SI_URL_GROUP.indexOf(p) >= 0) {
+      var url = document.createElement('input');
+      url.type = 'text';
+      url.dataset.u = p;
+      url.placeholder = 'endpoint url';
+      url.value = c && c.url ? c.url : '';
+      row.appendChild(url);
+    }
+    [['Save', 'siSave'], ['Test', 'siTest'], ['Remove', 'siRemove']].forEach(function (b) {
+      var btn = document.createElement('button');
+      btn.className = 'ghost';
+      btn.textContent = b[0];
+      btn.onclick = function () { window[b[1]](p); };
+      row.appendChild(btn);
+    });
+    box.appendChild(row);
+  });
+}
+
+async function siSave(p) {
+  var value = siRowValue(p, 'k');
+  var url = siRowValue(p, 'u');
+  if (!value) { siOut('siApiOut', 'type a key for ' + p + ' first', true); return; }
+  siOut('siApiOut', 'saving ' + p + ' ...');
+  var r = await siCall('POST', '/api/user/providers/save', { provider: p, value: value, url: url });
+  var j = r.json;
+  if (!j.ok) { siOut('siApiOut', 'save failed: ' + (j.error || ('HTTP ' + r.status)), true); return; }
+  siOut('siApiOut', 'saved ' + p + ' as ' + (j.connected && j.connected.mask ? j.connected.mask : 'a key'));
+  var el = document.querySelector('.si-row input[data-k="' + p + '"]');
+  if (el) el.value = '';
+  await siProviders();
+  await siAccount();
+}
+
+async function siRemove(p) {
+  if (!window.confirm('Remove the saved ' + p + ' key from this account?')) return;
+  var r = await siCall('POST', '/api/user/providers/remove', { provider: p });
+  var j = r.json;
+  siOut('siApiOut', j.ok ? ('removed ' + p)
+    : ('remove failed: ' + (j.error || ('HTTP ' + r.status))), !j.ok);
+  await siProviders();
+  await siAccount();
+}
+
+async function siTest(p) {
+  var value = siRowValue(p, 'k');
+  var url = siRowValue(p, 'u');
+  siOut('siApiOut', 'testing ' + p + ' against the real service ...');
+  var r = await siCall('POST', '/api/user/providers/test', { provider: p, value: value, url: url });
+  var j = r.json;
+  if (!j.ok) { siOut('siApiOut', p + ': ' + (j.error || ('HTTP ' + r.status)), true); return; }
+  siOut('siApiOut', p + ': HTTP ' + j.status + ' in ' + j.ms + 'ms - ' + j.source + ' key - ' +
+    (j.accepted ? 'the service accepted it' : 'the service did not accept it') +
+    (j.detail ? ' - ' + j.detail : '') + (j.target ? ' - ' + j.target : ''), !j.accepted);
+}
+
+async function siOpen() {
+  await siAccount();
+  await siVscode();
+  await siProviders();
+}
+
+/* ---- workbench panels added 2026-12-09: editor/terminal/git/diff/test/build/actions/modify/inspect/display/utils ----
+   Every loader renders a measured value or an explicit error the moment the
+   panel opens, so a dead backend is visible as a status instead of a blank. */
+function wpSetStatus(id, txt, bad){
+  const n = document.getElementById(id); if(!n) return;
+  n.textContent = txt;
+  n.style.color = bad === true ? '#E06C75' : bad === false ? '#98C379' : '';
+}
+function wpCap(text, maxLines){
+  const s = String(text == null ? '' : text);
+  const lines = s.split('\n');
+  if(lines.length <= maxLines) return s;
+  return lines.slice(0, maxLines).join('\n') + '\n... +' + (lines.length - maxLines) + ' more lines';
+}
+async function wpExec(command, timeoutSec){
+  const r = await api('/exec', 'POST', {command: command, timeout: timeoutSec || 60}, ((timeoutSec || 60) + 30) * 1000);
+  return r || {};
+}
+async function wpRunInto(label, command, timeoutSec, outId, statusId){
+  const t0 = Date.now();
+  wpSetStatus(statusId, label + ' running...');
+  put(outId, '$ ' + command + '\nrunning...');
+  try {
+    const r = await wpExec(command, timeoutSec);
+    const ms = Date.now() - t0;
+    put(outId, label + ': exit ' + r.exit_code + ' · ' + ms + ' ms · shell ' + (r.shell || '?') +
+      '\n' + (r.stdout || '') + (r.stderr ? '\n[stderr]\n' + r.stderr : ''));
+    wpSetStatus(statusId, label + ' ' + (r.exit_code === 0 ? 'PASS' : 'FAIL') + ' · exit ' + r.exit_code + ' · ' + ms + ' ms', r.exit_code !== 0);
+    window.__wpLast = {label: label, exit: r.exit_code, ms: ms, at: new Date().toISOString()};
+    return r;
+  } catch (e) {
+    put(outId, label + ' failed: ' + e.message);
+    wpSetStatus(statusId, label + ' ERROR · ' + e.message, true);
+    return null;
+  }
+}
+
+/* editor */
+function edOpen(){
+  wpSetStatus('edStatus', 'ready — press Open, or pick a drive above');
+  const t = document.getElementById('edText');
+  if(t && !t.value) edLoad();
+}
+async function edBrowse(dir){
+  wpSetStatus('edStatus', 'listing ' + dir + '...');
+  try {
+    const r = await api('/files/list', 'POST', {path: dir}, 90000);
+    const items = Array.isArray(r) ? r : (r.items || r.entries || r.files || []);
+    const box = document.getElementById('edList');
+    const shown = items.slice(0, 150);
+    let h = items.length + ' entries in ' + escapeHtml(dir) + (items.length > shown.length ? ' (first 150)' : '') + '<br>';
+    shown.forEach(p => {
+      const name = String(p).split(/[\\/]/).pop() || p;
+      h += '<button class="ghost" style="margin:2px 3px 2px 0" data-p="' + escapeHtml(p) + '" onclick="edPick(this)">' + escapeHtml(name) + '</button>';
+    });
+    if(box) box.innerHTML = h;
+    wpSetStatus('edStatus', items.length + ' entries in ' + dir, false);
+  } catch(e){ wpSetStatus('edStatus', 'list failed: ' + e.message, true); }
+}
+function edPick(btn){
+  const p = btn.getAttribute('data-p') || '';
+  const inp = document.getElementById('edPath'); if(inp) inp.value = p;
+  if(/[\\/]$/.test(p)) edBrowse(p); else edLoad();
+}
+async function edLoad(){
+  const inp = document.getElementById('edPath'); const path = inp ? inp.value.trim() : '';
+  if(!path){ wpSetStatus('edStatus', 'path is empty', true); return; }
+  wpSetStatus('edStatus', 'opening ' + path + '...');
+  try {
+    const r = await api('/files/read', 'POST', {path: path}, 90000);
+    if(r && r.is_binary){ wpSetStatus('edStatus', 'binary file (' + r.size + ' bytes) — not shown in the text editor', true); return; }
+    const content = (r && r.content != null) ? String(r.content) : '';
+    const ta = document.getElementById('edText'); if(ta) ta.value = content;
+    const meta = document.getElementById('edMeta');
+    if(meta) meta.textContent = path + ' · ' + (r.size != null ? r.size : content.length) + ' bytes · modified ' + (r.modified || '?') + ' · chars in editor ' + content.length;
+    wpSetStatus('edStatus', 'loaded ' + content.length + ' chars', false);
+  } catch(e){ wpSetStatus('edStatus', 'open failed: ' + e.message, true); }
+}
+async function edSave(){
+  const inp = document.getElementById('edPath'); const path = inp ? inp.value.trim() : '';
+  const ta = document.getElementById('edText'); const content = ta ? ta.value : '';
+  if(!path){ wpSetStatus('edStatus', 'path is empty', true); return; }
+  wpSetStatus('edStatus', 'saving ' + content.length + ' chars...');
+  try {
+    await api('/files/write', 'POST', {path: path, content: content}, 90000);
+    const chk = await api('/files/read', 'POST', {path: path}, 90000);
+    const back = (chk && chk.content != null) ? String(chk.content) : '';
+    const ok = back.length === content.length;
+    wpSetStatus('edStatus', ok ? 'saved and verified: ' + back.length + ' chars on disk' : 'saved, verify mismatch: wrote ' + content.length + ' read back ' + back.length, !ok);
+  } catch(e){ wpSetStatus('edStatus', 'save failed: ' + e.message, true); }
+}
+
+/* terminal */
+const TM_HIST = [];
+function tmOpen(){ wpSetStatus('tmStatus', 'ready — type a command and press Run'); }
+function tmPreset(cmd){ const i = document.getElementById('tmCmd'); if(i) i.value = cmd; tmGo(); }
+function tmHistRender(){
+  const box = document.getElementById('tmHist'); if(!box) return;
+  if(!TM_HIST.length){ box.textContent = 'history: none'; return; }
+  box.innerHTML = 'history: ' + TM_HIST.map((c, i) =>
+    '<button class="ghost" style="margin:2px 3px 2px 0" data-i="' + i + '" onclick="tmHist(this)">' + escapeHtml(c.slice(0, 60)) + '</button>').join(' ');
+}
+function tmHist(btn){
+  const c = TM_HIST[Number(btn.getAttribute('data-i'))];
+  const i = document.getElementById('tmCmd'); if(i){ i.value = c || ''; i.focus(); }
+}
+async function tmGo(){
+  const inp = document.getElementById('tmCmd'); const cmd = inp ? inp.value.trim() : '';
+  if(!cmd){ wpSetStatus('tmStatus', 'command is empty', true); return; }
+  wpSetStatus('tmStatus', 'running...');
+  const t0 = Date.now();
+  try {
+    const r = await wpExec(cmd, 120);
+    const ms = Date.now() - t0;
+    put('tmOut', (r.stdout || '') + (r.stderr ? '\n[stderr]\n' + r.stderr : '') || '(no output)');
+    wpSetStatus('tmStatus', 'exit ' + r.exit_code + ' · ' + ms + ' ms · ' + (r.shell || '?'), r.exit_code !== 0);
+    TM_HIST.unshift(cmd); if(TM_HIST.length > 12) TM_HIST.pop();
+    tmHistRender();
+  } catch(e){ put('tmOut', 'failed: ' + e.message); wpSetStatus('tmStatus', 'ERROR · ' + e.message, true); }
+}
+
+/* git */
+function gitRepoPath(){
+  const inp = document.getElementById('gitRepo'); const repo = inp ? inp.value.trim() : '';
+  if(!repo || /[";&|`$<>]/.test(repo)){ wpSetStatus('gitStatus', 'repository path looks unsafe or empty', true); return null; }
+  return repo;
+}
+function gitOpen(){ gitRun('status'); }
+async function gitRun(kind){
+  const repo = gitRepoPath(); if(!repo) return;
+  const cmds = {
+    status: 'git -C "' + repo + '" status --short --branch',
+    log:    'git -C "' + repo + '" log --oneline -8',
+    stat:   'git -C "' + repo + '" diff --stat',
+    diff:   'git -C "' + repo + '" diff'
+  };
+  const t0 = Date.now();
+  wpSetStatus('gitStatus', kind + ' running...');
+  put('gitOut', 'running git ' + kind + '...');
+  try {
+    const r = await wpExec(cmds[kind], 120);
+    const ms = Date.now() - t0;
+    const out = String(r.stdout || '');
+    const lines = out ? out.split('\n') : [];
+    let head = 'git ' + kind + ': exit ' + r.exit_code + ' · ' + ms + ' ms · ' + lines.length + ' lines';
+    if(kind === 'status'){
+      const branch = lines.find(l => l.indexOf('##') === 0) || '?';
+      head += ' · ' + branch + ' · changed ' + Math.max(0, lines.length - 1);
+    }
+    put('gitOut', wpCap(out + (r.stderr ? '\n[stderr]\n' + r.stderr : ''), 300));
+    wpSetStatus('gitStatus', head, r.exit_code !== 0);
+  } catch(e){ put('gitOut', 'git failed: ' + e.message); wpSetStatus('gitStatus', 'ERROR · ' + e.message, true); }
+}
+
+/* diff */
+function dfOpen(){ wpSetStatus('dfStatus', 'ready — paste both texts, or use Repo diff'); }
+function dfCompare(){
+  const a = document.getElementById('dfA'), b = document.getElementById('dfB');
+  let A = a && a.value ? a.value.split('\n') : [];
+  let B = b && b.value ? b.value.split('\n') : [];
+  let trunc = '';
+  if(A.length > 500){ trunc += ' original truncated at 500 lines.'; A = A.slice(0, 500); }
+  if(B.length > 500){ trunc += ' modified truncated at 500 lines.'; B = B.slice(0, 500); }
+  const n = A.length, m = B.length;
+  const dp = [];
+  for(let i = n; i >= 0; i--) dp[i] = new Array(m + 1).fill(0);
+  for(let i = n - 1; i >= 0; i--) for(let j = m - 1; j >= 0; j--)
+    dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const outLines = []; let add = 0, rem = 0, eq = 0, i = 0, j = 0;
+  while(i < n && j < m){
+    if(A[i] === B[j]){ eq++; i++; j++; }
+    else if(dp[i + 1][j] >= dp[i][j + 1]){ rem++; outLines.push('- ' + A[i]); i++; }
+    else { add++; outLines.push('+ ' + B[j]); j++; }
+  }
+  while(i < n){ rem++; outLines.push('- ' + A[i]); i++; }
+  while(j < m){ add++; outLines.push('+ ' + B[j]); j++; }
+  put('dfOut', outLines.length ? wpCap(outLines.join('\n'), 300) : '(identical texts)');
+  wpSetStatus('dfStatus', '+' + add + ' added · -' + rem + ' removed · ' + eq + ' unchanged.' + trunc, (add || rem) ? null : false);
+}
+async function dfRepoDiff(){
+  const inp = document.getElementById('dfRepo'); const repo = inp ? inp.value.trim() : '';
+  if(!repo || /[";&|`$<>]/.test(repo)){ wpSetStatus('dfStatus', 'repo path unsafe or empty', true); return; }
+  wpSetStatus('dfStatus', 'repo diff running...');
+  try {
+    const r = await wpExec('git -C "' + repo + '" diff --stat', 120);
+    put('dfOut', wpCap(String(r.stdout || '') + (r.stderr ? '\n[stderr]\n' + r.stderr : ''), 300));
+    wpSetStatus('dfStatus', 'git diff --stat exit ' + r.exit_code, r.exit_code !== 0);
+  } catch(e){ put('dfOut', 'failed: ' + e.message); wpSetStatus('dfStatus', 'ERROR · ' + e.message, true); }
+}
+
+/* test */
+function tstOpen(){
+  wpSetStatus('tstStatus', 'ready — running agent health...');
+  tstRun('health');
+}
+async function tstRun(kind){
+  if(kind === 'health'){
+    const t0 = Date.now();
+    wpSetStatus('tstStatus', 'agent health running...');
+    try {
+      const r = await api('/health', 'GET', null, 30000);
+      const ms = Date.now() - t0;
+      put('tstOut', 'GET /wtagent/health: ' + JSON.stringify(r) + '\n' + ms + ' ms');
+      wpSetStatus('tstStatus', 'PASS · agent health · ' + ms + ' ms', false);
+    } catch(e){ put('tstOut', 'agent health failed: ' + e.message); wpSetStatus('tstStatus', 'FAIL · ' + e.message, true); }
+    return;
+  }
+  if(kind === 'nodecheck'){
+    wpRunInto('node --check server.cjs', 'node --check "F:\\Users\\User\\airflow_migration_project\\chocolate_server\\server.cjs"', 60, 'tstOut', 'tstStatus');
+    return;
+  }
+  if(kind === 'webuicheck'){
+    wpRunInto('Web UI syntax', 'node "F:\\Users\\User\\airflow_migration_project\\data\\webui_syntax_check.cjs"', 120, 'tstOut', 'tstStatus');
+    return;
+  }
+  const inp = document.getElementById('tstCmd'); const cmd = inp ? inp.value.trim() : '';
+  if(!cmd){ wpSetStatus('tstStatus', 'custom command is empty', true); return; }
+  wpRunInto('custom', cmd, 180, 'tstOut', 'tstStatus');
+}
+
+/* build */
+let BLD_ARMED = false;
+function bldOpen(){ wpSetStatus('bldStatus', 'ready — pick a build step'); }
+async function bldRun(kind){
+  if(kind === 'copy'){
+    wpRunInto('Sync web UI D: to F:', 'cmd /c copy /Y "D:\\part2\\thiscode_agent\\web_ui\\index.html" "F:\\Users\\User\\airflow_migration_project\\thiscode_agent\\web_ui\\index.html"', 120, 'bldOut', 'bldStatus');
+    return;
+  }
+  if(kind === 'wtindex'){
+    wpRunInto('Rebuild wt index', 'node "F:\\Users\\User\\airflow_migration_project\\data\\wt_index_build.cjs"', 300, 'bldOut', 'bldStatus');
+    return;
+  }
+  if(!BLD_ARMED){
+    BLD_ARMED = true;
+    wpSetStatus('bldStatus', 'press Restart portal again within 5 s to confirm', true);
+    setTimeout(() => { BLD_ARMED = false; }, 5000);
+    return;
+  }
+  BLD_ARMED = false;
+  wpRunInto('Restart portal (choco-restart)', 'powershell -NoProfile -Command "Start-ScheduledTask -TaskName choco-restart"', 60, 'bldOut', 'bldStatus');
+}
+
+/* actions */
+async function actOpen(){
+  wpSetStatus('actStatus', 'reading /openapi.json...');
+  try {
+    const spec = await api('/openapi.json', 'GET', null, 60000);
+    const paths = spec && spec.paths ? spec.paths : {};
+    const names = Object.keys(paths).sort();
+    let total = 0, h = '';
+    names.forEach(p => {
+      const methods = Object.keys(paths[p] || {}).filter(x => ['get', 'post', 'put', 'delete', 'patch'].indexOf(x) >= 0);
+      methods.forEach(mth => {
+        total++;
+        const canRun = mth === 'get' && p.indexOf('{') < 0;
+        h += '<div style="margin:3px 0"><b>' + mth.toUpperCase() + '</b> ' + escapeHtml(p) +
+          (canRun ? ' <button class="ghost" data-p="' + escapeHtml(p) + '" onclick="actRun(this)">Run GET</button>'
+                  : ' <span style="color:#63748f">(needs parameters/body — use Terminal/Files)</span>') + '</div>';
+      });
+    });
+    const box = document.getElementById('actList'); if(box) box.innerHTML = h || 'no operations reported';
+    wpSetStatus('actStatus', total + ' operations reported by the backend', false);
+  } catch(e){
+    const box = document.getElementById('actList'); if(box) box.textContent = 'unavailable: ' + e.message;
+    wpSetStatus('actStatus', 'ERROR · ' + e.message, true);
+  }
+}
+async function actRun(btn){
+  const p = btn.getAttribute('data-p');
+  const t0 = Date.now();
+  put('actOut', 'GET ' + p + ' running...');
+  wpSetStatus('actStatus', 'running GET ' + p + '...');
+  try {
+    const r = await api(p, 'GET', null, 60000);
+    const ms = Date.now() - t0;
+    const txt = typeof r === 'string' ? r : JSON.stringify(r, null, 1);
+    put('actOut', 'GET ' + p + ': ' + ms + ' ms\n' + String(txt).slice(0, 1500));
+    wpSetStatus('actStatus', 'GET ' + p + ' OK · ' + ms + ' ms', false);
+  } catch(e){
+    put('actOut', 'GET ' + p + ' failed: ' + e.message);
+    wpSetStatus('actStatus', 'GET ' + p + ' ERROR · ' + e.message, true);
+  }
+}
+
+/* modify */
+function modCount(hay, needle){ if(!needle) return 0; return hay.split(needle).length - 1; }
+async function modReadFile(){
+  const inp = document.getElementById('modPath'); const path = inp ? inp.value.trim() : '';
+  if(!path) throw new Error('path is empty');
+  const r = await api('/files/read', 'POST', {path: path}, 90000);
+  if(r && r.is_binary) throw new Error('binary file — modify only works on text');
+  return {path: path, content: r && r.content != null ? String(r.content) : ''};
+}
+function modOpen(){ wpSetStatus('modStatus', 'idle — preview counts before applying'); }
+async function modPreview(){
+  const f = document.getElementById('modFind'); const needle = f ? f.value : '';
+  if(!needle){ wpSetStatus('modStatus', 'find text is empty', true); return; }
+  wpSetStatus('modStatus', 'reading...');
+  try {
+    const file = await modReadFile();
+    const n = modCount(file.content, needle);
+    const lines = file.content.split('\n');
+    const shown = [];
+    for(let i = 0; i < lines.length && shown.length < 6; i++)
+      if(lines[i].indexOf(needle) >= 0) shown.push('line ' + (i + 1) + ': ' + lines[i].slice(0, 160));
+    put('modOut', n + ' match(es) of ' + JSON.stringify(needle) + ' in ' + file.path + ' (' + file.content.length + ' chars)\n' + (shown.join('\n') || 'no matching line'));
+    wpSetStatus('modStatus', n + ' match(es) found', n === 0);
+  } catch(e){ put('modOut', 'preview failed: ' + e.message); wpSetStatus('modStatus', 'ERROR · ' + e.message, true); }
+}
+async function modApply(btn){
+  if(!btn.dataset.armed){
+    btn.dataset.armed = '1'; btn.textContent = 'Confirm apply';
+    wpSetStatus('modStatus', 'press Confirm apply again to write the file', true);
+    setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'Apply (2×)'; }, 5000);
+    return;
+  }
+  delete btn.dataset.armed; btn.textContent = 'Apply (2×)';
+  const f = document.getElementById('modFind'), rp = document.getElementById('modRepl');
+  const needle = f ? f.value : ''; const repl = rp ? rp.value : '';
+  if(!needle){ wpSetStatus('modStatus', 'find text is empty', true); return; }
+  wpSetStatus('modStatus', 'applying...');
+  try {
+    const file = await modReadFile();
+    const before = modCount(file.content, needle);
+    if(!before){ put('modOut', 'nothing applied: 0 matches'); wpSetStatus('modStatus', '0 matches — file unchanged', true); return; }
+    const next = file.content.split(needle).join(repl);
+    await api('/files/write', 'POST', {path: file.path, content: next}, 90000);
+    const back = await modReadFile();
+    const left = modCount(back.content, needle);
+    put('modOut', 'replaced ' + before + ' match(es) in ' + file.path + '\nchars ' + file.content.length + ' -> ' + back.content.length + '\nfind occurrences after write: ' + left);
+    wpSetStatus('modStatus', left === 0 ? 'applied and verified: ' + before + ' replacements' : 'applied, but ' + left + ' occurrence(s) remain (replacement may contain the find text)', left !== 0);
+  } catch(e){ put('modOut', 'apply failed: ' + e.message); wpSetStatus('modStatus', 'ERROR · ' + e.message, true); }
+}
+
+/* inspect */
+async function insOpen(){
+  wpSetStatus('insStatus', 'measuring...');
+  const jobs = {
+    health: api('/health', 'GET', null, 60000),
+    status: api('/status', 'GET', null, 60000),
+    resources: api('/resources', 'GET', null, 60000),
+    th: fetchJson('/tools/health', 15000),
+    pm: fetchJson('/tools/portmap', 45000)
+  };
+  const keys = Object.keys(jobs);
+  const settled = await Promise.all(keys.map(k => jobs[k].then(v => ({k: k, v: v}), e => ({k: k, e: e}))));
+  const R = {};
+  settled.forEach(x => { R[x.k] = x.e ? {error: x.e.message} : {value: x.v}; });
+  let h = '', okCount = 0;
+  settled.forEach(x => { if(!x.e) okCount++; });
+  if(R.health.value) h += row('agent health', (R.health.value.status || '?') + ' · pid ' + (R.health.value.pid || '?'), 'up');
+  else h += row('agent health', 'unavailable: ' + R.health.error, 'down');
+  if(R.status.value){
+    const s = R.status.value;
+    h += row('agent state', (s.state || '?') + ' · api ' + (s.api_running ? 'up' : 'down') + (s.version ? ' · v' + s.version : ''), s.api_running ? 'up' : 'down');
+  } else h += row('agent state', 'unavailable: ' + R.status.error, 'down');
+  if(R.resources.value){
+    const res = R.resources.value, host = res.host || {}, wsl = (res.guests && res.guests.wsl) || {};
+    h += row('host', (host.used_percent != null ? host.used_percent + '% used' : '?') + ' · ' + (host.available_mb || '?') + ' / ' + (host.total_mb || '?') + ' MB free');
+    h += row('wsl guest', wsl.present ? 'present · ' + (wsl.memory_mb || '?') + ' MB' : 'not present', wsl.present ? 'up' : 'down');
+  } else h += row('host resources', 'unavailable: ' + R.resources.error, 'down');
+  if(R.th.value && R.th.value.ports){
+    const ports = R.th.value.ports;
+    const down = ports.filter(p => !p.listening).map(p => p.port + ' ' + p.service);
+    h += row('windows ports', (ports.length - down.length) + '/' + ports.length + ' listening' + (down.length ? ' · down: ' + down.join(', ') : ''), down.length ? 'down' : 'up');
+  } else h += row('windows ports', 'unavailable: ' + ((R.th.value && R.th.value.error) || R.th.error || 'no data'), 'down');
+  if(R.pm.value && R.pm.value.mint){
+    R.pm.value.mint.forEach(mn => {
+      const closed = mn.ports.filter(p => !p.listening).map(p => p.port);
+      h += row('mint ' + mn.host, mn.open + '/' + mn.total + ' open' + (closed.length ? ' · closed ' + closed.join(',') : ''), closed.length ? 'down' : 'up');
+    });
+  } else h += row('mint ports', 'unavailable: ' + (R.pm.error || 'no data'), 'down');
+  if(R.pm.value && R.pm.value.public){
+    R.pm.value.public.forEach(d => {
+      h += row('door ' + d.id, (d.url || '(no url)') + ' · ' + (d.status ? 'HTTP ' + d.status : (d.error || 'no answer')) + (d.ms ? ' · ' + d.ms + 'ms' : ''), d.ok ? 'up' : 'down');
+    });
+  }
+  const box = document.getElementById('insRows'); if(box) box.innerHTML = h;
+  wpSetStatus('insStatus', 'measured ' + new Date().toLocaleTimeString() + ' · ' + okCount + '/' + keys.length + ' sources answered', okCount < keys.length);
+}
+
+/* display */
+function dspOpen(){
+  const o = (typeof wtOpts === 'function') ? wtOpts() : {dim: true, caps: true, motion: true};
+  const set = (id, v) => { const n = document.getElementById(id); if(n) n.checked = !!v; };
+  set('dspDim', o.dim); set('dspCaps', o.caps); set('dspMotion', o.motion);
+  let keys = [];
+  try { keys = Object.keys(localStorage); } catch(e) {}
+  const C = (typeof CONSOLE !== 'undefined' && CONSOLE) ? CONSOLE : null;
+  let h = '';
+  h += row('current panel', current);
+  h += row('viewport', window.innerWidth + 'x' + window.innerHeight + ' · DPR ' + (window.devicePixelRatio || 1));
+  h += row('page title', document.title || '-');
+  h += row('url', location.pathname + location.search);
+  h += row('stored keys', keys.length + ' in localStorage');
+  h += row('runtime cache', C ? (Object.keys(C.servers || {}).length + ' servers · ' + (C.agents || []).length + ' agents · ' + (C.apis || []).length + ' api ops') : 'not loaded yet — open Runtime once');
+  h += row('measured at', new Date().toLocaleString());
+  const box = document.getElementById('dspRows'); if(box) box.innerHTML = h;
+  wpSetStatus('dspStatus', 'live values · ' + keys.length + ' stored keys', false);
+}
+function dspOpt(){
+  const get = id => { const n = document.getElementById(id); return n ? n.checked : true; };
+  try { localStorage.setItem('wt_opts', JSON.stringify({dim: get('dspDim'), caps: get('dspCaps'), motion: get('dspMotion')})); } catch(e) {}
+  if(typeof wtApplyOpts === 'function') wtApplyOpts();
+  wpSetStatus('dspStatus', 'display options saved and applied', false);
+}
+
+/* utils */
+function utlDual(){
+  const now = Date.now();
+  const fmt = off => new Date(now + off * 3600000).toISOString().slice(0, 19).replace('T', ' ');
+  return 'UTC-5 ' + fmt(-5) + ' · UTC-4 ' + fmt(-4) + ' · UTC+7 ' + fmt(7);
+}
+function utlKeysRender(){
+  let keys = [];
+  try { keys = Object.keys(localStorage); } catch(e) {}
+  const cnt = document.getElementById('utlKeyCount'); if(cnt) cnt.textContent = keys.length + ' keys';
+  const box = document.getElementById('utlKeys');
+  if(!box) return;
+  if(!keys.length){ box.textContent = 'browser storage is empty'; return; }
+  box.innerHTML = keys.sort().map(k => {
+    let sz = 0; try { sz = (localStorage.getItem(k) || '').length; } catch(e) {}
+    return '<div style="margin:2px 0">' + escapeHtml(k) + ' <span style="color:#63748f">' + sz + ' chars</span> ' +
+      '<button class="ghost" data-k="' + escapeHtml(k) + '" onclick="utlDel(this)">Delete</button></div>';
+  }).join('');
+}
+function utlDel(btn){
+  const k = btn.getAttribute('data-k');
+  if(!btn.dataset.armed){
+    btn.dataset.armed = '1'; btn.textContent = 'Confirm';
+    setTimeout(() => { btn.textContent = 'Delete'; delete btn.dataset.armed; }, 4000);
+    return;
+  }
+  try { localStorage.removeItem(k); } catch(e) {}
+  wpSetStatus('utlStatus', 'deleted key ' + k, false);
+  utlKeysRender();
+}
+function utlOpen(){
+  const c = document.getElementById('utlClock'); if(c) c.textContent = 'dual clock: ' + utlDual();
+  utlKeysRender();
+  wpSetStatus('utlStatus', 'ready');
+}
+async function utlPing(){
+  wpSetStatus('utlStatus', 'pinging...');
+  const jobs = [
+    ['portal /tools/health', fetchJson('/tools/health', 15000)],
+    ['agent health', api('/health', 'GET', null, 30000)],
+    ['airflow relay', fetchJson('/airflow-api/version', 20000)],
+    ['duo status', fetchJson('/api/wt/duo/status', 10000)],
+    ['portmap', fetchJson('/tools/portmap', 45000)]
+  ];
+  const t0all = Date.now();
+  const lines = [];
+  for(const job of jobs){
+    const name = job[0], p = job[1];
+    const t0 = Date.now();
+    try { await p; lines.push('OK   ' + name + ' · ' + (Date.now() - t0) + 'ms'); }
+    catch(e){ lines.push('ERR  ' + name + ' · ' + e.message); }
+  }
+  window.__wpPing = lines.join('\n');
+  put('utlOut', lines.join('\n') + '\n(total ' + (Date.now() - t0all) + ' ms)');
+  const bad = lines.filter(l => l.indexOf('ERR') === 0).length;
+  wpSetStatus('utlStatus', (lines.length - bad) + '/' + lines.length + ' endpoints answered', bad > 0);
+}
+function utlDiag(){
+  const txt = [
+    'WhatisThis workbench diagnostics',
+    'time: ' + utlDual(),
+    'panel: ' + current,
+    'viewport: ' + window.innerWidth + 'x' + window.innerHeight,
+    'url: ' + location.pathname,
+    'last exec: ' + (window.__wpLast ? JSON.stringify(window.__wpLast) : 'none run'),
+    'ping:\n' + (window.__wpPing || 'not run yet — press Ping core endpoints')
+  ].join('\n');
+  const ta = document.getElementById('utlDiagText'); if(ta) ta.value = txt;
+  wpSetStatus('utlStatus', 'diagnostics built below', false);
+}
+async function utlCopy(){
+  const ta = document.getElementById('utlDiagText');
+  const txt = ta ? ta.value : '';
+  if(!txt){ wpSetStatus('utlStatus', 'nothing to copy — build diagnostics first', true); return; }
+  try {
+    await navigator.clipboard.writeText(txt);
+    wpSetStatus('utlStatus', 'diagnostics copied to clipboard', false);
+  } catch(e){
+    if(ta) ta.select();
+    wpSetStatus('utlStatus', 'clipboard blocked — diagnostics selected, press Ctrl+C', true);
+  }
+}
+</script>
 </body>
 
 </html>
+<style>
+/* Welcome dialog: mint tone + stronger text effects, larger buttons, smaller frame */
+#welcomeBox{width:min(560px,92vw); padding:16px 18px}
+#welcomeBox h2{color:#5eead4 !important; text-shadow:0 0 14px rgba(94,234,212,.6),0 0 2px rgba(94,234,212,.85) !important; letter-spacing:.4px; font-size:18px}
+#welcomeBox .subline{color:#a7f3d0 !important; text-shadow:0 0 9px rgba(94,234,212,.4); }
+#welcomeBox .subline .ver, #welcomeBox .subline #welcomeVer{color:#5eead4}
+#welcomeBox .banner{color:#5eead4 !important; text-shadow:0 0 7px rgba(94,234,212,.5); font-size:11px; padding:8px 10px}
+#welcomeBox .actions{gap:10px; margin-top:16px; align-items:center}
+#welcomeBox .actions button{padding:7px 13px; font-size:12px; font-weight:600; border-radius:9px; transition:transform .12s ease, box-shadow .12s ease, filter .12s ease, background .12s ease}
+#welcomeBox .actions button:hover{transform:translateY(-1px); filter:brightness(1.1)}
+#welcomeBox .actions .primary{box-shadow:0 9px 24px rgba(94,234,212,.28)}
+#welcomeBox .actions .ghost{border:1px solid rgba(94,234,212,.45); color:#5eead4; background:transparent}
+#welcomeBox .actions .ghost:hover{background:rgba(94,234,212,.12)}
+.wtConnectHint{color:#a7f3d0; font-size:12px; padding:8px 12px; border:1px dashed rgba(94,234,212,.45); border-radius:10px; background:rgba(94,234,212,.07); white-space:nowrap}
+</style>
+<style>
+/* smaller unified mint welcome buttons + inline created logo */
+#welcomeBox .actions{gap:8px}
+#welcomeBox .actions button{padding:7px 13px; font-size:12px; font-weight:600; border-radius:9px;
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(94,234,212,.12); border:1px solid rgba(94,234,212,.5); color:#5eead4; box-shadow:none}
+#welcomeBox .actions button:hover{background:rgba(94,234,212,.22); transform:translateY(-1px); filter:none}
+#welcomeBox .actions .primary{background:rgba(94,234,212,.12); border-color:rgba(94,234,212,.5); color:#5eead4; box-shadow:none}
+#welcomeBox .actions .ghost{background:rgba(94,234,212,.12); border-color:rgba(94,234,212,.5); color:#5eead4}
+.btnLogo{width:14px; height:14px; flex:none; vertical-align:-2px; margin-right:2px}
+</style>
+<style>
+/* connected/ability section shares the chat-status row with Options; no extra block eating chat space */
+#chatStat{display:flex; flex-wrap:wrap; align-items:center; gap:6px}
+#chatStat #capBox{margin:0; flex:1 1 auto; min-width:0; }
+</style>
+<style>
+/* LocalHTML panel: the secondary system check sits with the other panels */
+section#localhtml{overflow:hidden}
+section#localhtml iframe{flex:1; min-height:0; width:100%; border:0; background:var(--bg,#0b1224)}
+</style>

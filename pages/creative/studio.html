@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-lang="both" data-theme="dark">
+<html lang="en" data-lang="both" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -173,8 +173,6 @@ html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
   <a class="here" href="/creative/studio.html"><span class="lang-en">Infinity Creative</span><span class="lang-th">ครือ Infinity</span></a>
   <a href="/shifts"><span class="lang-en">work log</span><span class="lang-th">บันทึกงาน</span></a>
   <span class="sp"></span>
-  <button data-l="en">EN</button><button data-l="th">TH</button><button data-l="both" class="active">EN-TH</button>
-  <button id="themeBtn" title="theme"><span class="lang-en">theme</span><span class="lang-th">โทน</span></button>
 </nav>
 
 <header class="hero">
@@ -303,34 +301,19 @@ html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
    the house rule for this project is that nothing here depends on a server. */
 document.getElementById('logo').innerHTML = LOGO;
 document.getElementById('logoTpl').textContent = '';
+/* Language follows the system (2026-12-11): the EN / TH / EN-TH buttons and
+   the theme toggle were removed portal-wide, so nothing reads localStorage
+   any more -- a stored value used to force one language (or tone) on whoever
+   opened the page next, whatever their OS says. Thai system -> Thai, else EN. */
 function setLang(l) {
   document.documentElement.setAttribute('data-lang', l);
-  try { localStorage.setItem('saraLang', l); } catch (e) {}
-  var bs = document.querySelectorAll('nav.crumb button[data-l]');
-  for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].getAttribute('data-l') === l);
 }
-document.addEventListener('click', function (e) {
-  var b = e.target.closest('button[data-l]');
-  if (b) setLang(b.getAttribute('data-l'));
-});
-try {
-  var stored = localStorage.getItem('saraLang');
-  if (stored) setLang(stored);
-} catch (e) {}
-/* Theme: portal convention -- dark by default, wt-theme wins when set. */
-var root = document.documentElement;
-function theme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
-function applyTheme(t) { root.setAttribute('data-theme', t); }
-(function initTheme() {
-  var v = null;
-  try { v = localStorage.getItem('wt-theme'); } catch (e) {}
-  applyTheme(v === 'light' || v === 'dark' ? v : 'dark');
-})();
-document.getElementById('themeBtn').addEventListener('click', function () {
-  var next = theme() === 'light' ? 'dark' : 'light';
-  applyTheme(next);
-  try { localStorage.setItem('wt-theme', next); } catch (e) {}
-});
+setLang((function () {
+  try {
+    var n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    return /^th/i.test(n) ? 'th' : 'en';
+  } catch (e) { return 'en'; }
+})());
 })();
 </script>
 </body>

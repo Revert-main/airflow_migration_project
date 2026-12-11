@@ -38,6 +38,10 @@ from airflow.sdk import dag, task
 # are tried in order and the first one that actually holds the project
 # wins, so a wrong __file__ cannot point the DAG at the filesystem root.
 _ROOT_CANDIDATES = (
+    # The project moved C: -> F:; the /mnt/c copy is a stale read-only
+    # fragment (measured 2026-12-10) that would still pass the pages+dags
+    # check, so F: must come first.
+    Path("/mnt/f/Users/User/airflow_migration_project"),
     Path("/mnt/c/Users/User/airflow_migration_project"),
     Path("/home/this-project"),
 )

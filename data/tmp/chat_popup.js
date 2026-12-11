@@ -4486,4 +4486,4 @@ document.addEventListener('touchstart', slResumeOnInteraction, { once: true });
 
 })();
 
-// time: real 2026-11-26T11:47:41.511Z  |  warped 2026-11-26T11:47:42.402Z (+00:00:00.716)  |  5.0x  |  saved 0.716s  |  real 00:00:00.359  |  modelled 00:00:01.075  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.936Z  |  warped 2026-12-11T07:27:46.506Z (+00:00:00.939)  |  5.0x  |  saved 0.939s  |  real 00:00:00.469  |  modelled 00:00:01.408  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

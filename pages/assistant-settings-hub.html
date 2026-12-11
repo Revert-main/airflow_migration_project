@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant Settings Hub</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1224; --card:#111a2e; --line:#243652; --ink:#dbeafe; --mint:#5eead4; --dim:#8fa3bf; --warn:#fbbf24; --bad:#fb7185; --ok:#6ee7b7; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:18px; background:var(--bg); color:var(--ink); font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; }
+  h1 { font-size:16px; margin:0 0 4px; color:var(--mint); }
+  h2 { font-size:13px; margin:0 0 8px; color:var(--mint); }
+  .sub { color:var(--dim); margin-bottom:14px; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; align-items:center; }
+  button, .btn { padding:7px 12px; border:1px solid var(--line); border-radius:8px; background:#171c24; color:var(--ink); cursor:pointer; font:inherit; text-decoration:none; display:inline-block; }
+  button:hover, .btn:hover { border-color:var(--mint); }
+  button.primary { background:#12324a; border-color:#2b5f7a; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:10px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-width:0; }
+  .k { color:var(--dim); }
+  .v { color:#a7f3d0; word-break:break-word; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  table { width:100%; border-collapse:collapse; }
+  td, th { padding:5px 6px; border-bottom:1px solid #1b2940; text-align:left; vertical-align:top; font-size:12px; }
+  th { color:var(--mint); font-weight:600; }
+  code { color:#a7f3d0; word-break:break-all; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; color:#cfe3ff; max-height:260px; overflow:auto; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; border:1px solid var(--line); font-size:11px; }
+  .pill.ok { border-color:#245c46; color:var(--ok); } .pill.bad { border-color:#6b2330; color:var(--bad); } .pill.warn { border-color:#6b4f1d; color:var(--warn); }
+  .small { font-size:12px; color:var(--dim); }
+  .links a { margin:0 8px 6px 0; }
+</style>
+</head>
+<body>
+<h1>Assistant Settings Hub</h1>
+<div class="sub">รวบค่าจริงจากแต่ละส่วนของ /assistant มาสร้างเป็นเครื่องมือ setting กลาง พร้อมลิงก์ส่วนสำคัญของ VSCode (8090/8095). ทุกค่าอ่านจาก API จริงบนเครื่องนี้ ไม่ใส่ secret.</div>
+
+<div class="toolbar">
+  <button class="primary" id="btnRefresh">Refresh all</button>
+  <button id="btnCopy">Copy config snapshot</button>
+  <button id="btnApplyBest" title="Apply measured best settings via existing guarded route">Apply best wtagent settings</button>
+  <span class="small" id="status"></span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="card" style="margin-top:10px;">
+  <h2>Config snapshot (export)</h2>
+  <div class="small">ค่านี้รวมจากทุกส่วนที่ probe ได้ ใช้เป็นฐานตั้งค่า/ตรวจสอบ. ไม่มี token/password/key.</div>
+  <pre id="snapshot">{}</pre>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var snap = {};
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function pill(ok, t, f){ return '<span class="pill '+(ok?'ok':'bad')+'">'+esc(ok?t:f)+'</span>'; }
+  async function getJson(url, timeoutMs){
+    var ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, timeoutMs||8000) : null;
+    try {
+      var r = await fetch(url, {credentials:'same-origin', signal: ctrl?ctrl.signal:undefined});
+      var text = await r.text();
+      var j; try { j = text ? JSON.parse(text) : {}; } catch(e){ j = {raw:text}; }
+      return {ok:r.ok, status:r.status, data:j};
+    } catch(e) {
+      return {ok:false, status:0, error:String(e && e.message || e)};
+    } finally { if(timer) clearTimeout(timer); }
+  }
+  async function postJson(url, body){
+    var r = await fetch(url, {method:'POST', credentials:'same-origin', headers:{'content-type':'application/json'}, body:JSON.stringify(body||{})});
+    var t = await r.text(); var j; try{ j=t?JSON.parse(t):{}; }catch(e){ j={raw:t}; }
+    return {ok:r.ok, status:r.status, data:j};
+  }
+
+  function card(title, html){
+    return '<div class="card"><h2>'+esc(title)+'</h2>'+html+'</div>';
+  }
+  function kv(rows){
+    return '<table><tbody>'+rows.map(function(r){
+      return '<tr><th style="width:42%">'+esc(r[0])+'</th><td>'+(r[2]==='html'?r[1]:('<span class="v">'+esc(r[1])+'</span>'))+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  }
+
+  async function probeSkills(){
+    var r = await getJson('/api/skills', 10000);
+    var d = r.data || {};
+    var skills = Array.isArray(d.skills)?d.skills:[];
+    snap.skills = {ok:r.ok, count:d.count!=null?d.count:skills.length, in_gemini:d.in_gemini, in_agents:d.in_agents, stale:d.stale, gemini_dir:d.gemini_dir, agents_dir:d.agents_dir, sample:skills.slice(0,15).map(function(s){return s.dir||s.name;})};
+    return card('Skills (live)', kv([
+      ['Status', r.ok ? pill(true,'OK','') : pill(false,'','FAIL '+r.status), 'html'],
+      ['Catalog count', String(snap.skills.count)],
+      ['In Gemini', String(snap.skills.in_gemini)],
+      ['In Agents', String(snap.skills.in_agents)],
+      ['Stale', String(snap.skills.stale)],
+      ['Gemini dir', String(d.gemini_dir||'-')],
+      ['Agents dir', String(d.agents_dir||'-')],
+      ['Panel', '<a class="btn" href="/pages/skills-panel.html" target="_blank" rel="noopener">open skills-panel</a>', 'html']
+    ]) + '<div class="small" style="margin-top:8px">ค่าเดิมใน skills-panel ถูกแทนที่เพราะเป็น static/stale. ตอนนี้อ่านจาก <code>/api/skills</code> แบบ live.</div>');
+  }
+
+  async function probeSara(){
+    var r = await getJson('/api/sara/status', 10000);
+    var d = r.data || {};
+    var cc = d.capabilityCounts || {};
+    snap.sara = {ok:r.ok, identity:d.identity && d.identity.identity && d.identity.identity.name, capabilities:cc, knowledge_files:d.knowledge && d.knowledge.files, memory_entries:d.memory && d.memory.entries};
+    return card('Sara / Identity', kv([
+      ['Status', r.ok?pill(true,'OK',''):pill(false,'','FAIL'),'html'],
+      ['Identity', String((d.identity&&d.identity.identity&&d.identity.identity.name)||'-')],
+      ['Capabilities declared', String(cc.declared!=null?cc.declared:'-')],
+      ['Capabilities recorded', String(cc.recorded!=null?cc.recorded:'-')],
+      ['Knowledge files', String(d.knowledge?d.knowledge.files:'-')],
+      ['Memory entries', String(d.memory?d.memory.entries:'-')]
+    ]));
+  }
+
+  async function probeRuntime(){
+    var checks = await Promise.all([
+      getJson('/tools/health', 10000),
+      getJson('/api/mcp-status', 12000),
+      getJson('/assistant/_panels', 10000),
+      getJson('/wtagent/health', 8000)
+    ]);
+    var health = checks[0].data||{}, mcp=checks[1].data||{}, panels=checks[2].data||{}, wt=checks[3].data||{};
+    snap.runtime = {
+      portal: !!health.ok, mcp_ok: !!mcp.ok, mcp_connected: mcp.connected, mcp_failed: mcp.failed,
+      panels: panels.count, wtagent: checks[3].ok ? (wt.status||'ok') : 'down'
+    };
+    return card('Runtime / Sections', kv([
+      ['Portal health', checks[0].ok?pill(true,'OK',''):pill(false,'','FAIL'),'html'],
+      ['MCP', checks[1].ok?('<span class="ok">'+esc(String(mcp.connected))+' connected</span> / <span class="'+(mcp.failed?'bad':'ok')+'">'+esc(String(mcp.failed))+' failed</span>'):'<span class="bad">FAIL</span>','html'],
+      ['Assistant panels', String(panels.count!=null?panels.count:'-')],
+      ['WTAgent', checks[3].ok?pill(true,String(wt.status||'ok'),''):pill(false,'','down'),'html'],
+      ['Panels endpoint', '<code>/assistant/_panels</code>','html']
+    ]));
+  }
+
+  async function probePort(url, timeoutMs){
+    var ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, timeoutMs||5000) : null;
+    try {
+      var r = await fetch(url, {mode:'cors', credentials:'omit', signal: ctrl?ctrl.signal:undefined});
+      return {reachable:r.status>=200 && r.status<500, status:r.status, mode:'cors'};
+    } catch(e) {
+      try {
+        var ctrl2 = (typeof AbortController!=='undefined') ? new AbortController() : null;
+        var timer2 = ctrl2 ? setTimeout(function(){ ctrl2.abort(); }, timeoutMs||5000) : null;
+        await fetch(url, {mode:'no-cors', credentials:'omit', signal: ctrl2?ctrl2.signal:undefined});
+        if (timer2) clearTimeout(timer2);
+        return {reachable:true, status:'opaque', mode:'no-cors'};
+      } catch(e2) {
+        return {reachable:false, status:0, error:String(e2&&e2.message||e2)};
+      }
+    } finally { if(timer) clearTimeout(timer); }
+  }
+
+  async function probeVSCode(){
+    var a = await probePort('http://127.0.0.1:8090/', 5000);
+    var b = await probePort('http://127.0.0.1:8095/', 5000);
+    snap.vscode = {port8090:a, port8095:b};
+    var links = [
+      ['8090 Editor', 'http://127.0.0.1:8090/', 'code-server editor'],
+      ['8090 Workspace', 'http://127.0.0.1:8090/?folder=/F:/Users/User/airflow_migration_project', 'เปิด project นี้'],
+      ['8095 Proxy', 'http://127.0.0.1:8095/', 'vscode page proxy'],
+      ['Portal /vscode', '/vscode', 'portal route'],
+      ['Portal /console', '/console', 'ops console']
+    ];
+    var important = [
+      ['Explorer / Files', 'ใช้ code-server 8090 เปิด folder project', 'http://127.0.0.1:8090/?folder=/F:/Users/User/airflow_migration_project'],
+      ['Editor', 'แก้ไขไฟล์หลักผ่าน code-server', 'http://127.0.0.1:8090/'],
+      ['Terminal / Tasks', 'ใช้ terminal ใน code-server หรือ /console ของ portal', 'http://127.0.0.1:8090/'],
+      ['Extensions / Settings', 'จัดการผ่าน code-server UI (login ตาม config)', 'http://127.0.0.1:8090/'],
+      ['Portal VSCode route', 'fallback route ที่ portal ให้บริการ', '/vscode']
+    ];
+    var impHtml = '<table><thead><tr><th>VSCode part</th><th>ใช้ยังไง</th><th>Link</th></tr></thead><tbody>' +
+      important.map(function(r){ return '<tr><td>'+esc(r[0])+'</td><td class="dim">'+esc(r[1])+'</td><td><a class="btn" href="'+esc(r[2])+'" target="_blank" rel="noopener">open</a></td></tr>'; }).join('') +
+      '</tbody></table>';
+    return card('VSCode / 8090 / 8095', kv([
+      ['8090 code-server', a.reachable?pill(true,'REACHABLE '+a.status,''):pill(false,'','DOWN/NO RESPONSE'),'html'],
+      ['8095 vscode proxy', b.reachable?pill(true,'REACHABLE '+b.status,''):pill(false,'','DOWN/NO RESPONSE'),'html']
+    ]) + '<div class="small" style="margin:8px 0">ส่วนสำคัญของ VSCode ที่นำมาไว้ใน Settings Hub:</div>' + impHtml
+      + '<div class="small" style="margin-top:8px">หมายเหตุ: browser probe ข้ามพอร์ตอาจถูก CORS block; ถ้า status เป็น opaque แปลว่ามีการตอบกลับ. ลิงก์ด้านบนใช้เปิดจริงได้. 8090 อาจต้อง login ตาม code-server config.</div>');
+  }
+
+  async function probeAirflow(){
+    var r = await getJson('/airflow-api/version', 8000);
+    var d = r.data||{};
+    snap.airflow = {ok:r.ok, version:d.version, status:r.status};
+    return card('Airflow', kv([
+      ['Status', r.ok?pill(true,'OK',''):pill(false,'','DOWN '+r.status),'html'],
+      ['Version', String(d.version||'-')],
+      ['API', '<code>/airflow-api/version</code>','html'],
+      ['UI', '<a class="btn" href="/airflow-ui/" target="_blank" rel="noopener">open airflow-ui</a>','html']
+    ]));
+  }
+
+  async function probeSettings(){
+    var r = await getJson('/wtagent/settings', 8000);
+    var d = r.data||{};
+    var keys = d.settings ? Object.keys(d.settings) : (d && typeof d==='object' ? Object.keys(d).filter(function(k){return k.indexOf('.')>-1||k==='settings';}) : []);
+    snap.settings = {ok:r.ok, status:r.status, key_count: keys.length, keys: keys.slice(0,30)};
+    var rows = [['WTAgent settings', r.ok?pill(true,'OK',''):pill(false,'','UNAVAILABLE '+r.status),'html'],
+      ['Keys seen', String(keys.length)]];
+    return card('Settings / WTAgent', kv(rows) + '<div class="small" style="margin-top:8px">ปุ่ม "Apply best wtagent settings" ใช้ route เดิม <code>PUT /wtagent/settings</code> ผ่าน guard เดิมของ assistant_ok_boot; ในหน้านี้ให้ตรวจค่าก่อน apply.</div>');
+  }
+
+  function renderAll(cards){
+    $('grid').innerHTML = cards.join('');
+    snap.measured_at = new Date().toISOString();
+    snap.source = 'assistant-settings-hub';
+    snap.notes = [
+      'Values collected from live same-origin APIs.',
+      'No secrets/tokens/passwords exported.',
+      'Skills panel was corrected from stale static snapshot to live /api/skills.',
+      'VSCode important parts surfaced via 8090/8095 links and portal routes.'
+    ];
+    $('snapshot').textContent = JSON.stringify(snap, null, 2);
+  }
+
+  async function refresh(){
+    $('status').textContent = 'probing sections...';
+    snap = {};
+    var parts = await Promise.all([probeRuntime(), probeSkills(), probeSara(), probeSettings(), probeAirflow(), probeVSCode()]);
+    renderAll(parts);
+    $('status').textContent = 'updated ' + new Date().toLocaleString();
+  }
+
+  $('btnRefresh').addEventListener('click', refresh);
+  $('btnCopy').addEventListener('click', async function(){
+    try { await navigator.clipboard.writeText($('snapshot').textContent||'{}'); $('status').textContent='copied snapshot'; }
+    catch(e){ $('status').textContent='copy failed: '+e.message; }
+  });
+  $('btnApplyBest').addEventListener('click', async function(){
+    if (!confirm('Apply best wtagent settings via PUT /wtagent/settings?')) return;
+    $('status').textContent = 'applying best settings...';
+    var BEST = {
+      'api.enabled': true,'api.rate_limit': 1000,'bootstrap.auto_update': true,'bootstrap.memory_tier': 'warm',
+      'bootstrap.update_channel': 'stable','cross_machine.sync_enabled': true,'cross_machine.sync_interval': 60,
+      'scanner.deep_scan': true,'scanner.include_hidden': true,'scanner.scan_interval': 30,
+      'security.api_key_required': true,'security.hidden_access_enabled': true,'security.safe_mode_enabled': true
+    };
+    try {
+      var r = await fetch('/wtagent/settings', {method:'PUT', credentials:'same-origin', headers:{'content-type':'application/json'}, body:JSON.stringify({settings:BEST})});
+      var j = await r.json().catch(function(){ return {}; });
+      $('status').textContent = r.ok ? 'applied settings: '+Object.keys((j.applied)||{}).length : 'apply failed: '+r.status;
+      await refresh();
+    } catch(e) { $('status').textContent = 'apply failed: '+e.message; }
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>

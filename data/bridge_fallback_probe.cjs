@@ -26,3 +26,5 @@ child.on('close', (code) => {
   }, null, 2));
 });
 child.stdin.end(payload);
+
+// time: real 2026-12-11T07:27:44.684Z  |  warped 2026-12-11T07:27:45.751Z (+00:00:00.436)  |  5.0x  |  saved 0.436s  |  real 00:00:00.217  |  modelled 00:00:00.653  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -108,4 +108,4 @@ function ok(n, c, d) {
   console.log('CODEX_GATEWAY_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-11-25T08:34:07.279Z  |  warped 2026-11-25T08:34:54.621Z (+00:00:06.060)  |  5.0x  |  saved 6.060s  |  real 00:00:03.031  |  modelled 00:00:09.091  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.006Z  |  warped 2026-12-11T07:27:46.715Z (+00:00:01.078)  |  5.0x  |  saved 1.078s  |  real 00:00:00.539  |  modelled 00:00:01.617  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

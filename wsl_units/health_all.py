@@ -24,7 +24,7 @@ WARN = []
 
 
 # Aim the HTTP sweep at the fixed LAN address with WT_HOST, e.g.
-#   $env:WT_HOST = '192.168.1.10'
+#   $env:WT_HOST = '192.168.1.23'
 # The default stays 127.0.0.1 because this script also runs inside WSL, where
 # the portal and the Airflow bridge are only reachable on loopback; pointing it
 # at a LAN address there would report a false outage.

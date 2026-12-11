@@ -37,7 +37,7 @@ Portal sender does not currently add `X-Shifts-Token`; add only if you also exte
 ```bash
 curl -s -X POST http://<mint>:8080/api/shifts/notify \
   -H 'Content-Type: application/json' \
-  -d '{"type":"test","title":"test","body":"hello","url":"http://192.168.1.10/shifts"}'
+  -d '{"type":"test","title":"test","body":"hello","url":"http://192.168.1.23/shifts"}'
 curl -s http://<mint>:8080/health
 ```
 From portal: `POST /api/truth/notify-test {"mint_base":"http://<mint>:8080"}` and check `delivery.mint.results[].status==200`.

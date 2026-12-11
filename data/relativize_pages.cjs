@@ -52,4 +52,4 @@ console.log('  links made relative : ' + changedLinks);
 console.log('  still absolute under /pages/ : ' + (leftovers.length ? leftovers.join(', ') : 'none'));
 process.exit(leftovers.length ? 1 : 0);
 
-// time: real 2026-11-25T08:34:06.191Z  |  warped 2026-11-25T08:34:51.357Z (+00:00:03.884)  |  5.0x  |  saved 3.884s  |  real 00:00:01.943  |  modelled 00:00:05.827  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.868Z  |  warped 2026-12-11T07:27:46.302Z (+00:00:00.803)  |  5.0x  |  saved 0.803s  |  real 00:00:00.401  |  modelled 00:00:01.204  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

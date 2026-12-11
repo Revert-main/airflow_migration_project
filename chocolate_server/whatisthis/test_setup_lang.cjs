@@ -291,7 +291,7 @@ function headsOf(card) {
     env = bootOnce('en');
     await new Promise(r => setTimeout(r, 20));
     ok('the heading is English', env.nodes['h1'].textContent === 'Settings', env.nodes['h1'].textContent);
-    ok('html lang follows', env.nodes['h1'] && env.sandbox.document.documentElement.lang === 'en');
+    ok('html lang follows', env.nodes['h1'] && env.sandbox.document.documentElement.lang === 'en', env.sandbox.document.documentElement.lang);
     ok('a setting label is the English one', rowsOf(env.nodes['fields']).some(r =>
         r.children[0] && r.children[0].textContent === 'Play music from YouTube'));
     ok('and so are the zone headings',
@@ -367,4 +367,4 @@ function headsOf(card) {
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-11-25T08:34:04.565Z  |  warped 2026-11-25T08:34:46.479Z (+00:00:00.633)  |  5.0x  |  saved 0.633s  |  real 00:00:00.317  |  modelled 00:00:00.950  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.624Z  |  warped 2026-12-11T07:27:45.571Z (+00:00:00.316)  |  5.0x  |  saved 0.316s  |  real 00:00:00.157  |  modelled 00:00:00.474  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

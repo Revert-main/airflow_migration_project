@@ -14,6 +14,7 @@ import json
 import shutil
 import subprocess
 import threading
+import time
 import requests
 from pathlib import Path
 from typing import Dict, Any, Optional, List
@@ -205,7 +206,7 @@ class SynthetixModelManager:
                 model_id="llama_cpp/e2e-qwen",
                 provider=ModelProvider.LLAMA_CPP,
                 name="E2E Qwen3.5 2B (local)",
-                endpoint="http://127.0.0.1:8009/v1",
+                endpoint="http://127.0.0.1:8081/v1",
                 api_key_env="NOT_NEEDED",
                 context_window=49152,
                 max_output=8192,
@@ -221,7 +222,7 @@ class SynthetixModelManager:
                 model_id="llama_cpp/thisgood-v4-koa",
                 provider=ModelProvider.LLAMA_CPP,
                 name="ThisGood v4 Koa",
-                endpoint="http://127.0.0.1:8180/v1",
+                endpoint="http://127.0.0.1:8081/v1",
                 api_key_env="NOT_NEEDED",
                 context_window=4096,
                 max_output=2048,
@@ -317,17 +318,19 @@ class SynthetixModelManager:
                 return p
         return 'node'
 
-    def _run_bridge(self, payload=None, list_mode=False, timeout=150):
+    def _run_bridge(self, payload=None, list_mode=False, timeout=150, route_mode=False):
         bridge = self._bridge_path()
         if not bridge:
             return None
         cmd = [self._node_bin(), str(bridge)]
         if list_mode:
             cmd.append('--list')
+        elif route_mode:
+            cmd.append('--route')
         try:
             p = subprocess.run(
                 cmd,
-                input=None if list_mode else json.dumps(payload or {}),
+                input=None if (list_mode or route_mode) else json.dumps(payload or {}),
                 capture_output=True, text=True, encoding='utf-8',
                 errors='replace', timeout=timeout,
             )
@@ -341,6 +344,43 @@ class SynthetixModelManager:
             return json.loads((p.stdout or '').strip())
         except Exception as e:
             return {'ok': False, 'error': 'opencode bridge bad JSON: %s' % e}
+
+    def route_model(self) -> Dict[str, Any]:
+        """Auto-connect the chat to the model that can actually answer now.
+
+        The choice is made in bridge_call.cjs --route from the live gateway
+        catalogue and the already-verified CLI fallback chain. No caller input
+        is accepted, so no model id, URL, path, command or secret can be
+        injected. Cached briefly because the chat polls status every 15s; a
+        stale route is still labelled with its own timestamp.
+        """
+        now = time.time()
+        cached = getattr(self, '_route_cache', None)
+        if cached and now - cached[0] < 300:
+            return cached[1]
+        r = self._run_bridge(route_mode=True, timeout=60)
+        if not r:
+            result = {'ok': False, 'error': 'opencode bridge is not installed on this machine',
+                      'model': None, 'via': 'none'}
+        elif not r.get('ok'):
+            result = {'ok': False, 'error': str(r.get('error') or 'route failed'),
+                      'model': None, 'via': 'none'}
+        else:
+            result = {
+                'ok': True,
+                'model': r.get('model') or None,
+                'requested': r.get('requested') or '',
+                'via': r.get('via') or 'gateway',
+                'reason': r.get('reason') or '',
+                'cli_available': bool(r.get('cli_available')),
+                'candidates': list(r.get('candidates') or []),
+                'gateway_models': list(r.get('gateway_models') or []),
+                'preference': r.get('preference') or '',
+                'at': r.get('at'),
+                'note': r.get('note') or '',
+            }
+        self._route_cache = (now, result)
+        return result
 
     def _gateway_model_ids(self):
         r = self._run_bridge(list_mode=True, timeout=60)
@@ -430,14 +470,20 @@ class SynthetixModelManager:
         CLI when no gateway is listening. Returning `content` matches what the
         page's extractText() already understands.
         """
+        lang = kwargs.get('language')
         payload = {
             'model': model.model_id,
             'messages': messages,
             'max_tokens': kwargs.get('max_tokens', model.max_output),
             'temperature': kwargs.get('temperature', 0.7),
-            'timeout': int(kwargs.get('timeout', 120) or 120) * 1000,
+            'timeout': int(kwargs.get('timeout', 600) or 600) * 1000,
+            # Allowlisted by the bridge; the instruction text stays in brain.cjs.
+            'language': lang if lang in ('th', 'en', 'auto') else 'auto',
+            # Owner identity of the chat turn (the /assistant connection key).
+            # Bookkeeping only: it never selects a model or enters the prompt.
+            'owner': str(kwargs.get('owner') or ''),
         }
-        r = self._run_bridge(payload, timeout=int(kwargs.get('timeout', 120) or 120) + 40)
+        r = self._run_bridge(payload, timeout=int(kwargs.get('timeout', 600) or 600) + 40)
         if r is None:
             return {'error': 'opencode bridge is not installed on this machine'}
         if r.get('error'):

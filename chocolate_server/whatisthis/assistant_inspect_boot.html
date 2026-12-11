@@ -1,0 +1,216 @@
+<script>
+/* Inspect status fill + animated emoji design restored -- appended to
+ * the coding workbench by index.cjs.
+ *
+ * Inspect was blank: the Command dock's Inspect tab declares a kv row
+ * (id cmdStatus) and Utils declares cmdAbout, but the workbench engine
+ * never populates either -- they rendered their initial "..." forever.
+ * This boot fills both from the live agent (/wtagent/status +
+ * /wtagent/health, the same reads refreshStatus makes), on boot, after
+ * every cmdRender, and every 15 s while the tab is open. A failed read
+ * says offline with the error instead of leaving dots.
+ *
+ * Animated emoji: the fxmerge-era workbench carried .gi-emoji icons
+ * (emoji-bounce keyframes, 2.2 s infinite) on the h1, the Options
+ * button, every tools-menu item and the toolbar. The Dec 5 rebuild
+ * replaced them all with a static SVG sprite (only two glyphs remain
+ * in the served page), so the design motion vanished. This boot
+ * restores the same emoji (recovered mapping below), the same bounce
+ * keyframes under a wt- name, gated by the FX toggle (data-mode=fx)
+ * and by prefers-reduced-motion -- the engine's own rules, so Fast
+ * mode and reduced-motion users keep still pages. The particle canvas
+ * above them keeps its own FX gate in the engine.
+ * The installer-owned D: workbench stays untouched. ASCII only. */
+(function () {
+  'use strict';
+  if (window.__wtInspectBoot) return;
+  window.__wtInspectBoot = true;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function getJson(path) {
+    return fetch(path, { cache: 'no-store' }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok && !(j && j.ok)) throw new Error('HTTP ' + r.status);
+        return j;
+      });
+    });
+  }
+  function apiBase() {
+    try {
+      if (typeof API_BASE === 'string' && API_BASE) return API_BASE;
+    } catch (e) { /* lexical binding absent -- fall through */ }
+    return location.port === '8192' ? '' : '/wtagent';
+  }
+  function fmtUp(sec) {
+    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return h > 0 ? h + 'h ' + m + 'm' : m + 'm';
+  }
+
+  /* ---- animated emoji (fxmerge mapping, recovered from the backup) ---- */
+  var EMOJI = {
+    chat: '\u{1F4AC}', runtime: '\u{1F4E1}', models: '\u{1F9E0}', studio: '\u{1F3B5}',
+    airflow: '\u{1F4A8}', case: '\u2728', aflowui: '\u{1F4A8}', plan: '\u{1F5FA}\uFE0F',
+    guide: '\u{1F9ED}', tools: '\u{1F9F0}', skills: '\u{1F9E9}', plugins: '\u{1F50C}',
+    extensions: '\u{1F5A5}\uFE0F', calc: '\u{1F9EE}', resources: '\u{1F4E6}',
+    files: '\u{1F4C1}', workfiles: '\u{1F4C1}', settings: '\u2699\uFE0F',
+    settingshub: '\u2699\uFE0F', bot: '\u{1F916}', duo: '\u{1F465}',
+    shifts: '\u{1F504}', profile: '\u{1F464}', deploy: '\u{1F680}',
+    control: '\u{1F3DB}\uFE0F', localhtml: '\u{1F310}', lsps: '\u{1F524}',
+    caps: '\u{1F3C5}', sara: '\u2728', opencode: '\u2728', bottools: '\u{1F9F0}'
+  };
+  function injectEmojiCss() {
+    if (document.getElementById('wtEmojiCss')) return;
+    var css = document.createElement('style');
+    css.id = 'wtEmojiCss';
+    css.textContent =
+      '.wt-emoji{display:inline-block;font-size:1.08em;line-height:1;vertical-align:-.12em;' +
+      'font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Segoe UI Symbol",sans-serif !important;' +
+      'font-style:normal;font-weight:400;transform-origin:center bottom;will-change:transform;' +
+      'text-shadow:0 2px 8px rgba(255,255,255,.08);margin-right:.35em}' +
+      'html:not([data-mode="fast"]) .wt-emoji{animation:wtEmojiBounce 2.2s ease-in-out infinite}' +
+      'html:not([data-mode="fast"]) .wt-emoji:hover{animation-duration:.8s}' +
+      '@keyframes wtEmojiBounce{' +
+      '0%,100%{transform:translateY(0) rotate(0deg) scale(1)}' +
+      '20%{transform:translateY(-2px) rotate(-4deg) scale(1.08)}' +
+      '40%{transform:translateY(0) rotate(2deg) scale(1)}' +
+      '60%{transform:translateY(-1px) rotate(-2deg) scale(1.04)}' +
+      '80%{transform:translateY(0) rotate(1deg) scale(1)}}' +
+      'html[data-mode="fx"] #fxGlyph{display:inline-block;animation:wtFxPulse 2.4s ease-in-out infinite}' +
+      '@keyframes wtFxPulse{0%,100%{transform:scale(1) rotate(0deg);opacity:1}50%{transform:scale(1.3) rotate(20deg);opacity:.75}}' +
+      '@media (prefers-reduced-motion: reduce){.wt-emoji,#fxGlyph{animation:none !important;transform:none !important}}';
+    document.head.appendChild(css);
+  }
+  function addEmoji(btn, emoji) {
+    if (!btn || btn.querySelector('.wt-emoji')) return;
+    var span = document.createElement('span');
+    span.className = 'wt-emoji';
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = emoji;
+    var t = btn.querySelector('.t') || btn.querySelector('.g');
+    if (t && t.parentNode === btn) btn.insertBefore(span, t);
+    else btn.insertBefore(span, btn.firstChild);
+  }
+  function panelOf(btn) {
+    var oc = btn.getAttribute('onclick') || '';
+    var m = oc.match(/show\('([a-z]+)'\)/);
+    return m ? m[1] : null;
+  }
+  function restoreEmoji() {
+    var h1 = document.querySelector('.brand h1');
+    if (h1) addEmoji(h1, '\u2728');
+    var opt = document.getElementById('optBtn');
+    if (opt) addEmoji(opt, '\u2728');
+    Array.prototype.forEach.call(document.querySelectorAll('#toolsPopup .mi'), function (b) {
+      var p = panelOf(b);
+      if ((b.getAttribute('onclick') || '').indexOf('cmdToggle') >= 0) p = 'opencode';
+      addEmoji(b, (p && EMOJI[p]) || '\u2728');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#mainTb .tbi'), function (b) {
+      var oc = b.getAttribute('onclick') || '';
+      var p = panelOf(b) || (oc.indexOf('refreshStatus') >= 0 ? 'runtime' : null);
+      addEmoji(b, (p && EMOJI[p]) || '\u2728');
+    });
+  }
+
+  /* ---- Inspect / About status fill ---- */
+  function setKv(id, lines) {
+    var el = document.getElementById(id);
+    if (!el) return false;
+    el.style.whiteSpace = 'pre-line';
+    el.textContent = lines.join('\n');
+    return true;
+  }
+  function fillInspect() {
+    var hasStatus = !!document.getElementById('cmdStatus');
+    var hasAbout = !!document.getElementById('cmdAbout');
+    if (!hasStatus && !hasAbout) return Promise.resolve(null);
+    var base = apiBase();
+    return Promise.all([
+      getJson(base + '/status').catch(function (e) { return { _error: e.message }; }),
+      getJson(base + '/health').catch(function (e) { return { _error: e.message }; })
+    ]).then(function (r) {
+      var s = r[0] || {}, h = r[1] || {};
+      if (s._error && h._error) {
+        setKv('cmdStatus', ['offline - ' + s._error]);
+        setKv('cmdAbout', ['offline - agent not answering at ' + base]);
+        return null;
+      }
+      var caps = s.capabilities || {};
+      var on = Object.keys(caps).filter(function (k) { return caps[k] === true; }).length;
+      var total = Object.keys(caps).length;
+      setKv('cmdStatus', [
+        'state: ' + (s.state || '?'),
+        'api: ' + (s.api_running ? 'up' : 'down') + (h.pid ? '  pid: ' + h.pid : ''),
+        'machines: ' + (s.machines != null ? s.machines : '?') + ' (primary ' + (s.primary_machine || '?') + ')',
+        'uptime: ' + fmtUp(s.uptime),
+        'checked: ' + new Date().toLocaleTimeString()
+      ]);
+      setKv('cmdAbout', [
+        'app: ' + (s.app_name || '?') + ' v' + (s.version || '?'),
+        'agent_id: ' + (s.agent_id || '?'),
+        'memory tier: ' + (s.memory_tier || '?') + '  bg tasks: ' + (s.bg_tasks != null ? s.bg_tasks : '?'),
+        'capabilities: ' + on + '/' + total + ' on',
+        'languages: ' + ((s.capabilities && s.capabilities.supported_languages) || []).length +
+          '  databases: ' + ((s.capabilities && s.capabilities.supported_databases) || []).length
+      ]);
+      return r;
+    }).catch(function (e) {
+      setKv('cmdStatus', ['offline - ' + e.message]);
+      return null;
+    });
+  }
+
+  function boot() {
+    injectEmojiCss();
+    restoreEmoji();
+    if (typeof window.cmdRender === 'function' && !window.__wtInspectWrapped) {
+      var orig = window.cmdRender;
+      window.__wtInspectWrapped = true;
+      window.cmdRender = function () {
+        var r = orig.apply(this, arguments);
+        setTimeout(fillInspect, 60);
+        return r;
+      };
+    }
+    fillInspect();
+    setTimeout(fillInspect, 900);
+    setInterval(fillInspect, 15000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- time: real 2026-12-08T20:34:40.919Z  |  warped 2026-12-08T20:34:43.348Z (+00:00:00.199)  |  5.0x  |  saved 0.199s  |  real 00:00:00.100  |  modelled 00:00:00.299  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:46:04.929Z  |  warped 2026-12-08T20:46:30.942Z (+00:00:06.311)  |  5.0x  |  saved 6.311s  |  real 00:00:03.155  |  modelled 00:00:09.466  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T00:40:33.052Z  |  warped 2026-12-09T00:40:35.583Z (+00:00:00.208)  |  5.0x  |  saved 0.208s  |  real 00:00:00.104  |  modelled 00:00:00.312  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T01:20:33.687Z  |  warped 2026-12-09T01:20:36.667Z (+00:00:00.203)  |  5.0x  |  saved 0.203s  |  real 00:00:00.102  |  modelled 00:00:00.305  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:46:44.981Z  |  warped 2026-12-10T00:46:54.842Z (+00:00:00.240)  |  5.0x  |  saved 0.240s  |  real 00:00:00.120  |  modelled 00:00:00.360  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.244Z  |  warped 2026-12-10T00:50:06.824Z (+00:00:00.307)  |  5.0x  |  saved 0.307s  |  real 00:00:00.154  |  modelled 00:00:00.461  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.768Z  |  warped 2026-12-10T01:12:52.706Z (+00:00:00.300)  |  5.0x  |  saved 0.300s  |  real 00:00:00.150  |  modelled 00:00:00.450  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.871Z  |  warped 2026-12-10T01:16:02.539Z (+00:00:00.230)  |  5.0x  |  saved 0.230s  |  real 00:00:00.116  |  modelled 00:00:00.346  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.984Z  |  warped 2026-12-10T01:38:38.885Z (+00:00:00.473)  |  5.0x  |  saved 0.473s  |  real 00:00:00.236  |  modelled 00:00:00.709  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.068Z  |  warped 2026-12-10T01:52:31.838Z (+00:00:00.345)  |  5.0x  |  saved 0.345s  |  real 00:00:00.173  |  modelled 00:00:00.518  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.111Z  |  warped 2026-12-10T04:41:36.913Z (+00:00:00.234)  |  5.0x  |  saved 0.234s  |  real 00:00:00.116  |  modelled 00:00:00.350  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.436Z  |  warped 2026-12-10T04:48:23.039Z (+00:00:00.236)  |  5.0x  |  saved 0.236s  |  real 00:00:00.118  |  modelled 00:00:00.354  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.610Z  |  warped 2026-12-10T05:02:05.771Z (+00:00:00.299)  |  5.0x  |  saved 0.299s  |  real 00:00:00.149  |  modelled 00:00:00.448  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.562Z  |  warped 2026-12-11T07:27:45.385Z (+00:00:00.192)  |  5.0x  |  saved 0.192s  |  real 00:00:00.095  |  modelled 00:00:00.287  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

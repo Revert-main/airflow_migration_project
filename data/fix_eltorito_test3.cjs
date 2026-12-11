@@ -24,4 +24,4 @@ for (const [from, to] of edits) {
 fs.writeFileSync(P, c);
 console.log('  ' + n + ' of ' + edits.length + ' corrected');
 
-// time: real 2026-11-25T08:34:05.356Z  |  warped 2026-11-25T08:34:48.853Z (+00:00:02.215)  |  5.0x  |  saved 2.215s  |  real 00:00:01.108  |  modelled 00:00:03.323  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.760Z  |  warped 2026-12-11T07:27:45.977Z (+00:00:00.586)  |  5.0x  |  saved 0.586s  |  real 00:00:00.293  |  modelled 00:00:00.879  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

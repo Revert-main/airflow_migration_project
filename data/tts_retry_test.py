@@ -113,3 +113,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# time: real 2026-12-11T07:27:44.986Z  |  warped 2026-12-11T07:27:46.657Z (+00:00:01.040)  |  5.0x  |  saved 1.040s  |  real 00:00:00.519  |  modelled 00:00:01.559  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

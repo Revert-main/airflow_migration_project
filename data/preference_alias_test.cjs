@@ -171,4 +171,4 @@ const call = async (routes, key, req) => {
     process.exit(1);
 });
 
-// time: real 2026-11-25T08:34:05.952Z  |  warped 2026-11-25T08:34:50.642Z (+00:00:03.408)  |  5.0x  |  saved 3.408s  |  real 00:00:01.704  |  modelled 00:00:05.112  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.841Z  |  warped 2026-12-11T07:27:46.221Z (+00:00:00.749)  |  5.0x  |  saved 0.749s  |  real 00:00:00.374  |  modelled 00:00:01.123  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

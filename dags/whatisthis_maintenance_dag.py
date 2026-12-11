@@ -55,7 +55,10 @@ KEEP = 1
 
 # The WSL and VM limits are read from the files that actually enforce them.
 WSLCONFIG = Path.home() / ".wslconfig"
-VMX = Path(r"C:\VMware\VMs\Ubuntu-26.04-Desktop\Ubuntu-26.04-Desktop.vmx")
+# Measured 2026-12-12 via vmrun list: the VM lives on D: (the old C:\VMware
+# path never existed), and this DAG runs in the guest, so the /mnt/d form is
+# the one that resolves. Mint-2 runs from K:\VMware\Mints\Mint-2.
+VMX = Path("/mnt/d/VMware/VMs/Ubuntu-26.04-Desktop/Ubuntu-26.04-Desktop.vmx")
 
 # Units whose state is worth a line in the report. postgres is a USER unit on
 # this box, which systemctl_sweep resolves through USER_UNITS -- asking for it

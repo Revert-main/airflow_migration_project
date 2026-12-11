@@ -2388,44 +2388,20 @@
     return m;
   })();
 
-  var mode = 'both';
-  try { mode = localStorage.getItem('saraLang') || 'both'; } catch (e) {}
-  /* Thai is the primary language of this portal (2026-11-17).
-     Three modes: 'th' (default, ไทยเท่านั้น), 'both' (ไทย · EN), 'en' (English only).
-     One-time migration: the old code wrote its own 'both' default into saraLang on
-     every boot, so a stored value could not mean "the user chose this". Everyone
-     therefore moves to 'th' once; saraLangVer records that it has happened, and a
-     language chosen after this version is never overwritten. */
-  var langVer = null;
-  try { langVer = localStorage.getItem('saraLangVer'); } catch (e) {}
-  if (langVer !== '2') {
-    mode = 'th';
-    try { localStorage.setItem('saraLang', 'th'); } catch (e) {}
-    try { localStorage.setItem('saraLangVer', '2'); } catch (e) {}
-  }
-  if (mode !== 'en' && mode !== 'both' && mode !== 'th') mode = 'th';
-  try { localStorage.setItem('saraLang', mode); } catch (e) {}
-
-  /* floating bar styles */
+  /* Language follows the system, not a switcher. The ไทย / EN / TH·EN floating
+     bar, the localStorage override (saraLang / saraLangVer) and the one-time
+     "everyone moves to Thai" migration were all removed 2026-12-11: a stored
+     mode meant this page kept forcing one language on whoever opened it next,
+     whatever their OS says. Two modes remain, picked at load: Thai for a Thai
+     system, English for everything else. */
+  var mode = 'en';
   try {
-    if (!document.getElementById('saraI18nCss')) {
-      var css = document.createElement('style');
-      css.id = 'saraI18nCss';
-      css.textContent =
-        '#saraI18nBar{position:fixed;left:12px;bottom:12px;z-index:99998;display:flex;gap:0;' +
-        'background:rgba(18,23,34,.92);border:1px solid #1e2636;border-radius:999px;overflow:hidden;' +
-        'box-shadow:0 4px 18px rgba(0,0,0,.45);font-family:"JetBrains Mono","Kanit","Noto Sans Thai","Segoe UI","Leelawadee UI",Tahoma,monospace}' +
-        '#saraI18nBar button{background:transparent;border:none;color:#7a8499;font-size:11px;font-weight:700;' +
-        'letter-spacing:.6px;padding:7px 12px;cursor:pointer;font-family:inherit;transition:color .12s,background .12s}' +
-        '#saraI18nBar button:hover{color:#5eead4;background:rgba(94,234,212,.08)}' +
-        '#saraI18nBar button.on{color:#0b0e14;background:linear-gradient(135deg,#5eead4,#6c9eff)}' +
-        '@media(max-width:600px){#saraI18nBar{left:8px;bottom:8px}#saraI18nBar button{padding:6px 9px;font-size:10px}}';
-      // A <style> appended to <html> lands after </body> and DevTools reports
-      // it as an unattached ("not connected") inline sheet. Put it in <head>
-      // so it is part of the document's stylesheet list in source order.
-      (document.head || document.documentElement).appendChild(css);
-    }
-  } catch (e) {}
+    var nav0 = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    if (/^th/i.test(nav0)) mode = 'th';
+  } catch (e) { mode = 'en'; }
+
+  /* The floating bar's stylesheet went with the bar (2026-12-11): no bar, no
+     #saraI18nCss, no dead rule describing a control the page no longer shows. */
 
   function hasThai(s) { return /[\u0E00-\u0E7F]/.test(s); }
   function hasLatin(s) { return /[A-Za-z]/.test(s); }
@@ -2492,7 +2468,6 @@
       var tag = el.tagName;
       if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'CODE' || tag === 'PRE' || tag === 'TEXTAREA') return true;
       if (el.hasAttribute && el.hasAttribute('data-no-i18n')) return true;
-      if (el.classList && (el.classList.contains('i18n-bar') || el.id === 'saraI18nBar')) return true;
       el = el.parentElement;
     }
     return false;
@@ -2526,7 +2501,6 @@
     }
     if (n.nodeType === 1) {
       if (shouldSkip(n)) return;
-      if (n.id === 'saraI18nBar' || (n.classList && n.classList.contains('i18n-bar'))) return;
       for (var i = 0; i < ATTRS.length; i++) {
         var a = ATTRS[i];
         if (a === 'value') {
@@ -2565,14 +2539,12 @@
       acceptNode: function (node) {
         if (node.nodeType === 1) {
           if (skipTags[node.tagName]) return NodeFilter.FILTER_REJECT;
-          if (node.id === 'saraI18nBar' || (node.classList && node.classList.contains('i18n-bar'))) return NodeFilter.FILTER_REJECT;
           if (node.hasAttribute('data-no-i18n')) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
         if (node.nodeType === 3) {
           var p = node.parentElement;
           if (p && skipTags[p.tagName]) return NodeFilter.FILTER_REJECT;
-          if (p && p.id === 'saraI18nBar') return NodeFilter.FILTER_REJECT;
           if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
           if (node.nodeValue.trim().length < 2) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
@@ -2588,50 +2560,18 @@
     }
   }
 
-  /* floating language bar */
-  function ensureBar() {
-    if (document.getElementById('saraI18nBar')) {
-      paintBar();
-      return;
-    }
-    var bar = document.createElement('div');
-    bar.id = 'saraI18nBar';
-    bar.className = 'i18n-bar';
-    bar.setAttribute('data-no-i18n', '1');
-    bar.innerHTML =
-      '<button type="button" data-m="th" title="ไทย (ภาษาหลัก)">ไทย</button>' +
-      '<button type="button" data-m="en" title="English only">EN</button>' +
-      '<button type="button" data-m="both" title="ไทย · อังกฤษ">TH·EN</button>';
-    bar.addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-m]');
-      if (!b) return;
-      setMode(b.getAttribute('data-m'));
-    });
-    // Keep the floating bar inside <body> rather than as a trailing child of
-    // <html>; position:fixed makes the visual result identical.
-    (document.body || document.documentElement).appendChild(bar);
-    paintBar();
-  }
-
-  function paintBar() {
-    var bar = document.getElementById('saraI18nBar');
-    if (!bar) return;
-    var btns = bar.querySelectorAll('button[data-m]');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].classList.toggle('on', btns[i].getAttribute('data-m') === mode);
-    }
-  }
-
+  /* The floating language bar (ไทย / EN / TH·EN) is gone as of 2026-12-11, and
+     with it the stored preference that let one browser force a language on the
+     next visitor. setMode() stays on window.SARA_I18N because pages/guide.js
+     still probes it, but no UI calls it: mode is decided once at load from
+     navigator.language and only an explicit programmatic call changes it. */
   function setMode(m) {
-    if (m !== 'en' && m !== 'both' && m !== 'th') m = 'th';
+    if (m !== 'en' && m !== 'both' && m !== 'th') m = 'en';
     mode = m;
-    try { localStorage.setItem('saraLang', m); } catch (e) {}
-    try { localStorage.setItem('saraLangVer', '2'); } catch (e) {}
     document.documentElement.setAttribute('data-lang', m);
-    /* the document's language code follows the language actually shown:
-       Thai is primary, so only a pure-English page declares lang="en" */
-    document.documentElement.lang = (m === 'en') ? 'en' : 'th';
-    paintBar();
+    /* The portal declares English as the document language on every page;
+       the data-lang mode controls the bilingual UI separately. */
+    document.documentElement.lang = 'en';
     rescan();
   }
 
@@ -2647,8 +2587,7 @@
 
   function boot() {
     document.documentElement.setAttribute('data-lang', mode);
-    document.documentElement.lang = (mode === 'en') ? 'en' : 'th';
-    ensureBar();
+    document.documentElement.lang = 'en';
     rescan();
     try {
       var mo = new MutationObserver(function (muts) {

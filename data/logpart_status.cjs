@@ -56,7 +56,12 @@ if (arch.count) {
 console.log('');
 console.log('=== process ===');
 try {
-    const out = execSync('wmic process where "name=\'node.exe\'" get ProcessId,CommandLine /format:csv', { encoding: 'utf8' });
+    /* wmic is gone from this Windows build ("'wmic' is not recognized"), so the
+       process query goes through PowerShell. The filter stays the same: only rows
+       that mention logpart.cjs count as the copy still running. */
+    const out = execSync(
+        "powershell -NoProfile -Command \"Get-CimInstance Win32_Process -Filter \\\"Name='node.exe'\\\" | ForEach-Object { $_.ProcessId.ToString() + ' ' + $_.CommandLine }\"",
+        { encoding: 'utf8' });
     const rows = out.split('\n').filter(l => l.includes('logpart.cjs'));
     console.log('  logpart running: ' + (rows.length ? 'yes (' + rows.length + ')' : 'no — finished or not started'));
 } catch (e) {
@@ -72,4 +77,4 @@ try {
     console.log('  (no log file)');
 }
 
-// time: real 2026-11-25T08:34:05.750Z  |  warped 2026-11-25T08:34:50.034Z (+00:00:03.003)  |  5.0x  |  saved 3.003s  |  real 00:00:01.502  |  modelled 00:00:04.505  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.813Z  |  warped 2026-12-11T07:27:46.138Z (+00:00:00.694)  |  5.0x  |  saved 0.694s  |  real 00:00:00.346  |  modelled 00:00:01.040  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

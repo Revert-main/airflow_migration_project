@@ -165,11 +165,33 @@ function fakeResponse(url) {
     });
 
     console.log('=== live portal ===');
-    const live = async (url, timeout = 90000) => {
-        const r = await fetch(url, { signal: AbortSignal.timeout(timeout) });
+    const live = async (url, timeout = 90000, headers) => {
+        const r = await fetch(url, { headers: headers || undefined, signal: AbortSignal.timeout(timeout) });
         const text = await r.text();
         let j = null; try { j = JSON.parse(text); } catch (_) { /* html */ }
         return { status: r.status, text, json: j };
+    };
+    /* assistantGate (signin.cjs:59) holds every path under /assistant behind a
+     * session or a real web token -- no loopback exemption, on purpose: those
+     * POST routes run commands. A bare GET measured 200 + "Sign in - WhatisThis
+     * workbench" (5146 B) on 2026-12-10, so the live page check reads an active
+     * token from the store the server itself reads (pickMemRoot prefers
+     * E:\sara_memory) and sends it as x-web-token -- the header door, never in
+     * the URL, so it cannot land in a log line. The token value is not printed. */
+    const TOKEN_STORES = [
+        'E:\\sara_memory\\web_tokens.json',
+        path.join(ROOT, 'infinity_memory', 'web_tokens.json')
+    ];
+    const webToken = () => {
+        for (const f of TOKEN_STORES) {
+            try {
+                const list = JSON.parse(fs.readFileSync(f, 'utf8'));
+                const arr = Array.isArray(list) ? list : [];
+                const rec = arr.find(r => r && r.token && r.active);
+                if (rec) return rec.token;
+            } catch (e) { /* try the next store */ }
+        }
+        return '';
     };
     await okAsync('live defaults route answers with the catalogue', async () => {
         const r = await live('http://127.0.0.1/api/sara/workbench/defaults');
@@ -190,7 +212,9 @@ function fakeResponse(url) {
             ' probes in ' + r.json.summary.wall_ms + ' ms, p95 ' + r.json.summary.p95_ms + ' ms');
     });
     await okAsync('live page serves the new panels', async () => {
-        const r = await live('http://127.0.0.1/assistant/sara');
+        const tok = webToken();
+        assert.ok(tok, 'no active web token found in the stores the server reads');
+        const r = await live('http://127.0.0.1/assistant/sara', 90000, { 'x-web-token': tok });
         assert.strictEqual(r.status, 200);
         assert.ok(r.text.includes('id="measurePanel"'));
         assert.ok(r.text.includes('id="msTable"'));
@@ -202,3 +226,5 @@ function fakeResponse(url) {
     console.log('  FAIL  runner crashed  [' + (e && e.message ? e.message : String(e)) + ']');
     process.exitCode = 1;
 });
+
+// time: real 2026-12-11T07:27:44.885Z  |  warped 2026-12-11T07:27:46.353Z (+00:00:00.837)  |  5.0x  |  saved 0.837s  |  real 00:00:00.418  |  modelled 00:00:01.255  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

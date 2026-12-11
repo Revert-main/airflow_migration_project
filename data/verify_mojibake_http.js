@@ -24,4 +24,4 @@ function get(p) {
   console.log(bad === 0 ? 'MOJIBAKE_HTTP_OK' : 'MOJIBAKE_HTTP_FAIL ' + bad);
 })();
 
-// time: real 2026-11-25T08:34:07.493Z  |  warped 2026-11-25T08:34:55.263Z (+00:00:06.488)  |  5.0x  |  saved 6.488s  |  real 00:00:03.245  |  modelled 00:00:09.733  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.029Z  |  warped 2026-12-11T07:27:46.786Z (+00:00:01.126)  |  5.0x  |  saved 1.126s  |  real 00:00:00.562  |  modelled 00:00:01.688  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

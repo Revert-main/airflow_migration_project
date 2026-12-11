@@ -60,7 +60,7 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit'
   <a class="btn" href="/hub">hub</a>
   <button class="btn green" data-i="check" onclick="refreshInfo()">INFO</button>
   <button class="btn purple" data-i="ai" onclick="saveFile()">SAVE</button>
-  <button class="btn" data-i="tree" onclick="loadTree()">REFRESH TREE</button>
+  <button class="btn" data-i="tree" onclick="loadTree(true)">REFRESH TREE</button>
   <button class="btn" data-i="newf" onclick="newFile()">NEW FILE</button>
   <button class="btn" data-i="folder" onclick="newDir()">NEW DIR</button>
   <button class="btn red" data-i="del" onclick="deleteSel()">DELETE</button>
@@ -138,7 +138,9 @@ async function refreshInfo(){
       '<div class="kv"><b>User / Pass</b><span>'+esc(i.user)+' / '+esc(i.pass)+'</span></div>'+
       '<div class="kv"><b>Passive mode</b><span class="hint">single transfer at a time</span></div>';
     ftp.querySelector('.kv:nth-child(5) span').style.cursor='pointer';
-    [ftp,web,t].forEach(c=>cards.appendChild(c));
+    const smbCard=el('div','card');
+    smbCard.innerHTML='<h4>SMB shares (read-only in web tree)</h4>'+(((i.smb||[]).map(s=>'<div class="kv"><b>'+esc(s.label)+'</b><span>'+esc(s.unc)+' — read-only</span></div>').join(''))||'<div class="kv"><span>none</span></div>');
+    [ftp,web,t,smbCard].forEach(c=>cards.appendChild(c));
     log('info loaded — public web: '+(i.ngrokWeb||'offline'),'ok');
   }catch(e){log('info err: '+e.message,'err');}
 }
@@ -147,20 +149,35 @@ async function refreshInfo(){
 function renderNode(n,pad){
   if(n.type==='dir'){
     const open=openDirs.has(n.path);
-    return '<div class="tnode"><div class="d" style="padding-left:'+pad+'px" onclick="toggleDir(\''+n.path+'\')"><span>'+SI.folder+'</span>'+esc(n.name)+'</div>'+
+    return '<div class="tnode"><div class="d" style="padding-left:'+pad+'px" onclick="toggleDir(\''+n.path+'\')"><span>'+SI.folder+'</span>'+esc(n.name)+(n.lazy?' (SMB)':'')+'</div>'+
       (open?n.children.map(c=>renderNode(c,pad+12)).join(''):'')+'</div>';
   }
   return '<div class="tnode" data-path="'+esc(n.path)+'"><div class="f" style="padding-left:'+(pad+12)+'px" onclick="loadFile(\''+esc(n.path).replace(/'/g,"\\'")+'\')"><span>'+SI.file+'</span>'+esc(n.name)+'</div></div>';
 }
-async function loadTree(){
+let treeData=[]; const nodeByPath=new Map();
+function buildIndex(nodes){(nodes||[]).forEach(n=>{nodeByPath.set(n.path,n);if(n.children)buildIndex(n.children);});}
+function renderTree(){treeBox.innerHTML=treeData.map(n=>renderNode(n,0)).join('');}
+async function loadTree(force){
   status.textContent='● loading tree…';
-  try{const d=await api('/ftp/tree');
-    treeBox.innerHTML=d.tree.map(n=>renderNode(n,0)).join('');
+  try{const d=await api('/ftp/tree'+(force?'?fresh=1':''));
+    treeData=d.tree||[]; nodeByPath.clear(); buildIndex(treeData); renderTree();
     log('tree loaded ('+d.root+')','ok');
   }catch(e){treeBox.innerHTML='<div class="tnode"><div class="f" style="color:var(--red)">err '+esc(e.message)+'</div></div>';log('tree err: '+e.message,'err');}
   status.textContent='● Connected';
 }
-function toggleDir(p){ if(openDirs.has(p))openDirs.delete(p);else openDirs.add(p); loadTree(); }
+/* Toggle only flips local state and re-renders. It used to re-fetch the whole
+   multi-megabyte tree on every click, which made the tree feel broken. An SMB
+   stub (lazy, no children yet) fetches just its own level, once. */
+async function toggleDir(p){
+  if(openDirs.has(p)){openDirs.delete(p);renderTree();return;}
+  openDirs.add(p);
+  const n=nodeByPath.get(p);
+  if(n&&n.lazy){
+    try{const d=await api('/ftp/tree?path='+encodeURIComponent(p));n.children=d.children||[];n.lazy=false;buildIndex(n.children);log('SMB level loaded: '+p+' ('+n.children.length+' entries)','ok');}
+    catch(e){log('SMB level err: '+e.message,'err');}
+  }
+  renderTree();
+}
 
 /* ---- open / save ---- */
 async function loadFile(path,pad){
@@ -202,7 +219,7 @@ async function newFile(){
   try{
     const d=await api('/ftp/new',{method:'POST',body:JSON.stringify({dir:p.split('/').slice(0,-1).join('/'),name:p.split('/').pop()})});
     openDirs.add(d.path.split('/').slice(0,-1).join('/'));
-    await loadTree(); log('created /'+d.path,'ok');
+    await loadTree(true); log('created /'+d.path,'ok');
   }catch(e){log('new err: '+e.message,'err');}
 }
 async function newDir(){
@@ -210,7 +227,7 @@ async function newDir(){
   if(!name)return;
   try{
     await api('/ftp/mkdir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dir:name.replace(/^\/+/,'')})});
-    await loadTree(); log('created dir /'+name,'ok');
+    await loadTree(true); log('created dir /'+name,'ok');
   }catch(e){log('mkdir err: '+e.message,'err');}
 }
 async function deleteSel(){
@@ -219,7 +236,7 @@ async function deleteSel(){
   try{
     await api('/ftp/delete',{method:'POST',body:JSON.stringify({path:cur})});
     cur=null;editor.value='';snapshot='';renderLineno();
-    await loadTree(); log('deleted','ok');
+    await loadTree(true); log('deleted','ok');
   }catch(e){log('del err: '+e.message,'err');}
 }
 

@@ -443,3 +443,4 @@ def report_main(argv: list[str], *,
     if report["unverified_total"] and all(f["ok"] is None for f in report["families"]):
         return 2
     return 0
+

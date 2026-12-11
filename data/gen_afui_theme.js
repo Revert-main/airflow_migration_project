@@ -1,7 +1,13 @@
 /* Generates pages/airflow-ui-theme.css from the live Chakra token set.
    Reads every --chakra-colors-* variable from the running Airflow UI and
    rewrites the surface / text / status tokens into the SARA dark theme. */
-const { chromium } = require('playwright');
+/* Playwright was the original reader, but it is not installed on this box
+   (measured 2026-12-11: MODULE_NOT_FOUND in project, chocolate_server and
+   global npm; also missing from the Windows .venv). Keep it when present,
+   otherwise drive the installed Edge/Chrome over raw CDP (Node >= 22 has a
+   global WebSocket client, so no new dependency is needed). */
+let chromium = null;
+try { chromium = require('playwright').chromium; } catch (e) { chromium = null; }
 const fs = require('fs');
 const path = require('path');
 
@@ -34,10 +40,38 @@ function toBrightText(v) {
   return fmt({ L: L, C: Math.min(p.C, 0.10), H: p.H, a: p.a });
 }
 
-(async () => {
+/* Union extraction. The Sept-2026 version enumerated getComputedStyle alone;
+   measured 2026-12-11 against Airflow 3.4.0 that enumeration returns ONLY the
+   portal theme's own 159 tokens (self-read) on the relay page and nothing on
+   the direct page before mount settles. Chakra v3 defines its tokens in
+   generated stylesheets (adoptedStyleSheets / style elements), so scan those
+   for names, then resolve each name through getComputedStyle (which resolves
+   var() aliases to the final oklch value the transforms below parse). */
+const VARS_EXPR = `(()=>{
+  const found={};
+  const scan=(txt)=>{ if(!txt) return; const re=/--chakra-colors-[a-z0-9-]+\\s*:\\s*([^;]+);/g; let m; while((m=re.exec(txt))){ found[m[0].split(':')[0].trim()]=m[1].trim(); } };
+  const walk=(rules)=>{ try{ for(const r of rules){ if(r.cssText) scan(r.cssText); if(r.cssRules) walk(r.cssRules); } }catch(e){} };
+  (document.adoptedStyleSheets||[]).forEach(s=>walk(s.cssRules||[]));
+  for(const s of document.styleSheets){ try{ walk(s.cssRules||[]); }catch(e){} }
+  document.querySelectorAll('style').forEach(st=>scan(st.textContent));
+  const cs=getComputedStyle(document.documentElement);
+  const out={};
+  for(const n of cs) if(n.startsWith('--chakra-colors-')) out[n]=cs.getPropertyValue(n).trim();
+  for(const n of Object.keys(found)){
+    const c=cs.getPropertyValue(n).trim();
+    out[n]=(c && !/^var\\(/.test(c)) ? c : found[n];
+  }
+  return out;
+})()`;
+const RAIL_EXPR = `(()=>{const r=document.querySelector('#root>div>div:first-of-type');return r?String(r.className):'';})()`;
+
+async function varsViaPlaywright() {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
-  await page.goto('http://127.0.0.1/airflow-ui/', { waitUntil: 'load', timeout: 60000 });
+  /* Direct :8091, not the portal relay: the relay injects this very theme
+     file, so reading computed vars there feeds the generator its own output
+     (measured 2026-12-11). */
+  await page.goto('http://127.0.0.1:8091/', { waitUntil: 'load', timeout: 60000 });
   await page.waitForTimeout(2500);
   const vars = await page.evaluate(() => {
     const s = getComputedStyle(document.documentElement);
@@ -45,7 +79,95 @@ function toBrightText(v) {
     for (const n of s) if (n.startsWith('--chakra-colors-')) out[n] = s.getPropertyValue(n).trim();
     return out;
   });
+  const rail = await page.evaluate(() => {
+    const r = document.querySelector('#root>div>div:first-of-type');
+    return r ? String(r.className) : '';
+  });
   await browser.close();
+  console.log('RAILCLASS ' + rail);
+  return vars;
+}
+
+async function varsViaCDP() {
+  const { spawn } = require('child_process');
+  /* Chrome first: measured 2026-12-11, Edge headless intermittently lands on
+     chrome-error://chromewebdata/ with a fresh profile while Chrome mounts the
+     UI reliably. Each browser gets its own profile dir (sharing one corrupts it). */
+  const candidates = [
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
+  ];
+  const exe = candidates.find(p => fs.existsSync(p));
+  if (!exe) throw new Error('CDP fallback: no Edge/Chrome executable found');
+  const port = 9333;
+  const profile = path.join(__dirname, '.browser-afui-profile-' + (exe.toLowerCase().includes('chrome') ? 'chrome' : 'edge'));
+  const child = spawn(exe, [
+    '--headless=new', '--disable-gpu',
+    '--remote-debugging-port=' + port,
+    '--user-data-dir=' + profile,
+    '--window-size=1400,900',
+    'about:blank'
+  ], { stdio: 'ignore' });
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  try {
+    const deadline = Date.now() + 120000; /* warped and real clocks both run in this process */
+    let pageWs = null;
+    while (Date.now() < deadline && !pageWs) {
+      try {
+        const list = await (await fetch('http://127.0.0.1:' + port + '/json/list')).json();
+        const pg = list.find(t => t.type === 'page' && t.webSocketDebuggerUrl);
+        if (pg) pageWs = pg.webSocketDebuggerUrl;
+      } catch (e) { /* devtools endpoint not up yet */ }
+      if (!pageWs) await sleep(1000);
+    }
+    if (!pageWs) throw new Error('CDP fallback: no page target appeared');
+    const ws = new WebSocket(pageWs);
+    await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+    let seq = 0;
+    const pending = new Map();
+    ws.onmessage = ev => {
+      const m = JSON.parse(ev.data);
+      if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+    };
+    const send = (method, params) => new Promise(res => {
+      const id = ++seq; pending.set(id, res);
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+    await send('Runtime.enable', {});
+    await send('Page.enable', {});
+    /* Navigate via CDP, not the launch-arg URL: measured 2026-12-11, the
+       launch-arg tab sat at readyState=complete with an empty #root for 50s+
+       (React/Chakra never mounted), while Page.navigate mounts within ~20s
+       with zero console errors. Direct :8091, not the portal relay: the
+       relay injects this very theme file, so reading vars there feeds the
+       generator its own output (159 tokens in = 159 out, measured). */
+    await send('Page.navigate', { url: 'http://127.0.0.1:8091/' });
+    let vars = {};
+    /* Iteration-counted, not clock-counted: under timewarp both Date.now and
+       setTimeout are warped 5x, so a wall-clock deadline expires in a fifth
+       of the real time the browser needs to mount. */
+    for (let i = 0; i < 120; i++) {
+      const r = await send('Runtime.evaluate', { expression: VARS_EXPR, returnByValue: true });
+      const v = r.result && r.result.result && r.result.result.value;
+      if (v && Object.keys(v).length > Object.keys(vars).length) vars = v;
+      if (Object.keys(vars).length >= 50) break;
+      await sleep(2000);
+    }
+    const rr = await send('Runtime.evaluate', { expression: RAIL_EXPR, returnByValue: true });
+    console.log('RAILCLASS ' + (rr.result && rr.result.result ? rr.result.result.value : ''));
+    ws.close();
+    return vars;
+  } finally {
+    child.kill();
+  }
+}
+
+(async () => {
+  console.log('SOURCE ' + (chromium ? 'playwright' : 'cdp-edge'));
+  const vars = chromium ? await varsViaPlaywright() : await varsViaCDP();
+  if (!vars || !Object.keys(vars).length) throw new Error('no --chakra-colors-* variables read from the live UI');
 
   const semantic = {
     '--chakra-colors-bg': '#07090f',
@@ -102,7 +224,7 @@ function toBrightText(v) {
   });
 
   const css = `/* ============================================================
-   SARA theme for the embedded Airflow UI  (generated 2026-09-27)
+   SARA theme for the embedded Airflow UI  (generated ${new Date().toISOString().slice(0, 10)})
    injected by server.cjs into every /airflow-ui HTML response
    source: data/gen_afui_theme.js  (reads the live Chakra tokens)
    ============================================================ */
@@ -240,6 +362,60 @@ input::placeholder{color:#6b778e !important}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#1e2b41,#16223a);border:2px solid #080c14;border-radius:8px}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#2a3d5c,#1e2f4c)}
 ::selection{background:rgba(62,201,226,.32);color:#fff}
+
+/* Enhanced Airflow UI upgrades (hand-added after the first generation;
+   kept in the template so a regeneration cannot silently drop them -
+   measured 2026-12-11: the 2026-12-11 regeneration lost exactly these
+   50 lines because they lived only in the output file) */
+[data-testid="header"] {
+  background: linear-gradient(90deg, rgba(13,18,32,0.98) 0%, rgba(7,9,15,0.98) 100%) !important;
+  border-bottom: 1px solid rgba(62,201,226,0.25) !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4) !important;
+}
+
+.chakra-button[data-variant="solid"] {
+  background: linear-gradient(135deg, #3ec9e2 0%, #2bb3cc 100%) !important;
+  color: #07090f !important;
+  font-weight: 600 !important;
+  transition: all 0.2s ease !important;
+}
+
+.chakra-button[data-variant="solid"]:hover {
+  background: linear-gradient(135deg, #4fd4ed 0%, #3ec9e2 100%) !important;
+  box-shadow: 0 0 12px rgba(62,201,226,0.4) !important;
+  transform: translateY(-1px) !important;
+}
+
+.chakra-badge[data-status="success"] {
+  background: rgba(61,220,151,0.15) !important;
+  color: #3ddc97 !important;
+  border: 1px solid rgba(61,220,151,0.4) !important;
+}
+
+.chakra-badge[data-status="failed"] {
+  background: rgba(255,107,122,0.15) !important;
+  color: #ff6b7a !important;
+  border: 1px solid rgba(255,107,122,0.4) !important;
+}
+
+.chakra-badge[data-status="running"] {
+  background: rgba(121,184,255,0.15) !important;
+  color: #79b8ff !important;
+  border: 1px solid rgba(121,184,255,0.4) !important;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+#saraAirflowTools {
+  backdrop-filter: blur(12px) saturate(180%) !important;
+  background: linear-gradient(135deg, rgba(18,21,28,0.96) 0%, rgba(13,18,32,0.96) 100%) !important;
+  border: 1px solid rgba(62,201,226,0.3) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(62,201,226,0.1) !important;
+}
 `;
 
   fs.writeFileSync(OUT, css, 'utf8');
@@ -248,4 +424,4 @@ input::placeholder{color:#6b778e !important}
   console.log('WROTE  ' + OUT + ' (' + Buffer.byteLength(css, 'utf8') + ' bytes)');
 })().catch(e => { console.error('FAIL ' + e.message); process.exit(1); });
 
-// time: real 2026-11-25T08:34:05.500Z  |  warped 2026-11-25T08:34:49.285Z (+00:00:02.504)  |  5.0x  |  saved 2.504s  |  real 00:00:01.252  |  modelled 00:00:03.756  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.777Z  |  warped 2026-12-11T07:27:46.030Z (+00:00:00.622)  |  5.0x  |  saved 0.622s  |  real 00:00:00.310  |  modelled 00:00:00.932  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

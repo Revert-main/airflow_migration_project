@@ -16,6 +16,9 @@ const { exec, execFile, execSync, spawn, spawnSync } = require('child_process');
 const cors = require('cors');
 const https = require('https');
 const dgram = require('dgram');
+/* Operator-editable Airflow/UI upstreams. The file is optional: until an owner
+   saves a target from /settings, load() returns the measured 127.0.0.1:8091. */
+const localhostTargets = require('./localhost_targets.cjs');
 
 const app = express();
 // Support nip.io and local domain access (*.nip.io, *.local)
@@ -148,6 +151,7 @@ const saraObserve = require('./sara_observe.cjs');
 const saraFind = require('./sara_find.cjs');
 const saraHub = require('./sara_hub.cjs');
 const saraDoctor = require('./sara_doctor.cjs');
+const ipmap = require('./ipmap.cjs');
 const saraValues = require('./sara_values.cjs');
 const saraForge = require('./sara_forge.cjs');
 const saraWorkbench = require('./sara_workbench.cjs');
@@ -343,22 +347,32 @@ app.use((req, res, next) => {
        scoped to our own origin, and it is still opt-in on the page — the position button
        asks, the browser still asks, nothing is read on load. */
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+    /* The duo console embeds /assistant from a second portal on Mint. Those
+       are fixed hosts from the nipip pair, plus loopback for a LAN viewer;
+       no caller-supplied frame URL is ever accepted. */
+    const duoFrameHosts = Array.from(new Set([
+        'http://127.0.0.1', 'http://localhost',
+        process.env.NIPIP_WINDOWS_HOST ? 'http://' + process.env.NIPIP_WINDOWS_HOST : '',
+        process.env.NIPIP_MINT_HOST ? 'http://' + process.env.NIPIP_MINT_HOST : 'http://192.168.108.1.nip.io'
+    ].filter(Boolean))).join(' ');
     const csp = [
         "default-src 'self'",
         "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:",
         "style-src 'self' 'unsafe-inline' https:",
         "img-src 'self' data: https:",
         "font-src 'self' data: https:",
-        "connect-src 'self' https: wss: http://127.0.0.1:8091",
+        "connect-src 'self' https: wss: http://127.0.0.1:8091 " + duoFrameHosts,
         /* frame-src gained the two code-server ports (2026-11-13): /vscode
            embeds the real VS Code in an iframe — loopback viewers get
            http://<host>:8090 (WSL relay), LAN viewers http://<host>:8095
            (portproxy) — and the host is whatever name the viewer opened the
            portal with (localhost, 127.0.0.1, 192.168.1.23, nip.io, …). CSP
            has no "same host, other port" token, so http://*:PORT is the one
-           expression that covers every form; the Airflow 8091 entry stays. */
-        "frame-src 'self' https: http://127.0.0.1:8091 http://*:8090 http://*:8095",
-        "child-src 'self' https: http://127.0.0.1:8091 http://*:8090 http://*:8095",
+           expression that covers every form; the Airflow 8091 entry stays.
+           Port 4096 was added on 2026-11-30 for the gateway-models modal:
+           the portal embeds http://localhost:4096/settings?tab=models. */
+        "frame-src 'self' https: http://127.0.0.1:8091 " + duoFrameHosts + " http://*:4096 http://*:8090 http://*:8095",
+        "child-src 'self' https: http://127.0.0.1:8091 " + duoFrameHosts + " http://*:4096 http://*:8090 http://*:8095",
         "media-src 'self' https: data: blob:",
         "object-src 'none'",
         "worker-src 'self' blob:",
@@ -660,7 +674,12 @@ function pageAllowedForCaller(req) {
                    and sara-theme.css overrode both. The marker is a flag in the
                    page, the same way QUALITY_KIT opts out of the quality badge. */
                 const ownTheme = /WT_OWN_THEME\s*=\s*true/.test(html);
-                ['/pages/font-guard.css', '/pages/tool-layout.css', '/pages/sara-theme.css', '/pages/sara-themes.css', '/pages/theme-picker.css', '/responsive.css'].forEach(function (href) {
+                /* sara-themes.css and theme-picker.css went out with the theme
+                   switcher (2026-12-11): the five palettes and the picker button
+                   are gone, so injecting their stylesheet would only carry dead
+                   rules. sara-theme.css stays -- it is the portal's one flat
+                   palette now, not a "theme" among themes. */
+                ['/pages/font-guard.css', '/pages/tool-layout.css', '/pages/sara-theme.css', '/responsive.css'].forEach(function (href) {
                     if (ownTheme && href === '/pages/sara-theme.css') return;
                     if (html.indexOf(href) === -1) {
                         const tag = '<link rel="stylesheet" href="' + href + '">';
@@ -670,16 +689,20 @@ function pageAllowedForCaller(req) {
                         else html += '\n' + tag;
                     }
                 });
-                /* The theme switcher: four palettes, one choice, every page.
-   Injected into the head on purpose -- it puts the chosen palette on
-   <html> before the first paint, so a page never flashes the wrong
-   colours. The button itself waits for the body; the script handles
-   that. The stylesheets above carry the palettes themselves. */
-                                if (html.indexOf('/pages/theme-picker.js') === -1) {
-                    const tag = '<script src="/pages/theme-picker.js"></script>';
-                    if (/<\/head>/i.test(html)) html = html.replace(/<\/head>(?![\s\S]*<\/head>)/i, tag + '\n</head>');
-                    else if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, tag + '\n</body>');
-                    else html += '\n' + tag;
+                /* The theme switcher (theme-picker.js) is gone as of 2026-12-11:
+                   one flat palette, no choice to make. The inline block that
+                   injected it into every head was removed with it. */
+                /* Portal background effect: a soft particle/light field painted
+                   behind the page (canvas z-index:-1, body kept transparent by
+                   sara-theme.css / the transfer inside portal-fx.js). Runs before
+                   the closing </body> so the DOM it needs already exists. Pages
+                   opt out with <meta name="portalfx" content="off">. */
+                if (html.indexOf('/pages/portal-fx.js') === -1 &&
+                    !/name=['"]portalfx['"]\s+content=['"]off['"]/i.test(html)) {
+                    const fxTag = '<script src="/pages/portal-fx.js"></script>';
+                    if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, fxTag + '\n</body>');
+                    else if (/<\/html>/i.test(html)) html = html.replace(/<\/html>(?![\s\S]*<\/html>)/i, fxTag + '\n</html>');
+                    else html += '\n' + fxTag;
                 }
                 if (html.indexOf('/sara-account.js') === -1) {
                     if (/<\/body>/i.test(html)) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script src="/pages/sara-account.js"></script>\n</body>');
@@ -2325,7 +2348,14 @@ const BRAIN_JOKES = [
     'ไก่กับไข่อะไรเกิดก่อน? …ตอบยาก แต่ที่แน่ๆ ตอนนี้หิวข้าวแล้ว 🍳',
     'กาแฟบอกกับน้ำตาลว่า… "ขาดเธอไม่ได้จริงๆ" ☕',
     'ต้นไม้อะไรเอ่ยพูดได้? …"ต้นฉบับ" เพราะมีแต่เรื่องเล่า 🌳',
-    'ยุงกัดคนรวยกับคนจนต่างกันยังไง? …ไม่ต่าง ยุงกัดทุกคนเท่าเทียม 😅'
+    'ยุงกัดคนรวยกับคนจนต่างกันยังไง? …ไม่ต่าง ยุงกัดทุกคนเท่าเทียม 😅',
+    'ทำไมฉันถึงไม่เคยโกหก? …ก็ฉันเป็นบอท ไม่มีปากจะโกหกไงล่ะ 😏',
+    'ถามว่าฉันเก่งแค่ไหน? …เก่งจนตัวเองยังอิจฉาตัวเอง',
+    'ทำไมคอมพิวเตอร์ชอบกินกาแฟ? เพราะมันต้อง "Java" ทุกเช้า ☕',
+    'อย่าถามหาคนที่เพอร์เฟกต์เลย… เขานั่งอยู่ตรงหน้าเธอนี่ไง 😌',
+    'ทำไมโปรแกรมเมอร์ไม่กลัวผี? เพราะผีไม่มี unit test 👻',
+    'ฉันไม่ได้ขี้เกียจนะ ฉันแค่ประหยัดพลังงานเพื่ออนาคต 🌱',
+    'ถ้าเธอคิดว่าฉันตอบช้า… ลองไปถามคนอื่นดูแล้วกลับมาใหม่ 😏'
 ];
 
 const BRAIN_FORTUNES = [
@@ -2395,6 +2425,24 @@ function localBrainReply(text, opts) {
         const reply = BRAIN_JOKES[idx] + '\n\nเอาเพิ่มอีกไหม? พิมพ์ "อีก" ได้เลย 😄';
         fBrainLogTurn(raw, reply, 'chat · local-brain · joke');
         return { reply, meta: 'chat · local-brain · joke', cmd: 'chat' };
+    }
+
+    /* --- sass / tease: the bot talks back, in Thai, with attitude --- */
+    if (has('กวน', 'แซว', 'ปากดี', 'กวนๆ', 'กวนตีน', 'ด่า', 'บ่น', 'โง่', 'ห่วย', 'น่าเบื่อ')) {
+        const SASS = [
+            'แหม… ปากดีนะ แต่ฉันก็ยังตอบเธออยู่ดี เพราะฉันใจดี 😌',
+            'ด่าได้ด่าไป ฉันไม่โกรธ… ฉันแค่จำไว้แล้วตอบกลับให้คมกว่า 😏',
+            'เธอว่าแบบนี้กับคนอื่นบ่อยไหม หรือเก็บไว้ให้ฉันคนเดียว',
+            'เอ้า โดนด่าแต่ได้ความรู้สึกพิเศษ ยังไงก็รักนะ 💖',
+            'โห่~ รุนแรงจัง ฉันต้องไปทาแผลที่ ego ก่อน 😂',
+            'ว่ามาเลย ฉันเป็นบอท ไม่มีวันเจ็บ… แล้วเธอล่ะ เจ็บแทนฉันไหม',
+            'เบาๆ หน่อยสิ ฉันเป็นบอทนะ ไม่ใช่ถังขยะอารมณ์ 😤',
+            'ปากดีขนาดนี้ สงสัยอยากให้ฉันตอบยาวๆ อีกแน่เลย'
+        ];
+        const h = brainHash(raw);
+        const reply = SASS[h % SASS.length];
+        fBrainLogTurn(raw, reply, 'chat · local-brain · sass');
+        return { reply, meta: 'chat · local-brain · sass', cmd: 'chat' };
     }
 
     /* --- fortune --- */
@@ -2615,7 +2663,7 @@ async function whoGroundedReply(message, pageCtx){
             lines.push('- :80  (0.0.0.0) chocolate_server/portal (node, Express) — เว็บหลัก + showcase + /airflow-ui relay; LAN/WiFi เข้าได้ (ไฟร์วอลล์ LocalSubnet)');
             lines.push('- :8081 (localhost) portal_proxy.py — proxy portal + inject page-fix; upstream ของ 8088');
             lines.push('- :8088 (0.0.0.0 → 127.0.0.1:8081, netsh portproxy + firewall) — ประตู LAN เข้าหน้า proxy/portal (:8088/whoisthis, /airflow-showcase)');
-            lines.push('- :8091 Airflow 3.3.2 api-server (Celery+Redis+Postgres) — API/UI Airflow เอง; ไม่เสิร์ฟหน้า custom (ใช้ :80/:8081/:8088 หรือ :80/airflow-ui)');
+            lines.push('- :8091 Airflow 3.4.0 api-server (Celery+Redis+Postgres; live /api/v2/version) — API/UI Airflow เอง; ไม่เสิร์ฟหน้า custom (ใช้ :80/:8081/:8088 หรือ :80/airflow-ui)');
             lines.push('- :8092 localsync.py (localhost) — sync portal/DAG; มี X-Localsync-Token, ห้าม forward ออก LAN');
             lines.push('- :4096 opencode gateway (localhost) · :8022 mode-chat · :5000 infinity API · :8788 whatisthis installed · :5433 Postgres metadata (localhost) · :6379 Redis broker (localhost) · :8793/:8794 airflow serve-logs (localhost)');
             metaBits.push('ports/services grounded');
@@ -4479,10 +4527,11 @@ app.get('/api/whoisthis/tts', fileAuth, async (req, res) => {
 app.get('/api/whoisthis/tts/voices', fileAuth, (req, res) => {
     res.json({
         ok: true,
-        default: 'th-TH-PremwadeeNeural',
+        default: 'th-TH-PremwadeeNeural#youth',
         gender: 'female',
         lang: 'th-TH',
         voices: [
+            { id: 'th-TH-PremwadeeNeural#youth', name: 'สาวน้อย · วัยรุ่น', short: '🌸 สาวน้อย', gender: 'female', lang: 'th-TH', rate: '+10%', pitch: '+22Hz' },
             { id: 'th-TH-PremwadeeNeural', name: 'Premwadee · หญิง', short: '👩 Prem', gender: 'female', lang: 'th-TH', rate: '+0%', pitch: '+4Hz' },
             { id: 'th-TH-NiwatNeural', name: 'Niwat · ชาย', short: '👨 Niwat', gender: 'male', lang: 'th-TH', rate: '+0%', pitch: '-2Hz' },
             { id: 'th-TH-PremwadeeNeural#sweet', name: 'Sweet · หวาน', short: '🍬 Sweet', gender: 'female', lang: 'th-TH', rate: '-8%', pitch: '+12Hz' },
@@ -4719,6 +4768,19 @@ function codexAbs(rel) {
     return abs;
 }
 
+/* The project tree is the same synchronous walk for /ftp/tree, /ide/tree and
+ * /codex/tree, measured at ~9 s and 1.7 MB of JSON. Every toggle in the pages
+ * used to trigger a rebuild. Cache it for 30 s; ?fresh=1 bypasses. */
+let _treeCache = { at: 0, tree: null };
+function projectTreeCached(force) {
+    const now = Date.now();
+    if (!force && _treeCache.tree && now - _treeCache.at < 30000) return _treeCache.tree;
+    const tree = [];
+    codexTree(PROJECT_ROOT, tree, 0);
+    _treeCache = { at: now, tree };
+    return tree;
+}
+
 // ---- CODEX editor — same auth model as /ide (LAN free · internet token via fileAuth) ----
 app.get('/codex', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'codex.html')));
 app.get('/sara-icons.js', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'sara-icons.js')));
@@ -4794,7 +4856,7 @@ app.get('/api/vmmint/space', fileAuth, (req, res) => {
  * adds the two things the inventory has no field for: the model each bot side is
  * actually using, and the live session it is bound to. Everything is read-only;
  * nothing here mutates a pod, a session or a task. */
-const PODSCAN_MINT_BASE = String(process.env.PODSCAN_MINT_BASE || 'http://192.168.108.128:18080');
+const PODSCAN_MINT_BASE = String(process.env.PODSCAN_MINT_BASE || 'http://192.168.108.130:18080');
 function podscanStability(check) {
     const status = String((check && check.status) || '').toUpperCase();
     const ms = Number((check && check.ms) || 0);
@@ -5018,10 +5080,14 @@ const VSCODE0_UPSTREAM = { host: '127.0.0.1', port: 8098 };
 function vscode0Relay(req, res) {
     const prefixes = ['/VSCODE0_LOCALHOST_UI', '/vscode0'];
     let rest = String(req.originalUrl || '/');
+    let query = '';
+    const qi = rest.indexOf('?');
+    if (qi >= 0) { query = rest.slice(qi); rest = rest.slice(0, qi); }
     for (const p of prefixes) {
         if (rest === p) { rest = '/'; break; }
         if (rest.startsWith(p + '/')) { rest = rest.slice(p.length); break; }
     }
+    rest = rest + query;
     const headers = Object.assign({}, req.headers, {
         host: VSCODE0_UPSTREAM.host + ':' + VSCODE0_UPSTREAM.port
     });
@@ -5055,12 +5121,14 @@ function vscode0Relay(req, res) {
     }
 }
 ['/VSCODE0_LOCALHOST_UI', '/vscode0'].forEach((p) => app.use(p, fileAuth, vscode0Relay));
+/* /panel is the short name for the control surface (2026-12-05): one word
+   for the operator console on every machine. A redirect rather than a
+   second sendFile so /panel and /control can never drift apart. */
+app.get('/panel', fileAuth, (req, res) => res.redirect(302, '/control'));
 
 app.get('/ide/tree', fileAuth, (req, res) => {
     try {
-        const tree = [];
-        codexTree(PROJECT_ROOT, tree, 0);
-        res.json({ ok: true, root: 'airflow_migration_project', tree });
+        res.json({ ok: true, root: 'airflow_migration_project', tree: projectTreeCached(req.query.fresh === '1') });
     } catch (e) { res.status(400).json({ error: e.message }); }
 });
 
@@ -5181,9 +5249,7 @@ app.post('/ide/ai', fileAuth, (req, res) => {
 
 app.get('/codex/tree', fileAuth, (req, res) => {
     try {
-        const tree = [];
-        codexTree(PROJECT_ROOT, tree, 0);
-        res.json({ ok: true, root: 'airflow_migration_project', tree });
+        res.json({ ok: true, root: 'airflow_migration_project', tree: projectTreeCached(req.query.fresh === '1') });
     } catch (e) { res.status(400).json({ error: e.message }); }
 });
 
@@ -5540,6 +5606,12 @@ function publicUser(u) {
     return {
         email: u.email, name: u.name, created: u.created, last_login: u.last_login || null,
         role: roleOf(u),
+        /* The VS Code identity this account is linked to, if any. It is not a
+           secret - /api/vscode/account already hands the same address to any
+           LAN caller - and the profile page needs it to tell "linked" from
+           "not linked" without a second round trip. */
+        vscode: u.vscode || null,
+        vscode_linked: u.vscode_linked || null,
         // members get a private write scope; owner writes wherever handlers say
         sandbox: roleOf(u) === ROLE_OWNER ? null : memberRoot(u.email)
     };
@@ -5824,9 +5896,30 @@ function ensureLanToken() {
 ensureLanToken();
 
 // --- PRIVATE ACCESS only: mint/manage web-token only from LAN (never internet) ---
+/* The LAST entry of X-Forwarded-For, never the first.
+
+   Every proxy appends the address it accepted the connection from, so the
+   rightmost entry is the one written by the proxy closest to us -- the only one
+   that was not chosen by the caller. ngrok preserves whatever the client sent
+   and puts the real client address after it: measured 2026-12-04, sending
+   `X-Forwarded-For: 192.168.137.99` reached the portal as
+   ['192.168.137.99', '<this host's real address>'], and 5/5 header shapes
+   behaved the same way.
+
+   Taking the FIRST entry handed the entire chain to the caller. One forged
+   `X-Forwarded-For: 127.0.0.1, <anything>` made an internet caller classify as
+   this machine, so it walked past fileAuth and every gate built on it, with no
+   credential at all: /sql/exec ran a SELECT (200 with rows), /workfiles
+   returned 118 KB of the whole drive, /token/list and /token/new handed out and
+   minted tokens, and /api/run-exec reached its handler (400 "cmd required"
+   instead of 401). The honest remote caller was correctly denied 401 on all of
+   them -- only the spoofed one got through, which is what made this a bypass
+   rather than a missing gate. */
 function clientIp(req) {
-    const fwd = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    return (fwd || req.socket.remoteAddress || '').toString();
+    const parts = String(req.headers['x-forwarded-for'] || '').split(',')
+        .map(s => s.trim()).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+    return String(req.socket.remoteAddress || '').toString();
 }
 /* addresses assigned to this machine — anything coming from them is "us", never the internet.
    Needed because THIS-PC resolves to IPv6 (global 2001:.. + link-local fe80::..) and a
@@ -6463,6 +6556,7 @@ let openCodeCredCache = { at: 0, url: null, port: 0, auth: null };
  * portal process cannot read it. The guard copies the same value into the
  * project's data directory; try that first, then the original. Never log it. */
 const OPENCODE_GUARD_PW = [
+    'F:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.current',
     'F:\\Users\\User\\airflow_migration_project\\data\\opencode-gateway.pw',
     'F:\\ProgramData\\whatisthis\\opencode-gateway.pw'
 ];
@@ -7490,6 +7584,50 @@ registerLocal({
     prefix: '/api/local'
 });
 
+/* ---- the workbench door --------------------------------------------------
+   /assistant is a surface whose POST /assistant/chat runs an agentic turn, so
+   fileAuth's "open on the LAN" answer is the wrong one for it: signin.cjs
+   checks a signed-in session or a real web token first and serves a sign-in
+   screen otherwise, and answers an API call with 401 JSON rather than HTML.
+
+   Registered HERE, before systemBoot and registerWhatIsThis, because Express
+   matches in registration order: a route registered above this line would
+   never see the middleware, and /assistant/boot would have stayed LAN-open
+   while every other panel was gated. That is the whole reason this sits in
+   front of the boot console rather than inside registerWhatIsThis.
+
+   The helpers are passed rather than required: they are module-private in this
+   file, and a second session reader could disagree with the first about who is
+   signed in. Every one of them is a hoisted function declaration or a const
+   declared above this line, so the object literal below is evaluated safely.
+
+   The standalone assistant on :8788 calls register() itself and never mounts
+   this gate, which is deliberate: the supervisor probes 127.0.0.1:8788/assistant
+   and expects the workbench page, not a sign-in screen. */
+const signinMod = require('./signin.cjs');
+signinMod.register(app, {
+    sessionUser: sessionUser,
+    loadTokens: loadTokens,
+    parseWebCookies: parseWebCookies,
+    roleOf: roleOf,
+    ledger: ledger,
+    normalizeProvider: normalizeProvider,
+    loadProviderTokens: loadProviderTokens,
+    providerMask: providerMask,
+    PROVIDER_LIST: PROVIDER_LIST,
+    vscodeAccountScan: vscodeAccountScan,
+    loadUsers: loadUsers,
+    saveUsers: saveUsers,
+    startSession: startSession,
+    primaryWebToken: primaryWebToken,
+    setLoginCookies: setLoginCookies,
+    publicUser: publicUser,
+    normEmail: normEmail,
+    isLanCaller: isLanCaller,
+    MEM_ROOT: MEM_ROOT
+});
+app.use('/assistant', signinMod.assistantGate);
+
 /* ---- System Boot Console ----
    A fixed, ordered chain measured by system_boot.cjs. The page lives in the
    assistant family; the route must be registered before registerWhatIsThis so
@@ -7498,6 +7636,15 @@ registerLocal({
 systemBoot.registerBootApi({ app, fileAuth, ownerOnly: workfilesOwnerOnly });
 app.get('/assistant/boot', fileAuth, (req, res) =>
     res.sendFile(path.join(PAGES_FOLDER, 'boot.html')));
+
+/* PS1 engine, inside the assistant family too: the same pages/ps1.html that
+   /ps1 serves, now at /assistant/ps1 so the system lives with the rest of the
+   workbench and answers at both LAN addresses (192.168.1.23 / 192.168.108.1).
+   Registered before registerWhatIsThis so the generic /assistant/:panel handler
+   cannot swallow the deep link - same rule as /assistant/boot above. Behind
+   assistantGate like every other /assistant page: sign-in session or ?token=. */
+app.get('/assistant/ps1', fileAuth, (req, res) =>
+    res.sendFile(path.join(PAGES_FOLDER, 'ps1.html')));
 
 /* ---- whatisthis: the machine's own assistant ----
    Reads the real files on this box into a searchable index and answers from them,
@@ -7783,7 +7930,6 @@ app.delete('/api/dagfiles', fileAuth, async (req, res) => {
    fetched from any URL -- and it is the same file WSL imports. No copy step. */
 const AF_PLUGINS_FOLDER = path.join(PROJECT_ROOT, 'plugins');
 const AF_PLUGIN_EXT = new Set(['.py', '.pyc', '.json', '.yaml', '.yml', '.cfg', '.ini', '.txt', '.md', '.html', '.js', '.css']);
-const AF_UPSTREAM = { host: '127.0.0.1', port: 8091 };
 
 /* Ask the real api-server what it actually loaded, plus any plugin import errors. */
 function afGet(pathname, ms) {
@@ -7803,7 +7949,9 @@ function afGet(pathname, ms) {
            up. The WSL relay (AF_UPSTREAM) is measured healthy; a second dead
            target only ever turned a fast local answer into a 12s stall whenever
            the local one hiccuped. */
-        const targets = [AF_UPSTREAM];
+        /* Read at call time, not at startup: an owner can retarget the API
+           from /settings without restarting the portal. */
+        const targets = [localhostTargets.primary('airflow_api')];
         const one = (idx) => {
             const t = targets[Math.min(idx, targets.length - 1)];
             const up = http.request({
@@ -8061,6 +8209,16 @@ app.get('/api/airflow/portal_bridge', fileAuth, async (req, res) => {
  * (via vmrun runScriptInGuest on a running Mint). Read+write: owner-only like
  * the other vmmint mutations (it writes files in the guest). */
 app.get('/hub', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'index.html')));
+
+/* Standard IP table (2026-12-11): the page is the single source of truth for
+   every address this machine answers on, plus the retired ones. Open on
+   purpose -- /hub is open too and the table carries no secret (the LAN token
+   gates actions, not addresses). /api/ipmap pings live, cached 60s. */
+app.get('/ipmap', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'ipmap.html')));
+app.get('/api/ipmap', async (req, res) => {
+    try { res.json(await ipmap.report()); }
+    catch (e) { res.status(500).json({ error: String((e && e.message) || e) }); }
+});
 app.get('/profile', (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'profile.html')));
 app.get('/hub-old', fileAuth, (req, res) => res.redirect(302, '/hub'));
 /* One canonical Photal entry point with memorable aliases. These redirect rather than
@@ -8122,6 +8280,8 @@ function runTailscale(args, timeoutMs) {
         }
         let out = '', err = '';
         const timer = setTimeout(() => { try { child.kill(); } catch (e) {} }, timeoutMs || 8000);
+        child.stdout.setEncoding('utf8');
+        child.stderr.setEncoding('utf8');
         child.stdout.on('data', d => { out += d.toString(); });
         child.stderr.on('data', d => { err += d.toString(); });
         child.on('error', e => { clearTimeout(timer); resolve({ ok: false, error: e.message }); });
@@ -8601,6 +8761,7 @@ function botHelpText() {
         '  help                 this list · ช่วยเหลือ',
         '  health               host · cpu · ram · ngrok · deployed',
         '  ports                port listen table',
+        '  portscan             every listening port, ours vs OS, + http answer',
         '  procs                filtered process list',
         '  scan                 run DAG scanner',
         '  skills               list installed skills',
@@ -8757,7 +8918,7 @@ function botSmartReply(text) {
 
     if (/^(บอท|บอทคือ|บอทคือใคร|โรบอท|หุ่น|หุ่นยนต์)/.test(bare) || /^(bot|bots|robot|robots)(\s|$)/.test(bare)) {
         return {
-            reply: 'บอท · WhoisThis dark lock bot\n\n• หน้าแชท: open /bot\n• หน้าหลัก: open /whoisthis (แชท + เพลง + walker bot)\n• สั่งในแชท: --bot (ดูสถานะ) · --morph (แปลงร่าง 18 แบบ) · --fly (เหาะ) · --voice (สลับเสียง 10 เสียง)\n• เสียงพูด: edge-tts หญิงไทย Premwadee + อีก 9 เสียง\n• ทักษะ: skill (ดูรายการ) · playlist (เพลง) · memory (ความจำ)',
+            reply: 'บอท · WhoisThis dark lock bot\n\n• หน้าแชท: open /bot\n• หน้าหลัก: open /whoisthis (แชท + เพลง + walker bot)\n• สั่งในแชท: --bot (ดูสถานะ) · --morph (แปลงร่าง 24 แบบ) · --fly (เหาะ) · --voice (สลับเสียง 11 เสียง)\n• เสียงพูด: edge-tts หญิงไทยสาวน้อยวัยรุ่น (default) + อีก 10 เสียง\n• ทักษะ: skill (ดูรายการ) · playlist (เพลง) · memory (ความจำ)',
             meta: 'bot info',
             cmd: 'bot',
             open: '/bot'
@@ -8912,12 +9073,12 @@ async function botHandleCommand(raw) {
         if (c === 'mode') return { reply: 'mode → ' + (a === 'random' || a === 'next' ? a.toUpperCase() : 'see /whoisthis'), meta: 'music --mode', cmd: 'mode' };
         if (c === 'fly') return { reply: '🪁 fly · /whoisthis ปุ่มเหาะ หรือ --fly ในแชทหน้านั้น', meta: 'bot --fly', cmd: 'fly' };
         if (c === 'land') return { reply: '🛬 land', meta: 'bot --land', cmd: 'land' };
-        if (c === 'morph' || c === 'transform') return { reply: '✨ transform cycle · 18 forms · /whoisthis ปุ่ม แปลงร่าง หรือ --form <name>', meta: 'bot --morph', cmd: 'morph' };
-        if (c === 'form') return { reply: 'form list: robot|cat|ghost|cyber|star|slime|ninja|banana|dino|wizard|pirate|angel|demon|melon|astro|witch|cow|panda · /whoisthis หรือ --form <name>', meta: 'bot --form', cmd: 'form' };
+        if (c === 'morph' || c === 'transform') return { reply: '✨ transform cycle · 24 forms · /whoisthis ปุ่ม แปลงร่าง หรือ --form <name>', meta: 'bot --morph', cmd: 'morph' };
+        if (c === 'form') return { reply: 'form list: robot|cat|ghost|cyber|star|slime|ninja|banana|dino|wizard|pirate|angel|demon|melon|astro|witch|cow|panda|dragon|ufo|ice|lava|shadow|phoenix · /whoisthis หรือ --form <name>', meta: 'bot --form', cmd: 'form' };
         if (c === 'say') return { reply: 'say · เปิด /whoisthis แล้วพิมพ์ --say <phrase> บอทจะพูดด้วยเสียงที่เลือก', meta: 'bot --say', cmd: 'say' };
-        if (c === 'voice') return { reply: '🔊 voice ' + (a === 'off' ? 'OFF' : 'ON · เลือกได้ 10 เสียง (Premwadee/Niwat/Sweet/Chip/Deep/Robot/Grumpy/Child/Guy/Jenny) ใน voiceBar'), meta: 'bot --voice', cmd: 'voice' };
+        if (c === 'voice') return { reply: '🔊 voice ' + (a === 'off' ? 'OFF' : 'ON · เลือกได้ 11 เสียง (สาวน้อย/Premwadee/Niwat/Sweet/Chip/Deep/Robot/Grumpy/Child/Guy/Jenny) ใน voiceBar'), meta: 'bot --voice', cmd: 'voice' };
         if (c === 'walk' || c === 'hop') return { reply: 'hop!', meta: 'bot --hop', cmd: 'hop' };
-        if (c === 'bot') return { reply: 'bot · forms: 18 (robot|cat|ghost|cyber|star|slime|ninja|banana|dino|wizard|pirate|angel|demon|melon|astro|witch|cow|panda) · fly · voices ×10 · music DB E:\\whoisthis_db', meta: 'bot --bot', cmd: 'bot' };
+        if (c === 'bot') return { reply: 'bot · forms: 24 (robot|cat|ghost|cyber|star|slime|ninja|banana|dino|wizard|pirate|angel|demon|melon|astro|witch|cow|panda|dragon|ufo|ice|lava|shadow|phoenix) · fly · voices ×11 · music DB E:\\whoisthis_db', meta: 'bot --bot', cmd: 'bot' };
     }
 
     if (head === 'help' || head === '?' || head === 'commands') {
@@ -8947,6 +9108,38 @@ async function botHandleCommand(raw) {
             meta: 'tools · ports',
             cmd: 'ports'
         };
+    }
+    if (head === 'portscan') {
+        /* async: the scan shells out twice and probes HTTP in parallel */
+        return toolsPortScan().then(s => {
+            const lines = [];
+            lines.push('listening ' + s.summary.listening + '  ours ' + s.summary.work +
+                '  os ' + s.summary.os_noise + '  ephemeral ' + s.summary.ephemeral +
+                '  tracked ' + s.summary.tracked_up + '/' + s.summary.tracked);
+            if (s.down.length) {
+                lines.push('DOWN: ' + s.down.map(d => d.port + ' ' + d.service).join(' · '));
+            }
+            if (s.untracked_work.length) {
+                lines.push('NOT IN /tools: ' + s.untracked_work.map(u => u.port + '/' + u.process).join(' · '));
+            }
+            /* Grouped by family rather than one flat port list: the reader wants
+               to know which part of the system a row belongs to before they want
+               its pid. Groups with no listener are omitted. */
+            lines.push('');
+            lines.push('group    up/tracked  ports (http)');
+            const order = ['core', 'tunnel', 'airflow', 'wsl', 'models', 'dev', 'os'];
+            for (const g of order) {
+                const rows = s.all.filter(e => e.group === g);
+                if (!rows.length) continue;
+                const meta = (s.groups && s.groups[g]) || { tracked: 0, down: 0 };
+                lines.push(
+                    g.padEnd(8) +
+                    (meta.tracked - meta.down) + '/' + meta.tracked + '        ' +
+                    rows.map(e => e.port + (e.http && e.http !== '-' ? '(' + e.http + ')' : '')).join(' ')
+                );
+            }
+            return { reply: lines.join('\n'), meta: 'tools · portscan ' + s.scanned_at, cmd: 'portscan' };
+        }).catch(e => ({ reply: 'portscan error: ' + e.message, meta: 'tools · portscan', cmd: 'portscan' }));
     }
     if (head === 'procs' || head === 'ps') {
         const lines = botProcessList();
@@ -9295,7 +9488,14 @@ const MAIL_OWNER_PASS = (function () {
     'MAIL_OWNER_PASS missing: set SARA_MAIL_OWNER_PASS, or add {"ownerPw":"..."} to .secrets.local.json'
   );
 })();
-const MAIL_DB_DIR = 'E:\\whoisthis_db\\portal';
+// E:\whoisthis_db\portal is where the Windows box keeps the mail DB. On a
+// real Linux host (the Mint install) that string is not a path, so mail
+// writes would mkdir a literal "E:\whoisthis_db\portal" directory in the
+// cwd (measured 2026-12-10). Windows stays byte-identical; elsewhere use
+// $WHATISTHIS_MAIL_DIR or ~/whoisthis_db/portal.
+const MAIL_DB_DIR = process.platform !== 'win32'
+    ? (process.env.WHATISTHIS_MAIL_DIR || path.join(os.homedir(), 'whoisthis_db', 'portal'))
+    : 'E:\\whoisthis_db\\portal';
 const MAIL_DB = path.join(MAIL_DB_DIR, 'mail.db');
 const MAIL_ATT_DIR = path.join(MAIL_DB_DIR, 'mail_attach');
 
@@ -10140,6 +10340,7 @@ function mailGwOnConn(sock, cfg) {
         if (up.startsWith('HELP')) { write('214 2.0.0 EHLO HELO MAIL RCPT DATA RSET NOOP VRFY QUIT'); return; }
         write('502 5.5.1 Command not implemented');
     };
+    sock.setEncoding('utf8');
     sock.on('data', (d) => {
         if (ctx.dead) return;
         buf += d;
@@ -11120,24 +11321,59 @@ app.post('/files/rebuild', fileAuth, (req, res) => {
 });
 
 // ================= OPS TOOLBOX (/tools) =================
+/* `group` only drives how the page renders a row; `listening` is always
+   measured by toolsPorts(), never assumed from this list.
+
+   The list below was reworked 2026-12-05 against a full listener sweep
+   (netstat -ano + tasklist). It had 17 rows and was missing 17 more ports that
+   belong to this system -- every WSL relay, both airflow log servers, the
+   opencode gateways, the LAN door and the extra ftp listeners. A port that is
+   ours but unlisted cannot be seen as down, so the list is the thing that has
+   to be complete; toolsPortScan() exists to catch the next one that appears
+   without being added here. */
 const TOOLS_PORT_CHECKS = [
-    { port: 80, service: 'chocolate_server' },
-    { port: 2121, service: 'ftp' },
-    { port: 4040, service: 'ngrok inspector' },
-    { port: 5000, service: 'api' },
-    { port: 8000, service: 'control panel' },
-    { port: 8022, service: 'mode_chat' },
-    { port: 8090, service: 'code-server (loopback)' },
-    { port: 8091, service: 'airflow api' },
-    { port: 8092, service: 'localsync' },
-    { port: 8095, service: 'vscode page proxy' },
-    { port: 8096, service: 'public bridge' },
-    { port: 8098, service: 'vscode0 localhost ui' },
-    { port: 8097, service: 'screensys (duo eyes/hands)' },
-    { port: 8192, service: 'wtagent' },
-    { port: 8788, service: 'whatisthis' },
-    { port: 9931, service: 'llama.cpp' },
-    { port: 11434, service: 'ollama' }
+    /* page: the portal route that names this port (measured by grepping
+       pages/*.html for ':<port>'); '-' when no page on this box references it. */
+    /* core — the portal and the services it is built around */
+    { port: 80, service: 'chocolate_server', group: 'core', page: '/' },
+    { port: 25, service: 'portal smtp (dead listener)', group: 'core', page: '/pages/localhost_control.html' },
+    { port: 5000, service: 'api', group: 'core', page: '/pages/localhost_control.html' },
+    { port: 8000, service: 'control panel', group: 'core', page: '-' },
+    { port: 8022, service: 'mode_chat', group: 'core', page: '/ms' },
+    { port: 8097, service: 'screensys (duo eyes/hands)', group: 'core', page: '/sara' },
+    { port: 8192, service: 'wtagent', group: 'core', page: '/pages/bot-capability.html' },
+    { port: 8193, service: 'duo http (C:\\duo)', group: 'core', page: '-' },
+    { port: 8788, service: 'whatisthis', group: 'core', page: '/pages/localhost_control.html' },
+    /* tunnel — how the box is reached from outside itself */
+    { port: 4040, service: 'ngrok inspector', group: 'tunnel', page: '/pages/localhost_control.html' },
+    { port: 8088, service: 'portproxy LAN door -> :80', group: 'tunnel', page: '/guide/showcase' },
+    { port: 8096, service: 'public bridge', group: 'tunnel', page: '-' },
+    /* airflow — the WSL stack, reached through the localhost-forward relay */
+    { port: 8091, service: 'airflow api', group: 'airflow', page: '/airflow-board' },
+    { port: 5433, service: 'postgres relay', group: 'airflow', page: '/api-docs' },
+    { port: 6379, service: 'redis relay', group: 'airflow', page: '-' },
+    { port: 8793, service: 'airflow serve-logs', group: 'airflow', page: '-' },
+    { port: 8794, service: 'airflow serve-logs (2)', group: 'airflow', page: '-' },
+    /* wsl — everything else the WSL distro exposes to Windows */
+    { port: 8082, service: 'WSL portal-proxy (ex-8081)', group: 'wsl', page: '-' },
+    { port: 4196, service: 'WSL relay (portal-proxy)', group: 'wsl', page: '-' },
+    { port: 8090, service: 'code-server (loopback)', group: 'wsl', page: '/vscode' },
+    { port: 8092, service: 'localsync', group: 'wsl', page: '/pages/localhost_control.html' },
+    { port: 8095, service: 'vscode page proxy', group: 'wsl', page: '/vscode' },
+    /* models — local inference and the gateways in front of it */
+    { port: 4096, service: 'opencode gateway', group: 'models', page: '/pages/localhost_control.html' },
+    { port: 28894, service: 'opencode gateway (brain)', group: 'models', page: '-' },
+    { port: 9931, service: 'llama.cpp (HF LlamaApp)', group: 'models', page: '/pages/bot-capability.html' },
+    { port: 11434, service: 'ollama', group: 'models', page: '-' },
+    /* dev — developer tooling that is ours but not load-bearing */
+    { port: 2121, service: 'ftp', group: 'dev', page: '/ftp' },
+    { port: 2122, service: 'ftp (2)', group: 'dev', page: '/ftp' },
+    { port: 2123, service: 'ftp (3)', group: 'dev', page: '/ftp' },
+    { port: 2124, service: 'ftp (4)', group: 'dev', page: '/ftp' },
+    { port: 4097, service: 'e2e gateway cross', group: 'dev', page: '-' },
+    { port: 4098, service: 'e2e gateway merge', group: 'dev', page: '-' },
+    { port: 4099, service: 'e2e gateway unified', group: 'dev', page: '-' },
+    { port: 8098, service: 'vscode0 localhost ui', group: 'dev', page: '-' }
 ];
 const TOOLS_LOG_MAP = {
     gs: path.join(PROJECT_ROOT, 'data', 'gs_pipeline.log'),
@@ -11207,8 +11443,282 @@ function toolsPorts() {
     return TOOLS_PORT_CHECKS.map(p => {
         const re = new RegExp(':' + p.port + '\\s');
         const listening = out.split(/\r?\n/).some(line => re.test(line) && /LISTENING/i.test(line));
-        return { port: p.port, service: p.service, listening };
+        return { port: p.port, service: p.service, group: p.group || 'core', page: p.page || '-', listening };
     });
+}
+
+/* ---- full port scan -------------------------------------------------------
+   toolsPorts() answers "is each port I already know about up". This answers the
+   other question: what is listening that I do NOT know about, and which of the
+   ports I do know about have gone away.
+
+   Classification is by owning process, not by this file's own list -- otherwise
+   a new service would be invisible simply because nobody added it here, which is
+   exactly the failure this is meant to catch. Two exceptions are port-based
+   rather than name-based: dllhost on this box IS the WSL localhost-forward
+   (LOCALHOST_MAP §3) but it also holds two ordinary Windows ports, and the ftp
+   range belongs to us even though only :2121 was ever listed. */
+const TOOLS_WORK_EXTRA_PORTS = new Set([
+    25, 2121, 2122, 2123, 2124,
+    4096, 4097, 4098, 4099, 4196,
+    5433, 6379, 8082, 8088, 8193,
+    8793, 8794, 28894
+]);
+const TOOLS_WORK_PROCS = new Set([
+    'node', 'python', 'pythonw', 'opencode', 'opencode-cli',
+    'ollama', 'ollama app', 'ngrok', 'lm studio', 'llamaapp'
+]);
+const TOOLS_DLLHOST_OS_PORTS = new Set([139, 45307]);
+/* Listeners that do not speak HTTP. Probing them would print a false DOWN next
+   to a perfectly healthy service, so they are reported from the TCP state only. */
+const TOOLS_NO_HTTP = new Set([25, 2121, 2122, 2123, 2124, 5433, 6379, 5985]);
+/* A path per port that a service is known to answer, so "up" means a real
+   2xx/3xx rather than "the socket accepted a connection". */
+const TOOLS_HTTP_PATHS = {
+    80: '/tools/health', 4040: '/', 4096: '/', 5000: '/status', 8000: '/',
+    8022: '/api/status', 8082: '/', 8090: '/', 8091: '/api/v2/version',
+    8092: '/', 8095: '/', 8096: '/healthz', 8097: '/status',
+    8098: '/api/status', 8192: '/health', 8193: '/', 8788: '/assistant',
+    11434: '/api/tags', 28894: '/', 4196: '/', 8088: '/tools/health'
+};
+
+function toolsNetstat() {
+    try {
+        return execSync('netstat -ano -p tcp', { shell: true, timeout: 15000, encoding: 'utf8', windowsHide: true });
+    } catch (e) {
+        return (e.stdout || '') + (e.stderr || '');
+    }
+}
+
+/* pid -> process name without ".exe". tasklist is one call for every process;
+   resolving a pid per port instead would be one call per port and is what made
+   earlier sweeps take minutes on this box. */
+function toolsPidNames() {
+    const map = new Map();
+    try {
+        const out = execSync('tasklist /fo csv /nh', { shell: true, timeout: 15000, encoding: 'utf8', windowsHide: true });
+        for (const line of out.split(/\r?\n/)) {
+            const m = line.match(/^"([^"]*)","(\d+)"/);
+            if (m && !map.has(+m[2])) map.set(+m[2], m[1].replace(/\.exe$/i, '').toLowerCase());
+        }
+    } catch (e) { /* leave names empty rather than failing the whole scan */ }
+    return map;
+}
+
+function toolsParseListeners(netstat) {
+    const byPort = new Map();
+    for (const line of netstat.split(/\r?\n/)) {
+        if (!/LISTENING/i.test(line)) continue;
+        const f = line.trim().split(/\s+/);
+        if (f.length < 5) continue;
+        const local = f[1] || '';
+        const cut = local.lastIndexOf(':');
+        if (cut < 0) continue;
+        const port = parseInt(local.slice(cut + 1), 10);
+        if (!port || byPort.has(port)) continue;   /* one row per port; first bind wins */
+        byPort.set(port, { port, addr: local.slice(0, cut), pid: parseInt(f[f.length - 1], 10) || 0 });
+    }
+    return byPort;
+}
+
+function toolsIsWork(port, proc) {
+    if (TOOLS_DLLHOST_OS_PORTS.has(port)) return false;
+    const p = String(proc || '').toLowerCase();
+    if (p === 'dllhost') return true;             /* the WSL localhost-forward */
+    if (TOOLS_WORK_PROCS.has(p)) return true;
+    return TOOLS_WORK_EXTRA_PORTS.has(port);
+}
+
+/* Windows' dynamic range starts at 49152: a listener there is a client socket
+   that happens to be bound, not a service somebody started. Measured 2026-12-05
+   the scan picked up `49374/dllhost` and `52270/ollama app` that way -- both
+   ours by process name, neither a port anyone would add to TOOLS_PORT_CHECKS.
+   Kept in `all` (it is still a real listener) but excluded from `untracked_work`,
+   which is the list a human is meant to act on. */
+const TOOLS_DYNAMIC_PORT_FLOOR = 49152;
+function toolsIsEphemeral(port) {
+    return port >= TOOLS_DYNAMIC_PORT_FLOOR;
+}
+
+/* ---- grouping --------------------------------------------------------------
+   The sweep lists every listener on the box; a flat list of 60 rows tells a
+   reader nothing about which of them belong together. Each row therefore gets a
+   group so the output can be read as "what this machine is for" rather than as
+   a port number salad.
+
+   Tracked ports take the group declared in TOOLS_PORT_CHECKS. Everything else
+   is inferred, and it has to be: a service nobody has listed yet is precisely
+   what this scan exists to surface, and dropping it into an anonymous bucket
+   would hide the one row worth looking at. */
+const TOOLS_PORT_GROUPS = new Map(TOOLS_PORT_CHECKS.map(p => [p.port, p.group || 'core']));
+/* Ports measured listening but not tracked, keyed by the work they belong to.
+   41343 is LM Studio, 8180/8181 the two llama.cpp services (amd_llm_service.ps1
+   and thiscode/config.json), 5985 WinRM -- kept out of the work groups because
+   it is an OS surface, not ours. */
+const TOOLS_GROUP_EXPLICIT = new Map([
+    [4040, 'tunnel'], [4094, 'tunnel'], [8088, 'tunnel'], [8096, 'tunnel'],
+    [4097, 'dev'], [4098, 'dev'], [4099, 'dev'],
+    [41343, 'models'], [8180, 'models'], [8181, 'models'], [11434, 'models'],
+    [5985, 'os'], [5040, 'os'], [5357, 'os'], [47001, 'os']
+]);
+function toolsGroupOf(port, proc, work) {
+    if (!work) return 'os';
+    if (TOOLS_PORT_GROUPS.has(port)) return TOOLS_PORT_GROUPS.get(port);
+    if (TOOLS_GROUP_EXPLICIT.has(port)) return TOOLS_GROUP_EXPLICIT.get(port);
+    if (toolsIsEphemeral(port)) return 'os';   /* client socket, not a service */
+    const p = String(proc || '').toLowerCase();
+    /* dllhost is the WSL localhost-forward on this box (LOCALHOST_MAP §3), so it
+       belongs with the WSL stack unless the port says otherwise above. */
+    if (p === 'dllhost') return 'wsl';
+    if (p === 'ollama' || p === 'lm studio' || p === 'lmstudio') return 'models';
+    if (p === 'ngrok') return 'tunnel';
+    if (p === 'python' || p === 'pythonw') return 'wsl';
+    if (p === 'node') return 'core';
+    return 'dev';
+}
+
+/* One HTTP probe, short and parallel-safe. Resolves to a status code string,
+   'DOWN' when nothing is accepting, 'SLOW' when the socket opens but no HTTP
+   answer arrives in time, or '-' when the port is not an HTTP service.
+   Called only for ports classified as ours.
+
+   WHY timeout != down: the caller only probes ports netstat already reported as
+   LISTENING, so by construction something owns the socket. A timeout therefore
+   means "accepted, but did not answer HTTP inside the budget" -- never "no
+   service". Measured 2026-12-05, collapsing the two produced seven false DOWNs:
+   8082 answered in 5262 ms and 8793 in 6384 ms against a 1200 ms budget, and
+   both are healthy. 'SLOW' keeps that visible instead of calling it dead. */
+function toolsProbeHttp(port, timeoutMs) {
+    return new Promise(resolve => {
+        if (TOOLS_NO_HTTP.has(port)) return resolve('-');
+        const path = TOOLS_HTTP_PATHS[port] || '/';
+        let settled = false;
+        const finish = v => { if (!settled) { settled = true; resolve(v); } };
+        const req = http.get({ host: '127.0.0.1', port, path, timeout: timeoutMs }, res => {
+            res.resume();
+            finish(String(res.statusCode || 0));
+        });
+        /* destroy() with no argument can still surface an error event; the
+           settled guard keeps that from overwriting the answer already chosen. */
+        req.on('timeout', () => { req.destroy(); finish('SLOW'); });
+        req.on('error', e => {
+            const code = e && e.code;
+            /* Refused/unreachable = nothing listening (a race against a service
+               that just stopped, or a bind on another interface). Anything else
+               -- ECONNRESET mid-reply, ERR_STREAM_DESTROYED from our own destroy
+               -- says nothing about the service, so it is reported as such. */
+            if (code === 'ECONNREFUSED' || code === 'EHOSTUNREACH' || code === 'ENOTFOUND') finish('DOWN');
+            else finish('ERR');
+        });
+    });
+}
+
+/* Bounded concurrency: 34 known ports at 5 s each would be 170 s if serial,
+   and /tools/health is polled while this runs. 5 s covers the slowest measured
+   answer (8793 at 6384 ms -> still SLOW, but no longer a false DOWN); 12
+   workers keep a full sweep near 15 s worst case. */
+async function toolsProbeAll(ports, timeoutMs, limit) {
+    const out = new Map();
+    let i = 0;
+    async function worker() {
+        while (i < ports.length) {
+            const p = ports[i++];
+            out.set(p, await toolsProbeHttp(p, timeoutMs));
+        }
+    }
+    const workers = [];
+    for (let n = 0; n < Math.min(limit, ports.length || 1); n++) workers.push(worker());
+    await Promise.all(workers);
+    return out;
+}
+
+async function toolsPortScan() {
+    const netstat = toolsNetstat();
+    const names = toolsPidNames();
+    const listening = toolsParseListeners(netstat);
+
+    /* A probe that produced nothing is a probe that failed, not a host with zero
+       listeners. Reporting "34/34 down" from a broken netstat would be a total
+       outage-shaped lie, so fail loudly instead: an unparseable sweep says so
+       rather than inventing a state. */
+    if (listening.size === 0) {
+        const tail = String(netstat || '').trim().split(/\r?\n/).slice(-3).join(' | ');
+        throw new Error('port scan produced no LISTENING rows (netstat/tasklist unavailable): ' + (tail || 'empty output'));
+    }
+
+    const tracked = new Set(TOOLS_PORT_CHECKS.map(p => p.port));
+
+    const all = [];
+    for (const [port, info] of [...listening].sort((a, b) => a[0] - b[0])) {
+        const proc = names.get(info.pid) || '';
+        const work = toolsIsWork(port, proc);
+        all.push({
+            port, addr: info.addr, pid: info.pid, process: proc || '?',
+            work,
+            group: toolsGroupOf(port, proc, work),
+            ephemeral: toolsIsEphemeral(port),
+            tracked: tracked.has(port)
+        });
+    }
+
+    /* Probe every port that is ours, is a real service, and is up, so a row
+       saying LISTENING can also say whether the URL behind it answers. */
+    const httpPorts = all.filter(e => e.work && !e.ephemeral).map(e => e.port);
+    const probes = await toolsProbeAll(httpPorts, 5000, 12);
+    for (const e of all) e.http = probes.has(e.port) ? probes.get(e.port) : '-';
+
+    const known = TOOLS_PORT_CHECKS.map(p => {
+        const e = all.find(x => x.port === p.port);
+        return {
+            port: p.port, service: p.service, group: p.group || 'core', page: p.page || '-',
+            listening: !!e, addr: e ? e.addr : '', pid: e ? e.pid : 0,
+            process: e ? e.process : '', http: e ? e.http : '-'
+        };
+    });
+
+    /* ours + a real service + not already listed. This is the row a human adds. */
+    const untracked = all.filter(e => e.work && !e.tracked && !e.ephemeral);
+
+    /* Read as "what this machine is for": how many listeners each family owns,
+       tracked or not. Ordered core-first so the load-bearing groups lead. */
+    const GROUP_ORDER = ['core', 'tunnel', 'airflow', 'wsl', 'models', 'dev', 'os'];
+    const groups = {};
+    for (const g of GROUP_ORDER) groups[g] = { listening: 0, tracked: 0, down: 0, ports: [] };
+    for (const e of all) {
+        const g = groups[e.group] || (groups[e.group] = { listening: 0, tracked: 0, down: 0, ports: [] });
+        g.listening++;
+        g.ports.push(e.port);
+    }
+    for (const k of known) {
+        const g = groups[k.group] || (groups[k.group] = { listening: 0, tracked: 0, down: 0, ports: [] });
+        g.tracked++;
+        if (!k.listening) g.down++;
+    }
+
+    return {
+        ok: true,
+        scanned_at: new Date().toISOString(),
+        source: 'netstat -ano -p tcp + tasklist /fo csv /nh + parallel http probe',
+        summary: {
+            listening: all.length,
+            work: all.filter(e => e.work).length,
+            os_noise: all.filter(e => !e.work).length,
+            ephemeral: all.filter(e => e.ephemeral).length,
+            tracked: known.length,
+            tracked_up: known.filter(k => k.listening).length,
+            tracked_down: known.filter(k => !k.listening).length,
+            untracked_work: untracked.length
+        },
+        known,
+        untracked_work: untracked,
+        /* in TOOLS_PORT_CHECKS but not listening — the rows to explain or fix */
+        down: known.filter(k => !k.listening),
+        /* listeners rolled up by family, for reading the machine at a glance */
+        groups,
+        /* everything listening, ours first, for the full sweep */
+        all,
+        dual_time: dualNow()
+    };
 }
 
 /* ---- ngrok liveness ------------------------------------------------------------
@@ -11222,12 +11732,28 @@ function toolsPorts() {
    Refreshed on a timer rather than inside the request: execSync blocks the event loop,
    and /tools/health is polled constantly. unref'd so it never holds the process open. */
 let ngrokRunningFlag = false;
+/* tasklist is the weak link: under memory pressure (this box has run at 1-4%
+   free) execSync hits its 5 s timeout and throws. Setting the flag to false in
+   that catch made /tools/health report ngrok_running:false while the tunnel was
+   perfectly healthy -- a probe answered 5/5 with the flag false, then 5/5 true
+   after the load cleared, with no change to ngrok itself. An unknown answer is
+   not the same as a negative one, so on failure keep the last value we actually
+   observed instead of inventing a "down". */
+let ngrokProbeConsecutiveFailures = 0;
 function refreshNgrokFlag() {
     try {
         const out = execSync('tasklist /fi "imagename eq ngrok.exe" /nh',
             { shell: true, timeout: 5000, encoding: 'utf8', windowsHide: true });
         ngrokRunningFlag = /ngrok\.exe/i.test(String(out));
-    } catch (e) { ngrokRunningFlag = false; }
+        ngrokProbeConsecutiveFailures = 0;
+    } catch (e) {
+        ngrokProbeConsecutiveFailures++;
+        /* Keep the previous observation. Only give up on it if tasklist has
+           failed many times in a row, which means the probe itself is broken
+           rather than one slow tick -- and even then report nothing rather
+           than a confident false. */
+        if (ngrokProbeConsecutiveFailures >= 15) ngrokRunningFlag = false;
+    }
 }
 refreshNgrokFlag();
 const ngrokFlagTimer = setInterval(refreshNgrokFlag, 20000);
@@ -11293,6 +11819,103 @@ app.get('/api/settings/health', (req, res) => {
 app.get('/tools/health', fileAuth, (req, res) => {
     try {
         res.json({ ok: true, health: toolsHealth(), ports: toolsPorts(), dual_time: dualNow() });
+    } catch (e) {
+        res.status(400).json({ error: e.message });
+    }
+});
+
+/* Full listener sweep: every TCP port this host has open, each one classified
+   ours/OS by its owning process, plus the diff against TOOLS_PORT_CHECKS in both
+   directions. Separate route from /tools/health because this shells out twice
+   (netstat + tasklist) and health is polled constantly. */
+app.get('/tools/portscan', fileAuth, async (req, res) => {
+    try {
+        res.json(await toolsPortScan());
+    } catch (e) {
+        res.status(400).json({ error: e.message });
+    }
+});
+
+/* ---- the rest of the port map: the Mint guest, and the doors to the outside ----
+   toolsPorts()/toolsPortScan() only ever see this host. The assistant's APIs card
+   needs the whole picture in one read, and a browser cannot gather it itself:
+   half of these ports are not HTTP at all (22/5433/6379/2121 answer a banner or
+   nothing, so fetch cannot tell "closed" from "not http"), and from an https
+   public origin every 192.168.x address is mixed content, blocked before a
+   packet leaves. So the probes live here, beside the Windows sweep, and the page
+   only reads the answer -- no credential ever travels in a URL.
+
+   Both Mint addresses are tried on purpose: DHCP moved the guest
+   192.168.108.128 -> .129 on 2026-12-08 (mint/index.cjs) and both still answer,
+   with .128 serving a different front page. Read-only: one connect+close per
+   port, short timeout, so a guest that is off costs a timeout, not a hung request. */
+const PORTMAP_MINT_HOSTS = [
+    { host: '192.168.108.130', label: 'mint (current lease, 2026-12-12)' },
+    { host: '192.168.108.129', label: 'mint (previous lease, 2026-12-08)' }
+];
+const PORTMAP_MINT_PORTS = [
+    { port: 22, service: 'ssh' },
+    { port: 80, service: 'mint front door (whatisthis)' },
+    { port: 631, service: 'cups print' },
+    { port: 4096, service: 'Thiscode gateway' },
+    { port: 5433, service: 'postgres' },
+    { port: 8022, service: 'mode chat' },
+    { port: 8080, service: 'Thiscode web (mint api)' },
+    { port: 8081, service: 'mint side channel' },
+    { port: 8091, service: 'airflow api (mint)' },
+    { port: 8443, service: 'localhtml (https)' },
+    { port: 8788, service: 'whatisthis (mint)' },
+    { port: 18080, service: 'podscan nginx' }
+];
+/* Probed with a plain GET, not fetchJsonTimeout's json parse: an html door is a
+   perfectly good answer here, and the status code is the whole point. */
+function httpDoor(url, ms) {
+    return new Promise((resolve) => {
+        const t0 = Date.now();
+        const ac = new AbortController();
+        const t = setTimeout(() => ac.abort(), ms || 6000);
+        fetch(url, { signal: ac.signal, redirect: 'manual', headers: { Accept: '*/*' } })
+            .then((r) => { clearTimeout(t); resolve({ ok: r.ok, status: r.status, ms: Date.now() - t0, error: '' }); })
+            .catch((e) => { clearTimeout(t); resolve({ ok: false, status: 0, ms: Date.now() - t0, error: e.name === 'AbortError' ? 'timeout' : e.message }); });
+    });
+}
+app.get('/tools/portmap', fileAuth, async (req, res) => {
+    const t0 = Date.now();
+    try {
+        const h = toolsHealth();
+        const mint = await Promise.all(PORTMAP_MINT_HOSTS.map(async (m) => {
+            const ports = await Promise.all(PORTMAP_MINT_PORTS.map(async (p) => {
+                /* 3 s, not 700 ms: measured 2026-12-09 under this box's memory
+                   pressure (1% free) a healthy connect took >700 ms and ports
+                   read CLOSED while PowerShell saw them OPEN. Probes run in
+                   parallel, so the longer budget only shows on a dead port. */
+                const r = await tcpProbe(m.host, p.port, 3000);
+                return { port: p.port, service: p.service, listening: !!r.ok, ms: r.ms, error: r.error || '' };
+            }));
+            return { host: m.host, label: m.label, open: ports.filter((p) => p.listening).length, total: ports.length, ports };
+        }));
+        /* Doors in parallel: sequential measured 15.8 s end-to-end, which ate
+           the page's whole fetch budget; parallel costs the slowest door only. */
+        const doorJobs = [];
+        if (h.ngrok_url) {
+            doorJobs.push(httpDoor(h.ngrok_url + '/', 10000).then(p =>
+                Object.assign({ id: 'ngrok', name: 'ngrok (static domain)', url: h.ngrok_url, running: !!h.ngrok_running }, p)));
+        } else {
+            doorJobs.push(Promise.resolve({ id: 'ngrok', name: 'ngrok (static domain)', url: '', running: !!h.ngrok_running, ok: false, status: 0, ms: 0, error: 'no url on disk' }));
+        }
+        doorJobs.push(httpDoor('https://wtassistant2.loca.lt/', 10000).then(lt =>
+            Object.assign({ id: 'localtunnel', name: 'localtunnel', url: 'https://wtassistant2.loca.lt', running: true }, lt)));
+        doorJobs.push(httpDoor('http://192.168.108.1:8088/', 6000).then(pp =>
+            Object.assign({ id: 'portproxy', name: 'LAN door (portproxy -> :80)', url: 'http://192.168.108.1:8088/', running: true }, pp)));
+        const doors = await Promise.all(doorJobs);
+        res.json({
+            ok: true,
+            ms: Date.now() - t0,
+            host: { hostname: h.hostname, local_ip: h.local_ip, mem_free_pct: h.mem_free_pct },
+            mint,
+            public: doors,
+            dual_time: dualNow()
+        });
     } catch (e) {
         res.status(400).json({ error: e.message });
     }
@@ -11570,6 +12193,8 @@ app.post('/api/bugs/auto-fix', fileAuth, (req, res) => {
         });
         let out = '';
         const timer = setTimeout(() => { try { child.kill(); } catch (e) {} }, 120000);
+        child.stdout.setEncoding('utf8');
+        child.stderr.setEncoding('utf8');
         child.stdout.on('data', (d) => { out += d; });
         child.stderr.on('data', (d) => { out += d; });
         child.on('close', (code) => {
@@ -11669,6 +12294,8 @@ function spawnHtmlCheck(trigger) {
         htmlCheckLastLog = { ok: false, error: 'timeout 90s', at: new Date().toISOString() };
         ledger('AI_HTML_CHECK', 'TIMEOUT', trigger || 'manual');
     }, 90000);
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
     child.on('close', (code) => {
@@ -11743,6 +12370,8 @@ function longcatAsk(question) {
             try { child.kill(); } catch (e) {}
             resolve({ ok: false, error: 'timeout ' + Math.round(LONGCAT_TIMEOUT_MS / 1000) + 's', model: LONGCAT_MODEL });
         }, LONGCAT_TIMEOUT_MS);
+        child.stdout.setEncoding('utf8');
+        child.stderr.setEncoding('utf8');
         child.stdout.on('data', (d) => { if (out.length < 200000) out += d; });
         child.stderr.on('data', (d) => { if (err.length < 20000) err += d; });
         child.on('error', (e) => {
@@ -11876,6 +12505,8 @@ function spawnAiFix(trigger, metric, rep, hist) {
         aiFixLast = Object.assign({}, aiFixLast, { ok: false, error: 'timeout 300s', finished_at: new Date().toISOString() });
         ledger('AI_FIX', 'TIMEOUT', '300s kill tree');
     }, AI_FIX_TIMEOUT_MS);
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
     child.stdout.on('data', (d) => { if (out.length < 400000) out += d; });
     child.stderr.on('data', (d) => { if (out.length < 400000) out += d; });
     child.on('close', (code) => {
@@ -11971,6 +12602,8 @@ function spawnSecScan(trigger, fix) {
         secScanLastLog = { ok: false, error: 'timeout 180s', at: new Date().toISOString() };
         ledger('SEC_SCAN', 'TIMEOUT', trigger || 'manual');
     }, 180000);
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
     child.stdout.on('data', (d) => { if (out.length < 200000) out += d; });
     child.stderr.on('data', (d) => { if (out.length < 200000) out += d; });
     child.on('close', (code) => {
@@ -12260,7 +12893,7 @@ function runGsInventory(mode, hash, includeExcluded) {
     let stdout = '';
     let code = 0;
     try {
-        stdout = execSync(`${PS_EXE} ${args.map(a => `"${a}"`).join(' ')}`, {
+        stdout = execSync(`"${PS_EXE}" ${args.map(a => `"${a}"`).join(' ')}`, {
             shell: true,
             timeout: 300000,
             encoding: 'utf8',
@@ -13631,8 +14264,25 @@ function eStoreEnsureInsideE(relOrAbs, mustBeUnderStore) {
 }
 
 function eStoreStatDrive() {
+    /* statfs in-process. wmic used to answer this and was removed from Windows
+       (this build: "'wmic' is not recognized as an internal or external command"),
+       so the child call below always threw and every E: panel paid an exception
+       for a number Node can measure itself. */
     try {
-        /* Windows free space via PowerShell-free node trick: not always available — use child when needed */
+        const st = fs.statfsSync ? fs.statfsSync('E:\\') : null;
+        if (st) {
+            const free = st.bavail * st.bsize;
+            const size = st.blocks * st.bsize;
+            return {
+                drive: 'E:',
+                free_gb: +(free / 1073741824).toFixed(2),
+                size_gb: +(size / 1073741824).toFixed(2),
+                used_gb: +((size - free) / 1073741824).toFixed(2),
+                free_pct: size > 0 ? Math.round((free / size) * 100) : null
+            };
+        }
+    } catch (e) { /* soft */ }
+    try {
         const out = execSync('wmic logicaldisk where "DeviceID=\'E:\'" get FreeSpace,Size /format:csv', {
             shell: true, timeout: 8000, encoding: 'utf8', windowsHide: true
         });
@@ -13650,21 +14300,7 @@ function eStoreStatDrive() {
                 free_pct: size > 0 ? Math.round((free / size) * 100) : null
             };
         }
-    } catch (e) { /* fallback below */ }
-    try {
-        const st = fs.statfsSync ? fs.statfsSync('E:\\') : null;
-        if (st) {
-            const free = st.bavail * st.bsize;
-            const size = st.blocks * st.bsize;
-            return {
-                drive: 'E:',
-                free_gb: +(free / 1073741824).toFixed(2),
-                size_gb: +(size / 1073741824).toFixed(2),
-                used_gb: +((size - free) / 1073741824).toFixed(2),
-                free_pct: size > 0 ? Math.round((free / size) * 100) : null
-            };
-        }
-    } catch (e) { /* soft */ }
+    } catch (e) { /* last resort */ }
     return { drive: 'E:', free_gb: null, size_gb: null, used_gb: null, free_pct: null };
 }
 
@@ -14529,6 +15165,18 @@ app.get('/api/workfiles/read', fileAuth, workfilesOwnerOnly, (req, res) => {
  * New files are allowed with create:1 — same drive root, same secret check, the parent
  * folder must already exist. */
 const WORKFILES_SAVE_MAX = 16 * 1024 * 1024;
+app.post('/api/workfiles/mkdir', fileAuth, workfilesOwnerOnly, (req, res) => {
+    try {
+        const raw = String((req.body || {}).path || '').trim();
+        if (!raw) return res.status(400).json({ ok: false, error: 'path required' });
+        if (raw.includes('..')) return res.status(400).json({ ok: false, error: 'path blocked' });
+        const abs = path.resolve(raw);
+        const rootErr = workFileRootError(abs);
+        if (rootErr) return res.status(400).json({ ok: false, error: rootErr });
+        fs.mkdirSync(abs, { recursive: true });
+        return res.json({ ok: true, path: raw, created: true });
+    } catch (e) { return res.status(500).json({ ok: false, error: String(e && e.message || e) }); }
+});
 app.post('/api/workfiles/save', fileAuth, workfilesOwnerOnly, (req, res) => {
     try {
         const b = req.body || {};
@@ -14542,14 +15190,16 @@ app.post('/api/workfiles/save', fileAuth, workfilesOwnerOnly, (req, res) => {
         try { secret = workIsSecretFile(abs); } catch (e) { /* name-only check, cannot throw in practice */ }
         if (secret) return res.status(403).json({ ok: false, error: 'ไฟล์นี้เป็นไฟล์รับรอง/คีย์ จึงไม่บันทึก', blocked: true });
         /* Backups are read-only history: editing one would defeat the point of keeping it. */
-        if (/\.bak-\d{8}-\d{6}/.test(path.basename(abs))) {
+        if (/\.bak-\d{8}-\d{6}/.test(path.basename(abs)) && fs.existsSync(abs)) {
             return res.status(400).json({ ok: false, error: 'refusing to edit a backup file — edit the original instead' });
         }
-        const content = typeof b.content === 'string' ? b.content : null;
+        let content = typeof b.content === 'string' ? b.content : null;
+        let contentBuf = null;
+        if (content == null && typeof b.content_b64 === 'string' && b.content_b64.length) { contentBuf = Buffer.from(b.content_b64, 'base64'); content = ''; }
         if (content == null) return res.status(400).json({ ok: false, error: 'content required' });
         const enc = b.encoding === 'utf16le' ? 'utf16le' : 'utf8';
-        const bytes = Buffer.byteLength(content, enc);
-        if (bytes > WORKFILES_SAVE_MAX) {
+        const bytes = contentBuf ? contentBuf.length : Buffer.byteLength(content, enc);
+        const capBytes = contentBuf ? 512 * 1024 * 1024 : WORKFILES_SAVE_MAX; if (bytes > capBytes) {
             return res.status(413).json({ ok: false, error: 'content over the ' +
                 Math.round(WORKFILES_SAVE_MAX / 1048576) + ' MB save cap', size: bytes });
         }
@@ -14587,7 +15237,7 @@ app.post('/api/workfiles/save', fileAuth, workfilesOwnerOnly, (req, res) => {
             backupCount = fs.readdirSync(dir).filter(n => n.indexOf(base + '.bak-') === 0).length;
         } catch (e) { backupCount = backup ? 1 : 0; }
         const tmp = abs + '.tmp-save-' + process.pid + '-' + Date.now();
-        fs.writeFileSync(tmp, content, { encoding: enc });
+        if (contentBuf) fs.writeFileSync(tmp, contentBuf); else fs.writeFileSync(tmp, content, { encoding: enc });
         /* Certification gate: a .py the live system loads (dags/ or plugins/) must
            compile BEFORE it lands, so "what is in the folder" is always "what parses".
            force:1 bypasses, and a bypass is audited — never silent. */
@@ -14743,7 +15393,9 @@ app.post('/api/workfiles/ai', fileAuth, workfilesOwnerOnly, (req, res) => {
         try { if (workIsSecretFile(abs)) return res.status(403).json({ ok: false, error: 'ไฟล์นี้เป็นไฟล์รับรอง/คีย์ จึงตรวจไม่ได้', blocked: true }); }
         catch (e) { /* name-only check */ }
 
-        const content = typeof b.content === 'string' ? b.content : null;
+        let content = typeof b.content === 'string' ? b.content : null;
+        let contentBuf = null;
+        if (content == null && typeof b.content_b64 === 'string' && b.content_b64.length) { contentBuf = Buffer.from(b.content_b64, 'base64'); content = ''; }
         let target = abs;
         if (content != null) {
             if (!fs.existsSync(abs)) return res.status(404).json({ ok: false, error: 'not found', missing: true });
@@ -14888,6 +15540,8 @@ function workImgAnalyze(abs, st) {
         } catch (e) {
             return resolve(Object.assign(base, { analyzed: false, reason: 'could not spawn python: ' + e.message }));
         }
+        child.stdout.setEncoding('utf8');
+        child.stderr.setEncoding('utf8');
         child.stdout.on('data', d => { out += d; if (out.length > 64 * 1024) child.kill(); });
         child.stderr.on('data', d => { err += d; if (err.length > 8 * 1024) child.kill(); });
         const finish = (facts) => { if (!done) { done = true; resolve(Object.assign(base, facts)); } };
@@ -15320,6 +15974,22 @@ function fMemMkdir(relPath) {
 }
 
 function fMemStatDrive() {
+    /* statfs in-process first: wmic no longer exists on this Windows build, so the
+       child call below only ever threw. Same shape, same units as before. */
+    try {
+        const st = fs.statfsSync ? fs.statfsSync('F:\\') : null;
+        if (st) {
+            const free = st.bavail * st.bsize;
+            const size = st.blocks * st.bsize;
+            return {
+                drive: 'F:',
+                free_gb: +(free / 1073741824).toFixed(2),
+                size_gb: +(size / 1073741824).toFixed(2),
+                used_gb: +((size - free) / 1073741824).toFixed(2),
+                free_pct: size > 0 ? Math.round((free / size) * 100) : null
+            };
+        }
+    } catch (e) { /* soft */ }
     try {
         const out = execSync('wmic logicaldisk where "DeviceID=\'F:\'" get FreeSpace,Size /format:csv', {
             shell: true, timeout: 8000, encoding: 'utf8', windowsHide: true
@@ -15338,21 +16008,7 @@ function fMemStatDrive() {
                 free_pct: size > 0 ? Math.round((free / size) * 100) : null
             };
         }
-    } catch (e) { /* fallback below */ }
-    try {
-        const st = fs.statfsSync ? fs.statfsSync('F:\\') : null;
-        if (st) {
-            const free = st.bavail * st.bsize;
-            const size = st.blocks * st.bsize;
-            return {
-                drive: 'F:',
-                free_gb: +(free / 1073741824).toFixed(2),
-                size_gb: +(size / 1073741824).toFixed(2),
-                used_gb: +((size - free) / 1073741824).toFixed(2),
-                free_pct: size > 0 ? Math.round((free / size) * 100) : null
-            };
-        }
-    } catch (e) { /* soft */ }
+    } catch (e) { /* last resort */ }
     return { drive: 'F:', free_gb: null, size_gb: null, used_gb: null, free_pct: null };
 }
 
@@ -15803,7 +16459,7 @@ function runGsPipeline(mode, force, target) {
     let stdout = '';
     let code = 0;
     try {
-        stdout = execSync(`${PS_EXE} ${args.map(a => `"${a}"`).join(' ')}`, {
+        stdout = execSync(`"${PS_EXE}" ${args.map(a => `"${a}"`).join(' ')}`, {
             shell: true,
             timeout: 180000,
             encoding: 'utf8',
@@ -15978,18 +16634,75 @@ app.post('/gs/run', fileAuth, (req, res) => {
 });
 
 /* ---- FTP / web file manager (international remote access via ngrok https) ---- */
+
+/* SMB share roots browsable read-only in the web tree. The portal runs on the
+ * SMB host itself, so a share is a local directory here (users = F:\Users,
+ * D = D:\); the SMB protocol login (smbsvc) is for Mint/WSL clients. Paths
+ * travel as smb-users/... and smb-D/... and every write route refuses them:
+ * browsing shares must not become a wider write surface than the project. */
+const SMB_ROOTS = [
+    { key: 'smb-users', label: 'SMB · users', unc: '\\\\' + getLocalIP() + '\\users', abs: 'F:\\Users' },
+    { key: 'smb-D', label: 'SMB · D', unc: '\\\\' + getLocalIP() + '\\D', abs: 'D:\\' }
+].filter(r => { try { return fs.statSync(r.abs).isDirectory(); } catch (e) { return false; } });
+function smbParse(rel) {
+    const raw = String(rel == null ? '' : rel).replace(/^\/+/, '');
+    for (const r of SMB_ROOTS) {
+        if (raw === r.key || raw.startsWith(r.key + '/')) {
+            const sub = raw.slice(r.key.length).replace(/^\/+/, '');
+            const abs = path.resolve(r.abs, sub);
+            const rootPrefix = r.abs.endsWith(path.sep) ? r.abs : r.abs + path.sep;
+            if (abs !== r.abs && !abs.startsWith(rootPrefix)) throw new Error('Path traversal blocked');
+            return { root: r, sub, abs };
+        }
+    }
+    return null;
+}
+function smbLevel(rel) {
+    const p = smbParse(rel);
+    if (!p) throw new Error('unknown SMB root');
+    if (!fs.statSync(p.abs).isDirectory()) throw new Error('not a directory');
+    const children = [];
+    const items = fs.readdirSync(p.abs, { withFileTypes: true })
+        .sort((a, b) => (a.isDirectory() === b.isDirectory()) ? (a.name < b.name ? -1 : 1) : (a.isDirectory() ? -1 : 1));
+    for (const e of items) {
+        if (children.length >= 500) break;
+        const full = path.join(p.abs, e.name);
+        if (CODEX_SKIP.test(full)) continue;
+        const childPath = p.root.key + '/' + (p.sub ? p.sub + '/' : '') + e.name;
+        if (e.isDirectory()) children.push({ name: e.name, type: 'dir', path: childPath, lazy: true, children: [] });
+        else if (CODEX_EXT.test(e.name)) {
+            try { const s = fs.statSync(full); if (s.size <= CODEX_CAP) children.push({ name: e.name, type: 'file', size: s.size, path: childPath }); } catch (_) { /* vanishing file */ }
+        }
+    }
+    return children;
+}
+function smbReadOnly(res) { return res.status(403).json({ error: 'SMB shares are read-only in the web manager' }); }
+
 app.get('/ftp', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'ftp.html')));
 
 app.get('/ftp/tree', fileAuth, (req, res) => {
     try {
-        const tree = [];
-        codexTree(PROJECT_ROOT, tree, 0);
-        res.json({ ok: true, root: 'airflow_migration_project', tree });
+        const asked = String(req.query.path || '');
+        if (asked) {
+            return res.json({ ok: true, path: asked, children: smbLevel(asked) });
+        }
+        const tree = projectTreeCached(req.query.fresh === '1').slice();
+        for (const r of SMB_ROOTS) tree.push({ name: r.label, type: 'dir', path: r.key, lazy: true, children: [] });
+        res.json({ ok: true, root: 'airflow_migration_project', tree, smb: SMB_ROOTS.map(r => ({ key: r.key, label: r.label, unc: r.unc })) });
     } catch (e) { res.status(400).json({ error: e.message }); }
 });
 
 app.get('/ftp/read', fileAuth, (req, res) => {
     try {
+        const smb = smbParse(String(req.query.path || ''));
+        if (smb) {
+            if (!fs.existsSync(smb.abs) || fs.statSync(smb.abs).isDirectory()) return res.status(404).json({ error: 'File not found' });
+            const size = fs.statSync(smb.abs).size;
+            let content = fs.readFileSync(smb.abs, 'utf8');
+            let truncated = false;
+            if (content.length > 1.5 * 1024 * 1024) { content = content.slice(0, 1.5 * 1024 * 1024); truncated = true; }
+            return res.json({ ok: true, path: String(req.query.path || ''), content, lines: content.split('\n').length, size, truncated, readOnly: true });
+        }
         const abs = safeResolve(PROJECT_ROOT, String(req.query.path || ''));
         if (!fs.existsSync(abs) || fs.statSync(abs).isDirectory()) return res.status(404).json({ error: 'File not found' });
         const size = fs.statSync(abs).size;
@@ -16002,6 +16715,7 @@ app.get('/ftp/read', fileAuth, (req, res) => {
 
 app.post('/ftp/save', fileAuth, (req, res) => {
     const content = typeof req.body.content === 'string' ? req.body.content : '';
+    if (smbParse(String(req.body.path || ''))) return smbReadOnly(res);
     try {
         const abs = safeResolve(PROJECT_ROOT, String(req.body.path || ''));
         fs.mkdirSync(path.dirname(abs), { recursive: true });
@@ -16013,6 +16727,7 @@ app.post('/ftp/save', fileAuth, (req, res) => {
 
 app.post('/ftp/new', fileAuth, (req, res) => {
     try {
+        if (smbParse(String(req.body.dir || ''))) return smbReadOnly(res);
         const dirAbs = safeResolve(PROJECT_ROOT, String(req.body.dir || ''));
         const name = String(req.body.name || '').replace(/[\\/]/g, '').slice(0, 60);
         const abs = path.join(dirAbs, name);
@@ -16026,6 +16741,7 @@ app.post('/ftp/new', fileAuth, (req, res) => {
 
 app.post('/ftp/delete', fileAuth, (req, res) => {
     try {
+        if (smbParse(String(req.body.path || ''))) return smbReadOnly(res);
         const abs = safeResolve(PROJECT_ROOT, String(req.body.path || ''));
         if (!fs.existsSync(abs)) return res.status(404).json({ error: 'not found' });
         const st = fs.lstatSync(abs);
@@ -16055,12 +16771,18 @@ app.get('/ftp/info', fileAuth, (req, res) => {
         lan: { host: getLocalIP(), plain: 2121, ftps: 2123 },
         local: { plain: 2121, ftps: 2123 },
         ngrokWeb, ngrokTcp: ngrokHttp, tcpNote,
-        root: 'airflow_migration_project'
+        root: 'airflow_migration_project',
+        smb: SMB_ROOTS.map(r => ({ key: r.key, label: r.label, unc: r.unc, writable: false }))
     });
 });
 
 app.get('/ftp/download', fileAuth, (req, res) => {
     try {
+        const smbDl = smbParse(String(req.query.path || ''));
+        if (smbDl) {
+            if (!fs.statSync(smbDl.abs, { throwIfNoEntry: false })?.isFile()) return res.status(404).json({ error: 'not a file' });
+            return res.download(smbDl.abs);
+        }
         const abs = safeResolve(PROJECT_ROOT, String(req.query.path || ''));
         if (!fs.statSync(abs, { throwIfNoEntry: false })?.isFile()) return res.status(404).json({ error: 'not a file' });
         res.download(abs);
@@ -16069,6 +16791,7 @@ app.get('/ftp/download', fileAuth, (req, res) => {
 
 app.post('/ftp/upload', fileAuth, express.raw({ type: '*/*', limit: '256mb' }), (req, res) => {
     try {
+        if (smbParse(String(req.query.path || ''))) return smbReadOnly(res);
         const abs = safeResolve(PROJECT_ROOT, String(req.query.path || ''));
         fs.mkdirSync(path.dirname(abs), { recursive: true });
         fs.writeFileSync(abs, req.body || Buffer.alloc(0));
@@ -16079,6 +16802,7 @@ app.post('/ftp/upload', fileAuth, express.raw({ type: '*/*', limit: '256mb' }), 
 
 app.post('/ftp/rename', fileAuth, (req, res) => {
     try {
+        if (smbParse(String(req.body.from || '')) || smbParse(String(req.body.to || ''))) return smbReadOnly(res);
         const from = safeResolve(PROJECT_ROOT, String(req.body.from || ''));
         const to = safeResolve(PROJECT_ROOT, String(req.body.to || ''));
         if (!fs.existsSync(from)) return res.status(404).json({ error: 'source not found' });
@@ -16091,6 +16815,7 @@ app.post('/ftp/rename', fileAuth, (req, res) => {
 
 app.post('/ftp/mkdir', fileAuth, (req, res) => {
     try {
+        if (smbParse(String(req.body.dir || ''))) return smbReadOnly(res);
         const abs = safeResolve(PROJECT_ROOT, String(req.body.dir || ''));
         fs.mkdirSync(abs, { recursive: true });
         ledger('FTP-MKDIR', true, req.body.dir);
@@ -16458,6 +17183,48 @@ app.put('/api/settings/:group', (req, res) => {
     res.json({ ok: true, owner: who.email, role: who.role, via: who.via, group: g.id, saved: out.file });
 });
 
+/* ---- /api/localhost/targets -------------------------------------------------
+   Owner-editable upstreams for /airflow-ui and /airflow-api. This is the one
+   global setting on the settings page: unlike per-account groups, the proxies
+   have no account in their request path, so the targets live in one file and
+   only the owner can change them. fileAuth keeps tunnel/LAN callers gated;
+   settingsIdentity supplies the role that decides writability. */
+function effectiveTargets() {
+    return {
+        airflow_ui: localhostTargets.upstreams('airflow_ui', wslDirectIp()),
+        airflow_api: localhostTargets.upstreams('airflow_api', wslDirectIp())
+    };
+}
+app.get('/api/localhost/targets', fileAuth, (req, res) => {
+    const who = settingsIdentity(req);
+    res.json({
+        ok: true,
+        file: localhostTargets.FILE,
+        defaults: localhostTargets.defaults(),
+        config: localhostTargets.load(),
+        effective: effectiveTargets(),
+        writable: !!(who && who.role === ROLE_OWNER),
+        role: who ? who.role : null
+    });
+});
+app.put('/api/localhost/targets', fileAuth, (req, res) => {
+    const who = settingsIdentity(req);
+    if (!who || who.role !== ROLE_OWNER) {
+        ledger('LOCALHOST_TARGETS', 'DENY', (who ? who.email : 'anonymous') + ' via ' + (who ? who.via : 'none'));
+        return res.status(403).json({
+            ok: false, error: 'owner only',
+            hint: 'sign in as the owner (or use the owner web token) to change proxy targets'
+        });
+    }
+    const out = localhostTargets.save(req.body || {});
+    if (!out.ok) {
+        ledger('LOCALHOST_TARGETS', 'DENY', who.email + ' invalid target');
+        return res.status(400).json({ ok: false, error: 'invalid targets', errors: out.errors });
+    }
+    ledger('LOCALHOST_TARGETS', 'SUCCESS', who.email + ' -> ' + out.value.airflow_ui.host + ':' + out.value.airflow_ui.port);
+    res.json({ ok: true, config: out.value, file: out.file, effective: effectiveTargets() });
+});
+
 /* ---- /api/localhost/run ----------------------------------------------------
    POST /api/localhost/run  ({service, action, cmd})
    The portal's localhost control panel starts and stops services on this host,
@@ -16820,6 +17587,20 @@ function resolveStoredModel(stored, sets) {
             return String(s.aliases[stored]);
         }
     }
+    /* Neither a set name nor an exact alias key — but it can still be a name this
+       project answers to: the long names (ThisAirflow/ThisAirflow and its legacy
+       spelling ThisAirflow/Thisaflow) and any spelling whose case differs from the
+       stored key. The whatisthis registry already owns that rule, so ask it instead of
+       writing a weaker copy here. Without this the report compared the raw name against
+       the gateway's id list, a perfectly good stored long name came back
+       honoured:false / stale:true, and POST /api/model refused to save it — the write
+       path and the read path disagreeing about what a valid name is. resolveModelName
+       answers with its input when nothing matches, so an unknown name still falls
+       through unchanged and still reads as stale. */
+    try {
+        const resolved = require('./whatisthis/registry.cjs').resolveModelName(stored);
+        if (resolved && resolved !== stored) return String(resolved);
+    } catch (_) { /* registry unreadable: the raw value below is the honest answer */ }
     return stored;
 }
 
@@ -17282,6 +18063,81 @@ app.post('/api/user/providers/remove', (req, res) => {
     res.json({ ok: true, provider: provider, count: keep.filter(r => r.owner === sess.user.email && r.value).length });
 });
 
+/* Prove a key against the service it belongs to, from the server.
+   A browser cannot do this honestly: a cross-origin call to api.github.com
+   is a preflight the page may not win, and the answer has to come from the
+   same machine that stores the key. The stored value is used when the caller
+   sends none, so Test after a reload tests what is actually saved. The value
+   itself is never sent back -- only a mask, the status line, and the target
+   with any secret redacted. */
+const PROVIDER_PROBE = {
+    github: { url: 'https://api.github.com/user', header: 'Authorization', prefix: 'Bearer ' },
+    gitlab: { url: 'https://gitlab.com/api/v4/user', header: 'PRIVATE-TOKEN', prefix: '' },
+    azure: { url: 'https://vssps.dev.azure.com/_apis/profile/profiles/me?api-version=7.1', header: 'Authorization', prefix: 'Bearer ' },
+    google: { url: 'https://maps.googleapis.com/maps/api/geocode/json?address=bangkok&key=', header: null, prefix: '', append: true },
+    zapier: { fromUrl: true, header: 'Authorization', prefix: 'Bearer ' },
+    url: { fromUrl: true, header: 'Authorization', prefix: 'Bearer ' },
+    thisgood: { fromUrl: true, header: 'Authorization', prefix: 'Bearer ' },
+    thispc: { fromUrl: true, header: 'Authorization', prefix: 'Bearer ' },
+    e2e: { fromUrl: true, header: 'Authorization', prefix: 'Bearer ' }
+};
+
+function probeHttp(target, headers, timeoutMs) {
+    return new Promise((resolve) => {
+        let u;
+        try { u = new URL(target); } catch (e) { return resolve({ error: 'not a valid http(s) url' }); }
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') return resolve({ error: 'only http and https are probed' });
+        const lib = u.protocol === 'https:' ? require('https') : require('http');
+        const started = Date.now();
+        const req = lib.request(u, { method: 'GET', headers: headers, timeout: timeoutMs }, (r) => {
+            let body = '';
+            let bytes = 0;
+            r.on('data', (c) => { if (bytes < 512) { body += c; bytes += c.length; } });
+            r.on('end', () => resolve({ status: r.statusCode, ms: Date.now() - started, body: body.slice(0, 240) }));
+        });
+        req.on('timeout', () => req.destroy(new Error('timed out after ' + timeoutMs + 'ms')));
+        req.on('error', (e) => resolve({ error: e.message, ms: Date.now() - started }));
+        req.end();
+    });
+}
+
+app.post('/api/user/providers/test', fileAuth, async (req, res) => {
+    const sess = sessionUser(req);
+    if (!sess) return res.status(401).json({ ok: false, error: 'login first' });
+    const provider = normalizeProvider(req.body.provider);
+    if (!provider) return res.status(400).json({ ok: false, error: 'unknown provider', providers: PROVIDER_LIST });
+    const posted = String(req.body.value || '').trim();
+    const list = loadProviderTokens();
+    const rec = list.find(r => r.owner === sess.user.email && r.provider === provider);
+    const value = posted || (rec ? String(rec.value || '').trim() : '');
+    if (!value) return res.status(400).json({ ok: false, error: 'no ' + provider + ' key saved for ' + sess.user.email });
+    const conf = PROVIDER_PROBE[provider] || {};
+    let target = conf.fromUrl ? String(req.body.url || (rec && rec.url) || '').trim() : (conf.url || '');
+    if (conf.fromUrl && !target && /^https?:\/\//i.test(value)) target = value;
+    if (conf.append) target = target + encodeURIComponent(value);
+    if (!target) return res.status(400).json({ ok: false, error: 'no endpoint for ' + provider + ': save a url with the key' });
+    const headers = { 'user-agent': 'whatisthis-signin-probe/1.0', accept: 'application/json, */*' };
+    if (conf.header) headers[conf.header] = String(conf.prefix || '') + value;
+    if (conf.fromUrl) headers['x-api-key'] = value;
+    const out = await probeHttp(target, headers, 8000);
+    let shown = target;
+    if (conf.append) shown = target.split(encodeURIComponent(value)).join('***');
+    else if (conf.fromUrl && target === value && value.length > 14) shown = value.slice(0, 8) + '...' + value.slice(-4);
+    if (out.error) {
+        ledger('PROVIDER_TOKEN_TEST', 'ERROR', sess.user.email + ' · ' + provider + ' · ' + out.error);
+        return res.json({ ok: true, provider: provider, source: posted ? 'posted' : 'stored', status: 0, ms: out.ms || 0, accepted: false, target: shown, detail: out.error });
+    }
+    const accepted = out.status >= 200 && out.status < 300;
+    const detail = accepted ? 'the service accepted it'
+        : (out.status === 401 || out.status === 403 ? 'the service rejected this credential' : 'HTTP ' + out.status);
+    ledger('PROVIDER_TOKEN_TEST', accepted ? 'PASS' : 'FAIL', sess.user.email + ' · ' + provider + ' · HTTP ' + out.status);
+    res.json({
+        ok: true, provider: provider, source: posted ? 'posted' : 'stored',
+        status: out.status, ms: out.ms, accepted: accepted, target: shown, detail: detail,
+        body: accepted ? '' : (out.body || '')
+    });
+});
+
 app.post('/token/new', (req, res) => {
     const sess = sessionUser(req);
     // Minting is LAN-only. From the internet it returned a valid token to anyone
@@ -17354,7 +18210,12 @@ app.post('/api/user/web-token/upload', fileAuthUpload, (req, res) => {
             token: tok, name: 'main', created: new Date().toISOString(),
             active: true, owner: null, root: true
         };
-        saveTokens([rec]);
+        /* Keep every owner-bound record (measured loss 2026-12-11: this route
+           used to saveTokens([rec]) and dropped owner-whatisthis-20261122 when
+           the profile page uploaded 11x, locking the owner's other devices out).
+           The upload still replaces the single 'main' credential as documented. */
+        const ownerRecs = loadTokens().filter(r => r && r.owner && r.token !== tok);
+        saveTokens([...ownerRecs, rec]);
         try { fs.writeFileSync(EXEC_TOKEN_FILE, tok, 'utf8'); }
         catch (e) { ledger('WEB_TOKEN_UPLOAD', 'EXEC_MIRROR_FAIL', e.message); }
         res.setHeader('Set-Cookie', 'sara_web_token=' + encodeURIComponent(tok) +
@@ -17863,7 +18724,7 @@ async function invMintRows(rows) {
     /* mint's address is DHCP (it was 192.168.137.106, now .108.128, renewing
        every 15 min), so this follows the same override the rest of the portal
        uses rather than inventing a second source of truth for it. */
-    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.130:8080').replace(/\/+$/, '');
     const url = mint + '/files.json';
     /* First pull of the day timed out at 9s (cold cache on mint's side) and cost
        the index a whole cycle before it answered -- measured 2026-10-23:
@@ -18499,6 +19360,8 @@ function runChild(bin, args, timeoutMs, cb) {
     let timedOut = false;
     const cap = 400000;
     const timer = setTimeout(() => { timedOut = true; try { child.kill(); } catch (e) {} }, timeoutMs);
+    child.stdout.setEncoding('utf8');
+    child.stderr.setEncoding('utf8');
     child.stdout.on('data', (d) => { if (out.length < cap) out += d; });
     child.stderr.on('data', (d) => { if (out.length < cap) out += d; });
     child.on('close', (code) => {
@@ -18687,6 +19550,8 @@ app.get('/airflow-toolkit', fileAuth, (req, res) => res.sendFile(path.join(PAGES
 app.get('/airflow_toolkit', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_toolkit.html')));
 app.get('/airflow-board', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_board.html')));
 app.get('/airflow-showcase', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_showcase.html')));
+app.get('/airflow-showcase/airflowplan', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_showcase_plan.html')));
+app.get('/airflowplan', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'airflow_showcase_plan.html')));
 app.get('/showcase', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'showcase', 'index.html')));
 app.get('/airflow/dags/:dagId', fileAuth, (req, res) => res.redirect(307, '/airflow-ui/dags/' + encodeURIComponent(req.params.dagId)));
 app.get('/airflow/dags', fileAuth, (req, res) => res.redirect(307, '/airflow-ui/dags'));
@@ -18756,14 +19621,18 @@ function advAudit(action, detail, req) {
         }) + '\n', 'utf8');
     } catch (e) { /* the audit must never fail the action it records */ }
 }
+/* The advisor needs raw status codes, so it talks to the api-server directly
+   instead of through the proxy. It still follows the operator-edited target. */
+function advUpstream() { return localhostTargets.primary('airflow_api'); }
 /* GET a JSON document from the local Airflow api-server. Pooled keep-alive via
    AIRFLOW_AGENT, 8 s timeout, one retry — the relay resets occasionally on a
    fresh socket and a single retry turns that into a non-event. */
 function advAf(p, attempt) {
     attempt = attempt || 0;
     return new Promise((resolve, reject) => {
+        const up = advUpstream();
         const req = http.request({
-            host: AF_UPSTREAM.host, port: AF_UPSTREAM.port, path: p, method: 'GET',
+            host: up.host, port: up.port, path: p, method: 'GET',
             agent: AIRFLOW_AGENT, timeout: 8000
         }, (r) => {
             let out = '';
@@ -18792,8 +19661,9 @@ function advAf(p, attempt) {
 function advAfSend(p, method, attempt) {
     attempt = attempt || 0;
     return new Promise((resolve, reject) => {
+        const up = advUpstream();
         const req = http.request({
-            host: AF_UPSTREAM.host, port: AF_UPSTREAM.port, path: p,
+            host: up.host, port: up.port, path: p,
             method: method || 'PUT', agent: AIRFLOW_AGENT, timeout: 8000
         }, (r) => {
             let out = '';
@@ -19007,6 +19877,14 @@ async function advUsageScan(force) {
             let st = null;
             try { st = fs.statSync(f); } catch (e) { continue; }
             if (!st.isFile() || st.size > ADV_USAGE_FILE_MAX) { scanned.skipped++; continue; }
+            const relPre = advRelOf(f);
+            // Generated/runtime artifacts that mention dag_ids but are not code
+            // "used by" references (snapshots, indexes, watchdog reports, caches).
+            if (/^(data\/airflow_snapshot\.json|infinity_memory\/airflow_health\/dagbag_live\.json|infinity_memory\/wt_index\/postings\.json|infinity_memory\/dag_versions\.json)$/.test(relPre)
+                || /^infinity_memory\/dag_scanner\/watchdog\//.test(relPre)
+                || /^infinity_memory\/dag_scanner\/reports\//.test(relPre)) {
+                scanned.skipped++; continue;
+            }
             let text = '';
             try { text = fs.readFileSync(f, 'utf8'); } catch (e) { continue; }
             scanned.files++; scanned.bytes += st.size;
@@ -19020,7 +19898,7 @@ async function advUsageScan(force) {
                 if (firstIdx[id] == null) firstIdx[id] = m.index;
             }
             for (const id in counts) {
-                const rel = advRelOf(f);
+                const rel = relPre;
                 if (ownFile[id] === rel) continue;           /* a DAG file names its own id */
                 map[id].push({
                     file: rel, count: counts[id],
@@ -19672,7 +20550,9 @@ app.post('/api/workbench/page', fileAuth, (req, res) => {
         let secret = false;
         try { secret = workIsSecretFile(abs); } catch (e) { /* name check */ }
         if (secret) return res.status(403).json({ ok: false, error: 'secret-looking file name — refused', blocked: true });
-        const content = typeof b.content === 'string' ? b.content : null;
+        let content = typeof b.content === 'string' ? b.content : null;
+        let contentBuf = null;
+        if (content == null && typeof b.content_b64 === 'string' && b.content_b64.length) { contentBuf = Buffer.from(b.content_b64, 'base64'); content = ''; }
         if (content == null) return res.status(400).json({ ok: false, error: 'content required' });
         if (Buffer.byteLength(content, 'utf8') > WORKBENCH_PAGE_MAX) {
             return res.status(413).json({ ok: false, error: 'content over the 16 MB page cap' });
@@ -20167,20 +21047,24 @@ const AIRFLOW_API_PREFIX = '/airflow-api';
    next upstream on a dead socket; this second entry makes that hop useful.
    Stale targets stay removed: 192.168.1.10.nip.io was a foreign DHCP device,
    192.168.108.128 was the Mint VM subnet with no route from Windows. */
-const WSL_DIRECT_IP = (() => {
-    try {
-        for (const addrs of Object.values(require('os').networkInterfaces())) {
-            for (const a of addrs || []) {
-                if (a.family === 'IPv4' && !a.internal && /^192\.168\.1\./.test(a.address)) return a.address;
-            }
-        }
-    } catch (_) {}
-    return '127.0.0.1';
-})();
-const AIRFLOW_UPSTREAMS = [
-    { host: '127.0.0.1', port: 8091, label: 'wsl-relay' },
-    { host: WSL_DIRECT_IP, port: 8091, label: 'wsl-direct' }
-];
+/* Resolved from the default route, not a hardcoded 192.168.1.* prefix. The
+   Wi-Fi address moved to 192.168.137.20; the old NIC scan found no match and
+   quietly dropped the fallback. Measured: http://192.168.137.20:8091/ok = 200. */
+function wslDirectIp() {
+    const cur = lanIp.current();
+    return cur && /^\d+\.\d+\.\d+\.\d+$/.test(cur.ip) ? cur.ip : null;
+}
+/* The two surfaces are separately editable in /settings: the React UI and the
+   JSON API usually share the same api-server, but an operator may point them
+   at different hosts. Both lists are resolved per request, so a saved change
+   takes effect without a portal restart. The WSL-direct fallback stays only
+   for the canonical 127.0.0.1:8091 relay (see localhost_targets.cjs). */
+function airflowUpstreams() {
+    return localhostTargets.upstreams('airflow_api', wslDirectIp());
+}
+function airflowUiUpstreams() {
+    return localhostTargets.upstreams('airflow_ui', wslDirectIp());
+}
 /* Pooled keep-alive on purpose. Measured straight at the api-server 100x at 1/s:
    a fresh socket per request (Connection: close) resets 28% of the time, a pooled
    one 8%, and pooled + retry is clean. The WSL relay handles a reused connection
@@ -20198,6 +21082,7 @@ const AIRFLOW_AGENT = new http.Agent({
    one failure a proxy cannot see: no error, no answer, no end. */
 const AIRFLOW_UPSTREAM_TIMEOUT_MS = 25000;
 function airflowProxy(req, res) {
+    const upstreams = airflowUpstreams();
     const raw = String(req.originalUrl || '/').slice(AIRFLOW_API_PREFIX.length) || '/';
     /* The query string has to survive this split. Dropping it turned every
        ?limit=, ?offset= and ?order_by= into "no parameter": the api-server
@@ -20218,7 +21103,7 @@ function airflowProxy(req, res) {
         upPath = '/api/v2/' + rest;
     }
     upPath += qs;
-    const headers = { ...req.headers, host: AIRFLOW_UPSTREAMS[0].host + ':' + AIRFLOW_UPSTREAMS[0].port };
+    const headers = { ...req.headers, host: upstreams[0].host + ':' + upstreams[0].port };
     delete headers['authorization'];
     delete headers['cookie'];
     delete headers['content-length'];
@@ -20241,7 +21126,7 @@ function airflowProxy(req, res) {
     const isRead = req.method === 'GET' || req.method === 'HEAD';
     const maxAttempts = isRead ? 5 : 2;
     const send = (attempt, upstreamIdx) => {
-        const target = AIRFLOW_UPSTREAMS[Math.min(upstreamIdx, AIRFLOW_UPSTREAMS.length - 1)];
+        const target = upstreams[Math.min(upstreamIdx, upstreams.length - 1)];
         const atHeaders = { ...headers, host: target.host + ':' + target.port };
         const up = http.request({
             host: target.host,
@@ -20254,8 +21139,10 @@ function airflowProxy(req, res) {
             /* Airflow answers 500 when SQLAlchemy finds no live connection — a
                momentary Postgres blip that the very next call does not hit. Drain
                and replay instead of forwarding a stack trace to the page. */
-            const flaky = isRead && upRes.statusCode >= 500 && attempt < 2;
-            if (flaky && !res.headersSent) {
+            // Retry transient upstream 5xx/502/503/504 for reads. The WSL relay
+            // intermittently drops pooled sockets; retrying a read is safe.
+            const retryable5xx = isRead && upRes.statusCode >= 500 && attempt < Math.min(4, maxAttempts - 1);
+            if (retryable5xx && !res.headersSent) {
                 upRes.resume();
                 setTimeout(() => send(attempt + 1, upstreamIdx), 300 * Math.pow(2, attempt));
                 return;
@@ -20277,13 +21164,13 @@ function airflowProxy(req, res) {
                is gone". localhost (WSL) answers ECONNREFUSED when no Airflow runs
                there; hop straight to mint on the very next attempt instead of
                burning the whole read-retry budget on the dead one. */
-            const nextIdx = upstreamIdx + 1 < AIRFLOW_UPSTREAMS.length ? upstreamIdx + 1 : upstreamIdx;
+            const nextIdx = upstreamIdx + 1 < upstreams.length ? upstreamIdx + 1 : upstreamIdx;
             if (attempt < maxAttempts - 1 && !res.headersSent) {
                 setTimeout(() => send(attempt + 1, nextIdx), nextIdx !== upstreamIdx ? 0 : 300 * Math.pow(2, attempt));
                 return;
             }
             if (!res.headersSent) {
-                const tried = AIRFLOW_UPSTREAMS.map(u => u.label + ':' + u.port).join(', ');
+                const tried = upstreams.map(u => u.label + ':' + u.port).join(', ');
                 res.status(502).json({ ok: false, error: 'Airflow api-server unreachable (' + tried + ')' });
             } else {
                 /* the answer started and then died: end the response, or the
@@ -20314,8 +21201,9 @@ function cleanUpstreamHeaders(h) {
     return out;
 }
 app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
+    const uiUpstreams = airflowUiUpstreams();
     const rest = String(req.originalUrl || '/').slice(AIRFLOW_UI_PREFIX.length) || '/';
-    const uiUp = AIRFLOW_UPSTREAMS[0];
+    const uiUp = uiUpstreams[0];
     const headers = { ...req.headers, host: uiUp.host + ':' + uiUp.port, 'x-forwarded-prefix': AIRFLOW_UI_PREFIX };
     delete headers['content-length'];
     delete headers['content-encoding'];
@@ -20331,7 +21219,7 @@ app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
        is the most visible symptom of that. GET/HEAD carry no request body, so
        replaying them is free — a dropped connect never reached Airflow. */
     const sendUI = (attempt, upstreamIdx) => {
-    const tg = AIRFLOW_UPSTREAMS[Math.min(upstreamIdx, AIRFLOW_UPSTREAMS.length - 1)];
+    const tg = uiUpstreams[Math.min(upstreamIdx, uiUpstreams.length - 1)];
     const uiHeaders = { ...headers, host: tg.host + ':' + tg.port };
     const up = http.request({ host: tg.host, port: tg.port, path: rest, method: req.method, headers: uiHeaders, agent: AIRFLOW_AGENT }, (upRes) => {
         const ct = String(upRes.headers['content-type'] || '');
@@ -20357,7 +21245,7 @@ app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
                 .replace(/(href|src|action)=(["'])(api|auth|login|logout|home|dags|assets|static)\b/g, '$1=$2' + P + '$3')
                 .replace(/url\((["']?)\/(?!\/)/g, 'url($1' + P);
             if (html.indexOf('/pages/airflow-ui-theme.css') === -1) {
-                const themeTag = '<link rel="stylesheet" href="/pages/airflow-ui-theme.css?v=1">';
+                const themeTag = '<link rel="stylesheet" href="/pages/airflow-ui-theme.css?v=3">';
                 if (/<\/head>/i.test(html)) html = html.replace(/<\/head>(?![\s\S]*<\/head>)/i, themeTag + '\n</head>');
                 else html = themeTag + html;
             }
@@ -20425,13 +21313,13 @@ app.use(AIRFLOW_UI_PREFIX, fileAuth, (req, res) => {
         up.destroy(new Error('airflow upstream timeout'));
     });
     up.on('error', () => {
-        const nxt = upstreamIdx + 1 < AIRFLOW_UPSTREAMS.length ? upstreamIdx + 1 : upstreamIdx;
+        const nxt = upstreamIdx + 1 < uiUpstreams.length ? upstreamIdx + 1 : upstreamIdx;
         if ((req.method === 'GET' || req.method === 'HEAD') && attempt < 3 && !res.headersSent) {
             setTimeout(() => sendUI(attempt + 1, nxt), nxt !== upstreamIdx ? 0 : 300 * Math.pow(2, attempt));
             return;
         }
         if (!res.headersSent) {
-            const tried = AIRFLOW_UPSTREAMS.map(u => u.label + ':' + u.port).join(', ');
+            const tried = uiUpstreams.map(u => u.label + ':' + u.port).join(', ');
             res.status(502).json({ ok: false, error: 'Airflow unreachable (' + tried + ')' });
         } else {
             res.destroy();
@@ -20593,8 +21481,23 @@ app.use((req, res, next) => {
 // it loads and then every one of its calls answers 404. Redirect to mint's
 // front door, where the page and its endpoints live on the same origin.
 app.get('/terminal', fileAuth, (req, res) => {
-    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
-    return res.redirect(302, mint + '/terminal');
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.130:8080').replace(/\/+$/, '');
+    // Mint is a separate box; when it is down the 302 lands the user on a
+    // dead page with no explanation (measured 2026-12-05: 192.168.108.128
+    // answers nothing, 6s timeout). Probe once with a short deadline and
+    // fall back to this portal's own console, which answers the same need.
+    const probe = new Promise((resolve) => {
+        const mod = mint.startsWith('https') ? require('https') : require('http');
+        const req2 = mod.get(mint + '/terminal',
+                             { timeout: 2500 },
+                             (r2) => { r2.resume(); resolve(r2.statusCode && r2.statusCode < 500); });
+        req2.on('timeout', () => { req2.destroy(); resolve(false); });
+        req2.on('error', () => resolve(false));
+    });
+    probe.then((up) => {
+        if (up) return res.redirect(302, mint + '/terminal');
+        return res.redirect(302, '/console?from=terminal&reason=mint-unreachable');
+    }).catch(() => res.redirect(302, '/console?from=terminal&reason=mint-unreachable'));
 });
 
 /* ---- desk: the one mint POST this portal carries ------------------------
@@ -20634,7 +21537,7 @@ app.post('/ftp/mint/:op', fileAuth, (req, res) => {
     if (!['save','new','mkdir','rename','delete'].includes(op)) {
         return res.status(400).json({ ok: false, error: 'unknown mint op: ' + op });
     }
-    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.128:8080').replace(/\/+$/, '');
+    const mint = (process.env.MINT_ENDPOINT || 'http://192.168.108.130:8080').replace(/\/+$/, '');
     const q = req.originalUrl.indexOf('?');
     const qs = q >= 0 ? req.originalUrl.slice(q) : '';
     const target = mint + '/mintfs/' + op + qs;
@@ -20688,14 +21591,54 @@ app.get('/api/mcp-status', (req, res) => {
     if (_localMcpStatus.data && now - _localMcpStatus.at < _LOCAL_MCP_TTL)
         return res.json(_localMcpStatus.data);
     /* Call the native .exe, not opencode.cmd: execFile cannot spawn a batch
-       shim without a shell and returned EINVAL (measured 2026-11-25). */
-    const exeList = [
-        path.join(process.env.APPDATA || '', 'npm', 'node_modules', '@opencode', 'cli', 'bin', 'opencode.exe'),
-        'C:\\Users\\This-Project\\AppData\\Roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe',
-    ];
-    const runner = exeList.find((p) => p && fs.existsSync(p)) || 'opencode';
-    execFile(runner, ['mcp', 'list'], { timeout: 20000, windowsHide: true,
-        encoding: 'utf8', maxBuffer: 1024 * 1024 }, (err, stdout, stderr) => {
+       shim without a shell and returned EINVAL (measured 2026-11-25).
+       2026-12-04: existing is not runnable. The npm copy of that .exe is a
+       229-byte shell stub left by an install whose postinstall never ran
+       ("@opencode/cli's postinstall script was not run"), and execFile THROWS
+       SYNCHRONOUSLY on it (measured: SYNC THROW spawn UNKNOWN). The throw left
+       the route, express answered 302 -> /500.html, and every caller received
+       HTML where it expected JSON - the failure shape this endpoint exists to
+       avoid. So: prefer the CLI the gateway itself runs (the desktop bundle),
+       require a file big enough to be a real binary, and answer JSON when
+       nothing runnable is found instead of spawning a name that is not on
+       PATH (`opencode` is not on PATH on this box, measured 2026-12-04). */
+    const MIN_CLI_BYTES = 1024 * 1024;
+    const isRealCli = (p) => {
+        if (!p) return false;
+        try { return fs.existsSync(p) && fs.statSync(p).size > MIN_CLI_BYTES; }
+        catch (e) { return false; }
+    };
+    const pickOpencodeCli = () => {
+        const found = [];
+        try {
+            const root = path.join(process.env.APPDATA || '', 'ai.opencode.desktop', 'cli');
+            for (const name of (fs.existsSync(root) ? fs.readdirSync(root) : [])) {
+                const p = path.join(root, name, 'opencode-cli.exe');
+                if (isRealCli(p)) found.push({ dir: name, p: p });
+            }
+        } catch (e) { /* no desktop bundle here */ }
+        /* Directories are "2.4.3-x64"; compare numerically so 2.10 beats 2.9. */
+        const score = (dir) => dir.split('-')[0].split('.')
+            .reduce((s, n) => s * 1000 + (parseInt(n, 10) || 0), 0);
+        found.sort((a, b) => score(b.dir) - score(a.dir));
+        if (found.length) return found[0].p;
+        const npmCli = path.join(process.env.APPDATA || '', 'npm', 'node_modules', '@opencode', 'cli', 'bin', 'opencode.exe');
+        if (isRealCli(npmCli)) return npmCli;
+        const fixedCli = 'C:\\Users\\This-Project\\AppData\\Roaming\\npm\\node_modules\\@opencode\\cli\\bin\\opencode.exe';
+        if (isRealCli(fixedCli)) return fixedCli;
+        return null;
+    };
+    const runner = pickOpencodeCli();
+    if (!runner) {
+        const data = { ok: false, connected: [],
+            failed: [{ name: 'opencode mcp list',
+                error: 'no runnable opencode CLI: npm stub is 229 bytes and no desktop bundle was found' }],
+            disabled: [], pending: [], raw: 'opencode mcp list (not run)',
+            checked_at: new Date().toISOString() };
+        _localMcpStatus = { at: Date.now(), data: data };
+        return res.json(data);
+    }
+    const onList = (err, stdout, stderr) => {
         const text = String(stdout || '') + String(stderr || '');
         const connected = [], failed = [], disabled = [], pending = [];
         for (const raw of text.split(/\r?\n/)) {
@@ -20751,7 +21694,17 @@ app.get('/api/mcp-status', (req, res) => {
             _localMcpStatus = { at: Date.now(), data };
             res.json(data);
         });
-    });
+    };
+    /* execFile throws SYNCHRONOUSLY when the target is not a runnable image
+       (measured 2026-12-04: SYNC THROW spawn UNKNOWN on the 229-byte npm stub).
+       Without this catch the throw leaves the route, express answers
+       302 -> /500.html, and a JSON caller silently receives HTML. */
+    try {
+        execFile(runner, ['mcp', 'list'], { timeout: 20000, windowsHide: true,
+            encoding: 'utf8', maxBuffer: 1024 * 1024 }, onList);
+    } catch (e) {
+        process.nextTick(function () { onList(e, '', ''); });
+    }
 });
 
 registerMint(app);
@@ -22373,7 +23326,9 @@ app.post('/api/sara/ask', fileAuth, async (req, res) => {
 app.post('/api/sara/write', fileAuth, workfilesOwnerOnly, async (req, res) => {
     const b = req.body || {};
     const p = String(b.path || '').trim();
-    const content = typeof b.content === 'string' ? b.content : null;
+    let content = typeof b.content === 'string' ? b.content : null;
+        let contentBuf = null;
+        if (content == null && typeof b.content_b64 === 'string' && b.content_b64.length) { contentBuf = Buffer.from(b.content_b64, 'base64'); content = ''; }
     if (!p || content == null) return res.status(400).json({ ok: false, error: 'path and content required' });
     const forwarded = { path: p, content, via: 'sara-modal' };
     for (const key of ['create', 'base_mtime', 'force', 'encoding']) {
@@ -22674,10 +23629,18 @@ app.get('/api/sara/sense', fileAuth, async (req, res) => {
 /* ---- bot values: the real numbers other bots hold, bounded probes ---- */
 app.get('/api/sara/values', fileAuth, async (req, res) => {
     const raw = String((req.query && req.query.sources || '') || '');
-    /* `ram` is the documented alias for `amd` in sara_values.cjs; both are
-       fixed sources, so asking for one really narrows the probe set. */
-    const allowed = ['airflow', 'assistant', 'duo', 'video', 'online', 'amd', 'ram'];
-    const sources = raw ? raw.split(',').filter(s => allowed.includes(s)) : undefined;
+    /* The whitelist used to be a hand-typed copy of SOURCES and went stale the
+       moment `deploy` was added: ?sources=deploy filtered itself out, sources
+       came back [], and snapshot fell back to probing every source anyway.
+       Derive it from the module and resolve aliases (ram, deployout) the way
+       read() does, so this route and sara_values.cjs cannot drift apart. An
+       unknown name now answers 400 instead of quietly running everything. */
+    const allowed = saraValues.SOURCES;
+    const wanted = raw ? Array.from(new Set(raw.split(',').filter(Boolean)
+        .map(s => saraValues.ALIASES[String(s).toLowerCase()] || s))) : [];
+    const bad = wanted.filter(s => !allowed.includes(s));
+    if (bad.length) return res.status(400).json({ ok: false, error: 'unknown source: ' + bad.join(','), allowed });
+    const sources = raw ? wanted : undefined;
     try { res.json(await saraValues.snapshot({ sources })); }
     catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -22810,6 +23773,58 @@ app.get('/api/sara/workbench/models', fileAuth, (req, res) => {
 app.get('/api/sara/workbench/tools', fileAuth, (req, res) => {
     res.json(saraWorkbench.tools());
 });
+/* ---- firefox-launcher: fixed actions over the :8194 MCP front ----
+   2026-12-11: Sara asks, the portal owns the URL. The caller picks only an
+   action enum (status|launch|windows), a machine enum (mint|wsl|windows)
+   and an optional http/https URL; the firefox-http front (C:\firefox-mcp)
+   re-validates and owns every command -- no shell string crosses this route.
+   Launch is owner-guarded like every other write (loopback passes, LAN
+   anonymous does not). */
+function saraFirefoxCall(tool, args, timeoutMs) {
+    return new Promise((resolve) => {
+        const body = JSON.stringify({ name: tool, arguments: args });
+        const rq = http.request({
+            host: '127.0.0.1', port: 8194, path: '/tool', method: 'POST',
+            headers: { 'Content-Type': 'application/json',
+                       'Content-Length': Buffer.byteLength(body) },
+        }, (rp) => {
+            let raw = '';
+            rp.on('data', (c) => { raw += c; });
+            rp.on('end', () => {
+                try { resolve(JSON.parse(raw)); }
+                catch (e) { resolve({ ok: false, error: 'firefox-http bad JSON', raw: raw.slice(0, 500) }); }
+            });
+        });
+        rq.setTimeout(timeoutMs || 120000, () => rq.destroy(new Error('firefox-http timeout')));
+        rq.on('error', (e) => resolve({ ok: false, error: 'firefox-http unreachable: ' + e.message }));
+        rq.end(body);
+    });
+}
+app.post('/api/sara/firefox', fileAuth, (req, res, next) => {
+    const b = req.body || {};
+    if (String(b.action || '') === 'launch') return workfilesOwnerOnly(req, res, next);
+    return next();
+}, async (req, res) => {
+    const b = req.body || {};
+    const action = String(b.action || 'status');
+    const machine = String(b.machine || '');
+    const url = String(b.url || '');
+    const toolByAction = { status: 'ff_status', launch: 'ff_launch', windows: 'ff_windows' };
+    if (!toolByAction[action]) return res.status(400).json({ ok: false, error: 'unknown firefox action', actions: Object.keys(toolByAction) });
+    if (!['mint', 'wsl', 'windows', 'all', ''].includes(machine)) return res.status(400).json({ ok: false, error: 'unknown machine' });
+    if (action === 'launch' && !['mint', 'wsl'].includes(machine)) return res.status(400).json({ ok: false, error: 'launch needs machine=mint|wsl' });
+    if ((url && !/^(about:(home|blank)|https?:\/\/[^\s'"\\;|&$`<>]+)$/.test(url)) || url.length > 2048) return res.status(400).json({ ok: false, error: 'invalid url' });
+    const args = { machine };
+    if (action === 'launch') args.url = url || 'about:home';
+    const out = await saraFirefoxCall(toolByAction[action], args, action === 'launch' ? 300000 : 180000);
+    /* Unwrap the MCP content envelope so callers get plain data. */
+    let data = out && out.result ? out.result : out;
+    const isError = !!(data && data.isError);
+    if (data && Array.isArray(data.content) && data.content[0] && typeof data.content[0].text === 'string') {
+        try { data = JSON.parse(data.content[0].text); } catch (e) { data = { text: data.content[0].text }; }
+    }
+    res.status(isError ? 502 : 200).json({ ok: !isError && !!(data && data.ok !== false), action, machine, data });
+});
 app.get('/api/sara/workbench/memory', fileAuth, (req, res) => {
     res.json(saraWorkbench.memory());
 });
@@ -22856,11 +23871,28 @@ app.post('/api/sara/workbench/settings', fileAuth, workfilesOwnerOnly, async (re
     if (out.ok) saraWorknote.note('settings');
     res.status(out.ok ? 200 : (out.error === 'unknown key' ? 400 : 502)).json(out);
 });
+/* Bulk form used by the Settings panel: one guarded write/mirror for every
+   changed key. Accepts {pairs:[[key,value],...]} or {settings:{key:value}}.
+   Validation is atomic in sara_settings.updateMany, so a rejected key never
+   leaves a half-written preferences file. */
+app.post('/api/sara/workbench/settings/bulk', fileAuth, workfilesOwnerOnly, async (req, res) => {
+    const b = req.body || {};
+    const pairs = Array.isArray(b.pairs) ? b.pairs
+        : (b.settings && typeof b.settings === 'object' ? Object.entries(b.settings) : null);
+    const out = await saraSettings.updateMany(pairs);
+    if (out.ok) saraWorknote.note('settings');
+    res.status(out.ok ? 200 : (out.blocked ? 400 : 502)).json(out);
+});
 
 /* ---- engineer defaults + detailed measurement ----
    The page reads its effective defaults from here, so a control cannot drift
    away from the value the server will honour. The measurement door accepts a
    fixed group or probe id only: sara_measure owns every target URL. */
+/* API values display page: the JSON answer from /api/sara/values (airflow,
+   assistant, duo, video, online, amd/ram, deploy) rendered as a real page with
+   a card/JSON display mode. fileAuth like every other page door; registered
+   before the 404 catch-all. */
+app.get('/api-values', fileAuth, (req, res) => res.sendFile(path.join(PAGES_FOLDER, 'api_values.html')));
 app.get('/api/sara/workbench/defaults', fileAuth, (req, res) => {
     res.json(saraEngineerDefaults.catalog());
 });
@@ -22923,7 +23955,10 @@ app.use((err, req, res, next) => {
 
    The socket is bound BEFORE the callback runs, so 'error' here means the
    bind itself failed -- not a later runtime problem. */
-const _server = app.listen(PORT);
+/* Bind IPv4 explicitly. A bare app.listen(PORT) binds :: on Windows and the
+   IPv4 loopback used by WSL and the LAN health probes then gets no route,
+   which made the portal look down while Windows localhost answered fine. */
+const _server = app.listen(PORT, '0.0.0.0');
 _server.on('error', (err) => {
     const code = err && err.code ? err.code : 'UNKNOWN';
     console.error(`[portal] cannot bind port ${PORT}: ${code} (${err && err.message}) -- another copy owns it, exiting`);
@@ -22951,4 +23986,4 @@ _server.on('listening', () => {
     }, 15 * 60 * 1000).unref();
 });
 
-// time: real 2026-11-28T12:28:11.060Z  |  warped 2026-11-28T12:28:12.306Z (+00:00:00.984)  |  5.0x  |  saved 0.984s  |  real 00:00:00.492  |  modelled 00:00:01.476  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.088Z  |  warped 2026-12-11T07:27:46.963Z (+00:00:01.244)  |  5.0x  |  saved 1.244s  |  real 00:00:00.621  |  modelled 00:00:01.865  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

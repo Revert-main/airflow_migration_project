@@ -1,0 +1,228 @@
+<script>
+/* Panel headings + Files panel rebuilt on /workfiles -- appended to the
+ * coding workbench by index.cjs, served at /assistant on portal :80.
+ *
+ * Measured 2026-12-08:
+ * - The workbench sections carry no visible panel heading (toolbar hint
+ *   text only), so /assistant/files and the other deep links open with
+ *   no title saying where you are. This boot adds one heading bar per
+ *   section that has no h1/h2 of its own.
+ * - The built-in Files panel could list/upload/download/delete through
+ *   POST /wtagent/files/* but could not open or edit a text file, and
+ *   its list starts at a single hardcoded folder. The portal page at
+ *   /workfiles already does browse across roots C:,D:,E:,F:,G:,I:,J:,K:,
+ *   L:,N: plus read/save/edit through the guarded /api/workfiles/*
+ *   routes, so on the portal origin this panel embeds that page and
+ *   the old loaders become no-ops. On the standalone :8788 origin,
+ *   where /workfiles is not served, the original panel stays.
+ * - Bot find: a search box wired to the same-origin /api/sara/find, so
+ *   a person (or the bot driving the page) can locate a file by name or
+ *   content and hand it to chat with one click.
+ *
+ * The installer-owned D: workbench stays untouched. ASCII only. */
+(function () {
+  'use strict';
+  if (window.__wtFilesBoot) return;
+  window.__wtFilesBoot = true;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function injectCss() {
+    if (document.getElementById('wtFilesCss')) return;
+    var css = document.createElement('style');
+    css.id = 'wtFilesCss';
+    css.textContent =
+      '.wt-panel-head{display:flex;align-items:baseline;gap:10px;padding:10px 14px 6px;' +
+      'border-bottom:1px solid var(--line,#243044)}' +
+      '.wt-panel-head h2{font-size:16px;margin:0;color:var(--ink,#e6edf3)}' +
+      '.wt-panel-head .wt-panel-url{font-size:11px;color:var(--dim,#8b949e);font-family:ui-monospace,monospace}' +
+      '#files .wt-files-frame{flex:1;width:100%;height:72vh;min-height:420px;border:0;background:#0b1224}' +
+      '#files .wt-find-card{margin:10px 14px 0}' +
+      '.wt-find-results div{padding:4px 0;border-bottom:1px solid #1b2432;cursor:pointer}' +
+      '.wt-find-results div:hover{background:#111a29}';
+    document.head.appendChild(css);
+  }
+
+  function panelLabels() {
+    var map = {};
+    try {
+      if (typeof PANELS !== 'undefined' && PANELS) {
+        PANELS.forEach(function (p) { map[p[0]] = p[1]; });
+      }
+    } catch (e) { /* fall back to ids */ }
+    return map;
+  }
+
+  function addHeadings() {
+    var labels = panelLabels();
+    var secs = document.querySelectorAll('main section[id]');
+    Array.prototype.forEach.call(secs, function (sec) {
+      var id = sec.id;
+      if (sec.querySelector('.wt-panel-head')) return;
+      if (sec.querySelector('h1') || sec.querySelector('h2')) return;
+      var head = document.createElement('div');
+      head.className = 'wt-panel-head';
+      var title = document.createElement('h2');
+      title.textContent = labels[id] || id;
+      var url = document.createElement('span');
+      url.className = 'wt-panel-url';
+      url.textContent = '/assistant/' + id;
+      head.appendChild(title);
+      head.appendChild(url);
+      sec.insertBefore(head, sec.firstChild);
+    });
+  }
+
+  function findCard() {
+    var card = document.createElement('div');
+    card.id = 'wtFindCard';
+    card.className = 'card wt-find-card';
+    card.innerHTML = '<h3>Bot find <span class="n">same search Sara uses</span></h3>' +
+      '<p>Find a file by name or content through /api/sara/find. Click a ' +
+      'result to hand it to chat; open it editable in the workfiles view below.</p>' +
+      '<div class="field"><input id="wtFindQ" type="text" placeholder="file name or text, e.g. server.cjs" style="flex:1" spellcheck="false">' +
+      '<button class="primary" id="wtFindGo" style="padding:7px 16px">Find</button></div>' +
+      '<div class="wt-find-results" id="wtFindOut"></div>';
+    return card;
+  }
+
+  function handToChat(ref, text) {
+    var note = 'Read file ' + ref + ' and explain or summarise it:\n\n' + String(text || '').slice(0, 4000);
+    try {
+      localStorage.setItem('wt_handoff', JSON.stringify({ path: ref, text: note }));
+    } catch (e) { /* handoff is best-effort; direct fill below still works */ }
+    try {
+      if (typeof window.show === 'function') window.show('chat');
+      var ta = document.getElementById('input');
+      if (ta) { ta.value = note; ta.focus(); }
+    } catch (e) { /* chat shell may still be loading */ }
+  }
+
+  function runFind() {
+    var qEl = document.getElementById('wtFindQ');
+    var out = document.getElementById('wtFindOut');
+    if (!qEl || !out) return;
+    var q = qEl.value.trim();
+    if (!q) { out.textContent = 'type a file name or text first'; return; }
+    out.textContent = 'searching...';
+    fetch('/api/sara/find?q=' + encodeURIComponent(q)).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok && !(j && j.ok)) throw new Error('HTTP ' + r.status);
+        return j;
+      });
+    }).then(function (j) {
+      var rows = (j.results || []).slice(0, 12);
+      if (!rows.length) { out.textContent = 'no hits for ' + q; return; }
+      out.innerHTML = '';
+      rows.forEach(function (hit) {
+        var d = document.createElement('div');
+        d.innerHTML = '<b>' + esc(hit.ref) + '</b> <span style="color:#63748f">[' +
+          esc(hit.source || '') + ']</span><br>' + esc(String(hit.text || '').slice(0, 200));
+        d.title = 'Hand to chat';
+        d.onclick = function () { handToChat(hit.ref, hit.text); };
+        out.appendChild(d);
+      });
+      var foot = document.createElement('div');
+      foot.className = 'hint';
+      foot.textContent = (j.total || rows.length) + ' hits in index; showing ' + rows.length +
+        '. Click a hit to hand it to chat.';
+      out.appendChild(foot);
+    }).catch(function (e) {
+      out.textContent = 'find failed on this origin: ' + e.message +
+        ' (the full index lives on portal :80 at /api/sara/find)';
+    });
+  }
+
+  function rebuildFiles() {
+    var sec = document.getElementById('files');
+    if (!sec || sec.getAttribute('data-wt-files-boot') === '1') return;
+    sec.setAttribute('data-wt-files-boot', '1');
+    var onPortal = (location.port !== '8788' && location.port !== '8192');
+    if (onPortal) {
+      var frame = document.createElement('iframe');
+      frame.className = 'wt-files-frame';
+      frame.src = '/workfiles';
+      frame.title = 'Workfiles - browse and edit files on all drives';
+      sec.innerHTML = '';
+      sec.appendChild(frame);
+      sec.appendChild(findCard());
+      ['filesOpen', 'filesLoad', 'filesGo', 'filesUp', 'filesMkdir', 'filesUpload', 'filesDelete', 'filesDownload', 'filesPick'].forEach(function (n) {
+        try { window[n] = function () { return Promise.resolve(null); }; } catch (e) { /* frozen by engine */ }
+      });
+    } else {
+      /* Standalone origin: keep the built-in panel, add heading room and
+         the find card above its toolbar. */
+      var host = sec.querySelector('.scroll') || sec;
+      host.insertBefore(findCard(), host.firstChild);
+    }
+    var q = document.getElementById('wtFindQ');
+    if (q) {
+      q.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); runFind(); }
+      });
+      var go = document.getElementById('wtFindGo');
+      if (go) go.onclick = runFind;
+    }
+    if (typeof PANEL_GUIDE !== 'undefined' && PANEL_GUIDE) {
+      PANEL_GUIDE.files = {
+        purpose: 'Workfiles browser on portal :80: browse every drive root (C:,D:,E:,F:,G:,I:,J:,K:,L:,N:), read and edit text files through the guarded /api/workfiles/save route, upload, download and delete. Built-in wtagent panel remains on the standalone :8788 origin.',
+        usage: [
+          'Pick a drive root, then folders/files. Double-click a text file to edit it; Save writes through the guarded route with a backup.',
+          'Use Bot find above to locate a file by name or content, then click a hit to hand it to chat.',
+          'Open the full page at /workfiles for the same view full-screen.'
+        ],
+        api: ['/api/workfiles/browse', '/api/workfiles/read', '/api/workfiles/save', '/api/sara/find', '/workfiles']
+      };
+    }
+    if (typeof PROMPTS !== 'undefined' && PROMPTS) {
+      PROMPTS.files = 'Workfiles: browse all drive roots, read and edit files. Bot find locates a file by name or content.';
+    }
+  }
+
+  function boot() {
+    if (!document.getElementById('files')) return;
+    injectCss();
+    addHeadings();
+    rebuildFiles();
+    addHeadings();
+    if (/\/assistant\/files\/?$/.test(String(location.pathname || ''))) {
+      try { window.show('files'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- time: real 2026-12-08T20:34:40.918Z  |  warped 2026-12-08T20:34:43.347Z (+00:00:00.199)  |  5.0x  |  saved 0.199s  |  real 00:00:00.099  |  modelled 00:00:00.298  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:46:04.245Z  |  warped 2026-12-08T20:46:28.891Z (+00:00:04.943)  |  5.0x  |  saved 4.943s  |  real 00:00:02.471  |  modelled 00:00:07.414  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T00:40:33.051Z  |  warped 2026-12-09T00:40:35.581Z (+00:00:00.206)  |  5.0x  |  saved 0.206s  |  real 00:00:00.103  |  modelled 00:00:00.310  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T01:20:33.687Z  |  warped 2026-12-09T01:20:36.664Z (+00:00:00.201)  |  5.0x  |  saved 0.201s  |  real 00:00:00.101  |  modelled 00:00:00.302  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:46:44.980Z  |  warped 2026-12-10T00:46:54.839Z (+00:00:00.238)  |  5.0x  |  saved 0.238s  |  real 00:00:00.119  |  modelled 00:00:00.357  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.242Z  |  warped 2026-12-10T00:50:06.820Z (+00:00:00.304)  |  5.0x  |  saved 0.304s  |  real 00:00:00.152  |  modelled 00:00:00.456  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.767Z  |  warped 2026-12-10T01:12:52.704Z (+00:00:00.299)  |  5.0x  |  saved 0.299s  |  real 00:00:00.149  |  modelled 00:00:00.448  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.870Z  |  warped 2026-12-10T01:16:02.536Z (+00:00:00.229)  |  5.0x  |  saved 0.229s  |  real 00:00:00.115  |  modelled 00:00:00.344  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.982Z  |  warped 2026-12-10T01:38:38.879Z (+00:00:00.469)  |  5.0x  |  saved 0.469s  |  real 00:00:00.234  |  modelled 00:00:00.703  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.067Z  |  warped 2026-12-10T01:52:31.835Z (+00:00:00.343)  |  5.0x  |  saved 0.343s  |  real 00:00:00.172  |  modelled 00:00:00.515  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.110Z  |  warped 2026-12-10T04:41:36.909Z (+00:00:00.231)  |  5.0x  |  saved 0.231s  |  real 00:00:00.115  |  modelled 00:00:00.346  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.435Z  |  warped 2026-12-10T04:48:23.036Z (+00:00:00.234)  |  5.0x  |  saved 0.234s  |  real 00:00:00.117  |  modelled 00:00:00.351  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.607Z  |  warped 2026-12-10T05:02:05.763Z (+00:00:00.294)  |  5.0x  |  saved 0.294s  |  real 00:00:00.146  |  modelled 00:00:00.440  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.562Z  |  warped 2026-12-11T07:27:45.383Z (+00:00:00.190)  |  5.0x  |  saved 0.190s  |  real 00:00:00.095  |  modelled 00:00:00.285  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

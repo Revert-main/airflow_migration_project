@@ -187,9 +187,41 @@ const CASES = [
     console.log((multiOk ? 'ok  ' : 'FAIL') + '  lirik / Indonesian lyric videos demoted  [' + multi.join(',') + ']');
     if (!multiOk) fail++; else pass++;
 
+    /* detectLang is the language the YouTube page and the Accept-Language
+     * header localise on. It used to know two languages (Thai script -> th,
+     * everything else -> en), which made a Chinese or Arabic music request
+     * silently search the English edition. Script-based now: kana and Hangul
+     * are checked before Han because Japanese/Korean text contains Han
+     * characters but Chinese text never contains kana or Hangul. */
+    const LANG_CASES = [
+        ['ฟังเพลงหน่อย', 'th'],
+        ['เปิดเพลง adele', 'th'],
+        ['play some music', 'en'],
+        ['', 'en'],
+        ['播放音乐', 'zh'],
+        ['音楽を再生して', 'ja'],
+        ['음악 틀어줘', 'ko'],
+        ['شغل موسيقى', 'ar'],
+        ['включи музыку', 'ru'],
+        ['संगीत बजाओ', 'hi'],
+        ['bật nhạc', 'en'] /* Vietnamese Latin script: no non-Latin script to detect by */
+    ];
+    for (const [q, want] of LANG_CASES) {
+        const got = websearch.detectLang(q);
+        const okL = got === want;
+        if (okL) pass++; else fail++;
+        console.log((okL ? 'ok  ' : 'FAIL') + '  detectLang ' + JSON.stringify(q) + ' -> ' + got + (okL ? '' : '  want=' + want));
+    }
+    const hdrOk = websearch.acceptLanguageFor('ฟังเพลง') === 'th,en;q=0.9' &&
+        websearch.acceptLanguageFor('play music') === 'en,th;q=0.5' &&
+        websearch.acceptLanguageFor('播放音乐') === 'zh,en;q=0.8,th;q=0.5' &&
+        websearch.headerForLang('ja') === 'ja,en;q=0.8,th;q=0.5';
+    console.log((hdrOk ? 'ok  ' : 'FAIL') + '  Accept-Language follows the detected language, th/en values unchanged');
+    if (!hdrOk) fail++; else pass++;
+
     websearch.youtube = realYoutube;
     console.log('\n' + pass + ' passed, ' + fail + ' failed');
     process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-11-25T08:34:04.560Z  |  warped 2026-11-25T08:34:46.466Z (+00:00:00.624)  |  5.0x  |  saved 0.624s  |  real 00:00:00.312  |  modelled 00:00:00.936  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.623Z  |  warped 2026-12-11T07:27:45.568Z (+00:00:00.314)  |  5.0x  |  saved 0.314s  |  real 00:00:00.156  |  modelled 00:00:00.470  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

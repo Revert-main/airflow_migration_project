@@ -10,4 +10,4 @@ while ((m = re.exec(html)) !== null) {
 console.log(fail === 0 ? 'ESTORE_HTML_OK scripts=' + i : 'ESTORE_HTML_FAIL fail=' + fail);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-11-25T08:34:04.990Z  |  warped 2026-11-25T08:34:47.756Z (+00:00:01.484)  |  5.0x  |  saved 1.484s  |  real 00:00:00.742  |  modelled 00:00:02.227  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.703Z  |  warped 2026-12-11T07:27:45.806Z (+00:00:00.472)  |  5.0x  |  saved 0.472s  |  real 00:00:00.236  |  modelled 00:00:00.708  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

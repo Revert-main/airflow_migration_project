@@ -90,4 +90,4 @@ const MARK = 'BJ_PONG_' + Date.now().toString(36).toUpperCase();
   process.exit(fail ? 1 : 0);
 })();
 
-// time: real 2026-11-25T08:34:07.237Z  |  warped 2026-11-25T08:34:54.495Z (+00:00:05.977)  |  5.0x  |  saved 5.977s  |  real 00:00:02.989  |  modelled 00:00:08.966  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.998Z  |  warped 2026-12-11T07:27:46.693Z (+00:00:01.064)  |  5.0x  |  saved 1.064s  |  real 00:00:00.531  |  modelled 00:00:01.595  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

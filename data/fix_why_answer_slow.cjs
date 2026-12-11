@@ -84,4 +84,4 @@ if (lastBlock) {
 fs.writeFileSync(P, c);
 console.log('  ' + n + ' of 2 blocks replaced');
 
-// time: real 2026-11-25T08:34:05.482Z  |  warped 2026-11-25T08:34:49.230Z (+00:00:02.467)  |  5.0x  |  saved 2.467s  |  real 00:00:01.234  |  modelled 00:00:03.701  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.773Z  |  warped 2026-12-11T07:27:46.018Z (+00:00:00.614)  |  5.0x  |  saved 0.614s  |  real 00:00:00.306  |  modelled 00:00:00.920  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

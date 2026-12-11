@@ -20,4 +20,4 @@ for (const f of files) {
 if (bad) { console.log('FILES_SYNTAX_FAIL=' + bad); process.exit(1); }
 console.log('FILES_SYNTAX_OK');
 
-// time: real 2026-11-25T08:34:04.997Z  |  warped 2026-11-25T08:34:47.775Z (+00:00:01.497)  |  5.0x  |  saved 1.497s  |  real 00:00:00.749  |  modelled 00:00:02.246  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.703Z  |  warped 2026-12-11T07:27:45.808Z (+00:00:00.474)  |  5.0x  |  saved 0.474s  |  real 00:00:00.236  |  modelled 00:00:00.710  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

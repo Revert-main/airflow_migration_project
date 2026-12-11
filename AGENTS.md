@@ -57,7 +57,7 @@ Joy -> Photal, JOY -> PHOTAL) on 2026-10-26 by the user's explicit order.
 
 ## Architecture (high-level)
 - **Infinity Rooted Architecture**: Boundaryless execution from root `infinity_memory/` through `sara_infinity.py` → `opencode` gateway → SPA pages → `infinity_api` server → `chocolate_server`.
-- **Four-shifts shift record**: After substantive work, log into `http://127.0.0.1:8091/api/truth/note` (kind: note/work/fix/decision, source: photal/whatisthis/opencode).
+- **Four-shifts shift record**: After substantive work, log into `http://127.0.0.1/api/truth/note` (kind: note/work/fix/decision, source: photal/whatisthis/opencode).
 - **Web tokens**: `infinity_memory/web_tokens.json` (created by `POST /token/new`). No tokens logged.
 - **LAN-only**: `privateOnly` = LAN/local IPs only; internet requests 403.
 - **Airflow 3.3.2 on WSL2**: Real Airflow in WSL2 Ubuntu 26.04 (venv `/home/this-project/.venvs/airflow-migration-331`). Metadata DB: Postgres on unix socket `/tmp` port 5433 (NOT sqlite!). API server: :8091, user: `this-project`. Split units: `airflow-api-server`, `airflow-scheduler`, `airflow-triggerer`, `airflow-celery-worker`, `postgres`.
@@ -94,7 +94,7 @@ Joy -> Photal, JOY -> PHOTAL) on 2026-10-26 by the user's explicit order.
 - **ngrok**: `ngrok_tunnel.py` keeps tunnel alive, writes `infinity_memory/ngrok_url.json` and `infinity_memory/ngrok_endpoints.json`
 
 ## Logging: Shift Record (MANDATORY)
-After finishing any substantive work, log into `http://127.0.0.1:8091/api/truth/note` (kind: note/work/fix/decision, source: photal/whatisthis/opencode)
+After finishing any substantive work, log into `http://127.0.0.1/api/truth/note` (kind: note/work/fix/decision, source: photal/whatisthis/opencode)
 **OR** use Mint box: `python3 ~/whatisthis/shiftlog.py "text" --kind work --source NAME` (if write fails, fix cause and retry; never report work as done without log line).
 
 ## Key Files & Commands

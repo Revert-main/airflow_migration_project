@@ -107,3 +107,5 @@ console.log(JSON.stringify({ panels: panels.length, lines: text.split('\n').leng
   buttons: panels.reduce((n, p) => n + inv.panels[p[0]].inv.buttons.length, 0),
   inert: panels.reduce((n, p) => n + inv.panels[p[0]].inv.buttons.filter(x => x.act === '-' && !/^(fps|ping|loop|cpu|mem|model)$/.test(x.label)).length, 0),
   path: path.join(root, 'TOOL_PLAN.md') }, null, 2));
+
+// time: real 2026-12-11T07:27:44.689Z  |  warped 2026-12-11T07:27:45.766Z (+00:00:00.446)  |  5.0x  |  saved 0.446s  |  real 00:00:00.222  |  modelled 00:00:00.668  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,257 @@
+<script>
+/* Chat-room tools: PowerShell, WSL and SMB from inside /assistant/chat.
+ * Appended to the coding workbench by index.cjs.
+ *
+ * Why in-flow panels instead of another popup: the workbench popups
+ * (#toolsPopup, the palette, the modals) are position:fixed overlays,
+ * and in the chat room they land on top of the composer, the Sara
+ * strip and each other. These tool panels are static blocks inside
+ * the chat column -- opening one pushes the thread down, never covers
+ * it, and only one is open at a time.
+ *
+ * Execution is real, through the routes that already gate it:
+ * - PowerShell: POST /api/exec {mode:'ps1'} (portal, measured 200).
+ * - WSL: POST /wtagent/exec {machine_id:'wsl', shell:'bash'} on the
+ *   wtagent agent (measured 200; the WSL exec channel can take ~30 s
+ *   under host memory pressure, so the result posts when it lands).
+ * - SMB: GET /winfiles.json for the share/dag summary (measured
+ *   reachable, 145 files / 58 dag ids) plus /api/workfiles/browse for
+ *   the shares themselves (the 'users' share is F:/Users).
+ * Every run is written into the transcript with the engine's own
+ * push()/sessionPush(), so tool work reads like the conversation it
+ * is part of, and survives session switches like any other message.
+ * The installer-owned D: workbench stays untouched. ASCII only. */
+(function () {
+  'use strict';
+  if (window.__wtChatToolsBoot) return;
+  window.__wtChatToolsBoot = true;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function getJson(path) {
+    return fetch(path, { cache: 'no-store' }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok && !(j && j.ok)) throw new Error('HTTP ' + r.status);
+        return j;
+      });
+    });
+  }
+  function postJson(path, body) {
+    return fetch(path, {
+      method: 'POST', cache: 'no-store',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok && !(j && j.ok)) throw new Error('HTTP ' + r.status + ' ' + JSON.stringify(j).slice(0, 200));
+        return j;
+      });
+    });
+  }
+  function say(role, text) {
+    try { if (typeof window.push === 'function') window.push(role, text); } catch (e) {}
+    try { if (typeof window.sessionPush === 'function') window.sessionPush(role, text); } catch (e) {}
+  }
+  function clip(s, n) {
+    s = String(s == null ? '' : s);
+    return s.length > n ? s.slice(0, n) + '\n... (truncated, ' + s.length + ' chars total)' : s;
+  }
+
+  function injectCss() {
+    if (document.getElementById('wtChatToolsCss')) return;
+    var css = document.createElement('style');
+    css.id = 'wtChatToolsCss';
+    css.textContent =
+      '#chat .wt-chat-tools{position:relative;z-index:1;margin:6px 14px 0;padding:10px 12px;' +
+      'border:1px solid var(--line,#243044);border-radius:10px;background:var(--panel,#111823)}' +
+      '#chat .wt-toolrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}' +
+      '#chat .wt-toolrow .hint{flex:1;min-width:180px}' +
+      '#chat .wt-tool-panel{margin-top:10px;border-top:1px solid var(--line,#243044);padding-top:10px;' +
+      'max-height:340px;overflow:auto}' +
+      '#chat .wt-tool-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center}' +
+      '#chat .wt-tool-line input[type=text]{flex:1;min-width:220px}' +
+      '#chat .wt-tool-note{font-size:12px;color:var(--dim,#8b949e);margin-top:6px}' +
+      '#chat .wt-smb-list div{padding:2px 0;cursor:pointer}' +
+      '#chat .wt-smb-list div:hover{background:#111a29}';
+    document.head.appendChild(css);
+  }
+
+  var PANELS = ['wtToolPs', 'wtToolWsl', 'wtToolSmb'];
+  function togglePanel(id) {
+    var opening = false;
+    PANELS.forEach(function (p) {
+      var el = document.getElementById(p);
+      if (!el) return;
+      if (p === id) { opening = el.hidden; el.hidden = !el.hidden; }
+      else el.hidden = true;
+    });
+    if (opening && id === 'wtToolSmb') loadSmbSummary();
+    return opening;
+  }
+  function closeAll() {
+    PANELS.forEach(function (p) {
+      var el = document.getElementById(p);
+      if (el) el.hidden = true;
+    });
+  }
+
+  function runPs() {
+    var inp = document.getElementById('wtPsCmd');
+    var cmd = inp ? inp.value.trim() : '';
+    if (!cmd) return;
+    say('user', '[PowerShell] ' + cmd);
+    postJson('/api/exec', { mode: 'ps1', cmd: cmd, timeout_ms: 30000 }).then(function (j) {
+      var out = (j && (j.out || j.error)) || '(empty output)';
+      say('assistant', '[PowerShell] exit=' + (j && j.exit) + ' ms=' + (j && j.ms) + '\n' + clip(out, 6000));
+    }).catch(function (e) {
+      say('error', '[PowerShell] failed: ' + e.message);
+    });
+  }
+  function runWsl() {
+    var inp = document.getElementById('wtWslCmd');
+    var cmd = inp ? inp.value.trim() : '';
+    if (!cmd) return;
+    say('user', '[WSL] ' + cmd);
+    postJson('/wtagent/exec', { command: cmd, machine_id: 'wsl', shell: 'bash', timeout: 60 }).then(function (j) {
+      var out = ((j && j.stdout) || '') + ((j && j.stderr) ? '\n[stderr] ' + j.stderr : '');
+      say('assistant', '[WSL] exit=' + (j && j.exit_code) + '\n' + clip(out || '(empty output)', 6000));
+    }).catch(function (e) {
+      say('error', '[WSL] failed: ' + e.message + ' (WSL exec can be slow under host memory pressure; try again)');
+    });
+  }
+  function loadSmbSummary() {
+    var out = document.getElementById('wtSmbSummary');
+    if (!out) return;
+    out.textContent = 'reading /winfiles.json ...';
+    getJson('/winfiles.json').then(function (j) {
+      out.textContent = 'SMB / windows files: reachable=' + j.reachable +
+        ' | files=' + j.files + ' | dag_ids=' + j.dag_ids +
+        ' | folder=' + (j.folder || 'dags') + (j.error ? ' | error=' + j.error : '');
+    }).catch(function (e) {
+      out.textContent = 'SMB summary failed: ' + e.message;
+    });
+  }
+  function browseSmb() {
+    var inp = document.getElementById('wtSmbPath');
+    var list = document.getElementById('wtSmbList');
+    if (!inp || !list) return;
+    var path = inp.value.trim();
+    if (!path) return;
+    say('user', '[SMB] browse ' + path);
+    list.textContent = 'reading...';
+    getJson('/api/workfiles/browse?path=' + encodeURIComponent(path)).then(function (j) {
+      var dirs = j.dirs || [];
+      var files = j.files || [];
+      list.innerHTML = '';
+      dirs.forEach(function (d) {
+        var row = document.createElement('div');
+        row.textContent = '[folder] ' + (d.name || d.path);
+        row.onclick = function () { inp.value = d.path; browseSmb(); };
+        list.appendChild(row);
+      });
+      files.slice(0, 60).forEach(function (f) {
+        var row = document.createElement('div');
+        row.textContent = (f.name || f.path) + (f.size != null ? '  (' + f.size + ' B)' : '');
+        row.onclick = function () { inp.value = f.path; };
+        list.appendChild(row);
+      });
+      var names = dirs.slice(0, 8).map(function (d) { return d.name; }).join(', ');
+      say('assistant', '[SMB] ' + path + ': ' + dirs.length + ' folders, ' + files.length +
+        ' files' + (names ? ' | first folders: ' + names : ''));
+    }).catch(function (e) {
+      list.textContent = 'browse failed: ' + e.message;
+      say('error', '[SMB] browse failed: ' + e.message);
+    });
+  }
+
+  function build() {
+    var chat = document.getElementById('chat');
+    if (!chat || document.getElementById('wtChatTools')) return;
+    injectCss();
+    var wrap = document.createElement('div');
+    wrap.id = 'wtChatTools';
+    wrap.className = 'wt-chat-tools';
+    wrap.innerHTML =
+      '<div class="wt-toolrow"><b>Chat tools</b>' +
+      '<button class="ghost" id="wtToolPsBtn" type="button">PowerShell</button>' +
+      '<button class="ghost" id="wtToolWslBtn" type="button">WSL</button>' +
+      '<button class="ghost" id="wtToolSmbBtn" type="button">SMB files</button>' +
+      '<button class="ghost" id="wtToolCloseBtn" type="button">Close</button>' +
+      '<span class="hint">Results land in the thread below, like this conversation. Panels open in-flow and never cover the composer.</span></div>' +
+      '<div class="wt-tool-panel" id="wtToolPs" hidden>' +
+      '<div class="wt-tool-line"><input type="text" id="wtPsCmd" spellcheck="false" value="$PSVersionTable.PSVersion.ToString()">' +
+      '<button class="primary" id="wtPsRun" type="button">Run</button></div>' +
+      '<div class="wt-tool-note">Real PowerShell on this Windows host via POST /api/exec (mode ps1). Enter runs.</div></div>' +
+      '<div class="wt-tool-panel" id="wtToolWsl" hidden>' +
+      '<div class="wt-tool-line"><input type="text" id="wtWslCmd" spellcheck="false" value="hostname; uname -r">' +
+      '<button class="primary" id="wtWslRun" type="button">Run</button></div>' +
+      '<div class="wt-tool-note">Real command in WSL Ubuntu-26.04 via POST /wtagent/exec (machine wsl, shell bash). Can take ~30 s when host RAM is low; the result posts here when it lands.</div></div>' +
+      '<div class="wt-tool-panel" id="wtToolSmb" hidden>' +
+      '<div class="out" id="wtSmbSummary">not read yet</div>' +
+      '<div class="wt-tool-line" style="margin-top:8px"><input type="text" id="wtSmbPath" spellcheck="false" value="F:/Users">' +
+      '<button class="primary" id="wtSmbGo" type="button">Browse</button></div>' +
+      '<div class="wt-tool-note">SMB shares on this host (the users share is F:/Users). Click a folder to enter it; Enter browses the typed path.</div>' +
+      '<div class="wt-smb-list" id="wtSmbList"></div></div>';
+    var strip = document.getElementById('chatToolStrip');
+    if (strip && strip.nextSibling) chat.insertBefore(wrap, strip.nextSibling);
+    else chat.insertBefore(wrap, chat.firstChild);
+    function on(id, fn) { var el = document.getElementById(id); if (el) el.onclick = fn; }
+    on('wtToolPsBtn', function () { togglePanel('wtToolPs'); });
+    on('wtToolWslBtn', function () { togglePanel('wtToolWsl'); });
+    on('wtToolSmbBtn', function () { togglePanel('wtToolSmb'); });
+    on('wtToolCloseBtn', closeAll);
+    on('wtPsRun', runPs);
+    on('wtWslRun', runWsl);
+    on('wtSmbGo', browseSmb);
+    [['wtPsCmd', runPs], ['wtWslCmd', runWsl], ['wtSmbPath', browseSmb]].forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); pair[1](); }
+        if (e.key === 'Escape') closeAll();
+      });
+    });
+  }
+
+  function boot() {
+    if (!document.getElementById('chat')) return;
+    build();
+    if (/\/assistant\/?$/.test(String(location.pathname || '')) ||
+        /\/assistant\/chat\/?$/.test(String(location.pathname || ''))) {
+      try { if (typeof window.show === 'function') window.show('chat'); } catch (e) {}
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- time: real 2026-12-08T20:34:40.914Z  |  warped 2026-12-08T20:34:43.333Z (+00:00:00.189)  |  5.0x  |  saved 0.189s  |  real 00:00:00.095  |  modelled 00:00:00.284  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:46:04.225Z  |  warped 2026-12-08T20:46:28.830Z (+00:00:04.902)  |  5.0x  |  saved 4.902s  |  real 00:00:02.451  |  modelled 00:00:07.353  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T00:40:33.044Z  |  warped 2026-12-09T00:40:35.561Z (+00:00:00.193)  |  5.0x  |  saved 0.193s  |  real 00:00:00.096  |  modelled 00:00:00.289  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T01:20:33.678Z  |  warped 2026-12-09T01:20:36.638Z (+00:00:00.184)  |  5.0x  |  saved 0.184s  |  real 00:00:00.092  |  modelled 00:00:00.276  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:46:44.966Z  |  warped 2026-12-10T00:46:54.799Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.105  |  modelled 00:00:00.317  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.235Z  |  warped 2026-12-10T00:50:06.798Z (+00:00:00.290)  |  5.0x  |  saved 0.290s  |  real 00:00:00.145  |  modelled 00:00:00.435  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.760Z  |  warped 2026-12-10T01:12:52.681Z (+00:00:00.284)  |  5.0x  |  saved 0.284s  |  real 00:00:00.142  |  modelled 00:00:00.426  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.858Z  |  warped 2026-12-10T01:16:02.501Z (+00:00:00.206)  |  5.0x  |  saved 0.206s  |  real 00:00:00.103  |  modelled 00:00:00.309  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.960Z  |  warped 2026-12-10T01:38:38.813Z (+00:00:00.425)  |  5.0x  |  saved 0.425s  |  real 00:00:00.212  |  modelled 00:00:00.637  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.047Z  |  warped 2026-12-10T01:52:31.776Z (+00:00:00.303)  |  5.0x  |  saved 0.303s  |  real 00:00:00.152  |  modelled 00:00:00.456  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.101Z  |  warped 2026-12-10T04:41:36.880Z (+00:00:00.211)  |  5.0x  |  saved 0.211s  |  real 00:00:00.106  |  modelled 00:00:00.317  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.426Z  |  warped 2026-12-10T04:48:23.010Z (+00:00:00.217)  |  5.0x  |  saved 0.217s  |  real 00:00:00.108  |  modelled 00:00:00.325  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.576Z  |  warped 2026-12-10T05:02:05.669Z (+00:00:00.231)  |  5.0x  |  saved 0.231s  |  real 00:00:00.115  |  modelled 00:00:00.346  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.550Z  |  warped 2026-12-11T07:27:45.348Z (+00:00:00.167)  |  5.0x  |  saved 0.167s  |  real 00:00:00.083  |  modelled 00:00:00.250  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

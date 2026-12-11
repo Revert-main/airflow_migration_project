@@ -26,6 +26,7 @@ class SkillType(Enum):
     BASH = "bash"
     SQL = "sql"
     COMPOSITE = "composite"
+    MARKDOWN = "markdown"
 
 
 class SkillScope(Enum):
@@ -93,8 +94,7 @@ class SynthetixSkillManager:
     def _load_skills(self):
         """Load built-in and discovered skills"""
         # Built-in skills
-        builtin = [
-            Skill(
+        builtin = [            Skill(
                 skill_id="synthetix.filesystem",
                 name="Filesystem Operations",
                 version="1.0.0",
@@ -288,13 +288,25 @@ class SynthetixSkillManager:
         
         # Load custom skills from disk
         self._discover_skills()
-    
+
+    # Where the opencode agent keeps its SKILL.md bundles on this machine.
+    # The session's own skill list is built from these roots, but the assistant
+    # panel read only this manager, which knew ten built-ins and nothing else --
+    # so the panel and the agent disagreed about what "installed" means. Each
+    # bundle is registered as skill.<folder>; it shows in GET /skills and
+    # executes by returning its instructions.
+    OPENCODE_BUNDLE_ROOTS = [
+        r'F:\Users\User\.config\opencode\skills',
+        r'F:\Users\User\airflow_migration_project\.opencode\skills',
+    ]
+    BUNDLE_SKIP = {'node_modules', '__pycache__', '.git', '.venv'}
+
     def _discover_skills(self):
         """Discover skills from skills directory"""
         for skill_dir in self._skills_dir.iterdir():
             if not skill_dir.is_dir():
                 continue
-            
+
             skill_file = skill_dir / 'skill.json'
             if skill_file.exists():
                 try:
@@ -304,6 +316,85 @@ class SynthetixSkillManager:
                     self.skills[skill.skill_id] = skill
                 except Exception:
                     pass
+        self._discover_bundles()
+
+    def _discover_bundles(self):
+        """Register every SKILL.md bundle under the configured roots."""
+        roots = self.config.get('skills.discovery_roots') or self.OPENCODE_BUNDLE_ROOTS
+        for root in roots:
+            base = Path(root)
+            if not base.is_dir():
+                continue
+            for md in sorted(base.rglob('SKILL.md')):
+                if any(part in self.BUNDLE_SKIP for part in md.parts):
+                    continue
+                self._register_bundle(md, base.name)
+        # Exact bundle directories resolved once from the plugin tree
+        # (skills/bundle_roots.json). Walking that tree at every startup is
+        # minutes of disk work, so the resolved paths are the cache.
+        cache = Path(__file__).parent / 'bundle_roots.json'
+        try:
+            extra = json.loads(cache.read_text(encoding='utf-8')).get('roots') or []
+        except (OSError, ValueError):
+            extra = []
+        for d in extra:
+            md = Path(d) / 'SKILL.md'
+            if md.is_file() and not any(part in self.BUNDLE_SKIP for part in md.parts):
+                self._register_bundle(md, 'plugin-cache')
+
+    def _register_bundle(self, md: Path, root_tag: str):
+        """One SKILL.md -> one skill.<folder> entry, first root wins."""
+        folder = md.parent.name
+        sid = 'skill.' + folder
+        if sid in self.skills:
+            # Same bundle name in two roots: keep the first, record the
+            # other so nothing is silently lost.
+            alt = self.skills[sid].metadata.setdefault('alt_roots', [])
+            if str(md.parent) not in alt:
+                alt.append(str(md.parent))
+            return
+        name, desc = self._parse_skill_md(md)
+        self.skills[sid] = Skill(
+            skill_id=sid,
+            name=name or folder,
+            version='1.0.0',
+            skill_type=SkillType.MARKDOWN,
+            scope=SkillScope.GLOBAL,
+            description=desc or ('SKILL.md bundle at ' + str(md.parent)),
+            entry_point=str(md),
+            source_path=str(md),
+            dependencies=[],
+            permissions=['read'],
+            tags=['skill-bundle', root_tag],
+            config_schema={},
+            default_config={},
+            metadata={'root': root_tag, 'dir': str(md.parent)},
+        )
+
+    @staticmethod
+    def _parse_skill_md(md_path):
+        """name/description from the YAML frontmatter, when the file has one."""
+        name = desc = ''
+        try:
+            lines = md_path.read_text(encoding='utf-8', errors='replace').splitlines()
+        except OSError:
+            return name, desc
+        if lines and lines[0].strip() == '---':
+            for line in lines[1:]:
+                t = line.strip()
+                if t == '---':
+                    break
+                if t.lower().startswith('name:'):
+                    name = t.split(':', 1)[1].strip().strip('"\'')
+                elif t.lower().startswith('description:'):
+                    desc = t.split(':', 1)[1].strip().strip('"\'')
+        if not desc:
+            for line in lines:
+                t = line.strip()
+                if t and t != '---' and not t.startswith('#'):
+                    desc = t[:200]
+                    break
+        return name, desc
     
     def list_skills(self) -> List[Dict]:
         """List all skills"""
@@ -317,7 +408,11 @@ class SynthetixSkillManager:
     def install(self, skill_id: str, source: str = None) -> bool:
         """Install a skill"""
         if skill_id in self.skills:
-            return False  # Already installed
+            # Idempotent: a builtin or a discovered SKILL.md bundle is already
+            # registered, so the panel's Install button reports the real state
+            # (installed) instead of "failed" for something that is there.
+            self.skills[skill_id].enabled = True
+            return True
         
         if source:
             # Install from source (git, zip, local path)
@@ -473,6 +568,18 @@ class SynthetixSkillManager:
             elif skill.skill_type in (SkillType.POWERSHELL, SkillType.BASH):
                 # Would execute script
                 pass
+
+            elif skill.skill_type == SkillType.MARKDOWN:
+                # A SKILL.md bundle has no code to run: executing it returns
+                # its instructions, which is exactly what the panel's Run
+                # button should show for a prompt-style skill.
+                def _run_md(_ctx, _path=skill.entry_point):
+                    p = Path(_path)
+                    text = p.read_text(encoding='utf-8', errors='replace')
+                    return {'instructions': text[:20000], 'path': str(p),
+                            'truncated': len(text) > 20000}
+                self._skill_functions[skill.skill_id] = _run_md
+                return _run_md
         
         except Exception as e:
             print(f"Failed to load skill {skill.skill_id}: {e}")

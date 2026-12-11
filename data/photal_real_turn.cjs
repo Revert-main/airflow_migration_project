@@ -56,4 +56,4 @@ const ASK = 'เขียนแผนงาน 4 ขั้นตอนสั้�
     await browser.close();
 })().catch(e => { say('FATAL ' + String(e.stack||e).slice(0,400)); process.exit(1); });
 
-// time: real 2026-11-25T08:34:05.907Z  |  warped 2026-11-25T08:34:50.505Z (+00:00:03.317)  |  5.0x  |  saved 3.317s  |  real 00:00:01.659  |  modelled 00:00:04.976  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.836Z  |  warped 2026-12-11T07:27:46.206Z (+00:00:00.739)  |  5.0x  |  saved 0.739s  |  real 00:00:00.369  |  modelled 00:00:01.108  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

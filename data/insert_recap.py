@@ -82,4 +82,4 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-# time: real 2026-11-25T08:34:05.577Z  |  warped 2026-11-25T08:34:49.517Z (+00:00:02.659)  |  5.0x  |  saved 2.659s  |  real 00:00:01.329  |  modelled 00:00:03.988  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.791Z  |  warped 2026-12-11T07:27:46.072Z (+00:00:00.650)  |  5.0x  |  saved 0.650s  |  real 00:00:00.324  |  modelled 00:00:00.974  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

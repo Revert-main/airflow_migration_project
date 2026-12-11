@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en" data-theme="dark">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARA hub</title>
+<style>
+:root{
+  --bg:#14161c;--panel:#1e222c;--side:#101219;--accent:#0e639c;--accent2:#4dc3ff;
+  --text:#d4d8e0;--dim:#8b90a0;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;
+  --border:#2b3040;--purple:#9b7bff;--pink:#ff3d8a;--cyan:#4dc3ff;--lime:#a8d84f;
+  /* --mint was used (L153 .gt / L179 slide h2 gradients) but never defined —
+     an undefined var() makes the whole background-image invalid at computed
+     value time, so those headings painted nothing. Value = the portal's own
+     teal (#4ec9b0, same as --green and the body::before glow) so the gradient
+     runs accent2 -> purple -> mint -> accent2 with colours already on palette. */
+  --mint:#4ec9b0;
+  /* Portal design language (30-knowledge/portal-design-language.md): the shared
+     semantic tokens were missing, so skins had no --here/--warn/--bad to use
+     and gradient text painted nothing. Added from the house palette, no emoji. */
+  --here:#4ec9b0; --warn:#dcdcaa; --bad:#f48771;
+  --grad:linear-gradient(95deg,var(--cyan),var(--accent) 42%,var(--purple) 72%,var(--pink));
+  --radius:11px;
+  --font:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,sans-serif;
+  --mono:'JetBrains Mono','Fira Code','Consolas',monospace;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+html[data-theme="light"]{
+  --bg:#f4f7fc; --panel:#ffffff; --text:#12203a; --dim:#5a6b86;
+  --border:rgba(39,55,92,.16); --here:#0f8a5f; --warn:#9a6700; --bad:#c62828;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 500px at 12% -8%,rgba(77,195,255,.10),transparent 60%),
+             radial-gradient(760px 460px at 92% 4%,rgba(155,123,255,.10),transparent 62%),
+             radial-gradient(700px 700px at 50% 108%,rgba(78,201,176,.06),transparent 60%)}
+a{color:inherit}
+
+.viewTabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px;
+background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:11px;padding:6px}
+.viewTabs .vt{font:inherit;font-size:12.5px;padding:7px 13px;border-radius:8px;cursor:pointer;
+background:transparent;color:var(--dim);border:1px solid transparent;transition:.15s}
+.viewTabs .vt:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.viewTabs .vt.on{color:#fff;background:linear-gradient(180deg,var(--accent),#0b4d7a);border-color:rgba(255,255,255,.14)}
+.viewTabs .sp{flex:1}
+.viewTabs .vthint{font-size:10.5px;color:var(--dim);padding-right:8px}
+.view[hidden]{display:none}
+.viewHead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+/* Merged single-page hub (2026-11-13): the three former tabs are anchor links now,
+   so the row stays as navigation but nothing hides behind it. */
+.viewTabs a.vt{text-decoration:none;display:inline-block}
+/* font-size lives in pages/hub-header.css (27px, wins by link order — the
+   inline value here never applied; restored to the original 14px so this
+   line stops claiming a size the page does not use). */
+.viewHead .vtTitle{font-size:14px;font-weight:700;letter-spacing:.3px}
+.viewHead .vtSub{font-size:11.5px;color:var(--dim);margin-top:3px;line-height:1.6}
+.viewHead .pill{margin-left:auto}
+.panelRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:11px}
+a.panel{display:block;text-decoration:none;color:var(--text);border:1px solid var(--border);
+border-left:3px solid var(--cyan);border-radius:11px;padding:13px 14px;
+background:linear-gradient(160deg,rgba(255,255,255,.035),rgba(255,255,255,.01));transition:.16s}
+a.panel:hover{border-color:var(--accent);border-left-color:var(--accent2);transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+a.panel .pt{display:block;font-size:13.5px;font-weight:600}
+a.panel .pd{display:block;font-size:11.5px;color:var(--dim);line-height:1.6;margin-top:4px}
+.noteBox{margin-top:13px;font-size:12px;line-height:1.75;color:var(--dim);
+border-left:3px solid var(--yellow);background:rgba(220,220,170,.06);padding:10px 13px;border-radius:0 8px 8px 0}
+.noteBox b{color:var(--text)}
+@media(max-width:640px){.viewTabs .vthint{display:none}.panelRow{grid-template-columns:1fr 1fr}a.panel .pd{display:none}}
+#toolbar{position:relative;z-index:5;display:flex;align-items:center;gap:8px;padding:9px 16px;flex-wrap:wrap;
+  background:rgba(16,18,25,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);overflow:hidden}
+#toolbar::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent2),var(--purple),transparent);opacity:.55;
+  animation:slideLine 7s linear infinite}
+@keyframes slideLine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+#toolbar .title{font-weight:700;letter-spacing:1.4px;font-size:14px;text-transform:uppercase;color:var(--dim)}
+#toolbar .title span{color:var(--green);font-weight:400;text-transform:none;letter-spacing:.3px}
+.brandpulse{display:inline-block;animation:pulseSoft 3s ease-in-out infinite}
+@keyframes pulseSoft{0%,100%{opacity:1}50%{opacity:.6}}
+.tb{font-size:12px;color:var(--dim);text-decoration:none;padding:5px 10px;border:1px solid transparent;border-radius:6px;transition:.15s}
+.tb:hover{color:var(--text);border-color:var(--border);background:var(--panel)}
+#hubStatus{margin-left:auto;font-size:11px;color:var(--dim);opacity:.75}
+.onlySmall{display:none}
+
+.wrap{position:relative;z-index:1;max-width:1220px;width:100%;margin:0 auto;padding:18px 18px 40px}
+
+.hero{position:relative;height:180px;border:1px solid var(--border);border-radius:20px;overflow:hidden;
+  background:#0a0c12 url('hero-max.png') center right/cover no-repeat;box-shadow:0 20px 50px rgba(0,0,0,.6);margin-bottom:20px}
+.hero::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.03) 0 1px,transparent 1px 12px);pointer-events:none;z-index:2}
+.hero::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 50%, rgba(77,195,255,.12), transparent 50%),
+              radial-gradient(circle at 80% 50%, rgba(155,123,255,.1), transparent 50%);pointer-events:none;z-index:1}
+.slide{position:absolute;inset:0;padding:20px 30px;display:flex;flex-direction:column;justify-content:center;gap:10px;
+  opacity:0;transform:scale(.95) translateY(20px);transition:all .8s cubic-bezier(0.34, 1.56, 0.64, 1);pointer-events:none}
+.slide.on{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}
+.slide .kick{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--accent2);font-weight:700;
+  text-shadow:0 0 12px rgba(77,195,255,.6);animation:kickIn .8s ease forwards;animation-delay:.1s}
+.slide h2{font-size:24px;font-weight:800;letter-spacing:-0.3px;color:#fff;line-height:1.1;
+  text-shadow:0 4px 20px rgba(0,0,0,.8), 0 0 10px rgba(255,255,255,.2);
+  animation:titleIn .8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;animation-delay:.3s}
+.slide p{font-size:14px;color:#cbd5e1;max-width:600px;line-height:1.6;opacity:0.9;
+  animation:descIn .8s ease forwards;animation-delay:.5s}
+.slide .go{align-self:flex-start;margin-top:10px;font-size:13px;font-weight:600;padding:10px 22px;border-radius:10px;text-decoration:none;
+  background:linear-gradient(135deg, #4dc3ff, #0e639c);color:#fff;border:1px solid rgba(255,255,255,.2);
+  transition:.3s;box-shadow:0 8px 20px rgba(14,99,156,.4);animation:btnIn .8s ease forwards;animation-delay:.7s}
+.slide .go:hover{filter:brightness(1.1);transform:translateY(-3px) scale(1.05);box-shadow:0 12px 25px rgba(14,99,156,.6)}
+@keyframes kickIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes titleIn{from{opacity:0;transform:scale(.8) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes descIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes btnIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes kickIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes titleIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes descIn{from{opacity:0}to{opacity:1}}
+@keyframes btnIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.dots{position:absolute;right:16px;bottom:13px;display:flex;gap:7px;z-index:3}
+.dots i{width:8px;height:8px;border-radius:50%;background:#3a4152;cursor:pointer;transition:.2s}
+.dots i.on{background:var(--accent2);box-shadow:0 0 9px var(--accent2);transform:scale(1.25)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:linear-gradient(160deg,var(--panel),#191d26);border:1px solid var(--border);border-radius:11px;
+  padding:11px 13px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent2);opacity:.85}
+.stat:nth-child(2)::after{background:var(--purple)}
+.stat:nth-child(3)::after{background:var(--green)}
+.stat:nth-child(4)::after{background:var(--pink)}
+.stat .k{font-size:9.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim)}
+.stat .v{font-size:18px;font-weight:700;margin-top:3px;color:var(--text)}
+.stat .v small{font-size:11px;color:var(--dim);font-weight:400}
+
+#findRow{display:flex;gap:9px;align-items:center;margin-bottom:6px}
+#findBox{flex:1;min-width:0;background:var(--side);color:var(--text);border:1px solid var(--border);
+  padding:10px 13px;font-size:13.5px;font-family:inherit;border-radius:9px;transition:.15s}
+#findBox:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(77,195,255,.14)}
+#findBox::placeholder{color:#5d6375}
+#findCount{font-size:11px;white-space:nowrap;color:var(--dim)}
+.kbd{font-size:10px;border:1px solid var(--border);border-radius:4px;padding:1px 5px;color:var(--dim);background:var(--side)}
+
+.shell{display:grid;grid-template-columns:206px 1fr;gap:24px;align-items:start}
+aside.nav{position:sticky;top:14px;background:linear-gradient(180deg,var(--side),#0c0e14);
+  border:1px solid var(--border);border-radius:13px;padding:13px 11px;box-shadow:var(--shadow)}
+aside.nav .cap{font-size:9.5px;letter-spacing:1.8px;text-transform:uppercase;color:var(--dim);margin:2px 4px 9px}
+aside.nav a{display:flex;align-items:center;gap:8px;font-size:12.4px;color:var(--dim);text-decoration:none;
+  padding:7px 9px;border-radius:8px;border:1px solid transparent;transition:.14s;margin-bottom:3px}
+aside.nav a .bul{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 7px currentColor}
+aside.nav a .n{margin-left:auto;font-size:10px;opacity:.6}
+aside.nav a:hover{background:var(--panel);color:var(--text);transform:translateX(3px)}
+aside.nav a.on{background:var(--panel);color:var(--text);border-color:var(--border)}
+aside.nav .sep{height:1px;background:var(--border);margin:9px 3px}
+aside.nav .mini{display:block;font-size:11.5px;color:var(--dim);text-decoration:none;padding:5px 9px;border-radius:7px}
+aside.nav .mini:hover{color:var(--accent2);background:var(--panel)}
+
+section.group{margin-bottom:26px;scroll-margin-top:16px}
+/* Every block heading, smaller than before (11px -> 9.5px, icon 22 -> 18):
+   the blocks are dense cards, and the heading only has to name the section. */
+section.group h3{display:flex;align-items:center;gap:8px;font-size:9.5px;text-transform:uppercase;
+  letter-spacing:1.3px;color:var(--dim);margin-bottom:11px}
+section.group h3 .gi{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;font-size:10px;
+  background:var(--panel);border:1px solid var(--border);color:var(--gc)}
+section.group h3 .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+section.group h3 .n{font-size:10px;color:var(--dim);opacity:.7}
+
+/* --- heading text fx (2026-11-13): gradient letters + a light sweep -------------
+   The gradient lives on the text itself (background-clip:text), so the heading's
+   letters carry the colour while the icon chip and the rule beside them stay flat —
+   tinting the whole h3 would drag the icon into the gradient too. Group headings
+   start at their own --gc so every section keeps its identity in the sidebar. */
+.viewHead .vtTitle, section.group h3 .gt{
+  background-image:linear-gradient(100deg,var(--accent2) 0%,var(--purple) 32%,var(--mint) 58%,var(--accent2) 88%);
+  background-size:280% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  animation:headSweep 7s linear infinite;
+  filter:drop-shadow(0 0 9px rgba(77,195,255,.28));
+}
+section.group h3 .gt{
+  background-image:linear-gradient(100deg,var(--gc) 0%,#ffffff 48%,var(--gc) 92%);
+  animation-duration:5.5s;
+}
+@keyframes headSweep{0%{background-position:190% 0}100%{background-position:-90% 0}}
+/* Hero headline joins the gradient fx (2026-11-13): own rule, not the shared
+   selector — .slide h2 already animates titleIn (entrance), and a later
+   `animation:` shorthand would replace it. text-shadow is dropped because with
+   a transparent fill the old dark/white shadow would show through the glyphs;
+   drop-shadow filters the painted gradient instead and keeps the depth.
+   :not(.no-flash) is load-bearing, not decoration: the runtime fx layer
+   injects `h2:not(.no-flash){background:…; background-clip:border-box;
+   filter:none; animation:saraNeon}` after this stylesheet at equal
+   specificity, so a plain `.slide h2` lost every property except
+   -webkit-text-fill-color — the headline rendered as glow-only ghosts.
+   At (0,2,1) this rule wins regardless of injection order, and saraNeon is
+   named in the list so the neon pulse still runs (an unknown animation name
+   is ignored if the fx layer never loads). */
+.slide h2:not(.no-flash){
+  background-image:linear-gradient(100deg,var(--accent2) 0%,var(--purple) 32%,var(--mint) 58%,var(--accent2) 88%);
+  background-size:280% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  text-shadow:none;
+  filter:drop-shadow(0 4px 16px rgba(0,0,0,.75));
+  animation:titleIn .8s cubic-bezier(0.34, 1.56, 0.64, 1) .3s forwards, headSweep 7s linear infinite, saraNeon 3.2s ease-in-out infinite;
+}
+@media(prefers-reduced-motion:reduce){
+  .viewHead .vtTitle, section.group h3 .gt, .slide h2:not(.no-flash){animation:none;background-position:0 0}
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:13px}
+
+a.card{position:relative;display:block;padding:14px 14px 13px;border-radius:12px;text-decoration:none;color:var(--text);
+  background:linear-gradient(160deg,#23273400,#1b1f2a00);
+  background-color:var(--panel);border:1px solid var(--border);overflow:hidden;
+  transform:translateZ(0);transition:transform .2s ease,border-color .2s,box-shadow .2s;animation:cardIn .3s ease both}
+a.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gc);opacity:.55;transition:.2s}
+a.card::after{content:'';position:absolute;top:-60%;left:-70%;width:55%;height:220%;transform:rotate(22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);opacity:0;transition:opacity .3s}
+a.card:hover{border-color:#3d465c;transform:translateY(-5px);box-shadow:0 14px 30px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.03)}
+a.card:hover::before{opacity:1;width:5px;box-shadow:0 0 14px var(--gc)}
+a.card:hover::after{opacity:1;animation:sweep .65s ease}
+@keyframes sweep{from{left:-70%}to{left:135%}}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+a.card .ico{display:block;height:21px;margin-bottom:8px;color:var(--dim);transition:.2s}
+a.card .ico .ico{transition:transform .25s}
+a.card:hover .ico{color:var(--gc)}
+a.card:hover .ico .ico{transform:rotate(-8deg) scale(1.1)}
+a.card .name{font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+a.card .path{font-size:10.5px;color:var(--dim);font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;margin-top:3px}
+a.card .desc{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.45;opacity:.8}
+a.card .idx{position:absolute;right:10px;top:9px;font-size:10px;color:#3f4658;font-weight:700}
+a.card.hide{display:none}
+section.group.hide{display:none}
+
+.badge{display:inline-block;font-size:8.5px;padding:1px 5px;border-radius:3px;letter-spacing:.6px;text-transform:uppercase}
+.badge.lan{color:var(--yellow);border:1px solid rgba(220,220,170,.35)}
+.badge.token{color:var(--dim);border:1px solid var(--border)}
+.badge.open{color:var(--green);border:1px solid rgba(78,201,176,.4)}
+
+.foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--dim);line-height:1.7}
+.foot b{color:var(--yellow);font-weight:400}
+.tokRow{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tokRow input{flex:1;min-width:190px;background:var(--side);color:var(--text);border:1px solid var(--border);
+  padding:7px 10px;font-size:12px;border-radius:6px;font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace}
+.tokRow input:focus{outline:none;border-color:var(--accent2)}
+.tokRow button{font-size:11.5px;padding:7px 11px;border:0;border-radius:6px;cursor:pointer;background:var(--accent);color:#fff}
+.tokRow button.ghost{background:transparent;color:var(--dim);border:1px solid var(--border)}
+.tokRow a{font-size:11px;color:var(--dim)}
+#tokMsg{font-size:11px;color:var(--dim)}
+#times{display:block;margin-top:8px;font-size:11px;color:var(--dim);opacity:.8}
+
+#scrim{display:none}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .onlySmall{display:inline-flex;align-items:center}
+  aside.nav{position:fixed;left:0;top:0;bottom:0;width:238px;z-index:70;border-radius:0;
+    transform:translateX(-102%);transition:transform .26s ease;overflow:auto}
+  aside.nav.open{transform:none}
+  #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:65;opacity:0;
+    pointer-events:none;transition:opacity .26s}
+  #scrim.on{opacity:1;pointer-events:auto}
+  .hero{height:172px}
+  .slide h2{font-size:17px}
+}
+@media(max-width:520px){
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  a.card{padding:11px}
+  a.card .desc{display:none}
+}
+</style>
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<!-- header redesign (toolbar · view tabs · page head · hero · stats · search).
+     Absolute /pages/ path: the flat relative paths this file still carries for
+     font-guard/tool-layout have no root route, only /pages does (server.cjs:298). -->
+<link rel="stylesheet" href="/pages/hub-header.css">
+<style>.pghead{font-size:10px;color:var(--dim);opacity:.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style><link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body>
+  <!-- Right-click context menu with bot helper -->
+  <div id="ctxMenu" style="position:fixed;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:8px;color:var(--text);min-width:160px;z-index:9999;display:none;max-height:80vh;overflow-y:auto;">
+    <div style="padding:4px 8px;border-bottom:1px solid var(--border);font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;">Right-click Menu</div>
+    <div style="padding:4px 8px;cursor:pointer;" id="ctxBotHelper">Bot Helper - Read Local HTML</div>
+    <div style="padding:4px 8px;cursor:pointer;" id="ctxRefresh">Refresh</div>
+    <div style="padding:4px 8px;cursor:pointer;" id="ctxCopy">Copy Page URL</div>
+    <div style="padding:4px 8px;cursor:pointer;" id="ctxViewSource">View Source</div>
+    <div style="padding:4px 8px;border-top:1px solid var(--border);font-size:10px;color:var(--dim);margin-top:4px;">SARA Infinity</div>
+  </div>
+
+  <script>
+  // Right-click context menu with bot helper
+  (function() {
+    var menu = document.getElementById('ctxMenu');
+    var isVisible = false;
+    
+    function showMenu(x, y, pageTitle, pageUrl) {
+      isVisible = true;
+      menu.style.display = 'block';
+      menu.style.left = (x + 5) + 'px';
+      menu.style.top = (y + 5) + 'px';
+      // Store page info for bot helper
+      menu.dataset.pageTitle = pageTitle || 'localhost';
+      menu.dataset.pageUrl = pageUrl || location.href;
+    }
+    
+    function hideMenu() {
+      isVisible = false;
+      menu.style.display = 'none';
+    }
+    
+    // Bot Helper - read localhost html content
+    document.getElementById('ctxBotHelper').addEventListener('click', function() {
+      hideMenu();
+      var pageUrl = menu.dataset.pageUrl;
+      var pageTitle = menu.dataset.pageTitle;
+      
+      // Show loading state
+      var btn = this;
+      btn.textContent = 'Loading...';
+      btn.disabled = true;
+      
+      // Read the html content via API
+      fetch('/api/read-local-html', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ url: pageUrl, pageTitle: pageTitle })
+      })
+      .then(function(response) {
+        return response.json();
+      })
+      .then(function(data) {
+        if (data.error) {
+          alert('Error reading HTML: ' + data.error);
+          btn.textContent = 'Bot Helper - Read Local HTML';
+          btn.disabled = false;
+          return;
+        }
+        
+        // Display the content in a bot chat or modal
+        var preview = data.content.substring(0, 500) + (data.content.length > 500 ? '...' : '');
+        var chatText = '📄 **' + (data.pageTitle || 'Local HTML') + '**\n\n' + preview +
+          '\n\n🔗 Source: ' + pageUrl +
+          '\n\n📊 Length: ' + data.content.length + ' bytes';
+          
+        // Try to send to bot API or show in alert
+        if (window.send && typeof window.send === 'function') {
+          window.send(chatText);
+        } else {
+          alert(chatText);
+        }
+      })
+      .catch(function(error) {
+        console.error('Error:', error);
+        alert('Failed to read local HTML. Error: ' + error.message);
+        btn.textContent = 'Bot Helper - Read Local HTML';
+        btn.disabled = false;
+      });
+    });
+    
+    // Refresh page
+    document.getElementById('ctxRefresh').addEventListener('click', function() {
+      hideMenu();
+      location.reload();
+    });
+    
+    // Copy page URL
+    document.getElementById('ctxCopy').addEventListener('click', function() {
+      hideMenu();
+      var url = menu.dataset.pageUrl || location.href;
+      navigator.clipboard.writeText(url).then(function() {
+        alert('Copied: ' + url);
+      }).catch(function() {
+        prompt('Copy this URL:', url);
+      });
+    });
+    
+    // View source
+    document.getElementById('ctxViewSource').addEventListener('click', function() {
+      hideMenu();
+      var url = menu.dataset.pageUrl || location.href;
+      // Try to fetch source map or show page source
+      alert('Page URL: ' + url + '\n\nRight-click again for more options, or use browser View Source (F12)');
+    });
+    
+    // Hide menu when clicking elsewhere
+    document.addEventListener('click', function(e) {
+      if (!menu.contains(e.target) && e.target !== document.body) return;
+      if (e.target === document.body || (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'HTML')) {
+        hideMenu();
+      }
+    });
+    
+    // Handle right-click
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      var target = e.target;
+      // Skip if right-clicked on links, inputs, buttons, or specific elements
+      if (target.tagName === 'A' || target.tagName === 'INPUT' || target.tagName === 'BUTTON' || 
+          target.className === 'viewTabs' || target.className === 'viewHead' || 
+          target.className === 'panelRow' || target.matches('.view a.panel')) {
+        return;
+      }
+      showMenu(e.pageX, e.pageY, document.title, location.href);
+    });
+    
+    // Also handle middle-click to hide
+    document.addEventListener('mousedown', function(e) {
+      if (e.button === 2 || e.button === 3) {
+        // Middle or right mouse down outside menu - hide if already visible
+        if (isVisible && !menu.contains(e.target)) {
+          hideMenu();
+        }
+      }
+    });
+  })();
+  </script>
+<div id="toolbar">
+  <a class="brand" href="/hub" title="SARA hub">
+    <span class="mark" aria-hidden="true">S</span>
+    <span class="wm">SARA <b>hub</b></span>
+  </a>
+  <nav class="tnav" aria-label="hub">
+    <button class="tb onlySmall" id="menuBtn" type="button">groups</button>
+    <a class="tb" href="/">home</a>
+    <a class="tb" href="/guide">วิธีใช้งาน</a>
+    <a class="tb" href="/ops">ops</a>
+    <a class="tb" href="/console">console</a>
+  </nav>
+  <div id="hubStatus">— ready</div>
+</div>
+
+<div class="wrap">
+  <div class="viewTabs" id="viewTabs">
+    <a class="vt on" href="#tools">เครื่องมือทั้งหมด</a>
+    <a class="vt" href="#viewAirflow">Airflow · 8091</a>
+    <a class="vt" href="#viewDev">Dev · servers</a>
+    <span class="sp"></span>
+    <button class="vt" onclick="location.href='/pages/mixed.html'" title="เปิดหน้ารวมทั้งหมด (Hub + Airflow Board + Airflow UI + Tools + Dev) ในหน้าเดียว">all-in-one</button>
+    <span class="vthint">ทุก section อยู่ในหน้าเดียวแล้ว · เลื่อนลงไปหรือกดปุ่มข้างนี้เพื่อกระโดด</span>
+  </div>
+
+  <div class="view" id="viewTools">
+  <div class="viewHead">
+    <div>
+      <div class="vhkick"><i></i>sara portal · index</div>
+      <!-- /hub#tool (singular) is a documented shorthand; keep it as an alias
+           of #tools so the browser lands on the same heading for both forms. -->
+      <span id="tool" aria-hidden="true"></span>
+      <div class="vtTitle" id="tools">เครื่องมือทั้งหมด</div>
+      <div class="vtSub">ทุกหน้าและทุกเครื่องมือของระบบในที่เดียว — ค้นหาได้ด้านล่าง · คลิกการ์ดเพื่อเปิด · หัวข้อนี้คือปลายทางของ <code>/hub#tools</code></div>
+      <div class="vhchips">
+        <span class="vhchip"><b>3</b> มุมมอง</span>
+        <span class="vhchip">กด <b>/</b> เพื่อค้นหา</span>
+        <span class="vhchip">เปิดจาก LAN ได้ทันที · ไม่ต้องใช้ token</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero" id="hero"></div>
+
+  <div class="stats" id="stats"></div>
+
+  <div id="findRow">
+    <div class="fwrap">
+      <span class="fico" aria-hidden="true">⌕</span>
+      <input id="findBox" type="text" placeholder="ค้นหาหน้า / search pages — name · path · description" autocomplete="off">
+      <span id="findCount"></span>
+      <span class="kbd">/</span>
+    </div>
+  </div>
+
+  <div class="shell">
+    <aside class="nav" id="sideNav">
+      <div class="cap">groups</div>
+      <div id="navLinks"></div>
+      <div class="sep"></div>
+      <div class="cap">quick</div>
+      <a class="mini" href="/guide">guide · คู่มือ 16 บท</a>
+      <a class="mini" href="/docs-manual">docs · คู่มือ API</a>
+      <a class="mini" href="/pages/showcase-admin.html">showcase · จัดการหมวดด้วยคน</a>
+      <a class="mini" href="/#account" data-sara-account="1">account · login / token ของฉัน</a>
+    </aside>
+    <div id="scrim"></div>
+    <main id="groups"></main>
+  </div>
+
+  </div>
+
+  <!-- Formerly hidden tab panes — all three now render in one continuous page. -->
+  <div class="view" id="viewAirflow">
+    <div class="viewHead">
+      <div>
+        <div class="vhkick"><i></i>wsl · airflow-api</div>
+        <div class="vtTitle" id="viewAirflowTitle">Airflow</div>
+        <div class="vtSub">portal<span data-host></span> เชื่อม Airflow ผ่าน <code>/airflow-api/*</code> → <code>127.0.0.1:8091</code> (WSL)</div>
+      </div>
+      <span class="pill" id="afPill">checking…</span>
+    </div>
+    <div class="panelRow">
+      <a class="panel" href="/airflow">
+        <span class="pt">Airflow</span>
+        <span class="pd">UI · board · toolkit · control · showcase รวมใน tab เดียว</span>
+      </a>
+      <a class="panel" href="/airflow-showcase">
+        <span class="pt">DAG Showcase</span>
+        <span class="pd">DAG จริงจาก dags/ · จำลองการรัน · มี Tools ซ่อม/รัน</span>
+      </a>
+      <a class="panel" href="/airflow-ui/" target="_blank" rel="noopener">
+        <span class="pt">เปิดตรง 8091</span>
+        <span class="pd">ข้าม portal ไปหน้า Airflow ตรง ๆ (ต้องรันอยู่)</span>
+      </a>
+    </div>
+    <div class="noteBox">
+      <b>หมายเหตุเรื่องพอร์ต</b> — ตัวที่ portal ใช้จริงคือ <b>8091</b> (WSL)
+      ส่วน <b>8081</b> เป็น Airflow ฝั่ง Windows ที่ <code>airflow_migration_project\.venv</code> ซึ่งแยก AIRFLOW_HOME และมี 0 DAG — ไม่ต้องยิงไปที่นั่น
+    </div>
+  </div>
+
+  <div class="view" id="viewDev">
+    <div class="viewHead">
+      <div>
+        <div class="vhkick"><i></i>server control</div>
+        <div class="vtTitle" id="viewDevTitle">Dev · servers</div>
+        <div class="vtSub">คำสั่งและสถานะเซิร์ฟเวอร์ทั้งชุด — เปิดจาก LAN ได้เลย</div>
+      </div>
+      <span class="pill" id="devPill">—</span>
+    </div>
+    <div class="panelRow">
+      <a class="panel" href="/ops"><span class="pt">Ops</span><span class="pd">servers · restart · run PS1/JS · GS · MS · skills · mail</span></a>
+      <a class="panel" href="/console"><span class="pt">Console</span><span class="pd">8 แท็บ + log stream</span></a>
+      <a class="panel" href="/dev"><span class="pt">Dev Console</span><span class="pd">scan · certify · multi-dim · rebuild</span></a>
+      <a class="panel" href="/stack"><span class="pt">Stack</span><span class="pd">GS + MS + PS1 รวม · search · network</span></a>
+      <a class="panel" href="/system"><span class="pt">System</span><span class="pd">health · skills · inventory · activity</span></a>
+      <a class="panel" href="/tools"><span class="pt">Tools</span><span class="pd">ports · logs · security scan</span></a>
+    </div>
+  </div>
+
+  <div class="foot">
+    token gate retired — every page is open from LAN and from any public URL
+    <div class="tokRow">
+      <a href="/#account" data-sara-account="1">account</a>
+      <span id="tokMsg"></span>
+    </div>
+    <span id="times"></span>
+  </div>
+</div>
+
+<script src="/sara-icons.js"></script>
+<script src="/ide-icons.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+/* token retired: no key is seeded, no fallback secret, and links carry no ?token= */
+(function initToken(){
+  const keys = ['hubToken','saraWebToken','toolsToken','gsToken','modeChatToken','dataSearchToken','airflowToken'];
+  keys.forEach(k => localStorage.removeItem(k));
+})();
+let TOKEN = '';
+
+function href(p){
+  return p;
+}
+function icon(key){
+  try { if (window.ICO && ICO[key]) return ICO[key]; } catch(e){}
+  try { if (window.SI && SI[key]) return SI[key]; } catch(e){}
+  return 'ว·';
+}
+function badge(access){
+  /* every card is open now — the old lan/open/token labels are retired */
+  return '<span class="badge open">OPEN</span>';
+}
+const HEADINGS = {
+  "/assistant":"ASSISTANT — Sara workbench · chat · models · airflow · 24 panels",
+  "/ops":"OPS — servers · gs · run · skills",
+  "/console":"whatisTHisMini terminal — gs · ps1 · ms · chocolate + skills",
+  "/stack":"STACK — GS + MS + PS1",
+  "/system":"SARA System Dashboard",
+  "/tools":"OPS TOOLBOX",
+  "/htmlcheck":"AI HTML CHECK — local portal",
+  "/timestamp":"DAILY TIMESTAMP — 23:30 UTC+7 · every 24h",
+  "/time":"TIME — online triple TZ · UTC-5 primary",
+  "/whoisthis":"WhoisThis — Dark Lock Bot",
+  "/assistant/opencode":"whatisTHisMini — opencode gateway",
+  "/assistant/opencode?tab=chat":"opencode chat — :whatisTHis-V.infinity",
+  "/assistant/opencode?tab=sessions":"opencode bot — free unlimited agent",
+  "/assistant/opencode?tab=memory":"FLASH BOT — Sara Infinity",
+  "/chat":"OUR CHAT",
+  "/idchat":"ID Chat — search · talk · attach",
+  "/mode-chat":"Mode Code Chat — Sara Infinity",
+  "/resume-chat":"resume_chat — Sara Local",
+  "/codegallery":"Code Gallery — WhoisThis",
+  "/files":"DATA SEARCH — Chocolate Index",
+  "/ftp":"SARAX-FTP — Remote File Control",
+  "/ide":"SARA IDE — Code Studio",
+  "/codex":"SARAX-CODEX — Multi-Language Editor",
+  "/vscode":"VS Code — วัดจริง + GitKraken · extensions · workspace · API panel",
+  "/vscode#live":"VS Code LIVE - localhost loopback 127.0.0.1:8090 / real-machine storage",
+  "/opencodemini":"whatisthismini — every tool, one screen (alias of /whatisthismini)",
+  "/vpn":"VPN (Tailscale) — SARA Portal",
+  "/stimming":"Stimming Display — Bot Output Streams",
+  "/providers":"Provider tokens — SARA-INFINITY",
+  "/api-docs":"API Index — Sara Local",
+  "/binary":"BINARY VIEWER — EUR-Lex Snapshot",
+  "/lex":"SARAX-LEX — EU Law Registry",
+  "/estore":"E: STORAGE — local drive update",
+  "/apidb":"API DB — local portal",
+  "/runjs":"JS RUNNER — local portal",
+  "/gs":"GS PIPELINE — GCS + PS1",
+  "/gs-server":"GS SERVER — GCS deploy pipeline",
+  "/ps1":"PS1 SERVER — PowerShell automation",
+  "/ms":"MS SERVER — Mode Chat :8022",
+  "/dev":"SARA Dev Console",
+  "/memory":"BOT MEMORY — Sara Infinity",
+  "/tododata":"TODODATA — daily +1% · ~2 months",
+  "/airflow":"Airflow (local :8091) — SARA Portal",
+  "/control":"AIRFLOW CONTROL",
+  "/airflow-board":"Airflow Board (:8091) — SARA Portal",
+  "/airflow-toolkit":"Airflow Toolkit (:8091) — SARA Portal",
+  "/mail":"MAIL — Sara Local",
+  "/dashboard":"Dashboard — SARA Portal",
+  "/botflow":"BOTFLOW — Sara Infinity",
+  "/visit":"VISIT PAGE — enter home",
+  "/guide":"GUIDE — วิธีใช้งาน / How to use",
+  "/docs-manual":"คู่มือ API — SARA Portal",
+  "/bugs":"Bugs — Sara Local",
+  "/portal":"Portal — User Data"
+};
+function card(key, name, path, desc, access){
+  return '<a class="card" href="' + href(path) + '" data-hay="' + (path + ' ' + name + ' ' + desc).toLowerCase().replace(/"/g, '') + '">' +
+    '<span class="idx"></span>' +
+    '<span class="ico">' + icon(key) + '</span>' +
+    '<div class="name">' + name + badge(access) + '</div>' +
+    '<div class="path">' + path + '</div>' +
+    '<div class="desc">' + desc + '</div>' + (HEADINGS[path] ? '<div class="pghead">' + HEADINGS[path] + '</div>' : '') + '</a>';
+}
+
+const SLIDES = [
+  { kick: 'server control', h: 'Ops Dashboard', p: 'Servers · restart · GS · run PS1/JS · MS · Skills · Mail gateway — ดูและสั่งทุกเซิร์ฟเวอร์จากหน้าเดียว', href: '/ops', go: 'open /ops' },
+  { kick: 'documentation', h: 'Guide วิธีใช้งาน', p: 'คู่มือ TH/EN 16 บท — access · tools · maintainer commands · endpoint table · ops dashboards', href: '/guide', go: 'open guide' },
+  { kick: 'ai agent', h: 'opencode gateway', p: 'Sessions · chat · bot 3-pane · tools · โมเดลฟรี space bunny (โควตาต่อช่วงเวลา ไม่ใช่ unlimited)', href: '/assistant/opencode', go: 'open opencode' },
+  { kick: 'network', h: 'Mail gateway', p: 'Inbox · outbox · local accounts · outbound relay + inbound status + public IP', href: '/mail', go: 'open mail' }
+];
+
+const GROUPS = [
+  { id: 'status', title: 'Status & dashboards', icon: 'cpu', color: 'var(--cyan)', cards: [
+    card('cpu','Ops Dashboard','/ops','servers · gs · run ps/js · skills · mail','token'),
+    card('terminal','Server Console','/console','gs · ps1 · ms · chocolate + skills + F: + stream','token'),
+    card('target','Stack','/stack','GS + MS + PS1 · search · network · links','token'),
+    card('cpu','System Dashboard','/system','health · skills · inventory · activity','token'),
+    card('tools','Ops Toolbox','/tools','health · ports · scan · logs','token'),
+    card('bug','Security Scan','/security-scan','malware + tracker sweep · auto-repair','token'),
+    card('check','HTML Check','/htmlcheck','AI html check · auto-fix','token'),
+    card('clock','Check History','/htmlcheck/history','auto-fix log · past runs','token'),
+    card('clock','Daily Timestamp','/timestamp','anchor 23:30 UTC+7 · every 24h','token'),
+    card('clock','Online Time','/time','triple TZ live · UTC-5 · UTC-4 · UTC+7','token')
+  ]},
+  { id: 'ai', title: 'AI & chat', icon: 'spark', color: 'var(--purple)', cards: [
+    card('spark','Assistant','/assistant','workbench · chat · models · airflow · 24 panels · เปิด /assistant/chat ได้ตรง ๆ','open'),
+    card('spark','WhoisThis AI','/whoisthis','token-free chat · avatar · skills memory','token'),
+    card('code','opencode','/assistant/opencode','AI agent gateway · sessions · rename · delete','token'),
+    card('spark','opencode Chat','/assistant/opencode?tab=chat','agent chat · space bunny free model','token'),
+    card('spark','opencode Bot','/assistant/opencode?tab=sessions','agent bot · 3-pane · tools ครบ · โมเดลฟรี (โควตาต่อช่วงเวลา)','token'),
+    card('msg','Full Bot Chat','/assistant/opencode?tab=memory','chat · tools · memory · history','token'),
+    card('msg','Our Chat','/chat','persistent user ↔ sara log','token'),
+    card('msg','ID Chat','/idchat','search ID · DM · image · camera · voice','token'),
+    card('wand','Mode Code Chat','/mode-chat','system ops · generate · start · stop','token'),
+    card('msg','resume_chat','/resume-chat','resume opencode + whoisthis + bot + idchat','token'),
+    card('code','Code Gallery','/codegallery','snippets · classify · flash · send to AI','token')
+  ]},
+  { id: 'aimodels', title: 'AI & Models', icon: 'spark', color: 'var(--accent2)', cards: [
+    card('code','opencode Bot','/assistant/opencode?tab=sessions','agent bot · 3 panes (chat · tools · files)','token'),
+    card('spark','opencode Chat','/assistant/opencode?tab=chat','agent chat · space bunny free model','token'),
+    card('spark','WhoisThis AI','/whoisthis','token-free chat · avatar · skills memory','token'),
+    card('spark','whatisthismini','/whatisthismini','whatisthis mini page','token'),
+    card('msg','Resume Chat','/resume-chat','reopen the last session of opencode · whoisthis · bot · idchat','token')
+  ]},
+  { id: 'files', title: 'Files & code', icon: 'folder', color: 'var(--green)', cards: [
+    card('git','File Search','/files','search + rebuild index','token'),
+    card('folderPlus','FTP Manager','/ftp','browse · edit · upload · download','token'),
+    card('code','SARA IDE','/ide','full code studio · icons + motion','token'),
+    card('code','Codex Editor','/codex','code editor + AI helpers','token'),
+    card('code','VS Code + GitKraken','/vscode','extensions 271 · workspace 30 · GitKraken 6 · API panel 9/9','token'),
+    card('code','VS Code LIVE (localhost)','/vscode#live','loopback 127.0.0.1:8090 / real-machine storage / live embed','token'),
+    card('file','Binary Extract','/binary','extract code blobs','token'),
+    card('file','Lex Parser','/lex','lexical utilities','token'),
+    card('folderPlus','E: Storage','/estore','E:\\whoisthis_db\\storage · files + JSON','token'),
+    card('db','API DB','/apidb','db browser · csv demo · chart','token'),
+    card('bolt','JS Runner','/runjs','run node code · 5s timeout','token')
+  ]},
+  { id: 'deploy', title: 'Deploy & data', icon: 'rocket', color: 'var(--yellow)', cards: [
+    card('rocket','GS Pipeline','/gs','deploy · check · status','token'),
+    card('rocket','GS Server','/gs-server','GCS deploy pipeline','token'),
+    card('terminal','PS1 Server','/ps1','PowerShell automation','token'),
+    card('msg','MS Server','/ms','Mode Chat :8022','token'),
+    card('debug','Dev Console','/dev','scan · certify · multi-dim · GS+PS1 rebuild','token'),
+    card('layers','Bot Memory','/memory','bot key-value store','token'),
+    card('layers','TodoData','/tododata','+1%/day progress · ~2 months · PC check','token'),
+    card('flow','Airflow','/airflow','UI · board · toolkit · control · showcase รวมใน tab เดียว · 127.0.0.1:8091','open'),
+    card('flow','DAG Showcase','/airflow-showcase','DAG จริงจาก dags/ · จำลองการรัน','token')
+  ]},
+  { id: 'media', title: 'Mail & media', icon: 'mail', color: 'var(--pink)', cards: [
+    card('mail','Mail','/mail','inbox · outbox · local accounts · gateway','token'),
+    card('image','Flash Photobooth','/photo','FX camera — one-tap shoot','token'),
+
+    card('globe','API Dashboard','/dashboard','infinity dashboard','open'),
+    card('term','Bot VS Code','/bot-vscode','simulated workspace','open'),
+    card('term','Botflow','/botflow','message flow designer','open'),
+    card('globe','Visit','/visit','public entry gate','open')
+  ]},
+  { id: 'docs', title: 'Docs & links', icon: 'book', color: 'var(--accent2)', cards: [
+    card('book','Guide วิธีใช้งาน','/guide','manual TH/EN · 16 บท · maintainer','token'),
+    card('globe','API Manual','/docs-manual','คู่มืออ่านง่าย · 34 กลุ่ม','open'),
+    card('info','whatisthis','/','home · clocks · modules · live board','open'),
+    card('key','My Account','/#account','login · token ของฉัน','mine'),
+    card('key','Profile','/profile','account - tokens - providers','token')]},
+  { id: 'system', title: 'System & Infra', icon: 'cpu', color: 'var(--cyan)', cards: [
+    card('bug','Bugs Tracker','/bugs','view · filter · manage bugs','lan'),
+    card('terminal','System Console','/console','gs · ps1 · ms · chocolate + skills + F: + stream','token'),
+    card('cpu','Ops','/ops','ops dashboard','token'),
+    card('layers','Portal Data','/portal','user save · usage history · raw JSON','lan'),
+    card('terminal','Settings','/settings','settings · config','token'),
+    card('check','HTML Check','/htmlcheck','AI html check · auto-fix','token'),
+    card('clock','Check History','/htmlcheck/history','auto-fix log · past runs','token'),
+    card('lock','Create Token','/create-token','create web token','lan'),
+    card('book','Docs Manual','/docs-manual','manual · 34 groups','open')
+  ]},
+  /* ระบบ LAN — ทุกหน้าที่พูดถึงเครือข่ายของเครื่องนี้: ทางเข้าจาก LAN/อินเทอร์เน็ต,
+     tailnet, สแกนพอร์ต/ความปลอดภัย, VM ฝั่ง LAN และคู่มือที่เกี่ยวข้อง.
+     id ต้องไม่ซ้ำกับกลุ่มอื่น (ดู comment กลุ่ม mediatools) — /hub#g-lan ผูกกับ id นี้
+     และ /api/hub/run จะเดินทุกการ์ดในกลุ่มนี้ด้วย GET จริง จึงต้องชี้เฉพาะ path
+     ที่ตอบ 2xx และผ่าน safePath (ไม่มีจุด / query / เครื่องหมายวรรคตอน) */
+  { id: 'lan', title: 'ระบบ LAN · Network', icon: 'wifi', color: 'var(--cyan)', cards: [
+    card('wifi','VPN Tailscale','/vpn','tailnet · peers · เข้า portal จากที่ไหนก็ได้','token'),
+    card('target','Stack · network','/stack','GS + MS + PS1 · search · network · links','token'),
+    card('tools','Ops Toolbox','/tools','health · ports · portscan · logs','token'),
+    card('check','Security Scan','/security-scan','malware + tracker sweep · auto-repair','token'),
+    card('cpu','VM & Mint','/vmmint','Mint VM บน LAN · status · space · templates','token'),
+    card('lock','Create Token','/create-token','LAN ฟรี · จากอินเทอร์เน็ตต้องมี token','lan'),
+    card('book','คู่มือเข้าใช้ portal','/guide/access','บท 3 · LAN · Internet · token','open'),
+    card('book','คู่มือ VPN','/guide/vpn','บท 18 · Tailscale · tailnet','open')
+  ]},
+  /* Second media group: id must be unique. Two sections shared id=g-media, so
+     a deep link always landed on the first one and the second was unreachable. */
+  { id: 'mediatools', title: 'Media & Tools', icon: 'image', color: 'var(--pink)', cards: [
+    card('image','Flash Photobooth','/photobooth','FX camera — one-tap shoot','token'),
+    card('msg','Resume Chat','/resume-chat','reopen the last session of opencode · whoisthis · bot · idchat','token'),
+    card('spark','WhoisThis','/whatisthis','whoisthis AI page','token'),
+    card('spark','whatisthismini','/whatisthismini','whatisthis mini page','token'),
+    card('layers','Work','/work','work files','token'),
+    card('layers','Workfiles','/workfiles','work files browser','token'),
+    card('clock','Shifts','/shifts','shifts','token'),
+    card('book','Truth','/truth','truth page','token'),
+    card('book','Wlog','/wlog','wlog page','token'),
+    card('msg','MS Server','/ms','Mode Chat :8022','token'),
+    card('terminal','PS1 Server','/ps1','PowerShell automation','token'),
+    card('rocket','GS Server','/gs-server','GCS deploy pipeline','token')
+  ]},
+  /* Every page on this portal's port 80 that had no card anywhere above.
+     Measured 2026-11-05: 77 single-segment GET routes answer on :80 — 72 with
+     2xx and 5 with a 302 to a working target, 0 dead. This group is what makes
+     that reachable from /hub#tools instead of only from the route table. */
+  { id: 'local80', title: 'Localhost:80 — หน้าที่เหลือบน portal', icon: 'globe', color: 'var(--green)', cards: [
+    card('spark','opencodemini','/opencodemini','whatisthismini อีกชื่อ · probe 6/6 measured','token'),
+    card('flow','Airflow Board','/airflow-board','status · DAGs · pools · import errors','token'),
+    card('flow','Airflow Toolkit','/airflow-toolkit','version · migration scan · DagBag load','token'),
+    card('book','API Docs','/api-docs','API index · Sara Local','open'),
+    card('db','API DB (new)','/api-db','api-db route · db browser','token'),
+    card('key','Providers','/providers','provider tokens · SARA-INFINITY','token'),
+    card('globe','VPN Tailscale','/vpn','VPN status · SARA Portal','token'),
+    card('msg','Stimming','/stimming','bot output streams display','token'),
+    card('clock','Clock','/clock','time page alias · triple TZ','token'),
+    card('clock','Daily Timestamp','/daily-timestamp','anchor 23:30 UTC+7 alias','token'),
+    card('chat','ID Chat (alt)','/chat-id','idchat alias · search · talk','token'),
+    card('term','Terminal','/terminal','mint 302 · down → console','token'),
+    card('book','Help','/help','guide alias · how to use','token'),
+    card('book','Howto','/howto','guide alias · how to use','token'),
+    card('check','HTML Check (alt)','/html-check','htmlcheck alias · auto-fix','token'),
+    card('bolt','JS Runner (alt)','/run-js','runjs alias · 5s timeout','token'),
+    card('stack','GSMS','/gsms','stack alias · GS + MS + PS1','token'),
+    card('folderPlus','E: (alt)','/e','estore alias · local drive','token'),
+    card('hub','Hub (self)','/hub','this page · SARA hub','open'),
+    card('hub','All-in-one','/mixed','302 → /hub · combined view','open'),
+    card('hub','All (alt)','/all','302 → /hub','open'),
+    card('hub','Docs (alt)','/docs','302 → /guide','open'),
+    card('hub','Hub Old','/hub-old','302 → /hub · retired','open')
+  ]}
+];
+
+(function render(){
+  const total = GROUPS.reduce((n, g) => n + g.cards.length, 0);
+  const openCount = GROUPS.reduce((n, g) => n + g.cards.filter(c => c.indexOf('badge open') >= 0).length, 0);
+
+  $('stats').innerHTML =
+    '<div class="stat"><span class="si" aria-hidden="true">▦</span><div class="k">pages</div><div class="v">' + total + ' <small>linked</small></div></div>' +
+    '<div class="stat"><span class="si" aria-hidden="true">⧉</span><div class="k">groups</div><div class="v">' + GROUPS.length + ' <small>sections</small></div></div>' +
+    '<div class="stat"><span class="si" aria-hidden="true">◎</span><div class="k">open access</div><div class="v">' + openCount + ' <small>no token</small></div></div>' +
+    '<div class="stat"><span class="si" aria-hidden="true">◈</span><div class="k">server</div><div class="v">:80 <small>online</small></div></div>';
+
+  let n = 0;
+  $('groups').innerHTML = GROUPS.map(g => {
+    const cards = g.cards.map(c => c.replace('<span class="idx"></span>', '<span class="idx">' + String(++n).padStart(2, '0') + '</span>')).join('');
+    return '<section class="group" id="g-' + g.id + '" style="--gc:' + g.color + '">' +
+      '<h3><span class="gi">' + icon(g.icon) + '</span><span class="gt">' + g.title + '</span>' +
+      '<span class="line"></span><span class="n">' + g.cards.length + '</span></h3>' +
+'<div class="grid">' + cards + '</div></section>';
+  }).join('');
+
+  /* Native hash scrolling runs before this innerHTML exists, so /hub#g-ai used
+     to land at scrollY=0 while its heading sat 1000px down. Re-apply the anchor
+     after render and keep later hash changes working on the generated sections. */
+  function landHash() {
+    var id = (location.hash || '').replace(/^#/, '');
+    if (!/^g-/.test(id)) return;
+    var target = document.getElementById(id);
+    if (!target) return;
+    /* Two frames: the first lets layout settle after innerHTML, the second
+       lands after the theme injector has repainted the heading channel. */
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        var t = document.getElementById(id);
+        if (!t) return;
+        /* Compute the landing explicitly: the sticky toolbar is 54px and the
+           channel needs 18px of air. scrollIntoView() used section.group's
+           84px margin and left the heading 448px down the viewport. */
+        var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - 72;
+        window.scrollTo(0, Math.max(0, y));
+      });
+    });
+  }
+  landHash();
+  window.addEventListener('hashchange', landHash);
+  window.addEventListener('load', landHash);
+
+  $('navLinks').innerHTML = GROUPS.map(g =>
+    '<a href="#g-' + g.id + '" data-g="' + g.id + '"><span class="bul" style="color:' + g.color + '"></span>' +
+    g.title + '<span class="n">' + g.cards.length + '</span></a>').join('');
+
+  $('hero').innerHTML = '<div class="heroFx"></div><div class="heroTop"></div>' +
+    SLIDES.map((s, i) =>
+    '<div class="slide' + (i === 0 ? ' on' : '') + '">' +
+      '<div class="kick">' + s.kick + '</div>' +
+      '<h2>' + s.h + '</h2>' +
+      '<p>' + s.p + '</p>' +
+      '<a class="go" href="' + href(s.href) + '">' + s.go + ' →</a>' +
+      '<div class="hprog"><i></i></div>' +
+    '</div>').join('') +
+    '<div class="dots">' + SLIDES.map((s, i) => '<i data-i="' + i + '"' + (i === 0 ? ' class="on"' : '') + '></i>').join('') + '</div>';
+})();
+
+(function hero(){
+  const hero = $('hero');
+  if (!hero) return;
+  const slides = hero.querySelectorAll('.slide');
+  const dots = hero.querySelectorAll('.dots i');
+  let i = 0, timer = null;
+  function go(k){
+    i = (k + slides.length) % slides.length;
+    slides.forEach((s, j) => s.classList.toggle('on', j === i));
+    dots.forEach((d, j) => d.classList.toggle('on', j === i));
+  }
+  function play(){ timer = setInterval(() => go(i + 1), 5200); }
+  function stop(){ clearInterval(timer); }
+  dots.forEach(d => d.addEventListener('click', () => { stop(); go(+d.dataset.i); play(); }));
+  hero.addEventListener('mouseenter', stop);
+  hero.addEventListener('mouseleave', play);
+  play();
+})();
+
+(function filterBox(){
+  const box = $('findBox'), cnt = $('findCount');
+  if (!box) return;
+  const total = GROUPS.reduce((n, g) => n + g.cards.length, 0);
+  function apply(){
+    const q = box.value.trim().toLowerCase();
+    let shown = 0;
+    GROUPS.forEach(g => {
+      const sec = document.getElementById('g-' + g.id);
+      if (!sec) return;
+      let gs = 0;
+      sec.querySelectorAll('.card').forEach(el => {
+        const hay = (el.getAttribute('data-hay') || '') + ' ' + el.textContent.toLowerCase();
+        const hit = !q || hay.indexOf(q) >= 0;
+        el.classList.toggle('hide', !hit);
+        if (hit) gs++;
+      });
+      sec.classList.toggle('hide', gs === 0);
+      shown += gs;
+      const link = document.querySelector('aside.nav a[data-g="' + g.id + '"]');
+      if (link) link.style.opacity = gs === 0 ? '.35' : '';
+    });
+    if (cnt) cnt.textContent = q ? (shown + ' / ' + total + ' pages') : (total + ' pages');
+  }
+  box.addEventListener('input', apply);
+  apply();
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== box) { e.preventDefault(); box.focus(); }
+    if (e.key === 'Escape' && document.activeElement === box) { box.value = ''; apply(); box.blur(); }
+  });
+})();
+
+(function spy(){
+  const links = [...document.querySelectorAll('aside.nav a[data-g]')];
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  const obs = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.toggle('on', l.dataset.g === e.target.id.replace('g-', '')));
+    });
+  }, { rootMargin: '-10% 0px -75% 0px' });
+  document.querySelectorAll('section.group').forEach(s => obs.observe(s));
+})();
+
+(function drawer(){
+  const nav = $('sideNav'), scrim = $('scrim'), btn = $('menuBtn');
+  if (!nav || !btn) return;
+  function close(){ nav.classList.remove('open'); scrim.classList.remove('on'); }
+  btn.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    scrim.classList.toggle('on', open);
+  });
+  scrim.addEventListener('click', close);
+  nav.addEventListener('click', e => { if (e.target.closest('a')) close(); });
+})();
+
+(function tokenBar(){
+  /* the token input/apply/clear buttons are gone; clear any stale keys once */
+  ['hubToken','toolsToken','gsToken','modeChatToken','dataSearchToken','saraWebToken','airflowToken']
+    .forEach(k => localStorage.removeItem(k));
+  document.cookie = 'sara_web_token=; Path=/; Max-Age=0; SameSite=Lax';
+})();
+
+(function times(){
+  const a = new Date(Date.now() - 5 * 3600000).toISOString().slice(0,19).replace('T',' ');
+  const c = new Date(Date.now() - 4 * 3600000).toISOString().slice(0,19).replace('T',' ');
+  const b = new Date(Date.now() + 7 * 3600000).toISOString().slice(0,19).replace('T',' ');
+  $('times').textContent = 'Time  ' + a + ' UTC-5  |  ' + c + ' UTC-4  |  ' + b + ' UTC+7';
+  $('hubStatus').textContent = '— ' + 'open · no token';
+})();
+</script>
+<script src="/airflow-client.js"></script>
+<script>
+
+(function hubViews(){
+  /* Merged view (2026-11-13): the tabs used to toggle `hidden` on the three panes.
+     Nothing is hidden now — tools, Airflow and Dev are three sections of one scroll —
+     so the top row is pure navigation: its links jump, and this only tracks which
+     section is under the toolbar so the active pill follows the reader. */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.viewTabs a.vt'));
+  var panes = [ $('viewTools'), $('viewAirflow'), $('viewDev') ].filter(Boolean);
+  panes.forEach(function(p){ p.hidden = false; p.style.scrollMarginTop = '58px'; });
+
+  if ('IntersectionObserver' in window && panes.length) {
+    var obs = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        tabs.forEach(function(t){ t.classList.toggle('on', t.getAttribute('href') === '#' + e.target.id); });
+      });
+    }, { rootMargin: '-15% 0px -70% 0px' });
+    panes.forEach(function(p){ obs.observe(p); });
+  }
+
+  /* Both status pills resolve once, immediately — there is no "switch to this tab"
+     moment to wait for anymore. airStatus retries internally if the Airflow client
+     script has not parsed yet. */
+  function airStatus(){
+    var pill = $('afPill');
+    if (!pill) return;
+    if (!window.AIRFLOW) {
+      pill.textContent = 'checking…';
+      if (airStatus._n == null) airStatus._n = 0;
+      if (airStatus._n++ < 20) setTimeout(airStatus, 250);
+      return;
+    }
+    airStatus._n = 0;
+    pill.textContent = 'checking…';
+    AIRFLOW.status().then(function(s){
+      if (!s || !s.online){ pill.textContent = 'offline'; pill.style.color = 'var(--red)'; return; }
+      pill.textContent = 'online · 8091'; pill.style.color = 'var(--green)';
+    }, function(){ pill.textContent = "offline"; pill.style.color = "var(--red)"; });
+  }
+
+  function devStatus(){
+    var pill = $('devPill');
+    if (!pill) return;
+    /* saraApi is defined by sara-side.js, which loads AFTER this block, so a
+       plain `saraApi ? …` throws ReferenceError before it can fall back
+       (measured 2026-11-13: "saraApi is not defined" killed both status
+       pills' second half). typeof is the only safe existence check here. */
+    var apiBase = (typeof saraApi === 'function') ? saraApi('/api/servers') : '/api/servers';
+    fetch(apiBase, { headers: window.__SARA_TOKEN__ ? { 'x-web-token': window.__SARA_TOKEN__ } : {} })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        /* The endpoint answers {sources:{chocolate,ms,opencode,ftp,…}} — not a
+           `servers` array (measured 2026-11-13, the old key count yielded the
+           permanent "no data"). Count whichever shape actually arrives. */
+        var n = Array.isArray(d) ? d.length
+              : (d.servers && d.servers.length) ? d.servers.length
+              : (d.sources ? Object.keys(d.sources).length : 0);
+        pill.textContent = n ? (n + ' server' + (n > 1 ? 's' : '')) : 'no data';
+        pill.style.color = n ? 'var(--green)' : 'var(--dim)';
+      })
+      .catch(function(){ pill.textContent = 'offline'; pill.style.color = 'var(--red)'; });
+  }
+
+  airStatus();
+  devStatus();
+})();
+
+</script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+<script>
+/* Fill the portal's own address into any [data-portal] / [data-host] the page carries,
+   from the address the browser actually reached. Never a hardcoded address.
+
+   Observed rather than run once: several of these spans are injected later by the
+   card builders, so a single pass at DOMContentLoaded left them blank — the text
+   silently disappeared instead of showing the old address, which is a worse bug than
+   the one being fixed. */
+(function () {
+  var queued = false;
+  function apply() {
+    var host = location.hostname || 'localhost';
+    var base = location.origin || ('http://' + host);
+    document.querySelectorAll('[data-portal]').forEach(function (el) {
+      if (el.textContent !== base) el.textContent = base;
+    });
+    document.querySelectorAll('[data-host]').forEach(function (el) {
+      if (el.textContent !== host) el.textContent = host;
+    });
+  }
+  function fill() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; apply(); });
+  }
+  fill();
+  document.addEventListener('DOMContentLoaded', fill);
+  window.addEventListener('load', fill);
+  try {
+    /* only write when the text actually differs, otherwise assigning textContent
+       queues another record and this observer re-triggers itself forever */
+    new MutationObserver(fill).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  } catch (e) { /* very old browser: the load handler above still covers it */ }
+})();
+</script>
+</body>
+</html>
+
+<!-- Hub runner: walk every group/topic on this page with a real HTTP probe.
+     Results come from /api/hub/run, which parses THIS file's GROUPS array, so
+     the runner can never test a page that the hub does not link. -->
+<script>
+(function () {
+  function bar(id, html) {
+    var host = document.querySelector('#g-' + id);
+    if (!host) return;
+    var el = host.querySelector('.hubRun');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'hubRun';
+      el.style.cssText = 'font:11.5px ui-monospace,monospace;padding:5px 9px;margin:0 0 8px;border:1px solid #2a3240;border-radius:6px;background:#0e1116;color:#93a1b3';
+      var h3 = host.querySelector('h3');
+      if (h3 && h3.nextSibling) host.insertBefore(el, h3.nextSibling); else host.appendChild(el);
+    }
+    el.innerHTML = html;
+  }
+  window.hubRun = async function (group) {
+    var groups = group ? [group] : Array.prototype.map.call(document.querySelectorAll('#groups .group'),
+      function (g) { return g.id.replace(/^g-/, ''); });
+    for (var i = 0; i < groups.length; i++) {
+      var id = groups[i];
+      bar(id, '⏳ walking ' + id + ' …');
+      try {
+        var r = await fetch('/api/hub/run?drill=1&nested=2&group=' + encodeURIComponent(id), { headers: window.__SARA_TOKEN__ ? { 'x-web-token': window.__SARA_TOKEN__ } : {} });
+        var j = await r.json();
+        var g = (j.groups || [])[0] || {};
+        var inner = g.inner || { work: 0, links: 0, nested: 0 };
+        bar(id, '<span style="color:' + (g.ok ? '#3fb950' : '#f85149') + '">' + (g.ok ? '✓' : '✕') + '</span> ' +
+          id + ' · ' + g.up + '/' + g.total + ' pages up · ' + g.down + ' down · avg ' + g.avg_ms + 'ms' +
+          '<br><span style="color:#dcdcaa">↳ inside: ' + inner.links + ' links · ' + inner.work + ' pending signals · ' + inner.nested + ' sub-pages walked</span>');
+      } catch (e) { bar(id, '✕ ' + id + ' error: ' + e.message); }
+    }
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    var host = document.getElementById('stats');
+    if (!host) return;
+    var b = document.createElement('button');
+    b.textContent = '▶ ไล่ทำงานทุก group';
+    b.title = 'Walk every group and card on /hub with a real HTTP probe';
+    b.style.cssText = 'margin-left:10px;padding:5px 10px;border:1px solid #3d4756;border-radius:6px;background:#1f6feb;color:#fff;cursor:pointer;font:inherit';
+    b.onclick = function () { window.hubRun(); };
+    host.appendChild(b);
+  });
+})();
+</script>
+
+<!-- Bot systems now live on /assistant/sara (the typed workbench). /hub is a
+     launcher: one card links there instead of duplicating doctor/values/forge. -->
+<div class="panelRow" id="botCapLink" style="margin:0 0 14px">
+  <a class="panel" href="/assistant/sara" style="display:flex;align-items:center;gap:12px;text-decoration:none">
+    <span class="pi" style="font-size:20px">◈</span>
+    <span><b>Bot systems · what is really usable</b><br>
+      <small style="color:var(--dim)">typed chat · sense · doctor · values · guarded forge → /assistant/sara</small></span>
+  </a>
+</div>
+
+<!-- time: real 2026-10-05T15:03:21.760Z  |  warped 2026-10-05T15:03:22.316Z (+00:00:00.556)  |  5.0x  |  saved 0.556s  |  real 00:00:00.139  |  modelled 00:00:00.695  |  timesession: saved by the session that wrote it -->

@@ -343,7 +343,9 @@ async function check(opts) {
         const a = read('chocolate_server/whatisthis/index.cjs');
         const dedicated = lineOf(a, "app.get('/assistant/sara'");
         const generic = lineOf(a, "app.get('/assistant/:panel'");
-        const inList = /'settings',\s*'sara'\]/.test(a);
+        // 2026-12-05: 'sara' no longer ends the list ('caps' follows it), so do
+        // not require a closing bracket — the intent is "listed after settings".
+        const inList = /'settings',\s*'sara'/.test(a);
         return { ok: dedicated > 0 && generic > dedicated && inList,
                  detail: 'dedicated=' + dedicated + ' generic=' + generic + ' listed=' + inList };
     });

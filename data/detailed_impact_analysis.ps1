@@ -137,4 +137,4 @@ Write-Host 'RAM: 0.59 GB free (after killing 2 leaked MCP generations); 72 pytho
 Write-Host 'MCP tools (airflow-api, box-state, browse, dag, disk-health, notify, win-*, workfiles, vm-files, dot-files, thiscode): died with cleanup; not respawned (user declined desktop restart)'
 Write-Host 'backlog: C closed (sweep gone); E done; F1-F4 done; A pending; F3 pending; D pending reboot; auto-supervisor pending path fix'
 
-# time: real 2026-11-27T00:15:48.404Z  |  warped 2026-11-27T00:15:48.903Z (+00:00:00.322)  |  5.0x  |  saved 0.322s  |  real 00:00:00.161  |  modelled 00:00:00.483  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.732Z  |  warped 2026-12-11T07:27:45.893Z (+00:00:00.530)  |  5.0x  |  saved 0.530s  |  real 00:00:00.265  |  modelled 00:00:00.795  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

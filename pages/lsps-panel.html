@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LSP servers - Windows / Mint (live collector data)</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1224; --card:#111a2e; --line:#243652; --ink:#dbeafe; --mint:#5eead4; --dim:#8fa3bf; --bad:#fda4af; --warn:#fbbf24; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:18px; background:var(--bg); color:var(--ink);
+         font:13px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; }
+  h1 { font-size:16px; margin:0 0 4px; color:var(--mint); }
+  h2 { font-size:13px; margin:18px 0 6px; color:var(--mint); }
+  .sub { color:var(--dim); margin-bottom:10px; }
+  .pair { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .card { flex:1 1 260px; background:var(--card); border:1px solid var(--line);
+          border-radius:10px; padding:10px 12px; }
+  .card b { color:var(--mint); }
+  table { width:100%; border-collapse:collapse; background:var(--card);
+          border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { padding:7px 10px; text-align:left; vertical-align:top;
+           border-bottom:1px solid var(--line); }
+  th { color:var(--mint); font-weight:600; white-space:nowrap; }
+  code, .mono { color:#a7f3d0; word-break:break-all; }
+  .dim { color:var(--dim); }
+  .ok { color:#6ee7b7; } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  .foot { margin-top:14px; color:var(--dim); }
+  .foot code { color:var(--dim); }
+  pre { background:var(--card); border:1px solid var(--line); border-radius:10px;
+        padding:10px 12px; overflow:auto; font-size:12px; }
+  button { background:#0e2a3a; color:var(--mint); border:1px solid var(--line);
+           border-radius:6px; padding:5px 12px; font:inherit; cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>Language servers</h1>
+<div class="sub" id="meta">Loading collector data from /assistant/lsps/data ...</div>
+<div class="pair" id="cards"></div>
+<h2>LSP servers by machine</h2>
+<table id="lsptable"></table>
+<h2>Windows drives</h2>
+<table id="windrives"></table>
+<h2>Mint disks</h2>
+<table id="mintdisks"></table>
+<h2>MCP and skills</h2>
+<div class="pair" id="mcp"></div>
+<h2>WSL (raw collector lines)</h2>
+<pre id="wsl">...</pre>
+<h2>Gateways (Windows, start-gateways.ps1 -Status)</h2>
+<pre id="gateways">...</pre>
+<h2>Portal probe</h2>
+<table id="probe"></table>
+<div class="foot">
+  Data: <code>python3 ~/whatisthis/lsps_collect.py</code> on Mint (15-min timer)
+  -&gt; <code>~/whatisthis/lsps-data.json</code> -&gt; Mint <code>/lsps.json</code>
+  -&gt; portal <code>/assistant/lsps/data</code> (server-side fetch, this page holds no credential).<br>
+  The <code>lsp</code> tool itself is registered by <code>OPENCODE_EXPERIMENTAL_LSP_TOOL=true</code>,
+  not by a permission entry. Probe = framed LSP <code>initialize</code> handshake on Mint;
+  Windows column is installed package version at the portable npm prefix.
+  <button id="reload" type="button">Reload data</button>
+</div>
+<script>
+(function () {
+  'use strict';
+  var PKG = { pyright: 'pyright', bash: 'bash-language-server',
+              typescript: 'typescript-language-server', yaml: 'yaml-language-server',
+              html: 'vscode-langservers-extracted', css: 'vscode-langservers-extracted',
+              json: 'vscode-langservers-extracted' };
+  var WSLKEY = { pyright: 'pyright', bash: 'bash-language-server',
+                 typescript: 'typescript-language-server', yaml: 'yaml-language-server',
+                 html: 'vscode-html-language-server' };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = String(text);
+    return e;
+  }
+  function table(t, heads, rows) {
+    t.textContent = '';
+    var thead = el('thead'), tr = el('tr');
+    heads.forEach(function (h) { tr.appendChild(el('th', null, h)); });
+    thead.appendChild(tr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function (r) {
+      var tr2 = el('tr');
+      r.forEach(function (c) {
+        var td = el('td');
+        if (c && typeof c === 'object') {
+          td.className = c.cls || '';
+          td.appendChild(el('span', c.cls || '', c.text));
+        } else td.textContent = c == null ? '-' : String(c);
+        tr2.appendChild(td);
+      });
+      tb.appendChild(tr2);
+    });
+    t.appendChild(tb);
+  }
+  function card(parent, title, lines) {
+    var c = el('div', 'card');
+    c.appendChild(el('b', null, title));
+    lines.forEach(function (ln) {
+      c.appendChild(el('br'));
+      if (ln && typeof ln === 'object') c.appendChild(el('span', ln.cls || '', ln.text));
+      else { var s = el('span', 'mono', ln); c.appendChild(s); }
+    });
+    parent.appendChild(c);
+    return c;
+  }
+
+  function render(d) {
+    var meta = document.getElementById('meta');
+    var ageMin = d.age_s != null ? Math.round(d.age_s / 60) : '?';
+    meta.textContent = '';
+    meta.appendChild(el('span', null, 'Collector data generated '));
+    meta.appendChild(el('code', null, d.generated_at || '?'));
+    meta.appendChild(el('span', null, ' (age ' + ageMin + ' min via Mint /lsps.json) - '));
+    if (d.stale) meta.appendChild(el('span', 'bad', 'STALE - collector has not run in over 30 minutes.'));
+    else meta.appendChild(el('span', 'ok', 'fresh.'));
+    if (d.fetchedAt) meta.appendChild(el('span', 'dim', ' Portal fetched ' + d.fetchedAt + '.'));
+
+    var m = d.mint || {}, w = d.windows || {}, wsl = d.wsl || {};
+    var cards = document.getElementById('cards');
+    cards.textContent = '';
+    card(cards, 'Mint - ' + (m.hostname || '?'), [
+      'node ' + (m.node || '?'),
+      'LSP tool env ' + (m.lsp_tool_env || '(unset)'),
+      { text: 'skills ' + ((m.skills || {}).count || '?') + ' dirs, ' +
+              ((m.skills || {}).with_skill_md || '?') + ' with SKILL.md', cls: '' }
+    ]);
+    card(cards, 'Windows - ' + (w.hostname || '?'), [
+      'node ' + (w.node || '?') + '  pwsh ' + (w.pwsh || '?'),
+      'venv python ' + (w.venv_python || '(missing)'),
+      'LSP tool env (User) ' + (w.env_lsp_tool_user || '(unset)'),
+      'npm prefix (portable User) ' + (w.npm_prefix_user_portable || '?')
+    ]);
+    var wslLines = w.raw_lines || [];
+    var wslNode = '';
+    wslLines.forEach(function (ln) { if (/^v\d/.test(ln)) wslNode = ln; });
+    card(cards, 'WSL2 (inside Windows)', [
+      'node ' + (wslNode || '?'),
+      'binaries: see raw lines below (pyright=missing etc. is the current truth)'
+    ]);
+
+    /* LSP rows */
+    var servers = Object.keys(m.lsp_servers || {}).sort();
+    var wslBin = {};
+    wslLines.forEach(function (ln) {
+      var i = ln.indexOf('=');
+      if (i > 0) wslBin[ln.slice(0, i).trim()] = ln.slice(i + 1).trim();
+    });
+    var rows = servers.map(function (name) {
+      var s = m.lsp_servers[name] || {};
+      var pkg = PKG[name] || name;
+      var mintPkg = (m.packages || {})[pkg] || {};
+      var eff = (w.lsp_effective || {})[name];
+      var winVer = (eff && eff.version) || (w.lsp_packages || {})[pkg];
+      var latest = mintPkg.latest && String(mintPkg.latest).indexOf('error') !== 0 ? mintPkg.latest : null;
+      var hint = '';
+      if (latest && mintPkg.installed && latest !== mintPkg.installed) hint = ' mint outdated (latest ' + latest + ')';
+      if (winVer && latest && winVer !== latest) hint += ' windows behind latest';
+      if (winVer && mintPkg.installed && winVer !== mintPkg.installed) hint += ' windows != mint';
+      var probe = s.probe === 'replied' ? { text: 'replied', cls: 'ok' }
+                                       : { text: s.probe || '?', cls: 'bad' };
+      return [
+        name,
+        (mintPkg.installed || '?') + '  ',
+        probe,
+        winVer || { text: 'missing', cls: 'bad' },
+        (function () { var v = wslBin[WSLKEY[name] || name]; if (!v) return { text: 'missing', cls: 'warn' }; return v.indexOf('win-shim') === 0 ? { text: 'win-shim only', cls: 'warn' } : 'found'; })(),
+        (s.extensions || []).join(' '),
+        hint ? { text: hint.trim(), cls: 'warn' } : { text: '-', cls: 'dim' }
+      ];
+    });
+    table(document.getElementById('lsptable'),
+          ['Server', 'Mint version', 'Mint probe', 'Windows version', 'WSL binary', 'Extensions', 'Update'],
+          rows.length ? rows : [['no data', '-', '-', '-', '-', '-', '-']]);
+
+    /* Windows drives */
+    var vrows = (w.volumes || []).map(function (v) {
+      var free = Number(v.free_gb);
+      var cls = free < 25 ? 'warn' : '';
+      return [v.drive + ':', v.label || '', v.fs || '', v.size_gb, { text: String(v.free_gb), cls: cls }, v.health || ''];
+    });
+    if (w.g_drive) vrows.push(['G:', w.g_drive.description || 'Google Drive', 'stream', w.g_drive.used_gb,
+      { text: String(w.g_drive.free_gb), cls: 'bad' }, Number(w.g_drive.free_gb) < 0.1 ? 'FULL' : '']);
+    table(document.getElementById('windrives'),
+          ['Drive', 'Label', 'FS', 'Size GB', 'Free GB', 'Health'],
+          vrows.length ? vrows : [['no data', '-', '-', '-', '-', '-']]);
+
+    table(document.getElementById('mintdisks'),
+          ['Mount', 'Size GB', 'Free GB', 'Used %'],
+          (m.disks || []).map(function (dsk) {
+            return [dsk.mount,
+                    { text: String(dsk.size_gb), cls: '' },
+                    { text: String(dsk.free_gb), cls: Number(dsk.used_pct) > 85 ? 'warn' : '' },
+                    dsk.used_pct == null ? '-' : dsk.used_pct + '%'];
+          }));
+
+    /* MCP + skills */
+    var mcpc = document.getElementById('mcp');
+    mcpc.textContent = '';
+    var ms = m.mcp_status || {};
+    card(mcpc, 'Mint MCP', [
+      'configured ' + ((m.mcp_configured || []).length) + ': ' + (m.mcp_configured || []).join(', '),
+      'status page connected ' + ((ms.connected || []).length) + ' / failed ' + ((ms.failed || []).length) +
+        (ms.note ? ' (' + ms.note + ')' : '')
+    ]);
+    card(mcpc, 'Windows MCP + skills', [
+      'configured ' + (w.mcp_server_count || ((w.mcp_configured || []).length)) +
+        ' - gateways listening: ' + (w.gateway_listen || []).map(function (g) { return g.port; }).join(', '),
+      'project skills: ' + ((w.skills_windows_project || []).join(', ') || '(none)')
+    ]);
+
+    document.getElementById('wsl').textContent = wslLines.length ? wslLines.join('\n') : (wsl.error || 'no WSL data');
+    document.getElementById('gateways').textContent = w.gateways_status || w.error || 'no gateway data';
+
+    /* Portal probe (from Mint) */
+    var prows = [];
+    Object.keys(d.portal_probe_from_mint || {}).forEach(function (ip) {
+      var e = d.portal_probe_from_mint[ip];
+      Object.keys(e).forEach(function (p) {
+        var v = e[p] || {};
+        prows.push([ip, p, v.status || { text: 'err', cls: 'bad' }, v.len || '-', v.content_type || v.error || '']);
+      });
+    });
+    table(document.getElementById('probe'),
+          ['IP', 'Path', 'Status', 'Bytes', 'Type / error'],
+          prows.length ? prows : [['no data', '-', '-', '-', '-']]);
+  }
+
+  function load() {
+    var meta = document.getElementById('meta');
+    meta.textContent = 'Loading collector data from /assistant/lsps/data ...';
+    fetch('/assistant/lsps/data', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) {
+          meta.textContent = '';
+          meta.appendChild(el('span', 'bad', 'Collector unreachable: ' + (d.error || 'unknown error')));
+          return;
+        }
+        render(d);
+      })
+      .catch(function (e) {
+        meta.textContent = '';
+        meta.appendChild(el('span', 'bad', 'Fetch failed: ' + e.message));
+      });
+  }
+  document.getElementById('reload').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>

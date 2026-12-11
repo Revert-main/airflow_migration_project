@@ -30,4 +30,4 @@ if ($c2) {
 Select-String -LiteralPath 'F:\Users\User\airflow_migration_project\chocolate_server\server.cjs' -Pattern "opencode-api/api/(mcp|skill|plugin|provider|config)'" |
     ForEach-Object { '   {0}: {1}' -f $_.LineNumber, $_.Line.Trim() }
 
-# time: real 2026-11-25T08:34:07.546Z  |  warped 2026-11-25T08:34:55.422Z (+00:00:06.594)  |  5.0x  |  saved 6.594s  |  real 00:00:03.298  |  modelled 00:00:09.892  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:45.040Z  |  warped 2026-12-11T07:27:46.819Z (+00:00:01.148)  |  5.0x  |  saved 1.148s  |  real 00:00:00.573  |  modelled 00:00:01.721  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

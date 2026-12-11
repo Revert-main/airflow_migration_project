@@ -49,4 +49,4 @@ foreach ($u in @('http://127.0.0.1/opencode-api/api/model', 'http://127.0.0.1/op
     }
 }
 
-# time: real 2026-11-25T08:34:04.728Z  |  warped 2026-11-25T08:34:46.969Z (+00:00:00.959)  |  5.0x  |  saved 0.959s  |  real 00:00:00.480  |  modelled 00:00:01.439  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.653Z  |  warped 2026-12-11T07:27:45.657Z (+00:00:00.373)  |  5.0x  |  saved 0.373s  |  real 00:00:00.186  |  modelled 00:00:00.559  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -8,4 +8,4 @@ try {
   ($out | Select-Object -First 80 | Out-String)
 } catch { 'ERR: ' + $_.Exception.Message }
 
-# time: real 2026-11-26T11:47:41.529Z  |  warped 2026-11-26T11:47:42.457Z (+00:00:00.753)  |  5.0x  |  saved 0.753s  |  real 00:00:00.377  |  modelled 00:00:01.130  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.957Z  |  warped 2026-12-11T07:27:46.569Z (+00:00:00.981)  |  5.0x  |  saved 0.981s  |  real 00:00:00.490  |  modelled 00:00:01.471  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

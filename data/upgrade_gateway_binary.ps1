@@ -45,4 +45,4 @@ foreach ($f in @('opencode.cmd', 'opencode.ps1')) {
     '{0,-16} {1}' -f $f, (Test-Path $p)
 }
 
-# time: real 2026-11-25T08:34:07.168Z  |  warped 2026-11-25T08:34:54.290Z (+00:00:05.840)  |  5.0x  |  saved 5.840s  |  real 00:00:02.920  |  modelled 00:00:08.761  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.991Z  |  warped 2026-12-11T07:27:46.670Z (+00:00:01.048)  |  5.0x  |  saved 1.048s  |  real 00:00:00.524  |  modelled 00:00:01.572  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

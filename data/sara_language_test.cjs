@@ -91,3 +91,5 @@ const thMerged = merge.mergeCandidates([
 ok('Thai question still matches a Thai source', thMerged.winner === 'assistant');
 
 console.log('PASS ' + pass + ' language checks');
+
+// time: real 2026-12-11T07:27:44.886Z  |  warped 2026-12-11T07:27:46.356Z (+00:00:00.839)  |  5.0x  |  saved 0.839s  |  real 00:00:00.419  |  modelled 00:00:01.258  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

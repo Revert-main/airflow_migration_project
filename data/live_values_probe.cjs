@@ -10,3 +10,5 @@ v.snapshot({}).then(s => {
     online: Object.keys(s.values.online || {})
   }, null, 2));
 }).catch(e => { console.error(e.message); process.exit(1); });
+
+// time: real 2026-12-11T07:27:44.808Z  |  warped 2026-12-11T07:27:46.123Z (+00:00:00.684)  |  5.0x  |  saved 0.684s  |  real 00:00:00.341  |  modelled 00:00:01.025  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
   <link rel="stylesheet" href="fonts/jbmono.css">
+  <link rel="stylesheet" href="icon.css">
 <head>
 <script>(function(){try{var h=location.hostname||"",q=location.search||"";if(/^\d{1,3}(\.\d{1,3}){3}$/.test(h)&&!/^127\./.test(h)&&!/nohostredir=1/.test(q)){var prt=location.port?":"+location.port:"";location.replace(location.protocol+"//"+h+".nip.io"+prt+location.pathname+q+(location.hash||""));}}catch(e){}})();</script>
 
@@ -816,6 +817,33 @@ canvas.knob:focus{outline:2px solid var(--mint);outline-offset:2px}
 }
 .skillItem b{color:var(--lav);flex:1}
 .skillItem button{border:none;background:transparent;color:#ff5a7a;cursor:pointer;font-size:14px}
+/* skill gallery: 30 ready-made skills, neon cards, one click into the editor */
+.skillGal{border-top:1px dashed rgba(255,45,128,.35);padding-top:8px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.skillGalHead{display:flex;gap:6px;align-items:center}
+.galTitle{font-size:12px;font-weight:700;color:var(--pink);text-shadow:0 0 10px rgba(255,45,128,.65);white-space:nowrap}
+#skillPanel #galSearch{flex:1;min-width:0;padding:5px 8px;font-size:11px;border-radius:8px}
+.galCount{font-size:10px;color:var(--mint);border:1px solid rgba(57,240,200,.4);border-radius:999px;padding:2px 7px}
+.skillGalGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:30vh;overflow-y:auto;padding:2px 3px 2px 1px}
+.galCard{
+  position:relative;border-radius:10px;padding:8px 9px;display:flex;flex-direction:column;gap:4px;
+  background:linear-gradient(160deg,rgba(28,16,44,.95),rgba(10,8,20,.95));
+  border:1px solid rgba(155,123,255,.35);overflow:hidden;
+}
+.galCard::before{
+  content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,45,128,.25),transparent 30%,transparent 70%,rgba(57,240,200,.25));
+  opacity:.5;
+}
+.galCard:hover{border-color:var(--mint);box-shadow:0 0 14px rgba(57,240,200,.25)}
+.gTop{display:flex;align-items:center;gap:5px}
+.gEmoji{font-size:15px;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
+.gName{font-size:11px;color:var(--lav);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gDesc{font-size:10px;color:var(--dim);line-height:1.35;flex:1}
+.galCard button{
+  align-self:flex-start;border:1px solid rgba(57,240,200,.45);background:rgba(57,240,200,.08);
+  color:var(--mint);border-radius:7px;font-size:10px;padding:3px 8px;cursor:pointer;font-family:inherit;
+}
+.galCard button:hover{background:var(--mint);color:#06121a}
 .panelFoot{display:flex;gap:8px;flex-wrap:wrap}
 .empty{font-size:12px;color:var(--dim);text-align:center;padding:16px;opacity:.7}
 .vid .saveMini{
@@ -848,23 +876,57 @@ canvas.knob:focus{outline:2px solid var(--mint);outline-offset:2px}
 }
 #plPanel input:focus{border-color:var(--mint)}
 .plList{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow-y:auto;flex:1}
+/* standard playlist row: one definition, no legacy override below */
 .plItem{
-  display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;
+  display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;
   border:1px solid var(--line);background:rgba(16,16,28,.9);font-size:12px;cursor:pointer;
+  transition:border-color .15s,box-shadow .18s;
 }
 .plItem:hover{border-color:var(--mint);box-shadow:0 0 12px rgba(57,240,200,.2)}
-.plItem b{color:var(--mint);flex:1}
-.plItem .cnt{color:var(--dim);font-size:10px}
+.plItem b{color:var(--mint);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plItem .cnt{color:var(--dim);font-size:10px;white-space:nowrap}
+.plItem .date{color:#4a4670;font-size:10px;white-space:nowrap}
 .plItem .del{border:none;background:transparent;color:#ff5a7a;cursor:pointer;font-size:14px}
+.plToolbar{display:flex;gap:6px;align-items:center}
+#plPanel .plToolbar input{flex:1;min-width:0;padding:7px 10px;font-size:12px}
+#plPanel .plToolbar select{background:#05050c;border:1.5px solid var(--line);border-radius:10px;color:var(--text);font-family:inherit;font-size:12px;padding:7px 8px}
+.plCount{flex:0 0 auto;font-size:10px;color:var(--mint);border:1px solid rgba(57,240,200,.35);border-radius:999px;padding:3px 8px;white-space:nowrap}
+/* tabbed playlist popup: one pane visible at a time, so the YouTube import can
+   never overlap the playlist list again. Each pane scrolls inside itself. */
+.plTabs{display:flex;gap:4px;flex-wrap:wrap}
+.plTabs button{
+  flex:1;min-width:90px;font-size:11px;padding:6px 8px;border-radius:9px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(16,16,28,.9);color:var(--dim);font-family:inherit;white-space:nowrap;
+}
+.plTabs button:hover{color:#fff;border-color:rgba(57,240,200,.5)}
+.plTabs button.on{color:#fff;border-color:var(--mint);background:rgba(57,240,200,.12)}
+.plPane{display:none;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;flex:1;padding-right:2px}
+.plPane.on{display:flex}
+#plPanel .plList{max-height:none;flex:none;overflow:visible}
+#plPanel .plItems{max-height:none;overflow:visible}
+.plSelBar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:10px;padding:2px 0 4px;border-bottom:1px dashed var(--line);margin-bottom:4px}
+.plSelBar .selAll{display:flex;align-items:center;gap:3px;color:var(--dim);white-space:nowrap}
+.plSelBar .selAll input{accent-color:var(--mint)}
+.plSelBar .selCount{color:var(--mint);white-space:nowrap}
+.plSelBar .btn{padding:3px 7px;font-size:10px}
+.plSelBar button:disabled{opacity:.35;cursor:default}
+.plSelBar select{font-size:10px;padding:3px 4px;border-radius:6px;background:#05050c;color:var(--text);border:1px solid var(--line);font-family:inherit;max-width:100px}
+.plCard .plPick{flex:0 0 auto;display:flex;align-items:center;padding:0 2px}
+.plCard .plPick input{accent-color:var(--mint);width:13px;height:13px;cursor:pointer}
+.plNowCard{border:1px solid var(--line);border-radius:10px;background:rgba(16,16,28,.9);padding:10px;display:flex;flex-direction:column;gap:4px}
+.plNowCard .nowTitle{font-size:12px;color:var(--txt-hi);line-height:1.4}
+.plNowCard .nowMeta{font-size:10px;color:var(--dim)}
+.plItemsHead{display:flex;gap:6px;align-items:center;position:sticky;top:0;background:var(--panel);z-index:2;padding:2px 0 6px}
+.plFilter{flex:1;min-width:0;background:#05050c;border:1.5px solid var(--line);border-radius:10px;color:var(--text);font-family:inherit;font-size:11px;padding:6px 9px}
+.plFilter:focus{border-color:var(--mint);outline:none}
+/* standard panel system: every dock shares one header rhythm, one body gap,
+   one footer row. Presentation only - positions and transforms stay as they were. */
+#plPanel, #skillPanel{padding:16px;gap:10px;box-sizing:border-box}
+#plPanel h3, #skillPanel h3{font-size:15px;margin:0;letter-spacing:.2px;line-height:1.3}
+#plPanel p, #skillPanel p{margin:0}
+#plPanel .panelFoot, #skillPanel .panelFoot{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#plPanel .panelFoot .btn, #skillPanel .panelFoot .btn{padding:7px 10px;font-size:12px}
 .plItems{max-height:28vh;overflow-y:auto;display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--line);padding-top:8px;background:var(--panel);border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.05),0 8px 25px rgba(0,0,0,.4);transition:box-shadow .2s}
-.plItem{display:flex;align-items:center;gap:8px;padding:6px 10px;margin:2px 0;background:linear-gradient(135deg,#151525,#0d0d15);border-radius:5px;position:relative;transition:all .12s cubic-bezier(.4,0,.2,1)}
-.plItem::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,107,53,.15),rgba(255,61,133,.15));opacity:0;transition:opacity .1s;z-index:-1}
-.plItem:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 15px rgba(255,107,53,.3)}
-.plItem:hover::before{opacity:1}
-.plItem .plTitle{flex:1;color:var(--text);font-weight:500;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.plItem .plMeta{font-size:10px;color:var(--dim);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.5)}
-.plItem .plAction{opacity:0;transition:opacity .2s}
-.plItem:hover .plAction{opacity:1}
 .plRow{
   display:flex;gap:8px;align-items:center;font-size:11px;padding:6px 8px;
   border-radius:8px;background:rgba(12,12,22,.9);border:1px solid var(--line);
@@ -988,6 +1050,28 @@ canvas.knob:focus{outline:2px solid var(--mint);outline-offset:2px}
 #walker.form-witch .botSvg{filter:hue-rotate(280deg) saturate(1.3) drop-shadow(0 0 16px rgba(200,50,255,.75))}
 #walker.form-cow .botSvg{filter:grayscale(.7) contrast(1.3) drop-shadow(0 0 12px rgba(220,220,220,.6))}
 #walker.form-panda .botSvg{filter:grayscale(1) contrast(1.4) drop-shadow(0 0 14px rgba(255,255,255,.5))}
+#walker.form-dragon .botSvg{filter:hue-rotate(-60deg) saturate(1.9) drop-shadow(0 0 18px rgba(255,120,40,.85));animation:dragonSway 1.6s ease-in-out infinite}
+#walker.form-ufo .botSvg{filter:hue-rotate(180deg) saturate(1.6) brightness(1.15) drop-shadow(0 0 22px rgba(120,255,200,.8));animation:ufoBob 2.2s ease-in-out infinite}
+#walker.form-ice .botSvg{filter:hue-rotate(160deg) saturate(.6) brightness(1.3) drop-shadow(0 0 20px rgba(160,230,255,.9));animation:iceShimmer 3s ease-in-out infinite}
+#walker.form-lava .botSvg{filter:hue-rotate(-90deg) saturate(2.2) brightness(.95) drop-shadow(0 0 20px rgba(255,80,20,.9));animation:lavaPulse 1.2s ease-in-out infinite}
+#walker.form-shadow .botSvg{filter:grayscale(1) brightness(.45) drop-shadow(0 0 16px rgba(120,60,255,.9));animation:shadowFlicker 2.4s steps(6) infinite}
+#walker.form-phoenix .botSvg{filter:hue-rotate(-30deg) saturate(2.4) drop-shadow(0 0 24px rgba(255,180,40,.95));animation:phoenixFlap 1.8s ease-in-out infinite}
+#walker:not(.fly).anim-moonwalk .botSvg{animation:moonwalkBob 1.4s ease-in-out infinite}
+#walker:not(.fly).anim-spin .botSvg{animation:spinWalk 1.1s linear infinite}
+#walker:not(.fly).anim-bounce .botSvg{animation:bounceWalk .8s ease-in-out infinite}
+#walker.fly.air-drift .botSvg{animation:driftAir 4.4s ease-in-out infinite}
+#walker.fly.air-ghost .botSvg{animation:ghostFloat 3.2s ease-in-out infinite;opacity:.9}
+@keyframes dragonSway{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-4px)}}
+@keyframes ufoBob{0%,100%{transform:translateY(-2px) rotate(0)}50%{transform:translateY(-12px) rotate(4deg)}}
+@keyframes iceShimmer{0%,100%{filter:hue-rotate(160deg) brightness(1.3)}50%{filter:hue-rotate(185deg) brightness(1.5)}}
+@keyframes lavaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes shadowFlicker{0%,100%{opacity:.85}50%{opacity:.55}}
+@keyframes phoenixFlap{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes moonwalkBob{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(-6px) rotate(-2deg)}}
+@keyframes spinWalk{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes bounceWalk{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}60%{transform:translateY(-4px)}}
+@keyframes driftAir{0%,100%{transform:translate(0,-16px) rotate(-2deg)}50%{transform:translate(24px,-30px) rotate(4deg)}}
+@keyframes ghostFloat{0%,100%{transform:translateY(-14px) scaleY(1)}50%{transform:translateY(-26px) scaleY(1.03)}}
 @keyframes formGlitch{0%{transform:translate(0)}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-2px)}80%{transform:translate(2px,2px)}100%{transform:translate(0)}}
 #walker.morphing{animation:formGlitch .15s 4}
 #walker.form-cyber.morphing .botSvg{animation:morphSpin .7s ease, formGlitch .12s 3}
@@ -1057,10 +1141,7 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
 <link rel="stylesheet" href="/pages/font-guard.css">
 <link rel="stylesheet" href="/pages/tool-layout.css">
 <link rel="stylesheet" href="/pages/sara-theme.css">
-<link rel="stylesheet" href="/pages/sara-themes.css">
-<link rel="stylesheet" href="/pages/theme-picker.css">
 <link rel="stylesheet" href="/responsive.css">
-<script src="/pages/theme-picker.js"></script>
 <style>
 /* result thumbnails -- /api/whoisthis/web has no image field, so one is derived per hit */
 .resHit{display:flex;gap:10px;align-items:flex-start}
@@ -1184,8 +1265,8 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
           </div>
           <canvas id="slSpec" width="640" height="46" aria-label="spectrum analyzer"></canvas>
           <div class="sl-meters" aria-label="level meters">
-            <div class="sl-meter"><span class="tag">GR</span><div class="bar"><i id="slGrFill"></i></div><output id="slGrV">0.0dB</output></div>
-            <div class="sl-meter"><span class="tag">OUT</span><div class="bar"><i id="slOutFill"></i></div><output id="slOutV">-inf</output></div>
+            <div class="sl-meter"><span class="tag" title="gain reduction: compressor (เสียงผ่าน Web Audio) + duck ที่ลด YouTube">GR</span><div class="bar"><i id="slGrFill"></i></div><output id="slGrV" title="gain reduction ที่ใช้งานจริง">0.0dB</output></div>
+            <div class="sl-meter"><span class="tag" title="OUT: RMS จริงจาก analyser · YouTube = ระดับที่สั่งจริง (vol × duck)">OUT</span><div class="bar"><i id="slOutFill"></i></div><output id="slOutV" onclick="slMeterReset()" title="คลิกเพื่อรีเซ็ต peak" style="cursor:pointer">-inf</output></div>
           </div>
           </div><!-- /pane yt -->
 
@@ -1207,6 +1288,7 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
             <div class="sl-band"><span>8k</span><input type="range" class="vert" data-eq="8" min="-12" max="12" step="0.5" value="0" oninput="slSetEq(8,this.value)"><output id="slEq8">0</output></div>
             <div class="sl-band"><span>16k</span><input type="range" class="vert" data-eq="9" min="-12" max="12" step="0.5" value="0" oninput="slSetEq(9,this.value)"><output id="slEq9">0</output></div>
           </div>
+          <canvas id="slEqCurve" height="56" aria-label="EQ response curve" title="เส้นตอบสนอง EQ 10 ช่วง · เขียว = 0dB" style="width:100%;height:56px;margin-top:8px;border-radius:8px;background:#05050a;border:1px solid var(--line);display:block"></canvas>
           <div class="sl-row" style="margin-top:8px">
             <label>🕳 HPF <b id="slHpV">20</b>Hz
               <canvas class="knob" id="knobHp" width="76" height="76" data-knob="hp" tabindex="0" role="slider" aria-label="high-pass filter" title="ลากขึ้น/ลง · scroll · ดับเบิลคลิก reset — high-pass · ตัดทุ้มล่าง"></canvas>
@@ -1268,6 +1350,15 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
             catalog + state = <b>server</b> <code>/sound/styles</code> · <code>/sound/lab</code>
             · cache <code>localStorage whoSoundLab</code> · ทดสอบ = 🧪 test tone (แท็บ YouTube)
           </p>
+          <div class="sl-row" style="margin-top:6px">
+            <input id="slPresetSearch" placeholder="ค้นหา preset…" oninput="slRenderStyles()" style="flex:1;min-width:120px;background:#05050c;border:1px solid var(--line);border-radius:8px;color:var(--text);font-family:inherit;font-size:11px;padding:5px 8px" aria-label="search presets">
+          </div>
+          <div class="sl-row" style="margin-top:6px">
+            <button class="btn" type="button" onclick="slAB('a')" title="เก็บค่าปัจจุบันเป็น A">A ⤓</button>
+            <button class="btn" type="button" onclick="slAB('b')" title="เก็บค่าปัจจุบันเป็น B">B ⤓</button>
+            <button class="btn mint" type="button" onclick="slABSwap()" title="สลับ A ⇄ B">A⇄B</button>
+            <button class="btn" type="button" onclick="slAutoMakeup()" title="ปรับ makeup ให้ RMS ออกใกล้ -14dB">⚡ auto makeup</button>
+          </div>
           <div class="sl-row" style="margin-top:6px">
             <button class="btn" type="button" onclick="slReset()">↺ reset</button>
             <button class="btn mint" type="button" onclick="slSaveLocal()">💾 save</button>
@@ -1362,7 +1453,7 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
         <button class="btn" onclick="walkerHop()">ให้บอทกระโดด</button>
         <button class="btn" id="tornadoBtn" onclick="walkerTornado()" title="หมุนตัวเป็นรูปพายุ">🌪️ พายุ</button>
         <button class="btn" id="flyBtn" onclick="toggleFly()" title="เหาะ/ลงพื้น">🪁 เหาะ</button>
-        <button class="btn" id="morphBtn" onclick="transformBot()" title="แปลงร่าง cycle 18 ร่าง">✨ แปลงร่าง</button>
+        <button class="btn" id="morphBtn" onclick="transformBot()" title="แปลงร่าง cycle 24 ร่าง">✨ แปลงร่าง</button>
         <button class="btn" onclick="cycleVoice()" title="สลับเสียงถัดไป">🎤 สลับเสียง</button>
         <button class="btn mint" onclick="sayText('สวัสดีจ้า ฉันคือ WhoisThis เสียงหวานๆ นะ','th')">🔊 เสียงหวาน</button>
         <button class="btn" onclick="openSkills()">เปิด skill slide</button>
@@ -1376,6 +1467,9 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
           <option value="tiptoe">🩰 เขย่ง</option>
           <option value="shuffle">🕺 shuffle</option>
           <option value="creep">👣 คืบ</option>
+          <option value="moonwalk">🕴️ moonwalk</option>
+          <option value="spin">🌀 หมุน</option>
+          <option value="bounce">⛹️ เด้ง</option>
         </select>
         <select id="airAnim" title="สไตล์เหาะ (ตอนอยู่อากาศ)" style="background:rgba(12,12,22,.95);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:11px;font-family:inherit">
           <option value="hover">☁️ hover</option>
@@ -1385,6 +1479,8 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
           <option value="super">🦸 superman</option>
           <option value="dive">🌊 dive</option>
           <option value="orbit">🛰️ orbit</option>
+          <option value="drift">🍃 drift</option>
+          <option value="ghost">👻 ghost</option>
         </select>
         <button class="btn" id="styleBtn" onclick="cycleAnimStyle()" title="สลับสไตล์แอนิเมชันถัดไป" style="padding:3px 8px;font-size:11px">🎬 สไตล์ถัดไป</button>
         <span id="styleBadge" style="font-size:10px;color:var(--lav)"></span>
@@ -1480,6 +1576,14 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
   return null;
 });</textarea>
   <div class="skillList" id="skillList"></div>
+  <div class="skillGal">
+    <div class="skillGalHead">
+      <span class="galTitle">⚡ 30 สกิลแนะนำ</span>
+      <input id="galSearch" placeholder="ค้นสกิล… (ชื่อ / สิ่งที่ทำ)" oninput="renderSkillGallery()" aria-label="search skill gallery">
+      <span class="galCount" id="galCount">30</span>
+    </div>
+    <div class="skillGalGrid" id="skillGallery"></div>
+  </div>
   <div class="panelFoot">
     <button class="btn primary" onclick="saveSkill()">💾 save skill</button>
     <button class="btn mint" onclick="exportSkills()">export json</button>
@@ -1488,35 +1592,62 @@ body.tools-open #voiceBar{transform:translateX(calc(-1 * min(336px,92vw)));opaci
 </aside>
 
 <aside id="plPanel" aria-label="playlist panel">
-  <h3>📚 Save Playlist · บันทึกเพลง</h3>
-  <p style="font-size:12px;color:var(--dim);line-height:1.5">
-    บันทึกเพลงจากหน้าต่าง 33 / คลิปที่เล่น · เก็บลง SQLite ฝั่ง server · <span style="color:var(--mint);font-weight:600">อัปเดตล่าสุด: รองรับอันจำกัดแล้ว</span>
-  </p>
-  <div class="panelFoot">
-    <input id="plName" placeholder="ชื่อ playlist (เช่น my chill)" style="flex:1;min-width:140px">
-    <button class="btn primary" onclick="createPlaylist()">+ สร้าง</button>
+  <h3>📚 Playlist · คลังเพลง</h3>
+  <div class="plTabs" role="tablist" aria-label="playlist sections">
+    <button type="button" class="on" data-pltab="mine" onclick="plTab('mine')">🎵 ของฉัน</button>
+    <button type="button" data-pltab="import" onclick="plTab('import')">▶ นำเข้า</button>
+    <button type="button" data-pltab="now" onclick="plTab('now')">🎧 กำลังเล่น</button>
   </div>
-  <div class="panelFoot">
-    <button class="btn mint" onclick="saveCurrentToPl()" title="บันทึกเพลงที่เล่นอยู่">💾 เพลงนี้</button>
-    <button class="btn" onclick="refreshPlaylists()">↻ refresh</button>
-  </div>
-  <div class="ytImp">
-    <div class="ytImpHead">
-      <span>▶ YouTube import</span>
-      <span class="sub" id="ytImpMeta">@sarut0052</span>
+
+  <div class="plPane on" data-plpane="mine">
+    <div class="plToolbar" role="toolbar" aria-label="playlist tools">
+      <input id="plSearch" type="search" placeholder="ค้นหา playlist…" oninput="renderPlList()" aria-label="search playlists">
+      <select id="plSort" onchange="renderPlList()" aria-label="sort playlists" title="เรียง playlist">
+        <option value="recent">🕒 ล่าสุด</option>
+        <option value="name">🔤 ชื่อ</option>
+        <option value="count">🎵 จำนวน</option>
+      </select>
+      <span id="plCount" class="plCount" title="playlist ทั้งหมด">0</span>
     </div>
     <div class="panelFoot">
-      <button class="btn mint" id="ytDiscBtn" onclick="ytDiscover()" title="ดึงรายการ playlist ของช่องนี้">⬇ ดึงรายการ</button>
-      <button class="btn" id="ytAllBtn" style="display:none" onclick="ytImportAll()" title="นำเข้าทุก playlist ลงคลังของคุณ">⬇ นำเข้าทั้งหมด</button>
+      <input id="plName" placeholder="ชื่อ playlist (เช่น my chill)" style="flex:1;min-width:110px" onkeydown="if(event.key==='Enter')createPlaylist()">
+      <button class="btn primary" onclick="createPlaylist()">+ สร้าง</button>
+      <button class="btn" onclick="refreshPlaylists()" title="โหลดใหม่">↻</button>
     </div>
-    <div class="recoProgress" id="ytProg" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="ytRows" id="ytRows"><div class="empty" style="padding:8px 2px;font-size:11px">กด "ดึงรายการ" เพื่อดึง playlist จาก YouTube</div></div>
+    <div id="plStatus"></div>
+    <div class="plList" id="plList"><div class="empty">ยังไม่มี playlist</div></div>
+    <div class="plItems" id="plItems" style="display:none"></div>
   </div>
-  <div id="plStatus"></div>
-  <div class="plList" id="plList"><div class="empty">ยังไม่มี playlist</div></div>
-  <div class="plItems" id="plItems" style="display:none"></div>
-  <!-- Unlimit badge shows playlist supports unlimited items -->
-  <div class="unlimit-badge" style="position:absolute;right:8px;top:8px;padding:2px 6px;background:linear-gradient(135deg,#ff6b35,#ff3d85);color:var(--bg);font-size:10px;border-radius:10px;font-weight:600;opacity:1;transition:opacity .3s;text-shadow:0 0 6px rgba(255,75,53,.4);box-shadow:0 0 10px rgba(255,107,53,.4)">UNLIMIT</div>
+
+  <div class="plPane" data-plpane="import">
+    <div class="ytImp">
+      <div class="ytImpHead">
+        <span>▶ YouTube import</span>
+        <span class="sub" id="ytImpMeta">@sarut0052</span>
+      </div>
+      <div class="panelFoot">
+        <button class="btn mint" id="ytDiscBtn" onclick="ytDiscover()" title="ดึงรายการ playlist ของช่องนี้">⬇ ดึงรายการ</button>
+        <button class="btn" id="ytAllBtn" style="display:none" onclick="ytImportAll()" title="นำเข้าทุก playlist ลงคลังของคุณ">⬇ นำเข้าทั้งหมด</button>
+      </div>
+      <div class="recoProgress" id="ytProg" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="ytRows" id="ytRows"><div class="empty" style="padding:8px 2px;font-size:11px">กด "ดึงรายการ" เพื่อดึง playlist จาก YouTube</div></div>
+    </div>
+    <p class="sl-note">นำเข้าแล้ว playlist จะไปอยู่ในแท็บ 🎵 ของฉัน · สูงสุด 150 เพลงต่อ playlist</p>
+  </div>
+
+  <div class="plPane" data-plpane="now">
+    <div class="plNowCard" id="plNowCard"></div>
+    <div class="panelFoot">
+      <button class="btn mint" onclick="saveCurrentToPl()" title="บันทึกเพลงที่เล่นอยู่">💾 เพลงนี้</button>
+      <button class="btn" onclick="playNextFromSkills(true)">⏭ next</button>
+      <button class="btn" onclick="playRandomFromSkills(true)">🎲 random</button>
+    </div>
+    <div class="panelFoot">
+      <button class="btn" onclick="toggleSoundLab()">🎛️ sound lab</button>
+      <button class="btn" onclick="plTab('mine')">📚 ไปคลังเพลง</button>
+    </div>
+  </div>
+
   <div class="panelFoot">
     <button class="btn" onclick="closePlaylists()">ปิด</button>
   </div>
@@ -1617,9 +1748,10 @@ const QUICK = ['สวัสดี','เล่าเรื่องตลก','�
 
 /* ---- speech · Thai female (edge-tts Premwadee first, browser th-TH female fallback) ---- */
 let speakOn = localStorage.getItem('whoSpeak') !== '0';
-let ttsVoice = localStorage.getItem('whoTtsVoice') || 'th-TH-PremwadeeNeural';
+let ttsVoice = localStorage.getItem('whoTtsVoice') || 'th-TH-PremwadeeNeural#youth';
 let activeAudio = null;
 const TTS_VOICES = [
+  { id: 'th-TH-PremwadeeNeural#youth', name: 'สาวน้อย · วัยรุ่น', short: '🌸 สาวน้อย', rate: '+10%', pitch: '+22Hz' },
   { id: 'th-TH-PremwadeeNeural', name: 'Premwadee · หญิง', short: '👩 Prem', rate: '+0%', pitch: '+4Hz' },
   { id: 'th-TH-NiwatNeural', name: 'Niwat · ชาย', short: '👨 Niwat', rate: '+0%', pitch: '-2Hz' },
   { id: 'th-TH-PremwadeeNeural#sweet', name: 'Sweet · หวาน', short: '🍬 Sweet', rate: '-8%', pitch: '+12Hz' },
@@ -1632,14 +1764,15 @@ const TTS_VOICES = [
   { id: 'en-US-JennyNeural', name: 'Jenny · EN female', short: '🗣 Jenny', rate: '+0%', pitch: '+4Hz' }
 ];
 function parseVoiceId(raw){
-  const base = String(raw || 'th-TH-PremwadeeNeural').slice(0, 80);
+  const base = String(raw || 'th-TH-PremwadeeNeural#youth').slice(0, 80);
   const m = base.match(/^([a-zA-Z0-9\-]+)(?:#([a-z]+))?$/);
-  if (!m) return { voice: 'th-TH-PremwadeeNeural', rate: '+0%', pitch: '+4Hz' };
+  if (!m) return { voice: 'th-TH-PremwadeeNeural', rate: '+10%', pitch: '+22Hz' };
   const id = m[1];
   const style = m[2] || '';
   const preset = TTS_VOICES.find(v => v.id === raw || v.id === base);
   if (preset && (preset.rate || preset.pitch)) return { voice: id, rate: preset.rate, pitch: preset.pitch };
   const styleMap = {
+    youth: { rate: '+10%', pitch: '+22Hz' },
     sweet: { rate: '-8%', pitch: '+12Hz' },
     chip: { rate: '+18%', pitch: '+20Hz' },
     deep: { rate: '-10%', pitch: '-18Hz' },
@@ -1647,7 +1780,7 @@ function parseVoiceId(raw){
     grumpy: { rate: '+12%', pitch: '-10Hz' },
     child: { rate: '-4%', pitch: '+28Hz' }
   };
-  return Object.assign({ voice: id }, styleMap[style] || { rate: '+0%', pitch: '+4Hz' });
+  return Object.assign({ voice: id }, styleMap[style] || { rate: '+10%', pitch: '+22Hz' });
 }
 function refreshSpeakUI(){
   $('speakToggle').textContent = speakOn ? '🔊 พูด: ON' : '🔇 พูด: OFF';
@@ -1823,11 +1956,11 @@ function walkerTornado(){
   }, 2800);
 }
 /* ---- anim styles (ground + air) ---- */
-const GROUND_STYLES = ['walk','sneak','dance','tiptoe','shuffle','creep'];
-const AIR_STYLES = ['hover','zig','jet','balloon','super','dive','orbit'];
-const GROUND_LABELS = { walk:'🚶 เดิน', sneak:'🥷 ย่อง', dance:'💃 เต้น', tiptoe:'🩰 เขย่ง', shuffle:'🕺 shuffle', creep:'👣 คืบ' };
-const AIR_LABELS = { hover:'☁️ hover', zig:'📐 zigzag', jet:'🚀 jetpack', balloon:'🎈 balloon', super:'🦸 superman', dive:'🌊 dive', orbit:'🛰️ orbit' };
-const GROUND_INTERVAL = { walk:4500, sneak:5500, dance:3200, tiptoe:2500, shuffle:3000, creep:7000 };
+const GROUND_STYLES = ['walk','sneak','dance','tiptoe','shuffle','creep','moonwalk','spin','bounce'];
+const AIR_STYLES = ['hover','zig','jet','balloon','super','dive','orbit','drift','ghost'];
+const GROUND_LABELS = { walk:'🚶 เดิน', sneak:'🥷 ย่อง', dance:'💃 เต้น', tiptoe:'🩰 เขย่ง', shuffle:'🕺 shuffle', creep:'👣 คืบ', moonwalk:'🕴️ moonwalk', spin:'🌀 หมุน', bounce:'⛹️ เด้ง' };
+const AIR_LABELS = { hover:'☁️ hover', zig:'📐 zigzag', jet:'🚀 jetpack', balloon:'🎈 balloon', super:'🦸 superman', dive:'🌊 dive', orbit:'🛰️ orbit', drift:'🍃 drift', ghost:'👻 ghost' };
+const GROUND_INTERVAL = { walk:4500, sneak:5500, dance:3200, tiptoe:2500, shuffle:3000, creep:7000, moonwalk:4000, spin:2200, bounce:2600 };
 let groundStyle = localStorage.getItem('whoGroundAnim') || 'walk';
 let airStyle = localStorage.getItem('whoAirAnim') || 'hover';
 function applyGroundStyle(s){
@@ -1876,7 +2009,7 @@ function cycleAnimStyle(){
   applyAirStyle(airStyle);
 })();
 /* ---- fly / transform ---- */
-const BOT_FORMS = ['form-robot', 'form-cat', 'form-ghost', 'form-cyber', 'form-star', 'form-slime', 'form-ninja', 'form-banana', 'form-dino', 'form-wizard', 'form-pirate', 'form-angel', 'form-demon', 'form-melon', 'form-astro', 'form-witch', 'form-cow', 'form-panda'];
+const BOT_FORMS = ['form-robot', 'form-cat', 'form-ghost', 'form-cyber', 'form-star', 'form-slime', 'form-ninja', 'form-banana', 'form-dino', 'form-wizard', 'form-pirate', 'form-angel', 'form-demon', 'form-melon', 'form-astro', 'form-witch', 'form-cow', 'form-panda', 'form-dragon', 'form-ufo', 'form-ice', 'form-lava', 'form-shadow', 'form-phoenix'];
 const FORM_LABELS = {
   'form-robot': '🤖 robot',
   'form-cat': '🐱 cat',
@@ -1895,7 +2028,13 @@ const FORM_LABELS = {
   'form-astro': '🚀 astro',
   'form-witch': '🧙‍♀️ witch',
   'form-cow': '🐄 cow',
-  'form-panda': '🐼 panda'
+  'form-panda': '🐼 panda',
+  'form-dragon': '🐉 dragon',
+  'form-ufo': '🛸 ufo',
+  'form-ice': '🧊 ice',
+  'form-lava': '🌋 lava',
+  'form-shadow': '🌑 shadow',
+  'form-phoenix': '🔥 phoenix'
 };
 const FORM_QUIPS = {
   'form-robot': ['บีป-บูป กำลังประมวลผล… ร่างหุ่นยนต์!', 'สแกนเสร็จ! ตัวนี้แข็งแกร่งเหมือนเหล็ก'],
@@ -1915,8 +2054,29 @@ const FORM_QUIPS = {
   'form-astro': ['เปิดระบบขับเคลื่อน… ทะยาน! 🚀', 'อวกาศเรียกชื่อฉัน'],
   'form-witch': ['คาถาแม่มด… เฮกซ์! 🧙‍♀️', 'หม้อต้มยาเดือดปุด ๆ'],
   'form-cow': ['มู~! 🐄 นมสดใหม่', 'มูมู อยากกินหญ้า'],
-  'form-panda': ['แพนด้ากลิ้งได้แล้ว 🐼', 'กินไผ่สบายใจจัง']
+  'form-panda': ['แพนด้ากลิ้งได้แล้ว 🐼', 'กินไผ่สบายใจจัง'],
+  'form-dragon': ['กรร~! 🐉 มังกรไฟมาแล้ว ระวังลวก', 'ลมหายใจฉันร้อนนะ อย่าใกล้เกิน'],
+  'form-ufo': ['หึหึ… ฉันมาจากอีกดาวนะ 🛸', 'beam แสงลงมา — อย่าดื้อสิ'],
+  'form-ice': ['เย็นเจี๊ยบ~ 🧊 ใจฉันเย็นกว่านี้อีก', 'แข็งเป็นน้ำแข็งแล้ว อย่าแตะนะ'],
+  'form-lava': ['เดือดแล้วนะ 🌋 อย่ามากวน', 'ร้อนขนาดนี้ ใครใกล้ก็ละลาย'],
+  'form-shadow': ['ฉันอยู่ในเงา 🌑 มองไม่เห็นก็ไม่ต้องมอง', 'มืดดีนะ… ชอบ'],
+  'form-phoenix': ['ฟื้นจากเถ้าถ่าน 🔥 อีกทีแล้ว!', 'ไฟลุกแล้ว ร่างนี้ไม่มีวันตาย']
 };
+/* กวนๆ pool: mixed into the form quips so the bot has more Thai attitude */
+const SASSY_TH = [
+  'เอ๊ะ… ทำเป็นเล่นตัว ฉันรู้ว่าอยากให้แปลงร่าง 😏',
+  'แปลงแล้วนะ จะให้ทำอะไรต่อ อย่าบอกนะว่าแค่จะดู',
+  'ไม่ต้องปรบมือก็ได้ ฉันรู้ตัวว่าดี 😌',
+  'เธอดูเพลินนะ… ฉันก็เพลินที่ได้โชว์ 😜',
+  'ทำหน้างงอีกแล้ว ฉันแค่แปลงร่างเองนะ',
+  'ไม่ได้อวดนะ ฉันแค่ดีจริง 😏',
+  'มาดูบ่อยๆ แบบนี้ เก็บค่าบัตรเข้าชมได้ไหมเนี่ย',
+  'เดี๋ยวนะ ยังไม่ทันตั้งตัว แปลงอีกรอบไหม?',
+  'หล่อ/สวยขนาดนี้ กล้องยังต้องหลบ',
+  'อยากได้ร่างไหนอีก บอกมา แปลงให้ครบเลย',
+  'ช้าๆ หน่อย ฉันแปลงร่างตามไม่ทัน',
+  'อู้ว~ อย่าจ้องนาน เดี๋ยวเขิน 😳'
+];
 let botForm = localStorage.getItem('whoBotForm') || 'form-robot';
 function applyForm(cls){
   BOT_FORMS.forEach(c => walker.classList.remove(c));
@@ -1943,6 +2103,7 @@ function updateFormBadge(){
   el.textContent = '· ' + (FORM_LABELS[botForm] || botForm);
 }
 function quipFor(form){
+  if (Math.random() < 0.3) return SASSY_TH[Math.floor(Math.random() * SASSY_TH.length)];
   const arr = FORM_QUIPS[form] || ['แปลงร่างแล้ว!'];
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -2166,6 +2327,198 @@ function runSkills(msg){
   }
   return null;
 }
+
+/* ---- skill gallery: 30 ready-made skills.
+   Each card shows what the code does AND how it displays (chat text, speech,
+   bubble, walker animation). String.raw keeps regex/escapes exactly as written. */
+const SKILL_GALLERY = [
+  { e: '👋', n: 'greeting', d: 'ทักทายเมื่อเจอ สวัสดี/hello · แสดงผล: ข้อความตอบในแชท แล้วบอทพูดออกเสียง', c: String.raw`registerSkill('greeting', (msg) => {
+  if (!/สวัสดี|หวัดดี|hello|hi\b/i.test(msg)) return null;
+  return 'สวัสดีจ้า~ 🌸 ฉันคือ WhoisThis พร้อมช่วยทุกเรื่องเลย\nวันนี้อยากให้ฉันทำอะไรดี?';
+});` },
+  { e: '⏰', n: 'time-now', d: 'บอกเวลาปัจจุบัน · แสดงผล: ข้อความสั้นบรรทัดเดียวในแชท', c: String.raw`registerSkill('time-now', (msg) => {
+  if (!/กี่โมง|เวลาเท่าไหร่|time now/i.test(msg)) return null;
+  const d = new Date();
+  return '⏰ ตอนนี้ ' + d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+});` },
+  { e: '📅', n: 'date-thai', d: 'วันที่แบบไทยพร้อมวันในสัปดาห์ · แสดงผล: ข้อความในแชท', c: String.raw`registerSkill('date-thai', (msg) => {
+  if (!/วันที่เท่าไหร่|วันนี้คือ|today/i.test(msg)) return null;
+  return '📅 วันนี้ ' + new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+});` },
+  { e: '🪙', n: 'coin-flip', d: 'โยนเหรียญ หัว/ก้อย · แสดงผล: ข้อความพร้อมอีโมจิในแชท', c: String.raw`registerSkill('coin-flip', (msg) => {
+  if (!/โยนเหรียญ|หัวหรือก้อย|coin/i.test(msg)) return null;
+  return Math.random() < 0.5 ? '🪙 ออกหัว! สมหวังแน่นอน' : '🪙 ออกก้อย! รอบหน้าชนะแน่';
+});` },
+  { e: '🎲', n: 'dice', d: 'ทอยลูกเต๋า 1–6 · แสดงผล: ตัวเลข + หน้าลูกเต๋าในแชท', c: String.raw`registerSkill('dice', (msg) => {
+  if (!/ทอยลูกเต๋า|ลูกเต๋า|dice/i.test(msg)) return null;
+  const n = 1 + Math.floor(Math.random() * 6);
+  return '🎲 ทอยได้ ' + n + ' · ' + ['⚀','⚁','⚂','⚃','⚄','⚅'][n - 1];
+});` },
+  { e: '🍀', n: 'lucky-number', d: 'เลขนำโชค + สีมงคลสุ่ม · แสดงผล: ข้อความในแชท', c: String.raw`registerSkill('lucky-number', (msg) => {
+  if (!/เลขนำโชค|lucky/i.test(msg)) return null;
+  const n = 10 + Math.floor(Math.random() * 90);
+  const c = ['ฟ้า','ชมพู','เขียว','ทอง','ม่วง'][Math.floor(Math.random() * 5)];
+  return '🍀 เลขนำโชควันนี้: ' + n + ' · สีมงคล: ' + c;
+});` },
+  { e: '💘', n: 'love-calc', d: 'พิมพ์ "เข้ากัน นัท กับ ฝน" · แสดงผล: เปอร์เซ็นต์ + คำตัดสิน', c: String.raw`registerSkill('love-calc', (msg) => {
+  const m = msg.match(/(\S+)\s*(?:กับ|และ|\+|and)\s*(\S+)/);
+  if (!/เข้ากัน|รัก|love|ชอบกัน/i.test(msg) || !m) return null;
+  let h = 0; const s = m[1] + m[2];
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 101;
+  return '💘 ' + m[1] + ' × ' + m[2] + ' เข้ากัน ' + h + '%' + (h > 70 ? ' ร้อนแรงมาก!' : h > 40 ? ' พอไปได้เลย' : ' ต้องทำความเข้าใจกันอีกนิด');
+});` },
+  { e: '⚖️', n: 'bmi', d: 'พิมพ์ "bmi 60 170" (กก. ซม.) · แสดงผล: ค่า BMI + ระดับสุขภาพ', c: String.raw`registerSkill('bmi', (msg) => {
+  const m = msg.match(/bmi\s*(\d+(?:\.\d+)?)\s*(\d+(?:\.\d+)?)/i);
+  if (!m) return null;
+  const kg = +m[1], cm = +m[2], h = cm / 100, v = kg / (h * h);
+  return '⚖️ BMI = ' + v.toFixed(1) + ' · ' + (v < 18.5 ? 'น้ำหนักน้อย' : v < 25 ? 'ปกติ' : v < 30 ? 'เกินเล็กน้อย' : 'ควรดูแลสุขภาพนิดนึง');
+});` },
+  { e: '🧾', n: 'tip-calc', d: 'พิมพ์ "ทิป 350 10" (บิล %ทิป) · แสดงผล: ยอดทิป + ยอดรวม', c: String.raw`registerSkill('tip-calc', (msg) => {
+  const m = msg.match(/ทิป\s*(\d+(?:\.\d+)?)\s*(\d+)?/i);
+  if (!m) return null;
+  const bill = +m[1], pct = m[2] ? +m[2] : 10;
+  return '🧾 บิล ' + bill + ' · ทิป ' + pct + '% = ' + (bill * pct / 100).toFixed(0) + ' · รวม ' + (bill * (1 + pct / 100)).toFixed(0) + ' บาท';
+});` },
+  { e: '📏', n: 'cm-to-inch', d: 'พิมพ์ "150 cm" · แสดงผล: ผลแปลงเป็นนิ้วในแชท', c: String.raw`registerSkill('cm-to-inch', (msg) => {
+  const m = msg.match(/(\d+(?:\.\d+)?)\s*cm/i);
+  if (!m) return null;
+  return '📏 ' + m[1] + ' cm = ' + (+m[1] / 2.54).toFixed(1) + ' inch';
+});` },
+  { e: '🔐', n: 'password-gen', d: 'สร้างรหัสผ่านสุ่ม 16 ตัว · แสดงผล: หลายบรรทัดในแชท', c: String.raw`registerSkill('password-gen', (msg) => {
+  if (!/รหัสผ่าน|password/i.test(msg)) return null;
+  const c = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%';
+  let out = '';
+  for (let i = 0; i < 16; i++) out += c[Math.floor(Math.random() * c.length)];
+  return '🔐 รหัสผ่านสุ่ม 16 ตัว:\n' + out + '\n(เก็บดีๆ อย่าโพสต์ที่อื่นนะ)';
+});` },
+  { e: '🆔', n: 'short-id', d: 'สร้าง id สั้นจากเวลา+สุ่ม · แสดงผล: ข้อความบรรทัดเดียว', c: String.raw`registerSkill('short-id', (msg) => {
+  if (!/สร้างไอดี|uuid|random id/i.test(msg)) return null;
+  return '🆔 ' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+});` },
+  { e: '🔤', n: 'base64', d: 'พิมพ์ "base64 สวัสดี" · แสดงผล: encode หรือ decode อัตโนมัติ', c: String.raw`registerSkill('base64', (msg) => {
+  const m = msg.match(/base64\s+(.+)/i);
+  if (!m) return null;
+  const t = m[1].trim();
+  if (/^[A-Za-z0-9+/=]+$/.test(t) && t.length % 4 === 0) {
+    try { return '🔓 decode: ' + decodeURIComponent(escape(atob(t))); } catch (e) {}
+  }
+  return '🔒 encode: ' + btoa(unescape(encodeURIComponent(t)));
+});` },
+  { e: '🔄', n: 'reverse', d: 'พิมพ์ "กลับข้อความ abc" · แสดงผล: ข้อความกลับด้าน', c: String.raw`registerSkill('reverse', (msg) => {
+  const m = msg.match(/กลับข้อความ\s+(.+)/i);
+  if (!m) return null;
+  return '🔄 ' + Array.from(m[1]).reverse().join('');
+});` },
+  { e: '🪞', n: 'palindrome', d: 'พิมพ์ "พาลินโดรม กนก" · แสดงผล: ✅/❌ พร้อมคำอธิบาย', c: String.raw`registerSkill('palindrome', (msg) => {
+  const m = msg.match(/พาลินโดรม\s+(\S+)/i);
+  if (!m) return null;
+  const s = m[1].toLowerCase().replace(/\s/g, '');
+  const r = Array.from(s).reverse().join('');
+  return s === r ? '✅ "' + m[1] + '" เป็นพาลินโดรม!' : '❌ "' + m[1] + '" ไม่ใช่พาลินโดรม (กลับแล้วได้ "' + r + '")';
+});` },
+  { e: '🔢', n: 'word-count', d: 'พิมพ์ "นับคำ ..." · แสดงผล: จำนวนคำ + ตัวอักษร', c: String.raw`registerSkill('word-count', (msg) => {
+  const m = msg.match(/นับคำ\s+(.+)/i);
+  if (!m) return null;
+  return '🔢 ' + m[1].trim().split(/\s+/).length + ' คำ · ' + m[1].length + ' ตัวอักษร';
+});` },
+  { e: '😎', n: 'emoji-mode', d: 'พิมพ์ emoji/อิโมจิ · แสดงผล: ชุดอีโมจิเด้งในแชท', c: String.raw`registerSkill('emoji-mode', (msg) => {
+  if (!/emoji|อิโมจิ/i.test(msg)) return null;
+  return '😎✨👋🌈🎵💖🚀🌟';
+});` },
+  { e: '🐾', n: 'cat-fact', d: 'ข้อเท็จจริงแมวสุ่ม · แสดงผล: ข้อความสั้นในแชท', c: String.raw`registerSkill('cat-fact', (msg) => {
+  if (!/แมว|cat/i.test(msg)) return null;
+  const f = ['แมวนอนได้ 16 ชั่วโมงต่อวัน 🐱', 'จมูกแมวแต่ละตัวไม่ซ้ำกันเลย', 'แมวร้องเหมียวเฉพาะกับคนเท่านั้น', 'แมวกินหญ้าเพื่อช่วยย่อยอาหาร'];
+  return '🐾 ' + f[Math.floor(Math.random() * f.length)];
+});` },
+  { e: '💬', n: 'quote', d: 'คำคมกำลังใจสุ่ม · แสดงผล: ข้อความในแชท', c: String.raw`registerSkill('quote', (msg) => {
+  if (!/คำคม|quote|กำลังใจ/i.test(msg)) return null;
+  const q = ['ไม่ต้องรีบไปไหน แค่ไม่หยุดก็พอ', 'ความพยายามไม่เคยทรยศ', 'ทำวันนี้ให้ดีที่สุด ที่เหลือปล่อยให้เวลา', 'ความกลัวคือเข็มทิศ ไม่ใช่กำแพง'];
+  return '💬 “' + q[Math.floor(Math.random() * q.length)] + '”';
+});` },
+  { e: '🔮', n: 'fortune', d: 'ทำนายดวงแบบสนุกๆ · แสดงผล: ข้อความ + บอทพูดออกเสียง', c: String.raw`registerSkill('fortune', (msg) => {
+  if (!/ดวง|ทำนาย|fortune/i.test(msg)) return null;
+  const f = ['ดวงดีมาก มีคนคิดถึงแน่นอน 🍀', 'ระวังของหาย เก็บของให้ดี 🔑', 'การงานพุ่ง กล้าลงมือได้เลย 💪', 'เงินเข้าไม่ขาดสาย รอข่าวดี 💰', 'ใจเย็นๆ วันนี้จะได้ของขวัญจากฟ้า 🎁'];
+  return '🔮 ' + f[Math.floor(Math.random() * f.length)];
+});` },
+  { e: '😏', n: 'sass-reply', d: 'ตอบกวนเมื่อถูกแซว/ด่า · แสดงผล: ข้อความกวนๆ 1 บรรทัด', c: String.raw`registerSkill('sass-reply', (msg) => {
+  if (!/กวน|ปากดี|ด่า/i.test(msg)) return null;
+  const s = ['แหม… ปากดีนะ แต่ฉันก็ยังตอบเธออยู่ดี 😌', 'ด่าได้ด่าไป ฉันไม่โกรธ ฉันแค่จำไว้ 😏', 'ปากดีขนาดนี้ เดี๋ยวได้คบกันยาว'];
+  return s[Math.floor(Math.random() * s.length)];
+});` },
+  { e: '🎵', n: 'song-recommend', d: 'แนะนำแนวดนตรี · แสดงผล: ข้อความพร้อมอีโมจิ', c: String.raw`registerSkill('song-recommend', (msg) => {
+  if (!/เพลง|song/i.test(msg)) return null;
+  const s = ['🎵 ลองฟังเพลงชิลๆ แนว lofi ดูสิ', '🎸 วันนี้จัดเพลงร็อคมันส์ๆ ไปเลย', '🎧 แนะนำเพลงไทยยุค 90 ฟังแล้วคิดถึง'];
+  return s[Math.floor(Math.random() * s.length)];
+});` },
+  { e: '⏱️', n: 'focus-timer', d: 'แผนโฟกัส 25/5 นาที · แสดงผล: ข้อความในแชท', c: String.raw`registerSkill('focus-timer', (msg) => {
+  if (!/โฟกัส|pomodoro/i.test(msg)) return null;
+  return '⏱️ ตั้งโฟกัส 25 นาที: ทำงานเดียวให้จบ แล้วพัก 5 นาที\nเริ่มเลย! 📚';
+});` },
+  { e: '🫧', n: 'bubble-rain', d: 'เอฟเฟกต์บับเบิ้ล · แสดงผล: bubble เหนือหัวบอท + ประกายรอบตัว', c: String.raw`registerSkill('bubble-rain', (msg) => {
+  if (!/บับเบิ้ล|bubble/i.test(msg)) return null;
+  showBubble('💜 ป๊อป! บับเบิ้ลแตกทั่วจอ');
+  sparkBurst();
+  return '🫧 ป้ายบับเบิ้ลเด้งเหนือหัวบอท + ประกายกระจาย 1 รอบ';
+});` },
+  { e: '💃', n: 'walker-dance', d: 'สั่งบอทเต้น · แสดงผล: เปลี่ยนท่าเดินเป็นเต้น + bubble', c: String.raw`registerSkill('walker-dance', (msg) => {
+  if (!/เต้น|dance/i.test(msg)) return null;
+  applyGroundStyle('dance');
+  showBubble('💃 เต้นให้ดู!');
+  return '💃 บอทเปลี่ยนท่าเดินเป็น "เต้น" และเด้งตามจังหวะ';
+});` },
+  { e: '✨', n: 'morph-random', d: 'สุ่มแปลงร่าง 1 ใน 24 · แสดงผล: บอทแปลงร่าง + bubble ชื่อร่าง', c: String.raw`registerSkill('morph-random', (msg) => {
+  if (!/แปลงร่าง|morph/i.test(msg)) return null;
+  const f = BOT_FORMS[Math.floor(Math.random() * BOT_FORMS.length)];
+  setFormByName(f.replace('form-', ''));
+  return '✨ แปลงร่างเป็น ' + (FORM_LABELS[f] || f) + ' แล้ว!';
+});` },
+  { e: '🔊', n: 'voice-say', d: 'พิมพ์ "พูดว่า ..." · แสดงผล: บอทพูดออกเสียง + ข้อความยืนยัน', c: String.raw`registerSkill('voice-say', (msg) => {
+  const m = msg.match(/พูดว่า\s+(.+)/i);
+  if (!m) return null;
+  sayText(m[1], 'th');
+  return '🔊 พูดออกเสียง: "' + m[1] + '"';
+});` },
+  { e: '🪁', n: 'fly-toggle', d: 'สั่งเหาะ/ลงจอด · แสดงผล: บอทลอยขึ้นหรือร่อนลง', c: String.raw`registerSkill('fly-toggle', (msg) => {
+  if (!/เหาะ|บิน|fly/i.test(msg)) return null;
+  toggleFly();
+  return walker.classList.contains('fly') ? '🪁 บอทเหาะขึ้นฟ้าแล้ว!' : '🛬 บอทลงจอดแล้ว';
+});` },
+  { e: '🌪️', n: 'tornado', d: 'สั่งหมุนตัวเป็นพายุ · แสดงผล: แอนิเมชันพายุ + ประกายล้อมรอบ', c: String.raw`registerSkill('tornado', (msg) => {
+  if (!/พายุ|หมุนตัว|tornado/i.test(msg)) return null;
+  walkerTornado();
+  return '🌪️ บอทหมุนตัวเป็นพายุ + ประกายล้อมรอบ';
+});` },
+  { e: '🙌', n: 'hop', d: 'สั่งกระโดด · แสดงผล: บอทกระโดด + ประกาย', c: String.raw`registerSkill('hop', (msg) => {
+  if (!/กระโดด|hop|high.?five/i.test(msg)) return null;
+  walkerHop();
+  return '🙌 กระโดดดีใจ!';
+});` }
+];
+function renderSkillGallery(){
+  const host = $('skillGallery');
+  if (!host) return;
+  const q = (($('galSearch') || {}).value || '').trim().toLowerCase();
+  const rows = SKILL_GALLERY.map((s, i) => ({ s, i })).filter(({ s }) =>
+    !q || (s.n + ' ' + s.d).toLowerCase().includes(q));
+  const cnt = $('galCount');
+  if (cnt) cnt.textContent = rows.length;
+  host.innerHTML = rows.length ? rows.map(({ s, i }) =>
+    '<div class="galCard">' +
+      '<div class="gTop"><span class="gEmoji">' + s.e + '</span><b class="gName">' + esc(s.n) + '</b></div>' +
+      '<div class="gDesc">' + esc(s.d) + '</div>' +
+      '<button type="button" onclick="useGallerySkill(' + i + ')">โหลดโค้ด</button>' +
+    '</div>').join('') : '<div class="empty">ไม่พบสกิลที่ค้นหา</div>';
+}
+function useGallerySkill(i){
+  const s = SKILL_GALLERY[i];
+  if (!s) return;
+  $('skillName').value = s.n;
+  $('skillCode').value = s.c.trim();
+  showBubble(s.e + ' โหลดสกิล ' + s.n + ' แล้ว');
+  addSys('skill gallery → ' + s.n);
+  $('skillCode').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+renderSkillGallery();
 
 /* ---- web search Google / YouTube / Wiki (all in-page) ---- */
 let webMode = 'youtube';
@@ -3090,6 +3443,9 @@ let slState = {
 let slCtx = null;
 let slG = null;
 let slSources = new WeakSet();
+/* WeakSet is not iterable, so the meter keeps a plain list of the routed
+   media elements to ask "is any local audio actually playing". */
+let slMediaList = [];
 let slDucked = false;
 let slSpecRaf = 0;
 let slSpecBuf = null;
@@ -3183,14 +3539,19 @@ function slRenderStyles(){
   const pick = $('slStylePick');
   const names = Object.keys(SL_PRESETS);
   if (host){
+    const q = (($('slPresetSearch') || {}).value || '').trim().toLowerCase();
     const top = ['flat','bass','treble','vocal','club','nightcore','lofi','radio','cinema','soft','loud'];
-    const show = names.filter(n => top.indexOf(n) >= 0).concat(names.filter(n => top.indexOf(n) < 0));
+    let show = names.filter(n => top.indexOf(n) >= 0).concat(names.filter(n => top.indexOf(n) < 0));
+    if (q) show = show.filter(n => {
+      const p = SL_PRESETS[n] || {};
+      return (n + ' ' + (p.label || '') + ' ' + (p.th || '') + ' ' + (p.cat || '') + ' ' + (p.desc || '')).toLowerCase().includes(q);
+    });
     host.innerHTML = show.map(n => {
       const p = SL_PRESETS[n];
       const label = (p && p.label) || n;
       const on = slState.preset === n ? ' on' : '';
       return '<button type="button" class="' + on.trim() + '" data-preset="' + esc(n) + '" onclick="slPreset(\'' + esc(n) + '\')">' + esc(label) + '</button>';
-    }).join('');
+    }).join('') || '<span class="sl-note">ไม่พบ preset ที่ค้นหา</span>';
   }
   if (pick){
     const groups = {};
@@ -3400,6 +3761,27 @@ function slYtCmd(func, args){
   }catch(e){}
   return false;
 }
+/* YouTube volume changes are stepped: an instant 80→40 jump is audible as a
+   click. This ramps the player volume over a few frames so ducking and knob
+   moves sound smooth. Falls back to a direct command without the API player. */
+let slYtVolAnim = 0, slYtVolCur = null;
+function slYtVolSmooth(target){
+  target = Math.round(Math.max(0, Math.min(100, Number(target) || 0)));
+  if (!ytPlayerObj){ slYtCmd('setVolume', [target]); return; }
+  cancelAnimationFrame(slYtVolAnim);
+  if (slYtVolCur == null){
+    try{ slYtVolCur = Number(ytPlayerObj.getVolume ? ytPlayerObj.getVolume() : target); }catch(e){ slYtVolCur = target; }
+    if (!isFinite(slYtVolCur)) slYtVolCur = target;
+  }
+  const step = () => {
+    const d = target - slYtVolCur;
+    if (Math.abs(d) < 1){ slYtVolCur = target; slYtCmd('setVolume', [target]); return; }
+    slYtVolCur += d * 0.3;
+    slYtCmd('setVolume', [Math.round(slYtVolCur)]);
+    slYtVolAnim = requestAnimationFrame(step);
+  };
+  step();
+}
 function slApplyYt(){
   try{
     if (!ytMeta.id) return;
@@ -3407,7 +3789,7 @@ function slApplyYt(){
     const use = Math.round(vol * slDuckFactor01());
     if (slState.mute) slYtCmd('mute');
     else slYtCmd('unMute');
-    slYtCmd('setVolume', [use]);
+    slYtVolSmooth(use);
     slYtCmd('setPlaybackRate', [slYtRate()]);
   }catch(e){}
 }
@@ -3658,6 +4040,7 @@ function slSyncHud(){
   document.querySelectorAll('#slPresets button').forEach(b => {
     b.classList.toggle('on', b.getAttribute('data-preset') === slState.preset);
   });
+  slDrawEqCurve();
 }
 
 /* ---- rotary knobs (circular controls) — same slState fields as the sliders ---- */
@@ -3770,29 +4153,29 @@ function knobAttach(cv){
   cv.addEventListener('pointerdown', (e) => {
     dragging = true;
     startY = e.clientY;
-    startNorm = knobNorm(def, def.get());
+    startNorm = inst.norm;
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     e.preventDefault();
   });
   cv.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    commit(startNorm + (startY - e.clientY) / 160);
+    /* 220px per full range is the smooth default; hold Shift for 1/10 fine tuning */
+    commit(startNorm + (startY - e.clientY) / 220 * (e.shiftKey ? 0.1 : 1));
   });
   const endDrag = () => { dragging = false; };
   cv.addEventListener('pointerup', endDrag);
   cv.addEventListener('pointercancel', endDrag);
   cv.addEventListener('wheel', (e) => {
     e.preventDefault();
-    const cur = knobNorm(def, def.get());
-    const stepN = def.log ? 0.04 : (def.step / (def.max - def.min) || 0.02);
-    commit(cur + (e.deltaY < 0 ? stepN : -stepN));
+    const stepN = def.log ? 0.03 : Math.max(0.005, def.step / (def.max - def.min) || 0.02);
+    commit(inst.norm + (e.deltaY < 0 ? stepN : -stepN) * (e.shiftKey ? 0.25 : 1));
   }, { passive: false });
   cv.addEventListener('dblclick', () => commit(knobNorm(def, def.def)));
   cv.addEventListener('keydown', (e) => {
-    const cur = knobNorm(def, def.get());
-    const stepN = def.log ? 0.04 : (def.step / (def.max - def.min) || 0.02);
-    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); commit(cur + stepN); }
-    else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); commit(cur - stepN); }
+    const stepN = def.log ? 0.03 : Math.max(0.005, def.step / (def.max - def.min) || 0.02);
+    const fine = e.shiftKey ? 0.25 : 1;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); commit(inst.norm + stepN * fine); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); commit(inst.norm - stepN * fine); }
   });
   knobDraw(cv, def, def.get());
 }
@@ -3959,6 +4342,92 @@ function slPreset(name){
   }catch(e){}
 }
 function slReset(){ slPreset('flat'); }
+/* ---- A/B compare: snapshot the whole mixer state and swap between two ---- */
+let slAB_A = null, slAB_B = null;
+function slAB(slot){
+  const snap = JSON.parse(JSON.stringify(slState));
+  if (slot === 'a') slAB_A = snap; else slAB_B = snap;
+  showBubble('🎛 เก็บค่า ' + String(slot).toUpperCase() + ' แล้ว');
+}
+function slABSwap(){
+  if (!slAB_A && !slAB_B){ showBubble('ยังไม่มี A/B — กด A ⤓ หรือ B ⤓ ก่อน'); return; }
+  const cur = JSON.parse(JSON.stringify(slState));
+  if (slAB_A && slAB_B){
+    slState = Object.assign({}, slState, slAB_B);
+    slAB_B = slAB_A; slAB_A = cur;
+  } else if (slAB_A){
+    const a = slAB_A;
+    slAB_A = cur;
+    slState = Object.assign({}, slState, a);
+  } else {
+    const b = slAB_B;
+    slAB_B = cur;
+    slState = Object.assign({}, slState, b);
+  }
+  slApplyAll();
+  slRenderStyles();
+  showBubble('🔄 สลับ A/B');
+}
+/* ---- auto makeup: measure the real RMS and push output toward -14dB ---- */
+function slAutoMakeup(){
+  let rms = 0;
+  try{
+    if (slG && slG.an){
+      const N = 256, buf = new Uint8Array(N);
+      slG.an.getByteTimeDomainData(buf);
+      let s = 0;
+      for (let i = 0; i < N; i++){ const v = (buf[i] - 128) / 128; s += v * v; }
+      rms = Math.sqrt(s / N);
+    }
+  }catch(e){}
+  if (!(rms > 0.001)){ showBubble('เปิดเสียง (TTS/local) ก่อน แล้วค่อย auto makeup'); return; }
+  const db = 20 * Math.log10(rms);
+  const mk = Math.max(0, Math.min(18, Math.round((-14 - db) * 2) / 2));
+  slSetMakeup(mk);
+  showBubble('⚡ makeup → ' + mk + 'dB (วัดได้ ' + db.toFixed(1) + 'dB)');
+}
+/* ---- EQ response curve: what the 10 bands actually do, drawn live ---- */
+function slDrawEqCurve(){
+  const cv = $('slEqCurve');
+  if (!cv) return;
+  const W = Math.max(120, cv.clientWidth || 360), H = 56;
+  if (cv.width !== W) cv.width = W;
+  if (cv.height !== H) cv.height = H;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  const mid = H / 2, amp = H / 2 - 7;
+  ctx.strokeStyle = '#151528';
+  ctx.lineWidth = 1;
+  for (let g = -12; g <= 12; g += 6){
+    const y = mid - (g / 12) * amp;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  const freqs = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+  const xs = freqs.map(f => (Math.log10(f) - Math.log10(20)) / (Math.log10(20000) - Math.log10(20)));
+  const pts = xs.map((x, i) => ({ x: x * W, y: mid - ((Number(slState.eq[i]) || 0) / 12) * amp }));
+  const grad = ctx.createLinearGradient(0, 0, W, 0);
+  grad.addColorStop(0, '#39f0c8');
+  grad.addColorStop(1, '#ff3d8a');
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, pts[0].y);
+  for (let i = 1; i < pts.length; i++){
+    const mx = (pts[i - 1].x + pts[i].x) / 2;
+    ctx.quadraticCurveTo(pts[i - 1].x, pts[i - 1].y, mx, (pts[i - 1].y + pts[i].y) / 2);
+  }
+  ctx.lineTo(W, pts[pts.length - 1].y);
+  ctx.stroke();
+  pts.forEach((p, i) => {
+    ctx.fillStyle = (Number(slState.eq[i]) || 0) === 0 ? '#444463' : '#39f0c8';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = '#6a6a8a';
+  ctx.font = '9px Consolas,monospace';
+  ctx.fillText('31', 2, H - 3);
+  ctx.fillText('1k', W / 2 - 5, H - 3);
+  ctx.fillText('16k', W - 16, H - 3);
+}
 function slAttachMedia(el){
   if (!el || slSources.has(el)) return;
   const ctx = slEnsureCtx();
@@ -3971,6 +4440,7 @@ function slAttachMedia(el){
        the filter stage, as before. */
     n.connect(el === activeAudio ? slG.tts : slG.hp);
     slSources.add(el);
+    if (slMediaList.indexOf(el) < 0) slMediaList.push(el);
   }catch(e){ /* already routed or CORS */ }
 }
 function slSetDucked(on){
@@ -4229,8 +4699,24 @@ function slDrawFire(ctx2d, data, n, w, h){
     ctx2d.fillRect(i * bw + 1, h - bh - 2, bw - 2, bh);
   }
 }
+/* meters with standard ballistics: fast attack, slow release, peak hold.
+   Two honest sources:
+     - TTS / local audio → real RMS + real compressor reduction from Web Audio.
+     - YouTube iframe     → the audio cannot be tapped (cross-origin), so OUT
+       shows the level we actually command (vol × duck) and GR shows the duck
+       attenuation we actually apply, labelled YT. No fake oscillation. */
+let slMGr = 0, slMOut = -60, slMPeak = -60, slMPeakAt = 0;
+function slMeterReset(){ slMPeak = -60; slMGr = 0; }
+function slLocalAudioActive(){
+  try{
+    if (slTone) return true;
+    if (activeAudio && !activeAudio.paused && !activeAudio.ended) return true;
+    for (const el of slMediaList) if (el && !el.paused && !el.ended) return true;
+  }catch(e){}
+  return false;
+}
 function slUpdateMeters(){
-  let gr = 0, peak = 0;
+  let gr = 0, peak = 0, rms = 0;
   try {
     if (slG && slG.comp && isFinite(slG.comp.reduction)) gr = Math.max(0, -Number(slG.comp.reduction));
   } catch (e) {}
@@ -4239,24 +4725,66 @@ function slUpdateMeters(){
       const N = 256;
       if (!slSpecTime || slSpecTime.length !== N) slSpecTime = new Uint8Array(N);
       slG.an.getByteTimeDomainData(slSpecTime);
-      for (let i = 0; i < N; i += 2) {
-        const v = Math.abs(slSpecTime[i] - 128) / 128;
-        if (v > peak) peak = v;
+      let sum = 0;
+      for (let i = 0; i < N; i++) {
+        const v = (slSpecTime[i] - 128) / 128;
+        sum += v * v;
+        const a = Math.abs(v);
+        if (a > peak) peak = a;
       }
+      rms = Math.sqrt(sum / N);
     }
   } catch (e) {}
-  if (peak < 0.02 && slFxYtOn() && !slState.mute && (Number(slState.vol) || 0) > 0){
-    const tt = performance.now() / 1000;
-    const vv = Math.max(0, Math.min(1, (Number(slState.vol) || 0) / 100));
-    peak = (0.30 + 0.25 * Math.abs(Math.sin(tt * 2.1)) + 0.15 * Math.abs(Math.sin(tt * 5.7))) * vv;
+  /* Source is decided by what is ACTIVE, not by the instantaneous level:
+     deciding per frame made the meter flip between TTS and YT on every
+     syllable gap. */
+  const localActive = slLocalAudioActive();
+  const ytOn = slFxYtOn();
+  const duck = slDuckFactor01();
+  let ytMode = false;
+  /* duck is a real gain reduction applied to the music: it counts in GR
+     whether or not the bot is speaking over it */
+  if (ytOn && duck < 1) gr = Math.max(gr, -20 * Math.log10(duck));
+  if (!localActive && ytOn && !slState.mute && (Number(slState.vol) || 0) > 0){
+    /* YouTube cannot be measured (cross-origin iframe). Show the level we
+       actually command: the player volume is capped at 100, then ducked. */
+    const lvl = Math.min(100, Number(slState.vol) || 0) / 100 * duck;
+    rms = lvl;
+    peak = 0;
+    ytMode = true;
+  }
+  if (slState.mute){ gr = 0; peak = 0; rms = 0; ytMode = false; }
+  slMGr = gr > slMGr ? gr : slMGr + (gr - slMGr) * 0.08;
+  const outNow = rms > 0 ? 20 * Math.log10(rms) : -60;
+  slMOut = outNow > slMOut ? outNow : slMOut + (outNow - slMOut) * 0.12;
+  /* peak hold only from a real measurement - a commanded YT level has no peak */
+  if (!ytMode){
+    const peakDb = peak > 0 ? 20 * Math.log10(peak) : -60;
+    if (peakDb >= slMPeak){ slMPeak = peakDb; slMPeakAt = performance.now(); }
+    else if (performance.now() - slMPeakAt > 900) slMPeak += (-60 - slMPeak) * 0.05;
+  } else if (performance.now() - slMPeakAt > 900 && slMPeak > -59.5){
+    slMPeak += (-60 - slMPeak) * 0.05;
   }
   const gf = $('slGrFill'), gv = $('slGrV'), of = $('slOutFill'), ov = $('slOutV');
-  if (gf) gf.style.width = Math.min(100, (gr / 20) * 100) + '%';
-  if (gv) gv.textContent = gr.toFixed(1) + 'dB';
-  const outDb = peak > 0 ? 20 * Math.log10(peak) : -Infinity;
-  const outTxt = peak > 0 ? outDb.toFixed(1) + 'dB' : '-inf';
-  if (of) of.style.width = (peak > 0 ? Math.max(0, Math.min(100, ((outDb + 60) / 60) * 100)) : 0) + '%';
-  if (ov) ov.textContent = outTxt;
+  const compOn = !!(slState && slState.comp);
+  const duckDb = ytOn && duck < 1;
+  if (gf) gf.style.width = Math.min(100, (slMGr / 24) * 100) + '%';
+  if (gv) gv.textContent = (!compOn && !duckDb)
+    ? 'bypass'
+    : (duckDb ? 'YT -' : '') + slMGr.toFixed(1) + 'dB';
+  const clip = !ytMode && slMPeak >= -0.1;
+  if (of){
+    of.style.width = Math.max(0, Math.min(100, ((slMOut + 60) / 60) * 100)) + '%';
+    of.style.background = clip ? 'linear-gradient(90deg,#ff5a7a,#ff2040)' : '';
+  }
+  if (ov){
+    ov.textContent =
+      (slMOut <= -59.5 ? '-inf' : (ytMode ? 'YT ' : '') + slMOut.toFixed(1) + 'dB') +
+      (!ytMode && slMPeak > -59.5 ? ' · pk ' + slMPeak.toFixed(0) : '');
+    ov.style.color = clip ? '#ff5a7a' : '';
+    ov.title = clip ? 'CLIP! คลิกเพื่อรีเซ็ต peak'
+      : (ytMode ? 'YouTube: ระดับที่สั่งจริง vol×duck (วัดเสียงจริงไม่ได้) · คลิกเพื่อรีเซ็ต' : 'คลิกเพื่อรีเซ็ต peak');
+  }
   return peak;
 }
 function slStartSpec(){
@@ -5786,11 +6314,89 @@ function openPlaylists(){
   $('plPanel').classList.add('open');
   $('scrim').classList.add('open');
   refreshPlaylists();
+  if (plTabCur === 'now') renderNowPane();
 }
 function closePlaylists(){
   $('plPanel').classList.remove('open');
   if (!$('skillPanel').classList.contains('open')) $('scrim').classList.remove('open');
   $('plItems').style.display = 'none';
+}
+
+/* ---- playlist popup tabs + multi-select ---- */
+let plTabCur = 'mine';
+function plTab(name){
+  plTabCur = name;
+  document.querySelectorAll('#plPanel [data-pltab]').forEach(b => b.classList.toggle('on', b.getAttribute('data-pltab') === name));
+  document.querySelectorAll('#plPanel [data-plpane]').forEach(p => p.classList.toggle('on', p.getAttribute('data-plpane') === name));
+  if (name === 'now') renderNowPane();
+}
+function renderNowPane(){
+  const el = $('plNowCard');
+  if (!el) return;
+  const cur = (typeof musicRecs !== 'undefined' && musicRecs) ? musicRecs[recRollIdx] : null;
+  const title = (ytMeta && ytMeta.title) || (cur && cur.title) || '';
+  const vid = (ytMeta && ytMeta.id) || (cur && cur.video_id) || '';
+  const src = String(recSource || 'recs');
+  el.innerHTML =
+    '<div class="nowTitle">' + (title ? '🎧 ' + esc(title) : 'ยังไม่มีเพลงเล่น') + '</div>' +
+    '<div class="nowMeta">' + (vid ? 'id ' + esc(vid) + ' · ' : '') + esc(src.indexOf('playlist:') === 0 ? 'playlist #' + src.split(':')[1] : src) + '</div>';
+}
+let plSel = new Set();
+let plTargetId = 0;
+function plSelToggle(id, on){ if (on) plSel.add(id); else plSel.delete(id); updatePlSelBar(); }
+function plSelAll(on){
+  const all = ($('plItems')._items || []);
+  plSel = on ? new Set(all.map(x => x.id)) : new Set();
+  renderPlItemsList(plSelectedId);
+}
+function updatePlSelBar(){
+  const bar = $('plSelBar');
+  if (!bar) return;
+  const all = ($('plItems')._items || []);
+  const n = plSel.size;
+  const opts = plCache.filter(p => p.id !== plSelectedId)
+    .map(p => '<option value="' + p.id + '"' + (p.id === plTargetId ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('');
+  bar.innerHTML =
+    '<label class="selAll"><input type="checkbox" onchange="plSelAll(this.checked)"' + (n && n === all.length ? ' checked' : '') + '> ทั้งหมด</label>' +
+    '<span class="selCount">เลือก ' + n + '/' + all.length + '</span>' +
+    '<button class="btn" onclick="plPlaySelected()"' + (n ? '' : ' disabled') + '>▶ เล่น</button>' +
+    '<select onchange="plTargetId=Number(this.value);updatePlSelBar()" title="ปลายทาง"><option value="0">ไปยัง…</option>' + opts + '</select>' +
+    '<button class="btn" onclick="plCopySelected()"' + (n && plTargetId ? '' : ' disabled') + '>➕ เพิ่ม</button>' +
+    '<button class="btn" onclick="plDelSelected()"' + (n ? '' : ' disabled') + '>✕ ลบ</button>';
+}
+function plPlaySelected(){
+  const all = $('plItems')._items || [];
+  const idx = all.findIndex(x => plSel.has(x.id));
+  if (idx >= 0) playPlItem(plSelectedId, idx);
+}
+async function plDelSelected(){
+  if (!plSel.size) return;
+  if (!confirm('ลบ ' + plSel.size + ' เพลงจาก playlist นี้?')) return;
+  let ok = 0;
+  for (const id of Array.from(plSel)){
+    try{
+      const r = await fetch(apiUrl('/api/whoisthis/playlists/' + plSelectedId + '/items/' + id), { method: 'DELETE' });
+      const d = await r.json();
+      if (d.ok) ok += Number(d.deleted) || 0;
+    }catch(e){}
+  }
+  plSel = new Set();
+  setPlStatus('ลบแล้ว ' + ok + ' เพลง');
+  await showPlaylistItems(plSelectedId);
+  await refreshPlaylists();
+}
+async function plCopySelected(){
+  if (!plSel.size || !plTargetId) return;
+  const all = $('plItems')._items || [];
+  let ok = 0, dup = 0;
+  for (const it of all.filter(x => plSel.has(x.id))){
+    try{
+      const d = await addTrackToPl(plTargetId, { n: it.n, video_id: it.video_id || '', title: it.title, query: it.query || '', tags: it.tags || '' });
+      if (d.duplicate) dup++; else ok++;
+    }catch(e){}
+  }
+  setPlStatus('คัดลอกแล้ว ' + ok + ' เพลง' + (dup ? ' · มีอยู่แล้ว ' + dup : ''));
+  await refreshPlaylists();
 }
 
 async function refreshPlaylists(){
@@ -5801,7 +6407,7 @@ async function refreshPlaylists(){
     if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
     plCache = d.playlists || [];
     renderPlList();
-    setPlStatus(plCache.length + ' playlists');
+    setPlStatus(plCache.length + ' playlist · ' + plCache.reduce((s, p) => s + (Number(p.count) || 0), 0) + ' เพลง');
     if (plSelectedId && plCache.some(p => p.id === plSelectedId)) showPlaylistItems(plSelectedId);
     else { $('plItems').style.display = 'none'; plSelectedId = 0; }
   }catch(e){
@@ -5933,16 +6539,43 @@ async function ytImportAll(){
   }
 }
 
+function plQuery(){ const el = $('plSearch'); return (el && el.value || '').trim().toLowerCase(); }
+function plSortMode(){ const el = $('plSort'); return (el && el.value) || 'recent'; }
+function plFiltered(){
+  const q = plQuery();
+  let arr = (plCache || []).slice();
+  if (q) arr = arr.filter(p => (String(p.name || '') + ' ' + String(p.note || '')).toLowerCase().includes(q));
+  const mode = plSortMode();
+  if (mode === 'name') arr.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'th'));
+  else if (mode === 'count') arr.sort((a, b) => (Number(b.count) || 0) - (Number(a.count) || 0));
+  else arr.sort((a, b) => String(b.updated_at || b.created_at || '').localeCompare(String(a.updated_at || a.created_at || '')));
+  return arr;
+}
+function plDate(p){
+  const raw = String(p.updated_at || p.created_at || '');
+  if (!raw) return '';
+  const d = new Date(raw);
+  if (isNaN(d)) return '';
+  return d.toLocaleDateString('th-TH', { day: '2-digit', month: 'short' });
+}
 function renderPlList(){
   const box = $('plList');
+  const cnt = $('plCount');
+  if (cnt) cnt.textContent = (plCache || []).length;
   if (!plCache.length){
     box.innerHTML = '<div class="empty">ยังไม่มี playlist — สร้างใหม่แล้วเพิ่มเพลง</div>';
     return;
   }
-  box.innerHTML = plCache.map(p =>
+  const rows = plFiltered();
+  if (!rows.length){
+    box.innerHTML = '<div class="empty">ไม่พบ “' + esc(plQuery()) + '” — ลองคำอื่น</div>';
+    return;
+  }
+  box.innerHTML = rows.map(p =>
     '<div class="plItem" data-id="' + p.id + '" onclick="showPlaylistItems(' + p.id + ')">' +
       '<b>' + esc(p.name) + '</b>' +
-      '<span class="cnt">' + (p.count || 0) + ' เพลง</span>' +
+      '<span class="cnt">' + (Number(p.count) || 0) + ' เพลง</span>' +
+      '<span class="date">' + esc(plDate(p)) + '</span>' +
       '<button class="del" type="button" title="ลบ playlist" onclick="event.stopPropagation();deletePlaylist(' + p.id + ')">✕</button>' +
     '</div>'
   ).join('');
@@ -6047,47 +6680,76 @@ async function saveCurrentToPl(){
 
 async function showPlaylistItems(id){
   plSelectedId = id;
+  plSel = new Set();
   try{
     const r = await fetch(apiUrl('/api/whoisthis/playlists/' + id));
     const d = await r.json();
     if (!r.ok || !d.ok) throw new Error(d.error || 'load failed');
-    const box = $('plItems');
-    box.style.display = 'flex';
-    const name = (d.playlist && d.playlist.name) || ('#' + id);
-    if (!d.items.length){
-      box.innerHTML = '<div class="empty">ว่าง — กด 💾 บนคลิปเพื่อเพิ่ม</div>';
-      return;
-    }
-    box.innerHTML =
-      '<div class="panelFoot" style="margin-bottom:6px">' +
-        '<button class="btn primary" onclick="playPlaylist(' + id + ')">▶ เล่นทั้งหมด</button>' +
-        '<span style="font-size:11px;color:var(--mint);align-self:center">' + esc(name) + ' · ' + d.items.length + '</span>' +
-      '</div>' +
-      d.items.map((it, i) => {
-        const vid = String(it.video_id || '');
-        const tags = String(it.tags || '').split(/[,\s|/]+/).filter(Boolean).slice(0, 3)
-          .map(t => '<span class="tag">' + esc(t) + '</span>').join('');
-        const src = vid ? apiUrl('/api/whoisthis/thumb/' + vid) : '';
-        /* server thumb proxy already returns a note SVG on a dead clip, so
-           the client onerror is only a second line of defence */
-        const thumb = src
-          ? '<img class="th" loading="lazy" src="' + esc(src) + '" alt="" onerror="this.outerHTML=\'<div class=\\\'th ph\\\'>🎵</div>\'">'
-          : '<div class="th ph">🎵</div>';
-        return '<div class="plCard" data-i="' + i + '" data-vid="' + esc(vid) + '"' +
-          ' onclick="playPlItem(' + id + ',' + i + ')">' +
-          thumb +
-          '<div class="body">' +
-            '<div class="t" title="' + esc(it.query || it.title || '') + '">' + esc(it.title) + '</div>' +
-            '<div class="m"><span class="tag plays">#' + (i + 1) + '</span>' + tags + '</div>' +
-          '</div>' +
-          '<button class="go" type="button" title="เล่น" onclick="event.stopPropagation();playPlItem(' + id + ',' + i + ')">▶</button>' +
-          '<button class="x" type="button" title="ลบ" onclick="event.stopPropagation();removePlItem(' + id + ',' + it.id + ')">✕</button>' +
-        '</div>';
-      }).join('');
-    /* stash for play without refetch */
-    box._items = d.items;
-    box._name = name;
+    $('plItems')._items = d.items || [];
+    $('plItems')._name = (d.playlist && d.playlist.name) || ('#' + id);
+    renderPlItems(id);
   }catch(e){ setPlStatus('err: ' + e.message); }
+}
+function plItemFilter(){
+  const el = $('plItemSearch');
+  return (el && el.value || '').trim().toLowerCase();
+}
+function renderPlItems(id){
+  const box = $('plItems');
+  const all = box._items || [];
+  const name = box._name || ('#' + id);
+  box.style.display = 'flex';
+  if (!all.length){
+    box.innerHTML = '<div class="empty">ว่าง — กด 💾 เพลงนี้ หรือ 💾 บนคลิปเพื่อเพิ่ม</div>';
+    return;
+  }
+  if (!box.querySelector('#plItemsList')){
+    box.innerHTML =
+      '<div class="plItemsHead">' +
+        '<button class="btn primary" onclick="playPlaylist(' + id + ')">▶ เล่นทั้งหมด</button>' +
+        '<input class="plFilter" id="plItemSearch" type="search" placeholder="กรองเพลง…" oninput="renderPlItemsList(' + id + ')" aria-label="filter songs">' +
+        '<span id="plItemsCount" style="font-size:10px;color:var(--mint);white-space:nowrap">' + esc(name) + '</span>' +
+      '</div>' +
+      '<div class="plSelBar" id="plSelBar"></div>' +
+      '<div id="plItemsList"></div>';
+  }
+  renderPlItemsList(id);
+}
+function renderPlItemsList(id){
+  const box = $('plItems');
+  const list = $('plItemsList');
+  if (!box || !list) return;
+  const all = box._items || [];
+  const q = plItemFilter();
+  const items = q
+    ? all.filter(it => (String(it.title || '') + ' ' + String(it.query || '') + ' ' + String(it.tags || '')).toLowerCase().includes(q))
+    : all;
+  const cnt = $('plItemsCount');
+  if (cnt) cnt.textContent = (box._name || ('#' + id)) + ' · ' + items.length + '/' + all.length;
+  list.innerHTML = items.length ? items.map((it) => {
+    const i = all.indexOf(it);
+    const vid = String(it.video_id || '');
+    const tags = String(it.tags || '').split(/[,\s|/]+/).filter(Boolean).slice(0, 3)
+      .map(t => '<span class="tag">' + esc(t) + '</span>').join('');
+    const src = vid ? apiUrl('/api/whoisthis/thumb/' + vid) : '';
+    /* server thumb proxy already returns a note SVG on a dead clip, so
+       the client onerror is only a second line of defence */
+    const thumb = src
+      ? '<img class="th" loading="lazy" src="' + esc(src) + '" alt="" onerror="this.outerHTML=\'<div class=\\\'th ph\\\'>🎵</div>\'">'
+      : '<div class="th ph">🎵</div>';
+    return '<div class="plCard" data-i="' + i + '" data-vid="' + esc(vid) + '"' +
+      ' onclick="playPlItem(' + id + ',' + i + ')">' +
+      '<label class="plPick" onclick="event.stopPropagation()"><input type="checkbox" data-id="' + it.id + '"' + (plSel.has(it.id) ? ' checked' : '') + ' onchange="plSelToggle(' + it.id + ', this.checked)"></label>' +
+      thumb +
+      '<div class="body">' +
+        '<div class="t" title="' + esc(it.query || it.title || '') + '">' + esc(it.title) + '</div>' +
+        '<div class="m"><span class="tag plays">#' + (i + 1) + '</span>' + tags + '</div>' +
+      '</div>' +
+      '<button class="go" type="button" title="เล่น" onclick="event.stopPropagation();playPlItem(' + id + ',' + i + ')">▶</button>' +
+      '<button class="x" type="button" title="ลบ" onclick="event.stopPropagation();removePlItem(' + id + ',' + it.id + ')">✕</button>' +
+    '</div>';
+  }).join('') : '<div class="empty">ไม่พบเพลงที่ตรงกับ “' + esc(q) + '”</div>';
+  updatePlSelBar();
 }
 
 async function removePlItem(plId, itemId){

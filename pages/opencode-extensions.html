@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>opencode-extensions — Sara live values</title><style>body{background:#0d1117;color:#d6deeb;font:14px system-ui;margin:24px}.card{border:1px solid #2a3240;border-radius:8px;padding:12px;margin:10px 0;background:#111820}h2{margin:0 0 8px;font-size:15px;color:#79c0ff}button{cursor:pointer;padding:6px 10px}pre{white-space:pre-wrap;font:12px ui-monospace,monospace;color:#9ecbff}</style></head>
+<body><h1>opencode-extensions</h1><p>Values read live from the bots that hold them.</p><button id="go">⟳ refresh all values</button><div id="out"></div>
+<script>
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
+async function load(){const j=await (await fetch("/api/sara/values")).json();const v=j.values||{};const cards=[["airflow",v.airflow],["assistant",v.assistant],["duo",v.duo],["video",v.video],["online",v.online]].map(([k,x])=>"<div class=\"card\"><h2>"+esc(k)+"</h2><pre>"+esc(JSON.stringify(x,null,2))+"</pre></div>").join("");document.getElementById("out").innerHTML=cards;}
+document.getElementById("go").onclick=load;load();
+</script></body></html>

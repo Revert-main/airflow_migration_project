@@ -1078,3 +1078,21 @@
 [2026-11-17 20:30:15] [CRITICAL] airflow: airflow api check failed: timed out
 [2026-11-17 21:00:07] [CRITICAL] airflow: airflow api check failed: timed out
 [2026-11-18 01:01:01] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 06:34:21] [WARN] airflow: auto-cleaned 1 true orphan dag row(s) (file gone, no active peer): system_health_monitor -- backup orphan_dag_rows_20261209T233421Z.json, deleted task_instance=0 dag_run=0 dag_version=1 dag=1
+[2026-12-10 12:45:12] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 12:52:50] [CRITICAL] auto_error_triage: 1 import error(s) still open; nothing was written
+[2026-12-10 18:31:31] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 19:01:37] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 19:32:13] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 20:01:36] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-10 23:44:30] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 08:01:15] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 11:31:19] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 13:02:33] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 15:41:55] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 22:30:57] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-11 23:00:38] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 02:02:09] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 03:04:22] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 04:33:41] [CRITICAL] airflow: airflow api check failed: timed out
+[2026-12-12 05:30:52] [WARN] airflow: auto-cleaned 8 true orphan dag row(s) (file gone, no active peer): showcase_gen_fibonacci_pipeline_20261210, showcase_gen_fibonacci_pipeline_20261117, showcase_gen_fibonacci_pipeline_20261116, showcase_gen_fibonacci_pipeline_20261114, showcase_gen_fibonacci_pipeline_20261111, showcase_gen_fibonacci_pipeline_20261113, showcase_gen_fibonacci_pipeline_20261211, showcase_gen_fibonacci_pipeline_20261112 -- backup orphan_dag_rows_20261211T223052Z.json, deleted task_instance=1 dag_run=1 dag_version=8 dag=8

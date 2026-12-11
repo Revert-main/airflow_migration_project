@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ห้องภาพ — Infinity Creative</title>
+<!--
+  photoshop.html -- the image bench of Infinity Creative, rewritten 2026-11-14.
+
+  What was wrong with the old file: it was a 5 KB launcher whose main feature
+  was an iframe pointing at a third-party editor. That frame pulled the other
+  site's advertising and tracker stack into this portal, which is exactly what
+  the old comment warned about and then did anyway.
+
+  What this version does instead:
+    - No third-party frame at all. Nothing is embedded, so nothing external is
+      loaded and there is no advertising on this page. Third-party editors open
+      in a new tab, where their own advertising stays their own.
+    - The tools this machine actually owns come first, and they run offline.
+    - The programs on J: are listed with a REAL signature verdict read from the
+      file, not from its name. Two of the Adobe binaries there do not verify,
+      and the page shows that plainly instead of offering a button that would
+      start a patched binary.
+
+  House rules observed: Thai in the UI, English in code and comments, no emoji.
+-->
+<style>
+/* Infinity Architecture -- shared design language, image bench edition. */
+:root{
+  --bg:#03050b; --card:rgba(10,17,32,.66); --card2:rgba(13,21,38,.72);
+  --line:rgba(126,160,210,.16); --line2:#27375c;
+  --ink:#dce8ff; --dim:#8fa3c4;
+  --accent:#35a8ff; --cyan:#3ef2e2; --violet:#a78bfa; --magenta:#ff2d95;
+  --here:#3ff5a7; --warn:#ffd23f; --bad:#ff5f6d;
+  --grad:linear-gradient(95deg,var(--cyan),var(--accent) 42%,var(--violet) 72%,var(--magenta));
+  --radius:16px;
+  --font:'Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI','Tahoma',sans-serif;
+  --mono:'JetBrains Mono','Fira Code','Consolas','Kanit',monospace;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fc; --card:rgba(255,255,255,.78); --card2:rgba(247,250,255,.85);
+  --line:rgba(39,55,92,.14); --ink:#12203a; --dim:#5a6b86;
+  --accent:#0b57d0; --cyan:#007a7a; --here:#0f8a5f; --warn:#9a6700; --bad:#c62828;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
+  font:15px/1.65 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+::selection{background:rgba(53,168,255,.35)}
+
+.arch-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ab-grid{position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(126,160,210,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,160,210,.05) 1px,transparent 1px),
+    linear-gradient(rgba(126,160,210,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,160,210,.028) 1px,transparent 1px);
+  background-size:220px 220px,220px 220px,44px 44px,44px 44px}
+.ab-blob{position:absolute;width:62vmax;height:62vmax;border-radius:50%;
+  filter:blur(90px);opacity:.5;mix-blend-mode:screen}
+.ab-blob.b1{left:-18vmax;top:-26vmax;background:radial-gradient(circle at 35% 35%,rgba(53,168,255,.30),transparent 65%);animation:drift1 46s ease-in-out infinite alternate}
+.ab-blob.b2{right:-20vmax;top:-10vmax;background:radial-gradient(circle at 60% 40%,rgba(167,139,250,.24),transparent 65%);animation:drift2 58s ease-in-out infinite alternate}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(9vmax,6vmax) scale(1.14)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-8vmax,9vmax) scale(.94)}}
+html[data-theme="light"] .ab-blob{mix-blend-mode:normal;opacity:.35}
+header,main,footer{position:relative;z-index:1}
+
+main{padding:24px clamp(18px,3vw,56px) 64px;max-width:1240px;margin:0 auto}
+nav.crumb{position:sticky;top:12px;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  padding:10px 14px;background:var(--card2);border:1px solid var(--line);border-radius:999px;font-size:13px;margin-bottom:22px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 10px 30px rgba(2,6,18,.35),inset 0 1px 0 rgba(255,255,255,.04)}
+nav.crumb a{color:var(--dim);text-decoration:none;padding:4px 10px;border-radius:999px}
+nav.crumb a.here{color:var(--ink);background:rgba(53,168,255,.16);border:1px solid var(--line2)}
+nav.crumb .sp{flex:1}
+nav.crumb button{background:transparent;border:1px solid var(--line);color:var(--dim);
+  border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+nav.crumb button.active{color:var(--ink);border-color:var(--line2);background:rgba(53,168,255,.14)}
+
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:24px}
+.hero h1{font-size:clamp(26px,3.4vw,40px);margin:0 0 6px;line-height:1.2;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--dim);max-width:66ch}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:26px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.stat .k{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.stat .v{font-size:22px;font-weight:600;margin-top:4px;font-family:var(--mono)}
+.stat .s{font-size:11.5px;color:var(--dim);margin-top:2px;word-break:break-all}
+.stat.ok .v{color:var(--here)}
+.stat.warn .v{color:var(--warn)}
+.stat.bad .v{color:var(--bad)}
+
+section{margin-bottom:32px}
+.sec-head{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{font-size:19px;margin:0}
+.sec-tag{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+  border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.sec-sub{color:var(--dim);font-size:13.5px;margin:0 0 14px;max-width:82ch}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;display:flex;flex-direction:column;gap:9px;transition:border-color .18s,transform .18s}
+.tile:hover{border-color:var(--line2);transform:translateY(-2px)}
+.tile .n{font-size:16px;font-weight:600}
+.tile .d{font-size:13px;color:var(--dim);flex:1}
+.tile .acts{display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--dim)}
+.badge.ours{color:var(--here);border-color:rgba(63,245,167,.4);background:rgba(63,245,167,.10)}
+.badge.ext{color:var(--warn);border-color:rgba(255,210,63,.4);background:rgba(255,210,63,.10)}
+.badge.ok{color:var(--here);border-color:rgba(63,245,167,.4);background:rgba(63,245,167,.10)}
+.badge.no{color:var(--bad);border-color:rgba(255,95,109,.4);background:rgba(255,95,109,.10)}
+
+.btn{display:inline-block;background:var(--accent);color:#04121f;font-weight:600;font-size:13px;
+  padding:8px 14px;border-radius:9px;text-decoration:none;border:1px solid transparent;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.btn.sec:hover{border-color:var(--line2);filter:none}
+.btn.ghost{background:rgba(53,168,255,.12);color:var(--accent);border:1px solid rgba(53,168,255,.35)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .sp{flex:1}
+.dim{color:var(--dim)}
+.mono{font-family:var(--mono)}
+.stat-line{font-size:12.5px;color:var(--dim);font-family:var(--mono)}
+
+table{width:100%;border-collapse:collapse;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
+th{color:var(--dim);font-weight:500;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;
+  background:rgba(53,168,255,.06)}
+tr:last-child td{border-bottom:none}
+td.path{font-family:var(--mono);font-size:12px;color:var(--dim);word-break:break-all}
+
+.note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:12px;padding:15px 18px;font-size:13.5px;color:var(--dim)}
+.note b{color:var(--ink)}
+.note ul{margin:8px 0 0;padding-left:20px}
+.note li{margin-bottom:5px}
+
+footer.foot{position:relative;margin-top:40px;color:var(--dim);font-size:12.5px;
+  border-top:1px solid var(--line);padding:18px 4px 8px;overflow:hidden}
+footer.foot .arch-mark{position:absolute;right:-30px;bottom:-52px;width:230px;height:auto;
+  opacity:.10;pointer-events:none}
+
+nav.crumb button:focus-visible,.btn:focus-visible,.tile a:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+
+@media (max-width:720px){
+  .hero{gap:14px}
+  main{padding:18px 14px 48px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ab-blob{animation:none}
+  .tile{transition:none}
+}
+</style>
+<link rel="stylesheet" href="/pages/font-guard.css">
+<link rel="stylesheet" href="/pages/fonts/jbmono.css">
+</head>
+<body>
+
+<div class="arch-bg" aria-hidden="true">
+  <div class="ab-grid"></div>
+  <div class="ab-blob b1"></div>
+  <div class="ab-blob b2"></div>
+</div>
+
+<main>
+
+<nav class="crumb">
+  <a href="/tools.html">เครื่องมือ</a>
+  <a href="/creative/studio.html">Infinity Creative</a>
+  <a class="here" href="/creative/photoshop.html">ห้องภาพ</a>
+  <span class="sp"></span>
+  <button id="themeBtn" title="เปลี่ยนโทน">โทน</button>
+</nav>
+
+<header class="hero">
+  <div>
+    <h1>ห้องภาพ</h1>
+    <p>
+      แผงทำงานภาพของเครื่องนี้ — เริ่มจากเครื่องมือที่เราเขียนเองซึ่งรันออฟไลน์ทั้งหมด
+      ตามด้วยโปรแกรมบนไดร์ <span class="mono">J:</span> ที่ตรวจลายเซ็นจากไฟล์จริงทุกตัว
+      หน้านี้ไม่ฝังอะไรจากภายนอก จึงไม่มีโฆษณาและไม่มีตัวติดตาม
+    </p>
+  </div>
+</header>
+
+<div class="stats" id="stats">
+  <div class="stat"><div class="k">เครื่องมือของเรา</div><div class="v" id="stOurs">…</div><div class="s">รันออฟไลน์ ไม่แตะเน็ต</div></div>
+  <div class="stat"><div class="k">โปรแกรมบน J:</div><div class="v" id="stJ">…</div><div class="s" id="stJSub">ตรวจลายเซ็นจริง</div></div>
+  <div class="stat"><div class="k">เปิดได้</div><div class="v" id="stGo">…</div><div class="s">ลายเซ็นผ่านเท่านั้น</div></div>
+  <div class="stat"><div class="k">ภายนอก</div><div class="v">0</div><div class="s">ไม่มี frame ฝัง ไม่มีโฆษณา</div></div>
+</div>
+
+<!-- ============================ our own apps ============================ -->
+<section>
+  <div class="sec-head">
+    <h2>เครื่องมือของเรา</h2>
+    <span class="badge ours">ออฟไลน์</span>
+    <span class="sec-tag">no network · no ads</span>
+  </div>
+  <p class="sec-sub">
+    ทั้งสี่ตัวนี้เป็นโค้ดของเราเอง รันบนเครื่องนี้ล้วน ๆ เปิดไฟล์ แก้ไข และ export ได้โดยไม่มีอะไรส่งออกไปข้างนอก
+    ใช้ตัวนี้ก่อนเสมอเมื่องานไม่จำเป็นต้องพึ่งโปรแกรมภายนอก
+  </p>
+  <div class="grid" id="ours"></div>
+</section>
+
+<!-- ============================ J: drive ============================ -->
+<section>
+  <div class="sec-head">
+    <h2>โปรแกรมบนไดร์ J:</h2>
+    <span class="sec-tag">signature checked</span>
+  </div>
+  <p class="sec-sub">
+    อ่านจากไฟล์จริงด้วย <span class="mono">Get-AuthenticodeSignature</span> ไม่ได้เชื่อชื่อโฟลเดอร์
+    ปุ่มเปิดจะปรากฏเฉพาะตัวที่ลายเซ็นผ่านเท่านั้น — ตัวที่ไม่ผ่านจะขึ้นสถานะให้เห็นตรง ๆ พร้อมเหตุผล
+  </p>
+
+  <div class="toolbar">
+    <button class="btn ghost" id="jtReload">ตรวจลายเซ็นใหม่</button>
+    <span class="sp"></span>
+    <span class="stat-line" id="jtStat">ยังไม่ได้ตรวจ</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>โปรแกรม</th><th>ลายเซ็น</th><th>ที่อยู่</th><th></th></tr>
+    </thead>
+    <tbody id="jtBody">
+      <tr><td colspan="4" class="dim">กำลังตรวจ…</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================ legit web tools ============================ -->
+<section>
+  <div class="sec-head">
+    <h2>ของฟรีบนเว็บที่ถูกลิขสิทธิ์</h2>
+    <span class="badge ext">เปิดแท็บใหม่</span>
+  </div>
+  <p class="sec-sub">
+    เปิดในแท็บใหม่ โฆษณาและเงื่อนไขของแต่ละเจ้าจึงอยู่ที่หน้าของเขา ไม่ถูกดึงมาที่หน้านี้
+  </p>
+  <div class="grid">
+    <div class="tile">
+      <div class="n">Adobe Photoshop on the web</div>
+      <div class="d">ของ Adobe เองแบบฟรี ทำงานในเบราว์เซอร์ ไม่ต้องลงอะไรเพิ่ม</div>
+      <div class="acts"><a class="btn" href="https://photoshop.adobe.com/" target="_blank" rel="noopener noreferrer">เปิด</a></div>
+    </div>
+    <div class="tile">
+      <div class="n">Adobe AI (Firefly)</div>
+      <div class="d">สร้างและตกแต่งภาพด้วย AI ของ Adobe ใช้ได้ฟรีจากเบราว์เซอร์</div>
+      <div class="acts"><a class="btn" href="https://firefly.adobe.com/" target="_blank" rel="noopener noreferrer">เปิด</a></div>
+    </div>
+    <div class="tile">
+      <div class="n">Photopea</div>
+      <div class="d">
+        ตัวแก้ภาพเต็มรูปแบบในเบราว์เซอร์ เปิดและบันทึก PSD ได้
+        เปิดในแท็บใหม่เพราะของฟรีของเขามีโฆษณา — หน้านี้จะไม่ฝังมันไว้
+      </div>
+      <div class="acts"><a class="btn sec" href="https://www.photopea.com/" target="_blank" rel="noopener noreferrer">เปิดในแท็บใหม่</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ honest note ============================ -->
+<div class="note">
+  <b>ทำไมหน้านี้ไม่มีโฆษณา</b> — เวอร์ชันก่อนฝัง editor ภายนอกไว้ใน
+  <span class="mono">&lt;iframe&gt;</span> ซึ่งดึงทั้งโฆษณาและตัวติดตามของเขามาที่ portal โดยอัตโนมัติ
+  เวอร์ชันนี้ไม่ฝังอะไรเลย ของภายนอกจึงเป็นแค่ลิงก์เปิดแท็บใหม่
+  <ul>
+    <li>เครื่องมือของเราทั้งสี่ตัวรันออฟไลน์ ไม่มี request ออกไปภายนอกแม้แต่รายการเดียว</li>
+    <li>โปรแกรมบน <span class="mono">J:</span> ถูกตรวจลายเซ็นตอนสั่งเปิดจริงทุกครั้ง ไม่ใช่ตอนโหลดหน้า</li>
+    <li>Photoshop และ Illustrator บน <span class="mono">J:</span> แสดงสถานะให้เห็นว่าทำไมจึงไม่มีปุ่มเปิด</li>
+  </ul>
+</div>
+
+<footer class="foot">
+  <svg class="arch-mark" viewBox="0 0 120 100" aria-hidden="true">
+    <path d="M60 50C40 20 10 30 10 50c0 20 30 30 50 0 20-30 50-20 50 0 0 20-30 30-50 0z"
+      fill="none" stroke="#dce8ff" stroke-width="3"/>
+  </svg>
+  ห้องภาพ Infinity Creative — เครื่องมือของเราทั้งหมดรันบนเครื่องนี้ ไม่มีอะไรออกจากเครื่องโดยที่คุณไม่ได้สั่ง
+  โปรแกรมภายนอกเปิดในแท็บใหม่เสมอ
+</footer>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function say(id, m) { var el = $(id); if (el) el.textContent = m; }
+
+  /* Theme: portal convention -- dark by default, and `wt-theme` in localStorage
+     wins when set, so this toggle agrees with every other page instead of
+     resetting per page. Same behaviour as studio.html. */
+  var root = document.documentElement;
+  try {
+    var saved = localStorage.getItem('wt-theme');
+    root.setAttribute('data-theme', (saved === 'light' || saved === 'dark') ? saved : 'dark');
+  } catch (e) {}
+  var tb = $('themeBtn');
+  if (tb) tb.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('wt-theme', next); } catch (e) {}
+  });
+
+  /* ---- our own apps: read from the portal so the list cannot drift ---- */
+  function renderOurs(list) {
+    var host = $('ours');
+    if (!host) return;
+    host.innerHTML = list.map(function (o) {
+      var srcBtn = o.source_exists
+        ? '<button class="btn sec" data-src="' + esc(o.src) + '">เปิดต้นฉบับใน VS Code</button>'
+        : '';
+      return '<div class="tile">' +
+        '<div class="n">' + esc(o.label) + '</div>' +
+        '<div class="d">' + esc(o.note) + '</div>' +
+        '<div class="acts">' +
+          '<a class="btn" href="' + esc(o.url) + '">เปิดหน้า</a>' + srcBtn +
+        '</div>' +
+      '</div>';
+    }).join('');
+    say('stOurs', String(list.length));
+  }
+
+  function loadOurs() {
+    return fetch('/api/creative/jtools').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || 'bad answer');
+      renderOurs(j.ours || []);
+      renderJTools(j);
+      return j;
+    }).catch(function (e) {
+      say('stJSub', 'อ่านไม่ได้: ' + e.message);
+      say('jtStat', 'อ่านไม่ได้: ' + e.message);
+    });
+  }
+
+  /* ---- J: inventory. The launch button exists ONLY for status === 'Valid',
+         which is the same rule the server enforces when it actually starts
+         the process, so the page and the gate can never disagree. ---- */
+  function renderJTools(j) {
+    var rows = j.tools || [];
+    var body = $('jtBody');
+    if (body) {
+      body.innerHTML = rows.map(function (t) {
+        var badge, action;
+        if (t.status === 'Valid') {
+          badge = '<span class="badge ok">ผ่าน</span>';
+          action = '<button class="btn" data-launch="' + esc(t.id) + '">เปิดโปรแกรม</button>';
+        } else if (t.status === 'NotFound') {
+          badge = '<span class="badge no">ไม่พบไฟล์</span>';
+          action = '<span class="dim" style="font-size:12.5px">ไม่มีให้เปิด</span>';
+        } else {
+          badge = '<span class="badge no">' + esc(t.status) + '</span>';
+          action = '<span class="dim" style="font-size:12.5px">ไม่เปิดให้จากหน้านี้</span>';
+        }
+        var why = t.launchable ? esc(t.note || '') :
+          '<div class="dim" style="font-size:12.5px;margin-top:5px">' + esc(t.note || '') + '</div>';
+        var signer = t.signer
+          ? '<div class="dim" style="font-size:11.5px;margin-top:4px;word-break:break-all">' + esc(t.signer) + '</div>'
+          : '';
+        return '<tr>' +
+          '<td><b>' + esc(t.label) + '</b><div class="dim" style="font-size:12px">' + esc(t.kind) + '</div>' + why + '</td>' +
+          '<td>' + badge + signer + '</td>' +
+          '<td class="path">' + esc(t.exe) + '</td>' +
+          '<td>' + action + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+    var go = rows.filter(function (t) { return t.launchable; }).length;
+    say('stJ', String(rows.length));
+    say('stGo', String(go));
+    say('stJSub', rows.length ? (go + ' เปิดได้ / ' + rows.length + ' ตรวจพบ') : 'ตรวจลายเซ็นจริง');
+    say('jtStat', 'ตรวจแล้ว ' + new Date(j.checked_at).toLocaleTimeString() + (j.cached ? ' (cache)' : ''));
+  }
+
+  /* ---- launch: ask the server, which re-verifies the signature itself ---- */
+  function launch(id, btn) {
+    if (btn) btn.disabled = true;
+    say('jtStat', 'กำลังตรวจลายเซ็นและเปิด ' + id + ' …');
+    fetch('/api/creative/launch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: id })
+    }).then(function (r) {
+      return r.json().then(function (j) { return { s: r.status, j: j }; });
+    }).then(function (x) {
+      if (btn) btn.disabled = false;
+      if (!x.j.ok) {
+        say('jtStat', 'เปิดไม่ได้ (HTTP ' + x.s + '): ' + (x.j.error || 'unknown'));
+        return;
+      }
+      say('jtStat', 'เปิดแล้ว ' + x.j.exe + ' · pid ' + x.j.pid);
+    }).catch(function (e) {
+      if (btn) btn.disabled = false;
+      say('jtStat', 'เปิดไม่ได้: ' + e.message);
+    });
+  }
+
+  /* ---- wiring ---- */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t) return;
+    var l = t.closest ? t.closest('[data-launch]') : null;
+    if (l) { launch(l.getAttribute('data-launch'), l); return; }
+    var s = t.closest ? t.closest('[data-src]') : null;
+    if (s) {
+      var name = s.getAttribute('data-src');
+      if (!/^[A-Za-z0-9._-]+$/.test(name)) return;
+      s.disabled = true;
+      fetch('/api/vscode/open', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: 'J:\\design_bot\\' + name })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        say('jtStat', j.ok ? 'เปิดใน VS Code แล้ว' : ('เปิดไม่ได้: ' + (j.error || 'bad answer')));
+      }).catch(function (e) {
+        say('jtStat', 'เปิดไม่ได้: ' + e.message);
+      }).finally(function () { s.disabled = false; });
+    }
+  });
+
+  var jr = $('jtReload');
+  if (jr) jr.addEventListener('click', function () {
+    jr.disabled = true;
+    say('jtStat', 'กำลังตรวจลายเซ็นใหม่…');
+    loadOurs().finally(function () { jr.disabled = false; });
+  });
+
+  loadOurs();
+})();
+</script>
+</body>
+</html>

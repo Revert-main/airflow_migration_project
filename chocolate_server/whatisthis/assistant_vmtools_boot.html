@@ -1,0 +1,277 @@
+<script>
+/* VM Tools boot -- appended to the coding workbench by index.cjs.
+ *
+ * Why: the owner asked for the VMware Tools readout to live in the
+ * /assistant work system, reachable from both addresses
+ * (192.168.1.23/assistant and 192.168.108.1/assistant -- one portal, so one
+ * change reaches both), together with how to use it and display modes.
+ *
+ * What is shown is a MEASURED SNAPSHOT, not a live probe: every value below
+ * was read on the Mint guest at the stated time, and the panel says so
+ * instead of pretending to be newer. The vsock error line is decoded, not
+ * hidden: 110 is ETIMEDOUT, one line is not fatal, a flood means the peer
+ * is stuck.
+ *
+ * Shape follows assistant_feed_boot.html: guarded IIFE, PANELS entry, nav
+ * button, section, guarded PANEL_GUIDE and PROMPTS entries, and the deep
+ * link read from the navigation entry because the engine replaceStates
+ * unknown paths back to /assistant/chat. All literals are ASCII; no Thai
+ * in this file. */
+(function () {
+  'use strict';
+  if (window.__wtVmtoolsBoot) return;
+  window.__wtVmtoolsBoot = true;
+
+  var SNAP_AT = '2026-12-12 01:34 UTC+7';
+  var BOX = 'Mint (mint-virtual-machine) -- a VMware guest; one portal serves 192.168.1.23 and 192.168.108.1';
+
+  var SNAP = {
+    measured_at: SNAP_AT,
+    box: BOX,
+    tools_version: 'open-vm-tools 13.0.10.0 (build-25056151)',
+    binaries: '/usr/bin/vmtoolsd, /usr/bin/vmware-toolbox-cmd',
+    service: 'active (running), MainPID 850893, restarted 2026-12-12 01:33:09',
+    service_history: 'previous instance consumed 9min 58.9s CPU before the restart',
+    stat_hosttime: '12 Dec 2026 01:34:34',
+    stat_speed: '3187 MHz',
+    timesync: 'Enabled',
+    device_list: '(empty)',
+    guest_api: 'UpdateInfo failed: VMware Guest API is not enabled on the host',
+    guest_api_keys: 'stat sessionid, stat balloon, stat swap, stat memres',
+    guest_api_meaning: 'A host-side setting is off. It is not a broken service on this guest.',
+    vsock_conns: '2 ESTAB connections -> peer CID 0 port 976 (host channel); no LISTEN socket',
+    vsock_error: '<3>18114 error util_accept_vsock 281 accept4 failed 110',
+    vsock_decode: 'Priority 3 = err, 18114 = PID (gone since the restart), util_accept_vsock, accept4 failed with 110 = ETIMEDOUT: the listener waited for a peer that never completed the handshake in time. One line is not fatal; a flood means the vsock peer is stuck, not the portal.',
+    root_only: 'info (only "update network"), logging -- both need root'
+  };
+
+  var USAGE = [
+    ['vmware-toolbox-cmd -v', 'Tools version', 'no'],
+    ['vmware-toolbox-cmd stat hosttime', 'host clock as the guest sees it', 'no'],
+    ['vmware-toolbox-cmd stat speed', 'CPU MHz reported by the host', 'no'],
+    ['vmware-toolbox-cmd stat sessionid', 'session id -- needs Guest API', 'no'],
+    ['vmware-toolbox-cmd stat balloon', 'balloon memory -- needs Guest API', 'no'],
+    ['vmware-toolbox-cmd stat swap', 'swap stats -- needs Guest API', 'no'],
+    ['vmware-toolbox-cmd stat memres', 'reserved memory -- needs Guest API', 'no'],
+    ['vmware-toolbox-cmd timesync status', 'time sync state', 'no'],
+    ['vmware-toolbox-cmd device list', 'devices the host exposes', 'no'],
+    ['vmware-toolbox-cmd info update network', 'refresh network info on the host', 'yes'],
+    ['vmware-toolbox-cmd logging ...', 'change vmtoolsd logging', 'yes'],
+    ['sudo systemctl restart open-vm-tools', 'restart the service (done 01:33:09)', 'yes']
+  ];
+
+  var MODES = [
+    ['full', 'Full', 'every card: status, limits, vsock, usage table'],
+    ['compact', 'Compact', 'one table of the essentials only'],
+    ['raw', 'Raw', 'the measured snapshot as JSON, for copying']
+  ];
+
+  var mode = 'full';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function card(title, rows) {
+    return '<div class="vmCard"><h4>' + esc(title) + '</h4><dl>' + rows.map(function (r) {
+      return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>';
+    }).join('') + '</dl></div>';
+  }
+
+  function renderFull() {
+    var out = [];
+    out.push('<p class="vmNote">Measured snapshot taken ' + esc(SNAP_AT) + '. ' + esc(BOX) + '.</p>');
+    out.push(card('Service', [
+      ['Tools', SNAP.tools_version],
+      ['Binaries', SNAP.binaries],
+      ['State', SNAP.service],
+      ['History', SNAP.service_history]
+    ]));
+    out.push(card('Live values that answered', [
+      ['stat hosttime', SNAP.stat_hosttime],
+      ['stat speed', SNAP.stat_speed],
+      ['timesync status', SNAP.timesync],
+      ['device list', SNAP.device_list]
+    ]));
+    out.push(card('Limits, stated honestly', [
+      ['Guest API', SNAP.guest_api],
+      ['Affected keys', SNAP.guest_api_keys],
+      ['Meaning', SNAP.guest_api_meaning],
+      ['Root only', SNAP.root_only]
+    ]));
+    out.push(card('vsock and the error line', [
+      ['Connections', SNAP.vsock_conns],
+      ['Error', SNAP.vsock_error],
+      ['Decode', SNAP.vsock_decode]
+    ]));
+    out.push('<div class="vmCard"><h4>Usage -- vmware-toolbox-cmd</h4>' +
+      '<table class="vmUse"><thead><tr><th>Command</th><th>What it tells you</th><th>Root</th></tr></thead><tbody>' +
+      USAGE.map(function (u) {
+        return '<tr><td><code>' + esc(u[0]) + '</code></td><td>' + esc(u[1]) + '</td><td>' + esc(u[2]) + '</td></tr>';
+      }).join('') + '</tbody></table></div>');
+    return out.join('');
+  }
+
+  function renderCompact() {
+    var rows = [
+      ['Tools', SNAP.tools_version],
+      ['Service', SNAP.service],
+      ['hosttime', SNAP.stat_hosttime],
+      ['speed', SNAP.stat_speed],
+      ['timesync', SNAP.timesync],
+      ['Guest API', 'not enabled on the host'],
+      ['vsock', '2 ESTAB -> CID 0:976, no LISTEN'],
+      ['accept4 error', '110 = ETIMEDOUT (peer handshake timed out)']
+    ];
+    return '<p class="vmNote">Compact -- ' + esc(SNAP_AT) + '. Switch to Full for the usage table, Raw for JSON.</p>' +
+      '<table class="vmUse"><tbody>' + rows.map(function (r) {
+        return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function renderRaw() {
+    return '<p class="vmNote">Raw snapshot -- ' + esc(SNAP_AT) + '. Copyable JSON, no live call behind it.</p>' +
+      '<pre class="vmRaw">' + esc(JSON.stringify(SNAP, null, 2)) + '</pre>';
+  }
+
+  function render() {
+    var body = document.getElementById('vmtoolsBody');
+    if (!body) return;
+    body.innerHTML = mode === 'compact' ? renderCompact() : mode === 'raw' ? renderRaw() : renderFull();
+    var btns = document.querySelectorAll('#vmtools .vmMode');
+    Array.prototype.forEach.call(btns, function (b) {
+      var on = b.getAttribute('data-mode') === mode;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.className = 'vmMode' + (on ? ' on' : '');
+    });
+    var st = document.getElementById('vmtoolsStat');
+    if (st) st.textContent = 'mode=' + mode + ' - snapshot ' + SNAP_AT + ' - no live probe';
+  }
+
+  function sendToChat() {
+    var line = 'VMware Tools snapshot (' + SNAP_AT + '): ' + SNAP.tools_version + '; service ' +
+      SNAP.service + '; hosttime ' + SNAP.stat_hosttime + '; speed ' + SNAP.stat_speed +
+      '; timesync ' + SNAP.timesync + '; vsock 2 ESTAB -> CID 0:976, no LISTEN; accept4 110 = ETIMEDOUT. ' +
+      'Guest API is disabled on the host, so sessionid/balloon/swap/memres cannot be read. ' +
+      'Use these measured values, not guesses.';
+    var input = document.getElementById('input');
+    if (input) input.value = line;
+    if (typeof window.show === 'function') window.show('chat');
+    if (input) input.focus();
+  }
+
+  function ensureCss() {
+    if (document.getElementById('wtVmtoolsCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtVmtoolsCss';
+    st.textContent = [
+      '#vmtools .vmBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+      '#vmtools .vmBar h3{margin:0;font-size:14px}',
+      '#vmtools .vmStat{font-size:12px;color:var(--dim,#93a4bd)}',
+      '#vmtools .vmMode{border:1px solid var(--line,#1e293b);background:transparent;color:var(--dim,#93a4bd);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}',
+      '#vmtools .vmMode.on{border-color:var(--blue,#38bdf8);color:var(--txt,#dbe4f0);background:rgba(53,168,255,.08)}',
+      '#vmtoolsBody{display:flex;flex-direction:column;gap:8px}',
+      '#vmtools .vmNote{color:var(--dim,#93a4bd);font-size:12px;margin:0}',
+      '#vmtools .vmCard{border:1px solid var(--line,#1e293b);border-radius:7px;padding:8px 12px}',
+      '#vmtools .vmCard h4{margin:0 0 6px;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--dim,#93a4bd)}',
+      '#vmtools dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0;font-size:12.5px}',
+      '#vmtools dt{color:var(--dim,#93a4bd)}',
+      '#vmtools dd{margin:0;color:var(--txt,#dbe4f0);word-break:break-word}',
+      '#vmtools table.vmUse{border-collapse:collapse;width:100%;font-size:12.5px}',
+      '#vmtools table.vmUse th,#vmtools table.vmUse td{border-bottom:1px solid var(--line,#1e293b);padding:4px 8px;text-align:left;vertical-align:top}',
+      '#vmtools table.vmUse th{color:var(--dim,#93a4bd);font-weight:600}',
+      '#vmtools pre.vmRaw{white-space:pre-wrap;word-break:break-word;font-size:12px;border:1px solid var(--line,#1e293b);border-radius:7px;padding:10px;margin:0;max-height:60vh;overflow:auto}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensureNav(nav) {
+    if (document.getElementById('navVmtools')) return;
+    var b = document.createElement('button');
+    b.id = 'navVmtools';
+    b.setAttribute('onclick', "show('vmtools')");
+    b.textContent = 'VM Tools';
+    b.title = 'VMware Tools: service state, the values that answer, the vsock accept4 ETIMEDOUT line decoded, usage and display modes';
+    nav.appendChild(b);
+  }
+
+  function ensureSection(main) {
+    if (document.getElementById('vmtools')) return;
+    var s = document.createElement('section');
+    s.id = 'vmtools';
+    s.innerHTML =
+      '<div class="scroll">' +
+        '<div class="vmBar"><h3>VM Tools -- VMware guest status</h3>' +
+          '<span id="vmtoolsStat" class="vmStat"></span>' +
+          '<button id="vmtoolsSend">Send to chat</button>' +
+          MODES.map(function (m) {
+            return '<button class="vmMode" data-mode="' + m[0] + '" title="' + esc(m[2]) + '">' + esc(m[1]) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div id="vmtoolsBody"></div>' +
+      '</div>';
+    main.appendChild(s);
+
+    s.querySelector('#vmtoolsSend').addEventListener('click', sendToChat);
+    s.querySelectorAll('.vmMode').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mode = b.getAttribute('data-mode') || 'full';
+        render();
+      });
+    });
+    render();
+  }
+
+  function guide() {
+    if (typeof PANEL_GUIDE === 'undefined' || !PANEL_GUIDE || PANEL_GUIDE.vmtools) return;
+    PANEL_GUIDE.vmtools = {
+      purpose: 'VMware Tools status on the Mint guest as a measured snapshot: service state, the toolbox values that answer, the host-side limits, the vsock accept4 ETIMEDOUT line decoded, the command usage table and three display modes.',
+      usage: [
+        'Open VM Tools from the nav button, or deep-link /assistant/vmtools.',
+        'Pick a display mode: Full (every card), Compact (essentials), Raw (JSON snapshot).',
+        'Send to chat copies the snapshot summary into the composer and opens Chat.',
+        'Values are from ' + SNAP_AT + ' -- this panel does not probe live, so re-measure on the box before trusting an old number.'
+      ],
+      api: ['none -- measured snapshot embedded in the boot; no route is called']
+    };
+  }
+
+  function prompts() {
+    if (typeof PROMPTS === 'undefined' || !PROMPTS || PROMPTS.vmtools) return;
+    PROMPTS.vmtools = 'VM Tools: measured snapshot only. Full / Compact / Raw are display modes; Send to chat hands the numbers to the composer.';
+  }
+
+  function boot(retry) {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') {
+      if ((retry || 0) < 40) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    ensureCss();
+    if (typeof PANELS !== 'undefined' && PANELS &&
+        !PANELS.some(function (p) { return p[0] === 'vmtools'; })) {
+      PANELS.push(['vmtools', 'VM Tools']);
+    }
+    ensureNav(nav);
+    ensureSection(main);
+    guide();
+    prompts();
+    var want = String(location.pathname || '');
+    try {
+      var navEntry = (performance.getEntriesByType('navigation') || [])[0];
+      if (navEntry && navEntry.name) {
+        want = String(navEntry.name).replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0];
+      }
+    } catch (e) { /* older engine: pathname is the only signal */ }
+    if (/\/assistant\/vmtools\/?$/.test(want)) {
+      try { window.show('vmtools'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  else boot(0);
+})();
+</script>

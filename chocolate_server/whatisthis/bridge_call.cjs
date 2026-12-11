@@ -54,24 +54,81 @@ async function readStdin() {
         return;
     }
 
+    /* Fixed auto-connection read. No caller input: no model id, URL, path or
+       command is accepted. It reports what the gateway can serve right now,
+       proves the fast CLI path is installed, and picks the first model from
+       the already-verified fallback chain that the gateway still lists. The
+       bridge keeps reporting requested vs actual on every real answer. */
+    if (process.argv.includes('--route')) {
+        try {
+            const served = await brain.gatewayModels();
+            const terminal = require('./terminal.cjs');
+            const bin = terminal.resolveBin();
+            let pref = '';
+            try {
+                const p = JSON.parse(require('fs').readFileSync(
+                    require('path').join(__dirname, '..', '..', 'infinity_memory',
+                        'memory', 'model-preference.json'), 'utf8'));
+                pref = String(p && (p.model || p.modelId || p.id || p.preferred) || '');
+            } catch (_) { /* no preference is a valid state */ }
+            const proven = String(process.env.WTASK_CLI_FALLBACK_MODELS ||
+                process.env.BOTPHOTAL_RUN_MODELS ||
+                'opencode/big-pickle,opencode/deepseek-v4.1-flash-free')
+                .split(',').map(s => s.trim()).filter(s => terminal.validModelShape(s));
+            const ids = Array.isArray(served)
+                ? served.filter(s => /^opencode\//.test(String(s))) : [];
+            const candidates = proven.filter(id => ids.indexOf(id) >= 0);
+            const chosen = candidates[0] || ids[0] || pref || proven[0] || '';
+            out({
+                ok: true, model: chosen, requested: pref,
+                via: bin ? 'cli' : 'gateway',
+                reason: candidates.length
+                    ? 'first proven CLI model still served by the gateway'
+                    : (ids.length
+                        ? 'gateway catalogue; no proven model is currently served'
+                        : 'offline fallback; gateway catalogue is empty'),
+                gateway_models: ids, proven_models: proven, candidates: candidates,
+                cli_available: !!bin, preference: pref,
+                at: new Date().toISOString(),
+                note: 'Fixed read, no caller input. The CLI path was measured at 6.5s '
+                    + 'on this box against 60-120s through the gateway; every answer '
+                    + 'still reports the model that actually spoke.'
+            });
+        } catch (e) {
+            out({ ok: false, error: String(e && e.message || e), model: '', via: 'none' });
+        }
+        return;
+    }
+
     const req = await readStdin();
     const messages = Array.isArray(req.messages) ? req.messages : [];
     if (!messages.length) {
         out({ ok: false, error: 'bridge_call: no messages supplied' });
         return;
     }
-    // 1024 is what the /assistant composer sends as max_tokens; opencode is a
-    // conversational run, so treat it as a time budget rather than a token cap.
-    const seconds = Math.max(10, Math.min(180,
-        Math.round(Number(req.timeout || 90000) / 1000)));
+    // The composer sends an explicit timeout in seconds converted to ms;
+    // opencode is a conversational run, so this is a time budget, not a token
+    // cap. The CLI-first path still answers in seconds when a model is healthy.
+    const seconds = Math.max(10, Math.min(600,
+        Math.round(Number(req.timeout || 120000) / 1000)));
+    /* Allowlisted language only. A caller cannot pass a prompt fragment here:
+       anything outside th/en/auto becomes auto, and the real instruction text
+       is owned by brain.cjs, not by this adapter. */
+    const lang = ['th', 'en', 'auto'].indexOf(String(req.language || '').toLowerCase()) >= 0
+        ? String(req.language).toLowerCase() : 'auto';
     try {
         const r = await brain.askOpencode(req.model || '', {
             messages: messages,
             totalMs: seconds * 1000,
+            language: lang,
             /* Batch caller: it renders one finished reply, never a delta stream, so
              * it takes the path measured at 6.5s instead of the gateway path
              * measured at 60-120s. See the note in brain.askOpencode. */
             first: 'cli',
+            /* Owner identity of the turn: the /assistant connection key. Bookkeeping
+               only -- the brain records it per owner and never lets it steer the
+               prompt, the model choice or a prompt fragment. */
+            owner: req.owner ? String(req.owner) : '',
         });
         /* Carry the id that was asked for AND the one that spoke. Without these,
            a fallback answer looks like the requested model replied - the silent
@@ -103,4 +160,4 @@ async function readStdin() {
     }
 })();
 
-
+// time: real 2026-12-11T07:27:44.572Z  |  warped 2026-12-11T07:27:45.413Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.105  |  modelled 00:00:00.315  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

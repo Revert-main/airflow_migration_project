@@ -146,3 +146,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# time: real 2026-12-11T07:27:44.900Z  |  warped 2026-12-11T07:27:46.399Z (+00:00:00.868)  |  5.0x  |  saved 0.868s  |  real 00:00:00.433  |  modelled 00:00:01.301  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

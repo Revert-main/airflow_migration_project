@@ -29,12 +29,13 @@ body{background:var(--bg);color:var(--text);font-family:'JetBrains Mono','Kanit'
 .meta .ok{color:var(--green)}.meta .bad{color:var(--red)}.meta .warn{color:var(--yellow)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 select,input[type=number]{background:var(--side);color:var(--text);border:1px solid var(--border);padding:6px 8px;font-size:13px;border-radius:3px;font-family:inherit}
-#term,#scanout,#procs{height:200px;background:var(--term);border:1px solid var(--border);border-radius:4px;overflow:auto;padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+#term,#scanout,#procs,#portout{height:200px;background:var(--term);border:1px solid var(--border);border-radius:4px;overflow:auto;padding:10px 12px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+#portout{height:260px}
 #procs{height:160px}
-#term .ERROR,#scanout .ERROR{color:var(--red)}
-#term .WARN,#scanout .WARN{color:var(--yellow)}
-#term .OK,#scanout .OK{color:var(--green)}
-#term .INFO,#scanout .INFO{color:var(--dim)}
+#term .ERROR,#scanout .ERROR,#portout .ERROR{color:var(--red)}
+#term .WARN,#scanout .WARN,#portout .WARN{color:var(--yellow)}
+#term .OK,#scanout .OK,#portout .OK{color:var(--green)}
+#term .INFO,#scanout .INFO,#portout .INFO{color:var(--dim)}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
 th{color:var(--dim);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
@@ -61,8 +62,21 @@ th{color:var(--dim);font-weight:400;font-size:11px;text-transform:uppercase;lett
     <div class="body"><div id="health" class="meta">…</div></div>
   </div>
   <div class="card">
-    <h2>Ports</h2>
-    <div class="body" style="padding:0"><table id="porttbl"><thead><tr><th>Port</th><th>Service</th><th>State</th></tr></thead><tbody><tr><td colspan="3" style="color:var(--dim)">…</td></tr></tbody></table></div>
+    <h2>Ports · tracked</h2>
+    <div class="body" style="padding:0">
+      <div id="portsum" style="padding:9px 12px;font-size:11px;color:var(--dim);border-bottom:1px solid var(--border)">…</div>
+      <table id="porttbl"><thead><tr><th>Port</th><th>Service</th><th>Group</th><th>Page</th><th>State</th></tr></thead><tbody><tr><td colspan="5" style="color:var(--dim)">…</td></tr></tbody></table>
+    </div>
+  </div>
+  <div class="card full">
+    <h2>Port scan · every listener, ours vs OS</h2>
+    <div class="body">
+      <div class="row">
+        <button class="btn warn" onclick="portScan()">run port scan</button>
+        <span style="font-size:11px;color:var(--dim);opacity:.7">netstat + tasklist + parallel http probe · reports ports /tools does not track yet</span>
+      </div>
+      <div id="portout" style="margin-top:10px">no scan yet</div>
+    </div>
   </div>
   <div class="card">
     <h2>Process list</h2>
@@ -125,6 +139,8 @@ const $ = id => document.getElementById(id);
   });
 })();
 let busy = false;
+/* Populated by loadHealth(); pingAll() walks it instead of a hard-coded list. */
+let lastPorts = [];
 
 (function initToken(){
   const q = new URLSearchParams(location.search).get('token');
@@ -141,6 +157,37 @@ function cls(v){
   if (v === true || v === 'true' || v === 'OK' || v === 'UP' || v === 'LISTENING') return 'ok';
   if (v === false || v === 'false' || v === 'ERROR' || v === 'DOWN') return 'bad';
   return 'warn';
+}
+/* Page column: a route into this portal (measured — pages/*.html that name the
+   port), '-' when none does. Clicking opens the page in a new tab. */
+function pageCell(pg){
+  if (!pg || pg === '-') return '<span style="color:var(--dim)">-</span>';
+  const label = pg === '/' ? 'home' : pg.split('/').filter(Boolean).pop().replace(/\.html$/, '');
+  return '<a href="'+esc(pg)+'" target="_blank" rel="noopener" title="'+esc(pg)+'" style="color:var(--accent2)">'+esc(label)+'</a>';
+}
+/* A down port is a finding, not a decoration: one click writes it into the
+   shift ledger (POST /api/truth/note), where /shifts and the workbench repair
+   queue read it. The service name comes from lastPorts, never from the
+   onclick attribute, so a name with a quote cannot break the markup. */
+async function sendToShift(port){
+  const p = (lastPorts || []).find(x => x.port === port) || { port: port, service: '?' };
+  const text = '/tools pod down: port ' + port + ' ' + (p.service || '?') + ' not listening';
+  try {
+    const d = await getJson('/api/truth/note', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'work', text: text, source: 'tools-page' })
+    });
+    $('quickout').textContent = d.ok
+      ? ('shift: recorded :' + port + ' ' + (p.service || '') + ' (' + ((d.bucket && d.bucket.shift) || '?') + ')')
+      : ('shift failed: ' + (d.error || 'no answer'));
+  } catch (e) {
+    $('quickout').textContent = 'shift failed: ' + e;
+  }
+}
+async function sendAllDown(){
+  const down = (lastPorts || []).filter(p => !p.listening);
+  for (const p of down) await sendToShift(p.port);
+  $('quickout').textContent = 'shift: recorded ' + down.length + ' down port(s)';
 }
 function termLine(el, level, msg){
   const d = document.createElement('div');
@@ -176,10 +223,21 @@ async function loadHealth(){
       ['time UTC-4', true, (d.dual_time && d.dual_time.utc_minus_4) || '-'],
     ];
     $('health').innerHTML = rows.map(r => '<b>'+esc(r[0])+'</b><span class="'+cls(r[1])+'">'+esc(r[2])+'</span>').join('');
+    const ports = d.ports || [];
+    lastPorts = ports;
+    const up = ports.filter(p => p.listening).length;
+    const down = ports.filter(p => !p.listening);
+    $('portsum').innerHTML = esc(up + ' / ' + ports.length + ' up') +
+      (down.length ? ' <span class="bad">· down: ' + esc(down.map(p => p.port).join(', ')) + '</span>' +
+                     ' <button class="btn warn" onclick="sendAllDown()">→ shift all down</button>'
+                   : ' <span class="ok">· none down</span>');
     const tb = $('porttbl').querySelector('tbody');
-    tb.innerHTML = (d.ports || []).map(p =>
-      '<tr><td>'+esc(p.port)+'</td><td>'+esc(p.service)+'</td><td class="'+cls(p.listening?'LISTENING':'DOWN')+'">'+(p.listening?'LISTENING':'down')+'</td></tr>'
-    ).join('') || '<tr><td colspan="3" style="color:var(--dim)">none</td></tr>';
+    tb.innerHTML = ports.map(p =>
+      '<tr><td>'+esc(p.port)+'</td><td>'+esc(p.service)+'</td><td style="color:var(--dim)">'+esc(p.group||'-')+'</td>'+
+      '<td>'+pageCell(p.page)+'</td>'+
+      '<td class="'+cls(p.listening?'LISTENING':'DOWN')+'">'+(p.listening?'LISTENING':'down')+
+      (p.listening?'':' <button class="btn warn" onclick="sendToShift('+p.port+')">→ shift</button>')+'</td></tr>'
+    ).join('') || '<tr><td colspan="5" style="color:var(--dim)">none</td></tr>';
     $('status').textContent = '● connected';
   }catch(e){
     $('health').innerHTML = '<b>error</b><span class="bad">'+esc(e.message)+'</span>';
@@ -196,6 +254,81 @@ async function loadProcs(){
     $('status').textContent = '● connected';
   }catch(e){
     $('procs').textContent = 'error: '+e.message;
+    $('status').textContent = '● error';
+  }finally{ busy = false; }
+}
+
+/* Full listener sweep: every TCP port this host has open, classified ours/OS by
+   owning process, plus the two diffs that matter -- a tracked port that went
+   down, and a port that is ours but /tools does not track yet. */
+async function portScan(){
+  if (busy) return; busy = true;
+  $('status').textContent = '● portscan…';
+  $('portout').textContent = 'sweeping listeners…';
+  try{
+    const d = await getJson('/tools/portscan');
+    const s = d.summary || {};
+    $('portout').innerHTML = '';
+    termLine($('portout'), 'INFO',
+      'listening ' + (s.listening||0) + '   ours ' + (s.work||0) + '   os ' + (s.os_noise||0) +
+      '   ephemeral ' + (s.ephemeral||0) + '   tracked ' + (s.tracked_up||0) + '/' + (s.tracked||0));
+    termLine($('portout'), 'INFO', 'scanned ' + (d.scanned_at || '') + '  ·  ' + (d.source || ''));
+    termLine($('portout'), 'INFO', '');
+
+    const down = d.down || [];
+    if (down.length){
+      termLine($('portout'), 'WARN', 'DOWN (' + down.length + ') — tracked but not listening:');
+      down.forEach(k => termLine($('portout'), 'WARN',
+        '  ' + String(k.port).padEnd(6) + k.service + (k.process ? '  [' + k.process + ']' : '')));
+    } else {
+      termLine($('portout'), 'OK', 'every tracked port is listening');
+    }
+
+    const un = d.untracked_work || [];
+    termLine($('portout'), 'INFO', '');
+    if (un.length){
+      termLine($('portout'), 'WARN', 'NOT IN /tools (' + un.length + ') — ours but untracked, add these:');
+      un.forEach(e => termLine($('portout'), 'WARN',
+        '  ' + String(e.port).padEnd(6) + (e.process||'?').padEnd(14) + 'bind ' + (e.addr||'?') + '  http ' + e.http));
+    } else {
+      termLine($('portout'), 'OK', 'no untracked work ports — every ours listener is in /tools');
+    }
+
+    termLine($('portout'), 'INFO', '');
+    /* Rolled up by family first, so the reader sees which part of the system
+       each listener belongs to before its pid. Groups with no listener are
+       skipped, and rows keep their port order inside each group. */
+    const GROUP_LABEL = { core:'core — portal + services', tunnel:'tunnel — how the box is reached',
+      airflow:'airflow — WSL stack', wsl:'wsl — distro services', models:'models — inference + gateways',
+      dev:'dev — tooling', os:'os — Windows itself' };
+    const order = ['core','tunnel','airflow','wsl','models','dev','os'];
+    let shown = 0;
+    for (const g of order){
+      const rows = (d.all || []).filter(e => e.group === g);
+      if (!rows.length) continue;
+      shown++;
+      const meta = (d.groups && d.groups[g]) || {tracked:0, down:0};
+      termLine($('portout'), 'INFO', '');
+      termLine($('portout'), 'INFO',
+        '── ' + (GROUP_LABEL[g] || g) + '   tracked ' + (meta.tracked - meta.down) + '/' + meta.tracked +
+        (meta.down ? '  (down ' + meta.down + ')' : ''));
+      rows.forEach(e => {
+        let level = 'INFO';
+        if (!e.work) level = 'INFO';
+        else if (e.http === 'DOWN') level = 'ERROR';
+        else if (e.http === 'SLOW' || e.http === 'ERR') level = 'WARN';
+        else if (e.work) level = 'OK';
+        termLine($('portout'), level,
+          '  ' + String(e.port).padEnd(6) + String(e.pid||'-').padEnd(8) +
+          String(e.process||'?').padEnd(15) + String(e.addr||'?').padEnd(11) +
+          String(e.http||'-').padEnd(7) + (e.work ? (e.ephemeral ? 'ours (ephemeral)' : 'ours') : 'os'));
+      });
+    }
+    if (!shown) termLine($('portout'), 'INFO', 'no listeners');
+    $('status').textContent = '● scan ' + (s.listening||0) + ' listeners';
+  }catch(e){
+    $('portout').innerHTML = '';
+    termLine($('portout'), 'ERROR', 'portscan error: ' + e.message);
     $('status').textContent = '● error';
   }finally{ busy = false; }
 }
@@ -258,25 +391,29 @@ function refreshTz(){
 refreshTz();
 setInterval(refreshTz, 1000);
 
+/* Was hard-coded to [80, 2121, 8022, 5000, 8080]: five ports, one of which
+   (8080) nothing on this box serves, so it always printed "8080: down" next to
+   healthy services. It now walks whatever /tools/health last reported, which is
+   the tracked list, and answers from the portal's own listener table -- a listen
+   check is the honest answer here, because several of these ports are
+   loopback-only and a browser on the LAN cannot reach them directly. */
 async function pingAll(){
-  $('quickout').textContent = 'pinging…';
-  const ports = [80, 2121, 8022, 5000, 8080];
-  const out = [];
-  for (const p of ports){
-    try{
-      const ctrl = new AbortController();
-      const t = setTimeout(()=>ctrl.abort(), 1200);
-      const r = await fetch('http://' + location.hostname + ':' + p + '/', { signal: ctrl.signal, mode: 'no-cors' });
-      clearTimeout(t);
-      out.push(p+': up');
-    }catch(e){
-      out.push(p+': '+(e.name==='AbortError'?'timeout':'down'));
+  $('quickout').textContent = 'checking…';
+  try{
+    if (!lastPorts.length){
+      const d = await getJson('/tools/health');
+      lastPorts = d.ports || [];
     }
+    const down = lastPorts.filter(p => !p.listening);
+    $('quickout').textContent = down.length
+      ? down.length + '/' + lastPorts.length + ' down: ' + down.map(p => p.port + ' ' + p.service).join(' · ')
+      : 'all ' + lastPorts.length + ' tracked ports listening';
+  }catch(e){
+    $('quickout').textContent = 'ping error: ' + e.message;
   }
-  $('quickout').textContent = out.join(' · ');
 }
 function openModeChat(){ location.href = '/mode-chat'; }
-function openOpencode(){ location.href = '/opencode'; }
+function openOpencode(){ location.href = '/assistant/opencode'; }
 function openHub(){ location.href = '/hub'; }
 function burstFx(){
   if (window.SARA_KIT) SARA_KIT.burst();

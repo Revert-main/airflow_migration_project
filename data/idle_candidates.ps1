@@ -79,4 +79,4 @@ foreach ($p in (Get-CimInstance Win32_Process)) {
 }
 'busy = ' + $busy + '   idle(0 cpu delta) = ' + $idle
 
-# time: real 2026-11-25T08:34:05.572Z  |  warped 2026-11-25T08:34:49.502Z (+00:00:02.648)  |  5.0x  |  saved 2.648s  |  real 00:00:01.324  |  modelled 00:00:03.972  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.791Z  |  warped 2026-12-11T07:27:46.071Z (+00:00:00.649)  |  5.0x  |  saved 0.649s  |  real 00:00:00.324  |  modelled 00:00:00.973  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

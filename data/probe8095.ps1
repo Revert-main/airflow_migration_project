@@ -38,4 +38,4 @@ try {
     Write-Output $h.Content
 } catch { Write-Output ('health ERR: ' + $_.Exception.Message) }
 
-# time: real 2026-11-25T08:34:05.959Z  |  warped 2026-11-25T08:34:50.662Z (+00:00:03.421)  |  5.0x  |  saved 3.421s  |  real 00:00:01.711  |  modelled 00:00:05.132  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.842Z  |  warped 2026-12-11T07:27:46.225Z (+00:00:00.752)  |  5.0x  |  saved 0.752s  |  real 00:00:00.375  |  modelled 00:00:01.127  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

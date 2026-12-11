@@ -251,6 +251,12 @@ function runOpencode(bin, prompt, model, timeoutMs) {
             if (out.length + s.length > MAX_OUTPUT) { tooBig = true; return; }
             out += s;
         };
+        /* setEncoding, not per-chunk String(d): a multi-byte character split
+           across pipe chunks decodes to U+FFFD in each half (measured: 13
+           corruptions in 168k Thai chars). The stream decoder carries the
+           split sequence over instead. */
+        child.stdout.setEncoding('utf8');
+        child.stderr.setEncoding('utf8');
         child.stdout.on('data', d => take(String(d)));
         child.stderr.on('data', d => { errText += String(d).slice(0, 2000); });
         child.on('error', (e) => {
@@ -414,4 +420,4 @@ module.exports = {
     WORKDIR, TERM_TIMEOUT_MS, MAX_PROMPT
 };
 
-// time: real 2026-11-28T12:28:10.682Z  |  warped 2026-11-28T12:28:11.175Z (+00:00:00.230)  |  5.0x  |  saved 0.230s  |  real 00:00:00.114  |  modelled 00:00:00.344  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.622Z  |  warped 2026-12-11T07:27:45.566Z (+00:00:00.313)  |  5.0x  |  saved 0.313s  |  real 00:00:00.155  |  modelled 00:00:00.468  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

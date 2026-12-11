@@ -57,4 +57,4 @@ const mkres = () => {
     try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* best effort */ }
 })().catch((e) => console.log('  threw: ' + e.message + '\n' + e.stack));
 
-// time: real 2026-11-25T08:34:06.362Z  |  warped 2026-11-25T08:34:51.872Z (+00:00:04.228)  |  5.0x  |  saved 4.228s  |  real 00:00:02.114  |  modelled 00:00:06.342  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.903Z  |  warped 2026-12-11T07:27:46.407Z (+00:00:00.873)  |  5.0x  |  saved 0.873s  |  real 00:00:00.436  |  modelled 00:00:01.309  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

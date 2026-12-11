@@ -1,0 +1,126 @@
+<script>
+/* Bot capability page -- appended to the coding workbench by index.cjs.
+ *
+ * D:\part2\thiscode_agent\web_ui\bot-capability.html documents what each modal
+ * reports, which capability value backs it, and which side has to change for a
+ * bot to use it. It was a floating file nobody linked: no route, no nav entry,
+ * no panel, so the answer it held was unreachable from the assistant. This boot
+ * gives it the same shape the OpenCode and LSP panels already use -- a PANELS
+ * entry, a nav button and a section with an iframe -- so the deep link
+ * /assistant/caps opens it, and the long alias /assistant/bot-capability
+ * (302 -> caps, registered in PANEL_PATHS in index.cjs) opens it too.
+ *
+ * It also wires the panel into the two workbench surfaces that would otherwise
+ * show a generic row for it: PANEL_GUIDE (the Plan Guide at /assistant/guide)
+ * and PROMPTS (the prompt line under the composer). Both are guarded, so a
+ * future workbench that drops either object cannot break this boot.
+ *
+ * The document itself lives at /pages/bot-capability.html (portal copy, kept
+ * live by the page's own probes); the D: original is byte-for-byte identical
+ * since 2026-12-04 (synced by user order; the installer owns that tree, so the
+ * sync is an explicit copy, not an edit in place).
+ *
+ * All literals are ASCII; no Thai in this file. */
+(function () {
+  'use strict';
+  if (window.__wtCapabilityBoot) return;
+  window.__wtCapabilityBoot = true;
+
+  function boot() {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') return;
+
+    if (typeof PANELS !== 'undefined' && PANELS &&
+        !PANELS.some(function (p) { return p[0] === 'caps'; })) {
+      PANELS.push(['caps', 'Capability']);
+    }
+
+    if (!document.getElementById('navCaps')) {
+      var b = document.createElement('button');
+      b.id = 'navCaps';
+      b.setAttribute('onclick', "show('caps')");
+      b.textContent = 'Capability';
+      b.title = 'Bot capability: what each modal reports, which can_* backs it, which side adds it';
+      nav.appendChild(b);
+    }
+
+    if (!document.getElementById('caps')) {
+      var s = document.createElement('section');
+      s.id = 'caps';
+      var f = document.createElement('iframe');
+      f.src = '/pages/bot-capability.html';
+      f.title = 'Bot capability per modal';
+      f.style.cssText = 'flex:1;width:100%;min-height:0;border:0;background:#0b1122';
+      s.appendChild(f);
+      main.appendChild(s);
+    }
+
+    /* The engine booted before this appended file ran, so it saw no 'caps' in
+       PANELS and opened chat. Re-run the deep link now that the section exists;
+       show() itself is null-safe and sets the URL. */
+    /* Both addresses open the same panel: /assistant/caps (canonical) and
+       /assistant/bot-capability (alias, 302-redirected by index.cjs, so this
+       match is a belt-and-braces for any path that reaches the page directly). */
+    if (/\/assistant\/(?:caps|bot-capability)\/?$/.test(String(location.pathname || ''))) {
+      try { window.show('caps'); } catch (e) { /* shell still loading */ }
+    }
+
+    /* Plan Guide: renderGuide() falls back to a generic purpose row for any
+       panel with no PANEL_GUIDE entry, so without this the guide would show
+       "Real tool in this workbench." for Capability. Fill the real entry here,
+       next to the panel it documents, instead of editing the workbench file. */
+    if (typeof PANEL_GUIDE !== 'undefined' && PANEL_GUIDE && !PANEL_GUIDE.caps) {
+      PANEL_GUIDE.caps = {
+        purpose: 'Bot capability map: which can_* flag backs each modal, live /status probes, and which side adds a missing ability.',
+        usage: [
+          'Open Capability from the nav button, or deep-link /assistant/caps (alias /assistant/bot-capability).',
+          'Section 0 re-runs the live probes when the page opens; a down row is a measured fact, not a carried-over claim.',
+          'Section 2 shows every can_* on/off from live /status, with the route that would add it if it were missing.',
+          'Run the commands in section 4 against 127.0.0.1:8192 (the agent) or this portal origin (port 80, prefix /wtagent).'
+        ],
+        api: ['/wtagent/status', '/wtagent/openapi.json', '/assistant/_panels', '/pages/bot-capability.html']
+      };
+    }
+
+    /* Prompt line under the composer: show() reads PROMPTS[name] and falls back
+       to 'Ready', so an unlisted panel would say nothing about what it wants. */
+    if (typeof PROMPTS !== 'undefined' && PROMPTS && !PROMPTS.caps) {
+      PROMPTS.caps = 'Capability map: live can_* per modal, live probes, and the route that adds each missing ability.';
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- time: real 2026-12-05T04:24:04.380Z  |  warped 2026-12-05T04:24:04.762Z (+00:00:00.148)  |  5.0x  |  saved 0.148s  |  real 00:00:00.075  |  modelled 00:00:00.224  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:34:40.913Z  |  warped 2026-12-08T20:34:43.331Z (+00:00:00.188)  |  5.0x  |  saved 0.188s  |  real 00:00:00.094  |  modelled 00:00:00.282  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:46:04.222Z  |  warped 2026-12-08T20:46:28.821Z (+00:00:04.896)  |  5.0x  |  saved 4.896s  |  real 00:00:02.448  |  modelled 00:00:07.345  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T00:40:33.043Z  |  warped 2026-12-09T00:40:35.558Z (+00:00:00.192)  |  5.0x  |  saved 0.192s  |  real 00:00:00.095  |  modelled 00:00:00.287  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T01:20:33.677Z  |  warped 2026-12-09T01:20:36.634Z (+00:00:00.181)  |  5.0x  |  saved 0.181s  |  real 00:00:00.091  |  modelled 00:00:00.272  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:46:44.964Z  |  warped 2026-12-10T00:46:54.792Z (+00:00:00.207)  |  5.0x  |  saved 0.207s  |  real 00:00:00.103  |  modelled 00:00:00.310  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.222Z  |  warped 2026-12-10T00:50:06.761Z (+00:00:00.264)  |  5.0x  |  saved 0.264s  |  real 00:00:00.133  |  modelled 00:00:00.397  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.759Z  |  warped 2026-12-10T01:12:52.679Z (+00:00:00.283)  |  5.0x  |  saved 0.283s  |  real 00:00:00.141  |  modelled 00:00:00.424  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.857Z  |  warped 2026-12-10T01:16:02.497Z (+00:00:00.203)  |  5.0x  |  saved 0.203s  |  real 00:00:00.102  |  modelled 00:00:00.305  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.958Z  |  warped 2026-12-10T01:38:38.805Z (+00:00:00.419)  |  5.0x  |  saved 0.419s  |  real 00:00:00.210  |  modelled 00:00:00.629  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.045Z  |  warped 2026-12-10T01:52:31.770Z (+00:00:00.299)  |  5.0x  |  saved 0.299s  |  real 00:00:00.150  |  modelled 00:00:00.449  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.099Z  |  warped 2026-12-10T04:41:36.877Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.104  |  modelled 00:00:00.314  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.426Z  |  warped 2026-12-10T04:48:23.007Z (+00:00:00.214)  |  5.0x  |  saved 0.214s  |  real 00:00:00.108  |  modelled 00:00:00.322  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.573Z  |  warped 2026-12-10T05:02:05.660Z (+00:00:00.225)  |  5.0x  |  saved 0.225s  |  real 00:00:00.112  |  modelled 00:00:00.337  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.546Z  |  warped 2026-12-11T07:27:45.337Z (+00:00:00.160)  |  5.0x  |  saved 0.160s  |  real 00:00:00.079  |  modelled 00:00:00.239  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

@@ -1,7 +1,7 @@
 # launch_restart.ps1 — run the canonical elevated portal restart, then report.
 $ErrorActionPreference = 'Continue'
 
-$pwsh = 'C:\Program Files\PowerShell\7\pwsh.exe'
+$pwsh = 'F:\Program Files\PowerShell\7\pwsh.exe'
 $script = 'F:\Users\User\airflow_migration_project\chocolate_server\restart_choco.ps1'
 $diag = 'F:\Users\User\airflow_migration_project\chocolate_server\logs\restart-diag.txt'
 
@@ -32,4 +32,4 @@ $m2 = Get-CimInstance Win32_OperatingSystem
 '=== diag tail ==='
 if (Test-Path $diag) { Get-Content $diag -Tail 12 | ForEach-Object { '   ' + $_ } }
 
-# time: real 2026-11-25T08:34:05.702Z  |  warped 2026-11-25T08:34:49.891Z (+00:00:02.907)  |  5.0x  |  saved 2.907s  |  real 00:00:01.454  |  modelled 00:00:04.361  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.806Z  |  warped 2026-12-11T07:27:46.115Z (+00:00:00.678)  |  5.0x  |  saved 0.678s  |  real 00:00:00.339  |  modelled 00:00:01.017  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

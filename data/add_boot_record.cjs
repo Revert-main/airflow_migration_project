@@ -80,4 +80,4 @@ if (!has('boot: bootImage')) {
 if (!DRY) fs.writeFileSync(P, c);
 console.log('  ' + n + ' edits' + (DRY ? ' (dry run)' : ' written'));
 
-// time: real 2026-11-25T08:34:04.731Z  |  warped 2026-11-25T08:34:46.977Z (+00:00:00.964)  |  5.0x  |  saved 0.964s  |  real 00:00:00.483  |  modelled 00:00:01.447  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.654Z  |  warped 2026-12-11T07:27:45.659Z (+00:00:00.374)  |  5.0x  |  saved 0.374s  |  real 00:00:00.187  |  modelled 00:00:00.561  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

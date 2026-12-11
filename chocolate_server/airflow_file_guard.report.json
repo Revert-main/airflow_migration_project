@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-22T13:11:14.872Z",
+  "at": "2026-12-05T18:03:01.717Z",
   "trigger": "error",
   "host": "windows",
   "summary": {
@@ -67,7 +67,7 @@
       "code": {
         "usable": true,
         "engine": "D:\\airflow_venv\\Scripts\\airflow.exe",
-        "detail": "exit 1",
+        "detail": "exit null",
         "module_engine": "D:\\airflow_venv\\Scripts\\python.exe",
         "module_usable": true,
         "module_detail": "  warnings.warn("
@@ -155,7 +155,7 @@
         {
           "path": "F:\\Users\\User\\airflow_migration_project\\data\\usa_names.csv",
           "size": 21419,
-          "mtime": "2026-10-26T15:11:21.568Z"
+          "mtime": "2026-11-26T03:41:27.292Z"
         }
       ],
       "compare": {

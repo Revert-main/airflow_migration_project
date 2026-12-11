@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-lang="both">
+<html lang="en" data-lang="both">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -798,7 +798,7 @@ Web notification ยังทำงานผ่าน polling ถ้า browser 
   function syncPageLang() {
     var m = currentLang();
     document.documentElement.setAttribute('data-lang', m);
-    document.documentElement.lang = (m === 'th') ? 'th' : 'en';
+    document.documentElement.lang = 'en';
     var p = $('langModePill'); if (p) p.textContent = 'lang: ' + (m === 'both' ? 'en-th' : m);
     try { Array.prototype.forEach.call(document.querySelectorAll('[data-lang-set]'), function (b) { b.classList.toggle('active', b.getAttribute('data-lang-set') === m); }); } catch (e) {}
   }
@@ -810,7 +810,7 @@ Web notification ยังทำงานผ่าน polling ถ้า browser 
   }
   window.addEventListener('storage', function (e) { if (!e || e.key === 'saraLang') { syncPageLang(); if (_lastPayload) { renderNow(_lastPayload); renderSource(_lastPayload, null); } } });
   var _lastLang = currentLang();
-  try { new MutationObserver(function(){ var m=currentLang(); if(document.documentElement.getAttribute('data-lang')!==m) document.documentElement.setAttribute('data-lang',m); document.documentElement.lang=(m==='th')?'th':'en'; var p=$('langModePill'); if(p) p.textContent='lang: '+(m==='both'?'en-th':m); if (m !== _lastLang) { _lastLang = m; if (_lastPayload) { try { renderNow(_lastPayload); renderSource(_lastPayload, null); } catch (e) {} } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); } catch (e) {}
+  try { new MutationObserver(function(){ var m=currentLang(); if(document.documentElement.getAttribute('data-lang')!==m) document.documentElement.setAttribute('data-lang',m); document.documentElement.lang= 'en'; var p=$('langModePill'); if(p) p.textContent='lang: '+(m==='both'?'en-th':m); if (m !== _lastLang) { _lastLang = m; if (_lastPayload) { try { renderNow(_lastPayload); renderSource(_lastPayload, null); } catch (e) {} } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -1220,6 +1220,7 @@ Web notification ยังทำงานผ่าน polling ถ้า browser 
 <script src="/pages/dag-properties.js" defer></script><script src="/pages/dag-advisor.js" defer></script>
 </body>
 </html>
+
 
 
 

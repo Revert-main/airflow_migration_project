@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Values — โหมดแสดงผล</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#111820; --line:#2a3240; --text:#d6deeb;
+    --dim:#8b98a9; --head:#79c0ff; --ok:#3fb950; --bad:#f85149; --warn:#d29922;
+    --mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:20px 24px 48px}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px}
+  h1{font-size:19px;margin:0;color:var(--head)}
+  h1 small{color:var(--dim);font-weight:400;font-size:13px;margin-left:8px}
+  .spacer{flex:1}
+  button,select{background:#1c2530;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer}
+  button:hover{border-color:var(--head)}
+  .stamp{color:var(--dim);font-size:12px;font-family:var(--mono)}
+  .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+  .badge.ok{background:rgba(63,185,80,.15);color:var(--ok)}
+  .badge.bad{background:rgba(248,81,73,.15);color:var(--bad)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card h2{margin:0 0 4px;font-size:15px;color:var(--head);display:flex;align-items:center;gap:8px}
+  .card .src{color:var(--dim);font-size:11px;font-family:var(--mono);word-break:break-all;margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  td{padding:3px 4px;border-top:1px dashed #1e2733;vertical-align:top}
+  td:first-child{color:var(--dim);white-space:nowrap;font-family:var(--mono);width:44%}
+  td:last-child{font-family:var(--mono);color:#9ecbff;word-break:break-all}
+  .sub{color:var(--warn);font-weight:600;font-family:var(--mono);font-size:12px;padding-top:8px}
+  pre.json{background:#0a0e14;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;font:12px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word;color:#9ecbff;max-height:75vh}
+  .err{color:var(--bad);font-size:12.5px;font-family:var(--mono)}
+  label.ctl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);cursor:pointer;user-select:none}
+  #loading{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>API Values<small>โหมดแสดงผลของค่าจาก /api/sara/values</small></h1>
+  <div class="spacer"></div>
+  <label class="ctl"><input type="checkbox" id="auto" checked> auto 30s</label>
+  <select id="mode" title="โหมดแสดงผล">
+    <option value="cards">โหมดการ์ด</option>
+    <option value="json">โหมด JSON</option>
+  </select>
+  <button id="go">&#10227; refresh</button>
+  <span class="stamp" id="stamp"></span>
+</header>
+<div id="loading">loading&hellip;</div>
+<div class="grid" id="cards" hidden></div>
+<pre class="json" id="raw" hidden></pre>
+<script>
+(function () {
+  'use strict';
+  var AUTO_MS = 30000, timer = null;
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  /* Flatten a value into dot-path rows so nested probes stay readable. */
+  function rows(v, prefix, out, depth) {
+    out = out || []; prefix = prefix || ''; depth = depth || 0;
+    if (v == null) { out.push([prefix, '—']); return out; }
+    if (typeof v !== 'object') { out.push([prefix, String(v)]); return out; }
+    if (depth > 4) { out.push([prefix, JSON.stringify(v)]); return out; }
+    if (Array.isArray(v)) {
+      if (!v.length) { out.push([prefix, '[]']); return out; }
+      v.forEach(function (x, i) { rows(x, prefix + '[' + i + ']', out, depth + 1); });
+      return out;
+    }
+    var keys = Object.keys(v);
+    if (!keys.length) { out.push([prefix, '{}']); return out; }
+    keys.forEach(function (k) { rows(v[k], prefix ? prefix + '.' + k : k, out, depth + 1); });
+    return out;
+  }
+  function card(name, data) {
+    var ok = data && data.ok !== false;
+    var h = '<div class="card"><h2>' + esc(name) +
+      ' <span class="badge ' + (ok ? 'ok">LIVE' : 'bad">DOWN') + '</span></h2>';
+    if (data && data.source) h += '<div class="src">' + esc(data.source) + '</div>';
+    if (data && data.error) h += '<div class="err">' + esc(data.error) + '</div>';
+    /* online holds one probe per fixed key: show each as its own sub-block */
+    if (name === 'online' && data && typeof data === 'object') {
+      Object.keys(data).forEach(function (k) {
+        var p = data[k];
+        if (!p || typeof p !== 'object' || !('ok' in p)) return;
+        h += '<div class="sub">' + esc(k) + ' — ' + (p.ok ? 'ok' : 'DOWN') +
+          (p.error ? ' · ' + esc(p.error) : '') + '</div>';
+        h += '<table>' + rows(p, '').filter(function (r) { return r[0] !== 'ok' && r[0] !== 'error'; })
+          .map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>';
+      });
+      return h + '</div>';
+    }
+    h += '<table>' + rows(data, '').map(function (r) {
+      return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>';
+    }).join('') + '</table></div>';
+    return h;
+  }
+  function setMode(mode) {
+    document.getElementById('cards').hidden = mode !== 'cards';
+    document.getElementById('raw').hidden = mode !== 'json';
+  }
+  async function load() {
+    var stamp = document.getElementById('stamp');
+    stamp.textContent = 'loading…';
+    try {
+      var q = location.search || '';
+      var r = await fetch('/api/sara/values' + q, { headers: { 'Accept': 'application/json' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var j = await r.json();
+      var v = j.values || {};
+      var names = Object.keys(v);
+      document.getElementById('cards').innerHTML = names.map(function (n) { return card(n, v[n]); }).join('');
+      document.getElementById('raw').textContent = JSON.stringify(j, null, 2);
+      document.getElementById('loading').hidden = true;
+      stamp.textContent = 'updated ' + String(j.at || '').replace('T', ' ').replace(/\.\d+Z$/, ' UTC') +
+        ' · sources: ' + (j.sources || []).join(', ');
+      setMode(document.getElementById('mode').value);
+    } catch (e) {
+      document.getElementById('loading').hidden = false;
+      document.getElementById('loading').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+      stamp.textContent = 'failed';
+    }
+  }
+  function schedule() {
+    if (timer) clearInterval(timer);
+    if (document.getElementById('auto').checked) timer = setInterval(load, AUTO_MS);
+  }
+  document.getElementById('go').onclick = load;
+  document.getElementById('auto').onchange = schedule;
+  document.getElementById('mode').onchange = function () { setMode(this.value); };
+  load();
+  schedule();
+})();
+</script>
+</body>
+</html>

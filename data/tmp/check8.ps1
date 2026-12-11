@@ -39,4 +39,4 @@ $t = Get-Content -Raw "F:\Users\User\airflow_migration_project\chocolate_server\
 $node = Get-Process -Id (Get-NetTCPConnection -LocalPort 80 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess -ErrorAction SilentlyContinue
 "  :80 node PID=" + $(if ($node) { $node.Id } else { "?" }) + " started=" + $(if ($node) { $node.StartTime.ToString('yyyy-MM-dd HH:mm') } else { "?" })
 
-# time: real 2026-11-26T11:47:41.522Z  |  warped 2026-11-26T11:47:42.438Z (+00:00:00.740)  |  5.0x  |  saved 0.740s  |  real 00:00:00.370  |  modelled 00:00:01.110  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.951Z  |  warped 2026-12-11T07:27:46.550Z (+00:00:00.968)  |  5.0x  |  saved 0.968s  |  real 00:00:00.484  |  modelled 00:00:01.452  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

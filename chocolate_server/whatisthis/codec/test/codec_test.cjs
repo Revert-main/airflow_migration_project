@@ -576,4 +576,4 @@ if (fail) {
 }
 process.exit(0);
 
-// time: real 2026-11-25T08:34:04.417Z  |  warped 2026-11-25T08:34:46.035Z (+00:00:00.337)  |  5.0x  |  saved 0.337s  |  real 00:00:00.169  |  modelled 00:00:00.506  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.578Z  |  warped 2026-12-11T07:27:45.433Z (+00:00:00.224)  |  5.0x  |  saved 0.224s  |  real 00:00:00.111  |  modelled 00:00:00.335  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

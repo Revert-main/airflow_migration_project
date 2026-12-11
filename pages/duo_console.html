@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duo console - assistant linked</title>
+<style>
+:root{
+  --bg:#0e1116; --panel:#161b22; --panel2:#1d232c; --line:#2b3440;
+  --txt:#e6edf3; --dim:#8b98a5; --accent:#4c8dff; --live:#2ea043;
+  --warn:#d29922; --bad:#f85149;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--txt);
+  font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;
+  background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:15px;margin:0;font-weight:650}
+.pill{font-size:12px;padding:2px 10px;border-radius:999px;
+  background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
+.pill.on{background:#12351f;border-color:#2ea043;color:#7ee2a8}
+.pill.off{background:#3a1512;border-color:#f85149;color:#ffb3ad}
+.pill.warn{background:#3a2e12;border-color:#d29922;color:#ffd97a}
+.spacer{flex:1}
+button{font:inherit;color:var(--txt);background:var(--panel2);
+  border:1px solid var(--line);border-radius:7px;cursor:pointer;padding:6px 12px}
+button:hover{border-color:#4c8dff}
+button.accent{background:#1f4fa8;border-color:#2f6fd8}
+button:disabled{opacity:.45;cursor:default}
+select,input,textarea{background:var(--panel2);color:var(--txt);
+  border:1px solid var(--line);border-radius:7px;padding:6px 9px;font:inherit}
+main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1fr);
+  gap:12px;padding:12px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);
+  border-radius:9px;padding:12px;margin-bottom:12px}
+section h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--dim);margin:0 0 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.row label{font-size:12px;color:var(--dim);min-width:62px}
+.row input[type=text],.row textarea{flex:1;min-width:0}
+#question{width:100%;height:88px;resize:vertical;font:inherit;margin-bottom:8px}
+#assistantFrame{width:100%;height:560px;border:1px solid var(--line);
+  border-radius:8px;background:#fff}
+#hits,#answer,#exact,#duoState{font-size:12.5px;
+  font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;
+  word-break:break-word;max-height:320px;overflow-y:auto;
+  background:#0b0e13;border:1px solid var(--line);border-radius:6px;padding:8px}
+.hit{border-bottom:1px solid var(--line);padding:6px 0;cursor:pointer}
+.hit:last-child{border-bottom:0}
+.hit:hover{color:#9fc1ff}
+.hit .src{color:#7ee2a8}
+.hit .txt{color:var(--dim);display:block;max-height:68px;overflow:hidden}
+.meta{font-size:11.5px;color:var(--dim);margin-top:8px}
+.note{font-size:12px;color:var(--dim)}
+a{color:#9fc1ff}
+</style>
+</head>
+<body>
+<header>
+  <h1>Duo console</h1>
+  <label for="target" class="note">Assistant host</label>
+  <select id="target" title="Fixed assistant portal targets; no arbitrary URL is accepted"></select>
+  <span class="pill" id="portalPill">portal —</span>
+  <span class="pill" id="assistantPill">assistant —</span>
+  <span class="pill" id="duoPill">screensys —</span>
+  <span class="spacer"></span>
+  <button id="openAssistant">Open assistant</button>
+  <button id="openHands">Native hands console</button>
+</header>
+
+<main>
+  <section>
+    <h2>Assistant surface - <span id="targetLabel">windows</span></h2>
+    <iframe id="assistantFrame" title="WhatisThis assistant"
+            referrerpolicy="no-referrer"></iframe>
+    <div class="meta">This is the real /assistant page from the selected portal.
+      Windows and Mint are fixed targets resolved from the nipip pair;
+      the console never accepts a caller-supplied URL.</div>
+  </section>
+
+  <div>
+    <section>
+      <h2>Knowledge search - assistant index</h2>
+      <div class="row">
+        <label for="q">Query</label>
+        <input type="text" id="q" placeholder="file, fact, note, lesson...">
+        <button id="btnSearch" class="accent">Search</button>
+      </div>
+      <div id="hits">No search yet.</div>
+      <div id="exact" class="meta">Click a hit to load that exact file and line.</div>
+    </section>
+
+    <section>
+      <h2>Ask assistant - index plus memory</h2>
+      <textarea id="question" placeholder="Ask one question. The answer cites its sources."></textarea>
+      <div class="row">
+        <label for="topK">Sources</label>
+        <input type="text" id="topK" value="6" size="3">
+        <label><input type="checkbox" id="useMemory" checked> use memory</label>
+        <button id="btnAsk" class="accent">Ask</button>
+      </div>
+      <div id="answer">No answer yet.</div>
+    </section>
+
+    <section>
+      <h2>Duo screensys - owner first</h2>
+      <div id="duoState">Checking /api/wt/duo/status...</div>
+      <div class="meta">Hands stay on the selected host and obey the owner-first rule.
+        The native console is linked in the header; this page only reads status.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const FALLBACK_TARGETS = [
+  { id: "windows", label: "Windows", base: "", hint: "This portal origin" },
+  { id: "mint", label: "Mint", base: "http://192.168.108.1.nip.io",
+    hint: "Mint portal on port 80" }
+];
+let targets = FALLBACK_TARGETS.slice();
+let selected = "windows";
+
+function setPill(id, text, state) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = "pill" + (state ? " " + state : "");
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>\"]/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+
+function current() {
+  return targets.find((t) => t.id === selected) || targets[0];
+}
+
+function base() {
+  const t = current();
+  return t && t.base ? t.base.replace(/\/$/, "") : location.origin;
+}
+
+function paintTargets() {
+  const sel = $("#target");
+  sel.innerHTML = "";
+  for (const t of targets) {
+    const o = document.createElement("option");
+    o.value = t.id;
+    o.textContent = t.label + " - " + (t.hint || t.base || "this portal");
+    sel.appendChild(o);
+  }
+  sel.value = targets.some((t) => t.id === selected) ? selected : targets[0].id;
+  selected = sel.value;
+  $("#targetLabel").textContent = current().label.toLowerCase();
+}
+
+function applyTarget() {
+  const b = base();
+  $("#assistantFrame").src = b + "/assistant/chat";
+  $("#openAssistant").onclick = () => window.open(b + "/assistant/chat", "_blank", "noopener");
+  $("#openHands").onclick = () => window.open(b + "/api/wt/duo/screensys", "_blank", "noopener");
+  setPill("portalPill", b.replace(/^http:\/\//, ""), "on");
+  probe();
+}
+
+async function getJson(url, ms) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms || 12000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, cache: "no-store", mode: "cors" });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.ok === false) throw new Error(j.error || ("HTTP " + r.status));
+    return j;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function probe() {
+  const b = base();
+  setPill("assistantPill", "assistant checking", "warn");
+  setPill("duoPill", "screensys checking", "warn");
+  try {
+    const a = await getJson(b + "/api/wt/search?q=console&k=1", 10000);
+    setPill("assistantPill", "assistant ok (" + (a.hits || []).length + " sample hits)", "on");
+  } catch (e) {
+    setPill("assistantPill", "assistant unreachable", "off");
+  }
+  try {
+    const d = await getJson(b + "/api/wt/duo/status", 10000);
+    setPill("duoPill", d.in_use ? "screensys in use" : "screensys idle",
+      d.in_use ? "warn" : "on");
+    $("#duoState").textContent = [
+      "machine: " + (d.machine || "?"),
+      "owner session: " + (d.who || "none"),
+      "frame age: " + (d.frame_age_s == null ? "?" : d.frame_age_s + " s"),
+      "video delay: " + (d.video_delay_s == null ? "?" : d.video_delay_s + " s")
+    ].join("\n");
+  } catch (e) {
+    setPill("duoPill", "screensys unreachable", "off");
+    $("#duoState").textContent = "screensys status unavailable on " + b;
+  }
+}
+
+async function doSearch() {
+  const q = $("#q").value.trim();
+  if (!q) return;
+  const box = $("#hits");
+  box.textContent = "Searching " + base() + "...";
+  $("#exact").textContent = "Click a hit to load that exact file and line.";
+  try {
+    const j = await getJson(base() + "/api/wt/search?q=" + encodeURIComponent(q) + "&k=8", 20000);
+    const hits = j.hits || [];
+    box.innerHTML = "";
+    if (!hits.length) { box.textContent = "No hits for: " + q; return; }
+    hits.forEach((h, i) => {
+      const d = document.createElement("div");
+      d.className = "hit";
+      const src = document.createElement("span");
+      src.className = "src";
+      src.textContent = (i + 1) + ". " + (h.source || h.path || "source") +
+        " : " + (h.from || "?");
+      const txt = document.createElement("span");
+      txt.className = "txt";
+      txt.textContent = String(h.text || "").slice(0, 260);
+      d.appendChild(src);
+      d.appendChild(txt);
+      d.onclick = () => openExact(h);
+      box.appendChild(d);
+    });
+  } catch (e) {
+    box.textContent = "Search failed: " + (e && e.message ? e.message : e);
+  }
+}
+
+async function openExact(hit) {
+  const path = hit.path || hit.source;
+  if (!path) return;
+  const line = hit.from || 1;
+  try {
+    const j = await getJson(base() + "/api/wt/search?path=" + encodeURIComponent(path) +
+      "&line=" + encodeURIComponent(line), 12000);
+    const one = (j.hits || [])[0];
+    $("#exact").textContent = one
+      ? "EXACT " + (one.path || path) + ":" + (one.from || line) + "\n" + (one.text || "")
+      : "No exact chunk for " + path + ":" + line;
+  } catch (e) {
+    $("#exact").textContent = "Exact lookup failed: " + e.message;
+  }
+}
+
+async function doAsk() {
+  const q = $("#question").value.trim();
+  if (!q) return;
+  const btn = $("#btnAsk");
+  const box = $("#answer");
+  btn.disabled = true;
+  box.textContent = "Asking " + base() + " ...";
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 120000);
+    let j;
+    try {
+      const r = await fetch(base() + "/api/wt/ask", {
+        method: "POST",
+        mode: "cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: q,
+          topK: Math.max(1, Math.min(20, parseInt($("#topK").value, 10) || 6)),
+          useMemory: $("#useMemory").checked,
+          allowModel: true
+        }),
+        signal: ctl.signal
+      });
+      j = await r.json().catch(() => ({}));
+      if (!r.ok || j.ok === false) throw new Error(j.error || ("HTTP " + r.status));
+    } finally {
+      clearTimeout(timer);
+    }
+    const cites = Array.isArray(j.citations) ? j.citations : [];
+    const meta = [
+      "from: " + (j.from || "?"),
+      "model: " + (j.model || "none"),
+      "ms: " + (j.ms || "?"),
+      "memory recalled: " + ((j.memory && j.memory.recalled) || 0)
+    ].join(" | ");
+    box.textContent = "";
+    const a = document.createElement("div");
+    a.textContent = j.answer || "(empty answer)";
+    const m = document.createElement("div");
+    m.className = "meta";
+    m.textContent = meta;
+    box.appendChild(a);
+    box.appendChild(m);
+    if (cites.length) {
+      const c = document.createElement("div");
+      c.className = "meta";
+      c.textContent = "citations: " + cites.map((x) =>
+        (x.path || x.source || "?") + ":" + (x.from || x.line || "?")).join(", ");
+      box.appendChild(c);
+    }
+  } catch (e) {
+    box.textContent = "Ask failed: " + (e && e.message ? e.message : e);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadTargets() {
+  try {
+    const j = await getJson(location.origin + "/api/wt/duo/targets", 8000);
+    if (j.ok && Array.isArray(j.targets) && j.targets.length) targets = j.targets;
+  } catch (e) {
+    /* The static fallback still covers Windows and Mint when this page is
+       served by an older installed bundle without the targets route. */
+  }
+  try { selected = localStorage.getItem("wt-duo-target") || selected; } catch (_) {}
+  paintTargets();
+  applyTarget();
+}
+
+$("#target").addEventListener("change", () => {
+  selected = $("#target").value;
+  try { localStorage.setItem("wt-duo-target", selected); } catch (_) {}
+  applyTarget();
+});
+$("#btnSearch").onclick = doSearch;
+$("#btnAsk").onclick = doAsk;
+$("#q").addEventListener("keydown", (ev) => { if (ev.key === "Enter") doSearch(); });
+loadTargets();
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. JS Runner — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="runjs" data-chapter="runjs">
+    <h2><span class="num">6</span>JS Runner — <code>/runjs</code><a class="anchor" href="#runjs">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>คืออะไร</h3>
+        <p>หน้าเว็บสำหรับ <b>รัน JavaScript (Node.js) บนเซิร์ฟเวอร์</b> แล้วเห็นผลในกล่อง output ทันที — เหมาะกับทดสอบสคริปต์สั้น ๆ, ดูค่า, เช็ค logic โดยไม่ต้องเปิด terminal บนเซิร์ฟ</p>
+
+        <h3>วิธีใช้งานทีละขั้น</h3>
+        <ol>
+          <li>เปิด <code>/runjs</code> (การ์ด <b>JS Runner</b> ใน hub) หรือจาก <code>/airflow</code> → related</li>
+          <li>พิมพ์โค้ดในกล่อง <b>code</b> (มีโค้ดตัวอย่างค่าเริ่มต้นให้แล้ว) — โค้ดที่เคยเขียนจะถูกจำไว้ใน localStorage รอบหน้าเปิดมาเจอของเดิม</li>
+          <li>กดปุ่ม <b>snips</b> เพื่อโหลดตัวอย่าง: <code>hello</code> / <code>fs</code> / <code>fetch</code> / <code>loop 5s</code> / <code>throw</code></li>
+          <li>เลือก <b>timeout</b> (2s / 5s / 10s / 15s — ค่าเริ่มต้น 5 วินาที)</li>
+          <li>กด <b>▶ run</b> หรือ <b>Ctrl+Enter</b> — กล่อง <b>output</b> จะแสดง stdout+stderr รวมกัน พร้อมป้ายสถานะ <code>OK</code> / <code>EXIT n</code> / <code>TIMEOUT</code> และเวลาที่ใช้ (ms)</li>
+          <li>ปุ่ม <b>clear</b> เช็ด output กลับเป็น <code>—</code></li>
+        </ol>
+
+        <div class="tip">💡 สถานะที่ดี: ป้ายเขียว <code>OK</code> = โค้ดจบด้วย exit 0 ภายในเวลา · ป้ายเหลือง <code>TIMEOUT</code> = ถูก kill เพราะเกินเวลา · ป้ายแดง <code>EXIT n</code> = มี exception ให้อ่านบรรทัดสีแดงใน output</div>
+
+        <h3>กติกาและข้อจำกัด (สำคัญ)</h3>
+        <ul>
+          <li><b>timeout 500ms–15s</b> (เลือกได้ในหน้า, ค่าเริ่ม 5000ms) — เกินกว่านั้น process ถูก kill อัตโนมัติ แล้วคืน <code>timed_out: true</code></li>
+          <li><b>โค้ดสูงสุด 200,000 ตัวอักษร</b> — เกินจะถูกปฏิเสธ (400)</li>
+          <li><b>output รวมสูงสุด ~400KB</b> — เกินจะถูกตัด (เช่น <code>while(true) console.log(x)</code> จะได้ output ถูกตัด + timeout)</li>
+          <li><b>ทุกครั้งเป็น temp file จริง</b> — เขียนลง <code>data/tmp/runjs_*.js</code> → spawn <code>node</code> → เสร็จ/timeout แล้ว <b>ลบไฟล์เสมอ</b></li>
+          <li><b>รันบนเซิร์ฟเวอร์</b> — process นี้มีสิทธิ์เท่ากับ service node อ่าน/เขียนไฟล์และยิง network ได้เท่าที่โค้ดสั่ง — <b>รันเฉพาะโค้ดที่ไว้ใจได้เท่านั้น</b></li>
+        </ul>
+        <div class="danger">🛑 ความปลอดภัย: endpoint นี้<i>ตั้งใจ</i>รัน arbitrary code — ป้องกันด้วยระบบ auth เดียวกับหน้าอื่น (LAN ฟรี / Internet ต้อง token) อย่าแชร์ URL โดยไม่มี token และอย่า paste โค้ดที่ไม่รู้ที่มาจาก Internet</div>
+
+        <h3>ตัวอย่าง snips แต่ละตัว</h3>
+      </div>
+      <div class="lang en">
+        <h3>What it is</h3>
+        <p>A page to <b>run JavaScript (Node.js) on the server</b> and see stdout instantly — handy for quick script tests, inspecting values, or checking logic without opening a terminal on the host.</p>
+
+        <h3>Step-by-step</h3>
+        <ol>
+          <li>Open <code>/runjs</code> (hub card <b>JS Runner</b>) or via <code>/airflow</code> → related.</li>
+          <li>Type code in the <b>code</b> box (sample code pre-filled). Your last code is kept in localStorage and restored next visit.</li>
+          <li>Click a <b>snips</b> chip to load an example: <code>hello</code> / <code>fs</code> / <code>fetch</code> / <code>loop 5s</code> / <code>throw</code>.</li>
+          <li>Pick a <b>timeout</b> (2 s / 5 s / 10 s / 15 s — default 5 s).</li>
+          <li>Press <b>▶ run</b> or <b>Ctrl+Enter</b> — the <b>output</b> box shows combined stdout+stderr with a status pill <code>OK</code> / <code>EXIT n</code> / <code>TIMEOUT</code> and elapsed ms.</li>
+          <li><b>clear</b> resets output to <code>—</code>.</li>
+        </ol>
+
+        <div class="tip">💡 Reading the pill: green <code>OK</code> = finished with exit 0 inside the time budget · yellow <code>TIMEOUT</code> = killed after the limit · red <code>EXIT n</code> = exception — read the red lines in output.</div>
+
+        <h3>Rules &amp; limits (important)</h3>
+        <ul>
+          <li><b>Timeout 500 ms–15 s</b> (chosen in the UI, default 5000 ms) — beyond that the process is killed automatically and <code>timed_out: true</code> is returned.</li>
+          <li><b>Code ≤ 200,000 characters</b> — longer input is rejected with 400.</li>
+          <li><b>Combined output ≤ ~400 KB</b> — output is truncated past that (e.g. a logging infinite loop gets cut + timed out).</li>
+          <li><b>Every run is a real temp file</b> — written to <code>data/tmp/runjs_*.js</code> → spawns <code>node</code> → the file is <b>always deleted</b> on finish or timeout.</li>
+          <li><b>It runs on the server</b> — the process has the same rights as the node service (file + network access exactly as your code requests) — <b>run only code you trust</b>.</li>
+        </ul>
+        <div class="danger">🛑 Security: this endpoint <i>intentionally</i> executes arbitrary code, guarded by the same auth as every other page (LAN free / Internet needs a token). Never share a tokenized URL publicly, and never paste code you did not write yourself.</div>
+
+        <h3>What each snip demonstrates</h3>
+      </div>
+
+      <table>
+        <thead><tr><th>snip</th><th><span class="lang inl th">สอนเรื่องอะไร</span><span class="lang inl en">What it demonstrates</span></th></tr></thead>
+        <tbody>
+          <tr><td class="f">hello</td><td><span class="lang th">hello world + ดู <code>process.version</code> / cwd + บวกลบเลข — smoke test ว่า runner ทำงาน</span><span class="lang en">hello world + <code>process.version</code> / cwd + arithmetic — a smoke test that the runner works</span></td></tr>
+          <tr><td class="f">fs</td><td><span class="lang th">อ่านไดเรกทอรีจริงด้วย <code>require('fs')</code> — แสดง 10 รายการแรกของ <code>pages/</code></span><span class="lang en">reads a real directory via <code>require('fs')</code> — lists the first 10 entries of <code>pages/</code></span></td></tr>
+          <tr><td class="f">fetch</td><td><span class="lang th">ยิง HTTP กลับเข้า portal ตัวเอง (<code>/api/whoisthis/status</code>) — ทดสอบ network จากฝั่งเซิร์ฟ</span><span class="lang en">calls back into the portal itself (<code>/api/whoisthis/status</code>) — proves server-side networking</span></td></tr>
+          <tr><td class="f">loop 5s</td><td><span class="lang th">loop ไม่จบ — ใช้ทดสอบกลไก timeout/kill (ได้ <code>TIMEOUT</code> ~ตามที่ตั้ง)</span><span class="lang en">an endless loop — exercises the timeout/kill path (you get <code>TIMEOUT</code> at your setting)</span></td></tr>
+          <tr><td class="f">throw</td><td><span class="lang th">โยน exception — ได้ <code>EXIT 1</code> + ข้อความ error สีแดงใน output</span><span class="lang en">throws — yields <code>EXIT 1</code> plus the red error text in output</span></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th"><h3>API</h3></div>
+      <div class="lang en"><h3>API</h3></div>
+<pre class="code">POST /api/run-js
+Content-Type: application/json
+{ "code": "console.log(1+1)", "timeout_ms": 5000 }   <span class="c">// timeout_ms optional · 500–15000</span>
+
+<span class="c"># 200 response</span>
+{ "ok": true, "exit": 0, "timed_out": false, "ms": 87, "out": "2\n" }
+
+<span class="c"># errors</span>
+400 { "error": "code required" }          <span class="c">// code ว่าง</span>
+400 { "error": "code too long (…)" }      <span class="c">// เกิน 200k</span>
+500 { "error": "…" }                      <span class="c">// spawn ล้มเหลว</span></pre>
+
+      <div class="lang th">
+        <h3>แก้ปัญหา</h3>
+        <ul>
+          <li><b>output ว่าง / <code>(no output)</code></b> — โค้ดไม่มี <code>console.log</code> → เพิ่ม logging หรือ <code>process.stdout.write</code></li>
+          <li><b>ป้าย <code>TIMEOUT</code></b> — โค้ดไม่จบในเวลา (loop/await ค้าง) → เพิ่ม timeout (สูงสุด 15s) หรือให้โค้ดจบเร็วขึ้น</li>
+          <li><b>ป้าย <code>EXIT 1</code> + แดง</b> — อ่านบรรทัดสุดท้ายของ output มี stack trace บอกบรรทัดที่ผิด</li>
+          <li><b><code>fetch</code> snip fail</b> — เซิร์ฟไม่ตอบ (server down) หรือยิงข้าม origin ผิด port → เช็คว่า port 80 รันอยู่</li>
+          <li><b>401 / 403 token</b> — เปิดจาก Internet ไม่ได้แนบ token → ต่อ <code>?token=…</code> หรือใช้จาก hub ที่มี token แล้ว</li>
+        </ul>
+      </div>
+      <div class="lang en">
+        <h3>Troubleshooting</h3>
+        <ul>
+          <li><b>Empty output / <code>(no output)</code></b> — code never logged anything → add <code>console.log</code> or <code>process.stdout.write</code>.</li>
+          <li><b>Pill <code>TIMEOUT</code></b> — code did not finish (loop/await stuck) → raise the timeout (max 15 s) or make the code finish sooner.</li>
+          <li><b>Pill <code>EXIT 1</code> + red text</b> — the last output lines contain the stack trace pointing at the failing line.</li>
+          <li><b><code>fetch</code> snip fails</b> — the server did not answer (down) or wrong port/origin → confirm port 80 is serving.</li>
+          <li><b>401 / 403 token</b> — opened from the Internet without a token → append <code>?token=…</code> or open via a tokenized hub link.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 6 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 6 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.747Z  |  warped 2026-10-05T15:03:22.256Z (+00:00:00.508)  |  5.0x  |  saved 0.508s  |  real 00:00:00.127  |  modelled 00:00:00.635  |  timesession: saved by the session that wrote it -->

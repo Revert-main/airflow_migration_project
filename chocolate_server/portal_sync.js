@@ -4,7 +4,11 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 
-const MEM_ROOT_F = 'F:\\sara_memory';
+/* The portal's memory root, same one chocolate_server/server.cjs picks (MEM_ROOT_F
+   there is E:\sara_memory). This pointed at F:\sara_memory until 2026-12-03, and
+   since F: was writable the probe succeeded and silently exported 0 accounts and
+   0 tokens to E:\sara_sync — the folder exists only because this mkdir created it. */
+const MEM_ROOT_F = 'E:\\sara_memory';
 const MEM_ROOT_LOCAL = path.join(__dirname, '..', 'infinity_memory');
 const OUT_DIR = 'E:\\sara_sync';
 const AIRFLOW = { host: '127.0.0.1', port: 8091 };
@@ -42,6 +46,7 @@ function afGet(p, ms) {
             headers: { accept: 'application/json' }
         }, (res) => {
             let b = '';
+            res.setEncoding('utf8');
             res.on('data', (d) => { b += d; });
             res.on('end', () => {
                 if (res.statusCode !== 200) return finish({ ok: false, status: res.statusCode, body: b.slice(0, 300) });

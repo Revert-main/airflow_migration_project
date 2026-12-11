@@ -16,9 +16,12 @@ the old DAG wrapper could never go red.
 from __future__ import annotations
 
 import argparse
+import ast
+import io
 import json
 import re
 import sys
+import tokenize
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -116,6 +119,46 @@ def python_files(target: Path) -> list[Path]:
     return sorted(path for path in target.rglob("*.py") if path.is_file())
 
 
+def _effective_lines(lines: list[str]) -> list[str]:
+    """The lines with comments and docstrings removed, same length as input.
+
+    A pattern quoted inside a comment or docstring is not an import: measured
+    2026-12-12, plugins/whatisthis_plugin.py:15 spelled the removed
+    ``airflow.models.baseoperator`` import in prose while line 20 correctly
+    imports from ``airflow.sdk`` -- the scanner flagged the explanation.
+    Comment text is cut at its column (code before it still scans); docstring
+    lines are blanked. Falls back to the raw lines if the file does not parse.
+    """
+    out = list(lines)
+    text = "\n".join(lines) + "\n"
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+            if tok.type == tokenize.COMMENT:
+                ln, col = tok.start
+                if 1 <= ln <= len(out):
+                    out[ln - 1] = out[ln - 1][:col]
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        pass
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return out
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            body = getattr(node, "body", [])
+            if (
+                body
+                and isinstance(body[0], ast.Expr)
+                and isinstance(body[0].value, ast.Constant)
+                and isinstance(body[0].value.value, str)
+            ):
+                doc = body[0].value
+                for n in range(doc.lineno, (doc.end_lineno or doc.lineno) + 1):
+                    if 1 <= n <= len(out):
+                        out[n - 1] = ""
+    return out
+
+
 def scan_file(path: Path, root: Path) -> tuple[int, list[dict]]:
     findings = 0
     records: list[dict] = []
@@ -126,9 +169,10 @@ def scan_file(path: Path, root: Path) -> tuple[int, list[dict]]:
         return findings, records
 
     display_path = path.relative_to(root) if root.is_dir() else path
+    effective = _effective_lines(lines)
     for line_number, line in enumerate(lines, start=1):
         for check in CHECKS:
-            if check.pattern.search(line):
+            if check.pattern.search(effective[line_number - 1]):
                 print(f"{display_path}:{line_number}: [{check.identifier}] {check.message}")
                 print(f"  {line.strip()}")
                 findings += 1
@@ -156,6 +200,14 @@ def scan_files(files: list[Path], root: Path) -> tuple[int, list[dict]]:
 
 
 def main() -> int:
+    # Frozen builds on Windows default stdout to cp1252 and crash printing a
+    # finding whose path/line leaves that codepage (measured 2026-12-12 with
+    # the old dist exe). UTF-8 with replacement keeps the report alive.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+        except Exception:  # noqa: BLE001 -- stream may not support it
+            pass
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", type=Path, help="DAG file or directory to scan")
     parser.add_argument(

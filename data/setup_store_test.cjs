@@ -108,4 +108,4 @@ console.log('  ' + pass + ' passed, ' + fail + ' failed');
 try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* best effort */ }
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-12-02T20:45:45.525Z  |  warped 2026-12-02T20:45:48.049Z (+00:00:00.984)  |  5.0x  |  saved 0.984s  |  real 00:00:00.492  |  modelled 00:00:01.476  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.904Z  |  warped 2026-12-11T07:27:46.412Z (+00:00:00.877)  |  5.0x  |  saved 0.877s  |  real 00:00:00.437  |  modelled 00:00:01.314  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -166,13 +166,19 @@ hash.then(r => {
     ok('sha256 hash of a real file works', r.ok && /^[0-9a-f]{64}$/.test(r.hash));
     const bad = systems.hashFile('C:/Windows/System32/web_tokens.json', 'sha256');
     ok('hash refuses secret-like / out-of-root paths', bad.ok === false);
-    /* hub runner parses the real /hub GROUPS and refuses injected URLs. */
+    /* hub runner parses the real /hub GROUPS and refuses injected URLs.
+       Parity with the page, not a magic number: count the same group literal in
+       pages/index.html that the parser matches, so adding a group to /hub cannot
+       leave the runner silently behind — the old `=== 9` stayed green while the
+       docs group was swallowing System & Infra (fixed 2026-12-11). */
     const hg = hub.groups();
-    ok('hub runner parses all /hub groups', hg.length === 9);
+    const idx = fs.readFileSync(path.join(ROOT, 'pages', 'index.html'), 'utf8');
+    const literals = (idx.match(/\{\s*id:\s*'[a-z0-9]+'\s*,\s*title:/g) || []).length;
+    ok('hub runner parses all /hub groups', hg.length === literals && hg.length >= 10);
     ok('hub runner parses ~100 cards', hg.reduce((n, g) => n + g.count, 0) >= 95);
     ok('hub runner refuses an injected URL', hub.safePath('http://evil/x') === null && hub.safePath('/ops') === '/ops');
 
     console.log('PASS ' + pass);
 }).catch(e => { console.error('HASH TEST ERROR ' + e.message); process.exitCode = 1; });
 
-// time: real 2026-11-27T00:15:48.484Z  |  warped 2026-11-27T00:15:49.143Z (+00:00:00.482)  |  5.0x  |  saved 0.482s  |  real 00:00:00.241  |  modelled 00:00:00.723  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.888Z  |  warped 2026-12-11T07:27:46.362Z (+00:00:00.843)  |  5.0x  |  saved 0.843s  |  real 00:00:00.421  |  modelled 00:00:01.264  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

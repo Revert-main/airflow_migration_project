@@ -29,4 +29,4 @@ for (const [n, v] of checks) {
 console.log(ok ? 'WIRE_ALL_OK' : 'WIRE_ALL_FAIL');
 process.exit(ok ? 0 : 1);
 
-// time: real 2026-11-25T08:34:05.101Z  |  warped 2026-11-25T08:34:48.087Z (+00:00:01.704)  |  5.0x  |  saved 1.704s  |  real 00:00:00.853  |  modelled 00:00:02.557  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.715Z  |  warped 2026-12-11T07:27:45.844Z (+00:00:00.498)  |  5.0x  |  saved 0.498s  |  real 00:00:00.248  |  modelled 00:00:00.746  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

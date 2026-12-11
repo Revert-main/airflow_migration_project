@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
   <link rel="stylesheet" href="fonts/jbmono.css">
 <head>
 <meta charset="utf-8">
@@ -14,9 +14,6 @@
   <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
   <a class="btn" href="/guide">สารบัญ</a>
   <a class="btn" href="/hub">hub</a>
-  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
-  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
-  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
   <select id="chapSel" title="go to chapter"></select>
   <div class="status" id="status">● <span id="langLabel">ไทย</span></div>
 </div>
@@ -39,7 +36,7 @@
         </tr></thead>
         <tbody>
           <tr><td class="f"><a href="/airflow-showcase">/airflow-showcase</a></td><td><span class="lang th"><b>Airflow DAG Showcase</b> — โอกาสผ่านของ run จริง</span><span class="lang en"><b>Airflow DAG Showcase</b> — pass rates of real runs</span></td><td><code>fileAuth</code></td></tr>
-          <tr><td class="f"><a href="/docs-manual">/docs-manual</a></td><td><span class="lang th"><b>คู่มือใช้งาน API ของ SARA Portal</b></span><span class="lang en"><b>SARA Portal API manual</b></span></td><td><code>fileAuth</code></td></tr>
+          <tr><td class="f"><a href="/docs-manual">/docs-manual</a></td><td><span class="lang th"><b>คู่มือใช้งาน API</b></span><span class="lang en"><b>API manual</b></span></td><td><code>fileAuth</code></td></tr>
           <tr><td class="f"><a href="/api-docs">/api-docs</a></td><td><span class="lang th">เอกสาร endpoint แบบทดลองเรียกจริง</span><span class="lang en">Interactive endpoint docs</span></td><td><code>LAN</code></td></tr>
         </tbody>
       </table>
@@ -57,7 +54,7 @@
 
         <h3>/docs-manual — คู่มือใช้งาน API</h3>
         <ul>
-          <li>หัวข้อ <code>คู่มือใช้งาน API ของ SARA Portal</code> อ่านทีละขั้น:</li>
+          <li>หัวข้อ <code>คู่มือใช้งาน API</code> อ่านทีละขั้น:</li>
           <li><b>เริ่มต้นใช้งาน 4 ขั้น</b> — ลำดับเริ่มจากศูนย์จนเรียก API สำเร็จ</li>
           <li><b>การยืนยันตัวตน (authentication)</b> — วิธีส่ง token ถูกต้องทั้งแบบ header และ query</li>
           <li>route แบบ <code>fileAuth</code> · ลิงก์กลับ <code>คู่มือ 21 บท</code> ไปที่ <a href="/guide">สารบัญ</a></li>
@@ -86,7 +83,7 @@
 
         <h3>/docs-manual — the API manual</h3>
         <ul>
-          <li>The <code>SARA Portal API manual</code>, read step by step:</li>
+          <li>The <code>API manual</code>, read step by step:</li>
           <li><b>Getting started in 4 steps</b> — from zero to a working API call.</li>
           <li><b>Authentication</b> — how to send the token correctly, both header and query forms.</li>
           <li>A <code>fileAuth</code> route; its <code>21-chapter guide</code> link points back to <a href="/guide">the index</a>.</li>

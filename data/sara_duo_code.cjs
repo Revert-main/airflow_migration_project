@@ -157,3 +157,5 @@ async function verify(name) {
     } catch (e) { out = { ok: false, action, error: String(e.message || e) }; }
     console.log('DUO_CODE ' + JSON.stringify(out));
 })().catch((e) => { console.error('ERR ' + String(e.message || e)); process.exit(1); });
+
+// time: real 2026-12-11T07:27:44.884Z  |  warped 2026-12-11T07:27:46.349Z (+00:00:00.834)  |  5.0x  |  saved 0.834s  |  real 00:00:00.417  |  modelled 00:00:01.251  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

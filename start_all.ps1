@@ -31,8 +31,27 @@
 param(
     [switch]$Quiet,
     [switch]$Status,
-    [int]$ReadyTimeoutSec = 90
+    [int]$ReadyTimeoutSec = 90,
+    [switch]$DryRun
 )
+
+# Single-instance lock (added 2026-12-12). A scheduled task, a manual run and
+# the watchdog can all invoke this launcher at once; without a lock two runs
+# race through the same table and both spawn copies of the same service. The
+# lock is taken with a FileStream over a lock file held by this process, so it
+# is released by the kernel when the process exits and can never go stale.
+$LockFile = Join-Path $PSScriptRoot 'infinity_memory\start_all.lock'
+$LockStream = $null
+if (-not $DryRun -and -not $Status) {
+    try {
+        New-Item -ItemType Directory -Path (Split-Path $LockFile) -Force | Out-Null
+        $LockStream = [System.IO.File]::Open($LockFile, [System.IO.FileMode]::OpenOrCreate,
+            [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
+    } catch {
+        Write-Host 'start_all: another instance is already running -- exiting'
+        exit 1
+    }
+}
 
 $ErrorActionPreference = 'Continue'
 $Project = 'F:\Users\User\airflow_migration_project'
@@ -82,7 +101,7 @@ $Services = @(
         Exe     = 'C:\Program Files\nodejs\node.exe'
         Args    = (Join-Path $Project 'chocolate_server\whatisthis\standalone.cjs')
         Dir     = (Join-Path $Project 'chocolate_server\whatisthis')
-        Note    = 'assistant + /setup'
+        Note    = 'assistant + /setup (LAN bind 0.0.0.0 via WT_HOST)'
     }
     @{
         Name    = 'mode-chat'
@@ -119,8 +138,24 @@ $Services = @(
             $live = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
                       Where-Object { $_.CommandLine -match 'vscode_page_8095_proxy\.cjs' })
             if ($live.Count -gt 0) {
-                Say ("  vscode-page-8095: proxy already running (pid {0}) -- not starting another" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
-                return
+                # Existence is not readiness: measured 2026-12-11, the proxy held
+                # :8095 with a wedged event loop -- /healthz (answered locally,
+                # no upstream) timed out for 90s while this block kept returning
+                # "already running" on every watchdog pass, so the service could
+                # never self-heal. Reclaim only when the health answer is absent.
+                $healthy = $false
+                try {
+                    $h = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 3 -ErrorAction Stop
+                    $healthy = ($h.StatusCode -eq 200)
+                } catch { $healthy = $false }
+                if ($healthy) {
+                    Say ("  vscode-page-8095: proxy already running (pid {0}) -- not starting another" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
+                    return
+                }
+                Say ("  vscode-page-8095: reclaiming non-answering pid {0}" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
+                foreach ($proc in $live) { Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue }
+                $freeUntil = (Get-Date).AddSeconds(6)
+                while ((Get-Date) -lt $freeUntil -and (Port-InUse $svc.Port)) { Start-Sleep -Milliseconds 300 }
             }
             $script = Join-Path $Project 'chocolate_server\vscode_page_8095_proxy.cjs'
             $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -129,7 +164,7 @@ $Services = @(
             Start-Process -FilePath $NodeExe -ArgumentList ('"' + $script + '"') -WorkingDirectory $Project `
                           -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err | Out-Null
         }
-        Note    = 'LAN view of the portal /vscode management page; code-server stays on local 127.0.0.1:8090'
+        Note    = 'LAN view of the portal /vscode management page; code-server now binds 0.0.0.0:8090 with password auth'
     }
     @{
         Name    = 'wtagent'
@@ -140,9 +175,14 @@ $Services = @(
             # model calls all proxy here. On 2026-11-26 it was down while the
             # portal was healthy, so every panel looked alive but no formula or
             # setting worked. Restart only this backend, never a second copy of
-            # the portal, and keep it loopback-only like the original install.
+            # the portal. Since 2026-11-30 it binds 0.0.0.0:8192 so the workbench
+            # works from the real LAN IP as well as loopback.
+            # Both entry spellings are live in the wild: start_all uses
+            # api.server:app, ngrok_tunnel's keeper uses
+            # api.server:create_app --factory. Matching only :app made a
+            # healthy keeper-launched backend look absent (2026-12-08).
             $live = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
-                      Where-Object { $_.CommandLine -match 'uvicorn\s+api\.server:app' -and $_.CommandLine -match '8192' })
+                      Where-Object { $_.CommandLine -match 'uvicorn\s+api\.server:(app|create_app)' -and $_.CommandLine -match '8192' })
             if ($live.Count -gt 0) {
                 Say ("  wtagent: already running (pid {0}) -- not starting another" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
                 return
@@ -155,10 +195,10 @@ $Services = @(
             $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
             $out = Join-Path $LogDir ("wtagent-{0}.out.log" -f $stamp)
             $err = Join-Path $LogDir ("wtagent-{0}.err.log" -f $stamp)
-            Start-Process -FilePath $VenvPy -ArgumentList @('-m','uvicorn','api.server:app','--host','127.0.0.1','--port','8192','--log-level','info') `
+            Start-Process -FilePath $VenvPy -ArgumentList @('-m','uvicorn','api.server:app','--host','0.0.0.0','--port','8192','--log-level','info') `
                           -WorkingDirectory $wd -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err | Out-Null
         }
-        Note    = 'thiscode_agent backend for /assistant: calc, settings, models, files (loopback only)'
+        Note    = 'thiscode_agent backend for /assistant: calc, settings, models, files (LAN view added 2026-11-30)'
     }
     @{
         Name    = 'duo-http'
@@ -173,6 +213,20 @@ $Services = @(
         Args    = 'C:\duo\http_server.py'
         Dir     = 'C:\duo'
         Note    = 'long-lived HTTP front for the 20 duo MCP tools (loopback only)'
+    }
+    @{
+        Name    = 'firefox-http'
+        Port    = 8194
+        Url     = 'http://127.0.0.1:8194/health'
+        # Same pattern as duo-http above (UP-0008): thin HTTP front over the
+        # SAME HANDLERS table in C:\firefox-mcp\firefox_mcp.py, so the portal
+        # (Sara Modal) can call the firefox-launcher tools without owning an
+        # opencode session. paramiko lives in F:\Python314 and is imported
+        # lazily on the Mint path only.
+        Exe     = 'F:\Python314\python.exe'
+        Args    = 'C:\firefox-mcp\firefox_http.py'
+        Dir     = 'C:\firefox-mcp'
+        Note    = 'long-lived HTTP front for the 3 firefox-launcher MCP tools (loopback only)'
     }
     @{
         Name    = 'opencode-gateway'
@@ -203,10 +257,14 @@ $Services = @(
             $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
             $out = Join-Path $LogDir ("opencode-gateway-{0}.out.log" -f $stamp)
             $err = Join-Path $LogDir ("opencode-gateway-{0}.err.log" -f $stamp)
-            Start-Process -FilePath $exe -ArgumentList @('serve','--service') -WorkingDirectory 'C:\Program Files\WSL' `
+            # LAN view of the gateway is required as well as loopback. The CLI
+            # accepts --hostname for `serve`; without it the service binds only
+            # 127.0.0.1 and a LAN browser gets connection refused even though the
+            # portal reports the port as up. Scope it to this launch only.
+            Start-Process -FilePath $exe -ArgumentList @('serve','--service','--hostname','0.0.0.0') -WorkingDirectory 'C:\Program Files\WSL' `
                           -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err | Out-Null
         }
-        Note    = 'OpenCode gateway on 4096; restarts the bridge-backed service when its parent exits'
+        Note    = 'OpenCode gateway on 4096 (LAN bind); restarts the bridge-backed service when its parent exits'
     }
     @{
         Name    = 'ngrok-tunnel'
@@ -215,8 +273,12 @@ $Services = @(
         Exe     = $VenvPy
         Args    = 'ngrok_tunnel.py'
         Dir     = $Project
-        Disabled = $true
-        Note    = 'DISABLED: ngrok Free quota-blocked (ERR_NGROK_725); Cloudflare keeper owns public endpoints'
+        # Re-enabled 2026-12-04: the ERR_NGROK_725 monthly quota that disabled
+        # this on 2026-11-21 has reset, the authtoken still works (account
+        # reachable), and infinity_memory\ngrok_domain.txt now pins the
+        # account's own static domain (the old gloating-parasail-various name
+        # belongs to another account now - ERR_NGROK_320).
+        Note    = 'public HTTPS via ngrok static domain (ngrok_domain.txt) -> portal :80; keeper also ensures portal/ftp/whatisthis/wtagent'
     }
     @{
         Name    = 'cloudflared-tunnel'
@@ -226,6 +288,31 @@ $Services = @(
         Args    = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $Project 'cloudflared_keeper.ps1') + '"'
         Dir     = $Project
         Note    = 'public HTTPS via localtunnel wtassistant2 -> portal :80 (cloudflared backup, bin missing)'
+    }
+    @{
+        Name    = 'https-443'
+        Port    = 443
+        Url     = 'https://127.0.0.1:443/__https_health'
+        # HTTPS front for the portal (added 2026-12-12). The portal is plain
+        # HTTP on :80; opening https://<host-ip>/ got "actively refused"
+        # because nothing listened on 443. This proxy terminates TLS with the
+        # self-signed cert in chocolate_server\tls (SANs: 192.168.108.1,
+        # 192.168.1.23, 127.0.0.1, This-Deke, localhost) and forwards to :80.
+        Start   = {
+            $live = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
+                      Where-Object { $_.CommandLine -match 'https_443_proxy\.cjs' })
+            if ($live.Count -gt 0) {
+                Say ("  https-443: proxy already running (pid {0}) -- not starting another" -f (($live | ForEach-Object { $_.ProcessId }) -join ','))
+                return
+            }
+            $script = Join-Path $Project 'chocolate_server\https_443_proxy.cjs'
+            $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+            $out = Join-Path $LogDir ("https-443-{0}.out.log" -f $stamp)
+            $err = Join-Path $LogDir ("https-443-{0}.err.log" -f $stamp)
+            Start-Process -FilePath $NodeExe -ArgumentList ('"' + $script + '"') -WorkingDirectory (Join-Path $Project 'chocolate_server') `
+                          -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err | Out-Null
+        }
+        Note    = 'HTTPS front for portal :80 on 443 (self-signed cert in chocolate_server\tls); https://<host-ip>/ from LAN + VMnet8'
     }
 )
 
@@ -246,11 +333,34 @@ function Test-Ready($svc) {
     # one: the port is the agent's, not the keeper's.
     if ($svc.Name -eq 'ngrok-tunnel') {
         $lanOnly = Test-Path (Join-Path $Project 'infinity_memory\lan_only')
-        if ($lanOnly) {
-            $live = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
-                      Where-Object { $_.CommandLine -match 'ngrok_tunnel\.py' })
-            if ($live.Count -gt 0) { return $true }
-        }
+        # The keeper process is the service; the agent on :4040 is only its
+        # symptom. Judging by the port alone means a DEAD keeper with a still-
+        # live agent (ngrok.exe outlives the python that spawned it) reports
+        # READY forever and is never restarted -- measured 2026-12-05: the
+        # ledger's last entry had gone quiet while :4040 still answered 200.
+        # So: the keeper must be alive, AND when the tunnel is meant to be
+        # public the agent must actually be serving this box's URL.
+        $live = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
+                  Where-Object { $_.CommandLine -match 'ngrok_tunnel\.py' })
+        if ($live.Count -eq 0) { return $false }
+        if ($lanOnly) { return $true }
+        try {
+            $r = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 8 -ErrorAction Stop
+            if ($r.StatusCode -ne 200) { return $false }
+            $j = $r.Content | ConvertFrom-Json
+            # An agent with no tunnel registered is a tunnel that died: the
+            # process is up, the public URL is not. Restart rather than report
+            # ready -- this is the ERR_NGROK_3200 shape.
+            return (@($j.tunnels).Count -gt 0)
+        } catch { return $false }
+    }
+    if ($svc.Name -eq 'https-443') {
+        # Self-signed cert by design (see the service entry): the check must
+        # skip validation or every pass reports a healthy proxy as DOWN.
+        try {
+            $r = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 8 -SkipCertificateCheck -ErrorAction Stop
+            return ($r.StatusCode -eq 200 -and $r.Content -match 'https-443')
+        } catch { return $false }
     }
     try {
         $r = Invoke-WebRequest -Uri $svc.Url -UseBasicParsing -TimeoutSec 8 -ErrorAction Stop
@@ -335,6 +445,22 @@ function Start-ServiceProcess($svc) {
         $live = @(Get-CimInstance Win32_Process -Filter "Name='python.exe'" -ErrorAction SilentlyContinue |
                   Where-Object { $_.CommandLine -match 'ngrok_tunnel\.py' })
         if ($live.Count -gt 0) {
+            # Duplicate keepers are killed, not left running: a second keeper
+            # holds no listen port of its own, so it looks alive while doing
+            # nothing, and its children pile up as orphans. The keeper that
+            # owns the single-instance lock (ngrok_tunnel.owner) is the one
+            # to keep; every other copy is stopped.
+            $ownerFile = Join-Path $Project 'infinity_memory\ngrok_tunnel.owner'
+            $ownerPid = 0
+            if (Test-Path $ownerFile) {
+                try { $ownerPid = [int]((Get-Content $ownerFile -Raw).Trim()) } catch { }
+            }
+            $dupes = @($live | Where-Object { $_.ProcessId -ne $ownerPid })
+            if ($dupes.Count) {
+                Say ("  ngrok: stopping {0} duplicate keeper(s) pid {1} (lock owner pid {2})" -f $dupes.Count, (($dupes | ForEach-Object { $_.ProcessId }) -join ','), $ownerPid)
+                foreach ($dp in $dupes) { Stop-Process -Id $dp.ProcessId -Force -ErrorAction SilentlyContinue }
+                Start-Sleep -Milliseconds 800
+            }
             Say ("  {0}: keeper already running (pid {1}) -- not starting another" -f $svc.Name, (($live | ForEach-Object { $_.ProcessId }) -join ','))
             return
         }
@@ -349,15 +475,32 @@ function Start-ServiceProcess($svc) {
     # every watchdog pass launched a replacement that died EADDRINUSE, and the same
     # churn repeatedly killed the whatisthis scheduled task on :8788. Reclaim the
     # port from processes running this service's own script before starting afresh.
+    #
+    # Hardening (added 2026-12-12): an explicit port-owner match. The token
+    # match above can reclaim processes that merely MENTION the script name
+    # (a grep, an editor, a log reader) while the real owner of the port is a
+    # child of a keeper or of a launcher that has already exited. First try the
+    # owner named by the listening socket; fall back to the token match only
+    # when the owner cannot be identified.
     if ($svc.Port -gt 0 -and $svc.Args -and (Port-InUse $svc.Port)) {
         $token = ($svc.Args -split '\s+')[0]
-        $stuck = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-                   Where-Object { $_.CommandLine -and $_.CommandLine -match [regex]::Escape($token) })
-        foreach ($proc in $stuck) {
+        $conn = Get-NetTCPConnection -State Listen -LocalPort $svc.Port -ErrorAction SilentlyContinue | Select-Object -First 1
+        $targets = @()
+        if ($conn -and $conn.OwningProcess) {
+            $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$($conn.OwningProcess)" -ErrorAction SilentlyContinue
+            if ($owner -and $owner.CommandLine -and $owner.CommandLine -match [regex]::Escape($token)) {
+                $targets = @($owner)
+            }
+        }
+        if (-not $targets.Count) {
+            $targets = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
+                         Where-Object { $_.CommandLine -and $_.CommandLine -match [regex]::Escape($token) })
+        }
+        foreach ($proc in $targets) {
             Say ("  {0}: reclaiming :{1} from hung pid {2}" -f $svc.Name, $svc.Port, $proc.ProcessId)
             Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue
         }
-        if ($stuck.Count) { Start-Sleep -Milliseconds 800 }
+        if ($targets.Count) { Start-Sleep -Milliseconds 800 }
     }
 
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -404,6 +547,23 @@ function Start-ServiceProcess($svc) {
                 if ($realPort) { break }
             }
         }
+        # Prefer the port named by opencode's own registration file. Picking the
+        # first opencode process by pid chose the 4095 instance spawned by
+        # unified-e2e-gateway, and service.json's password answers 401 there --
+        # measured 2026-12-07: 4096 -> 200, 4095 -> 401, so /photal.json stayed
+        # ok:false while the gateway was perfectly healthy.
+        $regPort = 0
+        try {
+            $regFile = Join-Path $env:USERPROFILE '.local\state\opencode\service.json'
+            $reg = Get-Content $regFile -Raw -ErrorAction Stop | ConvertFrom-Json
+            if ($reg.url -match ':(\d+)$') { $regPort = [int]$Matches[1] }
+        } catch { $regPort = 0 }
+        if ($regPort -gt 0) {
+            $ok = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+                   Where-Object { $_.LocalPort -eq $regPort -and $_.LocalAddress -eq '127.0.0.1' } |
+                   Select-Object -First 1
+            if ($ok) { $realPort = $regPort }
+        }
         if ($realPort) { $env:OPENCODE_GATEWAY_PORT = [string]$realPort }
         # /workfiles reads every fixed drive and is owner-or-loopback by default.
         # The owner wants it readable from any machine on this LAN-only box, so the
@@ -412,11 +572,35 @@ function Start-ServiceProcess($svc) {
         $env:SARA_WORKFILES_OPEN = '1'
     }
 
+    # whatisthis must bind every interface so the assistant answers on the live
+    # LAN IP as well as loopback. root.cjs:67 reads WT_HOST from the environment;
+    # the settings file cannot set it. Scope it to this one launch and restore
+    # it afterwards so no later service inherits the variable.
+    $savedWtHost = $env:WT_HOST
+    $savedDuoToken = $env:DUO_HTTP_TOKEN
+    $savedDuoHost = $env:DUO_HTTP_HOST
+    if ($svc.Name -eq 'whatisthis') { $env:WT_HOST = '0.0.0.0' }
+    if ($svc.Name -eq 'duo-http') {
+        # Duo_map D-03/D-02: token first (owner-only file C:\duo\.duo_http_token,
+        # ACL-restricted, never committed), then the routable bind. If the
+        # token cannot be read the service stays on loopback -- http_server.py
+        # refuses a routable bind without DUO_HTTP_TOKEN (fail closed).
+        $tokFile = 'C:\duo\.duo_http_token'
+        $tok = if (Test-Path $tokFile) { (Get-Content $tokFile -Raw -ErrorAction SilentlyContinue).Trim() } else { '' }
+        if ($tok) {
+            $env:DUO_HTTP_TOKEN = $tok
+            $env:DUO_HTTP_HOST = '0.0.0.0'
+        }
+    }
     try {
         Start-Process -FilePath $svc.Exe -ArgumentList $svc.Args -WorkingDirectory $svc.Dir `
             -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
     } catch {
         Say ("  {0}: could not be launched -- {1}" -f $svc.Name, $_.Exception.Message)
+    } finally {
+        $env:WT_HOST = $savedWtHost
+        $env:DUO_HTTP_TOKEN = $savedDuoToken
+        $env:DUO_HTTP_HOST = $savedDuoHost
     }
 }
 
@@ -437,6 +621,11 @@ foreach ($svc in $Services) {
     if ($Status) {
         Say ("  {0,-12} :{1,-5} {2,-8} {3}" -f $svc.Name, $svc.Port, $(if ($already) { 'up' } else { 'DOWN' }), $svc.Note)
         if (-not $already) { $failed += $svc.Name }
+        continue
+    }
+
+    if ($DryRun) {
+        Say ("  {0,-12} :{1,-5} {2,-8} dry-run: would {3}" -f $svc.Name, $svc.Port, $(if ($already) { 'up' } else { 'DOWN' }), $(if ($already) { 'leave alone' } else { 'start' }))
         continue
     }
 
@@ -489,10 +678,10 @@ function Invoke-Bounded($block, [int]$seconds = 12) {
     Remove-Job $job -Force -ErrorAction SilentlyContinue
     return $r
 }
-$wslRaw = Invoke-Bounded { (& wsl --list --quiet 2>$null | Out-String) -replace [char]0, '' }
+$wslRaw = Invoke-Bounded { (& wsl --list --quiet 2>$null | Out-String) -replace [char]0, '' } 30
 $wslUp = ($wslRaw -match 'Ubuntu-26\.04')
 if ($wslUp) {
-    $state = [string](Invoke-Bounded { (& wsl -d Ubuntu-26.04 -e bash -lc "systemctl is-active airflow-api-server 2>/dev/null" 2>$null | Out-String) -replace [char]0, '' } 12)
+    $state = [string](Invoke-Bounded { (& wsl -d Ubuntu-26.04 -e bash -lc "systemctl is-active airflow-api-server 2>/dev/null" 2>$null | Out-String) -replace [char]0, '' } 30)
     $state = $state.Trim()
     if ($state -eq 'active') {
         Say '  Ubuntu-26.04  running'

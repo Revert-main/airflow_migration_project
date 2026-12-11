@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-26T19:03:19.321008",
+  "generated": "2026-12-12T06:41:34.205434",
   "machines": [
     "vm",
     "wsl",
@@ -8,7 +8,7 @@
   "counts": {
     "DEAD": 5,
     "DRIFT": 0,
-    "UNREGISTERED": 35,
+    "UNREGISTERED": 36,
     "CONFIG_UNREADABLE": 1
   },
   "gaps": [
@@ -348,6 +348,14 @@
     {
       "kind": "UNREGISTERED",
       "tool": "duo",
+      "actual": null,
+      "detail": "live in opencode.json but absent from registry",
+      "machine": "windows",
+      "expected": null
+    },
+    {
+      "kind": "UNREGISTERED",
+      "tool": "firefox-launcher",
       "actual": null,
       "detail": "live in opencode.json but absent from registry",
       "machine": "windows",

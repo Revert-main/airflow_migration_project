@@ -2,9 +2,9 @@
   "why_this_file": "Every address this box uses, in one place. Written 2026-10-08 because nineteen files had 192.168.1.37 written into them and thirteen had 192.168.108.1, which means changing an address meant finding them by hand and hoping the list was complete. Each key can be overridden by an environment variable of the same name, so a one-off change does not need this file edited at all.",
   "addresses": {
     "sara_host": {
-      "value": "192.168.1.10",
+      "value": "192.168.1.23",
       "env": "SARA_HOST",
-      "what": "The Windows portal. It answers on 192.168.1.10 (the Wi-Fi NIC) from mint: measured 2026-10-22, HTTP 200 on / and on /tools/health. 192.168.137.1 (the same host, on the Hyper-V default switch) also answers, and 192.168.108.1 (the VMnet8 NIC) no longer answers from here at all.",
+      "what": "The Windows portal. It answers on 192.168.1.23 (the Wi-Fi NIC) from mint: measured 2026-10-22, HTTP 200 on / and on /tools/health. 192.168.137.1 (the same host, on the Hyper-V default switch) also answers, and 192.168.108.1 (the VMnet8 NIC) no longer answers from here at all.",
       "used_by": [
         "portal_proxy.py",
         "whatisthis_web.py",
@@ -22,9 +22,9 @@
       "verify": "http"
     },
     "windows_lan": {
-      "value": "192.168.1.10",
+      "value": "192.168.1.23",
       "env": "WINDOWS_LAN",
-      "what": "The same Windows host, on the Wi-Fi NIC. 192.168.1.10 answers port 80 from mint. The old 192.168.108.1 was the VMnet8 NIC and is unreachable from mint since it moved to the Hyper-V default switch on 2026-10-21.",
+      "what": "The same Windows host, on the Wi-Fi NIC. 192.168.1.23 answers port 80 from mint. The old 192.168.108.1 was the VMnet8 NIC and is unreachable from mint since it moved to the Hyper-V default switch on 2026-10-21.",
       "used_by": [
         "collect.py",
         "common.py",
@@ -44,7 +44,7 @@
     "windows_share": {
       "value": "192.168.137.1",
       "env": "SMB_HOST",
-      "what": "SMB share address. 445 answers on 192.168.137.1 -- the host's own address on the Hyper-V default switch, which is the subnet mint is on, so the packets do not have to be forwarded between interfaces. 192.168.1.10 (the Wi-Fi NIC) answers 445 from Windows itself but the firewall drops it from mint, and 192.168.108.1 (the VMnet8 NIC) is on a subnet mint cannot route to at all. Measured 2026-10-22: an authenticated listing of \\\\192.168.137.1\\users\\User\\airflow_migration_project\\dags answers with the project's DAG files.",
+      "what": "SMB share address. 445 answers on 192.168.137.1 -- the host's own address on the Hyper-V default switch, which is the subnet mint is on, so the packets do not have to be forwarded between interfaces. 192.168.1.23 (the Wi-Fi NIC) answers 445 from Windows itself but the firewall drops it from mint, and 192.168.108.1 (the VMnet8 NIC) is on a subnet mint cannot route to at all. Measured 2026-10-22: an authenticated listing of \\\\192.168.137.1\\users\\User\\airflow_migration_project\\dags answers with the project's DAG files.",
       "used_by": [
         "link.py",
         "win_code_mcp.py",
@@ -94,7 +94,7 @@
         "why": "The same Windows host on the Hyper-V default switch, the subnet mint is on. Port 80 and port 445 both answer from here, and 445 is the share address."
       },
       {
-        "address": "192.168.1.10",
+        "address": "192.168.1.23",
         "why": "The Wi-Fi NIC and the canonical map since 2026-10-17. Answers HTTP from mint (measured 2026-10-22)."
       },
       {

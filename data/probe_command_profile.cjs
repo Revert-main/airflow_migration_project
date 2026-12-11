@@ -29,4 +29,4 @@ assert.strictEqual(bin, found.bin, 'resolveBin disagrees with userInstall');
 
 console.log('RESULT: PASS - commands run under F:\\Users\\User (localhost gateway profile)');
 
-// time: real 2026-11-25T08:34:06.026Z  |  warped 2026-11-25T08:34:50.864Z (+00:00:03.556)  |  5.0x  |  saved 3.556s  |  real 00:00:01.778  |  modelled 00:00:05.334  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.851Z  |  warped 2026-12-11T07:27:46.251Z (+00:00:00.769)  |  5.0x  |  saved 0.769s  |  real 00:00:00.384  |  modelled 00:00:01.153  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

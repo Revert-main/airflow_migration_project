@@ -89,12 +89,17 @@ const ok = (label, condition, detail) => {
     try {
         const panels = await get('/assistant/_panels');
         /* The endpoint sends [{id,url}], not bare ids. Reading it as strings
-           made a healthy 24-panel page look like it had lost Sara. */
+           made a healthy 24-panel page look like it had lost Sara.
+           The count is a contract, not a snapshot: 24 (2026-11-27), 28 when
+           workfiles, settingshub, opencode and lsps were added, 29 on 2026-12-04
+           with the bot-capability panel. Bump it when a panel is added on
+           purpose -- a number nobody updates stops being a guard. */
         const ids = (panels.json && Array.isArray(panels.json.panels))
             ? panels.json.panels.map((p) => (p && p.id) || p) : [];
-        ok('the panel list answers', panels.status === 200 && ids.length === 24,
+        ok('the panel list answers', panels.status === 200 && ids.length === 29,
             panels.status + ' panels=' + ids.length);
         ok('the panel list includes the Sara surface', ids.indexOf('sara') !== -1, ids.join(','));
+        ok('the panel list includes the capability surface', ids.indexOf('caps') !== -1, ids.join(','));
     } catch (e) { ok('the panel list is reachable', false, e.message); }
 
     try {
@@ -119,7 +124,15 @@ const ok = (label, condition, detail) => {
 
     try {
         const file = path.join(__dirname, '..', 'README.md');
-        const dl = await get('/wtagent/files/download?path=' + encodeURIComponent(file));
+        /* The portal is a Windows process, so a path built in WSL does not
+           exist for it: /mnt/f/... answered 404 "no such file" while the proxy
+           itself was forwarding correctly (measured 2026-12-04, F:\...\README.md
+           -> 200 application/octet-stream). Translate the mount spelling first. */
+        const winPath = (p) => {
+            const m = /^\/mnt\/([a-zA-Z])(\/.*)$/.exec(String(p));
+            return m ? m[1].toUpperCase() + ':' + m[2].replace(/\//g, '\\') : p;
+        };
+        const dl = await get('/wtagent/files/download?path=' + encodeURIComponent(winPath(file)));
         ok('download resolves through /wtagent',
             dl.status === 200 && dl.type.indexOf('octet-stream') !== -1 && dl.text.length > 0,
             dl.status + ' ' + dl.type + ' ' + dl.text.length);
@@ -132,3 +145,5 @@ const ok = (label, condition, detail) => {
     console.error('UNEXPECTED ' + (e && e.code ? e.code + ': ' + e.message : (e && e.stack || e)));
     process.exit(1);
 });
+
+// time: real 2026-12-11T07:27:44.665Z  |  warped 2026-12-11T07:27:45.694Z (+00:00:00.398)  |  5.0x  |  saved 0.398s  |  real 00:00:00.198  |  modelled 00:00:00.596  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

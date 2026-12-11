@@ -15,4 +15,4 @@ print('all ->', c.execute('SELECT name, user_id FROM t').fetchall())
 c.close()
 os.remove(p)
 
-# time: real 2026-11-26T11:47:41.510Z  |  warped 2026-11-26T11:47:42.399Z (+00:00:00.714)  |  5.0x  |  saved 0.714s  |  real 00:00:00.358  |  modelled 00:00:01.072  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.935Z  |  warped 2026-12-11T07:27:46.502Z (+00:00:00.936)  |  5.0x  |  saved 0.936s  |  real 00:00:00.468  |  modelled 00:00:01.404  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

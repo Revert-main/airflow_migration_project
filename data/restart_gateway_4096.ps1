@@ -36,9 +36,7 @@ if ($l) {
 
 Write-Output ''
 Write-Output '=== starting gateway ==='
-Start-Process -FilePath $exe `
-    -ArgumentList 'serve', '--port', '4096', '--hostname', '0.0.0.0' `
-    -WorkingDirectory $proj -WindowStyle Hidden
+& 'F:\Users\User\airflow_migration_project\data\gateway_start_capture.ps1'
 'started ' + $exe
 
 Write-Output ''
@@ -83,4 +81,4 @@ try {
     'plugin failed: ' + $_.Exception.Message
 }
 
-# time: real 2026-11-25T08:34:06.226Z  |  warped 2026-11-25T08:34:51.463Z (+00:00:03.956)  |  5.0x  |  saved 3.956s  |  real 00:00:01.978  |  modelled 00:00:05.934  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.873Z  |  warped 2026-12-11T07:27:46.317Z (+00:00:00.813)  |  5.0x  |  saved 0.813s  |  real 00:00:00.406  |  modelled 00:00:01.219  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

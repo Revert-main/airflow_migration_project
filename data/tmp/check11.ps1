@@ -38,4 +38,4 @@ $g2 = "echo UBUNTU_OK `$(hostname) `$(whoami) > /tmp/ubuntu_open_check.txt 2>&1"
 & $vmrun -T ws -gu mint -gp Mint1234 copyFileFromGuestToHost 'D:\VMware\VMs\Ubuntu-26.04-Desktop\Ubuntu-26.04-Desktop.vmx' '/tmp/ubuntu_open_check.txt' 'C:\Users\This-Project\AppData\Local\Temp\opencode\ubuntu_open_check.txt' 2>&1 | ForEach-Object { "  exit=$LASTEXITCODE out=$_" }
 if (Test-Path 'C:\Users\This-Project\AppData\Local\Temp\opencode\ubuntu_open_check.txt') { Get-Content 'C:\Users\This-Project\AppData\Local\Temp\opencode\ubuntu_open_check.txt' | ForEach-Object { "    proof: $_" } }
 
-# time: real 2026-11-26T11:47:41.513Z  |  warped 2026-11-26T11:47:42.409Z (+00:00:00.721)  |  5.0x  |  saved 0.721s  |  real 00:00:00.361  |  modelled 00:00:01.082  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.939Z  |  warped 2026-12-11T07:27:46.515Z (+00:00:00.945)  |  5.0x  |  saved 0.945s  |  real 00:00:00.472  |  modelled 00:00:01.417  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

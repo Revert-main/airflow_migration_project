@@ -46,4 +46,4 @@ console.log('=== the session is running at ' + start.running + 'x ===');
     fs.rmSync(DIR, { recursive: true, force: true });
 })();
 
-// time: real 2026-11-25T08:34:06.587Z  |  warped 2026-11-25T08:34:52.547Z (+00:00:04.678)  |  5.0x  |  saved 4.678s  |  real 00:00:02.339  |  modelled 00:00:07.018  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.930Z  |  warped 2026-12-11T07:27:46.487Z (+00:00:00.926)  |  5.0x  |  saved 0.926s  |  real 00:00:00.463  |  modelled 00:00:01.389  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

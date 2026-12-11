@@ -673,6 +673,7 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000',
                          so the answer can be collected (stderr drained below). */
                       stdio: ['ignore', 'pipe', 'pipe'] });
             } catch (e) { clearTimeout(timer); return resolve({ ok: false, text: '', error: e.message, ms: Date.now() - t0 }); }
+            child.stdout.setEncoding('utf8');
             child.stdout.on('data', d => { out += d.toString(); });
             /* Drain stderr into a small tail. A piped stream nobody reads fills its
                buffer (~64KB) and then the child blocks forever — but throwing the text
@@ -680,6 +681,7 @@ const E2E_TIMEOUT_MS = parseInt(process.env.BOTPHOTAL_E2E_TIMEOUT_MS || '35000',
                reason (auth, flag error, provider 5xx) one line below in stderr. The
                tail rides along in the error when the answer comes back empty. */
             let errTail = '';
+            child.stderr.setEncoding('utf8');
             child.stderr.on('data', d => {
                 errTail = (errTail + String(d)).slice(-2000);
             });

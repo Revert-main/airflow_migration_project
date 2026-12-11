@@ -50,4 +50,4 @@ console.log('  root starts with the label? ' +
     (img.toString('ascii', rootStart, rootStart + 8).trim() === 'BOTPHOTAL' ? 'yes' : 'no — ' +
         JSON.stringify(img.toString('ascii', rootStart, rootStart + 11))));
 
-// time: real 2026-11-25T08:34:05.489Z  |  warped 2026-11-25T08:34:49.251Z (+00:00:02.481)  |  5.0x  |  saved 2.481s  |  real 00:00:01.241  |  modelled 00:00:03.722  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.774Z  |  warped 2026-12-11T07:27:46.020Z (+00:00:00.615)  |  5.0x  |  saved 0.615s  |  real 00:00:00.307  |  modelled 00:00:00.922  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

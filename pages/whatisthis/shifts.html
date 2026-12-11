@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-lang="both">
+<html lang="en" data-lang="both">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -724,11 +724,8 @@ body>.lineart-bg{z-index:0}
 <header class="hero">
 <div class="row" style="justify-content:space-between; align-items:flex-start;">
   <h1 class="no-flash" style="margin:0;"><span class="bi lang-en">Daily log</span><span class="bi lang-th">บันทึกประจำวัน</span> <span class="fx-badge">Flash FX · Ruffle</span></h1>
-  <div class="lang-ctrl" role="group" aria-label="Language and FX">
-    <button type="button" class="lang-btn" data-lang-set="en">EN</button>
-    <button type="button" class="lang-btn" data-lang-set="th">TH</button>
-    <button type="button" class="lang-btn" data-lang-set="both">EN-TH</button>
-    <span class="lang-pill" id="langModePill" title="Main language system: en, th, en-th (global saraLang/data-lang)">lang: -</span>
+  <div class="lang-ctrl" role="group" aria-label="Language status and FX">
+    <span class="lang-pill" id="langModePill" title="Language follows the system (navigator.language)">lang: -</span>
     <button type="button" class="lang-btn" id="fxLiteBtn" title="Lite FX (faster)">FX: Lite</button>
     <button type="button" class="lang-btn" id="fxFlashBtn" title="Toggle Ruffle Flash/SWF layer">Flash: Off</button>
     <button type="button" class="lang-btn" id="modeToggleBtn" title="Toggle bot-only/read-only UI mode">Mode: RW</button>
@@ -739,7 +736,7 @@ body>.lineart-bg{z-index:0}
       <span class="lang-th">บันทึกงานดูเป็นรายวัน (UTC+7) เก็บแบบ append ต่อวันใน <code>E:\sara_memory\memory\log\YYYY-MM-DD.jsonl</code> โดย server clock ประทับเวลาทุกบรรทัด พร้อมตารางซ่อม/จุดบกพร่องด้านล่างที่จะธงแดงเมื่อ component เดิมดับซ้ำหลายวัน (FX: รองรับ Flash/SWF ผ่าน Ruffle + CSS/JS ทันสมัย)</span>
     </p>
     <div class="tip"><b>ดีอย่างไร (Flash/Ruffle + ประสิทธิภาพ):</b> มีระบบ <b>Flash/SWF ผ่าน Ruffle</b> (เช่น <code>/pages/flash/matrix.swf</code>) แต่ค่าเริ่มต้นเป็น <b>Lite/Flash Off</b> เพื่อลดอาการลก (Ruffle/WASM และเอฟเฟกต์หนักใช้ CPU/GPU). กด <b>FX</b>/<b>Flash</b> เพื่อเปิดเมื่อเครื่องไหว; รองรับ <code>prefers-reduced-motion</code>.</div>
-    <div class="tip warn" style="margin-top:10px;"><b>ทิปภาษา / Language (ระบบหลัก 3 โหมด):</b> <b>EN</b> = English, <b>TH</b> = ไทย, <b>EN-TH</b> = สองภาษา (<code>both</code>) — ใช้ค่ากลาง <code>localStorage.saraLang</code> / <code>data-lang</code> (เหมือน portal). สลับได้จากปุ่ม EN/TH/EN-TH บนหน้านี้หรือแถบภาษาของ portal; ถ้าเพี้ยนให้รีโหลด. ข้อความ dynamic/เทคนิคบางส่วนแสดงตามข้อมูลจริงเพื่อความถูกต้อง.</div>
+    <div class="tip warn" style="margin-top:10px;"><b>ทิปภาษา / Language:</b> ภาษาตามระบบเอง (<code>navigator.language</code>) — เครื่องตั้งเป็นไทย = ไทย, อื่น ๆ = อังกฤษ. ไม่มีปุ่มสลับแล้ว (เอาออก 2026-12-11) และไม่จำค่าไว้ใน <code>localStorage</code> อีกต่อไป — เปิดหน้านี้จากเครื่องไหนก็เห็นภาษาตามเครื่องนั้น. ข้อความ dynamic/เทคนิคบางส่วนแสดงตามข้อมูลจริงเพื่อความถูกต้อง.</div>
 <div class="jumpnav" aria-label="ข้ามไปส่วนต่างๆ">
   <a href="#sec-record"><span class="lang-en">✎ Record</span><span class="lang-th">✎ บันทึก</span></a><a href="#sec-today"><span class="lang-en">◷ Today</span><span class="lang-th">◷ วันนี้</span></a><a href="#sec-hourly"><span class="lang-en">⏱ Hourly</span><span class="lang-th">⏱ รายชั่วโมง</span></a><a href="#sec-repair"><span class="lang-en">🩹 Repair</span><span class="lang-th">🩹 ซ่อม/ขัดข้อง</span></a><a href="#sec-bydate"><span class="lang-en">📅 By date</span><span class="lang-th">📅 ดูตามวัน</span></a><a href="#sec-history"><span class="lang-en">≣ History</span><span class="lang-th">≣ ประวัติ</span></a><a href="#sec-notify"><span class="lang-en">🔔 Notifications</span><span class="lang-th">🔔 แจ้งเตือน</span></a><a href="#sec-system"><span class="lang-en">⚙ System</span><span class="lang-th">⚙ ระบบ</span></a><a href="#sec-guide"><span class="lang-en">📖 Guide</span><span class="lang-th">📖 วิธีใช้</span></a><a href="http://192.168.108.128:8080/dags"><span class="lang-en">📊 DAG fleet</span><span class="lang-th">📊 กองทัพ DAG</span></a>
 </div>
@@ -1437,7 +1434,15 @@ Web notification ยังทำงานผ่าน polling ถ้า browser 
     msgWriting: { en: 'Writing...', th: 'กำลังบันทึก...' }
   };
   function normalizeLang(v) { v = String(v || '').toLowerCase(); return (v === 'en' || v === 'th' || v === 'both' || v === 'en-th') ? (v === 'en-th' ? 'both' : v) : 'both'; }
-  function currentLang() { try { return normalizeLang(localStorage.getItem('saraLang') || document.documentElement.getAttribute('data-lang') || 'both'); } catch (e) { return normalizeLang(document.documentElement.getAttribute('data-lang') || 'both'); } }
+  /* Language follows the system (2026-12-11): the EN/TH/EN-TH buttons and the
+     localStorage.saraLang override were removed portal-wide, so the answer
+     comes from the browser and cannot be forced by a stored value. */
+  function currentLang() {
+    try {
+      var n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      return /^th/i.test(n) ? 'th' : 'en';
+    } catch (e) { return 'en'; }
+  }
   function fillTpl(s, vars) { vars = vars || {}; Object.keys(vars).forEach(function (k) { s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), String(vars[k])); }); return s; }
   function t(key, vars) {
     var m = currentLang(), pack = STR[key] || {};
@@ -1449,19 +1454,15 @@ Web notification ยังทำงานผ่าน polling ถ้า browser 
   function syncPageLang() {
     var m = currentLang();
     document.documentElement.setAttribute('data-lang', m);
-    document.documentElement.lang = (m === 'th') ? 'th' : 'en';
+    document.documentElement.lang = 'en';
     var p = $('langModePill'); if (p) p.textContent = 'lang: ' + (m === 'both' ? 'en-th' : m);
     try { Array.prototype.forEach.call(document.querySelectorAll('[data-lang-set]'), function (b) { b.classList.toggle('active', b.getAttribute('data-lang-set') === m); }); } catch (e) {}
   }
-  function setGlobalLang(m) {
-    m = normalizeLang(m);
-    try { localStorage.setItem('saraLang', m); } catch (e) {}
-    syncPageLang();
-    if (_lastPayload) { try { renderNow(_lastPayload); renderSource(_lastPayload, null); } catch (e) {} }
-  }
-  window.addEventListener('storage', function (e) { if (!e || e.key === 'saraLang') { syncPageLang(); if (_lastPayload) { renderNow(_lastPayload); renderSource(_lastPayload, null); } } });
+  /* setGlobalLang() and the cross-tab 'storage' listener went out with the
+     switcher (2026-12-11): nothing writes localStorage.saraLang any more, so
+     a listener for it could only ever fire from an old tab. */
   var _lastLang = currentLang();
-  try { new MutationObserver(function(){ var m=currentLang(); if(document.documentElement.getAttribute('data-lang')!==m) document.documentElement.setAttribute('data-lang',m); document.documentElement.lang=(m==='th')?'th':'en'; var p=$('langModePill'); if(p) p.textContent='lang: '+(m==='both'?'en-th':m); if (m !== _lastLang) { _lastLang = m; if (_lastPayload) { try { renderNow(_lastPayload); renderSource(_lastPayload, null); } catch (e) {} } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); } catch (e) {}
+  try { new MutationObserver(function(){ var m=currentLang(); if(document.documentElement.getAttribute('data-lang')!==m) document.documentElement.setAttribute('data-lang',m); document.documentElement.lang= 'en'; var p=$('langModePill'); if(p) p.textContent='lang: '+(m==='both'?'en-th':m); if (m !== _lastLang) { _lastLang = m; if (_lastPayload) { try { renderNow(_lastPayload); renderSource(_lastPayload, null); } catch (e) {} } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] }); } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -2387,7 +2388,8 @@ Web notification ยังทำงานผ่าน polling ถ้า browser 
     var fl = $('flashFxLayer'); if (fl) fl.style.display = flashOn ? '' : 'none';
     var fb = $('fxFlashBtn'); if (fb) { fb.textContent = 'Flash: ' + (flashOn ? 'On' : 'Off'); fb.classList.toggle('active', flashOn); }
   }
-  try { Array.prototype.forEach.call(document.querySelectorAll('[data-lang-set]'), function (b) { b.addEventListener('click', function () { setGlobalLang(b.getAttribute('data-lang-set')); }); }); } catch (e) {}
+  /* The [data-lang-set] click wiring went out with the buttons (2026-12-11). */
+
   var fxLiteBtn = $('fxLiteBtn'); if (fxLiteBtn) fxLiteBtn.addEventListener('click', function () { try { localStorage.setItem('shiftsFx', (localStorage.getItem('shiftsFx') === 'full') ? 'lite' : 'full'); } catch (e) {} syncFx(); });
   var fxFlashBtn = $('fxFlashBtn'); if (fxFlashBtn) fxFlashBtn.addEventListener('click', function () { try { localStorage.setItem('shiftsFlash', (localStorage.getItem('shiftsFlash') === 'on') ? 'off' : 'on'); } catch (e) {} syncFx(); });
   var modeToggleBtn = $('modeToggleBtn'); if (modeToggleBtn) modeToggleBtn.addEventListener('click', function () {
@@ -2403,7 +2405,9 @@ Web notification ยังทำงานผ่าน polling ถ้า browser 
   initRepairTools();
   load();
   loadNotifications();
-  setInterval(load, 60000);
+  setInterval(load, 15000);
+  window.addEventListener('focus', load);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
   loadNotifications();  /* one read: the panel states the channel mode. There is no event to wait for. */
 })();
 </script>
@@ -2434,10 +2438,12 @@ Web notification ยังทำงานผ่าน polling ถ้า browser 
     detail:     { en: '{date}', th: '{date}' }
   };
   function lang() {
-    var v = '';
-    try { v = localStorage.getItem('saraLang') || ''; } catch (e) {}
-    v = (v || document.documentElement.getAttribute('data-lang') || 'both').toLowerCase();
-    return (v === 'en' || v === 'th') ? v : 'both';
+    /* Language follows the system (2026-12-11): the saraLang override and the
+       EN/TH/EN-TH buttons are gone, so this reads the browser, not storage. */
+    try {
+      var n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      return /^th/i.test(n) ? 'th' : 'en';
+    } catch (e) { return 'en'; }
   }
   function t(key, vars) {
     var m = lang(), pack = STR[key] || {};
@@ -2707,3 +2713,4 @@ Web notification ยังทำงานผ่าน polling ถ้า browser 
 </script>
 </body>
 </html>
+

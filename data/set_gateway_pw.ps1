@@ -73,4 +73,4 @@ try {
 }
 Log 'END'
 
-# time: real 2026-11-25T08:34:06.308Z  |  warped 2026-11-25T08:34:51.708Z (+00:00:04.118)  |  5.0x  |  saved 4.118s  |  real 00:00:02.060  |  modelled 00:00:06.178  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.906Z  |  warped 2026-12-11T07:27:46.415Z (+00:00:00.878)  |  5.0x  |  saved 0.878s  |  real 00:00:00.439  |  modelled 00:00:01.317  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

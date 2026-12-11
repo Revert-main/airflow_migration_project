@@ -1087,3 +1087,117 @@ STDOUT:
 Scanned 7 file(s); found 0 potential migration issue(s).
 
 STDERR: 
+[2026-12-05 14:49:32] START PORT 80 (portal)
+[2026-12-05 14:49:54] START PORT 8000 (control-panel)
+[2026-12-05 14:50:20] EXECUTING: Background Runner
+
+--- Migration Started at 2026-12-05 14:50:25.006045 ---
+
+Scanned 78 file(s); found 0 potential migration issue(s).
+ing migration scanner in background... Logs: F:\Users\User\airflow_migration_project\new_data_log.txt
+Process started with PID: 45072
+
+STDERR: 
+[2026-12-05 14:50:28] EXECUTING: Start Airflow (api+scheduler+dag-processor)
+[2026-12-05 14:50:32] EXECUTING: Expert Refactor (REAL)
+[2026-12-05 14:50:33] DONE [Expert Refactor (REAL)]
+STDOUT: [OK] admin_data_report_dag.py: Updated imports and operators to Airflow 3.x
+[OK] auto_error_triage_dag.py: Updated imports and operators to Airflow 3.x
+[OK] auto_fix_dag.py: Updated imports and operators to Airflow 3.x
+[OK] auto_supervisor_dag.py: Updated imports and operators to Airflow 3.x
+[OK] botphotal_relay_probe_dag.py: Updated imports and operators to Airflow 3.x
+[OK] celery_smoke_test.py: Updated imports and operators to Airflow 3.x
+[OK] dag_health_scanner_dag.py: Updated imports and operators to Airflow 3.x
+[OK] dag_results_sync.py: Updated imports and operators to Airflow 3.x
+[OK] dl3ds_watch_dag.py: Updated imports and operators to Airflow 3.x
+[OK] eurlex_ai_act_dag.py: Updated imports and operators to Airflow 3.x
+[OK] eurlex_gdpr_dag.py: Updated imports and operators to Airflow 3.x
+[OK] eurlex_search_ai_dag.py: Updated imports and operators to Airflow 3.x
+[OK] eurlex_search_data_dag.py: Updated imports and operators to Airflow 3.x
+[SKIP] example_dag.py: Already up to date
+[OK] exchange.py: Updated imports and operators to Airflow 3.x
+[OK] factory_pipeline_dag.py: Updated imports and operators to Airflow 3.x
+[OK] fleet_curator_dag.py: Updated imports and operators to Airflow 3.x
+[OK] fleet_pass_rate_report.py: Updated imports and operators to Airflow 3.x
+[OK] gs_inventory_audit_dag.py: Updated imports and operators to Airflow 3.x
+[OK] health_check_dag.py: Updated imports and operators to Airflow 3.x
+[OK] import_error_doctor_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_botphotal_knowledge_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_botphotal_studio_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_cache.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_chat_bridge_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_code_quality_gate_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_dagbag_live_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_file_inventory_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_gcs_deploy_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_helpers.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_helper_runner.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_pg_backup_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_ps_opencode_schedule_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_summary.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_sync_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_system_health_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_terminal_ui_dag.py: Updated imports and operators to Airflow 3.x
+[OK] infinity_wsl_health_dag.py: Updated imports and operators to Airflow 3.x
+[OK] localsync_client.py: Updated imports and operators to Airflow 3.x
+[OK] local_change_watch_dag.py: Updated imports and operators to Airflow 3.x
+[OK] local_sync_all_dag.py: Updated imports and operators to Airflow 3.x
+[OK] master_orchestrator_dag.py: Updated imports and operators to Airflow 3.x
+[OK] mep_logic_engine.py: Updated imports and operators to Airflow 3.x
+[SKIP] mep_maintenance_dag.py: Already up to date
+[SKIP] migration_automation_dag.py: Already up to date
+[OK] mint_unit_guard_dag.py: Updated imports and operators to Airflow 3.x
+[OK] opencode_config_sync.py: Updated imports and operators to Airflow 3.x
+[OK] portal_restart_job.py: Updated imports and operators to Airflow 3.x
+[OK] portal_restart_job2.py: Updated imports and operators to Airflow 3.x
+[OK] portal_restart_nofication_job.py: Updated imports and operators to Airflow 3.x
+[SKIP] random_expert_dag.py: Already up to date
+[OK] showcase_3d_mesh.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_ai_pipeline.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_audio_pipeline.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_developer_tool.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_gen_fibonacci_pipeline_20261111.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_gen_fibonacci_pipeline_20261112.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_gen_fibonacci_pipeline_20261113.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_gen_fibonacci_pipeline_20261114.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_gen_fibonacci_pipeline_20261116.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_gen_fibonacci_pipeline_20261117.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_image_pipeline.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_open_source.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_sync_dag.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_upskill_program.py: Updated imports and operators to Airflow 3.x
+[OK] showcase_workflow_automation.py: Updated imports and operators to Airflow 3.x
+[OK] system_guard_dag.py: Updated imports and operators to Airflow 3.x
+[OK] tool_gap_dag.py: Updated imports and operators to Airflow 3.x
+[OK] tool_lifecycle.py: Updated imports and operators to Airflow 3.x
+[OK] tool_lifecycle_ctl.py: Updated imports and operators to Airflow 3.x
+[OK] tool_lifecycle_dag.py: Updated imports and operators to Airflow 3.x
+[OK] ubuntu_ps_schedule_dag.py: Updated imports and operators to Airflow 3.x
+[OK] unified_knowledge_bridge_dag.py: Updated imports and operators to Airflow 3.x
+[OK] whatisthis_maintenance_dag.py: Updated imports and operators to Airflow 3.x
+[OK] windows_ubuntu_bridge_dag.py: Updated imports and operators to Airflow 3.x
+[OK] win_task_guard_dag.py: Updated imports and operators to Airflow 3.x
+
+STDERR: 
+[2026-12-05 14:50:34] EXECUTING: Full Project Scan
+[2026-12-05 14:50:37] DONE [Full Project Scan]
+STDOUT: 
+Scanned 78 file(s); found 0 potential migration issue(s).
+
+STDERR: 
+[2026-12-05 14:51:08] DONE [Start Airflow (api+scheduler+dag-processor)]
+STDOUT: [airflow] REFUSING TO START: Airflow 3.3.1 cannot run on Windows.
+[airflow] Use the WSL2 stack instead: http://localhost:8091
+
+STDERR: 
+[2026-12-05 14:51:10] EXECUTING: Full Project Scan
+[2026-12-05 14:51:12] DONE [Full Project Scan]
+STDOUT: 
+Scanned 78 file(s); found 0 potential migration issue(s).
+
+STDERR: 
+[2026-12-07 02:07:07] STOP PORT 80 pid=40020 via taskkill
+[2026-12-07 02:10:02] STOP PORT 80 pid=13044 via taskkill
+[2026-12-07 02:10:16] START PORT 80 (portal)
+[2026-12-07 02:45:06] STOP PORT 80 pid=42200 via taskkill
+[2026-12-07 02:45:59] START PORT 80 (portal)

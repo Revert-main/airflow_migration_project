@@ -1,0 +1,277 @@
+<script>
+/* Duo Infinity boot -- appended to the coding workbench by index.cjs.
+ *
+ * Why: the owner asked for the SaraDuo / Mimo Infinity Duo work topics to
+ * live inside /assistant as UI/UX, the same way VM Tools does -- one deep
+ * link (/assistant/duoinfinity), one nav button, honest measured state.
+ *
+ * What is shown is a MEASURED SNAPSHOT (2026-12-12) plus two live same-origin
+ * probes that are proven on this origin (/assistant/_panels count and
+ * /api/botphotal/health). Sara's own API is NOT proxied on :8788 (measured
+ * 404), so this panel never pretends to fetch it; the doors that do work
+ * are linked instead (/assistant/sara, /assistant/duo, the chat modal).
+ *
+ * Shape follows assistant_vmtools_boot.html: guarded IIFE, PANELS entry,
+ * nav button, section, guarded PANEL_GUIDE and PROMPTS entries, deep link
+ * read from the navigation entry. All literals are ASCII; no Thai here. */
+(function () {
+  'use strict';
+  if (window.__wtDuoinfinityBoot) return;
+  window.__wtDuoinfinityBoot = true;
+
+  var SNAP_AT = '2026-12-12 (UTC+7, this sweep)';
+  var BOX = 'THIS-DEKE -- one portal serves 192.168.1.23 and 192.168.108.1; this panel rides the same shell';
+
+  var BRIDGES = [
+    ['Sara doctor (deep)', '24/24 pass; hub walk 110/110 cards up, 0 down'],
+    ['Sara values.airflow', 'ok=true, version 3.4.0, metadatabase/scheduler healthy (direct-first probe, fixed 2026-12-12)'],
+    ['screensys :8097 (eyes/hands)', 'status ok, frame_age ~0.85s, owner_active reported live; 409 owner-busy rule unchanged'],
+    ['duo-http :8193', 'routable since 2026-12-12 with token first: LAN no-token = 401, with-token = 200, loopback exempt'],
+    ['/assistant/sara', 'engineer workbench page: HTTP 200 after the pagesDir fallback fix + installed-copy deploy'],
+    ['synthetix.sara skill', 'all 33 Sara fixed actions callable inside /assistant tools (wtagent skills = 97)'],
+    ['VS Code door', 'http://192.168.1.23/vscode and http://192.168.108.1/vscode both 200; Sara Modal button present in the page']
+  ];
+
+  var TOPICS_SARADUO = [
+    ['Identity fusion', 'photal / duo-infinity: Sara Modal is Duo working surface on portal :80; every Sara write credited to the Duo identity from duo.json'],
+    ['Fixed-action door', '33 actions (status/find/ask/doctor/values/plan/tasks/learn/hub-run/forge/models/tools/...) callable from Duo MCP and now from synthetix.sara inside /assistant'],
+    ['Memory stores', 'Sara memory-map: 194 items / 5 stores (duo ledger 82, duo knowledge 54, sara modal 19, shift 21, tasks 18)'],
+    ['Memory stores NOT yet wired', 'K:\\duo_memory\\memories.jsonl (3 lines), K:\\brain *.jsonl, H:\\whatisthis-memory (54 entries) -- pending rec: add to memory-map/recall'],
+    ['sara_memory copies', 'E: live (38 entries) vs D: mirror (11) vs I: mirror (12) -- three diverging copies; pending: single-writer + doctor divergence check (counts/hashes only)'],
+    ['Guard rules', 'owner hands first (409 = wait, never force), bot opens/bot closes, no secrets in any file, caller never supplies a URL or path']
+  ];
+
+  var TOPICS_MIMO = [
+    ['Package', 'C:\\mimo_infinity (duo.py entry, senses listen/speak/see, unlimited daily learning, persona replacement) built and measured 2026-11-17'],
+    ['Base model then', 'opencode-go/mimo-v2.6-pro in registry; live call failed 401 (opencode-go not signed in) at build time -- measured, not assumed'],
+    ['Default today', 'duo-mimo-infinity default moved to mimo-v2.6-flash-free (quota rule kept: a 429 moves the default back to a model that answers); this session itself runs a mimo model'],
+    ['Local floor then', 'local llama.cpp 127.0.0.1:8181 answered <1s direct HTTP (2026-11-17) while opencode run hung >300s'],
+    ['Stale paths in its config', 'README entry points at L:\\mimo_infinity (L: not mounted now) and memory_root J:\\duo_memory; measured store is K:\\duo_memory\\memories.jsonl (3 lines) -- drift to reconcile'],
+    ['Registry', 'registered 2026-12-12 in C:\\duo\\duo.json servers (id mimo-infinity); package exists, live model path is the opencode gateway']
+  ];
+
+  var TOPICS_NEXT = [
+    ['Wire the orphan memory stores', 'K: duo_memory + brain jsonl, H: whatisthis-memory snapshot -> Sara memory-map and duo recall'],
+    ['Index E:\\whoisthis_db', 'music_skills.db / tododata.json into Sara find/knowledge (not indexed today)'],
+    ['Register thisgood-v2-q4.gguf', 'present on E: and N: (1066 MB each); register only when RAM allows a local server'],
+    ['Skills drift check', 'SHA1 across C:\\sara\\skills, project .opencode\\skills and the KB copies'],
+    ['Relieve C:', '13 GB free measured 2026-12-12 -- hot data toward N:/E:; I/J/K/L are virtual mounts, not hot storage']
+  ];
+
+  var MODES = [
+    ['full', 'Full', 'every card: bridges, both work-topic groups, next connections'],
+    ['compact', 'Compact', 'one table of topics and states only'],
+    ['raw', 'Raw', 'the measured snapshot as JSON, for copying']
+  ];
+
+  var mode = 'full';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function card(title, rows) {
+    return '<div class="diCard"><h4>' + esc(title) + '</h4><dl>' + rows.map(function (r) {
+      return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>';
+    }).join('') + '</dl></div>';
+  }
+
+  function renderFull() {
+    var out = [];
+    out.push('<p class="diNote">Measured snapshot ' + esc(SNAP_AT) + '. ' + esc(BOX) + '. Live strip below re-checks two same-origin routes; everything else is dated snapshot, stated honestly.</p>');
+    out.push('<div class="diCard"><h4>Live strip (same-origin probes)</h4><dl id="diLive"><dt>panels</dt><dd>probing /assistant/_panels ...</dd><dt>assistant health</dt><dd>probing /api/botphotal/health ...</dd></dl></div>');
+    out.push(card('Bridges -- measured today', BRIDGES));
+    out.push(card('Work topics -- SaraDuo', TOPICS_SARADUO));
+    out.push(card('Work topics -- Mimo Infinity Duo', TOPICS_MIMO));
+    out.push(card('Pending connections (next)', TOPICS_NEXT));
+    out.push('<div class="diCard"><h4>Doors</h4><dl>' +
+      '<dt>/assistant/sara</dt><dd>Sara engineer workbench page (this origin)</dd>' +
+      '<dt>/assistant/duo</dt><dd>Duo console panel</dd>' +
+      '<dt>chat modal</dt><dd>the floating Sara Modal button in the chat strip (wtSaraModalBtn)</dd>' +
+      '<dt>VS Code page</dt><dd>the Sara Modal button on /vscode via 192.168.1.23 and 192.168.108.1</dd>' +
+      '<dt>tool door</dt><dd>synthetix.sara skill inside /assistant tools (33 fixed actions)</dd>' +
+      '</dl></div>');
+    return out.join('');
+  }
+
+  function renderCompact() {
+    var rows = [];
+    BRIDGES.forEach(function (r) { rows.push(['bridge: ' + r[0], r[1]]); });
+    TOPICS_SARADUO.forEach(function (r) { rows.push(['saraduo: ' + r[0], r[1]]); });
+    TOPICS_MIMO.forEach(function (r) { rows.push(['mimo: ' + r[0], r[1]]); });
+    return '<p class="diNote">Compact -- ' + esc(SNAP_AT) + '. Switch to Full for cards, Raw for JSON.</p>' +
+      '<table class="diUse"><tbody>' + rows.map(function (r) {
+        return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function renderRaw() {
+    var snap = { at: SNAP_AT, box: BOX, bridges: BRIDGES, saraduo: TOPICS_SARADUO, mimo: TOPICS_MIMO, next: TOPICS_NEXT };
+    return '<p class="diNote">Raw snapshot -- ' + esc(SNAP_AT) + '. Copyable JSON, no live call behind it.</p>' +
+      '<pre class="diRaw">' + esc(JSON.stringify(snap, null, 2)) + '</pre>';
+  }
+
+  function render() {
+    var body = document.getElementById('duoinfinityBody');
+    if (!body) return;
+    body.innerHTML = mode === 'compact' ? renderCompact() : mode === 'raw' ? renderRaw() : renderFull();
+    var btns = document.querySelectorAll('#duoinfinity .diMode');
+    Array.prototype.forEach.call(btns, function (b) {
+      var on = b.getAttribute('data-mode') === mode;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.className = 'diMode' + (on ? ' on' : '');
+    });
+    var st = document.getElementById('duoinfinityStat');
+    if (st) st.textContent = 'mode=' + mode + ' - snapshot ' + SNAP_AT;
+    refreshLive();
+  }
+
+  function refreshLive() {
+    var live = document.getElementById('diLive');
+    if (!live || mode !== 'full') return;
+    var done = 0;
+    function put(key, val) {
+      var dts = live.querySelectorAll('dt');
+      for (var i = 0; i < dts.length; i++) {
+        if (dts[i].textContent === key && dts[i].nextElementSibling) dts[i].nextElementSibling.textContent = val;
+      }
+      done++;
+      var st = document.getElementById('duoinfinityStat');
+      if (st && done >= 2) st.textContent = 'mode=' + mode + ' - snapshot ' + SNAP_AT + ' - live strip refreshed';
+    }
+    fetch('/assistant/_panels').then(function (r) { return r.json(); }).then(function (j) {
+      var n = (j.panels || []).length;
+      var has = (j.panels || []).some(function (p) { return p.id === 'duoinfinity'; });
+      put('panels', n + ' registered, duoinfinity present=' + has);
+    }).catch(function () { put('panels', 'unavailable (snapshot stands)'); });
+    fetch('/api/botphotal/health').then(function (r) { return r.json(); }).then(function (j) {
+      put('assistant health', 'ok=' + (j.ok !== false) + ' (live, this origin)');
+    }).catch(function () { put('assistant health', 'unavailable (snapshot stands)'); });
+  }
+
+  function sendToChat() {
+    var line = 'SaraDuo / Mimo Infinity snapshot (' + SNAP_AT + '): doctor deep 24/24; duo-http token-gated routable; ' +
+      'synthetix.sara skill live in /assistant tools (33 actions); /assistant/sara 200; mimo package at C:\\mimo_infinity ' +
+      '(built 2026-11-17, default evolved pro -> flash-free, quota rule kept). Pending: wire K:/H: memory stores, ' +
+      'index E:\\whoisthis_db, single-writer sara_memory. Use these measured values, not guesses.';
+    var input = document.getElementById('input');
+    if (input) input.value = line;
+    if (typeof window.show === 'function') window.show('chat');
+    if (input) input.focus();
+  }
+
+  function ensureCss() {
+    if (document.getElementById('wtDuoinfinityCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtDuoinfinityCss';
+    st.textContent = [
+      '#duoinfinity .diBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}',
+      '#duoinfinity .diBar h3{margin:0;font-size:14px}',
+      '#duoinfinity .diStat{font-size:12px;color:var(--dim,#93a4bd)}',
+      '#duoinfinity .diMode{border:1px solid var(--line,#1e293b);background:transparent;color:var(--dim,#93a4bd);border-radius:6px;padding:3px 10px;font-size:12px;cursor:pointer}',
+      '#duoinfinity .diMode.on{border-color:var(--blue,#38bdf8);color:var(--txt,#dbe4f0);background:rgba(53,168,255,.08)}',
+      '#duoinfinityBody{display:flex;flex-direction:column;gap:8px}',
+      '#duoinfinity .diNote{color:var(--dim,#93a4bd);font-size:12px;margin:0}',
+      '#duoinfinity .diCard{border:1px solid var(--line,#1e293b);border-radius:7px;padding:8px 12px}',
+      '#duoinfinity .diCard h4{margin:0 0 6px;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--dim,#93a4bd)}',
+      '#duoinfinity dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0;font-size:12.5px}',
+      '#duoinfinity dt{color:var(--dim,#93a4bd)}',
+      '#duoinfinity dd{margin:0;color:var(--txt,#dbe4f0);word-break:break-word}',
+      '#duoinfinity table.diUse{border-collapse:collapse;width:100%;font-size:12.5px}',
+      '#duoinfinity table.diUse th,#duoinfinity table.diUse td{border-bottom:1px solid var(--line,#1e293b);padding:4px 8px;text-align:left;vertical-align:top}',
+      '#duoinfinity table.diUse th{color:var(--dim,#93a4bd);font-weight:600}',
+      '#duoinfinity pre.diRaw{white-space:pre-wrap;word-break:break-word;font-size:12px;border:1px solid var(--line,#1e293b);border-radius:7px;padding:10px;margin:0;max-height:60vh;overflow:auto}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensureNav(nav) {
+    if (document.getElementById('navDuoinfinity')) return;
+    var b = document.createElement('button');
+    b.id = 'navDuoinfinity';
+    b.setAttribute('onclick', "show('duoinfinity')");
+    b.textContent = 'Duo Infinity';
+    b.title = 'SaraDuo and Mimo Infinity Duo work topics: bridges, fusion state, memory stores, pending connections';
+    nav.appendChild(b);
+  }
+
+  function ensureSection(main) {
+    if (document.getElementById('duoinfinity')) return;
+    var s = document.createElement('section');
+    s.id = 'duoinfinity';
+    s.innerHTML =
+      '<div class="scroll">' +
+        '<div class="diBar"><h3>Duo Infinity -- SaraDuo and Mimo Infinity work topics</h3>' +
+          '<span id="duoinfinityStat" class="diStat"></span>' +
+          '<button id="duoinfinitySend">Send to chat</button>' +
+          MODES.map(function (m) {
+            return '<button class="diMode" data-mode="' + m[0] + '" title="' + esc(m[2]) + '">' + esc(m[1]) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div id="duoinfinityBody"></div>' +
+      '</div>';
+    main.appendChild(s);
+
+    s.querySelector('#duoinfinitySend').addEventListener('click', sendToChat);
+    s.querySelectorAll('.diMode').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mode = b.getAttribute('data-mode') || 'full';
+        render();
+      });
+    });
+    render();
+  }
+
+  function guide() {
+    if (typeof PANEL_GUIDE === 'undefined' || !PANEL_GUIDE || PANEL_GUIDE.duoinfinity) return;
+    PANEL_GUIDE.duoinfinity = {
+      purpose: 'SaraDuo and Mimo Infinity Duo work topics in one place: live bridge state (doctor, values, duo-http token gate, screensys), the fusion identity and the 33-action door (Duo MCP + synthetix.sara skill), memory stores mapped and not yet wired, the Mimo package facts and pending connections. Snapshot-first with two live same-origin probes.',
+      usage: [
+        'Open Duo Infinity from the nav button, or deep-link /assistant/duoinfinity.',
+        'Pick a display mode: Full (every card + live strip), Compact (topics table), Raw (JSON snapshot).',
+        'Send to chat copies the topic summary into the composer and opens Chat.',
+        'Sibling doors: /assistant/sara (engineer workbench), /assistant/duo (console), the Sara Modal button in chat, and the Sara Modal button on the VS Code page (192.168.1.23/vscode and 192.168.108.1/vscode).'
+      ],
+      api: ['GET /assistant/_panels (live count)', 'GET /api/botphotal/health (live)', 'everything else: measured snapshot 2026-12-12 embedded in the boot']
+    };
+  }
+
+  function prompts() {
+    if (typeof PROMPTS === 'undefined' || !PROMPTS || PROMPTS.duoinfinity) return;
+    PROMPTS.duoinfinity = 'Duo Infinity: SaraDuo fusion + Mimo Infinity work topics, measured snapshot with a two-probe live strip. Full / Compact / Raw are display modes; Send to chat hands the summary to the composer.';
+  }
+
+  function boot(retry) {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') {
+      if ((retry || 0) < 40) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    ensureCss();
+    if (typeof PANELS !== 'undefined' && PANELS &&
+        !PANELS.some(function (p) { return p[0] === 'duoinfinity'; })) {
+      PANELS.push(['duoinfinity', 'Duo Infinity']);
+    }
+    ensureNav(nav);
+    ensureSection(main);
+    guide();
+    prompts();
+    var want = String(location.pathname || '');
+    try {
+      var navEntry = (performance.getEntriesByType('navigation') || [])[0];
+      if (navEntry && navEntry.name) {
+        want = String(navEntry.name).replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0];
+      }
+    } catch (e) { /* older engine: pathname is the only signal */ }
+    if (/\/assistant\/duoinfinity\/?$/.test(want)) {
+      try { window.show('duoinfinity'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  else boot(0);
+})();
+</script>

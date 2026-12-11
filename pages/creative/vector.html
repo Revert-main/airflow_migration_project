@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-lang="both" data-theme="dark">
+<html lang="en" data-lang="both" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -70,8 +70,6 @@ button.danger:hover{border-color:var(--bad);color:var(--bad)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .sep{width:1px;height:20px;background:var(--line);margin:0 4px;flex:0 0 auto}
 .grow{flex:1 1 auto}
-.langbtns button{font-family:var(--mono);font-size:11px;padding:4px 10px}
-.langbtns button.active{color:var(--accent);border-color:var(--accent)}
 
 main{flex:1 1 auto;display:flex;min-height:0;position:relative;z-index:1}
 #tools{display:flex;flex-direction:column;gap:4px;padding:10px 8px;border-right:1px solid var(--line);
@@ -222,8 +220,6 @@ html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
   <label style="color:var(--dim);font-size:12px">W</label><input type="number" id="docw" value="1280" min="1" max="8000">
   <label style="color:var(--dim);font-size:12px">H</label><input type="number" id="docht" value="720" min="1" max="8000">
   <button id="resize"><span class="lang-en">Resize</span><span class="lang-th">ย่อ/ขยาย</span></button>
-  <span class="langbtns"><button data-l="en">EN</button><button data-l="th">TH</button><button data-l="both" class="active">EN-TH</button></span>
-  <button id="themeBtn"><span class="lang-en">theme</span><span class="lang-th">โทน</span></button>
 </header>
 
 <main>
@@ -571,28 +567,18 @@ html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
 
   document.getElementById('engine').textContent = 'core.js v' + C.version + ' · Infinity Vector';
 
-  /* language + theme */
+  /* language follows the system (2026-12-11): the EN/TH/EN-TH buttons and the
+     theme toggle are gone portal-wide; nothing reads localStorage any more.
+     Thai system -> Thai, else English. */
   function setLang(l) {
     document.documentElement.setAttribute('data-lang', l);
-    try { localStorage.setItem('saraLang', l); } catch (e) {}
-    var bs = document.querySelectorAll('.langbtns button');
-    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].getAttribute('data-l') === l);
   }
-  document.querySelectorAll('.langbtns button').forEach(function (b) {
-    b.addEventListener('click', function () { setLang(b.getAttribute('data-l')); });
-  });
-  try { var s = localStorage.getItem('saraLang'); if (s) setLang(s); } catch (e) {}
-  var rootEl = document.documentElement;
-  (function initTheme() {
-    var v = null;
-    try { v = localStorage.getItem('wt-theme'); } catch (e) {}
-    rootEl.setAttribute('data-theme', v === 'light' || v === 'dark' ? v : 'dark');
-  })();
-  document.getElementById('themeBtn').addEventListener('click', function () {
-    var next = rootEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    rootEl.setAttribute('data-theme', next);
-    try { localStorage.setItem('wt-theme', next); } catch (e) {}
-  });
+  setLang((function () {
+    try {
+      var n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      return /^th/i.test(n) ? 'th' : 'en';
+    } catch (e) { return 'en'; }
+  })());
 
   newDoc(1280, 720);
 })();

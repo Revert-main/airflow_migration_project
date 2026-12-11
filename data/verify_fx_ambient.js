@@ -74,4 +74,4 @@ function ok(n, c, d) {
   console.log('FX_AMBIENT_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-11-25T08:34:07.337Z  |  warped 2026-11-25T08:34:54.796Z (+00:00:06.177)  |  5.0x  |  saved 6.177s  |  real 00:00:03.089  |  modelled 00:00:09.266  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.013Z  |  warped 2026-12-11T07:27:46.738Z (+00:00:01.094)  |  5.0x  |  saved 1.094s  |  real 00:00:00.546  |  modelled 00:00:01.640  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -18,4 +18,4 @@ $r2 = & 'C:\Program Files\VMware\VMware Workstation\vmrun.exe' -T ws -gu mint -g
 $r3 = & 'C:\Program Files\VMware\VMware Workstation\vmrun.exe' -T ws -gu mint -gp Mint1234 checktools "K:\VMware\Mints\Mint-2\Mint-2.vmx" 2>&1
 "  exit=$($LASTEXITCODE)"; "  out=$r3"
 
-# time: real 2026-11-26T11:47:41.521Z  |  warped 2026-11-26T11:47:42.434Z (+00:00:00.738)  |  5.0x  |  saved 0.738s  |  real 00:00:00.369  |  modelled 00:00:01.107  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.950Z  |  warped 2026-12-11T07:27:46.547Z (+00:00:00.966)  |  5.0x  |  saved 0.966s  |  real 00:00:00.483  |  modelled 00:00:01.449  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

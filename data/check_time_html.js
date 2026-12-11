@@ -14,4 +14,4 @@ if (!has) { fail++; console.log('TIME_HTML_FAIL missing symbols'); }
 console.log(fail === 0 ? 'TIME_HTML_OK scripts=' + i : 'TIME_HTML_FAIL fail=' + fail);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-11-25T08:34:05.106Z  |  warped 2026-11-25T08:34:48.103Z (+00:00:01.716)  |  5.0x  |  saved 1.716s  |  real 00:00:00.858  |  modelled 00:00:02.574  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.716Z  |  warped 2026-12-11T07:27:45.846Z (+00:00:00.499)  |  5.0x  |  saved 0.499s  |  real 00:00:00.249  |  modelled 00:00:00.748  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

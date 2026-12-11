@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bot capability per modal - WhatisThis</title>
+<style>
+:root{--bg:#0b1122;--card:#111a2e;--line:#23304d;--fg:#e8eefb;--dim:#93a4c4;--ok:#3ddc97;--off:#5b6b88;--acc:#7aa2ff;--warn:#ffcf5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:18px 22px;border-bottom:1px solid var(--line);background:var(--card);max-width:100%}
+h1{margin:0 0 4px;font-size:19px}
+h2{font-size:15px;margin:26px 0 8px;color:var(--acc);border-top:1px solid var(--line);padding-top:14px}
+h3{font-size:13px;margin:18px 0 6px;color:var(--fg)}
+.sub{color:var(--dim);margin:0;font-size:12px}
+main{padding:8px 22px 60px;max-width:1400px}
+a{color:var(--acc)}
+.crumb{font-size:12px;color:var(--dim);margin-bottom:10px}
+.crumb a{color:var(--dim)}
+table{border-collapse:collapse;width:100%;margin:6px 0 14px;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#16203a;color:var(--dim);font-weight:600;position:sticky;top:0}
+td.mono,code{font:12px ui-monospace,Consolas,monospace;color:#cfe0ff}
+.on{color:var(--ok);font-weight:600}
+.off{color:var(--off)}
+.warn{color:var(--warn);font-weight:600}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:1px 8px;font-size:11px;color:var(--dim)}
+.cmd{display:block;background:#0a0f1c;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:5px 0;
+     font:12px ui-monospace,Consolas,monospace;color:#bfe3ff;white-space:pre-wrap;word-break:break-all;user-select:all}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.card h3{margin:0 0 4px}
+.expl{color:var(--dim);font-size:12.5px;margin:4px 0}
+#live{margin:8px 0 14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:12.5px;overflow-wrap:anywhere}
+.note{color:var(--dim);font-size:12px}
+button{background:#1d2a45;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px}
+.probe{font:11px ui-monospace,Consolas,monospace}
+.probe.ok{color:var(--ok)}
+.probe.bad{color:var(--warn)}
+
+/* viewport + object + no overflow; safe-area */
+img,svg,canvas,video,object,embed,iframe{max-width:100%;height:auto}
+html,body{max-width:100%;overflow-x:hidden}
+main{box-sizing:border-box;max-width:100%;padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
+table{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.card,.grid,.expl,.note,.cmd,.ulist{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.cmd{max-width:100%;overflow:auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="crumb"><a href="/assistant">← /assistant</a> · <a href="/assistant/caps">/assistant/caps</a> · <a href="/assistant/bot-capability">/assistant/bot-capability</a> · <a href="/wtagent/ui">/wtagent/ui</a> · <a href="/wtagent/openapi.json">openapi.json</a> · <a href="/pages/bot-capability.html">canonical /pages copy</a> <span id="base"></span></div>
+  <h1>Bot capability per modal</h1>
+  <p class="sub">What each modal reports in this UI, which capability value backs it, and which side to add to the bot.
+     Read from <code>web_ui/index.html</code> (<code>WT_MODAL</code>, <code>CAP_INFO</code>, <code>WT_TOOLS</code>, <code>renderCaps</code>, <code>buildModal</code>)
+     + live <code>/status</code>. Supplementary page; <code>/assistant</code> itself is unchanged.</p>
+</header>
+<main>
+
+<div id="live">reading live <code>/status</code>…</div>
+<button onclick="loadLive()">Re-read /status</button>
+<button onclick="loadProbes()">Re-run live probes</button>
+
+<h2>0. Live probes (this page measures, it does not remember)</h2>
+<p class="note">Every row is fetched when the page opens. A row that says <span class="off">down</span> is a
+   measured fact about this machine at that moment, not a claim carried over from an older build.</p>
+<table id="probeTable">
+  <thead><tr><th>endpoint</th><th>through</th><th>result</th><th>what it proves</th></tr></thead>
+  <tbody><tr><td colspan="4" class="note">probing…</td></tr></tbody>
+</table>
+
+<h2>1. Capability value per modal</h2>
+<p class="note">Every modal opens with <code>openModal(kind)</code>; <code>WT_MODAL[kind]</code> = [icon, title], and <code>buildModal(kind)</code> fills <code>#mBody</code>.
+   The <b>capability value</b> a modal reads is <code>WT_LAST_STATUS.capabilities</code> (<code>can_*</code> + <code>supported_languages</code> + <code>supported_databases</code>), reported by the backend <code>GET /status</code>.</p>
+
+<table id="modalTable">
+  <thead><tr><th>modal kind</th><th>title</th><th>what buildModal shows</th><th>capability value it reads</th><th>side that adds to bot</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">server</td><td>Server</td><td>address, page, agent id, pid, version, state, api up, primary_machine, machines, memory_tier, bg_tasks; Re-read + Open runtime</td><td><code>/status</code> fields + <code>/wtagent</code> pid probe; no <code>can_*</code></td><td>backend <code>GET /status</code> + process; <code>api.server</code> on :8192</td></tr>
+    <tr><td class="mono">status</td><td>Status after connecting</td><td>"N of M abilities", one tile per <code>can_*</code>, off state, supported_languages, supported_databases; Re-read</td><td><b>the capability map itself</b> (<code>capabilities</code>); <code>CAP_INFO</code> for icon/name/what/<code>data-go</code></td><td><b>server side</b>: add a <code>can_*</code> key + <code>CAP_INFO</code> row; else <code>can_x</code> renders raw</td></tr>
+    <tr><td class="mono">tools</td><td>Tools</td><td>one tile per <code>WT_TOOLS</code> row, live probe badge, registered method, click → panel; openapi.json</td><td><code>GET /openapi.json</code> + safe GET probe; <code>WT_TOOLS[t]</code></td><td>register a route in <code>api/server.py</code> + a <code>WT_TOOLS</code> row</td></tr>
+    <tr><td class="mono">experiments</td><td>Experiments</td><td>one "zone" per <code>GET /pipelines</code>; open pipeline; create zone</td><td><code>GET /pipelines</code>; <code>can_visual_pipeline</code></td><td><code>POST /pipeline/create</code> + <code>/pipeline/save</code> + <code>/pipeline/generate-dag</code></td></tr>
+    <tr><td class="mono">options</td><td>Options</td><td>safe settings, theme, notification … (panel prefs)</td><td><code>GET/PUT /settings</code>; panel prefs; <code>can_safe_mode</code></td><td>whitelisted key in <code>GET/PUT /settings</code></td></tr>
+    <tr><td class="mono">skills</td><td>Extension detail <span class="chip warn">unfinished: no opener</span></td><td>one skill: spec, source, deps, permissions, run — declared in <code>WT_MODAL.skills</code> and built by <code>buildModal</code>, but no control in the engine calls <code>openModal('skills')</code> (measured 0 call sites); Skills lives in the workbench panel <code>show('skills')</code> instead</td><td><code>GET /skills</code>; <code>can_manage_skills</code></td><td>either add an opener in the engine, or drop the dead <code>WT_MODAL</code> row</td></tr>
+    <tr><td class="mono">addModel</td><td>Add model / plugin</td><td>register provider/model, call it</td><td><code>GET /models</code>; <code>POST /models/install</code>, <code>/models/call</code>; <code>can_manage_models</code></td><td><code>POST /models/install</code> (+ provider config); <code>models/</code></td></tr>
+    <tr><td class="mono">sara</td><td>sara <span class="chip">fallback title</span></td><td>Windows portal <code>/sara/status.json</code> ps1/ms/gs; open runtime</td><td><code>GET /sara/status.json</code> (front door); not an agent <code>can_*</code></td><td>portal screensys/sara routes; <code>C:\screensys</code>, sara :9931</td></tr>
+    <tr><td class="mono">welcome</td><td>Welcome <span class="chip">#welcome, not WT_MODAL</span></td><td>first-run welcome; plugin pick</td><td>localStorage + <code>GET /models</code></td><td>—</td></tr>
+    <tr><td class="mono">optMenu</td><td>WhatisThis Tools <span class="chip">#optMenu, not WT_MODAL</span></td><td>options menu chips → modals + panels</td><td>chips → <code>openModal</code> / <code>show</code></td><td>—</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Capability values (CAP_INFO + live)</h2>
+<p class="note"><code>const CAP_INFO</code> in <code>web_ui/index.html</code> is 5 fields [key, icon, name, description, <code>data-go</code> panel];
+   this page keeps a static 4-field mirror [key, name, description, panel] and overrides the on/off column from live <code>/status</code>.
+   Same 12 keys and order; panel ∈ <code>PANELS</code>. Backend key filter = <code>k.indexOf('can_')===0</code>. Chip <code>csTools</code> = on/length.</p>
+<table id="capTable">
+  <thead><tr><th>key</th><th>name</th><th>description</th><th>opens panel</th><th>live</th><th>add to bot →</th></tr></thead>
+  <tbody id="capBody"><tr><td colspan="6" class="note">loading…</td></tr></tbody>
+</table>
+<p class="note">+ <code>supported_languages</code> (<span id="langN">?</span>) · <code>supported_databases</code> (<span id="dbN">?</span>) — shown in the status modal and capBox, no <code>can_</code> flag.</p>
+
+<h2>3. WT_TOOLS (Tools modal rows)</h2>
+<p class="note"><code>const WT_TOOLS</code>: [icon, name, what, registered method, probe route, panel, probe body]. The engine probes each row through <code>/wtagent/openapi.json</code> and marks <i>answers Nms</i> / <i>registered</i> / <i>route unknown</i>.</p>
+<table>
+  <thead><tr><th>name</th><th>what</th><th>registered</th><th>probe</th><th>panel</th><th>add to bot →</th></tr></thead>
+  <tbody>
+    <tr><td>Files</td><td>list, read, write, mkdir, upload, download</td><td>POST /files/list</td><td>GET probe + POST…</td><td>files</td><td><code>POST /files/{write,mkdir,upload}</code> + <code>GET /files/download</code> + <code>POST /files/delete</code></td></tr>
+    <tr><td>Run</td><td>execute code on the selected shell and server</td><td>POST /exec</td><td>registered (POST-only, not GET-probed)</td><td>tools</td><td><code>POST /exec</code> + <code>POST /exec/script</code>; <code>can_run_scripts</code></td></tr>
+    <tr><td>Scan</td><td>ports and services on a machine</td><td>POST /scan</td><td>registered</td><td>tools</td><td><code>POST /scan</code>,<code>/scan/all</code>,<code>GET /scan/ports/{machine_id}</code>; <code>can_scan_localhost</code></td></tr>
+    <tr><td>Skills</td><td>install, compose, execute an extension</td><td>GET /skills</td><td>GET</td><td>skills</td><td><code>POST /skills/install</code>,<code>/skills/compose</code>,<code>/skills/execute</code>; <code>can_manage_skills</code></td></tr>
+    <tr><td>Models</td><td>install a provider, call a model</td><td>POST /models/call</td><td>registered</td><td>models</td><td><code>GET /models</code>,<code>POST /models/install</code>,<code>/models/call</code>,<code>DELETE /models/{id}</code>; <code>can_manage_models</code></td></tr>
+    <tr><td>Memory</td><td>put, get, search and tier the memory</td><td>POST /memory/search</td><td>GET probe + POST body</td><td>runtime</td><td><code>POST /memory/{put,get,search,tier,backup,restore,delete}</code>; <code>memory_tier</code></td></tr>
+    <tr><td>Pipelines</td><td>create a zone and emit its DAG</td><td>GET /pipelines</td><td>GET</td><td>plan</td><td><code>/pipeline/*</code>,<code>POST /pipeline/generate-dag</code>,<code>POST /api/generate</code>; <code>can_visual_pipeline</code></td></tr>
+    <tr><td>Certify</td><td>certify and verify generated output</td><td>GET /status</td><td>GET</td><td>runtime</td><td><code>POST /certification/certify</code>,<code>/certification/verify</code>,<code>GET /certification/{cert_id}</code>; <code>can_certify</code></td></tr>
+    <tr><td>Settings</td><td>read the safe settings of the agent</td><td>GET /settings</td><td>GET</td><td>settings</td><td><code>PUT /settings</code>; whitelisted keys</td></tr>
+    <tr><td>Machines</td><td>what this agent can reach</td><td>GET /machines</td><td>GET</td><td>runtime</td><td><code>GET /machines/{machine_id}/status</code>; <code>can_cross_machine</code>; 3 machines reported</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Which side to add for the bot</h2>
+<p class="note">Grouped by which side owns the change. Every row: explanation + shortcut command. Measured on this box; "gap" = what is missing for a bot to use it.
+   Commands use <code>127.0.0.1:8192</code> (the agent) or the portal origin (port 80, prefix <code>/wtagent</code>); both were measured answering on 2026-12-04.</p>
+<div class="grid">
+
+  <div class="card">
+    <h3>Capability flags <code>can_*</code></h3>
+    <p class="expl">Backend reports 12 <code>can_*</code> in <code>/status</code>. A new ability is <b>server-side</b> + a <code>CAP_INFO</code> row; nothing else is needed — <code>renderCaps</code> + the status modal render it automatically. Currently <span id="capCount">?</span>.</p>
+    <span class="chip">gap: any <code>can_*</code>=false → shown "unavailable"</span>
+    <code class="cmd">curl -s http://127.0.0.1:8192/status | jq .capabilities
+curl -s http://127.0.0.1/wtagent/status | jq .capabilities</code>
+  </div>
+
+  <div class="card">
+    <h3>Skills</h3>
+    <p class="expl"><code>GET /skills</code>, <code>/skills/{id}</code>, <code>POST /skills/install|compose|execute</code>. Skill = folder in <code>skills/</code> + <code>synthetix_skills/</code>; the workbench panel <code>/assistant/skills</code> renders the live catalog from <code>/api/skills</code>. <code>can_manage_skills</code>.</p>
+    <span class="chip">gap: compose output needs re-check; skill id must exist</span>
+    <code class="cmd">curl -s http://127.0.0.1:8192/skills | jq length
+curl -s -X POST http://127.0.0.1:8192/skills/install -H 'Content-Type: application/json' -d '{"skill_id":"..."}'
+curl -s -X POST http://127.0.0.1:8192/skills/execute -H 'Content-Type: application/json' -d '{"skill_id":"...","params":{}}'</code>
+  </div>
+
+  <div class="card">
+    <h3>Tools / Exec</h3>
+    <p class="expl"><code>POST /exec</code> (shell, server), <code>POST /exec/script</code>, <code>WT_TOOLS</code>, <code>openapi.json</code>. <code>can_run_scripts</code> (+13 languages). Add a route + a <code>WT_TOOLS</code> row.</p>
+    <span class="chip">gap: POST-only routes are not GET-probed; method shown instead</span>
+    <code class="cmd">curl -s -X POST http://127.0.0.1:8192/exec -H 'Content-Type: application/json' -d '{"command":"echo ok"}'</code>
+  </div>
+
+  <div class="card">
+    <h3>Files</h3>
+    <p class="expl"><code>/files/list|read|write|mkdir|upload|download|exists|delete</code>. <code>can_access_hidden_files</code> (dot-files). Cross-machine <code>can_cross_machine</code>.</p>
+    <code class="cmd">curl -s -X POST http://127.0.0.1:8192/files/list -H 'Content-Type: application/json' -d '{"path":"."}'</code>
+  </div>
+
+  <div class="card">
+    <h3>Models / providers</h3>
+    <p class="expl"><code>GET /models</code>, <code>POST /models/install</code>, <code>POST /models/call</code>, <code>GET/DELETE /models/{id}</code>, addModel modal. <code>can_manage_models</code>.</p>
+    <code class="cmd">curl -s http://127.0.0.1:8192/models | jq length
+curl -s -X POST http://127.0.0.1:8192/models/call -H 'Content-Type: application/json' -d '{"model_id":"...","prompt":"..."}'</code>
+  </div>
+
+  <div class="card">
+    <h3>Memory</h3>
+    <p class="expl"><code>/memory/put|get|search|tier|backup|restore|delete</code>; <code>memory_tier</code>; local <code>C:\sara</code>, <code>C:\sara_memory</code>, shift log. NOT a <code>can_*</code> flag.</p>
+    <code class="cmd">curl -s -X POST http://127.0.0.1:8192/memory/search -H 'Content-Type: application/json' -d '{"query":"duo","limit":20}'</code>
+  </div>
+
+  <div class="card">
+    <h3>Pipelines → Airflow DAG</h3>
+    <p class="expl"><code>/pipeline/create|save|generate-dag</code>, <code>GET /pipelines</code>, <code>POST /api/generate</code>, <code>POST /api/deploy</code>, <code>POST /pipeline/generate-dag</code>. <code>can_visual_pipeline</code> + <code>can_generate_api</code>.</p>
+    <code class="cmd">curl -s -X POST http://127.0.0.1:8192/pipeline/generate-dag -H 'Content-Type: application/json' -d '{"pipeline_id":"..."}'</code>
+  </div>
+
+  <div class="card">
+    <h3>Certification</h3>
+    <p class="expl"><code>POST /certification/certify</code>, <code>/certification/verify</code>, <code>GET /certification/{cert_id}</code>. <code>can_certify</code>.</p>
+    <code class="cmd">curl -s -X POST http://127.0.0.1:8192/certification/certify -H 'Content-Type: application/json' -d '{}'</code>
+  </div>
+
+  <div class="card">
+    <h3>Machines / cross-machine</h3>
+    <p class="expl"><code>GET /machines</code>, <code>GET /machines/{machine_id}/status</code>; 3 machines; <code>can_cross_machine</code>; Windows + WSL + VMs.
+       <span class="warn">Known staleness: the Windows row carries the address read at agent start-up, so it lags a DHCP move until the agent restarts (measured 2026-12-04: registry said 192.168.1.23 while the live default route was 10.153.59.212).</span></p>
+    <code class="cmd">curl -s http://127.0.0.1:8192/machines | jq .
+curl -s http://127.0.0.1:8192/machines/windows/status | jq .</code>
+  </div>
+
+  <div class="card">
+    <h3>Agent control / self-update / deploy</h3>
+    <p class="expl"><code>POST /agent/start|stop</code>, <code>/agent/update/check|apply</code>, <code>POST /api/deploy</code>, <code>/sync</code>, <code>/stimming/{stream_id}</code>. <code>can_self_update</code>. <b>Not</b> a <code>can_*</code> for deploy.</p>
+    <span class="chip">gap: /api/deploy needs api_id + target; restart resets channel</span>
+    <code class="cmd">curl -s -X POST http://127.0.0.1:8192/agent/update/check -d '{}'
+curl -s -X POST http://127.0.0.1:8192/api/deploy -H 'Content-Type: application/json' -d '{"api_id":"...","target":"..."}'</code>
+  </div>
+
+  <div class="card">
+    <h3>Calc</h3>
+    <p class="expl"><code>POST /calc</code>, <code>GET /calc/functions</code>. 138 functions in 7 groups (re-counted live 2026-12-04). NOT a <code>can_*</code> flag.</p>
+    <code class="cmd">curl -s http://127.0.0.1:8192/calc/functions | jq '.groups | length'
+curl -s -X POST http://127.0.0.1:8192/calc -H 'Content-Type: application/json' -d '{"expression":"1+1"}'</code>
+  </div>
+
+  <div class="card">
+    <h3>Sara / screensys / duo <span class="warn">(portal side, not agent can_*)</span></h3>
+    <p class="expl">Windows portal <code>/api/wt/duo/*</code> → screensys :8097; <code>/api/wt/duo/status|config|screen/windows|console|targets</code>; sara ps1/ms/gs; sara llama :9931.</p>
+    <span class="chip">measured 2026-12-04: /api/wt/duo/whoami and /api/wt/duo/recall now answer 200 (they were 404 when this page was first written); sara llama :9931 still answers nothing; screensys :8097 answers 200</span>
+    <code class="cmd">curl -s http://127.0.0.1/api/wt/duo/status | jq .
+curl -s http://127.0.0.1/api/wt/duo/whoami | jq .</code>
+  </div>
+
+  <div class="card">
+    <h3>Airflow upskill (probe → DAG, preview/after)</h3>
+    <p class="expl"><code>bot_upskill_monitor</code> on Mint Airflow 3.4.0; runs <code>agentcheck --json</code>; writes <code>~/airflow/reports/bot_upskill/{after,preview,changes,latest}.json</code> + <code>report.md</code>. NOT an agent <code>can_*</code>.</p>
+    <code class="cmd">python3 ~/agentcheck.py --json
+~/.venvs/airflow/bin/airflow dags test bot_upskill_monitor 2026-12-01
+cat ~/airflow/reports/bot_upskill/report.md</code>
+  </div>
+
+  <div class="card">
+    <h3>Settings</h3>
+    <p class="expl"><code>GET/PUT /settings</code>; only whitelisted safe keys; API key rotated by <code>api_keygen.py</code>, never typed. <code>can_safe_mode</code>.</p>
+    <code class="cmd">curl -s http://127.0.0.1:8192/settings | jq .
+curl -s -X PUT http://127.0.0.1:8192/settings -H 'Content-Type: application/json' -d '{...}'</code>
+  </div>
+
+  <div class="card">
+    <h3>Working memory (sara C:\sara)</h3>
+    <p class="expl"><code>C:\sara\work-state.json</code>, <code>C:\sara_memory</code>; round-1…3 + tasks; <code>E:\sara_memory</code> shift log. NOT served by the agent API.</p>
+    <code class="cmd"># PowerShell on Windows host
+Set-Content C:\sara\work-state.json (@{...}|ConvertTo-Json)
+Get-Content C:\sara\work-state.json -Raw</code>
+  </div>
+
+</div>
+
+<h2>5. What /assistant already had, and what this page adds</h2>
+<p class="note">The comparison that produced this page (2026-12-04): <code>D:\part2\thiscode_agent\web_ui\bot-capability.html</code> against the served <code>/assistant</code> workbench.</p>
+<table>
+  <thead><tr><th>part of this page</th><th>state in /assistant</th><th>where</th></tr></thead>
+  <tbody>
+    <tr><td>status snapshot (app, version, state, agent id, machines, memory tier)</td><td class="on">already there, live</td><td>status strip chips + modal <code>server</code>/<code>status</code></td></tr>
+    <tr><td>capability flags per modal (<code>can_*</code> on/off)</td><td class="on">already there, live</td><td><code>CAP_INFO</code> + <code>renderCaps</code> in the status modal</td></tr>
+    <tr><td>modal tool rows with a live probe</td><td class="on">already there, richer</td><td><code>WT_TOOLS</code> in the Tools modal (openapi method + timing)</td></tr>
+    <tr><td>modal inventory (which modal reads which capability)</td><td class="on">already there, scattered</td><td><code>WT_MODAL</code> + <code>buildModal</code>; no cross-reference table</td></tr>
+    <tr><td>"which side to add" cards with commands and gaps</td><td class="warn">missing — now added here</td><td>section 4 of this page</td></tr>
+    <tr><td>honesty notes (what is dead, what is stale)</td><td class="warn">missing — now added here</td><td>section 0 probes + the cards above</td></tr>
+    <tr><td>a reachable address for this document</td><td class="warn">missing — now added here</td><td><code>/assistant/caps</code> (deep link), <code>/assistant/bot-capability</code> (alias, 302 → caps, registered in <code>PANEL_PATHS</code>), <code>/pages/bot-capability.html</code> (canonical), nav button <b>Capability</b> in the workbench</td></tr>
+    <tr><td>Plan Guide entry for this panel</td><td class="warn">missing — now added here</td><td><code>PANEL_GUIDE.caps</code> injected by <code>assistant_capability_boot.html</code>, so <code>/assistant/guide</code> documents it with usage + API instead of the generic fallback row</td></tr>
+    <tr><td>modal <code>skills</code> opener</td><td class="off">unfinished in the engine</td><td><code>WT_MODAL.skills</code> exists, no <code>openModal('skills')</code> call site</td></tr>
+    <tr><td>port 8080 commands</td><td class="off">stale in the original</td><td>8080 answers nothing (measured 000); replaced above with port 80 / 8192</td></tr>
+  </tbody>
+</table>
+
+<h2>6. Assistant panels live — every panel, its capability value, what it adds to the bot</h2>
+<p class="note">Measured by sweeping every id in <code>GET /assistant/_panels</code> (this session): <b>30/30 panels answer 200</b>,
+median 30 ms (min 7, max 90). Only <b>2 distinct server bodies</b>: 29 panels serve the one coding shell
+(609917 B, same hash — the page reads <code>location.pathname</code> and picks the panel client-side, <code>index.cjs:2025-2028</code>),
+and <code>sara</code> alone serves the dedicated engineer workbench (56306 B, <code>index.cjs:2163</code>).
+<code>bot-capability</code> is a 302 alias to <code>caps</code> (<code>index.cjs:2180</code>).
+So a panel's bot capability is <b>not its HTML</b> — it is the backend API that panel calls, listed below.
+The summary line and the backend column are re-probed live when this page opens; a row that fails says so.</p>
+<div id="panelLive">probing panels + backends…</div>
+<button onclick="loadPanels()">Re-probe panels</button>
+<table>
+  <thead><tr><th>panel</th><th>url</th><th>shell (measured)</th><th>backend it calls</th><th>capability it adds to the bot</th></tr></thead>
+  <tbody id="panelBody"><tr><td colspan="5" class="note">loading panel rows…</td></tr></tbody>
+</table>
+<p class="note">Aggregate this session: panels <b>30/30</b> · distinct bodies <b>2</b> · Sara tools <b>19</b> (<code>/api/sara/toolregistry</code>) ·
+sound styles <b>52</b> (<code>/api/whoisthis/sound/styles</code>) · live values keys <code>airflow,assistant,duo,video,online,amd</code> ·
+guest pages under <code>/pages/</code> and forged pages under <code>/sara-page/:name</code> (<code>server.cjs:23375</code>) need no server restart to appear.</p>
+
+<h2>7. Sources</h2>
+<p class="note">
+  <code>D:\part2\thiscode_agent\web_ui\bot-capability.html</code> — the original; <b>synced byte-for-byte with this file on 2026-12-04</b> (user order: the complete work goes into the D: original too) ·
+  <code>D:\part2\thiscode_agent\web_ui\index.html</code> — <code>WT_MODAL</code>, <code>CAP_INFO</code>, <code>WT_TOOLS</code>, <code>renderCaps</code>, <code>buildModal</code>, <code>openModal</code>, <code>chatStatusSync</code> ·
+  <code>D:\part2\thiscode_agent\api\server.py</code> — routes ·
+  live <code>/wtagent/status</code>, <code>/wtagent/openapi.json</code>, <code>/api/skills</code> · measured on this machine 2026-12-04.
+</p>
+
+</main>
+<script>
+'use strict';
+/* HTML-escape for innerHTML. The entity text is built at run time
+   (String.fromCharCode(38) = "&") so no literal entity is needed here. */
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function (c) {
+    const name = { '&': 'amp', '<': 'lt', '>': 'gt', '"': 'quot' }[c];
+    return String.fromCharCode(38) + name + ';';
+  });
+}
+
+/* The same document is served from the portal (port 80, where /status is not a
+   route and /wtagent/status is) and from the agent origin itself (8192, where it
+   is /status). Probe instead of assuming an origin: a hardcoded port is the
+   same class of bug as a pinned IP. */
+let API_BASE = '';
+async function pickBase() {
+  for (const base of ['', '/wtagent']) {
+    try {
+      const r = await fetch(base + '/status', {cache:'no-store'});
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j && typeof j === 'object') { API_BASE = base; return j; }
+    } catch (e) { /* try the next origin */ }
+  }
+  return null;
+}
+
+/* Static CAP_INFO mirrored from web_ui/index.html; live values override. */
+const CAP_INFO = [
+  ['can_scan_localhost','Scan localhost','Port and service scan of this machine','tools'],
+  ['can_access_hidden_files','Hidden files','Read dot-files and hidden paths','files'],
+  ['can_safe_mode','Safe mode','Read-only run when a change would be unsafe','settings'],
+  ['can_cross_machine','Cross machine','Reach Windows, WSL and the VMs','runtime'],
+  ['can_self_update','Self update','Check and apply a newer agent build','extensions'],
+  ['can_manage_models','Models','List, install and call models','models'],
+  ['can_manage_skills','Skills','Install, compose and execute skills','extensions'],
+  ['can_certify','Certify','Certify and verify generated output','skills'],
+  ['can_generate_api','Generate API','Turn a spec into a running endpoint','extensions'],
+  ['can_visual_pipeline','Visual pipeline','Design a pipeline and emit its DAG','plan'],
+  ['can_access_db','Databases','sqlite, postgresql, mysql, redis, mongodb','runtime'],
+  ['can_run_scripts','Run scripts','python, js, ts, powershell, bash, sql, +7','tools']
+];
+/* what to add for the bot, per capability */
+const ADD_FOR = {
+  can_scan_localhost:'keep can_scan_localhost + POST /scan|/scan/all',
+  can_access_hidden_files:'no change; reads dot-paths already',
+  can_safe_mode:'no change; read-only run',
+  can_cross_machine:'register a machine in /machines',
+  can_self_update:'agent build + POST /agent/update/apply',
+  can_manage_models:'POST /models/install (provider)',
+  can_manage_skills:'POST /skills/install',
+  can_certify:'nothing; POST /certification/certify',
+  can_generate_api:'POST /api/generate + /api/deploy',
+  can_visual_pipeline:'POST /pipeline/save + /pipeline/generate-dag',
+  can_access_db:'no change; connection string',
+  can_run_scripts:'no change; more languages server-side'
+};
+
+async function loadLive(){
+  const live = document.getElementById('live');
+  const body = document.getElementById('capBody');
+  let caps = {}, s = null, err = '';
+  s = await pickBase();
+  if (s) caps = s.capabilities || {};
+  else err = 'no /status on this origin and /wtagent/status failed';
+  document.getElementById('base').textContent = 'api base ' + (API_BASE || '(none)');
+  const keys = CAP_INFO.map(c => c[0]);
+  const extra = Object.keys(caps).filter(k => k.indexOf('can_') === 0 && keys.indexOf(k) < 0);
+  const on = keys.filter(k => caps[k]).length + extra.filter(k => caps[k]).length;
+  const total = keys.length + extra.length;
+  live.innerHTML = err
+    ? '<span class="warn">live /status failed: ' + esc(err) + '</span> (table below is the static CAP_INFO copy)'
+    : '<b>live /status</b> · app <b>' + esc(s.app_name||'?') + '</b> v' + esc(s.version||'?') +
+      ' · state ' + esc(s.state||'?') + ' · agent_id ' + esc(s.agent_id||'?') +
+      ' · machines ' + esc(s.machines||'?') + ' · primary ' + esc(s.primary_machine||'?') +
+      ' · memory_tier ' + esc(s.memory_tier||'?') +
+      ' · <b class="' + (on === total ? 'on' : 'warn') + '">' + on + '/' + total + '</b> abilities · ' +
+      'languages ' + ((caps.supported_languages||[]).length) + ' · databases ' + ((caps.supported_databases||[]).length);
+  document.getElementById('capCount').textContent = on + '/' + total;
+  document.getElementById('langN').textContent = (caps.supported_languages||[]).length;
+  document.getElementById('dbN').textContent = (caps.supported_databases||[]).length;
+  body.innerHTML = keys.concat(extra).map(k => {
+    const info = CAP_INFO.find(c => c[0] === k);
+    const isOn = !!caps[k];
+    return '<tr><td class="mono">' + esc(k) + '</td>' +
+      '<td>' + esc(info ? info[1] : k.replace(/^can_/,'').replace(/_/g,' ')) + '</td>' +
+      '<td>' + esc(info ? info[2] : '') + '</td>' +
+      '<td class="mono">' + esc(info ? info[3] : '') + '</td>' +
+      '<td class="' + (isOn ? 'on' : 'off') + '">' + (err ? '?' : (isOn ? 'on' : 'off')) + '</td>' +
+      '<td>' + esc(ADD_FOR[k] || 'add the route + set the flag server-side') + '</td></tr>';
+  }).join('');
+}
+
+/* Section 0: real probes, every one of them measured when the page opens.
+   GET only, no side effects, no bodies that would spend a generation or start
+   a scan; each row says which origin answered. */
+async function loadProbes() {
+  const rows = document.getElementById('probeTable').querySelector('tbody');
+  const base = API_BASE || '/wtagent';
+  const probes = [
+    [base + '/status', 'agent /status', 'capability map behind every modal'],
+    [base + '/openapi.json', 'agent openapi', 'the route table the Tools modal reads'],
+    [base + '/machines', 'agent /machines', 'cross-machine registry (can_cross_machine)'],
+    [base + '/skills', 'agent /skills', 'skill catalog (can_manage_skills)'],
+    [base + '/calc/functions', 'agent /calc/functions', 'spreadsheet engine, 7 groups'],
+    ['/api/wt/duo/whoami', 'portal /api/wt/duo', 'Duo identity route (was 404, now expected 200)'],
+    ['/sara/status.json', 'portal /sara', 'Sara front-door status'],
+    ['/assistant/_panels', 'portal panel registry', 'deep-link list: every panel id, incl. caps + bot-capability']
+  ];
+  const results = await Promise.all(probes.map(async (p) => {
+    const t0 = performance.now();
+    try {
+      const r = await fetch(p[0], {cache:'no-store'});
+      const ms = Math.round(performance.now() - t0);
+      let note = '';
+      if (r.ok) {
+        try {
+          const j = await r.json();
+          if (p[0].indexOf('/calc/functions') >= 0 && j.groups) {
+            note = j.groups.length + ' groups, ' +
+              j.groups.reduce((n, g) => n + ((g.functions || []).length), 0) + ' functions';
+          } else if (p[0].indexOf('/machines') >= 0 && Array.isArray(j.machines)) {
+            note = j.machines.length + ' machines, windows=' + ((j.machines[0] || {}).ip_address || '?');
+          } else if (p[0].indexOf('/skills') >= 0 && typeof j.count === 'number') {
+            note = j.count + ' skills';
+          } else if (p[0].indexOf('/status') >= 0 && j.capabilities) {
+            note = Object.keys(j.capabilities).filter(k => k.indexOf('can_') === 0).length + ' can_* flags';
+          }
+        } catch (e) { note = 'non-JSON body'; }
+      }
+      return [p, r.ok, (r.ok ? '200 in ' + ms + 'ms' : r.status + ' in ' + ms + 'ms') + (note ? ' · ' + note : ''), r.ok];
+    } catch (e) {
+      return [p, false, 'no answer (' + String(e.message || e).slice(0, 60) + ')', false];
+    }
+  }));
+  rows.innerHTML = results.map(function (r) {
+    const p = r[0];
+    return '<tr><td class="mono">' + esc(p[0]) + '</td><td>' + esc(p[1]) + '</td>' +
+      '<td class="probe ' + (r[3] ? 'ok' : 'bad') + '">' + esc(r[2]) + '</td><td class="note">' + esc(p[2]) + '</td></tr>';
+  }).join('');
+}
+
+/* Section 6: every /assistant panel — shell type is measured server-side,
+   the backend column is probed live here. Static rows, live verdicts. */
+const PANEL_ROWS = [
+  ['chat','generic shell','POST /assistant/chat -> agent :8192 /chat','agentic chat; the bot answers on this origin'],
+  ['runtime','generic shell','GET /wtagent/status, /machines','live agent state, machines, memory tier'],
+  ['models','generic shell','GET /api/whatisthis/models, agent /models','model catalog, aliases (ThisAirflow/*)'],
+  ['studio','generic shell','Sara workbench routes /api/sara/workbench/*','workbench surfaces for engineering'],
+  ['airflow','generic shell','values airflow source (WSL :8091), /airflow-ui','DAG health and pipeline state'],
+  ['control','generic shell','mode-chat :8022 /api/status','service control surface'],
+  ['deploy','generic shell','agent /api/deploy, /agent/update/*','deploy + self-update checks'],
+  ['profile','generic shell','GET /api/sara/settings (panel prefs)','owner profile + panel preferences'],
+  ['case','generic shell','knowledge + case routes','case lookup from the knowledge base'],
+  ['aflowui','generic shell','Airflow UI bridge','Airflow graph UI on the portal origin'],
+  ['shifts','generic shell','POST /api/truth/note (shift log)','append-only shift/work notes'],
+  ['bot','generic shell','duo session + screensys :8097','bot session, eyes and hands state'],
+  ['duo','generic shell','/api/wt/duo/* (status, whoami, recall)','Duo identity, memory recall, screens'],
+  ['plan','generic shell','GET/POST /api/sara/plan, /plan/next','plan, memory-plan, honest next step'],
+  ['guide','generic shell','PANEL_GUIDE boots','per-panel documented usage + API'],
+  ['tools','generic shell','GET/POST /api/sara/toolregistry (19 tools)','fixed Sara tool catalog, enable/call by id'],
+  ['skills','generic shell','GET /api/skills, agent /skills','skill catalog (OpenCode skills dirs: 52)'],
+  ['plugins','generic shell','OpenCode plugins catalog (gk-hooks)','plugin inventory on this origin'],
+  ['extensions','generic shell','/assistant/extensions/:sub boots, /api/sara/forge','extension sub-pages + guarded forge'],
+  ['calc','generic shell','agent /calc, /calc/functions','138 calc functions in 7 groups'],
+  ['resources','generic shell','/tools/health, /api/sara/metrics','host RAM/CPU, fps/ping/loop/model'],
+  ['files','generic shell','agent /files/*, /api/workfiles/save','read/write files through the guard'],
+  ['workfiles','generic shell','POST /api/workfiles/save','guarded save: backup, secret deny, root gate'],
+  ['settingshub','generic shell','settings routes','hub of every settings surface'],
+  ['opencode','generic shell','gateway :4096, opencode_console','OpenCode modal: chat, memory, sessions tabs'],
+  ['lsps','generic shell','LSP servers (7 configured)','pyright, bash, typescript, html, css, json, yaml'],
+  ['localhtml','generic shell','GET /localhtml (front door)','local HTML front door loaded in an iframe'],
+  ['feed','generic shell','GET /api/workfiles/read, /api/truth/shifts?days=2, /api/sara/learn, /api/sara/memory','merged newest-first list of what other servers shared with Duo'],
+  ['settings','generic shell','GET/POST /api/sara/settings','fixed-key settings, owner_first always true'],
+  ['sara','DEDICATED page','/api/sara/* (drive, sense, values, doctor)','Sara engineer workbench — own HTML'],
+  ['caps','generic shell (this page in iframe)','this document + live probes','bot capability per modal/panel (this table)'],
+  ['bot-capability','302 alias -> caps','redirect route index.cjs:2180','long name for the caps panel']
+];
+async function loadPanels(){
+  const live = document.getElementById('panelLive');
+  const body = document.getElementById('panelBody');
+  let panels = [], count = 0;
+  try {
+    const r = await fetch('/assistant/_panels', {cache:'no-store'});
+    const j = await r.json();
+    panels = j.panels || []; count = j.count || panels.length;
+  } catch (e) { /* fall through: static rows still render */ }
+  const listed = {};
+  panels.forEach(p => { listed[p.id] = p.url; });
+  /* One row per panel id: this table is edited by more than one session, so a
+     second row for the same id must collapse instead of rendering twice. */
+  const seen = {};
+  const rows = PANEL_ROWS.filter(function (row) {
+    if (seen[row[0]]) return false;
+    seen[row[0]] = true;
+    return true;
+  });
+  body.innerHTML = rows.map(function (row) {
+    const liveUrl = listed[row[0]] || ('/assistant/' + row[0]);
+    const known = listed[row[0]] ? 'on' : 'warn';
+    return '<tr><td class="mono">' + esc(row[0]) + '</td>' +
+      '<td class="mono"><a href="' + esc(liveUrl) + '">' + esc(liveUrl) + '</a></td>' +
+      '<td>' + esc(row[1]) + '</td><td class="mono">' + esc(row[2]) + '</td>' +
+      '<td>' + esc(row[3]) + ' <span class="chip ' + known + '">' +
+      (listed[row[0]] ? 'listed' : 'NOT in _panels') + '</span></td></tr>';
+  }).join('');
+  let extra = '';
+  try {
+    const v = await (await fetch('/api/sara/values', {cache:'no-store'})).json();
+    const m = await (await fetch('/api/sara/metrics', {cache:'no-store'})).json();
+    const t = await (await fetch('/api/sara/toolregistry', {cache:'no-store'})).json();
+    extra = ' · values: ' + Object.keys(v.values || {}).join(',') +
+      ' · model: ' + (((m.values || {}).model) || '?') +
+      ' · Sara tools: ' + ((t.tools || []).length);
+  } catch (e) { extra = ' · backend summary probe failed: ' + esc(String(e.message || e)); }
+  /* The badge compares the live list with what this document covers, not with
+     a hard-coded number: a hard-coded 30 went stale the moment another session
+     added a panel, and the warning then pointed at the wrong thing. */
+  const covered = rows.length;
+  const drift = count - covered;
+  live.innerHTML = '<b>live /assistant/_panels</b> · <b class="' + (drift === 0 ? 'on' : 'warn') + '">' +
+    count + '</b> panels listed' +
+    (drift === 0 ? '' : ' · doc covers ' + covered + ' (' + (drift > 0 ? '+' : '') + drift + ')') + extra;
+}
+
+loadLive().then(loadProbes).then(loadPanels);
+</script>
+</body>
+</html>

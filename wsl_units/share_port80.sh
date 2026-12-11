@@ -9,9 +9,13 @@
 # app.listen(PORT) with no host argument, i.e. 0.0.0.0, so the port is already
 # reachable at the host IP. This only has to give Ubuntu a way to say "localhost".
 #
-# The host IP is read from /etc/resolv.conf at start, never hardcoded -- under
-# VirtioProxy it changes every time the VM restarts, and a cached address is a
-# bridge that silently forwards to nothing.
+# The host IP is probed at start, never hardcoded -- under VirtioProxy it
+# changes every time the VM restarts, and a cached address is a bridge that
+# silently forwards to nothing. resolv.conf alone is NOT trusted any more:
+# this distro hands back the systemd-resolved stub (127.0.0.53), and the old
+# version forwarded to the stub. host_ip() below tries the default route's
+# source address, the gateway, the nameserver and loopback, and keeps the
+# first candidate that actually answers on $PORT.
 #
 # socat is used when present because it is the well-understood tool for this;
 # otherwise the Python fallback runs, since Python3 is already required by
@@ -22,9 +26,25 @@ PORT="${SHARE_PORT:-80}"
 HEALTH_PATH="${SHARE_HEALTH_PATH:-/tools/health}"
 
 host_ip() {
-    # The nameserver in resolv.conf is the host's address under VirtioProxy.
-    # Trim the CR because WSL hands this file back CRLF-formatted.
-    awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf | tr -d '\r'
+    # Probe, don't trust: the first candidate that answers on $PORT wins.
+    # $SHARE_HOST_IP overrides. The systemd-resolved stub 127.0.0.53 is
+    # skipped -- it is this guest's own stub listener, never the host.
+    # Trim the CR because WSL hands resolv.conf back CRLF-formatted.
+    local cand src gw ns
+    src=$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}')
+    gw=$(ip route show default 2>/dev/null | awk '{print $3; exit}')
+    ns=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf | tr -d '\r')
+    for cand in ${SHARE_HOST_IP:-} "$src" "$gw" "$ns" 127.0.0.1; do
+        [ -n "$cand" ] || continue
+        case "$cand" in 127.0.0.53) continue;; esac
+        if timeout 3 bash -c "cat < /dev/null > /dev/tcp/${cand}/${PORT}" 2>/dev/null; then
+            echo "$cand"
+            return 0
+        fi
+    done
+    # Nothing answered yet (the portal may boot later): fall back to the most
+    # likely host address so the bridge still starts and works once it is up.
+    echo "${SHARE_HOST_IP:-$src}"
 }
 
 forward_socat() {

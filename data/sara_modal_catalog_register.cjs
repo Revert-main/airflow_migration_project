@@ -350,3 +350,5 @@ function assert(cond, label) {
     console.error('FAIL ' + (e && e.stack || e));
     process.exit(1);
 });
+
+// time: real 2026-12-11T07:27:44.887Z  |  warped 2026-12-11T07:27:46.360Z (+00:00:00.842)  |  5.0x  |  saved 0.842s  |  real 00:00:00.420  |  modelled 00:00:01.262  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

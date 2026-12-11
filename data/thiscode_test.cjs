@@ -300,9 +300,14 @@ ok('the local one is a model this box runs itself, on the port that answers',
    carries the re-probe as a set: check the default against that measured set instead
    of a model name remembered from 2026-10-21 (minimax, since retired). */
 const freeSet = cfg.modelSets && cfg.modelSets['thisgood-free'];
+/* Owner order 2026-12-05: mimo-v2.6-flash-free is the owner's model. Probed that
+   day with `opencode run -m opencode/mimo-v2.6-flash-free "reply exactly: OK"`:
+   5434 ms warm, OK -- so it belongs in the measured set at index 0, and the default
+   has to name it. The name is written out for the same reason as the set above: a
+   default nobody checks drifts, and the test has to say which model moved. */
 ok('the default model is one the machine can serve',
     !!freeSet && freeSet.models.indexOf(cfg.defaults.model) === 0 &&
-    cfg.defaults.model === 'opencode/tidepool-alpha-free',
+    cfg.defaults.model === 'opencode/mimo-v2.6-flash-free',
     cfg.defaults.model);
 ok('the probe prompt asks for something trivial',
     /Reply with exactly/.test(cfg.probe.prompt));
@@ -522,4 +527,4 @@ console.log('');
 console.log(fail === 0 ? `  ${pass} passed, 0 failed` : `  ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
 
-// time: real 2026-11-25T08:34:06.567Z  |  warped 2026-11-25T08:34:52.485Z (+00:00:04.636)  |  5.0x  |  saved 4.636s  |  real 00:00:02.319  |  modelled 00:00:06.955  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.928Z  |  warped 2026-12-11T07:27:46.482Z (+00:00:00.923)  |  5.0x  |  saved 0.923s  |  real 00:00:00.461  |  modelled 00:00:01.384  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

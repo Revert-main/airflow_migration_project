@@ -252,4 +252,4 @@ if (fs.existsSync(OUT)) {
 }
 process.exit(failed ? 1 : 0);
 
-// time: real 2026-11-26T13:05:04.377Z  |  warped 2026-11-26T13:05:05.224Z (+00:00:00.642)  |  5.0x  |  saved 0.642s  |  real 00:00:00.321  |  modelled 00:00:00.963  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.869Z  |  warped 2026-12-11T07:27:46.304Z (+00:00:00.804)  |  5.0x  |  saved 0.804s  |  real 00:00:00.402  |  modelled 00:00:01.206  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

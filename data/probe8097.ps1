@@ -40,4 +40,4 @@ foreach ($port in @(8095, 8096, 8097, 8098, 9097)) {
 "--- K:\VSCODE0 file ---"
 Get-Item 'K:\VSCODE0_LOCALHOST_UI\server.js' | Select-Object Length, LastWriteTime | Format-List | Out-String
 
-# time: real 2026-11-25T08:34:05.966Z  |  warped 2026-11-25T08:34:50.682Z (+00:00:03.434)  |  5.0x  |  saved 3.434s  |  real 00:00:01.718  |  modelled 00:00:05.152  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.843Z  |  warped 2026-12-11T07:27:46.227Z (+00:00:00.753)  |  5.0x  |  saved 0.753s  |  real 00:00:00.376  |  modelled 00:00:01.129  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

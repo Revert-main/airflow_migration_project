@@ -93,4 +93,4 @@ function ok(n, c, d) {
   console.log('API_DB_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-11-25T08:34:07.223Z  |  warped 2026-11-25T08:34:54.455Z (+00:00:05.950)  |  5.0x  |  saved 5.950s  |  real 00:00:02.975  |  modelled 00:00:08.925  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.997Z  |  warped 2026-12-11T07:27:46.689Z (+00:00:01.061)  |  5.0x  |  saved 1.061s  |  real 00:00:00.530  |  modelled 00:00:01.591  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

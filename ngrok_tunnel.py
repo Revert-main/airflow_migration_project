@@ -23,6 +23,92 @@ TARGET_PORT = 80
 # dead public URL does not sit there for hours.
 HUNG_ROUNDS = 5
 
+# Respawn ladder (added 2026-12-12). Every ensure_* spawn registers its child
+# pid here with the time it was spawned and its death history. The map is keyed
+# by the CHILD pid on purpose: when a keeper exits, its orphans survive briefly,
+# die when their parent socket closes, and the next keeper would otherwise
+# re-spawn them at once into yet another copy. A service that keeps dying
+# inside FAILURE_WINDOW seconds gets a growing backoff instead of a respawn on
+# every poll pass, and after SILENCE_LIMIT seconds of silence the replacement
+# stops and waits for a human rather than hammering a wedged box. The state is
+# also written to infinity_memory\respawn_state.json so a fresh keeper inherits
+# the ladder instead of restarting from zero.
+MAX_FAILURES_IN_WINDOW = 6
+FAILURE_WINDOW = 300          # seconds: deaths inside this window count together
+BACKOFF_BASE = 60             # seconds: first backoff, doubles per extra death
+BACKOFF_CAP = 900             # seconds: never wait longer than this
+SILENCE_LIMIT = 1800          # 30 min: then stop and wait for a human
+RESPAWN_STATE = os.path.join(MEM, "respawn_state.json")
+_respawn = {}                 # child_pid -> {"service", "spawned", "deaths": [ts..]}
+
+
+def _load_respawn():
+    try:
+        with open(RESPAWN_STATE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_respawn():
+    try:
+        os.makedirs(MEM, exist_ok=True)
+        tmp = RESPAWN_STATE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(_respawn, f)
+        os.replace(tmp, RESPAWN_STATE)
+    except Exception:
+        pass
+
+
+def _respawn_backoff(service):
+    """Seconds to wait before respawning `service`, 0 when it may go now."""
+    now = time.time()
+    deaths = [t for t in _respawn_deaths(service) if now - t < FAILURE_WINDOW]
+    if len(deaths) < MAX_FAILURES_IN_WINDOW:
+        return 0
+    extra = len(deaths) - MAX_FAILURES_IN_WINDOW
+    wait = min(BACKOFF_BASE * (2 ** extra), BACKOFF_CAP)
+    last = deaths[-1]
+    if now - last >= SILENCE_LIMIT:
+        return 0  # silence long enough: the death history has settled
+    remaining = wait - (now - last)
+    return max(0.0, remaining)
+
+
+def _respawn_deaths(service):
+    out = []
+    for rec in _respawn.values():
+        if rec.get("service") == service:
+            out.extend(rec.get("deaths", []))
+    return sorted(out)
+
+
+def register_spawn(service, pid):
+    _respawn[str(pid)] = {"service": service, "spawned": time.time(), "deaths": []}
+    _save_respawn()
+
+
+def note_death(service, pid):
+    rec = _respawn.get(str(pid))
+    if rec is None:
+        rec = {"service": service, "spawned": 0, "deaths": []}
+        _respawn[str(pid)] = rec
+    rec["deaths"].append(time.time())
+    _save_respawn()
+    log("RESPAWN", "{} pid {} died ({} recent deaths)".format(
+        service, pid, len(_respawn_deaths(service))))
+
+
+def reap_respawn():
+    """Drop children that are gone and whose death window has settled."""
+    now = time.time()
+    for pid, rec in list(_respawn.items()):
+        if rec.get("deaths") and now - max(rec["deaths"]) > FAILURE_WINDOW:
+            del _respawn[pid]
+    _save_respawn()
+
 
 def reserved_domain():
     """Return the reserved domain to pin, or None to use a random URL.
@@ -55,7 +141,13 @@ def reserved_domain():
 NODE = r"C:\Program Files\nodejs\node.exe"
 CHOCO = os.path.join(ROOT, "chocolate_server", "server.cjs")
 WTAGENT_PY = os.path.join(ROOT, ".venv", "Scripts", "python.exe")
-WTAGENT_WD = os.path.join(ROOT, "thiscode_agent")
+# Canonical backend tree, same as start_all.ps1. The repo copy under ROOT
+# was a stale snapshot whose skills/manager.py had no SKILL.md bundle
+# discovery, so a keeper-launched :8192 reported only the 10 python
+# built-ins while the D: tree reported 95 (85 markdown + 10 python).
+# Measured 2026-12-08; do not point this back at ROOT/thiscode_agent
+# unless that copy is re-synced from D: first.
+WTAGENT_WD = r"D:\part2\thiscode_agent"
 FTP_SRV = os.path.join(ROOT, "chocolate_server", "ftp_server.cjs")
 FTP_CTRL, FTP_DATA, FTP_DATA_TLS = 2121, 2122, 2124
 TCP_DENIED = os.path.join(MEM, "ngrok_tcp_denied")
@@ -240,24 +332,14 @@ def port_open(port, host="127.0.0.1"):
 
 
 def ensure_chocolate():
-    """Keep the portal on :80 alive.
-
-    The wait after the spawn is the whole point. The portal does its startup work
-    before it binds -- the mail gateway and the sync index -- and on this box that
-    takes longer than the poll interval. So the old two-second check asked "is the
-    port open yet?" while the copy it had just started was still starting, said no,
-    and the next poll started another one. Every slow start produced a second
-    portal, and the loser stayed alive with no listener at all: it was still in its
-    own startup, holding memory and a handle on the same database, and nothing in
-    the process table said it was useless.
-
-    So: spawn once, then wait for the port for up to a minute, and do not spawn
-    again while a copy is still on its way up.
-    """
     global _choco_spawned_at
     if port_open(TARGET_PORT):
         return True
     now = time.time()
+    wait = _respawn_backoff("chocolate")
+    if wait > 0:
+        log("CHOCO", "chocolate backoff: respawn held for {:.0f}s more".format(wait), False)
+        return False
     if _choco_spawned_at and (now - _choco_spawned_at) < CHOCO_START_GRACE:
         # A copy is already on its way up. Starting another one now only creates a
         # duplicate that loses the bind and stays alive without a listener.
@@ -273,9 +355,10 @@ def ensure_chocolate():
         # keeper happens to own port 80 decides whether the page works.
         env = dict(os.environ)
         env["SARA_WORKFILES_OPEN"] = "1"
-        subprocess.Popen([NODE, CHOCO], cwd=os.path.dirname(CHOCO), env=env,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        proc = subprocess.Popen([NODE, CHOCO], cwd=os.path.dirname(CHOCO), env=env,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        register_spawn("chocolate", proc.pid)
         for _ in range(30):
             time.sleep(2)
             if port_open(TARGET_PORT):
@@ -314,16 +397,21 @@ def ensure_wtagent():
     if port_open(8192):
         return True
     now = time.time()
+    wait = _respawn_backoff("wtagent")
+    if wait > 0:
+        log("WTAGENT", "wtagent backoff: respawn held for {:.0f}s more".format(wait), False)
+        return False
     if _wtagent_spawned_at and (now - _wtagent_spawned_at) < 120:
         return False
     _wtagent_spawned_at = now
     try:
-        subprocess.Popen(
+        proc = subprocess.Popen(
             [WTAGENT_PY, "-m", "uvicorn", "api.server:create_app", "--factory",
              "--host", "127.0.0.1", "--port", "8192", "--log-level", "warning"],
             cwd=WTAGENT_WD,
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        register_spawn("wtagent", proc.pid)
         for _ in range(30):
             time.sleep(2)
             if port_open(8192):
@@ -339,10 +427,15 @@ def ensure_wtagent():
 def ensure_ftp():
     if port_open(FTP_CTRL):
         return True
+    wait = _respawn_backoff("ftp")
+    if wait > 0:
+        log("FTP", "ftp backoff: respawn held for {:.0f}s more".format(wait), False)
+        return False
     try:
-        subprocess.Popen([NODE, FTP_SRV], cwd=os.path.dirname(FTP_SRV),
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        proc = subprocess.Popen([NODE, FTP_SRV], cwd=os.path.dirname(FTP_SRV),
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        register_spawn("ftp", proc.pid)
         time.sleep(2)
         ok = all(port_open(p) for p in (FTP_CTRL, FTP_DATA, FTP_DATA_TLS))
         log("FTP", "ftp/ftps server up ({})".format("ok" if ok else "partial"), ok)
@@ -382,6 +475,10 @@ def ensure_whatisthis():
     if port_open(WT_PORT):
         return True
     now = time.time()
+    wait = _respawn_backoff("whatisthis")
+    if wait > 0:
+        log("WT", "whatisthis backoff: respawn held for {:.0f}s more".format(wait), False)
+        return False
     if _wt_spawned_at and (now - _wt_spawned_at) < WT_START_GRACE:
         return False
     _wt_spawned_at = now
@@ -391,6 +488,7 @@ def ensure_whatisthis():
         proc = subprocess.Popen([WT_NODE, WT_STANDALONE], cwd=WT_DIR, env=env,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        register_spawn("whatisthis", proc.pid)
         for _ in range(30):
             time.sleep(2)
             if port_open(WT_PORT):
@@ -490,19 +588,25 @@ def lan_only():
 
 
 def start_tunnel(exe):
-    # localhost:80 is the primary target. A reserved domain is used when
-    # infinity_memory\ngrok_domain.txt names one, otherwise ngrok assigns a
-    # random free subdomain. Passing --domain for a host that was never
-    # reserved only produced failed launches.
-    cmds = [exe, "http", str(TARGET_PORT)]
+    # 127.0.0.1:80, not bare 80. Bare 80 makes ngrok dial localhost, and on
+    # Windows localhost resolves to the IPv6 loopback [::1]:80 as often as the
+    # IPv4 one. The portal binds IPv4 only on purpose (server.cjs app.listen on
+    # 0.0.0.0 -- a bare listen binds :: and breaks the WSL/LAN probes), so the
+    # IPv6 dial is refused and the public URL answers ERR_NGROK_8012 / 502
+    # while the portal is healthy. Measured 2026-12-05: intermittent 502 on
+    # https://debating-device-satirical.ngrok-free.dev with the agent logging
+    # "dial tcp [::1]:80: connectex ... actively refused it".
+    # A reserved domain is used when infinity_memory\ngrok_domain.txt names
+    # one, otherwise ngrok assigns a random free subdomain. Passing --domain
+    # for a host that was never reserved only produced failed launches.
+    upstream = "127.0.0.1:" + str(TARGET_PORT)
+    cmds = [exe, "http", upstream]
     host = reserved_domain()
     if host:
         cmds += ["--domain=" + host]
-        log("TUNNEL", "starting ngrok http {} -> localhost:{} (pinned {})".format(
-            TARGET_PORT, TARGET_PORT, host))
+        log("TUNNEL", "starting ngrok http {} (pinned {})".format(upstream, host))
     else:
-        log("TUNNEL", "starting ngrok http {} -> localhost:{} (random url)".format(
-            TARGET_PORT, TARGET_PORT))
+        log("TUNNEL", "starting ngrok http {} (random url)".format(upstream))
     return subprocess.Popen(cmds, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
@@ -510,6 +614,8 @@ def start_tunnel(exe):
 def main():
     # First thing, before anything is started. A keeper that loses the race
     # must not start a portal, an FTP server or an assistant on its way out.
+    global _respawn
+    _respawn = _load_respawn()
     if claim_single_instance() is None:
         return 0
 
@@ -583,16 +689,19 @@ def main():
                     proc.kill()
                 except OSError:
                     pass
+                note_death("ngrok", proc.pid)
                 proc = start_tunnel(exe)
                 no_tunnel_rounds = 0
 
         if proc.poll() is not None:
             log("TUNNEL", "ngrok exited code={} - restarting".format(proc.returncode), False)
+            note_death("ngrok", proc.pid)
             proc = start_tunnel(exe)
         ensure_chocolate()
         ensure_ftp()
         ensure_whatisthis()
         ensure_wtagent()
+        reap_respawn()
 
         # ftp tcp tunnels (ngrok free plan typically requires a card - ERR_NGROK_8013)
         if not ftp_tried:

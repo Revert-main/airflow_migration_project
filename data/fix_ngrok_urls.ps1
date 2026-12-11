@@ -42,4 +42,4 @@ if (Test-Path $s) {
     else { 'AI_SESSION_STATE.json: no _verify note' }
 } else { 'missing' }
 
-# time: real 2026-11-25T08:34:05.396Z  |  warped 2026-11-25T08:34:48.974Z (+00:00:02.296)  |  5.0x  |  saved 2.296s  |  real 00:00:01.148  |  modelled 00:00:03.444  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.764Z  |  warped 2026-12-11T07:27:45.991Z (+00:00:00.596)  |  5.0x  |  saved 0.596s  |  real 00:00:00.297  |  modelled 00:00:00.893  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

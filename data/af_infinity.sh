@@ -2,8 +2,8 @@
 # Infinity AI - lift every Airflow concurrency ceiling and drop the test/example DAGs.
 set -u
 CFG=/home/this-project/airflow/airflow.cfg
-DAGS=/mnt/c/Users/User/airflow_migration_project/dags
-ARCHIVE=/mnt/c/Users/User/airflow_migration_project/dags_archive
+DAGS=/mnt/f/Users/User/airflow_migration_project/dags
+ARCHIVE=/mnt/f/Users/User/airflow_migration_project/dags_archive
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck source=/dev/null

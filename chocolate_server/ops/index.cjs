@@ -283,7 +283,7 @@ async function collect() {
            at all is different: on a timeout this used to become an empty string, which
            compared unequal to every Windows count and lit the same alarm. Null means the
            question was not answered, and the verdict stays silent about the mount. */
-        const d = await sh('wsl -d Ubuntu-26.04 -e bash -lc "ls /mnt/c/Users/User/airflow_migration_project/dags/*.py 2>&1 | wc -l"', 20000);
+        const d = await sh('wsl -d Ubuntu-26.04 -e bash -lc "ls /mnt/f/Users/User/airflow_migration_project/dags/*.py 2>&1 | wc -l"', 20000);
         const dOut = (d.out || '').trim();
         dagsWsl = (d.code === 0 && /^\d+$/.test(dOut)) ? dOut : null;
     }

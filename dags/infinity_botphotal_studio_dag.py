@@ -45,7 +45,11 @@ from datetime import datetime, timedelta
 
 from airflow.sdk import dag, task
 
-PROJECT = "/mnt/c/Users/User/airflow_migration_project"
+# The project moved C: -> F:; the /mnt/c copy is a stale read-only fragment
+# (measured 2026-12-10). Derive from this file, F: root as fallback.
+PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if not os.path.isdir(os.path.join(PROJECT, "dags")):
+    PROJECT = "/mnt/f/Users/User/airflow_migration_project"
 NODE = "node"
 RUNNER = os.path.join(PROJECT, "data", "botphotal_studio_run.cjs")
 # brain.ask() with no preference asks served[0], and on this gateway that is
@@ -343,7 +347,7 @@ def _probe_flow() -> None:
         print("[flow] providers parse: %s" % e, flush=True)
 
     sid = ""
-    made = call("POST", "/session?directory=%2Fmnt%2Fc%2FUsers%2FUser%2F"
+    made = call("POST", "/session?directory=%2Fmnt%2Ff%2FUsers%2FUser%2F"
                 "airflow_migration_project",
                 {}, "session")
     try:
@@ -355,7 +359,7 @@ def _probe_flow() -> None:
         return
 
     model = "opencode/crouton-alpha-free"
-    dirm = "directory=%2Fmnt%2Fc%2FUsers%2FUser%2Fairflow_migration_project"
+    dirm = "directory=%2Fmnt%2Ff%2FUsers%2FUser%2Fairflow_migration_project"
     # brain.cjs sends model as {providerID, modelID} (gwModel), never a bare
     # string -- a string is rejected with 400 "Expected object". The id comes
     # from served[0] when no preference is set, so the same shape is replayed
@@ -848,4 +852,4 @@ def infinity_botphotal_studio():
 
 infinity_botphotal_studio()
 
-# time: real 2026-12-09T01:20:34.084Z  |  warped 2026-12-09T01:20:37.856Z (+00:00:00.996)  |  5.0x  |  saved 0.996s  |  real 00:00:00.498  |  modelled 00:00:01.494  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:45.099Z  |  warped 2026-12-11T07:27:46.994Z (+00:00:01.264)  |  5.0x  |  saved 1.264s  |  real 00:00:00.632  |  modelled 00:00:01.896  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

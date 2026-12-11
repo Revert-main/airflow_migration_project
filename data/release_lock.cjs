@@ -67,4 +67,4 @@ function acquire() {
 
 module.exports = { acquire, alive, LOCK };
 
-// time: real 2026-11-26T13:05:04.378Z  |  warped 2026-11-26T13:05:05.225Z (+00:00:00.642)  |  5.0x  |  saved 0.642s  |  real 00:00:00.322  |  modelled 00:00:00.964  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.869Z  |  warped 2026-12-11T07:27:46.305Z (+00:00:00.805)  |  5.0x  |  saved 0.805s  |  real 00:00:00.402  |  modelled 00:00:01.207  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

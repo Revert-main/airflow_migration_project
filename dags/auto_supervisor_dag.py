@@ -26,7 +26,9 @@ PROJECT = Path("/mnt/f/Users/User/airflow_migration_project")  # live root: F: d
 LOGDIR = PROJECT / "logs"
 REPORT = LOGDIR / "auto_supervisor.json"
 SHIFT_URL = "http://127.0.0.1:80/api/truth/note"
-PWSH = "/mnt/c/Program Files/PowerShell/7/pwsh.exe"
+PWSH = ("/mnt/f/Program Files/PowerShell/7/pwsh.exe"
+        if Path("/mnt/f/Program Files/PowerShell/7/pwsh.exe").exists()
+        else "/mnt/c/Program Files/PowerShell/7/pwsh.exe")  # F: first since the 2026-12-11 machine switch
 
 
 def _now() -> str:

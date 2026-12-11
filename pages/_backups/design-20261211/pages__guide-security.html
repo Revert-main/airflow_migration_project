@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14. ความปลอดภัยและ token — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="security" data-chapter="security"><h2><span class="num">14</span><span class="lang inl th">ความปลอดภัยและ token</span><span class="lang inl en">Security and tokens</span><a class="anchor" href="#top" id="top">top ↑</a></h2><div class="body"><div class="lead">ระบบเดียวกันนี้คุ้มทุกหน้า — LAN ใช้ได้เลย จากอินเทอร์เน็ตต้องมี token</div><div class="lang th"><h3>3 ระดับการเข้าถึง</h3></div><div class="lang en"><h3>Three access levels</h3></div><table class="tools"><thead><tr><th><span class="lang inl th">ระดับ</span><span class="lang inl en">Level</span></th><th><span class="lang inl th">ใครเข้าได้</span><span class="lang inl en">Who</span></th><th><span class="lang inl th">ตัวอย่างหน้า</span><span class="lang inl en">Examples</span></th></tr></thead><tbody><tr><td class="f"><code>LAN free</code></td><td><span class="lang th">ทุกหน้าในวงเครือข่ายเดียวกัน ไม่ต้องใช้ token</span><span class="lang en">every page on the same LAN, no token</span></td><td><code>/ops</code> · <code>/guide</code> · <code>/mail</code></td></tr><tr><td class="f"><code>token</code></td><td><span class="lang th">จากอินเทอร์เน็ต ต้องแนบ <code>?token=</code> · header <code>x-web-token</code> · หรือ cookie</span><span class="lang en">from the Internet: <code>?token=</code> · <code>x-web-token</code> header · cookie</span></td><td><span class="lang th">เกือบทุกหน้า</span><span class="lang en">almost every page</span></td></tr><tr><td class="f"><code>open</code></td><td><span class="lang th">เปิดสาธารณะ ไม่ต้องใช้ token</span><span class="lang en">public, no token</span></td><td><code>/api-docs</code> · <code>/vpn</code> · <code>/visit</code> · <code>/dashboard</code></td></tr></tbody></table><div class="lang th"><h3>เครื่องมือตรวจสุขภาพระบบ</h3></div><div class="lang en"><h3>Health and audit tools</h3></div><table class="tools"><thead><tr><th><span class="lang inl th">หน้า</span><span class="lang inl en">Page</span></th><th><span class="lang inl th">ตรวจอะไร</span><span class="lang inl en">What it checks</span></th><th><span class="lang inl th">ผลปกติ</span><span class="lang inl en">Healthy result</span></th></tr></thead><tbody><tr><td class="f"><a href="/security-scan">/security-scan</a></td><td><span class="lang th">มัลแวร์ · tracker · autorun · พอร์ตที่เปิด</span><span class="lang en">malware · trackers · autoruns · open ports</span></td><td><span class="lang th">critical 0 · high 0</span><span class="lang en">critical 0 · high 0</span></td></tr><tr><td class="f"><a href="/htmlcheck">/htmlcheck</a></td><td><span class="lang th">syntax ของ script ในทุกหน้า + แก้อัตโนมัติ</span><span class="lang en">inline-script syntax on every page + auto-fix</span></td><td><span class="lang th">open issues 0</span><span class="lang en">open issues 0</span></td></tr><tr><td class="f"><a href="/htmlcheck/history">/htmlcheck/history</a></td><td><span class="lang th">ประวัติการตรวจและการแก้ไข</span><span class="lang en">scan and fix history</span></td><td><span class="lang th">ดูย้อนหลังได้</span><span class="lang en">reviewable</span></td></tr><tr><td class="f"><a href="/system">/system</a></td><td><span class="lang th">health · skills · inventory · activity</span><span class="lang en">health · skills · inventory · activity</span></td><td><span class="lang th">ทุกบริการขึ้น</span><span class="lang en">all services up</span></td></tr><tr><td class="f"><a href="/tools">/tools</a></td><td><span class="lang th">ports · logs · scan</span><span class="lang en">ports · logs · scan</span></td><td><span class="lang th">ไม่มีพอร์ตแปลก</span><span class="lang en">no stray ports</span></td></tr></tbody></table><div class="lang th"><h3>ทำอะไรไม่ควรทำ</h3></div><div class="lang en"><h3>What not to do</h3></div><ul><li><b>อย่าแชร์ URL ที่มี <code>?token=</code> ต่อสาธารณะ</b> — ใครก็เข้าถึงหน้าส่วนตัวได้</li><li><b>อย่า paste โค้ดที่ไม่ได้เขียนเองใน <a href="/runjs">/runjs</a></b> — มันรันจริงบนเซิร์ฟเวอร์</li><li><b>อย่า mint token จากอินเทอร์เน็ต</b> — หน้า <code>/create-token</code> เปิดได้เฉพาะ LAN เท่านั้น</li><li><b>หลังใช้ token ที่แชร์</b> ให้กด <b>clear</b> ใน hub แล้ว mint ใหม่</li></ul><div class="quickRow"><a href="/security-scan">security scan</a><a href="/htmlcheck">html check</a><a href="/create-token">create-token</a><a href="/guide/faq">FAQ</a></div></div></div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 14 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 14 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.749Z  |  warped 2026-10-05T15:03:22.261Z (+00:00:00.512)  |  5.0x  |  saved 0.512s  |  real 00:00:00.128  |  modelled 00:00:00.640  |  timesession: saved by the session that wrote it -->

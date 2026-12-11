@@ -1,9 +1,7 @@
 const $ = id => document.getElementById(id);
-/* Three modes with Thai primary, on the same key the portal language bar uses
-   (saraLang). saraLangVer = '2' marks the one-time move to Thai — the contract
-   with i18n.js, which boots after this file and must reach the same answer. */
-const LANG_KEY = 'saraLang';
-const LANG_VER = '2';
+/* Language comes from the system (navigator.language), decided in systemLang()
+   below. There is no stored override any more: saraLang / guideLang /
+   saraLangVer were removed 2026-12-11 along with the TH / EN / TH·EN buttons. */
 const LABELS = { th: 'ไทย', en: 'English', both: 'ไทย · EN' };
 
 const GUIDE_CHAPTERS = [
@@ -40,53 +38,33 @@ const GUIDE_CHAPTERS = [
   }
 })();
 
-/* What language to start in. Before saraLangVer existed the system wrote its own
-   default on every boot, so a stored value never meant "chosen" — migrate once to
-   Thai, then read normally from then on. */
-function storedLang() {
-  let ver = null;
-  try { ver = localStorage.getItem('saraLangVer'); } catch (e) {}
-  if (ver !== LANG_VER) {
-    try { localStorage.setItem('saraLang', 'th'); } catch (e) {}
-    try { localStorage.setItem('saraLangVer', LANG_VER); } catch (e) {}
-    try { localStorage.setItem('guideLang', 'th'); } catch (e) {}
-    return 'th';
-  }
-  return localStorage.getItem(LANG_KEY) || localStorage.getItem('guideLang') || 'th';
+/* What language to start in: the system's own language (navigator.language).
+   The localStorage override (saraLang / guideLang / saraLangVer) was removed
+   2026-12-11 — a stored value meant one browser forced a language on whoever
+   opened the page next, whatever their OS says. Thai for a Thai system,
+   English for everything else. */
+function systemLang() {
+  try {
+    const nav0 = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    return /^th/i.test(nav0) ? 'th' : 'en';
+  } catch (e) { return 'en'; }
 }
 
 function setLang(l) {
-  if (!LABELS[l]) l = 'th';
+  if (!LABELS[l]) l = systemLang();
   document.body.setAttribute('data-lang', l);
-  try {
-    localStorage.setItem(LANG_KEY, l);
-    localStorage.setItem(LANG_VER, LANG_VER);
-    localStorage.setItem('guideLang', l);
-  } catch (e) {}
-  /* Thai is the primary code: only a pure-English page declares lang="en" */
-  document.documentElement.lang = (l === 'en') ? 'en' : 'th';
+  document.documentElement.lang = 'en';
   const lab = $('langLabel');
   if (lab) lab.textContent = LABELS[l];
-  ['btnTH', 'btnEN', 'btnBOTH'].forEach((id, i) => {
-    const el = $(id);
-    if (el) el.classList.toggle('active', l === ['th', 'en', 'both'][i]);
-  });
   if (window.SARA_I18N && window.SARA_I18N.setMode) {
     try { window.SARA_I18N.setMode(l); } catch (e) {}
   }
   buildMiniToc();
   filterToc();
 }
-setLang(storedLang());
+setLang(systemLang());
 
 document.addEventListener('keydown', (e) => {
-  if (e.altKey) {
-    const k = e.key.toLowerCase();
-    if (k === 'e') { e.preventDefault(); setLang('en'); }
-    if (k === 't') { e.preventDefault(); setLang('th'); }
-    if (k === 'b') { e.preventDefault(); setLang('both'); }
-    return;
-  }
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   if (e.key === ']' || e.key === '}') stepChapter(1);
   if (e.key === '[' || e.key === '{') stepChapter(-1);

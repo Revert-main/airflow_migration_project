@@ -46,4 +46,4 @@ $mcps | Group-Object { $_.CreationDate.ToString('HH:mm:ss') } | Sort-Object Name
 $m = Get-CimInstance Win32_OperatingSystem
 '   freeGB=' + [math]::Round($m.FreePhysicalMemory / 1MB, 2)
 
-# time: real 2026-11-25T08:34:05.507Z  |  warped 2026-11-25T08:34:49.306Z (+00:00:02.518)  |  5.0x  |  saved 2.518s  |  real 00:00:01.259  |  modelled 00:00:03.777  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.778Z  |  warped 2026-12-11T07:27:46.032Z (+00:00:00.623)  |  5.0x  |  saved 0.623s  |  real 00:00:00.311  |  modelled 00:00:00.934  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

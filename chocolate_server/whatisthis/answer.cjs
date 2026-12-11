@@ -993,4 +993,4 @@ async function answer(o) {
 
 module.exports = { answer, extractiveAnswer, citations, memoryAnswer, IDENTITY, MAX_EXCERPT_CHARS };
 
-// time: real 2026-11-25T08:34:04.324Z  |  warped 2026-11-25T08:34:45.862Z (+00:00:00.222)  |  5.0x  |  saved 0.222s  |  real 00:00:00.111  |  modelled 00:00:00.333  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.541Z  |  warped 2026-12-11T07:27:45.322Z (+00:00:00.150)  |  5.0x  |  saved 0.150s  |  real 00:00:00.074  |  modelled 00:00:00.224  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

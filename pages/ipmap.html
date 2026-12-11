@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตาราง IP มาตรฐาน · Standard IP table</title>
+<style>
+:root{
+  --bg:#14161c;--panel:#1e222c;--side:#101219;--text:#d4d8e0;--dim:#8b90a0;
+  --border:#2b3040;--cyan:#4dc3ff;--green:#4ec9b0;--red:#f48771;--yellow:#dcdcaa;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0;background:transparent;color:var(--text);
+  font-family:'JetBrains Mono','Kanit','Noto Sans Thai','Segoe UI','Leelawadee UI',Tahoma,monospace;
+  font-size:13px;line-height:1.6;min-height:100vh
+}
+main{max-width:1000px;margin:0 auto;padding:26px 18px 60px}
+.kicker{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+h1{font-size:20px;margin:0 0 6px;font-weight:600}
+.sub{color:var(--dim);font-size:12px;margin:0 0 18px}
+.lang-th,.lang-en{display:none}
+html[data-lang="th"] .lang-th{display:inline}
+html[data-lang="en"] .lang-en{display:inline}
+html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin:0 0 22px}
+caption{
+  caption-side:top;text-align:left;font-size:11px;text-transform:uppercase;
+  letter-spacing:1.5px;color:var(--dim);padding:14px 12px 8px
+}
+th,td{padding:9px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);background:var(--side)}
+tr:last-child td{border-bottom:none}
+td.ip{font-size:14px;color:var(--cyan);white-space:nowrap;font-weight:600}
+tr.std td.ip{color:var(--green)}
+tr.std{background:rgba(78,201,176,.05)}
+tr.dead td.ip{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--red)}
+.badge{
+  display:inline-block;font-size:9px;letter-spacing:1px;text-transform:uppercase;
+  border:1px solid var(--green);color:var(--green);border-radius:999px;padding:1px 8px;margin-left:8px;
+  vertical-align:middle
+}
+.pill{
+  display:inline-block;font-size:11px;font-weight:700;border-radius:999px;
+  padding:2px 10px;border:1px solid transparent;white-space:nowrap
+}
+.pill.up{color:#0b0e14;background:var(--green)}
+.pill.down{color:#0b0e14;background:var(--red)}
+.pill.wait{color:var(--dim);border-color:var(--border)}
+td.desc{color:var(--text);font-size:12.5px}
+td.desc .en{color:var(--dim)}
+td.refs{font-size:11px;color:var(--dim);min-width:150px}
+td.refs a{color:var(--cyan);text-decoration:none}
+td.refs a:hover{text-decoration:underline}
+.note{
+  border-left:3px solid var(--yellow);background:rgba(220,220,170,.05);
+  padding:11px 14px;border-radius:0 4px 4px 0;font-size:12.5px;margin:0 0 20px
+}
+.note b{color:var(--yellow)}
+#refresh{
+  background:transparent;border:1px solid var(--border);color:var(--dim);
+  font-family:inherit;font-size:11px;padding:5px 12px;border-radius:4px;cursor:pointer
+}
+#refresh:hover{color:var(--text);border-color:var(--cyan)}
+#stamp{font-size:11px;color:var(--dim);margin-left:10px}
+footer{font-size:11px;color:var(--dim);border-top:1px solid var(--border);padding-top:12px}
+code{background:var(--side);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:11.5px;color:var(--cyan)}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">network · ip map</div>
+  <h1>
+    <span class="lang-th">ตาราง IP มาตรฐานทั้งหมด</span>
+    <span class="lang-en">Standard IP table</span>
+    <button id="refresh" type="button"><span class="lang-th">วัดใหม่</span><span class="lang-en">re-ping</span></button>
+    <span id="stamp"></span>
+  </h1>
+  <p class="sub">
+    <span class="lang-th">ทุก IP ที่เครื่องนี้และ VM ตอบได้ วัดจริงด้วย ping ทุกครั้งที่เปิดหน้า —
+      ทุกหน้าใน /hub ชี้มาที่นี่เป็นตัวจริง</span>
+    <span class="lang-en">Every address this PC and its VMs answer on, pinged live on each load —
+      every card under /hub treats this page as the source of truth.</span>
+  </p>
+
+  <div class="note">
+    <b><span class="lang-th">ขัดกันที่ต้องรู้:</span><span class="lang-en">Conflict to know:</span></b>
+    <span class="lang-th"><code>05-machine.md</code> ยังเขียนว่าเครื่องนี้คือ <code>192.168.1.10</code>
+      (ไฟล์นี้ installer เขียนทับ ห้ามแก้เอง) แต่ของจริงตอนนี้ Wi-Fi ตั้ง manual เป็น
+      <code>192.168.1.23</code> และ <code>.10</code> ไม่ตอบแล้ว — ใช้ <code>.23</code></span>
+    <span class="lang-en"><code>05-machine.md</code> still records this PC as <code>192.168.1.10</code>
+      (installer-owned file, must not be edited by hand), but the live Wi-Fi adapter is manual
+      <code>192.168.1.23</code> and <code>.10</code> does not answer — use <code>.23</code>.</span>
+  </div>
+
+  <table id="std">
+    <caption><span class="lang-th">ใช้เหล่านี้ · Standard — ใช้ได้ทุกที่</span><span class="lang-en">Use these · standard addresses</span></caption>
+    <thead><tr>
+      <th>IP</th>
+      <th><span class="lang-th">คืออะไร</span><span class="lang-en">What it is</span></th>
+      <th><span class="lang-th">สถานะ</span><span class="lang-en">Status</span></th>
+      <th><span class="lang-th">ถูกกล่าวถึง</span><span class="lang-en">Mentioned in</span></th>
+    </tr></thead>
+    <tbody><tr><td colspan="4" class="desc">loading…</td></tr></tbody>
+  </table>
+
+  <table id="ret">
+    <caption><span class="lang-th">เลิกใช้แล้ว · Retired — อย่าใช้ซ้ำ ให้แทนด้วยตารางด้านบน</span><span class="lang-en">Retired — do not reuse; replace with the table above</span></caption>
+    <thead><tr>
+      <th>IP</th>
+      <th><span class="lang-th">เคยเป็นอะไร</span><span class="lang-en">What it was</span></th>
+      <th><span class="lang-th">สถานะ</span><span class="lang-en">Status</span></th>
+      <th><span class="lang-th">ถูกกล่าวถึง</span><span class="lang-en">Mentioned in</span></th>
+    </tr></thead>
+    <tbody><tr><td colspan="4" class="desc">loading…</td></tr></tbody>
+  </table>
+
+  <footer>
+    <span class="lang-th">แหล่งข้อมูล: <code>/api/ipmap</code> (ping จริง, cache 60 วินาที) ·
+      ไฟล์อ้างอิงจาก <code>data/ip_inventory*.json</code> ที่ <code>data/ip_scan.cjs</code> สแกนได้
+      (เก็บตัวอย่างไฟล์ละ 12 บรรทัด/รอบ จำนวนรวมจึงอาจมากกว่าที่เห็น)</span>
+    <span class="lang-en">Sources: <code>/api/ipmap</code> (live ping, 60s cache) ·
+      file references from <code>data/ip_inventory*.json</code> produced by <code>data/ip_scan.cjs</code>
+      (samples are capped at 12 lines per file per pass, so the real total can be higher than shown)</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  /* language follows the system (2026-12-11): no switcher on this page. */
+  try {
+    var n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    document.documentElement.setAttribute('data-lang', /^th/i.test(n) ? 'th' : 'en');
+  } catch (e) { document.documentElement.setAttribute('data-lang', 'en'); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function refCell(r) {
+    if (!r.refCount) return '<span class="lang-th">ยังไม่พบในไฟล์</span><span class="lang-en">not found in files</span>';
+    var out = esc(String(r.refCount)) + ' <span class="lang-th">ครั้ง</span><span class="lang-en">×</span><br>';
+    out += r.refs.slice(0, 3).map(function (f) {
+      var name = String(f.file).split(/[\\/]/).slice(-1)[0];
+      return esc(name) + ':' + esc(f.line);
+    }).join('<br>');
+    return out;
+  }
+
+  function rowHtml(r) {
+    var cls = r.standard ? 'std' : (r.alive ? '' : 'dead');
+    var pill = r.alive
+      ? '<span class="pill up">UP' + (r.ms != null ? ' ' + esc(r.ms) + 'ms' : '') + '</span>'
+      : '<span class="pill down">down</span>';
+    var badge = r.standard ? '<span class="badge">standard</span>' : '';
+    return '<tr class="' + cls + '">' +
+      '<td class="ip">' + esc(r.ip) + badge + '</td>' +
+      '<td class="desc"><span class="lang-th">' + esc(r.th) + '</span><span class="lang-en">' + esc(r.en) + '</span></td>' +
+      '<td>' + pill + '</td>' +
+      '<td class="refs">' + refCell(r) + '</td>' +
+      '</tr>';
+  }
+
+  function fill(id, rows) {
+    var tb = document.querySelector('#' + id + ' tbody');
+    if (tb) tb.innerHTML = rows.map(rowHtml).join('');
+  }
+
+  function load() {
+    var stamp = document.getElementById('stamp');
+    if (stamp) stamp.textContent = '…';
+    return fetch('/api/ipmap', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        fill('std', j.standard || []);
+        fill('ret', j.retired || []);
+        if (stamp) stamp.textContent = '@ ' + (j.at || '');
+      })
+      .catch(function (e) {
+        var tb = document.querySelector('#std tbody');
+        if (tb) tb.innerHTML = '<tr><td colspan="4" class="desc">/api/ipmap: ' + esc(e.message) + '</td></tr>';
+        if (stamp) stamp.textContent = 'error';
+      });
+  }
+
+  var btn = document.getElementById('refresh');
+  if (btn) btn.addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>

@@ -221,4 +221,4 @@ module.exports = {
     DEFAULT_WIDTH, DEFAULT_ENCODING, DEFAULT_MAX_CHARS, DEFAULT_MAX_BYTES, ENCODINGS
 };
 
-// time: real 2026-11-25T08:34:04.601Z  |  warped 2026-11-25T08:34:46.587Z (+00:00:00.704)  |  5.0x  |  saved 0.704s  |  real 00:00:00.353  |  modelled 00:00:01.057  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.633Z  |  warped 2026-12-11T07:27:45.597Z (+00:00:00.333)  |  5.0x  |  saved 0.333s  |  real 00:00:00.166  |  modelled 00:00:00.499  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

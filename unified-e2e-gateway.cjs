@@ -208,7 +208,7 @@ const MODELS = [
 ];
 
 /* ---- the LAN gate ----------------------------------------------------------
- * Every port here binds 0.0.0.0 so other machines on 192.168.1.10 can reach it,
+ * Every port here binds 0.0.0.0 so other machines on the LAN can reach it,
  * and every route on 4098/4099 spends free-tier quota: before this, anyone on the LAN
  * could POST a merge and the bill (in rate limits) was ours. The gate is the same shape
  * whatisthis already uses -- loopback is exempt, a constant-time token comparison for
@@ -1179,8 +1179,9 @@ function serve(port, mode) {
     }
   });
   server.on('error', (e) => { log('LISTEN ERROR port=' + port + ' ' + e.message); });
-  /* 0.0.0.0 so every machine on the LAN reaches the gateway by 192.168.1.10 —
-     localhost only served this Windows session, and WSL/mint had no path in. */
+  /* 0.0.0.0 so every machine on the LAN reaches the gateway by the host LAN
+     address (never a literal: .10/.37/.45 leases all churned, .23 static
+     since 2026-12-11) -- localhost only served this Windows session. */
   server.listen(port, '0.0.0.0', () => log('listening port=' + port + ' mode=' + mode));
 }
 

@@ -49,4 +49,4 @@ if (Test-Path $guard) {
         ForEach-Object { '{0}: {1}' -f $_.LineNumber, $_.Line.Trim() }
 } else { 'guard not found' }
 
-# time: real 2026-11-25T08:34:05.779Z  |  warped 2026-11-25T08:34:50.123Z (+00:00:03.062)  |  5.0x  |  saved 3.062s  |  real 00:00:01.531  |  modelled 00:00:04.593  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.820Z  |  warped 2026-12-11T07:27:46.160Z (+00:00:00.709)  |  5.0x  |  saved 0.709s  |  real 00:00:00.354  |  modelled 00:00:01.062  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

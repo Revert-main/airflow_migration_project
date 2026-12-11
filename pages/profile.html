@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -68,13 +68,29 @@ td.mono{font:11.5px var(--mono);color:var(--accent-2);word-break:break-all}
   function api(m, p, b){ return fetch(p,{method:m,credentials:'same-origin',headers:b?{'content-type':'application/json'}:{},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json().catch(function(){return{};});}); }
   var esc = function(s){ return String(s==null?'':s).replace(/[<>&"']/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c];}); };
   var st = {user:null,tokens:[],mem:'',users:0,logged:false,providers:[],auth:[]};
-  var PROVIDERS = ['github','gitlab','azure','google','zapier','url'];
-  var HINT = {github:'ghp_... or github_pat_...',gitlab:'glpat-...',azure:'Azure DevOps / Entra token',google:'AIza... or service account key',zapier:'webhook key or full URL',url:'https://endpoint/for/this/user'};
+  /* The server owns this list (PROVIDER_LIST in server.cjs). Six were
+     hardcoded here, so thisgood/thispc/e2e could not be saved from this page
+     at all. loadProviders() swaps in the answer from /api/user/providers
+     whenever a session is open, so a provider added on the server shows up
+     here without a page edit. */
+  var PROVIDERS = ['github','gitlab','azure','google','zapier','url','thisgood','thispc','e2e'];
+  var HINT = {github:'ghp_... or github_pat_...',gitlab:'glpat-...',azure:'Azure DevOps / Entra token',google:'AIza... or service account key',zapier:'webhook key or full URL',url:'https://endpoint/for/this/user',thisgood:'thisgood endpoint url (or key)',thispc:'this-pc endpoint url (or key)',e2e:'e2e endpoint url (or key)'};
+  /* Providers whose proof is built from the endpoint url rather than from the
+     key alone - the same set the workbench panel calls SI_URL_GROUP. Without
+     one the test can only answer "nowhere to ask". */
+  var URL_GROUP = ['url','zapier','thisgood','thispc','e2e'];
 
   function loadMe(){ return api('GET',API+'/me').then(function(j){ st.logged=!!j.logged_in; st.user=j.user||null; st.mem=j.mem_root||''; st.users=j.user_count||0; return j; }); }
   function loadTokens(){ if(!st.logged){st.tokens=[];return Promise.resolve();} return api('GET',API+'/tokens').then(function(j){st.tokens=(j&&j.tokens)||[];}); }
-  function loadProviders(){ if(!st.logged){st.providers=[];return Promise.resolve();} return api('GET',API+'/providers').then(function(j){st.providers=(j&&j.connected)||[];}); }
+  function loadProviders(){ if(!st.logged){st.providers=[];return Promise.resolve();} return api('GET',API+'/providers').then(function(j){st.providers=(j&&j.connected)||[]; if(j&&j.providers&&j.providers.length) PROVIDERS=j.providers;}); }
   function loadAuth(){ return api('GET','/api/auth/providers').then(function(j){st.auth=(j&&j.providers)||[];}).catch(function(){st.auth=[];}); }
+  /* VS Code identity, read from the same two endpoints the workbench profile
+     panel reads. Both calls are allowed to fail: a machine with no VS Code
+     must show "not installed" rather than leave the card empty. */
+  function loadVscode(){ st.vs={status:null,account:null}; return Promise.all([
+      api('GET','/api/vscode/status').catch(function(){return null;}),
+      api('GET','/api/vscode/account').catch(function(){return null;})
+    ]).then(function(r){ st.vs={status:r[0],account:r[1]}; }); }
 
   function tokenTable(){
     if(!st.tokens.length) return '<p class="sub" style="margin:10px 0 0">ยังไม่มี token ของคุณ</p>';
@@ -88,9 +104,46 @@ td.mono{font:11.5px var(--mono);color:var(--accent-2);word-break:break-all}
     var set={}; st.providers.forEach(function(p){set[p.provider]=p;});
     var rows = PROVIDERS.map(function(name){
       var c=set[name];
-      return '<tr><td><b>'+name+'</b></td><td class="mono">'+(c?esc(c.mask)+(c.url?' · '+esc(c.url):''):'<span class="off">not set</span>')+'</td><td><input data-provin="'+name+'" placeholder="'+esc(HINT[name])+'" autocomplete="off" spellcheck="false"></td><td style="text-align:right;white-space:nowrap"><button class="miniact" data-provsave="'+name+'">save</button>'+(c?' <button class="miniact" data-provdel="'+name+'">remove</button>':'')+'</td></tr>';
+      /* url-type providers carry an endpoint field next to the key: without it
+         the server's test can only answer "nowhere to ask", and the url was
+         not sent on save at all before this row existed. */
+      var isUrl = URL_GROUP.indexOf(name) >= 0;
+      var cell = '<input data-provin="'+name+'" placeholder="'+esc(HINT[name])+'" autocomplete="off" spellcheck="false">' +
+        (isUrl ? '<input data-provurl="'+name+'" placeholder="endpoint url" value="'+esc(c&&c.url?c.url:'')+'" autocomplete="off" spellcheck="false" style="margin-top:6px">' : '');
+      return '<tr><td><b>'+name+'</b></td><td class="mono">'+(c?esc(c.mask)+(c.url?' · '+esc(c.url):''):'<span class="off">not set</span>')+'</td><td>'+cell+'</td><td style="text-align:right;white-space:nowrap"><button class="miniact" data-provsave="'+name+'">save</button> <button class="miniact" data-provtest="'+name+'">test</button>'+(c?' <button class="miniact" data-provdel="'+name+'">remove</button>':'')+'</td></tr>';
     }).join('');
     return '<h2 style="margin-top:8px">provider tokens</h2><p class="sub">paste a token for each service · stored per account, masked only.</p><table><thead><tr><th>provider</th><th>stored</th><th>token / url</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>';
+  }
+
+  /* VS Code identity + the link to this account. Two separate facts: what the
+     machine's VS Code is signed in as (read live), and whether a portal
+     account has claimed that identity (only a signed-in session can write
+     it). The sign-in button appears only when there is an identity to sign
+     in WITH, and says plainly what a refusal means. */
+  function vscodeSection(){
+    var s=(st.vs&&st.vs.status)||null, a=(st.vs&&st.vs.account)||null, lines=[];
+    if(s&&s.ok){
+      lines.push('desktop: '+(s.exe||'?')+(s.version?' · '+s.version:''));
+      if(s.code_server) lines.push('code-server: loop :'+s.code_server.loop_port+(s.code_server.loop_up?' up':' down')+' · public :'+s.code_server.public_port+(s.code_server.public_up?' up':' down'));
+    } else lines.push('/api/vscode/status: '+(s&&s.error?s.error:'no answer'));
+    if(a&&a.ok){
+      lines.push('identity: '+(a.primary||'none')+(a.primary_provider?' via '+a.primary_provider:''));
+      if(a.sync&&a.sync.provider) lines.push('settings sync: '+a.sync.provider);
+      (a.accounts||[]).forEach(function(x){ lines.push('account: '+x.email+' · '+x.provider+' · rank '+x.rank); });
+    } else lines.push('/api/vscode/account: '+(a&&a.error?a.error:'no answer'));
+    var primary=(a&&a.primary)||'';
+    var linked=!!(st.user&&st.user.vscode);
+    var same=!!(primary&&st.user&&String(st.user.vscode||'').toLowerCase()===String(primary).toLowerCase());
+    lines.push(st.logged?('account link: '+(linked?(same?'this account uses '+st.user.vscode:'linked to '+st.user.vscode):'not linked yet')):'sign in first to link an identity');
+    return '<h2>VS Code identity <span class="n">/api/vscode</span></h2>'+
+      '<p class="sub">read from state.vscdb on this machine, not typed in. Linking stores the identity on your account once; after that the sign-in screen and this card can sign you in without the password.</p>'+
+      '<div class="mono" style="white-space:pre-line;font-size:11.5px;color:var(--dim);border:1px solid var(--line-hot);border-radius:8px;padding:10px 12px;background:var(--panel-2)">'+esc(lines.join('\n'))+'</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+        (st.logged?'<button class="primary" id="vsLink"'+(linked?' disabled':'')+'>link this VS Code identity</button>':'')+
+        (st.logged&&primary?'<button class="alt" id="vsLogin">sign in with VS Code</button>':'')+
+        '<button id="vsRefresh">refresh</button>'+
+        '<a class="miniact" href="/vscode" target="_blank" rel="noopener" style="align-self:center">open /vscode</a>'+
+      '</div>';
   }
 
   function render(){
@@ -106,6 +159,7 @@ td.mono{font:11.5px var(--mono);color:var(--accent-2);word-break:break-all}
         '</div>'+
         '<div class="card"><h2>token ของฉัน</h2>'+        '<div class="card"><h2>Upload token</h2><p class="sub">Paste the token, or choose a .txt file, to make it the single web + exec token on this portal.</p><input id="tokUploadValue" placeholder="sara-..." style="width:100%"><input id="tokUploadFile" type="file" accept=".txt,text/plain" style="margin-top:8px"><button class="primary" id="tokUploadBtn" style="width:100%;margin-top:8px">Upload token</button></div>'+
 tokenTable()+'</div>'+
+        '<div class="card">'+vscodeSection()+'</div>'+
         '<div class="card">'+providerSection()+'</div>'+
         '<p class="sub" style="margin-top:10px">ใช้ token ตัวเองเปิดจากเครื่องอื่น: <code>/page?token=TOKEN</code></p>'+
         '<p class="msg" id="accMsg"></p>';
@@ -122,7 +176,7 @@ tokenTable()+'</div>'+
   }
 
   function msg(text,kind){ var m=document.getElementById('accMsg'); if(m){m.textContent=text;m.className='msg '+(kind||'');} }
-  function refresh(){ return loadMe().then(loadTokens).then(loadProviders).then(loadAuth).then(render); }
+  function refresh(){ return loadMe().then(loadTokens).then(loadProviders).then(loadAuth).then(loadVscode).then(render); }
 
   function showToken(t){
     var box=document.getElementById('tokenToast');
@@ -169,9 +223,20 @@ tokenTable()+'</div>'+
     }
 else if(t.id==='accMkTok'){ var ni=document.getElementById('accTokName'); api('POST',API+'/token',{name:(ni&&ni.value)||''}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'สร้างไม่สำเร็จ','err'); if(navigator.clipboard) navigator.clipboard.writeText(j.token).catch(function(){}); return refresh().then(function(){msg('สร้าง token แล้ว: '+j.token,'ok');}); }); }
     else if(t.dataset&&t.dataset.revoke!==undefined){ var tk=st.tokens[Number(t.dataset.revoke)]; if(!tk) return; api('POST',API+'/token/revoke',{id:tk.id}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'ยกเลิกไม่สำเร็จ','err'); return refresh().then(function(){msg('ยกเลิก token '+tk.name+' แล้ว','ok');}); }); }
-    else if(t.dataset&&t.dataset.provsave){ var pn=t.dataset.provsave; var pi=document.querySelector('input[data-provin="'+pn+'"]'); var pv=pi?String(pi.value||'').trim():''; if(!pv) return msg('ใส่ token ของ '+pn+' ก่อน','err'); api('POST',API+'/providers/save',{provider:pn,value:pv}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'save ไม่สำเร็จ','err'); return refresh().then(function(){msg('บันทึก '+pn+' แล้ว · '+j.connected.mask,'ok');}); }); }
+    else if(t.dataset&&t.dataset.provsave){ var pn=t.dataset.provsave; var pi=document.querySelector('input[data-provin="'+pn+'"]'); var pv=pi?String(pi.value||'').trim():''; var pu=document.querySelector('input[data-provurl="'+pn+'"]'); var puv=pu?String(pu.value||'').trim():''; if(!pv) return msg('ใส่ token ของ '+pn+' ก่อน','err'); api('POST',API+'/providers/save',{provider:pn,value:pv,url:puv}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'save ไม่สำเร็จ','err'); return refresh().then(function(){msg('บันทึก '+pn+' แล้ว · '+j.connected.mask,'ok');}); }); }
     else if(t.dataset&&t.dataset.provdel){ var pd=t.dataset.provdel; api('POST',API+'/providers/remove',{provider:pd}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'ลบไม่สำเร็จ','err'); return refresh().then(function(){msg('ลบ '+pd+' แล้ว','ok');}); }); }
     else if(t.dataset&&t.dataset.copy){ var v=t.dataset.copy; if(navigator.clipboard) navigator.clipboard.writeText(v).then(function(){msg('คัดลอก token แล้ว','ok');}); }
+    /* The three VS Code actions. link is the only one that writes: it puts the
+       machine's identity on the signed-in account, which is what turns the
+       passwordless VS Code sign-in from a refusal into a session. */
+    else if(t.id==='vsRefresh'){ refresh().then(function(){msg('อ่าน VS Code identity ใหม่แล้ว','ok');}); }
+    else if(t.id==='vsLink'){ api('POST',API+'/vscode/link',{}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'ผูกไม่สำเร็จ','err'); return refresh().then(function(){msg('ผูก '+j.vscode+' กับบัญชี '+j.account+' แล้ว','ok');}); }); }
+    else if(t.id==='vsLogin'){ api('POST',API+'/login/vscode',{}).then(function(j){ if(!j||!j.ok) return msg(((j&&j.error)||'VS Code sign-in ไม่สำเร็จ')+((j&&j.hint)?' · '+j.hint:''),'err'); return refresh().then(function(){msg('เข้าสู่ระบบด้วย '+(j.user&&(j.user.email||''))+' ผ่าน '+(j.identity||'VS Code'),'ok');}); }); }
+    /* Test proves the saved-or-pasted key against the real service from the
+       server. An empty field means "test the one already stored", so "is the
+       key still good" needs no re-typing; the server masks the value before
+       it is printed. */
+    else if(t.dataset&&t.dataset.provtest){ var ptn=t.dataset.provtest; var pti=document.querySelector('input[data-provin="'+ptn+'"]'); var ptu=document.querySelector('input[data-provurl="'+ptn+'"]'); var ptv=pti?String(pti.value||'').trim():''; var ptuv=ptu?String(ptu.value||'').trim():''; msg('ทดสอบ '+ptn+' กับบริการจริง ...',''); api('POST',API+'/providers/test',{provider:ptn,value:ptv,url:ptuv}).then(function(j){ if(!j||!j.ok) return msg((j&&j.error)||'test ไม่สำเร็จ','err'); var ptt=j.status?('HTTP '+j.status):'no answer'; msg(ptn+': '+ptt+' in '+j.ms+'ms · '+j.source+' key · '+(j.accepted?'บริการยอมรับ':'บริการไม่ยอมรับ')+(j.detail?' · '+j.detail:'')+(j.target?' · '+j.target:''), j.accepted?'ok':'err'); }); }
   });
 
   var em=/[?&]oauth_error=([^&]+)/.exec(location.search);

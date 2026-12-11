@@ -1,0 +1,48 @@
+<script>
+/* PS1 nav boot -- appended to the coding workbench by index.cjs.
+ *
+ * The PS1 engine page (pages/ps1.html, "PS1 SERVER") lived at /ps1 only: a
+ * floating page no route inside the assistant family pointed at, so the
+ * system was unreachable from the workbench it belongs to. The explicit
+ * route /assistant/ps1 (server.cjs) serves the same file behind the gate;
+ * this boot adds the one thing a route cannot -- a button in the workbench
+ * nav that opens it, so 192.168.1.23/assistant (and 192.168.108.1) shows
+ * the system without knowing the deep link.
+ *
+ * Navigation, not a shell panel: ps1.html carries its own theme and is a
+ * standalone page like /assistant/boot, so the button leaves the workbench
+ * the way a link would and the back button returns. No PANELS entry and no
+ * section on purpose -- show('ps1') would swap the shell for a page that
+ * never loads inside it.
+ *
+ * Shape follows assistant_feed_boot.html: a guarded IIFE, one button in
+ * main > nav, a retry while the shell is still parsing. All literals are
+ * ASCII; no Thai in this file. */
+(function () {
+  'use strict';
+  if (window.__wtPs1Boot) return;
+  window.__wtPs1Boot = true;
+
+  function ensureNav(nav) {
+    if (document.getElementById('navPs1')) return;
+    var b = document.createElement('button');
+    b.id = 'navPs1';
+    b.setAttribute('onclick', "location.href='/assistant/ps1'");
+    b.textContent = 'PS1';
+    b.title = 'PS1 engine: every .ps1 job with timeout, logs and ledger (opens /assistant/ps1)';
+    nav.appendChild(b);
+  }
+
+  function boot(retry) {
+    var nav = document.querySelector('main > nav');
+    if (!nav) {
+      if ((retry || 0) < 40) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    ensureNav(nav);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  else boot(0);
+})();
+</script>

@@ -26,4 +26,4 @@ $j.data | Where-Object { $_.state.status -ne 'active' } |
 
 '=== saved to ' + $out
 
-# time: real 2026-11-25T08:34:05.298Z  |  warped 2026-11-25T08:34:48.680Z (+00:00:02.100)  |  5.0x  |  saved 2.100s  |  real 00:00:01.050  |  modelled 00:00:03.150  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.750Z  |  warped 2026-12-11T07:27:45.948Z (+00:00:00.567)  |  5.0x  |  saved 0.567s  |  real 00:00:00.283  |  modelled 00:00:00.850  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

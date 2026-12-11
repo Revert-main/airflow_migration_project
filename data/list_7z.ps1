@@ -6,4 +6,4 @@ Get-ChildItem -Path $root -Recurse -Filter *.7z -File -ErrorAction SilentlyConti
 Get-ChildItem -Path $root -Directory -Recurse -Depth 2 -ErrorAction SilentlyContinue |
   Where-Object { $_.Name -eq 'dist' } | Select-Object -ExpandProperty FullName
 
-# time: real 2026-11-25T08:34:05.707Z  |  warped 2026-11-25T08:34:49.906Z (+00:00:02.918)  |  5.0x  |  saved 2.918s  |  real 00:00:01.459  |  modelled 00:00:04.377  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.806Z  |  warped 2026-12-11T07:27:46.116Z (+00:00:00.679)  |  5.0x  |  saved 0.679s  |  real 00:00:00.339  |  modelled 00:00:01.018  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -26,7 +26,11 @@ from pathlib import Path
 
 from airflow.sdk import dag, task
 
-PROJECT = Path("/mnt/c/Users/User/airflow_migration_project")
+# The project moved C: -> F:; the /mnt/c copy is a stale read-only fragment
+# (measured 2026-12-10). Derive from this file, F: root as fallback.
+PROJECT = Path(__file__).resolve().parent.parent
+if not (PROJECT / "dags").is_dir():
+    PROJECT = Path("/mnt/f/Users/User/airflow_migration_project")
 REPORT = PROJECT / "data" / "win_task_guard.json"
 SHARED = PROJECT / "data" / "agent_memory" / "shared.md"
 

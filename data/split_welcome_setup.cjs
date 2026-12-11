@@ -43,4 +43,4 @@ console.log('');
 console.log('  the welcome page is served at /welcome, the wizard at /setup');
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-11-25T08:34:06.410Z  |  warped 2026-11-25T08:34:52.016Z (+00:00:04.324)  |  5.0x  |  saved 4.324s  |  real 00:00:02.162  |  modelled 00:00:06.486  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.913Z  |  warped 2026-12-11T07:27:46.436Z (+00:00:00.892)  |  5.0x  |  saved 0.892s  |  real 00:00:00.446  |  modelled 00:00:01.338  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

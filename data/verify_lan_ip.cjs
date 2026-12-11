@@ -18,3 +18,5 @@ assert.strictEqual(b.ip, a.ip, 'cache must be stable within TTL');
 assert.strictEqual(lan.url(80), 'http://' + a.ip + ':80', 'URL uses measured IP');
 assert(!(JSON.stringify(a).includes('192.168.1.10') && a.ip !== '192.168.1.10'), 'must not echo stale literal');
 console.log(JSON.stringify({ ok: true, measured: a, cached: b.ip, url: lan.url(80) }));
+
+// time: real 2026-12-11T07:27:45.023Z  |  warped 2026-12-11T07:27:46.767Z (+00:00:01.113)  |  5.0x  |  saved 1.113s  |  real 00:00:00.556  |  modelled 00:00:01.669  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

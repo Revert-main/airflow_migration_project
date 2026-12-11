@@ -95,4 +95,4 @@ async function main() {
 }
 main();
 
-// time: real 2026-11-25T08:34:07.585Z  |  warped 2026-11-25T08:34:55.541Z (+00:00:06.675)  |  5.0x  |  saved 6.675s  |  real 00:00:03.337  |  modelled 00:00:10.012  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.044Z  |  warped 2026-12-11T07:27:46.830Z (+00:00:01.155)  |  5.0x  |  saved 1.155s  |  real 00:00:00.577  |  modelled 00:00:01.732  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

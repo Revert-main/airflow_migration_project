@@ -1,14 +1,15 @@
 {
- "at": "2026-11-26T12:02:28.410714Z",
+ "at": "2026-12-11T23:49:14.019476Z",
  "host": "mint",
  "failed_units": [
   "e2e-check.service",
-  "router-mac-watch.service"
+  "mnt-D.mount",
+  "whatisthis-verify.service"
  ],
  "mem": {
-  "total_mb": 4864,
-  "used_mb": 3714,
-  "avail_mb": 1150
+  "total_mb": 3862,
+  "used_mb": 3501,
+  "avail_mb": 361
  },
  "usb": {
   "mounted": false

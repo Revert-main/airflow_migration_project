@@ -10,4 +10,4 @@ if ($j.PSObject.Properties.Name -contains 'languages') {
     $j.languages | Select-Object -First 5 | ConvertTo-Json -Compress
 } else { Write-Output 'no top-level languages' }
 
-# time: real 2026-11-25T08:34:05.594Z  |  warped 2026-11-25T08:34:49.567Z (+00:00:02.692)  |  5.0x  |  saved 2.692s  |  real 00:00:01.346  |  modelled 00:00:04.038  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.792Z  |  warped 2026-12-11T07:27:46.076Z (+00:00:00.653)  |  5.0x  |  saved 0.653s  |  real 00:00:00.325  |  modelled 00:00:00.978  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,19 @@
+/* icon.css - CSS icon set for the whatisthis page.
+   Takes over the emoji glyphs: each class below draws the matching SVG
+   from /icons/svg/ (served by the portal catch-all static of pages/).
+   Class naming: .ic-<svg-name-without-extension> */
+.ic-bell { background: url('/icons/svg/bell.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-brain { background: url('/icons/svg/brain.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-chart { background: url('/icons/svg/chart.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-check { background: url('/icons/svg/check.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-clipboard { background: url('/icons/svg/clipboard.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-eye { background: url('/icons/svg/eye.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-floppy { background: url('/icons/svg/floppy.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-folder { background: url('/icons/svg/folder.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-gear { background: url('/icons/svg/gear.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-laptop { background: url('/icons/svg/laptop.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-lightning { background: url('/icons/svg/lightning.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-puzzle { background: url('/icons/svg/puzzle.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-robot { background: url('/icons/svg/robot.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-search { background: url('/icons/svg/search.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }
+.ic-wind { background: url('/icons/svg/wind.svg') no-repeat center/contain; background-size: contain; display: inline-block; width: 16px; height: 16px; vertical-align: -2px; margin-right: 5px; }

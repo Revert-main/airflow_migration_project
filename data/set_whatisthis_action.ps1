@@ -4,4 +4,4 @@ Start-Sleep -Seconds 5
 'task action now: ' + (Get-ScheduledTask -TaskName 'whatisthis').Actions.ToString()
 'state: ' + (Get-ScheduledTask -TaskName 'whatisthis').State
 
-# time: real 2026-11-25T08:34:06.328Z  |  warped 2026-11-25T08:34:51.768Z (+00:00:04.158)  |  5.0x  |  saved 4.158s  |  real 00:00:02.080  |  modelled 00:00:06.238  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.907Z  |  warped 2026-12-11T07:27:46.419Z (+00:00:00.881)  |  5.0x  |  saved 0.881s  |  real 00:00:00.440  |  modelled 00:00:01.321  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

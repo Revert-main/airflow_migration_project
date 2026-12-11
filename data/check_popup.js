@@ -20,4 +20,4 @@ console.log('----');
 console.log(fail === 0 ? 'POPUP_OK' : 'POPUP_FAIL=' + fail);
 process.exit(fail ? 1 : 0);
 
-// time: real 2026-11-25T08:34:05.091Z  |  warped 2026-11-25T08:34:48.057Z (+00:00:01.685)  |  5.0x  |  saved 1.685s  |  real 00:00:00.843  |  modelled 00:00:02.528  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.714Z  |  warped 2026-12-11T07:27:45.840Z (+00:00:00.495)  |  5.0x  |  saved 0.495s  |  real 00:00:00.247  |  modelled 00:00:00.742  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

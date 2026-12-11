@@ -144,4 +144,4 @@ function failSummary(missing, bad) {
   return lines.length ? lines.join('\n') : 'ALL_CLEAR';
 }
 
-// time: real 2026-11-25T08:34:04.798Z  |  warped 2026-11-25T08:34:47.178Z (+00:00:01.098)  |  5.0x  |  saved 1.098s  |  real 00:00:00.550  |  modelled 00:00:01.648  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.672Z  |  warped 2026-12-11T07:27:45.715Z (+00:00:00.412)  |  5.0x  |  saved 0.412s  |  real 00:00:00.205  |  modelled 00:00:00.617  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

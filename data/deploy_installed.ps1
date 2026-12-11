@@ -38,11 +38,17 @@ L "backup -> $bak"
 
 # 2. Copy the module. The list is the one in data\build_iso.ps1: the installed
 #    program is the ISO payload, so the two cannot be different things.
+# status_probe.cjs and notification_settings.cjs were added to index.cjs's require
+# graph but not here: the ISO list (build_iso.ps1) had them and this one did not, so
+# the installed copy came up with MODULE_NOT_FOUND on :8788 and the watchdog restarted
+# it every cycle without ever binding (measured 2026-12-09).
 $top = @('standalone.cjs', 'index.cjs', 'knowledge.cjs', 'sources.cjs', 'brain.cjs',
     'answer.cjs', 'build_index.cjs', 'write_config.cjs', 'memory.cjs', 'registry.cjs',
     'websearch.cjs', 'studio.cjs', 'root.cjs', 'attach.cjs', 'terminal.cjs',
+    'status_probe.cjs', 'notification_settings.cjs',
+    'assistant_browser_boot.html', 'assistant_localhtml_boot.html',
     'whatisthis.js', 'model-sets.json', 'launcher.js', 'studio.js', 'setup.js')
-$pages = @('wt-assistant.html', 'wt-welcome.html', 'wt-setup.html', 'thai-text.css', 'thai-text.js')
+$pages = @('wt-assistant.html', 'wt-welcome.html', 'wt-setup.html', 'thai-text.css', 'thai-text.js', 'localhtml.html')
 $tcTop = @('config.json', 'server.cjs')
 $tcLib = @('core.cjs', 'knowledge.cjs', 'references.cjs', 'sessions.cjs', 'time.cjs',
     'binary.cjs', 'keys.cjs', 'amd_service.cjs', 'tools_memory.cjs',
@@ -75,6 +81,42 @@ foreach ($f in $tcLib) {
 $tp = 'F:\Users\User\airflow_migration_project\This-Project.txt'
 if (Test-Path $tp) { Copy-Item $tp (Join-Path $App 'This-Project.txt') -Force; $copied++ }
 L "copied $copied files"
+
+# 2b. Every local require the entry points pull must resolve inside the installed
+#     copy. The two lists above drifted once already (status_probe.cjs was missing
+#     and :8788 never bound), so the closure is walked here rather than trusted.
+$seen = New-Object System.Collections.Generic.HashSet[string]
+$queue = New-Object System.Collections.Generic.Queue[string]
+$queue.Enqueue('standalone.cjs'); $queue.Enqueue('index.cjs')
+$broken = @()
+while ($queue.Count -gt 0) {
+    $f = $queue.Dequeue()
+    if (-not $seen.Add($f)) { continue }
+    $src = Join-Path $Mod ($f -replace '/', '\')
+    if (-not (Test-Path $src)) { continue }   # missing in project: copy loop reported it
+    $base = Split-Path -Parent $f
+    foreach ($mt in (Select-String -Path $src -Pattern "require\(\s*['\`"]\./([^'\`"]+)['\`"]\s*\)" -AllMatches)) {
+        foreach ($m in $mt.Matches) {
+            $rel = $m.Groups[1].Value -replace '\\', '/'
+            $full = if ($base) { "$base/$rel" } else { $rel }
+            # normalise a/b/../c
+            $parts = @()
+            foreach ($seg in $full.Split('/')) {
+                if ($seg -eq '..') { if ($parts.Count) { $parts = $parts[0..($parts.Count - 2)] } }
+                elseif ($seg -ne '.' -and $seg -ne '') { $parts += $seg }
+            }
+            $norm = $parts -join '/'
+            if (-not $seen.Contains($norm)) { $queue.Enqueue($norm) }
+        }
+    }
+}
+foreach ($f in $seen) {
+    # lib/ and thiscode/ paths live under thiscode\ in the installed copy
+    $cand = Join-Path $Dst $f
+    if (-not (Test-Path $cand)) { $broken += $f }
+}
+if ($broken) { L ("BROKEN require closure, missing: " + ($broken -join ', ')) }
+else { L ("require closure ok (" + $seen.Count + " files)") }
 
 # 3. The LAN token. It was readable by SYSTEM and Administrators only, and the
 #    service was running as the interactive user, so it could not read it either:
@@ -236,4 +278,4 @@ if (Test-Path $Token) {
 L '=== deploy done ==='
 exit 0
 
-# time: real 2026-11-25T08:34:05.179Z  |  warped 2026-11-25T08:34:48.321Z (+00:00:01.860)  |  5.0x  |  saved 1.860s  |  real 00:00:00.931  |  modelled 00:00:02.791  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.730Z  |  warped 2026-12-11T07:27:45.889Z (+00:00:00.528)  |  5.0x  |  saved 0.528s  |  real 00:00:00.263  |  modelled 00:00:00.791  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

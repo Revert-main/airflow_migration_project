@@ -157,4 +157,4 @@ function create(meta) {
 
 module.exports = { dir, newId, create, read, append, list, fileFor, MAX_TURNS, DEFAULT_DIR };
 
-// time: real 2026-11-25T08:34:04.640Z  |  warped 2026-11-25T08:34:46.705Z (+00:00:00.784)  |  5.0x  |  saved 0.784s  |  real 00:00:00.392  |  modelled 00:00:01.176  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.639Z  |  warped 2026-12-11T07:27:45.615Z (+00:00:00.345)  |  5.0x  |  saved 0.345s  |  real 00:00:00.172  |  modelled 00:00:00.517  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

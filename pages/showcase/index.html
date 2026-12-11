@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-lang="both">
+<html lang="en" data-lang="both">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -43,7 +43,6 @@ html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
 <nav class="crumb">
 <a href="/">whatisthis</a><a href="/visit">visit</a><a href="/airflow-showcase">portal showcase</a><a class="here" href="/showcase/">showcase</a>
 <span style="flex:1"></span>
-<span class="lctrl"><button data-l="en">EN</button><button data-l="th">TH</button><button data-l="both" class="active">EN-TH</button></span>
 </nav>
 <h1><span class="lang-en">Examples Catalogue</span><span class="lang-th">แคตตาล็อกตัวอย่าง</span></h1>
 <p class="sub"><span class="lang-en">Every worked example across the seven categories, each with buttons that really work: run the DAG, read its report, open it in Airflow UI. On the Mint machine, the same catalog is at <a href="http://127.0.0.1:8080/showcase">/showcase</a>.</span>
@@ -61,16 +60,16 @@ html[data-lang="both"] .lang-th,html[data-lang="both"] .lang-en{display:inline}
 <span class="lang-th">แหล่งข้อมูล: แคตตาล็อกนี้ — ข้อมูลเดียวกันบนประตูหน้า Mint</span></footer>
 </main>
 <script>
-function setLang(l) {
-  document.documentElement.setAttribute('data-lang', l);
-  try { localStorage.setItem('saraLang', l); } catch (e) {}
-  var bs = document.querySelectorAll('.lctrl button');
-  for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].getAttribute('data-l') === l);
+/* Language follows the system (2026-12-11): the EN/TH/EN-TH buttons and the
+   localStorage.saraLang override are gone portal-wide. Thai system -> Thai,
+   else English. */
+function systemLang() {
+  try {
+    var n = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+    return /^th/i.test(n) ? 'th' : 'en';
+  } catch (e) { return 'en'; }
 }
-document.querySelectorAll('.lctrl button').forEach(function(b){
-  b.addEventListener('click', function(){ setLang(b.getAttribute('data-l')); });
-});
-try { var s = localStorage.getItem('saraLang'); if (s) setLang(s); } catch (e) {}
+document.documentElement.setAttribute('data-lang', systemLang());
 </script>
 </body>
 </html>

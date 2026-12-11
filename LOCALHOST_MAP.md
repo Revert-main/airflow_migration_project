@@ -1,4 +1,4 @@
-setup["services healthy<br/>3 of 7"] -->|"42.86%"|﻿# Localhost map â€” both machines, measured 2026-10-06, re-checked 2026-10-28, reworked 2026-11-13, cloudflared re-check 2026-11-22
+# Localhost map — both machines, measured 2026-10-06, re-checked 2026-10-28, reworked 2026-11-13, cloudflared re-check 2026-11-22, full URL re-sweep 2026-12-04, APIs-card + portmap re-measure 2026-12-09
 
 What every local listener does, who owns it, and where a change has to be made.
 One file, no page split. Every row below was measured, not recalled; values that
@@ -8,8 +8,8 @@ changed in the 2026-11-13 pass carry that date (older values keep theirs):
 Get-NetTCPConnection + CIM/WMI                Windows tunnel["cloudflared uptime<br/>188.8 min"] -->|"95 sockets"|listeners + command lines
 curl -D- http://127.0.0.1:<port>/             what each port actually answers (portal, API routes)
 netsh interface portproxy show v4tov4         the 8095 LAN door + its firewall rule
-wsl â€¦ ss -ltnp / systemctl --user list-units  WSL listeners + units (incl. code-server)
-curl :8091/api/v2/â€¦ + airflow --version       which Airflow really answers, and which version
+wsl … ss -ltnp / systemctl --user list-units  WSL listeners + units (incl. code-server)
+curl :8091/api/v2/… + airflow --version       which Airflow really answers, and which version
 curl -D- http://127.0.0.1:8090/               code-server headers (X-Frame-Options? CSP?)
 schtasks /Query choco-restart + restart-diag  who restarts the portal, and how often they race
 TCP+HTTP probes to 192.168.108.128            the Ubuntu VM port by port
@@ -17,12 +17,12 @@ browser console + network on /vscode and /hub what the pages actually do (CSP, e
 ```
 
 Three execution contexts exist, and they are not interchangeable:
-**Ubuntu** (the VM at `192.168.108.128` â€” alive, but its stack is **partially
-down** as of 2026-11-13, see Â§2),
-**Windows host** (`This-Deke`; `192.168.1.10` per `/api/servers` today â€” older docs
+**Ubuntu** (the VM at `192.168.108.128` — alive, but its stack is **partially
+down** as of 2026-11-13, see §2),
+**Windows host** (`This-Deke`; `192.168.1.23` per `/api/servers` today — older docs
 saying `192.168.1.37` are stale),
-**WSL2** (Ubuntu-26.04 *inside* the Windows host â€” the authoritative Airflow and
-Postgres live there, and now also the real VS Code for the browser, Â§5.6).
+**WSL2** (Ubuntu-26.04 *inside* the Windows host — the authoritative Airflow and
+Postgres live there, and now also the real VS Code for the browser, §5.6).
 
 ---
 
@@ -31,28 +31,28 @@ Postgres live there, and now also the real VS Code for the browser, Â§5.6).
 ```mermaid
 flowchart TB
     subgraph INET["Internet"]
-        CFD["public tunnel<br/>wtassistant.loca.lt (fixed, keeper)<br/>snap-fog-nova-changed.trycloudflare.com (backup)<br/>â†’ 127.0.0.1:8096 public-bridge<br/>â†’ portal :80 /cod â†’ :8095 /local/<key> allowlist"]
+        CFD["public tunnel<br/>wtassistant.loca.lt (fixed, keeper)<br/>snap-fog-nova-changed.trycloudflare.com (backup)<br/>→ 127.0.0.1:8096 public-bridge<br/>→ portal :80 /cod → :8095 /local/<key> allowlist"]
     end
 
-    subgraph U["Ubuntu 26.04 â€” ubuntu-2604 â€” 192.168.108.128"]
-        GATE["whatisthis-gate :8443<br/>answers 502 â€” stack partially down"]
-        WEB["portal-proxy80 :80<br/>answers 502 â€” backend down"]
+    subgraph U["Ubuntu 26.04 — ubuntu-2604 — 192.168.108.128"]
+        GATE["whatisthis-gate :8443<br/>answers 502 — stack partially down"]
+        WEB["portal-proxy80 :80<br/>answers 502 — backend down"]
         GW["opencode :4096<br/>answers 200"]
-        P81["portal-proxy :8081<br/>302 â€” proxy up"]
+        P81["portal-proxy :8081<br/>302 — proxy up"]
         RELAY["TCP relay :4196"]
-        BRIDGE["airflow api-server :8091<br/>timeout â€” Airflow down"]
+        BRIDGE["airflow api-server :8091<br/>timeout — Airflow down"]
         SYNC["localsync :8092<br/>timeout"]
         PGVM[("postgres :5433 listening<br/>502-timeout above it")]
     end
 
-    subgraph W["Windows host â€” This-Deke â€” 192.168.1.10 (Wi-Fi 2) / 192.168.108.1 (VMnet8)"]
-        PORTAL["chocolate server :80<br/>node server.cjs â€” every portal page"]
+    subgraph W["Windows host — This-Deke — 192.168.1.23 (Wi-Fi 2) / 192.168.108.1 (VMnet8)"]
+        PORTAL["chocolate server :80<br/>node server.cjs — every portal page"]
         SSHD["sshd :22 (0.0.0.0)"]
         SMB["SMB :445<br/>share users"]
         FTP["ftp_server.cjs :2121-2124"]
         OCW["opencode :4096 (0.0.0.0)<br/>e2e gateway :4097-4099"]
-        MODEL["infinity API :5000 Â· auto_runner :8000<br/>mode chat :8022 Â· LM Studio :8009/8010-8012/8181<br/>ollama :11434 Â· whatisthis standalone :8788"]
-        DOOR["netsh portproxy :8095<br/>0.0.0.0:8095 â†’ 127.0.0.1:8090<br/>+ firewall SARA-vscode-8095"]
+        MODEL["infinity API :5000 · auto_runner :8000<br/>mode chat :8022 · LM Studio :8009/8010-8012/8181<br/>ollama :11434 · whatisthis standalone :8788"]
+        DOOR["netsh portproxy :8095<br/>0.0.0.0:8095 → 127.0.0.1:8090<br/>+ firewall SARA-vscode-8095"]
         RELAYW["WSL localhost-forward dllhost<br/>:4196 :8081 :8091 :8092 :8793 :8794 :20241<br/>:5433 :6379"]
     end
 
@@ -72,7 +72,7 @@ flowchart TB
     GATE --> WEB
     P81 --> PORTAL
     WEB --> GW
-    BRIDGE -. "own metadata DB â€” not the WSL Airflow (Â§5.3)" .-> U
+    BRIDGE -. "own metadata DB — not the WSL Airflow (§5.3)" .-> U
     PORTAL --> RELAYW --> API
     RELAYW --> LOG
     API --> PG
@@ -88,38 +88,38 @@ flowchart TB
 
 ---
 
-## 2. Ubuntu â€” what each port does
+## 2. Ubuntu — what each port does
 
 Bind `127.0.0.1` = reachable only from this box. Bind `0.0.0.0` = reachable from the LAN.
 
 > **2026-11-13: the VM answers, but its stack is partially down.** TCP-open:
 > 22, 80, 631, 4096, 4196, 8081, 8091, 8092, 8443, 8793, 8794, 5433.
-> TCP-closed (previously open): **8080, 6379**. HTTP: `:80` â†’ 502,
-> `:8443` â†’ 502, `:8081` â†’ 302 (proxy only), `:4096` â†’ 200, `:631` â†’ 403,
+> TCP-closed (previously open): **8080, 6379**. HTTP: `:80` → 502,
+> `:8443` → 502, `:8081` → 302 (proxy only), `:4096` → 200, `:631` → 403,
 > **`:8091` and `:8092` time out after 25 s**. So the proxies still answer while
 > the services behind them (whatisthis-web, Airflow, localsync, the gate's
 > backend) do not. Treat VM rows below as the *known layout*, verified only by
-> these probes â€” no shell into the VM this pass.
+> these probes — no shell into the VM this pass.
 
 | Port | Bind | Process | Unit (manager) | Duty |
 |---|---|---|---|---|
 | 22 | 0.0.0.0 | sshd | `ssh.service` (system) | SSH into this box |
 | 53 | 127.0.0.53/54 | systemd-resolved | system | DNS resolver |
 | 631 | 127.0.0.1 | cups | `cups.service` (system) | printing (403 from LAN, 2026-11-13) |
-| **80** | 0.0.0.0 | `portal_proxy.py 80` | **`portal-proxy80.service` (system, `CAP_NET_BIND_SERVICE`)** | reverse proxy to Windows `:80`, injecting `ytfix+photalfix+carfix+wtpanel+faders/toolsfix` â€” **now returns 502 (2026-11-13): its Windows-side backend answers, but the proxy chain is failing** |
-| 3389 | â€” | xrdp â€” not listening | `xrdp.service` (system) | remote desktop |
-| 4040 | â€” | *no listener* | â€” | ngrok's local API is gone (quota-blocked `ERR_NGROK_725`); the public path is now **cloudflared quick tunnel â†’ `127.0.0.1:8096` public-bridge** (2026-11-22) â€” see Â§5.1 / Â§12 |
-| **4096** | 127.0.0.1 | opencode | `opencode.service` (user) | model gateway, MCP host â€” answers 200 (2026-11-13) |
-| **4196** | 0.0.0.0 | `portal_proxy.py 8081` | `portal-proxy.service` (user) | raw TCP pipe `LAN:4196 â†’ 127.0.0.1:4096` â€” carries DAG stages |
-| **8080** | 127.0.0.1 | `whatisthis_web.py` | `whatisthis-web.service` (user) | the whatisthis frontend â€” **TCP closed to probes (2026-11-13)**; it was loopback-bound, and nothing healthy behind `:80`/`:8443` either |
-| **8081** | 0.0.0.0 | `portal_proxy.py 8081` | `portal-proxy.service` (user) | second portal mirror + the `:4196` relay â€” answers 302 (2026-11-13) |
-| **8091** | reachable from LAN | the VM's own api-server | `airflow-bridge.service` (user) | **the VM's own Airflow** (Â§5.3) â€” **times out (2026-11-13): its scheduler/api-server is down** |
-| **8092** | 0.0.0.0 | `localsync.py serve` | `localsync.service` (user) | keeps portal fixes and DAG copies in step â€” **times out (2026-11-13)** |
-| **8443** | 0.0.0.0 | `gate.py 8443` | `whatisthis-gate.service` (user) | TLS + password â†’ `127.0.0.1:8080` â€” **502 (2026-11-13), backend down** |
-| 5433 | open to TCP probe | postgres | â€” | listening (2026-11-13); nothing above it answered |
-| 8793, 8794 | open to TCP probe | airflow serve-log | â€” | listening (2026-11-13) â€” Airflow log ports answering while `:8091` times out is itself odd; do not read it as "Airflow up" |
-| 6379 | **closed** | redis | â€” | was open (2026-10-28), closed now â€” consistent with the Airflow scheduler being down |
-| â€” | â€” | `watchdog.sh` | **`whatisthis-watchdog.timer`** (user, every 5 min) | runs the stack check, restarts anything that died â€” *last run not re-checked this pass* |
+| **80** | 0.0.0.0 | `portal_proxy.py 80` | **`portal-proxy80.service` (system, `CAP_NET_BIND_SERVICE`)** | reverse proxy to Windows `:80`, injecting `ytfix+photalfix+carfix+wtpanel+faders/toolsfix` — **now returns 502 (2026-11-13): its Windows-side backend answers, but the proxy chain is failing** |
+| 3389 | — | xrdp — not listening | `xrdp.service` (system) | remote desktop |
+| 4040 | — | *no listener* | — | ngrok's local API is gone (quota-blocked `ERR_NGROK_725`); the public path is now **cloudflared quick tunnel → `127.0.0.1:8096` public-bridge** (2026-11-22) — see §5.1 / §12 |
+| **4096** | 127.0.0.1 | opencode | `opencode.service` (user) | model gateway, MCP host — answers 200 (2026-11-13) |
+| **4196** | 0.0.0.0 | `portal_proxy.py 8081` | `portal-proxy.service` (user) | raw TCP pipe `LAN:4196 → 127.0.0.1:4096` — carries DAG stages |
+| **8080** | 127.0.0.1 | `whatisthis_web.py` | `whatisthis-web.service` (user) | the whatisthis frontend — **TCP closed to probes (2026-11-13)**; it was loopback-bound, and nothing healthy behind `:80`/`:8443` either |
+| **8081** | 0.0.0.0 | `portal_proxy.py 8081` | `portal-proxy.service` (user) | second portal mirror + the `:4196` relay — answers 302 (2026-11-13) |
+| **8091** | reachable from LAN | the VM's own api-server | `airflow-bridge.service` (user) | **the VM's own Airflow** (§5.3) — **times out (2026-11-13): its scheduler/api-server is down** |
+| **8092** | 0.0.0.0 | `localsync.py serve` | `localsync.service` (user) | keeps portal fixes and DAG copies in step — **times out (2026-11-13)** |
+| **8443** | 0.0.0.0 | `gate.py 8443` | `whatisthis-gate.service` (user) | TLS + password → `127.0.0.1:8080` — **502 (2026-11-13), backend down** |
+| 5433 | open to TCP probe | postgres | — | listening (2026-11-13); nothing above it answered |
+| 8793, 8794 | open to TCP probe | airflow serve-log | — | listening (2026-11-13) — Airflow log ports answering while `:8091` times out is itself odd; do not read it as "Airflow up" |
+| 6379 | **closed** | redis | — | was open (2026-10-28), closed now — consistent with the Airflow scheduler being down |
+| — | — | `watchdog.sh` | **`whatisthis-watchdog.timer`** (user, every 5 min) | runs the stack check, restarts anything that died — *last run not re-checked this pass* |
 
 Notes measured on this port set:
 
@@ -127,82 +127,82 @@ Notes measured on this port set:
   `:80` is the system unit because binding a port below 1024 needs `CAP_NET_BIND_SERVICE`.
 - The `:4196` relay lives inside the `:8081` process, so it exists once, not twice.
 - The 2026-11-13 split answer (proxies up, backends dead) is exactly the
-  failure shape Â§7.2 predicts from memory pressure â€” re-measure after the VM
+  failure shape §7.2 predicts from memory pressure — re-measure after the VM
   has been restarted before changing any VM unit.
 
 ---
 
-## 3. Windows host â€” what each port does
+## 3. Windows host — what each port does
 
-`This-Deke` = `192.168.1.10` (Wi-Fi 2 â€” **the** LAN address; confirmed by
-`/api/servers` â†’ `local_ip: 192.168.1.10`, 2026-11-13) = `192.168.108.1` (VMnet8)
-= `192.168.144.1` (VMnet1) = `172.18.64.1` (vEthernet) â€” one machine, four NICs.
+`This-Deke` = `192.168.1.23` (Wi-Fi 2 — **the** LAN address; confirmed by
+`/api/servers` → `local_ip: 192.168.1.23`, 2026-11-13) = `192.168.108.1` (VMnet8)
+= `192.168.144.1` (VMnet1) = `172.18.64.1` (vEthernet) — one machine, four NICs.
 
 | Port | Bind | Process | Duty |
 |---|---|---|---|
-| **80** | :: | `node.exe server.cjs` | **the portal** â€” source of every page, `/airflow-api/*` forward into WSL, exec gate `POST /api/run`, save API, `/api/workfiles/*` (2026-11-13), `/api/vscode/*` (2026-11-13) |
-| **22** | 0.0.0.0 + :: | `sshd` | OpenSSH Server â€” present since 2026-10-28 |
-| 25 | :: | same `node.exe` | bound but answers nothing â€” dead listener (not re-checked 2026-11-13) |
-| **445** | :: | System | SMB share `users` â†’ the project folder. **Read-only for this box**: writes return `STATUS_ACCESS_DENIED` |
-| **2121â€“2124** | â€” | `node ftp_server.cjs` | FTP server (2026-11-13) â€” note: its cmdline must be excluded when greping for `server.cjs`, or restart scripts kill the wrong pid |
-| 28894 | 127.0.0.1 | `opencode` | the gateway `brain.cjs` uses (`brain.cjs:187`) â€” *not re-measured 2026-11-13* |
-| **4094, 4096** | 4096 on **0.0.0.0** | `opencode` | the model gateway on Windows (2026-11-13) â€” **note this contradicts the 2026-10-28 finding "no listener on Windows :4096"; it is back** |
-| **4097â€“4099** | â€” | node `unified-e2e-gateway.cjs` | e2e gateways (2026-11-13; was :4097 alone) |
-| **5000** | â€” | `â€¦\Scripts\python.exe infinity_api\api_server.py` | infinity API |
-| **8000** | â€” | `auto_runner` | auto runner (2026-11-13) |
+| **80** | :: | `node.exe server.cjs` | **the portal** — source of every page, `/airflow-api/*` forward into WSL, exec gate `POST /api/run`, save API, `/api/workfiles/*` (2026-11-13), `/api/vscode/*` (2026-11-13) |
+| **22** | 0.0.0.0 + :: | `sshd` | OpenSSH Server — present since 2026-10-28 |
+| 25 | :: | same `node.exe` | bound but answers nothing — dead listener (not re-checked 2026-11-13) |
+| **445** | :: | System | SMB share `users` → the project folder. **Read-only for this box**: writes return `STATUS_ACCESS_DENIED` |
+| **2121–2124** | — | `node ftp_server.cjs` | FTP server (2026-11-13) — note: its cmdline must be excluded when greping for `server.cjs`, or restart scripts kill the wrong pid |
+| 28894 | 127.0.0.1 | `opencode` | the gateway `brain.cjs` uses (`brain.cjs:187`) — *not re-measured 2026-11-13* |
+| **4094, 4096** | 4096 on **0.0.0.0** | `opencode` | the model gateway on Windows (2026-11-13) — **note this contradicts the 2026-10-28 finding "no listener on Windows :4096"; it is back** |
+| **4097–4099** | — | node `unified-e2e-gateway.cjs` | e2e gateways (2026-11-13; was :4097 alone) |
+| **5000** | — | `…\Scripts\python.exe infinity_api\api_server.py` | infinity API |
+| **8000** | — | `auto_runner` | auto runner (2026-11-13) |
 | **8022** | 0.0.0.0 | python | Mode Chat server (the **MS** page) |
-| **8009, 8010â€“8012, 8181** | â€” | LM Studio + llama.cpp | local models (2026-11-13) |
+| **8009, 8010–8012, 8181** | — | LM Studio + llama.cpp | local models (2026-11-13) |
 | **8788** | 0.0.0.0 | node `standalone.cjs` | the installed whatisthis assistant |
-| **11434** | â€” | `ollama` | Ollama (2026-11-13) |
-| **8095** | **0.0.0.0** (portproxy) | `netsh interface portproxy` â†’ `127.0.0.1:8090` | **LAN door onto WSL code-server (new, 2026-11-13)** â€” + inbound firewall `SARA-vscode-8095` (TCP 8095, LocalSubnet). Owned by `restart_choco.ps1` (elevated, idempotent) |
-| 4040 | â€” | **no listener** | ngrok's local API is gone: `ngrok_tunnel.py` pids stale, public URL `https://debating-device-satirical.ngrok-free.dev/` is **quota-blocked**. Internet now enters through **cloudflared â†’ `127.0.0.1:8096`** (2026-11-22) |
-| 8080 | â€” | **free** | matches the `airflow.cfg` default-port trap: nothing serves it |
-| 5433 / 6379 / 8081 / 8091 / 8092 / 8793 / 8794 / 20241 | 127.0.0.1 | `dllhost` (WSL localhost-forward) | Windowsâ†’WSL relay for Postgres, Redis, portal-proxy, Airflow api-server, localsync, serve-logs, cloudflared |
-| 135 / 139 / 445 | â€” | System | RPC / SMB |
-| vendor ports (AnyDesk, Steam, ASUS, VMware, tailscaled, OneDrive, â€¦) | various | vendor / OS noise | not part of this system |
+| **11434** | — | `ollama` | Ollama (2026-11-13) |
+| **8095** | **0.0.0.0** (node listener) | `chocolate_server/vscode_page_8095_proxy.cjs` → `127.0.0.1:80/vscode` | **management page door (design 2026-11-23)**: HTTP proxy mapping `/` → portal `/vscode`, so same-origin `/api/vscode/*` and `/pages/*` work from the LAN. The old portproxy `8095 → 8090` is **deliberately disabled** (`restart_choco.ps1:200-205` — it exposed code-server without portal auth; a restart must not re-add it). Firewall: `SARA-vscode-8095` + `Whatisthis LAN allow TCP 8095` (TCP 8095, LocalSubnet) |
+| 4040 | — | **no listener** | ngrok's local API is gone: `ngrok_tunnel.py` pids stale, public URL `https://debating-device-satirical.ngrok-free.dev/` is **quota-blocked**. Internet now enters through **cloudflared → `127.0.0.1:8096`** (2026-11-22) |
+| 8080 | — | **free** | matches the `airflow.cfg` default-port trap: nothing serves it |
+| 5433 / 6379 / 8081 / 8091 / 8092 / 8793 / 8794 / 20241 | 127.0.0.1 | `dllhost` (WSL localhost-forward) | Windows→WSL relay for Postgres, Redis, portal-proxy, Airflow api-server, localsync, serve-logs, cloudflared |
+| 135 / 139 / 445 | — | System | RPC / SMB |
+| vendor ports (AnyDesk, Steam, ASUS, VMware, tailscaled, OneDrive, …) | various | vendor / OS noise | not part of this system |
 
-**Portal source of truth:** `chocolate_server/server.cjs` â€” writable root of the
+**Portal source of truth:** `chocolate_server/server.cjs` — writable root of the
 portal's save API. History is visible as `server.cjs.bak-*` files.
 
-**The restart ecosystem races with itself** (measured 2026-11-13, Â§7.4): five
-callers launch `restart_choco.ps1` / `server.cjs` â€” task `choco-restart`
+**The restart ecosystem races with itself** (measured 2026-11-13, §7.4): five
+callers launch `restart_choco.ps1` / `server.cjs` — task `choco-restart`
 (RunLevel=**Highest**), task `SaraInfinity-StartAll` (Limited), the Airflow DAG
 `dags/portal_restart_job.py`, the ops endpoint `ops/index.cjs:80`, and
 `cloudflared_keeper.ps1` (the ngrok keeper was retired 2026-11-22). Any launch serves whatever is on disk, so code edits always
-win eventually â€” but a restart takes **5â€“9 minutes** under load
+win eventually — but a restart takes **5–9 minutes** under load
 (`Get-NetTCPConnection` alone can take ~110 s), and two racing instances appear
 in `logs/restart-diag.txt` as interleaved `restart attempt` blocks.
 
 ---
 
-## 4. WSL2 â€” where Airflow actually lives
+## 4. WSL2 — where Airflow actually lives
 
 Distro `Ubuntu 26.04.1`, user `this-project`. From Windows it is a plain
-`wsl -d Ubuntu-26.04 â€¦` away (use `--exec`, not `--`, when the command contains
+`wsl -d Ubuntu-26.04 …` away (use `--exec`, not `--`, when the command contains
 `$` or loops).
 
 | Port | Bind | Unit (manager) | Duty |
 |---|---|---|---|
-| 5433 | 127.0.0.1 | `postgres.service` (**system**) | Airflow metadata DB â€” Postgres 16, cluster `pgdata/` |
+| 5433 | 127.0.0.1 | `postgres.service` (**system**) | Airflow metadata DB — Postgres 16, cluster `pgdata/` |
 | 6379 | 127.0.0.1 | `redis-server.service` (system) | queue broker (CeleryExecutor) |
-| **8091** | 0.0.0.0 | `airflow-api-server.service` (system) | Airflow REST API â€” the only thing every tool talks to; **package and API report 3.4.0 (2026-11-13) â€” the "3.3.2" in AGENTS.md and unit descriptions is stale** |
-| **8090** | **127.0.0.1** | `code-server.service` (**user**, enabled â€” **new 2026-11-13**) | **the real VS Code in the browser**: code-server 4.145.2 (Code 1.145.2), standalone install at `~/.local`, `--auth none --disable-telemetry`. Loopback only â€” Windows reaches it through the WSL relay, the LAN through `:8095` (Â§3, Â§5.6) |
+| **8091** | 0.0.0.0 | `airflow-api-server.service` (system) | Airflow REST API — the only thing every tool talks to; **package and API report 3.4.0 (2026-11-13) — the "3.3.2" in AGENTS.md and unit descriptions is stale** |
+| **8090** | **0.0.0.0** (changed 2026-12-10 09:37) | `code-server.service` (**user**, enabled) | **the real VS Code in the browser**: code-server, standalone install at `~/.local`, now `--bind-addr 0.0.0.0:8090 --auth password --disable-telemetry` (**password login since 2026-12-10**, was `127.0.0.1` + `--auth none` before). Windows reaches it through the WSL relay (`127.0.0.1:8090`, `healthz` 200); LAN direct via `:8090` — inbound firewall `SARA-vscode-8090` (TCP 8090, LocalSubnet, **added 2026-12-10**) — or via the management page `:8095` (§3) |
 | 8793, 8794 | 0.0.0.0 | `airflow serve-logs` (system) | task logs |
-| 20241 | 127.0.0.1 | `airflow-tunnel.service` (user) | cloudflared quick tunnel to the Airflow UI â€” listening today |
+| 20241 | 127.0.0.1 | `airflow-tunnel.service` (user) | cloudflared quick tunnel to the Airflow UI — listening today |
 | 8081 + 4196 | 0.0.0.0 | `portal-proxy.service` (user) | `portal_proxy.py` mirror + relay |
-| 8092 | 0.0.0.0 | `localsync.service` (user) | portal/DAG sync â€” token-protected (`X-Localsync-Token`) |
-| â€” | â€” | `airflow-scheduler`, `airflow-triggerer`, `airflow-celery-worker` (system), `airflow-dag-processor` (user) | the components `/airflow` reports on |
+| 8092 | 0.0.0.0 | `localsync.service` (user) | portal/DAG sync — token-protected (`X-Localsync-Token`) |
+| — | — | `airflow-scheduler`, `airflow-triggerer`, `airflow-celery-worker` (system), `airflow-dag-processor` (user) | the components `/airflow` reports on |
 
-DAG code: `/mnt/c/Users/User/airflow_migration_project/dags` â€” **109 `.py`
+DAG code: `/mnt/c/Users/User/airflow_migration_project/dags` — **109 `.py`
 files / 61 `dag_id`s via the REST API, 0 stale, 3 paused (2026-11-13)**.
-(The Postgres `dag` table counted 108 rows = 101 live + 7 stale on 2026-11-02 â€”
+(The Postgres `dag` table counted 108 rows = 101 live + 7 stale on 2026-11-02 —
 the API count and the DB count are different queries; do not silently
 substitute one for the other.) The Windows folder and the WSL folder are the
 **same files** through `/mnt/c`, which is why a DAG written on Windows appears
 in Airflow without a deploy step.
 
 Memory (2026-11-13): 3917 MB total, **1350 MB available (~34 %)**, swap
-820/8192 MB used â€” better than the 2026-10-28 reading (941 MB, swap 1003), but
+820/8192 MB used — better than the 2026-10-28 reading (941 MB, swap 1003), but
 still the active constraint.
 
 ---
@@ -221,7 +221,7 @@ The primary hostname `https://wtassistant.loca.lt` is requested with
 `https://snap-fog-nova-changed.trycloudflare.com` is a `cloudflared.exe tunnel
 --url http://127.0.0.1:80 --protocol http2` process started 2026-11-23 12:51.
 Remote peers still need the portal web token:
-`?token=sara-04f3ca8a8203678865b38390db3a3649` (the full value - dropping the
+`?token=REDACTED` (the full value - dropping the
 trailing `9` returns 401 `invalid or revoked web token`).
 
 ```mermaid
@@ -233,10 +233,10 @@ sequenceDiagram
     C->>S: GET /assistant (direct, no bridge)
     S-->>C: index.html (D:\part2\thiscode_agent\web_ui\index.html)
     C-->>B: HTML
-    Note over C: /code/* â†’ :8095 (via public-bridge :8096 when used) (code-server)<br/>/local/<key>/* â†’ fixed allowlist (Mint services)<br/>other paths â†’ portal :80
+    Note over C: /code/* → :8095 (via public-bridge :8096 when used) (code-server)<br/>/local/<key>/* → fixed allowlist (Mint services)<br/>other paths → portal :80
 ```
 
-History: on 2026-10-06 the path was ngrok â†’ gate `:8443` â†’ whatisthis-web
+History: on 2026-10-06 the path was ngrok → gate `:8443` → whatisthis-web
 `:8080`; on 2026-10-28 ngrok moved to the Windows host and targeted
 `http://localhost:80`, bypassing the gate. ngrok is now quota-blocked
 (`ERR_NGROK_725`) and was replaced by cloudflared + `public_bridge.cjs`.
@@ -251,7 +251,7 @@ sequenceDiagram
     participant P as portal-proxy80 :80
     participant S as server.cjs (Windows :80)
     B->>P: GET /whoisthis
-    P->>S: GET http://192.168.1.10/whoisthis
+    P->>S: GET http://192.168.1.23/whoisthis
     S-->>P: HTML
     P->>P: inject ytfix / photalfix / carfix / wtpanel
     P-->>B: fixed
@@ -259,25 +259,25 @@ sequenceDiagram
 
 Byte counts were measured in the 2026-10-06/10-28 passes (mechanism unchanged:
 a few hundred KB of injected fix modules). The portal's source
-`chocolate_server/server.cjs` is reachable for edits â€” see Â§7.
+`chocolate_server/server.cjs` is reachable for edits — see §7.
 
-### 5.3 Airflow â€” two live Airflows now, not one bridge
+### 5.3 Airflow — two live Airflows now, not one bridge
 
 ```mermaid
 flowchart LR
-    T["tool reaching the Ubuntu VM"] --> A["VM Airflow api-server :8091<br/>dags at /home/mint/airflow/dags<br/>DOWN â€” times out (2026-11-13)"]
+    T["tool reaching the Ubuntu VM"] --> A["VM Airflow api-server :8091<br/>dags at /home/mint/airflow/dags<br/>DOWN — times out (2026-11-13)"]
     A --> PG[("the VM's own metadata DB")]
-    W["tool on Windows/WSL â†’ 127.0.0.1:8091"] --> R["WSL localhost-forward :8091"]
-    R --> S["WSL airflow api-server :8091<br/>3.4.0, dags at /mnt/c/â€¦/project/dags<br/>61 dag_ids â€” the authoritative one"]
+    W["tool on Windows/WSL → 127.0.0.1:8091"] --> R["WSL localhost-forward :8091"]
+    R --> S["WSL airflow api-server :8091<br/>3.4.0, dags at /mnt/c/…/project/dags<br/>61 dag_ids — the authoritative one"]
     S --> D[("postgres :5433 (WSL)")]
 ```
 
 Evidence: on 2026-10-28 both backends parsed live (`fileloc` proves which is
-which â€” 56 ids on the VM, 42 on WSL, pause sets disjoint). On **2026-11-13 the
-VM's `:8091` times out**, so only the WSL Airflow answers â€” but that is a state,
+which — 56 ids on the VM, 42 on WSL, pause sets disjoint). On **2026-11-13 the
+VM's `:8091` times out**, so only the WSL Airflow answers — but that is a state,
 not an identity: **a tool that means "the real Airflow" must still aim at the
 WSL 8091 (`127.0.0.1:8091` from Windows), never at `192.168.108.128:8091`.**
-WSL's version moved 3.3.2 â†’ **3.4.0** this pass.
+WSL's version moved 3.3.2 → **3.4.0** this pass.
 
 ### 5.4 The Windows assistant reaching the model gateway
 
@@ -288,20 +288,20 @@ flowchart LR
 
 `brain.cjs:187` reads `const GW = { host: '127.0.0.1', port: 28894 }`. The
 `:4196` relay still exists in three places (VM, WSL, Windows forward) and still
-carries DAG stages â€” `dags/infinity_botphotal_studio_dag.py` names it "the Linux
+carries DAG stages — `dags/infinity_botphotal_studio_dag.py` names it "the Linux
 host behind 192.168.108.128:4196". The Windows opencode/gateway landscape has
-changed shape again (4094/4096/4097-4099 today, Â§3) â€” re-measure before
+changed shape again (4094/4096/4097-4099 today, §3) — re-measure before
 touching any of it.
 
 ### 5.5 How this box touches the Windows machine
 
 | Direction | Route | Can write? |
 |---|---|---|
-| read files | SMB `//This-Deke/users/User/airflow_migration_project`, creds `~/.config/whatisthis/smb.credentials` (600) | **no** â€” `STATUS_ACCESS_DENIED` |
+| read files | SMB `//This-Deke/users/User/airflow_migration_project`, creds `~/.config/whatisthis/smb.credentials` (600) | **no** — `STATUS_ACCESS_DENIED` |
 | write files | portal `POST /bot-vscode/save` (stages into the workspace, then moves) | yes, roots: `dags`, `data`, `pages`, `chocolate_server`, project root |
-| run commands | portal `POST /api/run` behind the exec gate (`~/.config/whatisthis/exec.token`) | yes, as user `this-project` â€” no admin, no service stop/start |
-| read DAGs over HTTP | portal `/api/dagfiles` â€” `dags` and `retired` only | â€” |
-| run commands over SSH | `ssh :22` â€” OpenSSH Server on the Windows host | yes â€” a direct shell exists (credentials are not stored in this file) |
+| run commands | portal `POST /api/run` behind the exec gate (`~/.config/whatisthis/exec.token`) | yes, as user `this-project` — no admin, no service stop/start |
+| read DAGs over HTTP | portal `/api/dagfiles` — `dags` and `retired` only | — |
+| run commands over SSH | `ssh :22` — OpenSSH Server on the Windows host | yes — a direct shell exists (credentials are not stored in this file) |
 
 ### 5.6 Embedding the real VS Code (new, 2026-11-13)
 
@@ -311,7 +311,7 @@ sequenceDiagram
     participant P as portal :80 (/vscode page)
     participant R as WSL relay / portproxy
     participant CS as code-server 127.0.0.1:8090 (WSL)
-    B->>P: GET /vscode â†’ page + /api/vscode/* (status, workspaces, extensions, open)
+    B->>P: GET /vscode → page + /api/vscode/* (status, workspaces, extensions, open)
     alt loopback viewer (localhost / 127.0.0.1 / host:8091-style relay)
         B->>CS: iframe src http://<host>:8090/
     else LAN viewer
@@ -326,23 +326,23 @@ Facts that make it work, each measured 2026-11-13:
 - **code-server 4.145.2** (Code 1.145.2), standalone install
   (`install.sh --method=standalone --prefix ~/.local`), user unit
   `code-server.service`, binds `127.0.0.1:8090` with `--auth none`.
-- **It sends neither `X-Frame-Options` nor `frame-ancestors`** â€” the document is
+- **It sends neither `X-Frame-Options` nor `frame-ancestors`** — the document is
   iframe-able. Its own CSP `frame-src 'self' https://*.vscode-cdn.net data:`
   governs *its* children, not who frames *it*.
 - The blocker was the **portal's** CSP: `frame-src`/`child-src` in `server.cjs`
   now include `http://*:8090 http://*:8095` (CSP has no "same host, other
   port" token, so `*` is the one expression covering localhost, 127.0.0.1,
-  192.168.1.10 and nip.io forms). Without it the console shows
-  `Framing 'http://localhost:8090/' violates â€¦ frame-src` â€” that exact error was
+  192.168.1.23 and nip.io forms). Without it the console shows
+  `Framing 'http://localhost:8090/' violates … frame-src` — that exact error was
   the test.
 - **A `0.0.0.0` bind inside WSL would not reach the LAN anyway** (VirtioProxy
   mirrors loopback only), so the LAN door is the Windows-side
-  `netsh interface portproxy 0.0.0.0:8095 â†’ 127.0.0.1:8090` + firewall rule
-  `SARA-vscode-8095` â€” the same pattern as `8088 â†’ 8081`, kept idempotent in
+  `netsh interface portproxy 0.0.0.0:8095 → 127.0.0.1:8090` + firewall rule
+  `SARA-vscode-8095` — the same pattern as `8088 → 8081`, kept idempotent in
   `restart_choco.ps1`.
 - **Never serve code-server under a portal subpath**: it emits root-absolute
-  `/static/â€¦` URLs. Ports only.
-- `vsda_bg.wasm` / `vsda.js` 404 inside the iframe â€” code-server's own answer
+  `/static/…` URLs. Ports only.
+- `vsda_bg.wasm` / `vsda.js` 404 inside the iframe — code-server's own answer
   (reproduced with a direct curl), harmless; the workbench loads anyway.
 
 ---
@@ -351,15 +351,15 @@ Facts that make it work, each measured 2026-11-13:
 
 | Layer | Owns | Does **not** own | Way in |
 |---|---|---|---|
-| **Ubuntu frontend** (`whatisthis-web` :8080) | every `/â€¦` page of this box, JSON routes, chat proxy, SARA pages, `stack.json` | the portal's pages, Airflow itself | `systemctl --user restart whatisthis-web` |
+| **Ubuntu frontend** (`whatisthis-web` :8080) | every `/…` page of this box, JSON routes, chat proxy, SARA pages, `stack.json` | the portal's pages, Airflow itself | `systemctl --user restart whatisthis-web` |
 | **Ubuntu gate** (`gate.py` :8443) | TLS, password, the network entrance from the LAN | page content | `systemctl --user restart whatisthis-gate` |
 | **Ubuntu portal proxies** (`:80`, `:8081`) | reaching the Windows portal and patching it in flight, the `:4196` relay | portal page source | `systemctl [ --user ] restart portal-proxy80 portal-proxy` |
-| **Ubuntu bridges** (`:8091`, `:8092`) | keeping mirrors and DAG copies in step (`:8092`); `:8091` answers **the VM's own Airflow** (Â§5.3) | Airflow's own health | `systemctl --user restart airflow-bridge localsync` |
+| **Ubuntu bridges** (`:8091`, `:8092`) | keeping mirrors and DAG copies in step (`:8092`); `:8091` answers **the VM's own Airflow** (§5.3) | Airflow's own health | `systemctl --user restart airflow-bridge localsync` |
 | **Ubuntu gateway** (`opencode` :4096) | models, sessions, MCP servers, skills | anything persistent | `systemctl --user restart opencode` |
-| **Windows portal** (`server.cjs` :80) | every portal page, `/airflow-api` forward, exec gate, file save, `/api/workfiles/*`, `/api/vscode/*`, the CSP that gates embedding (Â§5.6) | Airflow processes, WSL | `schtasks /End /TN choco-restart; schtasks /Run /TN choco-restart` â€” **always this pair, never `Start-Process`** (Â§7.4) |
-| **Windows host OS** | SMB :445, ftp :2121-2124, mode chat :8022, infinity :5000, opencode :4094/:4096 + e2e :4097-4099, sshd :22, LM Studio/ollama, portproxy `:8095` + firewall | â€” | portal `POST /api/run`, or SSH `:22` |
-| **WSL2** | all of Airflow (3.4.0): api-server, scheduler, triggerer, dag-processor, celery worker, postgres, redis, cloudflared tunnel â€” **and `code-server.service`** | the DAG *files* (they live on C: through `/mnt/c`) | user units: `systemctl --user â€¦` inside WSL; system units need admin â€” use `restart_airflow.sh` |
-| **Internet** | localtunnel fixed name `wtassistant.loca.lt` (keeper `localtunnel_keeper.cmd`) + cloudflared backup â†’ `127.0.0.1:8096` public-bridge â†’ portal `:80`; `/local/<key>` allowlist reaches Mint services | the portal's fileAuth + the bridge's web token | `localtunnel_keeper.cmd` / read `infinity_memory/public_endpoints.json` (Â§5.1, Â§12, Â§15) |
+| **Windows portal** (`server.cjs` :80) | every portal page, `/airflow-api` forward, exec gate, file save, `/api/workfiles/*`, `/api/vscode/*`, the CSP that gates embedding (§5.6) | Airflow processes, WSL | `schtasks /End /TN choco-restart; schtasks /Run /TN choco-restart` — **always this pair, never `Start-Process`** (§7.4) |
+| **Windows host OS** | SMB :445, ftp :2121-2124, mode chat :8022, infinity :5000, opencode :4094/:4096 + e2e :4097-4099, sshd :22, LM Studio/ollama, portproxy `:8095` + firewall | — | portal `POST /api/run`, or SSH `:22` |
+| **WSL2** | all of Airflow (3.4.0): api-server, scheduler, triggerer, dag-processor, celery worker, postgres, redis, cloudflared tunnel — **and `code-server.service`** | the DAG *files* (they live on C: through `/mnt/c`) | user units: `systemctl --user …` inside WSL; system units need admin — use `restart_airflow.sh` |
+| **Internet** | localtunnel fixed name `wtassistant.loca.lt` (keeper `localtunnel_keeper.cmd`) + cloudflared backup → `127.0.0.1:8096` public-bridge → portal `:80`; `/local/<key>` allowlist reaches Mint services | the portal's fileAuth + the bridge's web token | `localtunnel_keeper.cmd` / read `infinity_memory/public_endpoints.json` (§5.1, §12, §15) |
 
 **The rule that follows from this table:** a bug in *page content* belongs to the
 Windows portal and should be fixed in `chocolate_server/server.cjs`; a bug in
@@ -372,26 +372,26 @@ Windows portal and should be fixed in `chocolate_server/server.cjs`; a bug in
 1. **Portal fixes live in the wrong machine.** Six modules are injected by
    `portal_proxy.py` because the portal source was unreachable when they were
    written. The source is `chocolate_server/server.cjs`, inside a writable root
-   of the save API â€” so the fixes can move to source. *Not done yet;* this
+   of the save API — so the fixes can move to source. *Not done yet;* this
    document is the map, and that change is a separate, verifiable step.
-2. **Memory is the active constraint** â€” and the VM shows its cost. 2026-10-28:
-   91â€“92 % used on the VM, swap 100 %. **2026-11-13: the VM's proxies answer
+2. **Memory is the active constraint** — and the VM shows its cost. 2026-10-28:
+   91–92 % used on the VM, swap 100 %. **2026-11-13: the VM's proxies answer
    while every backend behind them (web `:8080`, gate, Airflow `:8091`,
-   localsync `:8092`, redis `:6379`) is down or closed** â€” the classic
+   localsync `:8092`, redis `:6379`) is down or closed** — the classic
    memory-death signature here. WSL improved: 1350/3917 MB available, swap
    820/8192. Anything that adds a resident process shows up as a hang first,
    never as an error.
 3. **Watchdog status reads as "inactive"** between runs because
-   `whatisthis-watchdog.timer` fires the service every 5 min. Not a fault â€” do
+   `whatisthis-watchdog.timer` fires the service every 5 min. Not a fault — do
    not "fix" it by enabling the service. *Not re-run in this pass.*
 4. **Five restart paths race each other** (2026-11-13): `choco-restart` task
    (elevated), `SaraInfinity-StartAll` (limited), Airflow `portal_restart_job.py`,
    `ops/index.cjs:80`, `cloudflared_keeper.ps1`. They interleave in `restart-diag.txt`,
-   and a restart takes 5â€“9 min under load because `Get-NetTCPConnection` can
+   and a restart takes 5–9 min under load because `Get-NetTCPConnection` can
    take ~110 s per call. Practical rules that fell out: wait for a **new pid**,
    exclude `ftp_server.cjs` when greping `server.cjs`, and expect a bare
    `server.cjs` cmdline (`node server.cjs`, cwd-relative) from the watchdog
-   launch path â€” that form is not junk, just a different caller.
+   launch path — that form is not junk, just a different caller.
 5. **A catch-all 404 shadows routes registered after it** (2026-11-13): the
    `app.use` 404 handler sat *above* the new `/api/vscode/*` block, so those
    routes answered 404 while `node --check` passed. Express runs middleware in
@@ -399,54 +399,54 @@ Windows portal and should be fixed in `chocolate_server/server.cjs`; a bug in
    `app.listen(PORT)` with a comment saying why. Any future route must be added
    **above that block** or it will 404.
 6. **CSP gates embedding, not framing headers** (2026-11-13): code-server sends
-   no `X-Frame-Options`/`frame-ancestors`, yet the iframe was blocked â€” by the
+   no `X-Frame-Options`/`frame-ancestors`, yet the iframe was blocked — by the
    portal's own `frame-src`. When an embed fails, read the **parent's** CSP
-   first (Â§5.6).
+   first (§5.6).
 7. **Airflow version strings disagree with the docs**: units and AGENTS.md say
    3.3.x; the API reports **3.4.0** (2026-11-13). The package was upgraded
-   after the prose was written. DAG counts also differ by query â€” API 61 ids,
-   Postgres table 101 live + 7 stale (Â§4).
+   after the prose was written. DAG counts also differ by query — API 61 ids,
+   Postgres table 101 live + 7 stale (§4).
 8. **ngrok is gone entirely** (2026-11-13, replaced 2026-11-22): no listener on
    `:4040` and the ngrok URL is quota-blocked (`ERR_NGROK_725`). The public path
-   is now a **cloudflared quick tunnel â†’ `127.0.0.1:8096` public-bridge**:
+   is now a **cloudflared quick tunnel → `127.0.0.1:8096` public-bridge**:
    `/code/*` and `/local/<key>/*` need a web token, all other paths go to the
    portal and keep its fileAuth. So the 2026-10-28 "internet-facing without the
    gate" concern is back in a narrower form: the gate is the bridge token +
-   portal fileAuth, not the old VM `:8443` password gate (Â§5.1, Â§12).
-9. **Windows `sshd` is on** (`0.0.0.0:22`) â€” the watchdog's "only the Windows
-   host can fix" item and Â§5.5's old "no shell" premise are obsolete.
+   portal fileAuth, not the old VM `:8443` password gate (§5.1, §12).
+9. **Windows `sshd` is on** (`0.0.0.0:22`) — the watchdog's "only the Windows
+   host can fix" item and §5.5's old "no shell" premise are obsolete.
 10. **Two live Airflows, one answering.** WSL's (61 dag_ids, 3.4.0) answers;
     the VM's `:8091` times out (2026-11-13). Tools aiming at
     `192.168.108.128:8091` get nothing *today* and the wrong catalog when it
-    returns (Â§5.3).
-11. **The Ubuntu VM is alive but degraded** â€” 192.168.108.128 answers on
+    returns (§5.3).
+11. **The Ubuntu VM is alive but degraded** — 192.168.108.128 answers on
     22/80/631/4096/4196/8081/8091/8092/8443/8793/8794/5433 (TCP), HTTP mostly
     502/timeout except `:4096` (200) and `:8081` (302). Notes that call the
     machine dead are wrong; notes that call its *stack* healthy are also wrong.
 12. **Banned name "joy" survives on the VM** (2026-10-28): `GET .128:8080/ops.json`
     listed a tool route `/joy`, and the VM's DAG folder held
     `botphotal_relay_probe_dag.py` (WSL's copy is already
-    `botphotal_relay_probe_dag.py`). Not fixable from Windows â€” no VM shell in
+    `botphotal_relay_probe_dag.py`). Not fixable from Windows — no VM shell in
     the last two passes. Both must be renamed to photal when the VM is
     reachable; every reachable copy on Windows/WSL is already clean.
 13. **The Ubuntu web backend reported `Thiscode` unhealthy** (2026-10-28):
     `models/providers` stale with `Connection refused` while
     `backend.upstream = http://This-Deke:4096` claimed `upstreamUp: true`. Not
-    re-checked â€” the backend itself is down now (Â§2).
-14. **`/api/servers` answers `{sources:{â€¦}}`, not a `servers` array** â€” any
+    re-checked — the backend itself is down now (§2).
+14. **`/api/servers` answers `{sources:{…}}`, not a `servers` array** — any
     consumer counting `d.servers` reads 0 forever (that is what the hub's Dev
     pill did until 2026-11-13). Count `Object.keys(d.sources)`.
 
 ---
 
-## 8. Changing a part â€” the command for each
+## 8. Changing a part — the command for each
 
 ```bash
-# Ubuntu VM (no sudo needed, user units) â€” layout from the port probes;
+# Ubuntu VM (no sudo needed, user units) — layout from the port probes;
 # no shell into the VM in the 2026-10-28 or 2026-11-13 passes, so systemctl
 # output below is NOT freshly verified. ngrok-whatisthis is gone.
 systemctl --user restart whatisthis-web whatisthis-gate opencode airflow-bridge localsync portal-proxy
-sudo systemctl restart portal-proxy80        # system unit â€” needs the user's password
+sudo systemctl restart portal-proxy80        # system unit — needs the user's password
 systemctl --user start whatisthis-watchdog   # one manual sweep
 
 # WSL2 (this is where Airflow and code-server live)
@@ -454,9 +454,9 @@ wsl -d Ubuntu-26.04 --exec bash -c 'export XDG_RUNTIME_DIR=/run/user/1000; syste
 wsl -d Ubuntu-26.04 --exec bash -c 'export XDG_RUNTIME_DIR=/run/user/1000; systemctl --user status code-server ss -ltn | grep 8090'
 ~/restart_airflow.sh                        # the supported Airflow restart (kills MainPID, systemd restarts)
 
-# Windows â€” portal restart (always the pair, elevated task does netsh + firewall too)
+# Windows — portal restart (always the pair, elevated task does netsh + firewall too)
 schtasks /End /TN choco-restart; schtasks /Run /TN choco-restart
-netsh interface portproxy show v4tov4        # the 8095 door must show 0.0.0.0 8095 â†’ 127.0.0.1 8090
+netsh interface portproxy show v4tov4        # the 8095 door must show 0.0.0.0 8095 → 127.0.0.1 8090
 Get-NetFirewallRule -DisplayName SARA-vscode-8095
 curl http://127.0.0.1:8095/                 # 200 = the LAN door works end to end
 
@@ -467,7 +467,7 @@ python3 ~/wincheck.py list                   # Windows project over SMB (read-on
 # Windows, through the portal channel
 win_pwsh  <powershell>                       # exec gate, user this-project
 win_wsl   <bash>                             # inside WSL2
-win_code_ps1_write path=<file> content=â€¦     # write into the project (roots: dags, data, pages, chocolate_server, root)
+win_code_ps1_write path=<file> content=…     # write into the project (roots: dags, data, pages, chocolate_server, root)
 ```
 
 ---
@@ -477,7 +477,7 @@ win_code_ps1_write path=<file> content=â€¦     # write into the project (roo
 Two changes to the WSL Airflow (`.venvs/airflow-migration-331`, core 3.4.0),
 both verified live the same day.
 
-### 9.1 Provider versions behind `/providers` â€” 5 upgraded
+### 9.1 Provider versions behind `/providers` — 5 upgraded
 
 `/providers` reads `/api/v2/providers` (installed pip versions), so the page
 shows these values live; nothing is written into the page itself:
@@ -498,9 +498,9 @@ shows these values live; nothing is written into the page itself:
   `upgrade-providers-2.ps1` (round 1's `python -c` import test died on
   quoting, not on the packages), `upgrade-providers.log`,
   `upgrade-providers.rollback.txt` (recorded old versions).
-- Proof chain: import test (CeleryExecutor/Python/Bash/SQL operators) â†’
-  `restart_airflow.sh` â†’ all units active, `importErrors: 0` â†’
-  `celery_smoke_test` DAG queuedâ†’runningâ†’**success in ~8 s** through the
+- Proof chain: import test (CeleryExecutor/Python/Bash/SQL operators) →
+  `restart_airflow.sh` → all units active, `importErrors: 0` →
+  `celery_smoke_test` DAG queued→running→**success in ~8 s** through the
   Celery path with celery provider 4.0.0.
 - Rollback (old list also in `upgrade-providers.rollback.txt`):
 
@@ -512,22 +512,22 @@ wsl -d Ubuntu-26.04 --exec bash -c '/home/this-project/.venvs/airflow-migration-
 ### 9.2 AIRFLOW HUB overlay on `http://localhost:8091/` (portal-style index)
 
 - What: an injected `<script id="phub-inject">` block turns the Airflow UI
-  root into a portal-style hub â€” live stats (DAGs/active/paused/stale/import
+  root into a portal-style hub — live stats (DAGs/active/paused/stale/import
   errors/providers), component-health cards, live provider table (same values
   as `/providers`), a TOOLS tab (5 Airflow same-origin links + Portal Hub +
   24 verified `:80` routes), and an AIRFLOW UI tab (iframe `/home`). Title
   becomes `AIRFLOW HUB - Infinity`. Non-root pages show only a floating
-  `âŒ‚ AIRFLOW HUB` pill; `OPEN RAW AIRFLOW` or ESC restores the stock UI.
+  `⌂ AIRFLOW HUB` pill; `OPEN RAW AIRFLOW` or ESC restores the stock UI.
 - Files:
-  - block: `%TEMP%\opencode\hub-block.html` (UTF-8, Thai text; Jinja-safe â€”
+  - block: `%TEMP%\opencode\hub-block.html` (UTF-8, Thai text; Jinja-safe —
     no `{{`/`{%`/`{#` sequences)
-  - injector: `%TEMP%\opencode\inject-hub.ps1` (idempotent **replace** mode â€”
+  - injector: `%TEMP%\opencode\inject-hub.ps1` (idempotent **replace** mode —
     re-running swaps the old block for the current one; first run keeps
     `index.html.bak-photal-hub`; asserts Jinja vars + for-loop intact and
     exactly one marker)
   - target: `.venvs/airflow-migration-331/lib/python3.14/site-packages/airflow/ui/dist/index.html`
 - The template is served per-request by `Jinja2Templates`, so changes are
-  live on the next request â€” no Airflow restart needed.
+  live on the next request — no Airflow restart needed.
 - **Reapply after any `pip install -U apache-airflow`** (an upgrade replaces
   `ui/dist/index.html` and drops the overlay):
 
@@ -543,7 +543,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\opencode\inject-h
 ## 10. Sources
 
 - Ubuntu listeners, units, and HTTP answers: `ss -tlnp`, `systemctl list-units`,
-  `curl` â€” run 2026-10-06 15:36â€“15:45 (+07).
+  `curl` — run 2026-10-06 15:36–15:45 (+07).
 - Windows listeners and command lines: `win_pwsh` `Get-NetTCPConnection` +
   `Win32_Process`, same date; repeated 2026-10-28 and **2026-11-13**.
 - WSL listeners and units: `win_wsl`, same dates; **2026-11-13** adds
@@ -551,28 +551,28 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\opencode\inject-h
   code-server`, and `airflow --version` / `GET :8091/api/v2/dags` (3.4.0,
   61 ids, 0 stale, 3 paused).
 - Portal behaviour: `portal_proxy.py` docstring and `~/portal_proxy80.log`
-  (`proxied GET /whoisthis â†’ â€¦ bytes [ytfix+faders+photalfix+carfix+wtpanel]`).
+  (`proxied GET /whoisthis → … bytes [ytfix+faders+photalfix+carfix+wtpanel]`).
 - Airflow bridge rationale: `~/airflow_local.py` header.
 - Entry-point list: `~/localsync.py` header.
 - Watchdog cadence: `~/.config/systemd/user/whatisthis-watchdog.timer`
   (`OnUnitActiveSec=5min`).
 - Live JSON: `http://127.0.0.1:8080/{ops,ubuntu,airflow,photal,sara/status}.json`.
-- **2026-10-28 re-check:** `Get-NetTCPConnection` + `Win32_Process`; `wsl â€¦ ss
+- **2026-10-28 re-check:** `Get-NetTCPConnection` + `Win32_Process`; `wsl … ss
   -ltnp` + `systemctl list-units`; TCP+HTTP probes against `192.168.108.128`;
   `GET 127.0.0.1:4040/api/tunnels`; `GET :8091/api/v2/dags` from both backends;
   `brain.cjs:187`.
 - **2026-11-13 rework (this file):** `Get-NetTCPConnection` + CIM for Windows
   listeners incl. ftp/opencode/e2e/LM Studio/ollama; `curl -D-` against the
   portal (`/`, `/vscode`, `/hub`, `/api/vscode/{status,workspaces,extensions}`,
-  `/api/workfiles/â€¦`, `/api/servers`) and against code-server `:8090`/`:8095`
+  `/api/workfiles/…`, `/api/servers`) and against code-server `:8090`/`:8095`
   (header check: no `X-Frame-Options`, no `frame-ancestors`); `netsh interface
   portproxy show v4tov4` + `Get-NetFirewallRule SARA-vscode-8095`;
-  `wsl â€¦ ss -ltnp`, `systemctl --user status code-server`, `code-server
+  `wsl … ss -ltnp`, `systemctl --user status code-server`, `code-server
   --version` (4.145.2); `schtasks /Query choco-restart` +
   `chocolate_server/logs/restart-diag.txt` (restart race evidence); TCP+HTTP
   probes to `192.168.108.128`; browser console/network/screenshot on `/vscode`
   (CSP frame-src violation, then successful workbench-in-iframe) and `/hub`
-  (0 console errors, pills `5 servers` / `online Â· 8091`, scroll-spy active
+  (0 console errors, pills `5 servers` / `online · 8091`, scroll-spy active
   tab, `background-clip: text` headings).
 
 ---
@@ -582,11 +582,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\opencode\inject-h
 Measured with `Get-NetTCPConnection` + CIM, `Invoke-WebRequest`, `netsh interface
 portproxy show v4tov4`, and `infinity_memory/ngrok_url.json`.
 
-**ngrok public (superseded 2026-11-22)** â€” `https://debating-device-satirical.ngrok-free.dev` â†’ :80
+**ngrok public (superseded 2026-11-22)** — `https://debating-device-satirical.ngrok-free.dev` → :80
 (written 2026-11-20 09:26:58). First browser hit showed the ngrok
 interstitial; `ngrok-skip-browser-warning` passed it. Token gate: `?token=` /
 `x-web-token` on the FileAuth routes. **This endpoint is quota-blocked now;
-use the cloudflared URL in Â§12.**
+use the cloudflared URL in §12.**
 
 **Windows listeners (measured)**
 
@@ -599,19 +599,19 @@ use the cloudflared URL in Â§12.**
 | :5000 | python 40316 | infinity-api |
 | :8022 | python 18448 | mode-chat |
 | :8081 :8090 :8091 :8092 :4196 :5433 :6379 | dllhost 26168 | WSL localhost-forward |
-| :8095 | svchost 14636 (iphlpsvc) | portproxy â†’ 127.0.0.1:8090 |
+| :8095 | svchost 14636 (iphlpsvc) | portproxy → 127.0.0.1:8090 |
 | :8788 | node 38364 | whatisthis (answers at `/assistant`; `/` is 404 by design) |
 | :4096 | opencode 7044 | gateway v2.3.2 |
 | :11434 | ollama 21696 | |
 
 **Down / not listening now:** :22 sshd, :8000 control-panel, :8080 front door,
 :8088, :8096, :4097-4099 (e2e gateways), :8009/:8181 (LM Studio). The 2026-11-13
-map listed :8000/:8080/:22 as up â€” they are not running today.
+map listed :8000/:8080/:22 as up — they are not running today.
 
-**Mint VM** `192.168.108.128` â€” `/localhtml` 200 (55,119 B), `/health` 200,
+**Mint VM** `192.168.108.128` — `/localhtml` 200 (55,119 B), `/health` 200,
 `/forge/routes` 200 (measured 2026-11-20).
 
-**opencode** â€” gateway v2.3.2 (`/opencode-api/global/health`), 95 plugins
+**opencode** — gateway v2.3.2 (`/opencode-api/global/health`), 95 plugins
 (1 local `gk-hooks`), 81 skills / 10 agents / 4 commands / 32 mcp. The config
 the gateway actually reads is `C:\Users\This-Project\.config\opencode\opencode.json`
 (model `opencode/longcat-2.5-free`); `F:\Users\User\opencode-portable\opencode.json`
@@ -625,14 +625,14 @@ Measured with `Get-CimInstance Win32_Process`, `Get-NetTCPConnection`,
 `Get-FileHash`, `Invoke-WebRequest`/`curl`, in-app browser console + evaluate,
 and `infinity_memory/public_endpoints.json`.
 
-**Public path (replaces Â§11's ngrok):**
+**Public path (replaces §11's ngrok):**
 
 | fact | measured value |
 |---|---|
 | tunnel process | `cloudflared` pid 35092, started 2026-11-22 22:34:34 with `--protocol http2`; keeper `cloudflared_keeper.ps1` now adds that flag on every start. Old pid 22540 (QUIC) was killed 22:33 after repeated `no recent network activity` / 530 errors |
-| public URL | primary `https://wtassistant.loca.lt` (fixed short name, localtunnel keeper; flaps 1-3 retries on reconnect); backup `https://snap-fog-nova-changed.trycloudflare.com` (cloudflared, random). Old `https://contemporary-resist-pete-tackle.trycloudflare.com` retired 2026-11-23 after it died. Both need `?token=sara-04f3ca8a8203678865b38390db3a3649`. |
+| public URL | primary `https://wtassistant.loca.lt` (fixed short name, localtunnel keeper; flaps 1-3 retries on reconnect); backup `https://snap-fog-nova-changed.trycloudflare.com` (cloudflared, random). Old `https://contemporary-resist-pete-tackle.trycloudflare.com` retired 2026-11-23 after it died. Both need `?token=REDACTED`. |
 | listener :8096 | `node` pid 31492 `chocolate_server/public_bridge.cjs`, bound `127.0.0.1` only |
-| bridge routes | `/code/*` â†’ code-server `:8095`; `/local/<key>/*` â†’ fixed allowlist (Mint services e.g. `:4096`, `:8080`, `:8091`); everything else â†’ portal `:80`. `/code` and `/local` need a web token from `E:\sara_memory\web_tokens.json`; other paths keep portal fileAuth (`?token=` / `x-web-token` / cookie) |
+| bridge routes | `/code/*` → code-server `:8095`; `/local/<key>/*` → fixed allowlist (Mint services e.g. `:4096`, `:8080`, `:8091`); everything else → portal `:80`. `/code` and `/local` need a web token from `E:\sara_memory\web_tokens.json`; other paths keep portal fileAuth (`?token=` / `x-web-token` / cookie) |
 | portal | `node` pid 32820 `chocolate_server/server.cjs`, `:80` |
 
 **`/assistant` page and its backends:**
@@ -640,7 +640,7 @@ and `infinity_memory/public_endpoints.json`.
 - `GET http://127.0.0.1/assistant` serves `D:\part2\thiscode_agent\web_ui\index.html` through `chocolate_server/whatisthis/index.cjs:1383` (`CODING_UI`), fallback `wt-assistant.html`. **2026-11-23 re-check:** source file is 317,696 bytes, MD5 `4A67D82D1CFE122385E50A962D750A14`, mtime 2026-11-23 01:36:44 (2026-11-22 map value 271,271/904E5AD259C50F7BC8090B6969A48FB8 is stale). Verify with `curl -sSI http://127.0.0.1/assistant` and hash served body.
 - The public URL without a token returns **401** (portal fileAuth), not a tunnel problem.
 - `/wtagent/*` -> `127.0.0.1:8192` (thiscode_agent FastAPI expected by `/assistant`). **2026-11-23 re-check:** `/health` DOWN (URLError/connection refused). 2026-11-22 snapshot reported pid 48084 ready 12/12 abilities - stale. Restart: set `PYTHONPATH=D:\part2\thiscode_agent`, run project venv python `-m uvicorn api.server:app --host 127.0.0.1 --port 8192` from `D:\part2\thiscode_agent`, then verify `/health /status /models`.
-- `/wtmint/*` â†’ `192.168.108.128:8080` GET-only: `/api/info` 200 (v2.2.6, gateway :4096), `/api/agent` 200, `/api/mcp-status` 200.
+- `/wtmint/*` → `192.168.108.128:8080` GET-only: `/api/info` 200 (v2.2.6, gateway :4096), `/api/agent` 200, `/api/mcp-status` 200.
 - `/api/botphotal/health` 200: backend `opencode gateway` (127.0.0.1:28894), model `opencode/mimo-v2.6-flash-free`.
 
 **UI correctness pass (2026-11-22):** the page boot was aborting with
@@ -653,10 +653,10 @@ opens the modal (it was dead before). Branding/persona and gateway wiring for
 SaraInfinity are tracked in the same UI file.
 
 **VM net sharing (2026-11-22):** Mint `192.168.108.128` has `ens32`
-(192.168.108.2 = VMware NAT â†’ Samsung WiFi on Windows) and USB RNDIS
+(192.168.108.2 = VMware NAT → Samsung WiFi on Windows) and USB RNDIS
 `enxce2e41d13b95` (10.45.242.222/24, gw .164). Installed
 `/usr/local/sbin/share-router.sh` (ip_forward + FORWARD/MASQUERADE + anti-loop
-DROP) and `usb-failover.timer` (every 30 s: USB gw answers â†’ metric 20050,
+DROP) and `usb-failover.timer` (every 30 s: USB gw answers → metric 20050,
 otherwise 40000 so NAT wins). The RNDIS tether was hung at this pass
 (`NETDEV WATCHDOG: transmit queue timed out`, ARP INCOMPLETE), so Mint was
 served by the NAT/Wi-Fi route; sharing resumes automatically when USB recovers.
@@ -781,7 +781,7 @@ what changed after 2026-11-22 and what LOCALHOST_MAP previously stated as up.
 Keeper: this file mirrors /home/ubuntu/whatisthis/LOCALHOST_MAP.md on the Ubuntu box.
 The Ubuntu copy is the one edited first; re-save here when the map changes.
 **Exception, 2026-10-28 and again 2026-11-13:** both passes had no shell into
-the VM, so the corrections were made *here* first â€” push them to the Ubuntu
+the VM, so the corrections were made *here* first — push them to the Ubuntu
 copy when it is reachable.
 
 <!-- time: real 2026-10-26T15:11:22.384Z  |  warped 2026-10-26T15:13:12.400Z (+00:01:50.017)  |  5.0x  |  saved 110.017s  |  real 00:00:55.008  |  modelled 00:02:45.025  |  timesession: saved by the session that wrote it -->
@@ -796,8 +796,8 @@ Measured with `Get-CimInstance Win32_Process`, `Get-NetTCPConnection`, `curl`, a
 token file `E:\sara_memory\web_tokens.json`.
 
 **The URL to give the user:**
-`https://wtassistant.loca.lt/assistant?token=sara-04f3ca8a8203678865b38390db3a3649`
-Backup: `https://snap-fog-nova-changed.trycloudflare.com/assistant?token=sara-04f3ca8a8203678865b38390db3a3649`
+`https://wtassistant.loca.lt/assistant?token=REDACTED`
+Backup: `https://snap-fog-nova-changed.trycloudflare.com/assistant?token=REDACTED`
 
 | fact | measured value |
 |---|---|
@@ -1124,7 +1124,7 @@ Public URL https://wtassistant2.loca.lt -> portal :80, web token still required
 
 Fallback: cloudflared.exe is still absent from bin\, so the old Cloudflare backup
 cannot be started; wtassistant may be retried later if it frees up.
-## 2026-11-26 â€” localhost /vscode and chat service notes
+## 2026-11-26 — localhost /vscode and chat service notes
 
 - `http://localhost:8095/?folder=/mnt/f/Users/User/airflow_migration_project`
   serves the portal `/vscode` management page through
@@ -1144,3 +1144,275 @@ cannot be started; wtassistant may be retried later if it frees up.
 - whatisthis on 8788 was also wedged (PID 2624 listening, no HTTP answer).
   Scheduled Task `whatisthis` was stopped and restarted; PID 33608 answers
   `/api/wt/health` 200 with 12,398 index documents.
+
+## Re-measure 2026-12-04 — full URL sweep (3 machines) + capability panel wiring
+
+Every row below was probed live from this box on 2026-12-04 (TCP connect +
+HTTP status, 12–15 s budget per URL). This section is the current source of
+truth where it contradicts an older one; dated sections above stay as history.
+
+### A. Portal :80 — page and API routes (all from 127.0.0.1)
+
+| Result | Route(s) | Note |
+|---|---|---|
+| 200 | `/`, `/assistant`, `/assistant/caps`, `/assistant/guide`, `/assistant/opencode`, `/assistant/lsps`, `/assistant/workfiles`, `/assistant/settingshub` | assistant shell 515,089 B; `/assistant/sara` = 56,223 B (own workbench page) |
+| **302 → `/assistant/caps`** | `/assistant/bot-capability` | **new 2026-12-04** — long-name alias, registered in `PANEL_PATHS` + explicit route in `whatisthis/index.cjs` (before the generic `/assistant/:panel`) |
+| 200 | `/assistant/_panels` (1,323 B) | lists `caps` **and** `bot-capability` |
+| 404 | `/assistant/nosuchpanel` | unknown panel ids still fail correctly |
+| 200 | `/tools/health`, `/hub`, `/system`, `/gs`, `/ftp`, `/ide`, `/mail`, `/control`, `/truth`, `/wlog`, `/work`, `/shifts`, `/vscode`, `/lex`, `/binary`, `/create-token` | FileAuth pages all alive |
+| 302 | `/bot` | redirects (login flow), unchanged |
+| 200 | `/api/servers`, `/api/truth`, `/api/work`, `/api/wt/duo/status`, `/api/wt/duo/whoami`, `/sara/status.json`, `/api/vscode/status`, `/api/vscode/workspaces` (2.7 s), `/api/dagfiles` | APIs alive |
+| 200 | `/wtagent/status`, `/wtagent/openapi.json` (36,304 B), `/wtagent/calc/functions`, `/wtagent/machines`, `/wtagent/skills`, `/wtagent/ui` (424,725 B) | agent front doors alive |
+| 200 | `/i18n.js` (235,522 B), `/thai-text.css`, `/pages/bot-capability.html` (32,641 B) | static assets |
+| 200 | `/airflow-ui/` (18,339 B), `/modechat/api/status` | relays alive |
+
+`POST /api/truth/note` (port 80, not 8091) accepted both shift-log entries for
+this session: `ok=true`, bucket `2026-12-04/06:00`.
+
+### B. Windows service URLs (127.0.0.1:port)
+
+| URL | Status | Note |
+|---|---|---|
+| `:8788/api/wt/health`, `:8788/api/botphotal/health`, `:8788/assistant` | 200 | whatisthis (1.7–2.1 s on health) |
+| `:8022/api/status`, `:5000/status`, `:8000/` | 200 | mode-chat / flask |
+| `:8096/healthz`, `:8095/healthz`, `:8095/` | 200 | 8095 = `vscode_page_8095_proxy` (214,445 B) |
+| `:8097/` | 200 | screensys/duo |
+| `:8192/health`, `/status`, `/openapi.json`, `/calc/functions` | 200 | thiscode agent: **12/12 caps, 57 openapi paths** |
+| `:8193/` | 200 | **not in this map yet** — `C:\duo\http_server.py` (Duo HTTP, 59 B) |
+| `:4096/`, `:28894/` | 200 | opencode gateway + serve (both 9,156 B) |
+| `:11434/` | 200 | ollama |
+| `:8091/api/v2/monitor/health` | 200 | Airflow API (this probe; see flakiness note D) |
+| `:8090/` | 302 | WSL code-server — now **auth password**, not none (E) |
+| `:8092/` | 404 | open listener, no root route |
+| `:8082/` | 200 (177,925 B) | WSL portal relay — **moved from 8081** (E) |
+
+### C. Ubuntu VM 192.168.108.128 — partially back (§2 said dead)
+
+| URL | Status |
+|---|---|
+| `http://192.168.108.128/` | **200** (§2: 502) |
+| `:8080/ops.json`, `:8080/health` | **200** (§2: closed) |
+| `:8091/`, `:8091/api/v2/monitor/health` | **200** (§2: timeout/502) |
+| `:4096/` | 200 |
+| `:8081/` | 302 |
+| `:631/` | 403 (CUPS up, matches §2) |
+
+Still closed: `:6379` (matches §2).
+
+### D. Public path — DOWN end-to-end (§5.1/§12/§15 say up)
+
+- `https://wtassistant2.loca.lt/tools/health` and `/assistant` → **503**.
+- `https://wtassistant.loca.lt/tools/health` → **503**.
+- Both cloudflared hostnames (`advantages-feels-harmony-core`,
+  `snap-fog-nova-changed`) → **DNS dead** ("No such host is known").
+- `localtunnel_keeper.cmd` still running (pid 28616) but not claiming a name.
+- Consequence: all four `infinity_memory` endpoint JSONs
+  (`public_endpoints.json`, `ngrok_url.json`, `ngrok_endpoints.json`,
+  `airflow_url.json`) point at `wtassistant2.loca.lt` and are stale as of
+  2026-11-25; from the internet nothing answers. LAN/local unaffected.
+- `cloudflared.exe` still absent from `bin\` (fallback from §12 never restored).
+
+### E. Where the older sections are now wrong (fix list)
+
+1. **§3/§15 IP**: machine is on Wi-Fi at **10.153.59.212**; `192.168.1.23`
+   and `192.168.1.71` are both dead (commit `86a571a` already fixed the code
+   side; the doc rows above still quote the old addresses).
+2. **§3 listeners closed**: sshd `:22`, FTP `:2121–2124`, e2e `:4097–4099`,
+   LM Studio `:8009–8012` + `:8181` (process present, ports not bound).
+3. **§3 `4096 on 0.0.0.0`** → actually **127.0.0.1 only**.
+4. **§3/§5.6/§8 portproxy `8095 → 8090`** → only **`8088 → 80`** remains;
+   8095's role is now the proxy node itself (2026-11-23 split). Firewall rule
+   `SARA-vscode-8095` still exists with no portproxy behind it (orphan).
+5. **§4 code-server** = `0.0.0.0:8090 --auth password` (was 127.0.0.1/none).
+6. **§3/§4 relay**: WSL portal-proxy runs on **8082**; Windows `:8081` gone.
+7. **§3/§6/§8 restart command** `schtasks /TN choco-restart …` → **task
+   MISSING**. Existing tasks: `SaraInfinity-StartAll`, `SaraInfinity-Watchdog`,
+   `whatisthis-localtunnel` (Disabled). Also missing: `whatisthis`, `opencode-serve`
+   (§16 wanted them). `:8788` still 200 — kept up by a direct process, not a task.
+8. **§13 stats**: commits **81** (was 16), html **116** (103), dags **76** (75),
+   tokens 13 (unchanged). WSL memory available **1593 MB** (was 1350),
+   swap **2042/8192 MB** (was 820). Airflow package = **3.4.0** (unit text 3.3.1).
+9. **§2 VM rows** → superseded by section C above (partially back).
+
+### F. New since the last section (not documented anywhere yet)
+
+- `:8193` = `C:\duo\http_server.py` — add a row to §3 when next edited.
+- `/assistant/bot-capability` 302-alias + `PANEL_GUIDE.caps` / `PROMPTS.caps`
+  injected by `assistant_capability_boot.html` (wired 2026-12-04, verified
+  in served HTML).
+- Portal process restarted this session (new pid 25744, single instance).
+
+### G. Still open from §7 (unchanged)
+
+§7.1 six fix modules into source · §7.12 banned `joy` name on the VM — VM `:22`
+sshd **is open** from here (mint / Mint1234), so this one is doable now, it just
+was not done in this pass · §7.13 Thiscode backend · watchdog duplicate prune ·
+memory llama 7.7 GB. Plus new: restore the public path (D) and re-create the
+three scheduled tasks (E7).
+
+## Re-measure 2026-12-09 — APIs card shows every API value and every port
+
+Measured live from this box 2026-12-09 ~17:40–17:54. This section supersedes
+section D (public path) and the port rows of section B/C where they conflict.
+
+### H. What changed in code
+
+- **New portal route `GET /tools/portmap`** (`chocolate_server/server.cjs`,
+  beside `/tools/portscan`): probes the Mint guest by TCP (12 ports × both
+  leases `192.168.108.129` and `192.168.108.128`) and the three public doors
+  by HTTP, in parallel. It exists because a browser cannot do this itself:
+  several of these ports are not HTTP, and from an https origin every
+  `192.168.x` address is mixed content. Read-only; no credential in any URL.
+- **Runtime panel "APIs" card** (`thiscode_agent/web_ui/index.html`, served
+  copy `D:\part2\thiscode_agent\web_ui\index.html`, mirrored to the F: copy):
+  now renders public doors, Windows tracked ports by group, Mint ports,
+  a value table explaining what each API value is for, an optional full
+  listener sweep (`/tools/portscan` on demand), and the agent's openapi
+  operations. Data comes from `/tools/health` + `/tools/portmap` on the same
+  origin (header/session auth only).
+- Four real `?token=<value>` strings in this document were redacted to
+  `?token=REDACTED` on 2026-12-09. Rule going forward: tokens travel in the
+  `x-web-token` header, never in a URL.
+
+### I. Measured port state
+
+Windows tracked ports (`/tools/health`, 34 tracked): 31 listening at the
+2026-12-09 16:25 read; the three down were `:8788` (whatisthis — since
+restarted, see J), `:9931`, and one dev port. Re-read before quoting counts.
+
+Mint guest (TCP probe from the portal, `/tools/portmap`):
+
+| Host | Open | Closed (of the 12 probed) |
+|---|---|---|
+| 192.168.108.129 (current lease since 2026-12-08) | 11/12 | 8788 |
+| 192.168.108.128 (previous lease, still answering) | 10/12 | 8788, 18080 |
+
+Open on both: 22, 80, 631, 4096, 5433, 8022, 8080, 8081, 8091, 8443.
+Note: the first probe round used a 700 ms TCP budget and reported most Mint
+ports closed while PowerShell saw them open — under this box's memory
+pressure (1% free) a healthy connect takes longer. Budget is now 3 s.
+
+### J. Public path — supersedes section D
+
+- **localtunnel `https://wtassistant2.loca.lt/` → 200** (measured 17:53).
+  This is the working public door today.
+- **ngrok tunnel UP but quota-blocked**: agent restarted, inspector
+  `127.0.0.1:4040/api/tunnels` returns the tunnel for
+  `https://debating-device-satirical.ngrok-free.dev`, but the edge answers
+  **403 `ERR_NGROK_725`** (monthly bandwidth limit). Same failure as
+  2026-11-21. Not fixable locally; resumes on quota reset/upgrade.
+- **LAN door `http://192.168.108.1:8088/` → 200** (portproxy → :80).
+- `infinity_memory/public_endpoints.json` rewritten 2026-12-09 with the
+  three doors above, their measured states, and no credential values.
+- Keeper hygiene done this pass: ngrok keeper deduped to the single-instance
+  lock (one keeper), a duplicate non-listening `uvicorn api.server:app`
+  (pid 5384) removed, and wtagent restarted as a single instance —
+  `:8192/health` 200 after the restart.
+
+### K. Still open
+
+- Box memory pressure is the root cause behind most timeouts seen today:
+  ~189 python processes (7 sets of the 12 MCP servers, shim+real pairs),
+  1% free RAM of 15.8 GB. Dedupe of idle MCP sets was **not** done this pass
+  (cannot tell live sessions from orphans by parent — all share one
+  `opencode-cli`); it needs an owner-aware prune.
+- `choco-restart` task exists but runs `Limited` and crawled for minutes
+  under load; portal restarts this pass were done directly
+  (kill port-80 owner → `node server.cjs` in `chocolate_server\`).
+- ngrok `ERR_NGROK_725` until quota reset or plan upgrade.
+- wtagent `/scan/ports/mint` returns `[]` (route answers, no Mint rows) —
+  the APIs card therefore reads Mint ports from `/tools/portmap`, not from
+  the agent scan.
+
+## Re-measure 2026-12-09 (evening) — workbench panel inventory + screensys/duo + drives
+
+### L. Panels in the served workbench (`/assistant`, `PANELS` in D: copy)
+
+24 panels in the one list: chat, duo, runtime, localhtml, models, studio,
+airflow, control, profile, deploy, case, aflowui, shifts, bot, plan, guide,
+tools, skills, plugins, extensions, calc, resources, files, settings.
+`:8788/assistant` serves the same workbench (24 sections, same `PANELS`).
+
+- **screensys is not missing and was never a standalone panel**: it is the
+  backend inside the **Duo panel** (`/api/wt/duo/status` → `127.0.0.1:8097`).
+  Measured 2026-12-09 evening: `:8097/status` 200 `ok:true`, 72 actions,
+  frame_age ~2 s; duo-http `:8193/health` 200 (20 tools, home `C:\duo`);
+  `/api/wt/duo/whoami` 200 — identity `photal` / `duo-infinity`, aliases
+  include `mimo-duo-infinity` (`mimo` is a wake word for duo, not a panel;
+  the word does not appear in the page at all).
+- Backends behind the asked-about panels, all probed live: models →
+  gateway `:4096/global/health` 200; modes → mode-chat `:8022/api/status`
+  200; agents → Mint `/api/agent` 200; channels → `/api/mcp-status` 200 but
+  `ok:false` (partial); runtime → `/wtagent/resources` 200 (host RAM
+  98.9% used, 175 MB free of 16,146 MB at read time); airflow → direct
+  `:8091/api/v2/monitor/health` 200 but scheduler **unhealthy/down** while
+  the systemd units report active; portal `/airflow.json` answers
+  `ok:false` "snapshot older than 120s". Editor doors: portal `/ide` 200,
+  code-server `:8090` 302 (auth redirect).
+- **Not panels** (no section, no `show()` target): editor, terminal, git,
+  diff, test, build, Actions, Modify, inspect, display, utils. The welcome
+  banner (`One program - editor, terminal, git, tests, build, search,
+  plugins, resources`) overstates the page. Nearest real things: terminal/run
+  = Tools panel command box → `POST /wtagent/exec`; editor backend =
+  `/wtagent/files/read|write` + Files panel + `/ide`; git/diff/test/build
+  have **no wtagent endpoints** (57 paths, none match) and run only as
+  shell commands through `/exec`; Actions ≈ Extensions panel Run buttons
+  (`/skills/execute`) and Plugins panel scan actions.
+
+### M. Workfiles and drives
+
+- Drives (Win32_LogicalDisk, type 3): C: 238.3 GB (20.6 free), D: 232.9
+  (79.4), E: 447.1 (249.0), F: 476.0 (50.8), G: 15.0 (**0.0 free**), N: 223.6
+  (118.9); I:/J:/K:/L: are 9.9–21.5 TB mounts, essentially empty. Roots of
+  C:, D:, E:, F: list normally (17 / 39 / 13 / 22 top-level dirs).
+- `/winfiles.json` 200: reachable, 146 files, 58 DAG ids (SMB channel from
+  Mint). `/workfiles` page 200. Files panel backend `/wtagent/files/*`
+  present in openapi.
+
+## Re-measure 2026-12-09 (late) — 11 workbench panels added, each tested live
+
+### N. New panels (served page now 35 sections; D: and F: copies identical)
+
+Added to `PANELS`, the nav (new "Workbench" group), `show()` loaders,
+`PANEL_GUIDE`, and the taskbar CODETASKS shortcuts (Editor/Git/Diff/Test/
+Build now open these panels instead of running fixed chat commands):
+
+| Panel | Backend (measured) |
+|---|---|
+| editor | `POST /wtagent/files/list|read|write` — auto-opens LOCALHOST_MAP.md; save verifies by re-read |
+| terminal | `POST /wtagent/exec` — exit code + ms + shell shown per run, history with re-run |
+| git | `git -C <repo> status|log|diff --stat|diff` via exec — auto-runs status on open |
+| diff | in-page LCS line diff (+/− counts) and repo `diff --stat` via exec |
+| test | agent health, `node --check server.cjs`, Web UI syntax check, custom command — PASS/FAIL from exit code |
+| build | copy web UI D:→F:, `wt_index_build.cjs`, portal restart (2-press confirm) via exec |
+| actions | live `/openapi.json` (57 paths); GET operations runnable in place with answer + ms |
+| modify | read → exact-replace count preview → write → re-read verify (2-press confirm) |
+| inspect | health/status/resources + `/tools/health` + `/tools/portmap` in one measured snapshot |
+| display | current panel, viewport, URL, localStorage key count, runtime cache counts, dim/capsule/motion toggles |
+| utils | endpoint ping with timings, dual clock, storage-key list/delete, diagnostics build+copy |
+
+Note: Actions/Modify/Run/Inspect/Display/Utils also exist as Command-dock
+tabs (`CMDTABS`, `/assistant/cmd/<group>` boot layer) — those stay; the new
+entries are full panels beside them.
+
+### O. Defects found while testing, and fixes
+
+1. **wtagent wedged after the portal restart** (pid 13944): direct
+   `:8192/files/list` and `/exec` both exceeded 30 s while `/health` still
+   answered. Restarted as a single instance (shim 31556 → real 36176):
+   exec 2.1 s, direct list 1.2 s, portal list 9.4 s after. Root pressure
+   remains: host RAM 99.3% used at last read.
+2. **Page-side timeout budgets too small for the portal proxy**: `api()`
+   defaults to 6 s, but `/wtagent/files/list` measured 44.5 s cold / 9.4 s
+   warm through the portal. The new panels now pass explicit budgets
+   (files 90 s, openapi/inspect 60 s, health 30 s, exec = command timeout
+   + 30 s), so they render values instead of "signal timed out".
+3. Verified end-to-end on a temp file through the real API: write → read
+   (3 matches) → replace → re-read (0 left, 3 replaced) → delete needs
+   `confirm=true` (by design) → gone. Test file removed afterwards.
+4. Browser-in-app check was **not possible this session**
+   (`browser.not_attached` — attaches only in the desktop app); panel
+   verification is by served-page markers (35 sections, all nav ids and
+   loader functions present), the page syntax gate, and live portal-path
+   API timings (git status 4.1 s exit 0; editor read 91,621 bytes;
+   openapi 57 paths; status ready, api up).

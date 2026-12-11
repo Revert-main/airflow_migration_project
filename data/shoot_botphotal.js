@@ -140,4 +140,4 @@ const sizeOf = 'id => { const e = document.getElementById(id); if (!e) return "M
     console.log('\nNO_BROWSER_ERRORS');
 })();
 
-// time: real 2026-11-25T08:34:06.398Z  |  warped 2026-11-25T08:34:51.980Z (+00:00:04.300)  |  5.0x  |  saved 4.300s  |  real 00:00:02.150  |  modelled 00:00:06.450  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.908Z  |  warped 2026-12-11T07:27:46.423Z (+00:00:00.884)  |  5.0x  |  saved 0.884s  |  real 00:00:00.441  |  modelled 00:00:01.326  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

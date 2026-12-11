@@ -97,3 +97,5 @@ function groundedMeta(r) {
     console.error('FAIL: ' + (e && e.stack || e));
     process.exitCode = 1;
 });
+
+// time: real 2026-12-11T07:27:44.887Z  |  warped 2026-12-11T07:27:46.358Z (+00:00:00.840)  |  5.0x  |  saved 0.840s  |  real 00:00:00.420  |  modelled 00:00:01.260  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -1,0 +1,128 @@
+<script>
+/* Command sub-pages: /assistant/cmd/<group> -- appended to the coding
+ * workbench by index.cjs, same pattern as the panel deep links and
+ * the /assistant/extensions/<sub> pages.
+ *
+ * The command dock groups (CMDTABS in the workbench: actions, modify,
+ * run, inspect, display, utils) were click-only tabs with no address:
+ * a bot or a bookmark could not land on Run, and a future group would
+ * need new wiring. This boot derives the registry from CMDTABS itself
+ * at runtime, so a group added to the workbench gains its sub-page
+ * (/assistant/cmd/<id>) with no boot change. Landing on a sub-page
+ * expands the dock, selects that group's tab and renders it; the
+ * link row under the tabs shows every group as a real URL.
+ *
+ * The server route accepts any well-formed slug; an unknown one gets
+ * a notice in the dock naming the known groups. The installer-owned
+ * D: workbench stays untouched. ASCII only. */
+(function () {
+  'use strict';
+  if (window.__wtCmdBoot) return;
+  window.__wtCmdBoot = true;
+
+  function tabsData() {
+    try {
+      if (typeof CMDTABS !== 'undefined' && Array.isArray(CMDTABS)) return CMDTABS;
+    } catch (e) { /* engine not parsed yet */ }
+    return [];
+  }
+
+  function linkBar() {
+    var head = document.getElementById('cmdHead');
+    var body = document.getElementById('cmdBody');
+    if (!head || !body || document.getElementById('wtCmdLinks')) return;
+    var bar = document.createElement('div');
+    bar.id = 'wtCmdLinks';
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;' +
+      'border-bottom:1px solid var(--line,#243044);font-size:11px';
+    var label = document.createElement('span');
+    label.textContent = 'pages:';
+    label.style.cssText = 'color:var(--dim,#8b949e);padding:3px 2px';
+    bar.appendChild(label);
+    tabsData().forEach(function (t) {
+      var a = document.createElement('a');
+      a.href = '/assistant/cmd/' + t.id;
+      a.textContent = t.label;
+      a.title = t.sub || t.label;
+      a.style.cssText = 'padding:3px 8px;border-radius:999px;border:1px solid var(--line,#243044);' +
+        'color:inherit;text-decoration:none';
+      bar.appendChild(a);
+    });
+    head.parentNode.insertBefore(bar, body);
+  }
+
+  function expandDock() {
+    var cmd = document.getElementById('cmd');
+    if (cmd && cmd.classList.contains('cmd-collapsed')) {
+      cmd.classList.remove('cmd-collapsed');
+      try { localStorage.setItem('wt-cmd-collapsed-v1', 'false'); } catch (e) {}
+    }
+  }
+
+  function applySubpage() {
+    var m = String(location.pathname || '').match(/\/assistant\/cmd\/([a-z0-9][a-z0-9-]*)\/?$/);
+    if (!m) return;
+    var sub = m[1];
+    var tabs = tabsData();
+    var idx = -1;
+    for (var i = 0; i < tabs.length; i++) {
+      if (tabs[i].id === sub) { idx = i; break; }
+    }
+    expandDock();
+    if (idx < 0) {
+      var body = document.getElementById('cmdBody');
+      if (body && !document.getElementById('wtCmdUnknown')) {
+        var note = document.createElement('div');
+        note.id = 'wtCmdUnknown';
+        note.className = 'hint';
+        note.style.cssText = 'padding:8px 10px';
+        note.textContent = 'Unknown command page /assistant/cmd/' + sub +
+          '. Known: ' + tabs.map(function (t) { return t.label; }).join(', ') + '.';
+        body.insertBefore(note, body.firstChild);
+      }
+      return;
+    }
+    try { cmdTab = idx; } catch (e) { /* lexical binding absent in a future shell */ }
+    try { if (typeof cmdRender === 'function') cmdRender(); } catch (e) {}
+    var subEl = document.getElementById('cmdSub');
+    if (subEl) subEl.textContent = tabs[idx].label + ' - /assistant/cmd/' + sub;
+  }
+
+  function boot() {
+    if (!document.getElementById('cmdTabs')) return;
+    linkBar();
+    applySubpage();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<!-- time: real 2026-12-08T20:34:40.915Z  |  warped 2026-12-08T20:34:43.338Z (+00:00:00.192)  |  5.0x  |  saved 0.192s  |  real 00:00:00.097  |  modelled 00:00:00.289  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:46:04.231Z  |  warped 2026-12-08T20:46:28.846Z (+00:00:04.913)  |  5.0x  |  saved 4.913s  |  real 00:00:02.457  |  modelled 00:00:07.370  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T00:40:33.046Z  |  warped 2026-12-09T00:40:35.568Z (+00:00:00.198)  |  5.0x  |  saved 0.198s  |  real 00:00:00.098  |  modelled 00:00:00.296  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T01:20:33.681Z  |  warped 2026-12-09T01:20:36.648Z (+00:00:00.191)  |  5.0x  |  saved 0.191s  |  real 00:00:00.095  |  modelled 00:00:00.286  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:46:44.970Z  |  warped 2026-12-10T00:46:54.809Z (+00:00:00.218)  |  5.0x  |  saved 0.218s  |  real 00:00:00.109  |  modelled 00:00:00.327  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.237Z  |  warped 2026-12-10T00:50:06.805Z (+00:00:00.294)  |  5.0x  |  saved 0.294s  |  real 00:00:00.147  |  modelled 00:00:00.441  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.762Z  |  warped 2026-12-10T01:12:52.687Z (+00:00:00.287)  |  5.0x  |  saved 0.287s  |  real 00:00:00.144  |  modelled 00:00:00.431  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.861Z  |  warped 2026-12-10T01:16:02.509Z (+00:00:00.210)  |  5.0x  |  saved 0.210s  |  real 00:00:00.106  |  modelled 00:00:00.316  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.966Z  |  warped 2026-12-10T01:38:38.832Z (+00:00:00.437)  |  5.0x  |  saved 0.437s  |  real 00:00:00.218  |  modelled 00:00:00.655  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.053Z  |  warped 2026-12-10T01:52:31.794Z (+00:00:00.316)  |  5.0x  |  saved 0.316s  |  real 00:00:00.158  |  modelled 00:00:00.474  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.103Z  |  warped 2026-12-10T04:41:36.887Z (+00:00:00.216)  |  5.0x  |  saved 0.216s  |  real 00:00:00.108  |  modelled 00:00:00.324  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.429Z  |  warped 2026-12-10T04:48:23.017Z (+00:00:00.221)  |  5.0x  |  saved 0.221s  |  real 00:00:00.111  |  modelled 00:00:00.332  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.584Z  |  warped 2026-12-10T05:02:05.693Z (+00:00:00.247)  |  5.0x  |  saved 0.247s  |  real 00:00:00.123  |  modelled 00:00:00.370  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.555Z  |  warped 2026-12-11T07:27:45.363Z (+00:00:00.177)  |  5.0x  |  saved 0.177s  |  real 00:00:00.088  |  modelled 00:00:00.265  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

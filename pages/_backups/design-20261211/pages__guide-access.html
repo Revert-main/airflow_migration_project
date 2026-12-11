@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. เข้าใช้ portal — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="access" data-chapter="access">
+    <h2><span class="num">3</span><span class="lang inl th">เข้าใช้ portal — LAN / Internet / Token</span><span class="lang inl en">Access the portal — LAN / Internet / Token</span><a class="anchor" href="#access">#</a></h2>
+    <div class="body">
+
+      <div class="lang th">
+        <h3>ภาพรวม 2 ช่องทาง</h3>
+        <ul>
+          <li><b>LAN / เครื่องในวงเดียวกัน</b> — <span class="pill ok">ฟรี</span> ไม่ต้องใช้ token เปิดได้ทุกหน้าทันที</li>
+          <li><b>Internet (จากข้างนอก)</b> — <span class="pill no">ต้องใช้ token</span> ทุกหน้าจะแสดงหน้า <code>Unlock</code> ให้ใส่ token ก่อน</li>
+        </ul>
+
+        <h3>วิธีที่ 1 · เปิดจากเครื่องเดียวกัน (localhost)</h3>
+        <ol>
+          <li>เปิดเบราว์เซอร์ไปที่ <code>http://localhost/hub</code></li>
+          <li>ถ้าเซิร์ฟเพิ่งบูต จะเห็น log บน console: <code>💻 Exclusive Access: http://&lt;IP&gt;</code> — นั่นคือ IP ภายในของเครื่องนี้</li>
+          <li>หน้า hub จะขึ้นสถานะ <code>● token ok</code> หรือ <code>● LAN free · no token</code> — ทั้งสองอย่างใช้งานได้ปกติ</li>
+        </ol>
+
+        <h3>วิธีที่ 2 · เปิดจากอุปกรณ์อื่นใน LAN</h3>
+        <ol>
+          <li>ดู IP ของเซิร์ฟจาก log ตอนบูต หรือเปิด <code>/tools</code> → การ์ด <b>System health</b> จะแสดง IP</li>
+          <li>บนมือถือ/เครื่องอื่นที่อยู่ Wi-Fi เดียวกัน เปิด <code><span data-portal></span>/hub</code></li>
+          <li>ยืนยันว่าอุปกรณ์นั้นอยู่วงเครือข่ายเดียวกัน (subnet เดียวกัน) ถ้าเข้าไม่ได้ให้ตรวจ firewall ของ Windows</li>
+        </ol>
+
+        <h3>วิธีที่ 3 · เข้าผ่าน Internet ด้วย ngrok</h3>
+        <ol>
+          <li>Tunnel สาธารณะ: <code><span class="live-tunnel-url" data-tunnel-url>loading current tunnel URL...</span></code></li>
+          <li>เปิดลิงก์นั้นตามด้วย path เช่น <code>…/hub</code> — เจอหน้า Unlock ทันที</li>
+          <li>ใส่ token แล้วกด <b>Unlock</b> → ระบบตั้ง cookie <code>sara_web_token</code> ให้อัตโนมัติ (อายุ 1 ปี) ครั้งต่อไปไม่ต้องใส่ใหม่บนเครื่อง/เบราว์เซอร์นั้น</li>
+          <li>URL แบบ <code>?token=YOUR_TOKEN</code> ก็ใช้ได้เช่นกัน — เช่น <code>/hub?token=sara-…</code> และ hub จะแนบ token ไปกับทุกลิงก์ภายในให้เอง</li>
+        </ol>
+
+        <h3>Token คืออะไร · ขอจากไหน</h3>
+        <ul>
+          <li><b>รูปแบบ</b> — <code>sara-…</code> (ทั่วไป) หรือ <code>cr_…</code> / <code>ak_…</code> (สร้างเอง)</li>
+          <li><b>ขอ/ mint</b> — จาก LAN เท่านั้นที่หน้า <code>/create-token</code> (ลิงก์อยู่ท้าย hub) — Internet สร้างเองไม่ได้เพื่อความปลอดภัย</li>
+          <li><b>วางใน hub</b> — ช่อง <code>paste web token</code> ด้านล่างหน้า hub → ปุ่ม <b>USE TOKEN</b> → ระบบเช็คก่อนแล้วจึงบันทึก + รีโหลด</li>
+          <li><b>ส่งผ่าน 3 แบบ</b> — 1) <code>?token=</code> ใน URL 2) header <code>x-web-token</code> (ใช้ตอน fetch/API) 3) cookie <code>sara_web_token</code> (ตั้งอัตโนมัติหลัง unlock)</li>
+          <li><b>ระบบเกมจะแนบ token ให้อัตโนมัติ</b> — หน้า hub / airflow / runjs / guide / apidb อ่านค่าจาก <code>localStorage</code> (key: <code>hubToken</code> / <code>saraWebToken</code> ฯลฯ) แล้วต่อท้ายทุก fetch ให้เอง ผู้ใช้จึงไม่ต้องคอย paste ทุกหน้า</li>
+          <li><b>เคลียร์</b> — ปุ่ม <b>clear</b> ใน hub ลบ token ทั้งหมดจาก localStorage + cookie แล้วกลับเป็นสถานะ LAN free</li>
+        </ul>
+
+        <div class="tip">💡 <b>เริ่มต้นใช้งานครั้งแรก:</b> เปิด <code>/hub</code> จาก LAN → ใช้งานได้เลยทุกหน้า → ถ้าจะเข้าจากข้างนอก ให้ mint token ที่ <code>/create-token</code> แล้วเปิด <code>https://…ngrok-free.dev/hub?token=YOUR_TOKEN</code> หนึ่งครั้ง หลังจากนั้น cookie จะจำให้เอง</div>
+      </div>
+
+      <div class="lang en">
+        <h3>Overview — two access paths</h3>
+        <ul>
+          <li><b>LAN / same network</b> — <span class="pill ok">free</span>, no token required, every page opens immediately</li>
+          <li><b>Internet (from outside)</b> — <span class="pill no">token required</span>, every page shows an <code>Unlock</code> form first</li>
+        </ul>
+
+        <h3>Option 1 · open from this machine (localhost)</h3>
+        <ol>
+          <li>Open <code>http://localhost/hub</code> in a browser.</li>
+          <li>If the server just booted, the console prints <code>💻 Exclusive Access: http://&lt;IP&gt;</code> — that is the machine's internal IP.</li>
+          <li>The hub status shows <code>● token ok</code> or <code>● LAN free · no token</code> — both states work fine.</li>
+        </ol>
+
+        <h3>Option 2 · open from another device on the LAN</h3>
+        <ol>
+          <li>Read the server IP from the boot log, or open <code>/tools</code> → the <b>System health</b> card shows it.</li>
+          <li>On a phone/PC on the same Wi-Fi, browse to <code><span data-portal></span>/hub</code>.</li>
+          <li>Devices must share the same subnet; if it does not load, check the Windows firewall for port 80.</li>
+        </ol>
+
+        <h3>Option 3 · access over the Internet via ngrok</h3>
+        <ol>
+          <li>Public tunnel: <code><span class="live-tunnel-url" data-tunnel-url>loading current tunnel URL...</span></code></li>
+          <li>Append a path, e.g. <code>…/hub</code> — the Unlock page appears immediately.</li>
+          <li>Type a token and press <b>Unlock</b> — the server sets an <code>sara_web_token</code> cookie (1-year life) so the next visit on that browser needs nothing.</li>
+          <li>Query-string form <code>?token=YOUR_TOKEN</code> also works, e.g. <code>/hub?token=sara-…</code>; the hub automatically forwards the token to every internal link.</li>
+        </ol>
+
+        <h3>What is a token · where to get one</h3>
+        <ul>
+          <li><b>Formats</b> — <code>sara-…</code> (general) or <code>cr_…</code> / <code>ak_…</code> (custom mints)</li>
+          <li><b>Create / mint</b> — LAN only, at <code>/create-token</code> (linked at the bottom of the hub). Internet users cannot mint — by design.</li>
+          <li><b>Paste into hub</b> — the <code>paste web token</code> field at the bottom of the hub → <b>USE TOKEN</b> → the hub validates it against the server before saving and reloading.</li>
+          <li><b>3 transport forms</b> — 1) <code>?token=</code> in the URL, 2) <code>x-web-token</code> header (for fetch/API calls), 3) <code>sara_web_token</code> cookie (set automatically after unlock).</li>
+          <li><b>Auto-attach</b> — hub / airflow / runjs / guide / apidb read <code>localStorage</code> (<code>hubToken</code>, <code>saraWebToken</code>, …) and append the token to every API call, so you never re-paste per page.</li>
+          <li><b>Clear</b> — the hub <b>clear</b> button wipes all tokens from localStorage + cookie and returns to LAN-free mode.</li>
+        </ul>
+
+        <div class="tip">💡 <b>First-time setup:</b> open <code>/hub</code> from LAN → everything works instantly → when you need outside access, mint a token at <code>/create-token</code> and open <code>https://…ngrok-free.dev/hub?token=YOUR_TOKEN</code> once — the cookie keeps you signed in afterwards.</div>
+      </div>
+
+      <h3><span class="lang inl th">สถานะที่เจอได้บ่อย</span><span class="lang inl en">Common status messages</span></h3>
+      <table>
+        <thead><tr>
+          <th><span class="lang inl th">ข้อความ</span><span class="lang inl en">Message</span></th>
+          <th><span class="lang inl th">ความหมาย</span><span class="lang inl en">Meaning</span></th>
+          <th><span class="lang inl th">ทำอย่างไร</span><span class="lang inl en">What to do</span></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><code>● LAN free · no token</code></td>
+            <td><span class="lang th">อยู่บน LAN — ใช้ได้ทุกอย่าง</span><span class="lang en">On LAN — everything available</span></td>
+            <td><span class="lang th">ไม่ต้องทำอะไร</span><span class="lang en">Nothing to do</span></td>
+          </tr>
+          <tr>
+            <td><code>token required from internet</code></td>
+            <td><span class="lang th">เรียกจากนอก LAN โดยไม่มี token</span><span class="lang en">Called from outside LAN without a token</span></td>
+            <td><span class="lang th">เปิดด้วย <code>?token=…</code> หรือ paste ใน hub</span><span class="lang en">Open with <code>?token=…</code> or paste it in the hub</span></td>
+          </tr>
+          <tr>
+            <td><code>invalid or revoked web token</code></td>
+            <td><span class="lang th">token ผิด/ถูกเพิกถอน</span><span class="lang en">Token wrong or revoked</span></td>
+            <td><span class="lang th">mint อันใหม่ที่ <code>/create-token</code></span><span class="lang en">Mint a new one at <code>/create-token</code></span></td>
+          </tr>
+          <tr>
+            <td><code>● error</code> (มุมขวาบน)</td>
+            <td><span class="lang th">API ของหน้านั้นล้มเหลว</span><span class="lang en">That page's API call failed</span></td>
+            <td><span class="lang th">ดู toast สีแดงล่างขวา · เช็คเซิร์ฟว่ารันอยู่</span><span class="lang en">Read the red toast bottom-right · check the server is up</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 3 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 3 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+<script>
+// ngrok's free *.ngrok-free.dev subdomains are assigned by ngrok's edge on every
+// agent start and cannot be reserved or chosen. This page used to hardcode one
+// of them, so the link in the guide went 404 as soon as the tunnel restarted.
+// Fetch the live URL from the server instead.
+(function () {
+  var nodes = document.querySelectorAll('[data-tunnel-url]');
+  if (!nodes.length) return;
+  fetch('/tools/health', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var url = (j && j.health && j.health.ngrok_url) || '';
+      nodes.forEach(function (n) {
+        if (!url) {
+          n.textContent = 'tunnel URL unavailable - check /tools';
+          n.classList.add('tunnel-url-missing');
+          return;
+        }
+        n.textContent = url;
+        n.classList.remove('tunnel-url-missing');
+        var a = document.createElement('a');
+        a.href = url;
+        a.rel = 'noopener';
+        n.appendChild(a);
+      });
+    })
+    .catch(function () {
+      nodes.forEach(function (n) {
+        n.textContent = 'tunnel URL unavailable - check /tools';
+        n.classList.add('tunnel-url-missing');
+      });
+    });
+})();
+</script>
+<script>
+/* Fill the portal's own address into any [data-portal] / [data-host] the page carries,
+   from the address the browser actually reached. Never a hardcoded address.
+
+   Observed rather than run once: several of these spans are injected later by the
+   card builders, so a single pass at DOMContentLoaded left them blank — the text
+   silently disappeared instead of showing the old address, which is a worse bug than
+   the one being fixed. */
+(function () {
+  var queued = false;
+  function apply() {
+    var host = location.hostname || 'localhost';
+    var base = location.origin || ('http://' + host);
+    document.querySelectorAll('[data-portal]').forEach(function (el) {
+      if (el.textContent !== base) el.textContent = base;
+    });
+    document.querySelectorAll('[data-host]').forEach(function (el) {
+      if (el.textContent !== host) el.textContent = host;
+    });
+  }
+  function fill() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; apply(); });
+  }
+  fill();
+  document.addEventListener('DOMContentLoaded', fill);
+  window.addEventListener('load', fill);
+  try {
+    /* only write when the text actually differs, otherwise assigning textContent
+       queues another record and this observer re-triggers itself forever */
+    new MutationObserver(fill).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  } catch (e) { /* very old browser: the load handler above still covers it */ }
+})();
+</script>
+</body>
+</html>
+
+<!-- time: real 2026-10-05T15:03:21.729Z  |  warped 2026-10-05T15:03:22.161Z (+00:00:00.432)  |  5.0x  |  saved 0.432s  |  real 00:00:00.108  |  modelled 00:00:00.540  |  timesession: saved by the session that wrote it -->

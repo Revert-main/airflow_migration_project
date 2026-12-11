@@ -254,4 +254,4 @@ if (require.main === module) {
 
 module.exports = { autoFix, CHECKS };
 
-// time: real 2026-11-25T08:34:04.828Z  |  warped 2026-11-25T08:34:47.269Z (+00:00:01.160)  |  5.0x  |  saved 1.160s  |  real 00:00:00.580  |  modelled 00:00:01.740  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.677Z  |  warped 2026-12-11T07:27:45.729Z (+00:00:00.421)  |  5.0x  |  saved 0.421s  |  real 00:00:00.210  |  modelled 00:00:00.632  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

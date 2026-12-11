@@ -1,13 +1,13 @@
 # Network Stability — Mint <-> Windows <-> WSL (localfree)
 
 ## Topology
-- Windows host Wi-Fi IP : 192.168.1.10
-- WSL (Ubuntu 26.04) IP : 192.168.1.10 (VirtioProxy mirrors localhost)
+- Windows host Wi-Fi IP : 192.168.1.23
+- WSL (Ubuntu 26.04) IP : 192.168.1.23 (VirtioProxy mirrors localhost)
 - Mint VM               : 192.168.108.128 (VMware VMnet8, host 192.168.108.1)
 - Internet gateway      : 192.168.1.1
 
 ## What was fixed (one-time, persistent)
-1. Windows IP forwarding enabled (registry IPEnableRouter=1; Wi-Fi + VMware VMnet8 forwarding=Enabled) + persistent route 192.168.108.0/24 -> 192.168.1.10.
+1. Windows IP forwarding enabled (registry IPEnableRouter=1; Wi-Fi + VMware VMnet8 forwarding=Enabled) + persistent route 192.168.108.0/24 -> 192.168.1.23.
 2. WSL portproxy on localhost -> mint (stable, no routing dependency):
    | localhost port | -> mint | service |
    |---|---|---|

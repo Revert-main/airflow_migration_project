@@ -154,4 +154,4 @@ ok('Sara can call the boot chain by id', registry.indexOf("target: '/api/boot/st
     process.exitCode = 1;
 });
 
-// time: real 2026-11-26T23:01:23.872Z  |  warped 2026-11-26T23:01:24.582Z (+00:00:00.541)  |  5.0x  |  saved 0.541s  |  real 00:00:00.270  |  modelled 00:00:00.811  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.924Z  |  warped 2026-12-11T07:27:46.470Z (+00:00:00.915)  |  5.0x  |  saved 0.915s  |  real 00:00:00.457  |  modelled 00:00:01.372  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

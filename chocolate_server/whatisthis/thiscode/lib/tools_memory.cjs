@@ -302,4 +302,4 @@ module.exports = {
     cleanupExpired
 };
 
-// time: real 2026-11-25T08:34:04.654Z  |  warped 2026-11-25T08:34:46.747Z (+00:00:00.812)  |  5.0x  |  saved 0.812s  |  real 00:00:00.406  |  modelled 00:00:01.218  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.641Z  |  warped 2026-12-11T07:27:45.622Z (+00:00:00.350)  |  5.0x  |  saved 0.350s  |  real 00:00:00.174  |  modelled 00:00:00.524  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

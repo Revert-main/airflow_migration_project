@@ -1678,3 +1678,79 @@ html[data-mode="fast"] nav button:hover { transform: none !important; }
   color: #8b90a0 !important;
   text-shadow: none !important;
 }
+
+/* Horizontal overflow guard: the workbench header/tool rows can grow wider than
+   the viewport on first paint (wide controls/groups), which pushes the whole
+   page sideways. Clamp the root and let header tool rows wrap/scroll locally
+   instead of overflowing the document. */
+html, body {
+  overflow-x: hidden !important;
+  max-width: 100% !important;
+}
+body > * {
+  max-width: 100% !important;
+}
+header, header .head-top, header .head-tools, main, #chat, #chatWrap {
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+header .head-tools {
+  flex-wrap: wrap !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+}
+header .head-tools > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+#sswMode, header select, header input, header .pill, header .btn {
+  max-width: 100% !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Status strip: move it next to the composer and cut it to one slim row.
+
+   Measured live (viewport 1280x720, #chat = [252,140,746,482],
+   computed flexDirection:"column"), the vertical budget inside the panel was
+     toolbar 98 + sessionbar 87 + sessionchips 33 + chatStat 40
+     + .scroll(messages) 138 + composer 84  =  482
+   i.e. the chrome ABOVE the messages ate 258px of 482px and the message list
+   was left with 138px (29%). The strip sat between the session chips and the
+   room, so it was the last band you scrolled past before the conversation
+   instead of part of the box you type into.
+
+   No flex `order` was in use anywhere (verified: the only match in the
+   workbench is the word "order" inside a comment at index.html:2629), so
+   giving the strip order 1 and the send-side bands order 2 relocates it
+   without touching a single node of the D: file - which stays installer-owned.
+
+   Measured effect: .scroll 138px -> 178px, and the 14px taken off the strip
+   (40px -> 26px) takes it to 192px. The message list gains 54px (+39%). */
+#chat > #chatStat { order: 1; }
+#chat > .codebox,
+#chat > .composer-setup,
+#chat > .composer-scan,
+#chat > .composer-head,
+#chat > .composer { order: 2; }
+
+/* Slim row. Every one of the strip's 18 chips stays live and reachable:
+   flex-wrap:nowrap + overflow-x:auto from the rule at :453 are deliberately
+   left alone, so nothing is dropped - the row just stops costing 40px of a
+   482px panel. #chat > #chatStat is (1,0,1), which beats the bare #chatStat
+   (1,0,0) at :453, so these win on specificity rather than on !important
+   alone. */
+#chat > #chatStat {
+  max-height: 26px !important;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  gap: 4px !important;
+}
+#chat > #chatStat .cs {
+  padding: 2px 7px !important;
+  gap: 4px !important;
+  font-size: 11px !important;
+}
+#chat > #chatStat .cs .ic { font-size: 10px !important; }
+#chat > #chatStat .cs .k { font-size: 9px !important; letter-spacing: .4px !important; }
+#chat > #chatStat .cs b { font-size: 11px !important; max-width: 150px !important; }
+#chat > #chatStat #capBox { font-size: 10px !important; }

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20. บัญชีและการตั้งค่า — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div id="status">● <span id="langLabel">ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="account" data-chapter="account">
+    <h2><span class="num">20</span><span class="lang inl th">บัญชีและการตั้งค่า</span><span class="lang inl en">Account and settings</span><a class="anchor" href="#account" id="top">top ↑</a></h2>
+    <div class="body">
+
+      <div class="lang th"><div class="lead">หน้าที่เกี่ยวกับ<b>ตัวคุณเอง</b> — ตั้งค่าระบบ, โปรไฟล์, token ที่คุณถืออยู่ และจุดที่ <code>/notifications</code> ย้ายไปแล้ว สองหน้าแรกเป็น <code>fileAuth</code> ส่วนอีกสองเปิดจาก LAN ได้เลย</div></div>
+      <div class="lang en"><div class="lead">Pages about <b>you</b> — system settings, your profile, the tokens you hold, and where <code>/notifications</code> moved to. The first two are <code>fileAuth</code>; the rest open straight from the LAN.</div></div>
+
+      <h3><span class="lang inl th">หน้าทั้งหมดในบทนี้</span><span class="lang inl en">Pages in this chapter</span></h3>
+      <table>
+        <thead><tr>
+          <th><span class="lang inl th">หน้า</span><span class="lang inl en">Page</span></th>
+          <th><span class="lang inl th">คืออะไร</span><span class="lang inl en">What it is</span></th>
+          <th><span class="lang inl th">auth</span><span class="lang inl en">auth</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="f"><a href="/settings">/settings</a></td><td><span class="lang th"><b>ตั้งค่า</b> — ค่าต่างๆ ของระบบ เป็นกลุ่มตาม label</span><span class="lang en"><b>Settings</b> — system options, grouped by label</span></td><td><code>fileAuth</code></td></tr>
+          <tr><td class="f"><a href="/profile">/profile</a></td><td><span class="lang th"><b>Profile</b> — บัญชี, provider tokens, token ของฉัน</span><span class="lang en"><b>Profile</b> — account, provider tokens, my tokens</span></td><td><code>LAN</code></td></tr>
+          <tr><td class="f"><a href="/#account">/#account</a></td><td><span class="lang th">การ์ด <b>My Account</b> ใน hub — login · token ของฉัน</span><span class="lang en">The hub's <b>My Account</b> card — login · my token</span></td><td><code>LAN</code></td></tr>
+          <tr><td class="f"><span class="lang th">การแจ้งเตือน</span><span class="lang en">Notifications</span></td><td><span class="lang th">ย้ายไป <code>whatisthis/notifications.html</code> แล้ว (ไม่มีเส้นทาง /notifications)</span><span class="lang en">Moved to <code>whatisthis/notifications.html</code> (no /notifications route)</span></td><td><code>—</code></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <h3>/settings — ตั้งค่า</h3>
+        <ul>
+          <li>หัวข้อ <code>ตั้งค่า · SARA</code> — รวมค่าต่างๆ ของระบบไว้หน้าเดียว</li>
+          <li>แสดงเป็นกลุ่มตาม <b>label</b> ของแต่ละชุด (ระบบสร้างรายการจาก label ที่เซิร์ฟเวอร์ส่งมา)</li>
+          <li>route แบบ <code>fileAuth</code> — เปิดจากอินเทอร์เน็ตต้องมี token</li>
+          <li><b>ใช้เมื่อไหร่:</b> อยากปรับค่าการทำงานของ portal โดยไม่ต้องแก้ไฟล์เอง</li>
+        </ul>
+
+        <h3>/profile — โปรไฟล์และ token</h3>
+        <ul>
+          <li><b>provider tokens</b> — โทเคนของผู้ให้บริการ AI (เช่น minimax-m3) ที่ผูกไว้</li>
+          <li><b>สร้าง token ของฉัน</b> — mint token ใหม่ให้ตัวเอง (รูปแบบ <code>sara-…</code> / <code>cr_…</code> / <code>ak_…</code>)</li>
+          <li><b>token ของฉัน</b> — รายการโทเคนที่ถืออยู่ ดู/จัดการได้จากหน้านี้</li>
+          <li><b>บัญชี</b> และ <b>เข้าสู่ระบบ · สร้างบัญชี</b> — จัดการการเข้าสู่ระบบของตัวเอง</li>
+          <li>การใช้ token โดยรวมดูที่ <a href="/guide/access">บทที่ 3 · เข้าใช้ portal</a> และ <a href="/guide/security">บทที่ 14 · ความปลอดภัย</a></li>
+        </ul>
+
+        <h3>/#account — การ์ด My Account ใน hub</h3>
+        <ul>
+          <li>ลิงก์ <code>/#account</code> เป็นจุดลัดไปที่การ์ด <b>My Account</b> ของหน้า hub ทันที</li>
+          <li>ใช้ดู/เปลี่ยน <b>login</b> และ <b>token ของฉัน</b> แบบเร็วๆ โดยไม่ต้องจำเส้นทาง</li>
+          <li>ลิงก์นี้อยู่ในกลุ่ม <b>LAN only</b> ของ hub</li>
+        </ul>
+
+        <h3>การแจ้งเตือน — ย้ายไปแล้ว</h3>
+        <ul>
+          <li>เดิมมีเส้นทาง <code>/notifications</code> แต่ตอนนี้ <b>ไม่มีแล้ว</b> — หน้าเดิมแจ้งว่าย้ายเข้าชุดรายงานแล้ว</li>
+          <li>เข้าดูได้ที่ <code><a href="/whatisthis/notifications.html">whatisthis/notifications.html</a></code></li>
+          <li>หน้าที่ <code>/notifications</code> เคยชี้จะเด้งไปหน้าใหม่ให้เอง ถ้าเปิดจากลิงก์เก่าจะเห็นหน้าแจ้งย้าย</li>
+        </ul>
+        <div class="tip">💡 หาหน้าไม่เจอ? เปิด <a href="/hub">/hub</a> แล้วพิมพ์ชื่อในช่องค้นหา — ทุกหน้าของ portal อยู่ในนั้น</div>
+      </div>
+
+      <div class="lang en">
+        <h3>/settings — settings</h3>
+        <ul>
+          <li>The <code>ตั้งค่า · SARA</code> page — every system option in one place.</li>
+          <li>Listed as groups by each set's <b>label</b> (the page builds the list from labels the server sends).</li>
+          <li>A <code>fileAuth</code> route — opening it from the Internet needs a token.</li>
+          <li><b>When to use:</b> you want to tune portal behaviour without editing files yourself.</li>
+        </ul>
+
+        <h3>/profile — profile and tokens</h3>
+        <ul>
+          <li><b>provider tokens</b> — AI provider credentials (e.g. minimax-m3) linked to your account.</li>
+          <li><b>create my token</b> — mint a new token for yourself (<code>sara-…</code> / <code>cr_…</code> / <code>ak_…</code>).</li>
+          <li><b>my tokens</b> — the tokens you hold, viewable and manageable here.</li>
+          <li><b>account</b> and <b>sign in · create account</b> — manage your own login.</li>
+          <li>Token usage overall: <a href="/guide/access">chapter 3 · Access the portal</a> and <a href="/guide/security">chapter 14 · Security</a>.</li>
+        </ul>
+
+        <h3>/#account — the hub's My Account card</h3>
+        <ul>
+          <li>The <code>/#account</code> link jumps straight to the hub's <b>My Account</b> card.</li>
+          <li>A quick way to check or change <b>login</b> and <b>my token</b> without remembering paths.</li>
+          <li>The card lives in the hub's <b>LAN only</b> group.</li>
+        </ul>
+
+        <h3>Notifications — it moved</h3>
+        <ul>
+          <li>There used to be a <code>/notifications</code> route; there is <b>no longer one</b> — the old page says it moved into the report set.</li>
+          <li>Open <code><a href="/whatisthis/notifications.html">whatisthis/notifications.html</a></code> instead.</li>
+          <li>An old <code>/notifications</code> link shows the move notice pointing at the new location.</li>
+        </ul>
+        <div class="tip">💡 Can't find a page? Open <a href="/hub">/hub</a> and type its name into the search box — every portal page lives there.</div>
+      </div>
+
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 20 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 20 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>

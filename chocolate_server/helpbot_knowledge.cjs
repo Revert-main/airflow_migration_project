@@ -36,6 +36,7 @@ const KNOWN_PAGES = [
     { route: '/codex', file: 'codex.html', name: 'Codex Editor', desc: 'code editor + AI helpers' },
     { route: '/gs', file: 'gs.html', name: 'GS Pipeline', desc: 'deploy · check · status' },
     { route: '/ps1', file: 'ps1.html', name: 'PS1 Server', desc: 'PowerShell engine · GS+PS1 · F9' },
+    { route: '/assistant/ps1', file: 'ps1.html', name: 'PS1 Server (assistant)', desc: 'same PS1 page inside /assistant · sign-in gated' },
     { route: '/gs-server', file: 'gs_server.html', name: 'GS Server', desc: 'GCS pipeline highlights · commands' },
     { route: '/ms', file: 'ms.html', name: 'MS Server', desc: 'Mode Chat :8022 · generate · start · stop' },
     { route: '/ftp', file: 'ftp.html', name: 'FTP Manager', desc: 'browse · edit · upload · download' },

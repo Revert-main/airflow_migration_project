@@ -61,4 +61,4 @@ foreach ($r in @('/api/info', '/api/agent', '/api/plugin')) {
     }
 }
 
-# time: real 2026-11-25T08:34:07.539Z  |  warped 2026-11-25T08:34:55.403Z (+00:00:06.582)  |  5.0x  |  saved 6.582s  |  real 00:00:03.292  |  modelled 00:00:09.874  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:45.037Z  |  warped 2026-12-11T07:27:46.811Z (+00:00:01.143)  |  5.0x  |  saved 1.143s  |  real 00:00:00.570  |  modelled 00:00:01.713  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

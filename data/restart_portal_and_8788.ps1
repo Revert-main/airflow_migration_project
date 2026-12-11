@@ -29,4 +29,4 @@ $q = Start-Process -FilePath 'F:\Program Files\whatisthis\app\node.exe' `
       -RedirectStandardError 'C:\ProgramData\whatisthis\logs\manual-err.log'
 "whatisthis pid=" + $q.Id
 
-# time: real 2026-11-25T08:34:06.239Z  |  warped 2026-11-25T08:34:51.503Z (+00:00:03.982)  |  5.0x  |  saved 3.982s  |  real 00:00:01.991  |  modelled 00:00:05.974  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.874Z  |  warped 2026-12-11T07:27:46.321Z (+00:00:00.816)  |  5.0x  |  saved 0.816s  |  real 00:00:00.407  |  modelled 00:00:01.223  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

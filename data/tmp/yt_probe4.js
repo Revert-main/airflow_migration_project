@@ -19,4 +19,4 @@ https.get('https://www.youtube.com/playlist?list=' + listId, { headers: { 'user-
   });
 }).on('error', e => console.log('ERR', e.message));
 
-// time: real 2026-11-26T11:47:41.544Z  |  warped 2026-11-26T11:47:42.504Z (+00:00:00.784)  |  5.0x  |  saved 0.784s  |  real 00:00:00.392  |  modelled 00:00:01.176  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.979Z  |  warped 2026-12-11T07:27:46.636Z (+00:00:01.026)  |  5.0x  |  saved 1.026s  |  real 00:00:00.512  |  modelled 00:00:01.538  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

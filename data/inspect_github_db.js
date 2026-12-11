@@ -4,4 +4,4 @@ console.log(JSON.stringify(db.prepare('SELECT name, path, language_top, commit_c
 console.log('sample commits', JSON.stringify(db.prepare('SELECT subject FROM commits LIMIT 5').all()));
 db.close();
 
-// time: real 2026-11-25T08:34:05.586Z  |  warped 2026-11-25T08:34:49.543Z (+00:00:02.675)  |  5.0x  |  saved 2.675s  |  real 00:00:01.338  |  modelled 00:00:04.013  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.792Z  |  warped 2026-12-11T07:27:46.074Z (+00:00:00.651)  |  5.0x  |  saved 0.651s  |  real 00:00:00.325  |  modelled 00:00:00.976  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

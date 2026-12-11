@@ -11,9 +11,9 @@
     <module_usages />
   </module>
   <module name="__main__" kind="PythonMainModule" usage="root_module" reason="Root module" source_path="${cwd}\nexus_core.py">
-    <optimization-time pass="1" time="0.1719" micro_passes="5" max_branch_merge="14" merged_total="533" />
-    <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="14" merged_total="103" />
-    <code-generation-time time="0.0469" />
+    <optimization-time pass="1" time="0.2812" micro_passes="5" max_branch_merge="14" merged_total="533" />
+    <optimization-time pass="2" time="0.0156" micro_passes="1" max_branch_merge="14" merged_total="103" />
+    <code-generation-time time="0.0625" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
     </distribution-usages>
@@ -1294,7 +1294,7 @@
   <module name="db_manager" kind="CompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${cwd}\db_manager.py">
     <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="10" merged_total="317" />
     <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="5" merged_total="72" />
-    <code-generation-time time="0.0156" />
+    <code-generation-time time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
     </distribution-usages>
@@ -2533,9 +2533,9 @@
     </module_usages>
   </module>
   <module name="fcntl" kind="CompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.prefix}\Lib\site-packages\fcntl.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="6" merged_total="116" />
+    <optimization-time pass="1" time="0.0000" micro_passes="4" max_branch_merge="6" merged_total="116" />
     <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="6" merged_total="21" />
-    <code-generation-time time="0.0000" />
+    <code-generation-time time="0.0156" />
     <module_usages>
       <module_usage name="__future__" finding="absolute" line="2" />
       <module_usage name="msvcrt" finding="absolute" line="4" />
@@ -2808,7 +2808,7 @@
   </module>
   <module name="http.client" kind="UncompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.real_prefix}\Lib\http\client.py">
     <optimization-time pass="1" time="0.2656" micro_passes="5" max_branch_merge="36" merged_total="6884" />
-    <optimization-time pass="2" time="0.0000" />
+    <optimization-time pass="2" time="0.0156" />
     <module_usages>
       <module_usage name="email.parser" finding="absolute" line="71" />
       <module_usage name="email.message" finding="absolute" line="72" />
@@ -3161,7 +3161,7 @@
   </module>
   <module name="inspect" kind="UncompiledPythonModule" usage="stdlib" reason="Technically required for CPython library startup." source_path="${sys.real_prefix}\Lib\inspect.py">
     <optimization-time pass="1" time="0.9062" micro_passes="5" max_branch_merge="59" merged_total="13612" />
-    <optimization-time pass="2" time="0.0000" />
+    <optimization-time pass="2" time="0.0156" />
     <module_usages>
       <module_usage name="abc" finding="absolute" line="145" />
       <module_usage name="annotationlib" finding="absolute" line="146" />
@@ -3291,7 +3291,7 @@
     </module_usages>
   </module>
   <module name="log_manager" kind="CompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${cwd}\log_manager.py">
-    <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="239" />
+    <optimization-time pass="1" time="0.0312" micro_passes="4" max_branch_merge="8" merged_total="239" />
     <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="6" merged_total="56" />
     <code-generation-time time="0.0156" />
     <distribution-usages>
@@ -3351,7 +3351,7 @@
   <module name="mep_logic_engine" kind="CompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${cwd}\mep_logic_engine.py">
     <optimization-time pass="1" time="0.0156" micro_passes="4" max_branch_merge="8" merged_total="314" />
     <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="6" merged_total="71" />
-    <code-generation-time time="0.0156" />
+    <code-generation-time time="0.0000" />
     <distribution-usages>
       <distribution-usage name="pendulum" />
     </distribution-usages>
@@ -3712,7 +3712,7 @@
     </module_usages>
   </module>
   <module name="pwd" kind="CompiledPythonModule" usage="import" reason="Instructed by user to follow to all modules." source_path="${sys.prefix}\Lib\site-packages\pwd.py">
-    <optimization-time pass="1" time="0.0312" micro_passes="5" max_branch_merge="10" merged_total="227" />
+    <optimization-time pass="1" time="0.0156" micro_passes="5" max_branch_merge="10" merged_total="283" />
     <optimization-time pass="2" time="0.0000" micro_passes="1" max_branch_merge="10" merged_total="40" />
     <code-generation-time time="0.0156" />
     <module_usages>
@@ -4238,7 +4238,7 @@
   </module>
   <module name="tarfile" kind="UncompiledPythonModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\Lib\tarfile.py">
     <optimization-time pass="1" time="0.9219" micro_passes="5" max_branch_merge="62" merged_total="13713" />
-    <optimization-time pass="2" time="0.0156" />
+    <optimization-time pass="2" time="0.0000" />
     <module_usages>
       <module_usage name="sys" finding="absolute" line="39" />
       <module_usage name="os" finding="absolute" line="40" />
@@ -4537,7 +4537,7 @@
     </module_usages>
   </module>
   <module name="unicodedata" kind="PythonExtensionModule" usage="stdlib" reason="Including as part of the non-excluded parts of standard library." source_path="${sys.real_prefix}\DLLs\unicodedata.pyd">
-    <optimization-time pass="1" time="4.8438" />
+    <optimization-time pass="1" time="4.6406" />
     <optimization-time pass="2" time="0.0000" />
     <module_usages />
   </module>
@@ -4737,9 +4737,9 @@
     </module_usages>
   </module>
   <performance>
-    <memory_usage name="after_launch" value="45047808" />
-    <memory_usage name="before_c_code_generation" value="355635200" />
-    <memory_usage name="before_running_scons" value="355651584" />
+    <memory_usage name="after_launch" value="44539904" />
+    <memory_usage name="before_c_code_generation" value="74485760" />
+    <memory_usage name="before_running_scons" value="75505664" />
   </performance>
   <included_extension name="_bz2.pyd" dest_path="_bz2.pyd" source_path="${sys.real_prefix}\DLLs\_bz2.pyd" package="" ignored="no" reason="used extension module" tags="copy" />
   <included_extension name="_decimal.pyd" dest_path="_decimal.pyd" source_path="${sys.real_prefix}\DLLs\_decimal.pyd" package="" ignored="no" reason="used extension module" tags="copy" />
@@ -4758,8 +4758,8 @@
   <included_extension name="unicodedata.pyd" dest_path="unicodedata.pyd" source_path="${sys.real_prefix}\DLLs\unicodedata.pyd" package="" ignored="no" reason="used extension module" tags="copy" />
   <included_dll name="vcruntime140.dll" dest_path="vcruntime140.dll" source_path="${sys.real_prefix}\vcruntime140.dll" package="" ignored="no" reason="Used by '_bz2.pyd'" tags="copy" />
   <included_dll name="vcruntime140_1.dll" dest_path="vcruntime140_1.dll" source_path="${sys.real_prefix}\vcruntime140_1.dll" package="" ignored="no" reason="Used by '_wmi.pyd'" tags="copy" />
-  <data_composer blob_size="6761578" total="795">
-    <module_data filename="__bytecode.const" blob_name=".bytecode" blob_size="6752574" input_size="6778074" />
+  <data_composer blob_size="6761503" total="795">
+    <module_data filename="__bytecode.const" blob_name=".bytecode" blob_size="6752499" input_size="6777999" />
     <module_data filename="__constants.const" blob_name="" blob_size="972" input_size="2430" />
     <module_data filename="module.__main__.const" blob_name="__main__" blob_size="1613" input_size="3429" />
     <module_data filename="module.db_manager.const" blob_name="db_manager" blob_size="1808" input_size="3296" />
@@ -4769,9 +4769,9 @@
     <module_data filename="module.pwd.const" blob_name="pwd" blob_size="1037" input_size="2505" />
   </data_composer>
   <performance-totals>
-    <optimization-time pass="1" time="40.4375" module_count="380" />
-    <optimization-time pass="2" time="0.0156" module_count="380" />
-    <optimization-time pass="all" time="40.4531" module_count="380" />
+    <optimization-time pass="1" time="40.3281" module_count="380" />
+    <optimization-time pass="2" time="0.0469" module_count="380" />
+    <optimization-time pass="all" time="40.3750" module_count="380" />
     <code-generation-time time="0.1094" module_count="6" />
   </performance-totals>
   <python_binary filename="nexus_core.dll" />

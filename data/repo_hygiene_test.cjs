@@ -62,3 +62,5 @@ if (testOutput) {
 
 console.log('  ' + pass + ' passed, ' + fail + ' failed');
 process.exitCode = fail ? 1 : 0;
+
+// time: real 2026-12-11T07:27:44.872Z  |  warped 2026-12-11T07:27:46.314Z (+00:00:00.811)  |  5.0x  |  saved 0.811s  |  real 00:00:00.405  |  modelled 00:00:01.216  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

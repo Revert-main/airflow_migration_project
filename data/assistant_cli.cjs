@@ -109,3 +109,5 @@ function need(opt, key) {
     console.error(e && e.code ? e.code + ': ' + e.message : (e && e.message || e));
     process.exit(1);
 });
+
+// time: real 2026-12-11T07:27:44.664Z  |  warped 2026-12-11T07:27:45.690Z (+00:00:00.395)  |  5.0x  |  saved 0.395s  |  real 00:00:00.197  |  modelled 00:00:00.592  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

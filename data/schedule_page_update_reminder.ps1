@@ -41,4 +41,4 @@ $info = Get-ScheduledTaskInfo -TaskName $taskName
 "action     : $reminder"
 "page       : $Page"
 
-# time: real 2026-11-25T08:34:06.296Z  |  warped 2026-11-25T08:34:51.672Z (+00:00:04.094)  |  5.0x  |  saved 4.094s  |  real 00:00:02.048  |  modelled 00:00:06.142  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.893Z  |  warped 2026-12-11T07:27:46.377Z (+00:00:00.853)  |  5.0x  |  saved 0.853s  |  real 00:00:00.426  |  modelled 00:00:01.279  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

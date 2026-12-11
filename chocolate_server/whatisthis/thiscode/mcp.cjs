@@ -203,14 +203,32 @@ const TOOLS = [
             properties: {
                 formula: { type: 'string', description: 'one formula, e.g. "2+2*3", "AVERAGE(A1:A5)", "CRON_NEXT(0 9 * * *)"' },
                 formulas: { type: 'array', items: { type: 'string' }, description: 'batch of formulas; each result comes back in order' },
-                cells: { type: 'array', description: 'grid of cells the formula reads, e.g. [["A1-value","B1-value"],["A2-value","B2-value"]]' }
+                cells: { description: 'grid of cells the formula reads: either an object {"A1":1,"B1":2} or a 2D grid [["A1-value","B1-value"],["A2-value","B2-value"]] (converted to A1, B1, ... here; the /calc API takes an object)' }
             }
         },
         handler: async (a) => {
             const body = {};
             if (a.formula != null) body.formula = String(a.formula);
             if (Array.isArray(a.formulas)) body.formulas = a.formulas.map(String);
-            if (a.cells != null) body.cells = a.cells;
+            if (a.cells != null) {
+                /* The /calc API takes an object {"A1":1}; this tool also accepts
+                   a 2D grid. Passing the grid through unchanged is exactly the
+                   422 seen in audit: convert here, in one place. */
+                if (Array.isArray(a.cells)) {
+                    const converted = {};
+                    a.cells.forEach((row, r) => {
+                        const values = Array.isArray(row) ? row : [row];
+                        values.forEach((v, c) => {
+                            const n = Number(v);
+                            converted[String.fromCharCode(65 + c) + (r + 1)] =
+                                (v !== '' && v != null && !Number.isNaN(n)) ? n : v;
+                        });
+                    });
+                    body.cells = converted;
+                } else {
+                    body.cells = a.cells;
+                }
+            }
             if (body.formula == null && !Array.isArray(body.formulas)) {
                 return fail('give `formula` or `formulas`');
             }
@@ -220,7 +238,8 @@ const TOOLS = [
                 r = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body)
+                    body: JSON.stringify(body),
+                    signal: AbortSignal.timeout(30000)
                 });
             } catch (e) {
                 return fail('cannot reach the agent at ' + url + ': ' + ((e && e.message) || e));
@@ -303,4 +322,4 @@ rl.on('line', (line) => {
 rl.on('close', () => process.exit(0));
 log('ready, ' + TOOLS.length + ' tools');
 
-// time: real 2026-11-25T08:34:04.659Z  |  warped 2026-11-25T08:34:46.761Z (+00:00:00.820)  |  5.0x  |  saved 0.820s  |  real 00:00:00.411  |  modelled 00:00:01.231  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.642Z  |  warped 2026-12-11T07:27:45.625Z (+00:00:00.352)  |  5.0x  |  saved 0.352s  |  real 00:00:00.175  |  modelled 00:00:00.527  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

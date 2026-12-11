@@ -183,18 +183,22 @@
   }
   /* One fixed probe per system. Every command and path below is a constant in
      this file: the page never accepts a path, URL or command from a caller.
-     /api/exec is the portal's existing fileAuth-gated runner; WSL and Mint use
-     its fixed wsl/mint modes, never a raw shell from the browser. */
+     /api/exec is the portal's existing fileAuth-gated runner; PowerShell uses
+     its fixed ps1 mode, never a raw shell from the browser.
+     2026-11-27: WSL and Mint no longer use /api/exec modes wsl/mint. Measured
+     on this box: wsl.exe -d Ubuntu-26.04 --exec timed out with WSAETIMEDOUT
+     after 30 s on every call, so those two buttons were permanently DOWN and
+     each call stalled the portal. Both are now read-only HTTP probes of the
+     same systems (WSL Airflow health, VMware VM state) and answer in <200 ms. */
   var SYSTEMS = [
-    { id: 'wsl', label: 'WSL Ubuntu-26.04', mode: 'wsl',
-      cmd: 'echo WSL_OK; uptime -p; uname -r' },
+    { id: 'wsl', label: 'WSL Ubuntu-26.04 (Airflow health)',
+      path: '/airflow-api/monitor/health' },
     { id: 'smb', label: 'SMB / Windows files', path: '/winfiles.json' },
     { id: 'airflow', label: 'Airflow (WSL API)', path: '/airflow-api/version' },
     { id: 'ps', label: 'PowerShell Windows', mode: 'ps1',
       cmd: '$PSVersionTable.PSVersion.ToString(); (Get-CimInstance Win32_OperatingSystem).Caption' },
     { id: 'ubuntu', label: 'Ubuntu host services', path: '/api/servers' },
-    { id: 'mint', label: 'Ubuntu Mint VM', mode: 'mint',
-      cmd: 'echo MINT_OK; hostname; uptime -p' }
+    { id: 'mint', label: 'Ubuntu Mint VM (VMware state)', path: '/api/vmmint/status' }
   ];
   function systemSummary(s, j) {
     if (s.path === '/winfiles.json') {
@@ -202,6 +206,15 @@
         : ((j && j.error) || 'unreachable');
     }
     if (s.path === '/airflow-api/version') return 'Airflow REST ' + ((j && j.version) || '?');
+    if (s.path === '/airflow-api/monitor/health') {
+      return 'metadatabase=' + ((j && j.metadatabase && j.metadatabase.status) || '?') +
+        ', scheduler=' + ((j && j.scheduler && j.scheduler.status) || '?');
+    }
+    if (s.path === '/api/vmmint/status') {
+      var vm = (j && j.vms && j.vms[0]) || {};
+      return (vm.name || 'Mint VM') + ': ' + (vm.running ? 'running' : 'stopped') +
+        ' (' + (((j && j.vms) || []).length) + ' VM(s))';
+    }
     if (s.path === '/api/servers') {
       var c = (j && j.sources && j.sources.chocolate) || {};
       return (c.hostname || '?') + ' ' + (c.local_ip || '') + ' ' + (c.mem || '') +
@@ -209,10 +222,21 @@
     }
     return String((j && j.out) || (j && j.error) || '').trim().slice(0, 500);
   }
+  function probeOk(s, j) {
+    if (!j || j.ok === false || j.error) return false;
+    if (s.path === '/airflow-api/monitor/health') {
+      return !!(j.metadatabase && j.scheduler &&
+                j.metadatabase.status === 'healthy' && j.scheduler.status === 'healthy');
+    }
+    if (s.path === '/api/vmmint/status') {
+      return !!(j.vms && j.vms.length && j.vms.some(function (v) { return v.running; }));
+    }
+    return true;
+  }
   function probeSystem(s) {
     if (s.path) {
       return getJson(s.path).then(function (j) {
-        return { id: s.id, label: s.label, ok: j && j.ok !== false,
+        return { id: s.id, label: s.label, ok: probeOk(s, j),
                  detail: systemSummary(s, j) };
       }).catch(function (e) {
         return { id: s.id, label: s.label, ok: false, detail: e.message };
@@ -457,3 +481,57 @@
 <script src="/pages/sara-settings-widget.js" defer></script>
 <script src="/pages/sara-smart-input.js" defer></script>
 <script src="/pages/sara-tool-status.js" defer></script>
+
+<!-- time: real 2026-11-28T09:59:17.392Z  |  warped 2026-11-28T09:59:18.220Z (+00:00:00.162)  |  5.0x  |  saved 0.162s  |  real 00:00:00.081  |  modelled 00:00:00.243  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-28T10:02:06.402Z  |  warped 2026-11-28T10:02:06.828Z (+00:00:00.156)  |  5.0x  |  saved 0.156s  |  real 00:00:00.077  |  modelled 00:00:00.233  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-28T10:07:03.852Z  |  warped 2026-11-28T10:07:04.599Z (+00:00:00.147)  |  5.0x  |  saved 0.147s  |  real 00:00:00.074  |  modelled 00:00:00.221  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-28T10:09:56.062Z  |  warped 2026-11-28T10:09:56.467Z (+00:00:00.170)  |  5.0x  |  saved 0.170s  |  real 00:00:00.084  |  modelled 00:00:00.254  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-28T10:12:23.978Z  |  warped 2026-11-28T10:12:24.409Z (+00:00:00.173)  |  5.0x  |  saved 0.173s  |  real 00:00:00.087  |  modelled 00:00:00.260  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-28T12:25:11.389Z  |  warped 2026-11-28T12:25:11.924Z (+00:00:00.146)  |  5.0x  |  saved 0.146s  |  real 00:00:00.073  |  modelled 00:00:00.219  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-28T12:28:10.660Z  |  warped 2026-11-28T12:28:11.108Z (+00:00:00.185)  |  5.0x  |  saved 0.185s  |  real 00:00:00.092  |  modelled 00:00:00.277  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-30T09:45:17.059Z  |  warped 2026-11-30T09:50:41.734Z (+00:02:55.026)  |  5.0x  |  saved 175.026s  |  real 00:01:26.783  |  modelled 00:04:21.816  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-30T14:50:56.629Z  |  warped 2026-11-30T14:52:35.536Z (+00:00:04.315)  |  5.0x  |  saved 4.315s  |  real 00:00:02.157  |  modelled 00:00:06.472  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-11-30T15:10:06.729Z  |  warped 2026-11-30T15:14:09.682Z (+00:00:21.334)  |  5.0x  |  saved 21.334s  |  real 00:00:10.667  |  modelled 00:00:32.001  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-02T20:32:45.485Z  |  warped 2026-12-02T20:32:47.568Z (+00:00:00.436)  |  5.0x  |  saved 0.436s  |  real 00:00:00.219  |  modelled 00:00:00.655  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-02T20:45:45.282Z  |  warped 2026-12-02T20:45:47.320Z (+00:00:00.498)  |  5.0x  |  saved 0.498s  |  real 00:00:00.249  |  modelled 00:00:00.747  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-05T04:24:04.384Z  |  warped 2026-12-05T04:24:04.776Z (+00:00:00.158)  |  5.0x  |  saved 0.158s  |  real 00:00:00.079  |  modelled 00:00:00.237  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:34:40.920Z  |  warped 2026-12-08T20:34:43.351Z (+00:00:00.201)  |  5.0x  |  saved 0.201s  |  real 00:00:00.101  |  modelled 00:00:00.302  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-08T20:46:06.544Z  |  warped 2026-12-08T20:46:35.786Z (+00:00:09.539)  |  5.0x  |  saved 9.539s  |  real 00:00:04.770  |  modelled 00:00:14.309  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T00:40:33.053Z  |  warped 2026-12-09T00:40:35.588Z (+00:00:00.212)  |  5.0x  |  saved 0.212s  |  real 00:00:00.105  |  modelled 00:00:00.317  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-09T01:20:33.689Z  |  warped 2026-12-09T01:20:36.671Z (+00:00:00.206)  |  5.0x  |  saved 0.206s  |  real 00:00:00.103  |  modelled 00:00:00.309  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:46:44.982Z  |  warped 2026-12-10T00:46:54.847Z (+00:00:00.244)  |  5.0x  |  saved 0.244s  |  real 00:00:00.121  |  modelled 00:00:00.365  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T00:50:06.245Z  |  warped 2026-12-10T00:50:06.829Z (+00:00:00.310)  |  5.0x  |  saved 0.310s  |  real 00:00:00.155  |  modelled 00:00:00.465  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:12:48.770Z  |  warped 2026-12-10T01:12:52.710Z (+00:00:00.302)  |  5.0x  |  saved 0.302s  |  real 00:00:00.152  |  modelled 00:00:00.454  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:16:00.873Z  |  warped 2026-12-10T01:16:02.545Z (+00:00:00.235)  |  5.0x  |  saved 0.235s  |  real 00:00:00.118  |  modelled 00:00:00.353  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:38:25.986Z  |  warped 2026-12-10T01:38:38.891Z (+00:00:00.477)  |  5.0x  |  saved 0.477s  |  real 00:00:00.238  |  modelled 00:00:00.715  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T01:52:26.070Z  |  warped 2026-12-10T01:52:31.845Z (+00:00:00.349)  |  5.0x  |  saved 0.349s  |  real 00:00:00.175  |  modelled 00:00:00.525  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:41:30.113Z  |  warped 2026-12-10T04:41:36.917Z (+00:00:00.236)  |  5.0x  |  saved 0.236s  |  real 00:00:00.118  |  modelled 00:00:00.354  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T04:48:17.438Z  |  warped 2026-12-10T04:48:23.044Z (+00:00:00.239)  |  5.0x  |  saved 0.239s  |  real 00:00:00.120  |  modelled 00:00:00.359  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-10T05:02:01.614Z  |  warped 2026-12-10T05:02:05.784Z (+00:00:00.308)  |  5.0x  |  saved 0.308s  |  real 00:00:00.153  |  modelled 00:00:00.461  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-11T07:27:44.565Z  |  warped 2026-12-11T07:27:45.393Z (+00:00:00.197)  |  5.0x  |  saved 0.197s  |  real 00:00:00.098  |  modelled 00:00:00.296  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

@@ -49,4 +49,4 @@ const retry = typeof mod === 'function' ? mod : mod.retry;
     console.log('medium ok');
 })().catch((e) => { console.error('medium FAIL: ' + e.message); process.exit(1); });
 
-// time: real 2026-11-25T08:34:04.725Z  |  warped 2026-11-25T08:34:46.959Z (+00:00:00.952)  |  5.0x  |  saved 0.952s  |  real 00:00:00.477  |  modelled 00:00:01.429  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.652Z  |  warped 2026-12-11T07:27:45.655Z (+00:00:00.372)  |  5.0x  |  saved 0.372s  |  real 00:00:00.185  |  modelled 00:00:00.557  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

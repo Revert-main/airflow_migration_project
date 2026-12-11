@@ -18,4 +18,4 @@ execFile(bin, ['models'], {
     console.log('stderr head:', String(stderr || '').slice(0, 500).replace(/\r/g, ''));
 });
 
-// time: real 2026-11-25T08:34:05.173Z  |  warped 2026-11-25T08:34:48.303Z (+00:00:01.848)  |  5.0x  |  saved 1.848s  |  real 00:00:00.925  |  modelled 00:00:02.774  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.729Z  |  warped 2026-12-11T07:27:45.885Z (+00:00:00.525)  |  5.0x  |  saved 0.525s  |  real 00:00:00.262  |  modelled 00:00:00.787  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

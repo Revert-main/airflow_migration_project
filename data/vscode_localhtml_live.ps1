@@ -47,4 +47,4 @@ netsh interface portproxy show v4tov4 | Select-String '8095'
 $m = Get-CimInstance Win32_OperatingSystem
 '   freeGB=' + [math]::Round($m.FreePhysicalMemory / 1MB, 2)
 
-# time: real 2026-11-25T08:34:07.755Z  |  warped 2026-11-25T08:34:56.051Z (+00:00:07.014)  |  5.0x  |  saved 7.014s  |  real 00:00:03.507  |  modelled 00:00:10.521  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:45.061Z  |  warped 2026-12-11T07:27:46.880Z (+00:00:01.188)  |  5.0x  |  saved 1.188s  |  real 00:00:00.594  |  modelled 00:00:01.782  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

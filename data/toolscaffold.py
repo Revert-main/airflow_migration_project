@@ -613,4 +613,4 @@ def main():
 if __name__ == "__main__":
     sys.exit(main())
 
-# time: real 2026-11-25T08:34:07.111Z  |  warped 2026-11-25T08:34:54.118Z (+00:00:05.725)  |  5.0x  |  saved 5.725s  |  real 00:00:02.863  |  modelled 00:00:08.588  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.982Z  |  warped 2026-12-11T07:27:46.645Z (+00:00:01.032)  |  5.0x  |  saved 1.032s  |  real 00:00:00.515  |  modelled 00:00:01.547  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

@@ -118,4 +118,4 @@ function b64mp4() {
   process.exit(1);
 });
 
-// time: real 2026-11-25T08:34:07.411Z  |  warped 2026-11-25T08:34:55.017Z (+00:00:06.324)  |  5.0x  |  saved 6.324s  |  real 00:00:03.163  |  modelled 00:00:09.487  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.026Z  |  warped 2026-12-11T07:27:46.775Z (+00:00:01.118)  |  5.0x  |  saved 1.118s  |  real 00:00:00.559  |  modelled 00:00:01.677  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

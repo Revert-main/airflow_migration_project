@@ -27,7 +27,8 @@ param(
     [int]$IntervalSec = 60,
     [int]$ReadyTimeoutSec = 90,
     [switch]$Once,
-    [switch]$Quiet
+    [switch]$Quiet,
+    [switch]$DryRun
 )
 
 $ErrorActionPreference = 'Continue'
@@ -36,6 +37,28 @@ $LogDir  = Join-Path $Project 'logs'
 New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 $Log = Join-Path $LogDir 'watch_services.log'
 $Reaper = Join-Path $Project 'reap_orphans.ps1'
+# Circuit breaker state (added 2026-12-12). The watchdog records every restart
+# attempt per service and stops trying when a service dies too often inside a
+# short window, so a sick service cannot be hammered forever. The state also
+# records the PID that owned the service at the last restart attempt, so a
+# repeated death of the SAME process is counted once, not once per pass.
+$CircuitStateFile = Join-Path $Project 'infinity_memory\watchdog_circuit.json'
+$CircuitWindowSec = 600        # deaths inside this window count together
+$CircuitMaxFailures = 6        # then the breaker opens
+$CircuitOpenSec = 900          # how long an open breaker waits before a retry
+$DeadManFile = Join-Path $Project 'infinity_memory\watchdog_deadman'
+$circuit = @{}
+if (Test-Path $CircuitStateFile) {
+    try { $circuit = (Get-Content $CircuitStateFile -Raw | ConvertFrom-Json -AsHashtable) } catch { $circuit = @{} }
+}
+
+function Save-Circuit {
+    try {
+        $tmp = "$CircuitStateFile.tmp"
+        $circuit | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $tmp -Encoding UTF8
+        Move-Item -LiteralPath $tmp -Destination $CircuitStateFile -Force
+    } catch { }
+}
 
 function Say($msg) {
     # Invariant, because this box's locale is Thai and Get-Date rendered the year as 2569.
@@ -50,9 +73,63 @@ function Say($msg) {
 
 function Test-Url($url) {
     try {
-        $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
+        # https entries here are the local :443 front with a self-signed cert
+        # (added 2026-12-12); without the skip every pass reports it DOWN.
+        if ($url -like 'https://*') {
+            $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10 -SkipCertificateCheck -ErrorAction Stop
+        } else {
+            $r = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 10 -ErrorAction Stop
+        }
         return ($r.StatusCode -eq 200)
     } catch { return $false }
+}
+
+# --- circuit breaker (added 2026-12-12) -------------------------------------
+# A service that was restarted by this watchdog and is still down (or came up
+# and died again) is recorded once per unique child PID. After
+# $CircuitMaxFailures deaths inside $CircuitWindowSec the breaker OPENS for
+# $CircuitOpenSec: the service is logged as OPEN and left alone, so the box
+# stops spending CPU and memory on a service that cannot stay up. A service
+# that answers again closes its breaker. Test-Circuit is pure (reads only the
+# state table) so -DryRun can print the decision without touching anything.
+function Get-Circuit($name) {
+    if (-not $circuit.ContainsKey($name)) {
+        $circuit[$name] = @{ failures = @(); open_until = 0; pid = 0 }
+    }
+    return $circuit[$name]
+}
+
+function Test-Circuit($name) {
+    $c = Get-Circuit $name
+    $now = [int](Get-Date -UFormat %s)
+    $c.failures = @($c.failures | Where-Object { ($now - $_) -lt $CircuitWindowSec })
+    if ($c.open_until -gt $now) { return "OPEN ($($c.open_until - $now)s left)" }
+    if ($c.failures.Count -ge $CircuitMaxFailures) { return "WILL TRIP ($($c.failures.Count) failures)" }
+    return 'CLOSED'
+}
+
+function Note-Failure($name, $pid_) {
+    $c = Get-Circuit $name
+    $now = [int](Get-Date -UFormat %s)
+    $c.failures = @($c.failures | Where-Object { ($now - $_) -lt $CircuitWindowSec })
+    if ($pid_ -gt 0 -and $c.pid -eq $pid_) { return }  # same process counted once
+    $c.pid = $pid_
+    $c.failures = @($c.failures) + $now
+    if ($c.failures.Count -ge $CircuitMaxFailures) {
+        $c.open_until = $now + $CircuitOpenSec
+        Say ("CIRCUIT OPEN {0}: {1} deaths in {2}s -- leaving it alone for {3}s" -f $name, $c.failures.Count, $CircuitWindowSec, $CircuitOpenSec)
+    } else {
+        Say ("failure {0}: death recorded pid {1} ({2}/{3} in window)" -f $name, $pid_, $c.failures.Count, $CircuitMaxFailures)
+    }
+}
+
+function Note-Recovered($name) {
+    $c = Get-Circuit $name
+    if ($c.failures.Count -or $c.open_until) {
+        Say ("circuit CLOSED {0}: answering again, history cleared" -f $name)
+    }
+    $c.failures = @()
+    $c.open_until = 0
 }
 
 # The same table start_all.ps1 uses. Only the URL matters here -- the watchdog never
@@ -72,11 +149,19 @@ $Watch = @(
     # :8193 answers only while the long-lived HTTP front over the same 20
     # handlers is alive, so it belongs in the same watch table as the others.
     @{ Name = 'duo-http'; Url = 'http://127.0.0.1:8193/health' }
+    # :8194 answers only while the firefox-http front over the 3
+    # firefox-launcher handlers is alive (Sara Modal's /api/sara/firefox
+    # proxies here). Same single-launcher rule as duo-http above.
+    @{ Name = 'firefox-http'; Url = 'http://127.0.0.1:8194/health' }
     # UP-0008 follow-up: the gateway is a child of the desktop app, so it can
     # disappear without the desktop app being restarted. Its 20 duo tools and
     # the bridge config are useless while it is down. start_all now owns the
     # fixed start block, so this entry only adds the health signal.
     @{ Name = 'opencode-gateway'; Url = 'http://127.0.0.1:4096/' }
+    # HTTPS front for the portal on :443 (added 2026-12-12). Its own health
+    # path answers without touching the portal, so a dead proxy is visible
+    # even while :80 is up. Self-signed cert -> Test-Url skips validation.
+    @{ Name = 'https-443'; Url = 'https://127.0.0.1:443/__https_health' }
 )
 
 # Parenthesised. `Say 'a' + $x` passes the '+' as Say's second positional argument and
@@ -85,6 +170,15 @@ $Watch = @(
 Say ("watch started  interval={0}s  watching {1} services" -f $IntervalSec, $Watch.Count)
 
 if ($Once) {
+    # Dry run: report each watched service and its circuit decision, touch
+    # nothing (no start_all call, no reaper run, no dead-man tick).
+    if ($DryRun) {
+        foreach ($w in $Watch) {
+            $up = (Test-Url $w.Url)
+            Say ('dryrun {0,-18} {1,-5} circuit {2}' -f $w.Name, $(if ($up) { 'up' } else { 'DOWN' }), (Test-Circuit $w.Name))
+        }
+        exit 0
+    }
     $down = @($Watch | Where-Object { -not (Test-Url $_.Url) } | ForEach-Object { $_.Name })
     if ($down.Count) {
         Say ('startup check: down -> ' + ($down -join ', ') + '  handing over to start_all.ps1')
@@ -124,26 +218,63 @@ while ($true) {
     # whole service table every time, so three down services used to mean three full
     # repair rounds in a row -- and each round could kill a service the previous
     # round had just brought back. Collect the failures first, then repair once.
+    #
+    # Dead-man's switch (added 2026-12-12): the marker is touched every pass. If
+    # the watchdog itself dies, the marker stops moving and whoever looks next
+    # can tell the watcher is dead instead of assuming all is quiet. This is
+    # the check that was missing when the watchdog stopped for 43+ minutes on
+    # 2026-12-11 and nobody noticed (heartbeat lines, shifts, minutes ago).
+    try { (Get-Date).ToString('o') | Set-Content -LiteralPath $DeadManFile -Encoding UTF8 } catch { }
     $down = @($Watch | Where-Object { -not (Test-Url $_.Url) })
     if ($down.Count) {
-        $names = ($down | ForEach-Object { $_.Name }) -join ', '
-        Say ("DOWN  {0}  -- restarting" -f $names)
-        & (Join-Path $Project 'start_all.ps1') -Quiet -ReadyTimeoutSec $ReadyTimeoutSec | Out-Null
-
-        # Wait for the answer, not for the port. Restarting and declaring victory
-        # immediately is how a watchdog ends up reporting "restarted" every minute for a
-        # service that never comes back.
-        $until = (Get-Date).AddSeconds($ReadyTimeoutSec)
-        $still = @()
-        while ((Get-Date) -lt $until) {
-            $still = @($down | Where-Object { -not (Test-Url $_.Url) })
-            if (-not $still.Count) { break }
-            Start-Sleep -Seconds 3
+        # Circuit gate: services whose breaker is open are left alone this pass.
+        $now = [int](Get-Date -UFormat %s)
+        $actionable = @()
+        foreach ($d in $down) {
+            $c = Get-Circuit $d.Name
+            if ($c.open_until -gt $now) {
+                Say ("CIRCUIT OPEN {0}: skipped this pass ({1}s left)" -f $d.Name, ($c.open_until - $now))
+            } else {
+                $actionable += $d
+            }
         }
-        if ($still.Count) {
-            Say ("STILL DOWN  {0}  after {1}s  -- will try again next pass" -f (($still | ForEach-Object { $_.Name }) -join ', '), $ReadyTimeoutSec)
-        } else {
-            Say ("BACK  {0}  answered again after {1}s" -f $names, [int]$ReadyTimeoutSec)
+        if ($actionable.Count) {
+            $names = ($actionable | ForEach-Object { $_.Name }) -join ', '
+            Say ("DOWN  {0}  -- restarting" -f $names)
+            if (-not $DryRun) {
+                & (Join-Path $Project 'start_all.ps1') -Quiet -ReadyTimeoutSec $ReadyTimeoutSec | Out-Null
+            } else {
+                Say 'dryrun: start_all.ps1 would be called now'
+            }
+
+            # Wait for the answer, not for the port. Restarting and declaring victory
+            # immediately is how a watchdog ends up reporting "restarted" every minute for a
+            # service that never comes back.
+            $until = (Get-Date).AddSeconds($ReadyTimeoutSec)
+            $still = @()
+            while ((Get-Date) -lt $until) {
+                $still = @($actionable | Where-Object { -not (Test-Url $_.Url) })
+                if (-not $still.Count) { break }
+                Start-Sleep -Seconds 3
+            }
+            $back = @($actionable | Where-Object { $still.Name -notcontains $_.Name })
+            foreach ($b in $back) { Note-Recovered $b.Name }
+            foreach ($s in $still) {
+                # The child pid behind the service, so the same dying process
+                # is counted once even if ten passes see it down.
+                $pid_ = 0
+                try {
+                    $conn = Get-NetTCPConnection -State Listen -LocalPort ($s.Url -replace '^https?://[^:/]+(?::(\d+))?.*', '$1') -ErrorAction SilentlyContinue | Select-Object -First 1
+                    if ($conn) { $pid_ = $conn.OwningProcess }
+                } catch { }
+                Note-Failure $s.Name $pid_
+            }
+            if ($still.Count) { Save-Circuit }
+            if ($still.Count) {
+                Say ("STILL DOWN  {0}  after {1}s  -- will try again next pass" -f (($still | ForEach-Object { $_.Name }) -join ', '), $ReadyTimeoutSec)
+            } else {
+                Say ("BACK  {0}  answered again after {1}s" -f $names, [int]$ReadyTimeoutSec)
+            }
         }
     }
 

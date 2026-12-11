@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="stylesheet" href="fonts/jbmono.css">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21. ตัวอย่าง DAG และคู่มือ — GUIDE</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="font-guard.css">
+<link rel="stylesheet" href="tool-layout.css">
+<link rel="stylesheet" id="lineart-css" href="/pages/lineart.css"><script src="/pages/lineart.js" defer></script></head>
+<body data-lang="th">
+<div id="toolbar">
+  <div class="title">GUIDE <span>วิธีใช้งาน / how to use</span></div>
+  <a class="btn" href="/guide">สารบัญ</a>
+  <a class="btn" href="/hub">hub</a>
+  <button class="btn cyan" id="btnTH" onclick="setLang('th')">ไทย</button>
+  <button class="btn" id="btnEN" onclick="setLang('en')">EN</button>
+  <button class="btn" id="btnBOTH" onclick="setLang('both')">TH·EN</button>
+  <select id="chapSel" title="go to chapter"></select>
+  <div class="status" id="status">● <span id="langLabel">ไทย</span></div>
+</div>
+<div class="wrap">
+  <div class="chapNav" id="crumbs"></div>
+  <nav class="miniToc" id="miniToc" aria-label="on this page"></nav>
+<div class="card" id="showcase" data-chapter="showcase">
+    <h2><span class="num">21</span><span class="lang inl th">ตัวอย่าง DAG และคู่มือ</span><span class="lang inl en">DAG showcase and manuals</span><a class="anchor" href="#showcase" id="top">top ↑</a></h2>
+    <div class="body">
+
+      <div class="lang th"><div class="lead">หน้าสำหรับ<b>ดูตัวอย่างจริง</b>และ<b>อ่านคู่มือ</b> — showcase ของ Airflow ที่สรุปว่า DAG ตัวไหนผ่าน/พลาด, คู่มือ API แบบมีขั้นตอน และเอกสาร API สำหรับทดลองเรียก</div></div>
+      <div class="lang en"><div class="lead">Pages for <b>seeing real examples</b> and <b>reading the manuals</b> — an Airflow showcase summarising which DAGs passed or failed, a step-by-step API manual, and interactive API docs.</div></div>
+
+      <h3><span class="lang inl th">หน้าทั้งหมดในบทนี้</span><span class="lang inl en">Pages in this chapter</span></h3>
+      <table>
+        <thead><tr>
+          <th><span class="lang inl th">หน้า</span><span class="lang inl en">Page</span></th>
+          <th><span class="lang inl th">คืออะไร</span><span class="lang inl en">What it is</span></th>
+          <th><span class="lang inl th">auth</span><span class="lang inl en">auth</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="f"><a href="/airflow-showcase">/airflow-showcase</a></td><td><span class="lang th"><b>Airflow DAG Showcase</b> — โอกาสผ่านของ run จริง</span><span class="lang en"><b>Airflow DAG Showcase</b> — pass rates of real runs</span></td><td><code>fileAuth</code></td></tr>
+          <tr><td class="f"><a href="/docs-manual">/docs-manual</a></td><td><span class="lang th"><b>คู่มือใช้งาน API ของ SARA Portal</b></span><span class="lang en"><b>SARA Portal API manual</b></span></td><td><code>fileAuth</code></td></tr>
+          <tr><td class="f"><a href="/api-docs">/api-docs</a></td><td><span class="lang th">เอกสาร endpoint แบบทดลองเรียกจริง</span><span class="lang en">Interactive endpoint docs</span></td><td><code>LAN</code></td></tr>
+        </tbody>
+      </table>
+
+      <div class="lang th">
+        <h3>/airflow-showcase — ตัวอย่าง DAG</h3>
+        <ul>
+          <li>สรุปผลรันของ DAG จริงจาก Airflow ใน WSL2 — หัวข้อหลัก:</li>
+          <li><b>โอกาสผ่าน (run ที่จบแล้ว)</b> — อัตราส่วนรันที่สำเร็จต่อรันทั้งหมด</li>
+          <li><b>ประวัติ run (ใหม่ → เก่า)</b> — รายการรันล่าสุด เรียงจากใหม่ไปเก่า กดดูรายละเอียดแต่ละ run</li>
+          <li><b>รายละเอียด</b> — สถานะ/ข้อผิดพลาดของรันที่เลือก</li>
+          <li>route แบบ <code>fileAuth</code> · เปิดได้หลายพอร์ต: <code>:80</code> · <code>:8081</code> · <code>:8088</code> หรือ <code>http://this-pc/airflow-showcase</code> / <code>/airflow-showcase (on this host)</code></li>
+          <li>คู่กับ <a href="/guide/airflow">บทที่ 5 · Airflow Toolkit</a> — อันนั้นเน้นเครื่องมือ อันนี้เน้น "ผลลัพธ์ที่รันจริง"</li>
+        </ul>
+
+        <h3>/docs-manual — คู่มือใช้งาน API</h3>
+        <ul>
+          <li>หัวข้อ <code>คู่มือใช้งาน API ของ SARA Portal</code> อ่านทีละขั้น:</li>
+          <li><b>เริ่มต้นใช้งาน 4 ขั้น</b> — ลำดับเริ่มจากศูนย์จนเรียก API สำเร็จ</li>
+          <li><b>การยืนยันตัวตน (authentication)</b> — วิธีส่ง token ถูกต้องทั้งแบบ header และ query</li>
+          <li>route แบบ <code>fileAuth</code> · ลิงก์กลับ <code>คู่มือ 21 บท</code> ไปที่ <a href="/guide">สารบัญ</a></li>
+          <li>อ่านจบแล้วไปทดลองเรียกจริงที่ <a href="/api-docs">/api-docs</a> หรือดูภาพรวมที่ <a href="/guide/endpoints">บทที่ 15 · ตาราง endpoint</a></li>
+        </ul>
+
+        <h3>/api-docs — เอกสารแบบทดลองเรียก</h3>
+        <ul>
+          <li>เอกสาร endpoint ที่กดเรียกจริงได้จากหน้าเดียว — ดู method, path, auth ที่ต้องใช้</li>
+          <li>เปิดจาก LAN ได้เลย ไม่ต้องใช้ token</li>
+          <li>ใช้คู่กับตารางภาพรวมใน <a href="/guide/endpoints">บทที่ 15</a> — อันนั้นดูรวบยอด อันนี้ใช้ทดลอง</li>
+        </ul>
+        <div class="tip">💡 ถ้าอยากเห็นว่า DAG ตัวไหนกำลังมีปัญหา ให้เริ่มจาก <b>โอกาสผ่าน</b> ใน showcase แล้วค่อยเปิด <code>/control</code> ตามไปดูตัวที่พลาด</div>
+      </div>
+
+      <div class="lang en">
+        <h3>/airflow-showcase — the DAG showcase</h3>
+        <ul>
+          <li>Summarises real run results from the Airflow instance in WSL2. Main sections:</li>
+          <li><b>Pass rate (completed runs)</b> — successful runs versus total.</li>
+          <li><b>Run history (newest → oldest)</b> — recent runs newest first; open any run for details.</li>
+          <li><b>Details</b> — status and errors for the selected run.</li>
+          <li>A <code>fileAuth</code> route, reachable on several ports: <code>:80</code> · <code>:8081</code> · <code>:8088</code>, or <code>http://this-pc/airflow-showcase</code> / <code>/airflow-showcase (on this host)</code>.</li>
+          <li>Companion to <a href="/guide/airflow">chapter 5 · Airflow Toolkit</a> — that one is about tools, this one about <em>actual run outcomes</em>.</li>
+        </ul>
+
+        <h3>/docs-manual — the API manual</h3>
+        <ul>
+          <li>The <code>SARA Portal API manual</code>, read step by step:</li>
+          <li><b>Getting started in 4 steps</b> — from zero to a working API call.</li>
+          <li><b>Authentication</b> — how to send the token correctly, both header and query forms.</li>
+          <li>A <code>fileAuth</code> route; its <code>21-chapter guide</code> link points back to <a href="/guide">the index</a>.</li>
+          <li>When done, try real calls at <a href="/api-docs">/api-docs</a> or read the overview in <a href="/guide/endpoints">chapter 15 · Endpoint summary</a>.</li>
+        </ul>
+
+        <h3>/api-docs — interactive docs</h3>
+        <ul>
+          <li>Endpoint docs you can invoke from the same page — method, path and required auth are all shown.</li>
+          <li>Opens straight from the LAN, no token needed.</li>
+          <li>Use alongside the summary table in <a href="/guide/endpoints">chapter 15</a> — that one is the overview, this one is for trying things.</li>
+        </ul>
+        <div class="tip">💡 To see which DAGs are struggling, start with the <b>pass rate</b> in the showcase, then open <code>/control</code> to inspect the failures.</div>
+      </div>
+
+    </div>
+  </div>
+  <div class="pager" id="pager"></div>
+  <div class="foot"><span class="lang th">คู่มือเวอร์ชัน 2026-11-17 · บทที่ 21 จาก 21 · <a href="/guide">สารบัญทั้งหมด</a> · <a href="/hub">/hub</a> · ลัดคีย์ <code>[</code> <code>]</code> เปลี่ยนบท</span><span class="lang en">Guide 2026-11-17 · chapter 21 of 21 · <a href="/guide">full index</a> · <a href="/hub">/hub</a> · shortcuts <code>[</code> <code>]</code> to change chapter</span></div>
+</div>
+<div id="toasts"></div>
+<script src="guide.js"></script>
+<script src="sara-side.js"></script>
+<script src="/sara-kit.js"></script>
+</body>
+</html>

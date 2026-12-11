@@ -45,6 +45,32 @@ function sh(cmd, timeoutMs) {
     });
 }
 
+/* The same contract, but for a file and its own argv: no cmd.exe in the middle.
+   cmd was the reason half of these probes read "unreadable" — it eats the quotes
+   around -Command "..." before PowerShell ever sees them, and it cannot run a
+   path with a space in it without the caller escaping twice. */
+function run(file, args, timeoutMs) {
+    return new Promise((resolve) => {
+        execFile(file, args, {
+            timeout: timeoutMs || 20000, windowsHide: true,
+            maxBuffer: 4 * 1024 * 1024, encoding: 'utf8'
+        }, (err, out, errText) => {
+            resolve({
+                code: err ? (err.code === undefined ? 1 : err.code) : 0,
+                out: String(out || '').trim(),
+                err: String(errText || '').trim()
+            });
+        });
+    });
+}
+
+/* PowerShell 7 by absolute path: the MSI install is the one this machine trusts,
+   so a probe that asks PowerShell a question must not depend on which pwsh PATH
+   happens to point at today. */
+function shPs(script, timeoutMs) {
+    return run(PWSH, ['-NoProfile', '-NonInteractive', '-Command', script], timeoutMs);
+}
+
 /* One line out of many, because `node -v` is a version and a warning is not. */
 function firstLine(s) {
     return String(s || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).pop() || '';
@@ -58,31 +84,60 @@ const gb = (b) => (b / 1024 / 1024 / 1024).toFixed(1) + ' GB';
    means, because a bare "7.6.6" is not obviously better than "7.6.6 (Store)". */
 const PROBES = [
     { key: 'host.name', label: 'ชื่อเครื่อง', cmd: 'echo %COMPUTERNAME%', ms: 8000 },
-    { key: 'host.os', label: 'ระบบปฏิบัติการ', cmd: 'wmic os get Caption,Version,BuildNumber /value', ms: 15000 },
-    { key: 'host.uptime', label: 'เปิดมานานแล้ว', cmd: 'wmic os get LastBootUpTime /value', ms: 15000 },
-    { key: 'host.ram.total', label: 'RAM ทั้งเครื่อง', cmd: 'wmic computersystem get TotalPhysicalMemory /value', ms: 15000 },
-    { key: 'host.ram.free', label: 'RAM ที่ว่าง', cmd: 'wmic os get FreePhysicalMemory /value', ms: 15000 },
-    { key: 'host.disk.c', label: 'ดิสก์ C: เหลือ', cmd: 'wmic logicaldisk where DeviceID="C:" get FreeSpace,Size /value', ms: 15000 },
+
+    /* wmic was removed from Windows (this box is build 29680: `wmic os get ...`
+       answers "'wmic' is not recognized"). CIM via PowerShell is the replacement
+       Microsoft documents, and it is the same question asked a different way. */
+    { key: 'host.os', label: 'ระบบปฏิบัติการ', ms: 15000,
+        ps: "$o = Get-CimInstance Win32_OperatingSystem; $o.Caption + ' ' + $o.Version + ' ' + $o.BuildNumber" },
+    { key: 'host.uptime', label: 'เปิดมานานแล้ว', ms: 15000,
+        ps: "$o = Get-CimInstance Win32_OperatingSystem; 'LastBootUpTime=' + $o.LastBootUpTime.ToString('yyyy-MM-dd HH:mm:ss') + ' up=' + [math]::Round(((Get-Date) - $o.LastBootUpTime).TotalHours, 1) + 'h'" },
+    /* KB on purpose: NUMERIC below turns the number into GB by *1024, so both RAM
+       values must arrive in kibibytes the way `wmic os get FreePhysicalMemory` gave. */
+    { key: 'host.ram.total', label: 'RAM ทั้งเครื่อง', ms: 15000,
+        ps: "[int64]((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1KB)" },
+    { key: 'host.ram.free', label: 'RAM ที่ว่าง', ms: 15000,
+        ps: "[int64](Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory" },
+    { key: 'host.disk.c', label: 'ดิสก์ C: เหลือ', ms: 15000,
+        ps: "$d = Get-CimInstance Win32_LogicalDisk -Filter \"DeviceID='C:'\"; 'FreeSpace=' + $d.FreeSpace + ' Size=' + $d.Size" },
 
     /* The three powers of the box, side by side. The Store build is still installed and
        still works; it is listed because it is the one that was hanging, and a page that
-       hid it would let the same mistake come back. */
+       hid it would let the same mistake come back. The version probes run the binary
+       directly — asking cmd.exe to pass `$PSVersionTable...` through two layers of
+       quoting printed the expression instead of its value. */
     { key: 'pwsh.active', label: 'pwsh ที่ PATH ชี้ไป', cmd: 'where pwsh 2>nul', ms: 10000 },
-    { key: 'pwsh.msi.version', label: 'PowerShell 7 (MSI)', cmd: `"${PWSH}" -NoProfile -Command "$PSVersionTable.PSVersion.ToString()"`, ms: 25000 },
-    { key: 'pwsh.msi.edition', label: 'PowerShell 7 edition', cmd: `"${PWSH}" -NoProfile -Command "$PSVersionTable.PSEdition"`, ms: 25000 },
-    { key: 'pwsh.store.version', label: 'PowerShell (Store)', cmd: 'pwsh -NoProfile -Command "$PSVersionTable.PSVersion.ToString()"', ms: 30000 },
-    { key: 'pwsh.legacy.version', label: 'Windows PowerShell 5.1', cmd: 'powershell -NoProfile -Command "$PSVersionTable.PSVersion.ToString()"', ms: 20000 },
-    { key: 'pwsh.tasks', label: 'task ใช้ shell อะไร', cmd: 'schtasks /query /fo LIST /v | findstr /i "TaskName: SaraInfinity" /c:"Task To Run:"', ms: 30000 },
-    { key: 'pwsh.hung', label: 'pwsh ที่ค้างคาอยู่', cmd: 'tasklist /fi "imagename eq pwsh.exe" /nh | find /c /v ""', ms: 15000 },
+    { key: 'pwsh.msi.version', label: 'PowerShell 7 (MSI)', ms: 25000,
+        exec: [PWSH, '-NoProfile', '-Command', '$PSVersionTable.PSVersion.ToString()'] },
+    { key: 'pwsh.msi.edition', label: 'PowerShell 7 edition', ms: 25000,
+        exec: [PWSH, '-NoProfile', '-Command', '$PSVersionTable.PSEdition'] },
+    { key: 'pwsh.store.version', label: 'PowerShell (Store)', ms: 30000,
+        exec: ['pwsh', '-NoProfile', '-Command', '$PSVersionTable.PSVersion.ToString()'] },
+    { key: 'pwsh.legacy.version', label: 'Windows PowerShell 5.1', ms: 20000,
+        exec: ['powershell', '-NoProfile', '-Command', '$PSVersionTable.PSVersion.ToString()'] },
+    { key: 'pwsh.tasks', label: 'task ใช้ shell อะไร', ms: 30000,
+        ps: "(Get-ScheduledTask | Where-Object { $_.TaskName -match 'SaraInfinity' } | ForEach-Object { $_.TaskName + ' :: ' + (($_.Actions | ForEach-Object { $_.Execute + ' ' + $_.Arguments }) -join ', ') }) -join '; '" },
+    { key: 'pwsh.hung', label: 'pwsh ที่ค้างคาอยู่', ms: 15000,
+        ps: "(Get-Process pwsh -ErrorAction SilentlyContinue | Measure-Object).Count" },
 
     { key: 'node.version', label: 'Node.js', cmd: 'node -v', ms: 15000 },
-    { key: 'python.version', label: 'Python (venv)', cmd: `"${PROJECT}\\.venv\\Scripts\\python.exe" -V`, ms: 20000 },
+    { key: 'python.version', label: 'Python (venv)', ms: 20000,
+        exec: [path.join(PROJECT, '.venv', 'Scripts', 'python.exe'), '-V'] },
     { key: 'winget.version', label: 'winget', cmd: 'winget --version', ms: 25000 },
     { key: 'ollama.version', label: 'Ollama', cmd: 'ollama --version', ms: 20000 },
     { key: 'ollama.models', label: 'โมเดลใน Ollama', cmd: 'ollama list', ms: 25000 },
     { key: 'opencode.version', label: 'opencode', cmd: 'opencode --version', ms: 30000 },
     { key: 'wsl.distros', label: 'WSL distros', cmd: 'wsl -l -v', ms: 30000 },
-    { key: 'airflow.version', label: 'Airflow (ใน WSL)', cmd: 'wsl -d Ubuntu-26.04 -e bash -lc "airflow version 2>/dev/null"', ms: 60000 },
+    /* The Airflow answer comes from Airflow's own API, not from a CLI call in WSL:
+       `wsl -e bash -lc airflow version` fails twice over (the venv is not on PATH for
+       a login shell, and this box's WSL interop intermittently answers
+       "UtilAcceptVsock ... accept4 failed 110"). /api/v2/version is measured from the
+       process that is actually serving :8091, and /api/v2/monitor/health is where
+       Airflow 3 moved /health — /health itself answers "Moved in Airflow 3". */
+    { key: 'airflow.version', label: 'Airflow (ใน WSL)', ms: 20000,
+        cmd: 'curl -s -m 15 http://127.0.0.1:8091/api/v2/version' },
+    { key: 'airflow.health', label: 'Airflow health (WSL)', ms: 20000,
+        cmd: 'curl -s -m 15 http://127.0.0.1:8091/api/v2/monitor/health' },
     { key: 'portal.health', label: 'portal /tools/health', cmd: 'curl -s -m 20 http://127.0.0.1/tools/health', ms: 30000 }
 ];
 
@@ -96,7 +151,11 @@ const NUMERIC = {
 
 async function collect() {
     const values = await Promise.all(PROBES.map(async (p) => {
-        const r = await sh(p.cmd, p.ms);
+        /* Three shapes: exec runs a file with its own argv, ps asks PowerShell 7,
+           cmd stays for the handful of probes that are genuinely shell one-liners. */
+        const r = p.exec ? await run(p.exec[0], p.exec.slice(1), p.ms)
+            : p.ps ? await shPs(p.ps, p.ms)
+                : await sh(p.cmd, p.ms);
         let text = r.code === 0 ? (r.out || r.err) : ('unreadable: ' + firstLine(r.err) || 'unreadable');
         if (r.code !== 0 && !r.err) text = 'unreadable (exit ' + r.code + ')';
         const num = NUMERIC[p.key];

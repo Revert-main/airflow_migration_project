@@ -284,6 +284,15 @@ class ModelCallRequest(BaseModel):
     max_tokens: Optional[int] = None
     temperature: float = 0.7
     stream: bool = False
+    # Allowlisted by the bridge (th/en/auto); never a free-form prompt fragment.
+    language: Optional[str] = 'auto'
+    # Seconds of generation budget. Long answers are not cut short; the
+    # CLI-first path still returns fast for ordinary questions.
+    timeout: Optional[int] = 600
+    # Owner identity (whatisthis@sara.com) that owns this chat turn; the chat
+    # connection key. Recorded by the brain per owner, never used to select a
+    # model or accept a prompt fragment.
+    owner: Optional[str] = None
 
 
 # --- tokens & context -----------------------------------------------------
@@ -689,7 +698,13 @@ class SynthetixAPIServer:
         
         @app.get("/health")
         async def health():
-            return {"status": "ok", "agent_id": self.agent.agent_id, "timestamp": datetime.utcnow().isoformat()}
+            # Authoritative PID for the Windows server chip. /resources walks
+            # the process table and truncates cmd to ~110 chars, so a regex on
+            # "uvicorn api.server" cannot find this process there; os.getpid()
+            # is exact and costs nothing.
+            return {"status": "ok", "agent_id": self.agent.agent_id,
+                    "pid": os.getpid(),
+                    "timestamp": datetime.utcnow().isoformat()}
         
         @app.get("/status", response_model=AgentStatusResponse)
         async def status(api_key: str = Depends(verify_api_key)):
@@ -874,7 +889,14 @@ class SynthetixAPIServer:
         @app.get("/models")
         async def list_models(provider: Optional[str] = None, tier: Optional[str] = None, api_key: str = Depends(verify_api_key)):
             return self.agent.list_models(provider, tier)
-        
+
+        # Registered before /models/{model_id}: otherwise "route" is read as a
+        # model id and the auto-connection read always comes back 404. No query
+        # parameters and no body -- the caller cannot select a model or a path.
+        @app.get("/models/route")
+        async def model_route(api_key: str = Depends(verify_api_key)):
+            return self.agent.route_model()
+
         @app.get("/models/{model_id}")
         async def get_model(model_id: str, api_key: str = Depends(verify_api_key)):
             info = self.agent.get_model_info(model_id)
@@ -886,8 +908,11 @@ class SynthetixAPIServer:
         async def call_model(req: ModelCallRequest, api_key: str = Depends(verify_api_key), _: None = Depends(rate_limit)):
             return self.agent.call_model(req.model_id, req.messages, 
                                         max_tokens=req.max_tokens, 
-                                        temperature=req.temperature,
-                                        stream=req.stream)
+                                        temperature=req.temperature, 
+                                        stream=req.stream, 
+                                        language=req.language, 
+                                        timeout=req.timeout,
+                                        owner=req.owner)
         
         @app.post("/models/install")
         async def install_model(req: ModelInstallRequest, api_key: str = Depends(verify_api_key)):
@@ -1077,6 +1102,7 @@ class SynthetixAPIServer:
                 'model_id': model_id,
                 'turns': len(steps) + 1,
                 'stopped_by_limit': limit_hit,
+                'ok': True,
             }
 
         @app.get("/pipelines")

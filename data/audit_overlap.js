@@ -46,4 +46,4 @@ issues.forEach(i => {
 const bad = issues.filter(i => i.dup.length);
 console.log(bad.length ? 'OVERLAP_ISSUES ' + bad.length : 'OVERLAP_CLEAN (no duplicate z-index collisions)');
 
-// time: real 2026-11-25T08:34:04.808Z  |  warped 2026-11-25T08:34:47.209Z (+00:00:01.120)  |  5.0x  |  saved 1.120s  |  real 00:00:00.560  |  modelled 00:00:01.680  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.674Z  |  warped 2026-12-11T07:27:45.719Z (+00:00:00.414)  |  5.0x  |  saved 0.414s  |  real 00:00:00.207  |  modelled 00:00:00.621  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

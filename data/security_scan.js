@@ -354,7 +354,7 @@ function listenerChecks(baseline) {
 
 function defenderChecks() {
     const st = psJson('$c = Get-MpComputerStatus; [pscustomobject]@{ rtp = $c.RealTimeProtectionEnabled; av = $c.AntivirusEnabled; as = $c.AntispywareEnabled; am = $c.AMServiceEnabled; bt = $c.BehaviorMonitorEnabled; ioav = $c.IoavProtectionEnabled; nip = $c.NISEnabled; last_quick = $c.QuickScanEndTime; last_full = $c.FullScanEndTime; sig_age_days = [math]::Round(((Get-Date) - $c.AntivirusSignatureLastUpdated).TotalDays,1) } | ConvertTo-Json -Compress');
-    const det = psJson('(Get-MpThreatDetection | Sort-Object InitialDetectionTime -Descending | Select-Object -First 5 | ForEach-Object { $_.ThreatID.ToString() + \\"|\\" + $_.InitialDetectionTime.ToString(\\"s\\") }) | ConvertTo-Json -Compress');
+    const det = psJson("(Get-MpThreatDetection | Sort-Object InitialDetectionTime -Descending | Select-Object -First 5 | ForEach-Object { $_.ThreatID.ToString() + '|' + $_.InitialDetectionTime.ToString('s') }) | ConvertTo-Json -Compress");
     return { status: st, recent_detections: det };
 }
 
@@ -478,4 +478,4 @@ function main() {
 
 main();
 
-// time: real 2026-11-25T08:34:06.301Z  |  warped 2026-11-25T08:34:51.687Z (+00:00:04.104)  |  5.0x  |  saved 4.104s  |  real 00:00:02.053  |  modelled 00:00:06.157  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:44.894Z  |  warped 2026-12-11T07:27:46.380Z (+00:00:00.855)  |  5.0x  |  saved 0.855s  |  real 00:00:00.427  |  modelled 00:00:01.282  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

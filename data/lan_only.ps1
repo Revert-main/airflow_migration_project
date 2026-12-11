@@ -78,4 +78,4 @@ try {
     Write-Host "ngrok_url.json: $($u.Trim())"
 } catch {}
 
-# time: real 2026-11-25T08:34:05.696Z  |  warped 2026-11-25T08:34:49.874Z (+00:00:02.896)  |  5.0x  |  saved 2.896s  |  real 00:00:01.448  |  modelled 00:00:04.344  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.805Z  |  warped 2026-12-11T07:27:46.113Z (+00:00:00.677)  |  5.0x  |  saved 0.677s  |  real 00:00:00.338  |  modelled 00:00:01.015  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

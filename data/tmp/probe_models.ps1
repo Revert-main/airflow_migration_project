@@ -10,4 +10,4 @@ foreach ($model in @('opencode/flint-40b-free','opencode/tidepool-alpha-free','o
   } catch { "MODEL=$model ERR=$($_.Exception.Message)" }
 }
 
-# time: real 2026-11-26T11:47:41.530Z  |  warped 2026-11-26T11:47:42.460Z (+00:00:00.755)  |  5.0x  |  saved 0.755s  |  real 00:00:00.378  |  modelled 00:00:01.133  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+# time: real 2026-12-11T07:27:44.958Z  |  warped 2026-12-11T07:27:46.572Z (+00:00:00.983)  |  5.0x  |  saved 0.983s  |  real 00:00:00.491  |  modelled 00:00:01.474  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

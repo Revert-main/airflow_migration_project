@@ -155,3 +155,5 @@ if (require.main === module) {
 }
 
 module.exports = { parse, build, post, main, usage, TARGETS, NOTE_KINDS, LEARN_KINDS };
+
+// time: real 2026-12-11T07:27:44.829Z  |  warped 2026-12-11T07:27:46.185Z (+00:00:00.725)  |  5.0x  |  saved 0.725s  |  real 00:00:00.362  |  modelled 00:00:01.087  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

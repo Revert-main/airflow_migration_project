@@ -77,4 +77,4 @@ function ok(n, c, d) {
   console.log('TOOLS_BAR_OK');
 })().catch((e) => { console.error('FATAL', e); process.exit(1); });
 
-// time: real 2026-11-25T08:34:07.666Z  |  warped 2026-11-25T08:34:55.782Z (+00:00:06.835)  |  5.0x  |  saved 6.835s  |  real 00:00:03.418  |  modelled 00:00:10.253  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+// time: real 2026-12-11T07:27:45.052Z  |  warped 2026-12-11T07:27:46.855Z (+00:00:01.172)  |  5.0x  |  saved 1.172s  |  real 00:00:00.585  |  modelled 00:00:01.757  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

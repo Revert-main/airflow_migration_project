@@ -51,14 +51,20 @@ from pathlib import Path
 
 from airflow.sdk import dag, task
 
-PROJECT = Path("/mnt/c/Users/User/airflow_migration_project")
+# The project moved C: -> F:; the /mnt/c copy is a stale read-only fragment
+# (measured 2026-12-10). Derive from this file, F: root as fallback.
+PROJECT = Path(__file__).resolve().parent.parent
+if not (PROJECT / "dags").is_dir():
+    PROJECT = Path("/mnt/f/Users/User/airflow_migration_project")
 SHARED = PROJECT / "data" / "agent_memory" / "shared.md"
 MEMORY_DIR = PROJECT / "data" / "agent_memory"
 
 # The gateway the studio's brain.cjs dials, from inside the distro.
 GATEWAY = ("127.0.0.1", 4096)
 # The password file the brain and the MCP servers also read.
-TOKEN_FILE = Path("/mnt/c/ProgramData/whatisthis/opencode-gateway.pw")
+# The profile moved C: -> F: (measured 2026-12-10: missing on /mnt/c,
+# present on /mnt/f).
+TOKEN_FILE = Path("/mnt/f/ProgramData/whatisthis/opencode-gateway.pw")
 # The legacy relay, kept only so the report can say whether it came back.
 LEGACY_RELAY = ("127.0.0.1", 4197)
 

@@ -144,42 +144,113 @@ async function measure(ocFetch) {
     return out;
 }
 
-/** The work summary, read from the memory folder rather than restated here.
-    A summary written by hand is a summary that lies. This one parses index.json and the
-    open/*.md files, so an item cannot be marked done and still be listed. */
+/** The work summary, read from files rather than restated here.
+    A summary written by hand is a summary that lies.
+
+    Two roots, because this machine keeps two different kinds of record:
+
+      MEMORY_ROOT  E:\sara_memory\memory — the shift log (log/YYYY-MM-DD.jsonl) written
+                   by appendNote below, and the place an index.json would live if one had
+                   ever been built. Measured 2026-12-03: index.json does not exist and
+                   never did (no index.json with a `sections` key anywhere on E: or F:),
+                   so /wlog could only ever show "index.json unreadable".
+      DOCS_ROOT    the work documents themselves — the knowledge base
+                   (00-profile.md, 05-machine.md, 20-work.md, 30-knowledge/*.md).
+
+    An index.json under MEMORY_ROOT still wins when someone builds one: that is the
+    format this function was written for. Otherwise the index is built from the real
+    files at read time, so every line /wlog prints can be traced back to a file. */
 const MEMORY_ROOT = process.env.WHATISTHIS_MEMORY || 'E:\\sara_memory\\memory';
+const DOCS_ROOT = process.env.WHATISTHIS_MEMORY_DOCS || 'F:\\Users\\User\\whatisthis-knowledge';
+
+/* Sections come from where a file lives and what it is called — never from a guess
+   about its contents. A file that matches nothing lands in `sessions` (the topical
+   record) because that is what the folder holds; a file nothing can be said about
+   simply is not filed as a decision or a fix. */
+function sectionOf(rel) {
+    if (rel === '30-knowledge/next-steps.md') return 'open';   /* the running work list */
+    if (/(^|[\\/-])(decision|adr|contract)/i.test(rel)) return 'decisions';
+    if (/(^|[\\/-])(fix|patch|troubleshoot|recovery)/i.test(rel)) return 'fixes';
+    return 'sessions';
+}
+
+function titleOf(txt) {
+    const line = String(txt || '').split('\n').map(x => x.trim()).find(x => /^#\s+\S/.test(x));
+    return line ? line.replace(/^#\s+/, '').trim() : '';
+}
+
+function walkDocs(dir, rel, acc, depth) {
+    if (depth > 4) return acc;
+    let names = [];
+    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return acc; }
+    for (const ent of names) {
+        if (ent.name.startsWith('.')) continue;
+        const childRel = rel ? rel + '/' + ent.name : ent.name;
+        const full = path.join(dir, ent.name);
+        if (ent.isDirectory()) { walkDocs(full, childRel, acc, depth + 1); continue; }
+        if (!/\.md$/i.test(ent.name)) continue;
+        if (/\.bak/i.test(ent.name)) continue;                 /* backups are not the record */
+        let st;
+        try { st = fs.statSync(full); } catch (e) { continue; }
+        let title = '';
+        try { title = titleOf(fs.readFileSync(full, 'utf8')); } catch (e) { /* title = file name */ }
+        acc.push({
+            section: sectionOf(childRel), root: 'docs', path: childRel,
+            title: title || ent.name, bytes: st.size, mtime: st.mtime.toISOString()
+        });
+    }
+    return acc;
+}
 
 function memorySummary() {
-    const out = { root: MEMORY_ROOT, readable: false };
-    let idx;
+    let idx = null;
+    let legacyError = '';
     try {
         idx = JSON.parse(fs.readFileSync(path.join(MEMORY_ROOT, 'index.json'), 'utf8'));
-        out.readable = true;
-    } catch (e) {
-        out.error = String(e.message || e).slice(0, 200);
-        return out;
+    } catch (e) { legacyError = String(e.message || e).slice(0, 200); }
+
+    const entries = idx ? (idx.entries || []) : walkDocs(DOCS_ROOT, '', [], 0);
+    const baseOf = (e) => (e.root === 'docs' ? DOCS_ROOT : MEMORY_ROOT);
+
+    if (!idx && entries.length === 0) {
+        return {
+            root: MEMORY_ROOT, docs_root: DOCS_ROOT, readable: false,
+            error: legacyError || ('no index.json under ' + MEMORY_ROOT + ' and no .md under ' + DOCS_ROOT)
+        };
     }
-    out.generated = idx.generated;
-    out.files = idx.files;
-    out.bytes = idx.bytes;
-    out.sections = idx.sections || [];
-    out.open = (idx.entries || [])
+
+    const out = {
+        root: idx ? MEMORY_ROOT : DOCS_ROOT,
+        docs_root: DOCS_ROOT,
+        shift_log: MEMORY_ROOT,
+        readable: true,
+        index: idx ? 'index.json' : ('built from ' + DOCS_ROOT + ' on read')
+    };
+    if (!idx && legacyError) out.note = 'no index.json under ' + MEMORY_ROOT + ' (' + legacyError + ')';
+    out.generated = idx ? idx.generated : new Date().toISOString();
+    out.files = idx ? idx.files : entries.length;
+    out.bytes = idx ? idx.bytes : entries.reduce((a, e) => a + (e.bytes || 0), 0);
+    out.sections = idx ? (idx.sections || []) : ['open', 'sessions', 'decisions', 'fixes'];
+    out.open = entries
         .filter(e => e.section === 'open')
         .map(e => {
             let status = '';
             try {
-                const txt = fs.readFileSync(path.join(MEMORY_ROOT, e.path), 'utf8');
+                const txt = fs.readFileSync(path.join(baseOf(e), e.path), 'utf8');
                 const line = txt.split('\n').map(x => x.trim()).find(x => /^status:/i.test(x));
                 status = line ? line.replace(/^status:\s*/i, '').trim() : '';
             } catch (err) { status = 'unreadable: ' + String(err.message || err).slice(0, 80); }
             return { path: e.path, title: e.title, status: status, bytes: e.bytes, mtime: e.mtime };
         });
-    out.recent = (idx.entries || [])
+    const sessions = entries
         .filter(e => e.section === 'sessions')
-        .sort((a, b) => String(b.mtime).localeCompare(String(a.mtime)))
-        .map(e => ({ path: e.path, title: e.title, mtime: e.mtime }));
-    out.decisions = (idx.entries || []).filter(e => e.section === 'decisions').map(e => e.title);
-    out.fixes = (idx.entries || []).filter(e => e.section === 'fixes').map(e => e.title);
+        .sort((a, b) => String(b.mtime).localeCompare(String(a.mtime)));
+    /* Capped, because /wlog renders one card each and the knowledge base holds a few
+       dozen files — the newest twelve answer "what changed", the count does not. */
+    out.recent_total = sessions.length;
+    out.recent = sessions.slice(0, 12).map(e => ({ path: e.path, title: e.title, mtime: e.mtime }));
+    out.decisions = entries.filter(e => e.section === 'decisions').map(e => e.title);
+    out.fixes = entries.filter(e => e.section === 'fixes').map(e => e.title);
     return out;
 }
 /* ---- shift log: the work record, bucketed by day and by four shifts -----------
@@ -509,16 +580,24 @@ function hourlyBuckets(entries) {
 }
 
 /** The grid the page renders: each day, each of its four shifts, newest note first. */
-function shiftGrid() {
+/* opts is optional and read-only: {days} caps how many log days are returned
+   newest-first and {per_shift} caps the entries kept per shift (newest first).
+   Both default to everything, so the shifts page and any older caller see the
+   exact payload they saw before. Measured 2026-12-09: the uncapped answer is
+   10.9 MB in 4.0 s (21 days, ~1300 entries/day), which is why a panel that
+   only needs the recent tail must be able to ask for it. */
+function shiftGrid(opts) {
     const now = shiftOf(Date.now());
     const days = logDays();
-    const out = days.map(date => {
+    const dayCap = Number(opts && opts.days) > 0 ? Math.floor(Number(opts.days)) : Infinity;
+    const shiftCap = Number(opts && opts.per_shift) > 0 ? Math.floor(Number(opts.per_shift)) : Infinity;
+    const out = days.slice(0, dayCap).map(date => {
         const entries = readDay(date);
         const shifts = SHIFT_NAMES.map(name => ({
             shift: name,
             window: name + '-' + (SHIFT_NAMES.indexOf(name) === 3 ? '00:00' : SHIFT_NAMES[SHIFT_NAMES.indexOf(name) + 1]),
             current: date === now.date && name === now.shift,
-            entries: entries.filter(e => e.shift === name).slice().reverse()
+            entries: entries.filter(e => e.shift === name).slice().reverse().slice(0, shiftCap)
         }));
         return {
             date: date,
@@ -533,6 +612,7 @@ function shiftGrid() {
         now: now,
         shifts: SHIFT_NAMES,
         days: out,
+        capped: { days: Number.isFinite(dayCap) ? dayCap : null, per_shift: Number.isFinite(shiftCap) ? shiftCap : null },
         hourly_note: 'one bucket per clock hour, UTC+7; kinds counted per bucket, items carry the text'
     };
 }
@@ -587,6 +667,7 @@ function probeOnce() {
             child = spawn(exe, ['run', PROBE_PROMPT, '-m', PROBE_MODEL],
                 { cwd: PROJECT, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
         } catch (e) { return finish({ ok: false, error: String(e.message || e).slice(0, 300), ms: Date.now() - t0 }); }
+        child.stdout.setEncoding('utf8');
         child.stdout.on('data', d => { out += d.toString(); });
         /* stderr must be drained or the child blocks once the pipe buffer fills. */
         child.stderr.on('data', () => { });
@@ -660,7 +741,11 @@ function registerTruth(o) {
     }
     app.get('/api/truth/shifts', fileAuth, (req, res) => {
         try {
-            res.json(Object.assign({ ok: true, dual_time: dualNow(), ui_mode: shiftsUiMode(), bot_api: { note: 'POST /api/truth/note', schema: ['text','kind','source','actor','agent','run_id','host','meta'] } }, shiftGrid()));
+            /* Optional, read-only caps: ?days=N (newest N log days) and
+               ?per_shift=M (newest M entries per shift). Omitted = everything,
+               exactly the payload older callers already parse. */
+            const q = req.query || {};
+            res.json(Object.assign({ ok: true, dual_time: dualNow(), ui_mode: shiftsUiMode(), bot_api: { note: 'POST /api/truth/note', schema: ['text','kind','source','actor','agent','run_id','host','meta'] } }, shiftGrid({ days: q.days, per_shift: q.per_shift })));
         } catch (e) {
             res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
         }
@@ -701,7 +786,12 @@ function registerTruth(o) {
                 entry_t: entry.t,
                 source: entry.source, actor: entry.actor, agent: entry.agent, run_id: entry.run_id,
             });
-            res.json({ ok: true, written: entry, bucket: when, grid: shiftGrid(), notification: { id: notification.id || null, type: notification.type, dispatched: !!notification.dispatched, mode: notification.mode || 'dispatch' }, schema: { accepted: ['text','kind','source','actor','agent','run_id','host','meta','at?'], bucketed_by: 'server UTC+7 clock', storage: 'append-only JSONL per day', notify: shiftNotifyEnabled() ? 'dispatched (Windows/Mint/Web)' : 'off — bot-only, the ledger is the channel (SHIFTS_NOTIFY=1 to turn it on)' } });
+            /* The grid in this answer is capped to today (3 entries per
+               shift). Measured 2026-12-09: the full grid is 10.9 MB and every
+               note write used to serialise it -- auto_supervisor alone writes
+               ~1300 notes a day. Readers that need history use
+               GET /api/truth/shifts?days=N&per_shift=M. */
+            res.json({ ok: true, written: entry, bucket: when, grid: shiftGrid({ days: 1, per_shift: 3 }), notification: { id: notification.id || null, type: notification.type, dispatched: !!notification.dispatched, mode: notification.mode || 'dispatch' }, schema: { accepted: ['text','kind','source','actor','agent','run_id','host','meta','at?'], bucketed_by: 'server UTC+7 clock', storage: 'append-only JSONL per day', grid: 'capped to today, 3 entries per shift; full grid from GET /api/truth/shifts?days=N&per_shift=M', notify: shiftNotifyEnabled() ? 'dispatched (Windows/Mint/Web)' : 'off — bot-only, the ledger is the channel (SHIFTS_NOTIFY=1 to turn it on)' } });
         } catch (e) {
             res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 300) });
         }
