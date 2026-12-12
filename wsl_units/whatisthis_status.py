@@ -242,8 +242,62 @@ def check_ports():
     return bad
 
 
+def check_docker():
+    print()
+    print("=" * 72)
+    print("docker desktop (owner profile)")
+    print("=" * 72)
+    OWNER_CONTEXT = "sarut-limpajeerawong"
+    bad = 0
+
+    def dcmd(args, timeout=10):
+        # Every docker call is bounded: under memory pressure the desktop
+        # CLI can stall, and a hung sweep is worse than a failed check.
+        try:
+            r = subprocess.run(["docker"] + args, capture_output=True,
+                               text=True, timeout=timeout)
+            return (r.stdout + r.stderr).strip()
+        except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
+            return "<%s>" % type(exc).__name__
+
+    st = dcmd(["desktop", "status"])
+    status_val = ""
+    for line in st.splitlines():
+        if line.strip().startswith("Status"):
+            status_val = line.split(None, 1)[-1].strip()
+            break
+    running = status_val == "running"
+    print(f"  {'ok  ' if running else '--  '} {'engine':<16} {status_val or 'no answer'}")
+    if not running:
+        bad += 1
+
+    # The owner's named context: proves the profile itself reaches the engine.
+    ver = dcmd(["--context", OWNER_CONTEXT, "version",
+                "--format", "{{.Server.Version}}"])
+    ok_ctx = bool(ver) and ver[0].isdigit()
+    print(f"  {'ok  ' if ok_ctx else '--  '} {'profile':<16} "
+          f"{OWNER_CONTEXT} -> {ver if ok_ctx else 'no answer'}")
+    if not ok_ctx:
+        bad += 1
+
+    # Docker Hub login state: username only — the email stays out of output.
+    auth = dcmd(["desktop", "auth", "status"])
+    user = ""
+    for line in auth.splitlines():
+        if line.strip().startswith("Username:"):
+            user = line.split(":", 1)[1].strip()
+    # The table pads with many spaces; compare on normalized whitespace.
+    flat = " ".join(auth.lower().split())
+    logged = bool(user) and "must log in: false" in flat
+    print(f"  {'ok  ' if logged else '--  '} {'hub login':<16} "
+          f"{user or 'not logged in'}")
+    if not logged:
+        bad += 1
+    return bad
+
+
 def main():
-    bad = check_http() + check_units() + check_ports()
+    bad = check_http() + check_units() + check_ports() + check_docker()
     print()
     print("=" * 72)
     if bad:
