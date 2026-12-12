@@ -18,6 +18,7 @@
     "@types/node": "^20.14.8"
   },
   "overrides": {
-    "zod": "$zod"
+    "zod": "$zod",
+    "ws": "^8.23.0"
   }
 }

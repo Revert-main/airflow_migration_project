@@ -1,10 +1,11 @@
 'use strict';
-/* Verify the three GitHub Dependabot advisories are actually fixed in the
+/* Verify the four GitHub Dependabot advisories are actually fixed in the
  * manifests and lockfiles that this repo ships, not just in a GitHub report.
  *
  * Advisory thresholds:
  *   GHSA-mrhx-c7xc-m3w5 (zod)          first patched 4.6.6
  *   GHSA-27r3-jxmh-p828 (body-parser)  first patched 2.4.0 (or 1.20.9 on 1.x)
+ *   GHSA-37g9-w4hg-h9qr (ws)           first patched 8.23.0 (CVE-2026-140009)
  *
  * The alerts were opened 2026-10-31 and never refreshed; two of them already
  * described versions that the lockfiles no longer contain. This test is the
@@ -75,6 +76,14 @@ if (optional('bot_vscode_sim/workspace/chocolate_server/package-lock.json')) {
     const v = lockedVersion('bot_vscode_sim/workspace/chocolate_server/package-lock.json', 'body-parser');
     ok('local mirror body-parser patched', !!v && versionAtLeast(v, '2.4.0'), 'version=' + v);
 } else console.log('  skip  local bot_vscode_sim mirror is not tracked on this clone');
+
+console.log('=== ws (GHSA-37g9-w4hg-h9qr, patched 8.23.0) ===');
+const sandboxWs = (parse('js-code-sandbox/package.json') || {}).overrides?.ws;
+ok('js-code-sandbox pins the patched ws override',
+    !!sandboxWs && versionAtLeast(String(sandboxWs).replace(/^[\^~>=<\s]+/, ''), '8.23.0'),
+    'override=' + sandboxWs);
+const wsV = lockedVersion('js-code-sandbox/package-lock.json', 'ws');
+ok('ws patched in js-code-sandbox lock', !!wsV && versionAtLeast(wsV, '8.23.0'), 'version=' + wsV);
 
 console.log(failures ? '\nFAIL ' + failures + ' dependency security check(s)' : '\nPASS dependency security checks');
 process.exit(failures ? 1 : 0);
