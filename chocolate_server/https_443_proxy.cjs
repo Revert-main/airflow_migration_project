@@ -41,29 +41,53 @@ const server = https.createServer(tlsOpts, (req, res) => {
     res.end(body);
     return;
   }
-  const headers = Object.assign({}, req.headers);
-  headers['x-forwarded-proto'] = 'https';
-  headers['x-forwarded-host'] = req.headers.host || '';
-  const xff = req.headers['x-forwarded-for'];
-  const remote = req.socket.remoteAddress || '';
-  headers['x-forwarded-for'] = xff ? (xff + ', ' + remote) : remote;
-  const up = http.request(
-    { host: UPSTREAM_HOST, port: UPSTREAM_PORT, method: req.method, path: req.url, headers },
-    (upRes) => {
-      res.writeHead(upRes.statusCode || 502, upRes.headers);
-      upRes.pipe(res);
-    }
-  );
-  up.on('error', (e) => {
-    if (!res.headersSent) {
-      const body = JSON.stringify({ ok: false, error: 'upstream ' + UPSTREAM_HOST + ':' + UPSTREAM_PORT + ' unreachable: ' + e.message });
-      res.writeHead(502, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) });
-      res.end(body);
-    } else {
-      res.destroy();
-    }
-  });
-  req.pipe(up);
+
+  /* The portal restarts on its own (watchdog, start_all, memory pressure) and
+     during that window :80 answers ECONNREFUSED for a second or two - measured
+     2026-12-12: the 502 "upstream unreachable" the owner saw was exactly this,
+     not a wrong address. Loopback stays the right upstream (same machine, no
+     dependence on whichever LAN IP is active today); a short bounded retry
+     rides out the restart instead of failing the browser. GET/HEAD only: a
+     streamed request body is consumed by the first attempt and cannot be
+     replayed safely. */
+  const RETRYABLE = ['ECONNREFUSED', 'ECONNRESET', 'EPIPE'];
+
+  function forward(attempt) {
+    const hdrs = Object.assign({}, req.headers);
+    hdrs['x-forwarded-proto'] = 'https';
+    hdrs['x-forwarded-host'] = req.headers.host || '';
+    const xffNow = req.headers['x-forwarded-for'];
+    const remoteNow = req.socket.remoteAddress || '';
+    hdrs['x-forwarded-for'] = xffNow ? (xffNow + ', ' + remoteNow) : remoteNow;
+    const up = http.request(
+      { host: UPSTREAM_HOST, port: UPSTREAM_PORT, method: req.method, path: req.url, headers: hdrs },
+      (upRes) => {
+        res.writeHead(upRes.statusCode || 502, upRes.headers);
+        upRes.pipe(res);
+      }
+    );
+    up.on('error', (e) => {
+      const canRetry = attempt < 2 && RETRYABLE.includes(e.code) &&
+        (req.method === 'GET' || req.method === 'HEAD');
+      if (canRetry && !res.headersSent) {
+        const delay = 400 * (attempt + 1);
+        console.error(stamp() + ' https-443: upstream ' + UPSTREAM_HOST + ':' + UPSTREAM_PORT +
+          ' ' + (e.code || e.message) + ', retry ' + (attempt + 1) + '/2 in ' + delay + 'ms');
+        setTimeout(() => forward(attempt + 1), delay);
+        return;
+      }
+      if (!res.headersSent) {
+        const body = JSON.stringify({ ok: false, error: 'upstream ' + UPSTREAM_HOST + ':' + UPSTREAM_PORT + ' unreachable: ' + e.message });
+        res.writeHead(502, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) });
+        res.end(body);
+      } else {
+        res.destroy();
+      }
+    });
+    if (attempt > 0 || req.readableEnded) up.end();  // replay: body already consumed/empty
+    else req.pipe(up);
+  }
+  forward(0);
 });
 
 // Websocket / upgrade passthrough: open a raw tunnel to the portal.

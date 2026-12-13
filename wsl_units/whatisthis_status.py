@@ -296,8 +296,64 @@ def check_docker():
     return bad
 
 
+def check_duo():
+    print()
+    print("=" * 72)
+    print("duo system (duo-http + screensys)")
+    print("=" * 72)
+    bad = 0
+
+    def get(url, timeout=10, data=None):
+        # Bounded like check_docker: a hung duo must not hang the sweep.
+        # Loopback callers are token-exempt by design (C:\duo\http_server.py
+        # _authorized); the token itself is never printed or sent here.
+        try:
+            req = urllib.request.Request(
+                url, data=data,
+                headers={"Content-Type": "application/json"} if data else {})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.status, r.read().decode("utf-8", "replace")
+        except Exception as exc:
+            return 0, "<%s> %s" % (type(exc).__name__, exc)
+
+    # 1) duo-http health: the22-tool surface the MCP bridge fronts.
+    st, body = get("http://127.0.0.1:8193/health")
+    ok = st == 200 and '"ok": true' in body
+    tools = ""
+    try:
+        tools = " tools=%s" % json.loads(body).get("tools")
+    except (ValueError, TypeError):
+        pass
+    print(f"  {'ok  ' if ok else 'DOWN '} {'duo-http':<16} {st or 'no answer'}{tools}")
+    if not ok:
+        bad += 1
+
+    # 2) a real tool round-trip: health alone does not prove HANDLERS work.
+    st, body = get("http://127.0.0.1:8193/tool",
+                   data=b'{"name":"status","arguments":{}}')
+    ok = st == 200 and '"ok": true' in body and '"name": "status"' in body
+    print(f"  {'ok  ' if ok else 'DOWN '} {'tool call':<16} "
+          f"status -> {st or 'no answer'}")
+    if not ok:
+        bad += 1
+
+    # 3) screensys: duo's eyes/hands API (frame must be fresh, not just 200).
+    st, body = get("http://127.0.0.1:8097/status")
+    ok = st == 200 and '"ok": true' in body
+    age = ""
+    try:
+        age = " frame_age=%.1fs" % float(json.loads(body).get("frame_age_s", -1))
+    except (ValueError, TypeError):
+        pass
+    print(f"  {'ok  ' if ok else 'DOWN '} {'screensys':<16} {st or 'no answer'}{age}")
+    if not ok:
+        bad += 1
+    return bad
+
+
 def main():
-    bad = check_http() + check_units() + check_ports() + check_docker()
+    bad = (check_http() + check_units() + check_ports()
+           + check_docker() + check_duo())
     print()
     print("=" * 72)
     if bad:

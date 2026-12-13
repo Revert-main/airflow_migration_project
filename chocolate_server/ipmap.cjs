@@ -28,14 +28,26 @@ const { execFile } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const DATA = path.join(ROOT, 'data');
 
-/* Addresses every page/document should use. */
+/* The live-address resolver (default-route IPv4 + IPv6, measured from the OS).
+   This module used to hardcode "this PC" as 192.168.1.23 in the STANDARD table;
+   the machine moves between networks (measured 2026-12-12: default route on
+   Ethernet 2 = 10.182.150.188, Wi-Fi with .23 deprecated), so the host row is
+   now built from this resolver at request time. Same file the portal routes
+   use - one system for every port, as the owner asked. */
+const lanIp = require(path.join(DATA, 'lan_ip.cjs'));
+
+/* Addresses every page/document should use. The machine's own "current" row is
+   NOT in here - it is prepended from lan_ip.cjs at request time (see report),
+   because the host address changes with the network it is plugged into. The
+   static host rows below are identities that exist only on their own network:
+   ping decides, every load, whether they answer right now. */
 const STANDARD = [
     { ip: '192.168.108.130', role: 'standard', th: 'Mint D VM (VMware) — ค่ามาตรฐานของ Mint ทุกหน้าให้ใช้ตัวนี้',
         en: 'Mint D VM (VMware) — the standard Mint address; use this everywhere' },
-    { ip: '192.168.1.23', role: 'host', th: 'เครื่องนี้ (Wi-Fi, manual) — portal :80 · /hub · whatisthis :8788',
-        en: 'This PC (Wi-Fi, manual) — portal :80 · /hub · whatisthis :8788' },
-    { ip: '10.212.166.212', role: 'host', th: 'เครื่องนี้ — ที่อยู่ที่สองบน Wi-Fi (default route ผ่าน 10.212.166.21)',
-        en: 'This PC — second address on Wi-Fi (default route via 10.212.166.21)' },
+    { ip: '192.168.1.23', role: 'host', th: 'ที่อยู่ถาวรของเครื่องนี้บน Wi-Fi ที่บ้าน (two-tier) — มีเฉพาะตอนต่อ SKYWORTH LAN; เครื่องนี้ตอนนี้อยู่บนเครือข่ายอื่น ดูแถว live บนสุด',
+        en: 'This PC\'s permanent address on the home Wi-Fi (two-tier) — present only on the SKYWORTH LAN; the machine is on another network now, see the live row on top' },
+    { ip: '10.212.166.212', role: 'host', th: 'เครื่องนี้ — ที่อยู่บน Wi-Fi ของเครือข่ายก่อนหน้า (default route เดิมผ่าน 10.212.166.21) ใช้ไม่ได้แล้วตอนนี้',
+        en: 'This PC — address on the previous network\'s Wi-Fi (old default route via 10.212.166.21); not usable now' },
     { ip: '192.168.108.128', role: 'guest', th: 'Mint VM เครื่องแรก (VMware) — ยังตอบ ping',
         en: 'First Mint VM (VMware) — still answers ping' },
     { ip: '192.168.108.1', role: 'host', th: 'VMware VMnet8 (NAT) — ที่อยู่ฝั่งโฮสต์',
@@ -141,6 +153,7 @@ async function row(def, invs, section) {
         ip: def.ip,
         role: def.role || section,
         standard: section === 'standard',
+        live: !!def.live,
         th: def.th,
         en: def.en,
         alive: p.alive,
@@ -152,14 +165,46 @@ async function row(def, invs, section) {
 
 async function report() {
     const invs = loadInventories();
+    /* Live pair for the top of the page: default-route IPv4 (which network the
+       machine is on NOW) and the IPv6 state (null ip = link-local only). Both
+       come from lan_ip.cjs - the same resolver /api/system/lan-ip serves, so
+       the page, the API and the portal routes can never disagree. */
+    let live4 = null;
+    let live6 = null;
+    try { live4 = lanIp.current(); } catch (e) { /* reported as absent */ }
+    try { live6 = typeof lanIp.current6 === 'function' ? lanIp.current6() : null; }
+    catch (e) { /* reported as absent */ }
+
+    /* The live host row leads the standard table. If the default route IS one
+       of the static rows (e.g. home LAN where .23 answers), drop that row so
+       the same address is not listed twice. */
+    const liveDefs = [];
+    if (live4 && live4.ip) {
+        liveDefs.push({
+            ip: live4.ip, role: 'host', live: true,
+            th: 'เครื่องนี้ ตอนนี้ (วัดจาก default route — ' + (live4.interface || '?') +
+                (live4.gateway ? ' ผ่าน ' + live4.gateway : '') + ') — portal :80 ทุก port ใช้ที่อยู่นี้',
+            en: 'This PC right now (measured from the default route — ' + (live4.interface || '?') +
+                (live4.gateway ? ' via ' + live4.gateway : '') + ') — portal :80, every port uses this address'
+        });
+    }
+    const staticDefs = STANDARD.filter((d) => !live4 || d.ip !== live4.ip);
+
     const [standard, retired] = await Promise.all([
-        Promise.all(STANDARD.map((d) => row(d, invs, 'standard'))),
+        Promise.all(liveDefs.concat(staticDefs).map((d) => row(d, invs, 'standard'))),
         Promise.all(RETIRED.map((d) => row(d, invs, 'retired')))
     ]);
     return {
         at: new Date().toISOString(),
         measured: 'live ping at request time; retired rows were down when the table was written (2026-12-11)',
-        conflict: '05-machine.md records 192.168.1.10 as this PC (installer-owned file, not editable by hand). Live measurement: Wi-Fi is manual 192.168.1.23, .10 does not answer. Use .23.',
+        /* Built from the same live measurement instead of a sentence frozen on
+           2026-12-11 - the conflict text must follow the network the machine
+           is on, not describe one it left. */
+        conflict: live4
+            ? '05-machine.md records 192.168.1.10 as this PC (installer-owned file, not editable by hand). Live measurement now: default route on ' +
+              (live4.interface || '?') + ' = ' + live4.ip + '. 192.168.1.10 does not answer. Use the live row above.'
+            : '05-machine.md records 192.168.1.10 as this PC (installer-owned file). Live default-route measurement unavailable right now - do not fall back to a literal.',
+        live: { ipv4: live4, ipv6: live6 },
         standard,
         retired,
         inventories: invs.map((i) => ({ file: i.file, at: i.at, budgetSec: i.budgetSec })),

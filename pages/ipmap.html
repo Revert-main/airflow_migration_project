@@ -53,6 +53,9 @@ td.desc .en{color:var(--dim)}
 td.refs{font-size:11px;color:var(--dim);min-width:150px}
 td.refs a{color:var(--cyan);text-decoration:none}
 td.refs a:hover{text-decoration:underline}
+td.url a,td a{color:#7ab8f5;text-decoration:none;word-break:break-all}
+td.url a:hover,td a:hover{text-decoration:underline}
+td.group{color:var(--green);white-space:nowrap}
 .note{
   border-left:3px solid var(--yellow);background:rgba(220,220,170,.05);
   padding:11px 14px;border-radius:0 4px 4px 0;font-size:12.5px;margin:0 0 20px
@@ -84,15 +87,37 @@ code{background:var(--side);border:1px solid var(--border);border-radius:3px;pad
       every card under /hub treats this page as the source of truth.</span>
   </p>
 
-  <div class="note">
+  <div class="note" id="conflict">
     <b><span class="lang-th">ขัดกันที่ต้องรู้:</span><span class="lang-en">Conflict to know:</span></b>
     <span class="lang-th"><code>05-machine.md</code> ยังเขียนว่าเครื่องนี้คือ <code>192.168.1.10</code>
-      (ไฟล์นี้ installer เขียนทับ ห้ามแก้เอง) แต่ของจริงตอนนี้ Wi-Fi ตั้ง manual เป็น
-      <code>192.168.1.23</code> และ <code>.10</code> ไม่ตอบแล้ว — ใช้ <code>.23</code></span>
+      (ไฟล์นี้ installer เขียนทับ ห้ามแก้เอง) แต่ของจริงคือแถว live ด้านล่างที่วัดจาก default route ทุกครั้งที่เปิดหน้า</span>
     <span class="lang-en"><code>05-machine.md</code> still records this PC as <code>192.168.1.10</code>
-      (installer-owned file, must not be edited by hand), but the live Wi-Fi adapter is manual
-      <code>192.168.1.23</code> and <code>.10</code> does not answer — use <code>.23</code>.</span>
+      (installer-owned file, must not be edited by hand) — the live row below, measured from the default route
+      on every page load, is the truth.</span>
   </div>
+
+  <table id="live">
+    <caption><span class="lang-th">ที่อยู่ปัจจุบันของเครื่องนี้ — IPv4 + IPv6 ในหน้าเดียว</span><span class="lang-en">This machine now — IPv4 + IPv6 on one page</span></caption>
+    <thead><tr>
+      <th>family</th>
+      <th><span class="lang-th">ที่อยู่</span><span class="lang-en">address</span></th>
+      <th><span class="lang-th">interface / เส้นทาง</span><span class="lang-en">interface / route</span></th>
+      <th><span class="lang-th">วัดเมื่อ</span><span class="lang-en">measured</span></th>
+    </tr></thead>
+    <tbody><tr><td colspan="4" class="desc">loading…</td></tr></tbody>
+  </table>
+
+  <table id="ports">
+    <caption><span class="lang-th">ทุก port ที่เครื่องนี้เปิดอยู่ — ลิงก์ผ่านที่อยู่ปัจจุบัน</span><span class="lang-en">Every listening port on this host — linked through the current address</span></caption>
+    <thead><tr>
+      <th>port</th>
+      <th><span class="lang-th">process</span><span class="lang-en">process</span></th>
+      <th><span class="lang-th">กลุ่ม</span><span class="lang-en">group</span></th>
+      <th>http</th>
+      <th><span class="lang-th">url</span><span class="lang-en">url</span></th>
+    </tr></thead>
+    <tbody><tr><td colspan="5" class="desc">loading…</td></tr></tbody>
+  </table>
 
   <table id="std">
     <caption><span class="lang-th">ใช้เหล่านี้ · Standard — ใช้ได้ทุกที่</span><span class="lang-en">Use these · standard addresses</span></caption>
@@ -156,7 +181,8 @@ code{background:var(--side);border:1px solid var(--border);border-radius:3px;pad
     var pill = r.alive
       ? '<span class="pill up">UP' + (r.ms != null ? ' ' + esc(r.ms) + 'ms' : '') + '</span>'
       : '<span class="pill down">down</span>';
-    var badge = r.standard ? '<span class="badge">standard</span>' : '';
+    var badge = r.live ? '<span class="badge">live</span>'
+      : (r.standard ? '<span class="badge">standard</span>' : '');
     return '<tr class="' + cls + '">' +
       '<td class="ip">' + esc(r.ip) + badge + '</td>' +
       '<td class="desc"><span class="lang-th">' + esc(r.th) + '</span><span class="lang-en">' + esc(r.en) + '</span></td>' +
@@ -170,6 +196,80 @@ code{background:var(--side);border:1px solid var(--border);border-radius:3px;pad
     if (tb) tb.innerHTML = rows.map(rowHtml).join('');
   }
 
+  /* IPv4 + IPv6 from the same /api/ipmap report - one page, both families.
+     ip=null on the IPv6 row means "no global/ULA address"; the link-local
+     list is shown as data, never promoted into a link (it needs a zone id
+     and is not reachable from another device). */
+  function fillLive(j) {
+    var tb = document.querySelector('#live tbody');
+    if (!tb) return;
+    var v4 = j.live && j.live.ipv4;
+    var v6 = j.live && j.live.ipv6;
+    var rows = [];
+    if (v4 && v4.ip) {
+      rows.push('<tr class="std"><td class="ip">IPv4</td>' +
+        '<td class="ip"><a href="http://' + esc(v4.ip) + '/" target="_blank" rel="noopener">' + esc(v4.ip) + '</a></td>' +
+        '<td class="desc">' + esc(v4.interface || '?') + (v4.gateway ? ' · gw ' + esc(v4.gateway) : '') +
+        ' · ' + esc(v4.source || '') + '</td>' +
+        '<td class="refs">' + esc(v4.measuredAt || '') + '</td></tr>');
+    } else {
+      rows.push('<tr><td class="ip">IPv4</td><td colspan="3" class="desc">measurement unavailable — do not fall back to a literal</td></tr>');
+    }
+    if (v6 && v6.ip) {
+      rows.push('<tr class="std"><td class="ip">IPv6</td>' +
+        '<td class="ip"><a href="http://[' + esc(v6.ip) + ']/" target="_blank" rel="noopener">[' + esc(v6.ip) + ']</a></td>' +
+        '<td class="desc">' + esc(v6.interface || '?') + ' · ' + esc(v6.scope || '') + ' · ' + esc(v6.source || '') + '</td>' +
+        '<td class="refs">' + esc(v6.measuredAt || '') + '</td></tr>');
+    } else {
+      var ll = (v6 && v6.linkLocal) || [];
+      var llText = ll.length
+        ? 'link-local only: ' + ll.slice(0, 3).map(function (x) { return x.ip + '%' + x.interface; }).join(', ')
+        : 'none on any adapter';
+      rows.push('<tr><td class="ip">IPv6</td><td colspan="3" class="desc">no global/ULA address (' + esc(llText) + ')</td></tr>');
+    }
+    tb.innerHTML = rows.join('');
+  }
+
+  /* Every non-ephemeral listener, ours first, each linked through the address
+     the machine actually has right now. A port bound to loopback keeps its
+     loopback link - a LAN link to it would 404/refuse and teach the reader
+     that the system is broken when it is correct. */
+  function fillPorts(j) {
+    var tb = document.querySelector('#ports tbody');
+    if (!tb) return;
+    if (!j.ports || !j.ports.ok || !Array.isArray(j.ports.all)) {
+      tb.innerHTML = '<tr><td colspan="5" class="desc">port sweep unavailable: ' +
+        esc((j.ports && j.ports.error) || 'no data') + '</td></tr>';
+      return;
+    }
+    var v4 = j.live && j.live.ipv4 && j.live.ipv4.ip;
+    var v6 = j.live && j.live.ipv6 && j.live.ipv6.ip;
+    var list = j.ports.all.filter(function (e) { return !e.ephemeral; })
+      .sort(function (a, b) { return (b.work - a.work) || (a.port - b.port); });
+    tb.innerHTML = list.map(function (e) {
+      var addr = String(e.addr || '');
+      var loop = addr === '127.0.0.1' || addr === '::1' || addr === '[::1]';
+      var links = [];
+      if (loop) {
+        links.push('http://127.0.0.1:' + e.port + '/');
+      } else if (v4) {
+        links.push('http://' + v4 + ':' + e.port + '/');
+        if (v6) links.push('http://[' + v6 + ']:' + e.port + '/');
+      } else {
+        links.push('http://127.0.0.1:' + e.port + '/');
+      }
+      var urlHtml = links.map(function (u) {
+        return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a>';
+      }).join('<br>');
+      return '<tr' + (e.work ? ' class="std"' : '') + '>' +
+        '<td class="ip">' + esc(e.port) + '</td>' +
+        '<td>' + esc(e.process) + (loop ? ' <span class="badge">loopback</span>' : '') + '</td>' +
+        '<td class="group">' + esc(e.group || '') + '</td>' +
+        '<td>' + esc(e.http == null ? '-' : e.http) + '</td>' +
+        '<td class="url">' + urlHtml + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="desc">no listeners</td></tr>';
+  }
+
   function load() {
     var stamp = document.getElementById('stamp');
     if (stamp) stamp.textContent = '…';
@@ -178,6 +278,13 @@ code{background:var(--side);border:1px solid var(--border);border-radius:3px;pad
       .then(function (j) {
         fill('std', j.standard || []);
         fill('ret', j.retired || []);
+        fillLive(j);
+        fillPorts(j);
+        var cn = document.getElementById('conflict');
+        if (cn && j.conflict) {
+          cn.innerHTML = '<b><span class="lang-th">ขัดกันที่ต้องรู้:</span>' +
+            '<span class="lang-en">Conflict to know:</span></b> ' + esc(j.conflict);
+        }
         if (stamp) stamp.textContent = '@ ' + (j.at || '');
       })
       .catch(function (e) {

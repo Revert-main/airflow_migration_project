@@ -1,0 +1,206 @@
+<script>
+/* Sara Tools boot -- appended to the coding workbench by index.cjs.
+ *
+ * What the owner asked for: a "Sara Tools" section on /assistant. The live
+ * tool catalog already exists on the portal (:80) at /api/sara/workbench/tools
+ * (measured 2026-12-13: total 136 -- duo MCP tools 27, sara fixed actions 33,
+ * ...), but the assistant page is served by the standalone host (:8788), which
+ * does not mount those routes (404 measured), and a cross-origin fetch to :80
+ * would be blocked. So index.cjs adds a same-origin proxy at
+ * /api/wt/sara/tools (fixed path, bounded server-side fetch) and this panel
+ * renders it: total tools plus every catalog's name/count/use. Read-only -
+ * no caller-supplied URL, no writes, no settings changes.
+ *
+ * Shape follows assistant_modes_boot.html: PANELS entry, nav button, section,
+ * guarded PANEL_GUIDE and PROMPTS entries, show() wrap, deep link. The
+ * workbench file itself is never edited.
+ *
+ * All literals are ASCII; no Thai in this file. */
+(function () {
+  'use strict';
+  if (window.__wtSaraToolsBoot) return;
+  window.__wtSaraToolsBoot = true;
+
+  var retries = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function stat(t) { var e = $('saratoolsStat'); if (e) e.textContent = t; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* Per-read 45 s abort: the proxy itself waits up to 35 s on the portal under
+     memory pressure (measured 22.9 s once), so a shorter browser cap would
+     abandon reads that are about to succeed. One hung read still cannot lock
+     the panel forever. */
+  function getJson(url) {
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = null;
+    if (ctrl) timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 45000);
+    var opt = { cache: 'no-store' };
+    if (ctrl) opt.signal = ctrl.signal;
+    return fetch(url, opt).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (v) {
+      if (timer) clearTimeout(timer);
+      return v;
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw new Error((e && e.name === 'AbortError') ? 'timeout 45s' : (e && e.message ? e.message : String(e)));
+    });
+  }
+
+  function render(j) {
+    var out = $('saratoolsOut');
+    if (!out) return;
+    if (!j || !j.ok) {
+      out.innerHTML = '<div class="strow"><span class="stk">error</span><span>' +
+        esc((j && j.error) || 'no answer from the portal') + '</span></div>';
+      return;
+    }
+    var cats = Array.isArray(j.catalogs) ? j.catalogs : [];
+    var h = '<div class="strow"><span class="stk">total</span><span><b>' + esc(j.total) + '</b> tools in ' +
+      cats.length + ' catalogs</span></div>';
+    h += '<table class="sttable"><thead><tr><th>catalog</th><th>count</th><th>use</th></tr></thead><tbody>' +
+      cats.map(function (c) {
+        return '<tr><td>' + esc(c.name) + '</td><td class="stnum">' + esc(c.count) +
+          '</td><td>' + esc(c.use) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    h += '<div class="strow"><span class="stk">source</span><span>' +
+      esc(j.at || '') + ' &middot; <a href="/api/wt/sara/tools" target="_blank" rel="noopener">/api/wt/sara/tools</a>' +
+      ' (portal /api/sara/workbench/tools)</span></div>';
+    out.innerHTML = h;
+  }
+
+  function refresh() {
+    stat('loading…');
+    getJson('/api/wt/sara/tools').then(function (j) {
+      retries = 0;
+      stat((j && j.ok ? (j.total + ' tools') : 'error') + (j && j.at ? ' · ' + j.at : ''));
+      render(j);
+    }, function (e) {
+      stat('error: ' + (e && e.message ? e.message : e));
+      render({ ok: false, error: e && e.message ? e.message : String(e) });
+      if (retries < 2) { retries++; setTimeout(refresh, 2500); }
+    });
+  }
+
+  /* ---- shell wiring ---------------------------------------------------- */
+
+  function ensureCss() {
+    if (document.getElementById('wtSaraToolsCss')) return;
+    var st = document.createElement('style');
+    st.id = 'wtSaraToolsCss';
+    st.textContent = [
+      '#saratools .stbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}',
+      '#saratools .stbar h3{margin:0;font-size:14px}',
+      '#saratools .ststat{font-size:12px;color:var(--dim,#93a4bd)}',
+      '#saratools .strow{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,#1e293b);font-size:12px;flex-wrap:wrap}',
+      '#saratools .stk{min-width:70px;color:var(--dim,#93a4bd);text-transform:uppercase;letter-spacing:.06em}',
+      '#saratools .sttable{border-collapse:collapse;width:100%;margin:8px 0;font-size:12px}',
+      '#saratools .sttable th{text-align:left;color:var(--dim,#93a4bd);border-bottom:1px solid var(--line,#1e293b);padding:4px 8px}',
+      '#saratools .sttable td{border-bottom:1px solid var(--line,#1e293b);padding:4px 8px;vertical-align:top}',
+      '#saratools .stnum{color:var(--yellow,#dcdcaa);font-weight:600;white-space:nowrap}',
+      '#saratools .sthint{font-size:12px;color:var(--dim,#93a4bd);margin-top:8px;line-height:1.6}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensureNav(nav) {
+    if (document.getElementById('navSaraTools')) return;
+    var b = document.createElement('button');
+    b.id = 'navSaraTools';
+    b.setAttribute('onclick', "show('saratools')");
+    b.textContent = 'Sara Tools';
+    b.title = 'Sara Tools: the live tool catalog (duo MCP tools, Sara fixed actions, ...) read through the portal';
+    nav.appendChild(b);
+  }
+
+  function ensureSection(main) {
+    if (document.getElementById('saratools')) return;
+    var s = document.createElement('section');
+    s.id = 'saratools';
+    s.innerHTML =
+      '<div class="scroll">' +
+        '<div class="stbar"><h3>Sara Tools -- live tool catalog</h3>' +
+          '<span id="saratoolsStat" class="ststat">loading…</span>' +
+          '<button id="saratoolsRefresh">Refresh</button></div>' +
+        '<div id="saratoolsOut"></div>' +
+        '<div class="sthint">Every tool this machine exposes through the portal workbench, grouped by ' +
+          'catalog: duo MCP tools (fixed actions, no caller URL), Sara fixed actions (action to fixed ' +
+          'portal route) and the rest. The assistant host is standalone (:8788), so it reads the ' +
+          'catalog through the same-origin proxy /api/wt/sara/tools instead of calling the portal ' +
+          'cross-origin. Read-only panel: nothing here sends a URL, a path or a command.</div>' +
+      '</div>';
+    main.appendChild(s);
+    s.querySelector('#saratoolsRefresh').addEventListener('click', refresh);
+  }
+
+  function wrapShow() {
+    if (window.__wtSaraToolsShowWrapped) return;
+    var original = window.show;
+    if (typeof original !== 'function') return;
+    window.show = function (name) {
+      var out = original.apply(this, arguments);
+      if (name === 'saratools') { try { refresh(); } catch (e) { stat('refresh failed'); } }
+      return out;
+    };
+    window.__wtSaraToolsShowWrapped = true;
+  }
+
+  function guide() {
+    if (typeof PANEL_GUIDE === 'undefined' || !PANEL_GUIDE || PANEL_GUIDE.saratools) return;
+    PANEL_GUIDE.saratools = {
+      purpose: 'The live tool catalog of this machine: total tools and every catalog (duo MCP tools, Sara fixed actions, ...) with its count and how it is used.',
+      usage: [
+        'Open Sara Tools from the nav button, or deep-link /assistant/saratools; data loads on open.',
+        'Press Refresh to re-read /api/wt/sara/tools (same-origin proxy to the portal workbench catalog).',
+        'The panel is read-only: it never sends a URL, a path or a command of its own.'
+      ],
+      api: ['GET /api/wt/sara/tools (proxy to portal /api/sara/workbench/tools)']
+    };
+  }
+
+  function prompts() {
+    if (typeof PROMPTS === 'undefined' || !PROMPTS || PROMPTS.saratools) return;
+    PROMPTS.saratools = 'Sara Tools: the live tool catalog through /api/wt/sara/tools. Refresh re-reads it.';
+  }
+
+  function boot(retry) {
+    var nav = document.querySelector('main > nav');
+    var main = document.querySelector('main');
+    if (!nav || !main || typeof window.show !== 'function') {
+      if ((retry || 0) < 240) setTimeout(function () { boot((retry || 0) + 1); }, 250);
+      return;
+    }
+    ensureCss();
+    if (typeof PANELS !== 'undefined' && PANELS &&
+        !PANELS.some(function (p) { return p[0] === 'saratools'; })) {
+      PANELS.push(['saratools', 'Sara Tools']);
+    }
+    ensureNav(nav);
+    ensureSection(main);
+    wrapShow();
+    guide();
+    prompts();
+    var want = String(location.pathname || '');
+    try {
+      var navEntry = (performance.getEntriesByType('navigation') || [])[0];
+      if (navEntry && navEntry.name) {
+        want = String(navEntry.name).replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0];
+      }
+    } catch (e) { /* older engine: pathname is the only signal */ }
+    if (/\/assistant\/saratools\/?$/.test(want)) {
+      try { window.show('saratools'); } catch (e) { /* shell still loading */ }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { boot(0); });
+  else boot(0);
+})();
+</script>
+
+<!-- time: real 2026-12-13T03:36:29.192Z  |  warped 2026-12-13T03:36:31.704Z (+00:00:00.374)  |  5.0x  |  saved 0.374s  |  real 00:00:00.187  |  modelled 00:00:00.561  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->

@@ -146,6 +146,56 @@ function url(port, force) {
   return v ? 'http://' + v.ip + (port ? ':' + port : '') : null;
 }
 
-module.exports = { current, refresh, url, CACHE_MS };
+/* IPv6 of this machine, same philosophy as current(): measured from the OS at
+   call time, never hardcoded. os.networkInterfaces() is in-process (no child
+   process), so there is no slow path to avoid; the cache exists only because
+   the /ipmap page and /api/system/lan-ip render it on every load.
 
-// time: real 2026-12-11T07:27:44.804Z  |  warped 2026-12-11T07:27:46.112Z (+00:00:00.677)  |  5.0x  |  saved 0.677s  |  real 00:00:00.337  |  modelled 00:00:01.014  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x
+   Preference: global unicast (2000::/3) > ULA (fc00::/7). Link-local fe80::
+   is reported separately instead of promoted: a fe80 address only works with
+   its zone id (%iface) on the same link, so presenting it as THE address would
+   repeat the stale-literal mistake this module exists to prevent. ip is null
+   when the host has no global/ULA address (measured 2026-12-12 on this box:
+   link-local only - Windows had no routable IPv6 on any adapter). */
+function measure6() {
+  let global = null;
+  let ula = null;
+  const linkLocal = [];
+  for (const [name, addrs] of Object.entries(os.networkInterfaces())) {
+    for (const a of addrs || []) {
+      const fam = String(a.family);
+      if (fam !== 'IPv6' && fam !== '6') continue;
+      if (a.internal) continue;
+      const ip = String(a.address || '').split('%')[0];
+      if (ip.indexOf(':') < 0) continue;
+      if (/^fe80:/i.test(ip)) { linkLocal.push({ ip: ip, interface: name }); continue; }
+      if (/^f[cd]/i.test(ip)) { if (!ula) ula = { ip: ip, interface: name }; continue; }
+      if (/^[2-9a-f]/i.test(ip)) { if (!global) global = { ip: ip, interface: name }; }
+    }
+  }
+  const pick = global || ula;
+  return {
+    ip: pick ? pick.ip : null,
+    interface: pick ? pick.interface : '',
+    scope: global ? 'global' : (ula ? 'ula' : null),
+    linkLocal: linkLocal,
+    measuredAt: new Date().toISOString(),
+    source: 'os.networkInterfaces()'
+  };
+}
+
+let cache6 = null;
+
+function current6(force) {
+  if (!force && cache6 && (Date.now() - cache6.at) < CACHE_MS) return cache6.value;
+  let value = null;
+  try { value = measure6(); } catch (e) { value = null; }
+  cache6 = { at: Date.now(), value: value };
+  return value;
+}
+
+function refresh6() { return current6(true); }
+
+module.exports = { current, refresh, url, current6, refresh6, CACHE_MS };
+
+// time: real 2026-12-13T03:36:29.531Z  |  warped 2026-12-13T03:36:32.720Z (+00:00:01.050)  |  5.0x  |  saved 1.050s  |  real 00:00:00.526  |  modelled 00:00:01.577  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x

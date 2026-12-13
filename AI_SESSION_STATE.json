@@ -37,7 +37,7 @@
         "ngrok_url": "https://gloating-parasail-various.ngrok-free.dev",
         "services": {
             "chocolate": { "port": 80, "status": "up", "url": "http://127.0.0.1", "health": "http://127.0.0.1/tools/health" },
-            "whatisthis": { "port": 8788, "status": "up", "url": "http://192.168.1.23:8788/assistant", "bind": "0.0.0.0", "owner": "ngrok_tunnel.py watchdog (deploy_installed.ps1 removed the scheduled task 2026-10-24 evening)" },
+            "whatisthis": { "port": 8788, "status": "up", "url": "http://127.0.0.1:8788/assistant", "bind": "0.0.0.0", "owner": "ngrok_tunnel.py watchdog (deploy_installed.ps1 removed the scheduled task 2026-10-24 evening)" },
             "mode-chat": { "port": 8022, "status": "up", "url": "http://127.0.0.1:8022/api/status" },
             "infinity-api": { "port": 5000, "status": "up", "url": "http://127.0.0.1:5000/status" },
             "control-panel": { "port": 8000, "status": "up", "url": "http://127.0.0.1:8000" },
