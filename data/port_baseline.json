@@ -1,0 +1,49 @@
+{
+  "baseline_version": "1.0",
+  "measured_on": "2026-12-15",
+  "note": "Standard baseline for data/port_check.ps1. expect_up must listen (and pass its http check when given); known_closed are documented closed and must NOT listen; system_ignored are OS/vendor listeners excluded from the NEW scan. Re-measure and edit this file when the stack changes on purpose.",
+  "windows": {
+    "expect_up": [
+      { "port": 25,    "owner": "portal node server.cjs (SMTP)", "tcp": true },
+      { "port": 80,    "owner": "portal chocolate_server server.cjs", "http": { "url": "http://127.0.0.1/tools/health", "expect": [200], "timeout": 30 } },
+      { "port": 443,   "owner": "chocolate_server https_443_proxy.cjs", "http": { "url": "https://127.0.0.1/", "expect": [200], "timeout": 15, "skip_cert": true } },
+      { "port": 2121,  "owner": "chocolate_server ftp_server.cjs", "tcp": true },
+      { "port": 2122,  "owner": "chocolate_server ftp_server.cjs", "tcp": true },
+      { "port": 2123,  "owner": "chocolate_server ftp_server.cjs", "tcp": true },
+      { "port": 2124,  "owner": "chocolate_server ftp_server.cjs", "tcp": true },
+      { "port": 4096,  "owner": "opencode serve --service", "http": { "url": "http://127.0.0.1:4096/", "expect": [200], "timeout": 15 } },
+      { "port": 4196,  "owner": "WSL relay -> portal_proxy pipe :4196", "tcp": true },
+      { "port": 5000,  "owner": "infinity-api infinity_api/api_server.py", "http": { "url": "http://127.0.0.1:5000/status", "expect": [200], "timeout": 15 } },
+      { "port": 5433,  "owner": "WSL relay -> postgres 5433", "tcp": true },
+      { "port": 6379,  "owner": "WSL relay -> redis 6379", "tcp": true },
+      { "port": 8000,  "owner": "auto_runner_server.py", "tcp": true },
+      { "port": 8022,  "owner": "mode-chat mode_chat_server.py", "http": { "url": "http://127.0.0.1:8022/api/status", "expect": [200], "timeout": 15 } },
+      { "port": 8082,  "owner": "WSL relay -> portal_proxy 8082 (page fixes)", "http": { "url": "http://127.0.0.1:8082/tools/health", "expect": [200], "timeout": 15 } },
+      { "port": 8088,  "owner": "netsh portproxy -> 127.0.0.1:80", "http": { "url": "http://127.0.0.1:8088/tools/health", "expect": [200], "timeout": 30 } },
+      { "port": 8090,  "owner": "WSL relay -> code-server 8090", "http": { "url": "http://127.0.0.1:8090/", "expect": [200], "timeout": 15 } },
+      { "port": 8091,  "owner": "WSL relay -> airflow api-server", "http": { "url": "http://127.0.0.1:8091/api/v2/version", "expect": [200], "timeout": 15 } },
+      { "port": 8092,  "owner": "WSL relay -> localsync (token)", "tcp": true },
+      { "port": 8095,  "owner": "vscode_page_8095_proxy.cjs", "tcp": true },
+      { "port": 8096,  "owner": "public_bridge.cjs", "tcp": true },
+      { "port": 8097,  "owner": "screensys.py", "tcp": true },
+      { "port": 8192,  "owner": "uvicorn api.server:app", "tcp": true },
+      { "port": 8193,  "owner": "duo C:\\duo\\http_server.py", "tcp": true },
+      { "port": 8194,  "owner": "firefox-mcp firefox_http.py", "tcp": true },
+      { "port": 8788,  "owner": "whatisthis standalone.cjs", "http": { "url": "http://127.0.0.1:8788/api/wt/health", "expect": [200], "timeout": 15 } },
+      { "port": 8793,  "owner": "WSL relay -> airflow serve-logs", "tcp": true },
+      { "port": 8794,  "owner": "WSL relay -> airflow serve-logs (v6)", "tcp": true },
+      { "port": 11434, "owner": "Ollama (AMD AI Bundle)", "tcp": true },
+      { "port": 19988, "owner": "browse.exe serve", "tcp": true },
+      { "port": 20241, "owner": "WSL relay -> internal :20241", "tcp": true }
+    ],
+    "known_closed": [21, 22, 631, 8080, 8081, 8085, 8099, 8443, 4443, 4097, 4098, 4099, 8009, 8010, 8011, 8012, 8181],
+    "system_ignored": [135, 139, 445, 554, 902, 912, 2869, 5040, 5357, 5985, 7679, 10243, 47001, 28385, 28390, 42050, 49350, 49351, 49374],
+    "ignore_proc_for_new": ["DllHost.exe", "svchost.exe", "System", "Registry"]
+  },
+  "wsl": {
+    "distro": "Ubuntu-26.04",
+    "expect_ports": [53, 139, 4196, 5433, 6379, 8082, 8090, 8091, 8092, 8793, 8794, 20241],
+    "units_system": ["airflow-api-server", "airflow-scheduler", "airflow-triggerer", "airflow-celery-worker", "postgres"],
+    "units_user": ["airflow-dag-processor", "localsync", "portal-proxy"]
+  }
+}

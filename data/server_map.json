@@ -1,52 +1,239 @@
 {
-  "generated_at": "2026-11-25T14:20:00Z",
-  "note": "Live PID + server map for the two sides. Refresh with data/server_map_refresh.py. No secrets stored here.",
+  "generated_at": "2026-12-14T23:46:26Z",
+  "note": "Port-first map: every listener is listed; pid is resolved only for the selected ports. Refresh with data/server_map_refresh.py [ports...]. No secrets stored here.",
+  "selection": [
+    80,
+    443,
+    2121,
+    2122,
+    2123,
+    2124,
+    4096,
+    5000,
+    5433,
+    6379,
+    8022,
+    8091,
+    8092,
+    8097,
+    8193,
+    8788
+  ],
   "windows": {
-    "host": "THIS-DEKE / THIS-PC",
-    "measured_via": "netstat -ano + tasklist on Windows host",
+    "host": "THIS-DEKE",
+    "measured_via": "netstat -ano -p tcp (listing) + tasklist (selected pids only)",
+    "reachable": true,
+    "listening_total": 57,
     "listeners": [
-      { "port": 80, "addr": "0.0.0.0", "pid": 5464, "proc": "node.exe", "service": "chocolate portal" },
-      { "port": 4096, "addr": "127.0.0.1", "pid": 23500, "proc": "opencode.exe", "service": "opencode gateway" },
-      { "port": 5000, "addr": "0.0.0.0", "pid": 31908, "proc": "python.exe", "service": "infinity-api" },
-      { "port": 8022, "addr": "0.0.0.0", "pid": 25324, "proc": "python.exe", "service": "mode-chat" },
-      { "port": 8788, "addr": "127.0.0.1", "pid": 2624, "proc": "node.exe", "service": "whatisthis" },
-      { "port": 8091, "addr": "0.0.0.0", "pid": 21144, "proc": "dllhost.exe", "service": "WSL Airflow API via VirtioProxy" },
-      { "port": 5433, "addr": "127.0.0.1", "pid": 21144, "proc": "dllhost.exe", "service": "WSL Postgres via VirtioProxy" },
-      { "port": 6379, "addr": "127.0.0.1", "pid": 21144, "proc": "dllhost.exe", "service": "WSL Redis via VirtioProxy" }
+      {
+        "port": 80,
+        "addr": "0.0.0.0",
+        "service": "portal",
+        "pid": 47240,
+        "proc": "node",
+        "pid_resolved": true
+      },
+      {
+        "port": 443,
+        "addr": "0.0.0.0",
+        "service": "portal https",
+        "pid": 1704,
+        "proc": "node",
+        "pid_resolved": true
+      },
+      {
+        "port": 2121,
+        "addr": "0.0.0.0",
+        "service": "ftp control",
+        "pid": 44760,
+        "proc": "node",
+        "pid_resolved": true
+      },
+      {
+        "port": 2122,
+        "addr": "0.0.0.0",
+        "service": "ftp passive",
+        "pid": 44760,
+        "proc": "node",
+        "pid_resolved": true
+      },
+      {
+        "port": 2123,
+        "addr": "0.0.0.0",
+        "service": "ftp tls",
+        "pid": 44760,
+        "proc": "node",
+        "pid_resolved": true
+      },
+      {
+        "port": 2124,
+        "addr": "0.0.0.0",
+        "service": "ftp data",
+        "pid": 44760,
+        "proc": "node",
+        "pid_resolved": true
+      },
+      {
+        "port": 5000,
+        "addr": "0.0.0.0",
+        "service": "infinity-api",
+        "pid": 54780,
+        "proc": "python",
+        "pid_resolved": true
+      },
+      {
+        "port": 8022,
+        "addr": "0.0.0.0",
+        "service": "mode-chat",
+        "pid": 16152,
+        "proc": "python",
+        "pid_resolved": true
+      },
+      {
+        "port": 8091,
+        "addr": "0.0.0.0",
+        "service": "airflow api (WSL)",
+        "pid": 22216,
+        "proc": "dllhost",
+        "pid_resolved": true
+      },
+      {
+        "port": 8092,
+        "addr": "0.0.0.0",
+        "service": "localsync (WSL)",
+        "pid": 22216,
+        "proc": "dllhost",
+        "pid_resolved": true
+      },
+      {
+        "port": 8097,
+        "addr": "0.0.0.0",
+        "service": "screensys",
+        "pid": 48756,
+        "proc": "python",
+        "pid_resolved": true
+      },
+      {
+        "port": 8193,
+        "addr": "0.0.0.0",
+        "service": "duo-http",
+        "pid": 42320,
+        "proc": "python",
+        "pid_resolved": true
+      },
+      {
+        "port": 8788,
+        "addr": "0.0.0.0",
+        "service": "whatisthis",
+        "pid": 21400,
+        "proc": "node",
+        "pid_resolved": true
+      },
+      {
+        "port": 4096,
+        "addr": "127.0.0.1",
+        "service": "opencode gateway",
+        "pid": 26964,
+        "proc": "opencode",
+        "pid_resolved": true
+      },
+      {
+        "port": 5433,
+        "addr": "127.0.0.1",
+        "service": "postgres (WSL)",
+        "pid": 22216,
+        "proc": "dllhost",
+        "pid_resolved": true
+      },
+      {
+        "port": 6379,
+        "addr": "127.0.0.1",
+        "service": "redis (WSL)",
+        "pid": 22216,
+        "proc": "dllhost",
+        "pid_resolved": true
+      }
     ]
   },
   "wsl": {
     "distro": "Ubuntu-26.04",
-    "measured_via": "systemctl + ss inside wsl -d Ubuntu-26.04",
+    "measured_via": "ss -ltn inside wsl (listing) + ss -ltnp for selected ports",
+    "reachable": true,
+    "listening_total": 12,
     "units": [
-      { "name": "postgres", "active": true, "pid": 298, "port": 5433 },
-      { "name": "airflow-api-server", "active": true, "pid": 392, "port": 8091 },
-      { "name": "airflow-scheduler", "active": true, "pid": 401 },
-      { "name": "airflow-triggerer", "active": true, "pid": 403 },
-      { "name": "airflow-celery-worker", "active": true, "pid": 399 },
-      { "name": "airflow-dag-processor", "active": true, "pid": null, "scope": "user unit" }
+      {
+        "name": "postgres",
+        "active": true,
+        "pid": 229
+      },
+      {
+        "name": "airflow-api-server",
+        "active": true,
+        "pid": 329
+      },
+      {
+        "name": "airflow-scheduler",
+        "active": true,
+        "pid": 332
+      },
+      {
+        "name": "airflow-triggerer",
+        "active": true,
+        "pid": 333
+      },
+      {
+        "name": "airflow-celery-worker",
+        "active": true,
+        "pid": 331
+      },
+      {
+        "name": "airflow-dag-processor",
+        "active": true,
+        "pid": null,
+        "scope": "user unit"
+      }
+    ],
+    "listeners": [
+      {
+        "port": 8091,
+        "addr": "0.0.0.0",
+        "service": "airflow api (WSL)",
+        "pid": 329,
+        "proc": "airflow api_ser",
+        "pid_resolved": true
+      },
+      {
+        "port": 8092,
+        "addr": "0.0.0.0",
+        "service": "localsync (WSL)",
+        "pid": 407,
+        "proc": "python3",
+        "pid_resolved": true
+      },
+      {
+        "port": 6379,
+        "addr": "127.0.0.1",
+        "service": "redis (WSL)",
+        "pid": 0,
+        "proc": "",
+        "pid_resolved": true
+      },
+      {
+        "port": 5433,
+        "addr": "127.0.0.1",
+        "service": "postgres (WSL)",
+        "pid": 229,
+        "proc": "postgres",
+        "pid_resolved": true
+      }
     ]
   },
   "mint": {
-    "host": "192.168.108.128",
-    "measured_via": "paramiko SSH -> systemctl + ss",
-    "reachable": true,
-    "units": [
-      { "name": "ssh.service", "active": true, "pid": 1350 },
-      { "name": "whatisthis-verify.service", "active": false, "pid": 0 },
-      { "name": "e2e-check.service", "active": false, "pid": 0 }
-    ],
-    "listeners": [
-      { "port": 22, "proc": "sshd", "pid": 1350 },
-      { "port": 80 },
-      { "port": 8080, "proc": "python", "pid": 206494 },
-      { "port": 8081, "proc": "python3", "pid": 1455 },
-      { "port": 8022 },
-      { "port": 8085 },
-      { "port": 8091 },
-      { "port": 8092 },
-      { "port": 8099, "proc": "python3", "pid": 1461 }
-    ],
-    "mem_mb": { "total": 4864, "used": 3926, "avail": 938 }
+    "host": "192.168.108.131",
+    "measured_via": "paramiko SSH -> ss -ltn (listing) + ss -ltnp for selected ports",
+    "reachable": false,
+    "listeners": [],
+    "units": [],
+    "note": "MINT_PASS not supplied; Mint half not measured"
   }
 }

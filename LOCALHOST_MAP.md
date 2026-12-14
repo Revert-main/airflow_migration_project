@@ -1,4 +1,4 @@
-# Localhost map — both machines, measured 2026-10-06, re-checked 2026-10-28, reworked 2026-11-13, cloudflared re-check 2026-11-22, full URL re-sweep 2026-12-04, APIs-card + portmap re-measure 2026-12-09
+# Localhost map — both machines, measured 2026-10-06, re-checked 2026-10-28, reworked 2026-11-13, cloudflared re-check 2026-11-22, full URL re-sweep 2026-12-04, APIs-card + portmap re-measure 2026-12-09, full re-check + baseline port check 2026-12-15
 
 What every local listener does, who owns it, and where a change has to be made.
 One file, no page split. Every row below was measured, not recalled; values that
@@ -1416,3 +1416,66 @@ entries are full panels beside them.
    loader functions present), the page syntax gate, and live portal-path
    API timings (git status 4.1 s exit 0; editor read 91,621 bytes;
    openapi 57 paths; status ready, api up).
+
+---
+
+## 2026-12-15 — full system re-check + standard baseline port check
+
+Measured today with `Get-NetTCPConnection`, HTTP probes, WSL `ss -ltn` +
+`systemctl is-active`, and the new tool below. Method unchanged from the
+header table; every value in this section was run 2026-12-15.
+
+### Standard baseline check (new — the port-check standard)
+
+- `data/port_baseline.json` + `data/port_check.ps1` — the standard check for
+  this box: 31 `expect_up` ports (14 with HTTP status checks), 17
+  `known_closed`, 19 `system_ignored`, plus the WSL half (12 ports + 8 units).
+  Run `pwsh -File data\port_check.ps1` (`-Quiet` = problems only, `-NoWsl` =
+  Windows half only). Read-only; exit 0 = PASS, 1 = drift.
+- First runs today: **51 ok, 0 down, 0 warn -> PASS** (06:55). One early run
+  flagged 6 NEW ports: 2 were WSL-relay `DllHost` dynamic ports (filter now
+  compares bare process names) and 4 were transient churn already gone.
+- Design rule: listeners on >= 49152 and pids that cannot be queried are
+  ignored as churn, so the NEW line only names deliberate low-port services.
+
+### Live state (2026-12-15)
+
+| side | fact |
+|---|---|
+| windows | 67-68 TCP listeners (dynamic relay ports churn); portal pid 47240, `https_443_proxy.cjs` pid 1704, `opencode serve --service` pid 26964 (restarted 12-15 04:30), whatisthis pid 21400, `ftp_server.cjs` pid 44760, `public_bridge.cjs` pid 30540 |
+| http 200 | 80 `/tools/health`, 443 `/`, 4096 `/`, 5000 `/status`, 8022 `/api/status`, 8082 `/tools/health`, 8088 `/tools/health`, 8090 `/`, 8091 `/api/v2/version`, 8788 `/api/wt/health` |
+| wsl units | all active: api-server, scheduler, triggerer, celery-worker, postgres (system) + dag-processor, localsync, portal-proxy (user) |
+| wsl ports | 53, 139, 4196, 5433, 6379, 8082, 8090, 8091, 8092, 8793, 8794, 20241 |
+| mint | ping `192.168.108.128` OK, `:22/tcp` OK, yet `server_map.json` says `reachable=false` — `server_map_refresh.py:213` reads env `MINT_PASS`, which is not set on this box (default `MINT_HOST=192.168.108.131`); two `vmware-vmx` guests are running |
+| memory | freeRAM ~0.27 GB (chronically low) — WSL interop `WSAETIMEDOUT` seen again during this pass |
+
+### Deltas vs the 2026-12-09 pass (supersede the rows above, per convention)
+
+1. **`:2121-2124` LISTEN again** (`ftp_server.cjs`, pid 44760) — section E
+   change 2 said "closed"; that line is now stale.
+2. **`:631` (CUPS) and `:8443` listen on neither side** — drop them from the
+   method-probe list (`L96-98`) when next edited.
+3. **WSL `:139` (smbd) is new** and relayed to Windows `:139` — not in the
+   port table above; smbd is otherwise undocumented here.
+4. **`ssh.service` no longer exists in WSL** (`is-enabled` = not-found) and
+   Windows `sshd` service is not installed — `:22` stays closed; the table row
+   at `L106` is dead.
+5. `portal-proxy.service` still execs `portal_proxy.py **8082**` (unit mtime
+   2026-11-30 04:19) and the Windows relay `:8082` answers 200 — consistent
+   with change 6, no action.
+6. `netsh portproxy` = `8088 -> 127.0.0.1:80` and `49374 -> 445` — consistent
+   with change 4, no action.
+7. New low-port services added to the baseline: `:25` (portal SMTP), `:8000`
+   (`auto_runner_server.py`), `:8096` (`public_bridge.cjs`), `:8194`
+   (`firefox_http.py`), `:11434` (Ollama), `:19988` (`browse.exe serve`).
+
+### Network / flood follow-up (same day)
+
+- Wi-Fi is on hotspot `whatisTH A55` (`10.189.200.108`, DHCP churns);
+  `192.168.1.23` stays bound to VMnet8 only (`192.168.108.1` + `.23`).
+- The `:8091` flood from `10.193.147.254` (2026-12-13) is silent: 0 hits in
+  the last 2000 journal lines — the box left the office LAN. No firewall rule
+  ever allowed 8091; the path was WSL VirtioProxy. If it recurs, capture with
+  pktmon before changing rules.
+- Distro `Ubuntu` (stock, unreferenced) stopped 2026-12-15; `docker-desktop`
+  stopped; `opencode serve` had restarted itself (pid 26964, 04:30).
