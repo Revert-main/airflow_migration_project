@@ -53,7 +53,7 @@ gateway for model/exec/memory, and the portal cookie for identity.
 
 - screensys (duo's eyes/hands transport) owns `127.0.0.1:8097`; VSCODE0
   (storage/animation UI) moved to `127.0.0.1:8098`. Both ends were changed
-  together: `K:\VSCODE0_LOCALHOST_UI\config.json:6`, the portal relay at
+  together: `J:\VSCODE0_LOCALHOST_UI\config.json:6`, the portal relay at
   `chocolate_server/server.cjs:4802-4849`, and the port list at `:10903`.
   This resolves the old mismatch where duo MCP expected `/status` on 8097 but
   VSCODE0 only served `/api/status`.
@@ -169,7 +169,7 @@ like a slow or dead bot:
   is step "check the assistant modal wiring" in `data/release.cjs` and passes
   15/15.
 
-VSCODE0 status (`K:\VSCODE0_LOCALHOST_UI\server.js:194`) was another source of
+VSCODE0 status (`J:\VSCODE0_LOCALHOST_UI\server.js:194`) was another source of
 slowness: `/api/status` walked the storage tree and spawned `ffmpeg -version`
 on every call, including the page's 15 s poll. One request took 33.75 s and
 the next 0.13 s (measured). The payload is now cached for 5 s, refreshed in
@@ -181,7 +181,7 @@ Port recovery after the host restart: `:80`, `:8097`, `:8192` and `:8091`
 came back; `:8788` and `:8098` did not. The `whatisthis` Scheduled Task
 reported `Running` / `267009` with no listener, so `:8788` was started from
 `data/run_whatisthis.cmd`'s command directly. `:8098` was started with
-`node server.js` in `K:\VSCODE0_LOCALHOST_UI`. `win_pwsh` then began timing
+`node server.js` in `J:\VSCODE0_LOCALHOST_UI`. `win_pwsh` then began timing
 out on `UtilAcceptVsock`; use a short direct `Start-Process` when that
 happens, and verify with HTTP, not with the task state.
 
@@ -190,6 +190,6 @@ found only WSL `:8091` listening, while `:80`, `:8788`, `:8097`, `:8098` and
 `:8192` refused connections. Every Windows launch channel available here
 (`win_pwsh`, absolute `pwsh.exe`, `cmd.exe /c start`, the gateway `/exec` POST)
 failed with `UtilAcceptVsock:281: accept4 failed 110` or a timeout. The
-VSCODE0 status fix is on disk at `K:\VSCODE0_LOCALHOST_UI\server.js` but the
+VSCODE0 status fix is on disk at `J:\VSCODE0_LOCALHOST_UI\server.js` but the
 process still running the old code has to be restarted once that channel is
 healthy again. No success is claimed for those ports in this state.

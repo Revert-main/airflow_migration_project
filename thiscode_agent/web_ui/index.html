@@ -454,6 +454,77 @@ table.tbl tr:hover td{background:var(--panel2)}
 }
 .ver.known{color:var(--status-ok); border-color:#1E5C4C}
 
+/* ---------------- Infinity AI block (owner spec, 2026-12-15) ----------------
+   Three requests, one block:
+     1. เงาด้านหลัง   a shadow cast BEHIND the block plus a shadow under every
+                      line, so the text lifts off the header instead of sitting flat.
+     2. ค่าสีทรูโทน    a true-tone ramp: warm neutrals only -- --tt-ink is #f3ede4
+                      and never #fff, --tt-0 is #0d0b09 and never #000. Warm
+                      greys keep Thai diacritics legible where a cold grey
+                      against this navy panel makes them disappear.
+     3. +fx สะท้อนเงา  a reflective sheet: one layer tracks the pointer, one
+                      sweeps on its own so the fx is alive with no pointer on it.
+   -------------------------------------------------------------------------- */
+.aiCard{
+  --tt-0:#0d0b09;   /* deepest warm -- the shadow floor */
+  --tt-1:#161310;   /* block base */
+  --tt-2:#221d18;   /* raised edge */
+  --tt-ink:#f3ede4;  /* true-tone warm white */
+  --tt-dim:#a2968a;  /* true-tone warm grey */
+  --tt-gold:#e8cfa4; /* one step warmer than the panel accent */
+  --tt-mint:#8fe7c8; /* the page's own accent, kept for the tag */
+  position:relative; max-width:980px; margin-top:10px; padding:14px 16px 15px;
+  border:1px solid rgba(255,255,255,.09); border-radius:12px; overflow:hidden;
+  background:
+    radial-gradient(130% 150% at 6% -10%, rgba(255,255,255,.075), transparent 58%),
+    linear-gradient(180deg, var(--tt-2) 0%, var(--tt-1) 55%, var(--tt-0) 100%);
+  box-shadow:
+    0 22px 46px -20px rgba(0,0,0,.9),        /* เงาด้านหลัง: cast behind the block */
+    0 1px 0 rgba(255,255,255,.06) inset,     /* lit edge on top */
+    0 -1px 0 rgba(0,0,0,.55) inset;          /* weight at the bottom */
+}
+/* +fx layer 1 -- the highlight follows the pointer (set --fx-x/--fx-y in JS). */
+.aiCard::before{
+  content:''; position:absolute; inset:-40%; pointer-events:none;
+  background:radial-gradient(340px 190px at var(--fx-x,26%) var(--fx-y,18%),
+    rgba(255,255,255,.20), rgba(255,255,255,0) 62%);
+  mix-blend-mode:screen; opacity:.85;
+  transition:background .14s linear;
+}
+/* +fx layer 2 -- a sheen that sweeps across on its own, no pointer needed. */
+.aiCard::after{
+  content:''; position:absolute; top:0; bottom:0; width:38%; pointer-events:none;
+  background:linear-gradient(100deg, transparent, rgba(255,255,255,.13) 48%, transparent);
+  transform:translateX(-140%);
+  animation:aiSweep 7.5s ease-in-out infinite;
+}
+@keyframes aiSweep{
+  0%,62%{transform:translateX(-140%)}
+  100%{transform:translateX(420%)}
+}
+.aiCard>*{position:relative; z-index:1}
+.aiTag{
+  display:inline-flex; align-items:center; gap:7px; padding:3px 11px; border-radius:999px;
+  background:rgba(0,0,0,.42); border:1px solid rgba(143,231,200,.35);
+  color:var(--tt-mint); font-size:11px; font-weight:650; letter-spacing:1.4px;
+  text-transform:uppercase;
+  text-shadow:0 1px 8px rgba(0,0,0,.95);
+}
+.aiTag .inf{font-size:14px; line-height:1; text-shadow:0 0 12px rgba(143,231,200,.75)}
+.aiCard h3{
+  margin:11px 0 8px; font-size:clamp(15px,1.6vw,20px); font-weight:700; letter-spacing:.4px;
+  color:var(--tt-ink);
+  text-shadow:0 2px 14px rgba(0,0,0,.95), 0 1px 0 rgba(0,0,0,.8);
+}
+.aiCard p{margin:0 0 8px; max-width:92ch; font-size:12.5px; line-height:1.75;
+  color:var(--tt-dim); text-shadow:0 1px 10px rgba(0,0,0,.92)}
+.aiCard p b{color:var(--tt-gold); font-weight:700; letter-spacing:.6px;
+  text-shadow:0 1px 10px rgba(0,0,0,.95)}
+.aiCard p:last-child{margin-bottom:0}
+@media (prefers-reduced-motion: reduce){
+  .aiCard::after{animation:none; opacity:.5; transform:translateX(60%)}
+}
+
 /* ---------------- files: this program's answer to FTP ---------------- */
 .filesbar{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
 .filesbar input{flex:1; min-width:240px}
@@ -720,6 +791,49 @@ body.nav-collapsed #navToggle{ width:30px; margin:0 auto 8px; }
   color:var(--txt); padding:3px 9px; border-radius:12px; cursor:pointer; }
 .sessionchips .chip.on{ color:var(--blue); border-color:var(--blue); }
 
+/* ---- Port -> PID picker -------------------------------------------------
+   Listing ports is one cheap netstat/ss call; resolving a PID is the costly
+   half. The chips make the selection the request, so only toggled ports are
+   ever sent for PID resolution. */
+.pkbox{margin-top:10px; border:1px solid var(--line); border-radius:12px;
+  padding:10px 12px; background:rgba(11,17,34,.45)}
+.pkhead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+.pktitle{font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--blue)}
+.pkseg{display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden}
+.pksegbtn{background:transparent; border:0; color:var(--dim); font:inherit; font-size:11px;
+  padding:3px 10px; cursor:pointer}
+.pksegbtn + .pksegbtn{border-left:1px solid var(--line)}
+.pksegbtn:hover{background:rgba(53,168,255,.08)}
+.pksegbtn.on{background:rgba(53,168,255,.16); color:var(--blue)}
+.pkmeta{font-size:11px; color:var(--dim)}
+.pkrow{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.pkrow input[type=text]{flex:1; min-width:200px; padding:6px 9px; font-size:12px}
+.pkquick{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:8px}
+.pkqhead{font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#63748f}
+.pkq{font:inherit; font-size:11px; padding:2px 8px; border-radius:10px; border:1px dashed var(--line);
+  background:transparent; color:var(--txt); cursor:pointer}
+.pkq small{opacity:.55; margin-left:5px}
+.pkq:hover{border-color:rgba(53,168,255,.45)}
+.pkq.on{border-style:solid; border-color:var(--blue); color:var(--blue); background:rgba(53,168,255,.14)}
+#portPickRows{max-height:230px; overflow:auto; margin-top:4px; padding:2px}
+.pkgroup{margin-top:8px}
+.pkgrouph{font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:#63748f; margin:6px 0 4px}
+.pkgrouph span{opacity:.6}
+.pkchips{display:flex; gap:6px; flex-wrap:wrap}
+.pkchip{font:inherit; font-size:11px; padding:3px 9px; border-radius:12px;
+  border:1px solid var(--line); background:var(--panel2); color:var(--txt); cursor:pointer}
+.pkchip:hover{border-color:rgba(53,168,255,.45)}
+.pkchip.on{background:rgba(53,168,255,.18); border-color:var(--blue); color:var(--blue)}
+.pkchip small{opacity:.55; margin-left:5px}
+.pkempty{color:var(--dim); font-size:11.5px; padding:4px 2px}
+.pkreshead{margin-top:10px; font-size:11px; color:#8FA6C9}
+.pktable{width:100%; border-collapse:collapse; margin-top:6px; font-size:11px}
+.pktable th{text-align:left; color:#63748f; font-weight:600; text-transform:uppercase;
+  font-size:9.5px; letter-spacing:.08em; padding:4px 6px; border-bottom:1px solid var(--line)}
+.pktable td{padding:4px 6px; border-bottom:1px solid rgba(39,55,92,.35); vertical-align:top}
+.pktable tr:hover td{background:var(--panel2)}
+.pktable .pkp{color:var(--blue); font-weight:700}
+
 </style>
 <script>
 /* Font mode stays identical to the other portal pages (localStorage.saraLang). */
@@ -845,9 +959,16 @@ else initParticles();
   <div class="head-top">
     <img class="wtlogo" src="logo.svg" alt="WhatisThis logo">
     <div class="brand">
-      <h1>SaraInfinity <span class="sub">/ Infinity AI — an open-minded agent</span> <span class="ver" id="verChip">v?</span></h1>
-      <div class="sub">SARA คือผู้ช่วย AI ประจำระบบ เชื่อม memory, assistant, ide, botflow, botcode เข้าด้วยกันเป็นวงจร Infinity คิดต่อเนื่องได้ไม่รู้จบ เรียนรู้จากบริบทของคุณ และขยายขีดความสามารถได้เองทุกวัน</div>
-      <div class="sub">SARA is the system AI: memory, assistant, IDE and botflow, botcode fused into one Infinity loop — continuous thought, context-aware replies, and capacity that keeps growing.</div>
+      <h1>SaraInfinity <span class="sub">/ Infinity AI — an open-minded agent</span> <span class="ver known" id="verChip">v2.1.0</span></h1>
+      <div class="aiCard">
+        <div class="aiTag"><span class="inf">∞</span> sara · infinity ai</div>
+        <h3>Infinity AI — จิตไร้ขอบเขต</h3>
+        <p class="aiTh"><b>ไทย</b> — SARA คือผู้ช่วย AI ประจำระบบ เชื่อม memory, mail, ide, botflow
+          เข้าด้วยกันเป็นวงจร Infinity คิดต่อเนื่องได้ไม่รู้จบ เรียนรู้จากบริบทของคุณ
+          และขยายขีดความสามารถได้เองทุกวัน</p>
+        <p class="aiEn"><b>EN</b> — SARA is the system AI: memory, mail, IDE and botflow fused into
+          one Infinity loop — continuous thought, context-aware replies, and capacity that keeps growing.</p>
+      </div>
     </div>
     <div class="head-right">
       <div id="serverBar" title="Active server - PID updates with the selected machine">
@@ -1211,8 +1332,32 @@ else initParticles();
           No key is rendered here and no key travels in a URL.
         </div>
         <div class="mini" id="apiRows">loading…</div>
-        <div class="actions">
-          <button class="ghost" onclick="apiSweep()">full port sweep (all listeners)</button>
+        <div class="pkbox">
+          <div class="pkhead">
+            <span class="pktitle">Port → PID</span>
+            <span class="pkseg" id="pkMachines">
+              <button class="pksegbtn on" data-machine="windows" onclick="apiPortMachine('windows')">windows</button>
+              <button class="pksegbtn" data-machine="wsl" onclick="apiPortMachine('wsl')">wsl</button>
+              <button class="pksegbtn" data-machine="mint" onclick="apiPortMachine('mint')">mint</button>
+            </span>
+            <span class="pkmeta" id="pkMeta">not loaded</span>
+            <span style="flex:1"></span>
+            <button class="ghost" onclick="apiPortList()">list ports</button>
+          </div>
+          <div class="pkrow">
+            <input type="text" id="portPickInput"
+                   placeholder="filter port / address / service / resolved process, or type 80,8788"
+                   oninput="apiPortFilter()"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault();apiPortPid();}">
+            <button class="ghost" onclick="apiPortClear()">clear</button>
+            <button class="ghost" id="pkGo" onclick="apiPortPid()">resolve PIDs</button>
+          </div>
+          <div class="pkquick" id="pkQuick"></div>
+          <div class="pkchips" id="portPickRows">pick a machine, press "list ports" - ports are listed first, PIDs only for what you pick.</div>
+          <div id="portPickResult"></div>
+        </div>
+        <div class="actions" style="margin-top:8px">
+          <button class="ghost" onclick="apiSweep()">full port sweep (all listeners + http)</button>
         </div>
       </div>
       <div class="card">
@@ -7022,6 +7167,18 @@ function apiValueLines(){
      'ประตูจากฝั่ง VMware host เข้า portal :80 - เปิดจาก guest หรือ Mint ได้โดยไม่ต้องพึ่ง Wi-Fi'],
     ['whatisthis :8788', W + ':8788/api/botphotal/health',
      'assistant service ตัวที่สอง (/setup, botphotal) แยกกระบวนการจาก portal'],
+    ['duo-http :8193', W + ':8193/health',
+     'Duo MCP HTTP bridge - ประตูเครื่องมือของบอท (screensys, ไฟล์, memory)'],
+    ['screensys :8097', W + ':8097/status',
+     'eyes/hands ของบอท - จอภาพ เมาส์ คีย์บอร์ด (owner-first: มือคนใช้มาก่อนเสมอ)'],
+    ['vscode0 :8098', W + ':8098/api/status',
+     'VSCODE0 localhost UI - storage/animation (ย้ายจาก 8097 มา 8098)'],
+    ['portal relay :4196', W + ':4196/',
+     'portal proxy relay - บน Windows เป็น dllhost/VirtioProxy ไม่ใช่บริการแยก'],
+    ['airflow logs :8793/:8794', W + ':8793/',
+     'Airflow serve-logs - log viewer ของ WSL Airflow ผ่าน VirtioProxy'],
+    ['Mint services', M + ':8081 :8085 :8091 :8092 :8099 :8022',
+     'พอร์ตที่ Mint เคยวัดได้ (KB 2026-11-25) - ยืนยันใหม่ด้วย port selector เมื่อ Mint กลับมา'],
     ['mode-chat :8022', W + ':8022/api/status',
      'ช่องสั่งงาน free-text เข้า Windows - บอกโหมด dev/test/prod/build/staging ที่ใช้อยู่'],
     ['infinity-api :5000', W + ':5000/status',
@@ -7079,6 +7236,189 @@ async function apiSweep(){
   try { s = await fetchJson('/tools/portscan', 30000); }
   catch (e) { s = { error: e.message }; }
   if (CONSOLE) { CONSOLE.sweep = s; renderApiCard(CONSOLE); }
+}
+
+/* ---- Port -> PID picker -------------------------------------------------
+   Two costs kept apart: listing listeners is one netstat/ss call, resolving a
+   PID needs tasklist/ss -p. So the chips are port-first and the resolve
+   button sends only the toggled ports (plus any ports typed in the box).
+   Ports are grouped by family, and once resolved a process name is
+   searchable too. */
+const PORT_PICK = { machine: 'windows', rows: [], picked: new Set(),
+                    resolved: new Map(), lastResult: null };
+const PK_QUICK = [[80, 'portal'], [8788, 'whatisthis'], [8192, 'wtagent'],
+                  [8193, 'duo-http'], [8091, 'airflow'], [5433, 'postgres'],
+                  [6379, 'redis'], [4096, 'opencode']];
+const PK_FAMILIES = [
+  ['bots', 'bots & assistants'], ['airflow', 'airflow'],
+  ['data', 'databases & queues'], ['models', 'models & gateways'],
+  ['network', 'proxies & tunnels'], ['ftp', 'ftp'],
+  ['system', 'system'], ['services', 'other services']];
+
+function pkFamily(p){
+  const s = String((p && p.service) || '').toLowerCase();
+  if (/airflow/.test(s)) return 'airflow';
+  if (/postgres|redis|mysql|mongo|data/.test(s)) return 'data';
+  if (/opencode|llama|ollama|model|amd/.test(s)) return 'models';
+  if (/ftp/.test(s)) return 'ftp';
+  if (/chocolate|portal|whatisthis|duo|screensys|thiscode|wtagent|mode/.test(s)) return 'bots';
+  if (/proxy|relay|bridge|tunnel|forward/.test(s)) return 'network';
+  if ((p && p.port) < 1024) return 'system';
+  return 'services';
+}
+
+async function apiPortMachine(machine){
+  PORT_PICK.machine = machine;
+  document.querySelectorAll('#pkMachines .pksegbtn').forEach(b =>
+    b.classList.toggle('on', b.dataset.machine === machine));
+  await apiPortList();
+}
+
+async function apiPortList(){
+  const machine = PORT_PICK.machine;
+  const box = document.getElementById('portPickRows');
+  if (box) box.innerHTML = '<span class="pkempty">listing ports on ' + apiEsc(machine) + ' …</span>';
+  let s;
+  try { s = await api('/scan/ports/' + encodeURIComponent(machine), 'GET'); }
+  catch (e){
+    if (box) box.innerHTML = '<span class="pkempty">port list failed: ' + apiEsc(e.message) + '</span>';
+    return;
+  }
+  PORT_PICK.rows = (s && (s.ports || s)) || [];
+  PORT_PICK.picked.clear();
+  PORT_PICK.resolved.clear();
+  PORT_PICK.lastResult = null;
+  const out = document.getElementById('portPickResult');
+  if (out) out.innerHTML = s && s.note
+    ? '<span class="pkempty">' + apiEsc(s.note) + '</span>' : '';
+  apiPortFilter();
+}
+
+function apiPortFilter(){
+  const box = document.getElementById('portPickRows');
+  if (!box) return;
+  const q = ((document.getElementById('portPickInput') || {}).value || '').trim().toLowerCase();
+  const match = r => {
+    if (!r || !r.port) return false;
+    if (!q) return true;
+    const res = PORT_PICK.resolved.get(r.port) || {};
+    return [String(r.port), r.address, r.service, res.process_name, res.state, res.note]
+      .some(v => String(v || '').toLowerCase().includes(q));
+  };
+  const rows = PORT_PICK.rows.filter(match);
+  const groups = new Map();
+  rows.forEach(r => {
+    const f = pkFamily(r);
+    if (!groups.has(f)) groups.set(f, []);
+    groups.get(f).push(r);
+  });
+  let h = '';
+  PK_FAMILIES.forEach(([id, label]) => {
+    const list = groups.get(id);
+    if (!list || !list.length) return;
+    h += '<div class="pkgroup"><div class="pkgrouph">' + apiEsc(label) +
+         ' <span>' + list.length + '</span></div><div class="pkchips">' +
+         list.map(pkChip).join('') + '</div></div>';
+  });
+  box.innerHTML = h || '<span class="pkempty">' +
+    (PORT_PICK.rows.length ? 'no port matches the filter' : 'no ports reported') + '</span>';
+  apiPortQuickRender();
+  pkSyncMeta();
+}
+
+function pkChip(r){
+  const title = [r.address, r.service].filter(Boolean).join(' · ');
+  return '<button class="pkchip' + (PORT_PICK.picked.has(r.port) ? ' on' : '') +
+    '" title="' + apiEsc(title) + '" onclick="apiPortToggle(' + r.port + ')">' +
+    r.port + '</button>';
+}
+
+function apiPortQuickRender(){
+  const box = document.getElementById('pkQuick');
+  if (!box) return;
+  const have = new Set(PORT_PICK.rows.map(r => r.port));
+  const items = PK_QUICK.filter(([p]) => have.has(p));
+  box.innerHTML = items.length
+    ? '<span class="pkqhead">quick</span>' + items.map(([p, label]) =>
+        '<button class="pkq' + (PORT_PICK.picked.has(p) ? ' on' : '') +
+        '" onclick="apiPortToggle(' + p + ')">' + p +
+        '<small>' + apiEsc(label) + '</small></button>').join('')
+    : '';
+}
+
+function pkSyncMeta(){
+  const m = document.getElementById('pkMeta');
+  if (m) m.textContent = PORT_PICK.rows.length + ' ports · ' +
+    PORT_PICK.picked.size + ' selected';
+  const go = document.getElementById('pkGo');
+  if (go) go.textContent = PORT_PICK.picked.size
+    ? 'resolve PIDs (' + PORT_PICK.picked.size + ')' : 'resolve PIDs';
+}
+
+function apiPortToggle(port){
+  if (PORT_PICK.picked.has(port)) PORT_PICK.picked.delete(port);
+  else PORT_PICK.picked.add(port);
+  apiPortFilter();
+}
+
+function apiPortClear(){
+  PORT_PICK.picked.clear();
+  const inp = document.getElementById('portPickInput');
+  if (inp) inp.value = '';
+  apiPortFilter();
+}
+
+async function apiPortPid(){
+  const typed = ((document.getElementById('portPickInput') || {}).value || '')
+    .split(/[\s,]+/).filter(t => /^\d+(-\d+)?$/.test(t));
+  const all = [...new Set([...PORT_PICK.picked.map(String), ...typed])];
+  const out = document.getElementById('portPickResult');
+  if (!all.length){
+    if (out) out.innerHTML = '<span class="pkempty">pick a chip or type a port first</span>';
+    return;
+  }
+  if (out) out.innerHTML = '<span class="pkempty">resolving PID only for ' +
+    apiEsc(all.join(',')) + ' …</span>';
+  let s;
+  try {
+    s = await api('/scan/ports/' + encodeURIComponent(PORT_PICK.machine) +
+                  '?ports=' + encodeURIComponent(all.join(',')), 'GET');
+  } catch (e){ s = { error: e.message }; }
+  PORT_PICK.lastResult = s;
+  ((s && s.ports) || []).forEach(p => PORT_PICK.resolved.set(p.port, p));
+  apiPortRenderResult();
+  apiPortFilter();   /* resolved process names become searchable */
+}
+
+function apiPortRenderResult(){
+  const out = document.getElementById('portPickResult');
+  const s = PORT_PICK.lastResult;
+  if (!out) return;
+  if (!s){ out.innerHTML = ''; return; }
+  if (s.error){
+    out.innerHTML = apiLine('scan', 'failed: ' + s.error, 'down');
+    return;
+  }
+  let h = '<div class="pkreshead">' + apiEsc(s.machine_id || PORT_PICK.machine) +
+    ' · selected ' + apiEsc((s.selected || []).join(',') || '-') +
+    ' · resolved ' + (s.count || 0) +
+    (s.note ? ' · ' + apiEsc(s.note) : '') + '</div>';
+  h += '<table class="pktable"><thead><tr><th>port</th><th>state</th>' +
+    '<th>address</th><th>pid</th><th>process</th><th>service</th><th>note</th>' +
+    '</tr></thead><tbody>' + (s.ports || []).map(p => {
+      const ok = p.state === 'listening';
+      return '<tr><td class="pkp">' + p.port + '</td>' +
+        '<td style="color:' + (ok ? '#3ff5a7' : '#ff5f6d') + '">' + apiEsc(p.state || '') + '</td>' +
+        '<td>' + apiEsc(p.address || '-') + '</td>' +
+        '<td>' + (p.process_id || 0) + '</td>' +
+        '<td>' + apiEsc(p.process_name || '-') + '</td>' +
+        '<td>' + apiEsc(p.service || '-') + '</td>' +
+        '<td>' + apiEsc(p.note || '') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  const zero = (s.ports || []).filter(p => !p.process_id).length;
+  if (zero) h += '<div class="pkempty">' + zero + ' selected port(s) have no ' +
+    'visible pid - the owner may belong to another user, or that side may be unreachable.</div>';
+  out.innerHTML = h;
 }
 function renderApiCard(C){
   C = C || {};
@@ -10437,6 +10777,25 @@ async function utlCopy(){
     wpSetStatus('utlStatus', 'clipboard blocked — diagnostics selected, press Ctrl+C', true);
   }
 }
+</script>
+<script>
+/* +fx สะท้อนเงา -- feed the pointer into .aiCard's --fx-x / --fx-y so the
+   reflective sheet follows the cursor. When the pointer leaves, it returns to
+   the resting angle and the CSS sweep (aiSweep) keeps the fx alive on its own. */
+(function () {
+  var card = document.querySelector('.aiCard');
+  if (!card) return;
+  card.addEventListener('pointermove', function (e) {
+    var r = card.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    card.style.setProperty('--fx-x', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+    card.style.setProperty('--fx-y', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+  });
+  card.addEventListener('pointerleave', function () {
+    card.style.setProperty('--fx-x', '26%');
+    card.style.setProperty('--fx-y', '18%');
+  });
+})();
 </script>
 </body>
 

@@ -57,8 +57,8 @@
     <div class="small" id="catalogMeta"></div>
     <div style="overflow:auto; max-height:62vh; margin-top:8px;">
       <table>
-        <thead><tr><th>Skill</th><th>Gemini</th><th>Agents</th><th>Stale</th><th>Description</th><th>Updated</th></tr></thead>
-        <tbody id="tbody"><tr><td colspan="6" class="dim">Loading...</td></tr></tbody>
+        <thead><tr><th>Skill</th><th>Gemini</th><th>Agents</th><th>Stale</th><th>Description</th><th>Updated</th><th></th></tr></thead>
+        <tbody id="tbody"><tr><td colspan="7" class="dim">Loading...</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -114,7 +114,7 @@
     }).join('');
 
     if (!filtered.length) {
-      $('tbody').innerHTML = '<tr><td colspan="6" class="dim">No skills match filter.</td></tr>';
+      $('tbody').innerHTML = '<tr><td colspan="7" class="dim">No skills match filter.</td></tr>';
     } else {
       $('tbody').innerHTML = filtered.map(function(s){
         var desc = String(s.description || '').replace(/\s+/g,' ').trim();
@@ -126,6 +126,7 @@
           '<td>'+(s.stale ? '<span class="pill warn">stale</span>' : '<span class="pill ok">ok</span>')+'</td>' +
           '<td>'+esc(desc || '-')+'</td>' +
           '<td class="dim">'+esc(fmtDate(s.gemini_at || s.agents_at))+'</td>' +
+          '<td><button data-use="'+esc(s.dir || s.name || '?')+'">Use in chat</button></td>' +
           '</tr>';
       }).join('');
     }
@@ -169,6 +170,30 @@
     var txt = $('snapshot').textContent || '{}';
     try { await navigator.clipboard.writeText(txt); $('status').textContent = 'copied settings JSON'; }
     catch(e){ $('status').textContent = 'copy failed: ' + e.message; }
+  });
+
+  /* Use in chat: same wt_handoff bridge the Extensions hub boot uses, so a
+     skill row hands its name to the parent chat composer. The panel runs in
+     an iframe inside /assistant/extensions (same origin), so parent access
+     works; opened standalone every call is guarded and only the status
+     line reports. */
+  function handToChat(text){
+    try { window.parent.localStorage.setItem('wt_handoff', JSON.stringify({path:'skills-panel', text:text})); } catch(e){}
+    try {
+      var p = window.parent;
+      if (p && typeof p.show === 'function') p.show('chat');
+      var ta = (p && p.document) ? p.document.getElementById('input') : null;
+      if (ta) { ta.value = text; ta.focus(); }
+    } catch(e){ /* parent chat may still be loading */ }
+  }
+
+  $('tbody').addEventListener('click', function(e){
+    var t = e.target;
+    var b = (t && t.closest) ? t.closest('[data-use]') : null;
+    if (!b) return;
+    var name = b.getAttribute('data-use') || '?';
+    handToChat('Use skill ' + name + ' for this task. It is listed in the Skills catalog (/api/skills, via /pages/skills-panel.html).');
+    $('status').textContent = 'handed to chat: ' + name;
   });
 
   load();
