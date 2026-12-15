@@ -85,7 +85,7 @@ header .brand .sub{max-width:980px}
 #stateChip.ok{color:var(--status-ok); border-color:#1E5C4C}
 #stateChip.bad{color:var(--status-bad); border-color:#5C2A2A}
 
-main{flex:1; display:flex; min-height:0; min-width:0; overflow:hidden}
+main{flex:1; display:flex; flex-wrap:wrap; min-height:0; min-width:0; overflow:hidden}
 nav{
   width:210px; background:var(--panel); border-right:1px solid var(--line);
   padding:12px; overflow-y:auto; overflow-x:hidden; max-height:100%;
@@ -112,6 +112,27 @@ nav .kv{font-size:12px; color:var(--dim); padding:3px 6px; word-break:break-all}
 
 section{flex:1; display:none; flex-direction:column; min-width:0}
 section.on{display:flex}
+
+/* Panels tab bar (2026-12-15): moved out of the sidebar to the chat box.
+   main wraps, so this full-width bar is the last line under the active
+   section -- directly below the composer on Chat, visible everywhere.
+   Buttons keep their ids/onclick, so show() and workspace dimming are
+   untouched; only the layout voice changes (nav button look, inline). */
+#panelTabs{
+  order:99; flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:4px;
+  padding:8px 12px; border-top:1px solid var(--line); background:var(--panel);
+}
+#panelTabs .grp{color:var(--dim); font-size:11px; text-transform:uppercase;
+  letter-spacing:.8px; margin:0 6px 0 2px; flex:0 0 auto}
+#panelTabs button{
+  background:transparent; border:1px solid transparent; border-radius:8px;
+  color:var(--txt); font:inherit; font-size:12px; padding:6px 10px; cursor:pointer;
+  white-space:nowrap; flex:0 0 auto;
+  transition:background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .12s ease;
+}
+#panelTabs button:hover{background:rgba(53,168,255,.08); border-color:rgba(53,168,255,.18); box-shadow:var(--btn-shadow)}
+#panelTabs button.on{background:rgba(53,168,255,.12); border-color:rgba(53,168,255,.28); color:var(--blue); box-shadow:inset 0 0 0 1px rgba(53,168,255,.08)}
+#panelTabs button:active{transform:translateY(1px)}
 .scroll{flex:1; overflow:auto; padding:16px}
 
 /* chat */
@@ -1061,44 +1082,10 @@ else initParticles();
 
 <main>
   <nav>
-    <div class="grp">Panels</div>
-    <button id="navChat" class="on" onclick="show('chat')">Chat</button>
-    <button id="navRuntime" onclick="show('runtime')">Runtime</button>
-    <button id="navModels" onclick="show('models')">Models</button>
-    <button id="navStudio" onclick="show('studio')">Studio</button>
-    <button id="navAirflow" onclick="show('airflow')">Airflow</button>
-    <button id="navControl" onclick="show('control')">Control Kit</button>
-    <button id="navProfile" onclick="show('profile')">Profile</button>
-    <button id="navDeploy" onclick="show('deploy')">Deploy · GS</button>
-    <button id="navCase" onclick="show('case')">Case</button>
-    <button id="navAflowui" onclick="show('aflowui')">Airflow UI</button>
-    <button id="navPlan" onclick="show('plan')">Plan</button>
-    <button id="navGuide" onclick="show('guide')">Plan Guide</button>
-    <button id="navTools" onclick="show('tools')">Tools</button>
-    <button id="navSkills" onclick="show('skills')">Skills</button>
-    <button id="navPlugins" onclick="show('plugins')">Plugins</button>
-    <button id="navExtensions" onclick="show('extensions')">Extensions</button>
-    <button id="navCalc" onclick="show('calc')">Calc</button>
-    <button id="navResources" onclick="show('resources')">Resources</button>
-    <button id="navFiles" onclick="show('files')">Files</button>
-    <button id="navSettings" onclick="show('settings')">Settings</button>
-    <button id="navShifts" onclick="show('shifts')">Shifts</button>
-    <button id="navBot" onclick="show('bot')">Bot</button>
-    <button id="navDuo" onclick="show('duo')">Duo</button>
-
-    <div class="grp">Workbench</div>
-    <button id="navEditor" onclick="show('editor')">Editor</button>
-    <button id="navTerminal" onclick="show('terminal')">Terminal</button>
-    <button id="navGit" onclick="show('git')">Git</button>
-    <button id="navDiff" onclick="show('diff')">Diff</button>
-    <button id="navTest" onclick="show('test')">Test</button>
-    <button id="navBuild" onclick="show('build')">Build</button>
-    <button id="navActions" onclick="show('actions')">Actions</button>
-    <button id="navModify" onclick="show('modify')">Modify</button>
-    <button id="navInspect" onclick="show('inspect')">Inspect</button>
-    <button id="navDisplay" onclick="show('display')">Display</button>
-    <button id="navUtils" onclick="show('utils')">Utils</button>
-
+    <!-- Panels + Workbench tab buttons moved to the chat box 2026-12-15:
+         they now live in #panelTabs (last line of main, below the composer,
+         always visible). This sidebar keeps Model/Channels/Agents/Modes/
+         Explorer/Memory -- the controls, not the destinations. -->
     <div class="grp">Model</div>
     <select id="modelSel" onchange="setModel(this.value)"></select>
 
@@ -1213,6 +1200,15 @@ else initParticles();
       <button class="cs" id="mCpu" title="CPU usage"><span class="k">cpu</span><b>--</b></button>
       <button class="cs" id="mMem" title="Memory usage"><span class="k">mem</span><b>--</b></button>
       <button class="cs" id="mModel" title="Model status"><span class="k">model</span><b>--</b></button>
+      <!-- Quick openers (2026-12-15): the status strip jumps to Files/Tools
+           and agent/model management, not only reports numbers. Same targets
+           as the header Files/Run buttons and the Models panel. -->
+      <button class="cs" id="csFilesBtn" onclick="show('files'); filesOpen()" title="Open Files panel">
+        <span class="k">files</span><b>open</b></button>
+      <button class="cs" id="csToolsGoBtn" onclick="show('tools')" title="Open Tools panel">
+        <span class="k">open tools</span><b>run</b></button>
+      <button class="cs" id="csAgentBtn" onclick="show('models')" title="Manage agent and model">
+        <span class="k">agent/model</span><b>manage</b></button>
       <!-- Portal login state, read from /api/user/me with the same-origin
            cookie. The server owns the role; this chip only reports it. -->
       <button class="cs" id="ownerChip" onclick="ownerOpen()"
@@ -2588,6 +2584,49 @@ else initParticles();
     <div id="cmdTabs"></div>
     <div id="cmdBody"></div>
   </aside>
+
+  <!-- Panels tab bar (2026-12-15): every panel destination, moved here from
+       the sidebar nav. main wraps (see #panelTabs CSS), so this bar is the
+       last line under the active section -- directly below the chat composer
+       on Chat, and visible on every other panel too. -->
+  <div id="panelTabs" role="tablist" aria-label="Panels">
+    <span class="grp">Panels</span>
+    <button id="navChat" class="on" onclick="show('chat')">Chat</button>
+    <button id="navRuntime" onclick="show('runtime')">Runtime</button>
+    <button id="navModels" onclick="show('models')">Models</button>
+    <button id="navStudio" onclick="show('studio')">Studio</button>
+    <button id="navAirflow" onclick="show('airflow')">Airflow</button>
+    <button id="navControl" onclick="show('control')">Control Kit</button>
+    <button id="navProfile" onclick="show('profile')">Profile</button>
+    <button id="navDeploy" onclick="show('deploy')">Deploy · GS</button>
+    <button id="navCase" onclick="show('case')">Case</button>
+    <button id="navAflowui" onclick="show('aflowui')">Airflow UI</button>
+    <button id="navPlan" onclick="show('plan')">Plan</button>
+    <button id="navGuide" onclick="show('guide')">Plan Guide</button>
+    <button id="navTools" onclick="show('tools')">Tools</button>
+    <button id="navSkills" onclick="show('skills')">Skills</button>
+    <button id="navPlugins" onclick="show('plugins')">Plugins</button>
+    <button id="navExtensions" onclick="show('extensions')">Extensions</button>
+    <button id="navCalc" onclick="show('calc')">Calc</button>
+    <button id="navResources" onclick="show('resources')">Resources</button>
+    <button id="navFiles" onclick="show('files')">Files</button>
+    <button id="navSettings" onclick="show('settings')">Settings</button>
+    <button id="navShifts" onclick="show('shifts')">Shifts</button>
+    <button id="navBot" onclick="show('bot')">Bot</button>
+    <button id="navDuo" onclick="show('duo')">Duo</button>
+    <span class="grp">Workbench</span>
+    <button id="navEditor" onclick="show('editor')">Editor</button>
+    <button id="navTerminal" onclick="show('terminal')">Terminal</button>
+    <button id="navGit" onclick="show('git')">Git</button>
+    <button id="navDiff" onclick="show('diff')">Diff</button>
+    <button id="navTest" onclick="show('test')">Test</button>
+    <button id="navBuild" onclick="show('build')">Build</button>
+    <button id="navActions" onclick="show('actions')">Actions</button>
+    <button id="navModify" onclick="show('modify')">Modify</button>
+    <button id="navInspect" onclick="show('inspect')">Inspect</button>
+    <button id="navDisplay" onclick="show('display')">Display</button>
+    <button id="navUtils" onclick="show('utils')">Utils</button>
+  </div>
 </main>
 
 <!-- Prompt line: what the tool you are in wants from you next. It is a

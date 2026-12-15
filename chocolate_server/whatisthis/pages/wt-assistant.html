@@ -67,6 +67,14 @@ body{
 .chip.good{color:var(--accent);border-color:rgba(79,214,200,.42)}
 .chip.warn{color:var(--warm);border-color:rgba(255,196,107,.42)}
 .chip.bad{color:var(--hot);border-color:rgba(255,122,156,.45)}
+ .chip.ops-ok{color:var(--accent);border-color:rgba(79,214,200,.42)}
+ .chip.ops-warn{color:var(--warm);border-color:rgba(255,196,107,.42)}
+ .chip.ops-bad{color:var(--hot);border-color:rgba(255,122,156,.45)}
+ #ops-panel .ops-row{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+ #ops-panel .ops-row .nm{font-weight:600;min-width:170px;flex:none}
+ #ops-panel .ops-row .nt{color:var(--ink-dim);flex:1;word-break:break-word}
+ #ops-panel .ops-row .st{font:600 11px/1 var(--mono);white-space:nowrap}
+ #ops-panel .st.good{color:var(--accent)} #ops-panel .st.bad{color:var(--hot)} #ops-panel .st.warn{color:var(--warm)}
  /* The model that answered the previous question. Empty and collapsed when nothing
     has been asked yet, so it costs no vertical space in the common case. */
  .wt-model-note{
@@ -75,14 +83,15 @@ body{
  .wt-model-note:empty{display:none}
  /* Warn styling only when the answer did NOT come from the model that was chosen. */
  .wt-model-note.warn{color:var(--warm)}
- /* Model picker in the composer. Grows to the right but wraps rather than pushing the
-    attach buttons off the row when there are many models. */
- #tools .mlabel{font-size:12px;color:var(--dim);margin-left:auto}
- #tools .msel{
-   font-size:12px;padding:5px 8px;max-width:min(320px,42vw);
+ /* Pickers live in #adv -- the strip the ... button opens -- not in the row itself.
+    They are the widest controls on the composer and they are used once per
+    conversation, which is exactly what made the row wrap onto a second line. */
+ #adv .mlabel{font-size:11px;color:var(--dim)}
+ #adv .msel{
+   font-size:11.5px;padding:4px 7px;max-width:min(320px,44vw);
    background:#0d1018;color:var(--fg);border:1px solid var(--line);border-radius:7px;
  }
- #tools .msel:focus{outline:none;border-color:var(--accent)}
+ #adv .msel:focus{outline:none;border-color:var(--accent)}
 
  /* ---------------- terminal as a chat ----------------
     Same shape as the portal conversation (#log .turn / .meta / .body) so the rail
@@ -407,60 +416,76 @@ button.act:disabled{opacity:.45;cursor:default}
 
 /* ---------------- composer tools ----------------
    Kept in the document next to the controls it styles rather than in a shared sheet,
-   because there is exactly one of them and they only exist in this composer. */
-#tools{max-width:900px;margin:9px auto 0;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+   because there is exactly one of them and they only exist in this composer.
+
+   Density: one short line, measured to fit inside the 900px measure at 1920/1280/820
+   and to wrap (never overflow) at 390 -- horizontal overflow is what the
+   verify_assistant_full.cjs viewport sweep fails on. */
+#tools{max-width:900px;margin:7px auto 0;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+/* Pushes everything after it to the right edge without a margin-left:auto on a real
+   control, which would break the moment a control is moved between the two halves. */
+.t-sp{margin-left:auto}
+
+/* The advanced strip: model + session pickers, closed by default. display:flex would
+   defeat the hidden attribute, so the [hidden] rule is stated explicitly. */
+#adv{
+  max-width:900px;margin:6px auto 0;padding:7px 9px;gap:7px;align-items:center;flex-wrap:wrap;
+  border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  display:flex;
+}
+#adv[hidden]{display:none}
+#adv .t-sp{margin-left:auto}
 
 /* The switch is a real checkbox with a label, not a div with a click handler: it has to
    be reachable by keyboard and readable by a screen reader, and it has to keep its state
    across a reload. The visible control is the styled span, so the input itself is hidden
    but never display:none — that would take it out of the tab order entirely. */
-.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.sw{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
 .sw input{position:absolute;opacity:0;width:0;height:0}
 .sw .track{
-  width:38px;height:21px;border-radius:999px;position:relative;flex:none;
+  width:30px;height:16px;border-radius:999px;position:relative;flex:none;
   background:var(--panel-2);border:1px solid var(--line-hot);transition:background .16s,border-color .16s;
 }
 .sw .track i{
-  position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;
+  position:absolute;top:1px;left:2px;width:12px;height:12px;border-radius:50%;
   background:var(--ink-faint);transition:transform .16s,background .16s;
 }
 .sw input:checked + .track{background:rgba(79,214,200,.22);border-color:var(--accent)}
-.sw input:checked + .track i{transform:translateX(17px);background:var(--accent)}
+.sw input:checked + .track i{transform:translateX(14px);background:var(--accent)}
 /* Focus lands on the input, so the ring has to be drawn on the visible part. */
 .sw input:focus-visible + .track{box-shadow:0 0 0 3px rgba(79,214,200,.28)}
-.sw .lbl{font:12px/1 var(--sans);color:var(--ink-dim)}
+.sw .lbl{font:600 11px/1 var(--sans);color:var(--ink-dim)}
 .sw input:checked ~ .lbl{color:var(--accent)}
 
 .tool{
-  padding:6px 11px;border-radius:8px;border:1px solid var(--line);
-  background:var(--panel);color:var(--ink-dim);font:12px/1 var(--sans);cursor:pointer;
+  padding:5px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink-dim);font:11.5px/1 var(--sans);cursor:pointer;
 }
 .tool:hover{border-color:var(--accent);color:var(--accent)}
 .tool[aria-busy="true"]{opacity:.55;cursor:progress}
 
 /* What is attached for this conversation, and how to take it off again. */
-/* Photal's row, added 2026-10-08. Sits under #tools, full width, with a hairline
-   above it so the two rows read as separate concerns rather than one long strip
-   of buttons: the row above is about the question, this one is about the thread.
-   Kept inside the same 900px measure so the left edge lines up with the textarea
-   above it instead of floating out to the full width of the page. */
-.photalrow{
-  max-width:900px;margin:10px auto 0;padding-top:10px;
-  border-top:1px solid var(--line);
-  display:flex;gap:9px;align-items:center;flex-wrap:wrap;
-}
-.photalrow .msel{max-width:340px;min-width:170px}
-.photalrow .mlabel{font:12px/1 var(--sans);color:var(--ink-dim);margin-left:0}
-/* The abort button is the one destructive control in the row, so it is the one
-   that looks like it. It stays disabled until /api/botphotal/health reports a turn
-   in flight -- an enabled stop button that does nothing is worse than none. */
-.photalrow #photal-abort:not([disabled]){
+/* Photal's controls, added 2026-10-08. Split in two on 2026-12-13: the stop button and
+   the state chip stay in #tools because both are live -- the chip is repainted from
+   /api/botphotal/health every 4s and the button only enables while a turn is running,
+   so neither can be behind a click -- while the session picker and its refresh moved
+   into #adv with the model picker. */
+#tools #photal-abort:not([disabled]){
   border-color:rgba(255,122,107,.5);color:#ff9d90;
 }
-.photalrow #photal-abort:not([disabled]):hover{background:rgba(255,122,107,.12);border-color:#ff7a6b;color:#ffb3a8}
-.photalrow #photal-refresh{font-size:14px;line-height:1;padding:5px 9px}
-.photalrow .chip{font:11px/1 var(--mono)}
-/* Narrow screens: the session picker is the widest thing in the row, so it takes
+#tools #photal-abort:not([disabled]):hover{background:rgba(255,122,107,.12);border-color:#ff7a6b;color:#ffb3a8}
+/* The chip carries a sentence ("3 เซสชัน · กำลังคุยอยู่"), so it is capped and cut with
+   an ellipsis rather than being allowed to push the ... button off the row. */
+#tools .chip{
+  font:10.5px/1 var(--mono);padding:4px 7px;
+  max-width:44vw;overflow:hidden;text-overflow:ellipsis;
+}
+
+.photalrow{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.photalrow .msel{max-width:340px;min-width:170px}
+.photalrow .mlabel{font:11px/1 var(--sans);color:var(--ink-dim)}
+#photal-refresh{font-size:13px;line-height:1;padding:4px 8px}
+/* Narrow screens: the session picker is the widest thing in the strip, so it takes
    the full width on its own line rather than pushing the buttons off the edge. */
 @media (max-width:600px){
   .photalrow .msel{max-width:none;width:100%}
@@ -1204,6 +1229,13 @@ header .hint{white-space:nowrap;flex:0 0 auto}
   display:flex;flex-direction:column;flex:1 1 auto;
   overflow:hidden;padding:0;
 }
+/* Panels tab bar at the chat box (2026-12-15): last child of the flex column,
+   so it pins below the active section — directly under the composer on chat —
+   and stays visible with the rail closed. Overrides the rail-era margin. */
+#rail-panels > #rail-tabs{
+  flex:0 0 auto;margin:0;padding:8px 12px;
+  border-top:1px solid var(--line);background:var(--panel);
+}
 
 /* the rail's inner styles were scoped to #rail, and the panels have moved out of
    it — so they are restated here for the new box, rather than deleted, because
@@ -1299,6 +1331,7 @@ header .hint{white-space:nowrap;flex:0 0 auto}
   <span class="chip" id="c-model">model: …</span>
   <span class="chip" id="c-time">…</span>
   <span id="stateChip">checking…</span>
+  <a class="chip ops-warn" id="c-ops" href="/ops" title="เช็คระบบทั้งเครื่อง — กดเพื่อเปิดหน้า /ops">sys: …</a>
 </header>
 
 <div id="wrap" class="rail-open">
@@ -1307,17 +1340,9 @@ header .hint{white-space:nowrap;flex:0 0 auto}
   </button>
 
   <nav id="rail" aria-label="แผงข้อมูล">
-    <div class="grp">Panels</div>
-    <div id="rail-tabs" role="tablist">
-      <button data-tab="chat" class="on" role="tab" aria-selected="true">แชท<span class="n" data-count="chat">—</span></button>
-      <button data-tab="studio" role="tab" aria-selected="false">plan · studio<span class="n" data-count="studio">—</span></button>
-      <button data-tab="terminal" role="tab" aria-selected="false">run · opencode<span class="n" data-count="terminal">—</span></button>
-      <button data-tab="layers" role="tab" aria-selected="false">ชั้นข้อมูล<span class="n" data-count="layers">…</span></button>
-      <button data-tab="memory" role="tab" aria-selected="false">ความจำ<span class="n" data-count="memory">…</span></button>
-      <button data-tab="registry" role="tab" aria-selected="false">registry<span class="n" data-count="registry">…</span></button>
-      <button data-tab="samples" role="tab" aria-selected="false">ถามตัวอย่าง<span class="n" data-count="samples">—</span></button>
-    </div>
-
+    <!-- Panels tabs moved to the chat box 2026-12-15 (last child of
+         #rail-panels, below the composer): visible on every panel, no need
+         to open the rail to switch. The rail keeps Engine + memory recall. -->
     <div class="grp">Engine</div>
     <div class="kv">opencode · <code>opencode run -m &lt;model&gt;</code></div>
     <div class="kv">ทุกคำตอบในหน้านี้มาจาก opencode ทั้งหมด รวมโมเดล local <b>e2e/e2e-qwen</b></div>
@@ -1347,38 +1372,54 @@ header .hint{white-space:nowrap;flex:0 0 auto}
           <button id="go" type="submit">ถาม</button>
         </form>
 
-        <!-- The tools are a separate row from the textarea on purpose. They change what the
-             next answer is allowed to use, and that is a different kind of control from the
-             question itself: a control that is half-buried in the input is a control that
-             gets forgotten, and "why did it look online" / "why did it not" both come from
-             forgetting which way it was left. -->
+        <!-- One short row, on purpose. The controls here change what the next answer is
+             allowed to use, and a control that is half-buried in the input is a control
+             that gets forgotten -- but eight controls in a strip is a strip nobody reads. So
+             the two pickers (model, session) moved into the strip the ... button opens,
+             and what stays inline is what has to be seen without opening anything: the
+             web switch, the two attach buttons, the stop button and the live state chip. -->
         <div id="tools">
-          <label class="sw" title="เปิดไว้ = ทุกคำถามถูกค้นบนเว็บด้วย · ปิดเมื่อไม่มีอินเทอร์เน็ต ระบบจะตอบจากไฟล์ในเครื่องตามเดิม">
+          <label class="sw" title="เปิดไว้ = ทุกคำถามถูกค้นบนเว็บด้วย · ปิดเมื่อไม่มีอินเทอร์เน็ต ระบบจะตอบจากไฟล์ในเครื่องตามเดิม" aria-label="ค้นเว็บ">
             <input type="checkbox" id="web-on" checked>
             <span class="track"><i></i></span>
-            <span class="lbl">ค้นเว็บ</span>
+            <span class="lbl">เว็บ</span>
           </label>
           <button type="button" class="tool" id="btn-file" title="แนบไฟล์เพื่อถามเฉพาะครั้งนี้">+ ไฟล์</button>
           <button type="button" class="tool" id="btn-folder" title="แนบทั้งโฟลเดอร์เพื่อถามเฉพาะครั้งนี้">+ โฟลเดอร์</button>
           <input type="file" id="file-in" multiple hidden>
           <input type="file" id="folder-in" webkitdirectory directory multiple hidden>
 
-          <!-- The model, next to the question it will answer. Writes to the same registry
-               preference the registry panel writes, so the two can never disagree. The list
-               comes from `opencode models`, which is where e2e/e2e-qwen appears. -->
+          <span class="t-sp"></span>
+
+          <!-- Photal's live pair, kept out in the open: the abort button is disabled
+               until /api/botphotal/health reports a turn in flight (an enabled stop
+               button that does nothing is worse than none), and the chip carries the
+               session count and "กำลังตอบ…" from that same 4s poll. -->
+          <button type="button" class="tool" id="photal-abort" disabled title="หยุดคำตอบที่กำลังวิ่งอยู่ — POST /api/botphotal/abort">หยุด</button>
+          <span class="chip" id="photal-state" title="สถานะจาก /api/botphotal/health">…</span>
+
+          <button type="button" class="tool" id="adv-toggle" aria-label="โมเดลและเซสชัน"
+                  aria-expanded="false" aria-controls="adv" title="โมเดลและเซสชันของคำตอบถัดไป">⋯</button>
+        </div>
+
+        <!-- The advanced strip: the widest controls on the composer, used about once per
+             conversation. Hidden, never removed -- whatisthis.js paints #chat-model and
+             the photal script reads #photal-sessions by id, so both keep working while
+             this is closed. Writes to the same registry preference the registry panel
+             writes, so the two can never disagree. -->
+        <div id="adv" hidden>
           <label class="mlabel" for="chat-model">โมเดล</label>
           <select id="chat-model" class="msel" title="โมเดลที่จะตอบคำถามถัดไป"></select>
+          <span class="t-sp"></span>
 
-          <!-- Photal's own controls, added 2026-10-08: a named session list and an abort,
-               under /api/botphotal/* — a second assistant's API tree, on one page. -->
+          <!-- Photal's own controls, added 2026-10-08: a named session list under
+               /api/botphotal/* -- a second assistant's API tree, on one page. -->
           <div id="photalrow" class="photalrow" aria-label="เซสชันของ Bot-Photal">
             <span class="mlabel">เซสชัน</span>
             <select id="photal-sessions" class="msel" title="เซสชันที่บันทึกไว้ของ Bot-Photal">
               <option value="">ยังไม่มีเซสชัน</option>
             </select>
             <button type="button" class="tool" id="photal-refresh" title="ดึงรายการเซสชันใหม่จาก /api/botphotal/sessions">&#8635;</button>
-            <button type="button" class="tool" id="photal-abort" disabled title="หยุดคำตอบที่กำลังวิ่งอยู่ — POST /api/botphotal/abort">หยุด</button>
-            <span class="chip" id="photal-state" title="สถานะจาก /api/botphotal/health">…</span>
           </div>
         </div>
         <div id="attached" hidden></div>
@@ -1453,6 +1494,19 @@ header .hint{white-space:nowrap;flex:0 0 auto}
       <div id="samples"></div>
     </section>
 
+    <!-- ================= OPS / SYSTEM CHECK ================= -->
+    <section data-panel="ops">
+      <h3>เช็คระบบ — เครื่องนี้ทั้งหมด</h3>
+      <p class="note">อ่านสดจาก <code>/api/ops/status</code> ตัวเดียวกับหน้า <a href="/ops">/ops</a>:
+        บริการ, units ใน WSL, หน่วยความจำ, ดิสก์, SMB สองฝั่ง, tunnel และ DAG import errors
+        <button class="tool" id="ops-refresh" type="button">รีเฟรชเดี๋ยวนี้</button>
+        <button class="tool" id="ops-to-shift" type="button">ส่งค่า error เข้า /shifts</button>
+        <button class="tool" type="button" data-goto="files">เปิด Files</button>
+        <button class="tool" type="button" data-goto="tools">เปิด Tools</button>
+        <button class="tool" type="button" data-goto="models">จัดการ Agent/Model</button></p>
+      <div id="ops-panel"><p class="note">กำลังตรวจ…</p></div>
+    </section>
+
     <!-- ================= WORKFILES ================= -->
     <section data-panel="workfiles">
       <h3>workfiles — ไฟล์บนเครื่อง</h3>
@@ -1463,8 +1517,35 @@ header .hint{white-space:nowrap;flex:0 0 auto}
       </div>
     </section>
 
+    <!-- Panels tabs (2026-12-15): moved from the rail to the chat box.
+         Sibling of the sections, so it stays visible under every panel —
+         directly below the composer while chat is active. -->
+    <div id="rail-tabs" role="tablist">
+      <button data-tab="chat" class="on" role="tab" aria-selected="true">แชท<span class="n" data-count="chat">—</span></button>
+      <button data-tab="studio" role="tab" aria-selected="false">plan · studio<span class="n" data-count="studio">—</span></button>
+      <button data-tab="terminal" role="tab" aria-selected="false">run · opencode<span class="n" data-count="terminal">—</span></button>
+      <button data-tab="layers" role="tab" aria-selected="false">ชั้นข้อมูล<span class="n" data-count="layers">…</span></button>
+      <button data-tab="memory" role="tab" aria-selected="false">ความจำ<span class="n" data-count="memory">…</span></button>
+      <button data-tab="registry" role="tab" aria-selected="false">registry<span class="n" data-count="registry">…</span></button>
+      <button data-tab="samples" role="tab" aria-selected="false">ถามตัวอย่าง<span class="n" data-count="samples">—</span></button>
+      <button data-tab="ops" role="tab" aria-selected="false">เช็คระบบ<span class="n" data-count="ops">—</span></button>
+    </div>
+
   </div>
 
+<script>
+/* Ops quick-nav (2026-12-15): the status tab's Files/Tools/Agent-Model
+   buttons. Switch in-page when the panel section exists (boots inject
+   files/tools/models sections at load); otherwise follow the panel route. */
+document.querySelectorAll('[data-goto]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var id = b.getAttribute('data-goto');
+    var sec = document.querySelector('#rail-panels > section[data-panel="' + id + '"]');
+    if (sec && typeof setTab === 'function') { setTab(id); return; }
+    location.href = '/assistant/' + id;
+  });
+});
+</script>
 <script>
 /* Workfiles panel: scan and display files from the connected machine */
 document.getElementById('scan-workfiles').addEventListener('click', async () => {
@@ -1728,6 +1809,164 @@ function openFile(filePath) {
   setInterval(pollHealth, 4000);
 })();
 </script>
+
+<!-- The ... strip. Open/close only: no fetch and no wiring lives here, because the two
+     pickers inside it are already driven by id from whatisthis.js (#chat-model) and from
+     the script above (#photal-sessions). Closing the strip hides pixels, not state. -->
+<script>
+(function () {
+  'use strict';
+  var btn = document.getElementById('adv-toggle');
+  var adv = document.getElementById('adv');
+  if (!btn || !adv) return;
+
+  function setOpen(open) {
+    adv.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  btn.addEventListener('click', function () { setOpen(adv.hidden); });
+
+  /* Escape closes and puts focus back on the button, so the keyboard path ends where
+     it started instead of leaving focus on a control that just disappeared. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || adv.hidden) return;
+    setOpen(false);
+    btn.focus();
+  });
+
+  /* Click outside closes. The opener is exempt: its own click is still bubbling when
+     this runs, and without the check the strip would open and close in one gesture. */
+  document.addEventListener('click', function (e) {
+    if (adv.hidden) return;
+    if (adv.contains(e.target) || btn.contains(e.target)) return;
+    setOpen(false);
+  });
+})();
+</script>
+<script>
+/* Ops system-check widget (2026-12-13): one live read of /api/ops/status - the
+   same endpoint /ops uses, so this panel and that page can never disagree.
+   Everything is written with textContent; the only href taken from the payload
+   is the tunnel URL, and only when it is a trycloudflare.com address. */
+(function () {
+  'use strict';
+  var panel = document.getElementById('ops-panel');
+  var chip = document.getElementById('c-ops');
+  if (!panel) return;
+  var busy = false;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function row(name, note, stCls, stText, href) {
+    var r = el('div', 'ops-row');
+    r.appendChild(el('span', 'nm', name));
+    r.appendChild(el('span', 'nt', note));
+    if (href) {
+      var a = el('a', null, 'เปิด');
+      a.href = href; a.target = '_blank'; a.rel = 'noopener';
+      r.appendChild(a);
+    }
+    if (stText) r.appendChild(el('span', 'st ' + (stCls || ''), stText));
+    return r;
+  }
+  function gb1(mb) { return (mb / 1024).toFixed(1) + ' GB'; }
+
+  function render(d) {
+    panel.textContent = '';
+    var v = d.verdict || { ok: false, problems: ['no verdict'] };
+    var when = d.at ? new Date(d.at).toLocaleTimeString() : '';
+    panel.appendChild(row('ภาพรวม', v.ok ? 'ทุกอย่างทำงาน' : v.problems.join(' · '),
+      v.ok ? 'good' : 'bad', (v.ok ? 'OK' : v.problems.length + ' ปัญหา') + ' ' + when));
+    if (chip) {
+      chip.className = 'chip ' + (v.ok ? 'ops-ok' : 'ops-bad');
+      chip.textContent = v.ok ? 'sys: OK' : 'sys: ' + v.problems.length + ' ปัญหา';
+      chip.title = v.ok ? 'เช็คระบบล่าสุด: ปกติ — กดเพื่อเปิด /ops' : v.problems.join('\n');
+      var n = document.querySelector('[data-count="ops"]');
+      if (n) n.textContent = v.ok ? 'OK' : String(v.problems.length);
+    }
+    (d.services || []).forEach(function (s) {
+      panel.appendChild(row(s.label, ':' + s.port + ' · ' + (s.ms || 0) + ' ms' + (s.error ? ' · ' + s.error : ''),
+        s.up ? 'good' : 'bad', s.up ? 'up' : 'down'));
+    });
+    (d.units || []).forEach(function (u) {
+      var cls = u.state === 'active' ? 'good' : (u.state === 'unknown' ? 'warn' : 'bad');
+      panel.appendChild(row(u.name, u.user ? 'user unit (WSL)' : 'system unit (WSL)', cls, u.state || '?'));
+    });
+    if (d.hostMem) panel.appendChild(row('หน่วยความจำ · Windows host',
+      'ใช้ได้ ' + gb1(d.hostMem.availMB) + ' / ' + gb1(d.hostMem.totalMB), 'good', ''));
+    if (d.wsl && d.wsl.mem) panel.appendChild(row('หน่วยความจำ · WSL2',
+      'ใช้ได้ ' + gb1(d.wsl.mem.available) + ' / ' + gb1(d.wsl.mem.total) +
+      (d.wsl.swap ? ' · swap ใช้ ' + gb1(d.wsl.swap.used) + ' / ' + gb1(d.wsl.swap.total) : ''), 'good', ''));
+    if (d.orphanRunners && d.orphanRunners.length) {
+      panel.appendChild(row('model runner ค้าง', d.orphanRunners.join(', ') + ' GB (parent ตายแล้ว)', 'bad', 'ค้างอยู่'));
+    }
+    (d.disks || []).forEach(function (dk) {
+      panel.appendChild(row('ดิสก์ ' + dk.path, 'ว่าง ' + dk.freeGB + ' GB / ' + dk.totalGB + ' GB',
+        dk.freeGB < 20 ? 'warn' : 'good', ''));
+    });
+    var smb = d.smb || {}, win = smb.windows || {}, ws = smb.wsl || {};
+    panel.appendChild(row('SMB · Windows', 'พอร์ต 445 ' + (win.port445 ? 'ตอบ' : 'ไม่ตอบ') +
+      ' · shares: ' + ((win.shares || []).join(', ') || '-'), win.port445 === false ? 'bad' : 'good', win.port445 ? 'up' : 'down'));
+    panel.appendChild(row('SMB · WSL (smbd)', 'state ' + (ws.state || '?') + ' · 139 listeners ' +
+      (ws.listening139 == null ? '?' : ws.listening139) + ' · shares: ' + ((ws.shares || []).join(', ') || '-'),
+      ws.listening139 > 0 ? 'good' : 'warn', ws.state || 'unknown'));
+    var t = d.tunnel;
+    if (!t) {
+      panel.appendChild(row('Airflow tunnel', 'ยังไม่มี URL ที่ publish', 'bad', 'no URL'));
+    } else {
+      var okUrl = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/.test(t.url);
+      panel.appendChild(row('Airflow tunnel', t.url + ' · อายุ ' + (t.ageMin == null ? '?' : t.ageMin) + ' นาที',
+        t.stale ? 'bad' : 'good', t.stale ? 'stale' : 'published', okUrl && !t.stale ? t.url : null));
+    }
+    var ie = d.airflow ? d.airflow.importErrors : null;
+    panel.appendChild(row('DAG import errors', ie == null ? 'อ่านจาก Airflow ไม่ได้' : String(ie) + ' ตัว',
+      ie == null ? 'warn' : (ie > 0 ? 'bad' : 'good'), ie == null ? 'unknown' : String(ie)));
+  }
+
+  function load() {
+    if (busy) return;
+    busy = true;
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 120000);
+    fetch('/api/ops/status', { credentials: 'same-origin', signal: ctrl.signal })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { render(d); })
+      .catch(function (e) {
+        if (chip) { chip.className = 'chip ops-bad'; chip.textContent = 'sys: อ่านไม่ได้'; }
+        panel.textContent = '';
+        panel.appendChild(row('เช็คระบบ', 'อ่าน /api/ops/status ไม่สำเร็จ: ' + e.message + ' — ลองปุ่มรีเฟรช', 'bad', 'error'));
+      })
+      .finally(function () { clearTimeout(timer); busy = false; });
+  }
+
+  var rb = document.getElementById('ops-refresh');
+  if (rb) rb.addEventListener('click', load);
+  var sb = document.getElementById('ops-to-shift');
+  if (sb) sb.addEventListener('click', function () {
+    sb.disabled = true;
+    fetch('/api/ops/shift-report', { method: 'POST', credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var note = j.ok
+          ? ('บันทึกเข้า /shifts แล้ว (' + j.date + ' กะ ' + j.shift + ')' +
+             (j.problems && j.problems.length ? ' — ' + j.problems.join(' · ') : ' — ไม่พบปัญหาค่ะ'))
+          : ('บันทึกไม่สำเร็จ: ' + (j.error || 'unknown'));
+        var first = panel.firstChild;
+        if (first) first.lastChild && (first.querySelector('.nt').textContent = note);
+      })
+      .catch(function (e) { sb.textContent = 'ผิดพลาด: ' + e.message; })
+      .finally(function () { sb.disabled = false; load(); });
+  });
+
+  load();
+  setInterval(function () { if (!document.hidden) load(); }, 60000);
+})();
+</script>
 </body>
 </html>
 
@@ -1804,3 +2043,57 @@ function openFile(filePath) {
 <!-- time: real 2026-12-10T05:02:01.664Z  |  warped 2026-12-10T05:02:05.935Z (+00:00:00.409)  |  5.0x  |  saved 0.409s  |  real 00:00:00.203  |  modelled 00:00:00.612  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
 
 <!-- time: real 2026-12-11T07:27:44.600Z  |  warped 2026-12-11T07:27:45.497Z (+00:00:00.266)  |  5.0x  |  saved 0.266s  |  real 00:00:00.133  |  modelled 00:00:00.399  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:44:43.079Z  |  warped 2026-12-13T01:44:45.571Z (+00:00:00.407)  |  5.0x  |  saved 0.407s  |  real 00:00:00.203  |  modelled 00:00:00.610  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:47:10.863Z  |  warped 2026-12-13T01:47:11.650Z (+00:00:00.306)  |  5.0x  |  saved 0.306s  |  real 00:00:00.153  |  modelled 00:00:00.459  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T01:56:27.655Z  |  warped 2026-12-13T01:56:29.294Z (+00:00:00.397)  |  5.0x  |  saved 0.397s  |  real 00:00:00.199  |  modelled 00:00:00.596  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:00:32.453Z  |  warped 2026-12-13T02:00:32.923Z (+00:00:00.427)  |  5.0x  |  saved 0.427s  |  real 00:00:00.213  |  modelled 00:00:00.640  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:02:04.922Z  |  warped 2026-12-13T02:02:05.877Z (+00:00:00.424)  |  5.0x  |  saved 0.424s  |  real 00:00:00.212  |  modelled 00:00:00.636  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:47:35.729Z  |  warped 2026-12-13T02:47:37.639Z (+00:00:00.304)  |  5.0x  |  saved 0.304s  |  real 00:00:00.152  |  modelled 00:00:00.456  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:51:55.137Z  |  warped 2026-12-13T02:51:56.964Z (+00:00:00.565)  |  5.0x  |  saved 0.565s  |  real 00:00:00.282  |  modelled 00:00:00.847  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:53:52.685Z  |  warped 2026-12-13T02:53:53.399Z (+00:00:00.282)  |  5.0x  |  saved 0.282s  |  real 00:00:00.141  |  modelled 00:00:00.423  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T02:56:47.548Z  |  warped 2026-12-13T02:56:48.460Z (+00:00:00.357)  |  5.0x  |  saved 0.357s  |  real 00:00:00.178  |  modelled 00:00:00.535  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:01:26.850Z  |  warped 2026-12-13T03:01:28.730Z (+00:00:00.394)  |  5.0x  |  saved 0.394s  |  real 00:00:00.197  |  modelled 00:00:00.591  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T03:36:29.224Z  |  warped 2026-12-13T03:36:31.800Z (+00:00:00.438)  |  5.0x  |  saved 0.438s  |  real 00:00:00.219  |  modelled 00:00:00.657  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:54:53.370Z  |  warped 2026-12-13T21:54:54.453Z (+00:00:00.351)  |  5.0x  |  saved 0.351s  |  real 00:00:00.177  |  modelled 00:00:00.529  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T21:56:45.649Z  |  warped 2026-12-13T21:56:46.355Z (+00:00:00.289)  |  5.0x  |  saved 0.289s  |  real 00:00:00.144  |  modelled 00:00:00.433  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:00:02.851Z  |  warped 2026-12-13T22:00:03.671Z (+00:00:00.362)  |  5.0x  |  saved 0.362s  |  real 00:00:00.181  |  modelled 00:00:00.543  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:02:38.021Z  |  warped 2026-12-13T22:02:38.965Z (+00:00:00.510)  |  5.0x  |  saved 0.510s  |  real 00:00:00.256  |  modelled 00:00:00.766  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:04:40.396Z  |  warped 2026-12-13T22:04:41.017Z (+00:00:00.341)  |  5.0x  |  saved 0.341s  |  real 00:00:00.170  |  modelled 00:00:00.511  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:10:30.994Z  |  warped 2026-12-13T22:10:36.136Z (+00:00:00.422)  |  5.0x  |  saved 0.422s  |  real 00:00:00.210  |  modelled 00:00:00.632  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:13:08.961Z  |  warped 2026-12-13T22:13:10.992Z (+00:00:00.710)  |  5.0x  |  saved 0.710s  |  real 00:00:00.354  |  modelled 00:00:01.064  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-13T22:14:59.712Z  |  warped 2026-12-13T22:15:00.401Z (+00:00:00.291)  |  5.0x  |  saved 0.291s  |  real 00:00:00.146  |  modelled 00:00:00.437  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:48:08.332Z  |  warped 2026-12-14T23:48:09.911Z (+00:00:00.340)  |  5.0x  |  saved 0.340s  |  real 00:00:00.171  |  modelled 00:00:00.511  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:50:04.119Z  |  warped 2026-12-14T23:50:04.743Z (+00:00:00.339)  |  5.0x  |  saved 0.339s  |  real 00:00:00.169  |  modelled 00:00:00.508  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-14T23:52:47.485Z  |  warped 2026-12-14T23:52:48.365Z (+00:00:00.361)  |  5.0x  |  saved 0.361s  |  real 00:00:00.179  |  modelled 00:00:00.540  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:31:58.768Z  |  warped 2026-12-15T00:32:02.393Z (+00:00:00.332)  |  5.0x  |  saved 0.332s  |  real 00:00:00.166  |  modelled 00:00:00.498  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:35:44.152Z  |  warped 2026-12-15T00:35:45.524Z (+00:00:00.693)  |  5.0x  |  saved 0.693s  |  real 00:00:00.347  |  modelled 00:00:01.040  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:48:11.577Z  |  warped 2026-12-15T00:48:14.167Z (+00:00:00.414)  |  5.0x  |  saved 0.414s  |  real 00:00:00.207  |  modelled 00:00:00.621  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T00:55:43.796Z  |  warped 2026-12-15T00:55:49.919Z (+00:00:00.465)  |  5.0x  |  saved 0.465s  |  real 00:00:00.232  |  modelled 00:00:00.697  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
+
+<!-- time: real 2026-12-15T06:12:26.782Z  |  warped 2026-12-15T06:12:38.324Z (+00:00:00.435)  |  5.0x  |  saved 0.435s  |  real 00:00:00.218  |  modelled 00:00:00.653  |  Bot-Photal release: setup wizard, welcome page, bootable ISO, model preference, warp 5x -->
