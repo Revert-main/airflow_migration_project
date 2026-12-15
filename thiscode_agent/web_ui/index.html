@@ -119,9 +119,13 @@ section.on{display:flex}
    Buttons keep their ids/onclick, so show() and workspace dimming are
    untouched; only the layout voice changes (nav button look, inline). */
 #panelTabs{
-  order:99; flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:4px;
+  order:99; flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center;
+  justify-content:flex-start; gap:4px;
   padding:8px 12px; border-top:1px solid var(--line); background:var(--panel);
 }
+/* Panels | Workbench groups stay clustered on the left: each group is its own
+   flex box, so a long Panels list never pushes the Workbench label right. */
+#panelTabs .pt-group{display:flex; flex-wrap:wrap; align-items:center; gap:4px; flex:0 1 auto}
 #panelTabs .grp{color:var(--dim); font-size:11px; text-transform:uppercase;
   letter-spacing:.8px; margin:0 6px 0 2px; flex:0 0 auto}
 #panelTabs button{
@@ -1078,6 +1082,61 @@ else initParticles();
       <button class="tbi fxbtn" id="fxToggle" onclick="toggleFxMode()" title="FX motion on - click for Fast mode" aria-pressed="true"><span class="g" id="fxGlyph">&#10022;</span><span id="fxLabel">FX</span></button>
     </div>
   </div>
+  <!-- Status strip (moved from the chat section 2026-12-15): the room
+       status lives in the header so it is visible above every panel. -->
+  <div class="head-stat">
+      <!-- Status strip for the room: address, pid, version, state, init, tools,
+           experiments and the options modal. Every chip is a button, so the
+           numbers are never a dead label -- clicking one opens the modal that
+           explains it. -->
+      <div id="chatStat" class="chatstat" role="group" aria-label="chat status">
+        <button class="cs" id="csAddrBtn" onclick="openModal('server')" title="Server address">
+          <span class="ic"><svg class="gi"><use href="#ic-globe"/></svg></span><span class="k">server</span><b id="csAddr">&hellip;</b></button>
+        <button class="cs" id="csPidBtn" onclick="openModal('server')" title="Process id of the agent">
+          <span class="ic"><svg class="gi"><use href="#ic-gear"/></svg></span><span class="k">pid</span><b id="csPid">&hellip;</b></button>
+        <button class="cs" id="csVerBtn" onclick="openModal('server')" title="Build version">
+          <span class="ic"><svg class="gi"><use href="#ic-tag"/></svg></span><span class="k">ver</span><b id="csVer">&hellip;</b></button>
+        <button class="cs" id="csStateBtn" onclick="openModal('status')" title="Agent state">
+          <span class="ic"><svg class="gi"><use href="#ic-activity"/></svg></span><span class="k">status</span><b id="csState">&hellip;</b></button>
+        <button class="cs" id="csInitBtn" onclick="openModal('status')" title="Init and uptime">
+          <span class="ic"><svg class="gi"><use href="#ic-play"/></svg></span><span class="k">init</span><b id="csInit">&hellip;</b></button>
+        <button class="cs" id="csToolsBtn" onclick="openModal('tools')" title="Tools the server exposes">
+          <span class="ic"><svg class="gi"><use href="#ic-wrench"/></svg></span><span class="k">tools</span><b id="csTools">&hellip;</b></button>
+        <button class="cs" id="csExpBtn" onclick="openModal('experiments')" title="Experiments on the server">
+          <span class="ic"><svg class="gi"><use href="#ic-flask"/></svg></span><span class="k">experiments</span><b id="csExp">&hellip;</b></button>
+        <button class="cs" id="mFps" title="Frames per second"><span class="k">fps</span><b>--</b></button>
+        <button class="cs" id="mPing" title="API ping"><span class="k">ping</span><b>--</b></button>
+        <button class="cs" id="mLoop" title="Event loop lag"><span class="k">loop</span><b>--</b></button>
+        <button class="cs" id="mCpu" title="CPU usage"><span class="k">cpu</span><b>--</b></button>
+        <button class="cs" id="mMem" title="Memory usage"><span class="k">mem</span><b>--</b></button>
+        <button class="cs" id="mModel" title="auto model - from the registry preference"><span class="k">auto model:</span><b>--</b><i class="why">- model saved in the registry preference</i></button>
+        <!-- Quick openers (2026-12-15): the status strip jumps to Files/Tools
+             and agent/model management, not only reports numbers. Same targets
+             as the header Files/Run buttons and the Models panel. -->
+        <button class="cs" id="csFilesBtn" onclick="show('files'); filesOpen()" title="Open Files panel">
+          <span class="k">files</span><b>open</b></button>
+        <button class="cs" id="csToolsGoBtn" onclick="show('tools')" title="Open Tools panel">
+          <span class="k">open tools</span><b>run</b></button>
+        <button class="cs" id="csAgentBtn" onclick="show('models')" title="Manage agent and model">
+          <span class="k">agent/model</span><b>manage</b></button>
+        <!-- Portal login state, read from /api/user/me with the same-origin
+             cookie. The server owns the role; this chip only reports it. -->
+        <button class="cs" id="ownerChip" onclick="ownerOpen()"
+                title="Portal account (click to log in or switch)">
+          <span class="k">user</span><b id="ownerLabel">guest</b></button>
+        <!-- Estimated chat context against the selected model's context_window.
+             Clicking it resets the active session after confirmation; send()
+             resets automatically before a call would cross the hard limit. -->
+        <button class="cs" id="ctxChip" onclick="contextManualReset()"
+                title="Estimated context used by this session (click to reset)">
+          <span class="k">context</span><b id="ctxPct">--</b></button>
+        <span class="hint" id="mCaps" style="margin-left:auto;color:var(--dim);font-size:11px"></span>
+        <button class="cs opt" onclick="openModal('options')" title="Options">
+          <span class="ic"><svg class="gi"><use href="#ic-gear"/></svg></span><span class="k">option modal</span></button>
+        <div id="capBox" aria-live="polite" title="Click to expand/collapse abilities"
+           onclick="this.classList.toggle('cap-open')"></div>
+      </div>
+  </div>
 </header>
 
 <main>
@@ -1175,57 +1234,6 @@ else initParticles();
               title="Run the typed command for real through mode-chat">Run mode command</button>
     </div>
     <div class="sessionchips" id="sessionChips"></div>
-    <!-- Status strip for the room: address, pid, version, state, init, tools,
-         experiments and the options modal. Every chip is a button, so the
-         numbers are never a dead label -- clicking one opens the modal that
-         explains it. -->
-    <div id="chatStat" class="chatstat" role="group" aria-label="chat status">
-      <button class="cs" id="csAddrBtn" onclick="openModal('server')" title="Server address">
-        <span class="ic"><svg class="gi"><use href="#ic-globe"/></svg></span><span class="k">server</span><b id="csAddr">&hellip;</b></button>
-      <button class="cs" id="csPidBtn" onclick="openModal('server')" title="Process id of the agent">
-        <span class="ic"><svg class="gi"><use href="#ic-gear"/></svg></span><span class="k">pid</span><b id="csPid">&hellip;</b></button>
-      <button class="cs" id="csVerBtn" onclick="openModal('server')" title="Build version">
-        <span class="ic"><svg class="gi"><use href="#ic-tag"/></svg></span><span class="k">ver</span><b id="csVer">&hellip;</b></button>
-      <button class="cs" id="csStateBtn" onclick="openModal('status')" title="Agent state">
-        <span class="ic"><svg class="gi"><use href="#ic-activity"/></svg></span><span class="k">status</span><b id="csState">&hellip;</b></button>
-      <button class="cs" id="csInitBtn" onclick="openModal('status')" title="Init and uptime">
-        <span class="ic"><svg class="gi"><use href="#ic-play"/></svg></span><span class="k">init</span><b id="csInit">&hellip;</b></button>
-      <button class="cs" id="csToolsBtn" onclick="openModal('tools')" title="Tools the server exposes">
-        <span class="ic"><svg class="gi"><use href="#ic-wrench"/></svg></span><span class="k">tools</span><b id="csTools">&hellip;</b></button>
-      <button class="cs" id="csExpBtn" onclick="openModal('experiments')" title="Experiments on the server">
-        <span class="ic"><svg class="gi"><use href="#ic-flask"/></svg></span><span class="k">experiments</span><b id="csExp">&hellip;</b></button>
-      <button class="cs" id="mFps" title="Frames per second"><span class="k">fps</span><b>--</b></button>
-      <button class="cs" id="mPing" title="API ping"><span class="k">ping</span><b>--</b></button>
-      <button class="cs" id="mLoop" title="Event loop lag"><span class="k">loop</span><b>--</b></button>
-      <button class="cs" id="mCpu" title="CPU usage"><span class="k">cpu</span><b>--</b></button>
-      <button class="cs" id="mMem" title="Memory usage"><span class="k">mem</span><b>--</b></button>
-      <button class="cs" id="mModel" title="Model status"><span class="k">model</span><b>--</b></button>
-      <!-- Quick openers (2026-12-15): the status strip jumps to Files/Tools
-           and agent/model management, not only reports numbers. Same targets
-           as the header Files/Run buttons and the Models panel. -->
-      <button class="cs" id="csFilesBtn" onclick="show('files'); filesOpen()" title="Open Files panel">
-        <span class="k">files</span><b>open</b></button>
-      <button class="cs" id="csToolsGoBtn" onclick="show('tools')" title="Open Tools panel">
-        <span class="k">open tools</span><b>run</b></button>
-      <button class="cs" id="csAgentBtn" onclick="show('models')" title="Manage agent and model">
-        <span class="k">agent/model</span><b>manage</b></button>
-      <!-- Portal login state, read from /api/user/me with the same-origin
-           cookie. The server owns the role; this chip only reports it. -->
-      <button class="cs" id="ownerChip" onclick="ownerOpen()"
-              title="Portal account (click to log in or switch)">
-        <span class="k">user</span><b id="ownerLabel">guest</b></button>
-      <!-- Estimated chat context against the selected model's context_window.
-           Clicking it resets the active session after confirmation; send()
-           resets automatically before a call would cross the hard limit. -->
-      <button class="cs" id="ctxChip" onclick="contextManualReset()"
-              title="Estimated context used by this session (click to reset)">
-        <span class="k">context</span><b id="ctxPct">--</b></button>
-      <span class="hint" id="mCaps" style="margin-left:auto;color:var(--dim);font-size:11px"></span>
-      <button class="cs opt" onclick="openModal('options')" title="Options">
-        <span class="ic"><svg class="gi"><use href="#ic-gear"/></svg></span><span class="k">option modal</span></button>
-      <div id="capBox" aria-live="polite" title="Click to expand/collapse abilities"
-         onclick="this.classList.toggle('cap-open')"></div>
-    </div>
     <!-- Ability box. Filled only after /status answers, so it reports what
          this connection can do rather than what the page hopes it can. -->
     
@@ -2590,7 +2598,7 @@ else initParticles();
        last line under the active section -- directly below the chat composer
        on Chat, and visible on every other panel too. -->
   <div id="panelTabs" role="tablist" aria-label="Panels">
-    <span class="grp">Panels</span>
+    <div class="pt-group"><span class="grp">Panels</span>
     <button id="navChat" class="on" onclick="show('chat')">Chat</button>
     <button id="navRuntime" onclick="show('runtime')">Runtime</button>
     <button id="navModels" onclick="show('models')">Models</button>
@@ -2613,8 +2621,8 @@ else initParticles();
     <button id="navSettings" onclick="show('settings')">Settings</button>
     <button id="navShifts" onclick="show('shifts')">Shifts</button>
     <button id="navBot" onclick="show('bot')">Bot</button>
-    <button id="navDuo" onclick="show('duo')">Duo</button>
-    <span class="grp">Workbench</span>
+    <button id="navDuo" onclick="show('duo')">Duo</button></div>
+    <div class="pt-group"><span class="grp">Workbench</span>
     <button id="navEditor" onclick="show('editor')">Editor</button>
     <button id="navTerminal" onclick="show('terminal')">Terminal</button>
     <button id="navGit" onclick="show('git')">Git</button>
@@ -2625,7 +2633,7 @@ else initParticles();
     <button id="navModify" onclick="show('modify')">Modify</button>
     <button id="navInspect" onclick="show('inspect')">Inspect</button>
     <button id="navDisplay" onclick="show('display')">Display</button>
-    <button id="navUtils" onclick="show('utils')">Utils</button>
+    <button id="navUtils" onclick="show('utils')">Utils</button></div>
   </div>
 </main>
 
@@ -8981,6 +8989,15 @@ body.wtNoMotion *,body.wtNoMotion *::before,body.wtNoMotion *::after{
 .chatstat .cs.bad b{color:#ff6b6b}
 .chatstat .cs.off b{color:#63748f}
 .chatstat.stat-folded{display:none !important}
+/* auto model chip (2026-12-15): the full model id plus its provenance must be
+   readable -- "opencode/nemotron-3.5-lightning-free via preference - model
+   saved in the registry preference" -- so this one chip opts out of the
+   210px ellipsis and the reason sits dim after the value. */
+#mModel b{max-width:none}
+.chatstat .cs .why{color:#63748f; font-size:10px; font-style:normal; white-space:nowrap}
+/* the status strip now lives in the header, one row above the panels */
+.head-stat{padding:0}
+.head-stat .chatstat{border-bottom:0; border-top:1px solid rgba(39,55,92,.55)}
 
 /* ---------------- ability box ---------------- */
 #capBox{display:flex; flex-wrap:wrap; gap:6px; align-items:center;
@@ -9977,7 +9994,13 @@ try { refreshPids(); } catch (e) {}
     if(sysInfo.mem === null) setChip('mMem', 'mem', 'N/A', null);
     else setChip('mMem', 'mem', sysInfo.mem.toFixed(0) + '%', sysInfo.mem < 80 ? true : sysInfo.mem < 95 ? null : false);
     const m = (typeof modelId !== 'undefined' && modelId) ? modelId : null;
-    setChip('mModel', 'model', m ? (modelOk ? 'ON' : '...') : 'OFF', m ? (modelOk ? true : null) : false);
+    /* Say where the model came from, not just that one exists:
+       /wtagent/models/route answers {model, via:'preference', reason:'model
+       saved in the registry preference'}, so the chip reads
+       "auto model: <id> via preference - model saved in the registry preference". */
+    setChip('mModel', 'auto model:', m ? (m + ' via preference') : 'OFF', m ? (modelOk ? true : null) : false);
+    const why = document.querySelector('#mModel .why');
+    if (why) why.style.display = m ? '' : 'none';
     const caps = $('mCaps');
     if(caps){
       if(connected && m){
