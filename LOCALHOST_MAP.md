@@ -1469,6 +1469,24 @@ header table; every value in this section was run 2026-12-15.
    (`auto_runner_server.py`), `:8096` (`public_bridge.cjs`), `:8194`
    (`firefox_http.py`), `:11434` (Ollama), `:19988` (`browse.exe serve`).
 
+### Service incidents (same day)
+
+- 07:09 `port_check.ps1` caught a real outage: portal `:80` (pid 47240) and
+  mode-chat `:8022` (pid 16152) were dead; `:443`/`:8082`/`:8088` answered 502
+  (upstream gone). No System/Application crash event; freeRAM 0.36 GB and
+  `docker-desktop` had just come up. **Self-healed by 07:10-07:13**: scheduled
+  task `choco-restart` fired 07:10:10 (result 0) and brought the portal back
+  (pid 48512); mode-chat returned as pid 58472; `start_all -Status` = "all up"
+  and `port_check` = PASS (51/0/0) again at 07:13. This supersedes change 7
+  above: **`choco-restart` exists again** (it did not on 2026-12-09). Task
+  `whatisthis` is still MISSING (by design: `:8788` runs as a direct process).
+- 07:13-07:16 WSL interop returned `WSAETIMEDOUT` while `wsl -l -v` showed
+  Running and the HTTP relay on `:8091` kept serving; recovered by itself at
+  07:17. Consequence: `start_all.ps1 -Status` prints `airflow ... not
+  answering` whenever interop wedges, because it probes `systemctl
+  is-active` through `wsl` (L754), not HTTP - never read that line as an
+  Airflow outage.
+
 ### Network / flood follow-up (same day)
 
 - Wi-Fi is on hotspot `whatisTH A55` (`10.189.200.108`, DHCP churns);
